@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 
 class DraftSections extends StatefulWidget {
@@ -16,8 +15,8 @@ class _DraftSectionsState extends State<DraftSections> {
     children: [
       ExpressiveTabBar(
         tabs: const [
-          ExpressiveTab(label: 'Overview'),
-          ExpressiveTab(label: 'Activity'),
+          ExpressiveTab(label: Text('Overview')),
+          ExpressiveTab(label: Text('Activity')),
         ],
         selectedIndex: selected,
         onChanged: (index) => setState(() => selected = index),

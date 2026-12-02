@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:comic_ui/comic_ui.dart';
 
 class FileActions extends StatefulWidget {
@@ -15,11 +14,11 @@ class _FileActionsState extends State<FileActions> {
     mainAxisSize: MainAxisSize.min,
     children: [
       ComicButton(
-        'File actions',
+        child: Text('File actions'),
         onPressed: () async {
           final choice = await showComicActionSheet<bool>(
             context,
-            title: 'File actions',
+            title: Text('File actions'),
             actions: const [
               ComicSheetAction('Pin', value: true),
               ComicSheetAction('Unpin', value: false),

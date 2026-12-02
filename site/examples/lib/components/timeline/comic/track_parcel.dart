@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:comic_ui/comic_ui.dart';
 
 class TrackParcel extends StatefulWidget {
@@ -19,14 +18,14 @@ class _TrackParcelState extends State<TrackParcel> {
         children: [
           ComicTimeline(
             entries: [
-              const ComicTimelineEntry('Packed', time: '10 am'),
+              const ComicTimelineEntry(Text('Packed'), time: Text('10 am')),
               if (delivered)
-                const ComicTimelineEntry('Delivered', time: '2 pm'),
+                const ComicTimelineEntry(Text('Delivered'), time: Text('2 pm')),
             ],
           ),
           const SizedBox(height: 12),
           ComicButton(
-            delivered ? 'Reset' : 'Record delivery',
+            child: Text(delivered ? 'Reset' : 'Record delivery'),
             onPressed: () => setState(() => delivered = !delivered),
           ),
         ],

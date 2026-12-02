@@ -1,3 +1,11 @@
 {
-  "gap": "A count is said in words beside what it counts (\"3 applications\"): a number in a dot says nothing of what it counts"
+  "widget": "CivicBadge",
+  "parameters": {
+    "count": "How many there are; none shows no count.",
+    "noun": "What one of them is, said with the count (“3 messages”).",
+    "nouns": "The plural where adding an s is wrong.",
+    "child": "What the count belongs to.",
+    "needsAction": "Draws the count in the warning colour, for something to do.",
+    "maxCount": "The largest count drawn; more reads as “99+”."
+  }
 }

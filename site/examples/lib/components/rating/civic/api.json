@@ -1,3 +1,11 @@
 {
-  "gap": "A public service asks how it went in words a reader picks (CivicRadio: very good to very poor) and a box for why: a row of stars is hard to hear, to reach by the keys and to tap exactly"
+  "widget": "CivicRating",
+  "parameters": {
+    "value": "The rating; 0 is none yet.",
+    "onChanged": "Receives the rating chosen.",
+    "itemCount": "How many steps there are.",
+    "labels": "Says each step in words, from the lowest.",
+    "labelText": "Asks the question.",
+    "readOnly": "Shows a rating that cannot be changed."
+  }
 }

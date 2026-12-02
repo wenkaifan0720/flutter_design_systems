@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:frosted_ui/frosted_ui.dart';
 
 class ShowConnectionStatus extends StatefulWidget {
@@ -18,15 +17,15 @@ class _ShowConnectionStatusState extends State<ShowConnectionStatus> {
       children: [
         if (offline) ...[
           const FrostedBanner(
-            title: 'Sync paused',
-            icon: FrostedGlyphs.info,
-            body: 'Edits will sync when you reconnect.',
+            title: Text('Sync paused'),
+            icon: Icon(FrostedGlyphs.info),
+            body: Text('Edits will sync when you reconnect.'),
           ),
           const SizedBox(height: 12),
         ],
         FrostedButton(
-          offline ? 'Reconnect' : 'Go offline',
           onPressed: () => setState(() => offline = !offline),
+          child: Text(offline ? 'Reconnect' : 'Go offline'),
         ),
       ],
     ),

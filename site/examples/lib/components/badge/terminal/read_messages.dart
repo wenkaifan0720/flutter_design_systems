@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:terminal_ui/terminal_ui.dart';
 
 class ReadMessages extends StatefulWidget {
@@ -21,7 +20,7 @@ class _ReadMessagesState extends State<ReadMessages> {
         TermBadge(count: unread, semanticLabel: '$unread unread messages'),
         const SizedBox(height: 12),
         TermButton(
-          label: unread == 0 ? 'Reset inbox' : 'Mark one read',
+          label: Text(unread == 0 ? 'Reset inbox' : 'Mark one read'),
           onPressed: () =>
               setState(() => unread = unread == 0 ? 3 : unread - 1),
         ),

@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
 
 class SortFiles extends StatefulWidget {
@@ -16,7 +15,7 @@ class _SortFilesState extends State<SortFiles> {
     children: [
       Builder(
         builder: (anchor) => NeumorphicButton(
-          'Sort files',
+          child: Text('Sort files'),
           onPressed: () async {
             final box = anchor.findRenderObject()! as RenderBox;
             final sort = await showNeumorphicMenu<String>(
@@ -24,8 +23,8 @@ class _SortFilesState extends State<SortFiles> {
               anchor: box.localToGlobal(Offset.zero) & box.size,
               label: 'Sort files',
               items: const [
-                NeumorphicMenuItem('Name', 'Name'),
-                NeumorphicMenuItem('Date', 'Date'),
+                NeumorphicMenuItem('Name', label: Text('Name')),
+                NeumorphicMenuItem('Date', label: Text('Date')),
               ],
             );
             if (mounted && sort != null) setState(() => order = sort);

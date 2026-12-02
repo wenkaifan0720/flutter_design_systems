@@ -88,7 +88,13 @@ class _Host extends ChangeNotifier {
       'scale': '${s.scale ?? device.textScaleFactor}',
       'lang': s.language.name,
       'density': s.compact ? 'compact' : 'standard',
-      'accent': s.palette?.id ?? s.accent ?? 'look',
+      'preset': s.preset ?? 'default',
+      'accent':
+          (s.preset != null &&
+              s.preset != 'default' &&
+              (s.accent == null || s.accent == 'preset'))
+          ? 'preset'
+          : s.palette?.id ?? s.accent ?? 'look',
       'motion': (reduceMotion ?? features.disableAnimations)
           ? 'reduce'
           : 'full',
@@ -132,6 +138,19 @@ class _StudyState extends State<_Study> {
   late Future<Widget?> _app = _open();
   late final JSFunction _listener = _receive.toJS;
   var _posting = false;
+  var _announcedFrame = false;
+
+  void _announceFrame() {
+    if (_announcedFrame) return;
+    _announcedFrame = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      web.window.parent?.postMessage(
+        {'type': 'stint-ready', 'href': web.window.location.href}.jsify(),
+        web.window.location.origin.toJS,
+      );
+    });
+  }
 
   Future<Widget?> _open() {
     final app = studies.openStudy(
@@ -221,17 +240,20 @@ class _StudyState extends State<_Study> {
       _ => null,
     };
     // An id the edition doesn't offer keeps the look's own colours.
-    final accent = p['accent'];
+    final accent = p['palette'] ?? p['accent'];
+    final preset = p['preset'];
     if (theme != null ||
         language != null ||
         density != null ||
         accent != null ||
+        preset != null ||
         (scale != null && scale.isFinite)) {
       _settings.update(() {
         if (theme != null) _settings.appearance = theme;
         if (language != null) _settings.language = language;
         if (density != null) _settings.compact = density;
         if (accent != null) _settings.accent = accent;
+        if (preset != null) _settings.preset = preset;
         if (scale != null && scale.isFinite) {
           _settings.scale = scale.clamp(1, 2).toDouble();
         }
@@ -264,6 +286,7 @@ class _StudyState extends State<_Study> {
   Widget build(BuildContext context) => FutureBuilder<Widget?>(
     future: _app,
     builder: (context, snapshot) {
+      if (snapshot.connectionState == ConnectionState.done) _announceFrame();
       if (snapshot.data case final app?) {
         return _Frame(host: widget.host, child: app);
       }

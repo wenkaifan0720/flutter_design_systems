@@ -1,3 +1,4 @@
+import 'package:stint_appliance/design/theme.dart';
 import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -8,7 +9,6 @@ import 'package:appliance_ui/appliance_ui.dart'
         ApplianceIconButton,
         AppliancePanel,
         ApplianceTheme,
-        ApplianceThemeData,
         RawPalette,
         applianceLoadFonts;
 import 'package:stint_core/stint_core.dart';
@@ -396,7 +396,7 @@ void main() {
       find.byWidgetPredicate(
         (v) =>
             v is ApplianceButton &&
-            v.label == w.discard &&
+            (v.child as Text).data == w.discard &&
             v.isDestructiveAction,
       ),
       findsOneWidget,
@@ -407,7 +407,7 @@ void main() {
     'Today\'s week bars are the Time chart\'s trace in every palette',
     (tester) async {
       window(tester, 390);
-      for (final accent in ApplianceThemeData.palettes.map((p) => p.id)) {
+      for (final accent in sitePalettes.map((p) => p.id)) {
         for (final appearance in [Appearance.day, Appearance.night]) {
           await launch(
             tester,

@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:comic_ui/comic_ui.dart';
 
 class CompareCosts extends StatefulWidget {
@@ -18,15 +17,15 @@ class _CompareCostsState extends State<CompareCosts> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           ComicTable(
-            columns: const ['Item', 'Cost'],
+            columns: const [Text('Item'), Text('Cost')],
             rows: [
-              ['Paper', doubleOrder ? '£8' : '£4'],
-              ['Ink', doubleOrder ? '£14' : '£7'],
+              [Text('Paper'), Text(doubleOrder ? '£8' : '£4')],
+              [Text('Ink'), Text(doubleOrder ? '£14' : '£7')],
             ],
           ),
           const SizedBox(height: 12),
           ComicButton(
-            doubleOrder ? 'One order' : 'Two orders',
+            child: Text(doubleOrder ? 'One order' : 'Two orders'),
             onPressed: () => setState(() => doubleOrder = !doubleOrder),
           ),
         ],

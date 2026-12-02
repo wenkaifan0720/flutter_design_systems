@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:ledger_ui/ledger_ui.dart';
 
 class ArchiveNote extends StatefulWidget {
@@ -15,7 +14,7 @@ class _ArchiveNoteState extends State<ArchiveNote> {
     constraints: const BoxConstraints(maxWidth: 440),
     child: archived
         ? LedgerButton(
-            'Restore note',
+            Text('Restore note'),
             onPressed: () => setState(() {
               archived = false;
               read = false;
@@ -29,8 +28,8 @@ class _ArchiveNoteState extends State<ArchiveNote> {
               ),
             ],
             child: LedgerRow(
-              title: 'Route note',
-              subtitle: read ? 'Read' : 'Unread',
+              title: Text('Route note'),
+              subtitle: Text(read ? 'Read' : 'Unread'),
               onTap: () => setState(() => read = !read),
             ),
           ),

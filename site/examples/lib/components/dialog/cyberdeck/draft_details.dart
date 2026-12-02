@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:cyberdeck_ui/cyberdeck_ui.dart';
 
 class DraftDetails extends StatelessWidget {
@@ -9,7 +8,7 @@ class DraftDetails extends StatelessWidget {
     onPressed: () => showCyberdeckDialog<void>(
       context: context,
       builder: (dialogContext) => CyberdeckDialog(
-        title: 'Draft details',
+        title: Text('Draft details'),
         content: const Text('Only visible to you until you publish'),
         actions: [
           CyberdeckButton.primary(

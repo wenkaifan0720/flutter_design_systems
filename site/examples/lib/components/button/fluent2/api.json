@@ -1,7 +1,7 @@
 {
   "widget": "Fluent2Button",
   "parameters": {
-    "label": "Visible action name.",
+    "child": "The widget shown on the control.",
     "onPressed": "Runs the action. Pass null to disable it.",
     "appearance": "Applies the primary, secondary or another Fluent appearance.",
     "shape": "Overrides the theme’s button shape.",

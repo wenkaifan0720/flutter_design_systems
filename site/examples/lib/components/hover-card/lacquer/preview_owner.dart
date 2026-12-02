@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:lacquer_ui/lacquer_ui.dart';
 
 class PreviewOwner extends StatefulWidget {
@@ -17,7 +16,7 @@ class _PreviewOwnerState extends State<PreviewOwner> {
       LacquerHoverCard(
         content: (_) => const Text('Design lead in Toronto.'),
         child: LacquerLink(
-          'Mara Chen',
+          Text('Mara Chen'),
           onPressed: () => setState(() => showProfile = !showProfile),
         ),
       ),

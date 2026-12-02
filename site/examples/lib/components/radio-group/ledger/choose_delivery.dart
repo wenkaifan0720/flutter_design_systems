@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:ledger_ui/ledger_ui.dart';
 
 class ChooseDelivery extends StatefulWidget {
@@ -30,7 +29,7 @@ class _ChooseDeliveryState extends State<ChooseDelivery> {
                   LedgerRadio<String>(
                     value: name,
                     groupValue: delivery,
-                    label: name,
+                    label: Text(name),
                     onChanged: (value) => setState(() => delivery = value),
                   ),
               ],

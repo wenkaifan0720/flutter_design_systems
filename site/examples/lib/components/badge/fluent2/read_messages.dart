@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
 
 class ReadMessages extends StatefulWidget {
@@ -21,9 +20,9 @@ class _ReadMessagesState extends State<ReadMessages> {
         Fluent2Badge(unread, semanticLabel: '$unread unread messages'),
         const SizedBox(height: 12),
         Fluent2Button(
-          unread == 0 ? 'Reset inbox' : 'Mark one read',
           onPressed: () =>
               setState(() => unread = unread == 0 ? 3 : unread - 1),
+          child: Text(unread == 0 ? 'Reset inbox' : 'Mark one read'),
         ),
       ],
     ),

@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:keycap_ui/keycap_ui.dart';
 
 class TrackParcel extends StatefulWidget {
@@ -19,9 +18,15 @@ class _TrackParcelState extends State<TrackParcel> {
         children: [
           KeycapTimeline(
             entries: [
-              const KeycapTimelineEntry(title: 'Packed', time: '10 am'),
+              const KeycapTimelineEntry(
+                title: Text('Packed'),
+                time: Text('10 am'),
+              ),
               if (delivered)
-                const KeycapTimelineEntry(title: 'Delivered', time: '2 pm'),
+                const KeycapTimelineEntry(
+                  title: Text('Delivered'),
+                  time: Text('2 pm'),
+                ),
             ],
           ),
           const SizedBox(height: 12),

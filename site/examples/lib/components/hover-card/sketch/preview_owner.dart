@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:sketch_ui/sketch_ui.dart';
 
 class PreviewOwner extends StatefulWidget {
@@ -17,7 +16,7 @@ class _PreviewOwnerState extends State<PreviewOwner> {
       SketchHoverCard(
         content: (_) => const Text('Design lead in Toronto.'),
         child: SketchLink(
-          'Mara Chen',
+          Text('Mara Chen'),
           onPressed: () => setState(() => showProfile = !showProfile),
         ),
       ),

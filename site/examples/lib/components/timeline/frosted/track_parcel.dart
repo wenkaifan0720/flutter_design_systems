@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:frosted_ui/frosted_ui.dart';
 
 class TrackParcel extends StatefulWidget {
@@ -19,15 +18,21 @@ class _TrackParcelState extends State<TrackParcel> {
         children: [
           FrostedTimeline(
             entries: [
-              const FrostedTimelineEntry(title: 'Packed', time: '10 am'),
+              const FrostedTimelineEntry(
+                title: Text('Packed'),
+                time: Text('10 am'),
+              ),
               if (delivered)
-                const FrostedTimelineEntry(title: 'Delivered', time: '2 pm'),
+                const FrostedTimelineEntry(
+                  title: Text('Delivered'),
+                  time: Text('2 pm'),
+                ),
             ],
           ),
           const SizedBox(height: 12),
           FrostedButton(
-            delivered ? 'Reset' : 'Record delivery',
             onPressed: () => setState(() => delivered = !delivered),
+            child: Text(delivered ? 'Reset' : 'Record delivery'),
           ),
         ],
       ),

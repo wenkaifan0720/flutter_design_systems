@@ -1,3 +1,8 @@
 {
-  "gap": "A public service's page loads whole and says how far through a service the reader is in words (CivicPageBody's caption)"
+  "widget": "CivicProgressBar",
+  "parameters": {
+    "label": "Says what is in progress, over the bar.",
+    "value": "How far along it is, from 0 to 1; null while it is not known.",
+    "valueLabel": "Says how far along in words (“2 of 5 pages”)."
+  }
 }

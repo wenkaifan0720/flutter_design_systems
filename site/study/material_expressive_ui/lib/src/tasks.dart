@@ -40,9 +40,9 @@ extension _Tasks on _WorkspaceState {
                       Visibility(
                         visible: c.hasRowToOpen,
                         child: ExpressiveEmptyState(
-                          icon: ExpressiveSymbols.article,
-                          title: w.chooseTask,
-                          body: w.chooseTaskHelp,
+                          icon: Icon(ExpressiveSymbols.article),
+                          title: Text(w.chooseTask),
+                          body: Text(w.chooseTaskHelp),
                         ),
                       ),
                     ),
@@ -64,7 +64,7 @@ extension _Tasks on _WorkspaceState {
     final rows = c.visible, f = c.filters;
     return ExpressiveScaffold(
       topBar: ExpressiveAppBar(
-        title: w.tasks,
+        title: Text(w.tasks),
         actions: [
           icon(ExpressiveSymbols.refresh, w.refresh, c.refresh),
           commandKey,
@@ -85,16 +85,18 @@ extension _Tasks on _WorkspaceState {
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
               ExpressiveOutlinedButton(
-                f.count == 0
-                    ? w.filters
-                    : '${w.filters} (${w.number(f.count)})',
-                icon: ExpressiveSymbols.filterList,
+                icon: Icon(ExpressiveSymbols.filterList),
                 onPressed: _filters,
+                child: Text(
+                  f.count == 0
+                      ? w.filters
+                      : '${w.filters} (${w.number(f.count)})',
+                ),
               ),
               ExpressiveTextButton(
-                c.selecting ? w.stopSelecting : w.select,
-                icon: ExpressiveSymbols.checklist,
+                icon: Icon(ExpressiveSymbols.checklist),
                 onPressed: () => c.toggleSelection(),
+                child: Text(c.selecting ? w.stopSelecting : w.select),
               ),
             ],
           ),
@@ -118,10 +120,14 @@ extension _Tasks on _WorkspaceState {
           data(
             () => rows.isEmpty
                 ? ExpressiveEmptyState(
-                    icon: ExpressiveSymbols.inbox,
-                    title: c.data.tasks.isEmpty ? w.noTasks : w.noMatches,
-                    body: c.data.tasks.isEmpty ? w.allClear : w.searchHelp,
-                    actionLabel: c.data.tasks.isEmpty ? null : w.reset,
+                    icon: Icon(ExpressiveSymbols.inbox),
+                    title: Text(c.data.tasks.isEmpty ? w.noTasks : w.noMatches),
+                    body: Text(
+                      c.data.tasks.isEmpty ? w.allClear : w.searchHelp,
+                    ),
+                    actionLabel: stintText(
+                      c.data.tasks.isEmpty ? null : w.reset,
+                    ),
                     onAction: c.data.tasks.isEmpty ? null : resetFilters,
                   )
                 : ExpressiveListSection(
@@ -193,13 +199,13 @@ extension _Tasks on _WorkspaceState {
       builder: (ctx, menu) => icon(ExpressiveSymbols.moreVert, name, menu.open),
       entries: [
         ExpressiveMenuItem(
-          done ? w.reopen : w.complete,
-          icon: ExpressiveSymbols.checkCircle,
+          Text(done ? w.reopen : w.complete),
+          icon: Icon(ExpressiveSymbols.checkCircle),
           onPressed: () => act(() => c.changeTasks(ids, done: !done)),
         ),
         ExpressiveMenuItem(
-          w.move,
-          icon: ExpressiveSymbols.folder,
+          Text(w.move),
+          icon: Icon(ExpressiveSymbols.folder),
           onPressed: () async {
             final project = await _raise<String>(
               context,
@@ -228,8 +234,8 @@ extension _Tasks on _WorkspaceState {
           },
         ),
         ExpressiveMenuItem(
-          w.delete,
-          icon: ExpressiveSymbols.delete,
+          Text(w.delete),
+          icon: Icon(ExpressiveSymbols.delete),
           onPressed: () => act(() {
             final deleted = c.deleteTasks(ids);
             showExpressiveSnackBar(
@@ -327,7 +333,7 @@ extension _Tasks on _WorkspaceState {
               runSpacing: 4,
               children: [
                 ExpressiveFilledButton(
-                  w.apply,
+                  child: Text(w.apply),
                   onPressed: () {
                     c.filter((v) {
                       v.status = status;
@@ -339,7 +345,7 @@ extension _Tasks on _WorkspaceState {
                   },
                 ),
                 ExpressiveTextButton(
-                  w.reset,
+                  child: Text(w.reset),
                   onPressed: () {
                     resetFilters();
                     Navigator.pop(ctx);
@@ -367,7 +373,7 @@ Future<T?> _raise<T>(
         context: context,
         builder: (ctx) => ExpressiveDialog(
           content: SizedBox(width: 480, child: sheet(ctx)),
-          actions: [ExpressiveDialogAction(cancel)],
+          actions: [ExpressiveDialogAction(Text(cancel))],
         ),
       )
     : showExpressiveBottomSheet<T>(

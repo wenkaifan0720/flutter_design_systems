@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:clay_ui/clay_ui.dart';
 
 class FindCommand extends StatefulWidget {
@@ -15,7 +14,7 @@ class _FindCommandState extends State<FindCommand> {
     mainAxisSize: MainAxisSize.min,
     children: [
       ClayButton(
-        'Commands',
+        child: Text('Commands'),
         onPressed: () => showClayCommandPalette(
           context,
           commands: [

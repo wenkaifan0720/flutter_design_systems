@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
 
 class ChoosePeriod extends StatefulWidget {
@@ -21,7 +20,7 @@ class _ChoosePeriodState extends State<ChoosePeriod> {
             RetroDesktopButtonSegment('Week', 'Week'),
             RetroDesktopButtonSegment('Month', 'Month'),
           ],
-          label: 'Reporting period',
+          label: Text('Reporting period'),
           value: period,
           onChanged: (next) => setState(() => period = next),
         ),

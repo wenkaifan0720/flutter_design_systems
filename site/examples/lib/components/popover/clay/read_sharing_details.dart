@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:clay_ui/clay_ui.dart';
 
 class ReadSharingDetails extends StatelessWidget {
@@ -8,7 +7,7 @@ class ReadSharingDetails extends StatelessWidget {
   Widget build(BuildContext context) => ClayPopover(
     semanticLabel: 'Sharing details',
     builder: (_, toggle, open) =>
-        ClayButton('Sharing details', onPressed: toggle),
+        ClayButton(onPressed: toggle, child: Text('Sharing details')),
     content: (_, close) =>
         const Text('Only invited people can read this file.'),
   );

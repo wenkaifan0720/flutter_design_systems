@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:studio_ui/studio_ui.dart';
 
 class ArchiveNote extends StatefulWidget {
@@ -15,7 +14,7 @@ class _ArchiveNoteState extends State<ArchiveNote> {
     constraints: const BoxConstraints(maxWidth: 440),
     child: archived
         ? StudioButton(
-            'Restore note',
+            Text('Restore note'),
             onPressed: () => setState(() {
               archived = false;
               read = false;
@@ -24,13 +23,13 @@ class _ArchiveNoteState extends State<ArchiveNote> {
         : StudioSwipeRow(
             endActions: [
               StudioSwipeAction(
-                label: 'Archive',
+                label: Text('Archive'),
                 onPressed: () => setState(() => archived = true),
               ),
             ],
             child: StudioListTile(
-              title: 'Route note',
-              subtitle: read ? 'Read' : 'Unread',
+              title: Text('Route note'),
+              subtitle: Text(read ? 'Read' : 'Unread'),
               onTap: () => setState(() => read = !read),
             ),
           ),

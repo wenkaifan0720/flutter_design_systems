@@ -1,5 +1,5 @@
+import 'package:stint_lacquer/design/theme.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lacquer_ui/lacquer_ui.dart';
 import 'package:stint_core/stint_core.dart';
@@ -301,7 +301,7 @@ void main() {
           .widgetList<LacquerListTile>(
             find.descendant(of: rows, matching: find.byType(LacquerListTile)),
           )
-          .map((row) => row.title)
+          .map((row) => (row.title as Text).data!)
           .toList();
       expect(titles, ['Label the display shelves', 'Proof the studio map']);
       await press(tester, key('Select tasks'));
@@ -524,7 +524,7 @@ void main() {
     tester,
   ) async {
     window(tester, 390);
-    for (final accent in LacquerThemeData.presets) {
+    for (final accent in sitePalettes.map((p) => p.id)) {
       for (final appearance in [Appearance.day, Appearance.night]) {
         await launch(
           tester,

@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:gloss_ui/gloss_ui.dart';
 
 class ConfirmSave extends StatefulWidget {
@@ -15,9 +14,9 @@ class _ConfirmSaveState extends State<ConfirmSave> {
     child: Center(
       child: Builder(
         builder: (context) => GlossButton(
-          'Save draft',
+          child: Text('Save draft'),
           onPressed: () =>
-              showGlossToast(context, 'Revision ${++revision} saved'),
+              showGlossToast(context, Text('Revision ${++revision} saved')),
         ),
       ),
     ),

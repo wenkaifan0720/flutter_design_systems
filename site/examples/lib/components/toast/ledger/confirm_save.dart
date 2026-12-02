@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:ledger_ui/ledger_ui.dart';
 
 class ConfirmSave extends StatefulWidget {
@@ -15,7 +14,7 @@ class _ConfirmSaveState extends State<ConfirmSave> {
     child: Center(
       child: Builder(
         builder: (context) => LedgerButton(
-          'Save draft',
+          Text('Save draft'),
           onPressed: () =>
               LedgerToast.show(context, 'Revision ${++revision} saved'),
         ),

@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
 
 class TrackParcel extends StatefulWidget {
@@ -19,15 +18,18 @@ class _TrackParcelState extends State<TrackParcel> {
         children: [
           Fluent2Timeline(
             entries: [
-              const Fluent2TimelineEntry(title: 'Packed', time: '10 am'),
+              const Fluent2TimelineEntry(title: 'Packed', time: Text('10 am')),
               if (delivered)
-                const Fluent2TimelineEntry(title: 'Delivered', time: '2 pm'),
+                const Fluent2TimelineEntry(
+                  title: 'Delivered',
+                  time: Text('2 pm'),
+                ),
             ],
           ),
           const SizedBox(height: 12),
           Fluent2Button(
-            delivered ? 'Reset' : 'Record delivery',
             onPressed: () => setState(() => delivered = !delivered),
+            child: Text(delivered ? 'Reset' : 'Record delivery'),
           ),
         ],
       ),

@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:comic_ui/comic_ui.dart';
 
 class AddADay extends StatefulWidget {
@@ -16,7 +15,7 @@ class _AddADayState extends State<AddADay> {
     mainAxisSize: MainAxisSize.min,
     children: [
       ComicIconButton(
-        ComicGlyphs.plus,
+        Icon(ComicGlyphs.plus),
         semanticLabel: 'Add a day',
         onPressed: () => setState(() => days++),
       ),

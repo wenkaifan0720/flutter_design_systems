@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:terminal_ui/terminal_ui.dart';
 
 class RetryFileList extends StatefulWidget {
@@ -16,10 +15,10 @@ class _RetryFileListState extends State<RetryFileList> {
     child: failed
         ? TermStatusView(
             status: TermStatus.error,
-            title: 'Files unavailable',
-            message: 'The connection was interrupted.',
+            title: Text('Files unavailable'),
+            message: Text('The connection was interrupted.'),
             action: TermButton(
-              label: 'Retry',
+              label: Text('Retry'),
               onPressed: () => setState(() => failed = false),
             ),
           )
@@ -29,7 +28,7 @@ class _RetryFileListState extends State<RetryFileList> {
               const Text('Planning notes'),
               const SizedBox(height: 12),
               TermButton(
-                label: 'Reset example',
+                label: Text('Reset example'),
                 onPressed: () => setState(() => failed = true),
               ),
             ],

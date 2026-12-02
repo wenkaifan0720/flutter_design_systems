@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 
 class ChooseLayout extends StatefulWidget {
@@ -18,8 +17,8 @@ class _ChooseLayoutState extends State<ChooseLayout> {
       MinimalToggleGroup<String>(
         semanticLabel: 'Layout',
         items: const [
-          MinimalToggleItem('List', label: 'List'),
-          MinimalToggleItem('Grid', label: 'Grid'),
+          MinimalToggleItem('List', label: Text('List')),
+          MinimalToggleItem('Grid', label: Text('Grid')),
         ],
         selected: layout,
         onSelectionChanged: (next) => setState(() => layout = next),

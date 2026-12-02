@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
 
 class DraftDetails extends StatelessWidget {
@@ -6,13 +5,15 @@ class DraftDetails extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => RetroDesktopButton(
-    'View draft details',
+    Text('View draft details'),
     onPressed: () => showRetroDesktopDialog(
       context,
       builder: (_) => const RetroDesktopDialog(
-        title: 'Draft details',
-        message: 'Only visible to you until you publish',
-        actions: [RetroDesktopDialogAction('Done', isDefaultAction: true)],
+        title: Text('Draft details'),
+        message: Text('Only visible to you until you publish'),
+        actions: [
+          RetroDesktopDialogAction(Text('Done'), isDefaultAction: true),
+        ],
       ),
     ),
   );

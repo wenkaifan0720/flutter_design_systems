@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:appliance_ui/appliance_ui.dart';
 
 class LabelDraft extends StatefulWidget {
@@ -17,12 +16,12 @@ class _LabelDraftState extends State<LabelDraft> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         ApplianceTag(
-          published ? 'Published' : 'Draft',
+          Text(published ? 'Published' : 'Draft'),
           tone: published ? ApplianceTagTone.ready : ApplianceTagTone.neutral,
         ),
         const SizedBox(height: 12),
         ApplianceButton(
-          published ? 'Return to draft' : 'Publish',
+          child: Text(published ? 'Return to draft' : 'Publish'),
           onPressed: () => setState(() => published = !published),
         ),
       ],

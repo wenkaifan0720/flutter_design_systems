@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:brutal_ui/brutal_ui.dart';
 
 class InspectBooking extends StatefulWidget {
@@ -19,13 +18,16 @@ class _InspectBookingState extends State<InspectBooking> {
         children: [
           BrutalDescriptionList(
             entries: [
-              BrutalDescription('Room', second ? 'Loft' : 'Hall'),
-              BrutalDescription('Day', second ? 'Friday' : 'Monday'),
+              BrutalDescription(Text('Room'), Text(second ? 'Loft' : 'Hall')),
+              BrutalDescription(
+                Text('Day'),
+                Text(second ? 'Friday' : 'Monday'),
+              ),
             ],
           ),
           const SizedBox(height: 12),
           BrutalButton(
-            second ? 'First booking' : 'Second booking',
+            child: Text(second ? 'First booking' : 'Second booking'),
             onPressed: () => setState(() => second = !second),
           ),
         ],

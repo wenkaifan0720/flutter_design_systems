@@ -5,7 +5,6 @@
     "subtitle": "A supporting line under the title.",
     "leading": "A glyph at the start, 20 px.",
     "trailing": "A control at the end (a switch, a checkbox).",
-    "trailingText": "A value at the end, muted.",
     "onTap": "Runs when the reader activates the component. Leave it unset for a read-only item.",
     "selected": "Whether the row is latched down as the current choice.",
     "showChevron": "Controls the directional indicator at the end of the row.",

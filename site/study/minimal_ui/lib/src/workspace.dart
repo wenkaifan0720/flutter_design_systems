@@ -20,7 +20,7 @@ class _WorkspaceState extends State<_Workspace> {
   (DateTime, int)? bar;
   void readBar(DateTime week, int day) => setState(() => bar = (week, day));
   String get modifier =>
-      Theme.of(context).platform == TargetPlatform.macOS ? '⌘' : 'Ctrl+';
+      defaultTargetPlatform == TargetPlatform.macOS ? '⌘' : 'Ctrl+';
 
   @override
   void dispose() {
@@ -36,8 +36,8 @@ class _WorkspaceState extends State<_Workspace> {
       final choice = await showMinimalDialog<bool>(
         context,
         builder: (ctx) => MinimalDialog(
-          title: w.dirty,
-          message: w.leaveMessage,
+          title: Text(w.dirty),
+          message: Text(w.leaveMessage),
           actions: [
             RawDialogAction(
               label: w.cancel,
@@ -93,17 +93,17 @@ class _WorkspaceState extends State<_Workspace> {
       context,
       title: w.commands,
       hintText: w.findCommand,
-      emptyTitle: w.noCommands,
+      emptyTitle: Text(w.noCommands),
       actions: [
         for (final p in Place.values)
           MinimalCommandItem(
             w.place(p),
-            icon: _icons[p.index],
+            icon: Icon(_icons[p.index]),
             onSelected: () => go(p),
           ),
         MinimalCommandItem(
           w.addEntry,
-          icon: LucideIcons.timer,
+          icon: Icon(LucideIcons.timer),
           onSelected: addTime,
         ),
         if (c.draft != null)
@@ -118,7 +118,7 @@ class _WorkspaceState extends State<_Workspace> {
 
   MinimalIconButton icon(IconData glyph, String label, VoidCallback? action) =>
       MinimalIconButton(
-        glyph,
+        Icon(glyph),
         semanticLabel: label,
         onPressed: action,
         variant: MinimalIconButtonVariant.ghost,
@@ -138,7 +138,7 @@ class _WorkspaceState extends State<_Workspace> {
     builder: (context) => Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        const MinimalIconTile(LucideIcons.timer, size: 30),
+        const MinimalIconTile(Icon(LucideIcons.timer), size: 30),
         const SizedBox(width: 10),
         Flexible(child: Text('Stint', style: context.minimalTheme.h2)),
       ],
@@ -153,9 +153,9 @@ class _WorkspaceState extends State<_Workspace> {
       if (!c.signedIn) {
         return MinimalScaffold(
           body: MinimalEmptyState(
-            icon: LucideIcons.logOutDir,
-            title: w.signedOut,
-            actionLabel: w.returnToStudio,
+            icon: Icon(LucideIcons.logOutDir),
+            title: Text(w.signedOut),
+            actionLabel: Text(w.returnToStudio),
             onAction: () => c.signIn(true),
           ),
         );
@@ -168,7 +168,7 @@ class _WorkspaceState extends State<_Workspace> {
             for (final p in Place.values)
               RawNavigationDestination(
                 label: w.place(p),
-                icon: _icons[p.index],
+                icon: Icon(_icons[p.index]),
               ),
           ],
           selectedIndex: c.place.index,
@@ -178,7 +178,10 @@ class _WorkspaceState extends State<_Workspace> {
             final focused = details.states.contains(WidgetState.focused);
             final side = details.mode == RawNavigationMode.sidebar;
             final ink = selected ? t.foreground : t.mutedForeground;
-            final glyph = Icon(item.icon, size: 18, color: ink);
+            final glyph = IconTheme(
+              data: IconThemeData(size: 18, color: ink),
+              child: item.icon,
+            );
             final style = (side ? t.body : t.caption).copyWith(
               color: ink,
               fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
@@ -286,7 +289,9 @@ class _WorkspaceState extends State<_Workspace> {
                             ),
                             child: side
                                 ? brand
-                                : const MinimalIconTile(LucideIcons.timer),
+                                : const MinimalIconTile(
+                                    Icon(LucideIcons.timer),
+                                  ),
                           ),
                           if (side)
                             Padding(
@@ -337,8 +342,8 @@ class _WorkspaceState extends State<_Workspace> {
       child: const MinimalSkeleton.text(lines: 6),
     ),
     DataState.error => MinimalErrorState(
-      title: w.loadError,
-      message: w.retryHelp,
+      title: Text(w.loadError),
+      message: Text(w.retryHelp),
       onRetry: c.refresh,
     ),
   };

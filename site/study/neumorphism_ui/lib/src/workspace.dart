@@ -20,7 +20,7 @@ class _WorkspaceState extends State<_Workspace> {
   String? queued;
   void queue(String id) => setState(() => queued = id);
   String get modifier =>
-      Theme.of(context).platform == TargetPlatform.macOS ? '⌘' : 'Ctrl+';
+      defaultTargetPlatform == TargetPlatform.macOS ? '⌘' : 'Ctrl+';
 
   @override
   void dispose() {
@@ -36,21 +36,21 @@ class _WorkspaceState extends State<_Workspace> {
       final save = await showNeumorphicDialog<bool>(
         context,
         builder: (sheet) => NeumorphicDialog(
-          title: w.dirty,
-          message: w.leaveMessage,
+          title: Text(w.dirty),
+          message: Text(w.leaveMessage),
           actions: [
             NeumorphicButton.text(
-              w.cancel,
+              child: Text(w.cancel),
               onPressed: () => Navigator.pop(sheet),
             ),
             // Discard throws the edits away: the warning mark.
             NeumorphicButton(
-              w.discard,
               isDestructiveAction: true,
               onPressed: () => Navigator.pop(sheet, false),
+              child: Text(w.discard),
             ),
             NeumorphicButton.filled(
-              w.save,
+              child: Text(w.save),
               onPressed: () => Navigator.pop(sheet, true),
             ),
           ],
@@ -78,7 +78,7 @@ class _WorkspaceState extends State<_Workspace> {
   void save() {
     if (c.signedIn && c.draft?.dirty == true && c.saveTask()) {
       releaseSaveFocus();
-      showNeumorphicToast(notices.forDetail(context), message: w.saved);
+      showNeumorphicSnackBar(notices.forDetail(context), message: w.saved);
     }
   }
 
@@ -112,7 +112,7 @@ class _WorkspaceState extends State<_Workspace> {
     return NeumorphicTooltip(
       message: phone ? w.commands : '${modifier}K',
       child: NeumorphicIconButton(
-        phone ? LucideIcons.search : LucideIcons.command,
+        Icon(phone ? LucideIcons.search : LucideIcons.command),
         semanticLabel: w.commands,
         onPressed: palette,
       ),
@@ -122,9 +122,9 @@ class _WorkspaceState extends State<_Workspace> {
   Widget data(Widget Function() ready) => switch (c.state) {
     DataState.ready => ready(),
     DataState.error => NeumorphicErrorState(
-      title: w.loadError,
-      message: w.retryHelp,
-      retryLabel: RawWidgetsLocalizations.of(context).retryButtonLabel,
+      title: Text(w.loadError),
+      message: Text(w.retryHelp),
+      retryLabel: Text(RawWidgetsLocalizations.of(context).retryButtonLabel),
       onRetry: c.refresh,
     ),
     DataState.loading => Semantics(
@@ -147,10 +147,10 @@ class _WorkspaceState extends State<_Workspace> {
       if (!c.signedIn) {
         return NeumorphicScaffold(
           body: NeumorphicCard(
-            title: w.signedOut,
+            title: Text(w.signedOut),
             children: [
               NeumorphicButton.filled(
-                w.returnToStudio,
+                child: Text(w.returnToStudio),
                 onPressed: () => c.signIn(true),
               ),
             ],
@@ -171,7 +171,7 @@ class _WorkspaceState extends State<_Workspace> {
             for (final p in Place.values)
               RawNavigationDestination(
                 label: w.place(p),
-                icon: _destinations[p.index],
+                icon: Icon(_destinations[p.index]),
               ),
           ],
           selectedIndex: c.place.index,
@@ -184,7 +184,10 @@ class _WorkspaceState extends State<_Workspace> {
             final ink = selected
                 ? plaster.colors.accentInk
                 : plaster.colors.ink;
-            final icon = Icon(d.icon, size: 20, color: ink);
+            final icon = IconTheme(
+              data: IconThemeData(size: 20, color: ink),
+              child: d.icon,
+            );
             final name = Text(
               d.label,
               style: (side ? plaster.textTheme.body : plaster.textTheme.micro)
@@ -281,7 +284,7 @@ class _WorkspaceState extends State<_Workspace> {
                             bottom: 18,
                           ),
                           child: NeumorphicBrandRow(
-                            'Stint',
+                            name: Text('Stint'),
                             mark: Icon(LucideIcons.layers),
                           ),
                         )

@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:terminal_ui/terminal_ui.dart';
 
 class DraftDetails extends StatelessWidget {
@@ -6,15 +5,15 @@ class DraftDetails extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => TermButton.filled(
-    label: 'View draft details',
+    label: Text('View draft details'),
     onPressed: () => showTermDialog(
       context: context,
       builder: (context) => TermDialog(
-        title: 'Draft details',
+        title: Text('Draft details'),
         content: const Text('Only visible to you until you publish'),
         actions: [
           TermButton.filled(
-            label: 'Done',
+            label: Text('Done'),
             onPressed: () => Navigator.pop(context),
           ),
         ],

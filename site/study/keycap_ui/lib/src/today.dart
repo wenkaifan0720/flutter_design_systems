@@ -12,7 +12,7 @@ extension _Today on _WorkspaceState {
       MediaQuery.textScalerOf(context).scale(1) >= 1.5 ? '\n' : _sep;
 
   Widget today() => KeycapScreen(
-    topBar: KeycapAppBar(title: w.today, actions: [command]),
+    topBar: KeycapAppBar(title: Text(w.today), actions: [command]),
     maxWidth: _measure,
     body: dataBody(
       () => LayoutBuilder(
@@ -33,20 +33,22 @@ extension _Today on _WorkspaceState {
             key: const ValueKey('today-plan'),
             header: w.todaysPlan,
             rows: [
-              if (tasks.isEmpty) KeycapListTile(title: w.noTasksToday),
+              if (tasks.isEmpty) KeycapListTile(title: Text(w.noTasksToday)),
               for (final task in tasks) _planRow(task),
               KeycapListTile(
                 leading: const _Lead(
                   key: ValueKey('today-plan-lead-all'),
                   child: Icon(LucideIcons.listChecks),
                 ),
-                title: w.viewTasks,
-                subtitle: tasks.isEmpty
-                    ? null
-                    : w.progress(
-                        tasks.where((t) => t.done).length,
-                        tasks.length,
-                      ),
+                title: Text(w.viewTasks),
+                subtitle: stintText(
+                  tasks.isEmpty
+                      ? null
+                      : w.progress(
+                          tasks.where((t) => t.done).length,
+                          tasks.length,
+                        ),
+                ),
                 onTap: () => go(Place.tasks),
               ),
             ],
@@ -56,11 +58,11 @@ extension _Today on _WorkspaceState {
             key: const ValueKey('today-blocks'),
             header: w.timeBlocks,
             rows: [
-              if (entries.isEmpty) KeycapListTile(title: w.noBlocks),
+              if (entries.isEmpty) KeycapListTile(title: Text(w.noBlocks)),
               for (final (i, entry) in entries.indexed) _block(entry, i),
               KeycapListTile(
                 leading: const _Lead(child: Icon(LucideIcons.clock3)),
-                title: w.seeTime,
+                title: Text(w.seeTime),
                 onTap: () => go(Place.time),
               ),
             ],
@@ -70,16 +72,17 @@ extension _Today on _WorkspaceState {
             key: const ValueKey('today-later'),
             header: w.laterThisWeek,
             rows: [
-              if (upcoming.isEmpty) KeycapListTile(title: w.allClear),
+              if (upcoming.isEmpty) KeycapListTile(title: Text(w.allClear)),
               for (final t in upcoming)
                 KeycapListTile(
                   leading: _Lead(
                     key: ValueKey('today-later-lead-${t.id}'),
                     child: const Icon(LucideIcons.calendarDays),
                   ),
-                  title: w.text(t.title),
-                  subtitle:
-                      '${w.weekday(t.due)}$_metaSep${c.projectName(t.project)}',
+                  title: Text(w.text(t.title)),
+                  subtitle: Text(
+                    '${w.weekday(t.due)}$_metaSep${c.projectName(t.project)}',
+                  ),
                   maxSubtitleLines: 2,
                   onTap: () => open(t),
                 ),
@@ -95,15 +98,15 @@ extension _Today on _WorkspaceState {
                     child: KeycapAvatar(
                       key: ValueKey('today-team-lead-${p.id}'),
                       name: w.text(p.name),
-                      slotId: p.id,
+
                       size: 36,
                     ),
                   ),
-                  title: w.text(p.name),
-                  subtitle: switch (c.currentTask(p.id)) {
+                  title: Text(w.text(p.name)),
+                  subtitle: Text(switch (c.currentTask(p.id)) {
                     final task? => w.text(task.title),
                     null => w.notTracking,
-                  },
+                  }),
                 ),
             ],
           );
@@ -115,7 +118,7 @@ extension _Today on _WorkspaceState {
               header: w.recentActivity,
               rows: [
                 if (c.data.activity.isEmpty)
-                  KeycapListTile(title: w.noActivity),
+                  KeycapListTile(title: Text(w.noActivity)),
                 for (final (i, event) in c.data.activity.indexed)
                   KeycapListTile(
                     leading: _Lead(
@@ -127,9 +130,12 @@ extension _Today on _WorkspaceState {
                         ActivityKind.logged => LucideIcons.clock3,
                       }),
                     ),
-                    title: w.eventAction(event, c.personName(event.person)),
-                    subtitle:
-                        '${w.text(event.subject)}$timeSeparator${w.timeAgo(event.at, time.data!).replaceAll(' ', ' ')}',
+                    title: Text(
+                      w.eventAction(event, c.personName(event.person)),
+                    ),
+                    subtitle: Text(
+                      '${w.text(event.subject)}$timeSeparator${w.timeAgo(event.at, time.data!).replaceAll(' ', ' ')}',
+                    ),
                     maxSubtitleLines: 3,
                   ),
               ],
@@ -212,8 +218,8 @@ extension _Today on _WorkspaceState {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         row(
-          KeycapSectionHeader(first.header),
-          KeycapSectionHeader(second.header),
+          KeycapSectionHeader(Text(first.header)),
+          KeycapSectionHeader(Text(second.header)),
         ),
         row(
           FocusTraversalGroup(child: first.well()),
@@ -236,7 +242,7 @@ extension _Today on _WorkspaceState {
       final id = await showKeycapDialog<String>(
         context: context,
         builder: (dialog) => KeycapDialog(
-          title: title,
+          title: Text(title),
           actions: [
             KeycapButton.text(
               onPressed: () => Navigator.pop(dialog),
@@ -248,7 +254,7 @@ extension _Today on _WorkspaceState {
             child: KeycapCommandPalette(
               autofocus: true,
               hintText: w.search,
-              emptyLabel: w.noMatches,
+              empty: Text(w.noMatches),
               maxHeight: 52 * scale.clamp(1, 1.6) * (scale > 1.4 ? 3 : 5),
               commands: [
                 for (final item in choices)
@@ -427,16 +433,16 @@ extension _Today on _WorkspaceState {
         final open = KeycapLegendKey(
           key: const ValueKey('today-stat-tasks'),
           icon: const Icon(LucideIcons.listChecks),
-          legend: w.openTasks,
-          subLegend: count,
+          legend: Text(w.openTasks),
+          subLegend: Text(count),
           semanticLabel: '${w.openTasks}, $count',
           onPressed: () => go(Place.tasks),
         );
         final logged = KeycapLegendKey(
           key: const ValueKey('today-stat-hours'),
           icon: const Icon(LucideIcons.clock3),
-          legend: w.hoursThisWeek,
-          subLegend: hours,
+          legend: Text(w.hoursThisWeek),
+          subLegend: Text(hours),
           semanticLabel: '${w.hoursThisWeek}, $hours',
           onPressed: () => go(Place.time),
         );
@@ -485,8 +491,8 @@ extension _Today on _WorkspaceState {
       child: Semantics(
         checked: task.done,
         child: KeycapListTile(
-          title: title,
-          subtitle: project,
+          title: Text(title),
+          subtitle: Text(project),
           semanticLabel: tracking
               ? '$title, $project, ${w.runningTimer}'
               : '$title, $project',
@@ -535,8 +541,10 @@ extension _Today on _WorkspaceState {
       key: ValueKey('today-blocks-lead-$index'),
       child: _ProjectCap(project: entry.project),
     ),
-    title: w.text(entry.note),
-    subtitle: '${w.timeRange(entry)}$_metaSep${c.projectName(entry.project)}',
+    title: Text(w.text(entry.note)),
+    subtitle: Text(
+      '${w.timeRange(entry)}$_metaSep${c.projectName(entry.project)}',
+    ),
     maxSubtitleLines: 2,
   );
 }
@@ -674,7 +682,7 @@ class _Section extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) =>
-      KeycapListGroup(header: header, children: rows);
+      KeycapListGroup(header: Text(header), children: rows);
 }
 
 /// The week's hours in a well cut into the case: each day a slot, its hours

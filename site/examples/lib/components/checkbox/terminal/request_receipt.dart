@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:terminal_ui/terminal_ui.dart';
 
 class RequestReceipt extends StatefulWidget {
@@ -18,7 +17,7 @@ class _RequestReceiptState extends State<RequestReceipt> {
       mainAxisSize: MainAxisSize.min,
       children: [
         TermCheckbox(
-          label: 'Email receipt',
+          label: Text('Email receipt'),
           value: receipt,
           onChanged: (next) => setState(() => receipt = next ?? false),
         ),

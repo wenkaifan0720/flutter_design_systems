@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:lacquer_ui/lacquer_ui.dart';
 
 class FileActions extends StatefulWidget {
@@ -14,17 +13,20 @@ class _FileActionsState extends State<FileActions> {
   Widget build(BuildContext context) => Column(
     mainAxisSize: MainAxisSize.min,
     children: [
-      LacquerButton(onPressed: () async {
+      LacquerButton(
+        onPressed: () async {
           final choice = await showLacquerActionSheet<bool>(
             context: context,
-            title: 'File actions',
+            title: Text('File actions'),
             actions: const [
-              LacquerSheetAction(label: 'Pin', value: true),
-              LacquerSheetAction(label: 'Unpin', value: false),
+              LacquerSheetAction(label: Text('Pin'), value: true),
+              LacquerSheetAction(label: Text('Unpin'), value: false),
             ],
           );
           if (mounted && choice != null) setState(() => pinned = choice);
-        }, child: const Text('File actions'),),
+        },
+        child: const Text('File actions'),
+      ),
       const SizedBox(height: 12),
       Text(pinned ? 'Pinned' : 'Unpinned'),
     ],

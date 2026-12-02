@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:keycap_ui/keycap_ui.dart';
 
 class UpdateBoard extends StatefulWidget {
@@ -34,7 +33,7 @@ class _UpdateBoardState extends State<UpdateBoard> {
             onRefresh: refresh,
             child: ListView(
               physics: const AlwaysScrollableScrollPhysics(),
-              children: [KeycapListTile(title: 'Issue $issue')],
+              children: [KeycapListTile(title: Text('Issue $issue'))],
             ),
           ),
         ),

@@ -55,7 +55,7 @@ const {values: args} = parseArgs({
   },
 });
 
-// Every Stint edition: one per look in site/looks.json, Flutter's own Material and Cupertino included.
+// Every Stint edition listed in site/looks.json.
 const looks = Object.keys(JSON.parse(fs.readFileSync(new URL('../looks.json', import.meta.url))));
 const editions = args.editions ? args.editions.split(',') : looks;
 const screens = args.screens.split(',');
@@ -546,8 +546,9 @@ async function checkPage(browser) {
 
       // A choice is kept across a reload, as every other setting is.
       const pick = own.options[2];
+      await page.locator('#palette-menu summary').click();
       await page.click('[data-set="accent"] button[data-value="' + pick.id + '"]');
-      await page.waitForFunction(id => new URL(location.href).searchParams.get('accent') === id, pick.id);
+      await page.waitForFunction(id => new URL(location.href).searchParams.get('palette') === id, pick.id);
       await page.reload({waitUntil: 'domcontentloaded'});
       await listed(page);
       const kept = await menu(page);
@@ -555,10 +556,24 @@ async function checkPage(browser) {
         kept.options.find(o => o.pressed)?.id === pick.id ? null : 'chose ' + pick.id + ', reloaded to ' +
           (kept.options.find(o => o.pressed)?.id ?? 'none'));
 
+      await page.locator('#style-menu summary').click();
+      const style = page.locator('[data-set="preset"] button').nth(1);
+      const preset = await style.getAttribute('data-value');
+      await style.click();
+      await page.waitForFunction(id => document.querySelector('[data-set="preset"] [aria-pressed="true"]')?.dataset.value === id, preset);
+      await page.reload({waitUntil: 'domcontentloaded'});
+      await listed(page);
+      const saved = new URL(page.url()).searchParams;
+      const activeStyle = await page.locator('[data-set="preset"] [aria-pressed="true"]').getAttribute('data-value');
+      record(width, 'Style and palette kept together across a reload',
+        saved.get('preset') === preset && activeStyle === preset && saved.get('palette') === pick.id &&
+        saved.has('brightness') && (await menu(page)).options.find(o => o.pressed)?.id === pick.id
+          ? null : 'the reloaded address and active controls disagree');
+
       // Another look opens in its own palettes: the old list goes at once, the new one comes with it.
       await page.selectOption('#look', second);
       const between = await menu(page);
-      const dropped = !new URL(page.url()).searchParams.has('accent');
+      const dropped = !new URL(page.url()).searchParams.has('palette');
       record(width, 'Accent emptied while another look loads',
         between.hidden && between.options.length === 0 && dropped ? null
           : 'still lists ' + between.options.map(o => o.id).join(', ') + (dropped ? '' : ', and the address keeps accent'));

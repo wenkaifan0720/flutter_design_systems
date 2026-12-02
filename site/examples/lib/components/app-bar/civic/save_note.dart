@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:civic_ui/civic_ui.dart';
 
 class SaveNote extends StatefulWidget {
@@ -15,7 +14,7 @@ class _SaveNoteState extends State<SaveNote> {
     mainAxisSize: MainAxisSize.min,
     children: [
       CivicTopBar(
-        title: 'Notes',
+        title: Text('Notes'),
         actions: [
           CivicButton(
             expand: false,

@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:brutal_ui/brutal_ui.dart';
 
 class VisitParent extends StatefulWidget {
@@ -19,12 +18,12 @@ class _VisitParentState extends State<VisitParent> {
         BrutalBreadcrumb(
           crumbs: [
             BrutalCrumb(
-              'Files',
+              Text('Files'),
               onPressed: inDrafts
                   ? () => setState(() => inDrafts = false)
                   : null,
             ),
-            if (inDrafts) const BrutalCrumb('Drafts'),
+            if (inDrafts) const BrutalCrumb(Text('Drafts')),
           ],
         ),
         const SizedBox(height: 12),
@@ -32,7 +31,7 @@ class _VisitParentState extends State<VisitParent> {
           const Text('Drafts folder')
         else
           BrutalButton(
-            'Open Drafts',
+            child: Text('Open Drafts'),
             onPressed: () => setState(() => inDrafts = true),
           ),
       ],

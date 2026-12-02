@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:comic_ui/comic_ui.dart';
 
 class SaveNote extends StatefulWidget {
@@ -15,9 +14,12 @@ class _SaveNoteState extends State<SaveNote> {
     mainAxisSize: MainAxisSize.min,
     children: [
       ComicAppBar(
-        title: 'Notes',
+        title: Text('Notes'),
         actions: [
-          ComicButton('Save', onPressed: () => setState(() => saved = true)),
+          ComicButton(
+            child: Text('Save'),
+            onPressed: () => setState(() => saved = true),
+          ),
         ],
       ),
       const SizedBox(height: 12),

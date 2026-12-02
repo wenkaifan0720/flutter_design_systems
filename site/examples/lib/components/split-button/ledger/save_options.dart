@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:ledger_ui/ledger_ui.dart';
 
 class SaveOptions extends StatefulWidget {
@@ -16,7 +15,7 @@ class _SaveOptionsState extends State<SaveOptions> {
     mainAxisSize: MainAxisSize.min,
     children: [
       LedgerSplitButton(
-        'Save',
+        Text('Save'),
         onPressed: () => setState(() => result = 'Draft saved'),
         menuLabel: 'Save options',
         actions: [

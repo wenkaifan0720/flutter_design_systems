@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:civic_ui/civic_ui.dart';
 
 class StartList extends StatefulWidget {
@@ -27,7 +26,7 @@ class _StartListState extends State<StartList> {
               ],
             )
           : CivicEmptyState(
-              title: 'No books yet',
+              title: Text('No books yet'),
               actions: [
                 CivicButton(
                   onPressed: () => setState(() => added = true),

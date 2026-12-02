@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 
 class PreviewOwner extends StatefulWidget {
@@ -17,7 +16,7 @@ class _PreviewOwnerState extends State<PreviewOwner> {
       MinimalHoverCard(
         card: const Text('Design lead in Toronto.'),
         child: MinimalLink(
-          'Mara Chen',
+          Text('Mara Chen'),
           onPressed: () => setState(() => showProfile = !showProfile),
         ),
       ),

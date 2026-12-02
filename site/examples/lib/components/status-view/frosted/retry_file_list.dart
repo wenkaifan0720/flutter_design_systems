@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:frosted_ui/frosted_ui.dart';
 
 class RetryFileList extends StatefulWidget {
@@ -15,8 +14,8 @@ class _RetryFileListState extends State<RetryFileList> {
     constraints: const BoxConstraints(maxWidth: 380),
     child: failed
         ? FrostedStatusView.error(
-            title: 'Files unavailable',
-            message: 'The connection was interrupted.',
+            title: Text('Files unavailable'),
+            message: Text('The connection was interrupted.'),
             onRetry: () => setState(() => failed = false),
           )
         : Column(
@@ -25,8 +24,8 @@ class _RetryFileListState extends State<RetryFileList> {
               const Text('Planning notes'),
               const SizedBox(height: 12),
               FrostedButton(
-                'Reset example',
                 onPressed: () => setState(() => failed = true),
+                child: Text('Reset example'),
               ),
             ],
           ),

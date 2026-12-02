@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
 
 class FilterSaved extends StatefulWidget {
@@ -15,7 +14,7 @@ class _FilterSavedState extends State<FilterSaved> {
     mainAxisSize: MainAxisSize.min,
     children: [
       NeumorphicChip(
-        'Saved',
+        label: Text('Saved'),
         selected: savedOnly,
         onPressed: () => setState(() => savedOnly = !savedOnly),
       ),

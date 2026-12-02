@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:appliance_ui/appliance_ui.dart';
 
 class ChoosePaper extends StatefulWidget {
@@ -21,9 +20,9 @@ class _ChoosePaperState extends State<ChoosePaper> {
           labelText: 'Paper size',
           value: paper,
           items: const [
-            ApplianceSelectItem(value: 'A4', label: 'A4'),
-            ApplianceSelectItem(value: 'A5', label: 'A5'),
-            ApplianceSelectItem(value: 'Letter', label: 'Letter'),
+            ApplianceSelectItem(value: 'A4', label: Text('A4')),
+            ApplianceSelectItem(value: 'A5', label: Text('A5')),
+            ApplianceSelectItem(value: 'Letter', label: Text('Letter')),
           ],
           onChanged: (value) => setState(() => paper = value),
         ),

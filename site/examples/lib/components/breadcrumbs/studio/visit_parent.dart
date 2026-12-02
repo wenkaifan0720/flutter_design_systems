@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:studio_ui/studio_ui.dart';
 
 class VisitParent extends StatefulWidget {
@@ -19,12 +18,12 @@ class _VisitParentState extends State<VisitParent> {
         StudioBreadcrumb(
           crumbs: [
             StudioCrumb(
-              'Files',
+              Text('Files'),
               onPressed: inDrafts
                   ? () => setState(() => inDrafts = false)
                   : null,
             ),
-            if (inDrafts) const StudioCrumb('Drafts'),
+            if (inDrafts) const StudioCrumb(Text('Drafts')),
           ],
         ),
         const SizedBox(height: 12),
@@ -32,7 +31,7 @@ class _VisitParentState extends State<VisitParent> {
           const Text('Drafts folder')
         else
           StudioButton(
-            'Open Drafts',
+            Text('Open Drafts'),
             onPressed: () => setState(() => inDrafts = true),
           ),
       ],

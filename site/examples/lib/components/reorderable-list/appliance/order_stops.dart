@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:appliance_ui/appliance_ui.dart';
 
 class OrderStops extends StatefulWidget {
@@ -33,7 +32,10 @@ class _OrderStopsState extends State<OrderStops> {
           ),
         ),
         const SizedBox(height: 12),
-        ApplianceButton('Move first down', onPressed: () => move(0, 1)),
+        ApplianceButton(
+          child: Text('Move first down'),
+          onPressed: () => move(0, 1),
+        ),
       ],
     ),
   );

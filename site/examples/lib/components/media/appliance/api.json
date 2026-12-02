@@ -1,7 +1,7 @@
 {
   "widget": "ApplianceMedia",
   "parameters": {
-    "slotId": "The picture's media slot.",
+    "image": "Supplies the image provider for the picture.",
     "semanticLabel": "What it shows, for a screen reader.",
     "aspectRatio": "Its width over its height.",
     "placeholder": "What stands in until it comes.",

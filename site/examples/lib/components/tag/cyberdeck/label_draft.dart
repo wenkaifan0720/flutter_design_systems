@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:cyberdeck_ui/cyberdeck_ui.dart';
 
 class LabelDraft extends StatefulWidget {
@@ -17,7 +16,7 @@ class _LabelDraftState extends State<LabelDraft> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         CyberdeckTag(
-          label: published ? 'Published' : 'Draft',
+          label: Text(published ? 'Published' : 'Draft'),
           tone: published ? CyberdeckTagTone.success : CyberdeckTagTone.neutral,
         ),
         const SizedBox(height: 12),

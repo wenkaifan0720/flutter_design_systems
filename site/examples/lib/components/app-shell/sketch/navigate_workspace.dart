@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:material_ui/material_ui.dart' show Icons;
 import 'package:sketch_ui/sketch_ui.dart';
 
@@ -15,8 +14,8 @@ class _NavigateWorkspaceState extends State<NavigateWorkspace> {
   Widget build(BuildContext context) => SketchScaffold.branches(
     header: const Text('Workspace'),
     destinations: const [
-      SketchDestination(icon: Icons.home_outlined, label: 'Home'),
-      SketchDestination(icon: Icons.search, label: 'Search'),
+      SketchDestination(icon: Icon(Icons.home_outlined), label: 'Home'),
+      SketchDestination(icon: Icon(Icons.search), label: 'Search'),
     ],
     selectedIndex: selected,
     onDestinationSelected: (next) => setState(() => selected = next),

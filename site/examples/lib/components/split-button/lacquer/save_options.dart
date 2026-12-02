@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:lacquer_ui/lacquer_ui.dart';
 
 class SaveOptions extends StatefulWidget {
@@ -16,7 +15,7 @@ class _SaveOptionsState extends State<SaveOptions> {
     mainAxisSize: MainAxisSize.min,
     children: [
       LacquerSplitButton(
-        label: 'Save',
+        label: Text('Save'),
         onPressed: () => setState(() => result = 'Draft saved'),
         menuLabel: 'Save options',
         actions: [

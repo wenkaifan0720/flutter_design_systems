@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 
 class AdjustZoom extends StatefulWidget {
@@ -18,11 +17,11 @@ class _AdjustZoomState extends State<AdjustZoom> {
       ExpressiveButtonGroup(
         children: [
           ExpressiveFilledButton.tonal(
-            'Out',
             onPressed: zoom > 10 ? () => setState(() => zoom -= 10) : null,
+            child: Text('Out'),
           ),
           ExpressiveFilledButton.tonal(
-            'In',
+            child: Text('In'),
             onPressed: () => setState(() => zoom += 10),
           ),
         ],

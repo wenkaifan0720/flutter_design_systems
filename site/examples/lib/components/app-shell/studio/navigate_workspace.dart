@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:material_ui/material_ui.dart' show Icons;
 import 'package:studio_ui/studio_ui.dart';
 
@@ -13,20 +12,20 @@ class _NavigateWorkspaceState extends State<NavigateWorkspace> {
 
   @override
   Widget build(BuildContext context) => StudioAppShell.branches(
-    brand: 'Workspace',
-    tabs: const [
-      StudioTab(Icons.home_outlined, 'Home'),
-      StudioTab(Icons.search, 'Search'),
+    brand: Text('Workspace'),
+    destinations: const [
+      StudioDestination(icon: Icon(Icons.home_outlined), label: Text('Home')),
+      StudioDestination(icon: Icon(Icons.search), label: Text('Search')),
     ],
     selectedIndex: selected,
     onSelected: (next) => setState(() => selected = next),
     branches: [
       (context) => const StudioScreen(
-        topBar: StudioAppBar(title: 'Home'),
+        topBar: StudioAppBar(title: Text('Home')),
         body: Center(child: Text('Home page')),
       ),
       (context) => const StudioScreen(
-        topBar: StudioAppBar(title: 'Search'),
+        topBar: StudioAppBar(title: Text('Search')),
         body: Center(child: Text('Search page')),
       ),
     ],

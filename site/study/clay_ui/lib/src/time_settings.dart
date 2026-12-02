@@ -70,9 +70,9 @@ extension _TimeAndSettings on _WorkspaceState {
           // says so instead.
           if (entries.isNotEmpty) weekChart(week),
           ClayButton.filled(
-            w.addEntry,
             icon: const Icon(LucideIcons.plus),
             onPressed: addTime,
+            child: Text(w.addEntry),
           ),
         ],
       ),
@@ -85,28 +85,29 @@ extension _TimeAndSettings on _WorkspaceState {
           ClayCard(
             child: ClayStateView(
               state: ClayState.empty,
-              title: w.noEntries,
-              icon: LucideIcons.clock,
+              title: Text(w.noEntries),
+              icon: Icon(LucideIcons.clock),
             ),
           ),
         for (final day in days.reversed)
           if (entries.any((e) => e.date == day))
             ClayGroup(
-              header: '${w.weekday(day)}${w.dot}${w.shortDate(day)}',
+              header: Text('${w.weekday(day)}${w.dot}${w.shortDate(day)}'),
               children: [
                 for (final e in entries.where((e) => e.date == day))
                   ClayListTile(
-                    title: w.text(e.note),
-                    subtitle:
-                        '${w.clock(e.start)}–${w.clock(e.end)}${w.dot}${c.projectName(e.project)}',
-                    trailingText: w.duration(e.end - e.start),
+                    title: Text(w.text(e.note)),
+                    subtitle: Text(
+                      '${w.clock(e.start)}–${w.clock(e.end)}${w.dot}${c.projectName(e.project)}',
+                    ),
+                    trailing: Text(w.duration(e.end - e.start)),
                   ),
               ],
             ),
       ],
     );
     return ClayScreen(
-      topBar: ClayTopBar(title: w.time, actions: [command]),
+      topBar: ClayTopBar(title: Text(w.time), actions: [command]),
       fullBleed: _desk,
       body: _underBar(
         dataBody(
@@ -178,14 +179,14 @@ extension _TimeAndSettings on _WorkspaceState {
     final yes = await showClayDialog<bool>(
       context: context,
       builder: (ctx) => ClayDialog(
-        title: w.signOutMessage,
+        title: Text(w.signOutMessage),
         actions: [
           ClayDialogAction(
-            label: w.cancel,
+            label: Text(w.cancel),
             onPressed: () => Navigator.pop(ctx, false),
           ),
           ClayDialogAction(
-            label: w.signOut,
+            label: Text(w.signOut),
             isDefaultAction: true,
             isDestructiveAction: true,
             onPressed: () => Navigator.pop(ctx, true),
@@ -206,16 +207,16 @@ extension _TimeAndSettings on _WorkspaceState {
       child: child,
     );
     final account = ClayGroup(
-      header: w.account,
+      header: Text(w.account),
       children: [
         ClayListTile(
           leading: ClayAvatar(name: c.personName('maya'), size: 36),
-          title: c.personName('maya'),
-          subtitle: w.teamName,
+          title: Text(c.personName('maya')),
+          subtitle: Text(w.teamName),
         ),
         ClayListTile(
           leading: const Icon(LucideIcons.logOutDir),
-          title: w.signOut,
+          title: Text(w.signOut),
           isDestructiveAction: true,
           // It asks first; it opens no page.
           showChevron: false,
@@ -224,7 +225,7 @@ extension _TimeAndSettings on _WorkspaceState {
       ],
     );
     final prefs = ClayGroup(
-      header: w.preferences,
+      header: Text(w.preferences),
       dividerIndent: ClaySpacing.roomy,
       children: [
         field(
@@ -233,7 +234,7 @@ extension _TimeAndSettings on _WorkspaceState {
             value: p.appearance,
             items: [
               for (final a in Appearance.values)
-                ClaySelectItem(value: a, label: w.appearanceName(a)),
+                ClaySelectItem(value: a, label: Text(w.appearanceName(a))),
             ],
             onChanged: (v) => p.update(() => p.appearance = v),
           ),
@@ -243,9 +244,9 @@ extension _TimeAndSettings on _WorkspaceState {
             labelText: w.textSize,
             value: p.scale ?? 0,
             items: [
-              ClaySelectItem(value: 0, label: w.system),
+              ClaySelectItem(value: 0, label: Text(w.system)),
               for (final n in [1.0, 1.5, 2.0])
-                ClaySelectItem(value: n, label: w.percent(n)),
+                ClaySelectItem(value: n, label: Text(w.percent(n))),
             ],
             onChanged: (v) => p.update(() => p.scale = v == 0 ? null : v),
           ),
@@ -256,7 +257,7 @@ extension _TimeAndSettings on _WorkspaceState {
             value: p.language,
             items: [
               for (final l in StintLanguage.values)
-                ClaySelectItem(value: l, label: l.nativeName),
+                ClaySelectItem(value: l, label: Text(l.nativeName)),
             ],
             onChanged: (v) => p.update(() => p.language = v),
           ),
@@ -266,14 +267,14 @@ extension _TimeAndSettings on _WorkspaceState {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: ClaySpacing.small,
             children: [
-              ClayFieldLabel(w.density),
+              ClayFieldLabel(Text(w.density)),
               ClaySegmentedButton(
                 selected: p.compact,
                 expanded: true,
                 semanticLabel: w.density,
                 segments: [
-                  ClaySegment(value: false, label: w.standard),
-                  ClaySegment(value: true, label: w.compact),
+                  ClaySegment(value: false, label: Text(w.standard)),
+                  ClaySegment(value: true, label: Text(w.compact)),
                 ],
                 onChanged: (v) => p.update(() => p.compact = v),
               ),
@@ -283,16 +284,16 @@ extension _TimeAndSettings on _WorkspaceState {
       ],
     );
     final about = ClayGroup(
-      header: w.about,
+      header: Text(w.about),
       children: [
         ClayListTile(
-          title: w.aboutDetail,
+          title: Text(w.aboutDetail),
           leading: const Icon(LucideIcons.info),
         ),
       ],
     );
     return ClayScreen(
-      topBar: ClayTopBar(title: w.settings, actions: [command]),
+      topBar: ClayTopBar(title: Text(w.settings), actions: [command]),
       fullBleed: _desk,
       body: _underBar(
         LayoutBuilder(
@@ -384,7 +385,7 @@ class _EntrySheetState extends State<_EntrySheet> {
             value: d.project,
             items: [
               for (final p in projects)
-                ClaySelectItem(value: p.id, label: w.text(p.name)),
+                ClaySelectItem(value: p.id, label: Text(w.text(p.name))),
             ],
             onChanged: (v) => d.update(() => d.project = v),
           ),
@@ -397,11 +398,11 @@ class _EntrySheetState extends State<_EntrySheet> {
             onChanged: (v) => d.update(() => d.note = v),
           ),
           ClayButton.filled(
-            w.addEntry,
             icon: const Icon(LucideIcons.plus),
             onPressed: () {
               if (c.addEntry(d)) Navigator.pop(ctx, true);
             },
+            child: Text(w.addEntry),
           ),
         ],
       );

@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:frosted_ui/frosted_ui.dart';
 
 class TrackSpending extends StatefulWidget {
@@ -31,8 +30,8 @@ class _TrackSpendingState extends State<TrackSpending> {
           ),
           const SizedBox(height: 12),
           FrostedButton(
-            alternate ? 'Show January' : 'Show February',
             onPressed: () => setState(() => alternate = !alternate),
+            child: Text(alternate ? 'Show January' : 'Show February'),
           ),
         ],
       ),

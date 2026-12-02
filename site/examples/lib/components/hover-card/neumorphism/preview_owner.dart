@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
 
 class PreviewOwner extends StatefulWidget {
@@ -17,7 +16,7 @@ class _PreviewOwnerState extends State<PreviewOwner> {
       NeumorphicHoverCard(
         content: const Text('Design lead in Toronto.'),
         child: NeumorphicLink(
-          'Mara Chen',
+          child: Text('Mara Chen'),
           onPressed: () => setState(() => showProfile = !showProfile),
         ),
       ),

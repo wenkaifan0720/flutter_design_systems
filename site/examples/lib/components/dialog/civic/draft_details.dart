@@ -1,5 +1,4 @@
 import 'package:civic_ui/civic_ui.dart';
-import 'package:flutter/widgets.dart';
 
 class DraftDetails extends StatelessWidget {
   const DraftDetails({super.key});
@@ -9,7 +8,7 @@ class DraftDetails extends StatelessWidget {
     onPressed: () => showCivicDialog<void>(
       context: context,
       builder: (dialogContext) => CivicDialog(
-        title: 'Draft details',
+        title: Text('Draft details'),
         content: const Text('Only visible to you until you publish'),
         actions: [
           CivicButton(

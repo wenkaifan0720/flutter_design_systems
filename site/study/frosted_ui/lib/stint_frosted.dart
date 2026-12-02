@@ -4,11 +4,13 @@ import 'dart:ui' show lerpDouble;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
-import 'package:frosted_ui/frosted_ui.dart';
 import 'package:frosted_ui/frosted_host.dart';
+import 'package:frosted_ui/frosted_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' show MaterialPageRoute;
 import 'package:stint_core/stint_core.dart';
+
+import 'design/theme.dart';
 
 part 'src/workspace.dart';
 part 'src/today.dart';
@@ -74,61 +76,51 @@ class _StintFrostedState extends State<StintFrosted> {
           : comfortable
           ? FrostedDensity.comfortable
           : FrostedDensity.standard;
-      return MaterialApp(
+      FrostedThemeData themed(Brightness brightness) {
+        final theme = siteTheme(s.preset, s.accent, brightness);
+        if (s.compact) return theme.copyWith(density: FrostedDensity.compact);
+        if (comfortable) {
+          return theme.copyWith(density: FrostedDensity.comfortable);
+        }
+        return theme;
+      }
+
+      return FrostedApp(
+        theme: themed(Brightness.light),
+        darkTheme: themed(Brightness.dark),
+        brightness: switch (s.appearance) {
+          Appearance.system => null,
+          Appearance.day => Brightness.light,
+          Appearance.night => Brightness.dark,
+        },
         title: 'Stint',
         debugShowCheckedModeBanner: false,
         locale: s.language.locale,
         supportedLocales: StintLanguage.locales,
-        localizationsDelegates: const [
-          _WordsDelegate(),
-          RawWidgetsLocalizations.delegate,
-          ...GlobalMaterialLocalizations.delegates,
-        ],
-        theme: ThemeData(
-          pageTransitionsTheme: const PageTransitionsTheme(
-            builders: frostedPageTransitions,
+        localizationsDelegates: const [_WordsDelegate()],
+
+        builder: (ctx, child) => MediaQuery(
+          data: MediaQuery.of(ctx).copyWith(
+            textScaler: s.scale == null
+                ? MediaQuery.textScalerOf(ctx)
+                : TextScaler.linear(s.scale!),
+          ),
+          child: RawCommandShortcut(
+            onOpen: () => workspace.currentState?.commands(),
+            child: CallbackShortcuts(
+              bindings: {
+                for (final meta in [false, true])
+                  SingleActivator(
+                    LogicalKeyboardKey.keyS,
+                    meta: meta,
+                    control: !meta,
+                  ): () =>
+                      workspace.currentState?.save(),
+              },
+              child: child!,
+            ),
           ),
         ),
-        builder: (ctx, child) {
-          final media = MediaQuery.of(ctx);
-          return MediaQuery(
-            data: media.copyWith(
-              textScaler: s.scale == null
-                  ? media.textScaler
-                  : TextScaler.linear(s.scale!),
-            ),
-            child: FrostedHost(
-              theme: FrostedThemeData.preset(
-                s.presetOf(_paletteIds),
-                Brightness.light,
-              ).copyWith(density: density),
-              darkTheme: FrostedThemeData.preset(
-                s.presetOf(_paletteIds),
-                Brightness.dark,
-              ).copyWith(density: density),
-              brightness: s.appearance == Appearance.system
-                  ? null
-                  : s.appearance == Appearance.night
-                  ? Brightness.dark
-                  : Brightness.light,
-              child: RawCommandShortcut(
-                onOpen: () => workspace.currentState?.commands(),
-                child: CallbackShortcuts(
-                  bindings: {
-                    for (final meta in [false, true])
-                      SingleActivator(
-                        LogicalKeyboardKey.keyS,
-                        meta: meta,
-                        control: !meta,
-                      ): () =>
-                          workspace.currentState?.save(),
-                  },
-                  child: child!,
-                ),
-              ),
-            ),
-          );
-        },
         home: _Workspace(
           key: workspace,
           c: c,
@@ -157,15 +149,7 @@ class _Workspace extends StatefulWidget {
   State<_Workspace> createState() => _WorkspaceState();
 }
 
-/// Frosted's six palettes, the look's own first, for a host's palette menu.
 final _palettes = [
-  for (final palette in FrostedThemeData.palettes)
-    StintPalette(
-      palette.id,
-      FrostedThemeData.preset(palette.id, Brightness.light).colorScheme.accent,
-      label: palette.label,
-    ),
+  for (final palette in sitePalettes)
+    StintPalette(palette.id, palette.swatches.first, label: palette.label),
 ];
-
-/// The palettes' ids, the theme's preset for each.
-final _paletteIds = [for (final palette in _palettes) palette.id];

@@ -17,9 +17,10 @@ extension _Today on _WorkspaceState {
     final scale = MediaQuery.textScalerOf(context).scale(1);
     return NeumorphicScaffold(
       topBar: NeumorphicAppBar(
-        title: w.greeting,
-        subtitle:
-            '${w.weekday(studyToday)}${_dot(w)}${w.shortDate(studyToday)}',
+        title: Text(w.greeting),
+        subtitle: Text(
+          '${w.weekday(studyToday)}${_dot(w)}${w.shortDate(studyToday)}',
+        ),
         actions: [command],
       ),
       body: data(
@@ -249,20 +250,20 @@ extension _Today on _WorkspaceState {
     final acts = <Widget>[
       if (active) ...[
         NeumorphicButton.filled(
-          w.stopTimer,
           key: const ValueKey('today-action-first'),
-          icon: LucideIcons.square,
+          icon: Icon(LucideIcons.square),
           wide: true,
           alignment: AlignmentDirectional.center,
           onPressed: c.stopTimer,
+          child: Text(w.stopTimer),
         ),
         NeumorphicButton(
-          w.switchTask,
           key: const ValueKey('today-action-last'),
-          icon: LucideIcons.arrowLeftRight,
+          icon: Icon(LucideIcons.arrowLeftRight),
           wide: true,
           alignment: AlignmentDirectional.center,
           onPressed: choices.isEmpty ? null : pick,
+          child: Text(w.switchTask),
         ),
       ] else ...[
         // A field to choose in is pressed in: the plaster's place to type.
@@ -277,12 +278,12 @@ extension _Today on _WorkspaceState {
             onSelected: queue,
           ),
         NeumorphicButton.filled(
-          w.startTimer,
           key: const ValueKey('today-action-last'),
-          icon: LucideIcons.play,
+          icon: Icon(LucideIcons.play),
           wide: true,
           alignment: AlignmentDirectional.center,
           onPressed: next == null ? null : () => c.track(next.id),
+          child: Text(w.startTimer),
         ),
       ],
     ];
@@ -431,7 +432,7 @@ extension _Today on _WorkspaceState {
     final done = tasks.where((t) => t.done).length;
     return NeumorphicCard(
       key: const ValueKey('today-plan'),
-      title: w.todaysPlan,
+      title: Text(w.todaysPlan),
       children: [
         _Rows([
           if (tasks.isEmpty)
@@ -476,7 +477,7 @@ extension _Today on _WorkspaceState {
             child: ExcludeFocus(
               child: IgnorePointer(
                 child: ExcludeSemantics(
-                  child: NeumorphicRoundCheckbox(
+                  child: NeumorphicCheckbox.round(
                     value: task.done,
                     onChanged: (_) {},
                   ),
@@ -496,7 +497,7 @@ extension _Today on _WorkspaceState {
 
   Widget _teamCard() => NeumorphicCard(
     key: const ValueKey('today-team'),
-    title: w.teamActivity,
+    title: Text(w.teamActivity),
     children: [
       _Rows([
         for (final person in team)
@@ -523,7 +524,7 @@ extension _Today on _WorkspaceState {
     final blocks = c.todayBlocks;
     return NeumorphicCard(
       key: const ValueKey('today-blocks'),
-      title: w.timeBlocks,
+      title: Text(w.timeBlocks),
       children: [
         if (blocks.isEmpty)
           Text(w.noBlocks, style: plaster.textTheme.caption)
@@ -548,7 +549,7 @@ extension _Today on _WorkspaceState {
 
   Widget _feedCard() => NeumorphicCard(
     key: const ValueKey('today-activity'),
-    title: w.recentActivity,
+    title: Text(w.recentActivity),
     children: [
       StreamBuilder<DateTime>(
         stream: c.ticks(const Duration(minutes: 1)),
@@ -576,7 +577,7 @@ extension _Today on _WorkspaceState {
     final later = c.laterThisWeek;
     return NeumorphicCard(
       key: const ValueKey('today-later'),
-      title: w.laterThisWeek,
+      title: Text(w.laterThisWeek),
       children: [
         _Rows([
           if (later.isEmpty)
@@ -705,7 +706,7 @@ class _Line extends StatelessWidget {
                       children: [
                         Text(note!, style: t.textTheme.caption),
                         NeumorphicStatus(
-                          live!,
+                          label: Text(live!),
                           key: const ValueKey('today-plan-running'),
                           live: true,
                         ),

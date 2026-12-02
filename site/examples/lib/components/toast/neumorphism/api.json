@@ -1,5 +1,5 @@
 {
-  "widget": "showNeumorphicToast",
+  "widget": "showNeumorphicSnackBar",
   "parameters": {
     "message": "The confirmation shown after a save.",
     "actionLabel": "Words for an optional action.",

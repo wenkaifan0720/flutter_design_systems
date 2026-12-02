@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:appliance_ui/appliance_ui.dart';
 
 class ReadPickup extends StatelessWidget {
@@ -8,7 +7,7 @@ class ReadPickup extends StatelessWidget {
     constraints: const BoxConstraints(maxWidth: 440),
     child: SingleChildScrollView(
       child: const ApplianceDisclosure(
-        title: 'Pickup instructions',
+        title: Text('Pickup instructions'),
         child: Text('Collect your parcel at the front desk.'),
       ),
     ),

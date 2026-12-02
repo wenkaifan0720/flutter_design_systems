@@ -1,3 +1,11 @@
 {
-  "gap": "A public service keeps every action in sight as a button or a link (CivicButton, CivicLink): an action behind a hover, a long press or a gesture is one some readers never find"
+  "widget": "CivicMenu",
+  "parameters": {
+    "items": "The choices, each with the value it returns and its words.",
+    "onSelected": "Receives the value chosen.",
+    "builder": "Builds the button that opens the menu, given the menu’s anchor.",
+    "semanticLabel": "Names the list of choices.",
+    "align": "Which edge of the button the menu lines up with."
+  },
+  "keyboardNote": "Enter or Space opens the menu on its first choice; the arrow keys move, Enter chooses and Escape closes it with the focus back on Sort files."
 }

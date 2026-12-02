@@ -32,9 +32,9 @@ extension _Tasks on _WorkspaceState {
                   Visibility(
                     visible: c.hasRowToOpen,
                     child: Fluent2EmptyState(
-                      title: w.chooseTask,
-                      body: w.chooseTaskHelp,
-                      icon: Fluent2Icons.documentText,
+                      title: Text(w.chooseTask),
+                      body: Text(w.chooseTaskHelp),
+                      icon: Icon(Fluent2Icons.documentText),
                     ),
                   ),
                 ),
@@ -54,7 +54,7 @@ extension _Tasks on _WorkspaceState {
     final tasks = c.visible;
     return Fluent2Scaffold(
       topBar: Fluent2AppBar(
-        title: w.tasks,
+        title: Text(w.tasks),
         actions: [
           icon(Fluent2Icons.arrowClockwise, w.refresh, c.refresh),
           commands,
@@ -77,17 +77,19 @@ extension _Tasks on _WorkspaceState {
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
               Fluent2Button(
-                c.filters.count == 0
-                    ? w.filters
-                    : '${w.filters} (${w.number(c.filters.count)})',
-                icon: Fluent2Icons.filter,
+                icon: Icon(Fluent2Icons.filter),
                 onPressed: filters,
+                child: Text(
+                  c.filters.count == 0
+                      ? w.filters
+                      : '${w.filters} (${w.number(c.filters.count)})',
+                ),
               ),
               Fluent2Button(
-                c.selecting ? w.stopSelecting : w.select,
                 appearance: Fluent2ButtonAppearance.subtle,
-                icon: Fluent2Icons.taskListLtr,
+                icon: Icon(Fluent2Icons.taskListLtr),
                 onPressed: () => c.toggleSelection(),
+                child: Text(c.selecting ? w.stopSelecting : w.select),
               ),
             ],
           ),
@@ -104,24 +106,29 @@ extension _Tasks on _WorkspaceState {
           data(
             () => tasks.isEmpty
                 ? Fluent2EmptyState(
-                    title: c.data.tasks.isEmpty ? w.noTasks : w.noMatches,
-                    body: c.data.tasks.isEmpty ? w.allClear : w.searchHelp,
-                    actionLabel: c.data.tasks.isEmpty ? null : w.reset,
+                    title: Text(c.data.tasks.isEmpty ? w.noTasks : w.noMatches),
+                    body: Text(
+                      c.data.tasks.isEmpty ? w.allClear : w.searchHelp,
+                    ),
+                    actionLabel: stintText(
+                      c.data.tasks.isEmpty ? null : w.reset,
+                    ),
                     onAction: c.data.tasks.isEmpty ? null : resetFilters,
                   )
                 : Fluent2ListGroup(
-                    title: w.totalTasks(tasks.length),
+                    title: Text(w.totalTasks(tasks.length)),
                     children: [
                       for (final t in tasks)
                         Fluent2ListItem(
                           key: ValueKey(t.id),
-                          title: w.text(t.title),
-                          subtitle:
-                              '${c.projectName(t.project)}${w.dot}${w.shortDate(t.due)}',
+                          title: Text(w.text(t.title)),
+                          subtitle: Text(
+                            '${c.projectName(t.project)}${w.dot}${w.shortDate(t.due)}',
+                          ),
                           leading: c.selecting
                               ? null
                               : Fluent2IconTile(
-                                  Fluent2Icons.documentTextFilled,
+                                  Icon(Fluent2Icons.documentTextFilled),
                                   hue: _hue(t.project),
                                   size: 32,
                                 ),
@@ -158,13 +165,13 @@ extension _Tasks on _WorkspaceState {
           Fluent2MenuItem(
             'done',
             done ? w.reopen : w.complete,
-            icon: Fluent2Icons.checkmarkCircle,
+            icon: Icon(Fluent2Icons.checkmarkCircle),
           ),
-          Fluent2MenuItem('move', w.move, icon: Fluent2Icons.folder),
+          Fluent2MenuItem('move', w.move, icon: Icon(Fluent2Icons.folder)),
           Fluent2MenuItem(
             'delete',
             w.delete,
-            icon: Fluent2Icons.delete,
+            icon: Icon(Fluent2Icons.delete),
             danger: true,
           ),
         ],
@@ -185,7 +192,7 @@ extension _Tasks on _WorkspaceState {
                 Fluent2ActionSheetAction(
                   p.id,
                   w.text(p.name),
-                  icon: Fluent2Icons.folder,
+                  icon: Icon(Fluent2Icons.folder),
                 ),
             ],
           );
@@ -211,17 +218,16 @@ extension _Tasks on _WorkspaceState {
       context,
       (ctx) => StatefulBuilder(
         builder: (ctx, set) => Fluent2Sheet(
-          title: w.filters,
+          title: Text(w.filters),
           actions: [
             Fluent2Button(
-              w.reset,
               onPressed: () {
                 resetFilters();
                 Navigator.pop(ctx);
               },
+              child: Text(w.reset),
             ),
             Fluent2Button(
-              w.apply,
               appearance: Fluent2ButtonAppearance.primary,
               onPressed: () {
                 c.filter((f) {
@@ -232,6 +238,7 @@ extension _Tasks on _WorkspaceState {
                 });
                 Navigator.pop(ctx);
               },
+              child: Text(w.apply),
             ),
           ],
           child: Column(

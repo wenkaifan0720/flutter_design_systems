@@ -45,7 +45,7 @@ class _EditorState extends State<_Editor> {
               if (!didPop) close();
             },
             child: SketchScreen(
-              topBar: SketchAppBar(title: w.taskDetail, onBack: close),
+              topBar: SketchAppBar(title: Text(w.taskDetail), onBack: close),
               maxWidth: _readingWidth,
               // Save is the page's primary key, at its foot.
               footer: SketchTooltip(
@@ -62,7 +62,7 @@ class _EditorState extends State<_Editor> {
                 children: [
                   Align(
                     alignment: AlignmentDirectional.centerStart,
-                    child: SketchTag(label: t.id),
+                    child: SketchTag(label: Text(t.id)),
                   ),
                   SketchTextField(
                     labelText: w.title,
@@ -196,7 +196,7 @@ class _EditorState extends State<_Editor> {
                                   children: [
                                     for (final l in Label.values)
                                       SketchChip(
-                                        label: w.labelName(l),
+                                        label: Text(w.labelName(l)),
                                         selected: t.labels.contains(l),
                                         onSelected: (_) => d.toggle(l),
                                       ),
@@ -292,7 +292,7 @@ class _ClockRow extends StatelessWidget {
           if (MediaQuery.sizeOf(context).width < _tabletWidth) {
             result = await showSketchBottomSheet<RawTimeOfDay>(
               context: context,
-              title: label,
+              title: Text(label),
               builder: picker,
               footer: [
                 Builder(
@@ -307,7 +307,7 @@ class _ClockRow extends StatelessWidget {
             result = await showSketchDialog<RawTimeOfDay>(
               context: context,
               builder: (ctx) => SketchDialog(
-                title: label,
+                title: Text(label),
                 content: picker(ctx),
                 actions: [
                   SketchButton.text(

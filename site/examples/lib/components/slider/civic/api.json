@@ -1,3 +1,13 @@
 {
-  "gap": "A public service asks for an amount in a box sized for it (CivicTextField): a slider is hard to set exactly, by a hand that shakes or by the keys"
+  "widget": "CivicSlider",
+  "parameters": {
+    "value": "The value.",
+    "onChanged": "Receives the value as it moves.",
+    "min": "The track’s start.",
+    "max": "The track’s end.",
+    "divisions": "How many steps the track has.",
+    "labelText": "Asks for the value.",
+    "valueLabel": "Says the value in words, over the track and to a screen reader."
+  },
+  "keyboardNote": "Tab reaches the thumb; the arrow keys move it a step, Home and End to its ends."
 }

@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:frosted_ui/frosted_ui.dart';
 
 class OrderStops extends StatefulWidget {
@@ -27,8 +26,8 @@ class _OrderStopsState extends State<OrderStops> {
         shrinkWrap: true,
         onReorder: move,
         itemBuilder: (context, stop) => FrostedListTile(
-          title: stop,
-          meta: 'Make first',
+          title: Text(stop),
+          meta: Text('Make first'),
           onPressed: () => move(stops.indexOf(stop), 0),
         ),
       ),

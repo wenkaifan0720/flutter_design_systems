@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:ledger_ui/ledger_ui.dart';
 
 class CompareBudgets extends StatefulWidget {
@@ -30,11 +29,11 @@ class _CompareBudgetsState extends State<CompareBudgets> {
               LedgerShare('Travel', amounts[1]),
               LedgerShare('Fees', amounts[2]),
             ],
-            label: '$period budget by category',
+            label: Text('$period budget by category'),
           ),
           const SizedBox(height: 12),
           LedgerButton(
-            alternate ? 'Show Plan A' : 'Show Plan B',
+            Text(alternate ? 'Show Plan A' : 'Show Plan B'),
             onPressed: () => setState(() => alternate = !alternate),
           ),
         ],

@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:lacquer_ui/lacquer_ui.dart';
 
 class SaveNote extends StatefulWidget {
@@ -15,7 +14,7 @@ class _SaveNoteState extends State<SaveNote> {
     mainAxisSize: MainAxisSize.min,
     children: [
       LacquerAppBar(
-        title: 'Notes',
+        title: Text('Notes'),
         actions: [
           LacquerButton(
             onPressed: () => setState(() => saved = true),

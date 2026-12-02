@@ -90,11 +90,11 @@ class _EditorState extends State<_Editor> {
                       if (err.isNotEmpty) _Errors(err),
                       TermPane(
                         key: ValueKey(t.id),
-                        title: t.id,
+                        title: Text(t.id),
                         padding:
                             MediaQuery.sizeOf(ctx).width < 600 &&
                                 MediaQuery.textScalerOf(ctx).scale(1) > 1.45
-                            ? TermInset.zero
+                            ? EdgeInsets.zero
                             : null,
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -196,7 +196,7 @@ class _EditorState extends State<_Editor> {
                                 children: [
                                   for (final l in Label.values)
                                     TermChip(
-                                      label: w.labelName(l),
+                                      label: Text(w.labelName(l)),
                                       selected: t.labels.contains(l),
                                       onSelected: (_) => draft.toggle(l),
                                     ),
@@ -204,12 +204,12 @@ class _EditorState extends State<_Editor> {
                               ),
                             ),
                             TermCheckbox(
-                              label: w.done,
+                              label: Text(w.done),
                               value: t.done,
                               onChanged: (v) => draft.edit(t.copyWith(done: v)),
                             ),
                             TermSwitch(
-                              label: w.reminder,
+                              label: Text(w.reminder),
                               value: t.reminder,
                               onChanged: (v) =>
                                   draft.edit(t.copyWith(reminder: v)),
@@ -243,16 +243,14 @@ class _EditorState extends State<_Editor> {
                         child: Align(
                           alignment: AlignmentDirectional.centerStart,
                           child: TermButton.filled(
-                            label: w.save,
+                            label: Text(w.save),
                             onPressed: draft.dirty ? widget.console.save : null,
                             shortcut: SingleActivator(
                               LogicalKeyboardKey.keyS,
                               control:
-                                  Theme.of(ctx).platform !=
-                                  TargetPlatform.macOS,
+                                  defaultTargetPlatform != TargetPlatform.macOS,
                               meta:
-                                  Theme.of(ctx).platform ==
-                                  TargetPlatform.macOS,
+                                  defaultTargetPlatform == TargetPlatform.macOS,
                             ),
                           ),
                         ),
@@ -311,7 +309,7 @@ class _Errors extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           for (final message in errors.values)
-            TermBanner(message: message, tone: TermTone.error),
+            TermBanner(message: Text(message), tone: TermTone.error),
         ],
       ),
     ),

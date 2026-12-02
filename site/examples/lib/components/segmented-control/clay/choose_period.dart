@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:clay_ui/clay_ui.dart';
 
 class ChoosePeriod extends StatefulWidget {
@@ -18,8 +17,8 @@ class _ChoosePeriodState extends State<ChoosePeriod> {
       children: [
         ClaySegmentedButton<String>(
           segments: const [
-            ClaySegment(value: 'Week', label: 'Week'),
-            ClaySegment(value: 'Month', label: 'Month'),
+            ClaySegment(value: 'Week', label: Text('Week')),
+            ClaySegment(value: 'Month', label: Text('Month')),
           ],
           semanticLabel: 'Reporting period',
           selected: period,

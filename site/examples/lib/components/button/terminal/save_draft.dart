@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:terminal_ui/terminal_ui.dart';
 
 class SaveDraft extends StatefulWidget {
@@ -17,11 +16,11 @@ class _SaveDraftState extends State<SaveDraft> {
     runSpacing: 12,
     children: [
       TermButton.filled(
-        label: saved ? 'Draft saved' : 'Save draft',
+        label: Text(saved ? 'Draft saved' : 'Save draft'),
         onPressed: saved ? null : () => setState(() => saved = true),
       ),
       TermButton(
-        label: 'Reset',
+        label: Text('Reset'),
         onPressed: saved ? () => setState(() => saved = false) : null,
       ),
     ],

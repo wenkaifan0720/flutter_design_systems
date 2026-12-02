@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
 
 class FileActions extends StatefulWidget {
@@ -15,14 +14,14 @@ class _FileActionsState extends State<FileActions> {
     mainAxisSize: MainAxisSize.min,
     children: [
       NeumorphicButton(
-        'File actions',
+        child: Text('File actions'),
         onPressed: () async {
           final choice = await showNeumorphicActionSheet<bool>(
             context,
             title: 'File actions',
             actions: const [
-              NeumorphicActionSheetAction(true, 'Pin'),
-              NeumorphicActionSheetAction(false, 'Unpin'),
+              NeumorphicActionSheetAction(true, label: Text('Pin')),
+              NeumorphicActionSheetAction(false, label: Text('Unpin')),
             ],
           );
           if (mounted && choice != null) setState(() => pinned = choice);

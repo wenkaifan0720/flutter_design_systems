@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:frosted_ui/frosted_ui.dart';
 
 class ChooseLayout extends StatefulWidget {
@@ -18,8 +17,8 @@ class _ChooseLayoutState extends State<ChooseLayout> {
       FrostedToggleGroup<String>(
         semanticLabel: 'Layout',
         segments: const [
-          FrostedButtonSegment('List', 'List'),
-          FrostedButtonSegment('Grid', 'Grid'),
+          FrostedButtonSegment('List', Text('List')),
+          FrostedButtonSegment('Grid', Text('Grid')),
         ],
         selected: layout,
         onSelectionChanged: (next) => setState(() => layout = next),

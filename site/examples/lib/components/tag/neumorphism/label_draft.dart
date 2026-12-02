@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
 
 class LabelDraft extends StatefulWidget {
@@ -16,10 +15,10 @@ class _LabelDraftState extends State<LabelDraft> {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        NeumorphicTag(published ? 'Published' : 'Draft'),
+        NeumorphicTag(label: Text(published ? 'Published' : 'Draft')),
         const SizedBox(height: 12),
         NeumorphicButton(
-          published ? 'Return to draft' : 'Publish',
+          child: Text(published ? 'Return to draft' : 'Publish'),
           onPressed: () => setState(() => published = !published),
         ),
       ],

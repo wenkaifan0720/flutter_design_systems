@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:gloss_ui/gloss_ui.dart';
 
 class DraftDetails extends StatelessWidget {
@@ -6,15 +5,15 @@ class DraftDetails extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => GlossButton.filled(
-    'View draft details',
+    child: Text('View draft details'),
     onPressed: () => showGlossDialog(
       context: context,
       builder: (context) => GlossDialog(
-        title: 'Draft details',
+        title: Text('Draft details'),
         content: const Text('Only visible to you until you publish'),
         actions: [
           GlossDialogAction(
-            label: 'Done',
+            label: Text('Done'),
             isDefaultAction: true,
             onPressed: () => Navigator.pop(context),
           ),

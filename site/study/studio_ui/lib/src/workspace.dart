@@ -37,11 +37,14 @@ class _WorkspaceState extends State<_Workspace> {
           context: context,
           builder: (dialog) => SingleChildScrollView(
             child: StudioDialog(
-              title: title,
+              title: Text(title),
               content: builder(dialog),
               // The phone sheet's way out, as the task chooser's Cancel.
               actions: [
-                StudioButton(w.cancel, onPressed: () => Navigator.pop(dialog)),
+                StudioButton(
+                  Text(w.cancel),
+                  onPressed: () => Navigator.pop(dialog),
+                ),
               ],
             ),
           ),
@@ -49,8 +52,8 @@ class _WorkspaceState extends State<_Workspace> {
 
   String shortcut(LogicalKeyboardKey key) {
     final apple =
-        Theme.of(context).platform == TargetPlatform.macOS ||
-        Theme.of(context).platform == TargetPlatform.iOS;
+        defaultTargetPlatform == TargetPlatform.macOS ||
+        defaultTargetPlatform == TargetPlatform.iOS;
     return rawShortcutLabel(
       context,
       SingleActivator(key, meta: apple, control: !apple),
@@ -67,17 +70,23 @@ class _WorkspaceState extends State<_Workspace> {
         context: context,
         isAlert: true,
         builder: (ctx) => StudioDialog(
-          title: w.dirty,
+          title: Text(w.dirty),
           content: Text(w.leaveMessage),
           actions: [
-            StudioButton.text(w.cancel, onPressed: () => Navigator.pop(ctx)),
+            StudioButton.text(
+              Text(w.cancel),
+              onPressed: () => Navigator.pop(ctx),
+            ),
             // Discard throws the edits away: lit in the danger colour.
             StudioButton(
-              w.discard,
+              Text(w.discard),
               isDestructiveAction: true,
               onPressed: () => Navigator.pop(ctx, false),
             ),
-            StudioButton.lit(w.save, onPressed: () => Navigator.pop(ctx, true)),
+            StudioButton.lit(
+              Text(w.save),
+              onPressed: () => Navigator.pop(ctx, true),
+            ),
           ],
         ),
       );
@@ -114,7 +123,7 @@ class _WorkspaceState extends State<_Workspace> {
     final cmd = await showStudioDialog<StudioCommand>(
       context: context,
       builder: (ctx) => StudioDialog(
-        title: w.commands,
+        title: Text(w.commands),
         content: StudioCommandPalette(
           hint: w.findCommand,
           emptyText: w.noCommands,
@@ -154,9 +163,9 @@ class _WorkspaceState extends State<_Workspace> {
   Widget data(Widget Function() ready) => switch (c.state) {
     DataState.ready => ready(),
     DataState.error => StudioErrorState(
-      title: w.loadError,
-      message: w.retryHelp,
-      retryLabel: RawWidgetsLocalizations.of(context).retryButtonLabel,
+      title: Text(w.loadError),
+      message: Text(w.retryHelp),
+      retryLabel: Text(RawWidgetsLocalizations.of(context).retryButtonLabel),
       onRetry: c.refresh,
     ),
     DataState.loading => Semantics(
@@ -180,8 +189,8 @@ class _WorkspaceState extends State<_Workspace> {
       if (!c.signedIn) {
         return StudioScreen(
           body: StudioStatusView(
-            title: w.signedOut,
-            actionLabel: w.returnToStudio,
+            title: Text(w.signedOut),
+            actionLabel: Text(w.returnToStudio),
             onAction: () => c.signIn(true),
           ),
         );
@@ -202,7 +211,7 @@ class _WorkspaceState extends State<_Workspace> {
             for (final p in Place.values)
               RawNavigationDestination(
                 label: w.place(p),
-                icon: _channels[p.index],
+                icon: Icon(_channels[p.index]),
               ),
           ],
           onDestinationSelected: (i) => go(Place.values[i]),
@@ -232,7 +241,10 @@ class _WorkspaceState extends State<_Workspace> {
                       mainAxisSize: MainAxisSize.min,
                       spacing: 3,
                       children: [
-                        Icon(d.icon, size: 17, color: ink),
+                        IconTheme(
+                          data: IconThemeData(size: 17, color: ink),
+                          child: d.icon,
+                        ),
                         StudioLamp(on: selected, size: 5),
                       ],
                     ),
@@ -276,10 +288,14 @@ class _WorkspaceState extends State<_Workspace> {
         );
       }
       return StudioAppShell(
-        brand: 'Stint',
-        tabs: [
+        brand: Text('Stint'),
+        destinations: [
           for (final p in Place.values)
-            StudioTab(_channels[p.index], w.place(p), ValueKey(p)),
+            StudioDestination(
+              icon: Icon(_channels[p.index]),
+              label: Text(w.place(p)),
+              key: ValueKey(p),
+            ),
         ],
         selectedIndex: c.place.index,
         onSelected: (i) => go(Place.values[i]),
@@ -297,7 +313,7 @@ class _WorkspaceState extends State<_Workspace> {
   Widget station(String title, Widget body, {double maxWidth = 1200}) =>
       StudioScreen(
         topBar: StudioAppBar(
-          title: title,
+          title: Text(title),
           automaticallyImplyLeading: false,
           actions: [command],
         ),
@@ -365,7 +381,7 @@ class _ConsoleHeader extends StatelessWidget {
         textScaler: MediaQuery.textScalerOf(ctx),
       );
       if (width + StudioSpacing.medium <= bounds.maxWidth) {
-        return StudioSectionHeader(text);
+        return StudioSectionHeader(Text(text));
       }
       return Semantics(
         header: true,

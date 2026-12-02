@@ -118,7 +118,9 @@ extension _ConsoleToday on _ConsoleState {
     final choices = _choices;
     // The tracked task's lines settle in a terminal's very short fade.
     Widget fade(Widget child) => AnimatedSwitcher(
-      duration: rawReduceMotionOf(context) ? Duration.zero : TermMotion.screen,
+      duration: rawReduceMotionOf(context)
+          ? Duration.zero
+          : TermTheme.of(context).motion.screen,
       layoutBuilder: (current, previous) => Stack(
         alignment: AlignmentDirectional.topStart,
         children: [...previous, ?current],
@@ -206,21 +208,21 @@ extension _ConsoleToday on _ConsoleState {
         if (active)
           TermButton.filled(
             key: const ValueKey('today-action-first'),
-            label: w.stopTimer,
+            label: Text(w.stopTimer),
             shortcut: named ? _timerKey : null,
             onPressed: c.stopTimer,
           ),
         if (active)
           TermButton(
             key: const ValueKey('today-action-last'),
-            label: w.switchTask,
+            label: Text(w.switchTask),
             shortcut: named ? _switchKey : null,
             onPressed: choices.isEmpty ? null : _pick,
           )
         else
           TermButton.filled(
             key: const ValueKey('today-action-first'),
-            label: w.startTimer,
+            label: Text(w.startTimer),
             shortcut: named ? _timerKey : null,
             onPressed: choices.isEmpty ? null : _pick,
           ),
@@ -321,8 +323,8 @@ extension _ConsoleToday on _ConsoleState {
                   box.maxWidth - grid.cols(4);
       return TermPane(
         key: key,
-        title: title,
-        trailing: fits ? trailing : null,
+        title: Text(title),
+        trailing: stintText(fits ? trailing : null),
         child: fits
             ? child
             : Column(
@@ -377,8 +379,8 @@ extension _ConsoleToday on _ConsoleState {
     // keyline by its own inset; the readings and bars are set on it.
     return TermPane(
       key: const ValueKey('today-week'),
-      title: w.workWeek,
-      padding: TermInset.zero,
+      title: Text(w.workWeek),
+      padding: EdgeInsets.zero,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -867,8 +869,8 @@ extension _ConsoleToday on _ConsoleState {
   // inset.
   Widget _later() => TermPane(
     key: const ValueKey('today-later'),
-    title: w.laterThisWeek,
-    padding: TermInset.zero,
+    title: Text(w.laterThisWeek),
+    padding: EdgeInsets.zero,
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -903,7 +905,7 @@ extension _ConsoleToday on _ConsoleState {
 
   Widget _people() => TermPane(
     key: const ValueKey('today-team'),
-    title: w.teamActivity,
+    title: Text(w.teamActivity),
     child: _rows([
       for (final person in team)
         _Row(
@@ -923,7 +925,7 @@ extension _ConsoleToday on _ConsoleState {
 
   Widget _feed() => TermPane(
     key: const ValueKey('today-activity'),
-    title: w.recentActivity,
+    title: Text(w.recentActivity),
     child: c.data.activity.isEmpty
         ? Text(w.noActivity, style: ink.dimStyle)
         : StreamBuilder<DateTime>(

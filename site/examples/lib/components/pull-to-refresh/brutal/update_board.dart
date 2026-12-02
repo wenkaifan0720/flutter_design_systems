@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:brutal_ui/brutal_ui.dart';
 
 class UpdateBoard extends StatefulWidget {
@@ -34,14 +33,14 @@ class _UpdateBoardState extends State<UpdateBoard> {
             onRefresh: refresh,
             child: ListView(
               physics: const AlwaysScrollableScrollPhysics(),
-              children: [BrutalListTile(title: 'Issue $issue')],
+              children: [BrutalListTile(title: Text('Issue $issue'))],
             ),
           ),
         ),
         const SizedBox(height: 12),
         BrutalButton(
-          loading ? 'Updating' : 'Refresh',
           onPressed: loading ? null : refresh,
+          child: Text(loading ? 'Updating' : 'Refresh'),
         ),
       ],
     ),

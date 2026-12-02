@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:terminal_ui/terminal_ui.dart';
 
 class TrackParcel extends StatefulWidget {
@@ -19,10 +18,10 @@ class _TrackParcelState extends State<TrackParcel> {
         children: [
           TermTimeline(
             entries: [
-              const TermTimelineEntry(title: 'Packed', time: '10 am'),
+              const TermTimelineEntry(title: Text('Packed'), time: '10 am'),
               if (delivered)
                 const TermTimelineEntry(
-                  title: 'Delivered',
+                  title: Text('Delivered'),
                   time: '2 pm',
                   tone: TermTone.success,
                 ),
@@ -30,7 +29,7 @@ class _TrackParcelState extends State<TrackParcel> {
           ),
           const SizedBox(height: 12),
           TermButton(
-            label: delivered ? 'Reset' : 'Record delivery',
+            label: Text(delivered ? 'Reset' : 'Record delivery'),
             onPressed: () => setState(() => delivered = !delivered),
           ),
         ],

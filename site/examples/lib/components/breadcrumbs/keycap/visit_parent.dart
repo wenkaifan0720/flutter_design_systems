@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:keycap_ui/keycap_ui.dart';
 
 class VisitParent extends StatefulWidget {
@@ -19,12 +18,12 @@ class _VisitParentState extends State<VisitParent> {
         KeycapBreadcrumb(
           crumbs: [
             KeycapCrumb(
-              'Files',
+              Text('Files'),
               onPressed: inDrafts
                   ? () => setState(() => inDrafts = false)
                   : null,
             ),
-            if (inDrafts) const KeycapCrumb('Drafts'),
+            if (inDrafts) const KeycapCrumb(Text('Drafts')),
           ],
         ),
         const SizedBox(height: 12),

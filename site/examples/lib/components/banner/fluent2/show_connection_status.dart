@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
 
 class ShowConnectionStatus extends StatefulWidget {
@@ -18,14 +17,14 @@ class _ShowConnectionStatusState extends State<ShowConnectionStatus> {
       children: [
         if (offline) ...[
           const Fluent2MessageBar(
-            title: 'Sync paused',
-            body: 'Edits will sync when you reconnect.',
+            title: Text('Sync paused'),
+            body: Text('Edits will sync when you reconnect.'),
           ),
           const SizedBox(height: 12),
         ],
         Fluent2Button(
-          offline ? 'Reconnect' : 'Go offline',
           onPressed: () => setState(() => offline = !offline),
+          child: Text(offline ? 'Reconnect' : 'Go offline'),
         ),
       ],
     ),

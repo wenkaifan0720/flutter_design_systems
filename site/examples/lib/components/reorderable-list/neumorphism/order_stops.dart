@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
 
 class OrderStops extends StatefulWidget {
@@ -26,7 +25,7 @@ class _OrderStopsState extends State<OrderStops> {
         labelOf: (stop) => stop,
         onReorder: move,
         itemBuilder: (context, stop) => NeumorphicListTile(
-          title: '$stop, make first',
+          title: Text('$stop, make first'),
           onPressed: () => move(stops.indexOf(stop), 0),
         ),
       ),

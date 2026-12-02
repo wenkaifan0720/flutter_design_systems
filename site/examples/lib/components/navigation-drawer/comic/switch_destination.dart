@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:comic_ui/comic_ui.dart';
 
 class SwitchDestination extends StatefulWidget {
@@ -10,8 +9,12 @@ class SwitchDestination extends StatefulWidget {
 class _SwitchDestinationState extends State<SwitchDestination> {
   int selected = 0;
   static const destinations = [
-    ComicNavItem(label: 'Home', short: 'Home', icon: ComicGlyphs.house),
-    ComicNavItem(label: 'Search', short: 'Search', icon: ComicGlyphs.search),
+    ComicNavItem(label: 'Home', short: 'Home', icon: Icon(ComicGlyphs.house)),
+    ComicNavItem(
+      label: 'Search',
+      short: 'Search',
+      icon: Icon(ComicGlyphs.search),
+    ),
   ];
 
   @override

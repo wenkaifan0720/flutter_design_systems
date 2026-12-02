@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
 
 class AdjustZoom extends StatefulWidget {
@@ -19,11 +18,11 @@ class _AdjustZoomState extends State<AdjustZoom> {
         semanticLabel: 'Zoom',
         items: [
           NeumorphicButtonGroupItem(
-            'Out',
+            label: Text('Out'),
             onPressed: zoom > 10 ? () => setState(() => zoom -= 10) : null,
           ),
           NeumorphicButtonGroupItem(
-            'In',
+            label: Text('In'),
             onPressed: () => setState(() => zoom += 10),
           ),
         ],

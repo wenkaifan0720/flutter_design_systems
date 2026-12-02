@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
 
 class ConfirmSave extends StatefulWidget {
@@ -15,8 +14,8 @@ class _ConfirmSaveState extends State<ConfirmSave> {
     child: Center(
       child: Builder(
         builder: (context) => NeumorphicButton(
-          'Save draft',
-          onPressed: () => showNeumorphicToast(
+          child: Text('Save draft'),
+          onPressed: () => showNeumorphicSnackBar(
             context,
             message: 'Revision ${++revision} saved',
           ),

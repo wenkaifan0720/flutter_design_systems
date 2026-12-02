@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:gloss_ui/gloss_ui.dart';
 
 class PreviewOwner extends StatefulWidget {
@@ -17,7 +16,7 @@ class _PreviewOwnerState extends State<PreviewOwner> {
       GlossHoverCard(
         content: (_) => const Text('Design lead in Toronto.'),
         child: GlossLink(
-          'Mara Chen',
+          Text('Mara Chen'),
           onPressed: () => setState(() => showProfile = !showProfile),
         ),
       ),

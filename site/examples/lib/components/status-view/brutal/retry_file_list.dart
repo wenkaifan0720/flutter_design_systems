@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:brutal_ui/brutal_ui.dart';
 
 class RetryFileList extends StatefulWidget {
@@ -16,11 +15,11 @@ class _RetryFileListState extends State<RetryFileList> {
     child: failed
         ? BrutalStateView(
             state: BrutalState.error,
-            title: 'Files unavailable',
-            message: 'The connection was interrupted.',
+            title: Text('Files unavailable'),
+            message: Text('The connection was interrupted.'),
             actions: [
               BrutalButton(
-                'Retry',
+                child: Text('Retry'),
                 onPressed: () => setState(() => failed = false),
               ),
             ],
@@ -31,7 +30,7 @@ class _RetryFileListState extends State<RetryFileList> {
               const Text('Planning notes'),
               const SizedBox(height: 12),
               BrutalButton(
-                'Reset example',
+                child: Text('Reset example'),
                 onPressed: () => setState(() => failed = true),
               ),
             ],

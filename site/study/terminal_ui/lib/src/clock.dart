@@ -46,7 +46,7 @@ extension _ConsoleTime on _ConsoleState {
         content(
           () => _Tiles(
             first: TermPane(
-              title: w.weekTotal,
+              title: Text(w.weekTotal),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
@@ -59,7 +59,7 @@ extension _ConsoleTime on _ConsoleState {
                   Align(
                     alignment: AlignmentDirectional.centerStart,
                     child: TermButton.filled(
-                      label: w.addEntry,
+                      label: Text(w.addEntry),
                       onPressed: addEntry,
                     ),
                   ),
@@ -67,12 +67,12 @@ extension _ConsoleTime on _ConsoleState {
               ),
             ),
             second: TermPane(
-              title: w.entries,
+              title: Text(w.entries),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   if (days.isEmpty)
-                    TermEmptyState(title: w.noEntries)
+                    TermEmptyState(title: Text(w.noEntries))
                   else
                     for (final day in days.entries) ...[
                       _Heading(
@@ -185,7 +185,7 @@ extension _ConsoleTime on _ConsoleState {
       builder: (ctx) => _Entry(c),
     );
     if (mounted && saved == true) {
-      TermToaster.show(context, message: w.entrySaved, tone: TermTone.success);
+      showTermToast(context, message: w.entrySaved, tone: TermTone.success);
     }
   }
 
@@ -206,7 +206,7 @@ extension _ConsoleTime on _ConsoleState {
               spacing: grid.cellWidth,
               children: [
                 TermPane(
-                  title: w.preferences,
+                  title: Text(w.preferences),
                   child: Column(
                     spacing: 12,
                     crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -265,7 +265,7 @@ extension _ConsoleTime on _ConsoleState {
                   ),
                 ),
                 TermPane(
-                  title: w.account,
+                  title: Text(w.account),
                   child: Column(
                     spacing: 8,
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -273,14 +273,14 @@ extension _ConsoleTime on _ConsoleState {
                       Text(c.personName(team.first.id), style: ink.boldStyle),
                       Text(w.teamName, style: ink.dimStyle),
                       TermButton(
-                        label: w.signOut,
+                        label: Text(w.signOut),
                         isDestructiveAction: true,
                         onPressed: signOut,
                       ),
                     ],
                   ),
                 ),
-                TermPane(title: w.about, child: Text(w.aboutDetail)),
+                TermPane(title: Text(w.about), child: Text(w.aboutDetail)),
               ],
             ),
           ],
@@ -293,9 +293,12 @@ extension _ConsoleTime on _ConsoleState {
     final sheet = MediaQuery.sizeOf(context).width < 600;
     Widget ownQuestion(BuildContext ctx) {
       final actions = [
-        TermButton(label: w.cancel, onPressed: () => Navigator.pop(ctx, false)),
+        TermButton(
+          label: Text(w.cancel),
+          onPressed: () => Navigator.pop(ctx, false),
+        ),
         TermButton.filled(
-          label: w.signOut,
+          label: Text(w.signOut),
           isDestructiveAction: true,
           onPressed: () => Navigator.pop(ctx, true),
         ),
@@ -304,14 +307,14 @@ extension _ConsoleTime on _ConsoleState {
       final footer = 'Esc${w.dot}${w.cancel}';
       return sheet
           ? TermSheet(
-              title: w.signOut,
-              footer: footer,
+              title: Text(w.signOut),
+              footer: Text(footer),
               actions: actions,
               child: question,
             )
           : TermDialog(
-              title: w.signOut,
-              footer: footer,
+              title: Text(w.signOut),
+              footer: Text(footer),
               actions: actions,
               content: question,
             );
@@ -323,8 +326,8 @@ extension _ConsoleTime on _ConsoleState {
     if (w.language == StintLanguage.en) {
       yes = await showTermConfirmDialog(
         context: context,
-        title: w.signOut,
-        message: w.signOutMessage,
+        title: Text(w.signOut),
+        message: Text(w.signOutMessage),
         confirmLabel: w.signOut,
         cancelLabel: w.cancel,
         isDestructiveAction: true,
@@ -383,7 +386,7 @@ class _EntryState extends State<_Entry> {
         footer: 'Esc${w.dot}${w.cancel}',
         actions: [
           TermButton.filled(
-            label: w.addEntry,
+            label: Text(w.addEntry),
             onPressed: () {
               if (!missing && widget.c.addEntry(d)) {
                 Navigator.pop(ctx, true);
@@ -395,7 +398,10 @@ class _EntryState extends State<_Entry> {
               );
             },
           ),
-          TermButton(label: w.cancel, onPressed: () => Navigator.pop(ctx)),
+          TermButton(
+            label: Text(w.cancel),
+            onPressed: () => Navigator.pop(ctx),
+          ),
         ],
         child: Column(
           mainAxisSize: MainAxisSize.min,

@@ -2,7 +2,7 @@
   "widget": "LacquerTextField",
   "parameters": {
     "controller": "Its words; the field makes its own when null.",
-    "focusNode": "{@macro design.focusNode}",
+    "focusNode": "Supplies a focus node owned and disposed by the caller.",
     "labelText": "What it asks for, over it.",
     "hintText": "Words shown while it is empty.",
     "helperText": "Help under it.",
@@ -11,7 +11,7 @@
     "enabled": "Whether it takes input.",
     "readOnly": "Whether its words can be read and copied but not changed.",
     "obscureText": "Whether its words are hidden (a password).",
-    "autofocus": "{@macro design.autofocus}",
+    "autofocus": "Requests focus when the control first appears.",
     "keyboardType": "The keyboard it asks for.",
     "textInputAction": "The keyboard's action key.",
     "textCapitalization": "How the keyboard capitalises.",

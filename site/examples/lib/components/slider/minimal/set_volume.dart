@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 
 class SetVolume extends StatefulWidget {
@@ -20,7 +19,7 @@ class _SetVolumeState extends State<SetVolume> {
           value: volume,
           max: 100,
           divisions: 20,
-          label: 'Volume',
+          label: Text('Volume'),
           onChanged: (next) => setState(() => volume = next),
         ),
         const SizedBox(height: 12),

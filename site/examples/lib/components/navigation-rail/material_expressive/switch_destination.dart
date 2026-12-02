@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 
 class SwitchDestination extends StatefulWidget {
@@ -10,8 +9,8 @@ class SwitchDestination extends StatefulWidget {
 class _SwitchDestinationState extends State<SwitchDestination> {
   int selected = 0;
   static const destinations = [
-    ExpressiveNavItem(ExpressiveSymbols.home, 'Home'),
-    ExpressiveNavItem(ExpressiveSymbols.search, 'Search'),
+    ExpressiveNavItem(Icon(ExpressiveSymbols.home), Text('Home')),
+    ExpressiveNavItem(Icon(ExpressiveSymbols.search), Text('Search')),
   ];
 
   @override

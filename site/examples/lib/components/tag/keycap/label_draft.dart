@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:keycap_ui/keycap_ui.dart';
 
 class LabelDraft extends StatefulWidget {
@@ -17,7 +16,7 @@ class _LabelDraftState extends State<LabelDraft> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         KeycapTag(
-          published ? 'Published' : 'Draft',
+          Text(published ? 'Published' : 'Draft'),
           tone: published ? KeycapTone.success : null,
         ),
         const SizedBox(height: 12),

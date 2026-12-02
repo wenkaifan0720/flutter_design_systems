@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:comic_ui/comic_ui.dart';
 
 class ReadSharingDetails extends StatelessWidget {
@@ -8,7 +7,7 @@ class ReadSharingDetails extends StatelessWidget {
   Widget build(BuildContext context) => ComicPopover(
     semanticLabel: 'Sharing details',
     anchorBuilder: (_, anchor) =>
-        ComicButton('Sharing details', onPressed: anchor.toggle),
+        ComicButton(onPressed: anchor.toggle, child: Text('Sharing details')),
     builder: (_, close) =>
         const Text('Only invited people can read this file.'),
   );

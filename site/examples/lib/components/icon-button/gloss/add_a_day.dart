@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:gloss_ui/gloss_ui.dart';
 import 'package:flutter/cupertino.dart' show CupertinoIcons;
 

@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
 
 class ReadGuide extends StatelessWidget {
@@ -6,7 +5,7 @@ class ReadGuide extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => RetroDesktopLink(
-    'Reading guide',
+    Text('Reading guide'),
     onPressed: () => Navigator.of(context).push<void>(
       PageRouteBuilder<void>(
         pageBuilder: (context, animation, secondaryAnimation) => Padding(
@@ -21,7 +20,7 @@ class ReadGuide extends StatelessWidget {
                 ),
                 const SizedBox(height: 12),
                 RetroDesktopLink(
-                  'Back to library',
+                  Text('Back to library'),
                   onPressed: () => Navigator.of(context).pop(),
                 ),
               ],

@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:brutal_ui/brutal_ui.dart';
 
 class ReadDailyTrend extends StatefulWidget {
@@ -36,7 +35,7 @@ class _ReadDailyTrendState extends State<ReadDailyTrend> {
           ),
           const SizedBox(height: 12),
           BrutalButton(
-            alternate ? 'Show Week 1' : 'Show Week 2',
+            child: Text(alternate ? 'Show Week 1' : 'Show Week 2'),
             onPressed: () => setState(() => alternate = !alternate),
           ),
         ],

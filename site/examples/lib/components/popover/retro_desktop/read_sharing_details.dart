@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
 
 class ReadSharingDetails extends StatelessWidget {
@@ -6,7 +5,7 @@ class ReadSharingDetails extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => RetroDesktopPopover(
-    label: 'Sharing details',
+    label: Text('Sharing details'),
     semanticLabel: 'Sharing details',
     content: (_) => const Text('Only invited people can read this file.'),
   );

@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:lacquer_ui/lacquer_ui.dart';
 
 class ChoosePaper extends StatefulWidget {
@@ -21,9 +20,9 @@ class _ChoosePaperState extends State<ChoosePaper> {
           labelText: 'Paper size',
           value: paper,
           items: const [
-            LacquerSelectItem(value: 'A4', label: 'A4'),
-            LacquerSelectItem(value: 'A5', label: 'A5'),
-            LacquerSelectItem(value: 'Letter', label: 'Letter'),
+            LacquerSelectItem(value: 'A4', label: Text('A4')),
+            LacquerSelectItem(value: 'A5', label: Text('A5')),
+            LacquerSelectItem(value: 'Letter', label: Text('Letter')),
           ],
           onChanged: (value) => setState(() => paper = value),
         ),

@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:sketch_ui/sketch_ui.dart';
 
 class ChooseChannel extends StatefulWidget {
@@ -18,7 +17,7 @@ class _ChooseChannelState extends State<ChooseChannel> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           SketchListGroup(
-            header: 'Delivery',
+            header: Text('Delivery'),
             children: [
               for (final name in ['Email', 'Post'])
                 SketchListTile(

@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:terminal_ui/terminal_ui.dart';
 
 class SaveOptions extends StatefulWidget {
@@ -16,7 +15,7 @@ class _SaveOptionsState extends State<SaveOptions> {
     mainAxisSize: MainAxisSize.min,
     children: [
       TermSplitButton(
-        label: 'Save',
+        label: Text('Save'),
         onPressed: () => setState(() => result = 'Draft saved'),
         menuLabel: 'Save options',
         actions: [

@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:frosted_ui/frosted_ui.dart';
 
 class FileActions extends StatefulWidget {
@@ -15,20 +14,20 @@ class _FileActionsState extends State<FileActions> {
     mainAxisSize: MainAxisSize.min,
     children: [
       FrostedButton(
-        'File actions',
         onPressed: () async {
           final choice = await showFrostedActionSheet<bool>(
             context,
             builder: (_) => const FrostedActionSheet<bool>(
-              title: 'File actions',
+              title: Text('File actions'),
               actions: [
-                FrostedActionSheetAction('Pin', value: true),
-                FrostedActionSheetAction('Unpin', value: false),
+                FrostedActionSheetAction(Text('Pin'), value: true),
+                FrostedActionSheetAction(Text('Unpin'), value: false),
               ],
             ),
           );
           if (mounted && choice != null) setState(() => pinned = choice);
         },
+        child: Text('File actions'),
       ),
       const SizedBox(height: 12),
       Text(pinned ? 'Pinned' : 'Unpinned'),

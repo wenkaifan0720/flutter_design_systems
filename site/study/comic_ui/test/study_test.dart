@@ -235,7 +235,7 @@ void main() {
       await tester.pumpAndSettle();
       final formButton = find
           .byWidgetPredicate(
-            (v) => v is ComicButton && v.label == words.addEntry,
+            (v) => v is ComicButton && (v.child as Text).data == words.addEntry,
           )
           .last;
       await tester.ensureVisible(formButton);
@@ -437,7 +437,9 @@ void main() {
       await tap(lettered('21').hitTestable().last);
       await tap(
         find
-            .byWidgetPredicate((v) => v is ComicButton && v.label == 'Choose')
+            .byWidgetPredicate(
+              (v) => v is ComicButton && (v.child as Text).data == 'Choose',
+            )
             .last,
       );
       await tap(lettered(w.normal));
@@ -477,11 +479,17 @@ void main() {
         .widget<ComicDialog>(find.byType(ComicDialog))
         .actions
         .cast<ComicButton>();
-    expect(actions.map((a) => a.label), [w.cancel, w.discard, w.save]);
+    expect(actions.map((a) => (a.child as Text).data), [
+      w.cancel,
+      w.discard,
+      w.save,
+    ]);
     expect(actions.elementAt(1).isDestructiveAction, isTrue);
     // Comic letters its words in capitals: press the button itself.
     await tester.tap(
-      find.byWidgetPredicate((v) => v is ComicButton && v.label == w.cancel),
+      find.byWidgetPredicate(
+        (v) => v is ComicButton && (v.child as Text).data == w.cancel,
+      ),
     );
     await tester.pumpAndSettle();
     expect(find.byType(ComicDialog), findsNothing);

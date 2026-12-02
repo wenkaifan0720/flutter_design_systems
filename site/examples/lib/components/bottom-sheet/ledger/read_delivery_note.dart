@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:ledger_ui/ledger_ui.dart';
 
 class ReadDeliveryNote extends StatelessWidget {
@@ -6,7 +5,7 @@ class ReadDeliveryNote extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => LedgerButton(
-    'Delivery note',
+    Text('Delivery note'),
     onPressed: () => LedgerSheet.show<void>(
       context,
       title: 'Delivery note',

@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
 
 class FileActions extends StatefulWidget {
@@ -15,7 +14,6 @@ class _FileActionsState extends State<FileActions> {
     mainAxisSize: MainAxisSize.min,
     children: [
       Fluent2Button(
-        'File actions',
         onPressed: () async {
           final choice = await showFluent2ActionSheet<bool>(
             context,
@@ -27,6 +25,7 @@ class _FileActionsState extends State<FileActions> {
           );
           if (mounted && choice != null) setState(() => pinned = choice);
         },
+        child: Text('File actions'),
       ),
       const SizedBox(height: 12),
       Text(pinned ? 'Pinned' : 'Unpinned'),

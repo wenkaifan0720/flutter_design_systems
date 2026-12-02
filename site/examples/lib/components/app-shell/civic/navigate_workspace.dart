@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:material_ui/material_ui.dart' show Icons;
 import 'package:civic_ui/civic_ui.dart';
 
@@ -15,18 +14,21 @@ class _NavigateWorkspaceState extends State<NavigateWorkspace> {
   Widget build(BuildContext context) => CivicAppShell.branches(
     brand: 'Workspace',
     destinations: const [
-      CivicNavItem(Icons.home_outlined, 'Home'),
-      CivicNavItem(Icons.search, 'Search'),
+      CivicNavigationDestination(
+        icon: Icon(Icons.home_outlined),
+        label: 'Home',
+      ),
+      CivicNavigationDestination(icon: Icon(Icons.search), label: 'Search'),
     ],
     selectedIndex: selected,
     onDestinationSelected: (next) => setState(() => selected = next),
     branches: [
       (context) => const CivicScreen(
-        topBar: CivicTopBar(title: 'Home'),
+        topBar: CivicTopBar(title: Text('Home')),
         body: Center(child: Text('Home page')),
       ),
       (context) => const CivicScreen(
-        topBar: CivicTopBar(title: 'Search'),
+        topBar: CivicTopBar(title: Text('Search')),
         body: Center(child: Text('Search page')),
       ),
     ],

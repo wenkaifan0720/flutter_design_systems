@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 
 class SaveDraft extends StatefulWidget {
@@ -17,13 +16,13 @@ class _SaveDraftState extends State<SaveDraft> {
     runSpacing: 12,
     children: [
       MinimalButton(
-        saved ? 'Draft saved' : 'Save draft',
         onPressed: saved ? null : () => setState(() => saved = true),
+        child: Text(saved ? 'Draft saved' : 'Save draft'),
       ),
       MinimalButton(
-        'Reset',
         variant: MinimalButtonVariant.secondary,
         onPressed: saved ? () => setState(() => saved = false) : null,
+        child: Text('Reset'),
       ),
     ],
   );

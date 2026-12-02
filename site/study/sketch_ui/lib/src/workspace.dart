@@ -17,7 +17,7 @@ class _WorkspaceState extends State<_Workspace> {
   final taskNavigator = GlobalKey<NavigatorState>();
   bool deciding = false;
   String get modifier =>
-      Theme.of(context).platform == TargetPlatform.macOS ? '⌘' : 'Ctrl+';
+      defaultTargetPlatform == TargetPlatform.macOS ? '⌘' : 'Ctrl+';
 
   @override
   void dispose() {
@@ -33,7 +33,7 @@ class _WorkspaceState extends State<_Workspace> {
       final choice = await showSketchDialog<bool>(
         context: context,
         builder: (ctx) => SketchDialog(
-          title: w.dirty,
+          title: Text(w.dirty),
           content: Text(w.leaveMessage),
           actions: [
             SketchButton.text(
@@ -126,8 +126,8 @@ class _WorkspaceState extends State<_Workspace> {
     DataState.ready => ready(),
     DataState.error => SketchStatusView(
       status: SketchStatus.error,
-      title: w.loadError,
-      message: w.retryHelp,
+      title: Text(w.loadError),
+      message: Text(w.retryHelp),
       actions: [
         SketchButton(
           icon: const Icon(LucideIcons.refreshCw),
@@ -158,7 +158,7 @@ class _WorkspaceState extends State<_Workspace> {
         return SketchScreen(
           body: SketchStatusView(
             status: SketchStatus.success,
-            title: w.signedOut,
+            title: Text(w.signedOut),
             actions: [
               SketchButton.primary(
                 onPressed: () => c.signIn(true),
@@ -171,7 +171,7 @@ class _WorkspaceState extends State<_Workspace> {
       return SketchScaffold(
         destinations: [
           for (final p in Place.values)
-            SketchDestination(icon: _places[p.index], label: w.place(p)),
+            SketchDestination(icon: Icon(_places[p.index]), label: w.place(p)),
         ],
         selectedIndex: c.place.index,
         onDestinationSelected: (i) => go(Place.values[i]),
@@ -350,7 +350,7 @@ class _CheckMark extends StatelessWidget {
     final theme = SketchTheme.of(context);
     final c = theme.colors;
     return SizedBox.square(
-      dimension: SketchMetrics.checkSide,
+      dimension: SketchTheme.of(context).metrics.checkSide,
       child: SketchFrame(
         seed: 0xc4ec,
         ink: SketchInk(

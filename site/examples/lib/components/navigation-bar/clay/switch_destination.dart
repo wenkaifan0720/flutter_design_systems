@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:material_ui/material_ui.dart' show Icons;
 import 'package:clay_ui/clay_ui.dart';
 
@@ -11,8 +10,8 @@ class SwitchDestination extends StatefulWidget {
 class _SwitchDestinationState extends State<SwitchDestination> {
   int selected = 0;
   static const destinations = [
-    ClayDestination(icon: Icons.home_outlined, label: 'Home'),
-    ClayDestination(icon: Icons.search, label: 'Search'),
+    ClayDestination(icon: Icon(Icons.home_outlined), label: Text('Home')),
+    ClayDestination(icon: Icon(Icons.search), label: Text('Search')),
   ];
 
   @override

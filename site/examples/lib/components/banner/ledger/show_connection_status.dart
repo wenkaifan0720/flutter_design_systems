@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:ledger_ui/ledger_ui.dart';
 
 class ShowConnectionStatus extends StatefulWidget {
@@ -18,13 +17,13 @@ class _ShowConnectionStatusState extends State<ShowConnectionStatus> {
       children: [
         if (offline) ...[
           const LedgerBanner(
-            title: 'Sync paused',
-            text: 'Edits will sync when you reconnect.',
+            title: Text('Sync paused'),
+            text: Text('Edits will sync when you reconnect.'),
           ),
           const SizedBox(height: 12),
         ],
         LedgerButton(
-          offline ? 'Reconnect' : 'Go offline',
+          Text(offline ? 'Reconnect' : 'Go offline'),
           onPressed: () => setState(() => offline = !offline),
         ),
       ],

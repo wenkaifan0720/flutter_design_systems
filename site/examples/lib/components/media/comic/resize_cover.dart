@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:comic_ui/comic_ui.dart';
 
 class ResizeCover extends StatefulWidget {
@@ -29,7 +28,7 @@ class _ResizeCoverState extends State<ResizeCover> {
             ),
             const SizedBox(height: 12),
             ComicButton(
-              square ? 'Wide cover' : 'Square cover',
+              child: Text(square ? 'Wide cover' : 'Square cover'),
               onPressed: () => setState(() => square = !square),
             ),
           ],

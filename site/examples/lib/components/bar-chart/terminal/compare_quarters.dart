@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:terminal_ui/terminal_ui.dart';
 
 class CompareQuarters extends StatefulWidget {
@@ -36,7 +35,7 @@ class _CompareQuartersState extends State<CompareQuarters> {
           ),
           const SizedBox(height: 12),
           TermButton(
-            label: alternate ? 'Show Q1' : 'Show Q2',
+            label: Text(alternate ? 'Show Q1' : 'Show Q2'),
             onPressed: () => setState(() => alternate = !alternate),
           ),
         ],

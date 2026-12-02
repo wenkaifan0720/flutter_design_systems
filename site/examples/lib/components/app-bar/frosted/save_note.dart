@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:frosted_ui/frosted_ui.dart';
 
 class SaveNote extends StatefulWidget {
@@ -15,9 +14,12 @@ class _SaveNoteState extends State<SaveNote> {
     mainAxisSize: MainAxisSize.min,
     children: [
       FrostedAppBar(
-        title: 'Notes',
+        title: Text('Notes'),
         actions: [
-          FrostedButton('Save', onPressed: () => setState(() => saved = true)),
+          FrostedButton(
+            onPressed: () => setState(() => saved = true),
+            child: Text('Save'),
+          ),
         ],
       ),
       const SizedBox(height: 12),

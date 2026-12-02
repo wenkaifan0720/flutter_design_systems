@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:comic_ui/comic_ui.dart';
 
 class ShowConnectionStatus extends StatefulWidget {
@@ -18,13 +17,13 @@ class _ShowConnectionStatusState extends State<ShowConnectionStatus> {
       children: [
         if (offline) ...[
           const ComicBanner(
-            'Edits will sync when you reconnect.',
-            title: 'Sync paused',
+            Text('Edits will sync when you reconnect.'),
+            title: Text('Sync paused'),
           ),
           const SizedBox(height: 12),
         ],
         ComicButton(
-          offline ? 'Reconnect' : 'Go offline',
+          child: Text(offline ? 'Reconnect' : 'Go offline'),
           onPressed: () => setState(() => offline = !offline),
         ),
       ],

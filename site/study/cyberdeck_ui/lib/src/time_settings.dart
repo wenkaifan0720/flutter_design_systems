@@ -5,7 +5,7 @@ extension _TimeAndSettings on _WorkspaceState {
   Widget _group(String header, List<Widget Function(bool rule)> rows) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
-      CyberdeckSectionHeader(title: header),
+      CyberdeckSectionHeader(title: Text(header)),
       CyberdeckDataFrame(
         children: [
           for (final (i, row) in rows.indexed) row(i < rows.length - 1),
@@ -98,7 +98,10 @@ extension _TimeAndSettings on _WorkspaceState {
       spacing: CyberdeckSpacing.large,
       children: [
         if (entries.isEmpty)
-          CyberdeckEmptyState(icon: LucideIcons.clock, title: w.noEntries),
+          CyberdeckEmptyState(
+            icon: Icon(LucideIcons.clock),
+            title: Text(w.noEntries),
+          ),
         for (final day in days.reversed)
           if (entries.where((e) => e.date == day).toList() case final list
               when list.isNotEmpty)
@@ -121,7 +124,7 @@ extension _TimeAndSettings on _WorkspaceState {
       ],
     );
     return CyberdeckScreen(
-      topBar: CyberdeckAppBar(title: w.time, actions: [command]),
+      topBar: CyberdeckAppBar(title: Text(w.time), actions: [command]),
       maxWidth: _measure,
       body: dataBody(
         () => LayoutBuilder(
@@ -182,15 +185,17 @@ extension _TimeAndSettings on _WorkspaceState {
       title: w.addEntry,
       builder: (_) => _EntrySheet(c),
     );
-    if (saved == true && mounted) showCyberdeckToast(context, w.entrySaved);
+    if (saved == true && mounted) {
+      showCyberdeckToast(context, Text(w.entrySaved));
+    }
   }
 
   Future<void> signOut() async {
     final yes = await showCyberdeckDialog<bool>(
       context: context,
       builder: (ctx) => CyberdeckDialog(
-        title: w.signOutMessage,
-        isDestructive: true,
+        title: Text(w.signOutMessage),
+        isDestructiveAction: true,
         actions: [
           CyberdeckButton.text(
             onPressed: () => Navigator.pop(ctx, false),
@@ -322,7 +327,7 @@ extension _TimeAndSettings on _WorkspaceState {
       ),
     ]);
     return CyberdeckScreen(
-      topBar: CyberdeckAppBar(title: w.settings, actions: [command]),
+      topBar: CyberdeckAppBar(title: Text(w.settings), actions: [command]),
       maxWidth: _measure,
       body: LayoutBuilder(
         builder: (_, box) => box.maxWidth >= 760
@@ -467,7 +472,7 @@ class _EntrySheetState extends State<_EntrySheet> {
             value: d.project,
             items: [
               for (final p in projects)
-                CyberdeckSelectItem(value: p.id, label: w.text(p.name)),
+                CyberdeckSelectItem(value: p.id, label: Text(w.text(p.name))),
             ],
             onChanged: (v) => d.update(() => d.project = v),
           ),

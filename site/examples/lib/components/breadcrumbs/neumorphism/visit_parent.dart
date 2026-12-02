@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
 
 class VisitParent extends StatefulWidget {
@@ -19,12 +18,12 @@ class _VisitParentState extends State<VisitParent> {
         NeumorphicBreadcrumb(
           crumbs: [
             NeumorphicCrumb(
-              'Files',
+              label: Text('Files'),
               onPressed: inDrafts
                   ? () => setState(() => inDrafts = false)
                   : null,
             ),
-            if (inDrafts) const NeumorphicCrumb('Drafts'),
+            if (inDrafts) const NeumorphicCrumb(label: Text('Drafts')),
           ],
         ),
         const SizedBox(height: 12),
@@ -32,7 +31,7 @@ class _VisitParentState extends State<VisitParent> {
           const Text('Drafts folder')
         else
           NeumorphicButton(
-            'Open Drafts',
+            child: Text('Open Drafts'),
             onPressed: () => setState(() => inDrafts = true),
           ),
       ],

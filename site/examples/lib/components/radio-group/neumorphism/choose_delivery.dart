@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
 
 class ChooseDelivery extends StatefulWidget {
@@ -21,8 +20,8 @@ class _ChooseDeliveryState extends State<ChooseDelivery> {
           semanticLabel: 'Delivery method',
           value: delivery,
           options: const [
-            NeumorphicRadio('Pickup', 'Pickup'),
-            NeumorphicRadio('Courier', 'Courier'),
+            NeumorphicRadio('Pickup', label: Text('Pickup')),
+            NeumorphicRadio('Courier', label: Text('Courier')),
           ],
           onChanged: (value) => setState(() => delivery = value),
         ),

@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 
 class FileActions extends StatefulWidget {
@@ -15,17 +14,17 @@ class _FileActionsState extends State<FileActions> {
     mainAxisSize: MainAxisSize.min,
     children: [
       MinimalButton(
-        'File actions',
+        child: Text('File actions'),
         onPressed: () => showMinimalActionSheet(
           context,
-          title: 'File actions',
+          title: Text('File actions'),
           actions: [
             MinimalActionSheetAction(
-              'Pin',
+              Text('Pin'),
               onPressed: () => setState(() => pinned = true),
             ),
             MinimalActionSheetAction(
-              'Unpin',
+              Text('Unpin'),
               onPressed: () => setState(() => pinned = false),
             ),
           ],

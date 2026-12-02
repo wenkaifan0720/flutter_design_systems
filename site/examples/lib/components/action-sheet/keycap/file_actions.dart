@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:keycap_ui/keycap_ui.dart';
 
 class FileActions extends StatefulWidget {
@@ -17,14 +16,14 @@ class _FileActionsState extends State<FileActions> {
       KeycapButton(
         onPressed: () => showKeycapActionSheet(
           context: context,
-          title: 'File actions',
+          title: Text('File actions'),
           actions: [
             KeycapSheetAction(
-              'Pin',
+              Text('Pin'),
               onPressed: () => setState(() => pinned = true),
             ),
             KeycapSheetAction(
-              'Unpin',
+              Text('Unpin'),
               onPressed: () => setState(() => pinned = false),
             ),
           ],

@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:gloss_ui/gloss_ui.dart';
 
 class FileActions extends StatefulWidget {
@@ -15,14 +14,14 @@ class _FileActionsState extends State<FileActions> {
     mainAxisSize: MainAxisSize.min,
     children: [
       GlossButton(
-        'File actions',
+        child: Text('File actions'),
         onPressed: () async {
           final choice = await showGlossActionSheet<bool>(
             context: context,
-            title: 'File actions',
+            title: Text('File actions'),
             actions: const [
-              GlossSheetAction(label: 'Pin', value: true),
-              GlossSheetAction(label: 'Unpin', value: false),
+              GlossSheetAction(label: Text('Pin'), value: true),
+              GlossSheetAction(label: Text('Unpin'), value: false),
             ],
           );
           if (mounted && choice != null) setState(() => pinned = choice);

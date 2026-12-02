@@ -52,7 +52,7 @@ extension _TimesAndPreferences on _BookState {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 spacing: 14,
                 children: [
-                  LedgerHead(w.weekTotal),
+                  LedgerHead(Text(w.weekTotal)),
                   Text(
                     w.duration(c.totalMinutes(week)),
                     style: ink.figureMedium,
@@ -61,8 +61,8 @@ extension _TimesAndPreferences on _BookState {
                   Align(
                     alignment: AlignmentDirectional.centerStart,
                     child: LedgerButton.filled(
-                      w.addEntry,
-                      icon: LucideIcons.plus,
+                      Text(w.addEntry),
+                      icon: Icon(LucideIcons.plus),
                       onPressed: addEntry,
                     ),
                   ),
@@ -71,13 +71,13 @@ extension _TimesAndPreferences on _BookState {
               side: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  LedgerHead(w.entries),
+                  LedgerHead(Text(w.entries)),
                   // The empty card keeps the 14 the week total's figure
                   // stands below its head: flush, it sat on the head's words.
                   if (entries.isEmpty)
                     Padding(
                       padding: const EdgeInsets.only(top: 14),
-                      child: LedgerEmptyState(title: w.noEntries),
+                      child: LedgerEmptyState(title: Text(w.noEntries)),
                     ),
                   for (var i = 0; i < entries.length; i++) ...[
                     if (i == 0 || entries[i - 1].date != entries[i].date)
@@ -90,10 +90,11 @@ extension _TimesAndPreferences on _BookState {
                         ),
                       ),
                     LedgerRow(
-                      title: w.text(entries[i].note),
-                      subtitle: c.projectName(entries[i].project),
-                      trailingSubtitle:
-                          '${w.clock(entries[i].start)}–${w.clock(entries[i].end)}',
+                      title: Text(w.text(entries[i].note)),
+                      subtitle: Text(c.projectName(entries[i].project)),
+                      trailingSubtitle: Text(
+                        '${w.clock(entries[i].start)}–${w.clock(entries[i].end)}',
+                      ),
                       value: Text(
                         w.duration(entries[i].end - entries[i].start),
                         style: ink.amount,
@@ -126,7 +127,7 @@ extension _TimesAndPreferences on _BookState {
       body: _Spread(
         main: _FormColumn(
           children: [
-            LedgerHead(w.preferences),
+            LedgerHead(Text(w.preferences)),
             LedgerField(
               labelText: w.appearance,
               child: LedgerSegmentedControl<Appearance>(
@@ -187,7 +188,7 @@ extension _TimesAndPreferences on _BookState {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 spacing: 12,
                 children: [
-                  LedgerHead(w.account),
+                  LedgerHead(Text(w.account)),
                   Text(w.text(team.first.name), style: ink.sheetTitle),
                   Text(w.teamName, style: ink.meta),
                 ],
@@ -196,9 +197,9 @@ extension _TimesAndPreferences on _BookState {
             Align(
               alignment: AlignmentDirectional.centerStart,
               child: LedgerButton(
-                w.signOut,
+                Text(w.signOut),
                 isDestructiveAction: true,
-                icon: LucideIcons.logOutDir,
+                icon: Icon(LucideIcons.logOutDir),
                 onPressed: () async {
                   final yes = await LedgerDialog.show(
                     context,
@@ -217,7 +218,7 @@ extension _TimesAndPreferences on _BookState {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 spacing: 12,
                 children: [
-                  LedgerHead(w.about),
+                  LedgerHead(Text(w.about)),
                   Text(w.aboutDetail, style: ink.body),
                 ],
               ),
@@ -314,7 +315,7 @@ class _EntryFormState extends State<_EntryForm> {
             onChanged: (v) => d.update(() => d.note = v),
           ),
           LedgerButton.filled(
-            w.addEntry,
+            Text(w.addEntry),
             expand: true,
             onPressed: () {
               if (missingDate) {

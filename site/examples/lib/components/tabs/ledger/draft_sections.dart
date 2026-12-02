@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:ledger_ui/ledger_ui.dart';
 
 class DraftSections extends StatefulWidget {
@@ -15,7 +14,7 @@ class _DraftSectionsState extends State<DraftSections> {
     mainAxisSize: MainAxisSize.min,
     children: [
       LedgerTabs(
-        tabs: const ['Overview', 'Activity'],
+        tabs: const [Text('Overview'), Text('Activity')],
         selectedIndex: selected,
         onSelected: (index) => setState(() => selected = index),
       ),

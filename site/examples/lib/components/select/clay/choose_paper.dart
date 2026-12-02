@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:clay_ui/clay_ui.dart';
 
 class ChoosePaper extends StatefulWidget {
@@ -21,9 +20,9 @@ class _ChoosePaperState extends State<ChoosePaper> {
           labelText: 'Paper size',
           value: paper,
           items: const [
-            ClaySelectItem(value: 'A4', label: 'A4'),
-            ClaySelectItem(value: 'A5', label: 'A5'),
-            ClaySelectItem(value: 'Letter', label: 'Letter'),
+            ClaySelectItem(value: 'A4', label: Text('A4')),
+            ClaySelectItem(value: 'A5', label: Text('A5')),
+            ClaySelectItem(value: 'Letter', label: Text('Letter')),
           ],
           onChanged: (value) => setState(() => paper = value),
         ),

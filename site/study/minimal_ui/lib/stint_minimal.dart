@@ -1,9 +1,12 @@
+import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' show MaterialPageRoute;
 import 'package:minimal_ui/minimal_host.dart' show MinimalChromeMetrics;
 import 'package:minimal_ui/minimal_ui.dart';
 import 'package:stint_core/stint_core.dart';
+
+import 'design/theme.dart';
 
 part 'src/workspace.dart';
 part 'src/today.dart';
@@ -53,7 +56,22 @@ class _AppState extends State<StintMinimal> {
     builder: (context, _) {
       final prefs = model.settings;
       Widget home() => _Workspace(key: workspace, model: model);
-      return MaterialApp(
+      MinimalThemeData themed(Brightness brightness) {
+        final theme = siteTheme(prefs.preset, prefs.accent, brightness);
+        if (prefs.compact) {
+          return theme.copyWith(density: MinimalDensity.compact);
+        }
+        return theme;
+      }
+
+      return MinimalApp(
+        light: themed(Brightness.light),
+        dark: themed(Brightness.dark),
+        brightness: switch (prefs.appearance) {
+          Appearance.system => null,
+          Appearance.day => Brightness.light,
+          Appearance.night => Brightness.dark,
+        },
         debugShowCheckedModeBanner: false,
         title: 'Stint',
         locale: prefs.language.locale,
@@ -61,25 +79,19 @@ class _AppState extends State<StintMinimal> {
         localizationsDelegates: [
           ..._stintControls,
           MinimalLocalizations.delegate,
-          RawWidgetsLocalizations.delegate,
-          ...GlobalMaterialLocalizations.delegates,
         ],
-        theme: ThemeData(
-          pageTransitionsTheme: const PageTransitionsTheme(
-            builders: minimalPageTransitions,
-          ),
-        ),
+
         onGenerateInitialRoutes: (_) => [
           MaterialPageRoute<void>(builder: (_) => home()),
         ],
         onGenerateRoute: (_) => MaterialPageRoute<void>(builder: (_) => home()),
-        builder: (context, child) {
-          final brightness = switch (prefs.appearance) {
-            Appearance.day => Brightness.light,
-            Appearance.night => Brightness.dark,
-            Appearance.system => MediaQuery.platformBrightnessOf(context),
-          };
-          final shell = CallbackShortcuts(
+        builder: (ctx, child) => MediaQuery(
+          data: MediaQuery.of(ctx).copyWith(
+            textScaler: prefs.scale == null
+                ? MediaQuery.textScalerOf(ctx)
+                : TextScaler.linear(prefs.scale!),
+          ),
+          child: CallbackShortcuts(
             bindings: {
               for (final meta in [false, true]) ...{
                 SingleActivator(
@@ -97,28 +109,8 @@ class _AppState extends State<StintMinimal> {
               },
             },
             child: child!,
-          );
-          final media = MediaQuery.of(context);
-          return MediaQuery(
-            data: media.copyWith(
-              textScaler: prefs.scale == null
-                  ? media.textScaler
-                  : TextScaler.linear(prefs.scale!),
-            ),
-            child: MinimalTheme(
-              data:
-                  MinimalThemeData.preset(
-                    prefs.presetOf(_paletteIds),
-                    brightness,
-                  ).copyWith(
-                    density: prefs.compact
-                        ? MinimalDensity.compact
-                        : MinimalDensity.standard,
-                  ),
-              child: MinimalToaster(child: shell),
-            ),
-          );
-        },
+          ),
+        ),
       );
     },
   );
@@ -131,15 +123,7 @@ class _Workspace extends StatefulWidget {
   State<_Workspace> createState() => _WorkspaceState();
 }
 
-/// Minimal's six palettes, the look's own first, for a host's palette menu.
 final _palettes = [
-  for (final palette in MinimalThemeData.palettes)
-    StintPalette(
-      palette.id,
-      MinimalThemeData.preset(palette.id, Brightness.light).primary,
-      label: palette.label,
-    ),
+  for (final palette in sitePalettes)
+    StintPalette(palette.id, palette.swatches.first, label: palette.label),
 ];
-
-/// The palettes' ids, the theme's preset for each.
-final _paletteIds = [for (final palette in _palettes) palette.id];

@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:lacquer_ui/lacquer_ui.dart';
 
 class ChooseChannel extends StatefulWidget {
@@ -17,15 +16,15 @@ class _ChooseChannelState extends State<ChooseChannel> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const LacquerSectionHeader('Delivery'),
+          const LacquerSectionHeader(Text('Delivery')),
           LacquerListGroup(
             children: [
               LacquerListTile(
-                title: 'Email',
+                title: Text('Email'),
                 onTap: () => setState(() => channel = 'Email'),
               ),
               LacquerListTile(
-                title: 'Post',
+                title: Text('Post'),
                 onTap: () => setState(() => channel = 'Post'),
               ),
             ],

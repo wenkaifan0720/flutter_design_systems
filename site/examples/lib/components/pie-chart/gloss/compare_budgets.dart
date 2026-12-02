@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:gloss_ui/gloss_ui.dart';
 
 class CompareBudgets extends StatefulWidget {
@@ -34,7 +33,7 @@ class _CompareBudgetsState extends State<CompareBudgets> {
           ),
           const SizedBox(height: 12),
           GlossButton(
-            alternate ? 'Show Plan A' : 'Show Plan B',
+            child: Text(alternate ? 'Show Plan A' : 'Show Plan B'),
             onPressed: () => setState(() => alternate = !alternate),
           ),
         ],

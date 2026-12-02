@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:appliance_ui/appliance_ui.dart';
 
 class SaveDraft extends StatefulWidget {
@@ -17,12 +16,12 @@ class _SaveDraftState extends State<SaveDraft> {
     runSpacing: 12,
     children: [
       ApplianceButton.filled(
-        saved ? 'Draft saved' : 'Save draft',
         onPressed: saved ? null : () => setState(() => saved = true),
+        child: Text(saved ? 'Draft saved' : 'Save draft'),
       ),
       ApplianceButton(
-        'Reset',
         onPressed: saved ? () => setState(() => saved = false) : null,
+        child: Text('Reset'),
       ),
     ],
   );

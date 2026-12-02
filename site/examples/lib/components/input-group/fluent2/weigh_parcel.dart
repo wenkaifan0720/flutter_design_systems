@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
 
 class WeighParcel extends StatefulWidget {
@@ -19,7 +18,7 @@ class _WeighParcelState extends State<WeighParcel> {
       children: [
         Fluent2InputGroup(
           semanticLabel: 'Parcel weight in kilograms',
-          suffix: 'kg',
+          suffix: Text('kg'),
           onChanged: (value) => setState(() => weight = value.trim()),
         ),
         const SizedBox(height: 12),

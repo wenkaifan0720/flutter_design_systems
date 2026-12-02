@@ -1,9 +1,7 @@
 {
-  "widget": "NeumorphicSheet",
+  "widget": "showNeumorphicSheet",
   "parameters": {
-    "title": "Heading inside the sheet.",
-    "child": "Details shown below the heading.",
-    "onClose": "Handles the close button.",
+    "builder": "Builds the sheet and receives a callback that closes it.",
     "edge": "Places the panel at the reading start or end."
   }
 }

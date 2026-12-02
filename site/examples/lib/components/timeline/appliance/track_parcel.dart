@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:appliance_ui/appliance_ui.dart';
 
 class TrackParcel extends StatefulWidget {
@@ -19,14 +18,20 @@ class _TrackParcelState extends State<TrackParcel> {
         children: [
           ApplianceTimeline(
             entries: [
-              const ApplianceTimelineEntry(title: 'Packed', time: '10 am'),
+              const ApplianceTimelineEntry(
+                title: Text('Packed'),
+                time: Text('10 am'),
+              ),
               if (delivered)
-                const ApplianceTimelineEntry(title: 'Delivered', time: '2 pm'),
+                const ApplianceTimelineEntry(
+                  title: Text('Delivered'),
+                  time: Text('2 pm'),
+                ),
             ],
           ),
           const SizedBox(height: 12),
           ApplianceButton(
-            delivered ? 'Reset' : 'Record delivery',
+            child: Text(delivered ? 'Reset' : 'Record delivery'),
             onPressed: () => setState(() => delivered = !delivered),
           ),
         ],

@@ -16,7 +16,7 @@ class _ServiceState extends State<_Service> {
   final search = TextEditingController();
   bool confirming = false;
   String get modifier =>
-      Theme.of(context).platform == TargetPlatform.macOS ? '⌘' : 'Ctrl+';
+      defaultTargetPlatform == TargetPlatform.macOS ? '⌘' : 'Ctrl+';
   @override
   void dispose() {
     search.dispose();
@@ -31,7 +31,7 @@ class _ServiceState extends State<_Service> {
       final result = await showCivicDialog<bool>(
         context: context,
         builder: (dialog) => CivicDialog(
-          title: w.dirty,
+          title: Text(w.dirty),
           content: Text(w.leaveMessage),
           actions: [
             CivicButton(
@@ -95,24 +95,27 @@ class _ServiceState extends State<_Service> {
   Widget icon(IconData glyph, String name, VoidCallback? press) => CivicTooltip(
     message: name,
     excludeFromSemantics: true,
-    child: CivicIconButton(
-      key: ValueKey(name),
-      icon: glyph,
-      semanticLabel: name,
-      onPressed: press,
+    child: IconTheme.merge(
+      data: IconThemeData(color: context.civicTheme.textPrimary),
+      child: CivicIconButton(
+        key: ValueKey(name),
+        icon: Icon(glyph),
+        semanticLabel: name,
+        onPressed: press,
+      ),
     ),
   );
   Widget load(Widget Function() ready) => switch (c.state) {
     DataState.ready => ready(),
     DataState.error => CivicErrorState(
-      title: w.loadError,
-      message: w.retryHelp,
+      title: Text(w.loadError),
+      message: Text(w.retryHelp),
       onRetry: c.refresh,
     ),
     DataState.loading => Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        CivicLoadingState(label: w.loading),
+        CivicLoadingState(label: Text(w.loading)),
         ExcludeSemantics(
           child: CivicListGroup(
             children: [
@@ -152,7 +155,7 @@ class _ServiceState extends State<_Service> {
       return CivicScaffold(
         skipLinkLabel: w.skipToContent,
         topBar: CivicTopBar(
-          title: 'Stint',
+          title: Text('Stint'),
           emblem: const Icon(LucideIcons.clipboardList),
           actions: [
             // Commands in words on every page, as Today says it (a ⌘ glyph
@@ -179,7 +182,7 @@ class _ServiceState extends State<_Service> {
         ),
         body: !c.signedIn
             ? CivicPageBody(
-                title: w.signedOut,
+                title: Text(w.signedOut),
                 children: [
                   CivicButton.start(
                     onPressed: () => c.signIn(true),
@@ -198,7 +201,10 @@ class _ServiceState extends State<_Service> {
                 child: CivicAppShell(
                   destinations: [
                     for (final p in Place.values)
-                      CivicNavItem(places[p.index], w.place(p)),
+                      CivicNavigationDestination(
+                        icon: Icon(places[p.index]),
+                        label: w.place(p),
+                      ),
                   ],
                   selectedIndex: c.place.index,
                   onDestinationSelected: (i) => enter(Place.values[i]),

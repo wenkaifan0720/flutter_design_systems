@@ -1,3 +1,8 @@
 {
-  "gap": "A public service knows a reader by their name and a reference, which it writes out: it shows no faces"
+  "widget": "CivicAvatar",
+  "parameters": {
+    "name": "The person’s name; their initials stand in for a picture and a screen reader reads it.",
+    "image": "Their picture, where there is one.",
+    "size": "The avatar’s width and height."
+  }
 }

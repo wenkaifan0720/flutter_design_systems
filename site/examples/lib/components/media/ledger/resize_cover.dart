@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:ledger_ui/ledger_ui.dart';
 
 class ResizeCover extends StatefulWidget {
@@ -28,7 +27,7 @@ class _ResizeCoverState extends State<ResizeCover> {
             ),
             const SizedBox(height: 12),
             LedgerButton(
-              square ? 'Wide cover' : 'Square cover',
+              Text(square ? 'Wide cover' : 'Square cover'),
               onPressed: () => setState(() => square = !square),
             ),
           ],

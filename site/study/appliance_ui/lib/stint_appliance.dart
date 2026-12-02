@@ -1,7 +1,10 @@
-import 'package:flutter/services.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:appliance_ui/appliance_ui.dart';
+import 'package:flutter/foundation.dart' show defaultTargetPlatform;
+import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart' show MaterialPageRoute;
 import 'package:stint_core/stint_core.dart';
+
+import 'design/theme.dart';
 
 part 'src/workspace.dart';
 part 'src/today.dart';
@@ -50,29 +53,34 @@ class _AppState extends State<StintAppliance> {
     builder: (context, _) {
       final prefs = model.settings;
       Widget home() => _Workspace(key: workspace, model: model);
-      return MaterialApp(
+      ApplianceThemeData themed(Brightness brightness) {
+        final theme = siteTheme(prefs.preset, prefs.accent, brightness);
+        if (prefs.compact) return theme.copyWith(density: RawDensity.compact);
+        return theme;
+      }
+
+      return ApplianceApp(
+        theme: themed(Brightness.light),
+        darkTheme: themed(Brightness.dark),
+        brightness: switch (prefs.appearance) {
+          Appearance.system => null,
+          Appearance.day => Brightness.light,
+          Appearance.night => Brightness.dark,
+        },
         debugShowCheckedModeBanner: false,
         title: 'Stint',
         locale: prefs.language.locale,
         supportedLocales: StintLanguage.locales,
-        localizationsDelegates: const [
-          RawWidgetsLocalizations.delegate,
-          ...GlobalMaterialLocalizations.delegates,
-        ],
-        theme: ThemeData(
-          pageTransitionsTheme: const PageTransitionsTheme(
-            builders: appliancePageTransitions,
-          ),
-        ),
+
         onGenerateInitialRoutes: (_) => [_rootPage((_) => home())],
         onGenerateRoute: (_) => _rootPage((_) => home()),
-        builder: (context, child) {
-          final brightness = switch (prefs.appearance) {
-            Appearance.day => Brightness.light,
-            Appearance.night => Brightness.dark,
-            Appearance.system => MediaQuery.platformBrightnessOf(context),
-          };
-          final shell = CallbackShortcuts(
+        builder: (ctx, child) => MediaQuery(
+          data: MediaQuery.of(ctx).copyWith(
+            textScaler: prefs.scale == null
+                ? MediaQuery.textScalerOf(ctx)
+                : TextScaler.linear(prefs.scale!),
+          ),
+          child: CallbackShortcuts(
             bindings: {
               for (final meta in [false, true]) ...{
                 SingleActivator(
@@ -90,28 +98,8 @@ class _AppState extends State<StintAppliance> {
               },
             },
             child: child!,
-          );
-          final media = MediaQuery.of(context);
-          return MediaQuery(
-            data: media.copyWith(
-              textScaler: prefs.scale == null
-                  ? media.textScaler
-                  : TextScaler.linear(prefs.scale!),
-            ),
-            child: ApplianceTheme(
-              data:
-                  ApplianceThemeData.preset(
-                    prefs.presetOf(_paletteIds),
-                    brightness,
-                  ).copyWith(
-                    density: prefs.compact
-                        ? ApplianceDensity.compact
-                        : ApplianceDensity.standard,
-                  ),
-              child: ApplianceToaster(child: shell),
-            ),
-          );
-        },
+          ),
+        ),
       );
     },
   );
@@ -132,15 +120,7 @@ class _Workspace extends StatefulWidget {
   State<_Workspace> createState() => _WorkspaceState();
 }
 
-/// Appliance's six finishes, the look's own first, for a host's palette menu.
 final _palettes = [
-  for (final palette in ApplianceThemeData.palettes)
-    StintPalette(
-      palette.id,
-      ApplianceThemeData.preset(palette.id, Brightness.light).colors.signal,
-      label: palette.label,
-    ),
+  for (final palette in sitePalettes)
+    StintPalette(palette.id, palette.swatches.first, label: palette.label),
 ];
-
-/// The palettes' ids, the theme's preset for each.
-final _paletteIds = [for (final palette in _palettes) palette.id];

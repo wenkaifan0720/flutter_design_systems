@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:comic_ui/comic_ui.dart';
 
 class TrackUploads extends StatefulWidget {
@@ -24,7 +23,7 @@ class _TrackUploadsState extends State<TrackUploads> {
         Text('Uploaded $completed of 4 files'),
         const SizedBox(height: 12),
         ComicButton(
-          completed == 4 ? 'Start over' : 'Complete next file',
+          child: Text(completed == 4 ? 'Start over' : 'Complete next file'),
           onPressed: () =>
               setState(() => completed = completed == 4 ? 1 : completed + 1),
         ),

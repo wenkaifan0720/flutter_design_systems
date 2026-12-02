@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:clay_ui/clay_ui.dart';
 
 class SaveNote extends StatefulWidget {
@@ -15,9 +14,12 @@ class _SaveNoteState extends State<SaveNote> {
     mainAxisSize: MainAxisSize.min,
     children: [
       ClayTopBar(
-        title: 'Notes',
+        title: Text('Notes'),
         actions: [
-          ClayButton('Save', onPressed: () => setState(() => saved = true)),
+          ClayButton(
+            child: Text('Save'),
+            onPressed: () => setState(() => saved = true),
+          ),
         ],
       ),
       const SizedBox(height: 12),

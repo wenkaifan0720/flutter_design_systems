@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:appliance_ui/appliance_ui.dart';
 
 class SyncFolder extends StatefulWidget {
@@ -18,7 +17,7 @@ class _SyncFolderState extends State<SyncFolder> {
       if (running) const ApplianceProgressRing(semanticLabel: 'Syncing folder'),
       Text(running ? 'Syncing folder' : 'Folder ready'),
       ApplianceButton(
-        running ? 'Finish sync' : 'Start sync',
+        child: Text(running ? 'Finish sync' : 'Start sync'),
         onPressed: () => setState(() => running = !running),
       ),
     ],

@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:cyberdeck_ui/cyberdeck_ui.dart';
 
 class ChooseDay extends StatefulWidget {
@@ -20,7 +19,7 @@ class _ChooseDayState extends State<ChooseDay> {
         children: [
           CyberdeckWheelPicker(
             semanticLabel: 'Day in November',
-            items: [for (final d in days) '$d'],
+            items: [for (final d in days) Text('$d')],
             selectedIndex: days.indexOf(day),
             onChanged: (next) => setState(() => day = days[next]),
           ),

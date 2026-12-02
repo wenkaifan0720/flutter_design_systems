@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:lacquer_ui/lacquer_ui.dart';
 
 class DraftSections extends StatefulWidget {
@@ -16,8 +15,8 @@ class _DraftSectionsState extends State<DraftSections> {
     children: [
       LacquerTabBar<int>(
         tabs: const [
-          LacquerSegment(value: 0, label: 'Overview'),
-          LacquerSegment(value: 1, label: 'Activity'),
+          LacquerSegment(value: 0, label: Text('Overview')),
+          LacquerSegment(value: 1, label: Text('Activity')),
         ],
         value: selected,
         onChanged: (index) => setState(() => selected = index),

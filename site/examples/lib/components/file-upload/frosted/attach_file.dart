@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:web/web.dart' as web;
 import 'package:frosted_ui/frosted_ui.dart';
 
@@ -26,7 +25,9 @@ class _AttachFileState extends State<AttachFile> {
       child: FrostedFileUpload(
         labelText: 'Attachment',
         onPressed: chooseFile,
-        files: [if (attachment case final file?) FrostedUploadFile(file.name)],
+        files: [
+          if (attachment case final file?) FrostedUploadFile(Text(file.name)),
+        ],
         onRemoved: (_) => setState(() => attachment = null),
       ),
     ),

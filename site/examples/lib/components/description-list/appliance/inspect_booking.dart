@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:appliance_ui/appliance_ui.dart';
 
 class InspectBooking extends StatefulWidget {
@@ -25,7 +24,7 @@ class _InspectBookingState extends State<InspectBooking> {
           ),
           const SizedBox(height: 12),
           ApplianceButton(
-            second ? 'First booking' : 'Second booking',
+            child: Text(second ? 'First booking' : 'Second booking'),
             onPressed: () => setState(() => second = !second),
           ),
         ],

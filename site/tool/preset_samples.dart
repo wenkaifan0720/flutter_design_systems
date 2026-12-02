@@ -1,0 +1,143 @@
+part of 'generate.dart';
+
+// Each sample imports the same public recipe as the live preview. A recipe
+// may take a colour set, a complete theme, or just a brightness.
+String presetSample(String id, Json look, String style, String palette) {
+  final theme = look['theme'] as String;
+  final app = theme.replaceAll('ThemeData', 'App');
+  final package = look['package'] as String;
+  final first = ((look['paletteOptions'] as List).first as Map)['id'];
+  final custom = palette != 'preset' && palette != first;
+  final source = (look['recipeSources'] as Map)[style] as String?;
+  final named = palette != 'preset';
+  final base = custom
+      ? paletteSample(id, palette)
+      : defaultThemeSample(id, theme);
+  var expression = base;
+  if (source != null) {
+    final ref = source.split('#');
+    final symbol = ref.length == 2
+        ? ref.last
+        : style.replaceAllMapped(RegExp(r'_(.)'), (m) => m[1]!.toUpperCase());
+    expression = styleSample(id, style, symbol, named ? 'base' : null);
+  }
+
+  final helper = source != null && named
+      ? '$theme themeFor(Brightness brightness) {\n  final base = $base;\n  return $expression;\n}'
+      : '$theme themeFor(Brightness brightness) =>\n    $expression;';
+
+  final params = id == 'fluent2' || id == 'minimal'
+      ? ('light', 'dark')
+      : ('theme', 'darkTheme');
+  final imports = [
+    "import 'package:$package/$package.dart';",
+    if (custom) "import 'palettes.dart' as palettes;",
+    if (source != null)
+      "import 'presets/${source.split('#').first}' as preset;",
+  ].join('\n');
+  return '''$imports
+
+$helper
+
+void main() => runApp(
+  $app(
+    ${params.$1}: themeFor(Brightness.light),
+    ${params.$2}: themeFor(Brightness.dark),
+${id == 'ledger' ? "    currency: 'USD',\n" : ''}    home: const Center(child: Text('Hello')),
+  ),
+);''';
+}
+
+String defaultThemeSample(String id, String theme) {
+  final factory = switch (id) {
+    'fluent2' => 'lapis',
+    'frosted' => 'opal',
+    'gloss' => 'jade',
+    'keycap' || 'sketch' => 'of',
+    'material_expressive' => 'baseline',
+    'minimal' => 'standard',
+    'neumorphism' => 'porcelain',
+    'retro_desktop' => 'classic',
+    'studio' => 'anodised',
+    _ => null,
+  };
+  return factory == null
+      ? '$theme.fromPalette($theme.defaultPalette, brightness)'
+      : '$theme.$factory(brightness)';
+}
+
+String paletteSample(String id, String palette) {
+  const lists = {
+    'fluent2': 'fluent2Palettes',
+    'frosted': 'frostedPalettes',
+    'gloss': 'glossPalettes',
+    'keycap': 'keycapColourways',
+    'material_expressive': 'expressivePalettes',
+  };
+  if (lists[id] case final list?) {
+    return "palettes.$list\n      .firstWhere((p) => p.id == '$palette')\n      .theme(brightness)";
+  }
+  return switch (id) {
+    'appliance' ||
+    'brutal' ||
+    'clay' ||
+    'retro_desktop' => 'palettes.$palette.theme(brightness)',
+    'civic' => "palettes.civicPreset('$palette', brightness)",
+    'comic' => "palettes.printRunTheme('$palette', brightness)",
+    'cyberdeck' => "palettes.cyberdeckPreset('$palette', brightness)",
+    'lacquer' => "palettes.lacquerPreset('$palette', brightness)",
+    'ledger' => "palettes.ledgerPaletteTheme('$palette', brightness)",
+    'minimal' => "palettes.minimalPaletteTheme('$palette', brightness)",
+    'neumorphism' => "palettes.neumorphicPaletteTheme('$palette', brightness)",
+    'sketch' =>
+      '(brightness == Brightness.dark ? palettes.$palette.nightTheme : palettes.$palette.dayTheme)',
+    'studio' => 'palettes.$palette(brightness)',
+    'terminal' => 'palettes.termPaletteTheme(palettes.$palette, brightness)',
+    _ => throw StateError('Missing palette sample for $id'),
+  };
+}
+
+String styleSample(String id, String style, String symbol, String? base) {
+  final recipe = 'preset.$symbol';
+  if (id == 'civic' || id == 'comic' || id == 'terminal') {
+    return base == null ? '$recipe.theme(brightness)' : '$recipe.style($base)';
+  }
+  if (id == 'studio' || id == 'retro_desktop') {
+    final colors = base == null ? '' : ', colors: $base.colors';
+    return 'preset.presetTheme($recipe, brightness$colors)';
+  }
+  if (id == 'fluent2' || id == 'lacquer' || id == 'gloss') {
+    final call = id == 'gloss'
+        ? '$recipe(preset.PorcelainEdition.$style, brightness)'
+        : '$recipe(brightness)';
+    return base == null ? call : '$call.copyWith(colors: $base.colors)';
+  }
+  final colors = switch (id) {
+    'frosted' => const {
+      'studio': 'quartzPalette',
+      'wallpaper': 'garnetPalette',
+      'porcelain': 'porcelainPalette',
+      'thick': 'jadePalette',
+      'clear': 'copperPalette',
+    }[style]!,
+    'cyberdeck' ||
+    'keycap' ||
+    'sketch' => symbol.replaceFirst(RegExp(r'Style$'), 'Palette'),
+    _ => symbol.replaceFirst(RegExp(r'Style$'), 'Colors'),
+  };
+  final takesColors = const {
+    'appliance',
+    'brutal',
+    'clay',
+    'cyberdeck',
+    'keycap',
+    'neumorphism',
+    'sketch',
+  }.contains(id);
+  final arg = base == null
+      ? 'preset.$colors(brightness)'
+      : takesColors
+      ? '$base.colors'
+      : base;
+  return id == 'keycap' ? '$recipe($arg, brightness)' : '$recipe($arg)';
+}

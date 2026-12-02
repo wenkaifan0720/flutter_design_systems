@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
 
 class SortFiles extends StatefulWidget {
@@ -19,7 +18,8 @@ class _SortFilesState extends State<SortFiles> {
           RetroDesktopMenuItem('Name', 'Name'),
           RetroDesktopMenuItem('Date', 'Date'),
         ],
-        builder: (_, open) => RetroDesktopButton('Sort files', onPressed: open),
+        builder: (_, open) =>
+            RetroDesktopButton(Text('Sort files'), onPressed: open),
         onSelected: (sort) => setState(() => order = sort),
       ),
       const SizedBox(height: 12),

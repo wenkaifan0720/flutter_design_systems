@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:brutal_ui/brutal_ui.dart';
 
 class SaveOptions extends StatefulWidget {
@@ -16,15 +15,15 @@ class _SaveOptionsState extends State<SaveOptions> {
     mainAxisSize: MainAxisSize.min,
     children: [
       BrutalSplitButton(
-        label: 'Save',
         onPressed: () => setState(() => result = 'Draft saved'),
         menuLabel: 'Save options',
         actions: [
           BrutalMenuItem(
-            label: 'Save a copy',
+            label: Text('Save a copy'),
             onPressed: () => setState(() => result = 'Copy saved'),
           ),
         ],
+        child: const Text('Save'),
       ),
       const SizedBox(height: 12),
       Text(result),

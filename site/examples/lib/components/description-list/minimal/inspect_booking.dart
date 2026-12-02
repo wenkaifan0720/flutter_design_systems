@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 import 'package:material_ui/material_ui.dart' show Icons;
 
@@ -21,12 +20,12 @@ class _InspectBookingState extends State<InspectBooking> {
           MinimalDescriptionList(
             properties: [
               MinimalProperty(
-                icon: Icons.place_outlined,
+                icon: Icon(Icons.place_outlined),
                 label: 'Room',
                 value: second ? 'Loft' : 'Hall',
               ),
               MinimalProperty(
-                icon: Icons.event_outlined,
+                icon: Icon(Icons.event_outlined),
                 label: 'Day',
                 value: second ? 'Friday' : 'Monday',
               ),
@@ -34,7 +33,7 @@ class _InspectBookingState extends State<InspectBooking> {
           ),
           const SizedBox(height: 12),
           MinimalButton(
-            second ? 'First booking' : 'Second booking',
+            child: Text(second ? 'First booking' : 'Second booking'),
             onPressed: () => setState(() => second = !second),
           ),
         ],

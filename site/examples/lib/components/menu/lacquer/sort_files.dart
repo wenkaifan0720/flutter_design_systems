@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:lacquer_ui/lacquer_ui.dart';
 
 class SortFiles extends StatefulWidget {
@@ -19,14 +18,12 @@ class _SortFilesState extends State<SortFiles> {
         items: [
           for (final sort in ['Name', 'Date'])
             LacquerMenuItem(
-              label: sort,
+              label: Text(sort),
               onPressed: () => setState(() => order = sort),
             ),
         ],
-        builder: (_, toggle, open) => LacquerButton(
-          onPressed: toggle,
-          child: const Text('Sort files'),
-        ),
+        builder: (_, toggle, open) =>
+            LacquerButton(onPressed: toggle, child: const Text('Sort files')),
       ),
       const SizedBox(height: 12),
       Text('Sort order: $order'),

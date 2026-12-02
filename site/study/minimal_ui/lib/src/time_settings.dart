@@ -44,15 +44,19 @@ extension _TimeAndPreferences on _WorkspaceState {
     final log = MinimalSection(
       title: w.entries,
       child: entries.isEmpty
-          ? MinimalEmptyState(icon: LucideIcons.timer, title: w.noEntries)
+          ? MinimalEmptyState(
+              icon: Icon(LucideIcons.timer),
+              title: Text(w.noEntries),
+            )
           : MinimalListSection(
               children: [
                 for (final e in entries)
                   MinimalListTile(
-                    title: w.text(e.note),
-                    subtitle:
-                        '${w.shortDate(e.date)}${w.dot}${w.clock(e.start)}–${w.clock(e.end)}${w.dot}${c.projectName(e.project)}',
-                    meta: w.duration(e.end - e.start),
+                    title: Text(w.text(e.note)),
+                    subtitle: Text(
+                      '${w.shortDate(e.date)}${w.dot}${w.clock(e.start)}–${w.clock(e.end)}${w.dot}${c.projectName(e.project)}',
+                    ),
+                    meta: Text(w.duration(e.end - e.start)),
                   ),
               ],
             ),
@@ -95,9 +99,9 @@ extension _TimeAndPreferences on _WorkspaceState {
                   ],
                 ),
                 MinimalButton(
-                  w.addEntry,
-                  icon: LucideIcons.plus,
+                  icon: Icon(LucideIcons.plus),
                   onPressed: addTime,
+                  child: Text(w.addEntry),
                 ),
               ],
             ),
@@ -150,8 +154,8 @@ extension _TimeAndPreferences on _WorkspaceState {
                 children: [
                   MinimalListTile(
                     leading: MinimalAvatar(c.personName('maya'), size: 36),
-                    title: c.personName('maya'),
-                    subtitle: w.teamName,
+                    title: Text(c.personName('maya')),
+                    subtitle: Text(w.teamName),
                   ),
                 ],
               ),
@@ -211,21 +215,21 @@ extension _TimeAndPreferences on _WorkspaceState {
               Align(
                 alignment: AlignmentDirectional.centerStart,
                 child: MinimalButton(
-                  w.signOut,
-                  icon: LucideIcons.logOutDir,
+                  icon: Icon(LucideIcons.logOutDir),
                   variant: MinimalButtonVariant.secondary,
                   onPressed: () async {
                     final yes = await showMinimalDialog<bool>(
                       context,
                       builder: (_) => MinimalDialog(
-                        title: w.signOutMessage,
-                        confirmLabel: w.signOut,
-                        cancelLabel: w.cancel,
+                        title: Text(w.signOutMessage),
+                        confirmLabel: Text(w.signOut),
+                        cancelLabel: Text(w.cancel),
                         destructive: true,
                       ),
                     );
                     if (yes == true && mounted) c.signIn(false);
                   },
+                  child: Text(w.signOut),
                 ),
               ),
             ],
@@ -311,7 +315,7 @@ class _EntryState extends State<_EntryForm> {
             onChanged: (v) => d.update(() => d.note = v),
           ),
           MinimalButton(
-            w.addEntry,
+            child: Text(w.addEntry),
             onPressed: () {
               if (c.addEntry(d)) Navigator.pop(context, true);
             },

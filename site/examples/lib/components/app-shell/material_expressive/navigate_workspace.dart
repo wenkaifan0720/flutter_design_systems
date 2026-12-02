@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 
 class NavigateWorkspace extends StatefulWidget {
@@ -13,18 +12,18 @@ class _NavigateWorkspaceState extends State<NavigateWorkspace> {
   @override
   Widget build(BuildContext context) => ExpressiveAppShell.branches(
     destinations: const [
-      ExpressiveNavItem(ExpressiveSymbols.home, 'Home'),
-      ExpressiveNavItem(ExpressiveSymbols.search, 'Search'),
+      ExpressiveNavItem(Icon(ExpressiveSymbols.home), Text('Home')),
+      ExpressiveNavItem(Icon(ExpressiveSymbols.search), Text('Search')),
     ],
     selectedIndex: selected,
     onDestinationSelected: (next) => setState(() => selected = next),
     branches: [
       (context) => const ExpressiveScaffold(
-        topBar: ExpressiveAppBar(title: 'Home'),
+        topBar: ExpressiveAppBar(title: Text('Home')),
         body: Center(child: Text('Home page')),
       ),
       (context) => const ExpressiveScaffold(
-        topBar: ExpressiveAppBar(title: 'Search'),
+        topBar: ExpressiveAppBar(title: Text('Search')),
         body: Center(child: Text('Search page')),
       ),
     ],

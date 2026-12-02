@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 
 class ChooseDelivery extends StatefulWidget {
@@ -20,8 +19,8 @@ class _ChooseDeliveryState extends State<ChooseDelivery> {
         MinimalRadioGroup<String>(
           value: delivery,
           options: const [
-            MinimalRadioOption(value: 'Pickup', label: 'Pickup'),
-            MinimalRadioOption(value: 'Courier', label: 'Courier'),
+            MinimalRadioOption(value: 'Pickup', label: Text('Pickup')),
+            MinimalRadioOption(value: 'Courier', label: Text('Courier')),
           ],
           onChanged: (value) => setState(() => delivery = value),
         ),

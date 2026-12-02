@@ -9,13 +9,14 @@ function selectedLook(ids, fallback) {
 
 function setLook(id, settings = {}, updateAddress = true) {
   const address = new URL(location.href);
+  if (settings.theme) address.searchParams.set('brightness', settings.theme);
   address.searchParams.set('look', id);
   for (const [key, value] of Object.entries(settings)) address.searchParams.set(key, value);
   if (updateAddress) history.replaceState(null, '', address);
   try { localStorage.setItem('flutter-design-systems.look', id); } catch {}
   for (const link of document.querySelectorAll('a[data-component], a[data-follow-look]')) {
     const target = new URL(link.href);
-    for (const key of ['look', 'width', 'theme', 'dir', 'scale']) {
+    for (const key of ['look', 'preset', 'palette', 'brightness', 'width', 'theme', 'dir', 'scale']) {
       if (address.searchParams.has(key)) target.searchParams.set(key, address.searchParams.get(key));
     }
     link.href = target;
@@ -25,7 +26,10 @@ if (page.fixedLook) {
   setLook(page.fixedLook, {}, false);
   const directory = document.querySelector('#look-directory');
   directory.addEventListener('change', () => {
-    location.assign('../' + directory.value + '/');
+    const target = new URL('../' + directory.value + '/', location.href);
+    const brightness = new URL(location.href).searchParams.get('brightness');
+    if (brightness) target.searchParams.set('brightness', brightness);
+    location.assign(target);
   });
 }
 else if (page.page === 'home') {
@@ -123,4 +127,19 @@ function followFrame(iframe) {
     new MutationObserver(restore).observe(doc.head, {childList: true, subtree: true, characterData: true});
     iframe.contentWindow.addEventListener('flutter-first-frame', restore, {once: true});
   });
+}
+
+function appearanceOptions(option) {
+  const colors = JSON.parse(option.dataset.palettes);
+  return {
+    styles: Object.entries(JSON.parse(option.dataset.styles)),
+    palettes: [['preset','Preset colours'], ...colors.map(p => [p.id, p.name])],
+    colors,
+  };
+}
+
+function populateSelect(select, entries, selected) {
+  select.replaceChildren(...entries.map(([id,name]) => new Option(name, id)));
+  select.value = entries.some(([id]) => id === selected) ? selected : entries[0][0];
+  return select.value;
 }

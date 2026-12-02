@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:keycap_ui/keycap_ui.dart';
 
 class ResizeCover extends StatefulWidget {
@@ -22,7 +21,6 @@ class _ResizeCoverState extends State<ResizeCover> {
             SizedBox(
               width: 156,
               child: KeycapMedia(
-                slotId: 'route-guide',
                 semanticLabel: 'Route guide cover',
                 aspectRatio: aspect,
               ),

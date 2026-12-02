@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:terminal_ui/terminal_ui.dart';
 
 class SplitReceipt extends StatefulWidget {
@@ -23,7 +22,7 @@ class _SplitReceiptState extends State<SplitReceipt> {
         Text(delivery ? 'Total £15' : 'Total £12'),
         const SizedBox(height: 12),
         TermButton(
-          label: delivery ? 'Remove delivery' : 'Add delivery',
+          label: Text(delivery ? 'Remove delivery' : 'Add delivery'),
           onPressed: () => setState(() => delivery = !delivery),
         ),
       ],

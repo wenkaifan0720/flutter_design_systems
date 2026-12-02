@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:civic_ui/civic_ui.dart';
 
 class BrowseDays extends StatefulWidget {
@@ -17,7 +16,7 @@ class _BrowseDaysState extends State<BrowseDays> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          CivicSectionHeader(title: tomorrow ? 'Tomorrow' : 'Today'),
+          CivicSectionHeader(title: Text(tomorrow ? 'Tomorrow' : 'Today')),
           const SizedBox(height: 12),
           Text(tomorrow ? '10 am · Walk' : '2 pm · Workshop'),
           const SizedBox(height: 12),

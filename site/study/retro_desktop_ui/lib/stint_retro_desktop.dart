@@ -1,12 +1,16 @@
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter/rendering.dart' show RenderProxyBox;
 import 'package:flutter/services.dart';
 import 'package:intl/date_symbol_data_local.dart';
-import 'package:retro_desktop_ui/retro_desktop_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:retro_desktop_ui/retro_desktop_parts.dart'
+    show RetroDesktopColumn, RetroDesktopEqualRow, RetroDesktopGrow;
+import 'package:retro_desktop_ui/retro_desktop_ui.dart';
 import 'package:stint_core/stint_core.dart';
+
+import 'design/theme.dart';
 
 part 'src/workspace.dart';
 part 'src/today.dart';
@@ -71,70 +75,55 @@ class _StintRetroDesktopState extends State<StintRetroDesktop> {
           });
         },
       );
-      return MaterialApp(
+      RetroDesktopThemeData themed(Brightness brightness) {
+        final theme = siteTheme(settings.preset, settings.accent, brightness);
+        if (settings.compact) {
+          return theme.copyWith(density: RetroDesktopDensity.compact);
+        }
+        if (comfortable) {
+          return theme.copyWith(density: RetroDesktopDensity.comfortable);
+        }
+        return theme;
+      }
+
+      return RetroDesktopApp(
+        theme: themed(Brightness.light),
+        darkTheme: themed(Brightness.dark),
+        brightness: switch (settings.appearance) {
+          Appearance.system => null,
+          Appearance.day => Brightness.light,
+          Appearance.night => Brightness.dark,
+        },
         title: 'Stint',
         debugShowCheckedModeBanner: false,
         locale: settings.language.locale,
         supportedLocales: StintLanguage.locales,
-        localizationsDelegates: const [
-          _DesktopWordsDelegate(),
-          RawWidgetsLocalizations.delegate,
-          ...GlobalMaterialLocalizations.delegates,
-        ],
-        theme: ThemeData(
-          pageTransitionsTheme: const PageTransitionsTheme(
-            builders: retroDesktopPageTransitions,
-          ),
-        ),
+        localizationsDelegates: const [_DesktopWordsDelegate()],
+
         onGenerateInitialRoutes: (_) => [_root(page)],
         onGenerateRoute: (_) => _root(page),
-        builder: (ctx, child) {
-          final media = MediaQuery.of(ctx);
-          final brightness = switch (settings.appearance) {
-            Appearance.system => media.platformBrightness,
-            Appearance.day => Brightness.light,
-            Appearance.night => Brightness.dark,
-          };
-          final density = settings.compact
-              ? RetroDesktopDensity.compact
-              : comfortable
-              ? RetroDesktopDensity.comfortable
-              : RetroDesktopDensity.standard;
-          RetroDesktopThemeData desk(Brightness brightness) =>
-              RetroDesktopThemeData.preset(
-                settings.presetOf(_paletteIds),
-                brightness,
-              ).copyWith(density: density);
-          return MediaQuery(
-            data: media.copyWith(
-              textScaler: settings.scale == null
-                  ? media.textScaler
-                  : TextScaler.linear(settings.scale!),
+        builder: (ctx, child) => MediaQuery(
+          data: MediaQuery.of(ctx).copyWith(
+            textScaler: settings.scale == null
+                ? MediaQuery.textScalerOf(ctx)
+                : TextScaler.linear(settings.scale!),
+          ),
+          child: RawCommandShortcut(
+            onOpen: () => workspace.currentState?.palette(),
+            child: CallbackShortcuts(
+              bindings: {
+                for (final meta in [false, true])
+                  SingleActivator(
+                    LogicalKeyboardKey.keyS,
+                    meta: meta,
+                    control: !meta,
+                  ): () =>
+                      workspace.currentState?.save(),
+              },
+              child: child!,
             ),
-            // The host installs the look's toaster above the navigator, so a
-            // notice stands above the phone's Save strip (a marked footer).
-            child: RetroDesktopHost(
-              light: desk(Brightness.light),
-              dark: desk(Brightness.dark),
-              brightness: brightness,
-              child: RawCommandShortcut(
-                onOpen: () => workspace.currentState?.palette(),
-                child: CallbackShortcuts(
-                  bindings: {
-                    for (final meta in [false, true])
-                      SingleActivator(
-                        LogicalKeyboardKey.keyS,
-                        meta: meta,
-                        control: !meta,
-                      ): () =>
-                          workspace.currentState?.save(),
-                  },
-                  child: child!,
-                ),
-              ),
-            ),
-          );
-        },
+          ),
+        ),
       );
     },
   );
@@ -158,18 +147,7 @@ class _Workspace extends StatefulWidget {
   State<_Workspace> createState() => _WorkspaceState();
 }
 
-/// Retro Desktop's six palettes, the look's own first, for a host's palette menu.
 final _palettes = [
-  for (final palette in RetroDesktopThemeData.palettes)
-    StintPalette(
-      palette.id,
-      RetroDesktopThemeData.preset(
-        palette.id,
-        Brightness.light,
-      ).colors.highlight,
-      label: palette.label,
-    ),
+  for (final palette in sitePalettes)
+    StintPalette(palette.id, palette.swatches.first, label: palette.label),
 ];
-
-/// The palettes' ids, the theme's preset for each.
-final _paletteIds = [for (final palette in _palettes) palette.id];

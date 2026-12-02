@@ -41,7 +41,7 @@ class _TaskEditorState extends State<_TaskEditor> {
           final save = RetroDesktopTooltip(
             message: widget.studio.keys(LogicalKeyboardKey.keyS),
             child: RetroDesktopButton(
-              w.save,
+              Text(w.save),
               wide: !desk,
               isDefaultAction: true,
               onPressed: draft.dirty ? widget.studio.save : null,
@@ -59,11 +59,11 @@ class _TaskEditorState extends State<_TaskEditor> {
               // default button does.
               footer: desk ? null : save,
               window: RetroDesktopWindow(
-                title: w.taskDetail,
+                title: Text(w.taskDetail),
                 onClose: close,
-                info: t.id,
-                infoEnd: c.projectName(t.project),
-                icon: RetroDesktopGlyphs.fileText,
+                info: Text(t.id),
+                infoEnd: Text(c.projectName(t.project)),
+                icon: Icon(RetroDesktopGlyphs.fileText),
                 child: RetroDesktopSections(
                   children: [
                     RetroDesktopTextField(
@@ -103,8 +103,8 @@ class _TaskEditorState extends State<_TaskEditor> {
                     RetroDesktopFormField(
                       errorText: e['due'],
                       child: RetroDesktopListTile(
-                        title: w.due,
-                        note: w.dueDate(t.due),
+                        title: Text(w.due),
+                        note: Text(w.dueDate(t.due)),
                         isFirst: true,
                         leading: const Icon(RetroDesktopGlyphs.calendar),
                         onPressed: () async {
@@ -136,7 +136,7 @@ class _TaskEditorState extends State<_TaskEditor> {
                       ),
                     ),
                     RetroDesktopSegmentedButton<Priority>(
-                      label: w.priority,
+                      label: Text(w.priority),
                       value: t.priority,
                       segments: [
                         for (final p in Priority.values)
@@ -152,7 +152,7 @@ class _TaskEditorState extends State<_TaskEditor> {
                         children: [
                           for (final l in Label.values)
                             RetroDesktopChip(
-                              w.labelName(l),
+                              Text(w.labelName(l)),
                               selected: t.labels.contains(l),
                               filter: true,
                               onPressed: () => draft.toggle(l),
@@ -162,14 +162,14 @@ class _TaskEditorState extends State<_TaskEditor> {
                     ),
                     const RetroDesktopDivider.etched(),
                     RetroDesktopCheckRow(
-                      label: w.done,
+                      label: Text(w.done),
                       value: t.done,
                       onChanged: (v) => draft.edit(t.copyWith(done: v)),
                     ),
                     // An on/off on the period's form is a check box, as
                     // Done's above it: one kind of control, not two.
                     RetroDesktopCheckRow(
-                      label: w.reminder,
+                      label: Text(w.reminder),
                       value: t.reminder,
                       onChanged: (v) => draft.edit(t.copyWith(reminder: v)),
                     ),
@@ -229,8 +229,8 @@ class _ClockSetting extends StatelessWidget {
   @override
   Widget build(BuildContext context) => RetroDesktopListTile(
     isFirst: true,
-    title: label,
-    note: words.clock(minute),
+    title: Text(label),
+    note: Text(words.clock(minute)),
     leading: const Icon(RetroDesktopGlyphs.clock),
     onPressed: () async {
       final picked = await showRetroDesktopTimePicker(

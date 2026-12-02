@@ -14,8 +14,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:stint_core/stint_core.dart';
-import 'package:ui_core/ui_core.dart'
-    show RenderChipGroup, RenderTapTargetPadding;
+import 'package:ui_core/ui_core.dart' show RawChipGroup, RenderTapTargetPadding;
 
 final looks = (jsonDecode(File('../looks.json').readAsStringSync()) as Map).keys
     .cast<String>()
@@ -491,7 +490,13 @@ bool cut(RenderParagraph p) =>
 /// The chip group or wrap [o] stands in, if any.
 RenderBox? groupOf(RenderObject? o) {
   for (var at = o; at != null; at = at.parent) {
-    if (at is RenderChipGroup || at is RenderWrap) return at as RenderBox;
+    final creator = at.debugCreator;
+    if (at is RenderWrap ||
+        (at is RenderBox &&
+            creator is DebugCreator &&
+            creator.element.widget is RawChipGroup)) {
+      return at as RenderBox;
+    }
   }
   return null;
 }
@@ -502,7 +507,7 @@ RenderBox? groupOf(RenderObject? o) {
 List<String> chipGaps(RenderObject? chip) {
   final group = groupOf(chip);
   if (group == null) return ['no group around the chips'];
-  final floor = group is RenderChipGroup ? 40.0 : 0.0;
+  final floor = group is RenderWrap ? 0.0 : 40.0;
   Rect rectOf(RenderBox box) => MatrixUtils.transformRect(
     box.getTransformTo(null),
     Offset.zero & box.size,

@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 
 class SaveNote extends StatefulWidget {
@@ -15,10 +14,10 @@ class _SaveNoteState extends State<SaveNote> {
     mainAxisSize: MainAxisSize.min,
     children: [
       ExpressiveAppBar(
-        title: 'Notes',
+        title: Text('Notes'),
         actions: [
           ExpressiveOutlinedButton(
-            'Save',
+            child: Text('Save'),
             onPressed: () => setState(() => saved = true),
           ),
         ],

@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:appliance_ui/appliance_ui.dart';
 
 class ReadMessages extends StatefulWidget {
@@ -18,10 +17,10 @@ class _ReadMessagesState extends State<ReadMessages> {
       children: [
         const Text('Inbox'),
         const SizedBox(height: 12),
-        ApplianceBadge('$unread'),
+        ApplianceBadge(Text('$unread')),
         const SizedBox(height: 12),
         ApplianceButton(
-          unread == 0 ? 'Reset inbox' : 'Mark one read',
+          child: Text(unread == 0 ? 'Reset inbox' : 'Mark one read'),
           onPressed: () =>
               setState(() => unread = unread == 0 ? 3 : unread - 1),
         ),

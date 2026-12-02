@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
 
 class CompareCosts extends StatefulWidget {
@@ -19,8 +18,8 @@ class _CompareCostsState extends State<CompareCosts> {
         children: [
           NeumorphicTable(
             columns: const [
-              NeumorphicTableColumn('Item'),
-              NeumorphicTableColumn('Cost', numeric: true),
+              NeumorphicTableColumn(label: Text('Item')),
+              NeumorphicTableColumn(label: Text('Cost'), numeric: true),
             ],
             rows: [
               NeumorphicTableRow(['Paper', doubleOrder ? '£8' : '£4']),
@@ -29,7 +28,7 @@ class _CompareCostsState extends State<CompareCosts> {
           ),
           const SizedBox(height: 12),
           NeumorphicButton(
-            doubleOrder ? 'One order' : 'Two orders',
+            child: Text(doubleOrder ? 'One order' : 'Two orders'),
             onPressed: () => setState(() => doubleOrder = !doubleOrder),
           ),
         ],

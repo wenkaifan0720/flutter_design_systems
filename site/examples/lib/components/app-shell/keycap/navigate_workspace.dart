@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:material_ui/material_ui.dart' show Icons;
 import 'package:keycap_ui/keycap_ui.dart';
 
@@ -15,8 +14,8 @@ class _NavigateWorkspaceState extends State<NavigateWorkspace> {
   Widget build(BuildContext context) => KeycapScaffold.branches(
     header: const Text('Workspace'),
     destinations: const [
-      KeycapDestination(icon: Icons.home_outlined, label: 'Home'),
-      KeycapDestination(icon: Icons.search, label: 'Search'),
+      KeycapDestination(icon: Icon(Icons.home_outlined), label: Text('Home')),
+      KeycapDestination(icon: Icon(Icons.search), label: Text('Search')),
     ],
     selectedIndex: selected,
     onDestinationSelected: (next) => setState(() => selected = next),

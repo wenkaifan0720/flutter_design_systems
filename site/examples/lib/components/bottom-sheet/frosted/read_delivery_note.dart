@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:frosted_ui/frosted_ui.dart';
 
 class ReadDeliveryNote extends StatelessWidget {
@@ -6,14 +5,14 @@ class ReadDeliveryNote extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => FrostedButton(
-    'Delivery note',
     onPressed: () => showFrostedBottomSheet<void>(
       context,
       builder: (sheetContext) => FrostedBottomSheet(
-        title: 'Delivery note',
+        title: Text('Delivery note'),
         onClose: () => Navigator.pop(sheetContext),
         child: const Text('Leave the parcel at the side door.'),
       ),
     ),
+    child: Text('Delivery note'),
   );
 }

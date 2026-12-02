@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:frosted_ui/frosted_ui.dart';
 
 class SortFiles extends StatefulWidget {
@@ -16,18 +15,18 @@ class _SortFilesState extends State<SortFiles> {
     children: [
       Builder(
         builder: (anchor) => FrostedButton(
-          'Sort files',
           onPressed: () async {
             final sort = await FrostedMenu.show<String>(
               anchor,
               semanticLabel: 'Sort files',
               items: const [
-                FrostedMenuItem('Name', 'Name'),
-                FrostedMenuItem('Date', 'Date'),
+                FrostedMenuItem('Name', Text('Name')),
+                FrostedMenuItem('Date', Text('Date')),
               ],
             );
             if (mounted && sort != null) setState(() => order = sort);
           },
+          child: Text('Sort files'),
         ),
       ),
       const SizedBox(height: 12),

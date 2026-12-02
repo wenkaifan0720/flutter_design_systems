@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
 
 class NavigateWorkspace extends StatefulWidget {
@@ -12,20 +11,26 @@ class _NavigateWorkspaceState extends State<NavigateWorkspace> {
 
   @override
   Widget build(BuildContext context) => NeumorphicAppShell(
-    header: const NeumorphicBrandRow('Workspace'),
+    header: const NeumorphicBrandRow(name: Text('Workspace')),
     destinations: const [
-      RawNavigationDestination(label: 'Home', icon: NeumorphicGlyphs.house),
-      RawNavigationDestination(label: 'Search', icon: NeumorphicGlyphs.search),
+      NeumorphicDestination(
+        label: Text('Home'),
+        icon: Icon(NeumorphicGlyphs.house),
+      ),
+      NeumorphicDestination(
+        label: Text('Search'),
+        icon: Icon(NeumorphicGlyphs.search),
+      ),
     ],
     selectedIndex: selected,
     onDestinationSelected: (next) => setState(() => selected = next),
     branches: [
       (context) => const NeumorphicScaffold(
-        topBar: NeumorphicAppBar(title: 'Home'),
+        topBar: NeumorphicAppBar(title: Text('Home')),
         body: Center(child: Text('Home page')),
       ),
       (context) => const NeumorphicScaffold(
-        topBar: NeumorphicAppBar(title: 'Search'),
+        topBar: NeumorphicAppBar(title: Text('Search')),
         body: Center(child: Text('Search page')),
       ),
     ],

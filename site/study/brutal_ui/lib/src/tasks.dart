@@ -54,7 +54,7 @@ extension _Tasks on _StudioState {
                     child: _Editor(key: ValueKey(id), studio: this, id: id),
                   ),
                   emptyDetailBuilder: (_) => BrutalScreen(
-                    topBar: BrutalAppBar(title: w.taskDetail),
+                    topBar: BrutalAppBar(title: Text(w.taskDetail)),
                     body: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       spacing: 24,
@@ -64,19 +64,19 @@ extension _Tasks on _StudioState {
                           child: BrutalStateView(
                             state: BrutalState.empty,
                             icon: const Icon(LucideIcons.mousePointer2),
-                            title: w.chooseTask,
-                            message: w.chooseTaskHelp,
+                            title: Text(w.chooseTask),
+                            message: Text(w.chooseTaskHelp),
                           ),
                         ),
                         if (c.state == DataState.ready &&
                             c.openTasks.isNotEmpty)
                           BrutalListGroup(
-                            header: w.byProject,
+                            header: Text(w.byProject),
                             children: [
                               for (final p in projects)
                                 BrutalListTile(
-                                  title: w.text(p.name),
-                                  subtitle: w.openTasks,
+                                  title: Text(w.text(p.name)),
+                                  subtitle: Text(w.openTasks),
                                   trailing: Text(
                                     w.number(
                                       c.openTasks
@@ -129,13 +129,15 @@ extension _Tasks on _StudioState {
               runSpacing: 8,
               children: [
                 BrutalButton(
-                  f.count == 0
-                      ? w.filters
-                      : '${w.filters} (${w.number(f.count)})',
                   onPressed: filters,
+                  child: Text(
+                    f.count == 0
+                        ? w.filters
+                        : '${w.filters} (${w.number(f.count)})',
+                  ),
                 ),
                 BrutalButton(
-                  c.selecting ? w.stopSelecting : w.select,
+                  child: Text(c.selecting ? w.stopSelecting : w.select),
                   onPressed: () => c.toggleSelection(),
                 ),
               ],
@@ -183,15 +185,16 @@ extension _Tasks on _StudioState {
               () => result.isEmpty
                   ? BrutalStateView(
                       state: BrutalState.empty,
-                      title: filtered ? w.noMatches : w.noTasks,
-                      message: filtered ? w.searchHelp : w.allClear,
+                      title: Text(filtered ? w.noMatches : w.noTasks),
+                      message: Text(filtered ? w.searchHelp : w.allClear),
                       actions: [
-                        if (filtered) BrutalButton(w.reset, onPressed: reset),
+                        if (filtered)
+                          BrutalButton(onPressed: reset, child: Text(w.reset)),
                       ],
                     )
                   : BrutalListGroup(
                       key: const ValueKey('task-rows'),
-                      header: w.totalTasks(result.length),
+                      header: Text(w.totalTasks(result.length)),
                       children: [for (final t in result) row(t)],
                     ),
             ),
@@ -202,9 +205,9 @@ extension _Tasks on _StudioState {
   }
 
   BrutalChip filterChip(String value, VoidCallback remove) => BrutalChip(
-    label: value,
+    label: Text(value),
     selected: true,
-    icon: LucideIcons.x,
+    icon: Icon(LucideIcons.x),
     onSelected: (_) => remove(),
   );
   void reset() {
@@ -215,8 +218,10 @@ extension _Tasks on _StudioState {
   Widget row(Task t) {
     final ids = {t.id};
     final tile = BrutalListTile(
-      title: w.text(t.title),
-      subtitle: '${c.projectName(t.project)}${w.dot}${w.shortDate(t.due)}',
+      title: Text(w.text(t.title)),
+      subtitle: Text(
+        '${c.projectName(t.project)}${w.dot}${w.shortDate(t.due)}',
+      ),
       selected: c.selecting
           ? c.selected.contains(t.id)
           : c.draft?.task.id == t.id,
@@ -234,8 +239,8 @@ extension _Tasks on _StudioState {
                     key: ValueKey(t.id),
                     startActions: [
                       BrutalSwipeAction(
-                        label: t.done ? w.reopen : w.complete,
-                        icon: LucideIcons.check,
+                        label: Text(t.done ? w.reopen : w.complete),
+                        icon: Icon(LucideIcons.check),
                         onPressed: () => change(
                           ids,
                           () => c.changeTasks(ids, done: !t.done),
@@ -244,8 +249,8 @@ extension _Tasks on _StudioState {
                     ],
                     endActions: [
                       BrutalSwipeAction(
-                        label: w.delete,
-                        icon: LucideIcons.trash2,
+                        label: Text(w.delete),
+                        icon: Icon(LucideIcons.trash2),
                         isDestructiveAction: true,
                         onPressed: () => remove(ids),
                       ),
@@ -295,13 +300,13 @@ extension _Tasks on _StudioState {
       ),
       items: [
         BrutalMenuItem(
-          label: done ? w.reopen : w.complete,
-          icon: LucideIcons.check,
+          label: Text(done ? w.reopen : w.complete),
+          icon: Icon(LucideIcons.check),
           onPressed: () => change(ids, () => c.changeTasks(ids, done: !done)),
         ),
         BrutalMenuItem(
-          label: w.move,
-          icon: LucideIcons.folderInput,
+          label: Text(w.move),
+          icon: Icon(LucideIcons.folderInput),
           onPressed: () async {
             final p = await showBrutalActionSheet<String>(
               context: context,
@@ -309,7 +314,7 @@ extension _Tasks on _StudioState {
               cancelLabel: w.cancel,
               actions: [
                 for (final p in projects)
-                  BrutalSheetAction(label: w.text(p.name), value: p.id),
+                  BrutalSheetAction(label: Text(w.text(p.name)), value: p.id),
               ],
             );
             if (p != null && mounted) {
@@ -318,8 +323,8 @@ extension _Tasks on _StudioState {
           },
         ),
         BrutalMenuItem(
-          label: w.delete,
-          icon: LucideIcons.trash2,
+          label: Text(w.delete),
+          icon: Icon(LucideIcons.trash2),
           isDestructiveAction: true,
           onPressed: () => remove(ids),
         ),
@@ -336,7 +341,7 @@ extension _Tasks on _StudioState {
     await _raise<void>(
       context,
       (ctx) => BrutalSheet(
-        title: w.filters,
+        title: Text(w.filters),
         onClose: () => Navigator.of(ctx).pop(),
         child: StatefulBuilder(
           builder: (ctx, set) => Column(
@@ -347,7 +352,7 @@ extension _Tasks on _StudioState {
                 labelText: w.status,
                 items: [
                   for (final s in TaskStatus.values)
-                    BrutalSelectItem(value: s, label: w.statusName(s)),
+                    BrutalSelectItem(value: s, label: Text(w.statusName(s))),
                 ],
                 value: status,
                 onChanged: (v) => set(() => status = v),
@@ -355,7 +360,7 @@ extension _Tasks on _StudioState {
               BrutalSelect(
                 labelText: w.project,
                 items: [
-                  BrutalSelectItem(value: '', label: w.all),
+                  BrutalSelectItem(value: '', label: Text(w.all)),
                   ...projectItems,
                 ],
                 value: project,
@@ -364,9 +369,9 @@ extension _Tasks on _StudioState {
               BrutalSelect(
                 labelText: w.assignee,
                 items: [
-                  BrutalSelectItem(value: '', label: w.all),
+                  BrutalSelectItem(value: '', label: Text(w.all)),
                   for (final p in team)
-                    BrutalSelectItem(value: p.id, label: w.text(p.name)),
+                    BrutalSelectItem(value: p.id, label: Text(w.text(p.name))),
                 ],
                 value: person,
                 onChanged: (v) => set(() => person = v),
@@ -375,7 +380,7 @@ extension _Tasks on _StudioState {
                 labelText: w.sort,
                 items: [
                   for (final s in TaskSort.values)
-                    BrutalSelectItem(value: s, label: w.sortName(s)),
+                    BrutalSelectItem(value: s, label: Text(w.sortName(s))),
                 ],
                 value: sort,
                 onChanged: (v) => set(() => sort = v),
@@ -385,7 +390,7 @@ extension _Tasks on _StudioState {
                 runSpacing: 8,
                 children: [
                   BrutalButton.filled(
-                    w.apply,
+                    child: Text(w.apply),
                     onPressed: () {
                       c.filter((f) {
                         f.status = status;
@@ -397,7 +402,7 @@ extension _Tasks on _StudioState {
                     },
                   ),
                   BrutalButton(
-                    w.reset,
+                    child: Text(w.reset),
                     onPressed: () {
                       reset();
                       Navigator.pop(ctx);
@@ -414,7 +419,7 @@ extension _Tasks on _StudioState {
 
   List<BrutalSelectItem<String>> get projectItems => [
     for (final p in projects)
-      BrutalSelectItem(value: p.id, label: w.text(p.name)),
+      BrutalSelectItem(value: p.id, label: Text(w.text(p.name))),
   ];
 }
 

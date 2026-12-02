@@ -2,7 +2,7 @@ part of '../stint_appliance.dart';
 
 extension _Today on _WorkspaceState {
   Widget today() => ApplianceScreen(
-    topBar: ApplianceAppBar(title: w.today, actions: [commandKey]),
+    topBar: ApplianceAppBar(title: Text(w.today), actions: [commandKey]),
     body: dataBody(
       () => LayoutBuilder(
         builder: (ctx, box) {
@@ -17,19 +17,21 @@ extension _Today on _WorkspaceState {
           final tasks = c.todayTasks;
           final plan = ApplianceListGroup(
             key: const ValueKey('today-plan'),
-            header: w.todaysPlan,
+            header: Text(w.todaysPlan),
             children: [
-              if (tasks.isEmpty) ApplianceListTile(title: w.noTasksToday),
+              if (tasks.isEmpty) ApplianceListTile(title: Text(w.noTasksToday)),
               for (final task in tasks) _planKey(task),
               ApplianceListTile(
                 key: const ValueKey('today-plan-all'),
-                title: w.viewTasks,
-                subtitle: tasks.isEmpty
-                    ? null
-                    : w.progress(
-                        tasks.where((t) => t.done).length,
-                        tasks.length,
-                      ),
+                title: Text(w.viewTasks),
+                subtitle: stintText(
+                  tasks.isEmpty
+                      ? null
+                      : w.progress(
+                          tasks.where((t) => t.done).length,
+                          tasks.length,
+                        ),
+                ),
                 leading: const Icon(
                   LucideIcons.listChecks,
                   key: ValueKey('today-plan-lead-all'),
@@ -47,34 +49,37 @@ extension _Today on _WorkspaceState {
           final blocks = _timelinePlate('blocks', w.timeBlocks, w.noBlocks, [
             for (final e in c.todayBlocks)
               ApplianceTimelineEntry(
-                title: w.text(e.note),
-                detail: c.projectName(e.project),
-                time: w.timeRange(e),
+                title: Text(w.text(e.note)),
+                detail: Text(c.projectName(e.project)),
+                time: Text(w.timeRange(e)),
               ),
           ]);
           final later = ApplianceListGroup(
-            header: w.laterThisWeek,
+            header: Text(w.laterThisWeek),
             children: [
               for (final task in c.laterThisWeek)
                 ApplianceListTile(
-                  title: w.text(task.title),
-                  subtitle: MediaQuery.textScalerOf(ctx).scale(1) >= 1.6
-                      ? '${c.projectName(task.project)}${w.dot}${w.weekday(task.due)}'
-                      : c.projectName(task.project),
+                  title: Text(w.text(task.title)),
+                  subtitle: Text(
+                    MediaQuery.textScalerOf(ctx).scale(1) >= 1.6
+                        ? '${c.projectName(task.project)}${w.dot}${w.weekday(task.due)}'
+                        : c.projectName(task.project),
+                  ),
                   leading: Icon(
                     LucideIcons.calendarDays,
                     key: ValueKey('today-later-lead-${task.id}'),
                   ),
-                  trailingText: MediaQuery.textScalerOf(ctx).scale(1) >= 1.6
+                  trailing: MediaQuery.textScalerOf(ctx).scale(1) >= 1.6
                       ? null
-                      : w.weekday(task.due),
+                      : Text(w.weekday(task.due)),
                   onTap: () => open(task),
                 ),
-              if (c.laterThisWeek.isEmpty) ApplianceListTile(title: w.allClear),
+              if (c.laterThisWeek.isEmpty)
+                ApplianceListTile(title: Text(w.allClear)),
             ],
           );
           final people = ApplianceListGroup(
-            header: w.teamActivity,
+            header: Text(w.teamActivity),
             children: [for (final p in team) _person(p)],
           );
           final feed = StreamBuilder<DateTime>(
@@ -84,9 +89,9 @@ extension _Today on _WorkspaceState {
                 _timelinePlate('feed', w.recentActivity, w.noActivity, [
                   for (final e in c.data.activity)
                     ApplianceTimelineEntry(
-                      title: w.eventAction(e, c.personName(e.person)),
-                      detail: w.text(e.subject),
-                      time: w.timeAgo(e.at, snapshot.data!),
+                      title: Text(w.eventAction(e, c.personName(e.person))),
+                      detail: Text(w.text(e.subject)),
+                      time: Text(w.timeAgo(e.at, snapshot.data!)),
                     ),
                 ]),
           );
@@ -273,23 +278,23 @@ extension _Today on _WorkspaceState {
     final buttons = <Widget>[
       if (active)
         ApplianceButton.filled(
-          w.stopTimer,
           key: const ValueKey('today-action-first'),
           icon: const Icon(LucideIcons.square, size: 14),
           onPressed: c.stopTimer,
+          child: Text(w.stopTimer),
         ),
       if (active)
         ApplianceButton(
-          w.switchTask,
           key: const ValueKey('today-action-last'),
           onPressed: choices.isEmpty ? null : pick,
+          child: Text(w.switchTask),
         )
       else
         ApplianceButton.filled(
-          w.startTimer,
           key: const ValueKey('today-action-first'),
           icon: const Icon(LucideIcons.play, size: 16),
           onPressed: choices.isEmpty ? null : pick,
+          child: Text(w.startTimer),
         ),
     ];
     // Side by side while each key's words fit its half on one line.
@@ -444,18 +449,29 @@ extension _Today on _WorkspaceState {
           box.maxWidth < MediaQuery.textScalerOf(context).scale(230);
       final rtl = Directionality.of(context) == TextDirection.rtl;
       Widget entryRow(int i, ApplianceTimelineEntry entry) {
-        final heading = Text(entry.title, style: type.body);
-        final time = Text(
-          entry.time!,
+        final heading = DefaultTextStyle.merge(
+          style: type.body,
+          child: entry.title,
+        );
+        final time = DefaultTextStyle.merge(
+          child: Directionality(
+            textDirection: section == 'blocks'
+                ? TextDirection.ltr
+                : Directionality.of(context),
+            child: entry.time!,
+          ),
           style: type.secondary,
-          textDirection: section == 'blocks' ? TextDirection.ltr : null,
           textAlign: (rtl != stacked) ? TextAlign.left : TextAlign.right,
           softWrap: false,
         );
         return Semantics(
           container: true,
           excludeSemantics: true,
-          label: [entry.time, entry.title, entry.detail].join(', '),
+          label: [
+            entry.time,
+            entry.title,
+            entry.detail,
+          ].whereType<Text>().map((part) => part.data).join(', '),
           child: Stack(
             children: [
               if (i < entries.length - 1)
@@ -511,7 +527,10 @@ extension _Today on _WorkspaceState {
                                 time,
                               ],
                             ),
-                          Text(entry.detail!, style: type.secondary),
+                          DefaultTextStyle.merge(
+                            child: entry.detail!,
+                            style: type.secondary,
+                          ),
                         ],
                       ),
                     ),
@@ -534,7 +553,7 @@ extension _Today on _WorkspaceState {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        ApplianceSectionHeader(title),
+        ApplianceSectionHeader(Text(title)),
         AppliancePanel(
           child: entries.isEmpty
               ? Text(empty, style: type.body)
@@ -564,13 +583,7 @@ class _TimerDigitsState extends State<_TimerDigits>
     super.didUpdateWidget(oldWidget);
     if (widget.taskId != oldWidget.taskId && !rawReduceMotionOf(context)) {
       ink.value = .35;
-      ink.springTo(
-        1,
-        rawSpring(
-          dampingRatio: ApplianceMotion.lamp.dampingRatio,
-          stiffness: ApplianceMotion.lamp.stiffness,
-        ),
-      );
+      ApplianceTheme.of(context).motion.lamp.drive(ink, 1);
     }
   }
 

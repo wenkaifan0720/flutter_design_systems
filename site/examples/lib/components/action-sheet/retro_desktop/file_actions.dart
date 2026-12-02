@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
 
 class FileActions extends StatefulWidget {
@@ -15,7 +14,7 @@ class _FileActionsState extends State<FileActions> {
     mainAxisSize: MainAxisSize.min,
     children: [
       RetroDesktopButton(
-        'File actions',
+        Text('File actions'),
         onPressed: () => showRetroDesktopActionSheet(
           context,
           title: 'File actions',

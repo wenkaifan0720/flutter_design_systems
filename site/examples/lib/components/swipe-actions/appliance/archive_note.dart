@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:appliance_ui/appliance_ui.dart';
 
 class ArchiveNote extends StatefulWidget {
@@ -15,7 +14,7 @@ class _ArchiveNoteState extends State<ArchiveNote> {
     constraints: const BoxConstraints(maxWidth: 440),
     child: archived
         ? ApplianceButton(
-            'Restore note',
+            child: Text('Restore note'),
             onPressed: () => setState(() {
               archived = false;
               read = false;
@@ -23,14 +22,14 @@ class _ArchiveNoteState extends State<ArchiveNote> {
           )
         : ApplianceSwipeActions(
             endActions: [
-              RawSwipeAction(
-                label: 'Archive',
+              ApplianceSwipeAction(
+                label: Text('Archive'),
                 onPressed: () => setState(() => archived = true),
               ),
             ],
             child: ApplianceListTile(
-              title: 'Route note',
-              subtitle: read ? 'Read' : 'Unread',
+              title: Text('Route note'),
+              subtitle: Text(read ? 'Read' : 'Unread'),
               onTap: () => setState(() => read = !read),
             ),
           ),

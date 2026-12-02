@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:cyberdeck_ui/cyberdeck_ui.dart';
 
 class SaveOptions extends StatefulWidget {
@@ -16,7 +15,7 @@ class _SaveOptionsState extends State<SaveOptions> {
     mainAxisSize: MainAxisSize.min,
     children: [
       CyberdeckSplitButton(
-        label: 'Save',
+        label: Text('Save'),
         onPressed: () => setState(() => result = 'Draft saved'),
         menuLabel: 'Save options',
         actions: [

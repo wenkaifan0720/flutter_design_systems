@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 
 class ConfirmSave extends StatefulWidget {
@@ -12,7 +11,7 @@ class _ConfirmSaveState extends State<ConfirmSave> {
 
   @override
   Widget build(BuildContext context) => ExpressiveFilledButton(
-    'Save draft',
+    child: Text('Save draft'),
     onPressed: () =>
         showExpressiveSnackBar(context, 'Revision ${++revision} saved'),
   );

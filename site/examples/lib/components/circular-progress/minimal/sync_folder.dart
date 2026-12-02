@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 
 class SyncFolder extends StatefulWidget {
@@ -19,7 +18,7 @@ class _SyncFolderState extends State<SyncFolder> {
         const MinimalCircularProgressIndicator(semanticLabel: 'Syncing folder'),
       Text(running ? 'Syncing folder' : 'Folder ready'),
       MinimalButton(
-        running ? 'Finish sync' : 'Start sync',
+        child: Text(running ? 'Finish sync' : 'Start sync'),
         onPressed: () => setState(() => running = !running),
       ),
     ],

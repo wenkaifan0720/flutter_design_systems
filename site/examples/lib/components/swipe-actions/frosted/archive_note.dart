@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:frosted_ui/frosted_ui.dart';
 
 class ArchiveNote extends StatefulWidget {
@@ -15,23 +14,23 @@ class _ArchiveNoteState extends State<ArchiveNote> {
     constraints: const BoxConstraints(maxWidth: 440),
     child: archived
         ? FrostedButton(
-            'Restore note',
             onPressed: () => setState(() {
               archived = false;
               read = false;
             }),
+            child: Text('Restore note'),
           )
         : FrostedSwipeActions(
             trailing: [
               FrostedSwipeAction(
-                label: 'Archive',
-                icon: FrostedGlyphs.file,
+                label: Text('Archive'),
+                icon: Icon(FrostedGlyphs.file),
                 onPressed: () => setState(() => archived = true),
               ),
             ],
             child: FrostedListTile(
-              title: 'Route note',
-              meta: read ? 'Read' : 'Unread',
+              title: Text('Route note'),
+              meta: Text(read ? 'Read' : 'Unread'),
               onPressed: () => setState(() => read = !read),
             ),
           ),

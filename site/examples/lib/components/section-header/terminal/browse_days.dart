@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:terminal_ui/terminal_ui.dart';
 
 class BrowseDays extends StatefulWidget {
@@ -17,12 +16,12 @@ class _BrowseDaysState extends State<BrowseDays> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          TermSectionHeader(title: tomorrow ? 'Tomorrow' : 'Today'),
+          TermSectionHeader(title: Text(tomorrow ? 'Tomorrow' : 'Today')),
           const SizedBox(height: 12),
           Text(tomorrow ? '10 am · Walk' : '2 pm · Workshop'),
           const SizedBox(height: 12),
           TermButton(
-            label: tomorrow ? 'Show today' : 'Show tomorrow',
+            label: Text(tomorrow ? 'Show today' : 'Show tomorrow'),
             onPressed: () => setState(() => tomorrow = !tomorrow),
           ),
         ],

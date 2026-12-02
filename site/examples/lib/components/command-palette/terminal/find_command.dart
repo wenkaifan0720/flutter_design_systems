@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:terminal_ui/terminal_ui.dart';
 
 class FindCommand extends StatefulWidget {
@@ -15,7 +14,7 @@ class _FindCommandState extends State<FindCommand> {
     mainAxisSize: MainAxisSize.min,
     children: [
       TermButton(
-        label: 'Commands',
+        label: Text('Commands'),
         onPressed: () => showTermCommandPalette(
           context: context,
           commands: [

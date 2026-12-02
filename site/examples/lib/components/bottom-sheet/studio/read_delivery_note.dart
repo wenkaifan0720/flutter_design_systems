@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:studio_ui/studio_ui.dart';
 
 class ReadDeliveryNote extends StatelessWidget {
@@ -6,7 +5,7 @@ class ReadDeliveryNote extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => StudioButton(
-    'Delivery note',
+    Text('Delivery note'),
     onPressed: () => showStudioBottomSheet<void>(
       context: context,
       title: 'Delivery note',

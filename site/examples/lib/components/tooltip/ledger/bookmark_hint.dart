@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:ledger_ui/ledger_ui.dart';
 
 class BookmarkHint extends StatefulWidget {
@@ -14,7 +13,7 @@ class _BookmarkHintState extends State<BookmarkHint> {
   Widget build(BuildContext context) => LedgerTooltip(
     message: saved ? 'Remove from Saved files' : 'Keep in Saved files',
     child: LedgerButton(
-      saved ? 'Remove bookmark' : 'Bookmark',
+      Text(saved ? 'Remove bookmark' : 'Bookmark'),
       onPressed: () => setState(() => saved = !saved),
     ),
   );

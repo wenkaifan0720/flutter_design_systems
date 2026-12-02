@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:lacquer_ui/lacquer_ui.dart';
 
 class CompareCosts extends StatefulWidget {
@@ -19,12 +18,12 @@ class _CompareCostsState extends State<CompareCosts> {
         children: [
           LacquerTable(
             columns: const [
-              LacquerTableColumn('Item'),
-              LacquerTableColumn('Cost', numeric: true),
+              LacquerTableColumn(Text('Item')),
+              LacquerTableColumn(Text('Cost'), numeric: true),
             ],
             rows: [
-              ['Paper', doubleOrder ? '£8' : '£4'],
-              ['Ink', doubleOrder ? '£14' : '£7'],
+              [Text('Paper'), Text(doubleOrder ? '£8' : '£4')],
+              [Text('Ink'), Text(doubleOrder ? '£14' : '£7')],
             ],
           ),
           const SizedBox(height: 12),

@@ -19,7 +19,7 @@ class _WorkspaceState extends State<_Workspace> {
   final search = TextEditingController();
   bool deciding = false;
   String get modifier =>
-      Theme.of(context).platform == TargetPlatform.macOS ? '⌘' : 'Ctrl+';
+      defaultTargetPlatform == TargetPlatform.macOS ? '⌘' : 'Ctrl+';
 
   @override
   void dispose() {
@@ -35,15 +35,15 @@ class _WorkspaceState extends State<_Workspace> {
       final result = await showExpressiveDialog<bool>(
         context: context,
         builder: (_) => ExpressiveDialog(
-          icon: ExpressiveSymbols.edit,
-          title: w.dirty,
-          text: w.leaveMessage,
+          icon: Icon(ExpressiveSymbols.edit),
+          title: Text(w.dirty),
+          text: Text(w.leaveMessage),
           actions: [
             // Cancel closes with nothing: the task stays open. The kit has no
             // destructive action; Discard is a plain one.
-            ExpressiveDialogAction(w.cancel),
-            ExpressiveDialogAction(w.discard, value: false),
-            ExpressiveDialogAction(w.save, value: true, filled: true),
+            ExpressiveDialogAction(Text(w.cancel)),
+            ExpressiveDialogAction(Text(w.discard), value: false),
+            ExpressiveDialogAction(Text(w.save), value: true, filled: true),
           ],
         ),
       );
@@ -80,9 +80,9 @@ class _WorkspaceState extends State<_Workspace> {
 
   Widget icon(IconData glyph, String label, VoidCallback action) =>
       ExpressiveTooltip.plain(
-        message: label,
+        message: Text(label),
         child: ExpressiveIconButton(
-          glyph,
+          Icon(glyph),
           semanticLabel: label,
           onPressed: action,
         ),
@@ -222,14 +222,14 @@ class _WorkspaceState extends State<_Workspace> {
           title: Text(command.label),
           leading: ExpressiveIcon(command.data! as IconData),
           trailing: command.shortcut == null ? null : Text(command.shortcut!),
-          style: picking && states.contains(WidgetState.focused)
-              ? const ExpressiveComponentThemeData(
-                  shape: WidgetStatePropertyAll(StadiumBorder()),
-                )
-              : null,
-          tileColor: states.contains(WidgetState.focused)
-              ? theme.colors.secondaryContainer
-              : null,
+          style: ExpressiveComponentThemeData(
+            shape: picking && states.contains(WidgetState.focused)
+                ? const WidgetStatePropertyAll(StadiumBorder())
+                : null,
+            backgroundColor: states.contains(WidgetState.focused)
+                ? WidgetStatePropertyAll(theme.colors.secondaryContainer)
+                : null,
+          ),
         ),
       ),
     );
@@ -238,8 +238,8 @@ class _WorkspaceState extends State<_Workspace> {
   Widget data(Widget Function() ready) => switch (c.state) {
     DataState.ready => ready(),
     DataState.error => ExpressiveErrorState(
-      title: w.loadError,
-      message: w.retryHelp,
+      title: Text(w.loadError),
+      message: Text(w.retryHelp),
       onRetry: c.refresh,
     ),
     DataState.loading => Semantics(
@@ -260,11 +260,11 @@ class _WorkspaceState extends State<_Workspace> {
     builder: (context, _) {
       if (!c.signedIn) {
         return ExpressiveScaffold(
-          title: 'Stint',
+          title: Text('Stint'),
           body: ExpressiveEmptyState(
-            icon: ExpressiveSymbols.logout,
-            title: w.signedOut,
-            actionLabel: w.returnToStudio,
+            icon: Icon(ExpressiveSymbols.logout),
+            title: Text(w.signedOut),
+            actionLabel: Text(w.returnToStudio),
             onAction: () => c.signIn(true),
           ),
         );
@@ -279,7 +279,7 @@ class _WorkspaceState extends State<_Workspace> {
             for (final p in Place.values)
               RawNavigationDestination(
                 label: w.place(p),
-                icon: _symbols[p.index],
+                icon: Icon(_symbols[p.index]),
               ),
           ],
           destinationBuilder: (ctx, item, d) {
@@ -295,14 +295,14 @@ class _WorkspaceState extends State<_Workspace> {
                   : BorderSide.none,
             );
             final glyph = ExpressiveIcon(
-              item.icon,
+              (item.icon as Icon).icon!,
               selected: selected,
               color: ink,
               size: 24,
             );
             final indicator = ShapeDecoration(
               shape: shape,
-              color: theme.states.composite(
+              color: theme.stateLayers.composite(
                 selected ? col.secondaryContainer : col.surfaceContainerLow,
                 ink,
                 d.states,

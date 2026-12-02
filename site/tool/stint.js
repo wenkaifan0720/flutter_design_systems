@@ -13,11 +13,13 @@ let width = ['390', '1440'].includes(params.get('width')) ? params.get('width')
 
 // The app's settings the quick controls change in place, by message: the
 // address keeps each choice, and a new edition opens with them.
-const settingKeys = ['theme', 'accent', 'scale', 'lang', 'density', 'motion', 'bold', 'targets', 'reader'];
+const settingKeys = ['theme', 'preset', 'accent', 'scale', 'lang', 'density', 'motion', 'bold', 'targets', 'reader'];
 const toggleValues = {motion: ['reduce', 'full'], bold: ['1', '0'], targets: ['1', '0'], reader: ['1', '0']};
 const chosen = {};
 for (const key of settingKeys) if (params.has(key)) chosen[key] = params.get(key);
 if (!chosen.lang && params.get('dir') === 'rtl') chosen.lang = 'ar';
+if (params.has('palette')) chosen.accent = params.get('palette');
+if (params.has('brightness')) chosen.theme = params.get('brightness');
 let effective = null;
 let pending = {};
 let openLook = null;
@@ -106,6 +108,7 @@ function forget(key) {
   delete chosen[key];
   const address = new URL(location.href);
   address.searchParams.delete(key);
+  if (key === 'accent') address.searchParams.delete('palette');
   history.replaceState(null, '', address);
 }
 
@@ -113,7 +116,8 @@ function remember(changes) {
   const address = new URL(location.href);
   for (const [key, value] of Object.entries(changes)) {
     chosen[key] = value;
-    address.searchParams.set(key, value);
+    address.searchParams.set(key === 'accent' ? 'palette' : key, value);
+    if (key === 'theme') address.searchParams.set('brightness', value);
   }
   if ('lang' in changes) address.searchParams.delete('dir');
   history.replaceState(null, '', address);
@@ -148,7 +152,16 @@ addEventListener('message', event => {
     if (Object.keys(changes).length) remember(changes);
   }
   effective = next;
-  showPalettes(data.palettes);
+  const address = new URL(location.href);
+  address.searchParams.set('look', selector.value);
+  address.searchParams.set('preset', next.preset || 'default');
+  address.searchParams.set('palette', next.accent);
+  address.searchParams.set('brightness', next.theme);
+  history.replaceState(null, '', address);
+  setLook(selector.value, {}, false);
+  const offered = [...data.palettes];
+  if (next.preset && next.preset !== 'default') offered.unshift({id:'preset',name:'Preset colours',swatch:offered[0].swatch});
+  showPalettes(offered);
   if (Object.keys(pending).length) {
     const changes = pending;
     pending = {};
@@ -172,7 +185,7 @@ function showStudy() {
   }
   unavailable.hidden = available;
   study.hidden = !available;
-  setLook(id, {width});
+  setLook(id, {width, ...(chosen.theme ? {theme:chosen.theme} : {})});
   if (!available) {
     studyFrame.removeAttribute('src');
     openLook = null;
@@ -197,6 +210,13 @@ function showStudy() {
     openLook = id;
     effective = null;
     showPalettes([]);
+    const group = document.querySelector('[data-set="preset"]');
+    group.replaceChildren(...appearanceOptions(option).styles.map(([id,name]) => {
+      const button = document.createElement('button');
+      button.type = 'button'; button.dataset.value = id; button.textContent = name;
+      button.addEventListener('click', () => choose('preset', id));
+      return button;
+    }));
     studyFrame.returnFocus = document.activeElement === studyFrame ? null : document.activeElement;
     studyFrame.src = url;
   }
@@ -209,6 +229,7 @@ selector.value = selectedLook([...selector.options].map(o => o.value), study.dat
 // Palettes belong to a look: another look opens in its own.
 selector.addEventListener('change', () => {
   forget('accent');
+  forget('preset');
   showStudy();
 });
 for (const button of study.querySelectorAll('[data-width]')) {

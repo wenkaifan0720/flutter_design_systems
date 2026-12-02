@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:brutal_ui/brutal_ui.dart';
 
 class TrackParcel extends StatefulWidget {
@@ -20,21 +19,21 @@ class _TrackParcelState extends State<TrackParcel> {
           BrutalTimeline(
             entries: [
               const BrutalTimelineEntry(
-                title: 'Packed',
-                time: '10 am',
+                title: Text('Packed'),
+                time: Text('10 am'),
                 done: true,
               ),
               if (delivered)
                 const BrutalTimelineEntry(
-                  title: 'Delivered',
-                  time: '2 pm',
+                  title: Text('Delivered'),
+                  time: Text('2 pm'),
                   done: true,
                 ),
             ],
           ),
           const SizedBox(height: 12),
           BrutalButton(
-            delivered ? 'Reset' : 'Record delivery',
+            child: Text(delivered ? 'Reset' : 'Record delivery'),
             onPressed: () => setState(() => delivered = !delivered),
           ),
         ],

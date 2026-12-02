@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
 
 class OrderStops extends StatefulWidget {
@@ -27,8 +26,8 @@ class _OrderStopsState extends State<OrderStops> {
         onReorder: move,
         shrinkWrap: true,
         itemBuilder: (context, stop) => Fluent2ListItem(
-          title: stop,
-          subtitle: 'Make first',
+          title: Text(stop),
+          subtitle: Text('Make first'),
           onTap: () => move(stops.indexOf(stop), 0),
         ),
       ),

@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
 
 class ResizeCover extends StatefulWidget {
@@ -27,7 +26,7 @@ class _ResizeCoverState extends State<ResizeCover> {
           ),
           const SizedBox(height: 12),
           RetroDesktopButton(
-            square ? 'Wide cover' : 'Square cover',
+            Text(square ? 'Wide cover' : 'Square cover'),
             onPressed: () => setState(() => square = !square),
           ),
         ],

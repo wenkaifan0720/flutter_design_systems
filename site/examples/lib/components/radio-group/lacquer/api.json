@@ -5,6 +5,6 @@
     "groupValue": "What the set has chosen.",
     "onChanged": "Called with `value` when chosen; null turns it off.",
     "semanticLabel": "Its name, for a screen reader.",
-    "focusNode": "{@macro design.focusNode}"
+    "focusNode": "Supplies a focus node owned and disposed by the caller."
   }
 }

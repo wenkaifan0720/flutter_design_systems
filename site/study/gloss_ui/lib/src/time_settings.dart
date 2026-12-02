@@ -64,9 +64,9 @@ extension _TimeAndSettings on _WorkspaceState {
           // 0 to 1 in tenths with no unit. The empty state says so instead.
           if (entries.isNotEmpty) weekChart(week),
           GlossButton.filled(
-            w.addEntry,
             icon: const Icon(LucideIcons.plus, size: 16),
             onPressed: addTime,
+            child: Text(w.addEntry),
           ),
         ],
       ),
@@ -78,7 +78,7 @@ extension _TimeAndSettings on _WorkspaceState {
         if (entries.isEmpty)
           GlossStateView(
             state: GlossState.empty,
-            title: w.noEntries,
+            title: Text(w.noEntries),
             icon: const Icon(LucideIcons.clock),
           ),
         for (final day in days.reversed)
@@ -89,17 +89,18 @@ extension _TimeAndSettings on _WorkspaceState {
               children: [
                 for (final e in entries.where((e) => e.date == day))
                   GlossListTile(
-                    title: w.text(e.note),
-                    subtitle:
-                        '${w.clock(e.start)}–${w.clock(e.end)}${w.dot}${c.projectName(e.project)}',
-                    trailingText: w.duration(e.end - e.start),
+                    title: Text(w.text(e.note)),
+                    subtitle: Text(
+                      '${w.clock(e.start)}–${w.clock(e.end)}${w.dot}${c.projectName(e.project)}',
+                    ),
+                    value: Text(w.duration(e.end - e.start)),
                   ),
               ],
             ),
       ],
     );
     return GlossScreen(
-      topBar: GlossTopBar(title: w.time, actions: [command]),
+      topBar: GlossTopBar(title: Text(w.time), actions: [command]),
       // On a desk, Today's margins: the page starts on the strip title's
       // line (the screen's own column began 28 px past it).
       fullBleed: _desk,
@@ -133,21 +134,21 @@ extension _TimeAndSettings on _WorkspaceState {
       title: w.addEntry,
       builder: (_) => _EntrySheet(c),
     );
-    if (saved == true && mounted) showGlossToast(context, w.entrySaved);
+    if (saved == true && mounted) showGlossToast(context, Text(w.entrySaved));
   }
 
   Future<void> signOut() async {
     final yes = await showGlossDialog<bool>(
       context: context,
       builder: (ctx) => GlossDialog(
-        title: w.signOutMessage,
+        title: Text(w.signOutMessage),
         actions: [
           GlossDialogAction(
-            label: w.cancel,
+            label: Text(w.cancel),
             onPressed: () => Navigator.pop(ctx, false),
           ),
           GlossDialogAction(
-            label: w.signOut,
+            label: Text(w.signOut),
             isDefaultAction: true,
             isDestructiveAction: true,
             onPressed: () => Navigator.pop(ctx, true),
@@ -169,12 +170,12 @@ extension _TimeAndSettings on _WorkspaceState {
       children: [
         GlossListTile(
           leading: GlossAvatar(name: c.personName('maya'), size: 32),
-          title: c.personName('maya'),
-          subtitle: w.teamName,
+          title: Text(c.personName('maya')),
+          subtitle: Text(w.teamName),
         ),
         GlossListTile(
           leading: const Icon(LucideIcons.logOutDir),
-          title: w.signOut,
+          title: Text(w.signOut),
           isDestructiveAction: true,
           // It asks first; it opens no page.
           showChevron: false,
@@ -192,7 +193,7 @@ extension _TimeAndSettings on _WorkspaceState {
             value: p.appearance,
             items: [
               for (final a in Appearance.values)
-                GlossSelectItem(value: a, label: w.appearanceName(a)),
+                GlossSelectItem(value: a, label: Text(w.appearanceName(a))),
             ],
             onChanged: (v) => p.update(() => p.appearance = v),
           ),
@@ -202,9 +203,9 @@ extension _TimeAndSettings on _WorkspaceState {
             labelText: w.textSize,
             value: p.scale ?? 0,
             items: [
-              GlossSelectItem(value: 0, label: w.system),
+              GlossSelectItem(value: 0, label: Text(w.system)),
               for (final n in [1.0, 1.5, 2.0])
-                GlossSelectItem(value: n, label: w.percent(n)),
+                GlossSelectItem(value: n, label: Text(w.percent(n))),
             ],
             onChanged: (v) => p.update(() => p.scale = v == 0 ? null : v),
           ),
@@ -215,7 +216,7 @@ extension _TimeAndSettings on _WorkspaceState {
             value: p.language,
             items: [
               for (final l in StintLanguage.values)
-                GlossSelectItem(value: l, label: l.nativeName),
+                GlossSelectItem(value: l, label: Text(l.nativeName)),
             ],
             onChanged: (v) => p.update(() => p.language = v),
           ),
@@ -231,8 +232,8 @@ extension _TimeAndSettings on _WorkspaceState {
                 expanded: true,
                 semanticLabel: w.density,
                 segments: [
-                  GlossSegment(value: false, label: w.standard),
-                  GlossSegment(value: true, label: w.compact),
+                  GlossSegment(value: false, label: Text(w.standard)),
+                  GlossSegment(value: true, label: Text(w.compact)),
                 ],
                 onChanged: (v) => p.update(() => p.compact = v),
               ),
@@ -245,13 +246,13 @@ extension _TimeAndSettings on _WorkspaceState {
       header: w.about,
       children: [
         GlossListTile(
-          title: w.aboutDetail,
+          title: Text(w.aboutDetail),
           leading: const Icon(LucideIcons.info),
         ),
       ],
     );
     return GlossScreen(
-      topBar: GlossTopBar(title: w.settings, actions: [command]),
+      topBar: GlossTopBar(title: Text(w.settings), actions: [command]),
       fullBleed: _desk,
       body: _underStrip(
         LayoutBuilder(
@@ -343,7 +344,7 @@ class _EntrySheetState extends State<_EntrySheet> {
             value: d.project,
             items: [
               for (final p in projects)
-                GlossSelectItem(value: p.id, label: w.text(p.name)),
+                GlossSelectItem(value: p.id, label: Text(w.text(p.name))),
             ],
             onChanged: (v) => d.update(() => d.project = v),
           ),
@@ -356,7 +357,7 @@ class _EntrySheetState extends State<_EntrySheet> {
             onChanged: (v) => d.update(() => d.note = v),
           ),
           GlossButton.filled(
-            w.addEntry,
+            child: Text(w.addEntry),
             onPressed: () {
               if (c.addEntry(d)) Navigator.pop(ctx, true);
             },

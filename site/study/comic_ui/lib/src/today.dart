@@ -7,7 +7,7 @@ extension _Today on _WorkspaceState {
   Widget today() {
     final week = mondayOf(studyToday);
     return ComicScaffold(
-      topBar: ComicAppBar(title: w.today, actions: [commands]),
+      topBar: ComicAppBar(title: Text(w.today), actions: [commands]),
       body: data(() {
         final across = t.window != RawWindowSizeClass.compact;
         final gutter = across ? 16.0 : 10.0;
@@ -16,7 +16,7 @@ extension _Today on _WorkspaceState {
         final tasks = c.todayTasks;
         final plan = ComicPanel(
           key: const ValueKey('today-plan'),
-          caption: w.todaysPlan,
+          caption: Text(w.todaysPlan),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -57,7 +57,7 @@ extension _Today on _WorkspaceState {
         );
         final people = ComicPanel(
           key: const ValueKey('today-team'),
-          caption: w.teamActivity,
+          caption: Text(w.teamActivity),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -67,7 +67,7 @@ extension _Today on _WorkspaceState {
         );
         final blocks = ComicPanel(
           key: const ValueKey('today-blocks'),
-          caption: w.timeBlocks,
+          caption: Text(w.timeBlocks),
           child: c.todayBlocks.isEmpty
               ? Text(w.noBlocks, style: t.type.body)
               : Column(
@@ -76,8 +76,8 @@ extension _Today on _WorkspaceState {
                     for (final (i, e) in c.todayBlocks.indexed)
                       ComicListTile(
                         key: ValueKey('block-${e.id}'),
-                        title: w.text(e.note),
-                        subtitle: c.projectName(e.project),
+                        title: Text(w.text(e.note)),
+                        subtitle: Text(c.projectName(e.project)),
                         trailing: Text(w.timeRange(e), style: t.type.data),
                         semanticLabel:
                             '${w.text(e.note)}, ${c.projectName(e.project)}, ${w.timeRange(e)}',
@@ -96,7 +96,7 @@ extension _Today on _WorkspaceState {
         );
         final later = ComicPanel(
           key: const ValueKey('today-later'),
-          caption: w.laterThisWeek,
+          caption: Text(w.laterThisWeek),
           child: c.laterThisWeek.isEmpty
               ? Text(w.allClear, style: t.type.body)
               : Column(
@@ -105,8 +105,8 @@ extension _Today on _WorkspaceState {
                     for (final (i, task) in c.laterThisWeek.indexed)
                       ComicListTile(
                         key: ValueKey('later-${task.id}'),
-                        title: w.text(task.title),
-                        subtitle: c.projectName(task.project),
+                        title: Text(w.text(task.title)),
+                        subtitle: Text(c.projectName(task.project)),
                         trailing: Text(w.weekday(task.due), style: t.type.data),
                         semanticLabel:
                             '${w.text(task.title)}, ${c.projectName(task.project)}, ${w.weekday(task.due)}',
@@ -126,7 +126,7 @@ extension _Today on _WorkspaceState {
         );
         final feed = ComicPanel(
           key: const ValueKey('today-feed'),
-          caption: w.recentActivity,
+          caption: Text(w.recentActivity),
           child: StreamBuilder<DateTime>(
             stream: c.ticks(const Duration(minutes: 1)),
             initialData: c.repository.now(),
@@ -137,8 +137,8 @@ extension _Today on _WorkspaceState {
                     children: [
                       for (final (i, e) in c.data.activity.indexed)
                         ComicListTile(
-                          title: w.eventAction(e, c.personName(e.person)),
-                          subtitle: w.text(e.subject),
+                          title: Text(w.eventAction(e, c.personName(e.person))),
+                          subtitle: Text(w.text(e.subject)),
                           trailing: Text(
                             w.timeAgo(e.at, now.data!),
                             style: t.type.data,
@@ -217,8 +217,10 @@ extension _Today on _WorkspaceState {
     spacing: ComicSpace.close,
     children: [
       ComicCaption(
-        '${w.weekday(studyToday)}${w.dot}'
-        '${w.shortDate(studyToday)}',
+        Text(
+          '${w.weekday(studyToday)}${w.dot}'
+          '${w.shortDate(studyToday)}',
+        ),
         free: true,
         tight: true,
       ),
@@ -332,31 +334,31 @@ extension _Today on _WorkspaceState {
     final buttons = [
       if (active) ...[
         ComicButton.filled(
-          w.stopTimer,
           key: const ValueKey('today-action-first'),
           wide: true,
           onPressed: c.stopTimer,
+          child: Text(w.stopTimer),
         ),
         ComicButton(
-          w.switchTask,
           key: const ValueKey('today-action-last'),
           wide: true,
           onPressed: choices.isEmpty ? null : pick,
+          child: Text(w.switchTask),
         ),
       ] else ...[
         ComicButton.filled(
-          w.startTimer,
           key: const ValueKey('today-action-first'),
           wide: true,
           onPressed: choices.isEmpty ? null : pick,
+          child: Text(w.startTimer),
         ),
         // Stopped, time can still be logged by hand: the second key keeps
         // the row two keys wide, as the look holds one key at its words.
         ComicButton(
-          w.addEntry,
           key: const ValueKey('today-action-last'),
           wide: true,
           onPressed: addTime,
+          child: Text(w.addEntry),
         ),
       ],
     ];
@@ -397,7 +399,7 @@ extension _Today on _WorkspaceState {
     // under it; the keys close it on the chart's bottom line.
     return ComicPanel(
       key: const ValueKey('today-timer-card'),
-      caption: active ? w.runningTimer : w.stoppedTimer,
+      caption: Text(active ? w.runningTimer : w.stoppedTimer),
       child: ComicColumn(
         gap: ComicSpace.near,
         children: [
@@ -480,7 +482,7 @@ extension _Today on _WorkspaceState {
 
     return ComicPanel(
       key: const ValueKey('today-week'),
-      caption: w.workWeek,
+      caption: Text(w.workWeek),
       child: ComicColumn(
         gap: ComicSpace.near,
         children: [
@@ -620,8 +622,8 @@ extension _Today on _WorkspaceState {
     final name = w.text(person.name), task = c.currentTask(person.id);
     return ComicListTile(
       key: ValueKey('person-${person.id}'),
-      title: name,
-      subtitle: task == null ? w.notTracking : w.text(task.title),
+      title: Text(name),
+      subtitle: Text(task == null ? w.notTracking : w.text(task.title)),
       isFirst: first,
       leading: _lead(
         ExcludeSemantics(
@@ -744,9 +746,9 @@ class _PlanRow extends StatelessWidget {
               child: FittedBox(
                 fit: BoxFit.scaleDown,
                 child: ComicTag(
-                  running!,
+                  Text(running!),
                   tone: ComicSpeaker.narrator,
-                  icon: ComicGlyphs.time,
+                  icon: Icon(ComicGlyphs.time),
                 ),
               ),
             ),

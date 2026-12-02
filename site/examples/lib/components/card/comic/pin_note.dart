@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:comic_ui/comic_ui.dart';
 
 class PinNote extends StatefulWidget {
@@ -14,11 +13,11 @@ class _PinNoteState extends State<PinNote> {
     constraints: const BoxConstraints(maxWidth: 440),
     child: SingleChildScrollView(
       child: ComicCard(
-        title: 'Route note',
+        title: Text('Route note'),
         children: [
           const Text('Meet at the west entrance.'),
           ComicButton(
-            pinned ? 'Unpin' : 'Pin',
+            child: Text(pinned ? 'Unpin' : 'Pin'),
             onPressed: () => setState(() => pinned = !pinned),
           ),
         ],

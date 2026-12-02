@@ -15,7 +15,9 @@ const look = 'own' in specimens.dataset && !params.has('look') ? servedLook :
 const state = {
   width: ['390', '1440'].includes(params.get('width')) ? params.get('width') :
     matchMedia('(max-width: 760px)').matches ? '390' : '1440',
-  theme: params.get('theme') === 'night' ? 'night' : 'day',
+  preset: params.get('preset') || 'default',
+  palette: params.get('palette') || 'preset',
+  theme: (params.get('brightness') || params.get('theme')) === 'night' ? 'night' : 'day',
   dir: params.get('dir') === 'rtl' ? 'rtl' : 'ltr',
   scale: params.get('scale') === '2' ? '2' : '1',
 };
@@ -106,6 +108,9 @@ async function renderLook(id) {
   const option = select.selectedOptions[0];
   document.title = document.querySelector('h1').textContent + ' in ' + option.dataset.name + ' · Flutter Design Systems';
   document.querySelector('#swatch').style.background = option.dataset.swatch;
+  const catalog = appearanceOptions(option);
+  state.preset = populateSelect(document.querySelector('#style-select'), catalog.styles, state.preset);
+  state.palette = populateSelect(document.querySelector('#palette-select'), catalog.palettes, state.palette);
   packageLink.href = 'https://pub.dev/packages/' + option.dataset.package;
   packageLink.firstChild.textContent = option.dataset.name + ' on pub.dev ';
   for (const viewport of specimens.querySelectorAll('.viewport')) {
@@ -176,5 +181,15 @@ specimens.addEventListener('click', async event => {
   renderSettings();
 });
 loadError.querySelector('button').addEventListener('click', () => renderLook(select.value));
-select.addEventListener('change', () => renderLook(select.value));
+select.addEventListener('change', () => {
+  state.preset = 'default';
+  state.palette = 'preset';
+  renderLook(select.value);
+});
+for (const [id, key] of [['style-select','preset'],['palette-select','palette']]) {
+  document.getElementById(id).addEventListener('change', event => {
+    state[key] = event.target.value;
+    renderSettings();
+  });
+}
 renderLook(look);

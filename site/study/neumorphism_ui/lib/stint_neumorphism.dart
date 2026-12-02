@@ -5,10 +5,14 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:intl/date_symbol_data_local.dart';
-import 'package:neumorphism_ui/neumorphism_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' show MaterialPageRoute;
+import 'package:neumorphism_ui/neumorphism_parts.dart'
+    show NeumorphicColumn, NeumorphicGrow;
+import 'package:neumorphism_ui/neumorphism_ui.dart';
 import 'package:stint_core/stint_core.dart';
+
+import 'design/theme.dart';
 
 part 'src/workspace.dart';
 part 'src/today.dart';
@@ -66,66 +70,52 @@ class _StintNeumorphismState extends State<StintNeumorphism> {
     builder: (context, _) {
       final settings = model.settings;
       Widget page(BuildContext _) => _Workspace(key: workspace, model: model);
-      return MaterialApp(
+      NeumorphicThemeData themed(Brightness brightness) {
+        final theme = siteTheme(settings.preset, settings.accent, brightness);
+        if (settings.compact) {
+          return theme.copyWith(density: NeumorphicDensity.compact);
+        }
+        return theme;
+      }
+
+      return NeumorphicApp(
+        theme: themed(Brightness.light),
+        darkTheme: themed(Brightness.dark),
+        brightness: switch (settings.appearance) {
+          Appearance.system => null,
+          Appearance.day => Brightness.light,
+          Appearance.night => Brightness.dark,
+        },
         title: 'Stint',
         debugShowCheckedModeBanner: false,
         locale: settings.language.locale,
         supportedLocales: StintLanguage.locales,
-        localizationsDelegates: const [
-          _PlasterWordsDelegate(),
-          RawWidgetsLocalizations.delegate,
-          ...GlobalMaterialLocalizations.delegates,
-        ],
-        theme: ThemeData(
-          pageTransitionsTheme: const PageTransitionsTheme(
-            builders: neumorphicPageTransitions,
-          ),
-        ),
+        localizationsDelegates: const [_PlasterWordsDelegate()],
+
         onGenerateInitialRoutes: (_) => [_root(page)],
         onGenerateRoute: (_) => _root(page),
-        builder: (ctx, child) {
-          final media = MediaQuery.of(ctx);
-          final brightness = switch (settings.appearance) {
-            Appearance.system => media.platformBrightness,
-            Appearance.day => Brightness.light,
-            Appearance.night => Brightness.dark,
-          };
-          return MediaQuery(
-            data: media.copyWith(
-              textScaler: settings.scale == null
-                  ? media.textScaler
-                  : TextScaler.linear(settings.scale!),
+        builder: (ctx, child) => MediaQuery(
+          data: MediaQuery.of(ctx).copyWith(
+            textScaler: settings.scale == null
+                ? MediaQuery.textScalerOf(ctx)
+                : TextScaler.linear(settings.scale!),
+          ),
+          child: RawCommandShortcut(
+            onOpen: () => workspace.currentState?.palette(),
+            child: CallbackShortcuts(
+              bindings: {
+                for (final meta in [false, true])
+                  SingleActivator(
+                    LogicalKeyboardKey.keyS,
+                    meta: meta,
+                    control: !meta,
+                  ): () =>
+                      workspace.currentState?.save(),
+              },
+              child: child!,
             ),
-            child: NeumorphicTheme(
-              data:
-                  NeumorphicThemeData.preset(
-                    settings.presetOf(_paletteIds),
-                    brightness,
-                  ).copyWith(
-                    density: settings.compact
-                        ? NeumorphicDensity.compact
-                        : NeumorphicDensity.standard,
-                  ),
-              child: NeumorphicToaster(
-                child: RawCommandShortcut(
-                  onOpen: () => workspace.currentState?.palette(),
-                  child: CallbackShortcuts(
-                    bindings: {
-                      for (final meta in [false, true])
-                        SingleActivator(
-                          LogicalKeyboardKey.keyS,
-                          meta: meta,
-                          control: !meta,
-                        ): () =>
-                            workspace.currentState?.save(),
-                    },
-                    child: child!,
-                  ),
-                ),
-              ),
-            ),
-          );
-        },
+          ),
+        ),
       );
     },
   );
@@ -144,15 +134,7 @@ class _Workspace extends StatefulWidget {
   State<_Workspace> createState() => _WorkspaceState();
 }
 
-/// Neumorphism's six palettes, the look's own first, for a host's palette menu.
 final _palettes = [
-  for (final palette in NeumorphicThemeData.palettes)
-    StintPalette(
-      palette.id,
-      NeumorphicThemeData.preset(palette.id, Brightness.light).colors.accent,
-      label: palette.label,
-    ),
+  for (final palette in sitePalettes)
+    StintPalette(palette.id, palette.swatches.first, label: palette.label),
 ];
-
-/// The palettes' ids, the theme's preset for each.
-final _paletteIds = [for (final palette in _palettes) palette.id];

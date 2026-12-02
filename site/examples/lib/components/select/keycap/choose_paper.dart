@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:keycap_ui/keycap_ui.dart';
 
 class ChoosePaper extends StatefulWidget {
@@ -21,9 +20,9 @@ class _ChoosePaperState extends State<ChoosePaper> {
           labelText: 'Paper size',
           value: paper,
           items: const [
-            KeycapSelectItem(value: 'A4', label: 'A4'),
-            KeycapSelectItem(value: 'A5', label: 'A5'),
-            KeycapSelectItem(value: 'Letter', label: 'Letter'),
+            KeycapSelectItem(value: 'A4', label: Text('A4')),
+            KeycapSelectItem(value: 'A5', label: Text('A5')),
+            KeycapSelectItem(value: 'Letter', label: Text('Letter')),
           ],
           onChanged: (value) => setState(() => paper = value),
         ),

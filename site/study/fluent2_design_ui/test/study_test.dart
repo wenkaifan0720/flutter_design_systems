@@ -443,7 +443,11 @@ void main() {
         .widget<Fluent2Dialog>(find.byType(Fluent2Dialog))
         .actions
         .cast<Fluent2Button>();
-    expect(actions.map((a) => a.label), [w.cancel, w.discard, w.save]);
+    expect(actions.map((a) => (a.child as Text).data), [
+      w.cancel,
+      w.discard,
+      w.save,
+    ]);
     await tester.tap(find.text(w.cancel).last);
     await tester.pumpAndSettle();
     expect(find.text(w.dirty), findsNothing);

@@ -50,9 +50,9 @@ extension _TaskList on _WorkspaceState {
             Visibility(
               visible: c.hasRowToOpen,
               child: MinimalEmptyState(
-                icon: LucideIcons.mousePointer2,
-                title: w.chooseTask,
-                body: w.chooseTaskHelp,
+                icon: Icon(LucideIcons.mousePointer2),
+                title: Text(w.chooseTask),
+                body: Text(w.chooseTaskHelp),
               ),
             ),
           ),
@@ -62,9 +62,9 @@ extension _TaskList on _WorkspaceState {
   );
 
   Widget _filterChip(String label, VoidCallback remove) => MinimalChip(
-    label,
+    Text(label),
     selected: true,
-    icon: LucideIcons.x,
+    icon: Icon(LucideIcons.x),
     onPressed: remove,
   );
   Widget _list() {
@@ -103,18 +103,20 @@ extension _TaskList on _WorkspaceState {
               runSpacing: 4,
               children: [
                 MinimalButton(
-                  f.count == 0
-                      ? w.filters
-                      : '${w.filters} (${w.number(f.count)})',
-                  icon: LucideIcons.listFilter,
+                  icon: Icon(LucideIcons.listFilter),
                   variant: MinimalButtonVariant.secondary,
                   onPressed: filterSheet,
+                  child: Text(
+                    f.count == 0
+                        ? w.filters
+                        : '${w.filters} (${w.number(f.count)})',
+                  ),
                 ),
                 MinimalButton(
-                  c.selecting ? w.stopSelecting : w.select,
-                  icon: LucideIcons.listChecks,
+                  icon: Icon(LucideIcons.listChecks),
                   variant: MinimalButtonVariant.ghost,
                   onPressed: () => c.toggleSelection(),
+                  child: Text(c.selecting ? w.stopSelecting : w.select),
                 ),
               ],
             ),
@@ -150,7 +152,7 @@ extension _TaskList on _WorkspaceState {
                   icon(LucideIcons.listChecks, w.selectAll, c.selectResults),
                   if (c.selected.isNotEmpty)
                     MinimalMenu.button(
-                      LucideIcons.ellipsis,
+                      Icon(LucideIcons.ellipsis),
                       semanticLabel: w.actions,
                       items: _items(c.selected),
                     ),
@@ -159,12 +161,14 @@ extension _TaskList on _WorkspaceState {
             dataBody(
               () => result.isEmpty
                   ? MinimalEmptyState(
-                      icon: filtered
-                          ? LucideIcons.searchX
-                          : LucideIcons.clipboardList,
-                      title: filtered ? w.noMatches : w.noTasks,
-                      body: filtered ? w.searchHelp : w.allClear,
-                      actionLabel: filtered ? w.reset : null,
+                      icon: Icon(
+                        filtered
+                            ? LucideIcons.searchX
+                            : LucideIcons.clipboardList,
+                      ),
+                      title: Text(filtered ? w.noMatches : w.noTasks),
+                      body: Text(filtered ? w.searchHelp : w.allClear),
+                      actionLabel: stintText(filtered ? w.reset : null),
                       onAction: filtered ? _reset : null,
                     )
                   : MinimalListSection(
@@ -190,8 +194,10 @@ extension _TaskList on _WorkspaceState {
       semanticLabel: w.actions,
       items: _items(ids),
       child: MinimalListTile(
-        title: w.text(t.title),
-        subtitle: '${c.projectName(t.project)}${w.dot}${w.shortDate(t.due)}',
+        title: Text(w.text(t.title)),
+        subtitle: Text(
+          '${c.projectName(t.project)}${w.dot}${w.shortDate(t.due)}',
+        ),
         selected: c.selecting
             ? c.selected.contains(t.id)
             : c.draft?.task.id == t.id,
@@ -210,7 +216,7 @@ extension _TaskList on _WorkspaceState {
         trailing: c.selecting
             ? null
             : MinimalMenu.button(
-                LucideIcons.ellipsis,
+                Icon(LucideIcons.ellipsis),
                 semanticLabel: '${w.actions}${w.dot}${t.id}',
                 items: _items(ids),
               ),
@@ -226,17 +232,17 @@ extension _TaskList on _WorkspaceState {
     return [
       MinimalMenuItem(
         done ? w.reopen : w.complete,
-        icon: LucideIcons.circleCheck,
+        icon: Icon(LucideIcons.circleCheck),
         onPressed: () => _act(ids, () => c.changeTasks(ids, done: !done)),
       ),
       MinimalMenuItem(
         w.move,
-        icon: LucideIcons.folderInput,
+        icon: Icon(LucideIcons.folderInput),
         onPressed: () => moveSheet(ids),
       ),
       MinimalMenuItem(
         w.delete,
-        icon: LucideIcons.trash2,
+        icon: Icon(LucideIcons.trash2),
         isDestructiveAction: true,
         onPressed: () => _act(ids, () {
           final lost = c.deleteTasks(ids);
@@ -259,13 +265,13 @@ extension _TaskList on _WorkspaceState {
   Future<void> moveSheet(Set<String> ids) async {
     final target = await showMinimalBottomSheet<String>(
       context,
-      title: w.move,
+      title: Text(w.move),
       builder: (ctx) => MinimalListSection(
         children: [
           for (final p in projects)
             MinimalListTile(
-              title: w.text(p.name),
-              icon: LucideIcons.folder,
+              title: Text(w.text(p.name)),
+              icon: Icon(LucideIcons.folder),
               onTap: () => Navigator.pop(ctx, p.id),
             ),
         ],
@@ -326,7 +332,7 @@ extension _TaskList on _WorkspaceState {
             spacing: 8,
             children: [
               MinimalButton(
-                w.apply,
+                child: Text(w.apply),
                 onPressed: () {
                   c.filter((f) {
                     f.status = status;
@@ -338,12 +344,12 @@ extension _TaskList on _WorkspaceState {
                 },
               ),
               MinimalButton(
-                w.reset,
                 variant: MinimalButtonVariant.ghost,
                 onPressed: () {
                   _reset();
                   Navigator.pop(ctx);
                 },
+                child: Text(w.reset),
               ),
             ],
           ),
@@ -353,7 +359,7 @@ extension _TaskList on _WorkspaceState {
     if (MediaQuery.sizeOf(context).width < 600) {
       await showMinimalBottomSheet<void>(
         context,
-        title: w.filters,
+        title: Text(w.filters),
         builder: fields,
       );
     } else {
@@ -362,7 +368,7 @@ extension _TaskList on _WorkspaceState {
         builder: (ctx) => SizedBox(
           width: MinimalLayout.controlMax + 2 * MinimalChromeMetrics.sheetPad,
           child: MinimalBottomSheet(
-            title: w.filters,
+            title: Text(w.filters),
             floating: true,
             child: SingleChildScrollView(child: fields(ctx)),
           ),
@@ -392,14 +398,18 @@ Future<T?> _raise<T>(
   required WidgetBuilder builder,
 }) {
   if (MediaQuery.sizeOf(context).width < 600) {
-    return showMinimalBottomSheet<T>(context, title: title, builder: builder);
+    return showMinimalBottomSheet<T>(
+      context,
+      title: Text(title),
+      builder: builder,
+    );
   }
   return showMinimalDialog<T>(
     context,
     builder: (ctx) => SizedBox(
       width: MinimalLayout.controlMax + 2 * MinimalChromeMetrics.sheetPad,
       child: MinimalBottomSheet(
-        title: title,
+        title: Text(title),
         floating: true,
         child: builder(ctx),
       ),

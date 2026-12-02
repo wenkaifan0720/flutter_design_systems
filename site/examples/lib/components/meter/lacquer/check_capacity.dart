@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:lacquer_ui/lacquer_ui.dart';
 
 class CheckCapacity extends StatefulWidget {
@@ -16,7 +15,7 @@ class _CheckCapacityState extends State<CheckCapacity> {
     child: Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        LacquerMeter(value: people / 8, label: 'Room capacity'),
+        LacquerMeter(value: people / 8, label: Text('Room capacity')),
         const SizedBox(height: 12),
         Text('Using $people of 8 places'),
         const SizedBox(height: 12),

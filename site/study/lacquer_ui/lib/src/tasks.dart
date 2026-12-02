@@ -40,16 +40,16 @@ extension _Tasks on _WorkspaceState {
                   // The pane keeps its bar with no task open, so the bar runs
                   // the window's width.
                   emptyDetailBuilder: (_) => LacquerScreen(
-                    topBar: LacquerAppBar(title: w.taskDetail),
+                    topBar: LacquerAppBar(title: Text(w.taskDetail)),
                     scroll: false,
                     body: _centred(
                       Visibility(
                         visible: c.hasRowToOpen,
                         child: LacquerStatusView(
                           status: LacquerStatus.empty,
-                          icon: LucideIcons.clipboardList,
-                          title: w.chooseTask,
-                          message: w.chooseTaskHelp,
+                          icon: Icon(LucideIcons.clipboardList),
+                          title: Text(w.chooseTask),
+                          message: Text(w.chooseTaskHelp),
                         ),
                       ),
                     ),
@@ -72,11 +72,14 @@ extension _Tasks on _WorkspaceState {
     final f = c.filters, result = c.visible;
     final noMatches = c.data.tasks.isNotEmpty && f.active;
     final topBar = LacquerAppBar(
-      title: w.tasks,
+      title: Text(w.tasks),
       actions: [glyphKey(LucideIcons.refreshCw, w.refresh, c.refresh), command],
     );
-    Widget chip(String label, VoidCallback clear) =>
-        LacquerChip(label: label, selected: true, onSelected: (_) => clear());
+    Widget chip(String label, VoidCallback clear) => LacquerChip(
+      label: Text(label),
+      selected: true,
+      onSelected: (_) => clear(),
+    );
     final controls = <Widget>[
       Semantics(
         label: w.search,
@@ -132,8 +135,8 @@ extension _Tasks on _WorkspaceState {
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
             LacquerTag(
-              w.selected(c.selected.length),
-              tone: LacquerTagTone.info,
+              Text(w.selected(c.selected.length)),
+              tone: LacquerTone.info,
             ),
             glyphKey(LucideIcons.listChecks, w.selectAll, c.selectResults),
             if (c.selected.isNotEmpty)
@@ -144,16 +147,16 @@ extension _Tasks on _WorkspaceState {
     final empty = noMatches
         ? LacquerStatusView(
             status: LacquerStatus.empty,
-            icon: LucideIcons.searchX,
-            title: w.noMatches,
-            message: w.searchHelp,
+            icon: Icon(LucideIcons.searchX),
+            title: Text(w.noMatches),
+            message: Text(w.searchHelp),
             actions: [LacquerButton(onPressed: reset, child: Text(w.reset))],
           )
         : LacquerStatusView(
             status: LacquerStatus.empty,
-            icon: LucideIcons.partyPopper,
-            title: w.noTasks,
-            message: w.allClear,
+            icon: Icon(LucideIcons.partyPopper),
+            title: Text(w.noTasks),
+            message: Text(w.allClear),
           );
     if (c.state != DataState.ready) {
       return LacquerPullToRefresh(
@@ -190,7 +193,7 @@ extension _Tasks on _WorkspaceState {
                   if (result.isEmpty)
                     empty
                   else
-                    LacquerSectionHeader(w.totalTasks(result.length)),
+                    LacquerSectionHeader(Text(w.totalTasks(result.length))),
                 ],
               ),
             ),
@@ -226,8 +229,10 @@ extension _Tasks on _WorkspaceState {
               )
             : _Avatar(id: t.assignee, name: c.personName(t.assignee)),
       ),
-      title: w.text(t.title),
-      subtitle: '${c.projectName(t.project)}${w.dot}${w.shortDate(t.due)}',
+      title: Text(w.text(t.title)),
+      subtitle: Text(
+        '${c.projectName(t.project)}${w.dot}${w.shortDate(t.due)}',
+      ),
       selected: selected,
       onTap: () => c.selecting ? c.toggleSelection(t.id) : open(t),
     );
@@ -239,11 +244,11 @@ extension _Tasks on _WorkspaceState {
     final swipe = LacquerSwipeRow(
       endActions: [
         LacquerSwipeAction(
-          label: t.done ? w.reopen : w.complete,
+          label: Text(t.done ? w.reopen : w.complete),
           onPressed: () => act(ids, () => c.changeTasks(ids, done: !t.done)),
         ),
         LacquerSwipeAction(
-          label: w.delete,
+          label: Text(w.delete),
           isDestructiveAction: true,
           onPressed: () => remove(ids),
         ),
@@ -287,19 +292,19 @@ extension _Tasks on _WorkspaceState {
       semanticLabel: w.actions,
       items: [
         LacquerMenuItem(
-          label: done ? w.reopen : w.complete,
-          icon: done ? LucideIcons.rotateCcw : LucideIcons.check,
+          label: Text(done ? w.reopen : w.complete),
+          icon: Icon(done ? LucideIcons.rotateCcw : LucideIcons.check),
           onPressed: () => act(ids, () => c.changeTasks(ids, done: !done)),
         ),
         LacquerMenuItem(
-          label: w.move,
-          icon: LucideIcons.folderInput,
+          label: Text(w.move),
+          icon: Icon(LucideIcons.folderInput),
           onPressed: () => move(ids),
         ),
         // Delete is the loss: its row is printed in the danger ink.
         LacquerMenuItem(
-          label: w.delete,
-          icon: LucideIcons.trash2,
+          label: Text(w.delete),
+          icon: Icon(LucideIcons.trash2),
           isDestructiveAction: true,
           onPressed: () => remove(ids),
         ),
@@ -340,7 +345,7 @@ extension _Tasks on _WorkspaceState {
           for (final p in projects)
             LacquerListTile(
               leading: _Lead(child: _ProjectMark(project: p.id)),
-              title: w.text(p.name),
+              title: Text(w.text(p.name)),
               onTap: () => Navigator.pop(ctx, p.id),
             ),
         ],
@@ -383,7 +388,10 @@ extension _Tasks on _WorkspaceState {
                         value: status,
                         items: [
                           for (final s in TaskStatus.values)
-                            LacquerSelectItem(value: s, label: w.statusName(s)),
+                            LacquerSelectItem(
+                              value: s,
+                              label: Text(w.statusName(s)),
+                            ),
                         ],
                         onChanged: (v) => change(() => status = v),
                       ),
@@ -394,11 +402,11 @@ extension _Tasks on _WorkspaceState {
                         labelText: w.project,
                         value: project,
                         items: [
-                          LacquerSelectItem(value: '', label: w.all),
+                          LacquerSelectItem(value: '', label: Text(w.all)),
                           for (final p in projects)
                             LacquerSelectItem(
                               value: p.id,
-                              label: w.text(p.name),
+                              label: Text(w.text(p.name)),
                             ),
                         ],
                         onChanged: (v) => change(() => project = v),
@@ -410,11 +418,11 @@ extension _Tasks on _WorkspaceState {
                         labelText: w.assignee,
                         value: assignee,
                         items: [
-                          LacquerSelectItem(value: '', label: w.all),
+                          LacquerSelectItem(value: '', label: Text(w.all)),
                           for (final p in team)
                             LacquerSelectItem(
                               value: p.id,
-                              label: w.text(p.name),
+                              label: Text(w.text(p.name)),
                             ),
                         ],
                         onChanged: (v) => change(() => assignee = v),
@@ -427,7 +435,10 @@ extension _Tasks on _WorkspaceState {
                         value: sort,
                         items: [
                           for (final s in TaskSort.values)
-                            LacquerSelectItem(value: s, label: w.sortName(s)),
+                            LacquerSelectItem(
+                              value: s,
+                              label: Text(w.sortName(s)),
+                            ),
                         ],
                         onChanged: (v) => change(() => sort = v),
                       ),
@@ -491,14 +502,14 @@ Future<T?> _raise<T>({
   if (MediaQuery.sizeOf(context).width < _tabletWidth) {
     return showLacquerBottomSheet<T>(
       context: context,
-      title: title,
+      title: Text(title),
       builder: builder,
     );
   }
   return showLacquerDialog<T>(
     context: context,
     builder: (ctx) => LacquerDialog(
-      title: title,
+      title: Text(title),
       content: builder(ctx),
       actions: [
         LacquerButton.text(

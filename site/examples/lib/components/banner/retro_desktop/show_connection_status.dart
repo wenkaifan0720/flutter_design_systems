@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
 
 class ShowConnectionStatus extends StatefulWidget {
@@ -18,13 +17,13 @@ class _ShowConnectionStatusState extends State<ShowConnectionStatus> {
       children: [
         if (offline) ...[
           const RetroDesktopBanner(
-            title: 'Sync paused',
-            message: 'Edits will sync when you reconnect.',
+            title: Text('Sync paused'),
+            message: Text('Edits will sync when you reconnect.'),
           ),
           const SizedBox(height: 12),
         ],
         RetroDesktopButton(
-          offline ? 'Reconnect' : 'Go offline',
+          Text(offline ? 'Reconnect' : 'Go offline'),
           onPressed: () => setState(() => offline = !offline),
         ),
       ],

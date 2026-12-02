@@ -1,6 +1,12 @@
 part of '../stint_civic.dart';
 
 extension _TodayService on _ServiceState {
+  double get _leadingWidth {
+    final theme = context.civicTheme;
+    return theme.checkboxStyle?.fixedSize?.resolve({})?.width ??
+        theme.choiceBox;
+  }
+
   // Shape an Arabic title and its spaces in the same bundled face.
   TextStyle _rowTitle([TextDecoration? decoration]) => TextStyle(
     fontFamily: w.arabic ? 'NotoSansArabic' : null,
@@ -16,9 +22,10 @@ extension _TodayService on _ServiceState {
     return Padding(
       padding: EdgeInsetsDirectional.only(end: end),
       child: CivicPageBody(
-        caption:
-            '${w.today}${w.dot}${w.weekday(studyToday)} ${w.shortDate(studyToday)}',
-        title: w.greeting,
+        caption: Text(
+          '${w.today}${w.dot}${w.weekday(studyToday)} ${w.shortDate(studyToday)}',
+        ),
+        title: Text(w.greeting),
         maxWidth: CivicLayout.maxContentWidth,
         children: [
           load(
@@ -32,7 +39,7 @@ extension _TodayService on _ServiceState {
                     later = c.laterThisWeek;
                 Widget rowLead(String group, Object id, Widget mark) =>
                     SizedBox(
-                      width: CivicMetrics.box,
+                      width: _leadingWidth,
                       child: Center(
                         child: ExcludeSemantics(
                           child: KeyedSubtree(
@@ -273,7 +280,7 @@ extension _TodayService on _ServiceState {
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
       CivicSectionHeader(
-        title: name,
+        title: Text(name),
         action: scope == null
             ? null
             : Text(scope, style: context.civicText.bodySmall),
@@ -295,7 +302,7 @@ extension _TodayService on _ServiceState {
     final wordsWidth =
         width -
         2 * CivicSpacing.s16 -
-        CivicMetrics.box -
+        _leadingWidth -
         CivicSpacing.s12 -
         (opens
             ? scaler.clamp(maxScaleFactor: 1.25).scale(24) + CivicSpacing.s12
@@ -401,7 +408,7 @@ extension _TodayService on _ServiceState {
               excludeFromSemantics: true,
               child: CivicListRow(
                 leading: SizedBox(
-                  width: CivicMetrics.box,
+                  width: _leadingWidth,
                   child: CivicCheckbox(
                     key: ValueKey('today-plan-lead-${task.id}'),
                     value: task.done,
@@ -416,7 +423,7 @@ extension _TodayService on _ServiceState {
                 trailing: c.data.timer?.taskId == task.id
                     ? CivicTag(
                         key: const ValueKey('today-plan-running'),
-                        label: w.runningTimer,
+                        label: Text(w.runningTimer),
                         tone: CivicTone.info,
                       )
                     : null,
@@ -506,13 +513,13 @@ extension _TodayService on _ServiceState {
       final selected = MediaQuery.sizeOf(context).width < 600
           ? await showCivicBottomSheet<String>(
               context: context,
-              title: label,
+              title: Text(label),
               builder: list,
             )
           : await showCivicDialog<String>(
               context: context,
               builder: (dialog) => CivicDialog(
-                title: label,
+                title: Text(label),
                 content: list(dialog),
                 actions: [
                   CivicButton.secondary(
@@ -883,13 +890,7 @@ class _TimerNoticeState extends State<_TimerNotice>
     super.didUpdateWidget(old);
     if (old.taskId == widget.taskId || rawReduceMotionOf(context)) return;
     ink.value = .55;
-    ink.springTo(
-      1,
-      rawSpring(
-        dampingRatio: CivicMotion.state.dampingRatio,
-        stiffness: CivicMotion.state.stiffness,
-      ),
-    );
+    CivicTheme.of(context).motion.state.drive(ink, 1);
   }
 
   @override

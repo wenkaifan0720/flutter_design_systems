@@ -1,3 +1,11 @@
 {
-  "gap": "A public service never asks for a colour it cannot also take in words: a vehicle's colour is typed (CivicTextField)"
+  "widget": "CivicColorPicker",
+  "parameters": {
+    "controller": "Holds the colour chosen.",
+    "swatches": "Named colours to choose from, each read by its name.",
+    "showCustom": "Shows the hue and shade controls and the hex code box.",
+    "showAlpha": "Shows a control for how see-through it is.",
+    "labelText": "Names the field.",
+    "hexLabel": "Names the hex code box."
+  }
 }

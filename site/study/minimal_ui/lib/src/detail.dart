@@ -72,9 +72,9 @@ class _EditorState extends State<_TaskEditor> {
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 620),
                   child: MinimalButton(
-                    w.save,
                     expand: MediaQuery.sizeOf(context).width < 600,
                     onPressed: draft.dirty ? studio.saveShortcut : null,
+                    child: Text(w.save),
                   ),
                 ),
               ),
@@ -139,7 +139,7 @@ class _EditorState extends State<_TaskEditor> {
                             MediaQuery.textScalerOf(context).scale(1) <= 1.4,
                         segments: [
                           for (final p in Priority.values)
-                            MinimalButtonSegment(p, w.priorityName(p)),
+                            MinimalButtonSegment(p, Text(w.priorityName(p))),
                         ],
                         value: t.priority,
                         onChanged: (v) => draft.edit(t.copyWith(priority: v)),
@@ -151,7 +151,7 @@ class _EditorState extends State<_TaskEditor> {
                         children: [
                           for (final l in Label.values)
                             MinimalChip(
-                              w.labelName(l),
+                              Text(w.labelName(l)),
                               selected: t.labels.contains(l),
                               onPressed: () => draft.toggle(l),
                             ),
@@ -163,7 +163,7 @@ class _EditorState extends State<_TaskEditor> {
                         gutter: false,
                         children: [
                           MinimalListTile(
-                            title: w.done,
+                            title: Text(w.done),
                             trailing: MinimalCheckbox(
                               semanticLabel: w.done,
                               value: t.done,
@@ -171,9 +171,9 @@ class _EditorState extends State<_TaskEditor> {
                             ),
                           ),
                           MinimalListTile(
-                            title: w.reminder,
+                            title: Text(w.reminder),
                             trailing: MinimalSwitch(
-                              label: w.reminder,
+                              label: Text(w.reminder),
                               value: t.reminder,
                               onChanged: (v) =>
                                   draft.edit(t.copyWith(reminder: v)),

@@ -1,3 +1,11 @@
 {
-  "gap": "An amount against a limit is said in words (\"€60 of €120\"): a gauge says less to fewer people"
+  "widget": "CivicMeter",
+  "parameters": {
+    "label": "Says what is measured, over the meter.",
+    "value": "The amount.",
+    "max": "The most there can be.",
+    "min": "The least there can be.",
+    "high": "From where the amount is drawn as high.",
+    "valueLabel": "Says the amount in words (“6 of 8 places taken”)."
+  }
 }

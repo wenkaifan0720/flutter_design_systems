@@ -17,6 +17,7 @@ flutter pub get
 
 echo '== Strict analysis'
 flutter analyze --fatal-infos --no-pub study examples
+dart run tool/check_material_imports.dart
 
 if [[ $# -gt 0 ]]; then
   editions=("$@")

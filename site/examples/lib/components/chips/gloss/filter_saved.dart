@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:gloss_ui/gloss_ui.dart';
 
 class FilterSaved extends StatefulWidget {
@@ -15,7 +14,7 @@ class _FilterSavedState extends State<FilterSaved> {
     mainAxisSize: MainAxisSize.min,
     children: [
       GlossChip(
-        label: 'Saved',
+        label: Text('Saved'),
         selected: savedOnly,
         onSelected: (next) => setState(() => savedOnly = next),
       ),

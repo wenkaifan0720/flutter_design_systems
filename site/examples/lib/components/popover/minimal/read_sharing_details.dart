@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 
 class ReadSharingDetails extends StatelessWidget {
@@ -8,7 +7,7 @@ class ReadSharingDetails extends StatelessWidget {
   Widget build(BuildContext context) => MinimalPopover(
     semanticLabel: 'Sharing details',
     anchor: (_, toggle, open) =>
-        MinimalButton('Sharing details', onPressed: toggle),
+        MinimalButton(onPressed: toggle, child: Text('Sharing details')),
     content: (_, close) =>
         const Text('Only invited people can read this file.'),
   );

@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:ledger_ui/ledger_ui.dart';
 
 class SyncFolder extends StatefulWidget {
@@ -15,10 +14,10 @@ class _SyncFolderState extends State<SyncFolder> {
     mainAxisSize: MainAxisSize.min,
     spacing: 12,
     children: [
-      if (running) const LedgerProgressRing(label: 'Syncing folder'),
+      if (running) const LedgerProgressRing(label: Text('Syncing folder')),
       Text(running ? 'Syncing folder' : 'Folder ready'),
       LedgerButton(
-        running ? 'Finish sync' : 'Start sync',
+        Text(running ? 'Finish sync' : 'Start sync'),
         onPressed: () => setState(() => running = !running),
       ),
     ],

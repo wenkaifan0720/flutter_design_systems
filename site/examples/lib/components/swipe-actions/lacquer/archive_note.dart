@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:lacquer_ui/lacquer_ui.dart';
 
 class ArchiveNote extends StatefulWidget {
@@ -24,13 +23,13 @@ class _ArchiveNoteState extends State<ArchiveNote> {
         : LacquerSwipeRow(
             endActions: [
               LacquerSwipeAction(
-                label: 'Archive',
+                label: Text('Archive'),
                 onPressed: () => setState(() => archived = true),
               ),
             ],
             child: LacquerListTile(
-              title: 'Route note',
-              subtitle: read ? 'Read' : 'Unread',
+              title: Text('Route note'),
+              subtitle: Text(read ? 'Read' : 'Unread'),
               onTap: () => setState(() => read = !read),
             ),
           ),

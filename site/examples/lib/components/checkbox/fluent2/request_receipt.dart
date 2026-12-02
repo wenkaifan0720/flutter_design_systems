@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
 
 class RequestReceipt extends StatefulWidget {
@@ -18,7 +17,7 @@ class _RequestReceiptState extends State<RequestReceipt> {
       mainAxisSize: MainAxisSize.min,
       children: [
         Fluent2Checkbox(
-          label: 'Email receipt',
+          label: Text('Email receipt'),
           value: receipt,
           onChanged: (next) => setState(() => receipt = next),
         ),

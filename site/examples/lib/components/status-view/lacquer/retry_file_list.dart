@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:lacquer_ui/lacquer_ui.dart';
 
 class RetryFileList extends StatefulWidget {
@@ -16,8 +15,8 @@ class _RetryFileListState extends State<RetryFileList> {
     child: failed
         ? LacquerStatusView(
             status: LacquerStatus.error,
-            title: 'Files unavailable',
-            message: 'The connection was interrupted.',
+            title: Text('Files unavailable'),
+            message: Text('The connection was interrupted.'),
             actions: [
               LacquerButton(
                 onPressed: () => setState(() => failed = false),

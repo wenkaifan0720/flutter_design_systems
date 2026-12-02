@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:frosted_ui/frosted_ui.dart';
 
 class ChoosePaper extends StatefulWidget {
@@ -21,9 +20,9 @@ class _ChoosePaperState extends State<ChoosePaper> {
           labelText: 'Paper size',
           value: paper,
           options: const [
-            FrostedSelectOption('A4', 'A4'),
-            FrostedSelectOption('A5', 'A5'),
-            FrostedSelectOption('Letter', 'Letter'),
+            FrostedSelectOption('A4', Text('A4')),
+            FrostedSelectOption('A5', Text('A5')),
+            FrostedSelectOption('Letter', Text('Letter')),
           ],
           onChanged: (value) => setState(() => paper = value),
         ),

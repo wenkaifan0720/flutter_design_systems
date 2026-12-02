@@ -1,3 +1,11 @@
 {
-  "gap": "A wheel is a phone's gesture: a date is typed (CivicDateInput) and one answer of several is a radio group (CivicRadioGroup)"
+  "widget": "CivicWheelPicker",
+  "parameters": {
+    "columns": "Builds the wheels, given what each shows.",
+    "selection": "The index each wheel shows.",
+    "onChanged": "Receives the indexes as a wheel turns.",
+    "labelText": "Asks for the value.",
+    "visibleItemCount": "How many rows of each wheel stand in sight."
+  },
+  "keyboardNote": "Tab reaches the wheel; the up and down arrows turn it a row."
 }

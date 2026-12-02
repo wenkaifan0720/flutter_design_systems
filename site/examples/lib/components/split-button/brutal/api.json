@@ -1,7 +1,7 @@
 {
   "widget": "BrutalSplitButton",
   "parameters": {
-    "label": "Name of the primary action.",
+    "child": "The widget shown on the control.",
     "onPressed": "Saves the current draft.",
     "actions": "Supplies the alternate save action.",
     "menuLabel": "Names the control that opens the alternate action."

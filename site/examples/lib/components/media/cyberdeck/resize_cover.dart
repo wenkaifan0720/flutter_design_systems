@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:cyberdeck_ui/cyberdeck_ui.dart';
 
 class ResizeCover extends StatefulWidget {
@@ -22,8 +21,7 @@ class _ResizeCoverState extends State<ResizeCover> {
             SizedBox(
               width: 156,
               child: CyberdeckMedia(
-                slotId: 'route-guide',
-                alt: 'Route guide cover',
+                semanticLabel: 'Route guide cover',
                 aspectRatio: aspect,
               ),
             ),

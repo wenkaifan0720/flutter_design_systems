@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 
 class SortFiles extends StatefulWidget {
@@ -16,12 +15,14 @@ class _SortFilesState extends State<SortFiles> {
     children: [
       ExpressiveMenu(
         label: 'Sort files',
-        builder: (_, menu) =>
-            ExpressiveFilledButton('Sort files', onPressed: menu.toggle),
+        builder: (_, menu) => ExpressiveFilledButton(
+          onPressed: menu.toggle,
+          child: Text('Sort files'),
+        ),
         entries: [
           for (final sort in ['Name', 'Date'])
             ExpressiveMenuItem(
-              sort,
+              Text(sort),
               onPressed: () => setState(() => order = sort),
             ),
         ],

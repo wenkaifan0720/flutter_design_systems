@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:studio_ui/studio_ui.dart';
 
 class CompareBudgets extends StatefulWidget {
@@ -34,7 +33,7 @@ class _CompareBudgetsState extends State<CompareBudgets> {
           ),
           const SizedBox(height: 12),
           StudioButton(
-            alternate ? 'Show Plan A' : 'Show Plan B',
+            Text(alternate ? 'Show Plan A' : 'Show Plan B'),
             onPressed: () => setState(() => alternate = !alternate),
           ),
         ],

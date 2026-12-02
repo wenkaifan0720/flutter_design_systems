@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:terminal_ui/terminal_ui.dart';
 
 class FileActions extends StatefulWidget {
@@ -15,14 +14,14 @@ class _FileActionsState extends State<FileActions> {
     mainAxisSize: MainAxisSize.min,
     children: [
       TermButton(
-        label: 'File actions',
+        label: Text('File actions'),
         onPressed: () async {
           final choice = await showTermActionSheet<bool>(
             context: context,
-            title: 'File actions',
+            title: Text('File actions'),
             actions: const [
-              TermSheetAction(label: 'Pin', value: true),
-              TermSheetAction(label: 'Unpin', value: false),
+              TermSheetAction(label: Text('Pin'), value: true),
+              TermSheetAction(label: Text('Unpin'), value: false),
             ],
           );
           if (mounted && choice != null) setState(() => pinned = choice);

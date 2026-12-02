@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:terminal_ui/terminal_ui.dart';
 
 class ChoosePeriod extends StatefulWidget {
@@ -21,7 +20,6 @@ class _ChoosePeriodState extends State<ChoosePeriod> {
           selected: period,
           semanticLabel: 'Reporting period',
           labelOf: (value) => value,
-          selectFollowsFocus: true,
           onSelectionChanged: (next) => setState(() => period = next),
         ),
         const SizedBox(height: 12),

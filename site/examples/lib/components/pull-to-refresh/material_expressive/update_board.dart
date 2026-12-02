@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 
 class UpdateBoard extends StatefulWidget {
@@ -40,8 +39,8 @@ class _UpdateBoardState extends State<UpdateBoard> {
         ),
         const SizedBox(height: 12),
         ExpressiveOutlinedButton(
-          loading ? 'Updating' : 'Refresh',
           onPressed: loading ? null : refresh,
+          child: Text(loading ? 'Updating' : 'Refresh'),
         ),
       ],
     ),

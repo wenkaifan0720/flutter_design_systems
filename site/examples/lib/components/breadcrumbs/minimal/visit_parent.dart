@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 
 class VisitParent extends StatefulWidget {
@@ -32,7 +31,7 @@ class _VisitParentState extends State<VisitParent> {
           const Text('Drafts folder')
         else
           MinimalButton(
-            'Open Drafts',
+            child: Text('Open Drafts'),
             onPressed: () => setState(() => inDrafts = true),
           ),
       ],

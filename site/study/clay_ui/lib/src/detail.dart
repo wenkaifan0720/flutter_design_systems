@@ -42,13 +42,13 @@ class _EditorState extends State<_Editor> {
               if (!didPop) close();
             },
             child: ClayScreen(
-              topBar: ClayTopBar(title: w.taskDetail, onBack: close),
+              topBar: ClayTopBar(title: Text(w.taskDetail), onBack: close),
               footer: ClayTooltip(
                 message: '${widget.studio.modifier}S',
                 child: ClayButton.filled(
-                  w.save,
                   icon: const Icon(LucideIcons.check),
                   onPressed: d.dirty ? widget.studio.save : null,
+                  child: Text(w.save),
                 ),
               ),
               body: Column(
@@ -57,7 +57,7 @@ class _EditorState extends State<_Editor> {
                 children: [
                   Align(
                     alignment: AlignmentDirectional.centerStart,
-                    child: ClayTag(t.id, icon: LucideIcons.hash),
+                    child: ClayTag(Text(t.id), icon: Icon(LucideIcons.hash)),
                   ),
                   ClayTextField(
                     labelText: w.title,
@@ -132,7 +132,7 @@ class _EditorState extends State<_Editor> {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     spacing: ClaySpacing.small,
                     children: [
-                      ClayFieldLabel(w.estimate),
+                      ClayFieldLabel(Text(w.estimate)),
                       Align(
                         alignment: AlignmentDirectional.centerStart,
                         child: ClayNumberField(
@@ -157,14 +157,17 @@ class _EditorState extends State<_Editor> {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     spacing: ClaySpacing.small,
                     children: [
-                      ClayFieldLabel(w.priority),
+                      ClayFieldLabel(Text(w.priority)),
                       ClaySegmentedButton(
                         semanticLabel: w.priority,
                         expanded: true,
                         selected: t.priority,
                         segments: [
                           for (final p in Priority.values)
-                            ClaySegment(value: p, label: w.priorityName(p)),
+                            ClaySegment(
+                              value: p,
+                              label: Text(w.priorityName(p)),
+                            ),
                         ],
                         onChanged: (p) => d.edit(t.copyWith(priority: p)),
                       ),
@@ -174,14 +177,14 @@ class _EditorState extends State<_Editor> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     spacing: ClaySpacing.small,
                     children: [
-                      ClayFieldLabel(w.labels),
+                      ClayFieldLabel(Text(w.labels)),
                       RawChipGroup(
                         spacing: 8,
                         runSpacing: 8,
                         children: [
                           for (final l in Label.values)
                             ClayChip(
-                              label: w.labelName(l),
+                              label: Text(w.labelName(l)),
                               selected: t.labels.contains(l),
                               onSelected: (_) => d.toggle(l),
                             ),
@@ -194,7 +197,7 @@ class _EditorState extends State<_Editor> {
                       // Each row is one target with its control: the words
                       // press it as the box or the switch does.
                       ClayListTile(
-                        title: w.done,
+                        title: Text(w.done),
                         checked: t.done,
                         showChevron: false,
                         onTap: () => d.edit(t.copyWith(done: !t.done)),
@@ -209,7 +212,7 @@ class _EditorState extends State<_Editor> {
                         ),
                       ),
                       ClayListTile(
-                        title: w.reminder,
+                        title: Text(w.reminder),
                         toggled: t.reminder,
                         showChevron: false,
                         onTap: () => d.edit(t.copyWith(reminder: !t.reminder)),
@@ -258,7 +261,7 @@ class _ClockRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ClayListTile(
-    title: label,
+    title: Text(label),
     trailingText: words.clock(minute),
     onTap: () async {
       var chosen = ClayTime(hour: minute ~/ 60, minute: minute % 60);
@@ -279,7 +282,7 @@ class _ClockRow extends StatelessWidget {
           title: label,
           builder: wheels,
           footerBuilder: (ctx) => ClayButton.filled(
-            words.apply,
+            child: Text(words.apply),
             onPressed: () => Navigator.pop(ctx, chosen),
           ),
         );
@@ -287,15 +290,15 @@ class _ClockRow extends StatelessWidget {
         result = await showClayDialog<ClayTime>(
           context: context,
           builder: (ctx) => ClayDialog(
-            title: label,
+            title: Text(label),
             content: wheels(ctx),
             actions: [
               ClayDialogAction(
-                label: words.cancel,
+                label: Text(words.cancel),
                 onPressed: () => Navigator.pop(ctx),
               ),
               ClayDialogAction(
-                label: words.apply,
+                label: Text(words.apply),
                 isDefaultAction: true,
                 onPressed: () => Navigator.pop(ctx, chosen),
               ),

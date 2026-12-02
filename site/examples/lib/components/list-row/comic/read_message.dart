@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:comic_ui/comic_ui.dart';
 
 class ReadMessage extends StatefulWidget {
@@ -13,9 +12,9 @@ class _ReadMessageState extends State<ReadMessage> {
   Widget build(BuildContext context) => ConstrainedBox(
     constraints: const BoxConstraints(maxWidth: 440),
     child: ComicListTile(
-      title: 'Route change',
+      title: Text('Route change'),
       semanticLabel: read ? 'Route change, read' : 'Route change, unread',
-      subtitle: read ? 'Read' : 'Unread',
+      subtitle: Text(read ? 'Read' : 'Unread'),
       onPressed: () => setState(() => read = !read),
     ),
   );

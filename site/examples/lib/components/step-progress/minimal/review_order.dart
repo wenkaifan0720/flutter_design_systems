@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 
 class ReviewOrder extends StatefulWidget {
@@ -23,7 +22,7 @@ class _ReviewOrderState extends State<ReviewOrder> {
           Text('Step ${step + 1}: ${steps[step]}'),
           const SizedBox(height: 12),
           MinimalButton(
-            step == steps.length - 1 ? 'Start again' : 'Continue',
+            child: Text(step == steps.length - 1 ? 'Start again' : 'Continue'),
             onPressed: () => setState(() => step = (step + 1) % steps.length),
           ),
         ],

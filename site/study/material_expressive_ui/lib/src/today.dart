@@ -2,7 +2,7 @@ part of '../stint_material_expressive.dart';
 
 extension _Today on _WorkspaceState {
   Widget today() => ExpressiveScaffold(
-    topBar: ExpressiveAppBar(title: w.today, actions: [commandKey]),
+    topBar: ExpressiveAppBar(title: Text(w.today), actions: [commandKey]),
     body: data(
       () => LayoutBuilder(
         builder: (ctx, box) {
@@ -73,7 +73,7 @@ extension _Today on _WorkspaceState {
                     // the one that matters.
                     trailing: task.id == c.data.timer?.taskId
                         ? ExpressiveTooltip.plain(
-                            message: w.runningTimer,
+                            message: Text(w.runningTimer),
                             child: SizedBox(
                               height: planLineHeight,
                               // As wide as the mark: a bare Center took the
@@ -399,7 +399,11 @@ extension _Today on _WorkspaceState {
               // surface left the empty line bare beside it.
               if (entries.isEmpty)
                 ExpressiveListTile(
-                  tileColor: colors.surfaceContainerHighest,
+                  style: ExpressiveComponentThemeData(
+                    backgroundColor: WidgetStatePropertyAll(
+                      colors.surfaceContainerHighest,
+                    ),
+                  ),
                   title: Text(w.noBlocks),
                 ),
               for (final (i, entry) in entries.indexed)
@@ -470,7 +474,11 @@ extension _Today on _WorkspaceState {
                   ],
                 ),
               ExpressiveListTile(
-                tileColor: colors.surfaceContainerHighest,
+                style: ExpressiveComponentThemeData(
+                  backgroundColor: WidgetStatePropertyAll(
+                    colors.surfaceContainerHighest,
+                  ),
+                ),
                 leading: _leading(
                   'blocks-lead-all',
                   ExpressiveIcon(
@@ -685,25 +693,25 @@ extension _Today on _WorkspaceState {
           Builder(
             builder: (_) {
               final start = ExpressiveFilledButton(
-                w.startTimer,
                 expand: true,
-                icon: ExpressiveSymbols.playArrow,
+                icon: Icon(ExpressiveSymbols.playArrow),
                 onPressed: pick,
+                child: Text(w.startTimer),
               );
               if (!active) return start;
               final stop = ExpressiveFilledButton(
-                w.stopTimer,
                 key: const ValueKey('today-action-first'),
                 expand: true,
-                icon: ExpressiveSymbols.stop,
+                icon: Icon(ExpressiveSymbols.stop),
                 onPressed: c.stopTimer,
+                child: Text(w.stopTimer),
               );
               final change = ExpressiveFilledButton.tonal(
-                w.switchTask,
                 key: const ValueKey('today-action-last'),
                 expand: true,
-                icon: ExpressiveSymbols.sync,
+                icon: Icon(ExpressiveSymbols.sync),
                 onPressed: pick,
+                child: Text(w.switchTask),
               );
               // Side by side while each key's words fit its half on one line.
               return StintPair(first: stop, second: change, runSpacing: 4);
@@ -858,8 +866,9 @@ extension _Today on _WorkspaceState {
                             for (final (i, n) in daily.indexed)
                               Expanded(
                                 child: ExpressiveTooltip.plain(
-                                  message:
-                                      '${w.weekdayNames[i]}${w.dot}${w.duration(n)}',
+                                  message: Text(
+                                    '${w.weekdayNames[i]}${w.dot}${w.duration(n)}',
+                                  ),
                                   child: _MaterialDay(
                                     day: i,
                                     fraction: n / peak,

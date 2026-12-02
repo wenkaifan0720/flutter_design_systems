@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:appliance_ui/appliance_ui.dart';
 
 class InspectFile extends StatelessWidget {
@@ -6,10 +5,10 @@ class InspectFile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ApplianceButton(
-    'File details',
+    child: Text('File details'),
     onPressed: () => showApplianceSideSheet<void>(
       context: context,
-      title: 'File details',
+      title: Text('File details'),
       builder: (_) => const Text('Owner: Mara Chen\nLast edited: 14 June'),
     ),
   );

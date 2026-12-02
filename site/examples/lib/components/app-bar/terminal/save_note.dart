@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:terminal_ui/terminal_ui.dart';
 
 class SaveNote extends StatefulWidget {
@@ -15,10 +14,10 @@ class _SaveNoteState extends State<SaveNote> {
     mainAxisSize: MainAxisSize.min,
     children: [
       TermTopBar(
-        title: 'Notes',
+        title: Text('Notes'),
         actions: [
           TermButton(
-            label: 'Save',
+            label: Text('Save'),
             onPressed: () => setState(() => saved = true),
           ),
         ],

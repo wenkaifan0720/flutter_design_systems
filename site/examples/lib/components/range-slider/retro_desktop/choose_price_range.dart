@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
 
 class ChoosePriceRange extends StatefulWidget {
@@ -20,9 +19,9 @@ class _ChoosePriceRangeState extends State<ChoosePriceRange> {
           values: prices,
           max: 100,
           divisions: 20,
-          label: 'Price',
+          label: Text('Price'),
           onChanged: (next) => setState(() => prices = next),
-          semanticFormatterCallback: (price) => '\$${price.round()}',
+          valueLabel: (price) => '\$${price.round()}',
         ),
         const SizedBox(height: 12),
         Text('From \$${prices.start.round()} to \$${prices.end.round()}'),

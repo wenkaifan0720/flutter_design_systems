@@ -7,6 +7,6 @@
     "selectedDate": "The chosen day.",
     "currentDate": "Today; null: the clock's.",
     "selectableDayPredicate": "Whether a day may be chosen; null: all between the bounds.",
-    "autofocus": "{@macro design.autofocus}"
+    "autofocus": "Requests focus when the control first appears."
   }
 }

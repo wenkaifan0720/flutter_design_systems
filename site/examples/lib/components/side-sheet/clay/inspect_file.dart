@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:clay_ui/clay_ui.dart';
 
 class InspectFile extends StatelessWidget {
@@ -6,7 +5,7 @@ class InspectFile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ClayButton(
-    'File details',
+    child: Text('File details'),
     onPressed: () => showClaySideSheet<void>(
       context: context,
       title: 'File details',

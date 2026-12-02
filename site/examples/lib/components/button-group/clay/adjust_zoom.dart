@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:clay_ui/clay_ui.dart';
 
 class AdjustZoom extends StatefulWidget {
@@ -18,11 +17,11 @@ class _AdjustZoomState extends State<AdjustZoom> {
       ClayButtonGroup(
         items: [
           ClayButtonGroupItem(
-            label: 'Out',
+            label: Text('Out'),
             onPressed: zoom > 10 ? () => setState(() => zoom -= 10) : null,
           ),
           ClayButtonGroupItem(
-            label: 'In',
+            label: Text('In'),
             onPressed: () => setState(() => zoom += 10),
           ),
         ],

@@ -1,5 +1,5 @@
+import 'package:stint_keycap/design/theme.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:keycap_ui/keycap_ui.dart';
 import 'package:stint_core/stint_core.dart';
@@ -303,7 +303,7 @@ void main() {
           .widgetList<KeycapListTile>(
             find.descendant(of: rows, matching: find.byType(KeycapListTile)),
           )
-          .map((row) => row.title)
+          .map((row) => (row.title as Text).data!)
           .toList();
       expect(titles, ['Label the display shelves', 'Proof the studio map']);
       await press(tester, find.widgetWithText(KeycapButton, 'Select tasks'));
@@ -526,7 +526,7 @@ void main() {
     tester,
   ) async {
     window(tester, 390);
-    for (final accent in KeycapThemeData.presets) {
+    for (final accent in sitePalettes.map((p) => p.id)) {
       for (final appearance in [Appearance.day, Appearance.night]) {
         await launch(
           tester,

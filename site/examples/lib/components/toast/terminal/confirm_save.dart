@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:terminal_ui/terminal_ui.dart';
 
 class ConfirmSave extends StatefulWidget {
@@ -15,8 +14,8 @@ class _ConfirmSaveState extends State<ConfirmSave> {
     child: Center(
       child: Builder(
         builder: (context) => TermButton(
-          label: 'Save draft',
-          onPressed: () => TermToaster.show(
+          label: Text('Save draft'),
+          onPressed: () => showTermToast(
             context,
             message: 'Revision ${++revision} saved',
             tone: TermTone.success,

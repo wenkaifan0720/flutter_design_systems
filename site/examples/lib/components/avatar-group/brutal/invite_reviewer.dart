@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:brutal_ui/brutal_ui.dart';
 
 class InviteReviewer extends StatefulWidget {
@@ -26,7 +25,7 @@ class _InviteReviewerState extends State<InviteReviewer> {
           Text(names.join(', ')),
           const SizedBox(height: 12),
           BrutalButton(
-            invited ? 'Remove Kim' : 'Invite Kim',
+            child: Text(invited ? 'Remove Kim' : 'Invite Kim'),
             onPressed: () => setState(() => invited = !invited),
           ),
         ],

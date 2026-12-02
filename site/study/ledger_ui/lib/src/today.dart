@@ -68,8 +68,8 @@ extension _Today on _BookState {
     final choices = c.openTasks
         .where((item) => item.id != timer?.taskId)
         .toList();
-    final motion = LedgerMotion.of(context, LedgerMotion.base);
-    Future<void> pick() => showLedgerCommandPalette(
+    final motion = LedgerMotion.of(context).baseDuration;
+    Future<void> pick() => LedgerCommandPalette.show(
       context,
       hint: w.search,
       commands: [
@@ -84,7 +84,7 @@ extension _Today on _BookState {
 
     final title = AnimatedSwitcher(
       duration: motion,
-      switchInCurve: LedgerMotion.out,
+      switchInCurve: LedgerMotion.of(context).baseCurve,
       layoutBuilder: (current, previous) => Stack(
         alignment: AlignmentDirectional.centerStart,
         children: [...previous, ?current],
@@ -108,7 +108,7 @@ extension _Today on _BookState {
         excludeSemantics: true,
         child: AnimatedDefaultTextStyle(
           duration: motion,
-          curve: LedgerMotion.out,
+          curve: LedgerMotion.of(context).baseCurve,
           style: _clockStyle(active: active),
           child: Text(value, textDirection: TextDirection.ltr, maxLines: 1),
         ),
@@ -137,27 +137,27 @@ extension _Today on _BookState {
     List<Widget> keys({required bool expand}) => [
       if (active)
         LedgerButton.ink(
-          w.stopTimer,
+          Text(w.stopTimer),
           key: const ValueKey('today-action-first'),
-          icon: LucideIcons.square,
+          icon: Icon(LucideIcons.square),
           size: LedgerButtonSize.medium,
           expand: expand,
           onPressed: c.stopTimer,
         ),
       if (active)
         LedgerButton(
-          w.switchTask,
+          Text(w.switchTask),
           key: const ValueKey('today-action-last'),
-          icon: LucideIcons.arrowLeftRight,
+          icon: Icon(LucideIcons.arrowLeftRight),
           size: LedgerButtonSize.medium,
           expand: expand,
           onPressed: choices.isEmpty ? null : pick,
         )
       else
         LedgerButton.filled(
-          w.startTimer,
+          Text(w.startTimer),
           key: const ValueKey('today-action-first'),
-          icon: LucideIcons.play,
+          icon: Icon(LucideIcons.play),
           size: LedgerButtonSize.medium,
           expand: expand,
           onPressed: choices.isEmpty ? null : pick,
@@ -167,18 +167,18 @@ extension _Today on _BookState {
     // the hour it began. Stopped, it is lifted off and its room closes.
     final seal = AnimatedSize(
       duration: motion,
-      curve: LedgerMotion.out,
+      curve: LedgerMotion.of(context).baseCurve,
       alignment: AlignmentDirectional.centerStart,
       child: AnimatedSwitcher(
         duration: motion,
-        switchInCurve: LedgerMotion.out,
+        switchInCurve: LedgerMotion.of(context).baseCurve,
         child: active
             ? ExcludeSemantics(
                 key: ValueKey(task.id),
                 child: LedgerSeal(
-                  kicker: w.shortDate(studyToday),
-                  value: task.id,
-                  foot: w.clock(minuteOfDay(timer.start)),
+                  kicker: Text(w.shortDate(studyToday)),
+                  value: Text(task.id),
+                  foot: Text(w.clock(minuteOfDay(timer.start))),
                   tone: LedgerSealTone.plain,
                   size: LedgerSealSize.memo,
                 ),
@@ -190,8 +190,8 @@ extension _Today on _BookState {
     // guilloche band edge to edge, the kind and the hour in its head, and
     // the slip's side room all round what follows.
     final head = LedgerSlipHead(
-      active ? w.runningTimer : w.stoppedTimer,
-      timer == null ? '' : w.since(timer.start),
+      Text(active ? w.runningTimer : w.stoppedTimer),
+      Text(timer == null ? '' : w.since(timer.start)),
     );
     final side = LedgerLayout.isWide(context) ? 36.0 : 20.0;
     return LedgerSlip(
@@ -377,7 +377,7 @@ extension _Today on _BookState {
     );
     return LedgerSection(
       key: const ValueKey('today-week'),
-      head: LedgerHead(w.workWeek),
+      head: LedgerHead(Text(w.workWeek)),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -402,7 +402,7 @@ extension _Today on _BookState {
           const SizedBox(height: 16),
           Align(
             alignment: AlignmentDirectional.centerStart,
-            child: LedgerMoreLink(w.seeTime, onTap: () => go(Place.time)),
+            child: LedgerMoreLink(Text(w.seeTime), onTap: () => go(Place.time)),
           ),
         ],
       ),
@@ -538,10 +538,12 @@ extension _Today on _BookState {
     return LedgerSection(
       key: const ValueKey('today-plan'),
       head: LedgerHead(
-        w.todaysPlan,
-        note: tasks.isEmpty
-            ? null
-            : w.progress(tasks.where((t) => t.done).length, tasks.length),
+        Text(w.todaysPlan),
+        note: stintText(
+          tasks.isEmpty
+              ? null
+              : w.progress(tasks.where((t) => t.done).length, tasks.length),
+        ),
       ),
       child: tasks.isEmpty
           ? Padding(
@@ -554,7 +556,7 @@ extension _Today on _BookState {
 
   Widget _planRow(Task task) {
     final title = w.text(task.title), project = c.projectName(task.project);
-    final motion = LedgerMotion.of(context, LedgerMotion.base);
+    final motion = LedgerMotion.of(context).baseDuration;
     final running = c.data.timer?.taskId == task.id;
     return LedgerPressable(
       key: ValueKey('plan-${task.id}'),
@@ -579,7 +581,7 @@ extension _Today on _BookState {
                   children: [
                     AnimatedDefaultTextStyle(
                       duration: motion,
-                      curve: LedgerMotion.out,
+                      curve: LedgerMotion.of(context).baseCurve,
                       style: ink.rowTitle.copyWith(
                         color: task.done ? ink.textSecondary : ink.textPrimary,
                         decoration: task.done
@@ -601,12 +603,12 @@ extension _Today on _BookState {
               // mono capitals. It moves with a switch and lifts on stop.
               AnimatedSwitcher(
                 duration: motion,
-                switchInCurve: LedgerMotion.out,
+                switchInCurve: LedgerMotion.of(context).baseCurve,
                 child: running
                     ? ExcludeSemantics(
                         key: const ValueKey('today-plan-running'),
                         child: LedgerTag(
-                          w.runningTimer,
+                          Text(w.runningTimer),
                           tone: LedgerTagTone.unread,
                         ),
                       )
@@ -626,8 +628,8 @@ extension _Today on _BookState {
     return LedgerSection(
       key: const ValueKey('today-blocks'),
       head: LedgerHead(
-        w.timeBlocks,
-        note: blocks.isEmpty ? null : w.duration(total),
+        Text(w.timeBlocks),
+        note: stintText(blocks.isEmpty ? null : w.duration(total)),
       ),
       child: blocks.isEmpty
           ? Padding(
@@ -718,7 +720,7 @@ extension _Today on _BookState {
 
   Widget _later() => LedgerSection(
     key: const ValueKey('today-later'),
-    head: LedgerHead(w.laterThisWeek),
+    head: LedgerHead(Text(w.laterThisWeek)),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -750,9 +752,9 @@ extension _Today on _BookState {
                       ),
                     ),
                   ),
-                  title: w.text(t.title),
-                  subtitle: c.projectName(t.project),
-                  trailingSubtitle: w.weekday(t.due),
+                  title: Text(w.text(t.title)),
+                  subtitle: Text(c.projectName(t.project)),
+                  trailingSubtitle: Text(w.weekday(t.due)),
                   semanticLabel:
                       '${w.text(t.title)}, ${c.projectName(t.project)}, ${w.weekday(t.due)}',
                   onTap: () => open(t),
@@ -762,7 +764,10 @@ extension _Today on _BookState {
         const SizedBox(height: 16),
         Align(
           alignment: AlignmentDirectional.centerStart,
-          child: LedgerMoreLink(w.viewTasks, onTap: () => go(Place.tasks)),
+          child: LedgerMoreLink(
+            Text(w.viewTasks),
+            onTap: () => go(Place.tasks),
+          ),
         ),
       ],
     ),
@@ -770,7 +775,7 @@ extension _Today on _BookState {
 
   Widget _people() => LedgerSection(
     key: const ValueKey('today-team'),
-    head: LedgerHead(w.teamActivity),
+    head: LedgerHead(Text(w.teamActivity)),
     child: LayoutBuilder(
       builder: (ctx, box) => LedgerRows(
         children: [
@@ -781,19 +786,19 @@ extension _Today on _BookState {
                 key: ValueKey('today-team-lead-${person.id}'),
                 size: LedgerMonogramSize.dense,
               ),
-              title: w.text(person.name),
-              subtitle: switch (c.currentTask(person.id)) {
+              title: Text(w.text(person.name)),
+              subtitle: Text(switch (c.currentTask(person.id)) {
                 final task? => w.text(task.title),
                 null => w.notTracking,
-              },
+              }),
               // Their task's project at the row's end, as the plan names it,
               // where the column has room for it on the task's line.
-              trailingSubtitle: switch (c.currentTask(person.id)) {
+              trailingSubtitle: stintText(switch (c.currentTask(person.id)) {
                 final task? when box.maxWidth >= 420 => c.projectName(
                   task.project,
                 ),
                 _ => null,
-              },
+              }),
             ),
         ],
       ),
@@ -802,7 +807,7 @@ extension _Today on _BookState {
 
   Widget _feed() => LedgerSection(
     key: const ValueKey('today-activity'),
-    head: LedgerHead(w.recentActivity),
+    head: LedgerHead(Text(w.recentActivity)),
     child: c.data.activity.isEmpty
         ? Padding(
             padding: const EdgeInsets.symmetric(vertical: 12),
@@ -820,9 +825,9 @@ extension _Today on _BookState {
                       key: ValueKey('today-feed-lead-$i'),
                       size: LedgerMonogramSize.dense,
                     ),
-                    title: w.eventAction(e, c.personName(e.person)),
-                    subtitle: w.text(e.subject),
-                    trailingSubtitle: w.timeAgo(e.at, now.data!),
+                    title: Text(w.eventAction(e, c.personName(e.person))),
+                    subtitle: Text(w.text(e.subject)),
+                    trailingSubtitle: Text(w.timeAgo(e.at, now.data!)),
                   ),
               ],
             ),

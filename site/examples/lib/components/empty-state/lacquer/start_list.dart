@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:lacquer_ui/lacquer_ui.dart';
 
 class StartList extends StatefulWidget {
@@ -28,8 +27,8 @@ class _StartListState extends State<StartList> {
             )
           : LacquerStatusView(
               status: LacquerStatus.empty,
-              title: 'No books yet',
-              message: 'Books you save will appear here.',
+              title: Text('No books yet'),
+              message: Text('Books you save will appear here.'),
               actions: [
                 LacquerButton(
                   onPressed: () => setState(() => added = true),

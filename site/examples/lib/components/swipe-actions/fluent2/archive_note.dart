@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
 
 class ArchiveNote extends StatefulWidget {
@@ -15,23 +14,23 @@ class _ArchiveNoteState extends State<ArchiveNote> {
     constraints: const BoxConstraints(maxWidth: 440),
     child: archived
         ? Fluent2Button(
-            'Restore note',
             onPressed: () => setState(() {
               archived = false;
               read = false;
             }),
+            child: Text('Restore note'),
           )
         : Fluent2SwipeActions(
             trailing: [
               Fluent2SwipeAction(
                 label: 'Archive',
-                icon: Fluent2Icons.archive,
+                icon: Icon(Fluent2Icons.archive),
                 onPressed: () => setState(() => archived = true),
               ),
             ],
             child: Fluent2ListItem(
-              title: 'Route note',
-              subtitle: read ? 'Read' : 'Unread',
+              title: Text('Route note'),
+              subtitle: Text(read ? 'Read' : 'Unread'),
               onTap: () => setState(() => read = !read),
             ),
           ),

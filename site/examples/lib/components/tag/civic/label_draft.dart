@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:civic_ui/civic_ui.dart';
 
 class LabelDraft extends StatefulWidget {
@@ -17,7 +16,7 @@ class _LabelDraftState extends State<LabelDraft> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         CivicTag(
-          label: published ? 'Published' : 'Draft',
+          label: Text(published ? 'Published' : 'Draft'),
           tone: published ? CivicTone.success : CivicTone.neutral,
         ),
         const SizedBox(height: 12),

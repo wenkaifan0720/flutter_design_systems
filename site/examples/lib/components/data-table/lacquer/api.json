@@ -2,9 +2,9 @@
   "widget": "LacquerDataTable",
   "parameters": {
     "controller": "The rows and their state.",
-    "cell": "A cell's words: the row and the column's id.",
+    "cellBuilder": "Builds the widget for a row and column.",
     "selectable": "Whether rows can be chosen.",
     "onActivate": "A row opened (Enter, or a double tap).",
-    "emptyText": "What it says when no row matches; null: \"No results\"."
+    "empty": "The widget shown when there are no results."
   }
 }

@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:frosted_ui/frosted_ui.dart';
 
 class LabelDraft extends StatefulWidget {
@@ -16,11 +15,11 @@ class _LabelDraftState extends State<LabelDraft> {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        FrostedTag(published ? 'Published' : 'Draft'),
+        FrostedTag(Text(published ? 'Published' : 'Draft')),
         const SizedBox(height: 12),
         FrostedButton(
-          published ? 'Return to draft' : 'Publish',
           onPressed: () => setState(() => published = !published),
+          child: Text(published ? 'Return to draft' : 'Publish'),
         ),
       ],
     ),

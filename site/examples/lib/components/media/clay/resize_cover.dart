@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:clay_ui/clay_ui.dart';
 
 class ResizeCover extends StatefulWidget {
@@ -29,7 +28,7 @@ class _ResizeCoverState extends State<ResizeCover> {
             ),
             const SizedBox(height: 12),
             ClayButton(
-              square ? 'Wide cover' : 'Square cover',
+              child: Text(square ? 'Wide cover' : 'Square cover'),
               onPressed: () => setState(() => square = !square),
             ),
           ],

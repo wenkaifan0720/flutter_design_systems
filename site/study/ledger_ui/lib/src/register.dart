@@ -47,12 +47,12 @@ extension _Register on _BookState {
                     ],
                     if (c.state == DataState.ready &&
                         c.data.tasks.isNotEmpty) ...[
-                      LedgerHead(w.byProject),
+                      LedgerHead(Text(w.byProject)),
                       LedgerRows(
                         children: [
                           for (final p in projects)
                             LedgerRow(
-                              title: w.text(p.name),
+                              title: Text(w.text(p.name)),
                               value: Text(
                                 w.number(
                                   c.openTasks
@@ -61,7 +61,7 @@ extension _Register on _BookState {
                                 ),
                                 style: ink.amount,
                               ),
-                              subtitle: w.openTasks,
+                              subtitle: Text(w.openTasks),
                               onTap: () => c.filter((f) {
                                 f.project = p.id;
                                 f.status = TaskStatus.open;
@@ -143,13 +143,15 @@ extension _Register on _BookState {
         runSpacing: 6,
         children: [
           LedgerButton(
-            f.count == 0 ? w.filters : '${w.filters} (${w.number(f.count)})',
-            icon: LucideIcons.listFilter,
+            Text(
+              f.count == 0 ? w.filters : '${w.filters} (${w.number(f.count)})',
+            ),
+            icon: Icon(LucideIcons.listFilter),
             size: LedgerButtonSize.medium,
             onPressed: filter,
           ),
           LedgerButton(
-            c.selecting ? w.stopSelecting : w.select,
+            Text(c.selecting ? w.stopSelecting : w.select),
             size: LedgerButtonSize.medium,
             onPressed: () => c.toggleSelection(),
           ),
@@ -164,19 +166,19 @@ extension _Register on _BookState {
           children: [
             if (f.status != TaskStatus.all)
               LedgerChip(
-                w.statusName(f.status),
+                Text(w.statusName(f.status)),
                 selected: true,
                 onTap: () => c.filter((p) => p.status = TaskStatus.all),
               ),
             if (f.project.isNotEmpty)
               LedgerChip(
-                c.projectName(f.project),
+                Text(c.projectName(f.project)),
                 selected: true,
                 onTap: () => c.filter((p) => p.project = ''),
               ),
             if (f.assignee.isNotEmpty)
               LedgerChip(
-                c.personName(f.assignee),
+                Text(c.personName(f.assignee)),
                 selected: true,
                 onTap: () => c.filter((p) => p.assignee = ''),
               ),
@@ -195,9 +197,9 @@ extension _Register on _BookState {
     ];
     final matches = f.active && c.data.tasks.isNotEmpty;
     final empty = LedgerEmptyState(
-      title: matches ? w.noMatches : w.noTasks,
-      body: matches ? w.searchHelp : w.allClear,
-      actionLabel: matches ? w.reset : null,
+      title: Text(matches ? w.noMatches : w.noTasks),
+      body: Text(matches ? w.searchHelp : w.allClear),
+      actionLabel: stintText(matches ? w.reset : null),
       onActionPressed: matches ? reset : null,
     );
     if (c.state != DataState.ready) {
@@ -270,7 +272,9 @@ extension _Register on _BookState {
                                     if (result.isEmpty)
                                       empty
                                     else
-                                      LedgerHead(w.totalTasks(result.length)),
+                                      LedgerHead(
+                                        Text(w.totalTasks(result.length)),
+                                      ),
                                   ],
                                 ),
                               ],
@@ -323,9 +327,10 @@ extension _Register on _BookState {
         children: [
           Expanded(
             child: LedgerRow(
-              title: title,
-              subtitle:
-                  '${c.projectName(task.project)}${w.dot}${w.shortDate(task.due)}',
+              title: Text(title),
+              subtitle: Text(
+                '${c.projectName(task.project)}${w.dot}${w.shortDate(task.due)}',
+              ),
               semanticLabel:
                   '$title, ${c.projectName(task.project)}, ${w.shortDate(task.due)}',
               onTap: () =>
@@ -351,7 +356,7 @@ extension _Register on _BookState {
         final done = c.data.tasks
             .where((t) => ids.contains(t.id))
             .every((t) => t.done);
-        final chosen = await showLedgerActionSheet<_TaskAction>(
+        final chosen = await LedgerActionSheet.show<_TaskAction>(
           context,
           title: label,
           cancelLabel: w.cancel,
@@ -359,17 +364,17 @@ extension _Register on _BookState {
             LedgerSheetAct(
               done ? w.reopen : w.complete,
               value: _TaskAction.toggle,
-              icon: LucideIcons.check,
+              icon: Icon(LucideIcons.check),
             ),
             LedgerSheetAct(
               w.move,
               value: _TaskAction.move,
-              icon: LucideIcons.folderInput,
+              icon: Icon(LucideIcons.folderInput),
             ),
             LedgerSheetAct(
               w.delete,
               value: _TaskAction.delete,
-              icon: LucideIcons.trash2,
+              icon: Icon(LucideIcons.trash2),
               isDestructiveAction: true,
             ),
           ],
@@ -381,7 +386,7 @@ extension _Register on _BookState {
           case _TaskAction.toggle:
             c.changeTasks(ids, done: !done);
           case _TaskAction.move:
-            final to = await showLedgerActionSheet<String>(
+            final to = await LedgerActionSheet.show<String>(
               context,
               title: w.move,
               cancelLabel: w.cancel,
@@ -501,14 +506,14 @@ extension _Register on _BookState {
       ],
       foot: (sheet) => [
         LedgerButton(
-          w.reset,
+          Text(w.reset),
           onPressed: () {
             reset();
             Navigator.pop(sheet);
           },
         ),
         LedgerButton.filled(
-          w.apply,
+          Text(w.apply),
           onPressed: () {
             c.filter((f) {
               f.status = status;

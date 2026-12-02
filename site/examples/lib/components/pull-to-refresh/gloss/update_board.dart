@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:gloss_ui/gloss_ui.dart';
 
 class UpdateBoard extends StatefulWidget {
@@ -34,14 +33,14 @@ class _UpdateBoardState extends State<UpdateBoard> {
             onRefresh: refresh,
             child: ListView(
               physics: const AlwaysScrollableScrollPhysics(),
-              children: [GlossListTile(title: 'Issue $issue')],
+              children: [GlossListTile(title: Text('Issue $issue'))],
             ),
           ),
         ),
         const SizedBox(height: 12),
         GlossButton(
-          loading ? 'Updating' : 'Refresh',
           onPressed: loading ? null : refresh,
+          child: Text(loading ? 'Updating' : 'Refresh'),
         ),
       ],
     ),

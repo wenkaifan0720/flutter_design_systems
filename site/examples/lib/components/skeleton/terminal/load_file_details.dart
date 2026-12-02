@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:terminal_ui/terminal_ui.dart';
 
 class LoadFileDetails extends StatefulWidget {
@@ -26,7 +25,7 @@ class _LoadFileDetailsState extends State<LoadFileDetails> {
           const Text('Owner: Mara Chen'),
         ],
         TermButton(
-          label: loading ? 'Show details' : 'Reload',
+          label: Text(loading ? 'Show details' : 'Reload'),
           onPressed: () => setState(() => loading = !loading),
         ),
       ],

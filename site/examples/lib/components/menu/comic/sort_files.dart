@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:comic_ui/comic_ui.dart';
 
 class SortFiles extends StatefulWidget {
@@ -19,7 +18,8 @@ class _SortFilesState extends State<SortFiles> {
           ComicMenuItem('Name', 'Name'),
           ComicMenuItem('Date', 'Date'),
         ],
-        builder: (_, open) => ComicButton('Sort files', onPressed: open),
+        builder: (_, open) =>
+            ComicButton(onPressed: open, child: Text('Sort files')),
         onSelected: (sort) => setState(() => order = sort),
       ),
       const SizedBox(height: 12),

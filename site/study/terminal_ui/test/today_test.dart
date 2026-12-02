@@ -1,5 +1,4 @@
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:stint_core/stint_core.dart';
 import 'package:stint_terminal/stint_terminal.dart';
@@ -22,8 +21,9 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
   }
 
-  Finder button(String label) =>
-      find.byWidgetPredicate((v) => v is TermButton && v.label == label);
+  Finder button(String label) => find.byWidgetPredicate(
+    (v) => v is TermButton && (v.label as Text?)?.data == label,
+  );
 
   testWidgets('the live timer, picker and checklist update one workspace', (
     tester,

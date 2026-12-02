@@ -1,8 +1,12 @@
+import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter/services.dart';
+import 'package:keycap_ui/keycap_parts.dart' show KeycapToggleKey;
 import 'package:keycap_ui/keycap_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' show MaterialPageRoute;
 import 'package:stint_core/stint_core.dart';
+
+import 'design/theme.dart';
 
 part 'src/workspace.dart';
 part 'src/today.dart';
@@ -51,65 +55,53 @@ class _StintKeycapState extends State<StintKeycap> {
     builder: (context, _) {
       final settings = model.settings;
       Widget page(BuildContext _) => _Workspace(key: workspace, model: model);
-      return MaterialApp(
+      KeycapThemeData themed(Brightness brightness) {
+        final theme = siteTheme(settings.preset, settings.accent, brightness);
+        if (settings.compact) {
+          return theme.copyWith(density: RawDensity.compact);
+        }
+        return theme;
+      }
+
+      return KeycapApp(
+        theme: themed(Brightness.light),
+        darkTheme: themed(Brightness.dark),
+        brightness: switch (settings.appearance) {
+          Appearance.system => null,
+          Appearance.day => Brightness.light,
+          Appearance.night => Brightness.dark,
+        },
         title: 'Stint',
         debugShowCheckedModeBanner: false,
         locale: settings.language.locale,
         supportedLocales: StintLanguage.locales,
-        localizationsDelegates: const [
-          RawWidgetsLocalizations.delegate,
-          ...GlobalMaterialLocalizations.delegates,
-        ],
         // A pushed page (a task on a phone) is laid over the keyboard as
         // Keycap lays its pages.
-        theme: ThemeData(
-          pageTransitionsTheme: const PageTransitionsTheme(
-            builders: keycapPageTransitions,
-          ),
-        ),
+
         onGenerateInitialRoutes: (_) => [_root(page)],
         onGenerateRoute: (_) => _root(page),
-        builder: (ctx, child) {
-          final media = MediaQuery.of(ctx);
-          final brightness = switch (settings.appearance) {
-            Appearance.system => media.platformBrightness,
-            Appearance.day => Brightness.light,
-            Appearance.night => Brightness.dark,
-          };
-          return MediaQuery(
-            data: media.copyWith(
-              textScaler: settings.scale == null
-                  ? media.textScaler
-                  : TextScaler.linear(settings.scale!),
+        builder: (ctx, child) => MediaQuery(
+          data: MediaQuery.of(ctx).copyWith(
+            textScaler: settings.scale == null
+                ? MediaQuery.textScalerOf(ctx)
+                : TextScaler.linear(settings.scale!),
+          ),
+          child: RawCommandShortcut(
+            onOpen: () => workspace.currentState?.palette(),
+            child: CallbackShortcuts(
+              bindings: {
+                for (final meta in [false, true])
+                  SingleActivator(
+                    LogicalKeyboardKey.keyS,
+                    meta: meta,
+                    control: !meta,
+                  ): () =>
+                      workspace.currentState?.save(),
+              },
+              child: child!,
             ),
-            child: AnimatedKeycapTheme(
-              data: KeycapThemeData.preset(
-                settings.presetOf(_paletteIds),
-                brightness,
-                density: settings.compact
-                    ? RawDensity.compact
-                    : RawDensity.standard,
-              ),
-              child: KeycapToaster(
-                child: RawCommandShortcut(
-                  onOpen: () => workspace.currentState?.palette(),
-                  child: CallbackShortcuts(
-                    bindings: {
-                      for (final meta in [false, true])
-                        SingleActivator(
-                          LogicalKeyboardKey.keyS,
-                          meta: meta,
-                          control: !meta,
-                        ): () =>
-                            workspace.currentState?.save(),
-                    },
-                    child: child!,
-                  ),
-                ),
-              ),
-            ),
-          );
-        },
+          ),
+        ),
       );
     },
   );
@@ -128,15 +120,7 @@ class _Workspace extends StatefulWidget {
   State<_Workspace> createState() => _WorkspaceState();
 }
 
-/// Keycap's six colourways, the look's own first, for a host's palette menu.
 final _palettes = [
-  for (final palette in KeycapThemeData.palettes)
-    StintPalette(
-      palette.id,
-      KeycapThemeData.preset(palette.id, Brightness.light).colors.accent.top,
-      label: palette.label,
-    ),
+  for (final palette in sitePalettes)
+    StintPalette(palette.id, palette.swatches.first, label: palette.label),
 ];
-
-/// The palettes' ids, the theme's preset for each.
-final _paletteIds = [for (final palette in _palettes) palette.id];

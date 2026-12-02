@@ -5,7 +5,7 @@ extension _TimeAndSettings on _WorkspaceState {
     final week = c.week, entries = c.entriesFor(week);
     final days = entries.map((e) => e.date).toSet();
     return Fluent2Scaffold(
-      topBar: Fluent2AppBar(title: w.time, actions: [commands]),
+      topBar: Fluent2AppBar(title: Text(w.time), actions: [commands]),
       body: data(
         () => Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -67,8 +67,8 @@ extension _TimeAndSettings on _WorkspaceState {
                   Fluent2Card(
                     children: [
                       Fluent2CardHeader(
-                        header: w.weekTotal,
-                        image: const Fluent2IconTile(Fluent2Icons.clock),
+                        header: Text(w.weekTotal),
+                        image: const Fluent2IconTile(Icon(Fluent2Icons.clock)),
                       ),
                       Text(
                         w.duration(c.totalMinutes(week)),
@@ -80,33 +80,35 @@ extension _TimeAndSettings on _WorkspaceState {
                       Fluent2CardFooter(
                         children: [
                           Fluent2Button(
-                            w.addEntry,
                             appearance: Fluent2ButtonAppearance.primary,
-                            icon: Fluent2Icons.add,
+                            icon: Icon(Fluent2Icons.add),
                             onPressed: addTime,
+                            child: Text(w.addEntry),
                           ),
                         ],
                       ),
                     ],
                   ),
                   Fluent2ListSection(
-                    title: w.byProject,
+                    title: Text(w.byProject),
                     rows: [
                       for (final p in projects)
                         Fluent2ListItem(
-                          title: w.text(p.name),
+                          title: Text(w.text(p.name)),
                           leading: Fluent2IconTile(
-                            Fluent2Icons.folderFilled,
+                            Icon(Fluent2Icons.folderFilled),
                             hue: _hue(p.id),
                             size: 28,
                           ),
-                          subtitle: w.duration(
-                            entries
-                                .where((e) => e.project == p.id)
-                                .fold<int>(
-                                  0,
-                                  (sum, e) => sum + e.end - e.start,
-                                ),
+                          subtitle: Text(
+                            w.duration(
+                              entries
+                                  .where((e) => e.project == p.id)
+                                  .fold<int>(
+                                    0,
+                                    (sum, e) => sum + e.end - e.start,
+                                  ),
+                            ),
                           ),
                         ),
                     ],
@@ -117,24 +119,27 @@ extension _TimeAndSettings on _WorkspaceState {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 spacing: 14,
                 children: [
-                  Fluent2SectionHeader(w.entries),
+                  Fluent2SectionHeader(Text(w.entries)),
                   if (entries.isEmpty)
                     Fluent2EmptyState(
-                      title: w.noEntries,
-                      icon: Fluent2Icons.clock,
+                      title: Text(w.noEntries),
+                      icon: Icon(Fluent2Icons.clock),
                     ),
                   for (final date in days)
                     Fluent2ListGroup(
-                      title: '${w.weekday(date)}${w.dot}${w.shortDate(date)}',
+                      title: Text(
+                        '${w.weekday(date)}${w.dot}${w.shortDate(date)}',
+                      ),
                       children: [
                         for (final e in entries.where((e) => e.date == date))
                           Fluent2ListItem(
-                            title: w.text(e.note),
-                            subtitle:
-                                '${w.clock(e.start)}–${w.clock(e.end)}${w.dot}${c.projectName(e.project)}',
-                            value: w.duration(e.end - e.start),
+                            title: Text(w.text(e.note)),
+                            subtitle: Text(
+                              '${w.clock(e.start)}–${w.clock(e.end)}${w.dot}${c.projectName(e.project)}',
+                            ),
+                            value: Text(w.duration(e.end - e.start)),
                             leading: Fluent2IconTile(
-                              Fluent2Icons.clock,
+                              Icon(Fluent2Icons.clock),
                               hue: _hue(e.project),
                               size: 28,
                             ),
@@ -158,7 +163,7 @@ extension _TimeAndSettings on _WorkspaceState {
   Widget settings() {
     final prefs = c.settings;
     return Fluent2Scaffold(
-      topBar: Fluent2AppBar(title: w.settings, actions: [commands]),
+      topBar: Fluent2AppBar(title: Text(w.settings), actions: [commands]),
       // On the title's start line, not centred beside it.
       body: Align(
         alignment: AlignmentDirectional.topStart,
@@ -169,11 +174,11 @@ extension _TimeAndSettings on _WorkspaceState {
             spacing: 20,
             children: [
               Fluent2ListGroup(
-                title: w.account,
+                title: Text(w.account),
                 children: [
                   Fluent2ListItem(
-                    title: c.personName('maya'),
-                    subtitle: w.teamName,
+                    title: Text(c.personName('maya')),
+                    subtitle: Text(w.teamName),
                     // The avatar every other place draws for Maya: its colour
                     // from her name's one spelling, not the Arabic one.
                     leading: _personAvatar(
@@ -184,7 +189,7 @@ extension _TimeAndSettings on _WorkspaceState {
                 ],
               ),
               Fluent2FormSection(
-                title: w.preferences,
+                title: Text(w.preferences),
                 children: [
                   Fluent2FormField(
                     labelText: w.appearance,
@@ -236,20 +241,19 @@ extension _TimeAndSettings on _WorkspaceState {
                 ],
               ),
               Fluent2ListGroup(
-                title: w.about,
+                title: Text(w.about),
                 children: [
                   Fluent2ListItem(
-                    title: 'Stint',
-                    subtitle: w.aboutDetail,
-                    icon: Fluent2Icons.info,
+                    title: Text('Stint'),
+                    subtitle: Text(w.aboutDetail),
+                    icon: Icon(Fluent2Icons.info),
                   ),
                 ],
               ),
               Align(
                 alignment: AlignmentDirectional.centerStart,
                 child: Fluent2Button(
-                  w.signOut,
-                  icon: Fluent2Icons.arrowExit,
+                  icon: Icon(Fluent2Icons.arrowExit),
                   onPressed: () async {
                     final yes = await Fluent2Dialog.confirm(
                       context,
@@ -260,6 +264,7 @@ extension _TimeAndSettings on _WorkspaceState {
                     );
                     if (yes == true && mounted) c.signIn(false);
                   },
+                  child: Text(w.signOut),
                 ),
               ),
             ],
@@ -296,15 +301,15 @@ class _EntryState extends State<_Entry> {
               ? d.errors(widget.c.words)
               : const <String, String>{};
       return Fluent2Sheet(
-        title: w.addEntry,
+        title: Text(w.addEntry),
         actions: [
           Fluent2Button(
-            w.addEntry,
             appearance: Fluent2ButtonAppearance.primary,
-            icon: Fluent2Icons.add,
+            icon: Icon(Fluent2Icons.add),
             onPressed: () {
               if (widget.c.addEntry(d)) Navigator.pop(ctx, true);
             },
+            child: Text(w.addEntry),
           ),
         ],
         child: Fluent2FormSection(

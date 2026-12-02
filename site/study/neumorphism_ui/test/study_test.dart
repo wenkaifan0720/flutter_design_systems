@@ -1,5 +1,4 @@
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
 import 'package:stint_core/stint_core.dart';
@@ -323,7 +322,7 @@ void main() {
       final rows = find.byType(NeumorphicListTile);
       final titles = tester
           .widgetList<NeumorphicListTile>(rows)
-          .map((row) => row.title)
+          .map((row) => (row.title as Text).data!)
           .toList();
       expect(titles, ['Label the display shelves', 'Proof the studio map']);
       await press(
@@ -373,6 +372,8 @@ void main() {
         ),
       );
       await tester.pump(const Duration(milliseconds: 400));
+      // The localized app mounts its first route on the following frame.
+      await tester.pump(const Duration(milliseconds: 100));
       expect(find.byType(NeumorphicSkeleton), findsWidgets);
       await tester.pump(const Duration(seconds: 3));
       await tester.pumpAndSettle();
@@ -423,7 +424,9 @@ void main() {
       await press(
         tester,
         find.byWidgetPredicate(
-          (v) => v is NeumorphicSelectField && v.value.contains('2026'),
+          (v) =>
+              v is NeumorphicSelectField &&
+              (v.value as Text).data!.contains('2026'),
         ),
       );
       expect(find.byType(NeumorphicDatePicker), findsOneWidget);
@@ -571,7 +574,7 @@ void main() {
       find.byWidgetPredicate(
         (v) =>
             v is NeumorphicButton &&
-            v.label == w.discard &&
+            (v.child as Text).data == w.discard &&
             v.isDestructiveAction,
       ),
       findsOneWidget,

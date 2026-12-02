@@ -31,7 +31,7 @@ class _BookState extends State<_Book> {
   final searchEnd = LayerLink();
   bool asking = false;
   String get mod =>
-      Theme.of(context).platform == TargetPlatform.macOS ? '⌘' : 'Ctrl+';
+      defaultTargetPlatform == TargetPlatform.macOS ? '⌘' : 'Ctrl+';
   @override
   void dispose() {
     search.dispose();
@@ -85,7 +85,7 @@ class _BookState extends State<_Book> {
 
   Future<void> palette() async {
     if (!c.signedIn || asking) return;
-    await showLedgerCommandPalette(
+    await LedgerCommandPalette.show(
       context,
       hint: w.findCommand,
       commands: [
@@ -102,7 +102,7 @@ class _BookState extends State<_Book> {
       LedgerTooltip(
         message: label,
         child: LedgerIconButton.outlined(
-          icon,
+          Icon(icon),
           key: ValueKey(label),
           semanticLabel: '',
           onPressed: press,
@@ -113,7 +113,7 @@ class _BookState extends State<_Book> {
       child: rail
           ? const LedgerBrandMark(size: 30)
           : LedgerWordmark(
-              'Stint',
+              Text('Stint'),
               size: homeLink
                   ? LedgerWordmarkSize.large
                   : LedgerWordmarkSize.regular,
@@ -125,7 +125,7 @@ class _BookState extends State<_Book> {
       role: LedgerPressRole.link,
       semanticLabel: 'Stint, ${w.today}',
       excludeChild: true,
-      child: TapTargetPadding(child: mark),
+      child: RawTapTargetPadding(child: mark),
     );
   }
 
@@ -211,9 +211,9 @@ class _BookState extends State<_Book> {
         );
       }
       return LedgerTopBar(
-        title: title,
-        titleItalic: italic,
-        meta: meta ?? w.teamName,
+        title: Text(title),
+        titleItalic: stintText(italic),
+        meta: Text(meta ?? w.teamName),
         actions: actions,
       );
     },
@@ -227,9 +227,9 @@ class _BookState extends State<_Book> {
       child: const LedgerSkeleton(lines: 6),
     ),
     DataState.error => LedgerEmptyState(
-      title: w.loadError,
-      body: w.retryHelp,
-      actionLabel: RawWidgetsLocalizations.of(context).retryButtonLabel,
+      title: Text(w.loadError),
+      body: Text(w.retryHelp),
+      actionLabel: Text(RawWidgetsLocalizations.of(context).retryButtonLabel),
       onActionPressed: c.refresh,
     ),
   };
@@ -241,8 +241,8 @@ class _BookState extends State<_Book> {
       if (!c.signedIn) {
         return LedgerScreen(
           body: LedgerEmptyState(
-            title: w.signedOut,
-            actionLabel: w.returnToStudio,
+            title: Text(w.signedOut),
+            actionLabel: Text(w.returnToStudio),
             onActionPressed: () => c.signIn(true),
           ),
         );
@@ -255,7 +255,7 @@ class _BookState extends State<_Book> {
           : RawNavigationMode.sidebar;
       final items = [
         for (final p in Place.values)
-          LedgerNavItem(_marks[p.index], w.place(p)),
+          LedgerNavItem(Icon(_marks[p.index]), w.place(p)),
       ];
       void choose(int i) => go(Place.values[i]);
       return RawAdaptiveShell(
@@ -328,7 +328,7 @@ class _BookState extends State<_Book> {
             child: LedgerMonthBars(
               values: [for (final n in minutes) n.toDouble()],
               high: peak.toDouble(),
-              tone: LedgerBarTone.ink,
+              tone: LedgerGaugeTone.ink,
               height: height,
               semanticLabel: w.logged,
             ),

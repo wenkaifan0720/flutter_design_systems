@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:frosted_ui/frosted_ui.dart';
 
 class AddADay extends StatefulWidget {
@@ -16,7 +15,7 @@ class _AddADayState extends State<AddADay> {
     mainAxisSize: MainAxisSize.min,
     children: [
       FrostedIconButton(
-        FrostedGlyphs.add,
+        Icon(FrostedGlyphs.add),
         semanticLabel: 'Add a day',
         onPressed: () => setState(() => days++),
       ),

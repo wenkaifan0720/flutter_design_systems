@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
 
 class VisitParent extends StatefulWidget {
@@ -32,8 +31,8 @@ class _VisitParentState extends State<VisitParent> {
           const Text('Drafts folder')
         else
           Fluent2Button(
-            'Open Drafts',
             onPressed: () => setState(() => inDrafts = true),
+            child: Text('Open Drafts'),
           ),
       ],
     ),

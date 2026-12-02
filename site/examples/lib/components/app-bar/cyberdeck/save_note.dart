@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:cyberdeck_ui/cyberdeck_ui.dart';
 
 class SaveNote extends StatefulWidget {
@@ -15,7 +14,7 @@ class _SaveNoteState extends State<SaveNote> {
     mainAxisSize: MainAxisSize.min,
     children: [
       CyberdeckAppBar(
-        title: 'Notes',
+        title: Text('Notes'),
         actions: [
           CyberdeckButton(
             onPressed: () => setState(() => saved = true),

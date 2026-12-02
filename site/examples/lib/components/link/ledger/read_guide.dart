@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:ledger_ui/ledger_ui.dart';
 
 class ReadGuide extends StatelessWidget {
@@ -6,7 +5,7 @@ class ReadGuide extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => LedgerMoreLink(
-    'Reading guide',
+    Text('Reading guide'),
     onTap: () => Navigator.of(context).push<void>(
       PageRouteBuilder<void>(
         pageBuilder: (context, animation, secondaryAnimation) => Padding(
@@ -21,7 +20,7 @@ class ReadGuide extends StatelessWidget {
                 ),
                 const SizedBox(height: 12),
                 LedgerMoreLink(
-                  'Back to library',
+                  Text('Back to library'),
                   onTap: () => Navigator.of(context).pop(),
                 ),
               ],

@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:gloss_ui/gloss_ui.dart';
 import 'package:material_ui/material_ui.dart' show Icons;
 
@@ -26,7 +25,7 @@ class _ReadMessagesState extends State<ReadMessages> {
         ),
         const SizedBox(height: 12),
         GlossButton(
-          unread == 0 ? 'Reset inbox' : 'Mark one read',
+          child: Text(unread == 0 ? 'Reset inbox' : 'Mark one read'),
           onPressed: () =>
               setState(() => unread = unread == 0 ? 3 : unread - 1),
         ),

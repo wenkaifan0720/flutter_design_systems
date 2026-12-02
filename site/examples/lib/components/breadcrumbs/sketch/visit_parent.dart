@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:sketch_ui/sketch_ui.dart';
 
 class VisitParent extends StatefulWidget {
@@ -31,7 +30,10 @@ class _VisitParentState extends State<VisitParent> {
         if (inDrafts)
           const Text('Drafts folder')
         else
-          SketchButton(onPressed: () => setState(() => inDrafts = true), child: const Text('Open Drafts'),),
+          SketchButton(
+            onPressed: () => setState(() => inDrafts = true),
+            child: const Text('Open Drafts'),
+          ),
       ],
     ),
   );

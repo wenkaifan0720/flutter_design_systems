@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 
 class ChooseChannel extends StatefulWidget {
@@ -27,11 +26,11 @@ class _ChooseChannelState extends State<ChooseChannel> {
                 inset: true,
                 children: [
                   MinimalListTile(
-                    title: 'Email',
+                    title: Text('Email'),
                     onTap: () => setState(() => channel = 'Email'),
                   ),
                   MinimalListTile(
-                    title: 'Post',
+                    title: Text('Post'),
                     onTap: () => setState(() => channel = 'Post'),
                   ),
                 ],

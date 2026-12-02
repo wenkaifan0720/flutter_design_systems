@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
 
 class SaveOptions extends StatefulWidget {
@@ -16,12 +15,12 @@ class _SaveOptionsState extends State<SaveOptions> {
     mainAxisSize: MainAxisSize.min,
     children: [
       NeumorphicSplitButton(
-        'Save',
+        label: Text('Save'),
         onPressed: () => setState(() => result = 'Draft saved'),
         menuLabel: 'Save options',
         actions: [
           NeumorphicSplitAction(
-            'Save a copy',
+            label: Text('Save a copy'),
             onPressed: () => setState(() => result = 'Copy saved'),
           ),
         ],

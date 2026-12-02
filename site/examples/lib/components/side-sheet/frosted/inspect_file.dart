@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:frosted_ui/frosted_ui.dart';
 
 class InspectFile extends StatelessWidget {
@@ -6,11 +5,11 @@ class InspectFile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => FrostedButton(
-    'File details',
     onPressed: () => FrostedSheet.showSide<void>(
       context,
       title: 'File details',
       builder: (_) => const [Text('Owner: Mara Chen\nLast edited: 14 June')],
     ),
+    child: Text('File details'),
   );
 }

@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:studio_ui/studio_ui.dart';
 
 class SortFiles extends StatefulWidget {
@@ -19,12 +18,12 @@ class _SortFilesState extends State<SortFiles> {
         items: [
           for (final sort in ['Name', 'Date'])
             StudioMenuItem(
-              label: sort,
+              label: Text(sort),
               onPressed: () => setState(() => order = sort),
             ),
         ],
         builder: (_, toggle, open) =>
-            StudioButton('Sort files', onPressed: toggle),
+            StudioButton(Text('Sort files'), onPressed: toggle),
       ),
       const SizedBox(height: 12),
       Text('Sort order: $order'),

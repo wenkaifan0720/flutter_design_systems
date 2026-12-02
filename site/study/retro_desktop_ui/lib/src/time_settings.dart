@@ -87,8 +87,8 @@ extension _Timesheet on _WorkspaceState {
             span: 5,
             windows: [
               RetroDesktopWindow(
-                title: w.time,
-                icon: RetroDesktopGlyphs.clock,
+                title: Text(w.time),
+                icon: Icon(RetroDesktopGlyphs.clock),
                 child: data(
                   () => RetroDesktopSections(
                     children: [
@@ -101,8 +101,8 @@ extension _Timesheet on _WorkspaceState {
                       // A phone's block button: German's words need the
                       // window's width on one line.
                       RetroDesktopButton(
-                        w.addEntry,
-                        icon: RetroDesktopGlyphs.plus,
+                        Text(w.addEntry),
+                        icon: Icon(RetroDesktopGlyphs.plus),
                         isDefaultAction: true,
                         wide: true,
                         onPressed: addTime,
@@ -117,12 +117,12 @@ extension _Timesheet on _WorkspaceState {
             span: 7,
             windows: [
               RetroDesktopWindow(
-                title: w.entries,
-                icon: RetroDesktopGlyphs.fileText,
+                title: Text(w.entries),
+                icon: Icon(RetroDesktopGlyphs.fileText),
                 padding: const EdgeInsets.all(8),
                 child: data(
                   () => entries.isEmpty
-                      ? RetroDesktopEmptyState(title: w.noEntries)
+                      ? RetroDesktopEmptyState(title: Text(w.noEntries))
                       : RetroDesktopWell(
                           padding: const EdgeInsets.all(8),
                           child: RetroDesktopSections(
@@ -206,11 +206,11 @@ extension _Timesheet on _WorkspaceState {
         // An alert, so the period's caution picture, as the load error
         // carries its stop sign.
         tone: RetroDesktopTone.warning,
-        title: w.signOutMessage,
+        title: Text(w.signOutMessage),
         actions: [
-          RetroDesktopDialogAction(w.cancel, value: false),
+          RetroDesktopDialogAction(Text(w.cancel), value: false),
           RetroDesktopDialogAction(
-            w.signOut,
+            Text(w.signOut),
             value: true,
             isDefaultAction: true,
           ),
@@ -231,8 +231,8 @@ extension _Timesheet on _WorkspaceState {
             span: 7,
             windows: [
               RetroDesktopWindow(
-                title: w.settings,
-                icon: LucideIcons.slidersHorizontal,
+                title: Text(w.settings),
+                icon: Icon(LucideIcons.slidersHorizontal),
                 child: RetroDesktopSections(
                   children: [
                     RetroDesktopSelect(
@@ -292,8 +292,8 @@ extension _Timesheet on _WorkspaceState {
             span: 5,
             windows: [
               RetroDesktopWindow(
-                title: w.account,
-                icon: RetroDesktopGlyphs.user,
+                title: Text(w.account),
+                icon: Icon(RetroDesktopGlyphs.user),
                 child: RetroDesktopSections(
                   children: [
                     // Who is signed in, on the window's content line as Sign
@@ -322,16 +322,16 @@ extension _Timesheet on _WorkspaceState {
                       ],
                     ),
                     RetroDesktopButton(
-                      w.signOut,
-                      icon: RetroDesktopGlyphs.signOut,
+                      Text(w.signOut),
+                      icon: Icon(RetroDesktopGlyphs.signOut),
                       onPressed: signOut,
                     ),
                   ],
                 ),
               ),
               RetroDesktopWindow(
-                title: w.about,
-                icon: RetroDesktopGlyphs.fileText,
+                title: Text(w.about),
+                icon: Icon(RetroDesktopGlyphs.fileText),
                 child: Text(w.aboutDetail, style: desk.textTheme.read),
               ),
             ],
@@ -368,10 +368,10 @@ class _TimeEntryState extends State<_TimeEntry> {
           d = draft,
           e = draft.submitted ? draft.errors(w) : const <String, String>{};
       return RetroDesktopBottomSheet(
-        title: w.addEntry,
+        title: Text(w.addEntry),
         actions: [
           RetroDesktopButton(
-            w.addEntry,
+            Text(w.addEntry),
             isDefaultAction: true,
             onPressed: () {
               if (c.addEntry(d)) Navigator.pop(ctx, true);
@@ -381,8 +381,8 @@ class _TimeEntryState extends State<_TimeEntry> {
         child: RetroDesktopSections(
           children: [
             RetroDesktopListTile(
-              title: w.date,
-              note: w.shortDate(d.date),
+              title: Text(w.date),
+              note: Text(w.shortDate(d.date)),
               isFirst: true,
               leading: const Icon(RetroDesktopGlyphs.calendar),
               onPressed: () async {

@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:terminal_ui/terminal_ui.dart';
 
 class ReadDeliveryNote extends StatelessWidget {
@@ -6,13 +5,16 @@ class ReadDeliveryNote extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => TermButton(
-    label: 'Delivery note',
+    label: Text('Delivery note'),
     onPressed: () => showTermSheet<void>(
       context: context,
       builder: (sheet) => TermSheet(
-        title: 'Delivery note',
+        title: Text('Delivery note'),
         actions: [
-          TermButton(label: 'Done', onPressed: () => Navigator.pop(sheet)),
+          TermButton(
+            label: Text('Done'),
+            onPressed: () => Navigator.pop(sheet),
+          ),
         ],
         child: const Text('Leave the parcel at the side door.'),
       ),

@@ -1,5 +1,5 @@
 {
-  "widget": "CivicToast",
+  "widget": "CivicToast.show",
   "parameters": {
     "message": "The confirmation announced after a save.",
     "actionLabel": "Words for an optional action.",

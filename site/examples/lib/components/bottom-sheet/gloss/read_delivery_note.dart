@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:gloss_ui/gloss_ui.dart';
 
 class ReadDeliveryNote extends StatelessWidget {
@@ -6,10 +5,10 @@ class ReadDeliveryNote extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => GlossButton(
-    'Delivery note',
+    child: Text('Delivery note'),
     onPressed: () => showGlossSheet<void>(
       context: context,
-      title: 'Delivery note',
+      title: Text('Delivery note'),
       builder: (_) => const Text('Leave the parcel at the side door.'),
     ),
   );

@@ -1,3 +1,7 @@
 {
-  "gap": "A public service's page loads whole; a wait it cannot avoid is a page that says what is happening, in words"
+  "widget": "CivicSpinner",
+  "parameters": {
+    "label": "Says what is happening, beside the spinner and to a screen reader.",
+    "size": "The spinner’s width and height."
+  }
 }

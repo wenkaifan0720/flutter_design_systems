@@ -1,3 +1,7 @@
 {
-  "gap": "A public service teaches no shortcuts: every page works with Tab and Enter alone, so there are no keys to show"
+  "widget": "CivicKbd",
+  "parameters": {
+    "label": "The key’s name, as it is printed on the key.",
+    "semanticLabel": "Says the key for a screen reader where its print says less (“Escape” for Esc)."
+  }
 }

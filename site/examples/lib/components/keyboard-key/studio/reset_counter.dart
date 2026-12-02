@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:studio_ui/studio_ui.dart';
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
 
@@ -19,7 +18,10 @@ class _ResetCounterState extends State<ResetCounter> {
     child: Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        StudioButton('Count one', onPressed: () => setState(() => count++)),
+        StudioButton(
+          Text('Count one'),
+          onPressed: () => setState(() => count++),
+        ),
         const SizedBox(height: 12),
         const Wrap(
           alignment: WrapAlignment.center,

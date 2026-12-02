@@ -1,7 +1,7 @@
 {
   "widget": "NeumorphicButton",
   "parameters": {
-    "label": "Text shown on the action.",
+    "child": "The widget shown on the control.",
     "onPressed": "Runs the action. Pass null to disable it.",
     "size": "Selects the size of the raised face.",
     "wide": "Lets the key take the available width.",

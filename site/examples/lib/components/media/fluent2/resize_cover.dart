@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
 
 class ResizeCover extends StatefulWidget {
@@ -29,8 +28,8 @@ class _ResizeCoverState extends State<ResizeCover> {
             ),
             const SizedBox(height: 12),
             Fluent2Button(
-              square ? 'Wide cover' : 'Square cover',
               onPressed: () => setState(() => square = !square),
+              child: Text(square ? 'Wide cover' : 'Square cover'),
             ),
           ],
         ),

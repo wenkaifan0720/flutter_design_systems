@@ -44,8 +44,8 @@ extension _TaskPages on _WorkspaceState {
                     child: Visibility(
                       visible: c.hasRowToOpen,
                       child: FrostedEmptyState(
-                        title: w.chooseTask,
-                        body: w.chooseTaskHelp,
+                        title: Text(w.chooseTask),
+                        body: Text(w.chooseTaskHelp),
                       ),
                     ),
                   ),
@@ -106,16 +106,20 @@ extension _TaskPages on _WorkspaceState {
             // one set in a card.
             if (rows.isEmpty)
               FrostedEmptyState(
-                title: c.filters.active && c.data.tasks.isNotEmpty
-                    ? w.noMatches
-                    : w.noTasks,
-                body: c.filters.active && c.data.tasks.isNotEmpty
-                    ? w.searchHelp
-                    : w.allClear,
+                title: Text(
+                  c.filters.active && c.data.tasks.isNotEmpty
+                      ? w.noMatches
+                      : w.noTasks,
+                ),
+                body: Text(
+                  c.filters.active && c.data.tasks.isNotEmpty
+                      ? w.searchHelp
+                      : w.allClear,
+                ),
                 // Clearing filters can't help an empty workspace.
-                actionLabel: c.filters.active && c.data.tasks.isNotEmpty
-                    ? w.reset
-                    : null,
+                actionLabel: stintText(
+                  c.filters.active && c.data.tasks.isNotEmpty ? w.reset : null,
+                ),
                 onAction: c.filters.active && c.data.tasks.isNotEmpty
                     ? resetFilters
                     : null,
@@ -192,10 +196,10 @@ extension _TaskPages on _WorkspaceState {
                 items: [
                   FrostedMenuItem(
                     _TaskAction.done,
-                    done ? w.reopen : w.complete,
+                    Text(done ? w.reopen : w.complete),
                   ),
-                  FrostedMenuItem(_TaskAction.move, w.move),
-                  FrostedMenuItem(_TaskAction.delete, w.delete),
+                  FrostedMenuItem(_TaskAction.move, Text(w.move)),
+                  FrostedMenuItem(_TaskAction.delete, Text(w.delete)),
                 ],
               );
               if (item == null || !mounted) return;
@@ -208,8 +212,8 @@ extension _TaskPages on _WorkspaceState {
                   final removed = c.deleteTasks(ids);
                   FrostedToast.show(
                     context,
-                    w.deleted,
-                    actionLabel: w.undo,
+                    Text(w.deleted),
+                    actionLabel: Text(w.undo),
                     onAction: () => c.undoDelete(removed),
                   );
                 case _TaskAction.move:
@@ -219,7 +223,7 @@ extension _TaskPages on _WorkspaceState {
                     builder: (ctx) => [
                       for (final p in projects)
                         FrostedListTile(
-                          title: w.text(p.name),
+                          title: Text(w.text(p.name)),
                           leading: projectMark(p.id),
                           onPressed: () => Navigator.pop(ctx, p.id),
                         ),
@@ -269,7 +273,7 @@ extension _TaskPages on _WorkspaceState {
                           value: status,
                           options: [
                             for (final s in TaskStatus.values)
-                              FrostedSelectOption(s, w.statusName(s)),
+                              FrostedSelectOption(s, Text(w.statusName(s))),
                           ],
                           onChanged: (v) => change(() => status = v),
                         ),
@@ -280,9 +284,9 @@ extension _TaskPages on _WorkspaceState {
                           labelText: w.project,
                           value: project,
                           options: [
-                            FrostedSelectOption('', w.all),
+                            FrostedSelectOption('', Text(w.all)),
                             for (final p in projects)
-                              FrostedSelectOption(p.id, w.text(p.name)),
+                              FrostedSelectOption(p.id, Text(w.text(p.name))),
                           ],
                           onChanged: (v) => change(() => project = v),
                         ),
@@ -293,11 +297,11 @@ extension _TaskPages on _WorkspaceState {
                           labelText: w.assignee,
                           value: assignee,
                           options: [
-                            FrostedSelectOption('', w.all),
+                            FrostedSelectOption('', Text(w.all)),
                             for (final person in team)
                               FrostedSelectOption(
                                 person.id,
-                                w.text(person.name),
+                                Text(w.text(person.name)),
                               ),
                           ],
                           onChanged: (v) => change(() => assignee = v),
@@ -310,7 +314,7 @@ extension _TaskPages on _WorkspaceState {
                           value: sort,
                           options: [
                             for (final s in TaskSort.values)
-                              FrostedSelectOption(s, w.sortName(s)),
+                              FrostedSelectOption(s, Text(w.sortName(s))),
                           ],
                           onChanged: (v) => change(() => sort = v),
                         ),

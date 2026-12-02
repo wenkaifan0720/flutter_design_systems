@@ -1,3 +1,13 @@
 {
-  "gap": "A carousel hides all but one of its items and moves on its own: Civic lists them (CivicListRow)"
+  "widget": "CivicCarousel",
+  "parameters": {
+    "itemCount": "How many slides there are.",
+    "itemBuilder": "Builds each slide.",
+    "semanticLabel": "Names the set of slides for a screen reader.",
+    "height": "The slides’ height.",
+    "onPageChanged": "Receives the slide now in sight.",
+    "previousLabel": "Words on the previous button.",
+    "nextLabel": "Words on the next button."
+  },
+  "keyboardNote": "The Previous and Next buttons under the slides move one at a time, so no one has to drag."
 }

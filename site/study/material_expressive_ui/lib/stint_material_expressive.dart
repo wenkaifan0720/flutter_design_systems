@@ -1,8 +1,12 @@
+import 'package:material_ui/material_ui.dart' show MaterialPageRoute;
+import 'package:flutter/foundation.dart' show defaultTargetPlatform;
+
+import 'design/theme.dart';
+
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart' show SynchronousFuture;
 import 'package:flutter/services.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:material_expressive_ui/material_expressive_parts.dart'
     show ExpressiveSnackBarHost;
 import 'package:material_expressive_ui/material_expressive_ui.dart';
@@ -52,7 +56,22 @@ class _AppState extends State<StintMaterialExpressive> {
       Route<void> route() => MaterialPageRoute<void>(
         builder: (_) => _Workspace(key: workspace, model: model),
       );
-      return MaterialApp(
+      ExpressiveThemeData themed(Brightness brightness) {
+        final theme = siteTheme(prefs.preset, prefs.accent, brightness);
+        if (prefs.compact) {
+          return theme.copyWith(density: ExpressiveDensity.compact);
+        }
+        return theme;
+      }
+
+      return ExpressiveApp(
+        theme: themed(Brightness.light),
+        darkTheme: themed(Brightness.dark),
+        brightness: switch (prefs.appearance) {
+          Appearance.system => null,
+          Appearance.day => Brightness.light,
+          Appearance.night => Brightness.dark,
+        },
         debugShowCheckedModeBanner: false,
         title: 'Stint',
         locale: prefs.language.locale,
@@ -60,66 +79,36 @@ class _AppState extends State<StintMaterialExpressive> {
         localizationsDelegates: const [
           _StintControls(),
           ExpressiveLocalizations.delegate,
-          RawWidgetsLocalizations.delegate,
-          ...GlobalMaterialLocalizations.delegates,
         ],
-        theme: ThemeData(
-          pageTransitionsTheme: const PageTransitionsTheme(
-            builders: expressivePageTransitions,
-          ),
-        ),
+
         onGenerateInitialRoutes: (_) => [route()],
         onGenerateRoute: (_) => route(),
-        builder: (ctx, child) {
-          final media = MediaQuery.of(ctx);
-          final brightness = switch (prefs.appearance) {
-            Appearance.system => media.platformBrightness,
-            Appearance.day => Brightness.light,
-            Appearance.night => Brightness.dark,
-          };
-          ExpressiveThemeData theme(Brightness brightness) =>
-              ExpressiveThemeData.preset(
-                prefs.presetOf(_presets),
-                brightness,
-              ).copyWith(
-                density: prefs.compact
-                    ? ExpressiveDensity.compact
-                    : ExpressiveDensity.standard,
-              );
-          return MediaQuery(
-            data: media.copyWith(
-              textScaler: prefs.scale == null
-                  ? media.textScaler
-                  : TextScaler.linear(prefs.scale!),
-            ),
-            // The host wears the theme and shows the snackbars, above the
-            // navigator.
-            child: ExpressiveHost(
-              theme: theme(Brightness.light),
-              darkTheme: theme(Brightness.dark),
-              brightness: brightness,
-              child: CallbackShortcuts(
-                bindings: {
-                  for (final meta in [false, true]) ...{
-                    SingleActivator(
-                      LogicalKeyboardKey.keyK,
-                      meta: meta,
-                      control: !meta,
-                    ): () =>
-                        workspace.currentState?.palette(),
-                    SingleActivator(
-                      LogicalKeyboardKey.keyS,
-                      meta: meta,
-                      control: !meta,
-                    ): () =>
-                        workspace.currentState?.save(),
-                  },
-                },
-                child: child!,
-              ),
-            ),
-          );
-        },
+        builder: (ctx, child) => MediaQuery(
+          data: MediaQuery.of(ctx).copyWith(
+            textScaler: prefs.scale == null
+                ? MediaQuery.textScalerOf(ctx)
+                : TextScaler.linear(prefs.scale!),
+          ),
+          child: CallbackShortcuts(
+            bindings: {
+              for (final meta in [false, true]) ...{
+                SingleActivator(
+                  LogicalKeyboardKey.keyK,
+                  meta: meta,
+                  control: !meta,
+                ): () =>
+                    workspace.currentState?.palette(),
+                SingleActivator(
+                  LogicalKeyboardKey.keyS,
+                  meta: meta,
+                  control: !meta,
+                ): () =>
+                    workspace.currentState?.save(),
+              },
+            },
+            child: child!,
+          ),
+        ),
       );
     },
   );
@@ -244,23 +233,7 @@ class _Workspace extends StatefulWidget {
   State<_Workspace> createState() => _WorkspaceState();
 }
 
-/// Material Expressive's six presets, its default first.
-/// Expressive's six palettes, its default first, for a host's palette menu.
 final _palettes = [
-  for (final palette in [
-    ...ExpressiveThemeData.palettes.where(
-      (p) => p.id == ExpressiveThemeData.defaultPreset,
-    ),
-    ...ExpressiveThemeData.palettes.where(
-      (p) => p.id != ExpressiveThemeData.defaultPreset,
-    ),
-  ])
-    StintPalette(
-      palette.id,
-      ExpressiveThemeData.preset(palette.id, Brightness.light).colors.primary,
-      label: palette.label,
-    ),
+  for (final palette in sitePalettes)
+    StintPalette(palette.id, palette.swatches.first, label: palette.label),
 ];
-
-/// The palettes' ids, the theme's preset for each.
-final _presets = [for (final palette in _palettes) palette.id];

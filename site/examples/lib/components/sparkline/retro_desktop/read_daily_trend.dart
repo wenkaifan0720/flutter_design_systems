@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
 
 class ReadDailyTrend extends StatefulWidget {
@@ -35,7 +34,7 @@ class _ReadDailyTrendState extends State<ReadDailyTrend> {
           ),
           const SizedBox(height: 12),
           RetroDesktopButton(
-            alternate ? 'Show Week 1' : 'Show Week 2',
+            Text(alternate ? 'Show Week 1' : 'Show Week 2'),
             onPressed: () => setState(() => alternate = !alternate),
           ),
         ],

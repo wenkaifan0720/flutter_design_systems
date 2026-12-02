@@ -51,7 +51,7 @@ class _EditorState extends State<_Editor> {
             },
             child: ExpressiveScaffold(
               topBar: ExpressiveAppBar(
-                title: w.taskDetail,
+                title: Text(w.taskDetail),
                 leading: studio.icon(
                   ExpressiveSymbols.arrowBack,
                   w.back,
@@ -140,7 +140,7 @@ class _EditorState extends State<_Editor> {
                         value: t.priority,
                         segments: [
                           for (final p in Priority.values)
-                            ExpressiveButtonSegment(p, w.priorityName(p)),
+                            ExpressiveButtonSegment(p, Text(w.priorityName(p))),
                         ],
                         onChanged: (v) => d.edit(t.copyWith(priority: v)),
                       ),
@@ -151,7 +151,7 @@ class _EditorState extends State<_Editor> {
                         children: [
                           for (final l in Label.values)
                             ExpressiveChip.filter(
-                              w.labelName(l),
+                              Text(w.labelName(l)),
                               selected: t.labels.contains(l),
                               onPressed: () => d.toggle(l),
                             ),
@@ -160,12 +160,12 @@ class _EditorState extends State<_Editor> {
                       ExpressiveListSection(
                         children: [
                           ExpressiveCheckboxRow(
-                            label: w.done,
+                            label: Text(w.done),
                             value: t.done,
                             onChanged: (v) => d.edit(t.copyWith(done: v)),
                           ),
                           ExpressiveSwitchRow(
-                            label: w.reminder,
+                            label: Text(w.reminder),
                             value: t.reminder,
                             onChanged: (v) => d.edit(t.copyWith(reminder: v)),
                           ),
@@ -185,11 +185,11 @@ class _EditorState extends State<_Editor> {
                           Align(
                             alignment: AlignmentDirectional.centerStart,
                             child: ExpressiveTooltip.plain(
-                              message: '${w.save}  ${studio.modifier}S',
+                              message: Text('${w.save}  ${studio.modifier}S'),
                               child: ExpressiveFilledButton(
-                                w.save,
-                                icon: ExpressiveSymbols.check,
+                                icon: Icon(ExpressiveSymbols.check),
                                 onPressed: d.dirty ? studio.save : null,
+                                child: Text(w.save),
                               ),
                             ),
                           ),

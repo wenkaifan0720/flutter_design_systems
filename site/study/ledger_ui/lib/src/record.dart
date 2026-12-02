@@ -57,14 +57,14 @@ class _RecordState extends State<_Record> {
               topBar: largePhone
                   ? LedgerTopBar.none
                   : LedgerTopBar(
-                      title: w.taskDetail,
-                      meta: t.id,
+                      title: Text(w.taskDetail),
+                      meta: Text(t.id),
                       leading: back,
                     ),
               // On a desk Save keeps to its words at the start, clear of
               // the notices standing at the end.
               footer: LedgerButton.filled(
-                w.save,
+                Text(w.save),
                 expand: !LedgerLayout.isWide(ctx),
                 onPressed: d.dirty ? widget.book.save : null,
               ),
@@ -168,7 +168,7 @@ class _RecordState extends State<_Record> {
                       children: [
                         for (final l in Label.values)
                           LedgerChip(
-                            w.labelName(l),
+                            Text(w.labelName(l)),
                             selected: t.labels.contains(l),
                             onTap: () => d.toggle(l),
                           ),
@@ -179,12 +179,12 @@ class _RecordState extends State<_Record> {
                     children: [
                       LedgerCheckbox(
                         value: t.done,
-                        label: w.done,
+                        label: Text(w.done),
                         semanticLabel: w.done,
                         onChanged: (v) => d.edit(t.copyWith(done: v)),
                       ),
                       LedgerToggleRow(
-                        title: w.reminder,
+                        title: Text(w.reminder),
                         value: t.reminder,
                         onChanged: (v) => d.edit(t.copyWith(reminder: v)),
                       ),
@@ -307,8 +307,8 @@ class _Errors extends StatelessWidget {
     label: messages.join(' '),
     excludeSemantics: true,
     child: LedgerBanner(
-      title: messages.first,
-      text: messages.length > 1 ? messages.skip(1).join(' ') : null,
+      title: Text(messages.first),
+      text: stintText(messages.length > 1 ? messages.skip(1).join(' ') : null),
       tone: LedgerBannerTone.wrong,
     ),
   );

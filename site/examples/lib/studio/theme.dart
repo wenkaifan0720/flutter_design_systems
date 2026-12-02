@@ -1,15 +1,23 @@
-import 'package:flutter/widgets.dart';
 import 'package:studio_ui/studio_ui.dart';
-
+import 'package:stint_studio/design/theme.dart';
 export 'package:studio_ui/studio_ui.dart' show studioLoadFonts;
 
-Widget wrapLook(Brightness brightness, Widget child) {
-  final theme = StudioThemeData.anodised(brightness);
-  return StudioTheme(
-    data: theme,
-    child: ColoredBox(
-      color: theme.colors.chassis,
-      child: DefaultTextStyle.merge(style: theme.textTheme.body, child: child),
-    ),
+Widget wrapLook(
+  Brightness brightness,
+  String? preset,
+  String? palette,
+  GlobalKey<NavigatorState> navigator,
+  TransitionBuilder builder,
+  Widget home,
+) {
+  final theme = siteTheme(preset, palette, brightness);
+  return StudioApp(
+    theme: theme,
+    darkTheme: theme,
+    brightness: brightness,
+    navigatorKey: navigator,
+    builder: builder,
+    home: home,
+    debugShowCheckedModeBanner: false,
   );
 }

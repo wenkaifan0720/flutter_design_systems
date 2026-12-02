@@ -27,7 +27,7 @@ class _WeekSummary extends StatelessWidget {
           label: words.openTasks,
           value: words.number(tasks),
           large: !compact,
-          icon: LucideIcons.listChecks,
+          icon: Icon(LucideIcons.listChecks),
           onPressed: openTasks,
         ),
         MinimalStat(
@@ -35,7 +35,7 @@ class _WeekSummary extends StatelessWidget {
           label: words.hoursThisWeek,
           value: hours,
           large: !compact,
-          icon: LucideIcons.clock3,
+          icon: Icon(LucideIcons.clock3),
           onPressed: openTime,
         ),
       ];

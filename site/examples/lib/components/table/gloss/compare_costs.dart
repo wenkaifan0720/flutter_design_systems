@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:gloss_ui/gloss_ui.dart';
 
 class CompareCosts extends StatefulWidget {
@@ -19,8 +18,8 @@ class _CompareCostsState extends State<CompareCosts> {
         children: [
           GlossTable(
             columns: const [
-              GlossTableColumn('Item'),
-              GlossTableColumn('Cost', numeric: true),
+              GlossTableColumn(Text('Item')),
+              GlossTableColumn(Text('Cost'), numeric: true),
             ],
             rows: [
               ['Paper', doubleOrder ? '£8' : '£4'],
@@ -29,7 +28,7 @@ class _CompareCostsState extends State<CompareCosts> {
           ),
           const SizedBox(height: 12),
           GlossButton(
-            doubleOrder ? 'One order' : 'Two orders',
+            child: Text(doubleOrder ? 'One order' : 'Two orders'),
             onPressed: () => setState(() => doubleOrder = !doubleOrder),
           ),
         ],

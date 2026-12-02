@@ -21,7 +21,7 @@ extension _Today on _StudioState {
             final plan = c.todayTasks;
             final week = mondayOf(studyToday);
             final roster = BrutalListGroup(
-              header: w.teamActivity,
+              header: Text(w.teamActivity),
               children: [
                 for (final person in team)
                   BrutalListTile(
@@ -50,66 +50,75 @@ extension _Today on _StudioState {
                         ),
                       ),
                     ),
-                    title: w.text(person.name),
-                    subtitle: switch (c.currentTask(person.id)) {
+                    title: Text(w.text(person.name)),
+                    subtitle: Text(switch (c.currentTask(person.id)) {
                       final task? => w.text(task.title),
                       null => w.notTracking,
-                    },
+                    }),
                   ),
               ],
             );
             final agenda = BrutalListGroup(
               key: const ValueKey('today-plan'),
-              header: w.todaysPlan,
+              header: Text(w.todaysPlan),
               children: [
                 if (plan.isEmpty)
-                  BrutalListTile(title: w.noTasks, subtitle: w.noTasksToday),
+                  BrutalListTile(
+                    title: Text(w.noTasks),
+                    subtitle: Text(w.noTasksToday),
+                  ),
                 for (final task in plan) _planTask(task),
                 BrutalListTile(
                   leading: const Icon(
                     LucideIcons.listChecks,
                     key: ValueKey('today-plan-lead-all'),
                   ),
-                  title: w.viewTasks,
-                  subtitle: plan.isEmpty
-                      ? null
-                      : w.progress(
-                          plan.where((t) => t.done).length,
-                          plan.length,
-                        ),
+                  title: Text(w.viewTasks),
+                  subtitle: stintText(
+                    plan.isEmpty
+                        ? null
+                        : w.progress(
+                            plan.where((t) => t.done).length,
+                            plan.length,
+                          ),
+                  ),
                   onTap: () => go(Place.tasks),
                 ),
               ],
             );
             final blocks = BrutalListGroup(
-              header: '${w.timeBlocks}${w.dot}${w.teamName}',
+              header: Text('${w.timeBlocks}${w.dot}${w.teamName}'),
               children: [
-                if (c.todayBlocks.isEmpty) BrutalListTile(title: w.noBlocks),
+                if (c.todayBlocks.isEmpty)
+                  BrutalListTile(title: Text(w.noBlocks)),
                 for (final (i, block) in c.todayBlocks.indexed)
                   BrutalListTile(
                     leading: Icon(
                       LucideIcons.clock3,
                       key: ValueKey('today-blocks-lead-$i'),
                     ),
-                    title: w.timeRange(block),
-                    subtitle:
-                        '${w.text(block.note)}${w.dot}${_whole(c.projectName(block.project))}',
+                    title: Text(w.timeRange(block)),
+                    subtitle: Text(
+                      '${w.text(block.note)}${w.dot}${_whole(c.projectName(block.project))}',
+                    ),
                   ),
               ],
             );
             final later = BrutalListGroup(
-              header: w.laterThisWeek,
+              header: Text(w.laterThisWeek),
               children: [
-                if (c.laterThisWeek.isEmpty) BrutalListTile(title: w.allClear),
+                if (c.laterThisWeek.isEmpty)
+                  BrutalListTile(title: Text(w.allClear)),
                 for (final task in c.laterThisWeek)
                   BrutalListTile(
                     leading: Icon(
                       LucideIcons.calendarDays,
                       key: ValueKey('today-later-lead-${task.id}'),
                     ),
-                    title: w.text(task.title),
-                    subtitle:
-                        '${w.weekday(task.due)}${w.dot}${_whole(c.projectName(task.project))}',
+                    title: Text(w.text(task.title)),
+                    subtitle: Text(
+                      '${w.weekday(task.due)}${w.dot}${_whole(c.projectName(task.project))}',
+                    ),
                     onTap: () => open(task),
                   ),
               ],
@@ -118,10 +127,10 @@ extension _Today on _StudioState {
               stream: c.ticks(const Duration(minutes: 1)),
               initialData: c.repository.now(),
               builder: (_, snapshot) => BrutalListGroup(
-                header: w.recentActivity,
+                header: Text(w.recentActivity),
                 children: [
                   if (c.data.activity.isEmpty)
-                    BrutalListTile(title: w.noActivity),
+                    BrutalListTile(title: Text(w.noActivity)),
                   for (final (i, event) in c.data.activity.indexed)
                     BrutalListTile(
                       leading: Icon(switch (event.kind) {
@@ -130,9 +139,12 @@ extension _Today on _StudioState {
                         ActivityKind.commented => LucideIcons.messageSquare,
                         ActivityKind.logged => LucideIcons.clock3,
                       }, key: ValueKey('today-feed-lead-$i')),
-                      title: w.eventAction(event, c.personName(event.person)),
-                      subtitle:
-                          '${w.text(event.subject)}${w.dot}${_whole(w.timeAgo(event.at, snapshot.data!))}',
+                      title: Text(
+                        w.eventAction(event, c.personName(event.person)),
+                      ),
+                      subtitle: Text(
+                        '${w.text(event.subject)}${w.dot}${_whole(w.timeAgo(event.at, snapshot.data!))}',
+                      ),
                     ),
                 ],
               ),
@@ -213,8 +225,8 @@ extension _Today on _StudioState {
         final focused = states.contains(WidgetState.focused);
         final ticked = task.done != depressed;
         return BrutalListTile(
-          title: name,
-          subtitle: project,
+          title: Text(name),
+          subtitle: Text(project),
           // The task the timer runs on says so at its end, as Brutal labels
           // a state: a tag set in paper on ink. On a phone with large text
           // it gives way to the title, never more than a third of the row.
@@ -227,7 +239,7 @@ extension _Today on _StudioState {
                   child: FittedBox(
                     fit: BoxFit.scaleDown,
                     child: BrutalTag(
-                      w.runningTimer,
+                      Text(w.runningTimer),
                       tone: BrutalTagTone.strong,
                     ),
                   ),
@@ -286,7 +298,7 @@ extension _Today on _StudioState {
       final selected = await _raise<String>(
         context,
         (dialog) => BrutalSheet(
-          title: label,
+          title: Text(label),
           closeLabel: w.cancel,
           onClose: () => Navigator.pop(dialog),
           child: RawCommandPalette(
@@ -335,8 +347,8 @@ extension _Today on _StudioState {
             itemBuilder: (_, command, states) {
               final highlighted = states.contains(WidgetState.focused);
               return BrutalMenuRow(
-                label: command.label,
-                icon: LucideIcons.play,
+                label: Text(command.label),
+                icon: Icon(LucideIcons.play),
                 states: {
                   ...states.difference(const {WidgetState.focused}),
                   if (highlighted) WidgetState.selected,
@@ -514,10 +526,10 @@ extension _Today on _StudioState {
   // The square face paints its shadow outside its layout bounds. Count that
   // painted area when lining up the keys and figures with the flat chart.
   Widget _shadowRoom(String part, Widget child) {
-    final offset = context.brutalTheme.shadowOffset;
+    final offset = context.brutalTheme.shadow.offset;
     return Padding(
       key: ValueKey('today-$part'),
-      padding: EdgeInsetsDirectional.only(end: offset, bottom: offset),
+      padding: EdgeInsetsDirectional.only(end: offset.dx, bottom: offset.dy),
       child: child,
     );
   }

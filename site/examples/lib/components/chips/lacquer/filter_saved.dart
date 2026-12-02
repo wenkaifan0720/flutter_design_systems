@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:lacquer_ui/lacquer_ui.dart';
 
 class FilterSaved extends StatefulWidget {
@@ -15,7 +14,7 @@ class _FilterSavedState extends State<FilterSaved> {
     mainAxisSize: MainAxisSize.min,
     children: [
       LacquerChip(
-        label: 'Saved',
+        label: Text('Saved'),
         selected: savedOnly,
         onSelected: (next) => setState(() => savedOnly = next),
       ),

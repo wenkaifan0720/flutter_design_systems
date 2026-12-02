@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:cyberdeck_ui/cyberdeck_ui.dart';
 
 class RetryFileList extends StatefulWidget {
@@ -16,8 +15,8 @@ class _RetryFileListState extends State<RetryFileList> {
     child: failed
         ? CyberdeckStatusView(
             kind: CyberdeckStatusKind.error,
-            title: 'Files unavailable',
-            message: 'The connection was interrupted.',
+            title: Text('Files unavailable'),
+            message: Text('The connection was interrupted.'),
             action: CyberdeckButton(
               onPressed: () => setState(() => failed = false),
               child: const Text('Retry'),

@@ -18,7 +18,7 @@ Run `bash site/tool/stint_gate.sh` before building or reviewing Stint. It runs s
 npm --prefix site/tool install
 npx --prefix site/tool playwright-core install chromium-headless-shell
 python3 site/tool/serve.py &
-node site/tool/stint_click_test.mjs --editions minimal,cupertino --out click-report.json
+node site/tool/stint_click_test.mjs --editions minimal,civic --out click-report.json
 ```
 
 Without `--editions` it checks all of them. `--widths`, `--screens` and `--shots <dir>` narrow the run or save a screenshot of each failure.
@@ -52,12 +52,13 @@ For a preview, pass `StintLaunch.fromUri(uri)` or construct a `StintLaunch`. The
 | Parameter | Values |
 | --- | --- |
 | `page` | `today`, `tasks`, `detail`, `time`, `settings` |
-| `theme` | `system`, `day`, `night` |
+| `brightness` or `theme` | `system`, `day`, `night` |
 | `lang` | `en`, `ar`, `ja`, `de` |
 | `dir` | `rtl` opens Arabic, kept for older links |
 | `scale` | 1 to 2, or omit to follow the platform |
 | `density` | `standard`, `compact` |
-| `accent` | `navy`, `green`, `gold` (black + gold), `purple`, `pastel`: the look in that palette through its own colour API; omit or `look` for the look's own |
+| `preset` | A shipped style ID from the edition’s Style menu, or `default` |
+| `palette` | A palette ID from the edition’s Palette menu, or `preset` for the style’s own colours. Older links may use `accent`. |
 | `state` | `empty` starts an empty workspace, `error` fails the first read so Retry can recover, `loading` delays reads for three seconds |
 | `a11y` | `1` enables Flutter web semantics at startup |
 

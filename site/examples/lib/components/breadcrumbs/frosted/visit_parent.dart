@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:frosted_ui/frosted_ui.dart';
 
 class VisitParent extends StatefulWidget {
@@ -19,12 +18,12 @@ class _VisitParentState extends State<VisitParent> {
         FrostedBreadcrumb(
           items: [
             FrostedBreadcrumbItem(
-              'Files',
+              Text('Files'),
               onPressed: inDrafts
                   ? () => setState(() => inDrafts = false)
                   : null,
             ),
-            if (inDrafts) const FrostedBreadcrumbItem('Drafts'),
+            if (inDrafts) const FrostedBreadcrumbItem(Text('Drafts')),
           ],
         ),
         const SizedBox(height: 12),
@@ -32,8 +31,8 @@ class _VisitParentState extends State<VisitParent> {
           const Text('Drafts folder')
         else
           FrostedButton(
-            'Open Drafts',
             onPressed: () => setState(() => inDrafts = true),
+            child: Text('Open Drafts'),
           ),
       ],
     ),

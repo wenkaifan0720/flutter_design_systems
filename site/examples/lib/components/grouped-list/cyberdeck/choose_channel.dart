@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:cyberdeck_ui/cyberdeck_ui.dart';
 
 class ChooseChannel extends StatefulWidget {
@@ -18,7 +17,7 @@ class _ChooseChannelState extends State<ChooseChannel> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           CyberdeckDataFrame(
-            header: const CyberdeckListHeader(titleLabel: 'Delivery'),
+            header: const CyberdeckListHeader(titleLabel: Text('Delivery')),
             children: [
               CyberdeckListTile(
                 title: const Text('Email'),

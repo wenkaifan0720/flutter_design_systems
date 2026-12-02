@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:keycap_ui/keycap_ui.dart';
 
 class DraftSections extends StatefulWidget {
@@ -16,8 +15,8 @@ class _DraftSectionsState extends State<DraftSections> {
     children: [
       KeycapTabBar<int>(
         tabs: const [
-          KeycapSegment(value: 0, label: 'Overview'),
-          KeycapSegment(value: 1, label: 'Activity'),
+          KeycapSegment(value: 0, label: Text('Overview')),
+          KeycapSegment(value: 1, label: Text('Activity')),
         ],
         value: selected,
         onChanged: (index) => setState(() => selected = index),

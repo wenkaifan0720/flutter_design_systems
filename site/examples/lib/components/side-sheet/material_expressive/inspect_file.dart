@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 
 class InspectFile extends StatelessWidget {
@@ -6,7 +5,7 @@ class InspectFile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ExpressiveFilledButton(
-    'File details',
+    child: Text('File details'),
     onPressed: () => ExpressiveSheet.show<void>(
       context,
       title: 'File details',

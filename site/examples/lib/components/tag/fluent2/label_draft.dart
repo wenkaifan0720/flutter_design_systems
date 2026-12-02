@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
 
 class LabelDraft extends StatefulWidget {
@@ -16,11 +15,11 @@ class _LabelDraftState extends State<LabelDraft> {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Fluent2Tag(published ? 'Published' : 'Draft'),
+        Fluent2Tag(Text(published ? 'Published' : 'Draft')),
         const SizedBox(height: 12),
         Fluent2Button(
-          published ? 'Return to draft' : 'Publish',
           onPressed: () => setState(() => published = !published),
+          child: Text(published ? 'Return to draft' : 'Publish'),
         ),
       ],
     ),

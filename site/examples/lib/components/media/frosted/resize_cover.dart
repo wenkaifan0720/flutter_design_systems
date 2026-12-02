@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:frosted_ui/frosted_ui.dart';
 
 class ResizeCover extends StatefulWidget {
@@ -27,8 +26,8 @@ class _ResizeCoverState extends State<ResizeCover> {
           ),
           const SizedBox(height: 12),
           FrostedButton(
-            square ? 'Wide cover' : 'Square cover',
             onPressed: () => setState(() => square = !square),
+            child: Text(square ? 'Wide cover' : 'Square cover'),
           ),
         ],
       ),

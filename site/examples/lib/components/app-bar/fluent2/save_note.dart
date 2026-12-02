@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
 
 class SaveNote extends StatefulWidget {
@@ -15,9 +14,12 @@ class _SaveNoteState extends State<SaveNote> {
     mainAxisSize: MainAxisSize.min,
     children: [
       Fluent2AppBar(
-        title: 'Notes',
+        title: Text('Notes'),
         actions: [
-          Fluent2Button('Save', onPressed: () => setState(() => saved = true)),
+          Fluent2Button(
+            onPressed: () => setState(() => saved = true),
+            child: Text('Save'),
+          ),
         ],
       ),
       const SizedBox(height: 12),

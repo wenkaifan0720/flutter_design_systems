@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 
 class SaveOptions extends StatefulWidget {
@@ -16,14 +15,14 @@ class _SaveOptionsState extends State<SaveOptions> {
     mainAxisSize: MainAxisSize.min,
     children: [
       ExpressiveSplitButton(
-        'Save',
+        Text('Save'),
         onPressed: () => setState(() => result = 'Draft saved'),
         menuLabel: 'Save options',
         menu: (context, close) => ExpressiveMenuSurface(
           groups: [
             ExpressiveMenuGroup([
               ExpressiveMenuItem(
-                'Save a copy',
+                Text('Save a copy'),
                 onPressed: () {
                   close();
                   setState(() => result = 'Copy saved');

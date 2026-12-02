@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:lacquer_ui/lacquer_ui.dart';
 
 class VisitParent extends StatefulWidget {
@@ -19,19 +18,22 @@ class _VisitParentState extends State<VisitParent> {
         LacquerBreadcrumb(
           crumbs: [
             LacquerCrumb(
-              label: 'Files',
+              label: Text('Files'),
               onPressed: inDrafts
                   ? () => setState(() => inDrafts = false)
                   : null,
             ),
-            if (inDrafts) const LacquerCrumb(label: 'Drafts'),
+            if (inDrafts) const LacquerCrumb(label: Text('Drafts')),
           ],
         ),
         const SizedBox(height: 12),
         if (inDrafts)
           const Text('Drafts folder')
         else
-          LacquerButton(onPressed: () => setState(() => inDrafts = true), child: const Text('Open Drafts'),),
+          LacquerButton(
+            onPressed: () => setState(() => inDrafts = true),
+            child: const Text('Open Drafts'),
+          ),
       ],
     ),
   );

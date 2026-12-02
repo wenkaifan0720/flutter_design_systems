@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:ledger_ui/ledger_ui.dart';
 
 class CompareCosts extends StatefulWidget {
@@ -23,17 +22,17 @@ class _CompareCostsState extends State<CompareCosts> {
             children: [
               for (final item in const [('Paper', 4.0), ('Ink', 7.0)])
                 LedgerTransactionRow(
-                  title: item.$1,
-                  category: 'Supplies',
-                  when: '2 pm',
-                  account: 'Desk',
+                  title: Text(item.$1),
+                  category: Text('Supplies'),
+                  when: Text('2 pm'),
+                  account: Text('Desk'),
                   amount: item.$2 * (doubleOrder ? 2 : 1),
                 ),
             ],
           ),
           const SizedBox(height: 12),
           LedgerButton(
-            doubleOrder ? 'One order' : 'Two orders',
+            Text(doubleOrder ? 'One order' : 'Two orders'),
             onPressed: () => setState(() => doubleOrder = !doubleOrder),
           ),
         ],

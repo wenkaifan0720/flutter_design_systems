@@ -2,7 +2,7 @@ part of '../stint_fluent2_design.dart';
 
 extension _Today on _WorkspaceState {
   Widget today() => Fluent2Scaffold(
-    topBar: Fluent2AppBar(title: w.today, actions: [commands]),
+    topBar: Fluent2AppBar(title: Text(w.today), actions: [commands]),
     body: data(
       () => LayoutBuilder(
         builder: (ctx, box) {
@@ -12,13 +12,15 @@ extension _Today on _WorkspaceState {
               later = c.laterThisWeek;
           final agenda = Fluent2ListSection(
             key: const ValueKey('today-plan'),
-            title: w.todaysPlan,
-            aside: plan.isEmpty
-                ? null
-                : w.progress(
-                    plan.where((task) => task.done).length,
-                    plan.length,
-                  ),
+            title: Text(w.todaysPlan),
+            aside: stintText(
+              plan.isEmpty
+                  ? null
+                  : w.progress(
+                      plan.where((task) => task.done).length,
+                      plan.length,
+                    ),
+            ),
             rows: [
               for (final task in plan)
                 _WorkRow(
@@ -33,7 +35,7 @@ extension _Today on _WorkspaceState {
                       : null,
                   onTap: () => c.changeTasks([task.id], done: !task.done),
                 ),
-              if (plan.isEmpty) Fluent2ListItem(title: w.noTasksToday),
+              if (plan.isEmpty) Fluent2ListItem(title: Text(w.noTasksToday)),
               _WorkRow(
                 id: 'plan-lead-all',
                 title: w.viewTasks,
@@ -55,8 +57,10 @@ extension _Today on _WorkspaceState {
             (end, entry) => end > entry.end ? end : entry.end,
           );
           final sessions = Fluent2ListSection(
-            title: w.timeBlocks,
-            aside: rangesOverlap ? '${w.clock(first)}–${w.clock(last)}' : null,
+            title: Text(w.timeBlocks),
+            aside: stintText(
+              rangesOverlap ? '${w.clock(first)}–${w.clock(last)}' : null,
+            ),
             rows: [
               for (final (i, entry) in blocks.indexed)
                 _WorkRow(
@@ -90,12 +94,12 @@ extension _Today on _WorkspaceState {
                         )
                       : null,
                   lead: Fluent2IconTile(
-                    Fluent2Icons.clock,
+                    Icon(Fluent2Icons.clock),
                     hue: _hue(entry.project),
                     size: 28,
                   ),
                 ),
-              if (blocks.isEmpty) Fluent2ListItem(title: w.noBlocks),
+              if (blocks.isEmpty) Fluent2ListItem(title: Text(w.noBlocks)),
               _WorkRow(
                 id: 'blocks-lead-all',
                 title: w.seeTime,
@@ -109,7 +113,7 @@ extension _Today on _WorkspaceState {
             ],
           );
           final upcoming = Fluent2ListSection(
-            title: w.laterThisWeek,
+            title: Text(w.laterThisWeek),
             rows: [
               for (final (i, task) in later.indexed)
                 _WorkRow(
@@ -124,17 +128,17 @@ extension _Today on _WorkspaceState {
                   spokenDetail:
                       '${c.projectName(task.project)}, ${w.weekday(task.due)}',
                   lead: Fluent2IconTile(
-                    Fluent2Icons.documentText,
+                    Icon(Fluent2Icons.documentText),
                     hue: _hue(task.project),
                     size: 28,
                   ),
                   onTap: () => open(task),
                 ),
-              if (later.isEmpty) Fluent2ListItem(title: w.allClear),
+              if (later.isEmpty) Fluent2ListItem(title: Text(w.allClear)),
             ],
           );
           final people = Fluent2ListSection(
-            title: w.teamActivity,
+            title: Text(w.teamActivity),
             rows: [
               for (final person in team)
                 _WorkRow(
@@ -152,7 +156,7 @@ extension _Today on _WorkspaceState {
             stream: c.ticks(const Duration(minutes: 1)),
             initialData: c.repository.now(),
             builder: (_, snapshot) => Fluent2ListSection(
-              title: w.recentActivity,
+              title: Text(w.recentActivity),
               rows: [
                 for (final (i, event) in c.data.activity.indexed)
                   _WorkRow(
@@ -180,7 +184,7 @@ extension _Today on _WorkspaceState {
                     ),
                   ),
                 if (c.data.activity.isEmpty)
-                  Fluent2ListItem(title: w.noActivity),
+                  Fluent2ListItem(title: Text(w.noActivity)),
               ],
             ),
           );
@@ -496,11 +500,11 @@ extension _Today on _WorkspaceState {
                 box.maxWidth < MediaQuery.textScalerOf(ctx).scale(192);
             if (!active) {
               final start = Fluent2Button(
-                w.startTimer,
-                icon: Fluent2Icons.play,
+                icon: Icon(Fluent2Icons.play),
                 expand: true,
                 appearance: Fluent2ButtonAppearance.primary,
                 onPressed: pick,
+                child: Text(w.startTimer),
               );
               // Stopped, the one key stands in Stop's cell, as wide as Stop
               // and where it was (a filling key stops at 320 from 600).
@@ -514,17 +518,17 @@ extension _Today on _WorkspaceState {
               );
             }
             final stop = Fluent2Button(
-              w.stopTimer,
               key: const ValueKey('today-action-first'),
               expand: true,
               appearance: Fluent2ButtonAppearance.primary,
               onPressed: c.stopTimer,
+              child: Text(w.stopTimer),
             );
             final change = Fluent2Button(
-              w.switchTask,
               key: const ValueKey('today-action-last'),
               expand: true,
               onPressed: pick,
+              child: Text(w.switchTask),
             );
             if (narrow) {
               return Column(
@@ -709,7 +713,7 @@ class _SectionTypeface extends Fluent2Typeface {
   const _SectionTypeface() : super.app(family: Fluent2ThemeData.face);
 
   @override
-  TextStyle style(double size, double line, int weight, Color color) => super
+  TextStyle style(double size, double line, int weight, Color? color) => super
       .style(size, line, weight, color)
       .copyWith(
         fontFamilyFallback: const ['packages/stint_fluent2_design/StintArabic'],
@@ -834,8 +838,8 @@ class _WorkRow extends StatelessWidget {
                     child: FittedBox(
                       fit: BoxFit.scaleDown,
                       child: Fluent2LabelBadge(
-                        label: label,
-                        icon: Fluent2Icons.clock,
+                        label: Text(label),
+                        icon: Icon(Fluent2Icons.clock),
                         appearance: Fluent2BadgeAppearance.tint,
                       ),
                     ),

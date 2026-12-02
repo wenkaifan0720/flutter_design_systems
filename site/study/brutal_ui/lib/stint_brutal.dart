@@ -1,9 +1,12 @@
 import 'package:brutal_ui/brutal_ui.dart';
 import 'package:flutter/foundation.dart' show SynchronousFuture;
+import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' show MaterialPageRoute;
 import 'package:stint_core/stint_core.dart';
+
+import 'design/theme.dart';
 
 part 'src/workspace.dart';
 part 'src/today.dart';
@@ -55,21 +58,27 @@ class _AppState extends State<StintBrutal> {
           : comfortable
           ? BrutalDensity.comfortable
           : BrutalDensity.standard;
-      return MaterialApp(
+      BrutalThemeData themed(Brightness brightness) {
+        final theme = siteTheme(p.preset, p.accent, brightness);
+        if (p.compact) return theme.copyWith(density: RawDensity.compact);
+        if (comfortable) return theme.copyWith(density: RawDensity.comfortable);
+        return theme;
+      }
+
+      return BrutalApp(
+        theme: themed(Brightness.light),
+        darkTheme: themed(Brightness.dark),
+        brightness: switch (p.appearance) {
+          Appearance.system => null,
+          Appearance.day => Brightness.light,
+          Appearance.night => Brightness.dark,
+        },
         debugShowCheckedModeBanner: false,
         title: 'Stint',
         locale: p.language.locale,
         supportedLocales: StintLanguage.locales,
-        localizationsDelegates: const [
-          _ControlDelegate(),
-          RawWidgetsLocalizations.delegate,
-          ...GlobalMaterialLocalizations.delegates,
-        ],
-        theme: ThemeData(
-          pageTransitionsTheme: const PageTransitionsTheme(
-            builders: brutalPageTransitions,
-          ),
-        ),
+        localizationsDelegates: const [_ControlDelegate()],
+
         home: _Studio(
           key: studio,
           controller: c,
@@ -79,52 +88,32 @@ class _AppState extends State<StintBrutal> {
             comfortable = d == BrutalDensity.comfortable;
           }),
         ),
-        builder: (ctx, child) {
-          final media = MediaQuery.of(ctx);
-          return MediaQuery(
-            data: media.copyWith(
-              textScaler: p.scale == null
-                  ? media.textScaler
-                  : TextScaler.linear(p.scale!),
-            ),
-            child: BrutalHost(
-              brightness: switch (p.appearance) {
-                Appearance.system => null,
-                Appearance.day => Brightness.light,
-                Appearance.night => Brightness.dark,
+        builder: (ctx, child) => MediaQuery(
+          data: MediaQuery.of(ctx).copyWith(
+            textScaler: p.scale == null
+                ? MediaQuery.textScalerOf(ctx)
+                : TextScaler.linear(p.scale!),
+          ),
+          child: CallbackShortcuts(
+            bindings: {
+              for (final meta in [false, true]) ...{
+                SingleActivator(
+                  LogicalKeyboardKey.keyK,
+                  meta: meta,
+                  control: !meta,
+                ): () =>
+                    studio.currentState?.palette(),
+                SingleActivator(
+                  LogicalKeyboardKey.keyS,
+                  meta: meta,
+                  control: !meta,
+                ): () =>
+                    studio.currentState?.save(),
               },
-              theme: BrutalThemeData.preset(
-                p.presetOf(_paletteIds),
-                Brightness.light,
-                density: density,
-              ),
-              darkTheme: BrutalThemeData.preset(
-                p.presetOf(_paletteIds),
-                Brightness.dark,
-                density: density,
-              ),
-              child: CallbackShortcuts(
-                bindings: {
-                  for (final meta in [false, true]) ...{
-                    SingleActivator(
-                      LogicalKeyboardKey.keyK,
-                      meta: meta,
-                      control: !meta,
-                    ): () =>
-                        studio.currentState?.palette(),
-                    SingleActivator(
-                      LogicalKeyboardKey.keyS,
-                      meta: meta,
-                      control: !meta,
-                    ): () =>
-                        studio.currentState?.save(),
-                  },
-                },
-                child: child!,
-              ),
-            ),
-          );
-        },
+            },
+            child: child!,
+          ),
+        ),
       );
     },
   );
@@ -152,15 +141,7 @@ class _StintControls extends BrutalLocalizations {
   String rowCount(int count) => words.rowCount(count);
 }
 
-/// Brutal's six palettes, the look's own first, for a host's palette menu.
 final _palettes = [
-  for (final palette in BrutalThemeData.palettes)
-    StintPalette(
-      palette.id,
-      BrutalThemeData.preset(palette.id, Brightness.light).colors.signal,
-      label: palette.label,
-    ),
+  for (final palette in sitePalettes)
+    StintPalette(palette.id, palette.swatches.first, label: palette.label),
 ];
-
-/// The palettes' ids, the theme's preset for each.
-final _paletteIds = [for (final palette in _palettes) palette.id];

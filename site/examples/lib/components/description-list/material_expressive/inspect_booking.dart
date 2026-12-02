@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 
 class InspectBooking extends StatefulWidget {
@@ -19,13 +18,19 @@ class _InspectBookingState extends State<InspectBooking> {
         children: [
           ExpressiveDescriptionList(
             items: [
-              ExpressiveDescriptionItem('Room', second ? 'Loft' : 'Hall'),
-              ExpressiveDescriptionItem('Day', second ? 'Friday' : 'Monday'),
+              ExpressiveDescriptionItem(
+                Text('Room'),
+                Text(second ? 'Loft' : 'Hall'),
+              ),
+              ExpressiveDescriptionItem(
+                Text('Day'),
+                Text(second ? 'Friday' : 'Monday'),
+              ),
             ],
           ),
           const SizedBox(height: 12),
           ExpressiveOutlinedButton(
-            second ? 'First booking' : 'Second booking',
+            child: Text(second ? 'First booking' : 'Second booking'),
             onPressed: () => setState(() => second = !second),
           ),
         ],

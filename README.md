@@ -1,9 +1,9 @@
 # flutter_design_systems
 
-**[Demo site](https://wenkaifan0720.github.io/flutter_design_systems/docs/)**: every component in every look side by side, with Flutter's Material and Cupertino for comparison, and [Stint](https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/), one app built in each look.
+**[Demo site](https://wenkaifan0720.github.io/flutter_design_systems/docs/)**: every component in every look side by side, with style presets and day and night palettes, and [Stint](https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/), one app built in each look.
 
 Design systems for Flutter, one package per look, all built on one shared foundation, `ui_core`. Every look
-works under a `MaterialApp`, a `CupertinoApp` or a `WidgetsApp`, at phone and desktop sizes, by day and by night.
+ships an app widget that hosts its components, at phone and desktop sizes, by day and by night.
 
 | Package | What it is |
 | --- | --- |
@@ -48,8 +48,7 @@ dependencies:
 
 ## Feedback
 
-These are early releases, and feedback shapes the next ones: a component that's missing, a name that reads wrong, or a
-control that looks off at some size. Open an issue and say which package, which component, and the screen size.
+For a missing component, confusing name or layout issue, open an issue with the package, component and screen size.
 
 ## How the packages are made
 

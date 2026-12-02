@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:frosted_ui/frosted_ui.dart';
 
 class ChooseChannel extends StatefulWidget {
@@ -18,11 +17,11 @@ class _ChooseChannelState extends State<ChooseChannel> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           FrostedListSection(
-            title: 'Delivery',
+            title: Text('Delivery'),
             rows: [
               for (final name in ['Email', 'Post'])
                 FrostedListTile(
-                  title: name,
+                  title: Text(name),
                   onPressed: () => setState(() => channel = name),
                 ),
             ],

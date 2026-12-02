@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:ledger_ui/ledger_ui.dart';
 
 class RequestReceipt extends StatefulWidget {
@@ -18,7 +17,7 @@ class _RequestReceiptState extends State<RequestReceipt> {
       mainAxisSize: MainAxisSize.min,
       children: [
         LedgerCheckbox(
-          label: 'Email receipt',
+          label: Text('Email receipt'),
           value: receipt,
           onChanged: (next) => setState(() => receipt = next ?? false),
         ),

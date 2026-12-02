@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:lacquer_ui/lacquer_ui.dart';
 
 class LabelDraft extends StatefulWidget {
@@ -17,10 +16,8 @@ class _LabelDraftState extends State<LabelDraft> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         LacquerTag(
-          published ? 'Published' : 'Draft',
-          tone: published
-              ? LacquerTagTone.success
-              : LacquerTagTone.neutral,
+          Text(published ? 'Published' : 'Draft'),
+          tone: published ? LacquerTone.success : LacquerTone.neutral,
         ),
         const SizedBox(height: 12),
         LacquerButton(

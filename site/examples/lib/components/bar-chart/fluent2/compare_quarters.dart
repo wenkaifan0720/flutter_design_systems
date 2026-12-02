@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
 
 class CompareQuarters extends StatefulWidget {
@@ -36,8 +35,8 @@ class _CompareQuartersState extends State<CompareQuarters> {
           ),
           const SizedBox(height: 12),
           Fluent2Button(
-            alternate ? 'Show Q1' : 'Show Q2',
             onPressed: () => setState(() => alternate = !alternate),
+            child: Text(alternate ? 'Show Q1' : 'Show Q2'),
           ),
         ],
       ),

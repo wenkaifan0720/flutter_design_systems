@@ -99,7 +99,7 @@ extension _TimeConsole on _WorkspaceState {
           },
         ),
         StudioButton.lit(
-          w.addEntry,
+          Text(w.addEntry),
           icon: const Icon(LucideIcons.plus),
           onPressed: addTime,
         ),
@@ -113,7 +113,7 @@ extension _TimeConsole on _WorkspaceState {
         // set in a display.
         if (entries.isEmpty)
           StudioStatusView(
-            title: w.noEntries,
+            title: Text(w.noEntries),
             icon: const Icon(LucideIcons.clock3),
           )
         else
@@ -125,10 +125,11 @@ extension _TimeConsole on _WorkspaceState {
                 children: [
                   for (final e in entries.where((e) => e.date == d))
                     StudioListTile(
-                      title: w.text(e.note),
-                      subtitle:
-                          '${w.clock(e.start)}–${w.clock(e.end)}${w.dot}${c.projectName(e.project)}',
-                      trailingText: w.duration(e.end - e.start),
+                      title: Text(w.text(e.note)),
+                      subtitle: Text(
+                        '${w.clock(e.start)}–${w.clock(e.end)}${w.dot}${c.projectName(e.project)}',
+                      ),
+                      trailingText: Text(w.duration(e.end - e.start)),
                       showChevron: false,
                     ),
                 ],
@@ -171,14 +172,14 @@ extension _TimeConsole on _WorkspaceState {
       context: context,
       isAlert: true,
       builder: (ctx) => StudioDialog(
-        title: w.signOutMessage,
+        title: Text(w.signOutMessage),
         actions: [
           StudioButton.text(
-            w.cancel,
+            Text(w.cancel),
             onPressed: () => Navigator.pop(ctx, false),
           ),
           StudioButton(
-            w.signOut,
+            Text(w.signOut),
             isDestructiveAction: true,
             onPressed: () => Navigator.pop(ctx, true),
           ),
@@ -242,12 +243,12 @@ extension _TimeConsole on _WorkspaceState {
       header: w.account,
       children: [
         StudioListTile(
-          title: c.personName('maya'),
-          subtitle: w.teamName,
+          title: Text(c.personName('maya')),
+          subtitle: Text(w.teamName),
           leading: StudioAvatar(name: c.personName('maya'), size: 36),
         ),
         StudioListTile(
-          title: w.signOut,
+          title: Text(w.signOut),
           leading: const Icon(LucideIcons.logOutDir),
           isDestructiveAction: true,
           showChevron: false,
@@ -332,7 +333,9 @@ class _TimeEntryState extends State<_TimeEntry> {
               mergeSemantics: false,
               child: StudioListTile(
                 leading: const Icon(LucideIcons.calendarDays),
-                title: RawWidgetsLocalizations.of(ctx).formatFullDate(d.date),
+                title: Text(
+                  RawWidgetsLocalizations.of(ctx).formatFullDate(d.date),
+                ),
                 semanticLabel:
                     '${w.date}, ${RawWidgetsLocalizations.of(ctx).formatFullDate(d.date)}',
                 onTap: () async {
@@ -396,7 +399,7 @@ class _TimeEntryState extends State<_TimeEntry> {
             onChanged: (v) => d.update(() => d.note = v),
           ),
           StudioButton.lit(
-            w.addEntry,
+            Text(w.addEntry),
             onPressed: () {
               if (c.addEntry(d)) Navigator.pop(ctx, true);
             },

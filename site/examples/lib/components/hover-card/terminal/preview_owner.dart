@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:terminal_ui/terminal_ui.dart';
 
 class PreviewOwner extends StatefulWidget {
@@ -15,10 +14,10 @@ class _PreviewOwnerState extends State<PreviewOwner> {
     mainAxisSize: MainAxisSize.min,
     children: [
       TermHoverCard(
-        title: 'Mara Chen',
+        title: Text('Mara Chen'),
         builder: (_) => const Text('Design lead in Toronto.'),
         child: TermLink(
-          label: 'Mara Chen',
+          label: Text('Mara Chen'),
           onPressed: () => setState(() => showProfile = !showProfile),
         ),
       ),

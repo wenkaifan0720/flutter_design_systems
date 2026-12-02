@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
 
 class TrackSpending extends StatefulWidget {
@@ -31,7 +30,7 @@ class _TrackSpendingState extends State<TrackSpending> {
           ),
           const SizedBox(height: 12),
           NeumorphicButton(
-            alternate ? 'Show January' : 'Show February',
+            child: Text(alternate ? 'Show January' : 'Show February'),
             onPressed: () => setState(() => alternate = !alternate),
           ),
         ],

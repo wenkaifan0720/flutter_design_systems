@@ -1,3 +1,12 @@
 {
-  "gap": "A public service asks one thing per page: what another look lays over the page, Civic puts on a page of its own, or folds under its title in place (CivicDetails); the one interruption it keeps is the dialog (CivicDialog)"
+  "widget": "CivicPopover",
+  "parameters": {
+    "builder": "Builds what opens the popover, given its anchor.",
+    "content": "What the popover says.",
+    "title": "Names the popover, as its heading.",
+    "semanticLabel": "Names it for a screen reader where there is no title.",
+    "side": "Which side of the anchor it opens on.",
+    "width": "Its width where there is room."
+  },
+  "keyboardNote": "Enter or Space opens it with the focus inside; Escape closes it and the focus goes back to Sharing details."
 }

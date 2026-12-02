@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 
 class DraftDetails extends StatelessWidget {
@@ -6,13 +5,13 @@ class DraftDetails extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => MinimalButton(
-    'View draft details',
+    child: Text('View draft details'),
     onPressed: () => showMinimalDialog<bool>(
       context,
       builder: (_) => const MinimalDialog(
-        title: 'Draft details',
-        message: 'Only visible to you until you publish',
-        confirmLabel: 'Done',
+        title: Text('Draft details'),
+        message: Text('Only visible to you until you publish'),
+        confirmLabel: Text('Done'),
       ),
     ),
   );

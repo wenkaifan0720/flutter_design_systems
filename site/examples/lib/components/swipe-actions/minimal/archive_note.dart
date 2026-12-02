@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:material_ui/material_ui.dart' show Icons;
 import 'package:minimal_ui/minimal_ui.dart';
 
@@ -16,7 +15,7 @@ class _ArchiveNoteState extends State<ArchiveNote> {
     constraints: const BoxConstraints(maxWidth: 440),
     child: archived
         ? MinimalButton(
-            'Restore note',
+            child: Text('Restore note'),
             onPressed: () => setState(() {
               archived = false;
               read = false;
@@ -31,14 +30,14 @@ class _ArchiveNoteState extends State<ArchiveNote> {
               // A delete marks itself destructive: the danger tone and a bin.
               MinimalSwipeAction(
                 'Delete',
-                icon: Icons.delete_outline,
+                icon: Icon(Icons.delete_outline),
                 destructive: true,
                 onPressed: () => setState(() => archived = true),
               ),
             ],
             child: MinimalListTile(
-              title: 'Route note',
-              subtitle: read ? 'Read' : 'Unread',
+              title: Text('Route note'),
+              subtitle: Text(read ? 'Read' : 'Unread'),
               onTap: () => setState(() => read = !read),
             ),
           ),

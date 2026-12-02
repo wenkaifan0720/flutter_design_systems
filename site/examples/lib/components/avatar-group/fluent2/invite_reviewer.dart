@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
 
 class InviteReviewer extends StatefulWidget {
@@ -26,8 +25,8 @@ class _InviteReviewerState extends State<InviteReviewer> {
           Text(names.join(', ')),
           const SizedBox(height: 12),
           Fluent2Button(
-            invited ? 'Remove Kim' : 'Invite Kim',
             onPressed: () => setState(() => invited = !invited),
+            child: Text(invited ? 'Remove Kim' : 'Invite Kim'),
           ),
         ],
       ),

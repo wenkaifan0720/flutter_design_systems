@@ -18,7 +18,7 @@ extension _Today on _WorkspaceState {
   String index(int n) => n < 10 ? '${w.number(0)}${w.number(n)}' : w.number(n);
 
   Widget today() => CyberdeckScreen(
-    topBar: CyberdeckAppBar(title: w.today, actions: [command]),
+    topBar: CyberdeckAppBar(title: Text(w.today), actions: [command]),
     maxWidth: _measure,
     body: dataBody(
       () => LayoutBuilder(
@@ -258,7 +258,7 @@ extension _Today on _WorkspaceState {
       final id = await showCyberdeckDialog<String>(
         context: context,
         builder: (dialog) => CyberdeckDialog(
-          title: title,
+          title: Text(title),
           actions: [
             CyberdeckButton.text(
               onPressed: () => Navigator.pop(dialog),
@@ -605,7 +605,7 @@ class _Lamp extends StatelessWidget {
     return AnimatedContainer(
       duration: rawReduceMotionOf(context)
           ? Duration.zero
-          : CyberdeckMotion.toggle,
+          : RawMotion.durationOf(CyberdeckTheme.of(context).motion.toggle),
       width: size,
       height: size,
       decoration: BoxDecoration(
@@ -679,7 +679,8 @@ class _Section extends StatelessWidget {
   final String header, index;
   final List<_Row> rows;
 
-  Widget heading() => CyberdeckSectionHeader(title: header, index: index);
+  Widget heading() =>
+      CyberdeckSectionHeader(title: Text(header), index: Text(index));
 
   /// The frame alone, keyed as the section when [keyed], for a pair under
   /// its own headings; in a pair's row it takes the row's height.

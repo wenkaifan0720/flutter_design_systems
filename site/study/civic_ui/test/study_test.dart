@@ -3,7 +3,6 @@ import 'dart:convert';
 import 'package:civic_ui/civic_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:stint_civic/stint_civic.dart';
@@ -103,18 +102,17 @@ void main() {
           if (page == 'time') {
             final back = t.getRect(icon(w.previousWeek)),
                 forward = t.getRect(icon(w.nextWeek));
+            final arrowFinder = find.descendant(
+              of: icon(w.previousWeek),
+              matching: find.byType(Icon),
+            );
+            final arrow = t.widget<Icon>(arrowFinder);
             expect(
-              t.widget<CivicIconButton>(icon(w.previousWeek)).icon,
+              arrow.icon,
               rtl ? LucideIcons.chevronRight : LucideIcons.chevronLeft,
             );
-            final arrow = t.widget<Icon>(
-              find.descendant(
-                of: icon(w.previousWeek),
-                matching: find.byType(Icon),
-              ),
-            );
             expect(
-              arrow.color,
+              arrow.color ?? IconTheme.of(t.element(arrowFinder)).color,
               t.element(icon(w.previousWeek)).civicTheme.textPrimary,
             );
             expect(back.size, forward.size);

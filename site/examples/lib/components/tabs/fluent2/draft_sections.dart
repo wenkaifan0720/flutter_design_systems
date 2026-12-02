@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
 
 class DraftSections extends StatefulWidget {
@@ -15,7 +14,7 @@ class _DraftSectionsState extends State<DraftSections> {
     mainAxisSize: MainAxisSize.min,
     children: [
       Fluent2TabList(
-        tabs: const ['Overview', 'Activity'],
+        tabs: const [Text('Overview'), Text('Activity')],
         selectedIndex: selected,
         onChanged: (index) => setState(() => selected = index),
       ),

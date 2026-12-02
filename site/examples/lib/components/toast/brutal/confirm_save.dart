@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:brutal_ui/brutal_ui.dart';
 
 class ConfirmSave extends StatefulWidget {
@@ -15,7 +14,7 @@ class _ConfirmSaveState extends State<ConfirmSave> {
     child: Center(
       child: Builder(
         builder: (context) => BrutalButton(
-          'Save draft',
+          child: Text('Save draft'),
           onPressed: () =>
               showBrutalToast(context, 'Revision ${++revision} saved'),
         ),

@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:gloss_ui/gloss_ui.dart';
 
 class ChooseChannel extends StatefulWidget {
@@ -21,11 +20,11 @@ class _ChooseChannelState extends State<ChooseChannel> {
             header: 'Delivery',
             children: [
               GlossListTile(
-                title: 'Email',
+                title: Text('Email'),
                 onTap: () => setState(() => channel = 'Email'),
               ),
               GlossListTile(
-                title: 'Post',
+                title: Text('Post'),
                 onTap: () => setState(() => channel = 'Post'),
               ),
             ],

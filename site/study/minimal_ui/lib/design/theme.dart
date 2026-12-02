@@ -1,0 +1,28 @@
+import 'package:minimal_ui/minimal_ui.dart';
+
+import 'palettes.dart' as colors;
+import 'presets/minimal_presets.dart' as recipes;
+
+final sitePalettes = <RawNamedPalette>[
+  for (final entry in colors.minimalPalettes) entry,
+];
+final _styles = {for (final p in recipes.minimalPresets) p.id: p};
+final siteStyles = <String, String>{
+  'default': 'Default',
+  for (final MapEntry(key: id, value: p) in _styles.entries.skip(1)) id: p.name,
+};
+
+MinimalThemeData siteTheme(
+  String? style,
+  String? palette,
+  Brightness brightness,
+) {
+  final p = siteStyles.containsKey(style) ? _styles[style] : null;
+  if (!sitePalettes.any((entry) => entry.id == palette)) {
+    return p == null
+        ? MinimalThemeData.standard(brightness)
+        : p.theme(brightness);
+  }
+  final base = colors.minimalPaletteTheme(palette!, brightness);
+  return p == null ? base : p.style(base);
+}

@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
 
 class ArchiveNote extends StatefulWidget {
@@ -15,7 +14,7 @@ class _ArchiveNoteState extends State<ArchiveNote> {
     constraints: const BoxConstraints(maxWidth: 440),
     child: archived
         ? NeumorphicButton(
-            'Restore note',
+            child: Text('Restore note'),
             onPressed: () => setState(() {
               archived = false;
               read = false;
@@ -29,7 +28,7 @@ class _ArchiveNoteState extends State<ArchiveNote> {
               ),
             ],
             child: NeumorphicListTile(
-              title: read ? 'Route note, read' : 'Route note, unread',
+              title: Text(read ? 'Route note, read' : 'Route note, unread'),
               onPressed: () => setState(() => read = !read),
             ),
           ),

@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:brutal_ui/brutal_ui.dart';
 
 class FileActions extends StatefulWidget {
@@ -15,14 +14,14 @@ class _FileActionsState extends State<FileActions> {
     mainAxisSize: MainAxisSize.min,
     children: [
       BrutalButton(
-        'File actions',
+        child: Text('File actions'),
         onPressed: () async {
           final choice = await showBrutalActionSheet<bool>(
             context: context,
             title: 'File actions',
             actions: const [
-              BrutalSheetAction(label: 'Pin', value: true),
-              BrutalSheetAction(label: 'Unpin', value: false),
+              BrutalSheetAction(label: Text('Pin'), value: true),
+              BrutalSheetAction(label: Text('Unpin'), value: false),
             ],
           );
           if (mounted && choice != null) setState(() => pinned = choice);

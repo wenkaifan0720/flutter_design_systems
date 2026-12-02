@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:frosted_ui/frosted_ui.dart';
 
 class FilterSaved extends StatefulWidget {
@@ -15,7 +14,7 @@ class _FilterSavedState extends State<FilterSaved> {
     mainAxisSize: MainAxisSize.min,
     children: [
       FrostedChip(
-        'Saved',
+        Text('Saved'),
         selected: savedOnly,
         onPressed: () => setState(() => savedOnly = !savedOnly),
       ),

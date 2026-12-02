@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:clay_ui/clay_ui.dart';
 
 class DraftSections extends StatefulWidget {
@@ -15,7 +14,7 @@ class _DraftSectionsState extends State<DraftSections> {
     mainAxisSize: MainAxisSize.min,
     children: [
       ClayTabBar(
-        tabs: const ['Overview', 'Activity'],
+        tabs: const [Text('Overview'), Text('Activity')],
         selectedIndex: selected,
         onTap: (index) => setState(() => selected = index),
       ),

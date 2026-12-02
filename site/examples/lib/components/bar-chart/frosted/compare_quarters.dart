@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:frosted_ui/frosted_ui.dart';
 
 class CompareQuarters extends StatefulWidget {
@@ -34,8 +33,8 @@ class _CompareQuartersState extends State<CompareQuarters> {
           ),
           const SizedBox(height: 12),
           FrostedButton(
-            alternate ? 'Show Q1' : 'Show Q2',
             onPressed: () => setState(() => alternate = !alternate),
+            child: Text(alternate ? 'Show Q1' : 'Show Q2'),
           ),
         ],
       ),

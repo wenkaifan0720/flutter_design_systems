@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 
 class DraftDetails extends StatelessWidget {
@@ -6,13 +5,13 @@ class DraftDetails extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ExpressiveFilledButton(
-    'View draft details',
+    child: Text('View draft details'),
     onPressed: () => showExpressiveDialog<void>(
       context: context,
       builder: (_) => const ExpressiveDialog(
-        title: 'Draft details',
-        text: 'Only visible to you until you publish',
-        actions: [ExpressiveDialogAction('Done')],
+        title: Text('Draft details'),
+        text: Text('Only visible to you until you publish'),
+        actions: [ExpressiveDialogAction(Text('Done'))],
       ),
     ),
   );

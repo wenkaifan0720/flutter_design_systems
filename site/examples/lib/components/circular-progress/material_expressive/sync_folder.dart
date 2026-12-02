@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 
 class SyncFolder extends StatefulWidget {
@@ -21,7 +20,7 @@ class _SyncFolderState extends State<SyncFolder> {
         ),
       Text(running ? 'Syncing folder' : 'Folder ready'),
       ExpressiveFilledButton(
-        running ? 'Finish sync' : 'Start sync',
+        child: Text(running ? 'Finish sync' : 'Start sync'),
         onPressed: () => setState(() => running = !running),
       ),
     ],

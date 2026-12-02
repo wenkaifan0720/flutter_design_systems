@@ -40,15 +40,15 @@ extension _Tasks on _WorkspaceState {
                   // The pane keeps its bar with no task open, so the bar runs
                   // the window's width.
                   emptyDetailBuilder: (_) => CyberdeckScreen(
-                    topBar: CyberdeckAppBar(title: w.taskDetail),
+                    topBar: CyberdeckAppBar(title: Text(w.taskDetail)),
                     scroll: false,
                     body: _centred(
                       Visibility(
                         visible: c.hasRowToOpen,
                         child: CyberdeckEmptyState(
-                          icon: LucideIcons.clipboardList,
-                          title: w.chooseTask,
-                          message: w.chooseTaskHelp,
+                          icon: Icon(LucideIcons.clipboardList),
+                          title: Text(w.chooseTask),
+                          message: Text(w.chooseTaskHelp),
                         ),
                       ),
                     ),
@@ -71,7 +71,7 @@ extension _Tasks on _WorkspaceState {
     final f = c.filters, result = c.visible;
     final noMatches = c.data.tasks.isNotEmpty && f.active;
     final topBar = CyberdeckAppBar(
-      title: w.tasks,
+      title: Text(w.tasks),
       actions: [glyphKey(LucideIcons.refreshCw, w.refresh, c.refresh), command],
     );
     Widget chip(String label, VoidCallback clear) => CyberdeckChip(
@@ -134,7 +134,7 @@ extension _Tasks on _WorkspaceState {
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
             CyberdeckTag(
-              label: w.selected(c.selected.length),
+              label: Text(w.selected(c.selected.length)),
               tone: CyberdeckTagTone.info,
             ),
             glyphKey(LucideIcons.listChecks, w.selectAll, c.selectResults),
@@ -145,15 +145,15 @@ extension _Tasks on _WorkspaceState {
     ];
     final empty = noMatches
         ? CyberdeckEmptyState(
-            icon: LucideIcons.searchX,
-            title: w.noMatches,
-            message: w.searchHelp,
+            icon: Icon(LucideIcons.searchX),
+            title: Text(w.noMatches),
+            message: Text(w.searchHelp),
             action: CyberdeckButton(onPressed: reset, child: Text(w.reset)),
           )
         : CyberdeckEmptyState(
-            icon: LucideIcons.partyPopper,
-            title: w.noTasks,
-            message: w.allClear,
+            icon: Icon(LucideIcons.partyPopper),
+            title: Text(w.noTasks),
+            message: Text(w.allClear),
           );
     if (c.state != DataState.ready) {
       return CyberdeckRefreshIndicator(
@@ -191,7 +191,9 @@ extension _Tasks on _WorkspaceState {
                   if (result.isEmpty)
                     empty
                   else
-                    CyberdeckSectionHeader(title: w.totalTasks(result.length)),
+                    CyberdeckSectionHeader(
+                      title: Text(w.totalTasks(result.length)),
+                    ),
                 ],
               ),
             ),
@@ -252,7 +254,7 @@ extension _Tasks on _WorkspaceState {
         ),
         RawSwipeAction(
           label: w.delete,
-          destructive: true,
+          isDestructiveAction: true,
           onPressed: () => remove(ids),
         ),
       ],
@@ -294,20 +296,20 @@ extension _Tasks on _WorkspaceState {
       semanticLabel: w.actions,
       items: [
         CyberdeckMenuItem(
-          label: done ? w.reopen : w.complete,
-          icon: done ? LucideIcons.rotateCcw : LucideIcons.check,
+          label: Text(done ? w.reopen : w.complete),
+          icon: Icon(done ? LucideIcons.rotateCcw : LucideIcons.check),
           onPressed: () => act(ids, () => c.changeTasks(ids, done: !done)),
         ),
         CyberdeckMenuItem(
-          label: w.move,
-          icon: LucideIcons.folderInput,
+          label: Text(w.move),
+          icon: Icon(LucideIcons.folderInput),
           onPressed: () => move(ids),
         ),
         // Delete is the loss: its row is printed in the danger ink.
         CyberdeckMenuItem(
-          label: w.delete,
-          icon: LucideIcons.trash2,
-          isDestructive: true,
+          label: Text(w.delete),
+          icon: Icon(LucideIcons.trash2),
+          isDestructiveAction: true,
           onPressed: () => remove(ids),
         ),
       ],
@@ -331,8 +333,8 @@ extension _Tasks on _WorkspaceState {
     final removed = c.deleteTasks(ids);
     showCyberdeckToast(
       notices.forList(context),
-      w.deleted,
-      actionLabel: w.undo,
+      Text(w.deleted),
+      actionLabel: Text(w.undo),
       onAction: () => c.undoDelete(removed),
     );
   });
@@ -393,7 +395,7 @@ extension _Tasks on _WorkspaceState {
                           for (final s in TaskStatus.values)
                             CyberdeckSelectItem(
                               value: s,
-                              label: w.statusName(s),
+                              label: Text(w.statusName(s)),
                             ),
                         ],
                         onChanged: (v) => change(() => status = v),
@@ -405,11 +407,11 @@ extension _Tasks on _WorkspaceState {
                         labelText: w.project,
                         value: project,
                         items: [
-                          CyberdeckSelectItem(value: '', label: w.all),
+                          CyberdeckSelectItem(value: '', label: Text(w.all)),
                           for (final p in projects)
                             CyberdeckSelectItem(
                               value: p.id,
-                              label: w.text(p.name),
+                              label: Text(w.text(p.name)),
                             ),
                         ],
                         onChanged: (v) => change(() => project = v),
@@ -421,11 +423,11 @@ extension _Tasks on _WorkspaceState {
                         labelText: w.assignee,
                         value: assignee,
                         items: [
-                          CyberdeckSelectItem(value: '', label: w.all),
+                          CyberdeckSelectItem(value: '', label: Text(w.all)),
                           for (final p in team)
                             CyberdeckSelectItem(
                               value: p.id,
-                              label: w.text(p.name),
+                              label: Text(w.text(p.name)),
                             ),
                         ],
                         onChanged: (v) => change(() => assignee = v),
@@ -438,7 +440,10 @@ extension _Tasks on _WorkspaceState {
                         value: sort,
                         items: [
                           for (final s in TaskSort.values)
-                            CyberdeckSelectItem(value: s, label: w.sortName(s)),
+                            CyberdeckSelectItem(
+                              value: s,
+                              label: Text(w.sortName(s)),
+                            ),
                         ],
                         onChanged: (v) => change(() => sort = v),
                       ),
@@ -559,14 +564,14 @@ Future<T?> _raise<T>({
   if (MediaQuery.sizeOf(context).width < CyberdeckMetrics.tabletWidth) {
     return showCyberdeckBottomSheet<T>(
       context: context,
-      title: title,
+      title: Text(title),
       builder: builder,
     );
   }
   return showCyberdeckDialog<T>(
     context: context,
     builder: (ctx) => CyberdeckDialog(
-      title: title,
+      title: Text(title),
       content: builder(ctx),
       actions: [
         CyberdeckButton.text(

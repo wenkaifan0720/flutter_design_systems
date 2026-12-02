@@ -1,7 +1,7 @@
 {
   "widget": "BrutalButton",
   "parameters": {
-    "label": "Text on the button face.",
+    "child": "The widget shown on the control.",
     "onPressed": "Runs the action. Pass null to disable it.",
     "isDestructiveAction": "Uses the destructive treatment for an irreversible action.",
     "style": "Overrides the themed button face.",

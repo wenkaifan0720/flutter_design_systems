@@ -17,6 +17,7 @@ class StintLaunch {
     this.scale,
     this.compact = false,
     this.accent,
+    this.preset,
     this.scenario = '',
     this.semantics = false,
     this.settings,
@@ -33,7 +34,7 @@ class StintLaunch {
           ? Place.tasks
           : Place.values.asNameMap()[page] ?? Place.today,
       detail: page == 'detail',
-      appearance: switch (p['theme']) {
+      appearance: switch (p['brightness'] ?? p['theme']) {
         'day' || 'light' => Appearance.day,
         'night' || 'dark' => Appearance.night,
         _ => Appearance.system,
@@ -46,7 +47,8 @@ class StintLaunch {
           ? scale.clamp(1, 2).toDouble()
           : null,
       compact: p['density'] == 'compact',
-      accent: p['accent'],
+      accent: p['palette'] ?? p['accent'],
+      preset: p['preset'],
       scenario: p['state'] ?? '',
       semantics: p['a11y'] == '1',
     );
@@ -58,9 +60,11 @@ class StintLaunch {
   final double? scale;
   final String scenario;
 
-  /// The palette the look takes on, by [StintPalette.id]; null keeps the
-  /// look's own.
+  /// A site palette by [StintPalette.id]. Null keeps the selected style’s colours.
   final String? accent;
+
+  /// A shipped style ID. Null opens the look’s default style.
+  final String? preset;
 
   /// Settings a host shares with the running app: the documentation page's
   /// quick controls change them while it runs, and the app's own Settings
@@ -77,6 +81,7 @@ class StintLaunch {
     scale: scale,
     compact: compact,
     accent: accent,
+    preset: preset,
     scenario: scenario,
     semantics: semantics,
     settings: settings,
@@ -95,15 +100,18 @@ class StintSettings extends ChangeNotifier {
       language = launch.language,
       scale = launch.scale,
       compact = launch.compact,
-      accent = launch.accent;
+      accent = launch.accent,
+      preset = launch.preset;
   Appearance appearance;
   StintLanguage language;
   bool compact;
   double? scale;
 
-  /// The palette the look takes on, by [StintPalette.id]; null, or an id the
-  /// edition doesn't offer, keeps the look's own.
+  /// A site palette by [StintPalette.id], or null for the style’s own colours.
   String? accent;
+
+  /// The visual style selected in the running edition.
+  String? preset;
 
   /// The palettes the running edition offers, the look's own first. The
   /// edition hands them over as it opens ([StintController.new]); a host

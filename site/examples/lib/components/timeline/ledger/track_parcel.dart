@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:ledger_ui/ledger_ui.dart';
 
 class TrackParcel extends StatefulWidget {
@@ -26,7 +25,7 @@ class _TrackParcelState extends State<TrackParcel> {
           ),
           const SizedBox(height: 12),
           LedgerButton(
-            delivered ? 'Reset' : 'Record delivery',
+            Text(delivered ? 'Reset' : 'Record delivery'),
             onPressed: () => setState(() => delivered = !delivered),
           ),
         ],

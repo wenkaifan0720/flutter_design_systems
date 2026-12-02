@@ -1,8 +1,7 @@
 {
   "widget": "CyberdeckMedia",
   "parameters": {
-    "alt": "Accessible description and fallback caption.",
-    "slotId": "Optional ui_core media slot identifier.",
+    "semanticLabel": "Accessible description and fallback caption.",
     "image": "Optional explicit image widget.",
     "aspectRatio": "Frame aspect ratio.",
     "fit": "Image fit inside the cut frame.",

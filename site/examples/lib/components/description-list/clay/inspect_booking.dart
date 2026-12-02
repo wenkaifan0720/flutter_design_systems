@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:clay_ui/clay_ui.dart';
 
 class InspectBooking extends StatefulWidget {
@@ -19,13 +18,13 @@ class _InspectBookingState extends State<InspectBooking> {
         children: [
           ClayDescriptionList(
             entries: [
-              ClayDescription('Room', second ? 'Loft' : 'Hall'),
-              ClayDescription('Day', second ? 'Friday' : 'Monday'),
+              ClayDescription(Text('Room'), Text(second ? 'Loft' : 'Hall')),
+              ClayDescription(Text('Day'), Text(second ? 'Friday' : 'Monday')),
             ],
           ),
           const SizedBox(height: 12),
           ClayButton(
-            second ? 'First booking' : 'Second booking',
+            child: Text(second ? 'First booking' : 'Second booking'),
             onPressed: () => setState(() => second = !second),
           ),
         ],

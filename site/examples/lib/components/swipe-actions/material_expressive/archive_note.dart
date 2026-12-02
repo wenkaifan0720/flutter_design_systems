@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 
 class ArchiveNote extends StatefulWidget {
@@ -19,7 +18,7 @@ class _ArchiveNoteState extends State<ArchiveNote> {
     child: SingleChildScrollView(
       child: archived
           ? ExpressiveOutlinedButton(
-              'Restore note',
+              child: Text('Restore note'),
               onPressed: () => setState(() {
                 archived = false;
                 read = false;
@@ -32,8 +31,8 @@ class _ArchiveNoteState extends State<ArchiveNote> {
                 ExpressiveSwipeActions(
                   trailing: [
                     ExpressiveSwipeAction(
-                      label: 'Archive',
-                      icon: ExpressiveSymbols.archive,
+                      label: Text('Archive'),
+                      icon: Icon(ExpressiveSymbols.archive),
                       onPressed: archive,
                     ),
                   ],
@@ -44,7 +43,10 @@ class _ArchiveNoteState extends State<ArchiveNote> {
                   ),
                 ),
                 const SizedBox(height: 12),
-                ExpressiveOutlinedButton('Archive note', onPressed: archive),
+                ExpressiveOutlinedButton(
+                  onPressed: archive,
+                  child: Text('Archive note'),
+                ),
               ],
             ),
     ),

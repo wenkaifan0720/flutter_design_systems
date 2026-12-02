@@ -141,10 +141,10 @@ extension _Timesheet on _WorkspaceState {
             },
           ),
           FrostedButton(
-            w.addEntry,
-            icon: LucideIcons.plus,
+            icon: Icon(LucideIcons.plus),
             onPressed: addTime,
             expand: true,
+            child: Text(w.addEntry),
           ),
         ],
       ),
@@ -156,7 +156,7 @@ extension _Timesheet on _WorkspaceState {
         // FrostedEmptyState is a glass face of its own: one face, not one
         // set in a card.
         if (rows.isEmpty)
-          FrostedEmptyState(title: w.noEntries)
+          FrostedEmptyState(title: Text(w.noEntries))
         else
           for (final d in days.reversed)
             if (rows.any((e) => e.date == d))
@@ -211,7 +211,9 @@ extension _Timesheet on _WorkspaceState {
       title: w.addEntry,
       builder: (_) => [_Entry(c)],
     );
-    if (mounted && saved == true) FrostedToast.show(context, w.entrySaved);
+    if (mounted && saved == true) {
+      FrostedToast.show(context, Text(w.entrySaved));
+    }
   }
 
   Future<void> signOut() async {
@@ -232,13 +234,13 @@ extension _Timesheet on _WorkspaceState {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: 14,
         children: [
-          FrostedCardHeader(w.preferences),
+          FrostedCardHeader(Text(w.preferences)),
           FrostedSelect(
             labelText: w.appearance,
             value: s.appearance,
             options: [
               for (final a in Appearance.values)
-                FrostedSelectOption(a, w.appearanceName(a)),
+                FrostedSelectOption(a, Text(w.appearanceName(a))),
             ],
             onChanged: (a) => s.update(() => s.appearance = a),
           ),
@@ -246,9 +248,9 @@ extension _Timesheet on _WorkspaceState {
             labelText: w.textSize,
             value: s.scale ?? 0,
             options: [
-              FrostedSelectOption(0, w.system),
+              FrostedSelectOption(0, Text(w.system)),
               for (final n in [1.0, 1.5, 2.0])
-                FrostedSelectOption(n, w.percent(n)),
+                FrostedSelectOption(n, Text(w.percent(n))),
             ],
             onChanged: (n) => s.update(() => s.scale = n == 0 ? null : n),
           ),
@@ -257,7 +259,7 @@ extension _Timesheet on _WorkspaceState {
             value: s.language,
             options: [
               for (final l in StintLanguage.values)
-                FrostedSelectOption(l, l.nativeName),
+                FrostedSelectOption(l, Text(l.nativeName)),
             ],
             onChanged: (v) => s.update(() => s.language = v),
           ),
@@ -265,9 +267,12 @@ extension _Timesheet on _WorkspaceState {
             labelText: w.density,
             value: widget.density,
             options: [
-              FrostedSelectOption(FrostedDensity.standard, w.standard),
-              FrostedSelectOption(FrostedDensity.comfortable, w.comfortable),
-              FrostedSelectOption(FrostedDensity.compact, w.compact),
+              FrostedSelectOption(FrostedDensity.standard, Text(w.standard)),
+              FrostedSelectOption(
+                FrostedDensity.comfortable,
+                Text(w.comfortable),
+              ),
+              FrostedSelectOption(FrostedDensity.compact, Text(w.compact)),
             ],
             onChanged: widget.chooseDensity,
           ),
@@ -280,25 +285,25 @@ extension _Timesheet on _WorkspaceState {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: 16,
         children: [
-          FrostedCardHeader(w.account),
+          FrostedCardHeader(Text(w.account)),
           FrostedListTile(
             leading: FrostedAvatar(w.mayaInitials, name: c.personName('maya')),
-            title: c.personName('maya'),
-            meta: w.teamName,
+            title: Text(c.personName('maya')),
+            meta: Text(w.teamName),
           ),
           Align(
             alignment: AlignmentDirectional.centerStart,
             child: FrostedButton.glass(
-              w.signOut,
-              icon: LucideIcons.logOutDir,
+              icon: Icon(LucideIcons.logOutDir),
               onPressed: signOut,
+              child: Text(w.signOut),
             ),
           ),
         ],
       ),
     );
     final about = FrostedSettingsGroup(
-      title: w.about,
+      title: Text(w.about),
       children: [Text(w.aboutDetail, style: glass.textTheme.bodyMedium)],
     );
     return page(
@@ -361,8 +366,8 @@ class _EntryState extends State<_Entry> {
           FrostedSettingsGroup(
             children: [
               FrostedValueRow(
-                title: w.date,
-                value: w.shortDate(draft.date),
+                title: Text(w.date),
+                value: Text(w.shortDate(draft.date)),
                 onPressed: () async {
                   final day = await _datePicker(ctx, w.date, draft.date);
                   if (mounted && day != null) {
@@ -394,7 +399,7 @@ class _EntryState extends State<_Entry> {
             errorText: errors['project'],
             options: [
               for (final p in projects)
-                FrostedSelectOption(p.id, w.text(p.name)),
+                FrostedSelectOption(p.id, Text(w.text(p.name))),
             ],
             onChanged: (v) => draft.update(() => draft.project = v),
           ),
@@ -410,11 +415,11 @@ class _EntryState extends State<_Entry> {
             ),
           ),
           FrostedButton(
-            w.addEntry,
             expand: true,
             onPressed: () {
               if (widget.c.addEntry(draft)) Navigator.pop(ctx, true);
             },
+            child: Text(w.addEntry),
           ),
         ],
       );

@@ -29,7 +29,7 @@ class _WorkspaceState extends State<_Workspace> {
   }
 
   String shortcut(LogicalKeyboardKey key) {
-    final platform = Theme.of(context).platform;
+    final platform = defaultTargetPlatform;
     final apple =
         platform == TargetPlatform.macOS || platform == TargetPlatform.iOS;
     return rawShortcutLabel(
@@ -47,24 +47,24 @@ class _WorkspaceState extends State<_Workspace> {
       final choice = await showFrostedDialog<bool>(
         context,
         builder: (ctx) => FrostedDialog(
-          title: w.dirty,
-          message: w.leaveMessage,
+          title: Text(w.dirty),
+          message: Text(w.leaveMessage),
           actions: [
             FrostedButton(
-              w.save,
               onPressed: () => Navigator.pop(ctx, true),
               expand: true,
+              child: Text(w.save),
             ),
             // Discard throws the edits away: the danger-tinted glass.
             FrostedButton.destructive(
-              w.discard,
               onPressed: () => Navigator.pop(ctx, false),
               expand: true,
+              child: Text(w.discard),
             ),
             FrostedButton.glass(
-              w.cancel,
               onPressed: () => Navigator.pop(ctx),
               expand: true,
+              child: Text(w.cancel),
             ),
           ],
         ),
@@ -93,7 +93,7 @@ class _WorkspaceState extends State<_Workspace> {
   void save() {
     if (c.signedIn && c.draft?.dirty == true && c.saveTask()) {
       releaseSaveFocus();
-      FrostedToast.show(context, w.saved);
+      FrostedToast.show(context, Text(w.saved));
     }
   }
 
@@ -123,8 +123,8 @@ class _WorkspaceState extends State<_Workspace> {
   Widget data(Widget Function() ready) => switch (c.state) {
     DataState.ready => ready(),
     DataState.error => FrostedErrorState(
-      title: w.loadError,
-      message: w.retryHelp,
+      title: Text(w.loadError),
+      message: Text(w.retryHelp),
       onRetry: c.refresh,
     ),
     DataState.loading => Semantics(
@@ -143,8 +143,8 @@ class _WorkspaceState extends State<_Workspace> {
         return FrostedScaffold(
           topBar: FrostedAppBar.none,
           body: FrostedEmptyState(
-            title: w.signedOut,
-            actionLabel: w.returnToStudio,
+            title: Text(w.signedOut),
+            actionLabel: Text(w.returnToStudio),
             onAction: () => c.signIn(true),
           ),
         );
@@ -177,14 +177,17 @@ class _WorkspaceState extends State<_Workspace> {
               for (final p in Place.values)
                 RawNavigationDestination(
                   label: w.place(p),
-                  icon: _places[p.index],
+                  icon: Icon(_places[p.index]),
                 ),
             ],
             destinationBuilder: (ctx, d, state) {
               final selected = state.states.contains(WidgetState.selected);
               final ink = selected ? colors.textPrimary : colors.textSecondary,
                   focus = state.states.contains(WidgetState.focused);
-              final icon = Icon(d.icon, size: bar ? 19 : 21, color: ink);
+              final icon = IconTheme(
+                data: IconThemeData(size: bar ? 19 : 21, color: ink),
+                child: d.icon,
+              );
               final label = Text(
                 d.label,
                 textAlign: bar ? TextAlign.center : TextAlign.start,
@@ -357,13 +360,13 @@ class _WorkspaceState extends State<_Workspace> {
     lights: true,
     topBar: title == w.greeting
         ? FrostedAppBar.greeting(
-            title: title,
-            subtitle: caption,
+            title: Text(title),
+            subtitle: stintText(caption),
             actions: actions ?? [command],
           )
         : FrostedAppBar(
-            title: title,
-            caption: caption,
+            title: Text(title),
+            caption: stintText(caption),
             actions: actions ?? [command],
           ),
     body: Align(
@@ -383,7 +386,7 @@ class _WorkspaceState extends State<_Workspace> {
   Widget projectMark(String id) {
     final i = projectIndex(id);
     return FrostedIconMark(
-      _projectIcons[i],
+      Icon(_projectIcons[i]),
       hue: glass.hue(i),
       size: FrostedMarkSize.small,
     );
@@ -402,7 +405,7 @@ class _Tag extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (MediaQuery.textScalerOf(context).scale(1) <= 1) {
-      return FrostedTag(label);
+      return FrostedTag(Text(label));
     }
     final t = context.frostedTheme;
     return DecoratedBox(
@@ -436,8 +439,8 @@ class _RecordRow extends StatelessWidget {
   final VoidCallback? onPressed;
   @override
   Widget build(BuildContext context) => FrostedListTile(
-    title: title,
-    meta: meta,
+    title: Text(title),
+    meta: Text(meta),
     leading: leading,
     trailing: end == null
         ? null
@@ -464,7 +467,7 @@ class _IconAct extends StatelessWidget {
     return FrostedTooltip(
       message: label,
       child: FrostedIconButton(
-        icon,
+        Icon(icon),
         semanticLabel: label,
         onPressed: act,
         size: size,
@@ -495,9 +498,13 @@ class _Actions extends StatelessWidget {
       final acts = [
         for (final (i, a) in items.indexed)
           if (primaryLast && i == items.length - 1)
-            FrostedButton(a.$1, onPressed: a.$2, expand: true)
+            FrostedButton(onPressed: a.$2, expand: true, child: Text(a.$1))
           else
-            FrostedButton.glass(a.$1, onPressed: a.$2, expand: true),
+            FrostedButton.glass(
+              onPressed: a.$2,
+              expand: true,
+              child: Text(a.$1),
+            ),
       ];
       return stack
           ? Column(

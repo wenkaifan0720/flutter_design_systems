@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:studio_ui/studio_ui.dart';
 
 class UpdateBoard extends StatefulWidget {
@@ -34,13 +33,13 @@ class _UpdateBoardState extends State<UpdateBoard> {
             onRefresh: refresh,
             child: ListView(
               physics: const AlwaysScrollableScrollPhysics(),
-              children: [StudioListTile(title: 'Issue $issue')],
+              children: [StudioListTile(title: Text('Issue $issue'))],
             ),
           ),
         ),
         const SizedBox(height: 12),
         StudioButton(
-          loading ? 'Updating' : 'Refresh',
+          Text(loading ? 'Updating' : 'Refresh'),
           onPressed: loading ? null : refresh,
         ),
       ],

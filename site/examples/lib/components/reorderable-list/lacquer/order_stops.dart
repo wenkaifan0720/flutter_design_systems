@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:lacquer_ui/lacquer_ui.dart';
 
 class OrderStops extends StatefulWidget {
@@ -26,8 +25,8 @@ class _OrderStopsState extends State<OrderStops> {
         labelOf: (stop) => stop,
         onReorder: move,
         itemBuilder: (context, stop) => LacquerListTile(
-          title: stop,
-          subtitle: 'Make first',
+          title: Text(stop),
+          subtitle: Text('Make first'),
           onTap: () => move(stops.indexOf(stop), 0),
         ),
       ),

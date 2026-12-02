@@ -6,7 +6,7 @@ extension _TimeAndSettings on _WorkspaceState {
   Widget _group(String header, List<Widget Function(bool rule)> rows) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
-      SketchSectionHeader(header),
+      SketchSectionHeader(Text(header)),
       SketchListGroup(
         children: [
           for (final (i, row) in rows.indexed) row(i < rows.length - 1),
@@ -101,8 +101,8 @@ extension _TimeAndSettings on _WorkspaceState {
         if (entries.isEmpty)
           SketchStatusView(
             status: SketchStatus.empty,
-            icon: LucideIcons.clock,
-            title: w.noEntries,
+            icon: Icon(LucideIcons.clock),
+            title: Text(w.noEntries),
           ),
         for (final day in days.reversed)
           if (entries.where((e) => e.date == day).toList() case final list
@@ -122,7 +122,7 @@ extension _TimeAndSettings on _WorkspaceState {
       ],
     );
     return SketchScreen(
-      topBar: SketchAppBar(title: w.time, actions: [command]),
+      topBar: SketchAppBar(title: Text(w.time), actions: [command]),
       maxWidth: _measure,
       body: dataBody(
         () => LayoutBuilder(
@@ -190,7 +190,7 @@ extension _TimeAndSettings on _WorkspaceState {
     final yes = await showSketchDialog<bool>(
       context: context,
       builder: (ctx) => SketchDialog(
-        title: w.signOutMessage,
+        title: Text(w.signOutMessage),
         actions: [
           SketchButton.text(
             onPressed: () => Navigator.pop(ctx, false),
@@ -300,7 +300,7 @@ extension _TimeAndSettings on _WorkspaceState {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         spacing: SketchSpacing.tight,
-        children: [SketchKbd(mac ? 'Cmd' : 'Ctrl'), SketchKbd(key)],
+        children: [SketchKbd(Text(mac ? 'Cmd' : 'Ctrl')), SketchKbd(Text(key))],
       ),
     );
     final shortcuts = _group(w.commands, [
@@ -314,7 +314,7 @@ extension _TimeAndSettings on _WorkspaceState {
       ),
     ]);
     return SketchScreen(
-      topBar: SketchAppBar(title: w.settings, actions: [command]),
+      topBar: SketchAppBar(title: Text(w.settings), actions: [command]),
       maxWidth: _measure,
       body: LayoutBuilder(
         builder: (_, box) => box.maxWidth >= 760
@@ -432,7 +432,9 @@ class _EntrySheetState extends State<_EntrySheet> {
             value: d.date,
             firstDate: DateTime(2020),
             lastDate: DateTime(2040, 12, 31),
-            onChanged: (v) => d.update(() => d.date = calendarDay(v)),
+            onChanged: (v) {
+              if (v != null) d.update(() => d.date = calendarDay(v));
+            },
           ),
           SketchListGroup(
             children: [

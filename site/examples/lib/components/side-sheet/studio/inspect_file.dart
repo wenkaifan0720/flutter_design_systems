@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:studio_ui/studio_ui.dart';
 
 class InspectFile extends StatelessWidget {
@@ -6,7 +5,7 @@ class InspectFile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => StudioButton(
-    'File details',
+    Text('File details'),
     onPressed: () => showStudioSideSheet<void>(
       context: context,
       title: 'File details',

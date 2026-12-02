@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
 
 class SyncFolder extends StatefulWidget {
@@ -16,10 +15,12 @@ class _SyncFolderState extends State<SyncFolder> {
     spacing: 12,
     children: [
       if (running)
-        const RetroDesktopCircularProgressIndicator(semanticLabel: 'Syncing folder'),
+        const RetroDesktopCircularProgressIndicator(
+          semanticLabel: 'Syncing folder',
+        ),
       Text(running ? 'Syncing folder' : 'Folder ready'),
       RetroDesktopButton(
-        running ? 'Finish sync' : 'Start sync',
+        Text(running ? 'Finish sync' : 'Start sync'),
         onPressed: () => setState(() => running = !running),
       ),
     ],

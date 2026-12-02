@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:clay_ui/clay_ui.dart';
 
 class ChooseLayout extends StatefulWidget {
@@ -18,8 +17,8 @@ class _ChooseLayoutState extends State<ChooseLayout> {
       ClayToggleGroup<String>(
         semanticLabel: 'Layout',
         toggles: const [
-          ClayToggle(value: 'List', label: 'List'),
-          ClayToggle(value: 'Grid', label: 'Grid'),
+          ClayToggle(value: 'List', label: Text('List')),
+          ClayToggle(value: 'Grid', label: Text('Grid')),
         ],
         multiSelectionEnabled: false,
         emptySelectionAllowed: false,

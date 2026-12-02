@@ -1,3 +1,9 @@
 {
-  "gap": "Filters are checkboxes in the filter column (CivicCheckbox), and a status is a tag (CivicTag): chips mix the two"
+  "widget": "CivicChip",
+  "parameters": {
+    "label": "Says what the chip filters by.",
+    "selected": "Whether the filter is on.",
+    "onSelected": "Receives the filter turned on or off.",
+    "icon": "A glyph before the words."
+  }
 }

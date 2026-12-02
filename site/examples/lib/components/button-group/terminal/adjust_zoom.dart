@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:terminal_ui/terminal_ui.dart';
 
 class AdjustZoom extends StatefulWidget {
@@ -19,10 +18,13 @@ class _AdjustZoomState extends State<AdjustZoom> {
         semanticLabel: 'Zoom',
         children: [
           TermButton(
-            label: 'Out',
+            label: Text('Out'),
             onPressed: zoom > 10 ? () => setState(() => zoom -= 10) : null,
           ),
-          TermButton(label: 'In', onPressed: () => setState(() => zoom += 10)),
+          TermButton(
+            label: Text('In'),
+            onPressed: () => setState(() => zoom += 10),
+          ),
         ],
       ),
       const SizedBox(height: 12),

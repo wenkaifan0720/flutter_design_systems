@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:terminal_ui/terminal_ui.dart';
 
 class PinNote extends StatefulWidget {
@@ -14,7 +13,7 @@ class _PinNoteState extends State<PinNote> {
     constraints: const BoxConstraints(maxWidth: 440),
     child: SingleChildScrollView(
       child: TermPane(
-        title: 'Route note',
+        title: Text('Route note'),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -22,7 +21,7 @@ class _PinNoteState extends State<PinNote> {
             const Text('Meet at the west entrance.'),
             const SizedBox(height: 12),
             TermButton(
-              label: pinned ? 'Unpin' : 'Pin',
+              label: Text(pinned ? 'Unpin' : 'Pin'),
               onPressed: () => setState(() => pinned = !pinned),
             ),
           ],

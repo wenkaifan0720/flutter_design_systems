@@ -45,13 +45,13 @@ extension _TasksService on _ServiceState {
                     emptyDetailBuilder: (_) => Visibility(
                       visible: c.hasRowToOpen,
                       child: CivicPageBody(
-                        title: w.chooseTask,
+                        title: Text(w.chooseTask),
                         children: [
                           CivicInset(child: Text(w.chooseTaskHelp)),
                           if (c.state == DataState.ready &&
                               c.data.tasks.isNotEmpty) ...[
                             const SizedBox(height: 32),
-                            CivicSectionHeader(title: w.byProject),
+                            CivicSectionHeader(title: Text(w.byProject)),
                             CivicListGroup(
                               children: [
                                 for (final p in projects)
@@ -105,7 +105,7 @@ extension _TasksService on _ServiceState {
         results = c.visible,
         noMatches = f.active && c.data.tasks.isNotEmpty;
     return CivicPageBody(
-      title: w.tasks,
+      title: Text(w.tasks),
       children: [
         CivicSearchField(
           key: const ValueKey('search-tasks'),
@@ -141,11 +141,14 @@ extension _TasksService on _ServiceState {
             runSpacing: 8,
             children: [
               if (f.status != TaskStatus.all)
-                CivicTag(label: w.statusName(f.status), tone: CivicTone.info),
+                CivicTag(
+                  label: Text(w.statusName(f.status)),
+                  tone: CivicTone.info,
+                ),
               if (f.project.isNotEmpty)
-                CivicTag(label: c.projectName(f.project)),
+                CivicTag(label: Text(c.projectName(f.project))),
               if (f.assignee.isNotEmpty)
-                CivicTag(label: c.personName(f.assignee)),
+                CivicTag(label: Text(c.personName(f.assignee))),
             ],
           ),
         const SizedBox(height: 20),
@@ -165,7 +168,7 @@ extension _TasksService on _ServiceState {
         load(
           () => results.isEmpty
               ? CivicEmptyState(
-                  title: noMatches ? w.noMatches : w.noTasks,
+                  title: Text(noMatches ? w.noMatches : w.noTasks),
                   actions: [
                     if (noMatches)
                       CivicLink(onPressed: reset, child: Text(w.reset)),
@@ -177,7 +180,7 @@ extension _TasksService on _ServiceState {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     CivicListGroup(
-                      title: w.totalTasks(results.length),
+                      title: Text(w.totalTasks(results.length)),
                       children: [for (final task in results) taskRow(task)],
                     ),
                   ],
@@ -245,17 +248,17 @@ extension _TasksService on _ServiceState {
         CivicMenuItem(
           value: _Action.status,
           label: done ? w.reopen : w.complete,
-          icon: LucideIcons.circleCheck,
+          icon: Icon(LucideIcons.circleCheck),
         ),
         CivicMenuItem(
           value: _Action.move,
           label: w.move,
-          icon: LucideIcons.folderInput,
+          icon: Icon(LucideIcons.folderInput),
         ),
         CivicMenuItem(
           value: _Action.delete,
           label: w.delete,
-          icon: LucideIcons.trash2,
+          icon: Icon(LucideIcons.trash2),
           isDestructiveAction: true,
           startsGroup: true,
         ),
@@ -276,7 +279,7 @@ extension _TasksService on _ServiceState {
         final chosen = await showCivicDialog<String>(
           context: context,
           builder: (ctx) => CivicDialog(
-            title: w.move,
+            title: Text(w.move),
             actions: [
               CivicButton.secondary(
                 onPressed: () => Navigator.pop(ctx),
@@ -321,7 +324,7 @@ extension _TasksService on _ServiceState {
               maxWidth: 320 + 4 * CivicSpacing.s32,
             ),
             child: CivicDialog(
-              title: w.filters,
+              title: Text(w.filters),
               content: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,

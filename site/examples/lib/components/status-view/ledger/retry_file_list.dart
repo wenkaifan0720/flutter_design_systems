@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:ledger_ui/ledger_ui.dart';
 
 class RetryFileList extends StatefulWidget {
@@ -15,8 +14,8 @@ class _RetryFileListState extends State<RetryFileList> {
     constraints: const BoxConstraints(maxWidth: 380),
     child: failed
         ? LedgerErrorState(
-            title: 'Files unavailable',
-            message: 'The connection was interrupted.',
+            title: Text('Files unavailable'),
+            message: Text('The connection was interrupted.'),
             onRetryPressed: () => setState(() => failed = false),
           )
         : Column(
@@ -25,7 +24,7 @@ class _RetryFileListState extends State<RetryFileList> {
               const Text('Planning notes'),
               const SizedBox(height: 12),
               LedgerButton(
-                'Reset example',
+                Text('Reset example'),
                 onPressed: () => setState(() => failed = true),
               ),
             ],

@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:material_ui/material_ui.dart' show MaterialLocalizations;
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
 

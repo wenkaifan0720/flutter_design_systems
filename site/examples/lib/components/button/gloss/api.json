@@ -1,7 +1,7 @@
 {
   "widget": "GlossButton",
   "parameters": {
-    "label": "Text shown on the action.",
+    "child": "The widget shown on the control.",
     "onPressed": "Runs the action. Pass null to disable it.",
     "icon": "Adds a glyph beside the words.",
     "onLongPress": "Receives a sustained press.",

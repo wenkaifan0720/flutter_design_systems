@@ -3,7 +3,9 @@
       <div class="lead">{{lead}}</div>
       <div class="look-bar">
         {{lookPicker}}
-        <a class="look-details" id="look-details" href="{{root}}looks/{{firstLook}}/">About this look</a>
+        <label for="style-select">Style</label><select id="style-select"></select>
+        <label for="palette-select">Palette</label><select id="palette-select"></select>
+        <a class="look-details" id="look-details" data-follow-look href="{{root}}looks/{{firstLook}}/">About this look</a>
         <a class="stint-link" data-follow-look href="{{root}}stint/?look={{firstLook}}">Stint app</a>
         <a id="package-link" href="https://pub.dev/packages/{{firstLookPackage}}">{{firstLookName}} on pub.dev <span aria-hidden="true">↗</span></a>
       </div>

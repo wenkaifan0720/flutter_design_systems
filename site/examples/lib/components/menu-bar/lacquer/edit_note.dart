@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:lacquer_ui/lacquer_ui.dart';
 
 class EditNote extends StatefulWidget {
@@ -19,14 +18,14 @@ class _EditNoteState extends State<EditNote> {
         LacquerMenuBar(
           menus: [
             LacquerMenuBarMenu(
-              label: 'Edit',
+              label: Text('Edit'),
               items: [
                 LacquerMenuItem(
-                  label: 'Mark reviewed',
+                  label: Text('Mark reviewed'),
                   onPressed: () => setState(() => reviewed = true),
                 ),
                 LacquerMenuItem(
-                  label: 'Clear review',
+                  label: Text('Clear review'),
                   onPressed: () => setState(() => reviewed = false),
                 ),
               ],

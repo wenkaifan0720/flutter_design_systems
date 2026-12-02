@@ -49,15 +49,15 @@ extension _TaskDesk on _WorkspaceState {
                   emptyDetailBuilder: (_) => StudioScreen(
                     topBar: StudioAppBar(
                       automaticallyImplyLeading: false,
-                      title: w.taskDetail,
+                      title: Text(w.taskDetail),
                     ),
                     scroll: false,
                     body: _centred(
                       Visibility(
                         visible: c.hasRowToOpen,
                         child: StudioStatusView(
-                          title: w.chooseTask,
-                          message: w.chooseTaskHelp,
+                          title: Text(w.chooseTask),
+                          message: Text(w.chooseTaskHelp),
                           icon: const Icon(LucideIcons.clipboardList),
                         ),
                       ),
@@ -82,7 +82,7 @@ extension _TaskDesk on _WorkspaceState {
         matches = c.filters.active && c.data.tasks.isNotEmpty;
     return StudioScreen(
       topBar: StudioAppBar(
-        title: w.tasks,
+        title: Text(w.tasks),
         automaticallyImplyLeading: false,
         actions: [
           StudioIconButton(
@@ -138,9 +138,9 @@ extension _TaskDesk on _WorkspaceState {
             // one set in a display.
             if (rows.isEmpty)
               StudioStatusView(
-                title: matches ? w.noMatches : w.noTasks,
-                message: matches ? w.searchHelp : w.allClear,
-                actionLabel: matches ? w.reset : null,
+                title: Text(matches ? w.noMatches : w.noTasks),
+                message: Text(matches ? w.searchHelp : w.allClear),
+                actionLabel: stintText(matches ? w.reset : null),
                 onAction: matches ? resetFilters : null,
               )
             else
@@ -190,9 +190,10 @@ extension _TaskDesk on _WorkspaceState {
                                   children: [
                                     Expanded(
                                       child: StudioListTile(
-                                        title: w.text(t.title),
-                                        subtitle:
-                                            '${c.projectName(t.project)}${w.dot}${w.shortDate(t.due).replaceAll(' ', '\u00a0')}',
+                                        title: Text(w.text(t.title)),
+                                        subtitle: Text(
+                                          '${c.projectName(t.project)}${w.dot}${w.shortDate(t.due).replaceAll(' ', '\u00a0')}',
+                                        ),
                                         leading: c.selecting
                                             ? Icon(
                                                 c.selected.contains(t.id)
@@ -236,17 +237,17 @@ extension _TaskDesk on _WorkspaceState {
       alignEnd: true,
       items: [
         StudioMenuItem(
-          label: complete ? w.reopen : w.complete,
+          label: Text(complete ? w.reopen : w.complete),
           icon: const Icon(LucideIcons.check),
           onPressed: () => taskAction(Set.of(ids), _TaskAction.done, complete),
         ),
         StudioMenuItem(
-          label: w.move,
+          label: Text(w.move),
           icon: const Icon(LucideIcons.folder),
           onPressed: () => taskAction(Set.of(ids), _TaskAction.move, complete),
         ),
         StudioMenuItem(
-          label: w.delete,
+          label: Text(w.delete),
           icon: const Icon(LucideIcons.trash2),
           isDestructiveAction: true,
           onPressed: () =>
@@ -289,7 +290,7 @@ extension _TaskDesk on _WorkspaceState {
             for (final p in projects)
               StudioSheetAction(
                 value: p.id,
-                label: w.text(p.name),
+                label: Text(w.text(p.name)),
                 icon: const Icon(LucideIcons.folder),
               ),
           ],
@@ -403,9 +404,9 @@ class _Keys extends StatelessWidget {
       final keys = [
         for (final (i, a) in actions.indexed)
           if (litLast && i == actions.length - 1)
-            StudioButton.lit(a.label, onPressed: a.act)
+            StudioButton.lit(Text(a.label), onPressed: a.act)
           else
-            StudioButton(a.label, onPressed: a.act),
+            StudioButton(Text(a.label), onPressed: a.act),
       ];
       return stack
           ? Column(

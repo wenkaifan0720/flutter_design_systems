@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:web/web.dart' as web;
 import 'package:lacquer_ui/lacquer_ui.dart';
 
@@ -24,11 +23,10 @@ class _AttachFileState extends State<AttachFile> {
     constraints: const BoxConstraints(maxWidth: 400),
     child: SingleChildScrollView(
       child: LacquerFileDrop(
+        chooseLabel: const Text('Choose file'),
         labelText: 'Attachment',
         onChoose: chooseFile,
-        files: [
-          if (attachment case final file?) file.name,
-        ],
+        files: [if (attachment case final file?) file.name],
         onRemove: (_) => setState(() => attachment = null),
       ),
     ),

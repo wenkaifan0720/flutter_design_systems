@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:ledger_ui/ledger_ui.dart';
 
 class AdjustZoom extends StatefulWidget {
@@ -18,10 +17,10 @@ class _AdjustZoomState extends State<AdjustZoom> {
       LedgerButtonRow(
         children: [
           LedgerButton(
-            'Out',
+            Text('Out'),
             onPressed: zoom > 10 ? () => setState(() => zoom -= 10) : null,
           ),
-          LedgerButton('In', onPressed: () => setState(() => zoom += 10)),
+          LedgerButton(Text('In'), onPressed: () => setState(() => zoom += 10)),
         ],
       ),
       const SizedBox(height: 12),

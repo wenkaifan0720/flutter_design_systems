@@ -178,7 +178,9 @@ void main() {
           if (!ar && width >= 768) {
             Rect group(String title) => tester.getRect(
               find.byWidgetPredicate(
-                (v) => v is ApplianceListGroup && v.header == title,
+                (v) =>
+                    v is ApplianceListGroup &&
+                    (v.header as Text?)?.data == title,
               ),
             );
             final plan = group(words.todaysPlan),

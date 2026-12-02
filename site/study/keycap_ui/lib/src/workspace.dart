@@ -17,7 +17,7 @@ class _WorkspaceState extends State<_Workspace> {
   final taskNavigator = GlobalKey<NavigatorState>();
   bool deciding = false;
   String get modifier =>
-      Theme.of(context).platform == TargetPlatform.macOS ? '⌘' : 'Ctrl+';
+      defaultTargetPlatform == TargetPlatform.macOS ? '⌘' : 'Ctrl+';
 
   @override
   void dispose() {
@@ -33,7 +33,7 @@ class _WorkspaceState extends State<_Workspace> {
       final choice = await showKeycapDialog<bool>(
         context: context,
         builder: (ctx) => KeycapDialog(
-          title: w.dirty,
+          title: Text(w.dirty),
           content: Text(w.leaveMessage),
           actions: [
             KeycapButton.text(
@@ -82,7 +82,7 @@ class _WorkspaceState extends State<_Workspace> {
         c.draft?.dirty == true &&
         c.saveTask()) {
       releaseSaveFocus();
-      showKeycapToast(notices.forDetail(context), w.saved);
+      showKeycapToast(notices.forDetail(context), Text(w.saved));
     }
   }
 
@@ -91,7 +91,7 @@ class _WorkspaceState extends State<_Workspace> {
     showKeycapCommandPalette(
       context: context,
       hintText: w.findCommand,
-      emptyLabel: w.noMatches,
+      empty: Text(w.noMatches),
       commands: [
         for (final p in Place.values)
           RawCommand(label: w.place(p), onPressed: () => go(p)),
@@ -123,9 +123,9 @@ class _WorkspaceState extends State<_Workspace> {
     DataState.ready => ready(),
     DataState.error => KeycapStatusView(
       status: KeycapStatus.error,
-      icon: LucideIcons.cloudOff,
-      title: w.loadError,
-      message: w.retryHelp,
+      icon: Icon(LucideIcons.cloudOff),
+      title: Text(w.loadError),
+      message: Text(w.retryHelp),
       action: KeycapButton(
         icon: const Icon(LucideIcons.refreshCw),
         onPressed: c.refresh,
@@ -155,8 +155,8 @@ class _WorkspaceState extends State<_Workspace> {
         return KeycapScreen(
           body: KeycapStatusView(
             status: KeycapStatus.success,
-            icon: LucideIcons.doorOpen,
-            title: w.signedOut,
+            icon: Icon(LucideIcons.doorOpen),
+            title: Text(w.signedOut),
             action: KeycapButton.accent(
               onPressed: () => c.signIn(true),
               child: Text(w.returnToStudio),
@@ -167,7 +167,10 @@ class _WorkspaceState extends State<_Workspace> {
       return KeycapScaffold(
         destinations: [
           for (final p in Place.values)
-            KeycapDestination(icon: _places[p.index], label: w.place(p)),
+            KeycapDestination(
+              icon: Icon(_places[p.index]),
+              label: Text(w.place(p)),
+            ),
         ],
         selectedIndex: c.place.index,
         onDestinationSelected: (i) => go(Place.values[i]),
@@ -196,8 +199,8 @@ class _WorkspaceState extends State<_Workspace> {
               leading: ExcludeSemantics(
                 child: KeycapAvatar(name: c.personName('maya'), size: 36),
               ),
-              title: c.personName('maya'),
-              subtitle: w.teamName,
+              title: Text(c.personName('maya')),
+              subtitle: Text(w.teamName),
               showChevron: false,
               semanticLabel: '${w.account}, ${c.personName('maya')}',
               onTap: () => go(Place.settings),
