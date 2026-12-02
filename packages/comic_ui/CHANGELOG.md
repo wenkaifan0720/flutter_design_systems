@@ -1,3 +1,8 @@
+## 2.1.2
+
+- Nested columns retain fractional natural heights when a tier measures and
+  stretches its panels. Fractional list rows fit at large text sizes.
+
 ## 2.1.1
 
 - Error outlines keep their signal colour at the app’s stroke width. Disabled outlines fade the app’s colour against the surface. A state-specific side or edge can supply its own colour.

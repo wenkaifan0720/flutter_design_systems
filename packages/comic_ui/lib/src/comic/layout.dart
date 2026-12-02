@@ -459,7 +459,24 @@ class _RenderComicColumn extends RenderBox
       y += c.size.height;
       if (visible) previous = true;
     }
-    size = constraints.constrain(Size(w, height.roundToDouble()));
+    // A tier measures a column loosely before stretching it. Retain the
+    // fraction if rounding down would take room from a growing child with
+    // content. Empty spacers and ordinary page stacks keep their pixel grid.
+    var extent = height.roundToDouble();
+    if (!constraints.hasBoundedHeight &&
+        height > extent + precisionErrorTolerance &&
+        growers.any((child) => child.size.height > 0) &&
+        _inEqualRow) {
+      extent = height;
+    }
+    size = constraints.constrain(Size(w, extent));
+  }
+
+  bool get _inEqualRow {
+    for (var box = parent; box != null; box = box.parent) {
+      if (box is _RenderComicEqualRow) return true;
+    }
+    return false;
   }
 
   @override
