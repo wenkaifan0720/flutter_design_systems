@@ -1,3 +1,8 @@
+## 2.1.2
+
+- A disabled control fades a plain app outline toward the paper colour, at the supplied width. Explicit state colours still win.
+- Pagination and interactive page dots announce the current page as selected. Previous and next remain navigation actions.
+
 ## 2.1.1
 
 - Error and disabled outlines keep their state colour at the width of an app's plain side. A state-specific side or edge can supply its own colour.

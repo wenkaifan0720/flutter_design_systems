@@ -142,19 +142,21 @@ class _StripCell extends StatelessWidget {
     required this.semanticLabel,
     required this.child,
     required this.layers,
-    this.chosen = false,
+    this.chosen,
   });
 
   final VoidCallback? onPressed;
   final String semanticLabel;
   final Widget child;
-  final bool chosen;
+  // Only numbered pages belong to the selection; previous and next are actions.
+  final bool? chosen;
   final List<BrutalStyle?> layers;
 
   @override
   Widget build(BuildContext context) {
     final theme = BrutalTheme.of(context);
     final c = theme.colors;
+    final selected = chosen ?? false;
     final look = RawStyleOf(layers, const {});
     final side = look.squareOf(look.minimumSize?.height ?? theme.controlHeight);
     return brutalTapTarget(
@@ -163,18 +165,19 @@ class _StripCell extends StatelessWidget {
       child: RawButton(
         mouseCursor: brutalCursor(layers),
         onPressed: onPressed,
-        selected: chosen,
+        selected: selected,
+        semanticSelected: chosen,
         semanticLabel: semanticLabel,
         builder: (context, states, _) {
           final layered = RawStyleOf(layers, {
             ...states,
-            if (chosen) WidgetState.selected,
+            if (selected) WidgetState.selected,
           });
           final disabled = states.contains(WidgetState.disabled);
-          final lit = chosen || states.contains(WidgetState.pressed);
+          final lit = selected || states.contains(WidgetState.pressed);
           final ink =
               layered.foreground ??
-              (disabled && !chosen
+              (disabled && !selected
                   ? c.disabled
                   : lit
                   ? c.onColor(layered.fill ?? c.ink)
@@ -741,6 +744,7 @@ class BrutalPageDots extends StatelessWidget {
                   mouseCursor: brutalCursor(layers),
                   onPressed: () => onPageChanged!(i),
                   selected: i == page,
+                  semanticSelected: i == page,
                   semanticLabel: words.positionLabel(i + 1, pageCount),
                   builder: (context, states, _) => CustomPaint(
                     foregroundPainter: states.contains(WidgetState.focused)

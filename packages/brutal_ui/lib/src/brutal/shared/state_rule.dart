@@ -5,8 +5,8 @@ import '../theme.dart';
 
 /// Resolves the rule separately from the rest of the face.
 extension BrutalStateRule on RawStyleOf {
-  /// The app's rule ink. A plain side or edge keeps the look's error or
-  /// disabled colour. A colour that changes for that state wins.
+  /// Error rules keep the danger ink. Disabled rules fade the app ink
+  /// toward paper. A colour explicitly supplied for that state wins.
   Color? ruleColor(BrutalColors colors) {
     final line = side?.color;
     final rim = edge;
@@ -18,7 +18,10 @@ extension BrutalStateRule on RawStyleOf {
     );
     if (line != null && line != rest.side?.color) return line;
     if (rim != null && rim != rest.edge) return rim;
-    return disabled ? colors.disabled : colors.danger;
+    if (!disabled) return colors.danger;
+    // Brutal fades disabled ink 45% toward its paper, as on an inverted row.
+    final app = line ?? rim!;
+    return Color.lerp(app, colors.paper.withValues(alpha: app.a), .45);
   }
 
   /// Width of the supplied rule, including an explicitly absent side.

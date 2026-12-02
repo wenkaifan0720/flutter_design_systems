@@ -489,6 +489,48 @@ Future<Uint8List> _draw(
 void main() {
   const grey = Color(0xff808080);
   const blue = Color(0xff0066ef);
+  for (final base in [BrutalThemeData.light(), BrutalThemeData.dark()]) {
+    testWidgets(
+      'disabled rule is quieter than the enabled app rule on ${base.colors.brightness.name} paper',
+      (tester) async {
+        const style = RawStyle(
+          side: WidgetStatePropertyAll(BorderSide(color: grey, width: 2)),
+        );
+        final part = _parts.firstWhere((p) => p.name == 'Checkbox');
+        final live = await _draw(tester, base, style, part.build(false, false));
+        final off = await _draw(tester, base, style, part.build(true, false));
+        final explicit = await _draw(
+          tester,
+          base,
+          RawStyle(
+            side: WidgetStateProperty.resolveWith(
+              (states) => BorderSide(
+                width: 2,
+                color: states.contains(WidgetState.disabled) ? blue : grey,
+              ),
+            ),
+          ),
+          part.build(true, false),
+        );
+        Color at(Uint8List bytes, int i) =>
+            Color.fromARGB(bytes[i + 3], bytes[i], bytes[i + 1], bytes[i + 2]);
+        final counts = <Color, int>{};
+        for (var i = 0; i < off.length; i += 4) {
+          if (at(live, i) != grey || at(explicit, i) != blue) continue;
+          final ink = at(off, i);
+          counts[ink] = (counts[ink] ?? 0) + 1;
+        }
+        expect(counts, isNotEmpty);
+        final actual = counts.entries
+            .reduce((a, b) => a.value >= b.value ? a : b)
+            .key;
+        expect(
+          RawPalette.contrastRatio(actual, base.colors.paper),
+          lessThan(RawPalette.contrastRatio(grey, base.colors.paper)),
+        );
+      },
+    );
+  }
   for (final state in [WidgetState.error, WidgetState.disabled]) {
     testWidgets(
       'a plain edge keeps the signal and an answering edge wins over a plain side in ${state.name}',
@@ -500,7 +542,7 @@ void main() {
         );
         final ink = state == WidgetState.error
             ? base.colors.danger
-            : base.colors.disabled;
+            : Color.lerp(grey, base.colors.paper, .45)!;
         RawStyle edge(Color? answer, {bool side = false}) => RawStyle(
           side: side
               ? const WidgetStatePropertyAll(BorderSide(color: grey, width: 2))
@@ -525,7 +567,7 @@ void main() {
         for (final base in [BrutalThemeData.light(), BrutalThemeData.dark()]) {
           final stateInk = state == WidgetState.error
               ? base.colors.danger
-              : base.colors.disabled;
+              : Color.lerp(grey, base.colors.paper, .45)!;
           final child = p.build(
             state == WidgetState.disabled,
             state == WidgetState.error,
@@ -543,7 +585,8 @@ void main() {
           expect(
             listEquals(plain, native),
             isTrue,
-            reason: 'plain side keeps the state colour',
+            reason:
+                'plain side uses the danger colour or fades the supplied ink',
           );
           final explicit = await _draw(tester, base, side(2, blue), child);
           expect(
