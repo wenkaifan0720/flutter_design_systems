@@ -333,7 +333,7 @@ class _Tab extends StatelessWidget {
             focus: focus,
             focusColor: t.focus,
             barColor: t.focusBar,
-            side: boxed ? null : so.side,
+            side: boxed ? null : (civicSignalSide(t, so) ?? so.side),
             shape: outline,
             textDirection: Directionality.of(context),
           ),
@@ -406,6 +406,7 @@ class _Tab extends StatelessWidget {
     // A box: the chosen one filled in the action colour as it is chosen,
     // the others on the page in the action's edge.
     final side =
+        civicSignalSide(t, so) ??
         so.side ??
         BorderSide(
           color: Color.lerp(t.border, t.action, selection)!,

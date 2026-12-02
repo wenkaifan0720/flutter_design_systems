@@ -107,7 +107,7 @@ Widget civicSegmentWell(
   bool isError = false,
 }) {
   final t = context.civicTheme;
-  final so = RawStyleOf(styles, states);
+  final so = RawStyleOf(styles, {...states, if (isError) WidgetState.error});
   final disabled = states.contains(WidgetState.disabled);
   final error = isError || states.contains(WidgetState.error);
   // A text field's height and edge: Civic's, or an app's.
@@ -118,6 +118,7 @@ Widget civicSegmentWell(
       constraints: BoxConstraints(minHeight: height),
       child: CivicWell(
         fill: so.fill ?? (disabled ? t.disabledFill : t.background),
+        stateSide: civicSignalSide(t, so),
         edgeColor:
             so.edge ??
             (error

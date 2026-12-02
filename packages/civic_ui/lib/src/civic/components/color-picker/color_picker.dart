@@ -200,10 +200,15 @@ class _CivicColorPickerState extends State<CivicColorPicker> {
   @override
   Widget build(BuildContext context) {
     final t = context.civicTheme;
-    final so = RawStyleOf([widget.style, t.colorPickerStyle], const {});
+    final so = RawStyleOf(
+      [widget.style, t.colorPickerStyle],
+      {if (widget.errorText != null) WidgetState.error},
+    );
     // The area's and the tracks' edge: an app's side, else the ink's.
     final frame =
-        so.side ?? BorderSide(color: t.border, width: CivicMetrics.edge);
+        civicSignalSide(t, so) ??
+        so.side ??
+        BorderSide(color: t.border, width: CivicMetrics.edge);
     final body = ValueListenableBuilder<HSVColor>(
       valueListenable: _controller,
       builder: (context, hsv, _) {

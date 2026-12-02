@@ -125,6 +125,7 @@ class CivicSwitch extends StatelessWidget {
                   Color.lerp(t.textPrimary, t.onAction, on.clamp(0, 1))!,
                   states,
                 ),
+                stateSide: civicSignalSide(t, so),
                 edgeColor: disabled
                     ? t.rule
                     : Color.lerp(

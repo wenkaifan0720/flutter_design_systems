@@ -188,6 +188,7 @@ class _CivicRatingState extends State<CivicRating> {
           item: item,
           styles: [widget.style, t.ratingStyle],
           live: live || widget.readOnly,
+          error: widget.errorText != null,
           focused: shown && live && item.index == at,
         ),
       ),
@@ -235,18 +236,25 @@ class _Mark extends StatelessWidget {
     required this.item,
     required this.styles,
     required this.live,
+    required this.error,
     required this.focused,
   });
 
   final RawRatingItemDetails item;
   final List<RawStyle?> styles;
   final bool live;
+  final bool error;
   final bool focused;
 
   @override
   Widget build(BuildContext context) {
     final t = context.civicTheme;
-    final so = RawStyleOf(styles, item.states);
+    final so = RawStyleOf(styles, {
+      ...item.states,
+      if (error) WidgetState.error,
+      if (!live) WidgetState.disabled,
+    });
+    final side = civicSignalSide(t, so) ?? so.side;
     final disabled = !live;
     final on = disabled ? t.textDisabled : (so.fill ?? t.action);
     final onInk = disabled ? t.background : (so.foreground ?? t.onAction);
@@ -329,10 +337,10 @@ class _Mark extends StatelessWidget {
                   ),
                   // The focus plate and its bar over the mark, its number on
                   // the plate in the plate's ink.
-                  if (so.side != null || so.shadows != null)
+                  if (side != null || so.shadows != null)
                     DecoratedBox(
                       decoration: ShapeDecoration(
-                        shape: shape.copyWith(side: so.side ?? BorderSide.none),
+                        shape: shape.copyWith(side: side ?? BorderSide.none),
                         shadows: so.shadows,
                       ),
                     ),

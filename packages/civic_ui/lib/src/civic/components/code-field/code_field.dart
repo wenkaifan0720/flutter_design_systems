@@ -187,6 +187,7 @@ class _CivicCodeFieldState extends State<CivicCodeField> {
                   fill:
                       so.fill ??
                       (widget.enabled ? t.background : t.disabledFill),
+                  stateSide: civicSignalSide(t, so),
                   edgeColor:
                       so.edge ??
                       (hasError

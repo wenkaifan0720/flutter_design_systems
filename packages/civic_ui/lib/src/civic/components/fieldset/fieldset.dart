@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import '../../parts/style_slots.dart';
 import '../../parts/corners.dart';
 import '../../parts/field_frame.dart';
 import '../../parts/option.dart';
@@ -88,7 +89,10 @@ class CivicFieldset extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.civicTheme;
-    final so = RawStyleOf([style, t.fieldsetStyle], const {});
+    final so = RawStyleOf(
+      [style, t.fieldsetStyle],
+      {if (errorText != null || error != null) WidgetState.error},
+    );
     final fill = so.fill, edge = so.edge;
     final inset = so.padding(Directionality.of(context));
     final controls = direction == Axis.vertical
@@ -108,7 +112,7 @@ class CivicFieldset extends StatelessWidget {
             crossAxisAlignment: WrapCrossAlignment.end,
             children: children,
           );
-    final side = so.side;
+    final side = civicSignalSide(t, so) ?? so.side;
     final boxed = fill != null || edge != null || inset != null || side != null;
     final outline = civicShape(
       t,

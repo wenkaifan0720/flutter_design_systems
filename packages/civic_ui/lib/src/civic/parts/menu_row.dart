@@ -219,7 +219,7 @@ class CivicMenuPanel extends StatelessWidget {
             dark: t.isDark,
             shape: shape,
             shadows: so.shadows,
-            side: so.side,
+            side: civicSignalSide(t, so) ?? so.side,
           ),
           child: Padding(
             padding: room,

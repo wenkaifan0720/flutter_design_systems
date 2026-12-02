@@ -1,3 +1,8 @@
+## 2.1.1
+
+- Fields in error keep the danger outline at the width supplied by the app, including while focused. The separate left error bar stays visible.
+- Disabled controls fade a plain app outline. An explicitly state-specific outline keeps its own colour and width.
+
 ## 2.1.0
 
 - **2.1: every style slot, and presets with range.** Additive: untouched, every part draws exactly as in 2.0 (the

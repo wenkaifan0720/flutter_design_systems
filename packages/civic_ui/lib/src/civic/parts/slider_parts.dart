@@ -91,7 +91,7 @@ class CivicSliderThumb extends StatelessWidget {
                   focus: focus,
                   focusColor: t.focus,
                   barColor: t.focusBar,
-                  side: so.side,
+                  side: civicSignalSide(t, so) ?? so.side,
                   shape: shape,
                   textDirection: Directionality.of(context),
                 ),
@@ -158,10 +158,14 @@ class CivicTrackPainter extends CustomPainter {
     required this.edge,
     required this.fill,
     this.overhang = 0,
+    this.stateSide,
     this.ticks = 0,
     this.tick,
     this.height = CivicSliderMetrics.track,
   });
+
+  /// The resolved error or disabled outline, retained while the focus ring animates.
+  final BorderSide? stateSide;
 
   /// The track's height, its edge included.
   final double height;
@@ -214,13 +218,16 @@ class CivicTrackPainter extends CustomPainter {
       Rect.fromLTRB(math.min(start, end), top, math.max(start, end), top + h),
       Paint()..color = fill,
     );
-    canvas.drawRect(
-      rect.deflate(CivicMetrics.edge / 2),
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = CivicMetrics.edge
-        ..color = edge,
-    );
+    final width = stateSide?.width ?? CivicMetrics.edge;
+    if (stateSide?.style != BorderStyle.none) {
+      canvas.drawRect(
+        rect.deflate(width / 2),
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = width
+          ..color = stateSide?.color ?? edge,
+      );
+    }
     final tick = this.tick;
     if (tick != null && ticks >= 2 && ticks <= 20) {
       final paint = Paint()..color = tick;
@@ -241,6 +248,7 @@ class CivicTrackPainter extends CustomPainter {
       old.rtl != rtl ||
       old.well != well ||
       old.edge != edge ||
+      old.stateSide != stateSide ||
       old.fill != fill ||
       old.ticks != ticks ||
       old.tick != tick;

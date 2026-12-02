@@ -188,7 +188,7 @@ class CivicIconButton extends StatelessWidget {
                     focus: focus,
                     focusColor: t.focus,
                     barColor: t.focusBar,
-                    side: so.side,
+                    side: civicSignalSide(t, so) ?? so.side,
                     shape: shape,
                     textDirection: Directionality.of(context),
                   ),

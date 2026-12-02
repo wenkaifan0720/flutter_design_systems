@@ -419,6 +419,7 @@ class _CivicTextFieldState extends State<CivicTextField> {
                   so.foreground ?? (enabled ? t.textPrimary : t.textDisabled),
             );
         final fill = so.fill ?? (enabled ? t.background : t.disabledFill);
+        final stateSide = civicSignalSide(t, so);
         final edge =
             so.edge ??
             (!enabled
@@ -455,6 +456,7 @@ class _CivicTextFieldState extends State<CivicTextField> {
                   edgeColor: edge,
                   // An error doubles the edge, as a focus does: the focus then
                   // takes it to its own colour at the same width.
+                  stateSide: stateSide,
                   edge: hasError && enabled
                       ? ew +
                             CivicMetrics.focusEdgeGrowth *

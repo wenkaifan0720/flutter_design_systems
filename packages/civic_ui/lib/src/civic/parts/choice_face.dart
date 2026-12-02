@@ -190,7 +190,7 @@ class CivicChoiceFace extends StatelessWidget {
                   focus: focus,
                   focusColor: t.focus,
                   barColor: t.focusBar,
-                  side: so.side,
+                  side: civicSignalSide(t, so) ?? so.side,
                   shape: outline,
                   textDirection: Directionality.of(context),
                 ),

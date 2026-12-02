@@ -111,7 +111,14 @@ class CivicFileUpload extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.civicTheme;
     final text = context.civicText;
-    final so = RawStyleOf([style, t.fileUploadStyle], const {});
+    final wrong = errorText != null || error != null || isError;
+    final so = RawStyleOf(
+      [style, t.fileUploadStyle],
+      {
+        if (wrong) WidgetState.error,
+        if (onChoose == null) WidgetState.disabled,
+      },
+    );
     final name = fileName;
     final remove = onRemoved;
     final said = civicFieldWords(
@@ -128,11 +135,14 @@ class CivicFileUpload extends StatelessWidget {
       errorText: said.error,
       builder: (context, parts) {
         // The error's frame round the control: an app's side, else red.
-        final frame = BorderSide(
-          color: so.edge ?? so.side?.color ?? t.danger,
-          width: so.side?.width ?? CivicMetrics.edge * 2,
-        );
-        final control = errorText == null && error == null && !isError
+        final stateSide = civicSignalSide(t, so);
+        final frame =
+            stateSide ??
+            BorderSide(
+              color: so.edge ?? so.side?.color ?? t.danger,
+              width: so.side?.width ?? CivicMetrics.edge * 2,
+            );
+        final control = !wrong && stateSide == null
             ? parts.control
             : DecoratedBox(
                 decoration: civicGivesOutline(so)

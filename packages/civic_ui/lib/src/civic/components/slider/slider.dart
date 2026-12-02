@@ -8,6 +8,7 @@ import 'package:ui_core/ui_core.dart';
 import '../../parts/bidi.dart';
 import '../../parts/field_frame.dart';
 import '../../parts/slider_parts.dart';
+import '../../parts/style_slots.dart';
 import '../../theme.dart';
 
 // A range slider's caller holds its two values.
@@ -202,6 +203,13 @@ class _CivicSliderState extends State<CivicSlider> {
     // An app's thumb as given: the strip grows to hold a taller one, the
     // track keeps step with it.
     final own = RawStyleOf([widget.style, t.sliderStyle], const {});
+    final trackSide = civicSignalSide(
+      t,
+      own.at({
+        if (!live) WidgetState.disabled,
+        if (hasError) WidgetState.error,
+      }),
+    );
     final thumb = civicSliderThumbSize(own);
     final high = math.max(CivicSliderMetrics.strip, thumb.height);
     final strip = LayoutBuilder(
@@ -248,6 +256,7 @@ class _CivicSliderState extends State<CivicSlider> {
                   Positioned.fill(
                     child: CustomPaint(
                       painter: CivicTrackPainter(
+                        stateSide: trackSide,
                         from: 0,
                         to: f,
                         inset: inset,
@@ -288,7 +297,7 @@ class _CivicSliderState extends State<CivicSlider> {
                       minimumSize: Size.square(high),
                       builder: (context, states) => Center(
                         child: CivicSliderThumb(
-                          states: states,
+                          states: {...states, if (hasError) WidgetState.error},
                           styles: [widget.style, t.sliderStyle],
                         ),
                       ),
@@ -469,6 +478,13 @@ class CivicRangeSlider extends StatelessWidget {
     String say(double v) => valueLabel?.call(v) ?? _figure(context, v);
     final hasError = errorText != null;
     final own = RawStyleOf([style, t.sliderStyle], const {});
+    final trackSide = civicSignalSide(
+      t,
+      own.at({
+        if (!live) WidgetState.disabled,
+        if (hasError) WidgetState.error,
+      }),
+    );
     final thumb = civicSliderThumbSize(own);
     final high = math.max(CivicSliderMetrics.strip, thumb.height);
     final slider = RawRangeSlider(
@@ -488,6 +504,7 @@ class CivicRangeSlider extends StatelessWidget {
         height: high,
         child: CustomPaint(
           painter: CivicTrackPainter(
+            stateSide: trackSide,
             // The box spans the thumbs' centres; the well runs on under
             // the thumbs to the row's ends.
             from: track.start,
@@ -509,7 +526,10 @@ class CivicRangeSlider extends StatelessWidget {
         ),
       ),
       thumbBuilder: (context, index, states) => Center(
-        child: CivicSliderThumb(states: states, styles: [style, t.sliderStyle]),
+        child: CivicSliderThumb(
+          states: {...states, if (hasError) WidgetState.error},
+          styles: [style, t.sliderStyle],
+        ),
       ),
     );
     final start = say(values.start);

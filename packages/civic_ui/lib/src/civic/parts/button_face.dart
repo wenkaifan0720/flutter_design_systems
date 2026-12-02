@@ -9,6 +9,7 @@ import 'paint.dart';
 import 'spinner_arc.dart';
 import 'spring.dart';
 import 'glyph_slot.dart';
+import 'style_slots.dart';
 
 /// Which of Civic's buttons a [CivicButtonFace] paints.
 enum CivicButtonKind {
@@ -292,7 +293,7 @@ class CivicButtonFace extends StatelessWidget {
                 focus: focus,
                 focusColor: t.focus,
                 barColor: t.focusBar,
-                side: disabled ? null : so.side,
+                side: civicSignalSide(t, so) ?? (disabled ? null : so.side),
                 shape: civicShape(
                   t,
                   so,

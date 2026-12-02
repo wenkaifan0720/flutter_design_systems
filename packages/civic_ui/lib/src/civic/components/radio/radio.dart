@@ -132,6 +132,7 @@ class _CivicRadioGroupState<T> extends State<CivicRadioGroup<T>> {
         onChanged: onChanged ?? _none,
         child: RawRadioGroupTraversal<T>(
           child: _CivicRadioGroupEnabled(
+            error: widget.errorText != null,
             enabled: onChanged != null,
             // In an app the answers stand on a card, each a row; on the site
             // they stand on the page, a divider where the page put one.
@@ -282,6 +283,8 @@ class _CivicRadioState<T> extends State<CivicRadio<T>> {
                 // RawRadio's states, and pressed while a press is down on it.
                 states: {
                   ...radio.states,
+                  if (_CivicRadioGroupEnabled.hasError(context))
+                    WidgetState.error,
                   if (radio.downPosition != null) WidgetState.pressed,
                 },
                 mark: radio.value ?? false ? CivicMark.dot : CivicMark.none,
@@ -301,9 +304,21 @@ class _CivicRadioState<T> extends State<CivicRadio<T>> {
 
 // Whether the group round an answer takes a choice (its onChanged given).
 class _CivicRadioGroupEnabled extends InheritedWidget {
-  const _CivicRadioGroupEnabled({required this.enabled, required super.child});
+  const _CivicRadioGroupEnabled({
+    required this.error,
+    required this.enabled,
+    required super.child,
+  });
 
   final bool enabled;
+
+  final bool error;
+
+  static bool hasError(BuildContext context) =>
+      context
+          .dependOnInheritedWidgetOfExactType<_CivicRadioGroupEnabled>()
+          ?.error ??
+      false;
 
   static bool of(BuildContext context) =>
       context
@@ -313,7 +328,7 @@ class _CivicRadioGroupEnabled extends InheritedWidget {
 
   @override
   bool updateShouldNotify(_CivicRadioGroupEnabled old) =>
-      enabled != old.enabled;
+      enabled != old.enabled || error != old.error;
 }
 
 /// The word between a group's answers and the one that stands apart from

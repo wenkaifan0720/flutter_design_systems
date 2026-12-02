@@ -297,6 +297,7 @@ class _CivicSelectState<T> extends State<CivicSelect<T>> {
                             so.fill ??
                             (disabled ? t.disabledFill : t.background),
                         edgeColor: edge,
+                        stateSide: civicSignalSide(t, so),
                         edge: civicFieldEdgeOf(t, so),
                         focus: focus,
                         focusColor: t.focus,

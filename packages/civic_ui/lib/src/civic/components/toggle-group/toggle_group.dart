@@ -209,10 +209,16 @@ class _CivicChoiceGroup<T> extends StatelessWidget {
       // seams square; its faces take its corners, concentric, and an app's
       // side strokes round the band as well as each face.
       if (!joined) return row;
-      final so = RawStyleOf([style, t.toggleStyle], const {});
+      final so = RawStyleOf(
+        [style, t.toggleStyle],
+        {
+          if (change == null) WidgetState.disabled,
+          if (errorText != null) WidgetState.error,
+        },
+      );
       final band = civicShape(t, so, RawCorner.small);
       final clipped = ClipPath.shape(shape: band, child: row);
-      return switch (so.side) {
+      return switch (civicSignalSide(t, so) ?? so.side) {
         final side? => DecoratedBox(
           position: DecorationPosition.foreground,
           decoration: ShapeDecoration(shape: band.copyWith(side: side)),
@@ -226,7 +232,7 @@ class _CivicChoiceGroup<T> extends StatelessWidget {
       final segment = byValue[value];
       final icon = segment?.icon;
       final face = CivicChoiceFace(
-        states: states,
+        states: {...states, if (errorText != null) WidgetState.error},
         styles: [style, t.toggleStyle],
         corner: joined ? null : RawCorner.small,
         nested: joined,

@@ -256,6 +256,7 @@ class CivicWellPainter extends CustomPainter {
     required this.focusColor,
     required this.focusEdgeColor,
     this.edge = CivicMetrics.edge,
+    this.stateSide,
     this.circle = false,
     this.shape,
     this.textDirection,
@@ -263,6 +264,9 @@ class CivicWellPainter extends CustomPainter {
 
   /// The well's fill.
   final Color fill;
+
+  /// The resolved error or disabled outline, retained while the focus ring animates.
+  final BorderSide? stateSide;
 
   /// Its edge at rest.
   final Color edgeColor;
@@ -295,11 +299,12 @@ class CivicWellPainter extends CustomPainter {
     final f = focus.clamp(0.0, 1.0);
     final fillPaint = Paint()..color = fill;
     final grow = CivicMetrics.focusEdgeGrowth * f;
-    final width = edge + grow;
+    final width = stateSide?.width ?? (edge + grow);
+    final showEdge = stateSide?.style != BorderStyle.none;
     final edgePaint = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = width
-      ..color = Color.lerp(edgeColor, focusEdgeColor, f)!;
+      ..color = stateSide?.color ?? Color.lerp(edgeColor, focusEdgeColor, f)!;
     final ringWidth = CivicMetrics.focusRing * f;
     final ringPaint = Paint()
       ..style = PaintingStyle.stroke
@@ -309,7 +314,7 @@ class CivicWellPainter extends CustomPainter {
       final c = outer.center;
       final r = outer.shortestSide / 2;
       canvas.drawCircle(c, r, fillPaint);
-      canvas.drawCircle(c, r - width / 2, edgePaint);
+      if (showEdge) canvas.drawCircle(c, r - width / 2, edgePaint);
       if (ringWidth > 0) canvas.drawCircle(c, r + ringWidth / 2, ringPaint);
     } else if (shape case final outline?) {
       final bare = outline is OutlinedBorder
@@ -317,13 +322,13 @@ class CivicWellPainter extends CustomPainter {
           : outline;
       Path at(Rect r) => bare.getOuterPath(r, textDirection: textDirection);
       canvas.drawPath(at(outer), fillPaint);
-      canvas.drawPath(at(outer.deflate(width / 2)), edgePaint);
+      if (showEdge) canvas.drawPath(at(outer.deflate(width / 2)), edgePaint);
       if (ringWidth > 0) {
         canvas.drawPath(at(outer.inflate(ringWidth / 2)), ringPaint);
       }
     } else {
       canvas.drawRect(outer, fillPaint);
-      canvas.drawRect(outer.deflate(width / 2), edgePaint);
+      if (showEdge) canvas.drawRect(outer.deflate(width / 2), edgePaint);
       if (ringWidth > 0) {
         canvas.drawRect(outer.inflate(ringWidth / 2), ringPaint);
       }
@@ -335,6 +340,7 @@ class CivicWellPainter extends CustomPainter {
       old.fill != fill ||
       old.edgeColor != edgeColor ||
       old.edge != edge ||
+      old.stateSide != stateSide ||
       old.focus != focus ||
       old.focusColor != focusColor ||
       old.focusEdgeColor != focusEdgeColor ||

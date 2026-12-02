@@ -206,6 +206,7 @@ class CivicOptionFace extends StatelessWidget {
               size: boxSize,
               painter: CivicWellPainter(
                 fill: so.fill ?? (disabled ? t.disabledFill : t.background),
+                stateSide: civicSignalSide(t, so),
                 edgeColor:
                     so.edge ??
                     (disabled

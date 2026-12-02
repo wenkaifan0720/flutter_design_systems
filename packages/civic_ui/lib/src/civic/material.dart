@@ -135,6 +135,7 @@ class CivicWell extends StatelessWidget {
     super.key,
     this.fill,
     this.edgeColor,
+    this.stateSide,
     this.focused = false,
     this.circle = false,
     this.edge,
@@ -144,6 +145,9 @@ class CivicWell extends StatelessWidget {
 
   /// The well's fill; null is the page's.
   final Color? fill;
+
+  /// The resolved error or disabled outline, retained while the focus ring animates.
+  final BorderSide? stateSide;
 
   /// Its edge at rest; null is the ink.
   final Color? edgeColor;
@@ -176,6 +180,7 @@ class CivicWell extends StatelessWidget {
           fill: fill ?? t.background,
           edgeColor: edgeColor ?? civicFieldEdgeColor(t),
           edge: edge ?? civicFieldEdge(t),
+          stateSide: stateSide,
           focus: focus,
           focusColor: t.focus,
           focusEdgeColor: t.border,
@@ -194,6 +199,13 @@ class CivicWell extends StatelessWidget {
     properties
       ..add(ColorProperty('fill', fill, defaultValue: null))
       ..add(ColorProperty('edgeColor', edgeColor, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<BorderSide>(
+          'stateSide',
+          stateSide,
+          defaultValue: null,
+        ),
+      )
       ..add(FlagProperty('focused', value: focused, ifTrue: 'focused'))
       ..add(FlagProperty('circle', value: circle, ifTrue: 'round'))
       ..add(DoubleProperty('edge', edge, defaultValue: null))

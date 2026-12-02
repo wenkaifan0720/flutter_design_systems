@@ -13,6 +13,30 @@ import '../theme.dart';
 import 'corners.dart';
 import 'paint.dart';
 
+/// The app's edge when the control signals an error or a disabled state.
+/// Explicit state ink wins. A plain edge keeps its width and takes Civic's
+/// danger ink or the app colour faded toward the page like Civic's quiet rule.
+BorderSide? civicSignalSide(CivicThemeData t, RawStyleOf so) {
+  const signals = {WidgetState.error, WidgetState.disabled};
+  if (!so.states.any(signals.contains)) return null;
+  final side = so.side, edge = so.edge;
+  if (side == null && edge == null) return null;
+  final rest = so.at(so.states.difference(signals));
+  final rim = side ?? BorderSide(width: civicFieldEdge(t));
+  if (side != null && side.color != rest.side?.color) return side;
+  if (edge != null && edge != rest.edge) return rim.copyWith(color: edge);
+  if (so.states.contains(WidgetState.error)) {
+    return rim.copyWith(color: t.danger);
+  }
+  final app = side?.color ?? edge!;
+  final color = Color.lerp(
+    t.background,
+    app.withValues(alpha: 1),
+    t.isDark ? .24 : .30,
+  )!;
+  return rim.copyWith(color: color.withValues(alpha: app.a));
+}
+
 /// Whether [so] asks for a size: a `fixedSize`, a `minimumSize` or a
 /// `maximumSize`.
 bool civicAsksSize(RawStyleOf so) =>
@@ -72,7 +96,7 @@ Widget civicOutlined(
   OutlinedBorder? own,
   Color? fill,
 }) {
-  final side = so.side;
+  final side = civicSignalSide(context.civicTheme, so) ?? so.side;
   final shadows = so.shadows;
   final outline = civicGivesOutline(so);
   if (!outline && side == null && (shadows == null || shadows.isEmpty)) {
