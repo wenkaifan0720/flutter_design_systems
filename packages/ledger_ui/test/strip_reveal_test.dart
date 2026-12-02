@@ -19,7 +19,7 @@ void main() {
         home: LedgerTheme(
           data: LedgerThemeData.light(),
           child: LedgerScreen(
-            topBar: const LedgerTopBar(title: 'New book'),
+            topBar: const LedgerTopBar(title: Text('New book')),
             body: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [

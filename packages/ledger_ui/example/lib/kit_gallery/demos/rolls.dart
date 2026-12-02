@@ -35,7 +35,10 @@ class _LiveState extends State<_Live> {
     // The button leads: the counter's figure stands centred in its places,
     // in from the column's edge.
     children: [
-      LedgerButton('Add a day', onPressed: () => setState(() => _streak += 1)),
+      LedgerButton(
+        Text('Add a day'),
+        onPressed: () => setState(() => _streak += 1),
+      ),
       LedgerCounter(_streak),
     ],
   );

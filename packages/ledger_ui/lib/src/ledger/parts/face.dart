@@ -56,7 +56,7 @@ class LedgerFaceStyle {
 /// [LedgerFaceStyle] for its states and hands it here; when the states
 /// change, the face goes from the style it shows to the new one whole (the
 /// fill, the rim, the drop and the ink together), as ink fades in on paper,
-/// in [duration] on [LedgerMotion.out]. A change that comes mid-way turns
+/// in [duration] (null: the theme's [LedgerMotion.fast]) on its curve. A change that comes mid-way turns
 /// from where the face is, never jumping back; with the platform's reduced
 /// motion on, it switches at once. [builder] draws the
 /// face in the style of the moment. Plumbing of the controls; pages never
@@ -66,7 +66,7 @@ class LedgerFace extends StatelessWidget {
   const LedgerFace({
     required this.style,
     required this.builder,
-    this.duration = LedgerMotion.fast,
+    this.duration,
     this.child,
     super.key,
   });
@@ -82,8 +82,8 @@ class LedgerFace extends StatelessWidget {
   )
   builder;
 
-  /// How long a change takes.
-  final Duration duration;
+  /// How long a change takes; null: the theme's [LedgerMotion.fast].
+  final Duration? duration;
 
   /// What stands inside the face and never changes with its style.
   final Widget? child;
@@ -97,12 +97,18 @@ class LedgerFace extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) => _AnimatedFace(
-    style: style,
-    builder: builder,
-    duration: LedgerMotion.of(context, duration),
-    child: child,
-  );
+  Widget build(BuildContext context) {
+    final motion = LedgerMotion.of(context);
+    return _AnimatedFace(
+      style: style,
+      builder: builder,
+      duration: LedgerMotion.isReduced(context)
+          ? Duration.zero
+          : duration ?? motion.fastDuration,
+      curve: motion.fastCurve,
+      child: child,
+    );
+  }
 }
 
 class _AnimatedFace extends ImplicitlyAnimatedWidget {
@@ -110,8 +116,9 @@ class _AnimatedFace extends ImplicitlyAnimatedWidget {
     required this.style,
     required this.builder,
     required super.duration,
+    required super.curve,
     this.child,
-  }) : super(curve: LedgerMotion.out);
+  });
 
   final LedgerFaceStyle style;
   final Widget Function(BuildContext, LedgerFaceStyle, Widget?) builder;
@@ -274,7 +281,7 @@ class LedgerEase extends StatelessWidget {
   const LedgerEase({
     required this.value,
     required this.builder,
-    this.duration = LedgerMotion.fast,
+    this.duration,
     this.child,
     super.key,
   });
@@ -285,8 +292,8 @@ class LedgerEase extends StatelessWidget {
   /// Draws [child] at the moment's value.
   final ValueWidgetBuilder<double> builder;
 
-  /// How long a change takes.
-  final Duration duration;
+  /// How long a change takes; null: the theme's [LedgerMotion.fast].
+  final Duration? duration;
 
   /// What stands inside and never changes with the value.
   final Widget? child;
@@ -303,11 +310,16 @@ class LedgerEase extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) => TweenAnimationBuilder<double>(
-    tween: Tween<double>(end: value),
-    duration: LedgerMotion.of(context, duration),
-    curve: LedgerMotion.out,
-    builder: builder,
-    child: child,
-  );
+  Widget build(BuildContext context) {
+    final motion = LedgerMotion.of(context);
+    return TweenAnimationBuilder<double>(
+      tween: Tween<double>(end: value),
+      duration: LedgerMotion.isReduced(context)
+          ? Duration.zero
+          : duration ?? motion.fastDuration,
+      curve: motion.fastCurve,
+      builder: builder,
+      child: child,
+    );
+  }
 }

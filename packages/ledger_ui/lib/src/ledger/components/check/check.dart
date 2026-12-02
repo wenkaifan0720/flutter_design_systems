@@ -7,6 +7,8 @@ import 'package:ui_core/ui_core.dart';
 import '../../chrome_metrics.dart';
 import '../../theme.dart';
 import '../pressable/pressable.dart';
+import '../../style.dart';
+import '../../parts/styled.dart';
 
 /// The mark that fills when a thing is done: a ring of the rule that the
 /// green fills and a tick, pressed a few degrees off square like the seal,
@@ -31,6 +33,7 @@ class LedgerCheck extends StatelessWidget {
     this.focusNode,
     this.autofocus = false,
     this.tapAlignment = AlignmentDirectional.centerStart,
+    this.style,
     super.key,
   }) : assert(size > 0);
 
@@ -58,6 +61,12 @@ class LedgerCheck extends StatelessWidget {
   /// What is being ticked off, spoken.
   final String? semanticLabel;
 
+  /// Its look, over `components.checkbox`.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `minimumSize`,
+  /// `maximumSize`, `fixedSize` and `tapTargetSize`.
+  final LedgerStyle? style;
+
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
@@ -77,23 +86,35 @@ class LedgerCheck extends StatelessWidget {
       ..add(FlagProperty('autofocus', value: autofocus, ifTrue: 'autofocus'))
       ..add(DoubleProperty('size', size))
       ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null));
+    properties.add(
+      DiagnosticsProperty<LedgerStyle>('style', style, defaultValue: null),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     final t = context.ledgerTheme;
+    final rest = LedgerStyleOf(
+      [style, t.components.checkbox],
+      {if (onChanged == null) WidgetState.disabled},
+    );
+    final on = LedgerStyleOf(
+      [style, t.components.checkbox],
+      {WidgetState.selected, if (onChanged == null) WidgetState.disabled},
+    );
+    final box = rest.sized(BoxConstraints.tight(Size.square(size)));
     final face = TweenAnimationBuilder<double>(
       tween: Tween<double>(end: value ? 1 : 0),
-      duration: LedgerMotion.of(context, LedgerMotion.base),
-      curve: LedgerMotion.out,
-      builder: (context, done, _) => SizedBox.square(
-        dimension: size,
+      duration: LedgerMotion.of(context).baseDuration,
+      curve: LedgerMotion.of(context).baseCurve,
+      builder: (context, done, _) => ConstrainedBox(
+        constraints: box,
         child: CustomPaint(
           painter: _CheckPainter(
             done: done,
-            ring: t.borderStrong,
-            fill: t.accent,
-            tick: t.onAccent,
+            ring: rest.side?.color ?? rest.edge ?? t.borderStrong,
+            fill: on.fill ?? t.accent,
+            tick: on.foreground ?? t.onAccent,
             turn: LedgerChromeMetrics.sealTurn * math.pi / 180,
           ),
         ),
@@ -111,13 +132,14 @@ class LedgerCheck extends StatelessWidget {
     // checkbox (no button) whose press ticks it.
     return RawTapTargetPadding(
       alignment: tapAlignment,
+      minSize: rest.tapTargetSize,
       child: LedgerPressable(
         focusNode: focusNode,
         autofocus: autofocus,
         onTap: () => onChanged!(!value),
         semanticLabel: semanticLabel,
         checked: value,
-        borderRadius: BorderRadius.circular(size / 2),
+        borderRadius: BorderRadius.circular(box.minWidth / 2),
         child: face,
       ),
     );

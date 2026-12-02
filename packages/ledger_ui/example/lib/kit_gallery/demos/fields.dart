@@ -78,7 +78,7 @@ class _SpanState extends State<_Span> {
 
   @override
   Widget build(BuildContext context) => LedgerRangeSlider(
-    label: 'Amount',
+    label: Text('Amount'),
     values: _span,
     max: 500,
     divisions: 10,
@@ -137,7 +137,7 @@ class _ReceiptsState extends State<_Receipts> {
   @override
   Widget build(BuildContext context) => LedgerFileUpload(
     labelText: 'Receipts',
-    note: 'Up to 10 MB each',
+    note: Text('Up to 10 MB each'),
     files: _files,
     onPick: () {},
     onRemove: (f) => setState(
@@ -189,20 +189,20 @@ Widget kitFieldsDemo(Brightness brightness) => kitScreen(
       children: [
         const LedgerInputGroup(
           labelText: 'Shop address',
-          before: 'https://',
-          after: '.ledger.app',
+          before: Text('https://'),
+          after: Text('.ledger.app'),
           hintText: 'your-shop',
           helperText: 'Where your receipts link to',
         ),
         const LedgerInputGroup(
           labelText: 'Weight of the parcel',
-          after: 'kg',
+          after: Text('kg'),
           hintText: '0.0',
           keyboardType: TextInputType.numberWithOptions(decimal: true),
         ),
         LedgerInputGroup(
           labelText: 'Account number',
-          before: 'IBAN',
+          before: Text('IBAN'),
           hintText: 'GB00 0000 0000',
           action: LedgerIconButton(
             const Icon(LucideIcons.copy),
@@ -214,7 +214,7 @@ Widget kitFieldsDemo(Brightness brightness) => kitScreen(
         ),
         const LedgerInputGroup(
           labelText: 'Held',
-          before: 'https://',
+          before: Text('https://'),
           hintText: 'your-shop',
           enabled: false,
         ),
@@ -265,7 +265,7 @@ Widget kitFieldsDemo(Brightness brightness) => kitScreen(
       children: [
         const _Span(),
         LedgerRangeSlider(
-          label: 'Days back',
+          label: Text('Days back'),
           values: const LedgerRangeValues(7, 30),
           min: 1,
           max: 90,
@@ -273,7 +273,7 @@ Widget kitFieldsDemo(Brightness brightness) => kitScreen(
           onChanged: (_) {},
         ),
         const LedgerRangeSlider(
-          label: 'Held',
+          label: Text('Held'),
           values: LedgerRangeValues(.2, .6),
           onChanged: null,
         ),

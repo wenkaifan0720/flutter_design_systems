@@ -28,8 +28,8 @@ BorderRadius ledgerStep(LedgerThemeData t, RawCorner step) {
 
 /// The corners of a part whose own corners take [step], as a box's radius:
 /// its style's `shape` when it gives one (that outline's corners, drawn as
-/// given), else its style's `corners` over [step] on every corner, held to
-/// [LedgerThemeData.shapeLimits], on [t]'s scale. Start and end follow the
+/// given), else its style's `borderRadius`, else its style's `corners`
+/// over [step] on every corner, on [t]'s scale, as given. Start and end follow the
 /// text direction. An app's corners reach the start corners only with
 /// [start], the end ones only with [end] and the bottom ones only with
 /// [bottom]: a face joined to another at one side (a split button's halves,
@@ -66,19 +66,18 @@ BorderRadiusGeometry ledgerRadiusOf(
 }) {
   final shape = so.shape;
   if (shape != null) return ledgerCorners(shape) ?? BorderRadius.zero;
+  final radius = so.borderRadius;
+  if (radius != null) return radius;
   final given = so.corners;
-  final held = LedgerThemeData.shapeLimits.clampCorners(
-    given == null || (start && end && bottom)
-        ? given
-        : RawCorners(
-            topStart: start ? given.topStart : null,
-            bottomStart: start && bottom ? given.bottomStart : null,
-            topEnd: end ? given.topEnd : null,
-            bottomEnd: end && bottom ? given.bottomEnd : null,
-          ),
-    base: base,
-    look: 'Ledger',
-  );
+  final mine = given == null || (start && end && bottom)
+      ? given
+      : RawCorners(
+          topStart: start ? given.topStart : null,
+          bottomStart: start && bottom ? given.bottomStart : null,
+          topEnd: end ? given.topEnd : null,
+          bottomEnd: end && bottom ? given.bottomEnd : null,
+        );
+  final held = mine?.over(base) ?? base;
   final steps = [
     held.topStart ?? RawCorner.none,
     held.topEnd ?? RawCorner.none,
@@ -101,6 +100,26 @@ BorderRadiusGeometry ledgerRadiusOf(
   );
 }
 
+/// [own] unless [so] gives corners of its own (a `shape`, a
+/// `borderRadius` or `corners`), then [ledgerRadius] over [step]: a part
+/// whose default corners are its own (a disc's half height) rather than a
+/// step of the scale.
+///
+/// ```dart
+/// ledgerOwnRadius(t, LedgerStyleOf([style], const {}), RawCorner.full, BorderRadius.circular(9))
+/// ```
+BorderRadiusGeometry ledgerOwnRadius(
+  LedgerThemeData t,
+  RawStyleOf so,
+  RawCorner step,
+  BorderRadiusGeometry own,
+) => ledgerGivesCorners(so) ? ledgerRadius(t, so, step) : own;
+
+/// Whether [so] gives corners of its own: a `shape`, a `borderRadius` or
+/// `corners`.
+bool ledgerGivesCorners(RawStyleOf so) =>
+    so.shape != null || so.borderRadius != null || so.corners != null;
+
 /// [radius] in [direction] less [by] on every corner, never below 0: the
 /// face [by] inside another, its corners concentric with the outer's (a
 /// field's inner well, a split button's halves inside its rule).
@@ -122,6 +141,24 @@ BorderRadius ledgerInset(
     bottomLeft: less(r.bottomLeft),
     bottomRight: less(r.bottomRight),
   );
+}
+
+/// The corners of a fill standing [inset] inside a face whose corners are
+/// [outer]: concentric with it, the outer's less the inset on every
+/// corner, never below 0. Only a shape on the nested part's own style
+/// ([own], the style given to that part itself) draws instead.
+///
+/// ```dart
+/// ledgerNested(BorderRadius.circular(12), 2, TextDirection.ltr)
+/// ```
+BorderRadiusGeometry ledgerNested(
+  BorderRadiusGeometry outer,
+  double inset,
+  TextDirection direction, {
+  OutlinedBorder? own,
+}) {
+  if (own != null) return ledgerCorners(own) ?? BorderRadius.zero;
+  return ledgerInset(outer, inset, direction);
 }
 
 // A step's radius, square for none (full is the callers').

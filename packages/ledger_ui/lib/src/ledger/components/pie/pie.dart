@@ -10,6 +10,9 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../../theme.dart';
+import '../../parts/content.dart';
+import '../../style.dart';
+import '../../parts/styled.dart';
 
 /// One share of a [LedgerPieChart]: its [label] and its [value].
 @immutable
@@ -34,7 +37,7 @@ class LedgerShare {
 /// in the reader's digits; the word under the whole is [totalLabel].
 ///
 /// ```dart
-/// LedgerPieChart(label: 'October by category', format: (v) => LedgerFormat.money(context, v), shares: const [LedgerShare('Rent', 1150), LedgerShare('Groceries', 486)])
+/// LedgerPieChart(label: Text('October by category'), format: (v) => LedgerFormat.money(context, v), shares: const [LedgerShare('Rent', 1150), LedgerShare('Groceries', 486)])
 /// ```
 class LedgerPieChart extends StatelessWidget {
   /// A ring of [shares].
@@ -43,11 +46,12 @@ class LedgerPieChart extends StatelessWidget {
     required this.shares,
     this.format,
     this.totalLabel,
+    this.style,
     super.key,
   });
 
   /// What the whole is.
-  final String label;
+  final Widget label;
 
   /// The shares, largest first.
   final List<LedgerShare> shares;
@@ -59,28 +63,54 @@ class LedgerPieChart extends StatelessWidget {
   /// The word under the whole, in the small capitals; null: Total in
   /// English, and in another language none (the whole stands alone; pass
   /// the app's word, 'الإجمالي', 'Gesamt').
-  final String? totalLabel;
+  final Widget? totalLabel;
 
   String _print(BuildContext context, double v) =>
       format?.call(v) ?? RawWidgetsLocalizations.of(context).formatDecimal(v);
+
+  /// Its look, over `components.chart`.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
+  final LedgerStyle? style;
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties.add(ObjectFlagProperty<Object?>.has('format', format));
     properties
-      ..add(StringProperty('label', label))
+      ..add(ledgerSlotProperty('label', label))
       ..add(IterableProperty<LedgerShare>('shares', shares))
-      ..add(StringProperty('totalLabel', totalLabel, defaultValue: null));
+      ..add(ledgerSlotProperty('totalLabel', totalLabel, defaultValue: null));
+    properties.add(
+      DiagnosticsProperty<LedgerStyle>('style', style, defaultValue: null),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
+    final t = context.ledgerTheme;
+    final so = LedgerStyleOf([style, t.components.chart], const {});
+    final inked = so.inked(t);
+    return so.framed(
+      t,
+      Directionality.of(context),
+      identical(inked, t)
+          ? Builder(builder: _chart)
+          : LedgerTheme(
+              data: inked,
+              child: Builder(builder: _chart),
+            ),
+    );
+  }
+
+  Widget _chart(BuildContext context) {
     assert(shares.isNotEmpty && shares.length <= 5);
     final t = context.ledgerTheme;
     final english =
         (Localizations.maybeLocaleOf(context)?.languageCode ?? 'en') == 'en';
-    final word = totalLabel ?? (english ? 'Total' : null);
+    final word = totalLabel ?? (english ? const Text('Total') : null);
     final inks = [
       t.textPrimary,
       t.moneyIn,
@@ -116,8 +146,9 @@ class LedgerPieChart extends StatelessWidget {
                     style: t.figureSmall.colored(t.textPrimary),
                   ),
                   if (word != null)
-                    Text(
-                      word.toUpperCase(),
+                    ledgerText(
+                      word,
+                      upper: true,
                       style: t.meta.colored(t.textTertiary),
                     ),
                 ],
@@ -191,7 +222,7 @@ class LedgerPieChart extends StatelessWidget {
     return Semantics(
       container: true,
       label: [
-        '$label, ${_print(context, total)}',
+        '${ledgerWordsOf(label) ?? ''}, ${_print(context, total)}',
         for (final s in shares)
           '${s.label} ${_print(context, s.value)}, ${part(s.value)}',
       ].join('; '),
@@ -308,6 +339,7 @@ class LedgerSparkline extends StatelessWidget {
     this.width = 96,
     this.height = 28,
     this.format,
+    this.style,
     super.key,
   }) : assert(width > 0),
        assert(height > 0);
@@ -330,6 +362,13 @@ class LedgerSparkline extends StatelessWidget {
   /// How a value prints to a screen reader; null: as a number.
   final String Function(double value)? format;
 
+  /// Its look, over `components.chart`.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
+  final LedgerStyle? style;
+
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
@@ -340,10 +379,29 @@ class LedgerSparkline extends StatelessWidget {
       ..add(FlagProperty('baseline', value: baseline, ifTrue: 'baseline'))
       ..add(DoubleProperty('width', width))
       ..add(DoubleProperty('height', height));
+    properties.add(
+      DiagnosticsProperty<LedgerStyle>('style', style, defaultValue: null),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
+    final t = context.ledgerTheme;
+    final so = LedgerStyleOf([style, t.components.chart], const {});
+    final inked = so.inked(t);
+    return so.framed(
+      t,
+      Directionality.of(context),
+      identical(inked, t)
+          ? Builder(builder: _chart)
+          : LedgerTheme(
+              data: inked,
+              child: Builder(builder: _chart),
+            ),
+    );
+  }
+
+  Widget _chart(BuildContext context) {
     assert(values.length > 1);
     final t = context.ledgerTheme;
     String p(double v) => format?.call(v) ?? v.toStringAsFixed(2);

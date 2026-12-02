@@ -74,7 +74,7 @@ void main() {
         await _pump(
           t,
           LedgerButton.filled(
-            'Continue',
+            const Text('Continue'),
             icon: const Icon(LucideIcons.arrowRight),
             iconAfter: true,
             onPressed: () {},
@@ -119,35 +119,35 @@ void main() {
   group('a held control keeps its place', () {
     final parts = <String, Widget>{
       'Blue Fern Café': LedgerTransactionRow(
-        title: 'Blue Fern Café',
-        category: 'Dining out',
-        when: '8:12 AM',
-        account: 'Everyday Card',
+        title: const Text('Blue Fern Café'),
+        category: const Text('Dining out'),
+        when: const Text('8:12 AM'),
+        account: const Text('Everyday Card'),
         amount: -6.75,
         pending: true,
         onTap: () {},
       ),
-      'Paid': LedgerChip('Paid', onTap: () {}),
+      'Paid': LedgerChip(const Text('Paid'), onTap: () {}),
       'Bills': LedgerToggleRow(
         icon: const Icon(LucideIcons.receipt),
-        title: 'Bills',
-        subtitle: 'A reminder before each bill is due',
+        title: const Text('Bills'),
+        subtitle: const Text('A reminder before each bill is due'),
         value: false,
         onChanged: (_) {},
       ),
       'Order the cotton paper': LedgerCheckbox(
         value: false,
-        label: 'Order the cotton paper',
+        label: const Text('Order the cotton paper'),
         onChanged: (_) {},
       ),
       'As the system is': LedgerRadio<String>(
         value: 'system',
         groupValue: 'light',
-        label: 'As the system is',
+        label: const Text('As the system is'),
         onChanged: (_) {},
       ),
       'Notes': LedgerTabs(
-        tabs: const ['Entries', 'Notes'],
+        tabs: const [Text('Entries'), Text('Notes')],
         counts: const [12, 3],
         selectedIndex: 0,
         onSelected: (_) {},
@@ -162,7 +162,7 @@ void main() {
 
         final finger = await t.startGesture(t.getCenter(mark));
         // Halfway through the motion and at its end, nothing has moved.
-        await t.pump(LedgerMotion.fast ~/ 2);
+        await t.pump(LedgerMotion.standard.fastDuration ~/ 2);
         expect(t.getRect(mark), rest);
         await t.pumpAndSettle();
         expect(t.getRect(mark), rest);
@@ -230,7 +230,7 @@ void main() {
     await _pump(
       t,
       LedgerSplitButton(
-        'Export',
+        const Text('Export'),
         onPressed: () {},
         actions: [
           for (final a in ['As CSV', 'As PDF'])

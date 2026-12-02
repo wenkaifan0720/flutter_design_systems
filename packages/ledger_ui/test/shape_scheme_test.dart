@@ -1,5 +1,5 @@
-// Ledger's shapes: its own scheme, an app's held to Ledger's bands, and the
-// theme's constructors taking one.
+// Ledger's shapes: its own scheme, an app's drawn as given, and the theme's
+// constructors taking one.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ledger_ui/ledger_ui.dart';
 
@@ -21,7 +21,7 @@ void main() {
     );
   });
 
-  test('light, dark, from and copyWith take an app\'s scheme, held', () {
+  test("light, dark, from and copyWith take an app's scheme as given", () {
     const rounder = RawShapeScheme(
       corners: RawCornerScale(
         extraSmall: 4,
@@ -44,15 +44,15 @@ void main() {
     ]) {
       expect(t.shapeScheme, rounder);
     }
-    final held = LedgerThemeData.light(
+    final given = LedgerThemeData.light(
       shapeScheme: const RawShapeScheme(
         corners: RawCornerScale(medium: 40, large: 0),
         stroke: 2,
       ),
     ).shapeScheme;
-    expect(held.corners.medium, 12);
-    expect(held.corners.large, 4);
-    expect(held.stroke, isNull);
+    expect(given.corners.medium, 40);
+    expect(given.corners.large, 0);
+    expect(given.stroke, 2);
   });
 
   test("a theme's lerp moves its corners between two schemes", () {
@@ -73,7 +73,7 @@ void main() {
     expect(c.extraLarge, 13);
   });
 
-  test('a scheme held to its bands says so once in debug', () {
+  test("a scheme past the presets' range is taken quietly", () {
     final lines = <String>[];
     final before = debugPrint;
     debugPrint = (message, {wrapWidth}) => lines.add(message ?? '');
@@ -94,6 +94,6 @@ void main() {
     } finally {
       debugPrint = before;
     }
-    expect(lines.where((l) => l.contains('Ledger')), hasLength(1));
+    expect(lines.where((l) => l.contains('Ledger')), isEmpty);
   });
 }

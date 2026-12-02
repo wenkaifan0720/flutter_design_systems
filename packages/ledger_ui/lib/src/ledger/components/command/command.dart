@@ -15,6 +15,10 @@ import '../kbd/kbd.dart';
 import '../text-field/text_field.dart';
 import '../../localizations.dart';
 
+import '../../parts/end_glyph.dart';
+import '../../style.dart';
+import '../../parts/styled.dart';
+
 /// One act a palette offers: ui_core's [RawCommand] (its label, what it
 /// runs, its group, its shortcut's keys).
 typedef LedgerCommand = RawCommand;
@@ -38,6 +42,7 @@ class LedgerCommandPalette extends StatelessWidget {
     this.onSelected,
     this.hintText,
     this.autofocus = false,
+    this.style,
     super.key,
   });
 
@@ -54,6 +59,14 @@ class LedgerCommandPalette extends StatelessWidget {
   /// {@macro ledger.autofocus}
   final bool autofocus;
 
+  /// Its look, over `components.menu`: the search line's room, height, rule,
+  /// words and glyph, the group heads' words, and (in [show]) the paper's.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
+  final LedgerStyle? style;
+
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
@@ -67,6 +80,9 @@ class LedgerCommandPalette extends StatelessWidget {
       )
       ..add(StringProperty('hintText', hintText, defaultValue: null))
       ..add(FlagProperty('autofocus', value: autofocus, ifTrue: 'autofocus'));
+    properties.add(
+      DiagnosticsProperty<LedgerStyle>('style', style, defaultValue: null),
+    );
   }
 
   @override
@@ -81,7 +97,8 @@ class LedgerCommandPalette extends StatelessWidget {
     maxHeight: _paper,
     fieldBuilder: (context, field) {
       final t = context.ledgerTheme;
-      final words = LedgerTextField.wordsOf(t);
+      final so = LedgerStyleOf([style, t.components.menu], const {});
+      final words = so.wordsOver(LedgerTextField.wordsOf(t));
       // The line's ground: a press beside the words (the glyph, the line's
       // height) writes in the field, so a tap reaches its whole box.
       return GestureDetector(
@@ -89,18 +106,25 @@ class LedgerCommandPalette extends StatelessWidget {
         excludeFromSemantics: true,
         onTap: field.focusNode.requestFocus,
         child: Container(
-          constraints: BoxConstraints(minHeight: LedgerTextField.heightOf(t)),
-          padding: const EdgeInsets.symmetric(horizontal: LedgerSpacing.s16),
+          constraints: so.sized(
+            BoxConstraints(minHeight: LedgerTextField.heightOf(t)),
+          ),
+          padding:
+              so.padding(Directionality.of(context)) ??
+              const EdgeInsets.symmetric(horizontal: LedgerSpacing.s16),
           decoration: BoxDecoration(
-            border: Border(bottom: BorderSide(color: t.headRule)),
+            border: Border(
+              bottom: so.side ?? BorderSide(color: so.edge ?? t.headRule),
+            ),
           ),
           child: Row(
             spacing: LedgerSpacing.s12,
             children: [
               ExcludeSemantics(
-                child: Icon(
+                child: LedgerRoleGlyph(
+                  RawGlyph.search,
                   LucideIcons.search,
-                  size: _glyph,
+                  size: so.iconSize ?? _glyph,
                   color: t.textSecondary,
                 ),
               ),
@@ -136,8 +160,8 @@ class LedgerCommandPalette extends StatelessWidget {
                         focusNode: field.focusNode,
                         decoration: null,
                         maxLines: 1,
-                        style: words.colored(t.textPrimary),
-                        cursorColor: t.textPrimary,
+                        style: words.colored(so.foreground ?? t.textPrimary),
+                        cursorColor: so.foreground ?? t.textPrimary,
                         cursorWidth: 1.5,
                         // Enter runs the lit act and the search keeps the
                         // focus: in onEditingComplete, never onSubmitted,
@@ -166,16 +190,22 @@ class LedgerCommandPalette extends StatelessWidget {
         header: true,
         child: Text(
           group.toUpperCase(),
-          style: context.ledgerTheme.label.colored(
-            context.ledgerTheme.textTertiary,
-          ),
+          style:
+              LedgerStyleOf([
+                style,
+                context.ledgerTheme.components.menu,
+              ], const {}).wordsOver(
+                context.ledgerTheme.label.colored(
+                  context.ledgerTheme.textTertiary,
+                ),
+              ),
         ),
       ),
     ),
     itemBuilder: (context, command, states) => Row(
       children: [
         Expanded(
-          child: LedgerOptionRow(label: command.label, states: states),
+          child: LedgerOptionRow(label: Text(command.label), states: states),
         ),
         if (command.shortcut case final keys?)
           Padding(
@@ -184,8 +214,9 @@ class LedgerCommandPalette extends StatelessWidget {
           ),
       ],
     ),
-    emptyBuilder: (context) =>
-        LedgerNoOption(RawWidgetsLocalizations.of(context).noResultsLabel),
+    emptyBuilder: (context) => LedgerNoOption(
+      Text(RawWidgetsLocalizations.of(context).noResultsLabel),
+    ),
   );
 
   static const double _paper = 6 * 48 + 8;
@@ -197,6 +228,7 @@ class LedgerCommandPalette extends StatelessWidget {
     BuildContext context, {
     required List<LedgerCommand> commands,
     String? hint,
+    LedgerStyle? style,
   }) => showRawCommandPalette(
     context: context,
     palette: (run) => LedgerCommandPalette(
@@ -204,12 +236,13 @@ class LedgerCommandPalette extends StatelessWidget {
       hintText: hint,
       autofocus: true,
       onSelected: run,
+      style: style,
     ).toDesign(),
     surfaceBuilder: (context, palette) => Padding(
       padding: const EdgeInsets.symmetric(horizontal: LedgerSpacing.s16),
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: _paletteMeasure),
-        child: ledgerOptionPaper(context, palette),
+        child: ledgerOptionPaper(context, palette, style: style),
       ),
     ),
   );

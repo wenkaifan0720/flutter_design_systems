@@ -54,11 +54,11 @@ void main() {
 
   final controls = <String, (Widget Function(StateSetter), Finder)>{
     'button': (
-      (_) => LedgerButton.filled('Save', onPressed: () {}),
+      (_) => LedgerButton.filled(const Text('Save'), onPressed: () {}),
       find.text('Save'),
     ),
     'outlined button': (
-      (_) => LedgerButton('Export', onPressed: () {}),
+      (_) => LedgerButton(const Text('Export'), onPressed: () {}),
       find.text('Export'),
     ),
     'icon button': (
@@ -80,7 +80,7 @@ void main() {
     'checkbox': (
       (set) => LedgerCheckbox(
         value: _on,
-        label: 'Email me a receipt',
+        label: const Text('Email me a receipt'),
         onChanged: (v) => set(() => _on = v ?? false),
       ),
       find.text('Email me a receipt'),
@@ -89,7 +89,7 @@ void main() {
       (set) => LedgerRadio<String>(
         value: 'monthly',
         groupValue: _on ? 'monthly' : null,
-        label: 'Monthly',
+        label: const Text('Monthly'),
         onChanged: (_) => set(() => _on = true),
       ),
       find.text('Monthly'),
@@ -104,7 +104,7 @@ void main() {
     ),
     'chip': (
       (set) => LedgerChip(
-        'Groceries',
+        const Text('Groceries'),
         selected: _on,
         onTap: () => set(() => _on = !_on),
       ),
@@ -112,14 +112,14 @@ void main() {
     ),
     'row': (
       (_) => LedgerRows(
-        children: [LedgerRow(title: 'Checking', onTap: () {})],
+        children: [LedgerRow(title: const Text('Checking'), onTap: () {})],
       ),
       find.text('Checking'),
     ),
     'toggle row': (
       (set) => LedgerToggleRow(
         icon: const Icon(LucideIcons.receipt),
-        title: 'Bills',
+        title: const Text('Bills'),
         value: _on,
         onChanged: (on) => set(() => _on = on),
       ),
@@ -165,7 +165,7 @@ void main() {
         t,
         Builder(
           builder: (context) => LedgerButton(
-            'Save',
+            const Text('Save'),
             onPressed: () => LedgerToast.show(
               context,
               'Saved',

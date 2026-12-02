@@ -15,6 +15,10 @@ import '../../parts/face.dart';
 import '../../theme.dart';
 import '../icon-button/icon_button.dart';
 
+import '../../parts/end_glyph.dart';
+import '../../style.dart';
+import '../../parts/styled.dart';
+
 /// A span of days, its end null while half chosen: ui_core's
 /// [RawDateRange].
 typedef LedgerDateRange = RawDateRange;
@@ -45,6 +49,7 @@ class LedgerDateRangePicker extends StatefulWidget {
     this.currentDate,
     this.months = 1,
     this.unit = 'nights',
+    this.style,
     super.key,
   }) : assert(months >= 1);
 
@@ -68,6 +73,13 @@ class LedgerDateRangePicker extends StatefulWidget {
 
   /// What the days between are counted as ("nights", "days").
   final String unit;
+
+  /// Its look, over `components.calendar`.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `depth`, `shadows` and `tapTargetSize`.
+  final LedgerStyle? style;
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
@@ -97,6 +109,9 @@ class LedgerDateRangePicker extends StatefulWidget {
       )
       ..add(IntProperty('months', months))
       ..add(StringProperty('unit', unit));
+    properties.add(
+      DiagnosticsProperty<LedgerStyle>('style', style, defaultValue: null),
+    );
   }
 
   @override
@@ -142,6 +157,15 @@ class _LedgerDateRangePickerState extends State<LedgerDateRangePicker> {
 
   @override
   Widget build(BuildContext context) {
+    final room = LedgerStyleOf([
+      widget.style,
+      context.ledgerTheme.components.calendar,
+    ], const {}).padding(Directionality.of(context));
+    final picker = _picker(context);
+    return room == null ? picker : Padding(padding: room, child: picker);
+  }
+
+  Widget _picker(BuildContext context) {
     final t = context.ledgerTheme;
     final words = RawWidgetsLocalizations.of(context);
     final range = _controller.selectedRange;
@@ -179,14 +203,20 @@ class _LedgerDateRangePickerState extends State<LedgerDateRangePicker> {
                   ),
                 ),
                 LedgerIconButton.outlined(
-                  const Icon(LucideIcons.chevronLeft),
+                  const LedgerRoleGlyph(
+                    RawGlyph.chevronStart,
+                    LucideIcons.chevronLeft,
+                  ),
                   semanticLabel: words.previousMonthTooltip,
                   size: LedgerIconButtonSize.small,
                   tapAlignment: AlignmentDirectional.centerEnd,
                   onPressed: header.previous,
                 ),
                 LedgerIconButton.outlined(
-                  const Icon(LucideIcons.chevronRight),
+                  const LedgerRoleGlyph(
+                    RawGlyph.chevronEnd,
+                    LucideIcons.chevronRight,
+                  ),
                   semanticLabel: words.nextMonthTooltip,
                   size: LedgerIconButtonSize.small,
                   tapAlignment: AlignmentDirectional.centerEnd,
@@ -208,7 +238,8 @@ class _LedgerDateRangePickerState extends State<LedgerDateRangePicker> {
               ),
             ),
           ),
-          dayBuilder: (context, day, states) => _Day(day: day, states: states),
+          dayBuilder: (context, day, states) =>
+              _Day(day: day, states: states, style: widget.style),
         ),
       ],
     );
@@ -275,10 +306,13 @@ class _Span extends StatelessWidget {
 
 /// One day: its figure in the mono in a 36 mark, the span's band behind.
 class _Day extends StatelessWidget {
-  const _Day({required this.day, required this.states});
+  const _Day({required this.day, required this.states, this.style});
 
   final RawCalendarDayDetails day;
   final Set<WidgetState> states;
+
+  // The picker's style, over `components.calendar`: each day's mark.
+  final LedgerStyle? style;
 
   @override
   Widget build(BuildContext context) {
@@ -289,6 +323,14 @@ class _Day extends StatelessWidget {
     final rtl = Directionality.of(context) == TextDirection.rtl;
     // The band runs from the start's middle to the end's: a half band on
     // each end day, the whole cell between.
+    final so = LedgerStyleOf(
+      [style, t.components.calendar],
+      {
+        ...states,
+        if (end) WidgetState.selected,
+        if (!day.enabled) WidgetState.disabled,
+      },
+    );
     final banded = day.inRange || day.inPreview;
     final bandColor = day.inRange ? t.selectedFill : t.hairline;
     final single = day.isRangeStart && day.isRangeEnd;
@@ -318,13 +360,20 @@ class _Day extends StatelessWidget {
         : t.textTertiary;
     return LayoutBuilder(
       builder: (context, box) {
-        final mark = LedgerChromeMetrics.calendarDayDiameter(
-          box.maxWidth,
-          MediaQuery.textScalerOf(context).scale(t.amount.fontSize!),
+        final cell = so.sized(
+          BoxConstraints.tight(
+            Size.square(
+              LedgerChromeMetrics.calendarDayDiameter(
+                box.maxWidth,
+                MediaQuery.textScalerOf(context).scale(t.amount.fontSize!),
+              ),
+            ),
+          ),
         );
+        final mark = cell.minHeight;
         return SizedBox(
           height: math.max(
-            RawTapTargets.of(context).floorOn().height,
+            (so.tapTargetSize ?? RawTapTargets.of(context).floorOn()).height,
             mark + 4,
           ),
           child: Stack(
@@ -332,25 +381,26 @@ class _Day extends StatelessWidget {
             children: [
               band(mark),
               LedgerFace(
-                style: LedgerFaceStyle(
-                  ink: ink,
-                  ground: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: end
-                        ? t.surfaceInverse
-                        : hovered && day.enabled
-                        ? t.selectedFill
-                        : null,
-                    border: focused
-                        ? Border.all(color: t.textPrimary, width: _ring)
-                        : day.isToday && !end
-                        ? Border.all(color: t.textPrimary, width: _ring)
-                        : null,
+                style: so.dress(
+                  LedgerFaceStyle(
+                    ink: ink,
+                    ground: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: end
+                          ? t.surfaceInverse
+                          : hovered && day.enabled
+                          ? t.selectedFill
+                          : null,
+                      border: focused
+                          ? Border.all(color: t.textPrimary, width: _ring)
+                          : day.isToday && !end
+                          ? Border.all(color: t.textPrimary, width: _ring)
+                          : null,
+                    ),
                   ),
                 ),
                 builder: (context, s, _) => Container(
-                  width: mark,
-                  height: mark,
+                  constraints: cell,
                   alignment: Alignment.center,
                   decoration: s.ground,
                   child: FittedBox(
@@ -358,7 +408,7 @@ class _Day extends StatelessWidget {
                     child: Text(
                       day.label,
                       maxLines: 1,
-                      style: t.amount.colored(s.ink),
+                      style: so.words(t.amount, s.ink),
                     ),
                   ),
                 ),

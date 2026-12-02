@@ -11,6 +11,9 @@ import 'dart:math' as math;
 import '../../parts/corners.dart';
 import '../../parts/face.dart';
 import '../../theme.dart';
+import '../../parts/content.dart';
+import '../../style.dart';
+import '../../parts/styled.dart';
 
 /// How far a piece of work has gone along a rule: the light rule its whole
 /// length, the ink filling it from the reading start to [value] in Ledger's
@@ -20,25 +23,38 @@ import '../../theme.dart';
 /// [label] and how far it is ("60%").
 ///
 /// ```dart
-/// LedgerProgressBar(value: .6, label: 'Uploading the statement')
+/// LedgerProgressBar(value: .6, label: Text('Uploading the statement'))
 /// ```
 class LedgerProgressBar extends StatefulWidget {
   /// A rule filled to [value] (0 to 1); null runs without a measure.
-  const LedgerProgressBar({required this.label, this.value, super.key})
-    : assert(value == null || (value >= 0 && value <= 1));
+  const LedgerProgressBar({
+    required this.label,
+    this.value,
+    this.style,
+    super.key,
+  }) : assert(value == null || (value >= 0 && value <= 1));
 
   /// How far, 0 to 1; null: under way, no measure.
   final double? value;
 
   /// What is under way.
-  final String label;
+  final Widget label;
+
+  /// Its look, over `components.progress`.
+  ///
+  /// Reads only `foreground`, `edge`, `minimumSize`, `maximumSize` and
+  /// `fixedSize`.
+  final LedgerStyle? style;
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
       ..add(DoubleProperty('value', value, defaultValue: null))
-      ..add(StringProperty('label', label));
+      ..add(ledgerSlotProperty('label', label));
+    properties.add(
+      DiagnosticsProperty<LedgerStyle>('style', style, defaultValue: null),
+    );
   }
 
   @override
@@ -75,13 +91,17 @@ class _LedgerProgressBarState extends State<LedgerProgressBar>
     final t = context.ledgerTheme;
     final v = widget.value;
     final rtl = Directionality.of(context) == TextDirection.rtl;
+    final so = LedgerStyleOf([widget.style, t.components.progress], const {});
+    final track = so.edge ?? t.border;
+    final ink = so.foreground ?? t.textPrimary;
     return Semantics(
-      label: widget.label,
+      label: ledgerWordsOf(widget.label),
       value: v == null ? null : '${(v * 100).round()}%',
       excludeSemantics: true,
-      child: SizedBox(
-        height: _thick,
-        width: double.infinity,
+      child: ConstrainedBox(
+        constraints: so.sized(
+          const BoxConstraints.tightFor(height: _thick, width: double.infinity),
+        ),
         child: v != null
             ? LedgerEase(
                 value: v,
@@ -90,8 +110,8 @@ class _LedgerProgressBarState extends State<LedgerProgressBar>
                     from: 0,
                     to: at.clamp(0.0, 1.0),
                     rtl: rtl,
-                    track: t.border,
-                    ink: t.textPrimary,
+                    track: track,
+                    ink: ink,
                   ),
                 ),
               )
@@ -101,8 +121,8 @@ class _LedgerProgressBarState extends State<LedgerProgressBar>
                   from: 0,
                   to: 1 / 3,
                   rtl: rtl,
-                  track: t.border,
-                  ink: t.textPrimary,
+                  track: track,
+                  ink: ink,
                 ),
               )
             : AnimatedBuilder(
@@ -114,8 +134,8 @@ class _LedgerProgressBarState extends State<LedgerProgressBar>
                       from: (head - .3).clamp(0.0, 1.0),
                       to: head.clamp(0.0, 1.0),
                       rtl: rtl,
-                      track: t.border,
-                      ink: t.textPrimary,
+                      track: track,
+                      ink: ink,
                     ),
                   );
                 },
@@ -180,7 +200,7 @@ class _Rule extends CustomPainter {
 /// screen reader hears its [label] and how far it is.
 ///
 /// ```dart
-/// LedgerProgressRing(value: .4, label: 'Saving the budget', showValue: true)
+/// LedgerProgressRing(value: .4, label: Text('Saving the budget'), showValue: true)
 /// ```
 class LedgerProgressRing extends StatefulWidget {
   /// A ring closed to [value]; null turns without a measure.
@@ -189,6 +209,7 @@ class LedgerProgressRing extends StatefulWidget {
     this.value,
     this.size = 40,
     this.showValue = false,
+    this.style,
     super.key,
   }) : assert(value == null || (value >= 0 && value <= 1));
 
@@ -196,7 +217,7 @@ class LedgerProgressRing extends StatefulWidget {
   final double? value;
 
   /// What is under way.
-  final String label;
+  final Widget label;
 
   /// Its across.
   final double size;
@@ -204,14 +225,23 @@ class LedgerProgressRing extends StatefulWidget {
   /// Whether the percent stands inside it.
   final bool showValue;
 
+  /// Its look, over `components.progress`.
+  ///
+  /// Reads only `foreground`, `edge`, `minimumSize`, `maximumSize`, `fixedSize`
+  /// and `textStyle`.
+  final LedgerStyle? style;
+
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
       ..add(DoubleProperty('value', value, defaultValue: null))
-      ..add(StringProperty('label', label))
+      ..add(ledgerSlotProperty('label', label))
       ..add(DoubleProperty('size', size))
       ..add(FlagProperty('showValue', value: showValue, ifTrue: 'showValue'));
+    properties.add(
+      DiagnosticsProperty<LedgerStyle>('style', style, defaultValue: null),
+    );
   }
 
   @override
@@ -247,20 +277,21 @@ class _LedgerProgressRingState extends State<LedgerProgressRing>
     _sync();
     final t = context.ledgerTheme;
     final v = widget.value;
+    final so = LedgerStyleOf([widget.style, t.components.progress], const {});
     Widget ring(double start, double sweep) => CustomPaint(
       painter: _Ring(
         start: start,
         sweep: sweep,
-        track: t.border,
-        ink: t.textPrimary,
+        track: so.edge ?? t.border,
+        ink: so.foreground ?? t.textPrimary,
       ),
     );
     return Semantics(
-      label: widget.label,
+      label: ledgerWordsOf(widget.label),
       value: v == null ? null : '${(v * 100).round()}%',
       excludeSemantics: true,
-      child: SizedBox.square(
-        dimension: widget.size,
+      child: ConstrainedBox(
+        constraints: so.sized(BoxConstraints.tight(Size.square(widget.size))),
         child: Stack(
           alignment: Alignment.center,
           children: [
@@ -281,7 +312,7 @@ class _LedgerProgressRingState extends State<LedgerProgressRing>
               Text(
                 '${(v * 100).round()}',
                 textScaler: TextScaler.noScaling,
-                style: t.meta.medium.colored(t.textPrimary),
+                style: so.words(t.meta.medium, so.foreground ?? t.textPrimary),
               ),
           ],
         ),
@@ -355,8 +386,12 @@ class _Ring extends CustomPainter {
 /// ```
 class LedgerSkeleton extends StatefulWidget {
   /// A placeholder of [lines] bars.
-  const LedgerSkeleton({this.lines = 3, this.avatar = false, super.key})
-    : assert(lines > 0);
+  const LedgerSkeleton({
+    this.lines = 3,
+    this.avatar = false,
+    this.style,
+    super.key,
+  }) : assert(lines > 0);
 
   /// How many bars.
   final int lines;
@@ -364,12 +399,21 @@ class LedgerSkeleton extends StatefulWidget {
   /// Whether a disc stands before them.
   final bool avatar;
 
+  /// Its look, over `components.progress`.
+  ///
+  /// Reads only `fill`, `side`, `shape`, `borderRadius`, `corners`, `padding`,
+  /// `minimumSize`, `maximumSize` and `fixedSize`.
+  final LedgerStyle? style;
+
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
       ..add(IntProperty('lines', lines))
       ..add(FlagProperty('avatar', value: avatar, ifTrue: 'avatar'));
+    properties.add(
+      DiagnosticsProperty<LedgerStyle>('style', style, defaultValue: null),
+    );
   }
 
   @override
@@ -403,44 +447,54 @@ class _LedgerSkeletonState extends State<LedgerSkeleton>
   Widget build(BuildContext context) {
     _sync();
     final t = context.ledgerTheme;
+    final so = LedgerStyleOf([widget.style, t.components.progress], const {});
+    final wash = so.fill ?? t.selectedFill;
     Widget bar(double widthFactor, double height) => FractionallySizedBox(
       alignment: AlignmentDirectional.centerStart,
       widthFactor: widthFactor,
       child: Container(
         height: height,
         decoration: BoxDecoration(
-          color: t.selectedFill,
-          borderRadius: ledgerStep(t, RawCorner.extraSmall),
+          color: wash,
+          borderRadius: ledgerRadius(t, so, RawCorner.extraSmall),
+          border: so.side == null ? null : Border.fromBorderSide(so.side!),
         ),
       ),
     );
-    final body = Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: LedgerSpacing.s12,
-      children: [
-        if (widget.avatar)
-          Container(
-            width: _disc,
-            height: _disc,
-            decoration: BoxDecoration(
-              color: t.selectedFill,
-              shape: BoxShape.circle,
+    final body = Padding(
+      padding: so.padding(Directionality.of(context)) ?? EdgeInsets.zero,
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: LedgerSpacing.s12,
+        children: [
+          if (widget.avatar)
+            Container(
+              constraints: so.sized(
+                BoxConstraints.tight(const Size.square(_disc)),
+              ),
+              decoration: BoxDecoration(
+                color: wash,
+                shape: BoxShape.circle,
+                border: so.side == null
+                    ? null
+                    : Border.fromBorderSide(so.side!),
+              ),
+            ),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: LedgerSpacing.s8,
+              children: [
+                for (var i = 0; i < widget.lines; i++)
+                  bar(
+                    i == widget.lines - 1 && widget.lines > 1 ? .55 : 1,
+                    i == 0 ? _first : _line,
+                  ),
+              ],
             ),
           ),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: LedgerSpacing.s8,
-            children: [
-              for (var i = 0; i < widget.lines; i++)
-                bar(
-                  i == widget.lines - 1 && widget.lines > 1 ? .55 : 1,
-                  i == 0 ? _first : _line,
-                ),
-            ],
-          ),
-        ),
-      ],
+        ],
+      ),
     );
     return Semantics(
       label: RawWidgetsLocalizations.of(context).loadingLabel,
@@ -455,11 +509,7 @@ class _LedgerSkeletonState extends State<LedgerSkeleton>
             return LinearGradient(
               begin: Alignment.centerLeft,
               end: Alignment.centerRight,
-              colors: [
-                t.selectedFill,
-                t.surface.withValues(alpha: .7),
-                t.selectedFill,
-              ],
+              colors: [wash, t.surface.withValues(alpha: .7), wash],
               stops: [
                 (at - .2).clamp(0.0, 1.0),
                 at.clamp(0.0, 1.0),

@@ -31,7 +31,7 @@ Future<RenderParagraph> _title(
               alignment: AlignmentDirectional.topStart,
               child: SizedBox(
                 width: room,
-                child: LedgerTopBar(title: title),
+                child: LedgerTopBar(title: Text(title)),
               ),
             ),
           ),

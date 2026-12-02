@@ -26,7 +26,7 @@ void main() {
                 const Text('Overlays'),
                 LedgerTooltip(
                   message: _tip,
-                  child: LedgerButton('Save', onPressed: () {}),
+                  child: LedgerButton(const Text('Save'), onPressed: () {}),
                 ),
               ],
             ),

@@ -90,14 +90,18 @@ String? _onOption(WidgetTester t) {
 }
 
 // A combobox's or a tag field's list: the lit option, and its row.
-Finder _row(String words) =>
-    find.byWidgetPredicate((w) => w is LedgerOptionRow && w.label == words);
+Finder _row(String words) => find.byWidgetPredicate(
+  (w) =>
+      w is LedgerOptionRow &&
+      w.label is Text &&
+      (w.label as Text).data == words,
+);
 String? _lit(WidgetTester t) {
   final lit = [
     for (final row in t.widgetList<LedgerOptionRow>(
       find.byType(LedgerOptionRow),
     ))
-      if (row.states.contains(WidgetState.focused)) row.label,
+      if (row.states.contains(WidgetState.focused)) (row.label as Text).data!,
   ];
   return lit.length == 1 ? lit.single : null;
 }

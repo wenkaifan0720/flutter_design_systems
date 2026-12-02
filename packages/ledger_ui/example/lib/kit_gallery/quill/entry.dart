@@ -225,7 +225,7 @@ class _QuillEntryPageState extends State<QuillEntryPage> {
     // form at its own width, as a desktop form's act does, not a bar across
     // it.
     final save = LedgerButton.filled(
-      context.say('Save entry'),
+      Text(context.say('Save entry')),
       expand: !paired,
       size: LedgerButtonSize.large,
       onPressed: _save,
@@ -306,12 +306,12 @@ class _QuillEntryPageState extends State<QuillEntryPage> {
         const SizedBox.square(dimension: LedgerSpacing.s16),
         LedgerCheckbox(
           value: _keepReceipt,
-          label: context.say('Keep the receipt with the entry'),
+          label: Text(context.say('Keep the receipt with the entry')),
           onChanged: (v) => setState(() => _keepReceipt = v ?? false),
         ),
         LedgerCheckbox(
           value: _budgeted,
-          label: context.say('Count it against the budget'),
+          label: Text(context.say('Count it against the budget')),
           onChanged: (v) => setState(() => _budgeted = v ?? false),
         ),
         if (paired) ...[
@@ -349,7 +349,7 @@ class _QuillEntryPageState extends State<QuillEntryPage> {
           SizedBox(
             width: _preview,
             child: LedgerSection(
-              head: LedgerHead(context.say('As it will print')),
+              head: LedgerHead(Text(context.say('As it will print'))),
               child: ListenableBuilder(
                 listenable: Listenable.merge([_amount, _payee]),
                 builder: (context, _) => _receipt(),
@@ -364,7 +364,7 @@ class _QuillEntryPageState extends State<QuillEntryPage> {
     // On a desktop the page holds the form's column and the receipt beside
     // it, wider than one form's measure, so it stands as a page; the form
     // keeps its own measure above.
-    final topBar = LedgerTopBar(title: context.say('New entry'));
+    final topBar = LedgerTopBar(title: Text(context.say('New entry')));
     if (wide) return LedgerScreen(topBar: topBar, body: body);
     return LedgerScreen.form(
       topBar: topBar,
@@ -383,25 +383,27 @@ class _QuillEntryPageState extends State<QuillEntryPage> {
     // the field's label printed as a name.
     final name = payee.isEmpty ? context.say('New entry') : payee;
     return LedgerReceipt(
-      kind: context.say('Quill · New entry'),
-      number: '${context.say('No.')} —',
+      kind: Text(context.say('Quill · New entry')),
+      number: Text('${context.say('No.')} —'),
       leading: payee.isEmpty
           ? const LedgerGlyph(Icon(LucideIcons.penLine))
           : LedgerMonogram(name),
-      name: name,
-      subtitle: '${context.say(_category ?? 'No category')} · $account',
+      name: Text(name),
+      subtitle: Text('${context.say(_category ?? 'No category')} · $account'),
       figure: LedgerFigure(-(_value ?? 0)),
       seal: LedgerSeal(
-        kicker: context.say(_account),
-        value: context.say('Draft'),
-        foot: context.sayDate(kitNow),
+        kicker: Text(context.say(_account)),
+        value: Text(context.say('Draft')),
+        foot: Text(context.sayDate(kitNow)),
         tone: LedgerSealTone.plain,
       ),
       details: [
-        LedgerKeyValue(context.say('Day'), day),
+        LedgerKeyValue(Text(context.say('Day')), Text(day)),
         LedgerKeyValue(
-          context.say('Repeat'),
-          context.say(_repeats.firstWhere((r) => r.value == _repeat).label),
+          Text(context.say('Repeat')),
+          Text(
+            context.say(_repeats.firstWhere((r) => r.value == _repeat).label),
+          ),
         ),
       ],
     );

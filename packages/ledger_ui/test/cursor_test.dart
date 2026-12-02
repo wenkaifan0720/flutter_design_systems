@@ -61,7 +61,7 @@ MouseRegion _region(WidgetTester t) => t.widget<MouseRegion>(
 void main() {
   group('slider', () {
     Widget slider(ValueChanged<double>? set) => LedgerSlider(
-      label: 'Paper weight',
+      label: const Text('Paper weight'),
       value: 120,
       min: 80,
       max: 200,

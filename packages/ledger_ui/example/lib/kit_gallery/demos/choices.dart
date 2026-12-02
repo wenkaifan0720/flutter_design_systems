@@ -84,7 +84,7 @@ LedgerStackTone _tone(String hatch) => switch (hatch) {
 Widget kitSpecimenMenu() => Align(
   alignment: AlignmentDirectional.centerStart,
   child: LedgerMenu<String>(
-    head: 'Spent by month',
+    head: Text('Spent by month'),
     semanticLabel: 'Months',
     value: kitSpentByMonth.first.$1,
     onChanged: (_) {},
@@ -98,7 +98,7 @@ Widget kitSpecimenMenu() => Align(
 /// The budget sheet's suggestion for Dining out: $275.
 Widget kitSpecimenSuggestion() => LedgerSuggestion(
   amount: kitDiningSuggested,
-  text: _suggestWhy,
+  text: Text(_suggestWhy),
   onTap: () {},
 );
 
@@ -108,7 +108,7 @@ Widget kitSpecimenCategoryOptions() => LedgerRows(
     for (final c in kitCategories)
       LedgerOption(
         icon: Icon(c.icon),
-        label: c.name,
+        label: Text(c.name),
         selected: c.name == kitBlueFernCategory,
         onTap: () {},
       ),
@@ -167,9 +167,9 @@ Widget kitSpecimenAllocation() => Column(
         for (final a in kitAllocation)
           LedgerAllocationRow(
             tone: _tone(a.$3),
-            name: a.$1,
+            name: Text(a.$1),
             amount: a.$2,
-            share: a.$4,
+            share: Text(a.$4),
           ),
       ],
     ),
@@ -180,13 +180,13 @@ Widget kitSpecimenAllocation() => Column(
 Widget kitSpecimenButtonRow() => LedgerButtonRow(
   children: [
     LedgerButton.filled(
-      'Back to Home',
+      Text('Back to Home'),
       icon: const Icon(LucideIcons.house),
       expand: true,
       onPressed: () {},
     ),
     LedgerButton(
-      'View transfer',
+      Text('View transfer'),
       icon: const Icon(LucideIcons.receipt),
       expand: true,
       onPressed: () {},

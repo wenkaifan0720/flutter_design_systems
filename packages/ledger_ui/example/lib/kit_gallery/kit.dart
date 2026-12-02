@@ -44,7 +44,7 @@ Widget kitScreen({
   return _kitApp(
     brightness: brightness,
     home: LedgerScreen(
-      topBar: LedgerTopBar(title: title),
+      topBar: LedgerTopBar(title: Text(title)),
       footer: footer,
       body:
           body ??

@@ -46,7 +46,10 @@ Widget kitRegisterDemo(Brightness brightness) => kitScreen(
           LedgerRegister(
             children: [
               _day(kitDays.last),
-              LedgerMonthRule(kitSpentByMonth[1].$1, note: 'Last month'),
+              LedgerMonthRule(
+                Text(kitSpentByMonth[1].$1),
+                note: Text('Last month'),
+              ),
             ],
           ),
         ),
@@ -57,10 +60,10 @@ Widget kitRegisterDemo(Brightness brightness) => kitScreen(
 
 LedgerTransactionRow _row(KitTx t, {bool withDay = false}) =>
     LedgerTransactionRow(
-      title: t.title,
-      category: t.subtitle,
-      when: withDay ? '${t.day}, ${t.time}' : t.time,
-      account: t.account,
+      title: Text(t.title),
+      category: Text(t.subtitle),
+      when: Text(withDay ? '${t.day}, ${t.time}' : t.time),
+      account: Text(t.account),
       amount: t.amount,
       initials: t.lead,
       glyph: switch (t.icon) {
@@ -72,8 +75,11 @@ LedgerTransactionRow _row(KitTx t, {bool withDay = false}) =>
     );
 
 LedgerDayGroup _day(KitDay d) => LedgerDayGroup(
-  d.label,
-  note: d.note,
+  Text(d.label),
+  note: switch (d.note) {
+    final words? => Text(words),
+    null => null,
+  },
   net: d.net,
   rows: [for (final t in d.rows) _row(t)],
 );
@@ -92,8 +98,11 @@ Widget kitSpecimenRegister() => LedgerRegister(
 Widget kitSpecimenTransactionRow() => LedgerRegister(
   children: [
     LedgerDayGroup(
-      kitDays.first.label,
-      note: kitDays.first.note,
+      Text(kitDays.first.label),
+      note: switch (kitDays.first.note) {
+        final words? => Text(words),
+        null => null,
+      },
       net: kitDays.first.net,
       rows: <LedgerTransactionRow>[_row(kitBlueFern)],
     ),

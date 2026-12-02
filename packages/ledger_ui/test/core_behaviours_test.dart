@@ -47,7 +47,7 @@ void main() {
               Builder(
                 builder: (context) => Center(
                   child: LedgerButton(
-                    'Ask',
+                    const Text('Ask'),
                     onPressed: () async => answers.add(
                       await LedgerDialog.show(
                         context,
@@ -87,7 +87,7 @@ void main() {
           Material(
             child: StatefulBuilder(
               builder: (context, set) => LedgerTabs(
-                tabs: const ['Overview', 'Entries', 'Notes'],
+                tabs: const [Text('Overview'), Text('Entries'), Text('Notes')],
                 counts: const [null, 12, 3],
                 selectedIndex: tab,
                 onSelected: (i) => set(() => tab = i),
@@ -137,7 +137,7 @@ void main() {
                   destinations: items,
                   selectedIndex: chosen,
                   onDestinationSelected: (i) => set(() => chosen = i),
-                  brand: 'Quill',
+                  brand: const Text('Quill'),
                   action: LedgerShellAction(
                     icon: const Icon(LucideIcons.plus),
                     label: 'New entry',
@@ -318,7 +318,7 @@ void main() {
             Builder(
               builder: (context) => Center(
                 child: LedgerButton(
-                  'Open',
+                  const Text('Open'),
                   onPressed: () => Navigator.of(context).push(
                     LedgerSheet.pageRoute<void>(
                       context: context,

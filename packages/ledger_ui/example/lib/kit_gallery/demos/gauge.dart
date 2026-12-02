@@ -51,9 +51,9 @@ Widget kitSpecimenGaugeMonth() => LedgerGauge(
   ratio: kitSpent / kitBudget,
   pace: kitDay / kitDaysInMonth,
   tick: false,
-  paceLabel: kitPaceLabel,
-  startLabel: KitFormat.money(0, showCents: false),
-  endLabel: kitBudgetWhole,
+  paceLabel: Text(kitPaceLabel),
+  startLabel: Text(KitFormat.money(0, showCents: false)),
+  endLabel: Text(kitBudgetWhole),
 );
 
 /// Lisbon's share saved (green, no tick), Groceries within its budget at

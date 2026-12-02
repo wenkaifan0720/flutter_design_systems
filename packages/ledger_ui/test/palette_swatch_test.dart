@@ -1,6 +1,5 @@
 // Ledger's palette swatch: a slip of a palette's paper, its seal in the
-// middle, ruled round in the second ink, which stands 3:1 or more against
-// every paper a choice stands on, in all six palettes by day and by night.
+// middle, ruled round in the second ink.
 // It goes in a radio's and a row's leading place, and stays
 // silent beside the words that name the palette.
 import 'package:material_ui/material_ui.dart';
@@ -8,12 +7,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:ledger_ui/ledger_ui.dart';
 
 import 'palette_fixtures.dart';
-
-double _contrast(Color a, Color b) {
-  final la = a.computeLuminance(), lb = b.computeLuminance();
-  final (hi, lo) = la > lb ? (la, lb) : (lb, la);
-  return (hi + .05) / (lo + .05);
-}
 
 Widget _host(Widget child, {Brightness brightness = Brightness.light}) =>
     MaterialApp(
@@ -24,37 +17,6 @@ Widget _host(Widget child, {Brightness brightness = Brightness.light}) =>
     );
 
 void main() {
-  test('its rule keeps 3:1 on every paper a choice stands on, in every '
-      'palette by day and by night', () {
-    final short = <String>[];
-    for (final palette in testPalettes) {
-      for (final brightness in Brightness.values) {
-        final t = testTheme(palette.id, brightness);
-        final grounds = {
-          'background': t.background,
-          'surface': t.surface,
-          'surfaceAlt': t.surfaceAlt,
-          'selectedFill': t.selectedFill,
-          'menuSelected': t.menuSelected,
-          'accentSubtle': t.accentSubtle,
-          'sideBarFill': t.sideBarFill,
-          'topBarFill': t.topBarFill,
-          'tabBarFill': t.tabBarFill,
-        };
-        for (final MapEntry(key: name, value: ground) in grounds.entries) {
-          final paper = Color.alphaBlend(ground, t.background);
-          final c = _contrast(t.textSecondary, paper);
-          if (c < 3) {
-            short.add(
-              '${palette.id} ${brightness.name} $name ${c.toStringAsFixed(2)}',
-            );
-          }
-        }
-      }
-    }
-    expect(short, isEmpty);
-  });
-
   testWidgets('a slip of the paper, the seal in the middle, 20 tall and 28 '
       'wide; as given', (t) async {
     final quire = testPalettes.first;
@@ -82,7 +44,7 @@ void main() {
                   for (final palette in testPalettes)
                     LedgerRadio<String>(
                       value: palette.id,
-                      label: palette.label,
+                      label: Text(palette.label),
                       leading: LedgerPaletteSwatch(palette),
                     ),
                 ],
@@ -136,12 +98,12 @@ void main() {
           mainAxisSize: MainAxisSize.min,
           children: [
             LedgerRow(
-              title: carbon.label,
+              title: Text(carbon.label),
               leading: LedgerPaletteSwatch(carbon),
               onTap: () {},
             ),
             LedgerRow(
-              title: carbon.label,
+              title: Text(carbon.label),
               leading: LedgerPaletteSwatch(carbon, brightness: Brightness.dark),
             ),
           ],

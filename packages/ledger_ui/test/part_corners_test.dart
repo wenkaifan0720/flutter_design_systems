@@ -38,17 +38,17 @@ final List<_Shaped> _parts = [
   _on(
     'button',
     RawCorner.full,
-    (s) => LedgerButton('Move money', style: s, onPressed: () {}),
+    (s) => LedgerButton(const Text('Move money'), style: s, onPressed: () {}),
   ),
   _on(
     'filled button',
     RawCorner.full,
-    (s) => LedgerButton.filled('Pay', style: s, onPressed: () {}),
+    (s) => LedgerButton.filled(const Text('Pay'), style: s, onPressed: () {}),
   ),
   _on(
     'chip',
     RawCorner.full,
-    (s) => LedgerChip('Groceries', style: s, onTap: () {}),
+    (s) => LedgerChip(const Text('Groceries'), style: s, onTap: () {}),
   ),
   _on(
     'toggle group',
@@ -80,13 +80,21 @@ final List<_Shaped> _parts = [
   _on(
     'banner',
     RawCorner.medium,
-    (s) => LedgerBanner(title: 'Card frozen', style: s),
+    (s) => LedgerBanner(title: const Text('Card frozen'), style: s),
   ),
-  _on('toast', RawCorner.medium, (s) => LedgerToastCard('Saved', style: s)),
+  _on(
+    'toast',
+    RawCorner.medium,
+    (s) => LedgerToastCard(const Text('Saved'), style: s),
+  ),
   _on(
     'dialog',
     RawCorner.large,
-    (s) => LedgerDialog(title: 'Leave?', body: 'Your entry goes.', style: s),
+    (s) => LedgerDialog(
+      title: const Text('Leave?'),
+      body: const Text('Your entry goes.'),
+      style: s,
+    ),
   ),
   (
     name: 'tooltip',
@@ -212,10 +220,11 @@ BorderRadius _expect(
 }
 
 void main() {
-  test('Ledger opens a step per corner, every step', () {
-    const limits = LedgerThemeData.shapeLimits;
-    expect(limits.cornerFreedom, RawCornerFreedom.perCorner);
-    expect(limits.cornerSteps, isNull);
+  test("Ledger's own scheme lies in its presets' ranges", () {
+    expect(
+      LedgerThemeData.shapeRanges.contains(LedgerThemeData.defaultShapeScheme),
+      isTrue,
+    );
   });
 
   const none = RawCorner.none;
@@ -338,7 +347,7 @@ void main() {
     await _pump(
       tester,
       LedgerButton(
-        'Move money',
+        const Text('Move money'),
         style: _corners(const RawCorners.only(topStart: RawCorner.extraLarge)),
         onPressed: () {},
       ),
@@ -366,7 +375,7 @@ void main() {
     await _pump(
       tester,
       LedgerButton(
-        'Move money',
+        const Text('Move money'),
         style: const LedgerStyle(
           shape: WidgetStatePropertyAll(
             RoundedRectangleBorder(

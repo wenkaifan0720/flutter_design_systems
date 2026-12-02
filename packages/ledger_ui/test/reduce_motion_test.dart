@@ -38,27 +38,26 @@ void main() {
         );
         expect(MediaQuery.disableAnimationsOf(context), isFalse);
         expect(LedgerMotion.isReduced(context), reduced);
-        for (final step in const [
-          LedgerMotion.fast,
-          LedgerMotion.base,
-          LedgerMotion.slow,
+        final motion = LedgerMotion.of(context);
+        const own = LedgerMotion.standard;
+        for (final (step, its) in [
+          (motion.fastDuration, own.fastDuration),
+          (motion.baseDuration, own.baseDuration),
+          (motion.slowDuration, own.slowDuration),
         ]) {
-          expect(
-            LedgerMotion.of(context, step),
-            reduced ? Duration.zero : step,
-          );
+          expect(step, reduced ? Duration.zero : its);
         }
         expect(
           LedgerSheet.motionOf(context).duration,
-          reduced ? Duration.zero : LedgerMotion.slow,
+          reduced ? Duration.zero : own.slowDuration,
         );
       },
     );
   }
 
   for (final (name, part) in const <(String, Widget)>[
-    ('the progress bar', LedgerProgressBar(label: 'Saving')),
-    ('the progress ring', LedgerProgressRing(label: 'Saving')),
+    ('the progress bar', LedgerProgressBar(label: Text('Saving'))),
+    ('the progress ring', LedgerProgressRing(label: Text('Saving'))),
     ('the skeleton', SizedBox(width: 240, child: LedgerSkeleton())),
     ('the loading state', LedgerLoadingState()),
   ]) {
@@ -89,7 +88,7 @@ void main() {
             const SizedBox(
               width: 320,
               child: LedgerDisclosure(
-                title: 'Notes',
+                title: Text('Notes'),
                 child: Text('Paid in cash at the counter.'),
               ),
             ),

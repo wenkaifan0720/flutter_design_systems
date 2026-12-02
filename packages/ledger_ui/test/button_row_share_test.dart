@@ -18,12 +18,16 @@ void main() {
           home: LedgerTheme(
             data: LedgerThemeData.light(),
             child: LedgerScreen.form(
-              topBar: const LedgerTopBar(title: 'Middlemarch'),
+              topBar: const LedgerTopBar(title: Text('Middlemarch')),
               body: LedgerButtonRow(
                 children: [
-                  LedgerButton.filled('Edit', expand: true, onPressed: () {}),
+                  LedgerButton.filled(
+                    const Text('Edit'),
+                    expand: true,
+                    onPressed: () {},
+                  ),
                   LedgerButton(
-                    'Delete',
+                    const Text('Delete'),
                     expand: true,
                     isDestructiveAction: true,
                     onPressed: () {},

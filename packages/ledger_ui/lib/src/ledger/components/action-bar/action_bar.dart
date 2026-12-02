@@ -10,6 +10,9 @@ import '../../parts/footer_band.dart';
 import '../../theme.dart';
 import '../button/button.dart';
 import '../../localizations.dart';
+import '../../parts/content.dart';
+import '../../style.dart';
+import '../../parts/styled.dart';
 
 /// A page's commit strip: what is about to happen on the leading side (a
 /// total in the engraved serif, over its line in the mono) and the page's one
@@ -23,7 +26,7 @@ import '../../localizations.dart';
 /// than squeezing it. A busy act shows [busyLabel] and takes no press.
 ///
 /// ```dart
-/// LedgerActionBar(summary: '\$1,240.00', detail: 'Due Nov 1', label: 'Pay now', onTap: pay)
+/// LedgerActionBar(summary: Text('\$1,240.00'), detail: Text('Due Nov 1'), label: Text('Pay now'), onTap: pay)
 /// ```
 class LedgerActionBar extends StatelessWidget {
   /// A commit strip: what will happen, and the act that does it.
@@ -40,6 +43,7 @@ class LedgerActionBar extends StatelessWidget {
     this.floating = false,
     this.focusNode,
     this.autofocus = false,
+    this.style,
     super.key,
   }) : assert(
          label != null || action != null,
@@ -47,13 +51,13 @@ class LedgerActionBar extends StatelessWidget {
        );
 
   /// The built-in act's words; null only where [action] composes the act.
-  final String? label;
+  final Widget? label;
 
   /// The figure on the leading side (a total, a count), in the serif.
-  final String? summary;
+  final Widget? summary;
 
   /// The line under it, in the mono capitals.
-  final String? detail;
+  final Widget? detail;
 
   /// A composed summary in place of [summary] and [detail].
   final Widget? summaryContent;
@@ -79,7 +83,7 @@ class LedgerActionBar extends StatelessWidget {
 
   /// The act's words while it is busy.
   /// Null says `LedgerLocalizations.working` ("Working…" in English).
-  final String? busyLabel;
+  final Widget? busyLabel;
 
   /// Whether it stands as a card of its own rather than a band.
   final bool floating;
@@ -87,13 +91,20 @@ class LedgerActionBar extends StatelessWidget {
   /// The room under which the summary stacks over the act.
   static const double stackBelow = 320;
 
+  /// Its look, over `components.actionBar`.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `depth` and `shadows`.
+  final LedgerStyle? style;
+
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('label', label, defaultValue: null))
-      ..add(StringProperty('summary', summary, defaultValue: null))
-      ..add(StringProperty('detail', detail, defaultValue: null))
+      ..add(ledgerSlotProperty('label', label, defaultValue: null))
+      ..add(ledgerSlotProperty('summary', summary, defaultValue: null))
+      ..add(ledgerSlotProperty('detail', detail, defaultValue: null))
       ..add(ObjectFlagProperty<VoidCallback>.has('onTap', onTap))
       ..add(
         DiagnosticsProperty<FocusNode>(
@@ -103,16 +114,21 @@ class LedgerActionBar extends StatelessWidget {
         ),
       )
       ..add(FlagProperty('autofocus', value: autofocus, ifTrue: 'autofocus'))
-      ..add(DiagnosticsProperty<Widget>('icon', icon, defaultValue: null))
+      ..add(ledgerSlotProperty('icon', icon, defaultValue: null))
       ..add(FlagProperty('busy', value: busy, ifTrue: 'busy'))
-      ..add(StringProperty('busyLabel', busyLabel, defaultValue: null))
+      ..add(ledgerSlotProperty('busyLabel', busyLabel, defaultValue: null))
       ..add(FlagProperty('floating', value: floating, ifTrue: 'floating'));
+    properties.add(
+      DiagnosticsProperty<LedgerStyle>('style', style, defaultValue: null),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     final t = context.ledgerTheme;
-    final summary = summaryContent ?? _summary(context);
+    final so = LedgerStyleOf([style, t.components.actionBar], const {});
+    final room = so.padding(Directionality.of(context));
+    final summary = summaryContent ?? _summary(context, so);
     final stacked =
         MediaQuery.textScalerOf(context).scale(1) >= _bigText ||
         MediaQuery.sizeOf(context).width < stackBelow;
@@ -120,8 +136,8 @@ class LedgerActionBar extends StatelessWidget {
         action ??
         LedgerButton.filled(
           busy
-              ? busyLabel ?? LedgerLocalizations.of(context).working
-              : label ?? '',
+              ? busyLabel ?? Text(LedgerLocalizations.of(context).working)
+              : label ?? const Text(''),
           onPressed: busy ? null : onTap,
           icon: icon,
           focusNode: focusNode,
@@ -129,52 +145,71 @@ class LedgerActionBar extends StatelessWidget {
           expand: summary == null || stacked,
         );
     final row = summary == null
-        ? button
-        : stacked
-        ? Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: _gap,
-            children: [summary, button],
-          )
-        : Row(
-            spacing: _gap,
-            children: [
-              Expanded(child: summary),
-              button,
-            ],
+        ? so.bounded(button)
+        : so.bounded(
+            stacked
+                ? Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    spacing: _gap,
+                    children: [summary, button],
+                  )
+                : Row(
+                    spacing: _gap,
+                    children: [
+                      Expanded(child: summary),
+                      button,
+                    ],
+                  ),
           );
     if (LedgerFooterBand.around(context)) return row;
     final mq = MediaQuery.of(context);
     return LedgerBottomStand(
       child: floating
           ? DecoratedBox(
-              decoration: BoxDecoration(
-                color: t.surface,
-                borderRadius: ledgerStep(t, RawCorner.medium),
-                border: Border.all(color: t.border),
-                boxShadow: t.paperShadow,
+              decoration: so.paper(
+                BoxDecoration(
+                  color: t.surface,
+                  borderRadius: ledgerStep(t, RawCorner.medium),
+                  border: Border.all(color: t.border),
+                  boxShadow: t.paperShadow,
+                ),
               ),
-              child: Padding(padding: const EdgeInsets.all(_card), child: row),
+              child: Padding(
+                padding: room ?? const EdgeInsets.all(_card),
+                child: row,
+              ),
             )
           : DecoratedBox(
               decoration: BoxDecoration(
-                color: t.background,
-                border: Border(top: BorderSide(color: t.hairline)),
+                color: so.fill ?? t.background,
+                borderRadius: ledgerGivesCorners(so)
+                    ? ledgerRadius(t, so, RawCorner.none)
+                    : null,
+                border: Border(
+                  top: so.side ?? BorderSide(color: so.edge ?? t.hairline),
+                ),
+                boxShadow: so.lift(null),
               ),
               child: Padding(
-                padding: EdgeInsets.fromLTRB(
-                  LedgerChromeMetrics.gutter,
-                  LedgerChromeMetrics.footerTop,
-                  LedgerChromeMetrics.gutter,
-                  math.max(LedgerChromeMetrics.footerFoot, mq.padding.bottom),
-                ),
+                // A room the style gives still clears the home indicator.
+                padding:
+                    room?.add(EdgeInsets.only(bottom: mq.padding.bottom)) ??
+                    EdgeInsets.fromLTRB(
+                      LedgerChromeMetrics.gutter,
+                      LedgerChromeMetrics.footerTop,
+                      LedgerChromeMetrics.gutter,
+                      math.max(
+                        LedgerChromeMetrics.footerFoot,
+                        mq.padding.bottom,
+                      ),
+                    ),
                 child: row,
               ),
             ),
     );
   }
 
-  Widget? _summary(BuildContext context) {
+  Widget? _summary(BuildContext context, RawStyleOf so) {
     final t = context.ledgerTheme;
     final figure = summary;
     final line = detail;
@@ -186,15 +221,16 @@ class LedgerActionBar extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           if (figure != null)
-            Text(
+            ledgerText(
               figure,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: t.figureSmall.colored(t.textPrimary),
+              style: so.wordsOver(t.figureSmall.colored(t.textPrimary)),
             ),
           if (line != null)
-            Text(
-              line.toUpperCase(),
+            ledgerText(
+              line,
+              upper: true,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: t.meta.colored(t.textTertiary),

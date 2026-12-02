@@ -227,14 +227,14 @@ Future<void> _realShadows(Future<void> Function() body) async {
 
 const _declined = LedgerEffect(
   icon: Icon(LucideIcons.ban),
-  title: 'Declined',
-  text: 'New purchases and cash withdrawals.',
+  title: Text('Declined'),
+  text: Text('New purchases and cash withdrawals.'),
   blocking: true,
 );
 const _goesThrough = LedgerEffect(
   icon: Icon(LucideIcons.check),
-  title: 'Still goes through',
-  text: 'Autopay on Nov 12, refunds and payments.',
+  title: Text('Still goes through'),
+  text: Text('Autopay on Nov 12, refunds and payments.'),
 );
 
 void main() {
@@ -312,7 +312,7 @@ void main() {
               LedgerSlipBand(),
               Padding(
                 padding: EdgeInsets.symmetric(horizontal: 20),
-                child: LedgerSlipHead('Wren · New goal', 'Savings'),
+                child: LedgerSlipHead(Text('Wren · New goal'), Text('Savings')),
               ),
             ],
           ),
@@ -340,22 +340,22 @@ void main() {
       await _everywhere(
         t,
         LedgerMemo(
-          text: 'Dining out is\n',
-          over: '\$36.40 over',
-          textAfter: '\nbudget.',
+          text: const Text('Dining out is\n'),
+          over: const Text('\$36.40 over'),
+          textAfter: const Text('\nbudget.'),
           seal: const LedgerSeal(
-            kicker: 'Dining',
-            value: 'Over',
-            foot: '+\$36.40',
+            kicker: Text('Dining'),
+            value: Text('Over'),
+            foot: Text('+\$36.40'),
             tone: LedgerSealTone.over,
           ),
           leading: const LedgerMonogram(
             'Blue Fern Café',
             size: LedgerMonogramSize.dense,
           ),
-          note: '13 visits to Blue Fern Café\ncame to ',
-          noteAmount: '\$84.25',
-          noteAfter: '.',
+          note: const Text('13 visits to Blue Fern Café\ncame to '),
+          noteAmount: const Text('\$84.25'),
+          noteAfter: const Text('.'),
           onTap: () => opened++,
         ),
         (wide, theme) {
@@ -380,14 +380,15 @@ void main() {
       await _everywhere(
         t,
         LedgerMemoSlip(
-          label: 'Behind',
-          note:
-              'At \$150 a month you reach \$3,890 by May 1. Add \$110 to stay '
-              'on track.',
+          label: const Text('Behind'),
+          note: const Text(
+            'At \$150 a month you reach \$3,890 by May 1. Add \$110 to stay '
+            'on track.',
+          ),
           actions: [
-            LedgerButton.filled('Add \$110', onPressed: () {}),
+            LedgerButton.filled(const Text('Add \$110'), onPressed: () {}),
             LedgerButton(
-              'Add money',
+              const Text('Add money'),
               icon: const Icon(LucideIcons.plus),
               onPressed: () {},
             ),
@@ -430,8 +431,10 @@ void main() {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             LedgerDialogLead(
-              'Freezing stops the card, not the account.\n'
-              'Unfreeze it any time.',
+              Text(
+                'Freezing stops the card, not the account.\n'
+                'Unfreeze it any time.',
+              ),
             ),
             LedgerEffects(children: [_declined, _goesThrough]),
           ],
@@ -468,9 +471,9 @@ void main() {
       await _everywhere(
         t,
         const LedgerDoneHead(
-          meta: 'Transfer sent · 7:40 PM',
-          title: '\$500.00 is on its way to',
-          emphasis: 'Savings',
+          meta: Text('Transfer sent · 7:40 PM'),
+          title: Text('\$500.00 is on its way to'),
+          emphasis: Text('Savings'),
         ),
         (wide, theme) {
           expect(_style(t, 'TRANSFER SENT · 7:40 PM').color, theme.accent);
@@ -491,9 +494,9 @@ void main() {
       await _everywhere(
         t,
         const LedgerBeforeRow(
-          title: 'Saved before Jun 1',
+          title: Text('Saved before Jun 1'),
           value: LedgerAmount(790, tone: LedgerTone.moneyIn, showSign: true),
-          subtitle: '3 contributions',
+          subtitle: Text('3 contributions'),
         ),
         (wide, theme) {
           final title = _style(t, 'Saved before Jun 1');
@@ -504,7 +507,9 @@ void main() {
               find.descendant(
                 of: find.byType(LedgerBeforeRow),
                 matching: find.byWidgetPredicate(
-                  (w) => w is SizedBox && w.width == 40 && w.height == 44,
+                  (w) =>
+                      w is ConstrainedBox &&
+                      w.constraints == BoxConstraints.tight(const Size(40, 44)),
                 ),
               ),
             ),

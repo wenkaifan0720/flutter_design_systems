@@ -44,16 +44,16 @@ Widget _row({VoidCallback? onDelete}) => LedgerSwipeActions(
     ),
   ],
   child: LedgerRow(
-    title: 'Studio rent',
+    title: const Text('Studio rent'),
     value: const LedgerAmount(1240),
-    subtitle: 'Due Nov 1',
+    subtitle: const Text('Due Nov 1'),
     onTap: () {},
   ),
 );
 
 Widget _opener() => Builder(
   builder: (context) => LedgerButton(
-    'Delete',
+    const Text('Delete'),
     onPressed: () => LedgerDialog.show(
       context,
       title: 'Delete this entry?',

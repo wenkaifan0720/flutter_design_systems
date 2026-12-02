@@ -1,4 +1,4 @@
-# ledger_ui's renames in 0.5.0 and 0.8.0, which `dart fix` makes. Each lists the package's libraries, as dart fix renames a
+# ledger_ui's renames in 0.5.0, 0.8.0 and 2.0.0, which `dart fix` makes. Each lists the package's libraries, as dart fix renames a
 # name only where it is imported through a listed library.
 version: 1
 transforms:
@@ -1475,3 +1475,11 @@ transforms:
     changes:
       - kind: 'rename'
         newName: 'errorText'
+  - title: "Rename to 'LedgerComposerKind'"
+    date: 2026-12-01
+    element:
+      uris: *uris
+      enum: 'LedgerComposerStyle'
+    changes:
+      - kind: 'rename'
+        newName: 'LedgerComposerKind'

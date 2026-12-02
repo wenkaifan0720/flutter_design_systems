@@ -12,6 +12,12 @@ import '../../theme.dart';
 import '../host.dart';
 import '../icon-button/icon_button.dart';
 import '../sheet.dart';
+import '../../parts/content.dart';
+
+import '../../parts/end_glyph.dart';
+import '../../style.dart';
+import '../../parts/styled.dart';
+import '../../parts/corners.dart';
 
 export 'package:ui_core/ui_core.dart' show RawSheetEdge;
 
@@ -23,7 +29,7 @@ export 'package:ui_core/ui_core.dart' show RawSheetEdge;
 /// is the same panel.
 ///
 /// ```dart
-/// LedgerSideSheet(title: 'Filters', onClose: () {}, child: Text('Money in'))
+/// LedgerSideSheet(title: Text('Filters'), onClose: () {}, child: Text('Money in'))
 /// ```
 class LedgerSideSheet extends StatelessWidget {
   /// A panel titled [title] holding [child].
@@ -33,11 +39,12 @@ class LedgerSideSheet extends StatelessWidget {
     this.foot = const [],
     this.onClose,
     this.side = AxisDirection.right,
+    this.style,
     super.key,
   });
 
   /// The head's words.
-  final String title;
+  final Widget title;
 
   /// The body, scrolling.
   final Widget child;
@@ -52,71 +59,100 @@ class LedgerSideSheet extends StatelessWidget {
   /// other.
   final AxisDirection side;
 
+  /// Its look, over `components.sideSheet`.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `depth` and `shadows`.
+  final LedgerStyle? style;
+
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('title', title))
+      ..add(ledgerSlotProperty('title', title))
       ..add(ObjectFlagProperty<VoidCallback>.has('onClose', onClose))
       ..add(DiagnosticsProperty<AxisDirection>('side', side));
+    properties.add(
+      DiagnosticsProperty<LedgerStyle>('style', style, defaultValue: null),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     final t = context.ledgerTheme;
-    final rule = BorderSide(color: t.border);
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: t.surface,
-        border: Border(
-          left: side == AxisDirection.right ? rule : BorderSide.none,
-          right: side == AxisDirection.left ? rule : BorderSide.none,
+    final so = LedgerStyleOf([style, t.components.sideSheet], const {});
+    final rule = so.side ?? BorderSide(color: so.edge ?? t.border);
+    // Its open edge meets the screen's: only the inner corners round.
+    final inner = side == AxisDirection.right
+        ? const RawCorners.only(
+            topStart: RawCorner.none,
+            bottomStart: RawCorner.none,
+          )
+        : const RawCorners.only(
+            topEnd: RawCorner.none,
+            bottomEnd: RawCorner.none,
+          );
+    return so.bounded(
+      DecoratedBox(
+        decoration: BoxDecoration(
+          color: so.fill ?? t.surface,
+          borderRadius: ledgerGivesCorners(so)
+              ? ledgerRadiusOf(t, so, inner)
+              : null,
+          border: Border(
+            left: side == AxisDirection.right ? rule : BorderSide.none,
+            right: side == AxisDirection.left ? rule : BorderSide.none,
+          ),
+          boxShadow: so.lift(t.sheetShadow),
         ),
-        boxShadow: t.sheetShadow,
-      ),
-      child: SafeArea(
-        left: side == AxisDirection.left,
-        right: side == AxisDirection.right,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(
-                LedgerChromeMetrics.gutter,
-                LedgerSpacing.s16,
-                LedgerChromeMetrics.gutter,
-                LedgerSpacing.s12,
-              ),
-              child: LedgerSheetHead(
-                title: title,
-                close: LedgerIconButton.outlined(
-                  const Icon(LucideIcons.x),
-                  semanticLabel: RawWidgetsLocalizations.of(context)
-                      .closeButtonLabel,
-                  size: LedgerIconButtonSize.small,
-                  tapAlignment: AlignmentDirectional.centerEnd,
-                  onPressed: onClose ?? () => Navigator.of(context).maybePop(),
-                ),
-              ),
-            ),
-            SizedBox(height: 1, child: ColoredBox(color: t.hairline)),
-            Expanded(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: LedgerChromeMetrics.gutter,
-                  vertical: LedgerSpacing.s20,
-                ),
-                child: child,
-              ),
-            ),
-            if (foot.isNotEmpty) ...[
-              SizedBox(height: 1, child: ColoredBox(color: t.hairline)),
+        child: SafeArea(
+          left: side == AxisDirection.left,
+          right: side == AxisDirection.right,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
               Padding(
-                padding: const EdgeInsets.all(LedgerChromeMetrics.gutter),
-                child: LedgerSheetShell.footOf(foot),
+                padding: const EdgeInsets.fromLTRB(
+                  LedgerChromeMetrics.gutter,
+                  LedgerSpacing.s16,
+                  LedgerChromeMetrics.gutter,
+                  LedgerSpacing.s12,
+                ),
+                child: LedgerSheetHead(
+                  title: ledgerText(title, style: so.wordsOver(t.sheetTitle)),
+                  close: LedgerIconButton.outlined(
+                    const LedgerRoleGlyph(RawGlyph.close, LucideIcons.x),
+                    semanticLabel: RawWidgetsLocalizations.of(context)
+                        .closeButtonLabel,
+                    size: LedgerIconButtonSize.small,
+                    tapAlignment: AlignmentDirectional.centerEnd,
+                    onPressed:
+                        onClose ?? () => Navigator.of(context).maybePop(),
+                  ),
+                ),
               ),
+              SizedBox(height: 1, child: ColoredBox(color: t.hairline)),
+              Expanded(
+                child: SingleChildScrollView(
+                  padding:
+                      so.padding(Directionality.of(context)) ??
+                      const EdgeInsets.symmetric(
+                        horizontal: LedgerChromeMetrics.gutter,
+                        vertical: LedgerSpacing.s20,
+                      ),
+                  child: child,
+                ),
+              ),
+              if (foot.isNotEmpty) ...[
+                SizedBox(height: 1, child: ColoredBox(color: t.hairline)),
+                Padding(
+                  padding: const EdgeInsets.all(LedgerChromeMetrics.gutter),
+                  child: LedgerSheetShell.footOf(foot),
+                ),
+              ],
             ],
-          ],
+          ),
         ),
       ),
     );
@@ -149,7 +185,7 @@ class LedgerSideSheet extends StatelessWidget {
         builder: (sheetContext, sheet) => themes.wrap(
           Builder(
             builder: (context) => LedgerSideSheet(
-              title: title,
+              title: Text(title),
               side: sheet.side,
               onClose: sheet.close,
               foot: foot?.call(context) ?? const [],

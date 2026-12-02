@@ -95,33 +95,33 @@ Matcher get _shows => predicate<({int most, int changed, int inked})>(
 void main() {
   final controls = <String, (Widget, Finder)>{
     'filled button': (
-      LedgerButton.filled('Continue', onPressed: () {}),
+      LedgerButton.filled(const Text('Continue'), onPressed: () {}),
       find.text('Continue'),
     ),
     'ringed button': (
-      LedgerButton('Add money', onPressed: () {}),
+      LedgerButton(const Text('Add money'), onPressed: () {}),
       find.text('Add money'),
     ),
     'ink button': (
-      LedgerButton.ink('Freeze card', onPressed: () {}),
+      LedgerButton.ink(const Text('Freeze card'), onPressed: () {}),
       find.text('Freeze card'),
     ),
     'text button': (
-      LedgerButton.text('View all', onPressed: () {}),
+      LedgerButton.text(const Text('View all'), onPressed: () {}),
       find.text('View all'),
     ),
     'row': (
       LedgerTransactionRow(
-        title: 'Blue Fern Café',
-        category: 'Dining out',
-        when: '8:12 AM',
-        account: 'Everyday Card',
+        title: const Text('Blue Fern Café'),
+        category: const Text('Dining out'),
+        when: const Text('8:12 AM'),
+        account: const Text('Everyday Card'),
         amount: -6.75,
         onTap: () {},
       ),
       find.text('Blue Fern Café'),
     ),
-    'chip': (LedgerChip('Paid', onTap: () {}), find.text('Paid')),
+    'chip': (LedgerChip(const Text('Paid'), onTap: () {}), find.text('Paid')),
     'check': (
       LedgerCheck(value: false, semanticLabel: 'Pay rent', onChanged: (_) {}),
       find.byType(LedgerCheck),
@@ -133,7 +133,7 @@ void main() {
     'checkbox': (
       LedgerCheckbox(
         value: false,
-        label: 'Email me a receipt',
+        label: const Text('Email me a receipt'),
         onChanged: (_) {},
       ),
       find.text('Email me a receipt'),
@@ -141,7 +141,7 @@ void main() {
     'checkbox, ticked': (
       LedgerCheckbox(
         value: true,
-        label: 'Email me a receipt',
+        label: const Text('Email me a receipt'),
         onChanged: (_) {},
       ),
       find.text('Email me a receipt'),
@@ -164,7 +164,7 @@ void main() {
     ),
     'bell': (LedgerBell(unread: 1, onPressed: () {}), find.byType(LedgerBell)),
     'back': (
-      LedgerBack(label: 'Activity', onPressed: () {}),
+      LedgerBack(label: const Text('Activity'), onPressed: () {}),
       find.byType(LedgerBack),
     ),
     'select': (
@@ -198,8 +198,8 @@ void main() {
     ),
     'disclosure': (
       const LedgerDisclosure(
-        title: 'Fees',
-        note: r'$2.40',
+        title: Text('Fees'),
+        note: Text(r'$2.40'),
         child: Text('Card fee'),
       ),
       find.text('Fees'),
@@ -214,7 +214,7 @@ void main() {
     ),
     'menu item': (
       LedgerMenu<String>(
-        head: 'Spent by month',
+        head: const Text('Spent by month'),
         semanticLabel: 'Months',
         onChanged: (_) {},
         items: const [
@@ -234,7 +234,7 @@ void main() {
     'file pick': (
       LedgerFileUpload(
         labelText: 'Receipts',
-        note: 'Up to 10 MB each',
+        note: const Text('Up to 10 MB each'),
         files: const [],
         onPick: () {},
       ),
@@ -247,9 +247,9 @@ void main() {
     'note row': (
       LedgerNoteRow(
         icon: const Icon(LucideIcons.receipt),
-        title: 'Rent is due in 4 days',
-        body: 'To Linden Court.',
-        when: '9:00 AM',
+        title: const Text('Rent is due in 4 days'),
+        body: const Text('To Linden Court.'),
+        when: const Text('9:00 AM'),
         onTap: () {},
       ),
       find.text('Rent is due in 4 days'),
@@ -264,12 +264,16 @@ void main() {
       find.text('Money in'),
     ),
     'head': (
-      LedgerHead('Upcoming', note: 'All bills', onTap: () {}),
+      LedgerHead(
+        const Text('Upcoming'),
+        note: const Text('All bills'),
+        onTap: () {},
+      ),
       find.byType(LedgerPressable),
     ),
     'split button': (
       LedgerSplitButton(
-        'Export',
+        const Text('Export'),
         onPressed: () {},
         actions: [LedgerSplitAction(label: 'As CSV', onPressed: () {})],
       ),
@@ -277,14 +281,19 @@ void main() {
     ),
     'split chevron': (
       LedgerSplitButton(
-        'Export',
+        const Text('Export'),
         onPressed: () {},
         actions: [LedgerSplitAction(label: 'As CSV', onPressed: () {})],
       ),
       find.byIcon(LucideIcons.chevronDown),
     ),
     'slider': (
-      LedgerSlider(label: 'Budget', value: 500, max: 2000, onChanged: (_) {}),
+      LedgerSlider(
+        label: const Text('Budget'),
+        value: 500,
+        max: 2000,
+        onChanged: (_) {},
+      ),
       find.byType(LedgerSlider),
     ),
     'side bar item': (
@@ -305,7 +314,7 @@ void main() {
       LedgerRadio<String>(
         value: 'system',
         groupValue: 'light',
-        label: 'As the system is',
+        label: const Text('As the system is'),
         onChanged: (_) {},
       ),
       find.text('As the system is'),
@@ -313,7 +322,7 @@ void main() {
     'switch': (
       LedgerToggleRow(
         icon: const Icon(LucideIcons.receipt),
-        title: 'Bills',
+        title: const Text('Bills'),
         value: false,
         onChanged: (_) {},
       ),
@@ -321,7 +330,7 @@ void main() {
     ),
     'tab': (
       LedgerTabs(
-        tabs: const ['Entries', 'Notes'],
+        tabs: const [Text('Entries'), Text('Notes')],
         counts: const [12, 3],
         selectedIndex: 0,
         onSelected: (_) {},
@@ -390,7 +399,7 @@ void main() {
         await mouse.down(spot);
         await t.pump(kPressTimeout);
         // Half-way through the motion.
-        await t.pump(LedgerMotion.fast ~/ 2);
+        await t.pump(LedgerMotion.standard.fastDuration ~/ 2);
         final early = _held(hovered, await _pixels(t), ink);
         expect(early, _shows, reason: 'half-way: $early');
         await t.pumpAndSettle();

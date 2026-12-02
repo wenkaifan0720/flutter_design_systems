@@ -32,7 +32,7 @@ class _PageState extends State<_Page> {
           children: [
             const LedgerTextField(labelText: 'Payee'),
             LedgerButton.filled(
-              'Move money',
+              const Text('Move money'),
               onPressed: () => setState(() => moved++),
             ),
             LedgerSwitch(
@@ -42,7 +42,7 @@ class _PageState extends State<_Page> {
             ),
             LedgerCheckbox(
               value: cleared,
-              label: 'Cleared',
+              label: const Text('Cleared'),
               onChanged: (v) => setState(() => cleared = v),
             ),
             Text('moved $moved alerts $alerts cleared $cleared'),

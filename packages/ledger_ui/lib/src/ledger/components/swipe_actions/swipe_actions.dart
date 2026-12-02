@@ -6,6 +6,9 @@ import 'package:ui_core/ui_core.dart';
 
 import '../../theme.dart';
 import '../../parts/end_glyph.dart';
+import '../../style.dart';
+import '../../parts/styled.dart';
+import '../../parts/corners.dart';
 
 /// What a [LedgerSwipeAction] stands for, and so what ground it is struck on.
 enum LedgerSwipeTone {
@@ -71,6 +74,7 @@ class LedgerSwipeActions extends StatelessWidget {
     this.leading = const [],
     this.trailing = const [],
     this.initiallyOpen = false,
+    this.style,
     super.key,
   });
 
@@ -95,9 +99,16 @@ class LedgerSwipeActions extends StatelessWidget {
   static RawSwipeAction _design(LedgerSwipeAction a) => RawSwipeAction(
     label: a.label,
     onPressed: a.onPressed,
-    destructive: a.tone == LedgerSwipeTone.destructive,
+    isDestructiveAction: a.tone == LedgerSwipeTone.destructive,
     data: a,
   );
+
+  /// Its look, over `components.swipeActions`.
+  ///
+  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize`, `depth` and `shadows`.
+  final LedgerStyle? style;
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
@@ -112,11 +123,16 @@ class LedgerSwipeActions extends StatelessWidget {
           ifTrue: 'initiallyOpen',
         ),
       );
+    properties.add(
+      DiagnosticsProperty<LedgerStyle>('style', style, defaultValue: null),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
-    final style = context.ledgerTheme.tag;
+    final t = context.ledgerTheme;
+    final so = LedgerStyleOf([style, t.components.swipeActions], const {});
+    final words = so.wordsOver(t.tag);
     final painter = TextPainter(
       textDirection: Directionality.of(context),
       textScaler: MediaQuery.textScalerOf(context),
@@ -124,11 +140,14 @@ class LedgerSwipeActions extends StatelessWidget {
     );
     var width = actionWidth;
     for (final action in [...leading, ...trailing]) {
-      painter.text = TextSpan(text: action.label.toUpperCase(), style: style);
+      painter.text = TextSpan(text: action.label.toUpperCase(), style: words);
       painter.layout();
       width = math.max(width, painter.width.ceilToDouble() + 12);
     }
     painter.dispose();
+    // A width the style gives: fixedSize pins each act, minimumSize and
+    // maximumSize bound it.
+    width = so.sized(BoxConstraints(minWidth: width, maxWidth: width)).minWidth;
     final count = math.max(1, math.max(leading.length, trailing.length));
     // The row slides within its own edges: it never runs into the page's
     // gutter, as an open row is cut where the list ends. The cut is at its
@@ -146,7 +165,7 @@ class LedgerSwipeActions extends StatelessWidget {
           fullSwipe: false,
           initiallyOpen: initiallyOpen,
           actionBuilder: (context, action, details) =>
-              _Cell(action: action.data! as LedgerSwipeAction),
+              _Cell(action: action.data! as LedgerSwipeAction, style: style),
           child: child,
         ),
       ),
@@ -168,42 +187,58 @@ class _SidesClipper extends CustomClipper<Rect> {
 
 /// The action's icon and label on a solid background.
 class _Cell extends StatelessWidget {
-  const _Cell({required this.action});
+  const _Cell({required this.action, this.style});
 
   final LedgerSwipeAction action;
+
+  // The acts' style, over `components.swipeActions`.
+  final LedgerStyle? style;
 
   @override
   Widget build(BuildContext context) {
     final t = context.ledgerTheme;
-    final (fill, ink) = switch (action.tone) {
+    final so = LedgerStyleOf([style, t.components.swipeActions], const {});
+    final (own, ownInk) = switch (action.tone) {
       LedgerSwipeTone.plain => (t.surfaceInverse, t.textInverse),
       LedgerSwipeTone.accent => (t.accent, t.onAccent),
       LedgerSwipeTone.destructive => (t.danger, t.onDanger),
     };
+    final fill = so.fill ?? own, ink = so.foreground ?? ownInk;
+    final room = so.padding(Directionality.of(context));
     return DecoratedBox(
-      decoration: BoxDecoration(color: fill),
-      child: Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          spacing: _gap,
-          children: [
-            if (action.icon != null)
-              ledgerIcon(
-                context,
-                action.icon!,
-                size: LedgerIconSize.i18,
-                color: ink,
+      decoration: BoxDecoration(
+        color: fill,
+        borderRadius: ledgerGivesCorners(so)
+            ? ledgerRadius(t, so, RawCorner.none)
+            : null,
+        border: so.side == null ? null : Border.fromBorderSide(so.side!),
+        boxShadow: so.lift(null),
+      ),
+      child: Padding(
+        padding: room ?? EdgeInsets.zero,
+        child: Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            spacing: _gap,
+            children: [
+              if (action.icon != null)
+                ledgerIcon(
+                  context,
+                  action.icon!,
+                  size: so.iconSize ?? LedgerIconSize.i18,
+                  color: ink,
+                ),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  action.label.toUpperCase(),
+                  maxLines: 1,
+                  softWrap: false,
+                  style: so.words(t.tag, ink),
+                ),
               ),
-            FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Text(
-                action.label.toUpperCase(),
-                maxLines: 1,
-                softWrap: false,
-                style: t.tag.colored(ink),
-              ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

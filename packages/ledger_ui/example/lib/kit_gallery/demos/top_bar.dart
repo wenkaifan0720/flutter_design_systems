@@ -27,13 +27,13 @@ Widget kitTopBarDemo(Brightness brightness) => kitScreen(
         Builder(
           builder: (context) => kitRow([
             LedgerButton(
-              'Push a page',
+              Text('Push a page'),
               size: LedgerButtonSize.small,
               onPressed: () => Navigator.of(context)
                   .push(LedgerPageRoute<void>(builder: (_) => const _Detail())),
             ),
             LedgerButton(
-              'As a sheet page',
+              Text('As a sheet page'),
               size: LedgerButtonSize.small,
               onPressed: () => Navigator.of(context).push(
                 LedgerSheet.pageRoute<void>(
@@ -54,7 +54,7 @@ Widget kitTopBarDemo(Brightness brightness) => kitScreen(
     ),
     kitSection(
       'As a sheet page draws it',
-      children: [_sheetHead(const LedgerTopBar(title: 'Category'))],
+      children: [_sheetHead(const LedgerTopBar(title: Text('Category')))],
     ),
     kitSection(
       "Home's masthead",
@@ -98,10 +98,13 @@ class _Detail extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.ledgerTheme;
     return LedgerScreen(
-      topBar: const LedgerTopBar(title: 'Card details', backLabel: 'Cards'),
+      topBar: const LedgerTopBar(
+        title: Text('Card details'),
+        backLabel: 'Cards',
+      ),
       footer: Builder(
         builder: (context) => LedgerButton.filled(
-          'Copy card number',
+          Text('Copy card number'),
           icon: const Icon(LucideIcons.copy),
           expand: true,
           onPressed: () => LedgerToast.show(
@@ -175,7 +178,7 @@ Widget kitSpecimenTopBarRoot() =>
 /// serif, centred.
 Widget kitSpecimenTopBarPushed() => kitInRegister(
   RawRoutePresentation.pushed,
-  const LedgerTopBar(title: 'Account', backLabel: 'Home'),
+  const LedgerTopBar(title: Text('Account'), backLabel: 'Home'),
 );
 
 /// Home's first screen: the strip over the masthead (the moment over the
@@ -187,9 +190,9 @@ Widget kitSpecimenScreenHome() => Stack(
   children: [
     LedgerScreen(
       topBar: LedgerTopBar(
-        title: 'Good evening,',
-        titleItalic: 'Maren',
-        meta: KitFormat.nowLabel(kitNow),
+        title: Text('Good evening,'),
+        titleItalic: Text('Maren'),
+        meta: Text(KitFormat.nowLabel(kitNow)),
       ),
       body: Builder(
         builder: (context) {
@@ -212,7 +215,10 @@ Widget kitSpecimenScreenHome() => Stack(
                     end: LedgerAmount(balance),
                   ),
                 ),
-              const LedgerStatementTotal(title: 'Net worth', amount: 78182.56),
+              const LedgerStatementTotal(
+                title: Text('Net worth'),
+                amount: 78182.56,
+              ),
             ],
           );
         },
@@ -236,9 +242,9 @@ Widget kitSpecimenScreenHome() => Stack(
 Widget kitSpecimenScreenFooter() => kitInRegister(
   RawRoutePresentation.pushed,
   LedgerScreen(
-    topBar: const LedgerTopBar(title: 'Review', backLabel: 'Transfer'),
+    topBar: const LedgerTopBar(title: Text('Review'), backLabel: 'Transfer'),
     footer: LedgerButton.filled(
-      'Transfer ${KitFormat.money(500)}',
+      Text('Transfer ${KitFormat.money(500)}'),
       expand: true,
       onPressed: () {},
     ),
@@ -281,7 +287,7 @@ Widget kitSpecimenScreenFooter() => kitInRegister(
 /// there.
 Widget kitSpecimenScreenHeading() => LedgerScreen(
   topBar: LedgerTopBar(
-    title: 'Spending',
+    title: Text('Spending'),
     heading: Builder(
       builder: (context) {
         final t = context.ledgerTheme;

@@ -83,7 +83,9 @@ export 'ledger/components/toggle-group/toggle_group.dart';
 export 'ledger/components/tooltip/tooltip.dart';
 export 'ledger/components/top_bar.dart';
 export 'ledger/components/week-strip/week_strip.dart';
+export 'ledger/book_marks.dart';
 export 'ledger/density.dart';
+export 'ledger/faces.dart';
 export 'ledger/fonts.dart' show ledgerLoadFonts;
 export 'ledger/format.dart';
 // The inventory is the gallery's and the checks': ledger_parts.dart exports it.

@@ -170,7 +170,7 @@ void main() {
               items: _five,
               selectedIndex: selected,
               onDestinationSelected: (_) {},
-              brand: 'Wren',
+              brand: const Text('Wren'),
             ),
           ),
         ),
@@ -201,10 +201,10 @@ void main() {
       await _everywhere(
         t,
         LedgerKeyValue(
-          'Category',
-          'Dining out',
+          const Text('Category'),
+          const Text('Dining out'),
           action: LedgerButton(
-            'Change',
+            const Text('Change'),
             size: LedgerButtonSize.small,
             onPressed: () => changed += 1,
           ),
@@ -243,11 +243,17 @@ void main() {
             presentation: LedgerPresentation.pushed,
             child: form
                 ? const LedgerScreen.form(
-                    topBar: LedgerTopBar(title: 'Transfer', backLabel: 'Move'),
+                    topBar: LedgerTopBar(
+                      title: Text('Transfer'),
+                      backLabel: 'Move',
+                    ),
                     body: SizedBox(key: body, height: 40),
                   )
                 : const LedgerScreen(
-                    topBar: LedgerTopBar(title: 'Transfer', backLabel: 'Move'),
+                    topBar: LedgerTopBar(
+                      title: Text('Transfer'),
+                      backLabel: 'Move',
+                    ),
                     body: SizedBox(key: body, height: 40),
                   ),
           ),
@@ -277,11 +283,11 @@ void main() {
               children: [
                 LedgerRow(
                   leading: LedgerGlyph(Icon(LucideIcons.wallet)),
-                  title: 'Everyday',
+                  title: Text('Everyday'),
                   value: LedgerAmount(6248.3),
                 ),
                 LedgerRow(
-                  title: 'Linden Court Apartments',
+                  title: Text('Linden Court Apartments'),
                   value: LedgerAmount(1850),
                 ),
               ],
@@ -360,8 +366,8 @@ void main() {
       await _everywhere(
         t,
         const LedgerDayGroup(
-          'Today',
-          note: 'Wed, Oct 28',
+          Text('Today'),
+          note: Text('Wed, Oct 28'),
           net: -9.65,
           rows: [],
         ),
@@ -382,8 +388,8 @@ void main() {
         t,
         const LedgerRegister(
           children: [
-            LedgerMonthRule('September 2026', note: 'Last month'),
-            LedgerDayGroup('Wed, Sep 30', net: -18.4, rows: []),
+            LedgerMonthRule(Text('September 2026'), note: Text('Last month')),
+            LedgerDayGroup(Text('Wed, Sep 30'), net: -18.4, rows: []),
           ],
         ),
         (wide, theme) => expect(
@@ -404,8 +410,8 @@ void main() {
       await _pump(
         t,
         LedgerHead(
-          'Upcoming · 15 days',
-          note: 'All bills',
+          const Text('Upcoming · 15 days'),
+          note: const Text('All bills'),
           onTap: () => opened += 1,
           linkKey: const ValueKey<String>('home-bills'),
         ),
@@ -455,8 +461,8 @@ void main() {
           _page(
             LedgerScreen(
               topBar: LedgerTopBar(
-                title: 'Spending',
-                meta: wide ? 'Spending · October 1–28, 2026' : null,
+                title: const Text('Spending'),
+                meta: wide ? const Text('Spending · October 1–28, 2026') : null,
                 heading: const SizedBox(key: month, height: 44),
               ),
               body: const Text('body'),
@@ -486,7 +492,7 @@ void main() {
     testWidgets("the desktop's blank page: padded 36 36 32 56, title 44", (
       t,
     ) async {
-      await _everywhere(t, const LedgerEmptyState(title: 'Nothing for'), (
+      await _everywhere(t, const LedgerEmptyState(title: Text('Nothing for')), (
         wide,
         theme,
       ) {
@@ -553,7 +559,7 @@ void main() {
           low: 56,
           high: 82,
           grid: [LedgerGridLine(80, '80k')],
-          endLabel: 'Oct 78.18k',
+          endLabel: Text('Oct 78.18k'),
           months: ['2024', '', '', '', '', '2025', '', '', '', '', 'Now'],
         ),
         (wide, theme) {
@@ -580,7 +586,7 @@ void main() {
         Align(
           alignment: AlignmentDirectional.centerStart,
           child: LedgerMoreLink(
-            'See all 13 visits',
+            const Text('See all 13 visits'),
             key: const ValueKey<String>('txn-merchant'),
             onTap: () => opened += 1,
           ),

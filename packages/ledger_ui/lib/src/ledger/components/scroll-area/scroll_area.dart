@@ -9,6 +9,8 @@ import 'package:ui_core/ui_core.dart';
 import '../../chrome_metrics.dart';
 import '../../parts/corners.dart';
 import '../../theme.dart';
+import '../../style.dart';
+import '../../parts/styled.dart';
 
 /// A scrolling region (the terms of a transfer, a long note) whose scrollbar
 /// is a fine rule in the margin: the light ink 3 wide, the second ink and 5
@@ -27,6 +29,7 @@ class LedgerScrollArea extends StatelessWidget {
     required this.child,
     this.axis = Axis.vertical,
     this.semanticLabel,
+    this.style,
     super.key,
   });
 
@@ -42,6 +45,12 @@ class LedgerScrollArea extends StatelessWidget {
   /// What a screen reader calls the region.
   final String? semanticLabel;
 
+  /// Its look, over `components.scrollbar`.
+  ///
+  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
+  /// `padding`, `minimumSize`, `maximumSize` and `fixedSize`.
+  final LedgerStyle? style;
+
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
@@ -49,12 +58,15 @@ class LedgerScrollArea extends StatelessWidget {
       ..add(DiagnosticsProperty<ScrollController>('controller', controller))
       ..add(DiagnosticsProperty<Axis>('axis', axis))
       ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null));
+    properties.add(
+      DiagnosticsProperty<LedgerStyle>('style', style, defaultValue: null),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     final t = context.ledgerTheme;
-    final motion = LedgerMotion.of(context, LedgerMotion.base);
+    final motion = LedgerMotion.of(context).baseDuration;
     return RawScrollArea(
       controller: controller,
       axis: axis,
@@ -63,7 +75,11 @@ class LedgerScrollArea extends StatelessWidget {
         final hot =
             thumb.states.contains(WidgetState.hovered) ||
             thumb.states.contains(WidgetState.pressed);
-        final across = hot ? _hot : _rest;
+        final so = LedgerStyleOf([style, t.components.scrollbar], thumb.states);
+        // Its thickness: the style's size across the axis, else 3 (5 hot).
+        final own = hot ? _hot : _rest;
+        final box = so.sized(BoxConstraints.tight(Size.square(own)));
+        final across = axis == Axis.vertical ? box.maxWidth : box.maxHeight;
         return AnimatedOpacity(
           opacity: thumb.visible ? 1 : 0,
           duration: motion,
@@ -73,8 +89,16 @@ class LedgerScrollArea extends StatelessWidget {
               width: axis == Axis.vertical ? across : null,
               height: axis == Axis.horizontal ? across : null,
               decoration: BoxDecoration(
-                color: hot ? t.textSecondary : t.textFaint,
-                borderRadius: BorderRadius.circular(across / 2),
+                color: so.fill ?? (hot ? t.textSecondary : t.textFaint),
+                borderRadius: ledgerOwnRadius(
+                  t,
+                  so,
+                  RawCorner.full,
+                  BorderRadius.circular(across / 2),
+                ),
+                border: so.side == null
+                    ? null
+                    : Border.fromBorderSide(so.side!),
               ),
             ),
           ),
@@ -82,18 +106,20 @@ class LedgerScrollArea extends StatelessWidget {
       },
       frameBuilder: (context, states, area) {
         final focused = states.contains(WidgetState.focused);
+        final so = LedgerStyleOf([style, t.components.scrollbar], states);
+        final room = so.padding(Directionality.of(context));
         return DecoratedBox(
           position: DecorationPosition.foreground,
           decoration: BoxDecoration(
-            borderRadius: ledgerStep(t, RawCorner.small),
+            borderRadius: ledgerRadius(t, so, RawCorner.small),
             border: focused
                 ? Border.all(
-                    color: t.textPrimary,
+                    color: so.edge ?? t.textPrimary,
                     width: LedgerChromeMetrics.focusRing,
                   )
                 : null,
           ),
-          child: area,
+          child: room == null ? area : Padding(padding: room, child: area),
         );
       },
       // The rule above is the view's one bar: the app's scroll behaviour

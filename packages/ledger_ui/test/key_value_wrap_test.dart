@@ -62,8 +62,8 @@ void main() {
       t,
     ) async {
       await _pump(t, const [
-        LedgerKeyValue('Title', _long),
-        LedgerKeyValue('Author', _author),
+        LedgerKeyValue(Text('Title'), Text(_long)),
+        LedgerKeyValue(Text('Author'), Text(_author)),
       ], direction: direction);
       final ltr = direction == TextDirection.ltr;
       for (final (key, value) in [('Title', _long), ('Author', _author)]) {
@@ -122,7 +122,7 @@ void main() {
 
   testWidgets('a mask that cannot stand whole ends in an ellipsis', (t) async {
     await _pump(t, const [
-      LedgerKeyValue('Accounts', _mask + _mask, monospace: true),
+      LedgerKeyValue(Text('Accounts'), Text(_mask + _mask), monospace: true),
     ]);
     final text = t.widget<Text>(find.text(_mask + _mask));
     expect(text.maxLines, 1);

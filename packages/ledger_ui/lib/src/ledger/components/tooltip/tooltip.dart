@@ -41,8 +41,11 @@ class LedgerTooltip extends StatelessWidget {
   /// The control explained.
   final Widget child;
 
-  /// The slip's look, over `components.tooltip`. It reads `fill`, `foreground`,
-  /// `side`, `corners` (or `shape`), `padding` and `textStyle`.
+  /// The slip's look, over `components.tooltip`.
+  ///
+  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize` and
+  /// `textStyle`.
   final LedgerStyle? style;
 
   @override
@@ -75,7 +78,7 @@ class LedgerTooltip extends StatelessWidget {
             // At least 32 tall on a phone and 24 on a desktop, the words centred
             // (as Material's tooltip held Ledger's slip before 0.3.0).
             child: ConstrainedBox(
-              constraints: BoxConstraints(minHeight: _leastHeight),
+              constraints: so.sized(BoxConstraints(minHeight: _leastHeight)),
               child: DecoratedBox(
                 decoration: corners != null
                     ? ShapeDecoration(

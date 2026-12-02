@@ -48,7 +48,7 @@ class _LiveState extends State<_Live> {
         children: [
           for (final f in _filters)
             LedgerChip(
-              f,
+              Text(f),
               selected: f == _filter,
               onTap: () => setState(() => _filter = f),
             ),
@@ -80,7 +80,7 @@ class _LiveState extends State<_Live> {
         ],
       ),
       LedgerSlider(
-        label: 'Paper weight',
+        label: Text('Paper weight'),
         value: _weight,
         min: 80,
         max: 200,
@@ -90,7 +90,7 @@ class _LiveState extends State<_Live> {
       SizedBox(
         height: 52 + MediaQuery.textScalerOf(context).scale(76),
         child: LedgerTabs(
-          tabs: _sections,
+          tabs: [for (final s in _sections) Text(s)],
           selectedIndex: _tab,
           counts: const [12, 3, null],
           onSelected: (i) => setState(() => _tab = i),
@@ -98,21 +98,21 @@ class _LiveState extends State<_Live> {
             Align(
               alignment: AlignmentDirectional.topStart,
               child: LedgerRow(
-                title: 'Cotton paper',
-                subtitle: 'Latest entry',
+                title: Text('Cotton paper'),
+                subtitle: Text('Latest entry'),
                 value: LedgerAmount(24.50),
               ),
             ),
             Align(
               alignment: AlignmentDirectional.topStart,
               child: LedgerRow(
-                title: 'Reorder cotton paper',
-                subtitle: 'Latest note',
+                title: Text('Reorder cotton paper'),
+                subtitle: Text('Latest note'),
               ),
             ),
             Align(
               alignment: AlignmentDirectional.topStart,
-              child: LedgerRow(title: 'No files attached'),
+              child: LedgerRow(title: Text('No files attached')),
             ),
           ],
         ),
@@ -165,10 +165,14 @@ Widget kitSpecimenChipRest() => Align(
   child: LedgerChipRow(
     semanticLabel: 'Show',
     children: [
-      LedgerChip('All', onTap: () {}),
-      LedgerChip('Open', icon: const Icon(LucideIcons.clock), onTap: () {}),
-      LedgerChip('Paid', onTap: () {}),
-      LedgerChip('Late', onTap: () {}),
+      LedgerChip(Text('All'), onTap: () {}),
+      LedgerChip(
+        Text('Open'),
+        icon: const Icon(LucideIcons.clock),
+        onTap: () {},
+      ),
+      LedgerChip(Text('Paid'), onTap: () {}),
+      LedgerChip(Text('Late'), onTap: () {}),
     ],
   ),
 );
@@ -179,9 +183,9 @@ Widget kitSpecimenChipSelected() => Align(
   child: LedgerChipRow(
     semanticLabel: 'Show',
     children: [
-      LedgerChip('All', onTap: () {}),
-      LedgerChip('Open', selected: true, count: 4, onTap: () {}),
-      LedgerChip('Paid', onTap: () {}),
+      LedgerChip(Text('All'), onTap: () {}),
+      LedgerChip(Text('Open'), selected: true, count: 4, onTap: () {}),
+      LedgerChip(Text('Paid'), onTap: () {}),
     ],
   ),
 );
@@ -234,7 +238,7 @@ Widget kitSpecimenCheckSelected() => Column(
 
 /// A continuous value under its label: the paper's weight.
 Widget kitSpecimenSliderContinuous() => LedgerSlider(
-  label: 'Paper weight',
+  label: Text('Paper weight'),
   value: 120,
   min: 80,
   max: 200,
@@ -244,7 +248,7 @@ Widget kitSpecimenSliderContinuous() => LedgerSlider(
 
 /// A stepped value on a ticked track: pages written a day.
 Widget kitSpecimenSliderStepped() => LedgerSlider(
-  label: 'Pages a day',
+  label: Text('Pages a day'),
   value: 15,
   min: 0,
   max: 50,
@@ -254,12 +258,15 @@ Widget kitSpecimenSliderStepped() => LedgerSlider(
 
 /// A record's sections, with their counts, filling the width.
 Widget kitSpecimenTabsFit() => LedgerTabs(
-  tabs: _sections,
+  tabs: [for (final s in _sections) Text(s)],
   selectedIndex: 0,
   counts: const [12, 3, null],
   onSelected: (_) {},
 );
 
 /// More sections than fit, scrolling, the chosen one in view.
-Widget kitSpecimenTabsScroll() =>
-    LedgerTabs(tabs: _more, selectedIndex: 2, onSelected: (_) {});
+Widget kitSpecimenTabsScroll() => LedgerTabs(
+  tabs: [for (final s in _more) Text(s)],
+  selectedIndex: 2,
+  onSelected: (_) {},
+);

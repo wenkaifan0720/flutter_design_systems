@@ -1,6 +1,9 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+
+import '../theme.dart';
 
 /// A Lucide glyph at the end of a line with its ink, not its box, on the
 /// line's end. Lucide draws on a 24 grid inside a margin, so a 16 chevron's
@@ -8,18 +11,24 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 /// rule and the switch above it. Laid out at its box; painted moved toward
 /// the end by the glyph's margin (its tap box, the row, is unchanged).
 /// In a right-to-left page a left or right chevron or arrow turns the other
-/// way ([ledgerDirectional]). Plumbing of the parts.
+/// way ([ledgerDirectional]). Where the theme's glyphs draw [role]
+/// (`LedgerThemeData.glyphs`), the app's glyph stands at its box instead.
+/// Plumbing of the parts.
 class LedgerEndGlyph extends StatelessWidget {
   /// The glyph [icon] at a line's end.
   const LedgerEndGlyph(
     this.icon, {
     required this.size,
     required this.color,
+    this.role,
     super.key,
   });
 
   /// The Lucide glyph.
   final IconData icon;
+
+  /// The role it stands for, which an app's glyphs may draw instead.
+  final RawGlyph? role;
 
   /// The glyph's size.
   final double size;
@@ -46,12 +55,16 @@ class LedgerEndGlyph extends StatelessWidget {
     super.debugFillProperties(properties);
     properties
       ..add(DiagnosticsProperty<IconData>('icon', icon))
+      ..add(DiagnosticsProperty<RawGlyph>('role', role, defaultValue: null))
       ..add(DoubleProperty('size', size))
       ..add(ColorProperty('color', color));
   }
 
   @override
   Widget build(BuildContext context) {
+    if (role case final role? when ledgerDrawsRole(context, role)) {
+      return ledgerAppGlyph(context, role, size: size, color: color);
+    }
     final rtl = Directionality.of(context) == TextDirection.rtl;
     final shift = size * marginOf(icon) / 24;
     return Transform.translate(
@@ -59,6 +72,66 @@ class LedgerEndGlyph extends StatelessWidget {
       child: Icon(ledgerDirectional(context, icon), size: size, color: color),
     );
   }
+}
+
+/// Whether the theme above [context] draws [role] with an app's glyph
+/// (`LedgerThemeData.glyphs`) rather than Ledger's own.
+bool ledgerDrawsRole(BuildContext context, RawGlyph role) =>
+    LedgerTheme.maybeOf(context)?.glyphs.has(role) ?? false;
+
+/// The app's glyph for [role] (`LedgerThemeData.glyphs`) at [size] in
+/// [color]: mirrored right to left when the role is directional.
+Widget ledgerAppGlyph(
+  BuildContext context,
+  RawGlyph role, {
+  double? size,
+  Color? color,
+}) => IconTheme.merge(
+  data: IconThemeData(size: size, color: color),
+  child: LedgerTheme.of(context).glyphs.build(context, role),
+);
+
+/// A part's glyph for [role]: Ledger's own [icon] (a Lucide glyph, a left or
+/// right chevron or arrow turned in a right-to-left page as
+/// [ledgerDirectional] turns it) at [size] in [color], or the app's glyph
+/// for the role where the theme's glyphs draw one (`LedgerThemeData.glyphs`),
+/// in the same size and colour. Plumbing of the parts.
+class LedgerRoleGlyph extends StatelessWidget {
+  /// [role], drawn as [icon] unless the app's glyphs draw it.
+  const LedgerRoleGlyph(
+    this.role,
+    this.icon, {
+    this.size,
+    this.color,
+    super.key,
+  });
+
+  /// What the glyph stands for.
+  final RawGlyph role;
+
+  /// Ledger's own glyph for it.
+  final IconData icon;
+
+  /// Its size; null: the [IconTheme]'s.
+  final double? size;
+
+  /// Its ink; null: the [IconTheme]'s.
+  final Color? color;
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(DiagnosticsProperty<RawGlyph>('role', role))
+      ..add(DiagnosticsProperty<IconData>('icon', icon))
+      ..add(DoubleProperty('size', size, defaultValue: null))
+      ..add(ColorProperty('color', color, defaultValue: null));
+  }
+
+  @override
+  Widget build(BuildContext context) => ledgerDrawsRole(context, role)
+      ? ledgerAppGlyph(context, role, size: size, color: color)
+      : Icon(ledgerDirectional(context, icon), size: size, color: color);
 }
 
 /// [icon] as it points at [context]: a left or right chevron or arrow turns

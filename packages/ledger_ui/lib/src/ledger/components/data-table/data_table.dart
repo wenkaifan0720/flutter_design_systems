@@ -13,6 +13,11 @@ import '../../parts/cap_center.dart';
 import '../checkbox/checkbox.dart';
 import '../../localizations.dart';
 
+import '../../parts/end_glyph.dart';
+import '../../style.dart';
+import '../../parts/styled.dart';
+import '../../parts/corners.dart';
+
 export 'package:ui_core/ui_core.dart'
     show RawSortDirection, RawDataColumn, RawDataTableController;
 
@@ -37,6 +42,7 @@ class LedgerDataTable<R> extends StatelessWidget {
     required this.cellText,
     this.selectable = true,
     this.onActivate,
+    this.style,
     super.key,
   });
 
@@ -52,6 +58,13 @@ class LedgerDataTable<R> extends StatelessWidget {
   /// A row's Enter, or its press when the table does not select.
   final ValueChanged<R>? onActivate;
 
+  /// Its look, over `components.dataTable`.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize` and `tapTargetSize`.
+  final LedgerStyle? style;
+
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
@@ -65,12 +78,16 @@ class LedgerDataTable<R> extends StatelessWidget {
       )
       ..add(FlagProperty('selectable', value: selectable, ifTrue: 'selectable'))
       ..add(ObjectFlagProperty<ValueChanged<R>>.has('onActivate', onActivate));
+    properties.add(
+      DiagnosticsProperty<LedgerStyle>('style', style, defaultValue: null),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     final t = context.ledgerTheme;
     final rtl = Directionality.of(context) == TextDirection.rtl;
+    final so = LedgerStyleOf([style, t.components.dataTable], const {});
     AlignmentDirectional side(bool numeric) => numeric
         ? AlignmentDirectional.centerEnd
         : AlignmentDirectional.centerStart;
@@ -154,7 +171,7 @@ class LedgerDataTable<R> extends StatelessWidget {
                       children: [
                         Text(
                           columns[i].label.toUpperCase(),
-                          style: t.tag.colored(t.textSecondary),
+                          style: so.wordsOver(t.tag.colored(t.textSecondary)),
                         ),
                         if (columns[i].numeric)
                           FittedBox(fit: BoxFit.scaleDown, child: cell)
@@ -175,7 +192,7 @@ class LedgerDataTable<R> extends StatelessWidget {
                   states.contains(WidgetState.pressed);
               // The heading's press spans its column; its words keep to a side.
               return ConstrainedBox(
-                constraints: const BoxConstraints(minHeight: _row),
+                constraints: so.sized(const BoxConstraints(minHeight: _row)),
                 child: Align(
                   alignment: side(column.numeric),
                   child: Row(
@@ -187,21 +204,26 @@ class LedgerDataTable<R> extends StatelessWidget {
                           t.tag,
                           Text(
                             column.label.toUpperCase(),
-                            style: t.tag.colored(
-                              hot || sort != null
-                                  ? t.textPrimary
-                                  : t.textSecondary,
+                            style: so.wordsOver(
+                              t.tag.colored(
+                                hot || sort != null
+                                    ? t.textPrimary
+                                    : t.textSecondary,
+                              ),
                             ),
                           ),
                         ),
                       ),
                       if (sort != null)
-                        Icon(
+                        LedgerRoleGlyph(
+                          sort == RawSortDirection.ascending
+                              ? RawGlyph.sortAscending
+                              : RawGlyph.sortDescending,
                           sort == RawSortDirection.ascending
                               ? LucideIcons.arrowUp
                               : LucideIcons.arrowDown,
-                          size: LedgerIconSize.i14,
-                          color: t.textPrimary,
+                          size: so.iconSize ?? LedgerIconSize.i14,
+                          color: so.foreground ?? t.textPrimary,
                         ),
                     ],
                   ),
@@ -211,7 +233,9 @@ class LedgerDataTable<R> extends StatelessWidget {
             headerRowBuilder: (context, cells) => DecoratedBox(
               decoration: BoxDecoration(
                 border: Border(
-                  bottom: BorderSide(color: t.headRule, width: 1.5),
+                  bottom:
+                      so.side ??
+                      BorderSide(color: so.edge ?? t.headRule, width: 1.5),
                 ),
               ),
               child: Row(
@@ -219,7 +243,7 @@ class LedgerDataTable<R> extends StatelessWidget {
                 children: [
                   if (selectable)
                     RawTapTargetPadding(
-                      minSize: const Size.square(_box),
+                      minSize: so.tapTargetSize ?? const Size.square(_box),
                       child: LedgerCheckbox(
                         value: switch (controller.pageSelection) {
                           RawDataTableSelection.all => true,
@@ -257,7 +281,7 @@ class LedgerDataTable<R> extends StatelessWidget {
                   textAlign: column.numeric
                       ? (rtl ? TextAlign.left : TextAlign.right)
                       : null,
-                  style: style.colored(t.textPrimary),
+                  style: so.words(style, so.foreground ?? t.textPrimary),
                 ),
               );
             },
@@ -266,21 +290,33 @@ class LedgerDataTable<R> extends StatelessWidget {
               final hot =
                   row.states.contains(WidgetState.hovered) ||
                   row.states.contains(WidgetState.pressed);
+              final line = LedgerStyleOf(
+                [style, t.components.dataTable],
+                {...row.states, if (row.selected) WidgetState.selected},
+              );
               return AnimatedContainer(
-                duration: LedgerMotion.of(context),
-                constraints: const BoxConstraints(minHeight: _row),
+                duration: LedgerMotion.of(context).fastDuration,
+                constraints: line.sized(const BoxConstraints(minHeight: _row)),
+                padding: line.padding(Directionality.of(context)),
                 foregroundDecoration: focused
                     ? BoxDecoration(
                         border: Border.all(color: t.textPrimary, width: 1.5),
                       )
                     : null,
                 decoration: BoxDecoration(
-                  color: row.selected
-                      ? t.selectedFill
-                      : hot
-                      ? t.surfaceAlt
+                  color:
+                      line.fill ??
+                      (row.selected
+                          ? t.selectedFill
+                          : hot
+                          ? t.surfaceAlt
+                          : null),
+                  borderRadius: ledgerGivesCorners(line)
+                      ? ledgerRadius(t, line, RawCorner.none)
                       : null,
-                  border: Border(bottom: BorderSide(color: t.hairline)),
+                  border: Border(
+                    bottom: BorderSide(color: line.edge ?? t.hairline),
+                  ),
                 ),
                 child: Row(
                   spacing: LedgerSpacing.s12,

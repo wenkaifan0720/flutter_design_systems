@@ -19,6 +19,10 @@ import 'pressable/pressable.dart';
 import 'sheet.dart';
 import 'sheet_page.dart';
 import '../localizations.dart';
+import '../parts/content.dart';
+
+import '../style.dart';
+import '../parts/styled.dart';
 
 /// Who the app belongs to, as its chrome shows them: the [initials] in the
 /// avatar, the [name] and the quiet [meta] line ("Member since 2023") at the
@@ -264,7 +268,7 @@ Widget _avatarOf(BuildContext context, LedgerAccount account, {Key? key}) {
 /// `backLabel` names it.
 ///
 /// ```dart
-/// LedgerBack(label: 'Activity', onPressed: () => Navigator.of(context).maybePop())
+/// LedgerBack(label: Text('Activity'), onPressed: () => Navigator.of(context).maybePop())
 /// ```
 ///
 /// ```dart
@@ -277,6 +281,7 @@ class LedgerBack extends StatelessWidget {
     this.label,
     this.focusNode,
     this.autofocus = false,
+    this.style,
     super.key,
   }) : _close = false;
 
@@ -285,6 +290,7 @@ class LedgerBack extends StatelessWidget {
     required this.onPressed,
     this.focusNode,
     this.autofocus = false,
+    this.style,
     super.key,
   }) : label = null,
        _close = true;
@@ -293,7 +299,7 @@ class LedgerBack extends StatelessWidget {
   final VoidCallback? onPressed;
 
   /// Where back goes.
-  final String? label;
+  final Widget? label;
 
   /// {@macro ledger.focusNode}
   final FocusNode? focusNode;
@@ -303,12 +309,20 @@ class LedgerBack extends StatelessWidget {
 
   final bool _close;
 
+  /// Its look, over `components.topBar`.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `iconSize`, `depth`, `shadows` and
+  /// `tapTargetSize`.
+  final LedgerStyle? style;
+
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
       ..add(ObjectFlagProperty<VoidCallback>.has('onPressed', onPressed))
-      ..add(StringProperty('label', label, defaultValue: null))
+      ..add(ledgerSlotProperty('label', label, defaultValue: null))
       ..add(
         DiagnosticsProperty<FocusNode>(
           'focusNode',
@@ -317,29 +331,39 @@ class LedgerBack extends StatelessWidget {
         ),
       )
       ..add(FlagProperty('autofocus', value: autofocus, ifTrue: 'autofocus'));
+    properties.add(
+      DiagnosticsProperty<LedgerStyle>('style', style, defaultValue: null),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     final t = context.ledgerTheme;
-    final where = label ?? _BackLabel.of(context);
+    final where =
+        label ??
+        switch (_BackLabel.of(context)) {
+          final words? => Text(words),
+          null => null,
+        };
     final close = _close;
     final words = RawWidgetsLocalizations.of(context);
     // "Back to Home" stays English: the shared words have no "back to"
     // phrase.
     final spoken = close
         ? words.closeButtonLabel
-        : where == null
+        : ledgerWordsOf(where) == null
         ? words.backButtonTooltip
-        : 'Back to $where';
+        : 'Back to ${ledgerWordsOf(where)}';
     // The icon button turns its chevron with the page itself; the crumb's
     // bare glyph is turned here.
     final glyph = close ? LucideIcons.x : LucideIcons.chevronLeft;
+    final so = LedgerStyleOf([style, t.components.topBar], const {});
     if (close ||
         LedgerSheetShell.around(context) ||
         (!LedgerLayout.isWide(context) && !LedgerSideInset.besideOf(context))) {
       return LedgerIconButton.outlined(
-        Icon(glyph),
+        LedgerRoleGlyph(close ? RawGlyph.close : RawGlyph.back, glyph),
+        style: style,
         semanticLabel: spoken,
         size: LedgerIconButtonSize.small,
         // In a sheet's head it stands at the end.
@@ -355,19 +379,21 @@ class LedgerBack extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       spacing: LedgerChromeMetrics.crumbGap,
       children: [
-        Icon(
-          ledgerDirectional(context, glyph),
-          size: LedgerChromeMetrics.crumbGlyph,
-          color: t.textSecondary,
+        LedgerRoleGlyph(
+          close ? RawGlyph.close : RawGlyph.back,
+          glyph,
+          size: so.iconSize ?? LedgerChromeMetrics.crumbGlyph,
+          color: so.foreground ?? t.textSecondary,
         ),
         Flexible(
           child: ledgerCapCenter(
             t.meta,
-            Text(
-              (where ?? words.backButtonTooltip).toUpperCase(),
+            ledgerText(
+              where ?? Text(words.backButtonTooltip),
+              upper: true,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: t.meta.colored(t.textSecondary),
+              style: so.words(t.meta, so.foreground ?? t.textSecondary),
             ),
           ),
         ),
@@ -377,6 +403,7 @@ class LedgerBack extends StatelessWidget {
     return RawTapTargetPadding(
       // The words on the crumb's line at the top of its reach.
       alignment: AlignmentDirectional.topStart,
+      minSize: so.tapTargetSize,
       child: LedgerPressable(
         onTap: onPressed,
         semanticLabel: spoken,
@@ -392,7 +419,10 @@ class LedgerBack extends StatelessWidget {
             Directionality.of(context) == TextDirection.rtl ? hang : -hang,
             0,
           ),
-          child: crumb,
+          child: switch (so.padding(Directionality.of(context))) {
+            final room? => Padding(padding: room, child: crumb),
+            null => crumb,
+          },
         ),
       ),
     );
@@ -437,11 +467,12 @@ class _BackLabel extends InheritedWidget {
 /// [LedgerAccountScope], the wordmark's name from the app's title.
 ///
 /// ```dart
-/// LedgerTopBar(title: 'Good evening,', titleItalic: 'Maren', meta: 'Wednesday, October 28 · 7:40 PM')
+/// LedgerTopBar(title: Text('Good evening,'), titleItalic: Text('Maren'), meta: Text('Wednesday, October 28 · 7:40 PM'))
 /// ```
 class LedgerTopBar extends StatelessWidget {
   /// A page's head, titled [title] on a pushed page.
   const LedgerTopBar({
+    this.style,
     super.key,
     this.title,
     this.titleItalic,
@@ -455,13 +486,13 @@ class LedgerTopBar extends StatelessWidget {
   });
 
   /// The page's name (a tab's), or what the page is (a pushed page's).
-  final String? title;
+  final Widget? title;
 
   /// Words set in the italic after the [title], a space between.
-  final String? titleItalic;
+  final Widget? titleItalic;
 
   /// The masthead's line over the title (a tab's date), set in capitals.
-  final String? meta;
+  final Widget? meta;
 
   /// Replaces the route's own exit; leave null.
   final Widget? leading;
@@ -513,21 +544,35 @@ class LedgerTopBar extends StatelessWidget {
     void pop() => Navigator.of(context).maybePop();
     return close
         ? LedgerBack.close(key: key, onPressed: pop)
-        : LedgerBack(key: key, label: label, onPressed: pop);
+        : LedgerBack(
+            key: key,
+            label: label == null ? null : Text(label),
+            onPressed: pop,
+          );
   }
+
+  /// Its look, over `components.topBar`.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `depth` and `shadows`.
+  final LedgerStyle? style;
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('title', title, defaultValue: null))
-      ..add(StringProperty('titleItalic', titleItalic, defaultValue: null))
-      ..add(StringProperty('meta', meta, defaultValue: null))
+      ..add(ledgerSlotProperty('title', title, defaultValue: null))
+      ..add(ledgerSlotProperty('titleItalic', titleItalic, defaultValue: null))
+      ..add(ledgerSlotProperty('meta', meta, defaultValue: null))
       ..add(StringProperty('backLabel', backLabel, defaultValue: null))
       ..add(DiagnosticsProperty<Key>('bellKey', bellKey, defaultValue: null))
       ..add(
         DiagnosticsProperty<Key>('avatarKey', avatarKey, defaultValue: null),
       );
+    properties.add(
+      DiagnosticsProperty<LedgerStyle>('style', style, defaultValue: null),
+    );
   }
 
   @override
@@ -535,7 +580,7 @@ class LedgerTopBar extends StatelessWidget {
     final exit = leading ?? autoLeading(context, label: backLabel);
     final Widget head;
     if (LedgerSheetShell.around(context)) {
-      head = LedgerSheetHead(title: title ?? '', close: exit);
+      head = LedgerSheetHead(title: title ?? const Text(''), close: exit);
     } else {
       final wide = LedgerLayout.isWide(context);
       final slot =
@@ -553,17 +598,19 @@ class LedgerTopBar extends StatelessWidget {
   /// The phone's top bar, opaque paper.
   Widget _strip(BuildContext context, Widget? exit) {
     final t = context.ledgerTheme;
+    final so = LedgerStyleOf([style, t.components.topBar], const {});
+    final side =
+        so.padding(Directionality.of(context)) ??
+        const EdgeInsets.symmetric(horizontal: LedgerChromeMetrics.topBarSide);
     final account = LedgerAccountScope.maybeOf(context);
     final Widget row;
     if (exit == null) {
       final name = LedgerWordmark.nameOf(context);
       row = Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: LedgerChromeMetrics.topBarSide,
-        ),
+        padding: side,
         child: Row(
           children: [
-            if (name != null) LedgerWordmark(name),
+            if (name != null) LedgerWordmark(Text(name)),
             const Spacer(),
             ...actions,
             if (account != null)
@@ -577,9 +624,7 @@ class LedgerTopBar extends StatelessWidget {
       );
     } else {
       row = Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: LedgerChromeMetrics.topBarSide,
-        ),
+        padding: side,
         child: NavigationToolbar(
           // The toolbar holds its leading to the bar's whole height; the
           // way back keeps its own 36 circle in the middle of it.
@@ -590,11 +635,11 @@ class LedgerTopBar extends StatelessWidget {
                   header: true,
                   child: ledgerCapCenter(
                     t.barTitle,
-                    Text(
+                    ledgerText(
                       title!,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: t.barTitle,
+                      style: so.wordsOver(t.barTitle),
                     ),
                   ),
                 ),
@@ -615,15 +660,30 @@ class LedgerTopBar extends StatelessWidget {
       // on half pixels; on the whole 60 they stand on whole pixels (10 and
       // 16 down), as the browser's snapped paint shows them.
       child: Container(
-        color: t.topBarFill,
+        decoration: BoxDecoration(
+          color: so.fill ?? t.topBarFill,
+          borderRadius: ledgerGivesCorners(so)
+              ? ledgerRadius(t, so, RawCorner.none)
+              : null,
+          boxShadow: so.lift(null),
+        ),
         foregroundDecoration: BoxDecoration(
-          border: Border(bottom: BorderSide(color: t.hairline)),
+          borderRadius: ledgerGivesCorners(so)
+              ? ledgerRadius(t, so, RawCorner.none)
+              : null,
+          border: Border(
+            bottom: so.side ?? BorderSide(color: so.edge ?? t.hairline),
+          ),
         ),
         padding: EdgeInsets.only(top: top),
         // A region for the keyline check: the bar's faces on the page's
         // gutter.
-        child: SizedBox(
-          height: LedgerChromeMetrics.topBarHeight,
+        child: ConstrainedBox(
+          constraints: so.sized(
+            const BoxConstraints.tightFor(
+              height: LedgerChromeMetrics.topBarHeight,
+            ),
+          ),
           child: RawKeylineRegion(label: 'top bar', child: row),
         ),
       ),
@@ -646,9 +706,10 @@ class LedgerTopBar extends StatelessWidget {
       return const SizedBox.shrink();
     }
     final account = LedgerAccountScope.maybeOf(context);
-    final titleStyle = wide
-        ? t.title.sized(LedgerChromeMetrics.titleWide)
-        : t.title;
+    final titleStyle = LedgerStyleOf(
+      [style, t.components.topBar],
+      const {},
+    ).wordsOver(wide ? t.title.sized(LedgerChromeMetrics.titleWide) : t.title);
     final words = heading != null
         ? SizedBox(width: double.infinity, child: heading)
         : title == null && titleItalic == null
@@ -693,8 +754,9 @@ class LedgerTopBar extends StatelessWidget {
                       height: eyebrow,
                       child: Align(
                         alignment: AlignmentDirectional.centerStart,
-                        child: Text(
-                          meta!.toUpperCase(),
+                        child: ledgerText(
+                          meta!,
+                          upper: true,
                           maxLines: 1,
                           softWrap: false,
                           overflow: TextOverflow.ellipsis,
@@ -715,7 +777,7 @@ class LedgerTopBar extends StatelessWidget {
         if (crumb != null)
           crumb
         else if (meta != null)
-          Text(meta!.toUpperCase(), style: t.meta),
+          ledgerText(meta!, upper: true, style: t.meta),
         if (words != null) ...[
           SizedBox(
             height: meta != null || crumb != null
@@ -782,7 +844,9 @@ class LedgerTopBar extends StatelessWidget {
 }
 
 /// The desktop masthead's search: a 264 by 40 pill of raised paper ringed
-/// in the rule, its glyph and its hint, opening the app's search.
+/// in the rule, its glyph and its hint, opening the app's search. A search
+/// field's face: its paper, rule, corners and size follow
+/// `components.textField`, as [LedgerSearchEntry]'s do.
 class _SearchPill extends StatelessWidget {
   const _SearchPill({required this.hint, required this.onTap});
 
@@ -792,31 +856,40 @@ class _SearchPill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.ledgerTheme;
+    final so = LedgerStyleOf([t.components.textField], const {});
+    final corners = ledgerRadius(t, so, RawCorner.full);
     return LedgerPressable(
       onTap: onTap,
       semanticLabel: hint,
       role: LedgerPressRole.link,
-      borderRadius: ledgerStep(t, RawCorner.full),
+      borderRadius: corners,
       child: Container(
-        width: LedgerChromeMetrics.deskSearchWidth,
-        // 40 at standard, 4 off each density step: the bell beside it
-        // (an icon button) steps the same.
-        height: t.density.height(
-          LedgerChromeMetrics.deskSearchHeight,
-          floor: LedgerChromeMetrics.densityFloor,
+        constraints: so.sized(
+          BoxConstraints.tightFor(
+            width: LedgerChromeMetrics.deskSearchWidth,
+            // 40 at standard, 4 off each density step: the bell beside it
+            // (an icon button) steps the same.
+            height: t.density.height(
+              LedgerChromeMetrics.deskSearchHeight,
+              least: LedgerChromeMetrics.densityFloor,
+            ),
+          ),
         ),
         padding: const EdgeInsets.symmetric(
           horizontal: LedgerChromeMetrics.searchPad,
         ),
-        decoration: BoxDecoration(
-          color: t.surface,
-          borderRadius: ledgerStep(t, RawCorner.full),
-          border: Border.all(color: t.border),
+        decoration: so.paper(
+          BoxDecoration(
+            color: t.surface,
+            borderRadius: corners,
+            border: Border.all(color: t.border),
+          ),
         ),
         child: Row(
           spacing: LedgerChromeMetrics.searchGap,
           children: [
-            Icon(
+            LedgerRoleGlyph(
+              RawGlyph.search,
               LucideIcons.search,
               size: LedgerChromeMetrics.searchGlyph,
               color: t.textSecondary,
@@ -848,10 +921,10 @@ class _SearchPill extends StatelessWidget {
 class _MastheadTitle extends StatelessWidget {
   const _MastheadTitle({this.title, this.italic, required this.style});
 
-  final String? title;
+  final Widget? title;
 
   /// Words set in the italic after [title], a space between.
-  final String? italic;
+  final Widget? italic;
 
   final TextStyle style;
 
@@ -861,14 +934,18 @@ class _MastheadTitle extends StatelessWidget {
   TextSpan _span(TextStyle face) => TextSpan(
     style: face,
     children: [
-      if (title != null) TextSpan(text: title),
+      if (title case final words?) ledgerSpanOf(words),
       if (title != null && italic != null) const TextSpan(text: ' '),
-      if (italic != null) TextSpan(text: italic, style: face.italic),
+      if (italic case final words?)
+        TextSpan(style: face.italic, children: [ledgerSpanOf(words)]),
     ],
   );
 
   /// The width of the longest word [face] sets.
   double _longestWord(BuildContext context, TextStyle face) {
+    // A widget in the title has no words a painter can read: it sets at
+    // its size.
+    if (ledgerSpanHoldsWidget(_span(face))) return 0;
     final painter = TextPainter(
       text: _span(face),
       textDirection: Directionality.of(context),

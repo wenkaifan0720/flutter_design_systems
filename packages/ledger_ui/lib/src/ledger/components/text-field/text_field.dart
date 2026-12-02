@@ -171,10 +171,14 @@ class LedgerTextField extends StatefulWidget {
   /// says.
   final AutovalidateMode? autovalidateMode;
 
-  /// The field's look, over `components.textField`. It reads `edge` (the
-  /// rule's ink), `fill` (a paper behind the written line), `padding` (round
-  /// the line), `foreground` (the words' ink) and `textStyle` (the words');
-  /// a field is `focused`, `error` or `disabled` as it stands.
+  /// The field's look, over `components.textField`. Its `edge` is the rule's
+  /// ink, `fill` a paper behind the written line, `padding` round the line,
+  /// `foreground` the words' ink and `textStyle` the words'; a field is
+  /// `focused`, `error` or `disabled` as it stands.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `depth` and `shadows`.
   final LedgerStyle? style;
 
   /// The words' style: the medium at 16 on a 24 line.
@@ -191,7 +195,8 @@ class LedgerTextField extends StatefulWidget {
       .copyWith(leadingDistribution: TextLeadingDistribution.even);
 
   /// The line's height at [t]'s density: 48 at standard.
-  static double heightOf(LedgerThemeData t) => t.density.height(_height);
+  static double heightOf(LedgerThemeData t) =>
+      t.density.height(_height, least: 24);
 
   static const double _height = 48;
 

@@ -602,8 +602,8 @@ void main() {
             for (final (icon, label, sub, on) in _alerts)
               LedgerToggleRow(
                 icon: Icon(icon),
-                title: label,
-                subtitle: sub,
+                title: Text(label),
+                subtitle: Text(sub),
                 value: on,
                 onChanged: (v) => (flips[label] ??= []).add(v),
               ),
@@ -643,8 +643,8 @@ void main() {
         t,
         LedgerToggleRow(
           icon: Icon(icon),
-          title: label,
-          subtitle: sub,
+          title: Text(label),
+          subtitle: Text(sub),
           value: on,
         ),
         (wide, theme) {
@@ -684,9 +684,9 @@ void main() {
           children: [
             LedgerSettingRow(
               icon: const Icon(LucideIcons.gauge),
-              title: 'Monthly spending limit',
-              value: _monthlyLimit,
-              subtitle: 'Resets on the 1st',
+              title: const Text('Monthly spending limit'),
+              value: const Text(_monthlyLimit),
+              subtitle: const Text('Resets on the 1st'),
               onTap: () => taps++,
             ),
           ],
@@ -716,9 +716,9 @@ void main() {
         t,
         const LedgerSettingRow(
           icon: Icon(LucideIcons.gauge),
-          title: 'Monthly spending limit',
-          value: _monthlyLimit,
-          subtitle: 'Resets on the 1st',
+          title: Text('Monthly spending limit'),
+          value: Text(_monthlyLimit),
+          subtitle: Text('Resets on the 1st'),
           enabled: false,
         ),
         (wide, theme) {

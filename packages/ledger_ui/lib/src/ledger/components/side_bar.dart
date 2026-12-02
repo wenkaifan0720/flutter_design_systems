@@ -19,6 +19,10 @@ import 'nav_bar.dart';
 import 'pressable/pressable.dart';
 import 'top_bar.dart';
 import '../localizations.dart';
+import '../parts/content.dart';
+
+import '../style.dart';
+import '../parts/styled.dart';
 
 /// The desktop's sidebar, as Ledger's `.sidebar` draws it in its 248
 /// column of sunken paper, a rule down its end: the wordmark at 30, the
@@ -35,7 +39,7 @@ import '../localizations.dart';
 /// (named for a screen reader), the owner's avatar at the foot.
 ///
 /// ```dart
-/// LedgerSideBar(items: tabs, selectedIndex: 0, onDestinationSelected: select, brand: 'Wren')
+/// LedgerSideBar(items: tabs, selectedIndex: 0, onDestinationSelected: select, brand: Text('Wren'))
 /// ```
 ///
 /// ```dart
@@ -51,6 +55,7 @@ class LedgerSideBar extends StatelessWidget {
     this.brand,
     this.profileSelected = false,
     this.extended = true,
+    this.style,
     super.key,
   });
 
@@ -76,10 +81,17 @@ class LedgerSideBar extends StatelessWidget {
   final LedgerShellAction? action;
 
   /// The app's name for the wordmark; null draws none.
-  final String? brand;
+  final Widget? brand;
 
   /// Whether the profile is shown (the foot is current).
   final bool profileSelected;
+
+  /// Its look, over `components.navBar`.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize`, `depth`, `shadows` and `tapTargetSize`.
+  final LedgerStyle? style;
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
@@ -101,7 +113,7 @@ class LedgerSideBar extends StatelessWidget {
           defaultValue: null,
         ),
       )
-      ..add(StringProperty('brand', brand, defaultValue: null))
+      ..add(ledgerSlotProperty('brand', brand, defaultValue: null))
       ..add(
         FlagProperty(
           'profileSelected',
@@ -109,6 +121,9 @@ class LedgerSideBar extends StatelessWidget {
           ifTrue: 'profileSelected',
         ),
       );
+    properties.add(
+      DiagnosticsProperty<LedgerStyle>('style', style, defaultValue: null),
+    );
   }
 
   @override
@@ -146,8 +161,11 @@ class LedgerSideBar extends StatelessWidget {
     final name = brand;
     // Its own width, the side bar's or the rail's: in a Row of the app's
     // own it stands at it, never across the row.
-    final Widget bar = SizedBox(
-      width: extended ? width : railWidth,
+    final Widget bar = ConstrainedBox(
+      constraints: LedgerStyleOf(
+        [style, context.ledgerTheme.components.navBar],
+        const {},
+      ).sized(BoxConstraints.tightFor(width: extended ? width : railWidth)),
       child: extended
           ? _side(context, account, green, disc, current, name, dest)
           : _rail(context, account, act, disc, current, name, dest),
@@ -173,7 +191,12 @@ class LedgerSideBar extends StatelessWidget {
                 current: i == current,
                 states: states,
               )
-            : _Link(item: item, current: i == current, states: states);
+            : _Link(
+                item: item,
+                current: i == current,
+                states: states,
+                style: style,
+              );
       },
       child: bar,
     );
@@ -185,23 +208,29 @@ class LedgerSideBar extends StatelessWidget {
     Widget? green,
     int? disc,
     int current,
-    String? name,
+    Widget? name,
     Widget Function(int i, Widget own) dest,
   ) {
     final t = context.ledgerTheme;
+    final so = LedgerStyleOf([style, t.components.navBar], const {});
     // A Container insets its child by the rule too, as CSS's border-box
     // does: the column's room ends 20 inside the rule.
     return Container(
       decoration: BoxDecoration(
-        color: t.sideBarFill,
-        border: BorderDirectional(end: BorderSide(color: t.border)),
+        color: so.fill ?? t.sideBarFill,
+        border: BorderDirectional(
+          end: so.side ?? BorderSide(color: so.edge ?? t.border),
+        ),
+        boxShadow: so.lift(null),
       ),
-      padding: const EdgeInsets.fromLTRB(
-        LedgerChromeMetrics.sidePad,
-        LedgerChromeMetrics.sideTop,
-        LedgerChromeMetrics.sidePad,
-        LedgerChromeMetrics.sidePad,
-      ),
+      padding:
+          so.padding(Directionality.of(context)) ??
+          const EdgeInsets.fromLTRB(
+            LedgerChromeMetrics.sidePad,
+            LedgerChromeMetrics.sideTop,
+            LedgerChromeMetrics.sidePad,
+            LedgerChromeMetrics.sidePad,
+          ),
       // A region for the keyline check: faces on the column, the mark, the
       // glyphs, the avatar and the profile's chevron on the inner keyline.
       child: RawKeylineRegion(
@@ -241,6 +270,7 @@ class LedgerSideBar extends StatelessWidget {
                       dest(
                         i,
                         _Link(
+                          style: style,
                           item: item,
                           current: i == current,
                           onTap: () => onDestinationSelected(i),
@@ -264,15 +294,19 @@ class LedgerSideBar extends StatelessWidget {
     LedgerShellAction? act,
     int? disc,
     int current,
-    String? name,
+    Widget? name,
     Widget Function(int i, Widget own) dest,
   ) {
     final t = context.ledgerTheme;
+    final so = LedgerStyleOf([style, t.components.navBar], const {});
     return Container(
       width: railWidth,
       decoration: BoxDecoration(
-        color: t.sideBarFill,
-        border: BorderDirectional(end: BorderSide(color: t.border)),
+        color: so.fill ?? t.sideBarFill,
+        border: BorderDirectional(
+          end: so.side ?? BorderSide(color: so.edge ?? t.border),
+        ),
+        boxShadow: so.lift(null),
       ),
       padding: const EdgeInsets.symmetric(
         vertical: LedgerChromeMetrics.sideTop,
@@ -282,10 +316,10 @@ class LedgerSideBar extends StatelessWidget {
         children: [
           if (name != null)
             Semantics(
-              label: name,
+              label: ledgerWordsOf(name),
               child: LedgerPressable(
                 onTap: items.isEmpty ? null : () => onDestinationSelected(0),
-                semanticLabel: name,
+                semanticLabel: ledgerWordsOf(name),
                 child: const LedgerBrandMark(size: 30),
               ),
             ),
@@ -442,7 +476,9 @@ class _RailMark extends StatelessWidget {
 
 /// The sidebar's green act: 44 tall, round, its glyph and its
 /// words in the raised paper, the green drop under it; current, a ring of
-/// the sidebar's paper and a green ring past it instead.
+/// the sidebar's paper and a green ring past it instead. It is the app's
+/// primary act: its fill, ink, corners and height follow
+/// `components.filledButton` over `components.button`.
 class _SideAct extends StatelessWidget {
   const _SideAct({
     required this.icon,
@@ -467,25 +503,29 @@ class _SideAct extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.ledgerTheme;
     final shell = states;
+    final so = LedgerStyleOf(
+      [t.components.filledButton, t.components.button],
+      {...?shell, if (current) WidgetState.selected},
+    );
+    final corners = ledgerRadius(t, so, RawCorner.full);
+    final ink = so.foreground ?? t.onAccent;
     Widget press(Widget face) => shell != null
-        ? LedgerStateFace(
-            states: shell,
-            borderRadius: ledgerStep(t, RawCorner.full),
-            child: face,
-          )
+        ? LedgerStateFace(states: shell, borderRadius: corners, child: face)
         : LedgerPressable(
             onTap: onTap,
             semanticLabel: label,
             selected: current,
-            borderRadius: ledgerStep(t, RawCorner.full),
+            borderRadius: corners,
             child: face,
           );
     return press(
       Container(
-        height: LedgerChromeMetrics.sideAct,
+        constraints: so.sized(
+          const BoxConstraints.tightFor(height: LedgerChromeMetrics.sideAct),
+        ),
         decoration: BoxDecoration(
-          color: t.accent,
-          borderRadius: ledgerStep(t, RawCorner.full),
+          color: so.fill ?? t.accent,
+          borderRadius: corners,
           // `.btn-move.is-on`: `0 0 0 3px paper-lo, 0 0 0
           // 4px green`. CSS paints its first shadow on top, Flutter its
           // last: the green ring goes first, the paper gap over it.
@@ -511,8 +551,8 @@ class _SideAct extends StatelessWidget {
             ledgerIcon(
               context,
               icon,
-              size: LedgerChromeMetrics.buttonGlyph,
-              color: t.onAccent,
+              size: so.iconSize ?? LedgerChromeMetrics.buttonGlyph,
+              color: ink,
             ),
             Flexible(
               child: ledgerCapCenter(
@@ -521,9 +561,10 @@ class _SideAct extends StatelessWidget {
                   label,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: t.button
-                      .sized(LedgerChromeMetrics.sideActText)
-                      .colored(t.onAccent),
+                  style: so.words(
+                    t.button.sized(LedgerChromeMetrics.sideActText),
+                    ink,
+                  ),
                 ),
               ),
             ),
@@ -541,10 +582,15 @@ class _Link extends StatelessWidget {
     required this.current,
     this.onTap,
     this.states,
+    this.style,
   });
 
   final LedgerNavItem item;
   final bool current;
+
+  // The bar's style, over `components.navBar`: the link's ink, corners,
+  // height, words and glyph.
+  final LedgerStyle? style;
 
   /// Its own press; null where ui_core's shell presses it ([states]).
   final VoidCallback? onTap;
@@ -556,12 +602,17 @@ class _Link extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.ledgerTheme;
     final shell = states;
+    final so = LedgerStyleOf(
+      [style, t.components.navBar],
+      {...?shell, if (current) WidgetState.selected},
+    );
+    final corners = ledgerRadius(t, so, RawCorner.full);
     Widget press(Widget face) => shell != null
         ? KeyedSubtree(
             key: item.key,
             child: LedgerStateFace(
               states: shell,
-              borderRadius: ledgerStep(t, RawCorner.full),
+              borderRadius: corners,
               child: face,
             ),
           )
@@ -570,7 +621,7 @@ class _Link extends StatelessWidget {
             onTap: onTap,
             semanticLabel: item.label,
             selected: current,
-            borderRadius: ledgerStep(t, RawCorner.full),
+            borderRadius: corners,
             child: face,
           );
     // The chosen link's fill, ring and ink land at once, in the frame its
@@ -580,11 +631,11 @@ class _Link extends StatelessWidget {
       LedgerFace(
         duration: Duration.zero,
         style: LedgerFaceStyle(
-          ink: current ? t.textPrimary : t.textSecondary,
-          quiet: current ? t.accent : t.textSecondary,
+          ink: so.foreground ?? (current ? t.textPrimary : t.textSecondary),
+          quiet: so.foreground ?? (current ? t.accent : t.textSecondary),
           ground: BoxDecoration(
             color: current ? t.selectedFill : null,
-            borderRadius: ledgerStep(t, RawCorner.full),
+            borderRadius: corners,
             boxShadow: current
                 ? [BoxShadow(color: t.selectedRing, spreadRadius: 1)]
                 : null,
@@ -592,9 +643,14 @@ class _Link extends StatelessWidget {
         ),
         // 40, or the tap floor where a finger reaches it (a tablet's).
         builder: (context, s, _) => Container(
-          height: math.max(
-            LedgerChromeMetrics.navLink,
-            RawTapTargets.of(context).floorOn().height,
+          constraints: so.sized(
+            BoxConstraints.tightFor(
+              height: math.max(
+                LedgerChromeMetrics.navLink,
+                (so.tapTargetSize ?? RawTapTargets.of(context).floorOn())
+                    .height,
+              ),
+            ),
           ),
           padding: const EdgeInsets.symmetric(
             horizontal: LedgerChromeMetrics.navPad,
@@ -606,7 +662,7 @@ class _Link extends StatelessWidget {
               ledgerIcon(
                 context,
                 current ? (item.selectedIcon ?? item.icon) : item.icon,
-                size: LedgerChromeMetrics.navGlyph,
+                size: so.iconSize ?? LedgerChromeMetrics.navGlyph,
                 color: s.quiet,
               ),
               Expanded(
@@ -616,7 +672,7 @@ class _Link extends StatelessWidget {
                     item.label,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: t.navLink.colored(s.ink),
+                    style: so.words(t.navLink, s.ink),
                   ),
                 ),
               ),
@@ -676,6 +732,7 @@ class _Foot extends StatelessWidget {
   Widget get _chevron => Builder(
     builder: (context) => LedgerEndGlyph(
       LucideIcons.chevronRight,
+      role: RawGlyph.chevronEnd,
       size: LedgerChromeMetrics.profileChevron,
       color: context.ledgerTheme.textFaint,
     ),

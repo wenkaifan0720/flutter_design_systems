@@ -58,7 +58,7 @@ void main() {
       ),
       'LedgerInputGroup': (h, e) => LedgerInputGroup(
         labelText: 'Website',
-        before: 'https://',
+        before: const Text('https://'),
         helperText: h,
         errorText: e,
       ),
@@ -172,8 +172,8 @@ void main() {
     final dialogs = <String, (Widget, List<String>)>{
       'its own three': (
         LedgerDialog(
-          title: 'Unsaved changes',
-          body: 'Keep the edits to this goal?',
+          title: const Text('Unsaved changes'),
+          body: const Text('Keep the edits to this goal?'),
           actions: [
             LedgerDialogAction('Cancel', onPressed: () {}),
             LedgerDialogAction(
@@ -192,10 +192,10 @@ void main() {
       ),
       'a cancel and a confirm': (
         LedgerDialog(
-          title: 'Freeze this card?',
-          body: 'Payments stop until you unfreeze it.',
-          cancelLabel: 'Keep it working',
-          confirmLabel: 'Freeze the card',
+          title: const Text('Freeze this card?'),
+          body: const Text('Payments stop until you unfreeze it.'),
+          cancelLabel: const Text('Keep it working'),
+          confirmLabel: const Text('Freeze the card'),
           onCancelPressed: () {},
           onConfirmPressed: () {},
         ),
@@ -259,9 +259,9 @@ void main() {
       'a menu': (k) => LedgerPopover(
         semanticLabel: 'Months',
         anchor: (context, a) =>
-            LedgerButton('More', key: k, onPressed: a.toggle),
+            LedgerButton(const Text('More'), key: k, onPressed: a.toggle),
         child: LedgerMenu<String>(
-          head: 'Spent by month',
+          head: const Text('Spent by month'),
           onChanged: (_) {},
           items: [
             for (final m in ['November', 'October', 'September', 'August'])
@@ -271,7 +271,7 @@ void main() {
       ),
       'a date picker': (k) => Builder(
         builder: (context) => LedgerButton(
-          'Due',
+          const Text('Due'),
           key: k,
           onPressed: () => LedgerSheet.show<void>(
             context,
@@ -289,7 +289,7 @@ void main() {
       ),
       'a dialog': (k) => Builder(
         builder: (context) => LedgerButton(
-          'Delete',
+          const Text('Delete'),
           key: k,
           onPressed: () => LedgerDialog.show(
             context,
@@ -302,7 +302,7 @@ void main() {
       ),
       'a sheet': (k) => Builder(
         builder: (context) => LedgerButton(
-          'Sort',
+          const Text('Sort'),
           key: k,
           onPressed: () => LedgerSheet.show<void>(
             context,
@@ -316,7 +316,7 @@ void main() {
       ),
       'an action sheet': (k) => Builder(
         builder: (context) => LedgerButton(
-          'Photo',
+          const Text('Photo'),
           key: k,
           onPressed: () => LedgerActionSheet.show<String>(
             context,

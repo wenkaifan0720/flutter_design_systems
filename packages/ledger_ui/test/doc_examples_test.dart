@@ -37,7 +37,7 @@ void main() {
         ],
       ),
       'LedgerTheme': (context) => LedgerTheme(
-        data: LedgerThemeData.light().copyWith(density: LedgerDensity.compact),
+        data: LedgerThemeData.light().copyWith(density: RawDensity.compact),
         child: page,
       ),
       'Text': (context) =>
@@ -59,7 +59,7 @@ void main() {
         ),
       ),
       'LedgerButton': (context) => LedgerButton(
-        'Export',
+        Text('Export'),
         onPressed: export,
         style: LedgerStyle(
           shape: const WidgetStatePropertyAll(StadiumBorder()),
@@ -99,7 +99,7 @@ void main() {
         destinations: tabs,
         selectedIndex: tab,
         onDestinationSelected: (i) => setState(() => tab = i),
-        brand: 'Quill',
+        brand: Text('Quill'),
         body: pages[tab],
       ),
       'LedgerAppShell.branches': (context) => LedgerAppShell.branches(
@@ -109,7 +109,7 @@ void main() {
         ],
         selectedIndex: index,
         onDestinationSelected: (i) => setState(() => index = i),
-        brand: 'Quill',
+        brand: Text('Quill'),
         branches: [
           (context) => const HomePage(),
           (context) => const ActivityPage(),
@@ -146,7 +146,7 @@ void main() {
             for (final palette in palettes)
               LedgerRadio<String>(
                 value: palette.id,
-                label: palette.label,
+                label: Text(palette.label),
                 leading: LedgerPaletteSwatch(palette),
               ),
           ],
@@ -176,18 +176,18 @@ void main() {
       ),
       'LedgerScreen': (context) => LedgerScreen(
         topBar: const LedgerTopBar(
-          title: 'Goals',
-          meta: 'Wednesday, October 28',
+          title: Text('Goals'),
+          meta: Text('Wednesday, October 28'),
         ),
         body: goals,
       ),
       'LedgerScreen.form': (context) => LedgerScreen.form(
-        topBar: const LedgerTopBar(title: 'New entry'),
+        topBar: const LedgerTopBar(title: Text('New entry')),
         footer: save,
         body: form,
       ),
       'LedgerSheetHead': (context) => LedgerSheetHead(
-        title: 'Category',
+        title: Text('Category'),
         close: LedgerIconButton.outlined(
           const Icon(LucideIcons.x),
           semanticLabel: 'Close',
@@ -196,15 +196,15 @@ void main() {
         ),
       ),
       'LedgerSheetShell': (context) => LedgerSheetShell(
-        title: 'Add money',
-        foot: [LedgerButton.filled('Confirm', onPressed: add)],
+        title: Text('Add money'),
+        foot: [LedgerButton.filled(Text('Confirm'), onPressed: add)],
         children: [amount, from],
       ),
       'LedgerSideBar': (context) => LedgerSideBar(
         items: tabs,
         selectedIndex: 0,
         onDestinationSelected: select,
-        brand: 'Wren',
+        brand: Text('Wren'),
       ),
       'LedgerSideBar 2': (context) => LedgerSideBar(
         items: tabs,
@@ -213,29 +213,29 @@ void main() {
         extended: false,
       ),
       'LedgerLoadingState': (context) =>
-          LedgerLoadingState(message: 'Loading activity'),
+          LedgerLoadingState(message: Text('Loading activity')),
       'LedgerErrorState': (context) => LedgerErrorState(
-        title: 'Activity didn’t load',
-        message: 'Check your connection and try again.',
+        title: Text('Activity didn’t load'),
+        message: Text('Check your connection and try again.'),
         onRetryPressed: reload,
       ),
       'LedgerEmptyState': (context) => LedgerEmptyState(
-        title: 'Nothing for',
-        titleItalic: '“sushi”',
-        body: 'Clear the filters to search all of it.',
+        title: Text('Nothing for'),
+        titleItalic: Text('“sushi”'),
+        body: Text('Clear the filters to search all of it.'),
         seal: const LedgerSeal(
-          kicker: 'Search',
-          value: 'No\nentries',
-          foot: 'October',
+          kicker: Text('Search'),
+          value: Text('No\nentries'),
+          foot: Text('October'),
           tone: LedgerSealTone.plain,
         ),
-        actionLabel: 'Clear filters',
+        actionLabel: Text('Clear filters'),
         actionIcon: const Icon(LucideIcons.x),
         onActionPressed: clear,
       ),
       'LedgerToastCard': (context) => LedgerToastCard(
-        'Moved to Groceries',
-        actionLabel: 'Undo',
+        Text('Moved to Groceries'),
+        actionLabel: Text('Undo'),
         onActionPressed: undo,
       ),
       'LedgerAccount': (context) => LedgerAccount(
@@ -249,76 +249,78 @@ void main() {
           LedgerAccountScope(account: account, child: child),
       'LedgerAccountMarks': (context) => LedgerAccountMarks(account: account),
       'LedgerBack': (context) => LedgerBack(
-        label: 'Activity',
+        label: Text('Activity'),
         onPressed: () => Navigator.of(context).maybePop(),
       ),
       'LedgerBack.close': (context) =>
           LedgerBack.close(onPressed: () => Navigator.of(context).maybePop()),
       'LedgerTopBar': (context) => LedgerTopBar(
-        title: 'Good evening,',
-        titleItalic: 'Maren',
-        meta: 'Wednesday, October 28 · 7:40 PM',
+        title: Text('Good evening,'),
+        titleItalic: Text('Maren'),
+        meta: Text('Wednesday, October 28 · 7:40 PM'),
       ),
       'LedgerMemo': (context) => LedgerMemo(
-        text: 'Dining out is\n',
-        over: '\$36.40 over',
-        textAfter: '\nbudget.',
+        text: Text('Dining out is\n'),
+        over: Text('\$36.40 over'),
+        textAfter: Text('\nbudget.'),
         seal: const LedgerSeal(
-          kicker: 'Dining',
-          value: 'Over',
-          foot: '+\$36.40',
+          kicker: Text('Dining'),
+          value: Text('Over'),
+          foot: Text('+\$36.40'),
           tone: LedgerSealTone.over,
         ),
         leading: const LedgerMonogram(
           'Blue Fern Café',
           size: LedgerMonogramSize.dense,
         ),
-        note: '13 visits to Blue Fern Café\ncame to ',
-        noteAmount: '\$84.25',
-        noteAfter: '.',
+        note: Text('13 visits to Blue Fern Café\ncame to '),
+        noteAmount: Text('\$84.25'),
+        noteAfter: Text('.'),
         onTap: () {},
       ),
       'LedgerMemoSlip': (context) => LedgerMemoSlip(
-        label: 'On track',
-        note: 'Flights in March, the rest by May.',
+        label: Text('On track'),
+        note: Text('Flights in March, the rest by May.'),
         actions: [
           LedgerButton(
-            'Add money',
+            Text('Add money'),
             icon: const Icon(LucideIcons.plus),
             onPressed: () {},
           ),
         ],
       ),
       'LedgerDialogLead': (context) => LedgerDialogLead(
-        'Freezing stops the card, not the account.\nUnfreeze it any time.',
+        Text(
+          'Freezing stops the card, not the account.\nUnfreeze it any time.',
+        ),
       ),
       'LedgerDoneHead': (context) => LedgerDoneHead(
-        meta: 'Transfer sent · 9:41 AM',
-        title: '\$500.00 is on its way to',
-        emphasis: 'Savings',
+        meta: Text('Transfer sent · 9:41 AM'),
+        title: Text('\$500.00 is on its way to'),
+        emphasis: Text('Savings'),
       ),
       'LedgerBeforeRow': (context) => LedgerBeforeRow(
-        title: 'Saved before Jun 1',
+        title: Text('Saved before Jun 1'),
         value: const LedgerAmount(
           790,
           tone: LedgerTone.moneyIn,
           showSign: true,
         ),
-        subtitle: '3 contributions',
+        subtitle: Text('3 contributions'),
       ),
       'LedgerDisclosure': (context) => LedgerDisclosure(
-        title: 'Fees',
-        note: r'$2.40',
+        title: Text('Fees'),
+        note: Text(r'$2.40'),
         child: Text('Card fee'),
       ),
       'LedgerTabs': (context) => LedgerTabs(
-        tabs: const ['Overview', 'Entries', 'Notes'],
+        tabs: const [Text('Overview'), Text('Entries'), Text('Notes')],
         counts: const [null, 12, 3],
         selectedIndex: tab,
         onSelected: (i) => setState(() => tab = i),
       ),
       'LedgerSplitButton': (context) => LedgerSplitButton(
-        'Export',
+        Text('Export'),
         onPressed: () {},
         actions: [
           LedgerSplitAction(label: 'As CSV', onPressed: () {}),
@@ -354,10 +356,10 @@ void main() {
         onChanged: (r) {},
       ),
       'LedgerProgressBar': (context) =>
-          LedgerProgressBar(value: .6, label: 'Uploading the statement'),
+          LedgerProgressBar(value: .6, label: Text('Uploading the statement')),
       'LedgerProgressRing': (context) => LedgerProgressRing(
         value: .4,
-        label: 'Saving the budget',
+        label: Text('Saving the budget'),
         showValue: true,
       ),
       'LedgerSkeleton': (context) => LedgerSkeleton(lines: 2, avatar: true),
@@ -380,19 +382,19 @@ void main() {
         child: Text('New goal'),
       ),
       'LedgerDateTab': (context) => LedgerDateTab(DateTime(2026, 11, 1)),
-      'LedgerPill': (context) => LedgerPill('+3.86%'),
+      'LedgerPill': (context) => LedgerPill(Text('+3.86%')),
       'LedgerPill 2': (context) => LedgerPill(
-        'Behind',
+        Text('Behind'),
         tone: LedgerSealTone.plain,
         size: LedgerPillSize.small,
       ),
-      'LedgerTag': (context) => LedgerTag('Pending'),
+      'LedgerTag': (context) => LedgerTag(Text('Pending')),
       'LedgerAvatarStack': (context) => LedgerAvatarStack(
         names: const ['Maren Holt', 'Jonas Ahn', 'Priya Rao', 'Lee Wong'],
         total: 9,
       ),
       'LedgerRangeSlider': (context) => LedgerRangeSlider(
-        label: 'Amount',
+        label: Text('Amount'),
         values: const LedgerRangeValues(20, 180),
         max: 500,
         format: (v) => '\$${v.round()}',
@@ -406,7 +408,7 @@ void main() {
         key: const ValueKey('keep-month'),
       ),
       'LedgerMenu': (context) => LedgerMenu<int>(
-        head: 'Spent by month',
+        head: Text('Spent by month'),
         semanticLabel: 'Months',
         value: 10,
         onChanged: (month) {},
@@ -417,12 +419,12 @@ void main() {
       ),
       'LedgerSuggestion': (context) => LedgerSuggestion(
         amount: 275,
-        text: 'Your September and October average, rounded to \$5.',
+        text: Text('Your September and October average, rounded to \$5.'),
         onTap: () {},
       ),
       'LedgerOption': (context) => LedgerOption(
         icon: const Icon(LucideIcons.utensils),
-        label: 'Dining out',
+        label: Text('Dining out'),
         selected: true,
         onTap: () {},
       ),
@@ -453,20 +455,20 @@ void main() {
       ),
       'LedgerAllocationRow': (context) => LedgerAllocationRow(
         tone: LedgerStackTone.ink,
-        name: 'Stocks',
+        name: Text('Stocks'),
         amount: 39432.60,
-        share: '80.6%',
+        share: Text('80.6%'),
       ),
       'LedgerButtonRow': (context) => LedgerButtonRow(
         children: [
           LedgerButton.filled(
-            'Back to Home',
+            Text('Back to Home'),
             icon: const Icon(LucideIcons.house),
             expand: true,
             onPressed: () {},
           ),
           LedgerButton(
-            'View transfer',
+            Text('View transfer'),
             icon: const Icon(LucideIcons.receipt),
             expand: true,
             onPressed: () {},
@@ -480,11 +482,11 @@ void main() {
         onSubmitted: () => send(reply.text),
       ),
       'LedgerBrandMark': (context) => LedgerBrandMark(),
-      'LedgerWordmark': (context) => LedgerWordmark('Wren'),
+      'LedgerWordmark': (context) => LedgerWordmark(Text('Wren')),
       'LedgerWordmark 2': (context) =>
-          LedgerWordmark('Wren', size: LedgerWordmarkSize.large),
+          LedgerWordmark(Text('Wren'), size: LedgerWordmarkSize.large),
       'LedgerChip': (context) => LedgerChip(
-        'Groceries',
+        Text('Groceries'),
         count: 12,
         selected: filter == 'Groceries',
         onTap: () => pick('Groceries'),
@@ -494,7 +496,7 @@ void main() {
         children: [
           for (final c in categories)
             LedgerChip(
-              c.name,
+              Text(c.name),
               count: c.count,
               selected: picked.contains(c),
               onTap: () => toggle(c),
@@ -502,7 +504,7 @@ void main() {
         ],
       ),
       'LedgerSideSheet': (context) => LedgerSideSheet(
-        title: 'Filters',
+        title: Text('Filters'),
         onClose: () {},
         child: Text('Money in'),
       ),
@@ -519,13 +521,13 @@ void main() {
       ),
       'LedgerCheckbox': (context) => LedgerCheckbox(
         value: true,
-        label: 'Email me a receipt',
+        label: Text('Email me a receipt'),
         onChanged: (v) {},
       ),
       'LedgerRadio': (context) => LedgerRadio<String>(
         value: 'monthly',
         groupValue: plan,
-        label: 'Monthly',
+        label: Text('Monthly'),
         onChanged: (v) {},
       ),
       'LedgerGridLine': (context) => LedgerGridLine(2000, '\$2k'),
@@ -542,7 +544,7 @@ void main() {
         low: 56,
         high: 82,
         grid: const [LedgerGridLine(80, '80k')],
-        endLabel: 'Oct 78.18k',
+        endLabel: Text('Oct 78.18k'),
       ),
       'LedgerCumulativeChart': (context) => LedgerCumulativeChart(
         cumulative: spent,
@@ -550,7 +552,7 @@ void main() {
         days: 31,
         high: 3000,
         grid: grid,
-        budgetLabel: 'Budget \$2,700',
+        budgetLabel: Text('Budget \$2,700'),
         month: DateTime(2026, 10),
       ),
       'LedgerDayBars': (context) => LedgerDayBars(
@@ -567,7 +569,7 @@ void main() {
         low: 0,
         high: 7400,
         grid: grid,
-        endLabel: '\$6,248.30',
+        endLabel: Text('\$6,248.30'),
         month: DateTime(2026, 10),
       ),
       'LedgerChartBracket': (context) =>
@@ -591,10 +593,10 @@ void main() {
         low: 0,
         high: 4400,
         grid: grid,
-        targetLabel: 'Target \$4,000',
+        targetLabel: Text('Target \$4,000'),
       ),
       'LedgerSlider': (context) => LedgerSlider(
-        label: 'Monthly budget',
+        label: Text('Monthly budget'),
         value: budget,
         min: 100,
         max: 2000,
@@ -607,15 +609,15 @@ void main() {
         onSelected: (v) {},
       ),
       'LedgerActionBar': (context) => LedgerActionBar(
-        summary: '\$1,240.00',
-        detail: 'Due Nov 1',
-        label: 'Pay now',
+        summary: Text('\$1,240.00'),
+        detail: Text('Due Nov 1'),
+        label: Text('Pay now'),
         onTap: pay,
       ),
       'LedgerSeal': (context) => LedgerSeal(
-        kicker: 'Search',
-        value: 'No\nentries',
-        foot: 'October',
+        kicker: Text('Search'),
+        value: Text('No\nentries'),
+        foot: Text('October'),
         tone: LedgerSealTone.plain,
       ),
       'LedgerCarousel': (context) => LedgerCarousel(
@@ -641,35 +643,35 @@ void main() {
       ),
       'LedgerNoteRow': (context) => LedgerNoteRow(
         icon: const Icon(LucideIcons.receipt),
-        title: 'Rent is due in 4 days',
-        body: '\$1,150.00 to Linden Court Apartments on Nov 1.',
-        when: '9:00 AM',
+        title: Text('Rent is due in 4 days'),
+        body: Text('\$1,150.00 to Linden Court Apartments on Nov 1.'),
+        when: Text('9:00 AM'),
         unread: true,
         onTap: () {},
       ),
       'LedgerEffect': (context) => LedgerEffect(
         icon: const Icon(LucideIcons.ban),
-        title: 'Declined',
-        text: 'New purchases and cash withdrawals.',
+        title: Text('Declined'),
+        text: Text('New purchases and cash withdrawals.'),
         blocking: true,
       ),
       'LedgerEffects': (context) => LedgerEffects(
         children: [
           LedgerEffect(
             icon: const Icon(LucideIcons.ban),
-            title: 'Declined',
-            text: 'New purchases and cash withdrawals.',
+            title: Text('Declined'),
+            text: Text('New purchases and cash withdrawals.'),
             blocking: true,
           ),
           LedgerEffect(
             icon: const Icon(LucideIcons.check),
-            title: 'Still goes through',
-            text: 'Autopay on Nov 12, refunds and payments.',
+            title: Text('Still goes through'),
+            text: Text('Autopay on Nov 12, refunds and payments.'),
           ),
         ],
       ),
       'LedgerPieChart': (context) => LedgerPieChart(
-        label: 'October by category',
+        label: Text('October by category'),
         format: (v) => LedgerFormat.money(context, v),
         shares: const [
           LedgerShare('Rent', 1150),
@@ -682,42 +684,43 @@ void main() {
       ),
       'LedgerPopover': (context) => LedgerPopover(
         semanticLabel: 'How this is worked out',
-        title: 'Safe to spend',
-        anchor: (context, a) => LedgerButton.text('How?', onPressed: a.toggle),
+        title: Text('Safe to spend'),
+        anchor: (context, a) =>
+            LedgerButton.text(Text('How?'), onPressed: a.toggle),
         child: Text('Your balance less bills due before payday.'),
       ),
       'LedgerInputGroup': (context) => LedgerInputGroup(
         labelText: 'Shop address',
-        before: 'https://',
-        after: '.ledger.app',
+        before: Text('https://'),
+        after: Text('.ledger.app'),
         hintText: 'your-shop',
       ),
       'LedgerRegister': (context) => LedgerRegister(
         heads: const ['Time', 'Merchant', 'Category', 'Account', 'Amount'],
         children: [
           for (final d in days)
-            LedgerDayGroup(d.label, net: d.net, rows: d.rows),
+            LedgerDayGroup(Text(d.label), net: d.net, rows: d.rows),
         ],
       ),
       'LedgerDayGroup': (context) => LedgerDayGroup(
-        'Today',
-        note: 'Wed, Oct 28',
+        Text('Today'),
+        note: Text('Wed, Oct 28'),
         net: -9.65,
         rows: [
           LedgerTransactionRow(
-            title: 'Blue Fern Café',
-            category: 'Dining out',
-            when: '8:12 AM',
-            account: 'Checking',
+            title: Text('Blue Fern Café'),
+            category: Text('Dining out'),
+            when: Text('8:12 AM'),
+            account: Text('Checking'),
             amount: -9.65,
           ),
         ],
       ),
       'LedgerTransactionRow': (context) => LedgerTransactionRow(
-        title: 'Blue Fern Café',
-        category: 'Dining out',
-        when: '8:12 AM',
-        account: 'Wren Card',
+        title: Text('Blue Fern Café'),
+        category: Text('Dining out'),
+        when: Text('8:12 AM'),
+        account: Text('Wren Card'),
         amount: -6.75,
         pending: true,
         onTap: () {},
@@ -731,7 +734,10 @@ void main() {
               padding: const EdgeInsets.symmetric(horizontal: 20),
               child: Column(
                 children: [
-                  const LedgerSlipHead('Wren · New goal', 'Savings'),
+                  const LedgerSlipHead(
+                    Text('Wren · New goal'),
+                    Text('Savings'),
+                  ),
                   ...fields,
                 ],
               ),
@@ -741,24 +747,24 @@ void main() {
       ),
       'LedgerStub': (context) => LedgerStub(),
       'LedgerSlipHead': (context) =>
-          LedgerSlipHead('Wren · New goal', 'Savings'),
+          LedgerSlipHead(Text('Wren · New goal'), Text('Savings')),
       'LedgerReceipt': (context) => LedgerReceipt(
-        kind: 'Wren · Transaction',
-        number: 'No. T280812BLUE',
+        kind: Text('Wren · Transaction'),
+        number: Text('No. T280812BLUE'),
         leading: const LedgerMonogram(
           'Blue Fern Café',
           size: LedgerMonogramSize.record,
         ),
-        name: 'Blue Fern Café',
-        subtitle: 'Dining out · Wren Card ··7730',
+        name: Text('Blue Fern Café'),
+        subtitle: Text('Dining out · Wren Card ··7730'),
         figure: const LedgerFigure(-6.75),
         seal: const LedgerSeal(
-          kicker: 'Wren Card',
-          value: 'Pending',
-          foot: 'Oct 28',
+          kicker: Text('Wren Card'),
+          value: Text('Pending'),
+          foot: Text('Oct 28'),
           tone: LedgerSealTone.plain,
         ),
-        details: const [LedgerKeyValue('Status', 'Pending')],
+        details: const [LedgerKeyValue(Text('Status'), Text('Pending'))],
       ),
       'LedgerSwipeAction': (context) => LedgerSwipeAction(
         'Delete',
@@ -778,20 +784,20 @@ void main() {
         child: row,
       ),
       'LedgerButton.filled': (context) => LedgerButton.filled(
-        'Move money',
+        Text('Move money'),
         icon: const Icon(LucideIcons.arrowRightLeft),
         onPressed: () {},
       ),
       'LedgerButton 2': (context) => LedgerButton(
-        'Add money',
+        Text('Add money'),
         size: LedgerButtonSize.medium,
         icon: const Icon(LucideIcons.plus),
         onPressed: () {},
       ),
       'LedgerButton.ink': (context) =>
-          LedgerButton.ink('Freeze card', onPressed: () {}),
+          LedgerButton.ink(Text('Freeze card'), onPressed: () {}),
       'LedgerButton.text': (context) =>
-          LedgerButton.text('View all', onPressed: () {}),
+          LedgerButton.text(Text('View all'), onPressed: () {}),
       'LedgerDatePicker': (context) => LedgerDatePicker(
         labelText: 'Due',
         value: due,
@@ -813,7 +819,7 @@ void main() {
         ),
       ),
       'LedgerStepProgress': (context) => LedgerStepProgress(
-        steps: const ['Payee', 'Amount', 'Review'],
+        steps: const [Text('Payee'), Text('Amount'), Text('Review')],
         currentStep: 1,
       ),
       'LedgerPageDots': (context) =>
@@ -830,15 +836,15 @@ void main() {
       'LedgerAmount 2': (context) =>
           LedgerAmount(3412.50, tone: LedgerTone.moneyIn, showSign: true),
       'LedgerStatementTotal': (context) =>
-          LedgerStatementTotal(title: 'Net worth', amount: 78182.56),
+          LedgerStatementTotal(title: Text('Net worth'), amount: 78182.56),
       'LedgerLeaderLine': (context) => LedgerLeaderLine(
         start: Text('Checking', style: t.rowTitle),
         end: LedgerAmount(6248.30),
       ),
-      'LedgerDivider': (context) => LedgerDivider(label: 'Earlier'),
+      'LedgerDivider': (context) => LedgerDivider(label: Text('Earlier')),
       'LedgerFileUpload': (context) => LedgerFileUpload(
         labelText: 'Receipts',
-        note: 'Up to 10 MB each',
+        note: Text('Up to 10 MB each'),
         files: const [LedgerFile('Blue Fern.jpg', bytes: 182000)],
         onPick: () {},
         onRemove: (f) {},
@@ -847,9 +853,9 @@ void main() {
         ratio: 2486.12 / 2700,
         pace: 28 / 31,
         tick: false,
-        paceLabel: 'Pace · day 28',
-        startLabel: '\$0',
-        endLabel: '\$2,700',
+        paceLabel: Text('Pace · day 28'),
+        startLabel: Text('\$0'),
+        endLabel: Text('\$2,700'),
       ),
       'LedgerStackPart': (context) =>
           LedgerStackPart(39432.60, LedgerStackTone.ink),
@@ -945,38 +951,43 @@ void main() {
         semanticLabel: 'Pay rent',
         onChanged: (v) => setState(() => done = v),
       ),
-      'LedgerHead': (context) => LedgerHead('Accounts', note: 'Balance'),
+      'LedgerHead': (context) =>
+          LedgerHead(Text('Accounts'), note: Text('Balance')),
       'LedgerHead 2': (context) => LedgerHead(
-        'Upcoming · 15 days',
-        note: 'All bills',
+        Text('Upcoming · 15 days'),
+        note: Text('All bills'),
         onTap: () => open('/bills'),
       ),
-      'LedgerHead.hero': (context) =>
-          LedgerHead.hero('Net worth', footnote: '1', trailing: range),
+      'LedgerHead.hero': (context) => LedgerHead.hero(
+        Text('Net worth'),
+        footnote: Text('1'),
+        trailing: range,
+      ),
       'LedgerMoreLink': (context) => LedgerMoreLink(
-        'See all 13 visits',
+        Text('See all 13 visits'),
         onTap: () => open('/activity/search'),
       ),
       'LedgerSection': (context) => LedgerSection(
-        head: const LedgerHead('Goals', note: '3 active'),
+        head: const LedgerHead(Text('Goals'), note: Text('3 active')),
         child: goals,
       ),
       'LedgerRows': (context) => LedgerRows(
         children: [
           for (final a in accounts)
-            LedgerRow(title: a.name, value: LedgerAmount(a.balance)),
+            LedgerRow(title: Text(a.name), value: LedgerAmount(a.balance)),
         ],
       ),
       'LedgerRow': (context) => LedgerRow(
         leading: const LedgerGlyph(Icon(LucideIcons.wallet)),
-        title: 'Everyday',
+        title: Text('Everyday'),
         value: const LedgerAmount(6248.30),
-        subtitle: 'Checking ··4821',
+        subtitle: Text('Checking ··4821'),
         subtitleMonospace: true,
       ),
-      'LedgerKeyValue': (context) => LedgerKeyValue('Status', 'Pending'),
+      'LedgerKeyValue': (context) =>
+          LedgerKeyValue(Text('Status'), Text('Pending')),
       'LedgerKeyValue 2': (context) =>
-          LedgerKeyValue('Account', '··4821', monospace: true),
+          LedgerKeyValue(Text('Account'), Text('··4821'), monospace: true),
       'LedgerFact.money': (context) =>
           LedgerFact.money('Left', 213.88, note: '3 days to go'),
       'LedgerFact': (context) =>
@@ -995,13 +1006,13 @@ void main() {
           Icon(LucideIcons.wallet),
           size: LedgerGlyphSize.record,
         ),
-        name: 'Everyday',
-        subtitle: 'Checking ··4821',
+        name: Text('Everyday'),
+        subtitle: Text('Checking ··4821'),
       ),
       'LedgerMonthRule': (context) =>
-          LedgerMonthRule('September 2026', note: 'Last month'),
+          LedgerMonthRule(Text('September 2026'), note: Text('Last month')),
       'LedgerFlag': (context) =>
-          LedgerFlag('Dining out is **over by \$36.40**', onTap: () {}),
+          LedgerFlag(Text('Dining out is **over by \$36.40**'), onTap: () {}),
       'LedgerQuickAction': (context) => LedgerQuickAction(
         const Icon(LucideIcons.arrowRightLeft),
         'Transfer',
@@ -1018,9 +1029,9 @@ void main() {
         ],
       ),
       'LedgerDelta': (context) => LedgerDelta(
-        rise: '\$2,904.18',
-        words: ['this month'],
-        pill: LedgerPill('+3.86%'),
+        rise: Text('\$2,904.18'),
+        words: [Text('this month')],
+        pill: LedgerPill(Text('+3.86%')),
       ),
       'LedgerSearchEntry': (context) => LedgerSearchEntry(
         hintText: 'Search entries',
@@ -1047,9 +1058,9 @@ void main() {
       'LedgerPerforation': (context) => LedgerPerforation(),
       'LedgerWatermark': (context) => LedgerWatermark(),
       'LedgerBanner': (context) => LedgerBanner(
-        title: 'Your October statement is ready',
+        title: Text('Your October statement is ready'),
         tone: LedgerBannerTone.note,
-        actionLabel: 'Open',
+        actionLabel: Text('Open'),
         onAction: () {},
       ),
       'LedgerSegmentedControl': (context) => LedgerSegmentedControl(
@@ -1082,22 +1093,22 @@ void main() {
           LedgerSwitch(value: true, semanticLabel: 'Bills', onChanged: (on) {}),
       'LedgerToggleRow': (context) => LedgerToggleRow(
         icon: const Icon(LucideIcons.receipt),
-        title: 'Bills',
-        subtitle: 'A reminder before each bill is due',
+        title: Text('Bills'),
+        subtitle: Text('A reminder before each bill is due'),
         value: true,
         onChanged: (on) {},
       ),
       'LedgerSettingRow': (context) => LedgerSettingRow(
         icon: const Icon(LucideIcons.gauge),
-        title: 'Monthly limit',
-        value: '\$2,000',
+        title: Text('Monthly limit'),
+        value: Text('\$2,000'),
         onTap: () {},
       ),
       'LedgerSettingRow 2': (context) => LedgerSettingRow(
         icon: const Icon(LucideIcons.circleDollarSign),
-        title: 'Currency',
-        value: 'USD',
-        subtitle: 'US dollar',
+        title: Text('Currency'),
+        value: Text('USD'),
+        subtitle: Text('US dollar'),
       ),
       'LedgerSearchField': (context) => LedgerSearchField(
         hintText: 'Search merchants and categories',
@@ -1164,9 +1175,25 @@ void main() {
           ),
       'LedgerMedia': (context) => LedgerMedia(
         image: const AssetImage('assets/photos/receipt.jpg'),
-        caption: 'Corner Market, Oct 27',
+        caption: Text('Corner Market, Oct 27'),
         semanticLabel: 'The receipt from Corner Market',
       ),
+      'ledgerMarkedOf': (context) => Text.rich(
+        ledgerMarkedOf(
+          const Text('Spent **\$84.25**'),
+          t.bodySmall,
+          t.bodySmall.copyWith(fontWeight: FontWeight.w600),
+        ),
+      ),
+      'ledgerWordsOf': (context) => ledgerWordsOf(const Text('Rent')) == 'Rent',
+      'ledgerSpanOf': (context) => TextSpan(
+        style: t.label,
+        children: [ledgerSpanOf(const Text('Due'), upper: true)],
+      ),
+      'ledgerText': (context) =>
+          ledgerText(const Text('Rent'), style: t.rowTitle, maxLines: 1),
+      'ledgerSlotProperty': (context) =>
+          ledgerSlotProperty('label', const Text('Save')),
     },
   );
 }
@@ -1294,4 +1321,57 @@ Future<void> _compiledOnly(BuildContext context) async {
       ),
     ),
   );
+  show(LedgerLeader(style: LedgerLeaderStyle.dashes, pitch: 6));
+  show(LedgerRules(underlineTotals: true, margin: true));
+  show(
+    LedgerPaper(
+      grain: LedgerPaperGrain.laid,
+      guilloche: LedgerGuillocheForm.wave,
+    ),
+  );
+  show(LedgerStamp(shape: LedgerStampShape.oval, wear: .4, tilt: 0));
+  show(
+    LedgerThemeData.light().copyWith(
+      marks: const LedgerMarks(
+        leader: LedgerLeader.dashes,
+        slipEdge: LedgerSlipEdge.pinked,
+      ),
+    ),
+  );
+  show(
+    LedgerThemeData.light().copyWith(
+      typeface: LedgerTypeface.standard.copyWith(
+        serif: const RawTypeface(family: 'Fraunces', capHeight: .7),
+      ),
+    ),
+  );
+  show(LedgerThemeData.light().copyWith(motion: LedgerMotion.off));
+  show(
+    LedgerThemeData.light().copyWith(
+      typeface: const LedgerTypeface(
+        sans: RawTypeface(family: 'Manrope', capHeight: .72),
+      ),
+    ),
+  );
+  show(
+    LedgerThemeData.light().copyWith(
+      glyphs: const RawGlyphs.icons({
+        RawGlyph.close: IconData(0xe16a, fontFamily: 'MaterialIcons'),
+      }),
+    ),
+  );
+  show(
+    LedgerThemeData.light().copyWith(
+      marks: const LedgerMarks(leader: LedgerLeader.dashes),
+    ),
+  );
+  show(
+    ledgerOwnRadius(
+      t,
+      LedgerStyleOf([style], const {}),
+      RawCorner.full,
+      BorderRadius.circular(9),
+    ),
+  );
+  show(ledgerNested(BorderRadius.circular(12), 2, TextDirection.ltr));
 }

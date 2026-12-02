@@ -47,9 +47,9 @@ final Widget _live = LedgerSwipeActions(
 
 /// The row a swipe reveals acts under: an invoice.
 const Widget _row = LedgerRow(
-  title: 'Studio rent, November',
+  title: Text('Studio rent, November'),
   value: LedgerAmount(1240),
-  subtitle: 'Due Nov 1',
+  subtitle: Text('Due Nov 1'),
 );
 
 // --- Specimens --------------------------------------------------------------

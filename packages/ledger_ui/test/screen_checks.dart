@@ -37,6 +37,20 @@ import '../example/lib/kit_gallery/quill/entry.dart';
 import '../example/lib/kit_gallery/quill/quill.dart';
 import '../example/lib/kit_gallery/quill/register.dart';
 
+/// Ledger's three densities, loosest first.
+const List<LedgerDensity> densities = [
+  LedgerDensity.standard,
+  LedgerDensity.comfortable,
+  LedgerDensity.compact,
+];
+
+/// [d]'s name: standard, comfortable or compact.
+String densityName(LedgerDensity d) => d.vertical == 0
+    ? 'standard'
+    : d.vertical == -1
+    ? 'comfortable'
+    : 'compact';
+
 /// Leak tracking without a creation stack per object, as walk_test's. To leave out what the test helpers make, leak
 /// tracking keeps the stack every tracked object was made on, and over tests that each read every page those outlive
 /// their test: screen_sweep_test, run alone, reached 3.9 GB by its last test, and 1.2 GB tracking them, in three
@@ -293,7 +307,7 @@ Future<List<String>> _everywhere(
   WidgetTester t,
   Future<List<String>> Function(WidgetTester t) read, {
   List<double> widths = _widths,
-  List<LedgerDensity> densities = LedgerDensity.values,
+  List<LedgerDensity> densities = densities,
   List<Brightness> brightnesses = const [Brightness.light],
   bool once = false,
   bool Function(int i)? only,
@@ -339,7 +353,7 @@ Future<List<String>> _everywhere(
   ) async {
     final size = Size(width, width < 600 ? 844 : (width >= 1920 ? 1080 : 900));
     final when =
-        '${width.round()} ${density.name}${brightness == Brightness.dark ? ' night' : ''}';
+        '${width.round()} ${densityName(density)}${brightness == Brightness.dark ? ' night' : ''}';
     final (name, pump) = pages[i];
     await pump(size, density, brightness);
     found.addAll([for (final p in await read(t)) '$name $when · $p']);
@@ -610,7 +624,7 @@ bool _onCard(String p, Set<String> names) {
 /// same raised fill; r10 read them 0.8 device px off at 1440 by day only), each named by the picker's label.
 Set<String> _dayPills(WidgetTester t) => {
   for (final e in find.byType(LedgerChip).evaluate())
-    if (!e.ledgerTheme.isDark) (e.widget as LedgerChip).label,
+    if (!e.ledgerTheme.isDark) _slotWords((e.widget as LedgerChip).label),
   for (final e in find.byWidgetPredicate((w) => w is LedgerFilters).evaluate())
     if (!e.ledgerTheme.isDark) ..._filterWords(e.widget),
   for (final e
@@ -721,7 +735,7 @@ Set<String> _navBars(WidgetTester t) => {
 /// own section in place, never a list of choices, so it is held to its column, not to its words.
 Set<String> _disclosures(WidgetTester t) => {
   for (final e in find.byType(LedgerDisclosure).evaluate())
-    (e.widget as LedgerDisclosure).title,
+    _slotWords((e.widget as LedgerDisclosure).title),
 };
 
 /// The labels of the file uploads on screen. A file upload's face is its drop zone, a dashed field across its column
@@ -1038,7 +1052,7 @@ Future<List<String>> _fills(WidgetTester t) async {
     final chip = e.widget as LedgerChip;
     final r = _global(box, Offset.zero & box.size);
     chips.putIfAbsent(r.top.roundToDouble(), () => []).add((
-      chip.label,
+      _slotWords(chip.label),
       chip.selected,
       r,
     ));
@@ -1173,7 +1187,10 @@ Future<List<String>> _rows(WidgetTester t, {Finder? within, Rect? card}) async {
     }
     if (up == null) continue;
     byRow.putIfAbsent(up, () => []).add((
-      (e.widget as LedgerButton).label,
+      switch ((e.widget as LedgerButton).label) {
+        Text(:final data?) => data,
+        _ => '',
+      },
       _global(box, Offset.zero & box.size),
     ));
   }
@@ -1304,7 +1321,7 @@ void _outlineTest({required bool everyday}) {
       final choices = galleryPages.firstWhere((p) => p.id == 'choices');
       try {
         for (final size in const [Size(390, 844), Size(1440, 900)]) {
-          for (final density in LedgerDensity.values) {
+          for (final density in densities) {
             for (final appearance in QuillAppearance.values.where(
               (a) => a != QuillAppearance.system,
             )) {
@@ -1312,7 +1329,7 @@ void _outlineTest({required bool everyday}) {
                 continue;
               }
               final where =
-                  '${size.width.round()} ${density.name} ${appearance.name}';
+                  '${size.width.round()} ${densityName(density)} ${appearance.name}';
               found.addAll([
                 for (final p in await _overlays(
                   t,
@@ -1373,13 +1390,13 @@ void _widthTest(
   List<double> widths, {
   required double? overlaysAt,
   required bool everyday,
-  List<LedgerDensity> densities = LedgerDensity.values,
+  List<LedgerDensity> densities = densities,
   bool once = false,
 }) {
   final pages = once
       ? 'every screen and page once from 600 to 1920'
       : 'every screen and page at ${widths.map((w) => w.round()).join(', ')}'
-            '${densities.length == 1 ? ' ${densities.single.name}' : ''}';
+            '${densities.length == 1 ? ' ${densityName(densities.single)}' : ''}';
   final overlays = overlaysAt == null
       ? ''
       : ', its dialogs and sheets at ${overlaysAt.round()}';
@@ -1442,9 +1459,9 @@ Future<List<String>> _rowsRead(WidgetTester t) async => [
 /// objects are let go at its end, so no one test holds more than a pass of the pages.
 void screenRowsSweep(double width, Brightness brightness) {
   screenChecksSetUp();
-  for (final density in LedgerDensity.values) {
+  for (final density in densities) {
     final when =
-        '${width.round()} ${brightness == Brightness.dark ? 'night' : 'day'} ${density.name}';
+        '${width.round()} ${brightness == Brightness.dark ? 'night' : 'day'} ${densityName(density)}';
     testWidgets(
       experimentalLeakTesting: _tracked,
       'every screen and gallery page at $when: controls in a row show one height and one outline, a chosen fill '
@@ -1502,7 +1519,7 @@ void screenSweep() {
   screenChecksSetUp();
   _outlineTest(everyday: false);
   for (final width in _widthsChecked) {
-    for (final density in LedgerDensity.values) {
+    for (final density in densities) {
       _widthTest(
         [width],
         densities: [density],
@@ -1540,7 +1557,7 @@ void screenChecksMain() {
     (t) async {
       addTearDown(t.view.reset);
       final found = <String>[];
-      for (final density in LedgerDensity.values) {
+      for (final density in densities) {
         for (final brightness in Brightness.values) {
           t.view.physicalSize = const Size(390, 844);
           t.view.devicePixelRatio = 1;
@@ -1550,7 +1567,7 @@ void screenChecksMain() {
                 builder: (context) => LedgerTheme(
                   data: context.ledgerTheme.copyWith(density: density),
                   child: LedgerMenu<String>(
-                    head: 'Spent by month',
+                    head: const Text('Spent by month'),
                     value: 'October 2026',
                     onChanged: (_) {},
                     items: const [
@@ -1596,7 +1613,7 @@ void screenChecksMain() {
           );
           if (_dist(fill, paper) < 8) {
             found.add(
-              '${density.name} $brightness: the current row draws no ground',
+              '${densityName(density)} $brightness: the current row draws no ground',
             );
             continue;
           }
@@ -1625,12 +1642,12 @@ void screenChecksMain() {
           );
           if ((l - want.$1).abs() > 1 || (r + 1 - want.$2).abs() > 1) {
             found.add(
-              '${density.name} $brightness: the current row fills $l-${r + 1} of the menu\'s ${want.$1}-${want.$2}',
+              '${densityName(density)} $brightness: the current row fills $l-${r + 1} of the menu\'s ${want.$1}-${want.$2}',
             );
           }
           if ((top - want.$3).abs() > 1 || (bottom + 1 - want.$4).abs() > 1) {
             found.add(
-              '${density.name} $brightness: the current row fills $top-${bottom + 1} of its row\'s ${want.$3}-${want.$4}',
+              '${densityName(density)} $brightness: the current row fills $top-${bottom + 1} of its row\'s ${want.$3}-${want.$4}',
             );
           }
         }
@@ -1817,7 +1834,10 @@ void screenChecksMain() {
         for (final s in _screens) {
           await _quill(t, s, size);
           final bar = find.byType(LedgerTopBar).last;
-          final title = (t.widget(bar) as LedgerTopBar).title ?? '';
+          final title = switch ((t.widget(bar) as LedgerTopBar).title) {
+            Text(:final data?) => data,
+            _ => '',
+          };
           edges[s.name] = t
               .getRect(
                 find.descendant(of: bar, matching: find.text(title)).first,
@@ -1836,7 +1856,10 @@ void screenChecksMain() {
                   .descendant(
                     of: bar,
                     matching: find.text(
-                      (t.widget(bar) as LedgerTopBar).title ?? '',
+                      switch ((t.widget(bar) as LedgerTopBar).title) {
+                        Text(:final data?) => data,
+                        _ => '',
+                      },
                     ),
                   )
                   .first,
@@ -1916,3 +1939,9 @@ void _stillMotion() =>
 /// The platform's own motion back.
 void _movingMotion() => TestWidgetsFlutterBinding.instance.platformDispatcher
     .clearAccessibilityFeaturesTestValue();
+
+/// A part's words slot as the checks name it: a Text's words, else none.
+String _slotWords(Widget slot) => switch (slot) {
+  Text(:final data?) => data,
+  _ => '',
+};

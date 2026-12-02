@@ -11,6 +11,10 @@ import '../button/button.dart';
 import '../pressable/pressable.dart';
 import '../sheet.dart';
 import '../../parts/end_glyph.dart';
+import '../../parts/content.dart';
+import '../../style.dart';
+import '../../parts/styled.dart';
+import '../../parts/corners.dart';
 
 /// One act of a [LedgerActionSheet]: its [label], the [value] it answers
 /// with, a glyph, and whether it cannot be taken back.
@@ -54,6 +58,7 @@ class LedgerActionSheet<T> extends StatelessWidget {
     required this.acts,
     required this.onSelected,
     this.message,
+    this.style,
     super.key,
   });
 
@@ -64,7 +69,14 @@ class LedgerActionSheet<T> extends StatelessWidget {
   final ValueChanged<T> onSelected;
 
   /// The words over the acts.
-  final String? message;
+  final Widget? message;
+
+  /// Its look, over `components.menu`.
+  ///
+  /// Reads only `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle` and `iconSize`.
+  final LedgerStyle? style;
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
@@ -72,7 +84,10 @@ class LedgerActionSheet<T> extends StatelessWidget {
     properties
       ..add(IterableProperty<LedgerSheetAct<T>>('acts', acts))
       ..add(ObjectFlagProperty<ValueChanged<T>>.has('onSelected', onSelected))
-      ..add(StringProperty('message', message, defaultValue: null));
+      ..add(ledgerSlotProperty('message', message, defaultValue: null));
+    properties.add(
+      DiagnosticsProperty<LedgerStyle>('style', style, defaultValue: null),
+    );
   }
 
   @override
@@ -85,7 +100,13 @@ class LedgerActionSheet<T> extends StatelessWidget {
         if (message case final m?)
           Padding(
             padding: const EdgeInsets.only(bottom: LedgerSpacing.s12),
-            child: Text(m, style: t.bodySmall.colored(t.textSecondary)),
+            child: ledgerText(
+              m,
+              style: LedgerStyleOf([
+                style,
+                t.components.menu,
+              ], const {}).wordsOver(t.bodySmall.colored(t.textSecondary)),
+            ),
           ),
         for (final a in acts)
           LedgerPressable(
@@ -94,17 +115,33 @@ class LedgerActionSheet<T> extends StatelessWidget {
             child: Builder(
               builder: (context) {
                 final hot = LedgerPressStates.isHot(context);
-                final ink = a.isDestructiveAction ? t.danger : t.textPrimary;
+                final so = LedgerStyleOf(
+                  [style, t.components.menu],
+                  {
+                    ...LedgerPressStates.of(context),
+                    if (a.isDestructiveAction) WidgetState.error,
+                  },
+                );
+                final ink =
+                    so.foreground ??
+                    (a.isDestructiveAction ? t.danger : t.textPrimary);
                 return Container(
-                  constraints: BoxConstraints(
-                    minHeight: t.density.height(_line),
+                  constraints: so.sized(
+                    BoxConstraints(
+                      minHeight: t.density.height(_line, least: 24),
+                    ),
                   ),
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: LedgerSpacing.s8,
-                  ),
+                  padding:
+                      so.padding(Directionality.of(context)) ??
+                      const EdgeInsets.symmetric(horizontal: LedgerSpacing.s8),
                   decoration: BoxDecoration(
                     color: hot ? t.selectedFill : null,
-                    border: Border(top: BorderSide(color: t.hairline)),
+                    borderRadius: ledgerGivesCorners(so)
+                        ? ledgerRadius(t, so, RawCorner.none)
+                        : null,
+                    border: Border(
+                      top: so.side ?? BorderSide(color: so.edge ?? t.hairline),
+                    ),
                   ),
                   child: Row(
                     spacing: LedgerSpacing.s12,
@@ -113,11 +150,11 @@ class LedgerActionSheet<T> extends StatelessWidget {
                         ledgerIcon(
                           context,
                           icon,
-                          size: LedgerIconSize.i18,
+                          size: so.iconSize ?? LedgerIconSize.i18,
                           color: ink,
                         ),
                       Expanded(
-                        child: Text(a.label, style: t.rowTitle.colored(ink)),
+                        child: Text(a.label, style: so.words(t.rowTitle, ink)),
                       ),
                     ],
                   ),
@@ -151,14 +188,16 @@ class LedgerActionSheet<T> extends StatelessWidget {
     builder: (sheetContext) => [
       LedgerActionSheet<T>(
         acts: acts,
-        message: message,
+        message: message == null ? null : Text(message),
         onSelected: (v) => Navigator.of(sheetContext).pop(v),
       ),
     ],
     foot: (footContext) => [
       LedgerButton(
-        cancelLabel ??
-            RawWidgetsLocalizations.of(footContext).cancelButtonLabel,
+        Text(
+          cancelLabel ??
+              RawWidgetsLocalizations.of(footContext).cancelButtonLabel,
+        ),
         onPressed: () => Navigator.of(footContext).pop(),
       ),
     ],

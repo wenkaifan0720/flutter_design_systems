@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
 import '../theme.dart';
+import 'content.dart';
 
 /// One label of a plot, placed in the plot's own units: its box's start at
 /// [left] (or its end at [right] from the plot's end), its top at [top],
@@ -174,14 +175,21 @@ extension LedgerPlotType on LedgerThemeData {
 }
 
 /// [text] with its `**strong**` runs at 500 in the ink, as a plot's labels
-/// set their `<b>`. Plumbing of the engravings.
+/// set their `<b>`: a Text's words so marked, under its own style over
+/// [style]; any other widget laid out as given under [style]. Plumbing of
+/// the engravings.
 Widget ledgerPlotText(
-  String text,
+  Widget text,
   TextStyle style,
   Color strong, {
   TextAlign? align,
 }) {
-  final parts = text.split('**');
+  final data = text is Text ? text.data : null;
+  if (data == null) {
+    return ledgerText(text, style: style, textAlign: align, softWrap: false);
+  }
+  if ((text as Text).style case final own?) style = style.merge(own);
+  final parts = data.split('**');
   return Text.rich(
     TextSpan(
       children: [

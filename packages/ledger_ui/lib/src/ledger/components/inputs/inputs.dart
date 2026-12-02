@@ -26,6 +26,7 @@ import '../money/money.dart';
 import '../pressable/pressable.dart';
 import '../slider/slider.dart' show LedgerSlider;
 import '../text-field/text_field.dart';
+import '../../parts/content.dart';
 
 /// A segmented set of words: the range of a chart (1M 3M 1Y
 /// All), Today or Later. The chosen one is set in the ink, the rest in
@@ -69,9 +70,12 @@ class LedgerSegmentedControl<T> extends StatelessWidget {
   /// The words of each segment; null: the value's `toString()`.
   final String Function(T option)? labelOf;
 
-  /// Each segment's look, over `components.segmentedControl`. It reads `fill`,
-  /// `foreground`, `edge`, `side`, `overlay`, `corners` (or `shape`), `padding`
-  /// and `textStyle`; the chosen segment is `selected`.
+  /// Each segment's look, over `components.segmentedControl`. The chosen
+  /// segment is `selected`.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `depth`, `shadows` and `tapTargetSize`.
   final LedgerStyle? style;
 
   String _say(T option) => labelOf?.call(option) ?? '$option';
@@ -101,16 +105,16 @@ class LedgerSegmentedControl<T> extends StatelessWidget {
     // the ring's room round them, each at least the floor's width. Each
     // chip's target runs the strip's whole height through the ring's room
     // above and under it, so its chosen ink fills the slot it is given.
-    final floor = RawTapTargets.of(context).floorOn();
+    final rest = LedgerStyleOf([
+      style,
+      t.components.segmentedControl,
+    ], const {});
+    final floor = rest.tapTargetSize ?? RawTapTargets.of(context).floorOn();
     final chip = math.max(height, floor.height - 2 * _pad);
     // The strip takes an app's corners; each chip's stand concentric
     // inside them.
-    final outer = ledgerRadius(
-      t,
-      LedgerStyleOf([style, t.components.segmentedControl], const {}),
-      RawCorner.full,
-    );
-    final inner = ledgerInset(outer, _pad, Directionality.of(context));
+    final outer = ledgerRadius(t, rest, RawCorner.full);
+    final direction = Directionality.of(context);
     // A chip: a radio of the strip's group, in a pressable's dress. The
     // chosen chip stays live (a screen reader must not call it dimmed);
     // choosing it again changes nothing.
@@ -140,6 +144,14 @@ class LedgerSegmentedControl<T> extends StatelessWidget {
                 if (onChanged == null) WidgetState.disabled,
               },
             );
+            // Concentric inside the strip's ring, unless the control's own
+            // style gives the chips a shape.
+            final inner = ledgerNested(
+              outer,
+              _pad,
+              direction,
+              own: style?.shape?.resolve(so.states),
+            );
             return LedgerFace(
               style: so.dress(
                 LedgerFaceStyle(
@@ -149,10 +161,16 @@ class LedgerSegmentedControl<T> extends StatelessWidget {
                     borderRadius: inner,
                   ),
                 ),
+                nested: true,
               ),
               builder: (context, s, _) => Container(
-                height: chip,
-                constraints: BoxConstraints(minWidth: floor.width),
+                constraints: so.sized(
+                  BoxConstraints(
+                    minWidth: floor.width,
+                    minHeight: chip,
+                    maxHeight: chip,
+                  ),
+                ),
                 padding:
                     so.padding(Directionality.of(context)) ??
                     const EdgeInsets.symmetric(horizontal: _chipPad),
@@ -272,9 +290,12 @@ class LedgerFilters<T> extends StatelessWidget {
   /// The words of each pill; null: the value's `toString()`.
   final String Function(T option)? labelOf;
 
-  /// Each pill's look, over `components.toggleGroup` (the same pill). It reads
-  /// `fill`, `foreground`, `edge`, `side`, `overlay`, `corners` (or `shape`),
-  /// `padding` and `textStyle`; the chosen pill is `selected`.
+  /// Each pill's look, over `components.toggleGroup` (the same pill). The
+  /// chosen pill is `selected`.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `depth`, `shadows` and `tapTargetSize`.
   final LedgerStyle? style;
 
   /// The words of [option].
@@ -305,6 +326,7 @@ class LedgerFilters<T> extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.ledgerTheme;
     final words = t.meta.medium.sized(11).line(16).tracked(.02);
+    final rest = LedgerStyleOf([style, t.components.toggleGroup], const {});
     // One choice or none, as RawSegmentedButton's: Flutter's radio group (its
     // node a radio group, named here) with ui_core's keyboard fix inside it,
     // each filter a radio that a press on the chosen one clears, so it says
@@ -326,19 +348,13 @@ class LedgerFilters<T> extends StatelessWidget {
                 // Each filter laid out at the tap floor round its 32 face.
                 RawTapTargetPadding(
                   key: optionKeys?[o],
+                  minSize: rest.tapTargetSize,
                   child: LedgerRadioPress<T>(
                     value: o,
                     enabled: onChanged != null,
                     toggleable: true,
                     semanticLabel: wordsOf(o),
-                    borderRadius: ledgerRadius(
-                      t,
-                      LedgerStyleOf([
-                        style,
-                        t.components.toggleGroup,
-                      ], const {}),
-                      RawCorner.full,
-                    ),
+                    borderRadius: ledgerRadius(t, rest, RawCorner.full),
                     child: Builder(
                       builder: (context) {
                         final so = LedgerStyleOf(
@@ -368,7 +384,11 @@ class LedgerFilters<T> extends StatelessWidget {
                           ),
                           builder: (context, s, _) => Container(
                             // 32 at the standard density, 4 off a step.
-                            height: t.density.height(_height),
+                            constraints: so.sized(
+                              BoxConstraints.tightFor(
+                                height: t.density.height(_height, least: 24),
+                              ),
+                            ),
                             padding:
                                 so.padding(Directionality.of(context)) ??
                                 const EdgeInsets.symmetric(horizontal: _pad),
@@ -454,9 +474,12 @@ class LedgerSwitch extends StatelessWidget {
   /// Whether the switch takes the focus when it first stands.
   final bool autofocus;
 
-  /// This switch's look, over `components.switchTheme`. It reads `fill`
-  /// (the track), `foreground` (the knob) and `edge` (the track's ring),
-  /// each for its off and its `selected` (on) states.
+  /// This switch's look, over `components.switchTheme`. Its `fill` is the
+  /// track, `foreground` the knob and `edge` the track's ring, each for its
+  /// off and its `selected` (on) states.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `minimumSize`, `maximumSize`,
+  /// `fixedSize` and `tapTargetSize`.
   final LedgerStyle? style;
 
   @override
@@ -486,6 +509,7 @@ class LedgerSwitch extends StatelessWidget {
     final base = {if (onChanged == null && !_drawn) WidgetState.disabled};
     final off = LedgerStyleOf(layers, base);
     final on = LedgerStyleOf(layers, {...base, WidgetState.selected});
+    final rest = LedgerStyleOf(layers, const {});
     final inks = _SwitchInks(
       offTrack: off.fill ?? t.surfaceAlt,
       onTrack: on.fill ?? t.textPrimary,
@@ -499,11 +523,12 @@ class LedgerSwitch extends StatelessWidget {
     // settle within the family's 150.
     final face = TweenAnimationBuilder<double>(
       tween: Tween<double>(end: value ? 1 : 0),
-      duration: LedgerMotion.of(context),
-      curve: LedgerMotion.out,
-      builder: (context, at, _) => SizedBox(
-        width: _width,
-        height: _height,
+      duration: LedgerMotion.of(context).fastDuration,
+      curve: LedgerMotion.of(context).fastCurve,
+      builder: (context, at, _) => ConstrainedBox(
+        constraints: rest.sized(
+          BoxConstraints.tight(const Size(_width, _height)),
+        ),
         // On is the reading end: mirrored in a right-to-left page.
         child: Transform.flip(
           flipX: Directionality.of(context) == TextDirection.rtl,
@@ -514,11 +539,14 @@ class LedgerSwitch extends StatelessWidget {
     final change = onChanged;
     if (_drawn) return face;
     return RawTapTargetPadding(
+      minSize: rest.tapTargetSize,
       child: LedgerPressable(
         onTap: change == null ? null : () => change(!value),
         semanticLabel: semanticLabel,
         toggled: value,
-        borderRadius: BorderRadius.circular(_height / 2),
+        borderRadius: BorderRadius.circular(
+          (rest.fixedSize?.height ?? _height) / 2,
+        ),
         focusNode: focusNode,
         autofocus: autofocus,
         child: change == null ? Opacity(opacity: _off, child: face) : face,
@@ -591,11 +619,13 @@ class _SwitchPainter extends CustomPainter {
       );
     // The knob: radial-gradient(circle at 12px 12px, #F9F6F0 8.5px, 0 at
     // 9.2px), placed from inside the 1 px ring (30px when on); off, 6 of
-    // the third ink.
-    final c = Offset(13 + 18 * at, 13);
+    // the third ink. A switch sized otherwise keeps its proportions.
+    final h = size.height;
+    final k = h / 26;
+    final c = Offset(h / 2 + (size.width - h) * at, h / 2);
     final knob = Color.lerp(t.offKnob, t.onKnob, at)!;
-    final r = 6 + 2.5 * at;
-    final edge = r + .7;
+    final r = (6 + 2.5 * at) * k;
+    final edge = r + .7 * k;
     canvas.drawCircle(
       c,
       edge,
@@ -616,7 +646,7 @@ class _SwitchPainter extends CustomPainter {
 /// [onChanged] dims it (the third ink). Says its title and whether it is on.
 ///
 /// ```dart
-/// LedgerToggleRow(icon: Icon(LucideIcons.receipt), title: 'Bills', subtitle: 'A reminder before each bill is due', value: true, onChanged: (on) {})
+/// LedgerToggleRow(icon: Icon(LucideIcons.receipt), title: Text('Bills'), subtitle: Text('A reminder before each bill is due'), value: true, onChanged: (on) {})
 /// ```
 class LedgerToggleRow extends StatelessWidget {
   /// A row that flips [value] with [onChanged].
@@ -629,17 +659,18 @@ class LedgerToggleRow extends StatelessWidget {
     this.onChanged,
     this.focusNode,
     this.autofocus = false,
+    this.style,
     super.key,
   });
 
   /// The setting's name.
-  final String title;
+  final Widget title;
 
   /// On or off.
   final bool value;
 
   /// A line under the title that says what the setting does.
-  final String? subtitle;
+  final Widget? subtitle;
 
   /// The row's glyph.
   final Widget? icon;
@@ -656,14 +687,21 @@ class LedgerToggleRow extends StatelessWidget {
   /// {@macro ledger.autofocus}
   final bool autofocus;
 
+  /// Its look, over `components.row`.
+  ///
+  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize`, `depth` and `shadows`.
+  final LedgerStyle? style;
+
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('title', title))
+      ..add(ledgerSlotProperty('title', title))
       ..add(FlagProperty('value', value: value, ifTrue: 'value'))
-      ..add(StringProperty('subtitle', subtitle, defaultValue: null))
-      ..add(DiagnosticsProperty<Widget>('icon', icon, defaultValue: null))
+      ..add(ledgerSlotProperty('subtitle', subtitle, defaultValue: null))
+      ..add(ledgerSlotProperty('icon', icon, defaultValue: null))
       ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))
       ..add(ObjectFlagProperty<ValueChanged<bool>>.has('onChanged', onChanged))
       ..add(
@@ -674,25 +712,60 @@ class LedgerToggleRow extends StatelessWidget {
         ),
       )
       ..add(FlagProperty('autofocus', value: autofocus, ifTrue: 'autofocus'));
+    properties.add(
+      DiagnosticsProperty<LedgerStyle>('style', style, defaultValue: null),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     final t = context.ledgerTheme;
     final off = onChanged == null;
-    final ink = off ? t.textTertiary : t.textPrimary;
+    final so = LedgerStyleOf(
+      [style, t.components.row],
+      {if (off) WidgetState.disabled, if (value) WidgetState.selected},
+    );
+    final ink = so.foreground ?? (off ? t.textTertiary : t.textPrimary);
     return LedgerPressable(
+      borderRadius: ledgerGivesCorners(so)
+          ? ledgerRadius(t, so, RawCorner.none)
+          : BorderRadius.zero,
       focusNode: focusNode,
       autofocus: autofocus,
       onTap: off ? null : () => onChanged!(!value),
-      semanticLabel: semanticLabel ?? title,
+      semanticLabel: semanticLabel ?? ledgerWordsOf(title),
       toggled: value,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: LedgerSpacing.s14),
+      child: Container(
+        constraints: so.sized(const BoxConstraints()),
+        padding:
+            so.padding(Directionality.of(context)) ??
+            const EdgeInsets.symmetric(vertical: LedgerSpacing.s14),
+        decoration:
+            so.fill == null &&
+                so.side == null &&
+                so.shadows == null &&
+                !ledgerGivesCorners(so)
+            ? null
+            : BoxDecoration(
+                color: so.fill,
+                borderRadius: ledgerGivesCorners(so)
+                    ? ledgerRadius(t, so, RawCorner.none)
+                    : null,
+                border: so.side == null ? null : Border(bottom: so.side!),
+                boxShadow: so.lift(null),
+              ),
         child: Row(
           spacing: LedgerSpacing.s14,
           children: [
-            if (icon case final g?) LedgerGlyph(g),
+            if (icon case final g?)
+              LedgerGlyph(
+                g,
+                style: so.iconSize == null
+                    ? null
+                    : LedgerStyle(
+                        iconSize: WidgetStatePropertyAll(so.iconSize),
+                      ),
+              ),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -703,11 +776,11 @@ class LedgerToggleRow extends StatelessWidget {
                     padding: const EdgeInsets.symmetric(
                       vertical: (_titleLine - _ownLine) / 2,
                     ),
-                    child: Text(title, style: t.rowTitle.colored(ink)),
+                    child: ledgerText(title, style: so.words(t.rowTitle, ink)),
                   ),
                   if (subtitle case final words?) ...[
                     const SizedBox(height: LedgerSpacing.s4),
-                    Text(words, style: t.bodySmall),
+                    ledgerText(words, style: t.bodySmall),
                   ],
                 ],
               ),
@@ -721,7 +794,7 @@ class LedgerToggleRow extends StatelessWidget {
                     opacity: off ? LedgerSwitch._off : 1,
                     child: LedgerSwitch._drawn(
                       value: value,
-                      semanticLabel: semanticLabel ?? title,
+                      semanticLabel: semanticLabel ?? ledgerWordsOf(title),
                     ),
                   ),
                 ),
@@ -755,11 +828,11 @@ class LedgerToggleRow extends StatelessWidget {
 /// value.
 ///
 /// ```dart
-/// LedgerSettingRow(icon: Icon(LucideIcons.gauge), title: 'Monthly limit', value: '\$2,000', onTap: () {})
+/// LedgerSettingRow(icon: Icon(LucideIcons.gauge), title: Text('Monthly limit'), value: Text('\$2,000'), onTap: () {})
 /// ```
 ///
 /// ```dart
-/// LedgerSettingRow(icon: Icon(LucideIcons.circleDollarSign), title: 'Currency', value: 'USD', subtitle: 'US dollar')
+/// LedgerSettingRow(icon: Icon(LucideIcons.circleDollarSign), title: Text('Currency'), value: Text('USD'), subtitle: Text('US dollar'))
 /// ```
 class LedgerSettingRow extends StatelessWidget {
   /// A setting named [title] showing its [value].
@@ -773,17 +846,18 @@ class LedgerSettingRow extends StatelessWidget {
     this.enabled = true,
     this.focusNode,
     this.autofocus = false,
+    this.style,
     super.key,
   });
 
   /// The setting's name.
-  final String title;
+  final Widget title;
 
   /// What the setting is set to, at the leader's end.
-  final String? value;
+  final Widget? value;
 
   /// A line under the title.
-  final String? subtitle;
+  final Widget? subtitle;
 
   /// The row's glyph.
   final Widget? icon;
@@ -804,14 +878,21 @@ class LedgerSettingRow extends StatelessWidget {
   /// that says it is not enabled.
   final bool enabled;
 
+  /// Its look, over `components.row`.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize`, `depth` and `shadows`.
+  final LedgerStyle? style;
+
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('title', title))
-      ..add(StringProperty('value', value, defaultValue: null))
-      ..add(StringProperty('subtitle', subtitle, defaultValue: null))
-      ..add(DiagnosticsProperty<Widget>('icon', icon, defaultValue: null))
+      ..add(ledgerSlotProperty('title', title))
+      ..add(ledgerSlotProperty('value', value, defaultValue: null))
+      ..add(ledgerSlotProperty('subtitle', subtitle, defaultValue: null))
+      ..add(ledgerSlotProperty('icon', icon, defaultValue: null))
       ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))
       ..add(ObjectFlagProperty<VoidCallback>.has('onTap', onTap))
       ..add(
@@ -823,16 +904,23 @@ class LedgerSettingRow extends StatelessWidget {
       )
       ..add(FlagProperty('autofocus', value: autofocus, ifTrue: 'autofocus'))
       ..add(FlagProperty('enabled', value: enabled, ifTrue: 'enabled'));
+    properties.add(
+      DiagnosticsProperty<LedgerStyle>('style', style, defaultValue: null),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     final t = context.ledgerTheme;
     final off = !enabled;
-    final ink = off ? t.textTertiary : t.textPrimary;
+    final so = LedgerStyleOf(
+      [style, t.components.row],
+      {if (off) WidgetState.disabled},
+    );
+    final ink = so.foreground ?? (off ? t.textTertiary : t.textPrimary);
     // A name longer than its room wraps (at a large text size, it turns
     // over its leader first), never cut.
-    final name = Text(title, style: t.rowTitle.colored(ink));
+    final name = ledgerText(title, style: so.words(t.rowTitle, ink));
     final larger = MediaQuery.textScalerOf(context).scale(1) > 1;
     final Widget? shown = switch (value) {
       null => null,
@@ -841,26 +929,49 @@ class LedgerSettingRow extends StatelessWidget {
       final v when larger => FittedBox(
         fit: BoxFit.scaleDown,
         alignment: AlignmentDirectional.centerEnd,
-        child: Text(
+        child: ledgerText(
           v,
           maxLines: 1,
           softWrap: false,
-          style: t.rowTitle.colored(ink),
+          style: so.words(t.rowTitle, ink),
         ),
       ),
-      final v => Text(
+      final v => ledgerText(
         v,
         maxLines: 1,
         softWrap: false,
-        style: t.rowTitle.colored(ink),
+        style: so.words(t.rowTitle, ink),
       ),
     };
-    final line = Padding(
-      padding: const EdgeInsets.symmetric(vertical: LedgerSpacing.s14),
+    final line = Container(
+      constraints: so.sized(const BoxConstraints()),
+      padding:
+          so.padding(Directionality.of(context)) ??
+          const EdgeInsets.symmetric(vertical: LedgerSpacing.s14),
+      decoration:
+          so.fill == null &&
+              so.side == null &&
+              so.shadows == null &&
+              !ledgerGivesCorners(so)
+          ? null
+          : BoxDecoration(
+              color: so.fill,
+              borderRadius: ledgerGivesCorners(so)
+                  ? ledgerRadius(t, so, RawCorner.none)
+                  : null,
+              border: so.side == null ? null : Border(bottom: so.side!),
+              boxShadow: so.lift(null),
+            ),
       child: Row(
         spacing: LedgerSpacing.s14,
         children: [
-          if (icon case final g?) LedgerGlyph(g),
+          if (icon case final g?)
+            LedgerGlyph(
+              g,
+              style: so.iconSize == null
+                  ? null
+                  : LedgerStyle(iconSize: WidgetStatePropertyAll(so.iconSize)),
+            ),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -876,7 +987,7 @@ class LedgerSettingRow extends StatelessWidget {
                   name,
                 if (subtitle case final words?) ...[
                   const SizedBox(height: LedgerSpacing.s4),
-                  Text(words, style: t.bodySmall),
+                  ledgerText(words, style: t.bodySmall),
                 ],
               ],
             ),
@@ -884,8 +995,9 @@ class LedgerSettingRow extends StatelessWidget {
           if (onTap != null)
             LedgerEndGlyph(
               LucideIcons.chevronRight,
-              size: _chevron,
-              color: t.textFaint,
+              role: RawGlyph.chevronEnd,
+              size: so.iconSize ?? _chevron,
+              color: so.edge ?? t.textFaint,
             ),
         ],
       ),
@@ -894,8 +1006,8 @@ class LedgerSettingRow extends StatelessWidget {
       // Opens nothing: its words, not a control.
       return Semantics(
         container: true,
-        label: semanticLabel ?? title,
-        value: value,
+        label: semanticLabel ?? ledgerWordsOf(title),
+        value: ledgerWordsOf(value),
         excludeSemantics: true,
         child: line,
       );
@@ -904,8 +1016,8 @@ class LedgerSettingRow extends StatelessWidget {
       focusNode: focusNode,
       autofocus: autofocus,
       onTap: enabled ? onTap : null,
-      semanticLabel: semanticLabel ?? title,
-      value: value,
+      semanticLabel: semanticLabel ?? ledgerWordsOf(title),
+      value: ledgerWordsOf(value),
       child: line,
     );
   }
@@ -938,6 +1050,7 @@ class LedgerSearchField extends StatelessWidget {
     this.focusNode,
     this.autofocus = false,
     this.clearKey,
+    this.style,
     super.key,
   });
 
@@ -977,6 +1090,13 @@ class LedgerSearchField extends StatelessWidget {
   /// A key for the round clear (a test's or a walk's target).
   final Key? clearKey;
 
+  /// Its look, over `components.textField`.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize`, `depth`, `shadows` and `tapTargetSize`.
+  final LedgerStyle? style;
+
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
@@ -1011,6 +1131,9 @@ class LedgerSearchField extends StatelessWidget {
       )
       ..add(FlagProperty('autofocus', value: autofocus, ifTrue: 'autofocus'))
       ..add(DiagnosticsProperty<Key>('clearKey', clearKey, defaultValue: null));
+    properties.add(
+      DiagnosticsProperty<LedgerStyle>('style', style, defaultValue: null),
+    );
   }
 
   @override
@@ -1019,23 +1142,37 @@ class LedgerSearchField extends StatelessWidget {
     final words = RawWidgetsLocalizations.of(context);
     final hint = hintText ?? words.searchFieldLabel;
     final live = onTap == null;
-    final glyph = Icon(
+    final so = LedgerStyleOf(
+      [style, t.components.textField],
+      {if (live) WidgetState.focused},
+    );
+    final corners = ledgerRadius(t, so, RawCorner.full);
+    final glyph = LedgerRoleGlyph(
+      RawGlyph.search,
       LucideIcons.search,
-      size: LedgerChromeMetrics.searchGlyph,
-      color: t.textSecondary,
+      size: so.iconSize ?? LedgerChromeMetrics.searchGlyph,
+      color: so.foreground ?? t.textSecondary,
     );
     Widget box(Widget child) => Container(
-      height: LedgerChromeMetrics.searchHeight,
-      padding: EdgeInsetsDirectional.only(
-        start: LedgerChromeMetrics.searchPad,
-        end: live && controller != null && onCleared != null
-            ? (LedgerChromeMetrics.searchHeight - _clear) / 2 - 1
-            : LedgerChromeMetrics.searchPad,
+      constraints: so.sized(
+        const BoxConstraints.tightFor(height: LedgerChromeMetrics.searchHeight),
       ),
+      padding:
+          so.padding(Directionality.of(context)) ??
+          EdgeInsetsDirectional.only(
+            start: LedgerChromeMetrics.searchPad,
+            end: live && controller != null && onCleared != null
+                ? (LedgerChromeMetrics.searchHeight - _clear) / 2 - 1
+                : LedgerChromeMetrics.searchPad,
+          ),
       decoration: BoxDecoration(
-        color: t.surface,
-        borderRadius: ledgerStep(t, RawCorner.full),
-        border: Border.all(color: live ? t.textPrimary : t.border),
+        color: so.fill ?? t.surface,
+        borderRadius: corners,
+        border: Border.fromBorderSide(
+          so.sideOver(live ? t.textPrimary : t.border) ??
+              BorderSide(color: so.edgeOver(live ? t.textPrimary : t.border)),
+        ),
+        boxShadow: so.lift(null),
       ),
       child: Row(
         spacing: LedgerChromeMetrics.searchGap,
@@ -1050,7 +1187,7 @@ class LedgerSearchField extends StatelessWidget {
         onTap: onTap,
         role: LedgerPressRole.link,
         semanticLabel: semanticLabel ?? hint,
-        borderRadius: ledgerStep(t, RawCorner.full),
+        borderRadius: corners,
         child: box(
           ledgerCapCenter(
             t.search,
@@ -1058,7 +1195,7 @@ class LedgerSearchField extends StatelessWidget {
               hint,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: t.search,
+              style: so.wordsOver(t.search),
             ),
           ),
         ),
@@ -1073,7 +1210,7 @@ class LedgerSearchField extends StatelessWidget {
             controller: controller,
             focusNode: focusNode,
             autofocus: autofocus,
-            style: t.search.medium.colored(t.textPrimary),
+            style: so.words(t.search.medium, so.foreground ?? t.textPrimary),
             cursorColor: t.textPrimary,
             decoration: InputDecoration(
               isCollapsed: true,
@@ -1083,7 +1220,7 @@ class LedgerSearchField extends StatelessWidget {
               hint: ExcludeSemantics(
                 child: Text(
                   hint,
-                  style: t.search,
+                  style: so.wordsOver(t.search),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -1102,7 +1239,9 @@ class LedgerSearchField extends StatelessWidget {
         children: [
           Expanded(
             child: RawTapTargetPadding(
-              minSize: const Size(0, LedgerChromeMetrics.searchHeight - 2),
+              minSize:
+                  so.tapTargetSize ??
+                  const Size(0, LedgerChromeMetrics.searchHeight - 2),
               child: Center(child: field),
             ),
           ),
@@ -1128,7 +1267,8 @@ class LedgerSearchField extends StatelessWidget {
                             color: t.surfaceAlt,
                             shape: BoxShape.circle,
                           ),
-                          child: Icon(
+                          child: LedgerRoleGlyph(
+                            RawGlyph.clear,
                             LucideIcons.x,
                             size: _clearGlyph,
                             color: t.textSecondary,
@@ -1183,6 +1323,7 @@ class LedgerField extends StatelessWidget {
     this.child,
     this.value,
     this.autofocus = false,
+    this.style,
     super.key,
   }) : assert(
          value == null || (controller == null && child == null),
@@ -1203,7 +1344,7 @@ class LedgerField extends StatelessWidget {
   final String? prefix;
 
   /// A line under the field.
-  final String? note;
+  final Widget? note;
 
   /// Called with the words as they are typed.
   final ValueChanged<String>? onChanged;
@@ -1223,6 +1364,13 @@ class LedgerField extends StatelessWidget {
   /// Words shown read only on the typed line, read as the field's value.
   final String? value;
 
+  /// Its look, over `components.textField`.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `depth` and `shadows`.
+  final LedgerStyle? style;
+
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
@@ -1237,7 +1385,7 @@ class LedgerField extends StatelessWidget {
       )
       ..add(StringProperty('hintText', hintText, defaultValue: null))
       ..add(StringProperty('prefix', prefix, defaultValue: null))
-      ..add(StringProperty('note', note, defaultValue: null))
+      ..add(ledgerSlotProperty('note', note, defaultValue: null))
       ..add(
         ObjectFlagProperty<ValueChanged<String>>.has('onChanged', onChanged),
       )
@@ -1257,12 +1405,15 @@ class LedgerField extends StatelessWidget {
         ),
       )
       ..add(StringProperty('value', value, defaultValue: null));
+    properties.add(
+      DiagnosticsProperty<LedgerStyle>('style', style, defaultValue: null),
+    );
   }
 
   // The name a control gives its own node, seen through the wrappers a form
   // puts round a control.
   static String? _ownName(Widget? w) => switch (w) {
-    LedgerSlider(:final label) => label,
+    LedgerSlider(:final label) => ledgerWordsOf(label),
     LedgerSwitch(:final semanticLabel) => semanticLabel,
     Align(:final child) ||
     Padding(:final child) ||
@@ -1283,6 +1434,10 @@ class LedgerField extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.ledgerTheme;
+    final so = LedgerStyleOf(
+      [style, t.components.textField],
+      {if (value != null && child == null) WidgetState.disabled},
+    );
     final words = t.rowTitle.sized(16).line(24);
     final control = child;
     final shown = value;
@@ -1293,7 +1448,9 @@ class LedgerField extends StatelessWidget {
       container: control != null,
       label: _labelSaid ? null : labelText,
       child: Padding(
-        padding: const EdgeInsets.only(top: LedgerSpacing.s16),
+        padding:
+            so.padding(Directionality.of(context)) ??
+            const EdgeInsets.only(top: LedgerSpacing.s16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: LedgerSpacing.s4,
@@ -1317,17 +1474,27 @@ class LedgerField extends StatelessWidget {
               )
             else
               Container(
+                constraints: so.sized(const BoxConstraints()),
                 padding: const EdgeInsets.only(
                   top: LedgerSpacing.s4,
                   bottom: LedgerSpacing.s8,
                 ),
                 decoration: BoxDecoration(
+                  color: so.fill,
+                  borderRadius: ledgerGivesCorners(so)
+                      ? ledgerRadius(t, so, RawCorner.none)
+                      : null,
+                  boxShadow: so.lift(null),
                   border: Border(
-                    bottom: BorderSide(
-                      color: LedgerOnCheque.of(context)
-                          ? t.textFaint
-                          : t.headRule,
-                    ),
+                    bottom:
+                        so.side ??
+                        BorderSide(
+                          color:
+                              so.edge ??
+                              (LedgerOnCheque.of(context)
+                                  ? t.textFaint
+                                  : t.headRule),
+                        ),
                   ),
                 ),
                 // A sum reads left to right in either direction, its sign
@@ -1358,15 +1525,22 @@ class LedgerField extends StatelessWidget {
                                   maxLines: 1,
                                   softWrap: false,
                                   overflow: TextOverflow.ellipsis,
-                                  style: words.colored(t.textPrimary),
+                                  style: so.words(
+                                    words,
+                                    so.foreground ?? t.textPrimary,
+                                  ),
                                 ),
                               )
                             : LedgerTextInput(
                                 autofocus: autofocus,
                                 controller: controller,
                                 hintText: hintText,
-                                style: words.colored(t.textPrimary),
-                                hintStyle: words
+                                style: so.words(
+                                  words,
+                                  so.foreground ?? t.textPrimary,
+                                ),
+                                hintStyle: so
+                                    .wordsOver(words)
                                     .copyWith(fontWeight: FontWeight.w400)
                                     .colored(t.textTertiary),
                                 onChanged: onChanged,
@@ -1379,7 +1553,7 @@ class LedgerField extends StatelessWidget {
                 ),
               ),
             if (note case final n?)
-              Text(n, style: t.bodySmall.sized(12).line(16)),
+              ledgerText(n, style: t.bodySmall.sized(12).line(16)),
           ],
         ),
       ),
@@ -1462,6 +1636,7 @@ class LedgerStepper extends StatelessWidget {
     this.errorText,
     this.onChanged,
     this.showRings = true,
+    this.style,
     super.key,
   }) : assert(step > 0),
        assert(max == null || max >= min);
@@ -1512,6 +1687,13 @@ class LedgerStepper extends StatelessWidget {
   /// Whether a figure's lower and raise rings stand at its ends.
   final bool showRings;
 
+  /// Its look, over `components.stepper`.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
+  final LedgerStyle? style;
+
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
@@ -1529,6 +1711,9 @@ class LedgerStepper extends StatelessWidget {
       ..add(StringProperty('errorText', errorText, defaultValue: null))
       ..add(ObjectFlagProperty<ValueChanged<num>>.has('onChanged', onChanged))
       ..add(FlagProperty('showRings', value: showRings, ifTrue: 'showRings'));
+    properties.add(
+      DiagnosticsProperty<LedgerStyle>('style', style, defaultValue: null),
+    );
   }
 
   @override
@@ -1537,6 +1722,10 @@ class LedgerStepper extends StatelessWidget {
       return _StepperField(stepper: this);
     }
     final t = context.ledgerTheme;
+    final so = LedgerStyleOf(
+      [style, t.components.stepper],
+      {if (onChanged == null) WidgetState.disabled},
+    );
     final wide = LedgerLayout.isWide(context);
     // The plain number unless the caller formats it: money is opt-in.
     String display(num amount) =>
@@ -1566,31 +1755,49 @@ class LedgerStepper extends StatelessWidget {
             words,
             maxLines: 1,
             softWrap: false,
-            style: t.figure
-                .sized(size)
-                .line(size * _line)
-                .tracked(-.01)
-                .colored(t.textPrimary),
+            style: so.words(
+              t.figure.sized(size).line(size * _line).tracked(-.01),
+              so.foreground ?? t.textPrimary,
+            ),
           ),
         ),
       ),
     );
-    Widget ring(IconData icon, String name, VoidCallback? tap) =>
-        LedgerPressable(
-          onTap: tap,
-          semanticLabel: name,
-          borderRadius: BorderRadius.circular(_ring / 2),
-          child: Container(
-            width: _ring,
-            height: _ring,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              border: Border.all(color: t.textPrimary),
-            ),
-            child: Icon(icon, size: _glyph, color: t.textPrimary),
+    Widget ring(RawGlyph role, IconData icon, String name, VoidCallback? tap) {
+      final own = LedgerStyleOf(
+        [style, t.components.stepper],
+        {if (tap == null) WidgetState.disabled},
+      );
+      final box = own.sized(BoxConstraints.tight(const Size.square(_ring)));
+      final face = own.dress(
+        LedgerFaceStyle(
+          ink: own.foreground ?? t.textPrimary,
+          ground: BoxDecoration(
+            shape: BoxShape.circle,
+            border: Border.all(color: own.edge ?? t.textPrimary),
           ),
-        );
+        ),
+      );
+      return LedgerPressable(
+        onTap: tap,
+        semanticLabel: name,
+        borderRadius:
+            face.ground.borderRadius ??
+            BorderRadius.circular(box.minHeight / 2),
+        child: Container(
+          constraints: box,
+          alignment: Alignment.center,
+          decoration: face.ground,
+          child: LedgerRoleGlyph(
+            role,
+            icon,
+            size: own.iconSize ?? _glyph,
+            color: face.ink,
+          ),
+        ),
+      );
+    }
+
     return Semantics(
       container: true,
       label: labelText,
@@ -1601,10 +1808,12 @@ class LedgerStepper extends StatelessWidget {
       onDecrease: canLower ? () => onChanged!(value - step) : null,
       child: showRings
           ? Padding(
-              padding: const EdgeInsets.only(
-                top: LedgerSpacing.s6,
-                bottom: LedgerSpacing.s10,
-              ),
+              padding:
+                  so.padding(Directionality.of(context)) ??
+                  const EdgeInsets.only(
+                    top: LedgerSpacing.s6,
+                    bottom: LedgerSpacing.s10,
+                  ),
               // From 600 at its measure, at the start of its slot: its
               // rings round the sum, not at the ends of a wide column.
               child: LedgerLayout.atMeasure(
@@ -1613,6 +1822,7 @@ class LedgerStepper extends StatelessWidget {
                   spacing: LedgerSpacing.s16,
                   children: [
                     ring(
+                      RawGlyph.remove,
                       LucideIcons.minus,
                       lowerLabel ??
                           LedgerLocalizations.of(context).lower(labelText),
@@ -1620,6 +1830,7 @@ class LedgerStepper extends StatelessWidget {
                     ),
                     Expanded(child: sum),
                     ring(
+                      RawGlyph.add,
                       LucideIcons.plus,
                       raiseLabel ??
                           LedgerLocalizations.of(context).raise(labelText),
@@ -1631,10 +1842,12 @@ class LedgerStepper extends StatelessWidget {
             )
           // `.add-amount`: 4 above, 8 under.
           : Padding(
-              padding: const EdgeInsets.only(
-                top: LedgerSpacing.s4,
-                bottom: LedgerSpacing.s8,
-              ),
+              padding:
+                  so.padding(Directionality.of(context)) ??
+                  const EdgeInsets.only(
+                    top: LedgerSpacing.s4,
+                    bottom: LedgerSpacing.s8,
+                  ),
               child: sum,
             ),
     );
@@ -1736,7 +1949,7 @@ class _StepperFieldState extends State<_StepperField> {
     String say(num n) => s.format?.call(n) ?? l.formatDecimal(n);
     final error = s.errorText ?? _wrong;
     final so = LedgerStyleOf(
-      [t.components.textField],
+      [s.style, t.components.stepper, t.components.textField],
       {
         if (!enabled) WidgetState.disabled,
         if (error != null) WidgetState.error,
@@ -1769,9 +1982,10 @@ class _StepperFieldState extends State<_StepperField> {
                   : t.textPrimary.withValues(alpha: 0),
               border: Border.all(color: line),
             ),
-            child: Icon(
+            child: LedgerRoleGlyph(
+              button.isIncrement ? RawGlyph.add : RawGlyph.remove,
               button.isIncrement ? LucideIcons.plus : LucideIcons.minus,
-              size: _glyph,
+              size: so.iconSize ?? _glyph,
               color: pressed ? t.background : line,
             ),
           ),

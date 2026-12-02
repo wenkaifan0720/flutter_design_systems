@@ -15,30 +15,32 @@ import 'words.dart';
 Widget quillReceipt(BuildContext context, KitTx english) {
   final tx = context.sayTx(english);
   return LedgerReceipt(
-    kind: context.say(tx.income ? 'Quill · Money in' : 'Quill · Entry'),
-    number: '${context.say('No.')} ${tx.id.toUpperCase()}',
+    kind: Text(context.say(tx.income ? 'Quill · Money in' : 'Quill · Entry')),
+    number: Text('${context.say('No.')} ${tx.id.toUpperCase()}'),
     leading: tx.icon != null
         ? LedgerGlyph(Icon(tx.icon!), size: LedgerGlyphSize.record)
         : LedgerMonogram(tx.title, size: LedgerMonogramSize.record),
-    name: tx.title,
-    subtitle: '${tx.subtitle} · ${tx.account}',
+    name: Text(tx.title),
+    subtitle: Text('${tx.subtitle} · ${tx.account}'),
     figure: LedgerFigure(tx.amount, showSign: tx.income),
     seal: LedgerSeal(
-      kicker: tx.account,
-      value: context.say(
-        tx.pending ? 'Pending' : (tx.income ? 'Received' : 'Posted'),
+      kicker: Text(tx.account),
+      value: Text(
+        context.say(
+          tx.pending ? 'Pending' : (tx.income ? 'Received' : 'Posted'),
+        ),
       ),
-      foot: context.sayDate(tx.at),
+      foot: Text(context.sayDate(tx.at)),
       tone: tx.pending ? LedgerSealTone.plain : LedgerSealTone.success,
     ),
     details: [
       LedgerKeyValue(
-        context.say('Status'),
-        context.say(tx.pending ? 'Pending' : 'Posted'),
+        Text(context.say('Status')),
+        Text(context.say(tx.pending ? 'Pending' : 'Posted')),
       ),
-      LedgerKeyValue(context.say('Day'), '${tx.day}, ${tx.time}'),
-      LedgerKeyValue(context.say('Account'), tx.account),
-      LedgerKeyValue(context.say('Category'), tx.subtitle),
+      LedgerKeyValue(Text(context.say('Day')), Text('${tx.day}, ${tx.time}')),
+      LedgerKeyValue(Text(context.say('Account')), Text(tx.account)),
+      LedgerKeyValue(Text(context.say('Category')), Text(tx.subtitle)),
     ],
   );
 }
@@ -119,8 +121,11 @@ class _QuillRegisterState extends State<QuillRegister> {
     final days = [
       for (final (english, d, rows) in found)
         LedgerDayGroup(
-          d.label,
-          note: d.note,
+          Text(d.label),
+          note: switch (d.note) {
+            final words? => Text(words),
+            null => null,
+          },
           // A day's sum over the entries shown: a search's or a filter's.
           net: rows.length == d.rows.length
               ? d.net
@@ -128,10 +133,10 @@ class _QuillRegisterState extends State<QuillRegister> {
           rows: [
             for (final tx in rows)
               LedgerTransactionRow(
-                title: tx.title,
-                category: tx.subtitle,
-                when: tx.time,
-                account: tx.account,
+                title: Text(tx.title),
+                category: Text(tx.subtitle),
+                when: Text(tx.time),
+                account: Text(tx.account),
                 amount: tx.amount,
                 initials: tx.lead,
                 glyph: switch (tx.icon) {
@@ -139,7 +144,7 @@ class _QuillRegisterState extends State<QuillRegister> {
                   null => null,
                 },
                 pending: tx.pending,
-                pendingLabel: context.say('Pending'),
+                pendingLabel: Text(context.say('Pending')),
                 onTap: () =>
                     _open(english.rows.firstWhere((e) => e.id == tx.id)),
               ),
@@ -149,23 +154,27 @@ class _QuillRegisterState extends State<QuillRegister> {
     final Widget list;
     if (_offline) {
       list = LedgerErrorState(
-        title: context.say('The register could not load'),
-        message: context.say(
-          'Quill could not reach your accounts. Your entries are safe.',
+        title: Text(context.say('The register could not load')),
+        message: Text(
+          context.say(
+            'Quill could not reach your accounts. Your entries are safe.',
+          ),
         ),
         onRetryPressed: () => setState(() => _offline = false),
       );
     } else if (days.isEmpty) {
       list = query.isNotEmpty
           ? LedgerEmptyState(
-              title: context.say('Nothing found'),
-              body: context.say(
-                'No entry has these words. Try a payee or a category.',
+              title: Text(context.say('Nothing found')),
+              body: Text(
+                context.say(
+                  'No entry has these words. Try a payee or a category.',
+                ),
               ),
             )
           : LedgerEmptyState(
-              title: context.say('Nothing here'),
-              body: context.say('No entry matches this filter.'),
+              title: Text(context.say('Nothing here')),
+              body: Text(context.say('No entry matches this filter.')),
             );
     } else {
       list = LedgerRegister(
@@ -185,17 +194,19 @@ class _QuillRegisterState extends State<QuillRegister> {
     final narrowed = query.isNotEmpty || _filter != _filters.first;
     final screen = LedgerScreen(
       topBar: LedgerTopBar(
-        title: context.say('Register'),
+        title: Text(context.say('Register')),
         // Nothing counted when nothing loaded; a search or a filter counts
         // what it shows of what the register holds, from its first day.
-        meta: _offline
-            ? context.say('Not loaded')
-            : narrowed
-            ? (context.quillHebrew
-                  ? '$shown מתוך $total'
-                  : '$shown of $total entries')
-            : '$total ${context.say('entries since')} '
-                  '${context.sayDate(held.last.rows.last.at)}',
+        meta: Text(
+          _offline
+              ? context.say('Not loaded')
+              : narrowed
+              ? (context.quillHebrew
+                    ? '$shown מתוך $total'
+                    : '$shown of $total entries')
+              : '$total ${context.say('entries since')} '
+                    '${context.sayDate(held.last.rows.last.at)}',
+        ),
       ),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -257,8 +268,8 @@ class QuillReceiptPage extends StatelessWidget {
       ? QuillSignedOutPage(title: context.say('Register'))
       : LedgerScreen(
           topBar: LedgerTopBar(
-            title: context.say(tx.title),
-            meta: context.say(tx.day),
+            title: Text(context.say(tx.title)),
+            meta: Text(context.say(tx.day)),
           ),
           body: Align(
             alignment: AlignmentDirectional.topStart,

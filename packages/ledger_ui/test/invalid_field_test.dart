@@ -25,7 +25,7 @@ void main() {
                 width: 320,
                 child: RawInputDecorator(
                   labelText: 'Amount',
-                  invalid: invalid,
+                  isError: invalid,
                   builder: (context, parts) =>
                       LedgerFieldFrame(parts: parts, line: parts.control),
                   child: const SizedBox(height: 40),

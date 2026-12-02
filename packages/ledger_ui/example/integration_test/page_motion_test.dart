@@ -101,7 +101,7 @@ void main() {
           isA<MaterialPageRoute<void>>(),
           reason: 'the push is Flutter\'s own MaterialPageRoute',
         );
-        expect(route.transitionDuration, LedgerMotion.base);
+        expect(route.transitionDuration, LedgerMotion.standard.baseDuration);
         final rest = _drawn(t, page);
         expect(rest.opacity, 1);
         final moving = [

@@ -5,6 +5,9 @@ import 'package:ui_core/ui_core.dart';
 
 import '../../chrome_metrics.dart';
 import '../../theme.dart';
+import '../../parts/content.dart';
+import '../../style.dart';
+import '../../parts/styled.dart';
 
 /// A value along a ruled track: the ink rule up to the knob, the dot leader
 /// beyond it, the knob a ring of the ink holding the raised paper, flat on
@@ -19,7 +22,7 @@ import '../../theme.dart';
 /// The touch strip stands on the tap floor.
 ///
 /// ```dart
-/// LedgerSlider(label: 'Monthly budget', value: budget, min: 100, max: 2000, divisions: 19, format: (v) => '\$${v.round()}', onChanged: (v) => setState(() => budget = v))
+/// LedgerSlider(label: Text('Monthly budget'), value: budget, min: 100, max: 2000, divisions: 19, format: (v) => '\$${v.round()}', onChanged: (v) => setState(() => budget = v))
 /// ```
 class LedgerSlider extends StatefulWidget {
   /// A slider at [value] between [min] and [max].
@@ -36,13 +39,14 @@ class LedgerSlider extends StatefulWidget {
     this.showLabel = true,
     this.focusNode,
     this.autofocus = false,
+    this.style,
     super.key,
   }) : assert(max > min, 'a slider has a range'),
        assert(divisions == null || divisions > 0, 'divisions are at least one');
 
   /// What it sets: printed over the track unless [showLabel] is false, and
   /// always spoken.
-  final String label;
+  final Widget label;
 
   /// Whether [label] is printed (a slider beside its own words says it
   /// only to a screen reader).
@@ -78,12 +82,18 @@ class LedgerSlider extends StatefulWidget {
   /// {@macro ledger.autofocus}
   final bool autofocus;
 
+  /// Its look, over `components.slider`.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `minimumSize`,
+  /// `maximumSize`, `fixedSize`, `textStyle` and `tapTargetSize`.
+  final LedgerStyle? style;
+
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties.add(ObjectFlagProperty<Object?>.has('format', format));
     properties
-      ..add(StringProperty('label', label))
+      ..add(ledgerSlotProperty('label', label))
       ..add(FlagProperty('showLabel', value: showLabel, ifTrue: 'showLabel'))
       ..add(DoubleProperty('value', value))
       ..add(
@@ -107,6 +117,9 @@ class LedgerSlider extends StatefulWidget {
         ),
       )
       ..add(FlagProperty('autofocus', value: autofocus, ifTrue: 'autofocus'));
+    properties.add(
+      DiagnosticsProperty<LedgerStyle>('style', style, defaultValue: null),
+    );
   }
 
   @override
@@ -219,6 +232,10 @@ class _LedgerSliderState extends State<LedgerSlider> {
     final rtl = Directionality.of(context) == TextDirection.rtl;
     final value = _value;
     final fraction = (value - widget.min) / _range;
+    final so = LedgerStyleOf(
+      [widget.style, t.components.slider],
+      {if (!_live) WidgetState.disabled, if (_keyboard) WidgetState.focused},
+    );
     // A pointer over the track or the knob shows the click cursor while the
     // slider is live; an off one defers to what it stands on.
     final strip = LayoutBuilder(
@@ -241,18 +258,24 @@ class _LedgerSliderState extends State<LedgerSlider> {
               ? (d) => _move(_valueAt(d.localPosition.dx, box.maxWidth, rtl))
               : null,
           onHorizontalDragEnd: _live ? (_) => _settle() : null,
-          child: SizedBox(
-            height: RawTapTargets.of(context).floorOn().height,
-            width: double.infinity,
+          child: ConstrainedBox(
+            constraints: so.sized(
+              BoxConstraints.tightFor(
+                height:
+                    (so.tapTargetSize ?? RawTapTargets.of(context).floorOn())
+                        .height,
+                width: double.infinity,
+              ),
+            ),
             child: CustomPaint(
               painter: _Track(
                 fraction: fraction,
                 rtl: rtl,
                 divisions: widget.divisions,
-                rule: t.textPrimary,
-                dots: t.textTertiary,
-                tick: t.borderStrong,
-                paper: t.surface,
+                rule: so.foreground ?? t.textPrimary,
+                dots: so.edge ?? t.textTertiary,
+                tick: so.side?.color ?? t.borderStrong,
+                paper: so.fill ?? t.surface,
                 focus: _keyboard ? t.textPrimary : null,
               ),
             ),
@@ -275,7 +298,7 @@ class _LedgerSliderState extends State<LedgerSlider> {
       child: Semantics(
         slider: true,
         enabled: _live,
-        label: widget.label,
+        label: ledgerWordsOf(widget.label),
         value: _spoken(value),
         increasedValue: _spoken(_snap(value + _stepOf())),
         decreasedValue: _spoken(_snap(value - _stepOf())),
@@ -306,22 +329,28 @@ class _LedgerSliderState extends State<LedgerSlider> {
                     textBaseline: TextBaseline.alphabetic,
                     children: [
                       Expanded(
-                        child: Text(
-                          widget.label.toUpperCase(),
+                        child: ledgerText(
+                          widget.label,
+                          upper: true,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: t.label.colored(t.textSecondary),
+                          style: so.wordsOver(t.label.colored(t.textSecondary)),
                         ),
                       ),
                       Text.rich(
                         TextSpan(
                           text: _figure(value),
-                          style: t.amount.colored(t.textPrimary),
+                          style: so.words(
+                            t.amount,
+                            so.foreground ?? t.textPrimary,
+                          ),
                           children: [
                             if (widget.unit != null)
                               TextSpan(
                                 text: ' ${widget.unit}',
-                                style: t.bodySmall.colored(t.textSecondary),
+                                style: so.wordsOver(
+                                  t.bodySmall.colored(t.textSecondary),
+                                ),
                               ),
                           ],
                         ),

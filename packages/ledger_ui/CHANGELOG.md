@@ -1,3 +1,102 @@
+## 2.0.0
+
+- **2.0: make Ledger yours.** Every value Ledger draws is open, and a widget goes wherever words did. An app that sets
+  nothing draws exactly as on 1.0. This release needs ui_core 2.0.0.
+- **Every part honours its style, as Material's do.** Each part reads its `style:` (a `LedgerStyle`), then its part
+  theme in `LedgerThemeData.components`, then Ledger's own, for every slot it draws: `fixedSize`, `minimumSize` and
+  `maximumSize`; `shape`, `borderRadius` and `corners`; `side` and `edge`; `depth` and `shadows`; `padding`,
+  `textStyle` and `iconSize`. A button's kind lays its theme (`filledButton`, `inkButton`, `textButton`) over the
+  shared `button`. `LedgerComponentThemes` holds a theme for every part (`radio`, `select`, `menu`, `tabs`, `sheet`,
+  `sideSheet`, `popover`, `tag`, `pill`, `seal`, `receipt`, `stub`, `figure`, `leader`, `avatar`, `slider`,
+  `progress`, `dataTable`, `calendar`, `topBar`, `navBar`, `disclosure`, `timeline`, `chart`, `emptyState`, `card`,
+  `head`, `row` and the rest are new) and `merge`s. A choice's size and a control's height are open: a `fixedSize` may
+  draw a part smaller than a finger while its target stays 40 by 40, and `tapTargetSize` raises it. A fill nested in a
+  group (a segment's block, a split button's halves, a radio's dot, the composer's send key) stands concentric with
+  the corners the group's style gives it, its radius the group's less the inset and never below 0, unless its own
+  `style:` gives it a shape. Under a plain `side`, a field's, a code field's and a choice's error and disabled rims
+  keep their own colour on the given width and shape; only a side the app gives for that state replaces it. For an
+  app's own parts, `ledger_parts.dart` exports `LedgerStyled` (`sized`, `bounded`, `lift`, `sideOver`, `edgeOver`) and
+  `ledgerNested`.
+- **The book's marks, as options on the theme.** `LedgerThemeData.marks` (a `LedgerMarks`; `LedgerMarks.bankBook` is
+  Ledger's own): `leader: LedgerLeader(style:, pitch:, weight:)`, its `dots`, `dashes`, `rule` or `none`; `rules:
+  LedgerRules(totals:, underlineTotals:, margin:)`, a total ruled `double`, `single` or `none` over, underlined twice,
+  and the red margin rule down the page; `paper: LedgerPaper(grain:, guilloche:, watermark:)`, `plain`, `laid`,
+  `feint` or `quadrille` paper under a `rosette`, `wave` or `lathe` guilloche; `stamp: LedgerStamp(shape:, ink:,
+  wear:, tilt:)`, `round`, `oval`, `box` or `rosette`, in its own ink, crisp to patchy, set at any tilt; and
+  `slipEdge:`, `perforated`, `torn`, `pinked`, `deckle` or `straight`. Each lerps and takes part in `copyWith` and
+  equality. `LedgerSeal(stamp:)` sets one stamp; `LedgerStampShape.aspect` gives a stamp's width over its height.
+  `LedgerPaperPainter` draws the paper under an app's own page.
+- **Five presets, as code to copy.** The example's `lib/presets/ledger_presets.dart` holds Bank book (Ledger's own),
+  Accountant's ledger, Till roll, Banknote and Plain finance, each a style laid on its own colours or on an app's.
+  They differ in paper, rules, type, corners, control height (36 to 52), choice size (16 to 24), slip edges, stamp and
+  depth, and keep Ledger's laws. `appStyle` shows one app's theme: choices 28 across, 40 controls, 12 corners and a 2
+  px rule. The README's Make it yours shows them.
+- **Faces, glyphs, motion and extensions are the theme's.** `LedgerThemeData.typeface`, a `LedgerTypeface` of three
+  `RawTypeface`s (`sans` for the words, `serif` for heads and figures, `mono` for amounts and dates), sets every text
+  style again in the app's faces, through `from(typeface:)` or `copyWith(typeface:)`. `glyphs` (`RawGlyphs`) swaps any
+  of Ledger's glyphs. `motion`, a `LedgerMotion` of three `RawMotion`s (`LedgerMotion.off` for none), times every
+  change and follows `RawMotionScope` and the platform's Reduce Motion. `extensions` and `extension<T>()` carry an
+  app's own values.
+- **Words as widgets.** Every label, title and message takes a widget: a `Text` is drawn in Ledger's lettering, any
+  other widget as given, in the part's text style and ink. The words of `LedgerHead`, `LedgerMoreLink`, `LedgerRow`,
+  `LedgerKeyValue`, `LedgerRecordHead`, `LedgerMonthRule`, `LedgerFlag`, `LedgerDelta`, `LedgerOptionRow`,
+  `LedgerOptionWords`, `LedgerNoOption`, `LedgerActionBar`, `LedgerActionSheet`, `LedgerBanner`, `LedgerWordmark`,
+  `LedgerButton`, `LedgerNetWorthChart`, `LedgerCumulativeChart`, `LedgerMonthLine`, `LedgerGoalChart`,
+  `LedgerCheckbox`, `LedgerRadio`, `LedgerChip`, `LedgerMenu`, `LedgerSuggestion`, `LedgerOption`,
+  `LedgerAllocationRow`, `LedgerDialog`, `LedgerDisclosure`, `LedgerDivider`, `LedgerFileUpload`, `LedgerGauge`,
+  `LedgerInputGroup`, `LedgerToggleRow`, `LedgerSettingRow`, `LedgerField`, `LedgerPill`, `LedgerTag`, `LedgerMedia`,
+  `LedgerStatementTotal`, `LedgerAppShell`, `LedgerNoteRow`, `LedgerEffect`, `LedgerPieChart`, `LedgerPopover`,
+  `LedgerProgressBar`, `LedgerProgressRing`, `LedgerRangeSlider`, `LedgerSlipHead`, `LedgerReceipt`, `LedgerSeal`,
+  `LedgerDayGroup`, `LedgerTransactionRow`, `LedgerSheetHead`, `LedgerSheetShell`, `LedgerSideSheet`, `LedgerSideBar`,
+  `LedgerSlider`, `LedgerMemo`, `LedgerMemoSlip`, `LedgerDialogLead`, `LedgerDoneHead`, `LedgerBeforeRow`,
+  `LedgerSplitButton`, `LedgerLoadingState`, `LedgerErrorState`, `LedgerEmptyState`, `LedgerStepProgress`,
+  `LedgerTabs`, `LedgerToastCard`, `LedgerBack` and `LedgerTopBar` are widgets, as are `ledgerTitle`'s,
+  `ledgerSubLine`'s and `ledgerPlotText`'s.
+- **Nothing is held to a band.** `LedgerThemeData.shapeScheme` is drawn as given: any corner steps, square ones
+  included, and its stroke. `LedgerThemeData.shapeRanges` names the ranges Ledger's own design keeps to (extra small 2
+  to 5, small 2 to 10, medium 2 to 12, large 4 to 16, extra large 8 to 16), for documentation and presets; nothing
+  clamps to them. A theme's shadows are drawn as given, any number of layers at any depth. `density` takes any
+  `RawDensity`. A tag's, a monogram's and an avatar's words follow the app's text scale up to their `maxTextScale`
+  (1.3 by default; null follows the app).
+- **Colours as given.** `LedgerThemeData.from(ink:)` draws the ink as it is given, and a button's hover and press
+  tones are fixed steps of its fill.
+- **The composer's kind.** `LedgerComposer(kind:)` takes `LedgerComposerKind.messages` or `.assistant`, and its
+  `style:` is the part's `LedgerStyle`, as on every part. Under a fixed height it holds one line.
+
+### Moving from 1.x
+
+Most of these change a type, which the analyzer points to. `dart fix --apply` renames `LedgerComposerStyle` to
+`LedgerComposerKind` and still makes the earlier releases' renames.
+
+- **Words are widgets.** Wrap a string in `Text`: `LedgerButton.filled('Add', onPressed: add)` becomes
+  `LedgerButton.filled(const Text('Add'), onPressed: add)`, `LedgerRow(title: 'Rent')` becomes `LedgerRow(title: const
+  Text('Rent'))`, `LedgerDialog(title: 'Delete the entry?', confirmLabel: 'Delete')` takes `Text('Delete the entry?')`
+  and `Text('Delete')`, and `LedgerTabs(tabs: ['Day', 'Week'])` and `LedgerStepProgress(steps:)` take `const
+  [Text('Day'), Text('Week')]`. A seal's `kicker`, `value` and `foot` and a receipt's `kind`, `number`, `name` and
+  `subtitle` take `Text` too.
+- **`LedgerDensity` is ui_core's `RawDensity`.** `LedgerDensity.standard`, `.comfortable`, `.compact` and
+  `.adaptivePlatformDensity` read as before; `.values`, `.name`, `.step` and `stepSize` go: compare with `==`, or read
+  `vertical` and `heightStep`. `height(base, floor:)` is `height(base, least:)`, and `padding` takes and gives
+  `EdgeInsets`.
+- **The faces are a `LedgerTypeface`.** `LedgerThemeData.from(fontFamily:, serifFamily:, monoFamily:,
+  fontFamilyFallback:)` becomes `from(typeface: LedgerTypeface(sans: RawTypeface(family: 'Manrope', capHeight:
+  .72)))`; a face left out stays Ledger's, and `RawTypeface(fallback:)` holds the fallbacks.
+- **Motion is the theme's.** `LedgerMotion.fast`, `.base` and `.slow` were `Duration`s and `LedgerMotion.out` their
+  curve: read `LedgerMotion.of(context).fastDuration` (`baseDuration`, `slowDuration`) and `.fastCurve` (`baseCurve`,
+  `slowCurve`). `LedgerMotion.of(context)` gives the motion itself, `LedgerMotion.off` under Reduce Motion.
+  `LedgerFace.duration` and `LedgerEase.duration` are nullable: null takes the theme's.
+- **`LedgerThemeData.shapeLimits` is gone**, with the bands it held: a scheme is drawn as given. A scheme past 1.x's
+  bands, or a style's square corners, now draws as written; `shapeRanges` names Ledger's own ranges.
+- **`LedgerDepth` is gone**, with the hold it put on shadows: a theme's shadows are drawn as given. Soften one
+  yourself where you relied on 1.x holding it.
+- **Inks given to `from()` are kept.** An ink 1.x replaced with the book's ink tone, judging it too light on its
+  paper, now draws as given; pass a deeper one, or tone it with `RawPalette.readableTone`.
+- **`LedgerComposer.style` is a `LedgerStyle`.** `LedgerComposer(style: LedgerComposerStyle.assistant)` becomes
+  `LedgerComposer(kind: LedgerComposerKind.assistant)`: `dart fix` renames the enum; name the parameter `kind:`.
+- **`components.button` reaches every button.** In 1.x it styled the ringed `LedgerButton` alone; now the filled, ink
+  and text kinds lay their own themes over it. Give a style meant for the ringed buttons only to those buttons'
+  `style:`, or set the kinds' themes over it.
+
 ## 1.0.0
 
 - **1.0.** Ledger's API is stable: from 1.0.0 a change that breaks an app comes only in a major release. It needs

@@ -54,17 +54,20 @@ class _StepsState extends State<_Steps> {
     crossAxisAlignment: CrossAxisAlignment.stretch,
     spacing: LedgerSpacing.s16,
     children: [
-      LedgerStepProgress(steps: _names, currentStep: _at),
+      LedgerStepProgress(
+        steps: [for (final n in _names) Text(n)],
+        currentStep: _at,
+      ),
       Row(
         spacing: LedgerSpacing.s12,
         children: [
           LedgerButton(
-            'Back',
+            Text('Back'),
             size: LedgerButtonSize.medium,
             onPressed: _at == 0 ? null : () => setState(() => _at--),
           ),
           LedgerButton.filled(
-            'Next',
+            Text('Next'),
             size: LedgerButtonSize.medium,
             onPressed: _at == _names.length - 1
                 ? null
@@ -132,7 +135,7 @@ Widget kitWayfindingDemo(Brightness brightness) => kitScreen(
           builder: (context) => Align(
             alignment: AlignmentDirectional.centerStart,
             child: LedgerButton(
-              'Open the palette',
+              Text('Open the palette'),
               size: LedgerButtonSize.medium,
               onPressed: () =>
                   LedgerCommandPalette.show(context, commands: _commands),

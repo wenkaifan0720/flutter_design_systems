@@ -22,8 +22,8 @@ void main() {
             child: Align(
               alignment: Alignment.topCenter,
               child: LedgerHead(
-                'Colour',
-                note: 'The seal and the paper of every page',
+                Text('Colour'),
+                note: Text('The seal and the paper of every page'),
               ),
             ),
           ),
@@ -61,7 +61,7 @@ void main() {
             child:
                 before ??
                 LedgerHead(
-                  'Spending by category this year',
+                  const Text('Spending by category this year'),
                   trailing: LedgerSegmentedControl(
                     options: const ['1M', '3M', '1Y', 'All'],
                     value: '1Y',

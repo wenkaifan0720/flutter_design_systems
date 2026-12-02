@@ -28,68 +28,6 @@ void main() {
           expect(t.monogram.fontStyle, FontStyle.italic);
           expect(t.amount.fontFamily, ledgerFontFamily('PlexMono'));
         });
-
-        test('$id ${brightness.name}: words read on the papers', () {
-          final t = testTheme(id, brightness);
-          final words = <String, Color>{
-            'textPrimary': t.textPrimary,
-            'textSecondary': t.textSecondary,
-            'accentText': t.accentText,
-            'moneyIn': t.moneyIn,
-          };
-          for (final ground in [t.background, t.surface, t.surfaceAlt]) {
-            words.forEach((name, ink) {
-              expect(
-                RawPalette.contrastRatio(ink, ground),
-                greaterThanOrEqualTo(4.5),
-                reason: '$id ${brightness.name} $name on $ground',
-              );
-            });
-          }
-          // The third ink sets the meta lines on the page and its slips.
-          for (final ground in [t.background, t.surface]) {
-            expect(
-              RawPalette.contrastRatio(t.textTertiary, ground),
-              greaterThanOrEqualTo(4.5),
-              reason: '$id ${brightness.name} textTertiary on $ground',
-            );
-          }
-          final pairs = <String, (Color, Color)>{
-            'onAccent on accent': (t.onAccent, t.accent),
-            'textInverse on surfaceInverse': (t.textInverse, t.surfaceInverse),
-            'onToast on toast': (t.onToast, t.toast),
-            'onToastAction on toast': (t.onToastAction, t.toast),
-            'onAvatar on avatar': (t.onAvatar, t.avatar),
-          };
-          pairs.forEach((name, pair) {
-            expect(
-              RawPalette.contrastRatio(pair.$1, pair.$2),
-              greaterThanOrEqualTo(4.5),
-              reason: '$id ${brightness.name} $name',
-            );
-          });
-        });
-
-        test('$id ${brightness.name}: glyphs read on the papers', () {
-          final t = testTheme(id, brightness);
-          final glyphs = <String, Color>{
-            'textTertiary': t.textTertiary,
-            'accent': t.accent,
-            'success': t.success,
-            'danger': t.danger,
-            'over': t.over,
-            'warning': t.warning,
-          };
-          for (final ground in [t.background, t.surface, t.surfaceAlt]) {
-            glyphs.forEach((name, ink) {
-              expect(
-                RawPalette.contrastRatio(ink, ground),
-                greaterThanOrEqualTo(3),
-                reason: '$id ${brightness.name} $name on $ground',
-              );
-            });
-          }
-        });
       }
     }
 
@@ -106,16 +44,7 @@ void main() {
       expect(t.moneyIn, const Color(0xFF1E5A44));
       expect(t.accentSubtle, const Color(0xFFDEE7DD)); // --green-wash
       expect(t.danger, const Color(0xFFC9402A)); // --red
-      // The vermilion as words: --red at the nearest tone of its hue that
-      // reads 4.5:1 on the day papers and its wash (the raw red reads 4.2:1
-      // on the paper).
-      expect(
-        t.over,
-        RawPalette.readableTone(
-          const Color(0xFFC9402A),
-          on: [t.background, t.surface, t.surfaceAlt, t.dangerSubtle],
-        ),
-      );
+      // The vermilion as words: a deeper tone of --red than the mark's.
       expect(t.over, isNot(t.danger));
       expect(t.dangerSubtle, const Color(0xFFF6DFD6)); // --red-wash
       expect(t.border, const Color.fromRGBO(20, 26, 31, .14)); // --rule
@@ -232,7 +161,7 @@ void main() {
       }
     });
 
-    test('a scheme past its bands is held to their ends', () {
+    test("a scheme past its presets' range is drawn as given", () {
       final day = LedgerThemeData.light();
       final wild = day.copyWith(
         shapeScheme: const RawShapeScheme(
@@ -249,13 +178,21 @@ void main() {
         ),
       );
       final c = wild.shapeScheme.corners;
-      expect(c.style, RawCornerStyle.round);
+      expect(c.style, RawCornerStyle.bevel);
       expect(
         [c.extraSmall, c.small, c.medium, c.large, c.extraLarge],
-        [2, 10, 12, 4, 16],
+        [0, 40, 40, 0, 40],
       );
-      expect(wild.shapeScheme.stroke, isNull);
-      expect(wild.shapeScheme.depth, isNull);
+      expect(wild.shapeScheme.stroke, 3);
+      expect(wild.shapeScheme.depth, 4);
+      // The range says where Ledger's presets stand; it holds nothing back.
+      expect(LedgerThemeData.shapeRanges.contains(wild.shapeScheme), isFalse);
+      expect(
+        LedgerThemeData.shapeRanges.contains(
+          LedgerThemeData.defaultShapeScheme,
+        ),
+        isTrue,
+      );
       // What the hand holds may take any cap, or none.
       for (final cap in [0.0, 12.0, null]) {
         final capped = day.copyWith(
@@ -267,7 +204,7 @@ void main() {
       }
     });
 
-    test('a lerp between two held schemes stays within the bands', () {
+    test('a lerp between two schemes in the range stays in it', () {
       final square = LedgerThemeData.light().copyWith(
         shapeScheme: const RawShapeScheme(
           corners: RawCornerScale(

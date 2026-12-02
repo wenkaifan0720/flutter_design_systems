@@ -9,6 +9,10 @@ import '../../parts/dashed.dart';
 import '../seal/seal.dart';
 import '../../theme.dart';
 import '../../parts/end_glyph.dart';
+import '../../parts/content.dart';
+import '../../style.dart';
+import '../../parts/face.dart';
+import '../../parts/styled.dart';
 
 /// How a [LedgerGlyph] is inked: [plain] on the light paper in a fine
 /// ring, [move] (a move between the owner's own accounts) dashed and
@@ -80,6 +84,7 @@ class LedgerGlyph extends StatelessWidget {
     this.icon, {
     this.tone = LedgerGlyphTone.plain,
     this.size = LedgerGlyphSize.row,
+    this.style,
     super.key,
   });
 
@@ -92,13 +97,23 @@ class LedgerGlyph extends StatelessWidget {
   /// How large it stands.
   final LedgerGlyphSize size;
 
+  /// Its look, over `components.avatar`.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `iconSize`, `depth` and `shadows`.
+  final LedgerStyle? style;
+
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(DiagnosticsProperty<Widget>('icon', icon))
+      ..add(ledgerSlotProperty('icon', icon))
       ..add(EnumProperty<LedgerGlyphTone>('tone', tone))
       ..add(EnumProperty<LedgerGlyphSize>('size', size));
+    properties.add(
+      DiagnosticsProperty<LedgerStyle>('style', style, defaultValue: null),
+    );
   }
 
   @override
@@ -112,25 +127,42 @@ class LedgerGlyph extends StatelessWidget {
       LedgerGlyphTone.inked => (t.textPrimary, t.surface, t.textPrimary),
       LedgerGlyphTone.selected => (t.accent, t.accentSubtle, t.accent),
     };
-    final glyph = ledgerIcon(context, icon, size: size.glyph, color: ink);
+    final so = LedgerStyleOf([style, t.components.avatar], const {});
+    final face = so.dress(
+      LedgerFaceStyle(
+        ink: ink,
+        ground: BoxDecoration(
+          color: fill,
+          shape: BoxShape.circle,
+          border: Border.all(color: ring),
+        ),
+      ),
+    );
+    final glyph = ledgerIcon(
+      context,
+      icon,
+      size: so.iconSize ?? size.glyph,
+      color: face.ink,
+    );
     return ExcludeSemantics(
-      child: SizedBox.square(
-        dimension: round,
+      child: ConstrainedBox(
+        constraints: so.sized(BoxConstraints.tight(Size.square(round))),
         child: tone == LedgerGlyphTone.move
             // Dashed as Chrome dashes a border: 3 on, about 2 off, fitted.
             ? CustomPaint(
                 painter: LedgerDashedOutline(
-                  radius: BorderRadius.circular(round / 2),
-                  color: ring,
+                  radius: ledgerOwnRadius(
+                    t,
+                    so,
+                    RawCorner.full,
+                    BorderRadius.circular(round / 2),
+                  ).resolve(Directionality.of(context)),
+                  color: so.side?.color ?? so.edge ?? ring,
                 ),
                 child: Center(child: glyph),
               )
             : DecoratedBox(
-                decoration: BoxDecoration(
-                  color: fill,
-                  shape: BoxShape.circle,
-                  border: Border.all(color: ring),
-                ),
+                decoration: face.ground,
                 child: Center(child: glyph),
               ),
       ),
@@ -221,6 +253,8 @@ class LedgerMonogram extends StatelessWidget {
     this.tone = LedgerMonogramTone.plain,
     this.size = LedgerMonogramSize.row,
     this.selected = false,
+    this.maxTextScale = LedgerTag.textScale,
+    this.style,
     super.key,
   });
 
@@ -239,6 +273,17 @@ class LedgerMonogram extends StatelessWidget {
   /// Whether the person is the one chosen.
   final bool selected;
 
+  /// The most the disc and its letters grows with the reader's text: [LedgerTag.textScale]
+  /// (130%) by default, null to follow the app's text all the way.
+  final double? maxTextScale;
+
+  /// Its look, over `components.avatar`.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `depth` and `shadows`.
+  final LedgerStyle? style;
+
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
@@ -247,7 +292,17 @@ class LedgerMonogram extends StatelessWidget {
       ..add(StringProperty('initials', initials, defaultValue: null))
       ..add(EnumProperty<LedgerMonogramTone>('tone', tone))
       ..add(EnumProperty<LedgerMonogramSize>('size', size))
-      ..add(FlagProperty('selected', value: selected, ifTrue: 'selected'));
+      ..add(FlagProperty('selected', value: selected, ifTrue: 'selected'))
+      ..add(
+        DoubleProperty(
+          'maxTextScale',
+          maxTextScale,
+          defaultValue: LedgerTag.textScale,
+        ),
+      );
+    properties.add(
+      DiagnosticsProperty<LedgerStyle>('style', style, defaultValue: null),
+    );
   }
 
   @override
@@ -255,9 +310,10 @@ class LedgerMonogram extends StatelessWidget {
     final t = context.ledgerTheme;
     final wide = LedgerLayout.isWide(context);
     // With a larger text the disc and its letters grow with the words, to
-    // the marks' 130% at most ([LedgerTag.textScale]).
+    // [maxTextScale] at most.
+    final most = maxTextScale ?? double.infinity;
     final grow = MediaQuery.textScalerOf(context)
-        .clamp(maxScaleFactor: LedgerTag.textScale)
+        .clamp(maxScaleFactor: most)
         .scale(1);
     final round = (wide ? size.desk : size.phone) * grow;
     final green = tone == LedgerMonogramTone.moneyIn || selected;
@@ -267,22 +323,18 @@ class LedgerMonogram extends StatelessWidget {
     final ring = green
         ? (record || selected ? t.accent : t.accentRule)
         : (record ? t.textPrimary : t.border);
-    final letters = t.monogram
-        .sized(wide ? size.deskLetters : size.letters)
-        .line(wide ? size.deskLetters : size.letters)
-        .colored(
-          green
-              ? t.accent
-              : inked
-              ? t.textInverse
-              : t.textPrimary,
-        );
-    return ExcludeSemantics(
-      child: Container(
-        width: round,
-        height: round,
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
+    final so = LedgerStyleOf(
+      [style, t.components.avatar],
+      {if (selected) WidgetState.selected},
+    );
+    final face = so.dress(
+      LedgerFaceStyle(
+        ink: green
+            ? t.accent
+            : inked
+            ? t.textInverse
+            : t.textPrimary,
+        ground: BoxDecoration(
           color: green
               ? t.accentSubtle
               : inked
@@ -309,11 +361,25 @@ class LedgerMonogram extends StatelessWidget {
                 ]
               : null,
         ),
+      ),
+    );
+    final letters = so.words(
+      t.monogram
+          .sized(wide ? size.deskLetters : size.letters)
+          .line(wide ? size.deskLetters : size.letters),
+      face.ink,
+    );
+    return ExcludeSemantics(
+      child: Container(
+        constraints: so.sized(BoxConstraints.tight(Size.square(round))),
+        padding: so.padding(Directionality.of(context)),
+        alignment: Alignment.center,
+        decoration: face.ground,
         // Its capitals on the disc's middle, as every face's label stands,
         // growing with the disc (a screen reader hears the row's name, not
         // these).
         child: MediaQuery.withClampedTextScaling(
-          maxScaleFactor: LedgerTag.textScale,
+          maxScaleFactor: most,
           child: ledgerCapCenter(
             letters,
             Text(
@@ -347,6 +413,7 @@ class LedgerDashedFrame extends StatelessWidget {
   const LedgerDashedFrame({
     required this.child,
     this.padding = EdgeInsets.zero,
+    this.style,
     super.key,
   });
 
@@ -357,10 +424,19 @@ class LedgerDashedFrame extends StatelessWidget {
   /// a goal's blank preview.
   final EdgeInsetsGeometry padding;
 
+  /// Its look, over `components.card`.
+  ///
+  /// Reads only `edge`, `side`, `shape`, `borderRadius`, `corners` and
+  /// `padding`.
+  final LedgerStyle? style;
+
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties.add(DiagnosticsProperty<EdgeInsetsGeometry>('padding', padding));
+    properties.add(
+      DiagnosticsProperty<LedgerStyle>('style', style, defaultValue: null),
+    );
   }
 
   @override
@@ -368,12 +444,20 @@ class LedgerDashedFrame extends StatelessWidget {
     final t = context.ledgerTheme;
     // `.goal-new`, `.goal-blank`, `.glyph-before`: 1px dashed --ink-4,
     // radius --r-sheet (6).
+    final so = LedgerStyleOf([style, t.components.card], const {});
     return CustomPaint(
       painter: LedgerDashedOutline(
-        radius: ledgerStep(t, RawCorner.medium),
-        color: t.textFaint,
+        radius: ledgerRadius(
+          t,
+          so,
+          RawCorner.medium,
+        ).resolve(Directionality.of(context)),
+        color: so.side?.color ?? so.edge ?? t.textFaint,
       ),
-      child: Padding(padding: padding, child: child),
+      child: Padding(
+        padding: so.padding(Directionality.of(context)) ?? padding,
+        child: child,
+      ),
     );
   }
 }
@@ -387,15 +471,25 @@ class LedgerDashedFrame extends StatelessWidget {
 /// ```
 class LedgerDateTab extends StatelessWidget {
   /// A date tab for [date].
-  const LedgerDateTab(this.date, {super.key});
+  const LedgerDateTab(this.date, {this.style, super.key});
 
   /// The day shown.
   final DateTime date;
+
+  /// Its look, over `components.pill`.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `depth` and `shadows`.
+  final LedgerStyle? style;
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties.add(DiagnosticsProperty<DateTime>('date', date));
+    properties.add(
+      DiagnosticsProperty<LedgerStyle>('style', style, defaultValue: null),
+    );
   }
 
   @override
@@ -403,33 +497,49 @@ class LedgerDateTab extends StatelessWidget {
     final t = context.ledgerTheme;
     // The slip grows with the reader's text size, as its words do.
     final grow = MediaQuery.textScalerOf(context).scale(_day) / _day;
-    return ExcludeSemantics(
-      child: Container(
-        width: (_width * grow).roundToDouble(),
-        height: (_height * grow).roundToDouble(),
-        decoration: BoxDecoration(
+    final so = LedgerStyleOf([style, t.components.pill], const {});
+    final face = so.dress(
+      LedgerFaceStyle(
+        ink: t.textPrimary,
+        ground: BoxDecoration(
           color: t.surface,
           border: Border.all(color: t.border),
-          borderRadius: ledgerStep(t, RawCorner.small),
+          borderRadius: ledgerRadius(t, so, RawCorner.small),
         ),
+      ),
+    );
+    final month = t.meta
+        .sized(_month)
+        .line(_monthLine)
+        .tracked(_monthTracking)
+        .medium;
+    return ExcludeSemantics(
+      child: Container(
+        constraints: so.sized(
+          BoxConstraints.tight(
+            Size(
+              (_width * grow).roundToDouble(),
+              (_height * grow).roundToDouble(),
+            ),
+          ),
+        ),
+        padding: so.padding(Directionality.of(context)),
+        decoration: face.ground,
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Text(
               LedgerFormat.month(context, date, short: true).toUpperCase(),
-              style: t.meta
-                  .sized(_month)
-                  .line(_monthLine)
-                  .tracked(_monthTracking)
-                  .medium,
+              style: so.textStyle == null
+                  ? month
+                  : so.words(month, so.foreground ?? month.color ?? face.ink),
             ),
             Text(
               RawWidgetsLocalizations.of(context).formatDecimal(date.day),
-              style: t.figureSmall
-                  .sized(_day)
-                  .line(_day)
-                  .tracked(0)
-                  .colored(t.textPrimary),
+              style: so.words(
+                t.figureSmall.sized(_day).line(_day).tracked(0),
+                face.ink,
+              ),
             ),
           ],
         ),
@@ -460,11 +570,11 @@ enum LedgerPillSize {
 ///: +3.86%, −6% vs September, Autopay on. It never acts.
 ///
 /// ```dart
-/// LedgerPill('+3.86%')
+/// LedgerPill(Text('+3.86%'))
 /// ```
 ///
 /// ```dart
-/// LedgerPill('Behind', tone: LedgerSealTone.plain, size: LedgerPillSize.small)
+/// LedgerPill(Text('Behind'), tone: LedgerSealTone.plain, size: LedgerPillSize.small)
 /// ```
 class LedgerPill extends StatelessWidget {
   /// A pill worded [text].
@@ -472,11 +582,12 @@ class LedgerPill extends StatelessWidget {
     this.text, {
     this.tone = LedgerSealTone.success,
     this.size = LedgerPillSize.regular,
+    this.style,
     super.key,
   });
 
   /// The pill's words.
-  final String text;
+  final Widget text;
 
   /// Which wash it stands on.
   final LedgerSealTone tone;
@@ -484,13 +595,23 @@ class LedgerPill extends StatelessWidget {
   /// How large it stands.
   final LedgerPillSize size;
 
+  /// Its look, over `components.pill`.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `depth` and `shadows`.
+  final LedgerStyle? style;
+
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('text', text))
+      ..add(ledgerSlotProperty('text', text))
       ..add(EnumProperty<LedgerSealTone>('tone', tone))
       ..add(EnumProperty<LedgerPillSize>('size', size));
+    properties.add(
+      DiagnosticsProperty<LedgerStyle>('style', style, defaultValue: null),
+    );
   }
 
   @override
@@ -507,24 +628,37 @@ class LedgerPill extends StatelessWidget {
     // them: its height is the least it stands.
     final larger = MediaQuery.textScalerOf(context).scale(1) > 1;
     final height = small ? _smallHeight : _height;
-    return Container(
-      height: larger ? null : height,
-      constraints: larger ? BoxConstraints(minHeight: height) : null,
-      padding: EdgeInsets.symmetric(horizontal: small ? _smallPad : _pad),
-      decoration: BoxDecoration(
-        color: wash,
-        borderRadius: ledgerStep(t, RawCorner.full),
+    final so = LedgerStyleOf([style, t.components.pill], const {});
+    final face = so.dress(
+      LedgerFaceStyle(
+        ink: ink,
+        ground: BoxDecoration(
+          color: wash,
+          borderRadius: ledgerRadius(t, so, RawCorner.full),
+        ),
       ),
+    );
+    return Container(
+      constraints: so.sized(
+        BoxConstraints(
+          minHeight: height,
+          maxHeight: larger ? double.infinity : height,
+        ),
+      ),
+      padding:
+          so.padding(Directionality.of(context)) ??
+          EdgeInsets.symmetric(horizontal: small ? _smallPad : _pad),
+      decoration: face.ground,
       // Its own width under a loose one: a Container's alignment would stretch
       // it.
       child: Center(
         widthFactor: 1,
         heightFactor: larger ? 1 : null,
-        child: Text(
+        child: ledgerText(
           text,
           maxLines: 1,
           softWrap: false,
-          style: words.colored(ink),
+          style: so.words(words, face.ink),
         ),
       ),
     );
@@ -565,24 +699,47 @@ enum LedgerTagTone {
 /// after a purchase not yet posted, New after an unread notification.
 ///
 /// ```dart
-/// LedgerTag('Pending')
+/// LedgerTag(Text('Pending'))
 /// ```
 class LedgerTag extends StatelessWidget {
   /// A tag worded [text].
-  const LedgerTag(this.text, {this.tone = LedgerTagTone.plain, super.key});
+  const LedgerTag(
+    this.text, {
+    this.tone = LedgerTagTone.plain,
+    this.maxTextScale = textScale,
+    this.style,
+    super.key,
+  });
 
   /// The tag's words, set in capitals.
-  final String text;
+  final Widget text;
 
   /// How it is ringed.
   final LedgerTagTone tone;
+
+  /// The most its word grows with the reader's text: [LedgerTag.textScale]
+  /// (130%) by default, null to follow the app's text all the way.
+  final double? maxTextScale;
+
+  /// Its look, over `components.tag`.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `depth` and `shadows`.
+  final LedgerStyle? style;
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('text', text))
-      ..add(EnumProperty<LedgerTagTone>('tone', tone));
+      ..add(ledgerSlotProperty('text', text))
+      ..add(EnumProperty<LedgerTagTone>('tone', tone))
+      ..add(
+        DoubleProperty('maxTextScale', maxTextScale, defaultValue: textScale),
+      );
+    properties.add(
+      DiagnosticsProperty<LedgerStyle>('style', style, defaultValue: null),
+    );
   }
 
   @override
@@ -592,36 +749,51 @@ class LedgerTag extends StatelessWidget {
     // At a large text size the ring grows with its word rather than cut it:
     // its 18 is the least it stands.
     final larger = MediaQuery.textScalerOf(context).scale(1) > 1;
-    return Container(
-      height: larger ? null : _height,
-      constraints: larger ? const BoxConstraints(minHeight: _height) : null,
-      padding: const EdgeInsets.symmetric(horizontal: _pad),
-      decoration: BoxDecoration(
-        borderRadius: ledgerStep(t, RawCorner.full),
-        border: Border.all(color: unread ? t.accentRule : t.textFaint),
+    final so = LedgerStyleOf([style, t.components.tag], const {});
+    final face = so.dress(
+      LedgerFaceStyle(
+        ink: unread ? t.accent : _plainInk(t),
+        ground: BoxDecoration(
+          borderRadius: ledgerRadius(t, so, RawCorner.full),
+          border: Border.all(color: unread ? t.accentRule : t.textFaint),
+        ),
       ),
+    );
+    return Container(
+      constraints: so.sized(
+        BoxConstraints(
+          minHeight: _height,
+          maxHeight: larger ? double.infinity : _height,
+        ),
+      ),
+      padding:
+          so.padding(Directionality.of(context)) ??
+          const EdgeInsets.symmetric(horizontal: _pad),
+      decoration: face.ground,
       // Its own width under a loose one: a Container's alignment would stretch
       // it.
       child: Center(
         widthFactor: 1,
         heightFactor: larger ? 1 : null,
-        // A mark beside a title, its word grows to [textScale] at most: at
-        // the page's 200% its tracked capitals would outweigh the title and
-        // run into the row's figure.
+        // A mark beside a title, its word grows to [maxTextScale] at most:
+        // at the page's 200% its tracked capitals would outweigh the title
+        // and run into the row's figure.
         child: MediaQuery.withClampedTextScaling(
-          maxScaleFactor: textScale,
-          child: Text(
-            text.toUpperCase(),
+          maxScaleFactor: maxTextScale ?? double.infinity,
+          child: ledgerText(
+            text,
+            upper: true,
             maxLines: 1,
             softWrap: false,
-            style: t.tag.colored(unread ? t.accent : _plainInk(t)),
+            style: so.words(t.tag, face.ink),
           ),
         ),
       ),
     );
   }
 
-  /// The most a tag's word grows with the reader's text (130%).
+  /// The most a tag's word, a monogram and an avatar grow with the reader's
+  /// text by default (130%).
   static const double textScale = 1.3;
 
   // `.tag`: 18 tall, 0 6, a 1 px ring.

@@ -126,24 +126,24 @@ void main() {
               ),
               home: const Column(
                 children: [
-                  LedgerTag('New', key: ValueKey<Object>('tag.plain')),
+                  LedgerTag(Text('New'), key: ValueKey<Object>('tag.plain')),
                   LedgerTag(
-                    'New',
+                    Text('New'),
                     key: ValueKey<Object>('tag.unread'),
                     tone: LedgerTagTone.unread,
                   ),
                   LedgerPill(
-                    'Paid',
+                    Text('Paid'),
                     key: ValueKey<Object>('pill.success'),
                     tone: LedgerSealTone.success,
                   ),
                   LedgerPill(
-                    'Paid',
+                    Text('Paid'),
                     key: ValueKey<Object>('pill.over'),
                     tone: LedgerSealTone.over,
                   ),
                   LedgerPill(
-                    'Paid',
+                    Text('Paid'),
                     key: ValueKey<Object>('pill.plain'),
                     tone: LedgerSealTone.plain,
                   ),

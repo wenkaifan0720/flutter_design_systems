@@ -19,7 +19,7 @@ Widget kitActsDemo(Brightness brightness) => kitScreen(
         Builder(
           builder: (context) => kitRow([
             LedgerSplitButton(
-              'Export',
+              Text('Export'),
               onPressed: () => LedgerToast.show(context, 'October exported'),
               actions: [
                 LedgerSplitAction(
@@ -34,7 +34,7 @@ Widget kitActsDemo(Brightness brightness) => kitScreen(
               ],
             ),
             LedgerSplitButton(
-              'Reconcile',
+              Text('Reconcile'),
               filled: true,
               onPressed: () => LedgerToast.show(context, 'October reconciled'),
               actions: [

@@ -160,7 +160,7 @@ void main() {
       semanticLabel: 'Tags',
       children: [
         for (final o in _options)
-          LedgerChip(o, selected: o == 'Alpha', onTap: () {}),
+          LedgerChip(Text(o), selected: o == 'Alpha', onTap: () {}),
       ],
     ),
   };

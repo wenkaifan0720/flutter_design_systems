@@ -4,7 +4,9 @@ import 'package:ui_core/ui_core.dart';
 
 import '../chrome_metrics.dart';
 import '../theme.dart';
+import 'corners.dart';
 import 'face.dart';
+import 'styled.dart';
 
 /// A Ledger field as a ledger rules it: its label in the small capitals,
 /// then the [line] it is written on, ruled under in the ink (the
@@ -28,7 +30,8 @@ class LedgerFieldFrame extends StatelessWidget {
   });
 
   /// Whether the frame rules under the whole line; false leaves the line to
-  /// rule its own parts (a code's slots, each on its own short rule).
+  /// rule its own parts (a code's slots, each on its own short rule), and
+  /// to draw the style's paper, ring, corners, sizes and room on them.
   final bool ruled;
 
   /// What [RawInputDecorator] made: the words, the state, the control's node.
@@ -48,8 +51,11 @@ class LedgerFieldFrame extends StatelessWidget {
   final MouseCursor labelCursor;
 
   /// The field's own style, over `components.textField`: its `edge` inks
-  /// the rule, its `fill` lays a paper behind the line and its `padding`
-  /// stands round it.
+  /// the rule, its `fill` lays a paper behind the line, its `side` rings
+  /// the line in place of the rule, its corners (`shape`, `borderRadius`
+  /// or `corners`) round the paper and the ring, its `shadows` (or
+  /// `depth`) lift it, its sizes bound it and its `padding` stands round
+  /// it.
   final RawStyle? style;
 
   @override
@@ -74,7 +80,7 @@ class LedgerFieldFrame extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.ledgerTheme;
     // Wrong: an error, or marked invalid with no words to say why.
-    final wrong = parts.invalid;
+    final wrong = parts.isError;
     final so = RawStyleOf(
       [style, t.components.textField],
       {
@@ -83,18 +89,52 @@ class LedgerFieldFrame extends StatelessWidget {
         if (parts.focused) WidgetState.focused,
       },
     );
-    final rule =
-        so.edge ??
-        (!parts.enabled
-            ? t.border
-            : wrong
-            ? t.danger
-            : t.headRule);
-    final room = so.padding(Directionality.of(context));
-    final paper = so.fill;
+    final rule = so.edgeOver(
+      !parts.enabled
+          ? t.border
+          : wrong
+          ? t.danger
+          : t.headRule,
+    );
+    // A line that rules its own parts draws the style on them.
+    final own = !this.ruled;
+    final room = own ? null : so.padding(Directionality.of(context));
+    final paper = own ? null : so.fill;
+    // A ring in the style's side takes the rule's place. A plain one keeps
+    // its width in an error's or a disabled field's own colour; a side given
+    // for those states is drawn as given.
+    final ring = own
+        ? null
+        : so.sideOver(
+            !parts.enabled
+                ? t.border
+                : wrong
+                ? t.danger
+                : t.headRule,
+          );
+    final lift = own ? null : so.lift(null);
+    final sized = own
+        ? const BoxConstraints()
+        : so.sized(const BoxConstraints());
     Widget line = this.line;
     if (room != null) line = Padding(padding: room, child: line);
-    if (paper != null) line = ColoredBox(color: paper, child: line);
+    if (sized != const BoxConstraints()) {
+      line = ConstrainedBox(constraints: sized, child: line);
+    }
+    if (ring != null || lift != null || (!own && ledgerGivesCorners(so))) {
+      line = DecoratedBox(
+        decoration: BoxDecoration(
+          color: paper,
+          borderRadius: ledgerRadius(t, so, RawCorner.none),
+          border: ring == null ? null : Border.fromBorderSide(ring),
+          boxShadow: lift,
+        ),
+        child: line,
+      );
+    } else if (paper != null) {
+      line = ColoredBox(color: paper, child: line);
+    }
+    final ruled = this.ruled && ring == null;
     final label = displayLabel ?? parts.labelText;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -135,7 +175,7 @@ class LedgerFieldFrame extends StatelessWidget {
         else
           LedgerFace(
             style: LedgerFaceStyle(ink: rule),
-            duration: LedgerMotion.base,
+            duration: LedgerTheme.of(context).motion.baseDuration,
             builder: (context, s, line) => Stack(
               children: [
                 line!,
@@ -152,7 +192,7 @@ class LedgerFieldFrame extends StatelessWidget {
                 // focus rule's gap apart, as a ledger rules a total.
                 LedgerEase(
                   value: parts.focused && parts.enabled ? 1 : 0,
-                  duration: LedgerMotion.base,
+                  duration: LedgerTheme.of(context).motion.baseDuration,
                   builder: (context, drawn, _) => PositionedDirectional(
                     start: 0,
                     end: 0,

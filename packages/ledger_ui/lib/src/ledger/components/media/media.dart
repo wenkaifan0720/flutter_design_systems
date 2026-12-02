@@ -10,6 +10,9 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../parts/corners.dart';
 import '../../parts/hatch.dart';
 import '../../theme.dart';
+import '../../parts/content.dart';
+import '../../style.dart';
+import '../../parts/styled.dart';
 
 /// A picture in Ledger's frame (a receipt's photo, a payee's storefront): the
 /// [image] laid in the slip's small corners under a fine rule, cropped to
@@ -20,7 +23,7 @@ import '../../theme.dart';
 /// nothing (the words round it say what it shows).
 ///
 /// ```dart
-/// LedgerMedia(image: const AssetImage('assets/photos/receipt.jpg'), caption: 'Corner Market, Oct 27', semanticLabel: 'The receipt from Corner Market')
+/// LedgerMedia(image: const AssetImage('assets/photos/receipt.jpg'), caption: Text('Corner Market, Oct 27'), semanticLabel: 'The receipt from Corner Market')
 /// ```
 class LedgerMedia extends StatelessWidget {
   /// [image] in Ledger's frame.
@@ -30,6 +33,7 @@ class LedgerMedia extends StatelessWidget {
     this.alignment = Alignment.center,
     this.caption,
     this.semanticLabel,
+    this.style,
     super.key,
   }) : assert(aspectRatio > 0);
 
@@ -43,10 +47,17 @@ class LedgerMedia extends StatelessWidget {
   final Alignment alignment;
 
   /// The words under it.
-  final String? caption;
+  final Widget? caption;
 
   /// What a screen reader hears; null: nothing.
   final String? semanticLabel;
+
+  /// Its look, over `components.media`.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize`, `depth` and `shadows`.
+  final LedgerStyle? style;
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
@@ -57,15 +68,19 @@ class LedgerMedia extends StatelessWidget {
       )
       ..add(DoubleProperty('aspectRatio', aspectRatio))
       ..add(DiagnosticsProperty<Alignment>('alignment', alignment))
-      ..add(StringProperty('caption', caption, defaultValue: null))
+      ..add(ledgerSlotProperty('caption', caption, defaultValue: null))
       ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null));
+    properties.add(
+      DiagnosticsProperty<LedgerStyle>('style', style, defaultValue: null),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     final t = context.ledgerTheme;
-    final corners = ledgerStep(t, RawCorner.small);
-    const stand = _Engraving();
+    final so = LedgerStyleOf([style, t.components.media], const {});
+    final corners = ledgerRadius(t, so, RawCorner.small);
+    final stand = _Engraving(glyph: so.iconSize);
     final picture = image;
     final framed = AspectRatio(
       aspectRatio: aspectRatio,
@@ -73,21 +88,30 @@ class LedgerMedia extends StatelessWidget {
         position: DecorationPosition.foreground,
         decoration: BoxDecoration(
           borderRadius: corners,
-          border: Border.all(color: t.border),
+          border: Border.fromBorderSide(
+            so.side ?? BorderSide(color: so.edge ?? t.border),
+          ),
         ),
-        child: ClipRRect(
-          borderRadius: corners,
-          child: picture == null
-              ? stand
-              : Image(
-                  image: picture,
-                  fit: BoxFit.cover,
-                  alignment: alignment,
-                  excludeFromSemantics: true,
-                  frameBuilder: (context, child, frame, loaded) =>
-                      loaded || frame != null ? child : stand,
-                  errorBuilder: (context, error, stack) => stand,
-                ),
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: so.fill,
+            borderRadius: corners,
+            boxShadow: so.lift(null),
+          ),
+          child: ClipRRect(
+            borderRadius: corners,
+            child: picture == null
+                ? stand
+                : Image(
+                    image: picture,
+                    fit: BoxFit.cover,
+                    alignment: alignment,
+                    excludeFromSemantics: true,
+                    frameBuilder: (context, child, frame, loaded) =>
+                        loaded || frame != null ? child : stand,
+                    errorBuilder: (context, error, stack) => stand,
+                  ),
+          ),
         ),
       ),
     );
@@ -100,19 +124,30 @@ class LedgerMedia extends StatelessWidget {
             spacing: LedgerSpacing.s8,
             children: [
               framed,
-              Text(words.toUpperCase(), style: t.meta.colored(t.textSecondary)),
+              ledgerText(
+                words,
+                upper: true,
+                style: so.wordsOver(t.meta.colored(t.textSecondary)),
+              ),
             ],
           );
     final label = semanticLabel;
+    final room = so.padding(Directionality.of(context));
+    final placed = so.bounded(
+      room == null ? body : Padding(padding: room, child: body),
+    );
     return label == null
-        ? ExcludeSemantics(excluding: words == null, child: body)
-        : Semantics(image: true, label: label, child: body);
+        ? ExcludeSemantics(excluding: words == null, child: placed)
+        : Semantics(image: true, label: label, child: placed);
   }
 }
 
 /// The darker paper engraved with hatching, the image glyph in its middle.
 class _Engraving extends StatelessWidget {
-  const _Engraving();
+  const _Engraving({this.glyph});
+
+  // The image glyph's size; null, 20.
+  final double? glyph;
 
   @override
   Widget build(BuildContext context) {
@@ -122,7 +157,7 @@ class _Engraving extends StatelessWidget {
       child: Center(
         child: Icon(
           LucideIcons.image,
-          size: LedgerIconSize.i20,
+          size: glyph ?? LedgerIconSize.i20,
           color: t.textTertiary,
         ),
       ),

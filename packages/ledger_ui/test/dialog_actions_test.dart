@@ -55,8 +55,8 @@ void main() {
     await t.pumpWidget(
       _host(
         const LedgerDialog(
-          title: 'Unsaved changes',
-          body: 'Save your changes before leaving this task?',
+          title: Text('Unsaved changes'),
+          body: Text('Save your changes before leaving this task?'),
           actions: [
             LedgerDialogAction('Cancel', onPressed: _noop),
             LedgerDialogAction(
@@ -99,7 +99,7 @@ void main() {
     await t.pumpWidget(
       _host(
         const LedgerDialog(
-          title: 'Delete this entry?',
+          title: Text('Delete this entry?'),
           actions: [
             LedgerDialogAction('Keep', onPressed: _noop),
             LedgerDialogAction(
@@ -121,7 +121,7 @@ void main() {
     await t.pumpWidget(
       _host(
         const LedgerDialog(
-          title: 'Join the call?',
+          title: Text('Join the call?'),
           actions: [
             LedgerDialogAction('No', onPressed: _noop),
             LedgerDialogAction('Ask', onPressed: _noop),
@@ -149,7 +149,7 @@ void main() {
       _host(
         Builder(
           builder: (context) => LedgerButton(
-            'Leave',
+            const Text('Leave'),
             onPressed: () async {
               result = await LedgerDialog.showActions<String>(
                 context,
@@ -197,7 +197,7 @@ void main() {
       _host(
         Builder(
           builder: (context) => LedgerButton(
-            'Delete',
+            const Text('Delete'),
             onPressed: () async {
               answer = await LedgerDialog.show(
                 context,

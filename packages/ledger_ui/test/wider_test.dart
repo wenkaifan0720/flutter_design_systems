@@ -75,7 +75,7 @@ void main() {
           children: [
             for (final f in const ['All', 'Open', 'Paid'])
               LedgerChip(
-                f,
+                Text(f),
                 selected: f == chosen,
                 count: f == 'Open' ? 4 : null,
                 onTap: pick == null ? null : () => pick(f),
@@ -167,7 +167,7 @@ void main() {
 
   group('slider', () {
     Widget slider(ValueChanged<double>? set, {int? divisions}) => LedgerSlider(
-      label: 'Paper weight',
+      label: const Text('Paper weight'),
       value: 120,
       min: 80,
       max: 200,
@@ -205,7 +205,7 @@ void main() {
       await _everywhere(
         t,
         LedgerTabs(
-          tabs: const ['Entries', 'Notes', 'Files'],
+          tabs: const [Text('Entries'), Text('Notes'), Text('Files')],
           selectedIndex: 0,
           counts: const [12, 3, null],
           onSelected: (_) {},
@@ -215,13 +215,13 @@ void main() {
         t,
         LedgerTabs(
           tabs: const [
-            'Overview',
-            'Entries',
-            'Invoices',
-            'Notes',
-            'Files',
-            'People',
-            'History',
+            Text('Overview'),
+            Text('Entries'),
+            Text('Invoices'),
+            Text('Notes'),
+            Text('Files'),
+            Text('People'),
+            Text('History'),
           ],
           selectedIndex: 2,
           onSelected: (_) {},
@@ -234,7 +234,7 @@ void main() {
       await _pump(
         t,
         LedgerTabs(
-          tabs: const ['Entries', 'Notes'],
+          tabs: const [Text('Entries'), Text('Notes')],
           selectedIndex: 0,
           onSelected: (i) => chosen = i,
         ),
@@ -251,7 +251,7 @@ void main() {
   group('dialog', () {
     Widget opener(void Function(bool?) done, LedgerDialogType kind) => Builder(
       builder: (context) => LedgerButton.filled(
-        'Ask',
+        const Text('Ask'),
         onPressed: () async => done(
           await LedgerDialog.show(
             context,
@@ -270,8 +270,8 @@ void main() {
           t,
           Center(
             child: LedgerDialog(
-              title: 'Delete this entry?',
-              body: 'It leaves your records for good.',
+              title: const Text('Delete this entry?'),
+              body: const Text('It leaves your records for good.'),
               type: kind,
               onConfirmPressed: () {},
             ),
@@ -332,7 +332,7 @@ void main() {
         t,
         Center(
           child: LedgerDialog(
-            title: 'Delete this entry?',
+            title: const Text('Delete this entry?'),
             type: LedgerDialogType.destructive,
             onConfirmPressed: () {},
           ),
@@ -355,15 +355,19 @@ void main() {
       await _everywhere(
         t,
         LedgerActionBar(
-          summary: '\$1,240.00',
-          detail: 'Due Nov 1',
-          label: 'Pay now',
+          summary: const Text('\$1,240.00'),
+          detail: const Text('Due Nov 1'),
+          label: const Text('Pay now'),
           onTap: () {},
         ),
       );
       await _everywhere(
         t,
-        LedgerActionBar(floating: true, label: 'File them', onTap: () {}),
+        LedgerActionBar(
+          floating: true,
+          label: const Text('File them'),
+          onTap: () {},
+        ),
       );
     });
 
@@ -372,9 +376,9 @@ void main() {
       await _pump(
         t,
         LedgerActionBar(
-          summary: '\$1,240.00',
-          detail: 'Due Nov 1',
-          label: 'Pay now',
+          summary: const Text('\$1,240.00'),
+          detail: const Text('Due Nov 1'),
+          label: const Text('Pay now'),
           onTap: () => paid++,
         ),
       );
@@ -388,7 +392,11 @@ void main() {
       var paid = 0;
       await _pump(
         t,
-        LedgerActionBar(label: 'Pay now', busy: true, onTap: () => paid++),
+        LedgerActionBar(
+          label: const Text('Pay now'),
+          busy: true,
+          onTap: () => paid++,
+        ),
       );
       expect(find.text('Working…'), findsOneWidget);
       await t.tap(find.text('Working…'));
@@ -401,9 +409,9 @@ void main() {
       await _pump(
         t,
         LedgerActionBar(
-          summary: '\$1,240.00',
-          detail: 'Due Nov 1',
-          label: 'Pay now',
+          summary: const Text('\$1,240.00'),
+          detail: const Text('Due Nov 1'),
+          label: const Text('Pay now'),
           onTap: () {},
         ),
       );
@@ -423,10 +431,10 @@ void main() {
       await _everywhere(
         t,
         LedgerComposer(
-          style: LedgerComposerStyle.assistant,
+          kind: LedgerComposerKind.assistant,
           onAttachPressed: () {},
           onSubmitted: () {},
-          toolbar: [LedgerChip('This month', onTap: () {})],
+          toolbar: [LedgerChip(const Text('This month'), onTap: () {})],
         ),
       );
     });

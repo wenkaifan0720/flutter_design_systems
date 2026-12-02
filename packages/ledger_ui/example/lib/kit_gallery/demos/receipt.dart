@@ -44,28 +44,28 @@ String _stamp(DateTime d) => KitFormat.date(d);
 /// This morning's coffee, still pending on the Wren Card: the ink's seal,
 /// and its category with the Change beside it.
 Widget kitSpecimenReceipt() => LedgerReceipt(
-  kind: 'Wren · Transaction',
-  number: 'No. ${kitBlueFern.id.toUpperCase()}',
+  kind: Text('Wren · Transaction'),
+  number: Text('No. ${kitBlueFern.id.toUpperCase()}'),
   leading: LedgerMonogram(kitBlueFern.title, size: LedgerMonogramSize.record),
-  name: kitBlueFern.title,
-  subtitle: '$kitBlueFernCategory · $kitBlueFernAccount',
+  name: Text(kitBlueFern.title),
+  subtitle: Text('$kitBlueFernCategory · $kitBlueFernAccount'),
   figure: LedgerFigure(kitBlueFern.amount),
   seal: LedgerSeal(
-    kicker: kitBlueFern.account,
-    value: 'Pending',
-    foot: _stamp(kitBlueFern.at),
+    kicker: Text(kitBlueFern.account),
+    value: Text('Pending'),
+    foot: Text(_stamp(kitBlueFern.at)),
     tone: LedgerSealTone.plain,
   ),
   details: [
-    const LedgerKeyValue('Status', 'Pending'),
-    const LedgerKeyValue('Date', kitBlueFernLong),
-    LedgerKeyValue('Time', kitBlueFern.time),
-    const LedgerKeyValue('Card', kitBlueFernAccount),
+    const LedgerKeyValue(Text('Status'), Text('Pending')),
+    const LedgerKeyValue(Text('Date'), Text(kitBlueFernLong)),
+    LedgerKeyValue(Text('Time'), Text(kitBlueFern.time)),
+    const LedgerKeyValue(Text('Card'), Text(kitBlueFernAccount)),
     LedgerKeyValue(
-      'Category',
-      kitBlueFernCategory,
+      Text('Category'),
+      Text(kitBlueFernCategory),
       action: LedgerButton(
-        'Change',
+        Text('Change'),
         size: LedgerButtonSize.small,
         onPressed: () {},
       ),
@@ -75,31 +75,31 @@ Widget kitSpecimenReceipt() => LedgerReceipt(
 
 /// The paycheck landed in Everyday: the green seal, the plus on the figure.
 Widget kitSpecimenReceiptIncome() => LedgerReceipt(
-  kind: 'Wren · Money in',
-  number: 'No. ${kitPaycheck.id.toUpperCase()}',
+  kind: Text('Wren · Money in'),
+  number: Text('No. ${kitPaycheck.id.toUpperCase()}'),
   leading: LedgerMonogram(
     kitPaycheck.title,
     tone: LedgerMonogramTone.moneyIn,
     size: LedgerMonogramSize.record,
   ),
-  name: kitPaycheck.title,
-  subtitle: '${kitPaycheck.subtitle} · $kitPaycheckAccount',
+  name: Text(kitPaycheck.title),
+  subtitle: Text('${kitPaycheck.subtitle} · $kitPaycheckAccount'),
   figure: LedgerFigure(
     kitPaycheck.amount,
     tone: LedgerTone.moneyIn,
     showSign: true,
   ),
   seal: LedgerSeal(
-    kicker: kitPaycheck.account,
-    value: 'Received',
-    foot: _stamp(kitPaycheck.at),
+    kicker: Text(kitPaycheck.account),
+    value: Text('Received'),
+    foot: Text(_stamp(kitPaycheck.at)),
   ),
   details: [
-    const LedgerKeyValue('Status', 'Posted'),
-    const LedgerKeyValue('Date', kitPaycheckLong),
-    LedgerKeyValue('Time', kitPaycheck.time),
-    LedgerKeyValue('From', kitPaycheck.title),
-    const LedgerKeyValue('To', kitPaycheckAccount),
+    const LedgerKeyValue(Text('Status'), Text('Posted')),
+    const LedgerKeyValue(Text('Date'), Text(kitPaycheckLong)),
+    LedgerKeyValue(Text('Time'), Text(kitPaycheck.time)),
+    LedgerKeyValue(Text('From'), Text(kitPaycheck.title)),
+    const LedgerKeyValue(Text('To'), Text(kitPaycheckAccount)),
   ],
 );
 
@@ -115,8 +115,8 @@ Widget kitSpecimenSlip() => LedgerSlip(
         padding: const EdgeInsets.fromLTRB(20, 6, 20, 0),
         child: LedgerRows(
           children: [
-            const LedgerKeyValue('Status', 'Pending'),
-            LedgerKeyValue('Time', kitBlueFern.time),
+            const LedgerKeyValue(Text('Status'), Text('Pending')),
+            LedgerKeyValue(Text('Time'), Text(kitBlueFern.time)),
           ],
         ),
       ),
@@ -124,7 +124,7 @@ Widget kitSpecimenSlip() => LedgerSlip(
       const Padding(
         padding: EdgeInsets.fromLTRB(20, 0, 20, 6),
         child: LedgerRows(
-          children: [LedgerKeyValue('Card', kitBlueFernAccount)],
+          children: [LedgerKeyValue(Text('Card'), Text(kitBlueFernAccount))],
         ),
       ),
     ],
@@ -146,7 +146,7 @@ Widget kitSpecimenSlipHead() => LedgerSlip(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const LedgerSlipHead('Wren · New goal', 'Savings'),
+            const LedgerSlipHead(Text('Wren · New goal'), Text('Savings')),
             KitTyped(
               '',
               (name) => LedgerField(

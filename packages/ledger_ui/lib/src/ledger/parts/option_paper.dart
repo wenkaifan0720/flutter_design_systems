@@ -7,28 +7,44 @@ import '../theme.dart';
 import 'cap_center.dart';
 import 'corners.dart';
 import 'face.dart';
+import 'content.dart';
+
+import 'end_glyph.dart';
+import 'styled.dart';
 
 /// The raised paper a suggestion list stands on, as the select's: the
 /// surface in the rule, the small radius, the menu's shadow. Plumbing of
 /// the combobox and the tag input.
-Widget ledgerOptionPaper(BuildContext context, Widget list) {
+Widget ledgerOptionPaper(BuildContext context, Widget list, {RawStyle? style}) {
   final t = context.ledgerTheme;
-  return DecoratedBox(
-    decoration: BoxDecoration(
-      color: t.surface,
-      borderRadius: ledgerStep(t, RawCorner.medium),
-      border: Border.all(color: t.border),
-      boxShadow: t.menuShadow,
-    ),
-    child: ClipRRect(
-      borderRadius: ledgerStep(t, RawCorner.medium),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: LedgerSpacing.s4),
-        child: list,
+  final so = RawStyleOf([style, t.components.menu], const {});
+  final paper = ledgerMenuPaper(t, so);
+  return so.bounded(
+    DecoratedBox(
+      decoration: paper,
+      child: ClipRRect(
+        borderRadius: paper.borderRadius ?? BorderRadius.zero,
+        child: Padding(
+          padding:
+              so.padding(Directionality.of(context)) ??
+              const EdgeInsets.symmetric(vertical: LedgerSpacing.s4),
+          child: list,
+        ),
       ),
     ),
   );
 }
+
+/// The menu's paper under [so] (over `components.menu`): the surface in the
+/// rule, the medium corners, the menu's shadow, each as the style sets it.
+BoxDecoration ledgerMenuPaper(LedgerThemeData t, RawStyleOf so) => so.paper(
+  BoxDecoration(
+    color: t.surface,
+    borderRadius: ledgerRadius(t, so, RawCorner.medium),
+    border: Border.all(color: t.border),
+    boxShadow: t.menuShadow,
+  ),
+);
 
 /// One suggestion on the paper, 48 tall: its words in the medium, a
 /// hairline over it after the first. The one that is the value stands on
@@ -45,10 +61,10 @@ class LedgerOptionRow extends StatelessWidget {
   });
 
   /// Its words.
-  final String label;
+  final Widget label;
 
   /// The note at its end, in the mono (a balance, a count).
-  final String? note;
+  final Widget? note;
 
   /// Highlighted (focused), hovered, pressed, selected.
   final Set<WidgetState> states;
@@ -57,8 +73,8 @@ class LedgerOptionRow extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('label', label))
-      ..add(StringProperty('note', note, defaultValue: null))
+      ..add(ledgerSlotProperty('label', label))
+      ..add(ledgerSlotProperty('note', note, defaultValue: null))
       ..add(IterableProperty<WidgetState>('states', states));
   }
 
@@ -75,7 +91,9 @@ class LedgerOptionRow extends StatelessWidget {
         ground: BoxDecoration(color: chosen ? t.menuSelected : null),
       ),
       builder: (context, s, _) => Container(
-        constraints: BoxConstraints(minHeight: t.density.height(_row)),
+        constraints: BoxConstraints(
+          minHeight: t.density.height(_row, least: 24),
+        ),
         padding: const EdgeInsets.symmetric(horizontal: _pad),
         decoration: s.ground,
         child: Row(
@@ -93,9 +111,14 @@ class LedgerOptionRow extends StatelessWidget {
               ),
             ),
             if (note case final n?)
-              Text(n.toUpperCase(), style: t.meta.colored(t.textTertiary)),
+              ledgerText(n, upper: true, style: t.meta.colored(t.textTertiary)),
             if (chosen)
-              Icon(LucideIcons.check, size: _glyph, color: t.accent)
+              LedgerRoleGlyph(
+                RawGlyph.check,
+                LucideIcons.check,
+                size: _glyph,
+                color: t.accent,
+              )
             else
               const SizedBox(width: _glyph),
           ],
@@ -131,7 +154,7 @@ class LedgerOptionWords extends StatelessWidget {
   });
 
   /// The words.
-  final String label;
+  final Widget label;
 
   /// Highlighted (focused, the keyboard's), hovered, pressed, selected.
   final Set<WidgetState> states;
@@ -147,7 +170,7 @@ class LedgerOptionWords extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('label', label))
+      ..add(ledgerSlotProperty('label', label))
       ..add(IterableProperty<WidgetState>('states', states))
       ..add(IntProperty('maxLines', maxLines));
   }
@@ -169,7 +192,7 @@ class LedgerOptionWords extends StatelessWidget {
       style: LedgerFaceStyle(ink: ink, rule: marked ? ink : null),
       builder: (context, s, _) => LedgerEase(
         value: held && !focused ? _heldRule : 1,
-        builder: (context, weight, _) => Text(
+        builder: (context, weight, _) => ledgerText(
           label,
           maxLines: maxLines,
           overflow: maxLines == null ? null : TextOverflow.ellipsis,
@@ -197,12 +220,12 @@ class LedgerNoOption extends StatelessWidget {
   const LedgerNoOption(this.label, {super.key});
 
   /// What it says.
-  final String label;
+  final Widget label;
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
-    properties.add(StringProperty('label', label));
+    properties.add(ledgerSlotProperty('label', label));
   }
 
   @override
@@ -213,7 +236,7 @@ class LedgerNoOption extends StatelessWidget {
         horizontal: LedgerSpacing.s16,
         vertical: LedgerSpacing.s12,
       ),
-      child: Text(label, style: t.bodySmall.colored(t.textTertiary)),
+      child: ledgerText(label, style: t.bodySmall.colored(t.textTertiary)),
     );
   }
 }

@@ -14,6 +14,7 @@ import '../../parts/styled.dart';
 import '../../style.dart';
 import '../../theme.dart';
 import '../pressable/pressable.dart';
+import '../../parts/content.dart';
 
 /// How tall a [LedgerButton] stands, at [LedgerDensity.standard] (each
 /// density step takes 4 off).
@@ -57,19 +58,19 @@ enum _Face { ringed, filled, ink, text }
 /// than the act ("Change category" for a Change).
 ///
 /// ```dart
-/// LedgerButton.filled('Move money', icon: Icon(LucideIcons.arrowRightLeft), onPressed: () {})
+/// LedgerButton.filled(Text('Move money'), icon: Icon(LucideIcons.arrowRightLeft), onPressed: () {})
 /// ```
 ///
 /// ```dart
-/// LedgerButton('Add money', size: LedgerButtonSize.medium, icon: Icon(LucideIcons.plus), onPressed: () {})
+/// LedgerButton(Text('Add money'), size: LedgerButtonSize.medium, icon: Icon(LucideIcons.plus), onPressed: () {})
 /// ```
 ///
 /// ```dart
-/// LedgerButton.ink('Freeze card', onPressed: () {})
+/// LedgerButton.ink(Text('Freeze card'), onPressed: () {})
 /// ```
 ///
 /// ```dart
-/// LedgerButton.text('View all', onPressed: () {})
+/// LedgerButton.text(Text('View all'), onPressed: () {})
 /// ```
 class LedgerButton extends StatelessWidget {
   /// The ordinary act, ringed in the ink.
@@ -137,7 +138,7 @@ class LedgerButton extends StatelessWidget {
   }) : _face = _Face.text;
 
   /// Its words.
-  final String label;
+  final Widget label;
 
   /// What a press does; null disables it.
   final VoidCallback? onPressed;
@@ -167,10 +168,14 @@ class LedgerButton extends StatelessWidget {
   /// {@macro ledger.autofocus}
   final bool autofocus;
 
-  /// This button's look, over its component theme (`components.button`,
-  /// `.filledButton`, `.inkButton` or `.textButton` by its kind). It reads
-  /// `fill`, `foreground`, `edge`, `side`, `overlay`, `corners` (or `shape`),
-  /// `padding`, `minimumSize`, `textStyle` and `iconSize`.
+  /// This button's look, over its kind's component theme
+  /// (`components.filledButton`, `.inkButton` or `.textButton`) and under
+  /// that the shared `components.button`, which reaches every kind.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `iconSize`, `depth`, `shadows` and
+  /// `tapTargetSize`.
   final LedgerStyle? style;
 
   final _Face _face;
@@ -179,9 +184,9 @@ class LedgerButton extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('label', label))
+      ..add(ledgerSlotProperty('label', label))
       ..add(ObjectFlagProperty<VoidCallback>.has('onPressed', onPressed))
-      ..add(DiagnosticsProperty<Widget>('icon', icon, defaultValue: null))
+      ..add(ledgerSlotProperty('icon', icon, defaultValue: null))
       ..add(FlagProperty('iconAfter', value: iconAfter, ifTrue: 'iconAfter'))
       ..add(FlagProperty('expand', value: expand, ifTrue: 'expand'))
       ..add(
@@ -281,7 +286,7 @@ class LedgerButton extends StatelessWidget {
       LedgerButtonSize.medium => t.button.sized(_mediumWords).colored(ink),
       LedgerButtonSize.large => t.button.colored(ink),
     }.copyWith(leadingDistribution: TextLeadingDistribution.even);
-    final height = t.density.height(base, floor: _floor);
+    final height = t.density.height(base, least: _floor);
     // From 600 a button keeps to its words; one that [expand]s fills its
     // room up to the measure (320), wider only for longer words, at the
     // start of its slot: never a banner across a wide column.
@@ -312,8 +317,10 @@ class LedgerButton extends StatelessWidget {
         final states = LedgerPressStates.of(context);
         final held = states.contains(WidgetState.pressed);
         final hovered = !held && states.contains(WidgetState.hovered);
+        // The kind's part theme over the shared one (PLAN §6): an app's
+        // `button` reaches every kind, a kind's own wins where it speaks.
         final so = LedgerStyleOf(
-          [style, themed],
+          [style, themed, if (_face != _Face.ringed) t.components.button],
           {...states, if (!live) WidgetState.disabled},
         );
         final least = so.minimumSize;
@@ -345,12 +352,6 @@ class LedgerButton extends StatelessWidget {
                 _inkKeyDeepen,
               )
             : Color.lerp(fill, t.textPrimary, _pressSink);
-        // Either way a filled face keeps its words at 4.5:1: a lift toward
-        // light words (or a sink toward a dark ink) would wash them out, so
-        // the state's fill takes the nearest tone of its hue where they read.
-        Color? reading(Color? c) => c == null || fill == null
-            ? c
-            : RawPalette.readableTone(c, on: [ink]);
         return LedgerFace(
           style: so.dress(
             LedgerFaceStyle(
@@ -360,9 +361,9 @@ class LedgerButton extends StatelessWidget {
                 color: !live
                     ? fill
                     : held
-                    ? reading(pressedFill)
+                    ? pressedFill
                     : hovered
-                    ? reading(hoveredFill)
+                    ? hoveredFill
                     : fill,
                 borderRadius: ledgerRadius(t, so, RawCorner.full),
                 border: ring == null ? null : Border.all(color: ring),
@@ -389,10 +390,12 @@ class LedgerButton extends StatelessWidget {
                     color: s.ink,
                   );
             return Container(
-              height: larger ? null : tall,
-              constraints: BoxConstraints(
-                minHeight: larger ? tall : 0,
-                minWidth: least?.width ?? 0,
+              constraints: so.sized(
+                BoxConstraints(
+                  minHeight: tall,
+                  maxHeight: larger ? double.infinity : tall,
+                  minWidth: least?.width ?? 0,
+                ),
               ),
               padding:
                   room ??
@@ -411,10 +414,14 @@ class LedgerButton extends StatelessWidget {
                   if (glyph != null && !iconAfter) glyph,
                   Flexible(
                     child: larger
-                        ? Text(label, textAlign: TextAlign.center, style: words)
+                        ? ledgerText(
+                            label,
+                            textAlign: TextAlign.center,
+                            style: words,
+                          )
                         : ledgerCapCenter(
                             words,
-                            Text(
+                            ledgerText(
                               label,
                               maxLines: 1,
                               softWrap: false,
@@ -431,15 +438,13 @@ class LedgerButton extends StatelessWidget {
         );
       },
     );
+    final rest = LedgerStyleOf([style, themed], const {});
     final button = RawTapTargetPadding(
+      minSize: rest.tapTargetSize,
       child: LedgerPressable(
         onTap: onPressed,
-        semanticLabel: semanticLabel ?? label,
-        borderRadius: ledgerRadius(
-          t,
-          LedgerStyleOf([style, themed], const {}),
-          RawCorner.full,
-        ),
+        semanticLabel: semanticLabel ?? ledgerWordsOf(label),
+        borderRadius: ledgerRadius(t, rest, RawCorner.full),
         focusNode: focusNode,
         autofocus: autofocus,
         child: face,

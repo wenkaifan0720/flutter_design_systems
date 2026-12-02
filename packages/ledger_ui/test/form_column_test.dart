@@ -19,7 +19,7 @@ Future<void> _pump(WidgetTester t, double width) async {
         child: Navigator(
           onGenerateRoute: (_) => PageRouteBuilder<void>(
             pageBuilder: (_, _, _) => LedgerScreen.form(
-              topBar: const LedgerTopBar(title: 'Add a book'),
+              topBar: const LedgerTopBar(title: Text('Add a book')),
               body: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
@@ -107,9 +107,9 @@ void main() {
           child: Navigator(
             onGenerateRoute: (_) => PageRouteBuilder<void>(
               pageBuilder: (_, _, _) => const LedgerScreen.form(
-                topBar: LedgerTopBar(title: 'Change book'),
+                topBar: LedgerTopBar(title: Text('Change book')),
                 footer: LedgerButton.filled(
-                  'Save changes',
+                  Text('Save changes'),
                   onPressed: null,
                   expand: true,
                 ),

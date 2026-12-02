@@ -8,6 +8,9 @@ import '../../parts/face.dart';
 import '../../parts/styled.dart';
 import '../../style.dart';
 import '../../theme.dart';
+import '../../parts/corners.dart';
+
+import 'package:ui_core/ui_core.dart';
 
 /// A count on a control's corner (notes unread, entries to file): the
 /// figure in the mono on a disc of the green centred on [child]'s top end
@@ -42,9 +45,12 @@ class LedgerBadge extends StatelessWidget {
   /// What the count counts, spoken after it ("3 unread").
   final String semanticLabel;
 
-  /// The mark's look, over `components.badge`. It reads `fill`,
-  /// `foreground`, `edge`, `side` and `textStyle`; an [urgent] mark is in
-  /// the `error` state.
+  /// The mark's look, over `components.badge`. An [urgent] mark is in the
+  /// `error` state.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize` and
+  /// `textStyle`.
   final LedgerStyle? style;
 
   @override
@@ -72,6 +78,7 @@ class LedgerBadge extends StatelessWidget {
     final fill = so.fill ?? (urgent ? t.danger : t.moneyIn);
     final rim =
         so.side ?? BorderSide(color: so.edge ?? t.background, width: _rim);
+    final cornered = ledgerGivesCorners(so);
     final mark = LedgerEase(
       value: shown ? 1 : 0,
       builder: (context, at, _) => Opacity(
@@ -80,24 +87,38 @@ class LedgerBadge extends StatelessWidget {
           scale: .6 + .4 * at.clamp(0.0, 1.0),
           child: words == null
               ? Container(
-                  width: _dot,
-                  height: _dot,
+                  constraints: so.sized(
+                    BoxConstraints.tight(const Size.square(_dot)),
+                  ),
                   decoration: BoxDecoration(
                     color: fill,
-                    shape: BoxShape.circle,
+                    shape: cornered ? BoxShape.rectangle : BoxShape.circle,
+                    borderRadius: cornered
+                        ? ledgerRadius(t, so, RawCorner.full)
+                        : null,
                     border: Border.fromBorderSide(rim),
                   ),
                 )
               : Container(
-                  constraints: const BoxConstraints(minWidth: _disc),
-                  height: _disc,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: LedgerSpacing.s4,
+                  constraints: so.sized(
+                    const BoxConstraints(
+                      minWidth: _disc,
+                      minHeight: _disc,
+                      maxHeight: _disc,
+                    ),
                   ),
+                  padding:
+                      so.padding(Directionality.of(context)) ??
+                      const EdgeInsets.symmetric(horizontal: LedgerSpacing.s4),
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
                     color: fill,
-                    borderRadius: BorderRadius.circular(_disc / 2),
+                    borderRadius: ledgerOwnRadius(
+                      t,
+                      so,
+                      RawCorner.full,
+                      BorderRadius.circular(_disc / 2),
+                    ),
                     border: Border.fromBorderSide(rim),
                   ),
                   child: Text(

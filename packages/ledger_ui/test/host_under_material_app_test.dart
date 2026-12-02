@@ -18,9 +18,9 @@ void main() {
         ),
         home: Builder(
           builder: (context) => LedgerScreen(
-            topBar: const LedgerTopBar(title: 'Accounts'),
+            topBar: const LedgerTopBar(title: Text('Accounts')),
             body: LedgerButton.filled(
-              'Save',
+              const Text('Save'),
               onPressed: () => LedgerToast.show(context, 'Saved'),
             ),
           ),

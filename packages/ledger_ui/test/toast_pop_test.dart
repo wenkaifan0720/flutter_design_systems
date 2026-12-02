@@ -31,27 +31,27 @@ class _ShellState extends State<_Shell> {
     destinations: _places,
     selectedIndex: _index,
     onDestinationSelected: (i) => setState(() => _index = i),
-    brand: 'Shelf',
+    brand: const Text('Shelf'),
     branches: [
       (context) => LedgerScreen(
-        topBar: const LedgerTopBar(title: 'Books'),
+        topBar: const LedgerTopBar(title: Text('Books')),
         body: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             LedgerButton(
-              'Open Dune',
+              const Text('Open Dune'),
               onPressed: () => Navigator.of(context).push(
                 MaterialPageRoute<void>(
                   builder: (context) => LedgerScreen(
                     topBar: const LedgerTopBar(
-                      title: 'Dune',
+                      title: Text('Dune'),
                       backLabel: 'Books',
                     ),
                     body: Column(
                       children: [
                         const Text('Frank Herbert'),
                         LedgerButton(
-                          'Delete',
+                          const Text('Delete'),
                           onPressed: () {
                             LedgerToast.show(context, 'Saved');
                             Navigator.of(context).pop();
@@ -65,7 +65,7 @@ class _ShellState extends State<_Shell> {
             ),
             Builder(
               builder: (context) => LedgerButton(
-                'Save',
+                const Text('Save'),
                 onPressed: () => LedgerToast.show(context, 'Saved'),
               ),
             ),
@@ -73,11 +73,11 @@ class _ShellState extends State<_Shell> {
         ),
       ),
       (context) => const LedgerScreen(
-        topBar: LedgerTopBar(title: 'Add'),
+        topBar: LedgerTopBar(title: Text('Add')),
         body: Text('Add a book'),
       ),
       (context) => const LedgerScreen(
-        topBar: LedgerTopBar(title: 'Settings'),
+        topBar: LedgerTopBar(title: Text('Settings')),
         body: Text('Appearance'),
       ),
     ],

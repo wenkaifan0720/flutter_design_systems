@@ -1,10 +1,20 @@
-// An app's own faces through LedgerThemeData.from: each slot takes the
-// family as the app's pubspec names it (no package on the name), the others
-// keep Ledger's, and the night of the same book keeps them too.
+// An app's own faces through LedgerThemeData.from and copyWith(typeface:):
+// each slot takes the family as the app's pubspec names it (no package on the
+// name), the others keep Ledger's, and the night of the same book keeps them
+// too.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ledger_ui/ledger_ui.dart';
 
 void main() {
+  LedgerTypeface faces({String? sans, String? serif, String? mono}) =>
+      LedgerTypeface.standard.copyWith(
+        sans: sans == null
+            ? null
+            : RawTypeface(family: sans, fallback: const ['Noto Sans']),
+        serif: serif == null ? null : RawTypeface(family: serif),
+        mono: mono == null ? null : RawTypeface(family: mono),
+      );
+
   LedgerThemeData book({
     String? sans,
     String? serif,
@@ -15,10 +25,7 @@ void main() {
     ink: const Color(0xFF2A1420),
     accent: const Color(0xFF8E2A5B),
     brightness: brightness,
-    fontFamily: sans,
-    serifFamily: serif,
-    monoFamily: mono,
-    fontFamilyFallback: sans == null ? null : const ['Noto Sans'],
+    typeface: faces(sans: sans, serif: serif, mono: mono),
   );
 
   test('the words, the heads and the amounts each take their own family', () {
@@ -44,5 +51,21 @@ void main() {
       expect(own.title.fontFamily, ledger.title.fontFamily);
       expect(own.amount.fontFamily, ledger.amount.fontFamily);
     }
+  });
+
+  test('copyWith(typeface:) sets every style again in the faces given', () {
+    final ledger = LedgerThemeData.light();
+    final own = ledger.copyWith(typeface: faces(serif: 'BrandSerif'));
+    expect(own.typeface.serif.family, 'BrandSerif');
+    expect(own.title.fontFamily, 'BrandSerif');
+    expect(own.figure.fontFamily, 'BrandSerif');
+    expect(own.monogram.fontStyle, FontStyle.italic);
+    expect(own.body, ledger.body);
+    expect(own.title.fontSize, ledger.title.fontSize);
+    expect(own.title.color, ledger.title.color);
+    // Back to Ledger's own: the styles as they were.
+    final back = own.copyWith(typeface: LedgerTypeface.standard);
+    expect(back.title, ledger.title);
+    expect(back.figure, ledger.figure);
   });
 }

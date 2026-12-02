@@ -114,7 +114,7 @@ final List<_List> _lists = [
   (
     'a menu',
     const LedgerMenu<String>(
-      head: 'Spent by month',
+      head: Text('Spent by month'),
       value: 'October 2026',
       onChanged: _pick,
       items: [

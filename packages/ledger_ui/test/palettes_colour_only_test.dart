@@ -61,12 +61,16 @@ Future<Map<String, Rect>> _page(WidgetTester t, LedgerThemeData theme) async {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const LedgerHead('Colour'),
-                const LedgerKeyValue('Status', 'Reading'),
-                const LedgerKeyValue('Account', '··4821', monospace: true),
-                LedgerButton.filled('Save book', onPressed: () {}),
-                const LedgerHead('Density'),
-                const LedgerTag('Favourite'),
+                const LedgerHead(Text('Colour')),
+                const LedgerKeyValue(Text('Status'), Text('Reading')),
+                const LedgerKeyValue(
+                  Text('Account'),
+                  Text('··4821'),
+                  monospace: true,
+                ),
+                LedgerButton.filled(const Text('Save book'), onPressed: () {}),
+                const LedgerHead(Text('Density')),
+                const LedgerTag(Text('Favourite')),
               ],
             ),
           ),

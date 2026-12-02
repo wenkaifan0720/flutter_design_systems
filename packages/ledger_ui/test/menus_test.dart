@@ -20,7 +20,7 @@ const _wide = ['As a statement for the bank', 'As PDF'];
 const _months = ['October 2026', 'September 2026', 'August 2026', 'July 2026'];
 
 Widget _split() => LedgerSplitButton(
-  'Export',
+  const Text('Export'),
   onPressed: () {},
   actions: [
     for (final a in _acts)
@@ -230,7 +230,7 @@ void main() {
                           top: 120,
                         ),
                         child: LedgerSplitButton(
-                          'Export',
+                          const Text('Export'),
                           onPressed: () {},
                           // A menu much wider than the button, as a long act's words make it: aligned to the
                           // button's end, it reaches back past the button's start towards the bar.
@@ -282,7 +282,7 @@ void main() {
 
   group('the menu slip', () {
     Widget slip() => LedgerMenu<String>(
-      head: 'Spent by month',
+      head: const Text('Spent by month'),
       semanticLabel: 'Months',
       value: _months.first,
       onChanged: _pressed.add,

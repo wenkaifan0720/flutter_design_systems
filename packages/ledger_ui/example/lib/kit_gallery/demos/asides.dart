@@ -39,7 +39,7 @@ class _RaisedState extends State<_Raised> {
       ),
       foot: (context) => [
         LedgerButton.filled(
-          'Apply',
+          Text('Apply'),
           onPressed: () => Navigator.of(context).pop(true),
         ),
       ],
@@ -86,22 +86,22 @@ class _RaisedState extends State<_Raised> {
       children: [
         kitRow([
           LedgerButton(
-            'Filters',
+            Text('Filters'),
             icon: const Icon(LucideIcons.slidersHorizontal),
             size: LedgerButtonSize.medium,
             onPressed: _filters,
           ),
           LedgerButton(
-            'Receipt',
+            Text('Receipt'),
             icon: const Icon(LucideIcons.receipt),
             size: LedgerButtonSize.medium,
             onPressed: _receipt,
           ),
           LedgerPopover(
             semanticLabel: 'How Safe to spend is worked out',
-            title: 'Safe to spend',
+            title: Text('Safe to spend'),
             anchor: (context, a) => LedgerButton.text(
-              'How is this worked out?',
+              Text('How is this worked out?'),
               size: LedgerButtonSize.medium,
               onPressed: a.toggle,
             ),
@@ -141,30 +141,32 @@ class _NoticesState extends State<_Notices> {
     'In the page',
     children: [
       LedgerBanner(
-        title: 'Your October statement is ready',
-        text: 'Every entry from Oct 1 to Oct 31, with the month\'s totals.',
-        actionLabel: 'Open',
+        title: Text('Your October statement is ready'),
+        text: Text(
+          'Every entry from Oct 1 to Oct 31, with the month\'s totals.',
+        ),
+        actionLabel: Text('Open'),
         onAction: () {},
       ),
       const LedgerBanner(
-        title: 'The transfer to Savings cleared',
+        title: Text('The transfer to Savings cleared'),
         tone: LedgerBannerTone.done,
       ),
       const LedgerBanner(
-        title: 'Rent is due before payday',
-        text: '\$1,150.00 on Nov 1; payday is Nov 3.',
+        title: Text('Rent is due before payday'),
+        text: Text('\$1,150.00 on Nov 1; payday is Nov 3.'),
         tone: LedgerBannerTone.mind,
       ),
       if (_shown)
         LedgerBanner(
-          title: 'Your card was declined at Blue Fern Café',
-          text: 'The card is frozen. Unfreeze it to pay with it again.',
+          title: Text('Your card was declined at Blue Fern Café'),
+          text: Text('The card is frozen. Unfreeze it to pay with it again.'),
           tone: LedgerBannerTone.wrong,
           onDismiss: () => setState(() => _shown = false),
         )
       else
         LedgerButton.text(
-          'Show the declined notice again',
+          Text('Show the declined notice again'),
           size: LedgerButtonSize.medium,
           onPressed: () => setState(() => _shown = true),
         ),

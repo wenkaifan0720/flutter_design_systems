@@ -11,6 +11,8 @@ import '../parts/shell_faces.dart';
 import '../parts/state_face.dart';
 import '../theme.dart';
 import '../parts/end_glyph.dart';
+import '../style.dart';
+import '../parts/styled.dart';
 
 /// One of the app's places: its glyph, the [label] the tab bar and the
 /// sidebar print (and speak) and the [key] set on its hit target, for a
@@ -124,6 +126,7 @@ class LedgerNavBar extends StatelessWidget {
     required this.onDestinationSelected,
     this.action,
     this.accessory,
+    this.style,
     super.key,
   });
 
@@ -277,6 +280,13 @@ class LedgerNavBar extends StatelessWidget {
 
   static const double _wordSlack = 1;
 
+  /// Its look, over `components.navBar`.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize`, `depth` and `shadows`.
+  final LedgerStyle? style;
+
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
@@ -296,6 +306,9 @@ class LedgerNavBar extends StatelessWidget {
           defaultValue: null,
         ),
       );
+    properties.add(
+      DiagnosticsProperty<LedgerStyle>('style', style, defaultValue: null),
+    );
   }
 
   @override
@@ -308,6 +321,7 @@ class LedgerNavBar extends StatelessWidget {
     // tab stop, the arrows along them, a tab bar to a screen reader) and
     // the bar paints them.
     final built = LedgerShellDestinations.maybeOf(context);
+    final so = LedgerStyleOf([style, t.components.navBar], const {});
     // A destination's key stands on what takes its press: the tab's own, or
     // the shell's press round the face it paints.
     _Tab tab(int i, {Set<WidgetState>? states}) => _Tab(
@@ -320,6 +334,7 @@ class LedgerNavBar extends StatelessWidget {
       disc: i == disc,
       states: states,
       onTap: states != null ? null : () => onDestinationSelected(i),
+      style: style,
     );
     final cells = <Widget>[
       for (var i = 0; i < items.length; i++)
@@ -336,6 +351,7 @@ class LedgerNavBar extends StatelessWidget {
         selected: false,
         disc: true,
         onTap: () => act.onPressed(context),
+        style: style,
       );
       cells.insert(
         discAction(items.length),
@@ -346,8 +362,12 @@ class LedgerNavBar extends StatelessWidget {
     }
     final ground = DecoratedBox(
       decoration: BoxDecoration(
-        color: t.tabBarFill,
-        border: Border(top: BorderSide(color: t.border)),
+        color: so.fill ?? t.tabBarFill,
+        borderRadius: ledgerGivesCorners(so)
+            ? ledgerRadius(t, so, RawCorner.none)
+            : null,
+        border: Border(top: so.side ?? BorderSide(color: so.edge ?? t.border)),
+        boxShadow: so.lift(null),
       ),
     );
     final height = heightIn(inset);
@@ -363,14 +383,16 @@ class LedgerNavBar extends StatelessWidget {
       children: [
         Positioned.fill(child: ground),
         ConstrainedBox(
-          constraints: BoxConstraints(minHeight: height),
+          constraints: so.sized(BoxConstraints(minHeight: height)),
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(
-              LedgerChromeMetrics.tabBarSide,
-              _rule,
-              LedgerChromeMetrics.tabBarSide,
-              0,
-            ),
+            padding:
+                so.padding(Directionality.of(context)) ??
+                const EdgeInsets.fromLTRB(
+                  LedgerChromeMetrics.tabBarSide,
+                  _rule,
+                  LedgerChromeMetrics.tabBarSide,
+                  0,
+                ),
             child: Align(
               alignment: Alignment.topCenter,
               child: ConstrainedBox(
@@ -433,6 +455,7 @@ class _Tab extends StatelessWidget {
     required this.disc,
     this.onTap,
     this.states,
+    this.style,
     super.key,
   });
 
@@ -440,6 +463,10 @@ class _Tab extends StatelessWidget {
   final String label;
   final bool selected;
   final bool disc;
+
+  // The bar's style, over `components.navBar`: the tab's ink, words and
+  // glyph.
+  final LedgerStyle? style;
 
   /// Its own press; null where ui_core's shell presses it ([states]).
   final VoidCallback? onTap;
@@ -454,7 +481,13 @@ class _Tab extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.ledgerTheme;
-    final ink = selected || disc ? t.textPrimary : t.textTertiary;
+    final so = LedgerStyleOf(
+      [style, t.components.navBar],
+      {...?states, if (selected) WidgetState.selected},
+    );
+    final ink =
+        so.foreground ?? (selected || disc ? t.textPrimary : t.textTertiary);
+    final glyph = so.iconSize ?? LedgerChromeMetrics.tabGlyph;
     final Widget? mark;
     if (disc) {
       const d = LedgerChromeMetrics.disc;
@@ -480,12 +513,7 @@ class _Tab extends StatelessWidget {
               ),
             ],
           ),
-          child: ledgerIcon(
-            context,
-            icon,
-            size: LedgerChromeMetrics.tabGlyph,
-            color: t.onAccent,
-          ),
+          child: ledgerIcon(context, icon, size: glyph, color: t.onAccent),
         ),
       );
     } else {
@@ -511,12 +539,7 @@ class _Tab extends StatelessWidget {
                 padding: const EdgeInsets.only(
                   bottom: LedgerChromeMetrics.tabGap,
                 ),
-                child: ledgerIcon(
-                  context,
-                  icon,
-                  size: LedgerChromeMetrics.tabGlyph,
-                  color: s.ink,
-                ),
+                child: ledgerIcon(context, icon, size: glyph, color: s.ink),
               ),
           // A name wider than its column at a large text size breaks
           // between its words ([_NameLines]) or sets smaller on its one
@@ -532,7 +555,7 @@ class _Tab extends StatelessWidget {
                     label,
                     maxLines: _NameLines.of(context),
                     textAlign: TextAlign.center,
-                    style: t.tab.colored(s.ink),
+                    style: so.words(t.tab, s.ink),
                   )
                 : FittedBox(
                     fit: BoxFit.scaleDown,
@@ -541,7 +564,7 @@ class _Tab extends StatelessWidget {
                       maxLines: 1,
                       softWrap: false,
                       textAlign: TextAlign.center,
-                      style: t.tab.colored(s.ink),
+                      style: so.words(t.tab, s.ink),
                     ),
                   ),
           ),

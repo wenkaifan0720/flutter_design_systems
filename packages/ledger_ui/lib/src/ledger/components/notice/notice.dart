@@ -8,6 +8,9 @@ import '../marks/marks.dart';
 import '../money/money.dart';
 import '../pressable/pressable.dart';
 import '../../localizations.dart';
+import '../../parts/content.dart';
+import '../../style.dart';
+import '../../parts/styled.dart';
 
 /// A notification's row: its glyph, its [title] on the dot
 /// leader to [when] (the time today, else the date) and its [body] under
@@ -17,7 +20,7 @@ import '../../localizations.dart';
 /// unread).
 ///
 /// ```dart
-/// LedgerNoteRow(icon: Icon(LucideIcons.receipt), title: 'Rent is due in 4 days', body: '\$1,150.00 to Linden Court Apartments on Nov 1.', when: '9:00 AM', unread: true, onTap: () {})
+/// LedgerNoteRow(icon: Icon(LucideIcons.receipt), title: Text('Rent is due in 4 days'), body: Text('\$1,150.00 to Linden Court Apartments on Nov 1.'), when: Text('9:00 AM'), unread: true, onTap: () {})
 /// ```
 class LedgerNoteRow extends StatelessWidget {
   /// A notification titled [title], from [when], saying [body].
@@ -32,6 +35,7 @@ class LedgerNoteRow extends StatelessWidget {
     this.onTap,
     this.focusNode,
     this.autofocus = false,
+    this.style,
     super.key,
   });
 
@@ -39,20 +43,20 @@ class LedgerNoteRow extends StatelessWidget {
   final Widget icon;
 
   /// What happened.
-  final String title;
+  final Widget title;
 
   /// More of it, under the title.
-  final String body;
+  final Widget body;
 
   /// The time today, else the date.
-  final String when;
+  final Widget when;
 
   /// Whether the owner has not seen it yet.
   final bool unread;
 
   /// The tag after an unread title's words (New).
   /// Null says `LedgerLocalizations.unread` ("New" in English).
-  final String? unreadTag;
+  final Widget? unreadTag;
 
   /// What a screen reader says after an unread title.
   final String unreadLabel;
@@ -66,16 +70,23 @@ class LedgerNoteRow extends StatelessWidget {
   /// {@macro ledger.autofocus}
   final bool autofocus;
 
+  /// Its look, over `components.notice`.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize`, `depth` and `shadows`.
+  final LedgerStyle? style;
+
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(DiagnosticsProperty<Widget>('icon', icon))
-      ..add(StringProperty('title', title))
-      ..add(StringProperty('body', body))
-      ..add(StringProperty('when', when))
+      ..add(ledgerSlotProperty('icon', icon))
+      ..add(ledgerSlotProperty('title', title))
+      ..add(ledgerSlotProperty('body', body))
+      ..add(ledgerSlotProperty('when', when))
       ..add(FlagProperty('unread', value: unread, ifTrue: 'unread'))
-      ..add(StringProperty('unreadTag', unreadTag, defaultValue: null))
+      ..add(ledgerSlotProperty('unreadTag', unreadTag, defaultValue: null))
       ..add(StringProperty('unreadLabel', unreadLabel))
       ..add(ObjectFlagProperty<VoidCallback>.has('onTap', onTap))
       ..add(
@@ -86,15 +97,22 @@ class LedgerNoteRow extends StatelessWidget {
         ),
       )
       ..add(FlagProperty('autofocus', value: autofocus, ifTrue: 'autofocus'));
+    properties.add(
+      DiagnosticsProperty<LedgerStyle>('style', style, defaultValue: null),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     final t = context.ledgerTheme;
+    final so = LedgerStyleOf(
+      [style, t.components.notice],
+      {if (unread) WidgetState.selected},
+    );
     final name = Text.rich(
       TextSpan(
-        text: title,
         children: [
+          ledgerSpanOf(title),
           if (unread)
             WidgetSpan(
               alignment: PlaceholderAlignment.middle,
@@ -103,23 +121,24 @@ class LedgerNoteRow extends StatelessWidget {
                   start: LedgerSpacing.s8,
                 ),
                 child: LedgerTag(
-                  (unreadTag ?? LedgerLocalizations.of(context).unread),
+                  unreadTag ?? Text(LedgerLocalizations.of(context).unread),
                   tone: LedgerTagTone.unread,
                 ),
               ),
             ),
         ],
       ),
-      style: unread ? t.rowTitle.semibold : t.rowTitle,
+      style: so.wordsOver(unread ? t.rowTitle.semibold : t.rowTitle),
     );
-    final time = Text(
-      when.toUpperCase(),
+    final time = ledgerText(
+      when,
+      upper: true,
       softWrap: false,
       style: t.meta
           .line(20)
           .copyWith(
             fontWeight: unread ? FontWeight.w500 : FontWeight.w400,
-            color: unread ? t.accent : t.textTertiary,
+            color: so.edge ?? (unread ? t.accent : t.textTertiary),
           ),
     );
     final row = Row(
@@ -129,6 +148,9 @@ class LedgerNoteRow extends StatelessWidget {
         LedgerGlyph(
           icon,
           tone: unread ? LedgerGlyphTone.moneyIn : LedgerGlyphTone.plain,
+          style: so.iconSize == null
+              ? null
+              : LedgerStyle(iconSize: WidgetStatePropertyAll(so.iconSize)),
         ),
         Expanded(
           child: Column(
@@ -136,7 +158,7 @@ class LedgerNoteRow extends StatelessWidget {
             children: [
               LedgerLeaderLine(start: name, end: time),
               const SizedBox(height: LedgerSpacing.s4),
-              Text(body, style: t.bodySmall),
+              ledgerText(body, style: so.wordsOver(t.bodySmall)),
             ],
           ),
         ),
@@ -147,28 +169,39 @@ class LedgerNoteRow extends StatelessWidget {
       autofocus: autofocus,
       onTap: onTap,
       role: LedgerPressRole.link,
-      semanticLabel: unread ? '$title, $unreadLabel' : title,
-      child: unread
-          ? Container(
-              padding: const EdgeInsets.symmetric(
-                vertical: LedgerSpacing.s14,
-                horizontal: LedgerSpacing.s12,
-              ),
-              decoration: BoxDecoration(
-                borderRadius: ledgerStep(t, RawCorner.small),
-                gradient: LinearGradient(
-                  colors: [
-                    t.accentSubtle.withValues(alpha: .85),
-                    t.accentSubtle.withValues(alpha: .25),
-                  ],
-                ),
-              ),
-              child: row,
-            )
-          : Padding(
-              padding: const EdgeInsets.symmetric(vertical: LedgerSpacing.s14),
-              child: row,
-            ),
+      semanticLabel: unread
+          ? '${ledgerWordsOf(title) ?? ''}, $unreadLabel'
+          : ledgerWordsOf(title),
+      child: Container(
+        constraints: so.sized(const BoxConstraints()),
+        padding:
+            so.padding(Directionality.of(context)) ??
+            (unread
+                ? const EdgeInsets.symmetric(
+                    vertical: LedgerSpacing.s14,
+                    horizontal: LedgerSpacing.s12,
+                  )
+                : const EdgeInsets.symmetric(vertical: LedgerSpacing.s14)),
+        decoration: unread || so.fill != null || so.side != null
+            ? BoxDecoration(
+                color: so.fill,
+                borderRadius: ledgerRadius(t, so, RawCorner.small),
+                gradient: so.fill != null || !unread
+                    ? null
+                    : LinearGradient(
+                        colors: [
+                          t.accentSubtle.withValues(alpha: .85),
+                          t.accentSubtle.withValues(alpha: .25),
+                        ],
+                      ),
+                border: so.side == null
+                    ? null
+                    : Border.fromBorderSide(so.side!),
+                boxShadow: so.lift(null),
+              )
+            : null,
+        child: row,
+      ),
     );
   }
 }
@@ -178,7 +211,7 @@ class LedgerNoteRow extends StatelessWidget {
 /// second ink at 14; 12 above and below.
 ///
 /// ```dart
-/// LedgerEffect(icon: Icon(LucideIcons.ban), title: 'Declined', text: 'New purchases and cash withdrawals.', blocking: true)
+/// LedgerEffect(icon: Icon(LucideIcons.ban), title: Text('Declined'), text: Text('New purchases and cash withdrawals.'), blocking: true)
 /// ```
 class LedgerEffect extends StatelessWidget {
   /// One thing an act does: [title] and its [text].
@@ -187,6 +220,7 @@ class LedgerEffect extends StatelessWidget {
     required this.title,
     required this.text,
     this.blocking = false,
+    this.style,
     super.key,
   });
 
@@ -194,31 +228,49 @@ class LedgerEffect extends StatelessWidget {
   final Widget icon;
 
   /// What it does, in the semibold.
-  final String title;
+  final Widget title;
 
   /// More of it, in the second ink.
-  final String text;
+  final Widget text;
 
   /// Ringed in the ink: something it stops.
   final bool blocking;
+
+  /// Its look, over `components.notice`.
+  ///
+  /// Reads only `foreground`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle` and `iconSize`.
+  final LedgerStyle? style;
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(DiagnosticsProperty<Widget>('icon', icon))
-      ..add(StringProperty('title', title))
-      ..add(StringProperty('text', text))
+      ..add(ledgerSlotProperty('icon', icon))
+      ..add(ledgerSlotProperty('title', title))
+      ..add(ledgerSlotProperty('text', text))
       ..add(FlagProperty('blocking', value: blocking, ifTrue: 'blocking'));
+    properties.add(
+      DiagnosticsProperty<LedgerStyle>('style', style, defaultValue: null),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     final t = context.ledgerTheme;
-    final words = t.body.sized(14).line(20).colored(t.textSecondary);
+    final so = LedgerStyleOf(
+      [style, t.components.notice],
+      {if (blocking) WidgetState.error},
+    );
+    final words = so.wordsOver(
+      t.body.sized(14).line(20).colored(t.textSecondary),
+    );
     return MergeSemantics(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: LedgerSpacing.s12),
+      child: Container(
+        constraints: so.sized(const BoxConstraints()),
+        padding:
+            so.padding(Directionality.of(context)) ??
+            const EdgeInsets.symmetric(vertical: LedgerSpacing.s12),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           spacing: LedgerSpacing.s14,
@@ -227,13 +279,21 @@ class LedgerEffect extends StatelessWidget {
               icon,
               tone: blocking ? LedgerGlyphTone.inked : LedgerGlyphTone.plain,
               size: LedgerGlyphSize.dense,
+              style: so.iconSize == null
+                  ? null
+                  : LedgerStyle(iconSize: WidgetStatePropertyAll(so.iconSize)),
             ),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(title, style: words.semibold.colored(t.textPrimary)),
-                  Text(text, style: words),
+                  ledgerText(
+                    title,
+                    style: words.semibold.colored(
+                      so.foreground ?? t.textPrimary,
+                    ),
+                  ),
+                  ledgerText(text, style: words),
                 ],
               ),
             ),
@@ -251,11 +311,16 @@ class LedgerEffect extends StatelessWidget {
 /// effects, under the 6).
 ///
 /// ```dart
-/// LedgerEffects(children: [LedgerEffect(icon: Icon(LucideIcons.ban), title: 'Declined', text: 'New purchases and cash withdrawals.', blocking: true), LedgerEffect(icon: Icon(LucideIcons.check), title: 'Still goes through', text: 'Autopay on Nov 12, refunds and payments.')])
+/// LedgerEffects(children: [LedgerEffect(icon: Icon(LucideIcons.ban), title: Text('Declined'), text: Text('New purchases and cash withdrawals.'), blocking: true), LedgerEffect(icon: Icon(LucideIcons.check), title: Text('Still goes through'), text: Text('Autopay on Nov 12, refunds and payments.'))])
 /// ```
 class LedgerEffects extends StatelessWidget {
   /// The effects of an act, [children], one under another.
-  const LedgerEffects({required this.children, this.ruled = false, super.key});
+  const LedgerEffects({
+    required this.children,
+    this.ruled = false,
+    this.style,
+    super.key,
+  });
 
   /// The effects, in order.
   final List<LedgerEffect> children;
@@ -263,26 +328,37 @@ class LedgerEffects extends StatelessWidget {
   /// Whether a hairline stands above the first effect, under the 6.
   final bool ruled;
 
+  /// Its look, over `components.notice`.
+  ///
+  /// `shape`, `borderRadius` and `corners` don't apply: the effects are lines
+  /// between hairlines, with no face to round.
+  ///
+  /// Reads only `edge`, `side` and `padding`.
+  final LedgerStyle? style;
+
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
       ..add(IterableProperty<LedgerEffect>('children', children))
       ..add(FlagProperty('ruled', value: ruled, ifTrue: 'ruled'));
+    properties.add(
+      DiagnosticsProperty<LedgerStyle>('style', style, defaultValue: null),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     final t = context.ledgerTheme;
+    final so = LedgerStyleOf([style, t.components.notice], const {});
+    final rule = so.side ?? BorderSide(color: so.edge ?? t.hairline);
     return Padding(
       // `.effects`: margin-top 6px.
-      padding: const EdgeInsets.only(top: LedgerSpacing.s6),
+      padding:
+          so.padding(Directionality.of(context)) ??
+          const EdgeInsets.only(top: LedgerSpacing.s6),
       child: Container(
-        decoration: ruled
-            ? BoxDecoration(
-                border: Border(top: BorderSide(color: t.hairline)),
-              )
-            : null,
+        decoration: ruled ? BoxDecoration(border: Border(top: rule)) : null,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -294,7 +370,7 @@ class LedgerEffects extends StatelessWidget {
                 decoration: BoxDecoration(
                   border: i == children.length - 1
                       ? null
-                      : Border(bottom: BorderSide(color: t.hairline)),
+                      : Border(bottom: rule),
                 ),
                 child: children[i],
               ),

@@ -15,9 +15,11 @@ import '../icon-button/icon_button.dart';
 import '../pressable/pressable.dart';
 import '../../localizations.dart';
 import '../../parts/end_glyph.dart';
+import '../../style.dart';
+import '../../parts/styled.dart';
 
 /// How a [LedgerComposer] sits.
-enum LedgerComposerStyle {
+enum LedgerComposerKind {
   /// A message box in one round of the raised paper, 46 tall, growing to five
   /// lines: attach at its start, the words, then send, voice or stop.
   messages,
@@ -33,7 +35,7 @@ enum LedgerComposerStyle {
 /// there are none, and the ink stop while [sending] runs ([onStopPressed] ends
 /// it). Enter sends from a hardware keyboard on a single line field; the field
 /// grows with its words. Stand it as a `LedgerScreen(footer:)` or in a sheet's
-/// foot, where the band owns the room round it. [LedgerComposerStyle.assistant]
+/// foot, where the band owns the room round it. [LedgerComposerKind.assistant]
 /// is the larger slip for an ask to an assistant, with a [toolbar] under the
 /// words. Says its [semanticLabel] (the hint by default), and each act its own
 /// name.
@@ -46,7 +48,7 @@ class LedgerComposer extends StatefulWidget {
   const LedgerComposer({
     this.controller,
     this.hintText,
-    this.style = LedgerComposerStyle.messages,
+    this.kind = LedgerComposerKind.messages,
     this.onSubmitted,
     this.onStopPressed,
     this.onAttachPressed,
@@ -57,6 +59,7 @@ class LedgerComposer extends StatefulWidget {
     this.semanticLabel,
     this.focusNode,
     this.autofocus = false,
+    this.style,
     super.key,
   });
 
@@ -68,7 +71,7 @@ class LedgerComposer extends StatefulWidget {
   final String? hintText;
 
   /// How the composer sits.
-  final LedgerComposerStyle style;
+  final LedgerComposerKind kind;
 
   /// Sends the words; null leaves the send inert.
   final VoidCallback? onSubmitted;
@@ -101,6 +104,16 @@ class LedgerComposer extends StatefulWidget {
   /// {@macro ledger.autofocus}
   final bool autofocus;
 
+  /// Its look, over `components.textField`: the box's paper, rule, corners,
+  /// height and room, its words, and its rings' glyphs. Its rings keep
+  /// concentric with corners it gives, each the corner less its inset.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `iconSize`, `depth`, `shadows` and
+  /// `tapTargetSize`.
+  final LedgerStyle? style;
+
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
@@ -113,7 +126,7 @@ class LedgerComposer extends StatefulWidget {
         ),
       )
       ..add(StringProperty('hintText', hintText, defaultValue: null))
-      ..add(EnumProperty<LedgerComposerStyle>('style', style))
+      ..add(EnumProperty<LedgerComposerKind>('kind', kind))
       ..add(ObjectFlagProperty<VoidCallback>.has('onSubmitted', onSubmitted))
       ..add(
         ObjectFlagProperty<VoidCallback>.has('onStopPressed', onStopPressed),
@@ -138,6 +151,9 @@ class LedgerComposer extends StatefulWidget {
         ),
       )
       ..add(FlagProperty('autofocus', value: autofocus, ifTrue: 'autofocus'));
+    properties.add(
+      DiagnosticsProperty<LedgerStyle>('style', style, defaultValue: null),
+    );
   }
 
   @override
@@ -172,7 +188,28 @@ class _LedgerComposerState extends State<LedgerComposer> {
   @override
   Widget build(BuildContext context) {
     final t = context.ledgerTheme;
-    final assistant = widget.style == LedgerComposerStyle.assistant;
+    final so = LedgerStyleOf([widget.style, t.components.textField], const {});
+    final direction = Directionality.of(context);
+    final assistant = widget.kind == LedgerComposerKind.assistant;
+    // The message box's own round: one line's, kept as the box grows.
+    final round = ledgerOwnRadius(
+      t,
+      so,
+      RawCorner.full,
+      BorderRadius.circular(
+        math.min(
+          ledgerStep(t, RawCorner.full).topLeft.x,
+          LedgerChromeMetrics.searchHeight / 2,
+        ),
+      ),
+    );
+    final slip = ledgerRadius(t, so, RawCorner.medium);
+    // Corners the style gives reach the rings inside, each the corner less
+    // its inset (rule 8); else the rings stay round.
+    BorderRadius? within(BorderRadiusGeometry outer, double inset) =>
+        ledgerGivesCorners(so)
+        ? ledgerNested(outer, inset, direction).resolve(direction)
+        : null;
     return Semantics(
       container: true,
       label:
@@ -193,16 +230,53 @@ class _LedgerComposerState extends State<LedgerComposer> {
             ),
           );
           final words = value.text.trim().isNotEmpty;
+          // A height the style pins (an app's 40 control) holds one line:
+          // the line's room and the acts fitted in it, centred. The box
+          // grows with the words otherwise.
+          final box = so.sized(
+            const BoxConstraints(minHeight: LedgerChromeMetrics.searchHeight),
+          );
+          final pad =
+              so.padding(direction) ??
+              EdgeInsets.only(
+                left: widget.onAttachPressed == null ? _pad : _padAttach - room,
+                right: _padEnd - room,
+                top: _padEnd - room,
+                bottom: _padEnd - room,
+              );
+          final inner = assistant || !box.maxHeight.isFinite
+              ? null
+              : math.max(0.0, box.maxHeight - pad.vertical);
+          final type = so.words(t.body, so.foreground ?? t.textPrimary);
+          final line =
+              MediaQuery.textScalerOf(context).scale(type.fontSize ?? 16) *
+              (type.height ?? 1.2);
+          final lift = inner == null
+              ? _lift + room
+              : clampDouble((inner - line) / 2, 0, _lift + room);
+          final act = inner == null
+              ? null
+              : math.min(
+                  inner,
+                  t.density.height(
+                    LedgerChromeMetrics.ringButton,
+                    least: LedgerChromeMetrics.densityFloor,
+                  ),
+                );
           final field = LedgerTextInput(
             controller: _controller,
             hintText:
                 (widget.hintText ??
                 LedgerLocalizations.of(context).composerHint),
-            style: t.body.colored(t.textPrimary),
-            hintStyle: t.body.colored(t.textTertiary),
+            style: type,
+            hintStyle: so.words(t.body, t.textTertiary),
             focusNode: widget.focusNode,
             autofocus: widget.autofocus,
-            maxLines: assistant ? _assistantLines : _messageLines,
+            maxLines: assistant
+                ? _assistantLines
+                : inner == null
+                ? _messageLines
+                : 1,
             textInputAction: assistant
                 ? TextInputAction.newline
                 : TextInputAction.send,
@@ -217,6 +291,7 @@ class _LedgerComposerState extends State<LedgerComposer> {
                     if (words) widget.onSubmitted?.call();
                   },
           );
+          final ring = within(round, _padEnd);
           final end = _End(
             sending: widget.sending,
             words: words,
@@ -225,26 +300,37 @@ class _LedgerComposerState extends State<LedgerComposer> {
             onSend: widget.onSubmitted,
             onStop: widget.onStopPressed,
             onVoice: widget.onVoicePressed,
+            side: act,
+            corners: ring,
+            glyph: so.iconSize,
+            target: so.tapTargetSize,
           );
           if (assistant) {
+            final toolRing = within(slip, _slipFoot);
             return DecoratedBox(
-              decoration: BoxDecoration(
-                color: t.surface,
-                borderRadius: ledgerStep(t, RawCorner.medium),
-                border: Border.all(color: t.border),
+              decoration: so.paper(
+                BoxDecoration(
+                  color: t.surface,
+                  borderRadius: ledgerStep(t, RawCorner.medium),
+                  border: Border.all(color: t.border),
+                ),
               ),
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  _slipPad,
-                  _slipPad,
-                  _slipFoot,
-                  _slipFoot,
-                ),
+                padding:
+                    so.padding(direction) ??
+                    const EdgeInsets.fromLTRB(
+                      _slipPad,
+                      _slipPad,
+                      _slipFoot,
+                      _slipFoot,
+                    ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     ConstrainedBox(
-                      constraints: const BoxConstraints(minHeight: _slipMin),
+                      constraints: so.sized(
+                        const BoxConstraints(minHeight: _slipMin),
+                      ),
                       child: field,
                     ),
                     const SizedBox(height: _slipGap),
@@ -254,7 +340,12 @@ class _LedgerComposerState extends State<LedgerComposer> {
                       spacing: _toolGap,
                       children: [
                         if (widget.onAttachPressed != null)
-                          _attach(side: LedgerChip.heightOf(t)),
+                          _attach(
+                            side: LedgerChip.heightOf(t),
+                            corners: toolRing,
+                            glyph: so.iconSize,
+                            target: so.tapTargetSize,
+                          ),
                         Expanded(
                           child: Wrap(
                             spacing: _toolGap,
@@ -272,6 +363,9 @@ class _LedgerComposerState extends State<LedgerComposer> {
                           onStop: widget.onStopPressed,
                           onVoice: widget.onVoicePressed,
                           side: LedgerChip.heightOf(t),
+                          corners: toolRing,
+                          glyph: so.iconSize,
+                          target: so.tapTargetSize,
                         ),
                       ],
                     ),
@@ -281,39 +375,35 @@ class _LedgerComposerState extends State<LedgerComposer> {
             );
           }
           return DecoratedBox(
-            decoration: BoxDecoration(
-              color: t.surface,
-              // The round of one line, kept as the box grows: its discs stay
-              // concentric with the corners.
-              borderRadius: BorderRadius.circular(
-                math.min(
-                  ledgerStep(t, RawCorner.full).topLeft.x,
-                  LedgerChromeMetrics.searchHeight / 2,
-                ),
+            decoration: so.paper(
+              BoxDecoration(
+                color: t.surface,
+                // The round of one line, kept as the box grows: its discs
+                // stay concentric with the corners.
+                borderRadius: round,
+                border: Border.all(color: t.border),
               ),
-              border: Border.all(color: t.border),
             ),
             child: ConstrainedBox(
-              constraints: const BoxConstraints(
-                minHeight: LedgerChromeMetrics.searchHeight,
-              ),
+              constraints: box,
               child: Padding(
-                padding: EdgeInsets.only(
-                  left: widget.onAttachPressed == null
-                      ? _pad
-                      : _padAttach - room,
-                  right: _padEnd - room,
-                  top: _padEnd - room,
-                  bottom: _padEnd - room,
-                ),
+                padding: pad,
                 child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.end,
+                  crossAxisAlignment: inner == null
+                      ? CrossAxisAlignment.end
+                      : CrossAxisAlignment.center,
                   spacing: _gap - room,
                   children: [
-                    if (widget.onAttachPressed != null) _attach(),
+                    if (widget.onAttachPressed != null)
+                      _attach(
+                        side: act,
+                        corners: ring,
+                        glyph: so.iconSize,
+                        target: so.tapTargetSize,
+                      ),
                     Expanded(
                       child: Padding(
-                        padding: EdgeInsets.symmetric(vertical: _lift + room),
+                        padding: EdgeInsets.symmetric(vertical: lift),
                         child: field,
                       ),
                     ),
@@ -330,18 +420,27 @@ class _LedgerComposerState extends State<LedgerComposer> {
 
   /// The attach ring: the small icon button, or at [side] (the assistant's
   /// toolbar, beside its chips) the composer's own ring.
-  Widget _attach({double? side}) => side == null
+  Widget _attach({
+    double? side,
+    BorderRadius? corners,
+    double? glyph,
+    Size? target,
+  }) => side == null
       ? LedgerIconButton.outlined(
           const Icon(LucideIcons.paperclip),
           semanticLabel: LedgerLocalizations.of(context).attach,
           size: LedgerIconButtonSize.small,
           onPressed: widget.onAttachPressed,
+          style: _ringStyle(corners, glyph),
         )
       : _Disc(
           icon: const Icon(LucideIcons.paperclip),
           label: LedgerLocalizations.of(context).attach,
           ringed: true,
           side: side,
+          corners: corners,
+          glyph: glyph,
+          target: target,
           onTap: widget.onAttachPressed,
         );
 
@@ -374,6 +473,9 @@ class _End extends StatelessWidget {
     required this.onStop,
     required this.onVoice,
     this.side,
+    this.corners,
+    this.glyph,
+    this.target,
   });
 
   final bool sending;
@@ -386,6 +488,15 @@ class _End extends StatelessWidget {
   /// The side its ring stands at; null, the small icon button's.
   final double? side;
 
+  /// Its ring's corners, concentric with the composer's; null keeps it round.
+  final BorderRadius? corners;
+
+  /// Its glyph's size; null keeps the ring's own.
+  final double? glyph;
+
+  /// Its touch target; null, the floor's.
+  final Size? target;
+
   @override
   Widget build(BuildContext context) {
     final t = context.ledgerTheme;
@@ -396,6 +507,9 @@ class _End extends StatelessWidget {
         fill: t.textPrimary,
         ink: t.surface,
         side: side,
+        corners: corners,
+        glyph: glyph,
+        target: target,
         onTap: onStop,
       );
     }
@@ -406,12 +520,16 @@ class _End extends StatelessWidget {
               semanticLabel: LedgerLocalizations.of(context).voiceMessage,
               size: LedgerIconButtonSize.small,
               onPressed: onVoice,
+              style: _ringStyle(corners, glyph),
             )
           : _Disc(
               icon: const Icon(LucideIcons.mic),
               label: LedgerLocalizations.of(context).voiceMessage,
               ringed: true,
               side: side,
+              corners: corners,
+              glyph: glyph,
+              target: target,
               onTap: onVoice,
             );
     }
@@ -425,6 +543,9 @@ class _End extends StatelessWidget {
       ink: live ? t.onAccent : t.textTertiary,
       ringed: !live,
       side: side,
+      corners: corners,
+      glyph: glyph,
+      target: target,
       onTap: words ? onSend : null,
     );
   }
@@ -442,6 +563,9 @@ class _Disc extends StatelessWidget {
     this.ink,
     this.ringed = false,
     this.side,
+    this.corners,
+    this.glyph,
+    this.target,
   });
 
   final Widget icon;
@@ -450,6 +574,9 @@ class _Disc extends StatelessWidget {
   final Color? ink;
   final bool ringed;
   final double? side;
+  final BorderRadius? corners;
+  final double? glyph;
+  final Size? target;
   final VoidCallback? onTap;
 
   @override
@@ -459,26 +586,28 @@ class _Disc extends StatelessWidget {
         side ??
         t.density.height(
           LedgerChromeMetrics.ringButton,
-          floor: LedgerChromeMetrics.densityFloor,
+          least: LedgerChromeMetrics.densityFloor,
         );
     return RawTapTargetPadding(
+      minSize: target,
       child: LedgerPressable(
         onTap: onTap,
         semanticLabel: label,
-        borderRadius: BorderRadius.circular(across / 2),
+        borderRadius: corners ?? BorderRadius.circular(across / 2),
         child: Container(
           width: across,
           height: across,
           alignment: Alignment.center,
           decoration: BoxDecoration(
             color: fill,
-            shape: BoxShape.circle,
+            shape: corners == null ? BoxShape.circle : BoxShape.rectangle,
+            borderRadius: corners,
             border: ringed ? Border.all(color: t.border) : null,
           ),
           child: ledgerIcon(
             context,
             icon,
-            size: LedgerChromeMetrics.ringGlyph,
+            size: glyph ?? LedgerChromeMetrics.ringGlyph,
             // A ringed way that cannot act is in pencil.
             color: onTap == null && ringed
                 ? t.textTertiary
@@ -489,3 +618,13 @@ class _Disc extends StatelessWidget {
     );
   }
 }
+
+// The small icon button's style inside the composer: [corners] concentric with
+// the composer's, [glyph] its glyph's size; null where neither is given.
+LedgerStyle? _ringStyle(BorderRadius? corners, double? glyph) =>
+    corners == null && glyph == null
+    ? null
+    : LedgerStyle(
+        borderRadius: corners == null ? null : WidgetStatePropertyAll(corners),
+        iconSize: glyph == null ? null : WidgetStatePropertyAll(glyph),
+      );

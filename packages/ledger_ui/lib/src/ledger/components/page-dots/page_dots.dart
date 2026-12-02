@@ -10,6 +10,9 @@ import '../../parts/position_words.dart';
 import '../../theme.dart';
 import '../pressable/pressable.dart';
 import '../../localizations.dart';
+import '../../style.dart';
+import '../../parts/styled.dart';
+import '../../parts/corners.dart';
 
 /// Which of a few pages shows (a welcome's cards, a carousel's slips): a
 /// short rule for each page in the light rule, the page shown a longer one
@@ -27,6 +30,7 @@ class LedgerPageDots extends StatelessWidget {
     required this.pageCount,
     required this.page,
     this.onChanged,
+    this.style,
     super.key,
   }) : assert(pageCount > 0),
        assert(page >= 0 && page < pageCount);
@@ -40,6 +44,13 @@ class LedgerPageDots extends StatelessWidget {
   /// Turns to a page; null: the marks only show the place.
   final ValueChanged<int>? onChanged;
 
+  /// Its look, over `components.pagination`.
+  ///
+  /// Reads only `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `depth`,
+  /// `shadows` and `tapTargetSize`.
+  final LedgerStyle? style;
+
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
@@ -47,26 +58,45 @@ class LedgerPageDots extends StatelessWidget {
       ..add(IntProperty('pageCount', pageCount))
       ..add(IntProperty('page', page))
       ..add(ObjectFlagProperty<ValueChanged<int>>.has('onChanged', onChanged));
+    properties.add(
+      DiagnosticsProperty<LedgerStyle>('style', style, defaultValue: null),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     final t = context.ledgerTheme;
     final change = onChanged;
+    final so = LedgerStyleOf([style, t.components.pagination], const {});
+    final picked = LedgerStyleOf(
+      [style, t.components.pagination],
+      const {WidgetState.selected},
+    );
     Widget mark(int i, bool hot) => LedgerEase(
       value: i == page ? 1 : 0,
-      builder: (context, at, _) => Container(
-        width: _short + (_long - _short) * at.clamp(0.0, 1.0),
-        height: _thick,
-        decoration: BoxDecoration(
-          color: Color.lerp(
-            hot ? t.textSecondary : t.border,
-            t.textPrimary,
-            at.clamp(0.0, 1.0),
+      builder: (context, at, _) {
+        final box = so.sized(
+          BoxConstraints.tightFor(
+            width: _short + (_long - _short) * at.clamp(0.0, 1.0),
+            height: _thick,
           ),
-          borderRadius: BorderRadius.circular(_thick / 2),
-        ),
-      ),
+        );
+        return Container(
+          constraints: box,
+          decoration: BoxDecoration(
+            color: Color.lerp(
+              so.edge ?? (hot ? t.textSecondary : t.border),
+              picked.foreground ?? t.textPrimary,
+              at.clamp(0.0, 1.0),
+            ),
+            borderRadius: ledgerGivesCorners(so)
+                ? ledgerRadius(t, so, RawCorner.full)
+                : BorderRadius.circular(box.minHeight / 2),
+            border: so.side == null ? null : Border.fromBorderSide(so.side!),
+            boxShadow: so.lift(null),
+          ),
+        );
+      },
     );
     if (change == null) {
       return Semantics(
@@ -87,6 +117,7 @@ class LedgerPageDots extends StatelessWidget {
         children: [
           for (var i = 0; i < pageCount; i++)
             RawTapTargetPadding(
+              minSize: so.tapTargetSize,
               child: LedgerPressable(
                 onTap: i == page ? _stay : () => change(i),
                 semanticLabel: ledgerPosition(
@@ -99,10 +130,12 @@ class LedgerPageDots extends StatelessWidget {
                 borderRadius: BorderRadius.circular(_thick),
                 child: Builder(
                   builder: (context) => Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: _gap / 2,
-                      vertical: LedgerSpacing.s8,
-                    ),
+                    padding:
+                        so.padding(Directionality.of(context)) ??
+                        const EdgeInsets.symmetric(
+                          horizontal: _gap / 2,
+                          vertical: LedgerSpacing.s8,
+                        ),
                     child: mark(i, LedgerPressStates.isHot(context)),
                   ),
                 ),

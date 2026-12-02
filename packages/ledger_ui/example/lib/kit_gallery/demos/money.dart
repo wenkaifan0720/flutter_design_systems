@@ -194,6 +194,6 @@ Widget kitSpecimenStatement() => Column(
   crossAxisAlignment: CrossAxisAlignment.stretch,
   children: [
     kitSpecimenLeaderLines(),
-    const LedgerStatementTotal(title: 'Net worth', amount: 78182.56),
+    const LedgerStatementTotal(title: Text('Net worth'), amount: 78182.56),
   ],
 );

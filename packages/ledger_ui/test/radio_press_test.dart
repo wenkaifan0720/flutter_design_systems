@@ -71,7 +71,7 @@ void main() {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           for (final o in often)
-                            LedgerRadio<String>(value: o, label: o),
+                            LedgerRadio<String>(value: o, label: Text(o)),
                         ],
                       ),
                     ),

@@ -16,6 +16,7 @@ import '../style.dart';
 import '../theme.dart';
 import 'host.dart';
 import 'pressable/pressable.dart';
+import '../parts/content.dart';
 
 /// A short confirmation over the page, as Ledger raises one (Moved to
 /// Groceries, Card number copied): the toast rising 12 clear of the tab bar
@@ -173,9 +174,12 @@ class _LedgerToasterState extends State<LedgerToaster> {
             )
           : null,
       child: LedgerToastCard(
-        d.toast.message,
+        Text(d.toast.message),
         icon: icon is Widget ? icon : const Icon(LucideIcons.check),
-        actionLabel: d.toast.actionLabel,
+        actionLabel: switch (d.toast.actionLabel) {
+          final words? => Text(words),
+          null => null,
+        },
         onActionPressed: d.runAction,
       ),
     );
@@ -235,7 +239,7 @@ class _LedgerToasterState extends State<LedgerToaster> {
 /// this in its body.
 ///
 /// ```dart
-/// LedgerToastCard('Moved to Groceries', actionLabel: 'Undo', onActionPressed: undo)
+/// LedgerToastCard(Text('Moved to Groceries'), actionLabel: Text('Undo'), onActionPressed: undo)
 /// ```
 class LedgerToastCard extends StatelessWidget {
   /// A toast's face worded [message].
@@ -249,29 +253,32 @@ class LedgerToastCard extends StatelessWidget {
   });
 
   /// The confirmation.
-  final String message;
+  final Widget message;
 
   /// The mark's glyph.
   final Widget icon;
 
   /// The one inline action's word ("Undo"); none when null.
-  final String? actionLabel;
+  final Widget? actionLabel;
 
   /// What the action does.
   final VoidCallback? onActionPressed;
 
-  /// The toast's look, over `components.toast`. It reads `fill`, `foreground`
-  /// (its words' and mark's ink), `edge`, `side`, `corners` (or `shape`),
-  /// `padding`, `textStyle` and `iconSize`; its act keeps the toast's own.
+  /// The toast's look, over `components.toast`. Its act keeps the toast's own.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `iconSize`, `depth`, `shadows` and
+  /// `tapTargetSize`.
   final LedgerStyle? style;
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('message', message))
-      ..add(DiagnosticsProperty<Widget>('icon', icon))
-      ..add(StringProperty('actionLabel', actionLabel, defaultValue: null))
+      ..add(ledgerSlotProperty('message', message))
+      ..add(ledgerSlotProperty('icon', icon))
+      ..add(ledgerSlotProperty('actionLabel', actionLabel, defaultValue: null))
       ..add(
         ObjectFlagProperty<VoidCallback>.has(
           'onActionPressed',
@@ -296,8 +303,8 @@ class LedgerToastCard extends StatelessWidget {
     return Material(
       type: MaterialType.transparency,
       child: Container(
-        constraints: const BoxConstraints(
-          minHeight: LedgerChromeMetrics.toastMinHeight,
+        constraints: so.sized(
+          const BoxConstraints(minHeight: LedgerChromeMetrics.toastMinHeight),
         ),
         padding:
             so.padding(Directionality.of(context)) ??
@@ -331,16 +338,19 @@ class LedgerToastCard extends StatelessWidget {
                 color: ink,
               ),
             ),
-            Expanded(child: Text(message, style: so.words(t.toastText, ink))),
+            Expanded(
+              child: ledgerText(message, style: so.words(t.toastText, ink)),
+            ),
             if (actionLabel != null)
               // Its own button, beside the words rather than merged into
               // the toast's node.
               Semantics(
                 container: true,
                 child: RawTapTargetPadding(
+                  minSize: so.tapTargetSize,
                   child: LedgerPressable(
                     onTap: onActionPressed,
-                    semanticLabel: actionLabel,
+                    semanticLabel: ledgerWordsOf(actionLabel),
                     borderRadius: BorderRadius.circular(act / 2),
                     child: Container(
                       height: larger ? null : act,
@@ -355,8 +365,9 @@ class LedgerToastCard extends StatelessWidget {
                       child: Center(
                         widthFactor: 1,
                         heightFactor: larger ? 1 : null,
-                        child: Text(
-                          actionLabel!.toUpperCase(),
+                        child: ledgerText(
+                          actionLabel!,
+                          upper: true,
                           maxLines: 1,
                           softWrap: false,
                           // The word's line is the act's 36; grown, it sets

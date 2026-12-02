@@ -37,7 +37,7 @@ Future<void> _loadFonts() async {
 
 /// The look as an app's page gets it, at [density], with [scale] text and a
 /// host's [decorations] above it.
-DesignAlignmentTheme _under({
+DesignThemeWrap _under({
   LedgerDensity density = LedgerDensity.standard,
   double scale = 1,
   InputDecorationTheme? decorations,

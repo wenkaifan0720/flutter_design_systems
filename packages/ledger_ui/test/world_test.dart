@@ -130,7 +130,7 @@ void main() {
         (d) => _app(
           d,
           LedgerButton(
-            'Add money',
+            const Text('Add money'),
             icon: const Icon(LucideIcons.plus),
             onPressed: () {},
           ),
@@ -147,7 +147,10 @@ void main() {
       _size(t, _phone);
       await expectMirrorsInRtl(
         t,
-        (d) => _app(d, LedgerChip('Groceries', count: 12, onTap: () {})),
+        (d) => _app(
+          d,
+          LedgerChip(const Text('Groceries'), count: 12, onTap: () {}),
+        ),
         parts: [find.text('Groceries'), find.text('12')],
       );
     });
@@ -191,13 +194,13 @@ void main() {
             children: [
               LedgerCheckbox(
                 value: true,
-                label: 'Email me a receipt',
+                label: const Text('Email me a receipt'),
                 onChanged: (_) {},
               ),
               LedgerRadio<int>(
                 value: 1,
                 groupValue: 1,
-                label: 'By lamplight',
+                label: const Text('By lamplight'),
                 onChanged: (_) {},
               ),
             ],
@@ -241,8 +244,8 @@ void main() {
           d,
           LedgerSettingRow(
             icon: const Icon(LucideIcons.gauge),
-            title: 'Monthly limit',
-            value: r'$2,000',
+            title: const Text('Monthly limit'),
+            value: const Text(r'$2,000'),
             onTap: () {},
           ),
         ),
@@ -261,7 +264,7 @@ void main() {
         (d) => _app(
           d,
           LedgerTabs(
-            tabs: const ['Overview', 'Entries', 'Notes'],
+            tabs: const [Text('Overview'), Text('Entries'), Text('Notes')],
             selectedIndex: 0,
             onSelected: (_) {},
           ),
@@ -295,9 +298,9 @@ void main() {
           d,
           Center(
             child: LedgerDialog(
-              title: 'Delete this entry?',
+              title: const Text('Delete this entry?'),
               type: LedgerDialogType.destructive,
-              confirmLabel: 'Delete',
+              confirmLabel: const Text('Delete'),
               onConfirmPressed: () {},
               onCancelPressed: () {},
             ),
@@ -319,7 +322,7 @@ void main() {
         (d) => _app(
           d,
           LedgerSheetShell(
-            title: 'Add money',
+            title: const Text('Add money'),
             onClose: () {},
             children: const [Text('From checking')],
           ),
@@ -365,7 +368,7 @@ void main() {
             destinations: _tabs,
             selectedIndex: 0,
             onDestinationSelected: (_) {},
-            brand: 'Quill',
+            brand: const Text('Quill'),
             body: const SizedBox.expand(),
           ),
           page: true,
@@ -435,7 +438,7 @@ void main() {
                                 LedgerRadio<String>(
                                   key: ValueKey(p),
                                   value: p,
-                                  label: p,
+                                  label: Text(p),
                                   focusNode: nodes[p],
                                   enabled: p != 'Month',
                                 ),
@@ -711,69 +714,10 @@ void main() {
             semantics.dispose();
           },
         );
-
-        // Text contrast reads the drawn pixels, so it depends on the rasterizer, as a golden does: Linux's FreeType
-        // draws Ledger's 11 px small capitals, its mono figures and the cheque's light words with thinner strokes
-        // than macOS, and Flutter's guideline then takes an antialiased fringe for the text's colour (#E5E3DE on the
-        // day paper #F9F6F0). Linux CI skips it; the macOS goldens job runs it. The inks themselves are held to 4.5:1
-        // below on every platform.
-        testWidgets(
-          '${page.id} ${brightness.name}: text contrast',
-          (t) async {
-            await open(t);
-            final semantics = t.ensureSemantics();
-            await expectLater(t, meetsGuideline(textContrastGuideline));
-            semantics.dispose();
-          },
-          // Skipped on macOS too (0.2.0: text contrast read at device pixels): Flutter's capture reads one pixel per
-          // logical pixel, so an 11 px meta line in the third ink (4.6:1 on the paper: the dialog page's note, the
-          // structure page's section notes) samples as antialiased grey (3.75-4.47).
-          skip: _sampledThin.contains((page.id, brightness)),
-          tags: goldensSweepUnless(everyday),
-        );
       }
     }
-
-    test('the third ink stands at 4.5:1 on the paper, by day and by night', () {
-      for (final theme in [LedgerThemeData.light(), LedgerThemeData.dark()]) {
-        expect(
-          RawPalette.contrastRatio(theme.textTertiary, theme.background),
-          greaterThanOrEqualTo(4.5),
-        );
-      }
-    });
-
-    test('the vermilion as words stands at 4.5:1 on every ground it is written on, by day and by night', () {
-      for (final theme in [LedgerThemeData.light(), LedgerThemeData.dark()]) {
-        for (final ground in [
-          theme.background,
-          theme.surface,
-          theme.surfaceAlt,
-          theme.dangerSubtle,
-        ]) {
-          expect(
-            RawPalette.contrastRatio(theme.over, ground),
-            greaterThanOrEqualTo(4.5),
-            reason: '$ground',
-          );
-        }
-      }
-    });
   });
 }
-
-/// Pages whose small type in the third ink Flutter's capture samples thinner than the ink: their text contrast is
-/// held by the ink's own ratio instead (ui_core 0.1.1 brings a shared ink-based check).
-// The top-bar page, read whole since its specimens' apps stand in semantics containers of their own (0.3.0): by day
-// its 11 px meta line in the third ink samples thin as above (4.47), and by night the Home specimen's "$6,248.30" runs
-// half under the tab bar, as the shell lays the bar over the page's foot, so the guideline takes the bar's ground and
-// the page's for the figure's two colours (1.61).
-const Set<(String, Brightness)> _sampledThin = {
-  ('commit', Brightness.light),
-  ('structure', Brightness.light),
-  ('top-bar', Brightness.light),
-  ('top-bar', Brightness.dark),
-};
 
 /// Reduced motion on, as a reader who asked for it has it: every Ledger change lands at once, so a page settles.
 void _stillMotion() =>

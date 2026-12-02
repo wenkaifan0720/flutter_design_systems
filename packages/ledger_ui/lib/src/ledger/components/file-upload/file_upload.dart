@@ -15,6 +15,11 @@ import '../../localizations.dart';
 import '../../theme.dart';
 import '../icon-button/icon_button.dart';
 import '../pressable/pressable.dart';
+import '../../parts/content.dart';
+
+import '../../parts/end_glyph.dart';
+import '../../style.dart';
+import '../../parts/styled.dart';
 
 /// One attached file: its [name], its [bytes], how far it has gone up
 /// ([progress], 0 to 1; null once it is in) and what went wrong ([errorText]).
@@ -51,7 +56,7 @@ class LedgerFile {
 /// capitals over the slip. [onPick] null holds the slip in the third ink.
 ///
 /// ```dart
-/// LedgerFileUpload(labelText: 'Receipts', note: 'Up to 10 MB each', files: const [LedgerFile('Blue Fern.jpg', bytes: 182000)], onPick: () {}, onRemove: (f) {})
+/// LedgerFileUpload(labelText: 'Receipts', note: Text('Up to 10 MB each'), files: const [LedgerFile('Blue Fern.jpg', bytes: 182000)], onPick: () {}, onRemove: (f) {})
 /// ```
 class LedgerFileUpload extends StatelessWidget {
   /// A slip to attach files, and [files] under it.
@@ -62,6 +67,7 @@ class LedgerFileUpload extends StatelessWidget {
     this.labelText,
     this.hintText,
     this.note,
+    this.style,
     super.key,
   });
 
@@ -83,7 +89,14 @@ class LedgerFileUpload extends StatelessWidget {
 
   /// The note under the slip's words, in the mono: the app's own limits
   /// ("Up to 10 MB each"); null shows none.
-  final String? note;
+  final Widget? note;
+
+  /// Its look, over `components.fileUpload`.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize`, `depth` and `shadows`.
+  final LedgerStyle? style;
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
@@ -96,13 +109,19 @@ class LedgerFileUpload extends StatelessWidget {
       )
       ..add(StringProperty('labelText', labelText, defaultValue: null))
       ..add(StringProperty('hintText', hintText, defaultValue: null))
-      ..add(StringProperty('note', note, defaultValue: null));
+      ..add(ledgerSlotProperty('note', note, defaultValue: null));
+    properties.add(
+      DiagnosticsProperty<LedgerStyle>('style', style, defaultValue: null),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     final t = context.ledgerTheme;
     final live = onPick != null;
+    final direction = Directionality.of(context);
+    final at = LedgerStyleOf([style, t.components.fileUpload], const {});
+    final corners = ledgerRadius(t, at, RawCorner.full).resolve(direction);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: LedgerSpacing.s8,
@@ -119,70 +138,91 @@ class LedgerFileUpload extends StatelessWidget {
           semanticLabel: labelText == null
               ? hintText
               : '$labelText: ${hintText ?? LedgerLocalizations.of(context).attachHint}',
-          borderRadius: ledgerStep(t, RawCorner.full),
+          borderRadius: corners,
           child: Builder(
             builder: (context) {
               final hot = LedgerPressStates.isHot(context);
+              final so = LedgerStyleOf(
+                [style, t.components.fileUpload],
+                {if (!live) WidgetState.disabled, if (hot) WidgetState.hovered},
+              );
               return LedgerFace(
                 style: LedgerFaceStyle(
-                  ink: !live
-                      ? t.textTertiary
-                      : hot
-                      ? t.textPrimary
-                      : t.textSecondary,
-                  rule: !live
-                      ? t.border
-                      : hot
-                      ? t.textPrimary
-                      : t.borderStrong,
+                  ink:
+                      so.foreground ??
+                      (!live
+                          ? t.textTertiary
+                          : hot
+                          ? t.textPrimary
+                          : t.textSecondary),
+                  rule:
+                      so.side?.color ??
+                      so.edge ??
+                      (!live
+                          ? t.border
+                          : hot
+                          ? t.textPrimary
+                          : t.borderStrong),
                 ),
-                builder: (context, s, _) => CustomPaint(
-                  painter: _Dashed(
-                    color: s.rule!,
-                    radius: ledgerStep(t, RawCorner.full).topLeft.x,
+                builder: (context, s, _) => Container(
+                  constraints: so.sized(const BoxConstraints()),
+                  decoration: BoxDecoration(
+                    color: so.fill,
+                    borderRadius: corners,
+                    boxShadow: so.lift(null),
                   ),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: LedgerSpacing.s16,
-                      vertical: LedgerSpacing.s20,
-                    ),
-                    child: Row(
-                      spacing: LedgerSpacing.s12,
-                      children: [
-                        Icon(LucideIcons.paperclip, size: _glyph, color: s.ink),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            spacing: LedgerSpacing.s2,
-                            children: [
-                              // Alone on its line, its capitals stand on the
-                              // clip's middle, level with the clip.
-                              if (note == null)
-                                ledgerCapCenter(
-                                  t.rowTitle,
+                  child: CustomPaint(
+                    painter: _Dashed(color: s.rule!, radius: corners.topLeft.x),
+                    child: Padding(
+                      padding:
+                          so.padding(direction) ??
+                          const EdgeInsets.symmetric(
+                            horizontal: LedgerSpacing.s16,
+                            vertical: LedgerSpacing.s20,
+                          ),
+                      child: Row(
+                        spacing: LedgerSpacing.s12,
+                        children: [
+                          Icon(
+                            LucideIcons.paperclip,
+                            size: so.iconSize ?? _glyph,
+                            color: s.ink,
+                          ),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              spacing: LedgerSpacing.s2,
+                              children: [
+                                // Alone on its line, its capitals stand on the
+                                // clip's middle, level with the clip.
+                                if (note == null)
+                                  ledgerCapCenter(
+                                    t.rowTitle,
+                                    Text(
+                                      hintText ??
+                                          LedgerLocalizations.of(context)
+                                              .attachHint,
+                                      style: so.words(t.rowTitle, s.ink),
+                                    ),
+                                  )
+                                else
                                   Text(
                                     hintText ??
                                         LedgerLocalizations.of(context)
                                             .attachHint,
-                                    style: t.rowTitle.colored(s.ink),
+                                    style: so.words(t.rowTitle, s.ink),
                                   ),
-                                )
-                              else
-                                Text(
-                                  hintText ??
-                                      LedgerLocalizations.of(context)
-                                          .attachHint,
-                                  style: t.rowTitle.colored(s.ink),
-                                ),
-                              if (note case final n?)
-                                Text(
-                                  n.toUpperCase(),
-                                  style: t.meta.colored(t.textTertiary),
-                                ),
-                            ],
+                                if (note case final n?)
+                                  ledgerText(
+                                    n,
+                                    upper: true,
+                                    style: t.meta.colored(t.textTertiary),
+                                  ),
+                              ],
+                            ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
                 ),
@@ -235,11 +275,20 @@ class _FileLine extends StatelessWidget {
                 spacing: LedgerSpacing.s12,
                 children: [
                   ExcludeSemantics(
-                    child: Icon(
-                      wrong ? LucideIcons.circleAlert : LucideIcons.fileText,
-                      size: _glyph,
-                      color: wrong ? t.danger : t.textSecondary,
-                    ),
+                    // A file's own mark is the file's; only the wrong one is
+                    // a state an app's glyphs may draw.
+                    child: wrong
+                        ? LedgerRoleGlyph(
+                            RawGlyph.error,
+                            LucideIcons.circleAlert,
+                            size: _glyph,
+                            color: t.danger,
+                          )
+                        : Icon(
+                            LucideIcons.fileText,
+                            size: _glyph,
+                            color: t.textSecondary,
+                          ),
                   ),
                   Expanded(
                     child: ExcludeSemantics(
@@ -265,7 +314,7 @@ class _FileLine extends StatelessWidget {
                   ),
                   if (onRemove case final remove?)
                     LedgerIconButton(
-                      const Icon(LucideIcons.x),
+                      const LedgerRoleGlyph(RawGlyph.clear, LucideIcons.x),
                       semanticLabel: 'Remove ${file.name}',
                       size: LedgerIconButtonSize.small,
                       tapAlignment: AlignmentDirectional.centerEnd,

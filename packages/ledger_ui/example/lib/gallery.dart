@@ -45,9 +45,11 @@ Future<void> main() async {
     initialAppearance: query['theme'] == 'dark' || query['dark'] == '1'
         ? QuillAppearance.dark
         : QuillAppearance.light,
-    initialDensity: LedgerDensity.values
-        .where((d) => d.name == query['density'])
-        .firstOrNull,
+    initialDensity: const {
+      'standard': LedgerDensity.standard,
+      'comfortable': LedgerDensity.comfortable,
+      'compact': LedgerDensity.compact,
+    }[query['density']],
     initialDirection: query['dir'] == 'rtl' || query['rtl'] == '1'
         ? TextDirection.rtl
         : TextDirection.ltr,

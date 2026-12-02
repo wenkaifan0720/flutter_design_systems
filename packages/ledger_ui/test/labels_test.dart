@@ -20,6 +20,20 @@ import '../example/lib/kit_gallery/quill/quill.dart';
 import '../example/lib/kit_gallery/quill/register.dart';
 import 'tiers.dart';
 
+/// Ledger's three densities, loosest first.
+const List<LedgerDensity> _densities = [
+  LedgerDensity.standard,
+  LedgerDensity.comfortable,
+  LedgerDensity.compact,
+];
+
+/// [d]'s name: standard, comfortable or compact.
+String _densityName(LedgerDensity d) => d.vertical == 0
+    ? 'standard'
+    : d.vertical == -1
+    ? 'comfortable'
+    : 'compact';
+
 /// Leak tracking without a creation stack per object, as walk_test's and screen_checks.dart's: leaving out what the
 /// test helpers make keeps the stack every tracked object was made on, and over a test per page those outlive their
 /// test. These tests make nothing of their own through the helpers, so they track theirs too.
@@ -93,7 +107,7 @@ const Map<String, String> _misread = {
       "one cap-height reading 0.3 over the hinting allowance (unexplained)",
 };
 
-/// Reads every width and density of [_widths] and [LedgerDensity.values] that [read] keeps.
+/// Reads every width and density of [_widths] and [_densities] that [read] keeps.
 Future<List<String>> _sweep(
   WidgetTester t,
   String name,
@@ -102,7 +116,7 @@ Future<List<String>> _sweep(
 ) async {
   final found = <String>[];
   for (final width in _widths) {
-    for (final density in LedgerDensity.values) {
+    for (final density in _densities) {
       if (!read(width, density)) continue;
       t.view.physicalSize = Size(width, width < 600 ? 844 : 900);
       t.view.devicePixelRatio = 1;
@@ -116,7 +130,7 @@ Future<List<String>> _sweep(
       found.addAll([
         for (final p in report.problems)
           if (!_misread.keys.any(p.contains))
-            '$name ${width.round()} ${density.name} · $p',
+            '$name ${width.round()} ${_densityName(density)} · $p',
       ]);
     }
   }
@@ -130,10 +144,10 @@ void _tiers(
   Future<void> Function(WidgetTester t, LedgerDensity density) pump,
 ) {
   bool everyday(double width, LedgerDensity density) =>
-      width == turn(_widths, i) && density == turn(LedgerDensity.values, i);
+      width == turn(_widths, i) && density == turn(_densities, i);
   for (final tier in const [true, false]) {
     final at = tier
-        ? 'at ${turn(_widths, i).round()} ${turn(LedgerDensity.values, i).name}'
+        ? 'at ${turn(_widths, i).round()} ${_densityName(turn(_densities, i))}'
         : 'at its other widths and densities';
     testWidgets(
       experimentalLeakTesting: _tracked,

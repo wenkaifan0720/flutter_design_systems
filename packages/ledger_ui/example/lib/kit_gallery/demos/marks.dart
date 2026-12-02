@@ -110,15 +110,15 @@ Widget kitSpecimenDateTabs() =>
 /// The net worth's change, Spending's against September, the bills on
 /// autopay, and two goals' standing.
 Widget kitSpecimenPills() => kitRow([
-  const LedgerPill(kitNetWorthChangePct),
-  const LedgerPill(kitVsPill),
+  const LedgerPill(Text(kitNetWorthChangePct)),
+  const LedgerPill(Text(kitVsPill)),
   LedgerPill(
-    '${kitBills.where((b) => b.autopay).length} on autopay',
+    Text('${kitBills.where((b) => b.autopay).length} on autopay'),
     tone: LedgerSealTone.plain,
   ),
   for (final g in kitGoals.take(2))
     LedgerPill(
-      g.status,
+      Text(g.status),
       tone: g.behind ? LedgerSealTone.plain : LedgerSealTone.success,
       size: LedgerPillSize.small,
     ),
@@ -126,8 +126,8 @@ Widget kitSpecimenPills() => kitRow([
 
 /// A purchase not yet posted, and an unread notification.
 Widget kitSpecimenTags() => kitRow(const [
-  LedgerTag('Pending'),
-  LedgerTag('New', tone: LedgerTagTone.unread),
+  LedgerTag(Text('Pending')),
+  LedgerTag(Text('New'), tone: LedgerTagTone.unread),
 ]);
 
 /// A category option's glyph, plain and chosen (the category sheet's

@@ -28,7 +28,7 @@ void main() {
           Column(
             children: [
               LedgerButton(
-                'Continue',
+                const Text('Continue'),
                 icon: const Icon(LucideIcons.arrowRight),
                 iconAfter: true,
                 onPressed: () {},
@@ -64,7 +64,7 @@ void main() {
       tester,
       TextDirection.ltr,
       LedgerButton.filled(
-        'Save',
+        const Text('Save'),
         icon: Builder(
           builder: (context) {
             seen = IconTheme.of(context);

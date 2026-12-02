@@ -172,7 +172,7 @@ void main() {
       contains('maxLines: 2'),
     );
     expect(
-      described(LedgerButton.filled('Save', onPressed: () {})),
+      described(LedgerButton.filled(const Text('Save'), onPressed: () {})),
       contains('Save'),
     );
   });

@@ -23,8 +23,8 @@ class QuillHome extends StatelessWidget {
     final wide = LedgerLayout.isWide(context);
     final worth = LedgerSection(
       head: LedgerHead(
-        context.say('Net worth'),
-        note: context.say(kitNetWorthChangePct),
+        Text(context.say('Net worth')),
+        note: Text(context.say(kitNetWorthChangePct)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -33,24 +33,27 @@ class QuillHome extends StatelessWidget {
           const LedgerFigure(kitNetWorth),
           // The rise in the green, as money in is written everywhere.
           LedgerDelta(
-            rise: LedgerFormat.money(context, kitNetWorthChange),
-            words: [context.say('since September')],
+            rise: Text(LedgerFormat.money(context, kitNetWorthChange)),
+            words: [Text(context.say('since September'))],
           ),
         ],
       ),
     );
     final accounts = LedgerSection(
-      head: LedgerHead(context.say('Accounts'), note: context.say('Balance')),
+      head: LedgerHead(
+        Text(context.say('Accounts')),
+        note: Text(context.say('Balance')),
+      ),
       child: LedgerRows(
         children: [
           for (final a in kitAccounts)
             LedgerRow(
               leading: LedgerGlyph(Icon(a.icon)),
-              title: context.say(a.name),
+              title: Text(context.say(a.name)),
               value: LedgerAmount(a.amount),
-              subtitle: context.say(a.subStart),
+              subtitle: Text(context.say(a.subStart)),
               subtitleMonospace: a.subStartMono,
-              trailingSubtitle: context.say(a.subEnd),
+              trailingSubtitle: Text(context.say(a.subEnd)),
               trailingSubtitleTone: a.subEndGreen
                   ? LedgerTone.moneyIn
                   : LedgerTone.plain,
@@ -68,8 +71,8 @@ class QuillHome extends StatelessWidget {
     }
     final recent = LedgerSection(
       head: LedgerHead(
-        context.say('Recent'),
-        note: context.say('Register'),
+        Text(context.say('Recent')),
+        note: Text(context.say('Register')),
         onTap: () => onOpen(QuillPage.register),
       ),
       child: LedgerRegister(
@@ -87,16 +90,19 @@ class QuillHome extends StatelessWidget {
           for (final english in days)
             if (context.sayDay(english) case final day)
               LedgerDayGroup(
-                day.label,
-                note: day.note,
+                Text(day.label),
+                note: switch (day.note) {
+                  final words? => Text(words),
+                  null => null,
+                },
                 net: day.net,
                 rows: [
                   for (final (i, tx) in day.rows.indexed)
                     LedgerTransactionRow(
-                      title: tx.title,
-                      category: tx.subtitle,
-                      when: tx.time,
-                      account: tx.account,
+                      title: Text(tx.title),
+                      category: Text(tx.subtitle),
+                      when: Text(tx.time),
+                      account: Text(tx.account),
                       amount: tx.amount,
                       initials: tx.lead,
                       glyph: switch (tx.icon) {
@@ -104,7 +110,7 @@ class QuillHome extends StatelessWidget {
                         null => null,
                       },
                       pending: tx.pending,
-                      pendingLabel: context.say('Pending'),
+                      pendingLabel: Text(context.say('Pending')),
                       onTap: () => Navigator.of(context).push(
                         LedgerPageRoute<void>(
                           builder: (_) => QuillReceiptPage(tx: english.rows[i]),
@@ -121,10 +127,12 @@ class QuillHome extends StatelessWidget {
     final name = QuillPrefs.maybeOf(context)?.name;
     return LedgerScreen(
       topBar: LedgerTopBar(
-        title: name == null
-            ? context.say('Good evening, Maren')
-            : '${context.say('Good evening,')} ${name.split(' ').first}',
-        meta: context.sayToday(kitNow),
+        title: Text(
+          name == null
+              ? context.say('Good evening, Maren')
+              : '${context.say('Good evening,')} ${name.split(' ').first}',
+        ),
+        meta: Text(context.sayToday(kitNow)),
       ),
       body: wide
           ? Row(
@@ -188,7 +196,7 @@ Future<void> showQuillAccount(BuildContext context, KitRow account) {
         if (entries.isNotEmpty) ...[
           const SizedBox.square(dimension: LedgerSpacing.s32),
           LedgerSection(
-            head: LedgerHead(context.say('Last entries')),
+            head: LedgerHead(Text(context.say('Last entries'))),
             child: LedgerRows(
               children: [
                 for (final english in entries)
@@ -197,11 +205,12 @@ Future<void> showQuillAccount(BuildContext context, KitRow account) {
                       leading: tx.icon != null
                           ? LedgerGlyph(Icon(tx.icon!))
                           : LedgerMonogram(tx.title),
-                      title: tx.title,
+                      title: Text(tx.title),
                       // Pending as the Register marks it.
-                      subtitle:
-                          '${tx.day} · '
-                          '${tx.pending ? context.say('Pending') : tx.subtitle}',
+                      subtitle: Text(
+                        '${tx.day} · '
+                        '${tx.pending ? context.say('Pending') : tx.subtitle}',
+                      ),
                       value: LedgerAmount(tx.amount),
                       onTap: () => Navigator.of(context).push(
                         LedgerPageRoute<void>(
@@ -217,7 +226,7 @@ Future<void> showQuillAccount(BuildContext context, KitRow account) {
     },
     foot: (context) => [
       LedgerButton.filled(
-        context.say('Move money'),
+        Text(context.say('Move money')),
         expand: true,
         onPressed: () => Navigator.of(context).pop(),
       ),

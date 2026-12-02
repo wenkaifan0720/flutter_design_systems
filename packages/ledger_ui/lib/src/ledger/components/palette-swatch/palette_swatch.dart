@@ -29,7 +29,7 @@ import '../../theme.dart';
 ///       for (final palette in palettes)
 ///         LedgerRadio<String>(
 ///           value: palette.id,
-///           label: palette.label,
+///           label: Text(palette.label),
 ///           leading: LedgerPaletteSwatch(palette),
 ///         ),
 ///     ],

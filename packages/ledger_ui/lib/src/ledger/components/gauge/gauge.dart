@@ -8,6 +8,9 @@ import '../../parts/engraving.dart';
 import '../../parts/whole_pixel.dart';
 import '../../theme.dart';
 import '../../localizations.dart';
+import '../../parts/content.dart';
+import '../../style.dart';
+import '../../parts/styled.dart';
 
 /// How a [LedgerGauge] is inked: the [ink] (money spent) or the [accent]
 /// (money saved toward a goal).
@@ -32,7 +35,7 @@ enum LedgerGaugeTone {
 /// share spent.
 ///
 /// ```dart
-/// LedgerGauge(ratio: 2486.12 / 2700, pace: 28 / 31, tick: false, paceLabel: 'Pace · day 28', startLabel: '\$0', endLabel: '\$2,700')
+/// LedgerGauge(ratio: 2486.12 / 2700, pace: 28 / 31, tick: false, paceLabel: Text('Pace · day 28'), startLabel: Text('\$0'), endLabel: Text('\$2,700'))
 /// ```
 class LedgerGauge extends StatelessWidget {
   /// A gauge filled to [ratio], read as [semanticLabel].
@@ -47,6 +50,7 @@ class LedgerGauge extends StatelessWidget {
     this.endLabel,
     this.budgetLabel,
     this.semanticLabel,
+    this.style,
     super.key,
   }) : assert(ratio >= 0);
 
@@ -66,16 +70,16 @@ class LedgerGauge extends StatelessWidget {
   final LedgerGaugeTone tone;
 
   /// Words over the pace's line (Today).
-  final String? paceLabel;
+  final Widget? paceLabel;
 
   /// Words under the gauge's start.
-  final String? startLabel;
+  final Widget? startLabel;
 
   /// Words under the gauge's end.
-  final String? endLabel;
+  final Widget? endLabel;
 
   /// Words under the budget's tick.
-  final String? budgetLabel;
+  final Widget? budgetLabel;
 
   /// What a screen reader says the gauge is, before the share.
   /// Null says `LedgerLocalizations.spent` ("Spent" in English).
@@ -83,6 +87,13 @@ class LedgerGauge extends StatelessWidget {
 
   static const double _w = 300;
   static const double _h = 16;
+
+  /// Its look, over `components.chart`.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
+  final LedgerStyle? style;
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
@@ -93,15 +104,34 @@ class LedgerGauge extends StatelessWidget {
       ..add(DoubleProperty('budgetAt', budgetAt))
       ..add(FlagProperty('tick', value: tick, ifTrue: 'tick'))
       ..add(EnumProperty<LedgerGaugeTone>('tone', tone))
-      ..add(StringProperty('paceLabel', paceLabel, defaultValue: null))
-      ..add(StringProperty('startLabel', startLabel, defaultValue: null))
-      ..add(StringProperty('endLabel', endLabel, defaultValue: null))
-      ..add(StringProperty('budgetLabel', budgetLabel, defaultValue: null))
+      ..add(ledgerSlotProperty('paceLabel', paceLabel, defaultValue: null))
+      ..add(ledgerSlotProperty('startLabel', startLabel, defaultValue: null))
+      ..add(ledgerSlotProperty('endLabel', endLabel, defaultValue: null))
+      ..add(ledgerSlotProperty('budgetLabel', budgetLabel, defaultValue: null))
       ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null));
+    properties.add(
+      DiagnosticsProperty<LedgerStyle>('style', style, defaultValue: null),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
+    final t = context.ledgerTheme;
+    final so = LedgerStyleOf([style, t.components.chart], const {});
+    final inked = so.inked(t);
+    return so.framed(
+      t,
+      Directionality.of(context),
+      identical(inked, t)
+          ? Builder(builder: _chart)
+          : LedgerTheme(
+              data: inked,
+              child: Builder(builder: _chart),
+            ),
+    );
+  }
+
+  Widget _chart(BuildContext context) {
     final t = context.ledgerTheme;
     final line = t.meta.sized(11).line(16).tracked(0);
     final percent = LedgerFormat.percent(ratio * 100, 100);
@@ -132,7 +162,7 @@ class LedgerGauge extends StatelessWidget {
                         padding: const EdgeInsetsDirectional.only(
                           end: LedgerSpacing.s6,
                         ),
-                        child: Text(
+                        child: ledgerText(
                           paceLabel!,
                           style: line.medium.colored(t.pace),
                         ),
@@ -160,19 +190,28 @@ class LedgerGauge extends StatelessWidget {
                       (
                         x: 0.0,
                         shift: 0.0,
-                        child: Text(s, style: line.colored(t.textTertiary)),
+                        child: ledgerText(
+                          s,
+                          style: line.colored(t.textTertiary),
+                        ),
                       ),
                     if (budgetLabel case final b?)
                       (
                         x: at,
                         shift: -.5,
-                        child: Text(b, style: line.colored(t.textPrimary)),
+                        child: ledgerText(
+                          b,
+                          style: line.colored(t.textPrimary),
+                        ),
                       ),
                     if (endLabel case final e?)
                       (
                         x: w,
                         shift: -1.0,
-                        child: Text(e, style: line.colored(t.textTertiary)),
+                        child: ledgerText(
+                          e,
+                          style: line.colored(t.textTertiary),
+                        ),
                       ),
                   ],
                 ),
@@ -345,7 +384,12 @@ class LedgerStackPart {
 /// ```
 class LedgerStackBar extends StatelessWidget {
   /// A bar cut into [parts].
-  const LedgerStackBar({required this.parts, this.semanticLabel, super.key});
+  const LedgerStackBar({
+    required this.parts,
+    this.semanticLabel,
+    this.style,
+    super.key,
+  });
 
   /// The parts, in order.
   final List<LedgerStackPart> parts;
@@ -354,16 +398,42 @@ class LedgerStackBar extends StatelessWidget {
   /// Null says `LedgerLocalizations.allocation` ("Allocation" in English).
   final String? semanticLabel;
 
+  /// Its look, over `components.chart`.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
+  final LedgerStyle? style;
+
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
       ..add(IterableProperty<LedgerStackPart>('parts', parts))
       ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null));
+    properties.add(
+      DiagnosticsProperty<LedgerStyle>('style', style, defaultValue: null),
+    );
   }
 
   @override
-  Widget build(BuildContext context) => Semantics(
+  Widget build(BuildContext context) {
+    final t = context.ledgerTheme;
+    final so = LedgerStyleOf([style, t.components.chart], const {});
+    final inked = so.inked(t);
+    return so.framed(
+      t,
+      Directionality.of(context),
+      identical(inked, t)
+          ? Builder(builder: _chart)
+          : LedgerTheme(
+              data: inked,
+              child: Builder(builder: _chart),
+            ),
+    );
+  }
+
+  Widget _chart(BuildContext context) => Semantics(
     label: (semanticLabel ?? LedgerLocalizations.of(context).allocation),
     excludeSemantics: true,
     child: SizedBox(
@@ -492,19 +562,45 @@ class LedgerKeyEntry {
 /// ```
 class LedgerChartKey extends StatelessWidget {
   /// A key of [entries].
-  const LedgerChartKey({required this.entries, super.key});
+  const LedgerChartKey({required this.entries, this.style, super.key});
 
   /// The entries, in order.
   final List<LedgerKeyEntry> entries;
+
+  /// Its look, over `components.chart`.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
+  final LedgerStyle? style;
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties.add(IterableProperty<LedgerKeyEntry>('entries', entries));
+    properties.add(
+      DiagnosticsProperty<LedgerStyle>('style', style, defaultValue: null),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
+    final t = context.ledgerTheme;
+    final so = LedgerStyleOf([style, t.components.chart], const {});
+    final inked = so.inked(t);
+    return so.framed(
+      t,
+      Directionality.of(context),
+      identical(inked, t)
+          ? Builder(builder: _chart)
+          : LedgerTheme(
+              data: inked,
+              child: Builder(builder: _chart),
+            ),
+    );
+  }
+
+  Widget _chart(BuildContext context) {
     final t = context.ledgerTheme;
     final words = t.meta.sized(11).line(16).tracked(0).colored(t.textTertiary);
     return Wrap(

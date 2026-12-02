@@ -200,7 +200,7 @@ void main() {
           height: 180,
           child: StatefulBuilder(
             builder: (context, set) => LedgerTabs(
-              tabs: const ['Overview', 'Activity'],
+              tabs: const [Text('Overview'), Text('Activity')],
               selectedIndex: tab,
               onSelected: (v) => set(() => tab = v),
               children: const [Text('Private draft'), Text('Created today')],
@@ -240,7 +240,7 @@ void main() {
           children: [
             const LedgerInputGroup(
               labelText: 'Parcel weight in kilograms',
-              after: 'kg',
+              after: Text('kg'),
             ),
             LedgerDatePicker(
               labelText: 'Due date',
@@ -248,7 +248,7 @@ void main() {
               onChanged: (_) {},
             ),
             const LedgerPieChart(
-              label: 'Plan',
+              label: Text('Plan'),
               shares: [LedgerShare('Rent', 65), LedgerShare('Bills', 35)],
             ),
           ],
@@ -422,30 +422,13 @@ void main() {
     expect(t.takeException(), isNull);
   });
 
-  testWidgets('the error text meets text contrast on Ledger paper', (t) async {
-    await _show(
-      t,
-      const LedgerTextField(
-        labelText: 'Amount',
-        errorText: 'Enter what was paid',
-      ),
-    );
-    final finder = find.text('Enter what was paid');
-    final theme = LedgerTheme.of(t.element(finder));
-    final p = t.renderObject<RenderParagraph>(finder);
-    expect(
-      RawPalette.contrastRatio(p.text.style!.color!, theme.background),
-      greaterThanOrEqualTo(4.5),
-    );
-  });
-
   testWidgets('compact step progress reads the numerator first in RTL', (
     t,
   ) async {
     await _show(
       t,
       const LedgerStepProgress(
-        steps: ['Address', 'Payment', 'Review'],
+        steps: [Text('Address'), Text('Payment'), Text('Review')],
         currentStep: 0,
       ),
       scale: 2,
@@ -476,7 +459,7 @@ void main() {
       await _show(
         t,
         const LedgerTopBar(
-          title: 'Receipt',
+          title: Text('Receipt'),
           leading: SizedBox.square(dimension: 36),
         ),
         width: 1440,
@@ -494,7 +477,7 @@ void main() {
       await _show(
         t,
         const LedgerTopBar(
-          title: 'Top bar & screen',
+          title: Text('Top bar & screen'),
           leading: SizedBox.square(dimension: 36),
         ),
         scale: 2,

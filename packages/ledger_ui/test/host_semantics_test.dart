@@ -9,7 +9,7 @@ import 'package:ledger_ui/ledger_ui.dart';
 const _page = Column(
   mainAxisSize: MainAxisSize.min,
   children: <Widget>[
-    LedgerDivider(label: 'Accounts'),
+    LedgerDivider(label: Text('Accounts')),
     Text('Five accounts, two shared'),
   ],
 );

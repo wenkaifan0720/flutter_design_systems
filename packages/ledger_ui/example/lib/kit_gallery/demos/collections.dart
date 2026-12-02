@@ -227,8 +227,8 @@ class _FeedState extends State<_Feed> {
               children: [
                 for (final tx in kitDays.first.rows.take(4))
                   LedgerRow(
-                    title: tx.title,
-                    subtitle: tx.subtitle,
+                    title: Text(tx.title),
+                    subtitle: Text(tx.subtitle),
                     value: LedgerAmount(tx.amount),
                   ),
                 Padding(

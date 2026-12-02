@@ -38,8 +38,8 @@ void main() {
       t,
     ) async {
       final row = LedgerRow(
-        title: 'Route note',
-        subtitle: 'Unread',
+        title: const Text('Route note'),
+        subtitle: const Text('Unread'),
         onTap: () {},
       );
       // WidgetsApp gives Tab its traversal, as an app does.

@@ -27,7 +27,7 @@ Widget _app({Widget? entry, TextDirection direction = TextDirection.ltr}) =>
           color: LedgerTheme.of(context).background,
           child: Center(
             child: LedgerButton.filled(
-              'Open',
+              const Text('Open'),
               onPressed: () => Navigator.of(context).push(
                 MaterialPageRoute<void>(
                   builder: (context) => ColoredBox(
@@ -119,13 +119,13 @@ class _Everything extends StatelessWidget {
         ),
         LedgerPopover(
           semanticLabel: 'How this is worked out',
-          title: 'Safe to spend',
+          title: const Text('Safe to spend'),
           anchor: (context, a) =>
-              LedgerButton.text('How?', onPressed: a.toggle),
+              LedgerButton.text(const Text('How?'), onPressed: a.toggle),
           child: const Text('Your balance less bills due before payday.'),
         ),
         LedgerButton.ink(
-          'Choose a category',
+          const Text('Choose a category'),
           onPressed: () => LedgerSheet.show<String>(
             context,
             title: 'Category',
@@ -133,7 +133,7 @@ class _Everything extends StatelessWidget {
           ),
         ),
         LedgerButton.ink(
-          'Delete',
+          const Text('Delete'),
           onPressed: () => LedgerDialog.show(
             context,
             title: 'Delete this entry?',

@@ -65,7 +65,7 @@ void main() {
       LedgerField(
         labelText: 'Depth',
         child: LedgerSlider(
-          label: 'Depth',
+          label: const Text('Depth'),
           showLabel: false,
           value: .5,
           onChanged: (_) {},

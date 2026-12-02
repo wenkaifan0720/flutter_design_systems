@@ -180,9 +180,9 @@ void main() {
           children: [
             LedgerSettingRow(
               icon: Icon(LucideIcons.circleDollarSign),
-              title: 'Currency',
-              value: 'USD',
-              subtitle: 'US dollar',
+              title: Text('Currency'),
+              value: Text('USD'),
+              subtitle: Text('US dollar'),
             ),
           ],
         ),
@@ -215,9 +215,9 @@ void main() {
         t,
         LedgerSettingRow(
           icon: const Icon(LucideIcons.gauge),
-          title: 'Monthly spending limit',
-          value: r'$2,000',
-          subtitle: 'Resets on the 1st',
+          title: const Text('Monthly spending limit'),
+          value: const Text(r'$2,000'),
+          subtitle: const Text('Resets on the 1st'),
           enabled: false,
           onTap: () => fail('a held row takes no tap'),
         ),
@@ -252,16 +252,16 @@ void main() {
             LedgerToggleRow(
               key: const ValueKey('bills'),
               icon: const Icon(LucideIcons.receipt),
-              title: 'Bills',
-              subtitle: 'A reminder before each bill is due',
+              title: const Text('Bills'),
+              subtitle: const Text('A reminder before each bill is due'),
               value: true,
               onChanged: (_) {},
             ),
             LedgerToggleRow(
               key: const ValueKey('weekly'),
               icon: const Icon(LucideIcons.calendarDays),
-              title: 'Weekly summary',
-              subtitle: 'Mondays, the week in one note',
+              title: const Text('Weekly summary'),
+              subtitle: const Text('Mondays, the week in one note'),
               value: false,
               onChanged: (_) {},
             ),
@@ -288,17 +288,17 @@ void main() {
             LedgerSettingRow(
               key: const ValueKey('month'),
               icon: const Icon(LucideIcons.calendar1),
-              title: 'Month starts on',
-              value: 'the 1st',
-              subtitle: 'Budgets and Spending follow it',
+              title: const Text('Month starts on'),
+              value: const Text('the 1st'),
+              subtitle: const Text('Budgets and Spending follow it'),
               onTap: () {},
             ),
             const LedgerSettingRow(
               key: ValueKey('currency'),
               icon: Icon(LucideIcons.circleDollarSign),
-              title: 'Currency',
-              value: 'USD',
-              subtitle: 'US dollar',
+              title: Text('Currency'),
+              value: Text('USD'),
+              subtitle: Text('US dollar'),
             ),
           ],
         ),
@@ -320,7 +320,7 @@ void main() {
         const LedgerSettingRow(
           key: ValueKey('bare'),
           icon: Icon(LucideIcons.keyRound),
-          title: 'Change passcode',
+          title: Text('Change passcode'),
         ),
       );
       expect(t.getSize(find.byKey(const ValueKey('bare'))).height, 28 + 40);
@@ -376,12 +376,12 @@ void main() {
             mainAxisSize: MainAxisSize.min,
             children: [
               LedgerButton(
-                'Change',
+                const Text('Change'),
                 size: LedgerButtonSize.small,
                 semanticLabel: 'Change category',
                 onPressed: () => taps++,
               ),
-              LedgerButton.filled('Continue', onPressed: () {}),
+              LedgerButton.filled(const Text('Continue'), onPressed: () {}),
             ],
           ),
         ),
@@ -403,7 +403,7 @@ void main() {
         t,
         _atStart(
           LedgerButton(
-            'Add money',
+            const Text('Add money'),
             key: const ValueKey('compact'),
             size: LedgerButtonSize.medium,
             icon: const Icon(LucideIcons.plus),
@@ -590,7 +590,7 @@ void main() {
         _atStart(
           LedgerButtonEnds(
             child: LedgerButton(
-              'Back to Home',
+              const Text('Back to Home'),
               key: const ValueKey('row'),
               icon: const Icon(LucideIcons.house),
               onPressed: () {},

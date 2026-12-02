@@ -10,6 +10,8 @@ import '../../parts/styled.dart';
 import '../../style.dart';
 import '../../theme.dart';
 import '../pressable/pressable.dart';
+import '../../parts/content.dart';
+import '../../parts/corners.dart';
 
 /// How large a [LedgerIconButton] stands, at [LedgerDensity.standard] (each
 /// density step takes 4 off).
@@ -98,8 +100,11 @@ class LedgerIconButton extends StatelessWidget {
   /// Whether a rule rings it.
   final bool outlined;
 
-  /// This button's look, over `components.iconButton`. It reads `fill`,
-  /// `foreground`, `edge`, `side`, `overlay`, `shape` and `iconSize`.
+  /// This button's look, over `components.iconButton`.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `iconSize`, `depth`, `shadows` and `tapTargetSize`.
   final LedgerStyle? style;
 
   /// Whether it carries the green dot.
@@ -118,13 +123,13 @@ class LedgerIconButton extends StatelessWidget {
   /// SizedBox(height: LedgerIconButton.sideOf(t, LedgerIconButtonSize.medium), child: row)
   /// ```
   static double sideOf(LedgerThemeData t, LedgerIconButtonSize size) =>
-      t.density.height(size.size, floor: _floor);
+      t.density.height(size.size, least: _floor);
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(DiagnosticsProperty<Widget>('icon', icon))
+      ..add(ledgerSlotProperty('icon', icon))
       ..add(
         DiagnosticsProperty<AlignmentDirectional>('tapAlignment', tapAlignment),
       )
@@ -150,8 +155,9 @@ class LedgerIconButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.ledgerTheme;
     final side = sideOf(t, size);
-    final face = SizedBox.square(
-      dimension: side,
+    final rest = LedgerStyleOf([style, t.components.iconButton], const {});
+    final face = ConstrainedBox(
+      constraints: rest.sized(BoxConstraints.tight(Size.square(side))),
       child: Stack(
         clipBehavior: Clip.none,
         children: [
@@ -214,10 +220,16 @@ class LedgerIconButton extends StatelessWidget {
     );
     return RawTapTargetPadding(
       alignment: tapAlignment,
+      minSize: rest.tapTargetSize,
       child: LedgerPressable(
         onTap: onPressed,
         semanticLabel: semanticLabel,
-        borderRadius: BorderRadius.circular(side / 2),
+        borderRadius: ledgerOwnRadius(
+          t,
+          rest,
+          RawCorner.full,
+          BorderRadius.circular(side / 2),
+        ),
         focusNode: focusNode,
         autofocus: autofocus,
         child: face,
@@ -247,6 +259,7 @@ class LedgerBell extends StatelessWidget {
     this.focusNode,
     this.autofocus = false,
     this.tapAlignment = AlignmentDirectional.center,
+    this.style,
     super.key,
   }) : _outlined = false;
 
@@ -257,6 +270,7 @@ class LedgerBell extends StatelessWidget {
     this.focusNode,
     this.autofocus = false,
     this.tapAlignment = AlignmentDirectional.center,
+    this.style,
     super.key,
   }) : _outlined = true;
 
@@ -280,6 +294,13 @@ class LedgerBell extends StatelessWidget {
   /// the target growing away from it.
   final AlignmentDirectional tapAlignment;
 
+  /// Its look, over `components.iconButton`.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `iconSize`, `depth`, `shadows` and `tapTargetSize`.
+  final LedgerStyle? style;
+
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
@@ -297,6 +318,9 @@ class LedgerBell extends StatelessWidget {
       ..add(
         DiagnosticsProperty<AlignmentDirectional>('tapAlignment', tapAlignment),
       );
+    properties.add(
+      DiagnosticsProperty<LedgerStyle>('style', style, defaultValue: null),
+    );
   }
 
   @override
@@ -309,6 +333,7 @@ class LedgerBell extends StatelessWidget {
           focusNode: focusNode,
           autofocus: autofocus,
           tapAlignment: tapAlignment,
+          style: style,
         )
       : LedgerIconButton(
           const Icon(LucideIcons.bell),
@@ -318,5 +343,6 @@ class LedgerBell extends StatelessWidget {
           focusNode: focusNode,
           autofocus: autofocus,
           tapAlignment: tapAlignment,
+          style: style,
         );
 }

@@ -75,7 +75,7 @@ void main() {
         await _pump(
           t,
           d,
-          const LedgerDisclosure(title: 'Fees', child: Text('Card fee')),
+          const LedgerDisclosure(title: Text('Fees'), child: Text('Card fee')),
         );
         final part = find.byType(LedgerDisclosure);
         expect(_pointing(t, part), [end]);
@@ -113,7 +113,7 @@ void main() {
         t,
         d,
         LedgerSplitButton(
-          'Export',
+          const Text('Export'),
           onPressed: () {},
           actions: [LedgerSplitAction(label: 'As CSV', onPressed: () {})],
         ),
@@ -159,8 +159,8 @@ void main() {
           d,
           LedgerSettingRow(
             icon: const Icon(LucideIcons.gauge),
-            title: 'Monthly limit',
-            value: r'\$2,000',
+            title: const Text('Monthly limit'),
+            value: const Text(r'\$2,000'),
             onTap: () {},
           ),
         );

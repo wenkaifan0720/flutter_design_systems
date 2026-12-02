@@ -48,15 +48,15 @@ Widget kitInputsDemo(Brightness brightness) => kitScreen(
               for (final c in kitCardControls)
                 LedgerToggleRow(
                   icon: Icon(c.icon),
-                  title: c.label,
-                  subtitle: c.sub,
+                  title: Text(c.label),
+                  subtitle: Text(c.sub),
                   value: c.on,
                 ),
               const LedgerSettingRow(
                 icon: Icon(LucideIcons.gauge),
-                title: 'Monthly spending limit',
-                value: kitMonthlyLimit,
-                subtitle: 'Resets on the 1st',
+                title: Text('Monthly spending limit'),
+                value: Text(kitMonthlyLimit),
+                subtitle: Text('Resets on the 1st'),
                 enabled: false,
               ),
             ],
@@ -164,8 +164,8 @@ class _LiveState extends State<_Live> {
           for (var i = 0; i < kitAlerts.length; i++)
             LedgerToggleRow(
               icon: Icon(kitAlerts[i].icon),
-              title: kitAlerts[i].label,
-              subtitle: kitAlerts[i].sub,
+              title: Text(kitAlerts[i].label),
+              subtitle: Text(kitAlerts[i].sub),
               value: _alerts[i],
               onChanged: (on) => setState(() => _alerts[i] = on),
             ),
@@ -259,8 +259,8 @@ Widget kitSpecimenToggles() => LedgerRows(
     for (final a in kitAlerts)
       LedgerToggleRow(
         icon: Icon(a.icon),
-        title: a.label,
-        subtitle: a.sub,
+        title: Text(a.label),
+        subtitle: Text(a.sub),
         value: a.on,
         onChanged: (_) {},
       ),
@@ -272,9 +272,9 @@ Widget kitSpecimenSettingRow() => LedgerRows(
   children: [
     LedgerSettingRow(
       icon: const Icon(LucideIcons.gauge),
-      title: 'Monthly spending limit',
-      value: kitMonthlyLimit,
-      subtitle: 'Resets on the 1st',
+      title: Text('Monthly spending limit'),
+      value: Text(kitMonthlyLimit),
+      subtitle: Text('Resets on the 1st'),
       onTap: () {},
     ),
   ],
@@ -310,15 +310,15 @@ Widget kitSpecimenSettingPlain() => const LedgerRows(
   children: [
     LedgerSettingRow(
       icon: Icon(LucideIcons.calendar1),
-      title: 'Month starts on',
-      value: 'the 1st',
-      subtitle: 'Budgets and Spending follow it',
+      title: Text('Month starts on'),
+      value: Text('the 1st'),
+      subtitle: Text('Budgets and Spending follow it'),
     ),
     LedgerSettingRow(
       icon: Icon(LucideIcons.circleDollarSign),
-      title: 'Currency',
-      value: 'USD',
-      subtitle: 'US dollar',
+      title: Text('Currency'),
+      value: Text('USD'),
+      subtitle: Text('US dollar'),
     ),
   ],
 );

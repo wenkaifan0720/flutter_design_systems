@@ -78,7 +78,7 @@ void main() {
           _app(
             Locale(code),
             const LedgerStepProgress(
-              steps: ['Payee', 'Amount', 'Review'],
+              steps: [Text('Payee'), Text('Amount'), Text('Review')],
               currentStep: 1,
             ),
           ),

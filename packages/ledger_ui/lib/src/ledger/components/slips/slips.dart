@@ -14,6 +14,10 @@ import '../pressable/pressable.dart';
 import '../receipt/receipt.dart';
 import '../seal/seal.dart';
 import '../structure/structure.dart';
+import '../../parts/content.dart';
+
+import '../../style.dart';
+import '../../parts/styled.dart';
 
 /// The serif at [px] on a [line], tracked [em]: the slips' words in the
 /// serif (`font: 400 <px>/<line> var(--serif)`).
@@ -29,7 +33,7 @@ TextStyle _serif(LedgerThemeData t, double px, double line, double em) =>
 /// the foot is one link. Line breaks in the words are the caller's (\n).
 ///
 /// ```dart
-/// LedgerMemo(text: 'Dining out is\n', over: '\$36.40 over', textAfter: '\nbudget.', seal: const LedgerSeal(kicker: 'Dining', value: 'Over', foot: '+\$36.40', tone: LedgerSealTone.over), leading: const LedgerMonogram('Blue Fern Café', size: LedgerMonogramSize.dense), note: '13 visits to Blue Fern Café\ncame to ', noteAmount: '\$84.25', noteAfter: '.', onTap: () {})
+/// LedgerMemo(text: Text('Dining out is\n'), over: Text('\$36.40 over'), textAfter: Text('\nbudget.'), seal: const LedgerSeal(kicker: Text('Dining'), value: Text('Over'), foot: Text('+\$36.40'), tone: LedgerSealTone.over), leading: const LedgerMonogram('Blue Fern Café', size: LedgerMonogramSize.dense), note: Text('13 visits to Blue Fern Café\ncame to '), noteAmount: Text('\$84.25'), noteAfter: Text('.'), onTap: () {})
 /// ```
 class LedgerMemo extends StatelessWidget {
   /// A memo: its verdict's words beside its [seal], its [note] under them.
@@ -45,17 +49,18 @@ class LedgerMemo extends StatelessWidget {
     this.onTap,
     this.focusNode,
     this.autofocus = false,
+    this.style,
     super.key,
   });
 
   /// The verdict's words before the over words.
-  final String text;
+  final Widget text;
 
   /// The words set in the vermilion italic: how far over.
-  final String? over;
+  final Widget? over;
 
   /// The verdict's words after them.
-  final String? textAfter;
+  final Widget? textAfter;
 
   /// The verdict, pressed at the memo's size.
   final LedgerSeal seal;
@@ -64,13 +69,13 @@ class LedgerMemo extends StatelessWidget {
   final Widget? leading;
 
   /// The foot's words, then its amount and the words after it.
-  final String note;
+  final Widget note;
 
   /// The foot's amount, in the semibold mono ink.
-  final String? noteAmount;
+  final Widget? noteAmount;
 
   /// The foot's words after its amount.
-  final String? noteAfter;
+  final Widget? noteAfter;
 
   /// Opens what the foot names (the merchant).
   final VoidCallback? onTap;
@@ -81,17 +86,24 @@ class LedgerMemo extends StatelessWidget {
   /// {@macro ledger.autofocus}
   final bool autofocus;
 
+  /// Its look, over `components.slip`.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `depth` and `shadows`.
+  final LedgerStyle? style;
+
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('text', text))
-      ..add(StringProperty('over', over, defaultValue: null))
-      ..add(StringProperty('textAfter', textAfter, defaultValue: null))
+      ..add(ledgerSlotProperty('text', text))
+      ..add(ledgerSlotProperty('over', over, defaultValue: null))
+      ..add(ledgerSlotProperty('textAfter', textAfter, defaultValue: null))
       ..add(DiagnosticsProperty<LedgerSeal>('seal', seal))
-      ..add(StringProperty('note', note))
-      ..add(StringProperty('noteAmount', noteAmount, defaultValue: null))
-      ..add(StringProperty('noteAfter', noteAfter, defaultValue: null))
+      ..add(ledgerSlotProperty('note', note))
+      ..add(ledgerSlotProperty('noteAmount', noteAmount, defaultValue: null))
+      ..add(ledgerSlotProperty('noteAfter', noteAfter, defaultValue: null))
       ..add(ObjectFlagProperty<VoidCallback>.has('onTap', onTap))
       ..add(
         DiagnosticsProperty<FocusNode>(
@@ -101,14 +113,18 @@ class LedgerMemo extends StatelessWidget {
         ),
       )
       ..add(FlagProperty('autofocus', value: autofocus, ifTrue: 'autofocus'));
+    properties.add(
+      DiagnosticsProperty<LedgerStyle>('style', style, defaultValue: null),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     final t = context.ledgerTheme;
+    final so = LedgerStyleOf([style, t.components.slip], const {});
     // `.memo-text`: 400 28px/30px var(--serif), letter-spacing -.005em;
     // `.memo-text .over`: italic, var(--red).
-    final words = _serif(t, 28, 30, -.005);
+    final words = so.wordsOver(_serif(t, 28, 30, -.005));
     // `.memo-foot`: 13px/18px, var(--ink-2); `b.ink.mono`: 600, var(--ink),
     // the mono at 12, untracked.
     final foot = t.bodySmall.colored(t.textSecondary);
@@ -132,11 +148,11 @@ class LedgerMemo extends StatelessWidget {
           Expanded(
             child: Text.rich(
               TextSpan(
-                text: note,
                 children: [
-                  if (noteAmount != null)
-                    TextSpan(text: noteAmount, style: amount),
-                  if (noteAfter != null) TextSpan(text: noteAfter),
+                  ledgerSpanOf(note),
+                  if (noteAmount case final figure?)
+                    TextSpan(style: amount, children: [ledgerSpanOf(figure)]),
+                  if (noteAfter case final after?) ledgerSpanOf(after),
                 ],
               ),
               style: foot,
@@ -146,6 +162,7 @@ class LedgerMemo extends StatelessWidget {
           ExcludeSemantics(
             child: LedgerEndGlyph(
               LucideIcons.chevronRight,
+              role: RawGlyph.chevronEnd,
               size: 16,
               color: t.textTertiary,
             ),
@@ -155,11 +172,14 @@ class LedgerMemo extends StatelessWidget {
     );
     final verdict = Text.rich(
       TextSpan(
-        text: text,
         children: [
-          if (over != null)
-            TextSpan(text: over, style: words.italic.colored(t.over)),
-          if (textAfter != null) TextSpan(text: textAfter),
+          ledgerSpanOf(text),
+          if (over case final past?)
+            TextSpan(
+              style: words.italic.colored(t.over),
+              children: [ledgerSpanOf(past)],
+            ),
+          if (textAfter case final after?) ledgerSpanOf(after),
         ],
       ),
       style: words,
@@ -176,8 +196,11 @@ class LedgerMemo extends StatelessWidget {
     // end, rather than squeeze the words down a narrow column beside it.
     final larger = MediaQuery.textScalerOf(context).scale(1) > 1;
     return LedgerSlip(
+      style: style,
       // `.memo`: padding 20px.
-      padding: const EdgeInsets.all(LedgerSpacing.s20),
+      padding:
+          so.padding(Directionality.of(context)) ??
+          const EdgeInsets.all(LedgerSpacing.s20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -224,7 +247,7 @@ class LedgerMemo extends StatelessWidget {
 /// [actions] it offers (buttons, 10 apart, wrapping), on the light paper.
 ///
 /// ```dart
-/// LedgerMemoSlip(label: 'On track', note: 'Flights in March, the rest by May.', actions: [LedgerButton('Add money', icon: Icon(LucideIcons.plus), onPressed: () {})])
+/// LedgerMemoSlip(label: Text('On track'), note: Text('Flights in March, the rest by May.'), actions: [LedgerButton(Text('Add money'), icon: Icon(LucideIcons.plus), onPressed: () {})])
 /// ```
 class LedgerMemoSlip extends StatelessWidget {
   /// A goal's standing [label], the owner's [note] and its [actions].
@@ -232,46 +255,65 @@ class LedgerMemoSlip extends StatelessWidget {
     required this.label,
     required this.note,
     this.actions = const [],
+    this.style,
     super.key,
   });
 
   /// The goal's standing (On track), in the second ink.
-  final String label;
+  final Widget label;
 
   /// The owner's own note, in the serif.
-  final String note;
+  final Widget note;
 
   /// Its acts ([LedgerButton]s), in order.
   final List<Widget> actions;
+
+  /// Its look, over `components.slip`.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `depth` and `shadows`.
+  final LedgerStyle? style;
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('label', label))
-      ..add(StringProperty('note', note));
+      ..add(ledgerSlotProperty('label', label))
+      ..add(ledgerSlotProperty('note', note));
+    properties.add(
+      DiagnosticsProperty<LedgerStyle>('style', style, defaultValue: null),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     final t = context.ledgerTheme;
+    final so = LedgerStyleOf([style, t.components.slip], const {});
     return LedgerSlip(
+      style: style,
       // `.goal-memo`: padding 18px 20px 20px.
-      padding: const EdgeInsets.fromLTRB(
-        LedgerSpacing.s20,
-        18,
-        LedgerSpacing.s20,
-        LedgerSpacing.s20,
-      ),
+      padding:
+          so.padding(Directionality.of(context)) ??
+          const EdgeInsets.fromLTRB(
+            LedgerSpacing.s20,
+            18,
+            LedgerSpacing.s20,
+            LedgerSpacing.s20,
+          ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           // `.goal-memo .label`: var(--ink-2).
-          Text(label.toUpperCase(), style: t.label.colored(t.textSecondary)),
+          ledgerText(
+            label,
+            upper: true,
+            style: t.label.colored(t.textSecondary),
+          ),
           // `.memo-note`: margin-top 8px, 400 22px/27px var(--serif),
           // letter-spacing -.003em.
           const SizedBox(height: LedgerSpacing.s8),
-          Text(note, style: _serif(t, 22, 27, -.003)),
+          ledgerText(note, style: so.wordsOver(_serif(t, 22, 27, -.003))),
           if (actions.isNotEmpty) ...[
             // `.memo-acts`: flex-wrap, gap 10px, margin-top 16px.
             const SizedBox(height: LedgerSpacing.s16),
@@ -292,33 +334,44 @@ class LedgerMemoSlip extends StatelessWidget {
 /// line of [text] (split at \n) its own paragraph.
 ///
 /// ```dart
-/// LedgerDialogLead('Freezing stops the card, not the account.\nUnfreeze it any time.')
+/// LedgerDialogLead(Text('Freezing stops the card, not the account.\nUnfreeze it any time.'))
 /// ```
 class LedgerDialogLead extends StatelessWidget {
   /// A dialog's lead worded [text].
-  const LedgerDialogLead(this.text, {super.key});
+  const LedgerDialogLead(this.text, {this.style, super.key});
 
   /// What the act does; each line (split at \
   /// ) its own paragraph.
-  final String text;
+  final Widget text;
+
+  /// Its look, over `components.slip`.
+  ///
+  /// Reads only `foreground`, `padding` and `textStyle`.
+  final LedgerStyle? style;
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
-    properties.add(StringProperty('text', text));
+    properties.add(ledgerSlotProperty('text', text));
+    properties.add(
+      DiagnosticsProperty<LedgerStyle>('style', style, defaultValue: null),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     final t = context.ledgerTheme;
+    final so = LedgerStyleOf([style, t.components.slip], const {});
     return Padding(
       // `.dialog-lead`: padding 12px 0 4px; 400 22px/27px var(--serif),
       // letter-spacing -.003em, var(--ink).
-      padding: const EdgeInsets.only(
-        top: LedgerSpacing.s12,
-        bottom: LedgerSpacing.s4,
-      ),
-      child: Text(text, style: _serif(t, 22, 27, -.003)),
+      padding:
+          so.padding(Directionality.of(context)) ??
+          const EdgeInsets.only(
+            top: LedgerSpacing.s12,
+            bottom: LedgerSpacing.s4,
+          ),
+      child: ledgerText(text, style: so.wordsOver(_serif(t, 22, 27, -.003))),
     );
   }
 }
@@ -329,7 +382,7 @@ class LedgerDialogLead extends StatelessWidget {
 /// line by a no-break space. The page's heading.
 ///
 /// ```dart
-/// LedgerDoneHead(meta: 'Transfer sent · 9:41 AM', title: '\$500.00 is on its way to', emphasis: 'Savings')
+/// LedgerDoneHead(meta: Text('Transfer sent · 9:41 AM'), title: Text('\$500.00 is on its way to'), emphasis: Text('Savings'))
 /// ```
 class LedgerDoneHead extends StatelessWidget {
   /// A done page's head: its [meta] over its [title] and [emphasis].
@@ -337,59 +390,78 @@ class LedgerDoneHead extends StatelessWidget {
     required this.meta,
     required this.title,
     this.emphasis,
+    this.style,
     super.key,
   });
 
   /// What happened and when, in the green mono.
-  final String meta;
+  final Widget meta;
 
   /// The title, in the serif, before its [emphasis].
-  final String title;
+  final Widget title;
 
   /// Where it went: set in the green italic.
-  final String? emphasis;
+  final Widget? emphasis;
+
+  /// Its look, over `components.slip`.
+  ///
+  /// Reads only `foreground`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize` and `textStyle`.
+  final LedgerStyle? style;
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('meta', meta))
-      ..add(StringProperty('title', title))
-      ..add(StringProperty('emphasis', emphasis, defaultValue: null));
+      ..add(ledgerSlotProperty('meta', meta))
+      ..add(ledgerSlotProperty('title', title))
+      ..add(ledgerSlotProperty('emphasis', emphasis, defaultValue: null));
+    properties.add(
+      DiagnosticsProperty<LedgerStyle>('style', style, defaultValue: null),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     final t = context.ledgerTheme;
+    final so = LedgerStyleOf([style, t.components.slip], const {});
     final wide = LedgerLayout.isWide(context);
     // `.done-t`: 400 32px/36px var(--serif), letter-spacing -.005em (44px/
     // 48px from 1024).
-    final style = wide ? _serif(t, 44, 48, -.005) : _serif(t, 32, 36, -.005);
-    return Column(
+    final type = wide
+        ? so.wordsOver(_serif(t, 44, 48, -.005))
+        : so.wordsOver(_serif(t, 32, 36, -.005));
+    final head = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         // `.done-head .meta`: var(--green).
-        Text(meta.toUpperCase(), style: t.meta.colored(t.accent)),
+        ledgerText(meta, upper: true, style: t.meta.colored(t.accent)),
         // `.done-t`: margin-top 8px.
         const SizedBox(height: LedgerSpacing.s8),
         Semantics(
           header: true,
           child: Text.rich(
             TextSpan(
-              text: title,
               children: [
-                if (emphasis != null)
+                ledgerSpanOf(title),
+                if (emphasis case final words?)
                   TextSpan(
                     // `&nbsp;<em>`: italic, var(--green).
-                    text: ' $emphasis',
-                    style: style.italic.colored(t.accent),
+                    text: ' ',
+                    style: type.italic.colored(t.accent),
+                    children: [ledgerSpanOf(words)],
                   ),
               ],
             ),
-            style: style,
+            style: type,
           ),
         ),
       ],
+    );
+    return Container(
+      constraints: so.sized(const BoxConstraints()),
+      padding: so.padding(Directionality.of(context)),
+      child: head,
     );
   }
 }
@@ -400,7 +472,7 @@ class LedgerDoneHead extends StatelessWidget {
 /// many) under them; 14 above and below, as a ledger row.
 ///
 /// ```dart
-/// LedgerBeforeRow(title: 'Saved before Jun 1', value: const LedgerAmount(790, tone: LedgerTone.moneyIn, showSign: true), subtitle: '3 contributions')
+/// LedgerBeforeRow(title: Text('Saved before Jun 1'), value: const LedgerAmount(790, tone: LedgerTone.moneyIn, showSign: true), subtitle: Text('3 contributions'))
 /// ```
 class LedgerBeforeRow extends StatelessWidget {
   /// A row summing what came before: [title] and its [value].
@@ -409,39 +481,58 @@ class LedgerBeforeRow extends StatelessWidget {
     required this.value,
     this.subtitle,
     this.icon = const Icon(LucideIcons.archive),
+    this.style,
     super.key,
   });
 
   /// The row's words, in the second ink.
-  final String title;
+  final Widget title;
 
   /// The sum (a [LedgerAmount]).
   final Widget value;
 
   /// How many rows it sums, under the line (3 contributions).
-  final String? subtitle;
+  final Widget? subtitle;
 
   /// The glyph in the dashed box.
   final Widget icon;
+
+  /// Its look, over `components.slip`.
+  ///
+  /// Reads only `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle` and `iconSize`.
+  final LedgerStyle? style;
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('title', title))
-      ..add(StringProperty('subtitle', subtitle, defaultValue: null))
-      ..add(DiagnosticsProperty<Widget>('icon', icon));
+      ..add(ledgerSlotProperty('title', title))
+      ..add(ledgerSlotProperty('subtitle', subtitle, defaultValue: null))
+      ..add(ledgerSlotProperty('icon', icon));
+    properties.add(
+      DiagnosticsProperty<LedgerStyle>('style', style, defaultValue: null),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     final t = context.ledgerTheme;
+    final so = LedgerStyleOf([style, t.components.slip], const {});
     final subLine = ledgerSubLine(context, start: subtitle);
-    final radius = ledgerStep(t, RawCorner.small);
+    final radius = ledgerRadius(
+      t,
+      so,
+      RawCorner.small,
+    ).resolve(Directionality.of(context));
+    final mark = so.sized(BoxConstraints.tight(const Size(40, 44)));
     return MergeSemantics(
       child: Padding(
         // `.row`: padding 14px 0, its parts 14px apart.
-        padding: const EdgeInsets.symmetric(vertical: LedgerSpacing.s14),
+        padding:
+            so.padding(Directionality.of(context)) ??
+            const EdgeInsets.symmetric(vertical: LedgerSpacing.s14),
         child: Row(
           spacing: LedgerSpacing.s14,
           children: [
@@ -451,16 +542,17 @@ class LedgerBeforeRow extends StatelessWidget {
               child: CustomPaint(
                 painter: LedgerDashedOutline(
                   radius: radius,
-                  color: t.textFaint,
+                  color: so.side?.color ?? so.edge ?? t.textFaint,
                 ),
-                child: SizedBox(
-                  width: 40,
-                  height: 44,
-                  child: ledgerIcon(
-                    context,
-                    icon,
-                    size: 16,
-                    color: t.textTertiary,
+                child: ConstrainedBox(
+                  constraints: mark,
+                  child: Center(
+                    child: ledgerIcon(
+                      context,
+                      icon,
+                      size: so.iconSize ?? 16,
+                      color: t.textTertiary,
+                    ),
                   ),
                 ),
               ),
@@ -471,9 +563,12 @@ class LedgerBeforeRow extends StatelessWidget {
                 children: [
                   LedgerLeaderLine(
                     // `.row-before .title`: 500, var(--ink-2).
-                    start: Text(
+                    start: ledgerText(
                       title,
-                      style: t.rowTitle.medium.colored(t.textSecondary),
+                      style: so.words(
+                        t.rowTitle.medium,
+                        so.foreground ?? t.textSecondary,
+                      ),
                     ),
                     end: value,
                   ),

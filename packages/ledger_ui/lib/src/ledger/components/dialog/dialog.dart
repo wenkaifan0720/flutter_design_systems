@@ -16,6 +16,7 @@ import '../../theme.dart';
 import '../button/button.dart';
 import '../host.dart';
 import '../sheet.dart';
+import '../../parts/content.dart';
 
 /// What a [LedgerDialog] asks of the person.
 enum LedgerDialogType {
@@ -118,15 +119,18 @@ class LedgerDialog extends StatelessWidget {
        );
 
   /// The decision, in the serif.
-  final String title;
+  final Widget title;
 
   /// The card's look, over `components.dialog` (which also dresses every dialog
-  /// `LedgerDialog.show` raises). It reads `fill`, `edge`, `side`, `corners`
-  /// (or `shape`) and `padding`.
+  /// `LedgerDialog.show` raises).
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `depth` and `shadows`.
   final LedgerStyle? style;
 
   /// The question's words.
-  final String? body;
+  final Widget? body;
 
   /// Parts after the body.
   final List<Widget> children;
@@ -137,11 +141,11 @@ class LedgerDialog extends StatelessWidget {
 
   /// The confirming act's words; null is "Confirm" ("Got it" to
   /// acknowledge, "Delete" to destroy).
-  final String? confirmLabel;
+  final Widget? confirmLabel;
 
   /// The words of the act that dismisses it; null is the shared words'
   /// Cancel ([RawWidgetsLocalizations.cancelButtonLabel]).
-  final String? cancelLabel;
+  final Widget? cancelLabel;
 
   /// What the confirming act does; null disables it.
   final VoidCallback? onConfirmPressed;
@@ -183,11 +187,13 @@ class LedgerDialog extends StatelessWidget {
             child: SafeArea(
               child: LedgerPixelCenter(
                 child: LedgerDialog(
-                  title: title,
-                  body: body,
+                  title: Text(title),
+                  body: body == null ? null : Text(body),
                   type: type,
-                  confirmLabel: confirmLabel,
-                  cancelLabel: cancelLabel,
+                  confirmLabel: confirmLabel == null
+                      ? null
+                      : Text(confirmLabel),
+                  cancelLabel: cancelLabel == null ? null : Text(cancelLabel),
                   onConfirmPressed: () => Navigator.of(dialogContext).pop(true),
                   onCancelPressed: () => Navigator.of(dialogContext).pop(false),
                   children: children,
@@ -225,8 +231,8 @@ class LedgerDialog extends StatelessWidget {
             child: SafeArea(
               child: LedgerPixelCenter(
                 child: LedgerDialog(
-                  title: title,
-                  body: body,
+                  title: Text(title),
+                  body: body == null ? null : Text(body),
                   actions: [
                     for (final a in actions)
                       LedgerDialogAction(
@@ -254,14 +260,16 @@ class LedgerDialog extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('title', title))
+      ..add(ledgerSlotProperty('title', title))
       ..add(
         DiagnosticsProperty<LedgerStyle>('style', style, defaultValue: null),
       )
-      ..add(StringProperty('body', body, defaultValue: null))
+      ..add(ledgerSlotProperty('body', body, defaultValue: null))
       ..add(EnumProperty<LedgerDialogType>('type', type))
-      ..add(StringProperty('confirmLabel', confirmLabel, defaultValue: null))
-      ..add(StringProperty('cancelLabel', cancelLabel, defaultValue: null))
+      ..add(
+        ledgerSlotProperty('confirmLabel', confirmLabel, defaultValue: null),
+      )
+      ..add(ledgerSlotProperty('cancelLabel', cancelLabel, defaultValue: null))
       ..add(
         ObjectFlagProperty<VoidCallback>.has(
           'onConfirmPressed',
@@ -292,15 +300,17 @@ class LedgerDialog extends StatelessWidget {
     // The shared words have no acknowledgement: Ledger's own says it.
     final yes =
         confirmLabel ??
-        (acknowledge
-            ? LedgerLocalizations.of(context).gotIt
-            : (destructive
-                  ? shared.deleteButtonTooltip
-                  : shared.confirmButtonLabel));
+        Text(
+          acknowledge
+              ? LedgerLocalizations.of(context).gotIt
+              : (destructive
+                    ? shared.deleteButtonTooltip
+                    : shared.confirmButtonLabel),
+        );
     // Both acts are LedgerButtons, so they share one height at every
     // density (a confirm drawn by hand at 48 stood beside a 40 Cancel at
     // compact).
-    final cancel = cancelLabel ?? shared.cancelButtonLabel;
+    final cancel = cancelLabel ?? Text(shared.cancelButtonLabel);
     final onCancel = onCancelPressed ?? () => Navigator.of(context).maybePop();
     // Raised by [show], ui_core's route names it and scopes it; the safe act
     // (ui_core's rule: the act that is not destructive, else the confirm)
@@ -312,9 +322,12 @@ class LedgerDialog extends StatelessWidget {
         : acknowledge
         ? 1
         : RawAlertDialog.safeActionIndex([
-            RawDialogAction(label: cancel, onPressed: onCancel),
             RawDialogAction(
-              label: yes,
+              label: ledgerWordsOf(cancel) ?? '',
+              onPressed: onCancel,
+            ),
+            RawDialogAction(
+              label: ledgerWordsOf(yes) ?? '',
               onPressed: onConfirmPressed,
               isDefaultAction: true,
               isDestructiveAction: destructive,
@@ -351,14 +364,14 @@ class LedgerDialog extends StatelessWidget {
         for (final (i, a) in given.indexed)
           seal(a)
               ? LedgerButton.filled(
-                  a.label,
+                  Text(a.label),
                   onPressed: a.onPressed,
                   expand: true,
                   isDestructiveAction: a.isDestructiveAction,
                   autofocus: first == i,
                 )
               : LedgerButton(
-                  a.label,
+                  Text(a.label),
                   onPressed: a.onPressed,
                   expand: true,
                   isDestructiveAction: a.isDestructiveAction,
@@ -391,11 +404,11 @@ class LedgerDialog extends StatelessWidget {
       scopesRoute: !raised,
       namesRoute: !raised,
       explicitChildNodes: true,
-      label: raised ? null : title,
+      label: raised ? null : ledgerWordsOf(title),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: _margin),
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: _width),
+          constraints: so.sized(const BoxConstraints(maxWidth: _width)),
           child: Material(
             type: MaterialType.transparency,
             child: DecoratedBox(
@@ -417,7 +430,13 @@ class LedgerDialog extends StatelessWidget {
                     LedgerSheetHead(title: title),
                     const SizedBox(height: LedgerChromeMetrics.sheetBodyTop),
                     if (words != null)
-                      Text(words, style: t.body.colored(t.textSecondary)),
+                      ledgerText(
+                        words,
+                        style: so.words(
+                          t.body,
+                          so.foreground ?? t.textSecondary,
+                        ),
+                      ),
                     for (final child in children) ...[
                       const SizedBox(height: _partGap),
                       child,

@@ -89,9 +89,9 @@ void main() {
         ),
       ],
       child: const LedgerRow(
-        title: 'Studio rent',
+        title: Text('Studio rent'),
         value: LedgerAmount(1240),
-        subtitle: 'Due Nov 1',
+        subtitle: Text('Due Nov 1'),
       ),
     );
 

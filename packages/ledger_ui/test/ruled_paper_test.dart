@@ -92,11 +92,12 @@ void main() {
       await t.pumpWidget(
         _host(
           LedgerEmptyState(
-            title: 'Nothing for this week',
-            body:
-                'There are no open tasks coming up this week, so there is '
-                'time to plan the next one.',
-            actionLabel: 'New task',
+            title: const Text('Nothing for this week'),
+            body: const Text(
+              'There are no open tasks coming up this week, so there is '
+              'time to plan the next one.',
+            ),
+            actionLabel: const Text('New task'),
             onActionPressed: () {},
           ),
         ),
@@ -159,11 +160,12 @@ void main() {
                 child: RepaintBoundary(
                   key: _slip,
                   child: LedgerEmptyState(
-                    title: 'Nothing for this week',
-                    body:
-                        'There are no open tasks coming up this week, so '
-                        'there is time to plan the next one.',
-                    actionLabel: 'New task',
+                    title: const Text('Nothing for this week'),
+                    body: const Text(
+                      'There are no open tasks coming up this week, so '
+                      'there is time to plan the next one.',
+                    ),
+                    actionLabel: const Text('New task'),
                     onActionPressed: () {},
                   ),
                 ),
@@ -207,8 +209,8 @@ void main() {
         SizedBox(
           height: 320,
           child: LedgerErrorState(
-            title: 'Couldn’t load the workspace',
-            message: 'Try again to load the team’s latest work.',
+            title: const Text('Couldn’t load the workspace'),
+            message: const Text('Try again to load the team’s latest work.'),
             onRetryPressed: () {},
           ),
         ),

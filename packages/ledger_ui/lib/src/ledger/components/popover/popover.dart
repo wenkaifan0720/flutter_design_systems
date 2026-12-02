@@ -8,6 +8,9 @@ import 'package:ui_core/ui_core.dart';
 
 import '../../parts/corners.dart';
 import '../../theme.dart';
+import '../../parts/content.dart';
+import '../../style.dart';
+import '../../parts/styled.dart';
 
 export 'package:ui_core/ui_core.dart' show RawOverlayAnchor;
 
@@ -22,7 +25,7 @@ export 'package:ui_core/ui_core.dart' show RawOverlayAnchor;
 /// going back to the anchor.
 ///
 /// ```dart
-/// LedgerPopover(semanticLabel: 'How this is worked out', title: 'Safe to spend', anchor: (context, a) => LedgerButton.text('How?', onPressed: a.toggle), child: Text('Your balance less bills due before payday.'))
+/// LedgerPopover(semanticLabel: 'How this is worked out', title: Text('Safe to spend'), anchor: (context, a) => LedgerButton.text(Text('How?'), onPressed: a.toggle), child: Text('Your balance less bills due before payday.'))
 /// ```
 class LedgerPopover extends StatelessWidget {
   /// A slip of [child] anchored to [anchor].
@@ -32,6 +35,7 @@ class LedgerPopover extends StatelessWidget {
     required this.semanticLabel,
     this.title,
     this.width = 320,
+    this.style,
     super.key,
   }) : assert(width > 0);
 
@@ -42,7 +46,7 @@ class LedgerPopover extends StatelessWidget {
   final Widget child;
 
   /// The slip's head, in the medium.
-  final String? title;
+  final Widget? title;
 
   /// What a screen reader calls the slip.
   final String semanticLabel;
@@ -50,20 +54,31 @@ class LedgerPopover extends StatelessWidget {
   /// The most it is wide.
   final double width;
 
+  /// Its look, over `components.popover`.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `depth` and `shadows`.
+  final LedgerStyle? style;
+
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('title', title, defaultValue: null))
+      ..add(ledgerSlotProperty('title', title, defaultValue: null))
       ..add(StringProperty('semanticLabel', semanticLabel))
       ..add(DoubleProperty('width', width))
       ..add(ObjectFlagProperty<Object>.has('anchor', anchor));
+    properties.add(
+      DiagnosticsProperty<LedgerStyle>('style', style, defaultValue: null),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     final t = context.ledgerTheme;
     final reduced = LedgerMotion.isReduced(context);
+    final so = LedgerStyleOf([style, t.components.popover], const {});
     return RawPopover(
       semanticLabel: semanticLabel,
       placement: const RawPopoverPlacement(
@@ -75,28 +90,40 @@ class LedgerPopover extends StatelessWidget {
       overlayBuilder: (context, info) => FadeTransition(
         opacity: info.animation,
         child: ConstrainedBox(
-          constraints: BoxConstraints(
-            maxWidth: width.clamp(0, info.maxSize.width),
-            maxHeight: info.maxSize.height,
+          constraints: so.sized(
+            BoxConstraints(
+              maxWidth: width.clamp(0, info.maxSize.width),
+              maxHeight: info.maxSize.height,
+            ),
           ),
           child: DecoratedBox(
-            decoration: BoxDecoration(
-              color: t.surface,
-              borderRadius: ledgerStep(t, RawCorner.small),
-              border: Border.all(color: t.border),
-              boxShadow: t.menuShadow,
+            decoration: so.paper(
+              BoxDecoration(
+                color: t.surface,
+                borderRadius: ledgerRadius(t, so, RawCorner.small),
+                border: Border.all(color: t.border),
+                boxShadow: t.menuShadow,
+              ),
             ),
             child: SingleChildScrollView(
-              padding: const EdgeInsets.all(LedgerSpacing.s16),
+              padding:
+                  so.padding(Directionality.of(context)) ??
+                  const EdgeInsets.all(LedgerSpacing.s16),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
                 spacing: LedgerSpacing.s6,
                 children: [
                   if (title case final head?)
-                    Text(head, style: t.rowTitle.colored(t.textPrimary)),
+                    ledgerText(
+                      head,
+                      style: so.words(
+                        t.rowTitle,
+                        so.foreground ?? t.textPrimary,
+                      ),
+                    ),
                   DefaultTextStyle.merge(
-                    style: t.bodySmall.colored(t.textSecondary),
+                    style: so.wordsOver(t.bodySmall.colored(t.textSecondary)),
                     child: child,
                   ),
                 ],

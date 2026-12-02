@@ -523,7 +523,7 @@ class LedgerFocusRing extends StatelessWidget {
     final foot = math.max(corners.bottomLeft.x, corners.bottomRight.x);
     return LedgerEase(
       value: shown ? 1 : 0,
-      duration: LedgerMotion.base,
+      duration: LedgerTheme.of(context).motion.baseDuration,
       builder: (context, drawn, child) => Stack(
         fit: StackFit.passthrough,
         clipBehavior: Clip.none,

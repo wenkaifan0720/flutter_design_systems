@@ -8,6 +8,10 @@ import '../../theme.dart';
 import '../pressable/pressable.dart';
 
 import '../marks/marks.dart' show LedgerTag;
+import '../../style.dart';
+import '../../parts/face.dart';
+import '../../parts/styled.dart';
+import '../../parts/corners.dart';
 
 /// The owner's avatar: their [initials] in the italic serif on a 36 ink
 /// disc, saying [semanticLabel] (Profile and settings). A null [onTap] draws it
@@ -25,11 +29,17 @@ class LedgerAvatar extends StatelessWidget {
     this.focusNode,
     this.autofocus = false,
     this.tapAlignment = AlignmentDirectional.center,
+    this.maxTextScale = LedgerTag.textScale,
+    this.style,
     super.key,
   });
 
   /// One or two letters.
   final String initials;
+
+  /// The most the disc and its letters grows with the reader's text: [LedgerTag.textScale]
+  /// (130%) by default, null to follow the app's text all the way.
+  final double? maxTextScale;
 
   /// Where the disc stands in its tap target where the target is larger:
   /// centred, or on the edge a keyline runs ([AlignmentDirectional.centerStart]
@@ -54,6 +64,13 @@ class LedgerAvatar extends StatelessWidget {
   /// {@endtemplate}
   final bool autofocus;
 
+  /// Its look, over `components.avatar`.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `depth`, `shadows` and `tapTargetSize`.
+  final LedgerStyle? style;
+
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
@@ -71,21 +88,39 @@ class LedgerAvatar extends StatelessWidget {
           defaultValue: null,
         ),
       )
-      ..add(FlagProperty('autofocus', value: autofocus, ifTrue: 'autofocus'));
+      ..add(FlagProperty('autofocus', value: autofocus, ifTrue: 'autofocus'))
+      ..add(
+        DoubleProperty(
+          'maxTextScale',
+          maxTextScale,
+          defaultValue: LedgerTag.textScale,
+        ),
+      );
+    properties.add(
+      DiagnosticsProperty<LedgerStyle>('style', style, defaultValue: null),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     final t = context.ledgerTheme;
     // With a larger text the disc and its letters grow with the words, to
-    // the marks' 130% at most ([LedgerTag.textScale]).
+    // [maxTextScale] at most.
     final scaler = MediaQuery.textScalerOf(context)
-        .clamp(maxScaleFactor: LedgerTag.textScale);
+        .clamp(maxScaleFactor: maxTextScale ?? double.infinity);
+    final so = LedgerStyleOf([style, t.components.avatar], const {});
+    final face = so.dress(
+      LedgerFaceStyle(
+        ink: t.onAvatar,
+        ground: BoxDecoration(shape: BoxShape.circle, color: t.avatar),
+      ),
+    );
+    final side = LedgerChromeMetrics.avatar * scaler.scale(1);
     final disc = Container(
-      width: LedgerChromeMetrics.avatar * scaler.scale(1),
-      height: LedgerChromeMetrics.avatar * scaler.scale(1),
+      constraints: so.sized(BoxConstraints.tight(Size.square(side))),
+      padding: so.padding(Directionality.of(context)),
       alignment: Alignment.center,
-      decoration: BoxDecoration(shape: BoxShape.circle, color: t.avatar),
+      decoration: face.ground,
       // Its capitals on the disc's middle, as every face's label stands.
       child: ledgerCapCenter(
         t.initials,
@@ -94,7 +129,7 @@ class LedgerAvatar extends StatelessWidget {
           maxLines: 1,
           softWrap: false,
           textScaler: scaler,
-          style: t.initials.colored(t.onAvatar),
+          style: so.words(t.initials, face.ink),
         ),
       ),
     );
@@ -107,12 +142,18 @@ class LedgerAvatar extends StatelessWidget {
     }
     return RawTapTargetPadding(
       alignment: tapAlignment,
+      minSize: so.tapTargetSize,
       child: LedgerPressable(
         focusNode: focusNode,
         autofocus: autofocus,
         onTap: onTap,
         semanticLabel: semanticLabel ?? initials,
-        borderRadius: BorderRadius.circular(LedgerChromeMetrics.avatar / 2),
+        borderRadius: ledgerOwnRadius(
+          t,
+          so,
+          RawCorner.full,
+          BorderRadius.circular(LedgerChromeMetrics.avatar / 2),
+        ),
         child: disc,
       ),
     );

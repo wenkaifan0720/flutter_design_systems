@@ -46,8 +46,8 @@ Future<void> _pump(WidgetTester t, LedgerThemeData theme, Color ground) =>
                           LedgerSwipeAction('Archive', onPressed: () {}),
                         ],
                         child: LedgerRow(
-                          title: 'Route note',
-                          subtitle: 'Unread',
+                          title: const Text('Route note'),
+                          subtitle: const Text('Unread'),
                           onTap: () {},
                         ),
                       ),

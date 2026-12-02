@@ -6,6 +6,9 @@ import 'package:flutter/widgets.dart';
 
 import '../../chrome_metrics.dart';
 import '../../theme.dart';
+import '../../parts/content.dart';
+import '../../style.dart';
+import '../../parts/styled.dart';
 
 /// A rule between parts of a page: the hairline between rows, [strong] the
 /// ink rule under a head, [total] the accountant's double rule over a sum.
@@ -15,7 +18,7 @@ import '../../theme.dart';
 /// columns, as tall as its row.
 ///
 /// ```dart
-/// LedgerDivider(label: 'Earlier')
+/// LedgerDivider(label: Text('Earlier'))
 /// ```
 class LedgerDivider extends StatelessWidget {
   /// A hairline rule, broken for [label] when given.
@@ -24,11 +27,12 @@ class LedgerDivider extends StatelessWidget {
     this.strong = false,
     this.total = false,
     this.vertical = false,
+    this.style,
     super.key,
   }) : assert(!(vertical && label != null));
 
   /// The words the rule breaks for.
-  final String? label;
+  final Widget? label;
 
   /// Whether it is the ink rule.
   final bool strong;
@@ -39,23 +43,43 @@ class LedgerDivider extends StatelessWidget {
   /// Whether it stands upright between columns.
   final bool vertical;
 
+  /// Its look, over `components.divider`.
+  ///
+  /// Reads only `foreground`, `edge`, `side`, `padding`, `minimumSize`,
+  /// `maximumSize`, `fixedSize` and `textStyle`.
+  final LedgerStyle? style;
+
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('label', label, defaultValue: null))
+      ..add(ledgerSlotProperty('label', label, defaultValue: null))
       ..add(FlagProperty('strong', value: strong, ifTrue: 'strong'))
       ..add(FlagProperty('total', value: total, ifTrue: 'total'))
       ..add(FlagProperty('vertical', value: vertical, ifTrue: 'vertical'));
+    properties.add(
+      DiagnosticsProperty<LedgerStyle>('style', style, defaultValue: null),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     final t = context.ledgerTheme;
-    final ink = strong || total ? t.headRule : t.hairline;
+    final so = LedgerStyleOf([style, t.components.divider], const {});
+    final ink =
+        so.side?.color ??
+        so.edge ??
+        (strong || total ? t.headRule : t.hairline);
+    final thick = so.side?.width ?? 1;
     if (vertical) {
       return ExcludeSemantics(
-        child: SizedBox(width: 1, child: ColoredBox(color: ink)),
+        child: Padding(
+          padding: so.padding(Directionality.of(context)) ?? EdgeInsets.zero,
+          child: ConstrainedBox(
+            constraints: so.sized(BoxConstraints.tightFor(width: thick)),
+            child: ColoredBox(color: ink),
+          ),
+        ),
       );
     }
     final rule = total
@@ -65,29 +89,42 @@ class LedgerDivider extends StatelessWidget {
             children: [
               for (var i = 0; i < 2; i++)
                 SizedBox(
-                  height: 1,
+                  height: thick,
                   width: double.infinity,
                   child: ColoredBox(color: ink),
                 ),
             ],
           )
-        : SizedBox(
-            height: 1,
-            width: double.infinity,
+        : ConstrainedBox(
+            constraints: so.sized(
+              BoxConstraints.tightFor(height: thick, width: double.infinity),
+            ),
             child: ColoredBox(color: ink),
           );
+    final room = so.padding(Directionality.of(context));
     final words = label;
-    if (words == null) return ExcludeSemantics(child: rule);
+    if (words == null) {
+      return ExcludeSemantics(
+        child: room == null ? rule : Padding(padding: room, child: rule),
+      );
+    }
     return Semantics(
       header: true,
-      label: words,
+      label: ledgerWordsOf(words),
       excludeSemantics: true,
-      child: Row(
-        spacing: LedgerSpacing.s12,
-        children: [
-          Text(words.toUpperCase(), style: t.meta.colored(t.textSecondary)),
-          Expanded(child: rule),
-        ],
+      child: Padding(
+        padding: room ?? EdgeInsets.zero,
+        child: Row(
+          spacing: LedgerSpacing.s12,
+          children: [
+            ledgerText(
+              words,
+              upper: true,
+              style: so.words(t.meta, so.foreground ?? t.textSecondary),
+            ),
+            Expanded(child: rule),
+          ],
+        ),
       ),
     );
   }

@@ -138,7 +138,7 @@ void main() {
         t,
         locale: locale,
         const LedgerPieChart(
-          label: 'Hours by project',
+          label: Text('Hours by project'),
           shares: [LedgerShare('Atlas', 1150), LedgerShare('Harbour', 486)],
         ),
       );
@@ -185,8 +185,8 @@ void main() {
         t,
         locale: locale,
         LedgerPieChart(
-          label: shares.map((s) => s.$1).join(' · '),
-          totalLabel: total,
+          label: Text(shares.map((s) => s.$1).join(' · ')),
+          totalLabel: Text(total),
           shares: [for (final (name, v) in shares) LedgerShare(name, v)],
         ),
       );
@@ -219,7 +219,7 @@ void main() {
             onChanged: (_) {},
           ),
           const LedgerPieChart(
-            label: 'October by category',
+            label: Text('October by category'),
             format: _dollarsAndCents,
             shares: [LedgerShare('Rent', 1150), LedgerShare('Groceries', 486)],
           ),

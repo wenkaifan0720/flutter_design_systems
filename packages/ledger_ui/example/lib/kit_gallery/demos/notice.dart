@@ -36,9 +36,9 @@ Widget kitNoticeDemo(Brightness brightness) => kitScreen(
 
 LedgerNoteRow _note(KitNote n) => LedgerNoteRow(
   icon: Icon(n.icon),
-  title: n.title,
-  body: n.body,
-  when: n.when,
+  title: Text(n.title),
+  body: Text(n.body),
+  when: Text(n.when),
   unread: n.unread,
   onTap: () {},
 );
@@ -50,8 +50,8 @@ LedgerNoteRow _note(KitNote n) => LedgerNoteRow(
 /// The one unread notification: the rent due in four days.
 Widget kitSpecimenNoteUnread() => LedgerSection(
   head: LedgerHead(
-    'New',
-    note: '${kitNotes.where((n) => n.unread).length} unread',
+    Text('New'),
+    note: Text('${kitNotes.where((n) => n.unread).length} unread'),
   ),
   child: LedgerRows(
     children: <LedgerNoteRow>[
@@ -77,16 +77,17 @@ Widget kitSpecimenEffects() {
     children: [
       const LedgerEffect(
         icon: Icon(LucideIcons.ban),
-        title: 'Declined',
-        text: 'New purchases and cash withdrawals.',
+        title: Text('Declined'),
+        text: Text('New purchases and cash withdrawals.'),
         blocking: true,
       ),
       LedgerEffect(
         icon: const Icon(LucideIcons.check),
-        title: 'Still goes through',
-        text:
-            'Autopay on ${KitFormat.date(autopay.due)}, refunds and '
-            'payments.',
+        title: Text('Still goes through'),
+        text: Text(
+          'Autopay on ${KitFormat.date(autopay.due)}, refunds and '
+          'payments.',
+        ),
       ),
     ],
   );
@@ -100,16 +101,17 @@ Widget kitSpecimenEffectsRuled() {
     children: [
       const LedgerEffect(
         icon: Icon(LucideIcons.ban),
-        title: 'Declined',
-        text: 'New purchases and cash withdrawals.',
+        title: Text('Declined'),
+        text: Text('New purchases and cash withdrawals.'),
         blocking: true,
       ),
       LedgerEffect(
         icon: const Icon(LucideIcons.check),
-        title: 'Still goes through',
-        text:
-            'Autopay on ${KitFormat.date(autopay.due)}, refunds and '
-            'payments.',
+        title: Text('Still goes through'),
+        text: Text(
+          'Autopay on ${KitFormat.date(autopay.due)}, refunds and '
+          'payments.',
+        ),
       ),
     ],
   );

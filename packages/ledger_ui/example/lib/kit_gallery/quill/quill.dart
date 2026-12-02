@@ -122,9 +122,9 @@ class QuillSignedOut extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => LedgerEmptyState(
-    title: context.say('You are signed out'),
-    body: context.say('Sign in to see your accounts and entries.'),
-    actionLabel: context.say('Sign in'),
+    title: Text(context.say('You are signed out')),
+    body: Text(context.say('Sign in to see your accounts and entries.')),
+    actionLabel: Text(context.say('Sign in')),
     onActionPressed: () =>
         QuillPrefs.of(context).update((p) => p.signedIn = true),
   );
@@ -138,7 +138,7 @@ class QuillSignedOutPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => LedgerScreen(
-    topBar: LedgerTopBar(title: title),
+    topBar: LedgerTopBar(title: Text(title)),
     body: const QuillSignedOut(),
   );
 }
@@ -161,11 +161,16 @@ class QuillApp extends StatefulWidget {
     this.initialPart,
     this.registerOffline = false,
     this.initialScene,
+    this.theme,
     super.key,
   });
 
   final QuillPage initialPage;
   final QuillAppearance initialAppearance;
+
+  /// The book it is drawn in, by day and by night; null: the gallery's own
+  /// ([kitTheme]).
+  final LedgerThemeData Function(Brightness brightness)? theme;
 
   /// The state of [initialPage] it opens on; null: the page as it first
   /// stands.
@@ -233,8 +238,8 @@ class _QuillAppState extends State<QuillApp> {
           debugShowCheckedModeBanner: false,
           // The gallery's book (kit.dart's kitTheme), at the density and in
           // the appearance Settings sets.
-          theme: kitTheme(Brightness.light),
-          darkTheme: kitTheme(Brightness.dark),
+          theme: (widget.theme ?? kitTheme)(Brightness.light),
+          darkTheme: (widget.theme ?? kitTheme)(Brightness.dark),
           density: density,
           brightness: switch (_prefs.appearance) {
             QuillAppearance.light => Brightness.light,
@@ -471,7 +476,7 @@ class QuillFrameState extends State<QuillFrame> {
       destinations: _destinations(context),
       selectedIndex: _page.index,
       onDestinationSelected: (i) => _go(QuillPage.values[i]),
-      brand: context.say('Quill'),
+      brand: Text(context.say('Quill')),
       action: LedgerShellAction(
         icon: const Icon(LucideIcons.plus),
         label: context.say('New entry'),

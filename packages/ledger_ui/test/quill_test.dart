@@ -312,7 +312,12 @@ List<double> _lines(Iterable<double> xs) {
 
 String _sectionName(Element e) {
   final head = (e.widget as LedgerSection).head;
-  return head is LedgerHead ? head.label : '${head.runtimeType}';
+  return head is LedgerHead
+      ? switch (head.label) {
+          Text(:final data?) => data,
+          _ => '',
+        }
+      : '${head.runtimeType}';
 }
 
 /// The [i]th case's everyday value of [all], turning over the cases; or, not [everyday], the rest of [all].

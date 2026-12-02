@@ -21,7 +21,7 @@ Widget kitStatesDemo(Brightness brightness) => kitScreen(
         Builder(
           builder: (context) => kitRow([
             LedgerButton(
-              'Move to Groceries',
+              Text('Move to Groceries'),
               onPressed: () => LedgerToast.show(
                 context,
                 'Moved to Groceries',
@@ -30,7 +30,7 @@ Widget kitStatesDemo(Brightness brightness) => kitScreen(
               ),
             ),
             LedgerButton(
-              'Copy card number',
+              Text('Copy card number'),
               icon: const Icon(LucideIcons.copy),
               onPressed: () => LedgerToast.show(
                 context,
@@ -74,43 +74,46 @@ Widget kitStatesDemo(Brightness brightness) => kitScreen(
 // styles them; a builder never names a style.
 
 Widget kitSpecimenToastMoved() => LedgerToastCard(
-  'Moved to Groceries',
-  actionLabel: 'Undo',
+  Text('Moved to Groceries'),
+  actionLabel: Text('Undo'),
   onActionPressed: () {},
 );
 
-Widget kitSpecimenToastCopied() =>
-    const LedgerToastCard('Card number copied', icon: Icon(LucideIcons.copy));
+Widget kitSpecimenToastCopied() => const LedgerToastCard(
+  Text('Card number copied'),
+  icon: Icon(LucideIcons.copy),
+);
 
 Widget kitSpecimenToastSent() => const LedgerToastCard(
-  'Request sent to Jonah',
+  Text('Request sent to Jonah'),
   icon: Icon(LucideIcons.send),
 );
 
 Widget kitSpecimenLoadingState() =>
-    const LedgerLoadingState(message: 'Loading activity');
+    const LedgerLoadingState(message: Text('Loading activity'));
 
 Widget kitSpecimenErrorState() => LedgerErrorState(
-  title: 'Activity didn’t load',
-  message: 'Check your connection and try again.',
+  title: Text('Activity didn’t load'),
+  message: Text('Check your connection and try again.'),
   onRetryPressed: () {},
 );
 
 /// The source's empty search (the sample data's search example, with the
 /// Money in filter on).
 Widget kitSpecimenEmptyState() => LedgerEmptyState(
-  title: 'Nothing for',
-  titleItalic: '“sushi”',
-  body:
-      'With the Money in filter on, nothing in October matches. Clear the filters to '
-      'search all of it, or browse a category instead.',
+  title: Text('Nothing for'),
+  titleItalic: Text('“sushi”'),
+  body: Text(
+    'With the Money in filter on, nothing in October matches. Clear the filters to '
+    'search all of it, or browse a category instead.',
+  ),
   seal: const LedgerSeal(
-    kicker: 'Search',
-    value: 'No\nentries',
-    foot: 'October',
+    kicker: Text('Search'),
+    value: Text('No\nentries'),
+    foot: Text('October'),
     tone: LedgerSealTone.plain,
   ),
-  actionLabel: 'Clear filters',
+  actionLabel: Text('Clear filters'),
   actionIcon: const Icon(LucideIcons.x),
   onActionPressed: () {},
 );

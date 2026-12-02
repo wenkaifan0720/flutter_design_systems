@@ -261,7 +261,7 @@ void main() {
         t,
         _atStart(
           LedgerMenu<String>(
-            head: 'Spent by month',
+            head: const Text('Spent by month'),
             semanticLabel: 'Months',
             value: _months.first.$1,
             onChanged: (month) => picked = month,
@@ -310,7 +310,9 @@ void main() {
         t,
         LedgerSuggestion(
           amount: 275,
-          text: 'Your September and October average, rounded to \$5.',
+          text: const Text(
+            'Your September and October average, rounded to \$5.',
+          ),
           onTap: () => used++,
         ),
         (wide, theme) {
@@ -340,7 +342,7 @@ void main() {
             for (final c in _categories)
               LedgerOption(
                 icon: Icon(c.$1),
-                label: c.$2,
+                label: Text(c.$2),
                 selected: c.$2 == 'Dining out',
                 onTap: () => chosen = c.$2,
               ),
@@ -467,15 +469,15 @@ void main() {
           children: [
             LedgerAllocationRow(
               tone: LedgerStackTone.ink,
-              name: 'Stocks',
+              name: Text('Stocks'),
               amount: 39432.6,
-              share: '80.6%',
+              share: Text('80.6%'),
             ),
             LedgerAllocationRow(
               tone: LedgerStackTone.pale,
-              name: 'Cash',
+              name: Text('Cash'),
               amount: 2152,
-              share: '4.4%',
+              share: Text('4.4%'),
             ),
           ],
         ),
@@ -504,13 +506,13 @@ void main() {
       final row = LedgerButtonRow(
         children: [
           LedgerButton.filled(
-            'Back to Home',
+            const Text('Back to Home'),
             icon: const Icon(LucideIcons.house),
             expand: true,
             onPressed: () {},
           ),
           LedgerButton(
-            'View transfer',
+            const Text('View transfer'),
             icon: const Icon(LucideIcons.receipt),
             expand: true,
             onPressed: () {},

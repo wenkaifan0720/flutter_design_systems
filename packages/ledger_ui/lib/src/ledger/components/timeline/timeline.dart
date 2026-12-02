@@ -5,6 +5,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
 import '../../theme.dart';
+import '../../style.dart';
+import '../../parts/styled.dart';
 
 /// Where a [LedgerTimelineEntry] stands: done, the one under way, or to
 /// come.
@@ -57,20 +59,32 @@ class LedgerTimelineEntry {
 /// ```
 class LedgerTimeline extends StatelessWidget {
   /// [entries], oldest first.
-  const LedgerTimeline({required this.entries, super.key});
+  const LedgerTimeline({required this.entries, this.style, super.key});
 
   /// The entries, oldest first.
   final List<LedgerTimelineEntry> entries;
+
+  /// Its look, over `components.timeline`.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `depth` and `shadows`.
+  final LedgerStyle? style;
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties.add(IterableProperty<LedgerTimelineEntry>('entries', entries));
+    properties.add(
+      DiagnosticsProperty<LedgerStyle>('style', style, defaultValue: null),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     final t = context.ledgerTheme;
+    final so = LedgerStyleOf([style, t.components.timeline], const {});
+    final mark = so.sized(BoxConstraints.tight(const Size.square(_mark)));
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -94,7 +108,7 @@ class LedgerTimeline extends StatelessWidget {
                 spacing: LedgerSpacing.s12,
                 children: [
                   SizedBox(
-                    width: _mark,
+                    width: mark.minWidth,
                     child: Stack(
                       alignment: Alignment.topCenter,
                       children: [
@@ -102,7 +116,7 @@ class LedgerTimeline extends StatelessWidget {
                         // done.
                         if (i < entries.length - 1)
                           Positioned(
-                            top: _markTop + _mark,
+                            top: _markTop + mark.minHeight,
                             bottom: 0,
                             child: SizedBox(
                               width: e.state == LedgerTimelineState.done
@@ -110,30 +124,43 @@ class LedgerTimeline extends StatelessWidget {
                                   : 1,
                               child: ColoredBox(
                                 color: e.state == LedgerTimelineState.done
-                                    ? t.textPrimary
-                                    : t.border,
+                                    ? so.foreground ?? t.textPrimary
+                                    : so.edge ?? t.border,
                               ),
                             ),
                           ),
                         Positioned(
                           top: _markTop,
                           child: Container(
-                            width: _mark,
-                            height: _mark,
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              color: e.state == LedgerTimelineState.done
-                                  ? t.textPrimary
-                                  : t.surface,
-                              border: Border.all(
-                                color: e.state == LedgerTimelineState.upcoming
-                                    ? t.border
-                                    : t.textPrimary,
-                                width: e.state == LedgerTimelineState.current
-                                    ? 2
-                                    : 1,
-                              ),
-                            ),
+                            constraints: mark,
+                            decoration:
+                                LedgerStyleOf(
+                                  [style, t.components.timeline],
+                                  {
+                                    if (e.state == LedgerTimelineState.done)
+                                      WidgetState.selected,
+                                    if (e.state == LedgerTimelineState.upcoming)
+                                      WidgetState.disabled,
+                                  },
+                                ).paper(
+                                  BoxDecoration(
+                                    shape: BoxShape.circle,
+                                    color: e.state == LedgerTimelineState.done
+                                        ? t.textPrimary
+                                        : t.surface,
+                                    border: Border.all(
+                                      color:
+                                          e.state ==
+                                              LedgerTimelineState.upcoming
+                                          ? t.border
+                                          : t.textPrimary,
+                                      width:
+                                          e.state == LedgerTimelineState.current
+                                          ? 2
+                                          : 1,
+                                    ),
+                                  ),
+                                ),
                           ),
                         ),
                       ],
@@ -141,29 +168,37 @@ class LedgerTimeline extends StatelessWidget {
                   ),
                   Expanded(
                     child: Padding(
-                      padding: EdgeInsets.only(
-                        bottom: i < entries.length - 1 ? LedgerSpacing.s20 : 0,
-                      ),
+                      padding:
+                          so.padding(Directionality.of(context)) ??
+                          EdgeInsets.only(
+                            bottom: i < entries.length - 1
+                                ? LedgerSpacing.s20
+                                : 0,
+                          ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         spacing: LedgerSpacing.s2,
                         children: [
                           Text(
                             e.when.toUpperCase(),
-                            style: t.meta.colored(t.textTertiary),
+                            style: so.wordsOver(t.meta.colored(t.textTertiary)),
                           ),
                           Text(
                             e.title,
-                            style: t.rowTitle.colored(
-                              e.state == LedgerTimelineState.upcoming
-                                  ? t.textSecondary
-                                  : t.textPrimary,
+                            style: so.wordsOver(
+                              t.rowTitle.colored(
+                                e.state == LedgerTimelineState.upcoming
+                                    ? t.textSecondary
+                                    : t.textPrimary,
+                              ),
                             ),
                           ),
                           if (e.note case final n?)
                             Text(
                               n,
-                              style: t.bodySmall.colored(t.textSecondary),
+                              style: so.wordsOver(
+                                t.bodySmall.colored(t.textSecondary),
+                              ),
                             ),
                         ],
                       ),

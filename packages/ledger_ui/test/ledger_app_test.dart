@@ -31,21 +31,21 @@ class _Home extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => LedgerScreen(
-    topBar: const LedgerTopBar(title: 'Accounts'),
+    topBar: const LedgerTopBar(title: Text('Accounts')),
     body: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         const LedgerRows(
           children: [
-            LedgerRow(title: 'Checking', value: LedgerAmount(6248.30)),
+            LedgerRow(title: Text('Checking'), value: LedgerAmount(6248.30)),
           ],
         ),
         LedgerButton.filled(
-          'Save',
+          const Text('Save'),
           onPressed: () => LedgerToast.show(context, 'Saved'),
         ),
         LedgerButton.ink(
-          'Close account',
+          const Text('Close account'),
           onPressed: () async {
             final yes = await LedgerDialog.show(
               context,
@@ -259,7 +259,7 @@ void main() {
             locale: Locale(language),
             supportedLocales: const [Locale('en'), Locale('ar')],
             home: LedgerScreen(
-              topBar: const LedgerTopBar(title: 'Note'),
+              topBar: const LedgerTopBar(title: Text('Note')),
               body: LedgerTextField(labelText: 'Memo', controller: controller),
             ),
           ),

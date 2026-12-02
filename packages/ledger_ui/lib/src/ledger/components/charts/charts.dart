@@ -10,6 +10,9 @@ import '../../parts/plot.dart';
 import '../../localizations.dart';
 import '../gauge/gauge.dart';
 import '../../theme.dart';
+import '../../parts/content.dart';
+import '../../style.dart';
+import '../../parts/styled.dart';
 
 /// A line across a plot at [value], its [label] at the plot's end above it
 /// ($2k, 60k).
@@ -109,7 +112,7 @@ LedgerPlotLabel _scaleLabel(
   LedgerThemeData t,
   bool wide,
   double y,
-  String text,
+  Widget text,
 ) => LedgerPlotLabel(
   right: 0,
   top: y,
@@ -122,7 +125,7 @@ LedgerPlotLabel _scaleLabel(
       color: t.background,
       child: Padding(
         padding: const EdgeInsets.only(left: _scaleKnock),
-        child: Text(text, softWrap: false, style: t.plotScale(wide)),
+        child: ledgerText(text, softWrap: false, style: t.plotScale(wide)),
       ),
     ),
   ),
@@ -135,14 +138,14 @@ LedgerPlotLabel _budgetLabel(
   LedgerThemeData t,
   bool wide,
   double y,
-  String text,
+  Widget text,
 ) => LedgerPlotLabel(
   left: 0,
   top: y,
   shift: const Offset(0, -1),
   child: Padding(
     padding: const EdgeInsets.only(bottom: LedgerSpacing.s2),
-    child: Text(
+    child: ledgerText(
       text,
       softWrap: false,
       style: t.plotScale(wide).medium.tracked(.02).colored(t.textPrimary),
@@ -153,7 +156,7 @@ LedgerPlotLabel _budgetLabel(
 LedgerPlotLabel _pointLabel(
   LedgerThemeData t,
   Offset at,
-  String text, {
+  Widget text, {
   bool end = false,
 }) => LedgerPlotLabel(
   left: at.dx,
@@ -170,7 +173,7 @@ LedgerPlotLabel _pointLabel(
           left: _scaleKnock,
           right: end ? 0 : _scaleKnock,
         ),
-        child: Text(
+        child: ledgerText(
           text,
           softWrap: false,
           textAlign: end ? TextAlign.right : null,
@@ -203,7 +206,7 @@ LedgerPlotLabel _noteLabel(
           right: LedgerSpacing.s4,
           bottom: LedgerLayout.hairline,
         ),
-        child: ledgerPlotText(text, t.plotNote, t.textPrimary),
+        child: ledgerPlotText(Text(text), t.plotNote, t.textPrimary),
       ),
     ),
   ),
@@ -228,8 +231,8 @@ LedgerPlotLabel _markLabel(
               horizontal: LedgerSpacing.s4,
               vertical: LedgerLayout.hairline,
             ),
-            child: Text(
-              text,
+            child: ledgerText(
+              Text(text),
               softWrap: false,
               style: t.plotMark.colored(t.textSecondary),
             ),
@@ -319,7 +322,7 @@ class _WithRuler extends StatelessWidget {
 /// and end.
 ///
 /// ```dart
-/// LedgerNetWorthChart(values: const [61.4, 62.9, 78.18], low: 56, high: 82, grid: const [LedgerGridLine(80, '80k')], endLabel: 'Oct 78.18k')
+/// LedgerNetWorthChart(values: const [61.4, 62.9, 78.18], low: 56, high: 82, grid: const [LedgerGridLine(80, '80k')], endLabel: Text('Oct 78.18k'))
 /// ```
 class LedgerNetWorthChart extends StatelessWidget {
   /// A year of month-end [values] between [low] and [high].
@@ -332,6 +335,7 @@ class LedgerNetWorthChart extends StatelessWidget {
     this.months,
     this.height,
     this.semanticLabel,
+    this.style,
     super.key,
   }) : assert(height == null || height > 0);
 
@@ -348,7 +352,7 @@ class LedgerNetWorthChart extends StatelessWidget {
   final List<LedgerGridLine> grid;
 
   /// Today's words beside its point.
-  final String endLabel;
+  final Widget endLabel;
 
   /// A key under each point, the last green; an empty key draws nothing.
   final List<String>? months;
@@ -365,6 +369,13 @@ class LedgerNetWorthChart extends StatelessWidget {
   static const _Spec _phone = (w: 342, h: 168, gut: 30, hatch: 3.1, sw: .6);
   static const _Spec _desk = (w: 712, h: 330, gut: 36, hatch: 3.5, sw: .65);
 
+  /// Its look, over `components.chart`.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
+  final LedgerStyle? style;
+
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
@@ -373,14 +384,33 @@ class LedgerNetWorthChart extends StatelessWidget {
       ..add(DoubleProperty('low', low))
       ..add(DoubleProperty('high', high))
       ..add(IterableProperty<LedgerGridLine>('grid', grid))
-      ..add(StringProperty('endLabel', endLabel))
+      ..add(ledgerSlotProperty('endLabel', endLabel))
       ..add(IterableProperty<String>('months', months, defaultValue: null))
       ..add(DoubleProperty('height', height, defaultValue: null))
       ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null));
+    properties.add(
+      DiagnosticsProperty<LedgerStyle>('style', style, defaultValue: null),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
+    final t = context.ledgerTheme;
+    final so = LedgerStyleOf([style, t.components.chart], const {});
+    final inked = so.inked(t);
+    return so.framed(
+      t,
+      Directionality.of(context),
+      identical(inked, t)
+          ? Builder(builder: _chart)
+          : LedgerTheme(
+              data: inked,
+              child: Builder(builder: _chart),
+            ),
+    );
+  }
+
+  Widget _chart(BuildContext context) {
     final t = context.ledgerTheme;
     final wide = LedgerLayout.isWide(context);
     final s = wide ? _desk : _phone;
@@ -392,7 +422,7 @@ class LedgerNetWorthChart extends StatelessWidget {
     );
     return Semantics(
       label: (semanticLabel ?? LedgerLocalizations.of(context).netWorthChart),
-      value: endLabel,
+      value: ledgerWordsOf(endLabel),
       excludeSemantics: true,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -439,7 +469,7 @@ class LedgerNetWorthChart extends StatelessWidget {
       painter: _Engraving(ops),
       labels: [
         for (final g in [...grid]..sort((a, b) => b.value.compareTo(a.value)))
-          _scaleLabel(t, wide, y(g.value), g.label),
+          _scaleLabel(t, wide, y(g.value), Text(g.label)),
         _pointLabel(t, last, endLabel),
       ],
     );
@@ -507,7 +537,7 @@ class _PointKeys extends StatelessWidget {
 /// the day ruler under it. 342 by 248 on a phone, 712 by 392 from 1024.
 ///
 /// ```dart
-/// LedgerCumulativeChart(cumulative: spent, budget: 2700, days: 31, high: 3000, grid: grid, budgetLabel: 'Budget \$2,700', month: DateTime(2026, 10))
+/// LedgerCumulativeChart(cumulative: spent, budget: 2700, days: 31, high: 3000, grid: grid, budgetLabel: Text('Budget \$2,700'), month: DateTime(2026, 10))
 /// ```
 class LedgerCumulativeChart extends StatelessWidget {
   /// A month's [cumulative] spending against its [budget].
@@ -522,6 +552,7 @@ class LedgerCumulativeChart extends StatelessWidget {
     required this.month,
     this.height,
     this.semanticLabel,
+    this.style,
     super.key,
   }) : assert(days >= 1),
        assert(height == null || height > 0);
@@ -542,7 +573,7 @@ class LedgerCumulativeChart extends StatelessWidget {
   final List<LedgerGridLine> grid;
 
   /// The budget rule's words.
-  final String budgetLabel;
+  final Widget budgetLabel;
 
   /// A note hung on a day (the rent's jump).
   final LedgerChartNote? note;
@@ -562,6 +593,13 @@ class LedgerCumulativeChart extends StatelessWidget {
   static const _Spec _phone = (w: 342, h: 248, gut: 30, hatch: 3.1, sw: .6);
   static const _Spec _desk = (w: 712, h: 392, gut: 40, hatch: 3.6, sw: .7);
 
+  /// Its look, over `components.chart`.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
+  final LedgerStyle? style;
+
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
@@ -571,22 +609,41 @@ class LedgerCumulativeChart extends StatelessWidget {
       ..add(IntProperty('days', days))
       ..add(DoubleProperty('high', high))
       ..add(IterableProperty<LedgerGridLine>('grid', grid))
-      ..add(StringProperty('budgetLabel', budgetLabel))
+      ..add(ledgerSlotProperty('budgetLabel', budgetLabel))
       ..add(
         DiagnosticsProperty<LedgerChartNote>('note', note, defaultValue: null),
       )
       ..add(DiagnosticsProperty<DateTime>('month', month))
       ..add(DoubleProperty('height', height, defaultValue: null))
       ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null));
+    properties.add(
+      DiagnosticsProperty<LedgerStyle>('style', style, defaultValue: null),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     final t = context.ledgerTheme;
+    final so = LedgerStyleOf([style, t.components.chart], const {});
+    final inked = so.inked(t);
+    return so.framed(
+      t,
+      Directionality.of(context),
+      identical(inked, t)
+          ? Builder(builder: _chart)
+          : LedgerTheme(
+              data: inked,
+              child: Builder(builder: _chart),
+            ),
+    );
+  }
+
+  Widget _chart(BuildContext context) {
+    final t = context.ledgerTheme;
     final today = cumulative.length;
     return Semantics(
       label: (semanticLabel ?? LedgerLocalizations.of(context).cumulativeChart),
-      value: budgetLabel,
+      value: ledgerWordsOf(budgetLabel),
       excludeSemantics: true,
       child: _WithRuler(
         plot: LedgerPlot(
@@ -667,7 +724,7 @@ class LedgerCumulativeChart extends StatelessWidget {
     ];
     final labels = [
       for (final g in [...grid]..sort((a, b) => b.value.compareTo(a.value)))
-        _scaleLabel(t, wide, y(g.value), g.label),
+        _scaleLabel(t, wide, y(g.value), Text(g.label)),
       _budgetLabel(t, wide, y(budget) - 3, budgetLabel),
       if (note case final n?)
         _noteLabel(
@@ -709,6 +766,7 @@ class LedgerDayBars extends StatelessWidget {
     this.height,
     this.deskHeight,
     this.semanticLabel,
+    this.style,
     super.key,
   }) : assert(days >= 1),
        assert(height == null || height > 0);
@@ -759,6 +817,13 @@ class LedgerDayBars extends StatelessWidget {
   static const _Spec _phone = (w: 342, h: 132, gut: 30, hatch: 2.6, sw: .6);
   static const _Spec _desk = (w: 712, h: 236, gut: 40, hatch: 3.0, sw: .6);
 
+  /// Its look, over `components.chart`.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
+  final LedgerStyle? style;
+
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
@@ -782,10 +847,29 @@ class LedgerDayBars extends StatelessWidget {
       ..add(DoubleProperty('height', height, defaultValue: null))
       ..add(DoubleProperty('deskHeight', deskHeight, defaultValue: null))
       ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null));
+    properties.add(
+      DiagnosticsProperty<LedgerStyle>('style', style, defaultValue: null),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
+    final t = context.ledgerTheme;
+    final so = LedgerStyleOf([style, t.components.chart], const {});
+    final inked = so.inked(t);
+    return so.framed(
+      t,
+      Directionality.of(context),
+      identical(inked, t)
+          ? Builder(builder: _chart)
+          : LedgerTheme(
+              data: inked,
+              child: Builder(builder: _chart),
+            ),
+    );
+  }
+
+  Widget _chart(BuildContext context) {
     final t = context.ledgerTheme;
     final wide = LedgerLayout.isWide(context);
     final today = values.length;
@@ -901,7 +985,11 @@ class LedgerDayBars extends StatelessWidget {
                     LedgerSpacing.s4,
                     LedgerSpacing.s4,
                   ),
-                  child: ledgerPlotText(words, t.plotCaption, t.textPrimary),
+                  child: ledgerPlotText(
+                    Text(words),
+                    t.plotCaption,
+                    t.textPrimary,
+                  ),
                 ),
               ),
             ),
@@ -926,7 +1014,7 @@ class LedgerDayBars extends StatelessWidget {
         ),
       );
     for (final g in lines) {
-      labels.add(_scaleLabel(t, wide, y(g.value), g.label));
+      labels.add(_scaleLabel(t, wide, y(g.value), Text(g.label)));
     }
     return (painter: _Engraving(ops), labels: labels);
   }
@@ -940,7 +1028,7 @@ class LedgerDayBars extends StatelessWidget {
 /// 342 by 196 on a phone, 712 by 300 from 1024, or [height] / [deskHeight].
 ///
 /// ```dart
-/// LedgerMonthLine(values: balance, start: 2479.82, days: 31, low: 0, high: 7400, grid: grid, endLabel: '\$6,248.30', month: DateTime(2026, 10))
+/// LedgerMonthLine(values: balance, start: 2479.82, days: 31, low: 0, high: 7400, grid: grid, endLabel: Text('\$6,248.30'), month: DateTime(2026, 10))
 /// ```
 class LedgerMonthLine extends StatelessWidget {
   /// A month's daily [values] from [start], between [low] and [high].
@@ -958,6 +1046,7 @@ class LedgerMonthLine extends StatelessWidget {
     this.height,
     this.deskHeight,
     this.semanticLabel,
+    this.style,
     super.key,
   }) : assert(days >= 1),
        assert(height == null || height > 0);
@@ -981,7 +1070,7 @@ class LedgerMonthLine extends StatelessWidget {
   final List<LedgerGridLine> grid;
 
   /// Today's words beside its ring.
-  final String? endLabel;
+  final Widget? endLabel;
 
   /// The days ringed and labelled (a payday, a card's payment).
   final List<LedgerChartMark> marks;
@@ -1007,6 +1096,13 @@ class LedgerMonthLine extends StatelessWidget {
   static const _Spec _phone = (w: 342, h: 196, gut: 30, hatch: 3.1, sw: .6);
   static const _Spec _desk = (w: 712, h: 300, gut: 40, hatch: 3.5, sw: .65);
 
+  /// Its look, over `components.chart`.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
+  final LedgerStyle? style;
+
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
@@ -1017,23 +1113,42 @@ class LedgerMonthLine extends StatelessWidget {
       ..add(DoubleProperty('low', low))
       ..add(DoubleProperty('high', high))
       ..add(IterableProperty<LedgerGridLine>('grid', grid))
-      ..add(StringProperty('endLabel', endLabel, defaultValue: null))
+      ..add(ledgerSlotProperty('endLabel', endLabel, defaultValue: null))
       ..add(IterableProperty<LedgerChartMark>('marks', marks))
       ..add(FlagProperty('endAbove', value: endAbove, ifTrue: 'endAbove'))
       ..add(DiagnosticsProperty<DateTime>('month', month))
       ..add(DoubleProperty('height', height, defaultValue: null))
       ..add(DoubleProperty('deskHeight', deskHeight, defaultValue: null))
       ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null));
+    properties.add(
+      DiagnosticsProperty<LedgerStyle>('style', style, defaultValue: null),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     final t = context.ledgerTheme;
+    final so = LedgerStyleOf([style, t.components.chart], const {});
+    final inked = so.inked(t);
+    return so.framed(
+      t,
+      Directionality.of(context),
+      identical(inked, t)
+          ? Builder(builder: _chart)
+          : LedgerTheme(
+              data: inked,
+              child: Builder(builder: _chart),
+            ),
+    );
+  }
+
+  Widget _chart(BuildContext context) {
+    final t = context.ledgerTheme;
     final wide = LedgerLayout.isWide(context);
     final today = values.length;
     return Semantics(
       label: (semanticLabel ?? LedgerLocalizations.of(context).monthLine),
-      value: endLabel,
+      value: ledgerWordsOf(endLabel),
       excludeSemantics: true,
       child: _WithRuler(
         plot: LedgerPlot(
@@ -1104,7 +1219,7 @@ class LedgerMonthLine extends StatelessWidget {
       )
       ..add((c) => ledgerRulerTicks(c, x, yb, days, today, ink));
     for (final g in [...grid]..sort((a, b) => b.value.compareTo(a.value))) {
-      labels.add(_scaleLabel(t, wide, y(g.value), g.label));
+      labels.add(_scaleLabel(t, wide, y(g.value), Text(g.label)));
     }
     if (endLabel case final words?) {
       labels.add(
@@ -1156,6 +1271,7 @@ class LedgerMonthBars extends StatelessWidget {
     this.months,
     this.height,
     this.semanticLabel,
+    this.style,
     super.key,
   }) : assert(height == null || height > 0);
 
@@ -1187,6 +1303,13 @@ class LedgerMonthBars extends StatelessWidget {
   static const _phone = (w: 342.0, h: 164.0, top: 58.0, hatch: 2.6);
   static const _desk = (w: 712.0, h: 240.0, top: 64.0, hatch: 3.0);
 
+  /// Its look, over `components.chart`.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
+  final LedgerStyle? style;
+
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
@@ -1205,10 +1328,29 @@ class LedgerMonthBars extends StatelessWidget {
       ..add(IterableProperty<String>('months', months, defaultValue: null))
       ..add(DoubleProperty('height', height, defaultValue: null))
       ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null));
+    properties.add(
+      DiagnosticsProperty<LedgerStyle>('style', style, defaultValue: null),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
+    final t = context.ledgerTheme;
+    final so = LedgerStyleOf([style, t.components.chart], const {});
+    final inked = so.inked(t);
+    return so.framed(
+      t,
+      Directionality.of(context),
+      identical(inked, t)
+          ? Builder(builder: _chart)
+          : LedgerTheme(
+              data: inked,
+              child: Builder(builder: _chart),
+            ),
+    );
+  }
+
+  Widget _chart(BuildContext context) {
     assert(
       marks.every((m) => m.day >= 0 && m.day < values.length),
       "a mark's day is one of the bars",
@@ -1288,7 +1430,7 @@ class LedgerMonthBars extends StatelessWidget {
           shift: const Offset(-.5, -1),
           child: Padding(
             padding: const EdgeInsets.only(bottom: LedgerSpacing.s4),
-            child: ledgerPlotText(b.text, t.plotCaption, t.textPrimary),
+            child: ledgerPlotText(Text(b.text), t.plotCaption, t.textPrimary),
           ),
         ),
       );
@@ -1326,6 +1468,7 @@ class LedgerStepTotal extends StatelessWidget {
     required this.month,
     this.height,
     this.semanticLabel,
+    this.style,
     super.key,
   }) : assert(days >= 1),
        assert(height == null || height > 0);
@@ -1360,6 +1503,13 @@ class LedgerStepTotal extends StatelessWidget {
   static const _Spec _phone = (w: 342, h: 220, gut: 30, hatch: 3.1, sw: .6);
   static const _Spec _desk = (w: 712, h: 320, gut: 40, hatch: 3.5, sw: .65);
 
+  /// Its look, over `components.chart`.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
+  final LedgerStyle? style;
+
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
@@ -1372,10 +1522,29 @@ class LedgerStepTotal extends StatelessWidget {
       ..add(DiagnosticsProperty<DateTime>('month', month))
       ..add(DoubleProperty('height', height, defaultValue: null))
       ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null));
+    properties.add(
+      DiagnosticsProperty<LedgerStyle>('style', style, defaultValue: null),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
+    final t = context.ledgerTheme;
+    final so = LedgerStyleOf([style, t.components.chart], const {});
+    final inked = so.inked(t);
+    return so.framed(
+      t,
+      Directionality.of(context),
+      identical(inked, t)
+          ? Builder(builder: _chart)
+          : LedgerTheme(
+              data: inked,
+              child: Builder(builder: _chart),
+            ),
+    );
+  }
+
+  Widget _chart(BuildContext context) {
     final t = context.ledgerTheme;
     return Semantics(
       label: (semanticLabel ?? LedgerLocalizations.of(context).stepTotal),
@@ -1454,7 +1623,7 @@ class LedgerStepTotal extends StatelessWidget {
     ];
     final labels = [
       for (final g in [...grid]..sort((a, b) => b.value.compareTo(a.value)))
-        _scaleLabel(t, wide, y(g.value), g.label),
+        _scaleLabel(t, wide, y(g.value), Text(g.label)),
       for (final n in notes)
         if (n.index < risers.length)
           _noteLabel(
@@ -1478,7 +1647,7 @@ class LedgerStepTotal extends StatelessWidget {
 /// [height] / [deskHeight].
 ///
 /// ```dart
-/// LedgerGoalChart(history: saved, months: 19, target: 4000, low: 0, high: 4400, grid: grid, targetLabel: 'Target \$4,000')
+/// LedgerGoalChart(history: saved, months: 19, target: 4000, low: 0, high: 4400, grid: grid, targetLabel: Text('Target \$4,000'))
 /// ```
 class LedgerGoalChart extends StatelessWidget {
   /// A goal's [history] over [months] against its [target].
@@ -1498,6 +1667,7 @@ class LedgerGoalChart extends StatelessWidget {
     this.height,
     this.deskHeight,
     this.semanticLabel,
+    this.style,
     super.key,
   }) : assert(months >= 1),
        assert(height == null || height > 0);
@@ -1524,13 +1694,13 @@ class LedgerGoalChart extends StatelessWidget {
   final List<LedgerGridLine> grid;
 
   /// The target rule's words.
-  final String targetLabel;
+  final Widget targetLabel;
 
   /// The projection's words at its foot.
-  final String? endLabel;
+  final Widget? endLabel;
 
   /// With no projection, the words of the gap from today to the target.
-  final String? gapLabel;
+  final Widget? gapLabel;
 
   /// Each month's key under the plot, and which is now (green).
   final List<String>? keys;
@@ -1551,6 +1721,13 @@ class LedgerGoalChart extends StatelessWidget {
   static const _Spec _phone = (w: 342, h: 196, gut: 30, hatch: 3.1, sw: .6);
   static const _Spec _desk = (w: 712, h: 300, gut: 40, hatch: 3.5, sw: .65);
 
+  /// Its look, over `components.chart`.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
+  final LedgerStyle? style;
+
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
@@ -1562,24 +1739,43 @@ class LedgerGoalChart extends StatelessWidget {
       ..add(DoubleProperty('low', low))
       ..add(DoubleProperty('high', high))
       ..add(IterableProperty<LedgerGridLine>('grid', grid))
-      ..add(StringProperty('targetLabel', targetLabel))
-      ..add(StringProperty('endLabel', endLabel, defaultValue: null))
-      ..add(StringProperty('gapLabel', gapLabel, defaultValue: null))
+      ..add(ledgerSlotProperty('targetLabel', targetLabel))
+      ..add(ledgerSlotProperty('endLabel', endLabel, defaultValue: null))
+      ..add(ledgerSlotProperty('gapLabel', gapLabel, defaultValue: null))
       ..add(IterableProperty<String>('keys', keys, defaultValue: null))
       ..add(IntProperty('now', now, defaultValue: null))
       ..add(DoubleProperty('height', height, defaultValue: null))
       ..add(DoubleProperty('deskHeight', deskHeight, defaultValue: null))
       ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null));
+    properties.add(
+      DiagnosticsProperty<LedgerStyle>('style', style, defaultValue: null),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     final t = context.ledgerTheme;
+    final so = LedgerStyleOf([style, t.components.chart], const {});
+    final inked = so.inked(t);
+    return so.framed(
+      t,
+      Directionality.of(context),
+      identical(inked, t)
+          ? Builder(builder: _chart)
+          : LedgerTheme(
+              data: inked,
+              child: Builder(builder: _chart),
+            ),
+    );
+  }
+
+  Widget _chart(BuildContext context) {
+    final t = context.ledgerTheme;
     final wide = LedgerLayout.isWide(context);
     final s = wide ? _desk : _phone;
     return Semantics(
       label: (semanticLabel ?? LedgerLocalizations.of(context).goalChart),
-      value: targetLabel,
+      value: ledgerWordsOf(targetLabel),
       excludeSemantics: true,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1663,7 +1859,7 @@ class LedgerGoalChart extends StatelessWidget {
     ];
     final labels = [
       for (final g in [...grid]..sort((a, b) => b.value.compareTo(a.value)))
-        _scaleLabel(t, wide, y(g.value), g.label),
+        _scaleLabel(t, wide, y(g.value), Text(g.label)),
       _budgetLabel(t, wide, y(target) - 3, targetLabel),
       if (endLabel case final words?)
         _pointLabel(t, Offset(end.dx, yb - 5), words, end: true),

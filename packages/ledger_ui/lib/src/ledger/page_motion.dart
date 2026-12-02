@@ -5,7 +5,7 @@ import 'theme.dart';
 
 /// Ledger's page motion, for a `PageTransitionsTheme`: a pushed page is a
 /// leaf laid down on the ledger. It fades in as it rises the last [rise]
-/// onto the page, in [LedgerMotion.base] on [LedgerMotion.out]; a pop lifts
+/// onto the page, in [LedgerMotion.base]; a pop lifts
 /// it off the same way, and the page under it stays where it is. Under
 /// reduced motion it lands at once. A destination chosen from the side bar,
 /// the rail or the tab bar is no push: it changes in place.
@@ -29,7 +29,7 @@ class LedgerPageTransitions extends PageTransitionsBuilder {
   static const double rise = LedgerSpacing.s8;
 
   @override
-  Duration get transitionDuration => LedgerMotion.base;
+  Duration get transitionDuration => LedgerMotion.standard.baseDuration;
 
   @override
   Widget buildTransitions<T>(
@@ -70,7 +70,9 @@ class _Leaf extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (LedgerMotion.isReduced(context)) return child;
-    final laid = animation.drive(CurveTween(curve: LedgerMotion.out));
+    final laid = animation.drive(
+      CurveTween(curve: LedgerMotion.of(context).baseCurve),
+    );
     return FadeTransition(
       opacity: laid,
       child: AnimatedBuilder(

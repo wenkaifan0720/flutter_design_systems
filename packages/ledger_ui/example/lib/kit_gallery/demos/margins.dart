@@ -18,7 +18,7 @@ Widget kitMarginsDemo(Brightness brightness) => kitScreen(
         LedgerDivider(),
         LedgerDivider(strong: true),
         LedgerDivider(total: true),
-        LedgerDivider(label: 'Earlier'),
+        LedgerDivider(label: Text('Earlier')),
       ],
     ),
     kitSection(
@@ -58,14 +58,14 @@ Widget kitMarginsDemo(Brightness brightness) => kitScreen(
       'Folded',
       children: const [
         LedgerDisclosure(
-          title: 'Fees',
-          note: r'$2.40',
+          title: Text('Fees'),
+          note: Text(r'$2.40'),
           child: Text(
             'A card fee of \$1.90 and a foreign exchange fee of 50¢.',
           ),
         ),
         LedgerDisclosure(
-          title: 'Terms of the transfer',
+          title: Text('Terms of the transfer'),
           initiallyOpen: true,
           child: Text(
             'It arrives in one to two working days. A transfer sent after '
@@ -105,7 +105,7 @@ Widget kitMarginsDemo(Brightness brightness) => kitScreen(
       children: const [
         SizedBox(
           width: 240,
-          child: LedgerMedia(caption: 'Corner Market, Oct 27'),
+          child: LedgerMedia(caption: Text('Corner Market, Oct 27')),
         ),
       ],
     ),

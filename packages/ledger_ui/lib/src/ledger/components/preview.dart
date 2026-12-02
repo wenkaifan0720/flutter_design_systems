@@ -374,7 +374,10 @@ class _Beside extends StatelessWidget {
       // An isolated page cannot switch roots; the sidebar stays put.
       onDestinationSelected: (_) {},
       action: action,
-      brand: brand,
+      brand: switch (brand) {
+        final name? => Text(name),
+        null => null,
+      },
       profileSelected: switch (location) {
         final at? =>
           LedgerAccountScope.maybeOf(context)?.showsProfile(at) ?? false,

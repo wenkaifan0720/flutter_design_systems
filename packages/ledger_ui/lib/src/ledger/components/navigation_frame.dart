@@ -8,6 +8,7 @@ import '../parts/side_inset.dart';
 import '../theme.dart';
 import 'nav_bar.dart';
 import 'side_bar.dart';
+import '../parts/content.dart';
 
 /// An app's frame: its places in a tab bar along a phone's foot
 /// ([LedgerNavBar]), in a rail from [railFrom] (600) and in the side bar
@@ -43,7 +44,7 @@ import 'side_bar.dart';
 ///   ],
 ///   selectedIndex: index,
 ///   onDestinationSelected: (i) => setState(() => index = i),
-///   brand: 'Quill',
+///   brand: Text('Quill'),
 ///   branches: [
 ///     (context) => const HomePage(),
 ///     (context) => const ActivityPage(),
@@ -109,7 +110,7 @@ class LedgerAppShell extends StatelessWidget {
   final bool hideBarOnPush;
 
   /// The app's name, for the side bar's wordmark.
-  final String? brand;
+  final Widget? brand;
 
   /// The app's act beside its places.
   final LedgerShellAction? action;
@@ -153,7 +154,7 @@ class LedgerAppShell extends StatelessWidget {
           ifTrue: 'bar hidden on push',
         ),
       )
-      ..add(StringProperty('brand', brand, defaultValue: null))
+      ..add(ledgerSlotProperty('brand', brand, defaultValue: null))
       ..add(
         DiagnosticsProperty<LedgerShellAction>(
           'action',
@@ -181,7 +182,7 @@ class LedgerAppShell extends StatelessWidget {
         // data); ui_core's shell is given a blank glyph it never draws.
         RawNavigationDestination(
           label: item.label,
-          icon: const IconData(0x20),
+          icon: const SizedBox.shrink(),
           data: item,
         ),
     ];

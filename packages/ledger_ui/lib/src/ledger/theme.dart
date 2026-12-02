@@ -1,11 +1,11 @@
-import 'dart:math' as math;
-
 import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoLocalizations;
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ui_core/ui_core.dart';
 
+import 'book_marks.dart';
 import 'density.dart';
+import 'faces.dart';
 import 'fonts.dart';
 import 'parts/narrow.dart';
 import 'parts/platform_words.dart';
@@ -115,33 +115,128 @@ abstract final class LedgerIconSize {
   static const double i22 = 22;
 }
 
-/// Motion: durations and curves. Where the reader asks for
-/// reduced motion (Android's Remove animations, the web's
-/// prefers-reduced-motion or iOS's Reduce Motion: ui_core's
-/// `rawReduceMotionOf`), every change lands at once ([of]).
-abstract final class LedgerMotion {
-  /// 120 ms: the quick step.
-  static const Duration fast = Duration(milliseconds: 120);
+/// Ledger's motion, as ui_core's motion tokens: a quick step ([fast],
+/// 120 ms), the ordinary step and an overlay's fall ([base], 200 ms) and an
+/// overlay's rise ([slow], 320 ms), each eased out (cubic). The theme holds
+/// one ([LedgerThemeData.motion]); [of] reads it where a part stands, as
+/// [off] where the reader asks for reduced motion (Android's Remove
+/// animations, the web's prefers-reduced-motion, iOS's Reduce Motion) or a
+/// `RawMotionScope` turns motion off: every change then lands at once.
+///
+/// ```dart
+/// LedgerThemeData.light().copyWith(motion: LedgerMotion.off)
+/// ```
+@immutable
+class LedgerMotion with Diagnosticable {
+  /// Ledger's tokens, each replaceable.
+  const LedgerMotion({
+    this.fast = const RawMotion.timed(
+      duration: Duration(milliseconds: 120),
+      curve: Curves.easeOutCubic,
+    ),
+    this.base = const RawMotion.timed(
+      duration: Duration(milliseconds: 200),
+      curve: Curves.easeOutCubic,
+    ),
+    this.slow = const RawMotion.timed(
+      duration: Duration(milliseconds: 320),
+      curve: Curves.easeOutCubic,
+    ),
+  });
 
-  /// 200 ms: the ordinary step; an overlay's fall.
-  static const Duration base = Duration(milliseconds: 200);
+  /// Ledger's own motion.
+  static const LedgerMotion standard = LedgerMotion();
 
-  /// 320 ms: an overlay's rise.
-  static const Duration slow = Duration(milliseconds: 320);
+  /// No motion: every change lands at once.
+  static const LedgerMotion off = LedgerMotion(
+    fast: RawMotion.none,
+    base: RawMotion.none,
+    slow: RawMotion.none,
+  );
 
-  /// The curve of what arrives (ease out, cubic).
-  static const Curve out = Curves.easeOutCubic;
+  /// The quick step: a press, a check, a field's rule.
+  final RawMotion fast;
 
-  /// [step] where a change may move here, none at all where the platform
-  /// asks for reduced motion: a change then lands at once.
-  static Duration of(BuildContext context, [Duration step = fast]) =>
-      isReduced(context) ? Duration.zero : step;
+  /// The ordinary step: a disclosure, a row, an overlay's fall.
+  final RawMotion base;
 
-  /// Whether the reader asks for reduced motion above [context], on any
-  /// platform. [context] builds again when the answer changes; iOS's change
-  /// comes as a build, never as `didChangeDependencies`, so a State reads it
-  /// in `build` or as it acts.
-  static bool isReduced(BuildContext context) => rawReduceMotionOf(context);
+  /// An overlay's rise, a counter's turn, the theme's change.
+  final RawMotion slow;
+
+  /// [fast]'s time.
+  Duration get fastDuration => RawMotion.durationOf(fast);
+
+  /// [base]'s time.
+  Duration get baseDuration => RawMotion.durationOf(base);
+
+  /// [slow]'s time.
+  Duration get slowDuration => RawMotion.durationOf(slow);
+
+  /// [fast]'s curve.
+  Curve get fastCurve => RawMotion.curveOf(fast);
+
+  /// [base]'s curve.
+  Curve get baseCurve => RawMotion.curveOf(base);
+
+  /// [slow]'s curve.
+  Curve get slowCurve => RawMotion.curveOf(slow);
+
+  /// The theme's motion where [context] stands ([LedgerThemeData.motion]),
+  /// or [off] where the reader asks for reduced motion or a
+  /// `RawMotionScope` turns it off ([isReduced]).
+  static LedgerMotion of(BuildContext context) => isReduced(context)
+      ? off
+      : (LedgerTheme.maybeOf(context)?.motion ?? standard);
+
+  /// Whether every change lands at once above [context]: the reader asks
+  /// for reduced motion on any platform, or a `RawMotionScope` turns motion
+  /// off. [context] builds again when the answer changes; iOS's change comes
+  /// as a build, never as `didChangeDependencies`, so a State reads it in
+  /// `build` or as it acts.
+  static bool isReduced(BuildContext context) =>
+      rawReduceMotionOf(context) ||
+      RawMotionScope.of(context) == RawMotionMode.off;
+
+  /// These tokens with the given ones replaced.
+  LedgerMotion copyWith({RawMotion? fast, RawMotion? base, RawMotion? slow}) =>
+      LedgerMotion(
+        fast: fast ?? this.fast,
+        base: base ?? this.base,
+        slow: slow ?? this.slow,
+      );
+
+  /// Between [a] and [b]: like tokens blend, unlike ones step at half way.
+  static LedgerMotion lerp(LedgerMotion a, LedgerMotion b, double t) {
+    if (identical(a, b) || t == 0) return a;
+    if (t == 1) return b;
+    RawMotion l(RawMotion x, RawMotion y) =>
+        RawMotion.lerp(x, y, t) ?? (t < .5 ? x : y);
+    return LedgerMotion(
+      fast: l(a.fast, b.fast),
+      base: l(a.base, b.base),
+      slow: l(a.slow, b.slow),
+    );
+  }
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is LedgerMotion &&
+          other.fast == fast &&
+          other.base == base &&
+          other.slow == slow;
+
+  @override
+  int get hashCode => Object.hash(fast, base, slow);
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(DiagnosticsProperty<RawMotion>('fast', fast))
+      ..add(DiagnosticsProperty<RawMotion>('base', base))
+      ..add(DiagnosticsProperty<RawMotion>('slow', slow));
+  }
 }
 
 /// The paddings Ledger's parts use, on the spacing scale.
@@ -296,68 +391,6 @@ enum LedgerTone {
   move,
 }
 
-/// How far off the page Ledger lets paper stand: the most a theme's shadows
-/// may cast. Ledger's paper lies flat, so its own shadows are an edge and a
-/// soft drop under a slip or an overlay; [LedgerThemeData] holds every
-/// shadow it is given to its band (an offset, a blur and an ink's strength
-/// no deeper than Ledger's own deepest there, and three layers at most), so
-/// a theme can soften them or take them away but never stand paper higher.
-@immutable
-final class LedgerDepth {
-  const LedgerDepth._({
-    required this.offset,
-    required this.blur,
-    required this.spread,
-    required this.alpha,
-  });
-
-  /// A slip, an act or the tab bar's disc on the page: a memo slip's drop
-  /// (`0 18px 36px -18px` at 22%) at the most.
-  static const LedgerDepth onPage = LedgerDepth._(
-    offset: 18,
-    blur: 30.32,
-    spread: 1,
-    alpha: .22,
-  );
-
-  /// A sheet, a dialog, a menu or a toast over the page: a dialog's fall
-  /// (`0 40px 80px -24px` at 55%) at the most.
-  static const LedgerDepth overPage = LedgerDepth._(
-    offset: 40,
-    blur: 68.42,
-    spread: 1,
-    alpha: .55,
-  );
-
-  /// The furthest a shadow's offset reaches, either way on either axis.
-  final double offset;
-
-  /// The largest blur radius.
-  final double blur;
-
-  /// The largest spread; a negative spread (a drop tucked under) stays.
-  final double spread;
-
-  /// The strongest a shadow's colour may be.
-  final double alpha;
-
-  /// [shadows] held to the band: three layers at most, each offset, blur,
-  /// spread and colour strength no more than the band's.
-  List<BoxShadow> hold(List<BoxShadow> shadows) => List.unmodifiable([
-    for (final s in shadows.take(3))
-      BoxShadow(
-        color: s.color.withValues(alpha: math.min(s.color.a, alpha)),
-        offset: Offset(
-          s.offset.dx.clamp(-offset, offset),
-          s.offset.dy.clamp(-offset, offset),
-        ),
-        blurRadius: s.blurRadius.clamp(0, blur),
-        spreadRadius: math.min(s.spreadRadius, spread),
-        blurStyle: s.blurStyle,
-      ),
-  ]);
-}
-
 /// The design tokens: every colour role, shadow, type slot and shape role a
 /// Ledger widget draws with, for one preset in one appearance.
 @immutable
@@ -422,13 +455,13 @@ final class LedgerThemeData with Diagnosticable {
     required this.onToastAction,
     required this.toastRing,
     required this.menuSelected,
-    required List<BoxShadow> paperShadow,
-    required List<BoxShadow> sheetShadow,
-    required List<BoxShadow> dialogShadow,
-    required List<BoxShadow> menuShadow,
-    required List<BoxShadow> toastShadow,
-    required List<BoxShadow> primaryShadow,
-    required List<BoxShadow> discShadow,
+    required this.paperShadow,
+    required this.sheetShadow,
+    required this.dialogShadow,
+    required this.menuShadow,
+    required this.toastShadow,
+    required this.primaryShadow,
+    required this.discShadow,
     required this.figure,
     required this.figureMedium,
     required this.figureSmall,
@@ -458,17 +491,12 @@ final class LedgerThemeData with Diagnosticable {
     RawShapeScheme? shapeScheme,
     this.density = LedgerDensity.standard,
     this.components = const LedgerComponentThemes(),
-  }) : shapeScheme = shapeLimits.clamp(
-         shapeScheme ?? defaultShapeScheme,
-         look: 'Ledger',
-       ),
-       paperShadow = LedgerDepth.onPage.hold(paperShadow),
-       sheetShadow = LedgerDepth.overPage.hold(sheetShadow),
-       dialogShadow = LedgerDepth.overPage.hold(dialogShadow),
-       menuShadow = LedgerDepth.overPage.hold(menuShadow),
-       toastShadow = LedgerDepth.overPage.hold(toastShadow),
-       primaryShadow = LedgerDepth.onPage.hold(primaryShadow),
-       discShadow = LedgerDepth.onPage.hold(discShadow);
+    this.typeface = LedgerTypeface.standard,
+    this.glyphs = RawGlyphs.empty,
+    this.motion = LedgerMotion.standard,
+    this.marks = LedgerMarks.bankBook,
+    this.extensions = RawThemeExtensions.empty,
+  }) : shapeScheme = shapeScheme ?? defaultShapeScheme;
 
   /// Its palette's name: `quire` for Ledger's own book, `custom` for one
   /// [LedgerThemeData.from] built.
@@ -662,35 +690,30 @@ final class LedgerThemeData with Diagnosticable {
   final Color menuSelected;
 
   /// A memo slip's shadow: a 1 px edge, a contact shade and a soft drop.
-  /// Held to [LedgerDepth.onPage], as every shadow on the page is.
   final List<BoxShadow> paperShadow;
 
   /// A phone sheet's shadow, cast up the page.
-  /// Held to [LedgerDepth.overPage].
   final List<BoxShadow> sheetShadow;
 
   /// A desktop dialog's shadow.
-  /// Held to [LedgerDepth.overPage].
   final List<BoxShadow> dialogShadow;
 
   /// A menu's shadow.
-  /// Held to [LedgerDepth.overPage].
   final List<BoxShadow> menuShadow;
 
   /// A toast's shadow.
-  /// Held to [LedgerDepth.overPage].
   final List<BoxShadow> toastShadow;
 
   /// A drop under the primary act (`LedgerButton.filled` and a filled
   /// `LedgerSplitButton`). Empty in every Ledger theme: a filled act is ink
   /// printed on the page, and ink casts no shadow. Give one only for an app
-  /// whose acts stand above the page; it is held to [LedgerDepth.onPage].
+  /// whose acts stand above the page.
   final List<BoxShadow> primaryShadow;
 
   /// A drop under the tab bar's Move disc. Empty in every Ledger theme: the
   /// disc is the green printed on the page, as a filled act is, and ink
   /// casts no shadow. Give one only for an app whose disc stands above the
-  /// page; it is held to [LedgerDepth.onPage].
+  /// page.
   final List<BoxShadow> discShadow;
 
   // ---- type ---------------------------------------------------------------
@@ -781,16 +804,18 @@ final class LedgerThemeData with Diagnosticable {
 
   // ---- shape --------------------------------------------------------------
 
-  /// The shapes an app can change, held to [shapeLimits]: Ledger's corner
+  /// The shapes an app can change, drawn as given: Ledger's corner
   /// steps. A bar's ends take extra small; a date tab, a tooltip, a popover
   /// and a key cap small; a slip, a menu and a toast medium; a sheet and a
   /// dialog large; extra large is an app's, for the roundest paper it
   /// wants. What the hand holds (a button, a chip, a field, a search) is
   /// full: round at any height, or at most the scale's fullMaxRadius when an
   /// app gives one. Ledger's rules are ink to be read, so it opens no
-  /// stroke; its paper lies nearly flat, its shadows held to [LedgerDepth].
+  /// stroke of its own; its paper lies nearly flat. An app's scheme, stroke and
+  /// shadows are drawn as given; [shapeRanges] names where Ledger's presets
+  /// keep them.
   ///
-  /// | Shape | Ledger's | Band | Why |
+  /// | Shape | Ledger's | Its presets' range | Why |
   /// |---|---|---|---|
   /// | extra small | 3 | 2–5 | a bar's ends, softened, never a pill |
   /// | small | 6 | 2–10 | a paper cut; rounder, a plastic chip |
@@ -821,18 +846,16 @@ final class LedgerThemeData with Diagnosticable {
     ),
   );
 
-  /// The bands Ledger holds a [shapeScheme] to, so that every end still
-  /// reads as paper and ink (the table on [shapeScheme]). Corners stay
-  /// round; a part's own corners ([RawCorners] on its style) take any step,
-  /// each corner its own, as a slip's dog-ear or a ticket's cut is still
-  /// paper.
-  static const RawShapeLimits shapeLimits = RawShapeLimits(
+  /// The ranges in which every end still reads as paper and ink (the table
+  /// on [shapeScheme]): Ledger's presets keep within them. Nothing applies
+  /// them: an app's scheme is drawn as given, and `describe` lists what of
+  /// one lies outside.
+  static const RawShapeRanges shapeRanges = RawShapeRanges(
     extraSmall: RawBand(2, 5),
     small: RawBand(2, 10),
     medium: RawBand(2, 12),
     large: RawBand(4, 16),
     extraLarge: RawBand(8, 16),
-    cornerFreedom: RawCornerFreedom.perCorner,
   );
 
   // ---- density ------------------------------------------------------------
@@ -849,6 +872,46 @@ final class LedgerThemeData with Diagnosticable {
   /// [LedgerStyle] per part, each null until set ([LedgerComponentThemes]).
   /// A part's own `style:` goes over its theme here.
   final LedgerComponentThemes components;
+
+  /// The faces every word is set in ([LedgerTypeface]): Ledger's bundled
+  /// Inter Tight, Instrument Serif and Plex Mono unless given. The theme's
+  /// text styles are set in them; `copyWith(typeface:)` sets them again in
+  /// the faces given, at Ledger's sizes, weights and tracking.
+  ///
+  /// ```dart
+  /// LedgerThemeData.light().copyWith(typeface: const LedgerTypeface(sans: RawTypeface(family: 'Manrope', capHeight: .72)))
+  /// ```
+  final LedgerTypeface typeface;
+
+  /// An app's glyphs by role, over Ledger's own: a role it draws (a close, a
+  /// chevron, a check, search, a field's reveal, a state's mark) replaces
+  /// Ledger's Lucide glyph for it in every part; a role it lacks stays
+  /// Ledger's. Empty by default.
+  ///
+  /// ```dart
+  /// LedgerThemeData.light().copyWith(glyphs: const RawGlyphs.icons({RawGlyph.close: IconData(0xe16a, fontFamily: 'MaterialIcons')}))
+  /// ```
+  final RawGlyphs glyphs;
+
+  /// Ledger's motion tokens ([LedgerMotion.standard]; [LedgerMotion.off]
+  /// for none).
+  final LedgerMotion motion;
+
+  /// The book's marks: the leader between a name and its value, the rules
+  /// over totals, the paper, the stamp a seal is pressed with and a slip's
+  /// tear line ([LedgerMarks.bankBook], Ledger's own).
+  ///
+  /// ```dart
+  /// LedgerThemeData.light().copyWith(marks: const LedgerMarks(leader: LedgerLeader.dashes))
+  /// ```
+  final LedgerMarks marks;
+
+  /// An app's own tokens on Ledger's theme, found by type ([extension]),
+  /// lerped with the theme.
+  final RawThemeExtensions extensions;
+
+  /// The app's extension of type [T] on this theme, or null.
+  T? extension<T>() => extensions.get<T>();
 
   /// The bundled faces: Inter Tight for every word of the interface,
   /// Instrument Serif (regular and italic) for figures, titles and
@@ -1013,100 +1076,118 @@ final class LedgerThemeData with Diagnosticable {
     RawShapeScheme? shapeScheme,
     LedgerDensity? density,
     LedgerComponentThemes? components,
-  }) => LedgerThemeData(
-    id: id ?? this.id,
-    brightness: brightness ?? this.brightness,
-    background: background ?? this.background,
-    surface: surface ?? this.surface,
-    surfaceAlt: surfaceAlt ?? this.surfaceAlt,
-    surfaceInverse: surfaceInverse ?? this.surfaceInverse,
-    border: border ?? this.border,
-    borderStrong: borderStrong ?? this.borderStrong,
-    textPrimary: textPrimary ?? this.textPrimary,
-    textSecondary: textSecondary ?? this.textSecondary,
-    textTertiary: textTertiary ?? this.textTertiary,
-    textInverse: textInverse ?? this.textInverse,
-    accent: accent ?? this.accent,
-    onAccent: onAccent ?? this.onAccent,
-    accentSubtle: accentSubtle ?? this.accentSubtle,
-    success: success ?? this.success,
-    onSuccess: onSuccess ?? this.onSuccess,
-    successSubtle: successSubtle ?? this.successSubtle,
-    warning: warning ?? this.warning,
-    warningSubtle: warningSubtle ?? this.warningSubtle,
-    danger: danger ?? this.danger,
-    onDanger: onDanger ?? this.onDanger,
-    dangerSubtle: dangerSubtle ?? this.dangerSubtle,
-    overlay: overlay ?? this.overlay,
-    accentText: accentText ?? this.accentText,
-    hairline: hairline ?? this.hairline,
-    textFaint: textFaint ?? this.textFaint,
-    headRule: headRule ?? this.headRule,
-    accentRule: accentRule ?? this.accentRule,
-    moneyIn: moneyIn ?? this.moneyIn,
-    moneyInCents: moneyInCents ?? this.moneyInCents,
-    over: over ?? this.over,
-    overCents: overCents ?? this.overCents,
-    move: move ?? this.move,
-    moveCents: moveCents ?? this.moveCents,
-    pace: pace ?? this.pace,
-    seal: seal ?? this.seal,
-    sealOver: sealOver ?? this.sealOver,
-    sealInk: sealInk ?? this.sealInk,
-    hatchInk: hatchInk ?? this.hatchInk,
-    hatchGreen: hatchGreen ?? this.hatchGreen,
-    hatchPale: hatchPale ?? this.hatchPale,
-    topBarFill: topBarFill ?? this.topBarFill,
-    tabBarFill: tabBarFill ?? this.tabBarFill,
-    sideBarFill: sideBarFill ?? this.sideBarFill,
-    selectedFill: selectedFill ?? this.selectedFill,
-    selectedRing: selectedRing ?? this.selectedRing,
-    discRing: discRing ?? this.discRing,
-    dotRing: dotRing ?? this.dotRing,
-    avatar: avatar ?? this.avatar,
-    onAvatar: onAvatar ?? this.onAvatar,
-    toast: toast ?? this.toast,
-    onToast: onToast ?? this.onToast,
-    onToastAction: onToastAction ?? this.onToastAction,
-    toastRing: toastRing ?? this.toastRing,
-    menuSelected: menuSelected ?? this.menuSelected,
-    paperShadow: paperShadow ?? this.paperShadow,
-    sheetShadow: sheetShadow ?? this.sheetShadow,
-    dialogShadow: dialogShadow ?? this.dialogShadow,
-    menuShadow: menuShadow ?? this.menuShadow,
-    toastShadow: toastShadow ?? this.toastShadow,
-    primaryShadow: primaryShadow ?? this.primaryShadow,
-    discShadow: discShadow ?? this.discShadow,
-    figure: figure ?? this.figure,
-    figureMedium: figureMedium ?? this.figureMedium,
-    figureSmall: figureSmall ?? this.figureSmall,
-    title: title ?? this.title,
-    barTitle: barTitle ?? this.barTitle,
-    sheetTitle: sheetTitle ?? this.sheetTitle,
-    wordmark: wordmark ?? this.wordmark,
-    body: body ?? this.body,
-    rowTitle: rowTitle ?? this.rowTitle,
-    bodySmall: bodySmall ?? this.bodySmall,
-    label: label ?? this.label,
-    meta: meta ?? this.meta,
-    amount: amount ?? this.amount,
-    tab: tab ?? this.tab,
-    button: button ?? this.button,
-    buttonSmall: buttonSmall ?? this.buttonSmall,
-    navLink: navLink ?? this.navLink,
-    link: link ?? this.link,
-    pill: pill ?? this.pill,
-    tag: tag ?? this.tag,
-    toastText: toastText ?? this.toastText,
-    toastAction: toastAction ?? this.toastAction,
-    monogram: monogram ?? this.monogram,
-    initials: initials ?? this.initials,
-    footnote: footnote ?? this.footnote,
-    search: search ?? this.search,
-    shapeScheme: shapeScheme ?? this.shapeScheme,
-    density: density ?? this.density,
-    components: components ?? this.components,
-  );
+    LedgerTypeface? typeface,
+    RawGlyphs? glyphs,
+    LedgerMotion? motion,
+    LedgerMarks? marks,
+    RawThemeExtensions? extensions,
+  }) {
+    // New faces set every style the caller doesn't give again in them.
+    final faces = typeface != null && typeface != this.typeface
+        ? typeface
+        : null;
+    TextStyle s(TextStyle? given, TextStyle own, _Slot slot) =>
+        given ?? (faces == null ? own : _retyped(own, slot.face, faces));
+    return LedgerThemeData(
+      id: id ?? this.id,
+      brightness: brightness ?? this.brightness,
+      background: background ?? this.background,
+      surface: surface ?? this.surface,
+      surfaceAlt: surfaceAlt ?? this.surfaceAlt,
+      surfaceInverse: surfaceInverse ?? this.surfaceInverse,
+      border: border ?? this.border,
+      borderStrong: borderStrong ?? this.borderStrong,
+      textPrimary: textPrimary ?? this.textPrimary,
+      textSecondary: textSecondary ?? this.textSecondary,
+      textTertiary: textTertiary ?? this.textTertiary,
+      textInverse: textInverse ?? this.textInverse,
+      accent: accent ?? this.accent,
+      onAccent: onAccent ?? this.onAccent,
+      accentSubtle: accentSubtle ?? this.accentSubtle,
+      success: success ?? this.success,
+      onSuccess: onSuccess ?? this.onSuccess,
+      successSubtle: successSubtle ?? this.successSubtle,
+      warning: warning ?? this.warning,
+      warningSubtle: warningSubtle ?? this.warningSubtle,
+      danger: danger ?? this.danger,
+      onDanger: onDanger ?? this.onDanger,
+      dangerSubtle: dangerSubtle ?? this.dangerSubtle,
+      overlay: overlay ?? this.overlay,
+      accentText: accentText ?? this.accentText,
+      hairline: hairline ?? this.hairline,
+      textFaint: textFaint ?? this.textFaint,
+      headRule: headRule ?? this.headRule,
+      accentRule: accentRule ?? this.accentRule,
+      moneyIn: moneyIn ?? this.moneyIn,
+      moneyInCents: moneyInCents ?? this.moneyInCents,
+      over: over ?? this.over,
+      overCents: overCents ?? this.overCents,
+      move: move ?? this.move,
+      moveCents: moveCents ?? this.moveCents,
+      pace: pace ?? this.pace,
+      seal: seal ?? this.seal,
+      sealOver: sealOver ?? this.sealOver,
+      sealInk: sealInk ?? this.sealInk,
+      hatchInk: hatchInk ?? this.hatchInk,
+      hatchGreen: hatchGreen ?? this.hatchGreen,
+      hatchPale: hatchPale ?? this.hatchPale,
+      topBarFill: topBarFill ?? this.topBarFill,
+      tabBarFill: tabBarFill ?? this.tabBarFill,
+      sideBarFill: sideBarFill ?? this.sideBarFill,
+      selectedFill: selectedFill ?? this.selectedFill,
+      selectedRing: selectedRing ?? this.selectedRing,
+      discRing: discRing ?? this.discRing,
+      dotRing: dotRing ?? this.dotRing,
+      avatar: avatar ?? this.avatar,
+      onAvatar: onAvatar ?? this.onAvatar,
+      toast: toast ?? this.toast,
+      onToast: onToast ?? this.onToast,
+      onToastAction: onToastAction ?? this.onToastAction,
+      toastRing: toastRing ?? this.toastRing,
+      menuSelected: menuSelected ?? this.menuSelected,
+      paperShadow: paperShadow ?? this.paperShadow,
+      sheetShadow: sheetShadow ?? this.sheetShadow,
+      dialogShadow: dialogShadow ?? this.dialogShadow,
+      menuShadow: menuShadow ?? this.menuShadow,
+      toastShadow: toastShadow ?? this.toastShadow,
+      primaryShadow: primaryShadow ?? this.primaryShadow,
+      discShadow: discShadow ?? this.discShadow,
+      figure: s(figure, this.figure, _scale.figure),
+      figureMedium: s(figureMedium, this.figureMedium, _scale.figureMedium),
+      figureSmall: s(figureSmall, this.figureSmall, _scale.figureSmall),
+      title: s(title, this.title, _scale.title),
+      barTitle: s(barTitle, this.barTitle, _scale.barTitle),
+      sheetTitle: s(sheetTitle, this.sheetTitle, _scale.sheetTitle),
+      wordmark: s(wordmark, this.wordmark, _scale.wordmark),
+      body: s(body, this.body, _scale.body),
+      rowTitle: s(rowTitle, this.rowTitle, _scale.rowTitle),
+      bodySmall: s(bodySmall, this.bodySmall, _scale.bodySmall),
+      label: s(label, this.label, _scale.label),
+      meta: s(meta, this.meta, _scale.meta),
+      amount: s(amount, this.amount, _scale.amount),
+      tab: s(tab, this.tab, _scale.tab),
+      button: s(button, this.button, _scale.button),
+      buttonSmall: s(buttonSmall, this.buttonSmall, _scale.buttonSmall),
+      navLink: s(navLink, this.navLink, _scale.navLink),
+      link: s(link, this.link, _scale.link),
+      pill: s(pill, this.pill, _scale.pill),
+      tag: s(tag, this.tag, _scale.tag),
+      toastText: s(toastText, this.toastText, _scale.toastText),
+      toastAction: s(toastAction, this.toastAction, _scale.toastAction),
+      monogram: s(monogram, this.monogram, _scale.monogram),
+      initials: s(initials, this.initials, _scale.initials),
+      footnote: s(footnote, this.footnote, _scale.footnote),
+      search: s(search, this.search, _scale.search),
+      shapeScheme: shapeScheme ?? this.shapeScheme,
+      density: density ?? this.density,
+      components: components ?? this.components,
+      typeface: typeface ?? this.typeface,
+      glyphs: glyphs ?? this.glyphs,
+      motion: motion ?? this.motion,
+      marks: marks ?? this.marks,
+      extensions: extensions ?? this.extensions,
+    );
+  }
 
   /// The theme [t] of the way from [a] to [b], as `ThemeData.lerp` blends
   /// two Material themes: colours, type and shadows blend, and the [id] and
@@ -1209,6 +1290,11 @@ final class LedgerThemeData with Diagnosticable {
       shapeScheme: RawShapeScheme.lerp(a.shapeScheme, b.shapeScheme, t),
       density: t < 0.5 ? a.density : b.density,
       components: LedgerComponentThemes.lerp(a.components, b.components, t),
+      typeface: LedgerTypeface.lerp(a.typeface, b.typeface, t),
+      glyphs: RawGlyphs.lerp(a.glyphs, b.glyphs, t),
+      motion: LedgerMotion.lerp(a.motion, b.motion, t),
+      marks: LedgerMarks.lerp(a.marks, b.marks, t),
+      extensions: RawThemeExtensions.lerp(a.extensions, b.extensions, t),
     );
   }
 
@@ -1307,7 +1393,12 @@ final class LedgerThemeData with Diagnosticable {
           other.search == search &&
           other.shapeScheme == shapeScheme &&
           other.density == density &&
-          other.components == components;
+          other.components == components &&
+          other.typeface == typeface &&
+          other.glyphs == glyphs &&
+          other.motion == motion &&
+          other.marks == marks &&
+          other.extensions == extensions;
 
   @override
   int get hashCode => Object.hashAll([
@@ -1403,6 +1494,11 @@ final class LedgerThemeData with Diagnosticable {
     shapeScheme,
     density,
     components,
+    typeface,
+    glyphs,
+    motion,
+    marks,
+    extensions,
   ]);
 
   @override
@@ -1502,7 +1598,12 @@ final class LedgerThemeData with Diagnosticable {
       ..add(DiagnosticsProperty<LedgerDensity>('density', density))
       ..add(
         DiagnosticsProperty<LedgerComponentThemes>('components', components),
-      );
+      )
+      ..add(DiagnosticsProperty<LedgerTypeface>('typeface', typeface))
+      ..add(DiagnosticsProperty<RawGlyphs>('glyphs', glyphs))
+      ..add(DiagnosticsProperty<LedgerMotion>('motion', motion))
+      ..add(DiagnosticsProperty<LedgerMarks>('marks', marks))
+      ..add(DiagnosticsProperty<RawThemeExtensions>('extensions', extensions));
   }
 
   // GENERATED-END
@@ -1563,34 +1664,14 @@ final class LedgerThemeData with Diagnosticable {
   static TextStyle _type(
     _Slot slot,
     Color color, [
-    _Faces faces = _ledgerFaces,
+    LedgerTypeface faces = LedgerTypeface.standard,
   ]) {
     final size = slot.size;
-    // An app's own face (from [LedgerThemeData.from]) is the app's asset, so
-    // it takes no package.
-    final own = switch (slot.face) {
-      _Face.sans => faces.sans,
-      _Face.serif || _Face.italic => faces.serif,
-      _Face.mono => faces.mono,
-    };
+    final set = _faceOf(slot.face, faces);
     return TextStyle(
-      fontFamily:
-          own ??
-          switch (slot.face) {
-            _Face.sans => face,
-            _Face.serif || _Face.italic => serifFace,
-            _Face.mono => monoFace,
-          },
-      package: own == null ? ledgerFontPackage : null,
-      // Instrument Serif has no ±, arrows, fractions, ≈ ≤ ≥ or ₹ ₩ ₽: Inter
-      // Tight, which has them all, sets them in a figure or a title, not
-      // whatever face the platform falls back to (none at all under a test).
-      fontFamilyFallback: own != null
-          ? faces.fallback
-          : switch (slot.face) {
-              _Face.serif || _Face.italic => const [face],
-              _Face.sans || _Face.mono => null,
-            },
+      fontFamily: set.family,
+      package: set.package,
+      fontFamilyFallback: set.fallback,
       fontStyle: slot.face == _Face.italic ? FontStyle.italic : null,
       fontSize: size,
       fontWeight: FontWeight(slot.weight),
@@ -1598,6 +1679,73 @@ final class LedgerThemeData with Diagnosticable {
       letterSpacing: slot.trackingEm * size,
       leadingDistribution: TextLeadingDistribution.even,
       color: color,
+    );
+  }
+
+  // The family, package and fallbacks a [slot] face is set in from [faces]:
+  // Ledger's own as it bundles them, an app's as its RawTypeface gives them.
+  static ({String? family, String? package, List<String>? fallback}) _faceOf(
+    _Face slot,
+    LedgerTypeface faces,
+  ) {
+    final (given, own) = switch (slot) {
+      _Face.sans => (faces.sans, LedgerTypeface.interTight),
+      _Face.serif ||
+      _Face.italic => (faces.serif, LedgerTypeface.instrumentSerif),
+      _Face.mono => (faces.mono, LedgerTypeface.plexMono),
+    };
+    if (given == own) {
+      return (
+        family: own.family,
+        package: ledgerFontPackage,
+        // Instrument Serif has no ±, arrows, fractions, ≈ ≤ ≥ or ₹ ₩ ₽: Inter
+        // Tight, which has them all, sets them in a figure or a title, not
+        // whatever face the platform falls back to (none at all under a
+        // test).
+        fallback: slot == _Face.serif || slot == _Face.italic
+            ? const [face]
+            : null,
+      );
+    }
+    return (
+      family: given.family,
+      package: given.package,
+      fallback: given.fallback.isEmpty ? null : given.fallback,
+    );
+  }
+
+  // [style] set again in [faces]' face for its [slot]: its size, weight,
+  // tracking and colour kept. A face with no family is the platform's.
+  static TextStyle _retyped(TextStyle style, _Face slot, LedgerTypeface faces) {
+    final set = _faceOf(slot, faces);
+    // A new style, not copyWith: copyWith keeps the old face's package.
+    return TextStyle(
+      inherit: style.inherit,
+      color: style.color,
+      backgroundColor: style.backgroundColor,
+      fontSize: style.fontSize,
+      fontWeight: style.fontWeight,
+      fontStyle: style.fontStyle,
+      letterSpacing: style.letterSpacing,
+      wordSpacing: style.wordSpacing,
+      textBaseline: style.textBaseline,
+      height: style.height,
+      leadingDistribution: style.leadingDistribution,
+      locale: style.locale,
+      foreground: style.foreground,
+      background: style.background,
+      shadows: style.shadows,
+      fontFeatures: style.fontFeatures,
+      fontVariations: style.fontVariations,
+      decoration: style.decoration,
+      decorationColor: style.decorationColor,
+      decorationStyle: style.decorationStyle,
+      decorationThickness: style.decorationThickness,
+      debugLabel: style.debugLabel,
+      fontFamily: set.family,
+      fontFamilyFallback: set.fallback,
+      package: set.package,
+      overflow: style.overflow,
     );
   }
 
@@ -1636,8 +1784,9 @@ final class LedgerThemeData with Diagnosticable {
   /// seal), with [over] for amounts past a limit (Ledger's vermilion by
   /// default). The raised and sunken papers, the second, third and faint
   /// inks, the rules and the washes follow from them as Ledger's do from
-  /// its own, and every ink that sets words takes the nearest tone of its
-  /// hue that reads 4.5:1 on every paper ([RawPalette.readableTone]).
+  /// its own. The [ink] and [paper] are drawn as given; the inks that
+  /// follow from them and the [accent] set as words take the nearest tone of
+  /// their hue that reads on every paper ([RawPalette.readableTone]).
   ///
   /// A light paper with a dark ink is a day book, a dark paper with a light
   /// ink a night book; [brightness] (the book's own side by default) says
@@ -1649,13 +1798,12 @@ final class LedgerThemeData with Diagnosticable {
   /// night book's day takes a light tone of its paper's hue and a deep tone
   /// of its ink's.
   ///
-  /// The app's own faces go here too, by the family names its pubspec
-  /// declares, as `ThemeData(fontFamily:)` takes one: [fontFamily] for the
-  /// words, [serifFamily] for heads and figures, [monoFamily] for amounts and
-  /// capitals, each followed by [fontFamilyFallback]. Null keeps Ledger's
-  /// (Inter Tight, Instrument Serif, IBM Plex Mono). Name them here rather
-  /// than with a style's `copyWith(fontFamily:)`, which keeps Ledger's
-  /// package on the name and finds no such face.
+  /// The app's own faces go here too ([typeface]: its words, its heads and
+  /// figures, its amounts, each a `RawTypeface` by the family its pubspec
+  /// declares); null keeps Ledger's (Inter Tight, Instrument Serif, IBM Plex
+  /// Mono). Name them here rather than with a style's
+  /// `copyWith(fontFamily:)`, which keeps Ledger's package on the name and
+  /// finds no such face. [marks] sets the book's marks ([LedgerMarks]).
   ///
   /// ```dart
   /// LedgerThemeData.from(
@@ -1676,10 +1824,8 @@ final class LedgerThemeData with Diagnosticable {
     Color? nightAccent,
     LedgerDensity? density,
     RawShapeScheme? shapeScheme,
-    String? fontFamily,
-    String? serifFamily,
-    String? monoFamily,
-    List<String>? fontFamilyFallback,
+    LedgerTypeface? typeface,
+    LedgerMarks? marks,
   }) =>
       _fromColors(
         'custom',
@@ -1691,15 +1837,11 @@ final class LedgerThemeData with Diagnosticable {
         nightPaper: nightPaper,
         nightInk: nightInk,
         nightAccent: nightAccent,
-        faces: (
-          sans: fontFamily,
-          serif: serifFamily,
-          mono: monoFamily,
-          fallback: fontFamilyFallback,
-        ),
+        faces: typeface ?? LedgerTypeface.standard,
       ).copyWith(
         density: density ?? LedgerDensity.adaptivePlatformDensity,
         shapeScheme: shapeScheme,
+        marks: marks,
       );
 
   /// [LedgerThemeData.from]'s theme, named [id].
@@ -1713,7 +1855,7 @@ final class LedgerThemeData with Diagnosticable {
     Color? nightPaper,
     Color? nightInk,
     Color? nightAccent,
-    _Faces faces = _ledgerFaces,
+    LedgerTypeface faces = LedgerTypeface.standard,
   }) {
     final night = paper.computeLuminance() < ink.computeLuminance();
     final b = brightness ?? (night ? Brightness.dark : Brightness.light);
@@ -1729,11 +1871,6 @@ final class LedgerThemeData with Diagnosticable {
       paper = RawNeutralTones.of(paper).tone(_dayPaperTone);
       ink = RawNeutralTones.of(ink).tone(_dayInkTone);
     }
-    // An ink that doesn't stand off its paper (a slate ink on a black paper)
-    // takes the book's own ink tone in its hue.
-    if (RawPalette.contrastRatio(ink, paper) < _inkRatio) {
-      ink = RawNeutralTones.of(ink).tone(dark ? _nightInkTone : _dayInkTone);
-    }
     final base = dark ? _nightInks : _dayInks;
     // The raised paper: by day half way to white, as the quire's paper-hi
     // stands off its paper; by lamplight a step toward the ink.
@@ -1742,7 +1879,7 @@ final class LedgerThemeData with Diagnosticable {
         : Color.lerp(paper, const Color(0xFFFFFFFF), .5)!;
     final lo = Color.lerp(paper, dark ? const Color(0xFF000000) : ink, .05)!;
     final grounds = [paper, hi, lo];
-    Color words(Color c) => RawPalette.readableTone(c, on: grounds);
+    Color words(Color c) => RawPalette.readableTone(c, on: grounds, ratio: 4.5);
     // The paper or the ink, whichever reads better on [fill].
     Color on(Color fill) =>
         RawPalette.contrastRatio(paper, fill) >=
@@ -1774,8 +1911,16 @@ final class LedgerThemeData with Diagnosticable {
       toastFill: dark ? Color.lerp(paper, ink, .1)! : ink,
       toastInk: dark ? ink : hi,
       toastAction: dark
-          ? RawPalette.readableTone(green, on: [Color.lerp(paper, ink, .1)!])
-          : RawPalette.readableTone(Color.lerp(accent, hi, .7)!, on: [ink]),
+          ? RawPalette.readableTone(
+              green,
+              on: [Color.lerp(paper, ink, .1)!],
+              ratio: 4.5,
+            )
+          : RawPalette.readableTone(
+              Color.lerp(accent, hi, .7)!,
+              on: [ink],
+              ratio: 4.5,
+            ),
       toastRing: dark
           ? ink.withValues(alpha: base.toastRing.a)
           : hi.withValues(alpha: base.toastRing.a),
@@ -1786,9 +1931,6 @@ final class LedgerThemeData with Diagnosticable {
   // The tones a book turned to its other side takes, as Ledger's day
   // and night papers and inks stand (CIE L*, 0 black to 100 white).
   static const double _nightPaperTone = 9;
-  // The least the ink stands off its paper: WCAG's enhanced 7:1, so the
-  // second and third inks have room to step toward the paper.
-  static const double _inkRatio = 7;
   static const double _nightInkTone = 92;
   static const double _dayPaperTone = 94;
   static const double _dayInkTone = 9;
@@ -1860,7 +2002,7 @@ final class LedgerThemeData with Diagnosticable {
     String id,
     Brightness brightness,
     _Inks i, {
-    _Faces faces = _ledgerFaces,
+    LedgerTypeface faces = LedgerTypeface.standard,
   }) {
     final dark = brightness == Brightness.dark;
     const black = Color(0xFF000000);
@@ -1897,13 +2039,14 @@ final class LedgerThemeData with Diagnosticable {
           spreadRadius: s.spreadRadius,
         ),
     ];
-    final paperShadow = shadows(_Source.paperShadow);
+    final paperShadow = _ownDepth(shadows(_Source.paperShadow));
     // The vermilion as words: the nearest tone of it that reads 4.5:1 on
     // every paper it is written on, its wash too (the raw --red is 4.2:1 on
     // the day paper). Its fills, rings and seals keep the raw one.
     final overWords = RawPalette.readableTone(
       red,
       on: [background, surface, surfaceAlt, redWash],
+      ratio: 4.5,
     );
     return LedgerThemeData(
       id: id,
@@ -1963,10 +2106,10 @@ final class LedgerThemeData with Diagnosticable {
       toastRing: i.toastRing,
       menuSelected: background,
       paperShadow: paperShadow,
-      sheetShadow: shadows(_Source.sheetShadow),
-      dialogShadow: shadows(_Source.dialogShadow),
-      menuShadow: shadows(_Source.menuShadow),
-      toastShadow: shadows(_Source.toastShadow),
+      sheetShadow: _ownDepth(shadows(_Source.sheetShadow), over: true),
+      dialogShadow: _ownDepth(shadows(_Source.dialogShadow), over: true),
+      menuShadow: _ownDepth(shadows(_Source.menuShadow), over: true),
+      toastShadow: _ownDepth(shadows(_Source.toastShadow), over: true),
       primaryShadow: const [],
       discShadow: const [],
       figure: _type(_scale.figure, ink, faces),
@@ -1995,6 +2138,7 @@ final class LedgerThemeData with Diagnosticable {
       initials: _type(_scale.initials, background, faces),
       footnote: _type(_scale.footnote, greenWords, faces),
       search: _type(_scale.search, ink3, faces),
+      typeface: faces,
     );
   }
 }
@@ -2570,18 +2714,25 @@ abstract final class _Night {
   static const Color slipRing = Color.fromRGBO(238, 232, 220, .16);
 }
 
-/// An app's own faces for Ledger's three slots (null keeps Ledger's), and
-/// what follows each.
-typedef _Faces = ({
-  String? sans,
-  String? serif,
-  String? mono,
-  List<String>? fallback,
-});
-
-const _Faces _ledgerFaces = (
-  sans: null,
-  serif: null,
-  mono: null,
-  fallback: null,
-);
+// Ledger's own depths, as it has always drawn them: a shadow on the page casts
+// no further than a memo slip's drop (an offset of 18, a blur of 30.32, a
+// spread of 1, at 22%), one over the page no further than a dialog's fall (40,
+// 68.42, 1, at 55%), three layers at most. Ledger's own shadows (light, dark,
+// from and fromPalette, whose night doubles a shade's strength) are derived
+// within them; a theme given its own shadows draws them as given.
+List<BoxShadow> _ownDepth(List<BoxShadow> shadows, {bool over = false}) {
+  final (reach, blur, alpha) = over ? (40.0, 68.42, .55) : (18.0, 30.32, .22);
+  return [
+    for (final s in shadows.take(3))
+      BoxShadow(
+        color: s.color.a > alpha ? s.color.withValues(alpha: alpha) : s.color,
+        offset: Offset(
+          clampDouble(s.offset.dx, -reach, reach),
+          clampDouble(s.offset.dy, -reach, reach),
+        ),
+        blurRadius: clampDouble(s.blurRadius, 0, blur),
+        spreadRadius: s.spreadRadius > 1 ? 1 : s.spreadRadius,
+        blurStyle: s.blurStyle,
+      ),
+  ];
+}

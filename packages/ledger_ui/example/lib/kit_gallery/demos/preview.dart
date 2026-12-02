@@ -208,7 +208,10 @@ class _Spending extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.ledgerTheme;
     return LedgerScreen(
-      topBar: LedgerTopBar(title: 'Spending', meta: KitFormat.today(kitNow)),
+      topBar: LedgerTopBar(
+        title: Text('Spending'),
+        meta: Text(KitFormat.today(kitNow)),
+      ),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -233,7 +236,7 @@ class _Account extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.ledgerTheme;
     return LedgerScreen(
-      topBar: const LedgerTopBar(title: 'Account', backLabel: 'Home'),
+      topBar: const LedgerTopBar(title: Text('Account'), backLabel: 'Home'),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -255,7 +258,7 @@ class _Details extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.ledgerTheme;
     return LedgerScreen(
-      topBar: const LedgerTopBar(title: 'Card details'),
+      topBar: const LedgerTopBar(title: Text('Card details')),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

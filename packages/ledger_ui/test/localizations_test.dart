@@ -119,7 +119,7 @@ void main() {
                     onChanged: (_) {},
                   ),
                   LedgerButton(
-                    'Open',
+                    const Text('Open'),
                     onPressed: () => LedgerSheet.show<void>(
                       context,
                       title: 'Sheet',

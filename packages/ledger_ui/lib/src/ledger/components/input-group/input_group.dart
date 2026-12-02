@@ -11,6 +11,9 @@ import '../../parts/face.dart';
 import '../../parts/field_frame.dart';
 import '../../theme.dart';
 import '../text-field/text_field.dart';
+import '../../parts/content.dart';
+import '../../style.dart';
+import '../../parts/styled.dart';
 
 /// A field and its add-ons as one control (a web address's `https://` and
 /// `.ledger.app`, a weight's `kg`, a code's copy button): each add-on in a
@@ -22,7 +25,7 @@ import '../text-field/text_field.dart';
 /// help or error, its focus rule as every Ledger field's.
 ///
 /// ```dart
-/// LedgerInputGroup(labelText: 'Shop address', before: 'https://', after: '.ledger.app', hintText: 'your-shop')
+/// LedgerInputGroup(labelText: 'Shop address', before: Text('https://'), after: Text('.ledger.app'), hintText: 'your-shop')
 /// ```
 class LedgerInputGroup extends StatefulWidget {
   /// A field named [labelText] between its add-ons.
@@ -41,6 +44,7 @@ class LedgerInputGroup extends StatefulWidget {
     this.isRequired = false,
     this.enabled = true,
     this.onChanged,
+    this.style,
     super.key,
   });
 
@@ -57,10 +61,10 @@ class LedgerInputGroup extends StatefulWidget {
   final String? errorText;
 
   /// The add-on before the words.
-  final String? before;
+  final Widget? before;
 
   /// The add-on after the words.
-  final String? after;
+  final Widget? after;
 
   /// A control closing the line (a copy or a clear button).
   final Widget? action;
@@ -86,6 +90,15 @@ class LedgerInputGroup extends StatefulWidget {
   /// Called as the words change.
   final ValueChanged<String>? onChanged;
 
+  /// Its look, over `components.textField`: its words, its hint and add-ons'
+  /// ink, its column rules, and the frame's paper, rule, corners, lift,
+  /// sizes and room ([LedgerFieldFrame]).
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `depth` and `shadows`.
+  final LedgerStyle? style;
+
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
@@ -94,8 +107,8 @@ class LedgerInputGroup extends StatefulWidget {
       ..add(StringProperty('hintText', hintText, defaultValue: null))
       ..add(StringProperty('helperText', helperText, defaultValue: null))
       ..add(StringProperty('errorText', errorText, defaultValue: null))
-      ..add(StringProperty('before', before, defaultValue: null))
-      ..add(StringProperty('after', after, defaultValue: null))
+      ..add(ledgerSlotProperty('before', before, defaultValue: null))
+      ..add(ledgerSlotProperty('after', after, defaultValue: null))
       ..add(
         DiagnosticsProperty<TextEditingController>(
           'controller',
@@ -129,6 +142,9 @@ class LedgerInputGroup extends StatefulWidget {
       ..add(
         ObjectFlagProperty<ValueChanged<String>>.has('onChanged', onChanged),
       );
+    properties.add(
+      DiagnosticsProperty<LedgerStyle>('style', style, defaultValue: null),
+    );
   }
 
   @override
@@ -154,7 +170,14 @@ class _LedgerInputGroupState extends State<LedgerInputGroup> {
   Widget build(BuildContext context) {
     final t = context.ledgerTheme;
     final enabled = widget.enabled;
-    final words = LedgerTextField.wordsOf(t);
+    final so = LedgerStyleOf(
+      [widget.style, t.components.textField],
+      {
+        if (!enabled) WidgetState.disabled,
+        if (widget.errorText != null) WidgetState.error,
+      },
+    );
+    final words = so.wordsOver(LedgerTextField.wordsOf(t));
     final height = LedgerTextField.heightOf(t);
     final hint = widget.hintText;
     final box = RawTextEntryBox(
@@ -177,8 +200,10 @@ class _LedgerInputGroupState extends State<LedgerInputGroup> {
           controller: _controller,
           focusNode: _focus,
           decoration: null,
-          style: words.colored(enabled ? t.textPrimary : t.textTertiary),
-          cursorColor: t.textPrimary,
+          style: words.colored(
+            so.foreground ?? (enabled ? t.textPrimary : t.textTertiary),
+          ),
+          cursorColor: so.foreground ?? t.textPrimary,
           cursorWidth: 1.5,
           enabled: enabled,
           maxLines: 1,
@@ -194,14 +219,20 @@ class _LedgerInputGroupState extends State<LedgerInputGroup> {
     // [_share] of the line, set smaller past it (at a large text size on a
     // phone), never cut, so the typed words keep their room.
     final mono = t.amount.copyWith(fontWeight: FontWeight.w400).tracked(0);
-    Widget addOn(String text, Color ink, double most) => ExcludeSemantics(
+    final rule = so.edge ?? t.hairline;
+    Widget addOn(Widget text, Color ink, double most) => ExcludeSemantics(
       child: ConstrainedBox(
         constraints: BoxConstraints(maxWidth: most),
         child: FittedBox(
           fit: BoxFit.scaleDown,
           child: ledgerCapCenter(
             mono,
-            Text(text, maxLines: 1, softWrap: false, style: mono.colored(ink)),
+            ledgerText(
+              text,
+              maxLines: 1,
+              softWrap: false,
+              style: mono.colored(ink),
+            ),
           ),
         ),
       ),
@@ -227,19 +258,19 @@ class _LedgerInputGroupState extends State<LedgerInputGroup> {
                 if (widget.before case final before?) ...[
                   addOn(before, s.ink, box.maxWidth * _share),
                   const SizedBox(width: _pad),
-                  _Column(ink: t.hairline),
+                  _Column(ink: rule),
                   const SizedBox(width: _pad),
                 ],
                 Expanded(child: field!),
                 if (widget.after case final after?) ...[
                   const SizedBox(width: _pad),
-                  _Column(ink: t.hairline),
+                  _Column(ink: rule),
                   const SizedBox(width: _pad),
                   addOn(after, s.ink, box.maxWidth * _share),
                 ],
                 if (widget.action case final action?) ...[
                   const SizedBox(width: _pad),
-                  _Column(ink: t.hairline),
+                  _Column(ink: rule),
                   const SizedBox(width: _actionGap),
                   Center(widthFactor: 1, child: action),
                 ],
@@ -263,6 +294,7 @@ class _LedgerInputGroupState extends State<LedgerInputGroup> {
         focusNode: _focus,
         labelCursor: SystemMouseCursors.text,
         line: parts.control,
+        style: widget.style,
       ),
       child: group,
     );

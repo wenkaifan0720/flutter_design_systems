@@ -32,8 +32,8 @@ void main() => runApp(
   const LedgerApp(
     currency: 'USD',
     home: LedgerScreen(
-      topBar: LedgerTopBar(title: 'Books'),
-      body: LedgerRows(children: [LedgerRow(title: 'Stoner')]),
+      topBar: LedgerTopBar(title: Text('Books')),
+      body: LedgerRows(children: [LedgerRow(title: Text('Stoner'))]),
     ),
   ),
 );
@@ -58,7 +58,7 @@ opens Quill, a household ledger with every part on a page of its own.
 | Overlays | `LedgerDialog` (`.show`), `LedgerDialogLead`, `LedgerSheet` (`.show`), `LedgerSheetShell`, `LedgerSheetHead`, `LedgerSheetCard`, `LedgerSideSheet` (`.show`), `LedgerActionSheet` (`.show`), `LedgerPopover`, `LedgerTooltip`, `LedgerToast` (`.show`) |
 | Feedback | `LedgerBanner`, `LedgerEffect`, `LedgerEffects`, `LedgerEmptyState`, `LedgerLoadingState`, `LedgerErrorState`, `LedgerDoneHead`, `LedgerTag`, `LedgerPill`, `LedgerBadge`, `LedgerSeal`, `LedgerGlyph`, `LedgerSkeleton`, `LedgerGauge`, `LedgerStackBar`, `LedgerProgressBar`, `LedgerProgressRing`, `LedgerPullToRefresh` |
 | Charts | `LedgerPieChart`, `LedgerSparkline`, `LedgerMonthBars`, `LedgerDayBars`, `LedgerMonthLine`, `LedgerStepTotal`, `LedgerCumulativeChart`, `LedgerNetWorthChart`, `LedgerGoalChart`, `LedgerChartKey` |
-| Theme | `LedgerThemeData`, `LedgerTheme`, `AnimatedLedgerTheme`, `LedgerComponentThemes`, `LedgerStyle`, `LedgerDepth`, `LedgerDensity`, `LedgerSpacing`, `LedgerLayout`, `LedgerMotion`, `LedgerLocalizations`, `LedgerPaletteSwatch` |
+| Theme | `LedgerThemeData`, `LedgerTheme`, `AnimatedLedgerTheme`, `LedgerComponentThemes`, `LedgerStyle`, `LedgerMarks`, `LedgerTypeface`, `LedgerDensity`, `LedgerSpacing`, `LedgerLayout`, `LedgerMotion`, `LedgerLocalizations`, `LedgerPaletteSwatch` |
 
 `package:ledger_ui/ledger_parts.dart` adds what the parts are drawn with, for a part of your own.
 
@@ -76,39 +76,54 @@ carries five more palettes as code to copy.
 
 ## Make it yours
 
-- **Light and dark.** `LedgerApp(brightness:)` (or `LedgerHost`'s) left null follows the device; `Brightness.light`
-  or `Brightness.dark` pins it. A change of brightness or theme fades across the paper and the ink.
+Every value Ledger draws is open; an app that sets nothing draws Ledger's own book. The example's
+`lib/presets/ledger_presets.dart` holds five presets to copy (Bank book, Accountant's ledger, Till roll, Banknote and
+Plain finance), each a style laid on its own colours or on yours, and `appStyle`, one app's theme in a few lines.
+
+- **Light and dark.** `LedgerApp(brightness:)` (or `LedgerHost`'s) left null follows the device; `Brightness.light` or
+  `Brightness.dark` pins it. A change of brightness or theme fades across the paper and the ink.
 - **Your own settings.** `theme` and `darkTheme` are used as given, Ledger's own book where one is left out, and
   `density` stands over both; `LedgerThemeData.fromPalette(palette, brightness).copyWith(...)` builds a palette's
   theme with other changes. The window's width changes none of them.
 - **Your own colours.** `LedgerThemeData.from(paper:, ink:, accent:, brightness:)` derives the rest from your paper,
-  ink and accent, words held to 4.5:1 on every ground; asked for the night, a day book turns to a dark paper in its
-  paper's hue with its cream for the ink, and `nightPaper`, `nightInk` and `nightAccent` set the night's own. The
-  money colours are `moneyIn` for income, `over` for spending past a limit and `move` for transfers.
-- **Your own faces.** `LedgerThemeData.from` takes the app's families as its pubspec names them: `fontFamily` for
-  the words, `serifFamily` for heads and figures, `monoFamily` for amounts and capitals, and
-  `fontFamilyFallback`; Ledger's sizes, weights and tracking stay. Name them there rather than with a style's
-  `copyWith(fontFamily:)`, which keeps Ledger's package on the name and finds no face.
-- **Density.** `LedgerDensity.standard` is the touch size (a 48 button, a 52 row), `.comfortable` 4 off each and
-  `.compact` 8; the default is compact under a pointer and standard on touch. A tap target stays on the 40 floor at
-  every density.
+  ink and accent, each drawn as given; asked for the night, a day book turns to a dark paper in its paper's hue with
+  its cream for the ink, and `nightPaper`, `nightInk` and `nightAccent` set the night's own. The money colours are
+  `moneyIn` for income, `over` for spending past a limit and `move` for transfers.
+- **Your own faces.** `typeface: LedgerTypeface(sans:, serif:, mono:)`, on `from` or `copyWith`, sets every text style
+  again in the app's faces: `sans` for the words, `serif` for heads and figures, `mono` for amounts and dates, each a
+  `RawTypeface(family:, package:, capHeight:, fallback:)`. A face left out stays Ledger's, and Ledger's sizes, weights
+  and tracking stay.
+- **The book's marks.** `LedgerThemeData.marks` sets what makes the paper a ledger: the `leader` from a word to its
+  figure (`dots`, `dashes`, a `rule` or `none`), the `rules` over a total (`double`, `single` or `none`, underlined
+  twice, and the red `margin` rule), the `paper` (`plain`, `laid`, `feint` or `quadrille`, a `rosette`, `wave` or
+  `lathe` guilloche, the watermark), the `stamp` (`round`, `oval`, `box` or `rosette`, its ink, `wear` and `tilt`) and
+  the `slipEdge` (`perforated`, `torn`, `pinked`, `deckle` or `straight`).
+- **Sizes.** `density` takes any `RawDensity`: `.standard` is the touch size (a 48 button, a 52 row), `.comfortable` 4
+  off each and `.compact` 8, and the default is compact under a pointer and standard on touch. A style's `fixedSize`,
+  `minimumSize` and `maximumSize` set one part's or every part's size: a choice 16 across, a 36 button. A tap target
+  stays on the 40 floor round a smaller part; a style's `tapTargetSize` or `RawTapTargetScope` changes it.
 - **Corners.** Ledger's steps are 3, 6, 6, 6 and 12, and what the hand holds (a button, a chip, a field, a search) is
-  round at any height. The theme's `shapeScheme` (a `RawShapeScheme` of `RawCornerScale`) moves each step within a
-  band where Ledger still reads as paper, `LedgerThemeData.shapeLimits`: extra small 2 to 5, small 2 to 10, medium 2
-  to 12 (a card, a menu, a toast), large 4 to 16 (a sheet, a dialog) and extra large 8 to 16; a value past its band is
-  held to its end, with a note in debug builds, and `fullMaxRadius` gives buttons and fields soft corners instead of
+  round at any height. The theme's `shapeScheme` (a `RawShapeScheme` of `RawCornerScale`) is drawn as given;
+  `LedgerThemeData.shapeRanges` names where Ledger still reads as paper (extra small 2 to 5, small 2 to 10, medium 2
+  to 12, large 4 to 16, extra large 8 to 16), and `fullMaxRadius` gives buttons and fields soft corners instead of
   round ends. A style's `corners` (`RawCorners`) sets one part's corners by step, start and end as the text reads, and
-  a style's `shape` wins over them, drawn as given. Its rules are ink, so Ledger opens no stroke.
-- **Depth.** Ledger's paper lies nearly flat: the shadows a theme gives it are held to `LedgerDepth`'s bands (three
-  layers at most, a short drop, a faint ink), `onPage` for a slip and the bars and `overPage` for a sheet, a dialog,
-  a menu and a toast. A theme can soften them or take them away, never stand paper higher.
-- **One part, or one subtree.** `LedgerThemeData.components` holds app-wide defaults, and a widget's `style:` (a
-  `LedgerStyle`) wins over them; buttons, fields, chips, switches, banners and dialogs take styles, while selects,
-  sliders, navigation and sheets follow the theme. `LedgerTheme` restyles a subtree (the theme alone: no toasts, no
-  paper, no fade), `context.ledgerTheme` reads it and `AnimatedLedgerTheme` moves between two.
+  a style's `shape` wins over them, drawn as given. A fill nested in a part (a segment's block, a radio's dot, the
+  composer's send key) keeps concentric with the part's corners unless its own style gives it a shape. Ledger's rules
+  are ink, so it opens no stroke of its own; an app's is drawn as given.
+- **Depth.** Ledger's paper lies nearly flat: an edge and a soft drop under a slip or an overlay. A theme's own
+  shadows, and a style's `depth` and `shadows`, are drawn as given, softer, deeper or none.
+- **One part, or one subtree.** Every part takes a `style:` (a `LedgerStyle`), which wins over its theme in
+  `LedgerThemeData.components`, which wins over Ledger's own, for every slot it draws: its size, shape, side, padding,
+  text style and glyph size. A button's kind (`filledButton`, `inkButton`, `textButton`) lays its theme over the
+  shared `button`. An error or a disabled state keeps its own colour on a plain `side`'s width and shape.
+  `LedgerTheme` restyles a subtree (the theme alone: no toasts, no paper, no fade), `context.ledgerTheme` reads it and
+  `AnimatedLedgerTheme` moves between two.
+- **Glyphs, motion and your own values.** `glyphs` (`RawGlyphs`) swaps any of Ledger's glyphs; `motion`
+  (`LedgerMotion`, `LedgerMotion.off` for none) times every change and follows Reduce Motion and `RawMotionScope`;
+  `extensions` carries an app's own values, read with `theme.extension<T>()`.
 - **Copying a part.** Copy a component's file from `lib/src/ledger/`, rename its class and replace its `src/` imports
-  with `package:ledger_ui/ledger_parts.dart`, which exports what the components are drawn with and keeps to the
-  package's version as the main library does.
+  with `package:ledger_ui/ledger_parts.dart`, which exports what the components are drawn with (`LedgerStyled`,
+  `ledgerNested`) and keeps to the package's version as the main library does.
 - **Pages.** Every route `LedgerApp` pushes takes Ledger's page motion (`LedgerPageRoute`), as does every route a
   `MaterialApp` pushes under `LedgerHost` (`LedgerPageTransitions`).
 
@@ -118,7 +133,7 @@ carries five more palettes as code to copy.
   types its fields take (`TextInputType`, `TextInputAction`, `TextCapitalization`) and ui_core (`RawForm`,
   `RawFormField`, `RawNamedPalette`, `RawWidgetsLocalizations`, the `Raw*` parts), so a file of widgets needs no other
   import. Glyphs are widgets, as Flutter's are: Ledger draws Lucide's, so add lucide_icons_flutter and pass
-  `LedgerButton.filled('Save', icon: const Icon(LucideIcons.check))`. A part sets its glyph's size and ink, and a
+  `LedgerButton.filled(const Text('Save'), icon: const Icon(LucideIcons.check))`. A part sets its glyph's size and ink, and a
   directional one (a chevron, an arrow) turns in a right-to-left page as Ledger's own do.
 - **The app.** `LedgerApp` (`LedgerApp.router` for a go_router) is the one mount: the theme for the brightness in
   force, the paper behind the app, the body type, the page motion, the scroll bars and the toaster `LedgerToast.show`

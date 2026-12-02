@@ -10,6 +10,9 @@ import '../../chrome_metrics.dart';
 import '../../parts/face.dart';
 import '../../parts/field_frame.dart';
 import '../../theme.dart';
+import '../../style.dart';
+import '../../parts/styled.dart';
+import '../../parts/corners.dart';
 
 /// A one-time code (a bank's six figures, a card's PIN): each figure in the
 /// serif on its own short rule, the code's halves parted by a wider gap,
@@ -41,6 +44,7 @@ class LedgerCodeField extends StatefulWidget {
     this.semanticLabel,
     this.onChanged,
     this.onCompleted,
+    this.style,
     super.key,
   }) : assert(length >= 1);
 
@@ -80,6 +84,13 @@ class LedgerCodeField extends StatefulWidget {
   /// Called with the code when its last slot fills.
   final ValueChanged<String>? onCompleted;
 
+  /// Its look, over `components.textField`.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `depth` and `shadows`.
+  final LedgerStyle? style;
+
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
@@ -117,6 +128,9 @@ class LedgerCodeField extends StatefulWidget {
           onCompleted,
         ),
       );
+    properties.add(
+      DiagnosticsProperty<LedgerStyle>('style', style, defaultValue: null),
+    );
   }
 
   @override
@@ -168,45 +182,75 @@ class _LedgerCodeFieldState extends State<LedgerCodeField> {
         ],
       ),
       slotBuilder: (context, slot) {
-        final ink = !slot.enabled
+        final so = LedgerStyleOf(
+          [widget.style, t.components.textField],
+          {
+            if (!slot.enabled) WidgetState.disabled,
+            if (slot.isError) WidgetState.error,
+            if (slot.active && slot.focused) WidgetState.focused,
+          },
+        );
+        final own = !slot.enabled
             ? t.border
             : slot.isError
             ? t.danger
             : slot.active && slot.focused
             ? t.textPrimary
             : t.headRule;
+        final ink = so.edgeOver(own);
+        // A side rings the slot in place of its rule, as on a field's line; a
+        // plain one keeps an error's or a disabled slot's own colour.
+        final ring = so.sideOver(own);
+        final boxed =
+            ring != null ||
+            so.fill != null ||
+            so.shadows != null ||
+            ledgerGivesCorners(so);
         final shown = slot.obscured && slot.character.isNotEmpty
             ? '•'
             : slot.character;
-        return SizedBox(
-          width: _slot,
-          height: _height,
+        return Container(
+          constraints: so.sized(
+            const BoxConstraints.tightFor(width: _slot, height: _height),
+          ),
+          padding: so.padding(Directionality.of(context)),
+          decoration: boxed
+              ? BoxDecoration(
+                  color: so.fill,
+                  borderRadius: ledgerRadius(t, so, RawCorner.none),
+                  border: ring == null ? null : Border.fromBorderSide(ring),
+                  boxShadow: so.lift(null),
+                )
+              : null,
           child: LedgerFace(
             style: LedgerFaceStyle(ink: ink),
-            duration: LedgerMotion.base,
+            duration: LedgerTheme.of(context).motion.baseDuration,
             builder: (context, s, _) => Stack(
               alignment: Alignment.center,
               children: [
                 Text(
                   shown,
-                  style: figure.colored(
-                    slot.enabled ? t.textPrimary : t.textTertiary,
+                  style: so.words(
+                    figure,
+                    so.foreground ??
+                        (slot.enabled ? t.textPrimary : t.textTertiary),
                   ),
                 ),
                 // The caret on the slot the next figure goes in.
                 if (slot.active && slot.focused && slot.character.isEmpty)
                   Container(width: _caret, height: _line, color: t.textPrimary),
-                PositionedDirectional(
-                  start: 0,
-                  end: 0,
-                  bottom: 0,
-                  height: 1,
-                  child: ColoredBox(color: s.ink),
-                ),
+                if (ring == null)
+                  PositionedDirectional(
+                    start: 0,
+                    end: 0,
+                    bottom: 0,
+                    height: 1,
+                    child: ColoredBox(color: s.ink),
+                  ),
                 // The double rule under the slot it writes in, drawn in.
                 LedgerEase(
                   value: slot.active && slot.focused ? 1 : 0,
-                  duration: LedgerMotion.base,
+                  duration: LedgerTheme.of(context).motion.baseDuration,
                   builder: (context, drawn, _) => PositionedDirectional(
                     start: 0,
                     end: 0,

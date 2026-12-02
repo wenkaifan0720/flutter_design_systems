@@ -41,7 +41,7 @@ Map<String, Widget> _charts(DateTime month) => {
     days: 31,
     high: 250,
     grid: _grid,
-    budgetLabel: 'Budget',
+    budgetLabel: const Text('Budget'),
     month: month,
   ),
   'LedgerDayBars': LedgerDayBars(
@@ -89,8 +89,8 @@ void main() {
       t,
       const Locale('en'),
       LedgerActionBar(
-        summary: '\$12.00',
-        action: LedgerButton('Pay', onPressed: () {}),
+        summary: const Text('\$12.00'),
+        action: LedgerButton(const Text('Pay'), onPressed: () {}),
       ),
     );
     expect(find.text('Pay'), findsOneWidget);

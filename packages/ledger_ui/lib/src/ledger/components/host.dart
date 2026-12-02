@@ -210,8 +210,8 @@ class LedgerHost extends StatelessWidget {
       child: AnimatedLedgerTheme(
         data: t,
         darkData: night,
-        duration: LedgerMotion.of(context, LedgerMotion.slow),
-        curve: LedgerMotion.out,
+        duration: LedgerMotion.of(context).slowDuration,
+        curve: LedgerMotion.of(context).slowCurve,
         // The theme of the moment, on its way from day to night.
         child: Builder(
           builder: (context) {

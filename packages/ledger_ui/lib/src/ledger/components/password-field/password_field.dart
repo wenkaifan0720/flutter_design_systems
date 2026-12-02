@@ -12,6 +12,8 @@ import '../icon-button/icon_button.dart';
 import '../../style.dart';
 import '../text-field/text_field.dart';
 
+import '../../parts/end_glyph.dart';
+
 /// A password written on the rule, as [LedgerTextField] is, its letters
 /// hidden as dots, with the eye at its end that shows them and hides them
 /// again: the eye says "Show password" or "Hide password" and the field
@@ -104,10 +106,14 @@ class LedgerPasswordField extends StatefulWidget {
   /// says.
   final AutovalidateMode? autovalidateMode;
 
-  /// The field's look, over `components.textField`. It reads `edge` (the
-  /// rule's ink), `fill` (a paper behind the written line), `padding` (round
-  /// the line), `foreground` (the words' ink) and `textStyle` (the words');
-  /// a field is `focused`, `error` or `disabled` as it stands.
+  /// The field's look, over `components.textField`. Its `edge` is the rule's
+  /// ink, `fill` a paper behind the written line, `padding` round the line,
+  /// `foreground` the words' ink and `textStyle` the words'; a field is
+  /// `focused`, `error` or `disabled` as it stands.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `depth` and `shadows`.
   final LedgerStyle? style;
 
   @override
@@ -218,7 +224,10 @@ class _LedgerPasswordFieldState extends State<LedgerPasswordField> {
       autovalidateMode: widget.autovalidateMode,
       style: widget.style,
       trailing: LedgerIconButton(
-        Icon(password.obscured ? LucideIcons.eye : LucideIcons.eyeOff),
+        LedgerRoleGlyph(
+          password.obscured ? RawGlyph.reveal : RawGlyph.conceal,
+          password.obscured ? LucideIcons.eye : LucideIcons.eyeOff,
+        ),
         semanticLabel: password.toggleLabel,
         onPressed: widget.enabled ? password.toggle : null,
       ),

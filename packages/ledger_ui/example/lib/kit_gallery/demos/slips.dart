@@ -48,38 +48,38 @@ KitGoal get _lisbon => kitGoals.firstWhere((g) => g.behind);
 /// October's spending memo: Dining out over budget, and the café that
 /// took it there.
 Widget kitSpecimenMemo() => LedgerMemo(
-  text: '$kitInsightCategory is\n',
-  over: '${KitFormat.money(kitInsightOver)} over',
-  textAfter: '\nbudget.',
+  text: Text('$kitInsightCategory is\n'),
+  over: Text('${KitFormat.money(kitInsightOver)} over'),
+  textAfter: Text('\nbudget.'),
   seal: LedgerSeal(
-    kicker: kitInsightCategory.split(' ').first,
-    value: 'Over',
-    foot: '+${KitFormat.money(kitInsightOver)}',
+    kicker: Text(kitInsightCategory.split(' ').first),
+    value: Text('Over'),
+    foot: Text('+${KitFormat.money(kitInsightOver)}'),
     tone: LedgerSealTone.over,
   ),
   leading: const LedgerMonogram(
     kitInsightMerchant,
     size: LedgerMonogramSize.dense,
   ),
-  note: '$kitInsightVisits visits to $kitInsightMerchant\ncame to ',
-  noteAmount: KitFormat.money(kitInsightAmount),
-  noteAfter: '.',
+  note: Text('$kitInsightVisits visits to $kitInsightMerchant\ncame to '),
+  noteAmount: Text(KitFormat.money(kitInsightAmount)),
+  noteAfter: Text('.'),
   onTap: () {},
 );
 
 /// Lisbon in May, behind: its note, and the two ways to add to it.
 Widget kitSpecimenMemoSlip() => LedgerMemoSlip(
-  label: _lisbon.status,
-  note: _lisbon.note,
+  label: Text(_lisbon.status),
+  note: Text(_lisbon.note),
   actions: [
     // `.memo-acts .btn`: the compact 40.
     LedgerButton.filled(
-      'Add ${KitFormat.money(kitAddAmount, showCents: false)}',
+      Text('Add ${KitFormat.money(kitAddAmount, showCents: false)}'),
       size: LedgerButtonSize.medium,
       onPressed: () {},
     ),
     LedgerButton(
-      'Add money',
+      Text('Add money'),
       icon: const Icon(LucideIcons.plus),
       size: LedgerButtonSize.medium,
       onPressed: () {},
@@ -90,9 +90,9 @@ Widget kitSpecimenMemoSlip() => LedgerMemoSlip(
 /// The transfer sent: $500.00 on its way to Savings.
 Widget kitSpecimenDoneHead() => LedgerDoneHead(
   // "Transfer sent ·" the page's time (capture: 7:40 PM).
-  meta: 'Transfer sent · 7:40 PM',
-  title: '${KitFormat.money(kitTransferAmount)} is on its way to',
-  emphasis: kitTo.$2,
+  meta: Text('Transfer sent · 7:40 PM'),
+  title: Text('${KitFormat.money(kitTransferAmount)} is on its way to'),
+  emphasis: Text(kitTo.$2),
 );
 
 /// The cinema split evenly: Maren paid, Jonah owes half.
@@ -103,7 +103,7 @@ Widget kitSpecimenDoneHead() => LedgerDoneHead(
 // six contributions before Apr 1,
 // +$1,390.00.
 Widget kitSpecimenBeforeRow() => const LedgerBeforeRow(
-  title: 'Saved before Apr 1',
+  title: Text('Saved before Apr 1'),
   value: LedgerAmount(1390, tone: LedgerTone.moneyIn, showSign: true),
-  subtitle: '6 contributions',
+  subtitle: Text('6 contributions'),
 );

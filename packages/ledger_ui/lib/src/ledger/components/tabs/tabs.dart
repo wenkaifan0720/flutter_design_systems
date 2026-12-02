@@ -8,6 +8,10 @@ import '../../parts/cap_center.dart';
 import '../../parts/corners.dart';
 import '../../parts/state_face.dart';
 import '../../theme.dart';
+import '../../parts/content.dart';
+import '../../style.dart';
+import '../../parts/styled.dart';
+import '../../parts/face.dart';
 
 /// In-page sections, peers of one page: a strip 44 tall over the page's
 /// hairline, each [tabs] label set in the sans medium with an optional
@@ -26,7 +30,7 @@ import '../../theme.dart';
 /// strip. Give the widget a bounded height when showing panels.
 ///
 /// ```dart
-/// LedgerTabs(tabs: const ['Overview', 'Entries', 'Notes'], counts: const [null, 12, 3], selectedIndex: tab, onSelected: (i) => setState(() => tab = i))
+/// LedgerTabs(tabs: const [Text('Overview'), Text('Entries'), Text('Notes')], counts: const [null, 12, 3], selectedIndex: tab, onSelected: (i) => setState(() => tab = i))
 /// ```
 class LedgerTabs extends StatefulWidget {
   /// A strip of [tabs], the one at [selectedIndex] chosen.
@@ -37,6 +41,7 @@ class LedgerTabs extends StatefulWidget {
     this.counts,
     this.children,
     this.padding = EdgeInsets.zero,
+    this.style,
     super.key,
   }) : assert(
          counts == null || counts.length == tabs.length,
@@ -45,7 +50,7 @@ class LedgerTabs extends StatefulWidget {
        assert(children == null || children.length == tabs.length);
 
   /// The tabs' words, in order.
-  final List<String> tabs;
+  final List<Widget> tabs;
 
   /// The chosen tab.
   final int selectedIndex;
@@ -64,16 +69,26 @@ class LedgerTabs extends StatefulWidget {
   /// The strip's inset for its labels; the hairline under them ignores it.
   final EdgeInsetsGeometry padding;
 
+  /// Its look, over `components.tabs`.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `depth`, `shadows` and `tapTargetSize`.
+  final LedgerStyle? style;
+
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(IterableProperty<String>('tabs', tabs))
+      ..add(IterableProperty<Widget>('tabs', tabs))
       ..add(IntProperty('selectedIndex', selectedIndex))
       ..add(ObjectFlagProperty<ValueChanged<int>>.has('onSelected', onSelected))
       ..add(IterableProperty<int?>('counts', counts, defaultValue: null))
       ..add(IterableProperty<Widget>('children', children, defaultValue: null))
       ..add(DiagnosticsProperty<EdgeInsetsGeometry>('padding', padding));
+    properties.add(
+      DiagnosticsProperty<LedgerStyle>('style', style, defaultValue: null),
+    );
   }
 
   @override
@@ -138,8 +153,9 @@ class _LedgerTabsState extends State<LedgerTabs> with TickerProviderStateMixin {
             for (var i = 0; i < n; i++)
               RawTab(
                 label: switch (widget.counts?[i]) {
-                  final count? => '${widget.tabs[i]}, $count',
-                  null => widget.tabs[i],
+                  final count? =>
+                    '${ledgerWordsOf(widget.tabs[i]) ?? ''}, $count',
+                  null => ledgerWordsOf(widget.tabs[i]) ?? '',
                 },
                 enabled: widget.onSelected != null,
               ),
@@ -154,6 +170,7 @@ class _LedgerTabsState extends State<LedgerTabs> with TickerProviderStateMixin {
             count: widget.counts?[details.index],
             states: details.states,
             chosen: details.selection,
+            style: widget.style,
           ),
         ),
       ),
@@ -173,7 +190,7 @@ class _LedgerTabsState extends State<LedgerTabs> with TickerProviderStateMixin {
             children: [
               for (var i = 0; i < pages.length; i++)
                 Semantics(
-                  label: widget.tabs[i],
+                  label: ledgerWordsOf(widget.tabs[i]),
                   explicitChildNodes: true,
                   child: pages[i],
                 ),
@@ -196,85 +213,118 @@ class _Tab extends StatelessWidget {
     required this.states,
     required this.chosen,
     this.count,
+    this.style,
   });
 
   /// The room of the gap its press takes before and after its words.
   final double before;
   final double after;
-  final String label;
+  final Widget label;
   final int? count;
   final Set<WidgetState> states;
 
   /// How chosen it is on ui_core's spring: 1 at rest on it, 0 a tab away.
   final double chosen;
 
+  /// The strip's style, over `components.tabs`.
+  final LedgerStyle? style;
+
   @override
   Widget build(BuildContext context) {
     final t = context.ledgerTheme;
-    final room = EdgeInsetsDirectional.only(start: before, end: after);
+    final layers = [style, t.components.tabs];
+    final on = chosen.clamp(0.0, 1.0);
+    final so = LedgerStyleOf(layers, {
+      ...states,
+      if (on >= .5) WidgetState.selected,
+    });
+    final off = LedgerStyleOf(layers, states);
+    final picked = LedgerStyleOf(layers, {...states, WidgetState.selected});
+    final room =
+        so.padding(Directionality.of(context)) ??
+        EdgeInsetsDirectional.only(start: before, end: after);
     // A tab's words narrower than the tap floor stand centred in it.
     final least = math.max(
       0.0,
-      RawTapTargets.of(context).floorOn().width - before - after,
+      (so.tapTargetSize ?? RawTapTargets.of(context).floorOn()).width -
+          before -
+          after,
     );
-    final on = chosen.clamp(0.0, 1.0);
-    final ink = Color.lerp(t.textSecondary, t.textPrimary, on)!;
+    final ink = Color.lerp(
+      off.foreground ?? t.textSecondary,
+      picked.foreground ?? t.textPrimary,
+      on,
+    )!;
+    final rule =
+        picked.side ??
+        BorderSide(color: picked.edge ?? t.textPrimary, width: _rule);
+    final corners = ledgerRadius(t, so, RawCorner.small);
+    final face = so.dress(
+      LedgerFaceStyle(
+        ink: ink,
+        ground: BoxDecoration(borderRadius: corners),
+      ),
+    );
     // Chosen, the tab's words ink up and its rule is drawn in under it from
     // the reading start; left, the rule is drawn back out. ui_core's
     // selection moves both.
     return LedgerStateFace(
       states: states,
-      borderRadius: ledgerStep(t, RawCorner.small),
+      borderRadius: corners,
       ringInsets: room,
       child: Padding(
         padding: room,
-        child: ConstrainedBox(
-          constraints: BoxConstraints(minWidth: least),
-          child: SizedBox(
-            height: _height,
-            child: Stack(
-              children: [
-                Center(
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    spacing: _countGap,
-                    children: [
+        child: Container(
+          constraints: so.sized(
+            BoxConstraints(
+              minWidth: least,
+              minHeight: _height,
+              maxHeight: _height,
+            ),
+          ),
+          decoration: face.ground,
+          child: Stack(
+            children: [
+              Center(
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  spacing: _countGap,
+                  children: [
+                    ledgerCapCenter(
+                      t.rowTitle,
+                      ledgerText(
+                        label,
+                        maxLines: 1,
+                        softWrap: false,
+                        style: so.words(t.rowTitle.sized(14).line(20), ink),
+                      ),
+                    ),
+                    if (count != null)
                       ledgerCapCenter(
-                        t.rowTitle,
+                        t.meta,
                         Text(
-                          label,
-                          maxLines: 1,
-                          softWrap: false,
-                          style: t.rowTitle.sized(14).line(20).colored(ink),
+                          '$count',
+                          style: t.meta.line(16).colored(t.textTertiary),
                         ),
                       ),
-                      if (count != null)
-                        ledgerCapCenter(
-                          t.meta,
-                          Text(
-                            '$count',
-                            style: t.meta.line(16).colored(t.textTertiary),
-                          ),
-                        ),
-                    ],
+                  ],
+                ),
+              ),
+              // The ink rule the chosen tab stands on: one, and heavier
+              // than a hairline, so a choice never reads as focus (the
+              // double rule under a control).
+              if (on > 0)
+                PositionedDirectional(
+                  start: 0,
+                  end: 0,
+                  bottom: 0,
+                  child: FractionallySizedBox(
+                    alignment: AlignmentDirectional.centerStart,
+                    widthFactor: on,
+                    child: Container(height: rule.width, color: rule.color),
                   ),
                 ),
-                // The ink rule the chosen tab stands on: one, and heavier
-                // than a hairline, so a choice never reads as focus (the
-                // double rule under a control).
-                if (on > 0)
-                  PositionedDirectional(
-                    start: 0,
-                    end: 0,
-                    bottom: 0,
-                    child: FractionallySizedBox(
-                      alignment: AlignmentDirectional.centerStart,
-                      widthFactor: on,
-                      child: Container(height: _rule, color: t.textPrimary),
-                    ),
-                  ),
-              ],
-            ),
+            ],
           ),
         ),
       ),

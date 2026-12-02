@@ -10,6 +10,8 @@ import '../../theme.dart';
 import '../inputs/inputs.dart';
 import '../pressable/pressable.dart';
 import '../../localizations.dart';
+import '../../style.dart';
+import '../../parts/styled.dart';
 
 /// The way into a search: the search field drawn as a link, its glyph and
 /// [hintText] in a round of the raised paper that opens the search page when
@@ -33,6 +35,7 @@ class LedgerSearchEntry extends StatelessWidget {
     this.filterCount = 0,
     this.focusNode,
     this.autofocus = false,
+    this.style,
     super.key,
   }) : assert(filterCount >= 0);
 
@@ -63,6 +66,16 @@ class LedgerSearchEntry extends StatelessWidget {
   /// Whether the entry takes focus when it first appears.
   final bool autofocus;
 
+  /// Its look, over `components.textField`: the field's, handed to its
+  /// [LedgerSearchField], and the filter square's paper, rule, corners, height
+  /// and glyph.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `iconSize`, `depth`, `shadows` and
+  /// `tapTargetSize`.
+  final LedgerStyle? style;
+
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
@@ -86,11 +99,24 @@ class LedgerSearchEntry extends StatelessWidget {
         ),
       )
       ..add(FlagProperty('autofocus', value: autofocus, ifTrue: 'autofocus'));
+    properties.add(
+      DiagnosticsProperty<LedgerStyle>('style', style, defaultValue: null),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     final t = context.ledgerTheme;
+    final so = LedgerStyleOf([style, t.components.textField], const {});
+    // The filter square stands the field's height each way.
+    final square = so
+        .sized(
+          BoxConstraints.tight(
+            const Size.square(LedgerChromeMetrics.searchHeight),
+          ),
+        )
+        .maxHeight;
+    final round = ledgerRadius(t, so, RawCorner.full);
     return Row(
       spacing: _gap,
       children: [
@@ -101,6 +127,7 @@ class LedgerSearchEntry extends StatelessWidget {
             onTap: onTap,
             focusNode: focusNode,
             autofocus: autofocus,
+            style: style,
           ),
         ),
         if (onFilterPressed != null)
@@ -109,22 +136,24 @@ class LedgerSearchEntry extends StatelessWidget {
             semanticLabel:
                 (filterLabel ?? LedgerLocalizations.of(context).filters),
             value: filterCount > 0 ? '$filterCount in force' : null,
-            borderRadius: ledgerStep(t, RawCorner.full),
+            borderRadius: round.resolve(Directionality.of(context)),
             child: SizedBox.square(
-              dimension: LedgerChromeMetrics.searchHeight,
+              dimension: square,
               child: DecoratedBox(
-                decoration: BoxDecoration(
-                  color: t.surface,
-                  borderRadius: ledgerStep(t, RawCorner.full),
-                  border: Border.all(color: t.border),
+                decoration: so.paper(
+                  BoxDecoration(
+                    color: t.surface,
+                    borderRadius: ledgerStep(t, RawCorner.full),
+                    border: Border.all(color: t.border),
+                  ),
                 ),
                 child: Stack(
                   alignment: Alignment.center,
                   children: [
                     Icon(
                       LucideIcons.slidersHorizontal,
-                      size: LedgerChromeMetrics.searchGlyph,
-                      color: t.textPrimary,
+                      size: so.iconSize ?? LedgerChromeMetrics.searchGlyph,
+                      color: so.foreground ?? t.textPrimary,
                     ),
                     if (filterCount > 0)
                       PositionedDirectional(

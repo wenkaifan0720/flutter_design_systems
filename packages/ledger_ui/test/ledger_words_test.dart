@@ -42,7 +42,7 @@ void main() {
               items: const [LedgerSelectItem(value: 'EUR', label: 'Euro')],
               onChanged: (_) {},
             ),
-            const LedgerActionBar(label: 'Zahlen', busy: true),
+            const LedgerActionBar(label: Text('Zahlen'), busy: true),
           ],
         ),
       ),
@@ -57,9 +57,9 @@ void main() {
     await tester.pumpWidget(
       _app(
         const LedgerActionBar(
-          label: 'Zahlen',
+          label: Text('Zahlen'),
           busy: true,
-          busyLabel: 'Bitte warten',
+          busyLabel: Text('Bitte warten'),
         ),
       ),
     );
@@ -83,7 +83,7 @@ void main() {
         ],
         builder: (context, page) => LedgerHost(currency: 'USD', child: page!),
         home: const Scaffold(
-          body: Center(child: LedgerActionBar(label: 'Pay', busy: true)),
+          body: Center(child: LedgerActionBar(label: Text('Pay'), busy: true)),
         ),
       ),
     );
@@ -98,7 +98,7 @@ void main() {
       MaterialApp(
         builder: (context, page) => LedgerHost(currency: 'USD', child: page!),
         home: const Scaffold(
-          body: Center(child: LedgerActionBar(label: 'Pay', busy: true)),
+          body: Center(child: LedgerActionBar(label: Text('Pay'), busy: true)),
         ),
       ),
     );

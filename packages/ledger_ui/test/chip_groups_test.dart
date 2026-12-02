@@ -118,7 +118,7 @@ void main() {
                 'Dining',
                 'Travel',
               ])
-                LedgerChip(c, onTap: () {}),
+                LedgerChip(Text(c), onTap: () {}),
             ],
           ),
         ),

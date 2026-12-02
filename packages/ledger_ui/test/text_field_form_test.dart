@@ -255,7 +255,7 @@ void main() {
             children: [
               LedgerTextField(labelText: 'Title', controller: title),
               LedgerButton.filled(
-                'Save book',
+                const Text('Save book'),
                 onPressed: () {
                   saved.add(title.text.trim());
                   title.clear();
