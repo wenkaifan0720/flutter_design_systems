@@ -16,13 +16,16 @@ left out.
 <!-- source: brutal_ui/lib/src/brutal/button.dart -->
 ```dart
 return RawButton(
+  mouseCursor: brutalCursor(
+    _buttonLayers(theme, _kind, isDestructiveAction, style),
+  ),
   onPressed: busy && onPressed != null ? _stay : onPressed,
   onLongPress: busy ? null : onLongPress,
   focusNode: focusNode,
   autofocus: autofocus,
   semanticValue: busy ? 'busy' : null,
   builder: (context, states, _) {
-    // ...
+    final layered = RawStyleOf(
       _buttonLayers(theme, _kind, isDestructiveAction, style),
       states,
     );
@@ -37,27 +40,32 @@ return RawButton(
           .merge(layered.textStyle),
       maxLines: 1,
       overflow: TextOverflow.ellipsis,
-      // ...
-        capHeightFactor: BrutalTheme.of(context).capHeightFactor,
-        child: Text(label),
-      ),
+      child: child is Text
+          ? RawCapCenter(
+              capHeightFactor: BrutalTheme.of(context).capHeightFactor,
+              child: child,
+            )
+          : child,
     );
 // ...
+    return brutalTapTarget(
+      context,
+      layered,
       child: ConstrainedBox(
-        constraints: BoxConstraints(
-          minWidth: minimum.width,
-          minHeight: minimum.height,
-        ),
+        constraints: brutalBox(layered, minimum),
 ```
 
-- `RawButton` carries the press, keys, focus and semantics; a busy button
-  keeps its focus and says "busy" as its value rather than turning off.
+- `RawButton` carries the press, keys, focus and semantics, and the pointer's
+  cursor from the style; a busy button keeps its focus and says "busy" as its
+  value rather than turning off.
 - The builder resolves the style layers for the states, computes one face,
   and draws it. Nothing in it remembers anything.
-- The label is centred by its capitals (`RawCapCenter`), and the control
-  stands at the theme's one control height.
-- `RawTapTargetPadding`, round the `ConstrainedBox`, lays the whole part out
-  at the floor, so the hit area and the screen reader's box agree.
+- A label in words is centred by its capitals (`RawCapCenter`), and the
+  control stands at the theme's one control height unless the style asks for
+  another.
+- `brutalTapTarget` puts a `RawTapTargetPadding` round the `ConstrainedBox`:
+  it lays the whole part out at the floor, so the hit area and the screen
+  reader's box agree.
 
 ## A dialog that rises its own way (neumorphism_ui)
 

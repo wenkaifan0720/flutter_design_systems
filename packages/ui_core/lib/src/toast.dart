@@ -934,12 +934,10 @@ class RawToasterState extends State<RawToaster> with TickerProviderStateMixin {
             minimum: _clear,
             child: Padding(
               padding: widget.padding,
-              child: CustomSingleChildLayout(
-                delegate: _ToastPlace(
-                  alignment: widget.alignment.resolve(direction),
-                  floating: [for (final r in _floating) r.shift(-origin)],
-                  padding: padding,
-                ),
+              child: _ToastPlace(
+                alignment: widget.alignment.resolve(direction),
+                floating: [for (final r in _floating) r.shift(-origin)],
+                padding: padding,
                 child: ConstrainedBox(
                   constraints: widget.constraints,
                   child: stack,
@@ -1385,11 +1383,17 @@ List<Rect> _floatingParts(List<_KeptPart> parts, Size size) {
 // a part kept clear that keeps no band ([floating], in the box's own space),
 // it stands over the part (or under it), [padding] apart, as above a band.
 // A stack that covers none keeps its place; a centred one always does.
-class _ToastPlace extends SingleChildLayoutDelegate {
+//
+// A render object of its own rather than a CustomSingleChildLayout: the
+// toaster's layer adds no widget of a public layout type, so a lookup of a
+// page's own (a select's list, read as the last CustomSingleChildLayout)
+// finds what it found before.
+class _ToastPlace extends SingleChildRenderObjectWidget {
   const _ToastPlace({
     required this.alignment,
     required this.floating,
     required this.padding,
+    super.child,
   });
 
   final Alignment alignment;
@@ -1397,11 +1401,85 @@ class _ToastPlace extends SingleChildLayoutDelegate {
   final EdgeInsets padding;
 
   @override
-  BoxConstraints getConstraintsForChild(BoxConstraints constraints) =>
-      constraints.loosen();
+  _RenderToastPlace createRenderObject(BuildContext context) =>
+      _RenderToastPlace(
+        alignment: alignment,
+        floating: floating,
+        padding: padding,
+      );
 
   @override
-  Offset getPositionForChild(Size size, Size childSize) {
+  void updateRenderObject(
+    BuildContext context,
+    _RenderToastPlace renderObject,
+  ) {
+    renderObject
+      ..alignment = alignment
+      ..floating = floating
+      ..padding = padding;
+  }
+}
+
+class _RenderToastPlace extends RenderShiftedBox {
+  _RenderToastPlace({
+    required this._alignment,
+    required this._floating,
+    required this._padding,
+  }) : super(null);
+
+  Alignment get alignment => _alignment;
+  Alignment _alignment;
+  set alignment(Alignment value) {
+    if (value == _alignment) return;
+    _alignment = value;
+    markNeedsLayout();
+  }
+
+  List<Rect> get floating => _floating;
+  List<Rect> _floating;
+  set floating(List<Rect> value) {
+    if (listEquals(value, _floating)) return;
+    _floating = value;
+    markNeedsLayout();
+  }
+
+  EdgeInsets get padding => _padding;
+  EdgeInsets _padding;
+  set padding(EdgeInsets value) {
+    if (value == _padding) return;
+    _padding = value;
+    markNeedsLayout();
+  }
+
+  // The box takes the room it is given, as [Align] does, and wraps the stack
+  // along an axis without a bound.
+  Size _sizeFor(BoxConstraints constraints, Size childSize) =>
+      constraints.constrain(
+        Size(
+          constraints.hasBoundedWidth ? double.infinity : childSize.width,
+          constraints.hasBoundedHeight ? double.infinity : childSize.height,
+        ),
+      );
+
+  @override
+  Size computeDryLayout(BoxConstraints constraints) => _sizeFor(
+    constraints,
+    child?.getDryLayout(constraints.loosen()) ?? Size.zero,
+  );
+
+  @override
+  void performLayout() {
+    final child = this.child;
+    if (child == null) {
+      size = _sizeFor(constraints, Size.zero);
+      return;
+    }
+    child.layout(constraints.loosen(), parentUsesSize: true);
+    size = _sizeFor(constraints, child.size);
+    (child.parentData! as BoxParentData).offset = _place(size, child.size);
+  }
+
+  Offset _place(Size size, Size childSize) {
     final at = alignment.alongOffset(size - childSize as Offset);
     if (alignment.y == 0 || floating.isEmpty) return at;
     final up = alignment.y > 0;
@@ -1429,10 +1507,13 @@ class _ToastPlace extends SingleChildLayoutDelegate {
   }
 
   @override
-  bool shouldRelayout(_ToastPlace oldDelegate) =>
-      oldDelegate.alignment != alignment ||
-      oldDelegate.padding != padding ||
-      !listEquals(oldDelegate.floating, floating);
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(DiagnosticsProperty<Alignment>('alignment', alignment))
+      ..add(IterableProperty<Rect>('floating', floating))
+      ..add(DiagnosticsProperty<EdgeInsets>('padding', padding));
+  }
 }
 
 @immutable
