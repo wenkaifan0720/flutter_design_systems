@@ -888,7 +888,7 @@ void _paintBody(
       if (key.skirt > 0) {
         _skirt(canvas, body, key.skirt, shadow, edge, light, top, low);
       }
-      if (key.dome > 0) _dome(canvas, body, key.dome, edge, shadow, light);
+      if (key.dome > 0) _dome(canvas, body, key.dome, edge, shadow, light, top);
       if (key.printed) _printedFrame(canvas, body, shadow, light, s);
       // The top edge catches the light; pressed home it is in shadow. A
       // brushed graphite cap (the lit key) catches more of it, so by night
@@ -1155,7 +1155,9 @@ void _skirt(
   canvas.restore();
 }
 
-// A rubber pad's dome: a soft sheen gathered at its crown, its rim rolling away into shade.
+// A rubber pad's dome: a soft sheen gathered at its crown, its rim rolling away into shade. The sheen is as strong as
+// the face is light: a light pad's crown catches the light, a dark one (the graphite main key by day, any dark pad)
+// barely does, and keeps only its crisp top edge.
 void _dome(
   Canvas canvas,
   _Outline body,
@@ -1163,6 +1165,7 @@ void _dome(
   Color edge,
   Color shadow,
   StudioLight light,
+  Color face,
 ) {
   final box = body.outerRect;
   canvas.save();
@@ -1183,10 +1186,15 @@ void _dome(
     box.right - box.width * 0.18,
     box.top + box.height * 0.5,
   );
+  final sheen = ((face.computeLuminance() - 0.05) / 0.25).clamp(0.0, 1.0);
+  if (sheen == 0) {
+    canvas.restore();
+    return;
+  }
   canvas.drawRRect(
     RRect.fromRectAndRadius(crown, Radius.circular(crown.height / 2)),
     Paint()
-      ..color = edge.withValues(alpha: edge.a * 0.85 * amount)
+      ..color = edge.withValues(alpha: edge.a * 0.85 * amount * sheen)
       ..maskFilter = MaskFilter.blur(BlurStyle.normal, crown.height * 0.3),
   );
   canvas.restore();
@@ -1467,7 +1475,7 @@ extension StudioStyleFace on RawStyleOf {
   StudioFace on(StudioFace face) {
     final fill = this.fill;
     final foreground = this.foreground;
-    final edge = side?.color ?? this.edge;
+    final edge = rimLight;
     final corners = this.corners;
     final shape = this.shape;
     // A shape wins over a radius, a radius over corners.
@@ -1508,6 +1516,69 @@ extension StudioStyleFace on RawStyleOf {
   /// [base] with these layers' `textStyle` over it.
   TextStyle text(TextStyle base) => base.merge(textStyle);
 
+  /// The rim a style's `side` (else its `edge`) lights, or null for the face's own. A side or edge the app gives
+  /// for every state lights it in every state but an error: there the face keeps its own rim (the danger colour), and
+  /// only a colour the style gives the error state itself is drawn.
+  Color? get rimLight {
+    final edge = side?.color ?? this.edge;
+    if (edge == null || !states.contains(WidgetState.error)) return edge;
+    final calm = RawStyleOf(layers, {...states}..remove(WidgetState.error));
+    return (calm.side?.color ?? calm.edge) == edge ? null : edge;
+  }
+
+  /// [face]'s outline and relief from these layers, its colours as they are: the `side` (else the `edge`) lights
+  /// its rim as [on] has it, a `shape`, `borderRadius` or `corners` give its corners, `depth` its relief and
+  /// `shadows` its shadows. For a part whose `fill` lights something else (a switch's window). Untouched it is
+  /// [face].
+  StudioFace frameOn(StudioFace face) {
+    final edge = rimLight;
+    final shape = this.shape;
+    final radii =
+        studioRadiiOf(shape, face.radius) ??
+        (shape == null ? borderRadius : null);
+    final outline = radii == null ? shape : null;
+    final corners = this.corners;
+    final relief = depth;
+    final shadows = this.shadows;
+    if (edge == null &&
+        radii == null &&
+        outline == null &&
+        corners == null &&
+        relief == null &&
+        shadows == null) {
+      return face;
+    }
+    return face.copyWith(
+      rim: edge,
+      borderRadius: radii,
+      shape: outline,
+      corners: corners,
+      relief: relief,
+      shadows: shadows,
+    );
+  }
+
+  /// [face] with these layers' `depth` as its relief and their `corners` as its steps: for a part whose colours and
+  /// outline are laid round it whole ([studioPartStyled]) while its own face (a key, a recess, a display) keeps
+  /// Studio's colours. Untouched (both null) it is [face].
+  StudioFace reliefOn(StudioFace face) {
+    final relief = depth;
+    final corners = this.corners;
+    if (relief == null && corners == null) return face;
+    return face.copyWith(relief: relief, corners: corners);
+  }
+
+  /// The height of a part whose own is [own]: `minimumSize`'s height in its place (as Studio has read it), held
+  /// under `maximumSize`'s, and `fixedSize`'s when it gives one.
+  double heightOf(double own) {
+    var height = minimumSize?.height ?? own;
+    final most = maximumSize?.height;
+    if (most != null) height = math.min(height, most);
+    final fixed = fixedSize?.height;
+    if (fixed != null && fixed.isFinite) height = fixed;
+    return height;
+  }
+
   /// The face's box for a part whose own least size is [least]: at least `minimumSize` (else [least]) and at most
   /// `maximumSize`; a side of `fixedSize` holds that side within them (an infinite side leaves it free), as
   /// Material's `ButtonStyle` holds them.
@@ -1531,6 +1602,31 @@ extension StudioStyleFace on RawStyleOf {
       }
     }
     return sizes;
+  }
+
+  /// [own] (a part's own constraints) under these layers' sizes: `minimumSize` raises its least, `maximumSize` takes
+  /// the place of its most, and a side of `fixedSize` holds it to that side (within the rest). Untouched it is [own].
+  BoxConstraints within(BoxConstraints own) {
+    final least = minimumSize;
+    final most = maximumSize;
+    final fixed = fixedSize;
+    if (least == null && most == null && fixed == null) return own;
+    var minWidth = least?.width ?? own.minWidth;
+    var minHeight = least?.height ?? own.minHeight;
+    var maxWidth = math.max(minWidth, most?.width ?? own.maxWidth);
+    var maxHeight = math.max(minHeight, most?.height ?? own.maxHeight);
+    if (fixed != null && fixed.width.isFinite) {
+      minWidth = maxWidth = fixed.width.clamp(minWidth, maxWidth);
+    }
+    if (fixed != null && fixed.height.isFinite) {
+      minHeight = maxHeight = fixed.height.clamp(minHeight, maxHeight);
+    }
+    return BoxConstraints(
+      minWidth: minWidth,
+      maxWidth: maxWidth,
+      minHeight: minHeight,
+      maxHeight: maxHeight,
+    );
   }
 
   /// The size of a part that has one of its own ([own]): held under `maximumSize`, a side of `fixedSize` in place of
@@ -1597,7 +1693,7 @@ class StudioLamp extends StatefulWidget {
 
   /// Its style, over [StudioComponentThemes.lamp]: `fill` is its light, `edge` its bezel.
   ///
-  /// Reads only `fill` and `edge`.
+  /// Reads only `fill`, `edge`, `minimumSize`, `maximumSize` and `fixedSize`.
   final StudioStyle? style;
 
   /// Its diameter.
@@ -1643,8 +1739,9 @@ class _StudioLampState extends State<StudioLamp>
       {if (widget.on) WidgetState.selected},
     );
     final light = widget.color ?? layered.fill ?? colors.indicator;
-    return SizedBox.square(
-      dimension: widget.size,
+    // A style's sizes hold its diameter; it stays round in any box.
+    return SizedBox.fromSize(
+      size: layered.box(Size.zero).constrain(Size.square(widget.size)),
       child: RepaintBoundary(
         child: CustomPaint(
           painter: _LampPainter(
@@ -1938,7 +2035,8 @@ class StudioReadout extends StatelessWidget {
   /// light, `fill` and `edge` the glass, `padding` round the figures.
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `corners`, `padding`, `textStyle`, `depth` and `shadows`.
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `depth` and `shadows`.
   final StudioStyle? style;
 
   /// The least width of the window, so a changing figure keeps its frame.
@@ -1959,7 +2057,7 @@ class StudioReadout extends StatelessWidget {
       label: semanticsLabel,
       excludeSemantics: semanticsLabel != null,
       child: ConstrainedBox(
-        constraints: BoxConstraints(minWidth: minWidth),
+        constraints: layered.within(BoxConstraints(minWidth: minWidth)),
         child: StudioSurface(
           face: layered.on(
             theme.colors.readoutFace.copyWith(
@@ -2065,9 +2163,9 @@ class StudioGroove extends StatelessWidget {
   /// Its style, over [StudioComponentThemes.groove].
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `shadows`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`,
+  /// `shadows`, `backgroundBuilder` and `foregroundBuilder`.
   final StudioStyle? style;
 
   /// How far in from the start it begins.

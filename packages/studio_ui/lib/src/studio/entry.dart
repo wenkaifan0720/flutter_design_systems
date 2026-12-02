@@ -63,6 +63,7 @@ class _Entry extends StatelessWidget {
     this.keyboardType,
     this.inputFormatters,
     this.textStyle,
+    this.minHeight,
   });
 
   final TextEditingController controller;
@@ -76,6 +77,8 @@ class _Entry extends StatelessWidget {
   final TextInputType? keyboardType;
   final List<TextInputFormatter>? inputFormatters;
   final TextStyle? textStyle;
+  // Its least height: the control's, when null.
+  final double? minHeight;
 
   @override
   Widget build(BuildContext context) {
@@ -87,7 +90,7 @@ class _Entry extends StatelessWidget {
     return Semantics(
       label: semanticLabel,
       child: RawTextEntryBox(
-        minHeight: theme.controlHeight,
+        minHeight: minHeight ?? theme.controlHeight,
         controller: controller,
         hint: hint == null
             ? null
@@ -126,19 +129,27 @@ class _WindowKey extends StatelessWidget {
     required this.icon,
     required this.label,
     required this.onPressed,
+    this.style,
   });
 
   final RawGlyph icon;
   final String label;
   final VoidCallback? onPressed;
+  // The field's style: its `iconSize` is the glyph's, its `tapTargetSize` raises the key's reach.
+  final StudioStyle? style;
 
   @override
   Widget build(BuildContext context) {
-    final c = StudioTheme.of(context).colors;
+    final theme = StudioTheme.of(context);
+    final c = theme.colors;
     return RawButton(
       onPressed: onPressed,
       semanticLabel: label,
       builder: (context, states, _) => RawTapTargetPadding(
+        minSize: studioTapFloor(
+          context,
+          RawStyleOf([style, theme.components.textField], states).tapTargetSize,
+        ),
         child: SizedBox.square(
           dimension: 28,
           child: AnimatedStudioSurface(
@@ -151,7 +162,12 @@ class _WindowKey extends StatelessWidget {
             ),
             child: StudioGlyph(
               icon,
-              size: StudioIconSizes.medium,
+              size:
+                  RawStyleOf([
+                    style,
+                    theme.components.textField,
+                  ], states).iconSize ??
+                  StudioIconSizes.medium,
               color: states.contains(WidgetState.disabled)
                   ? c.disabled
                   : c.onDisplayMuted,
@@ -225,8 +241,9 @@ class StudioSearchField extends StatefulWidget {
   /// Its style, over [StudioComponentThemes.textField].
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `minimumSize`, `textStyle`, `depth` and
-  /// `shadows`.
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `iconSize`, `depth`, `shadows` and
+  /// `tapTargetSize`.
   final StudioStyle? style;
 
   @override
@@ -298,6 +315,7 @@ class _StudioSearchFieldState extends State<StudioSearchField> {
           ? null
           : _WindowKey(
               icon: RawGlyph.clear,
+              style: widget.style,
               label: widget.clearLabel ?? words.clearButtonTooltip,
               onPressed: widget.enabled
                   ? () {
@@ -389,8 +407,9 @@ class StudioPasswordField extends StatelessWidget {
   /// Its style, over [StudioComponentThemes.textField].
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `minimumSize`, `textStyle`, `depth` and
-  /// `shadows`.
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `iconSize`, `depth`, `shadows` and
+  /// `tapTargetSize`.
   final StudioStyle? style;
 
   @override
@@ -420,6 +439,7 @@ class StudioPasswordField extends StatelessWidget {
       style: style,
       suffix: _WindowKey(
         icon: password.obscured ? RawGlyph.reveal : RawGlyph.conceal,
+        style: style,
         label: password.toggleLabel,
         onPressed: enabled ? password.toggle : null,
       ),
@@ -523,8 +543,9 @@ class StudioInputGroup extends StatefulWidget {
   /// Its style, over [StudioComponentThemes.textField].
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `alignment`, `mouseCursor`, `depth`, `shadows`,
-  /// `motion`, `backgroundBuilder` and `foregroundBuilder`.
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
+  /// `shadows`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
   final StudioStyle? style;
 
   @override
@@ -556,6 +577,10 @@ class _StudioInputGroupState extends State<StudioInputGroup> {
 
   Widget _plate(BuildContext context, Widget child) {
     final theme = StudioTheme.of(context);
+    final layered = RawStyleOf([
+      widget.style,
+      theme.components.textField,
+    ], const {});
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: StudioSpacing.medium),
       child: DefaultTextStyle(
@@ -566,7 +591,7 @@ class _StudioInputGroupState extends State<StudioInputGroup> {
         ),
         child: IconTheme.merge(
           data: IconThemeData(
-            size: StudioIconSizes.medium,
+            size: layered.iconSize ?? StudioIconSizes.medium,
             color: theme.colors.onDisplayMuted,
           ),
           child: Center(widthFactor: 1, child: child),
@@ -585,6 +610,10 @@ class _StudioInputGroupState extends State<StudioInputGroup> {
   Widget build(BuildContext context) {
     final theme = StudioTheme.of(context);
     final c = theme.colors;
+    final frame = RawStyleOf([
+      widget.style,
+      theme.components.textField,
+    ], const {});
     return StudioFieldFrame(
       labelText: widget.labelText,
       helperText: widget.helperText,
@@ -594,55 +623,63 @@ class _StudioInputGroupState extends State<StudioInputGroup> {
       error: widget.error,
       enabled: widget.enabled,
       focusNode: _focus,
-      child: RawInputGroup(
-        focusNode: _focus,
-        enabled: widget.enabled,
-        isError: widget.errorText != null || widget.error != null,
-        builder: (context, states, child) {
-          final layered = RawStyleOf([
-            widget.style,
-            theme.components.textField,
-          ], states);
-          return AnimatedStudioSurface(
-            style: layered,
-            states: states,
-            face: layered.on(_window(theme, states)),
-            motion: StudioTheme.of(context).motion.lamp,
-            child: child,
-          );
-        },
-        child: IntrinsicHeight(
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              if (widget.leading != null) ...[
-                ExcludeSemantics(child: _plate(context, widget.leading!)),
-                _groove(c),
-              ],
-              Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: StudioSpacing.medium + StudioSpacing.hair,
-                  ),
-                  child: _Entry(
-                    controller: _controller,
-                    focusNode: _focus,
-                    hint: studioWordsOr(widget.hint, widget.hintText),
-                    enabled: widget.enabled,
-                    semanticLabel:
-                        widget.labelText ?? studioPlainText(widget.label),
-                    onChanged: widget.onChanged,
-                    onSubmitted: widget.onSubmitted,
-                    keyboardType: widget.keyboardType,
-                    inputFormatters: widget.inputFormatters,
+      // A style's sizes hold the window.
+      child: ConstrainedBox(
+        constraints: frame.box(Size.zero),
+        child: RawInputGroup(
+          focusNode: _focus,
+          enabled: widget.enabled,
+          isError: widget.errorText != null || widget.error != null,
+          builder: (context, states, child) {
+            final layered = RawStyleOf([
+              widget.style,
+              theme.components.textField,
+            ], states);
+            return AnimatedStudioSurface(
+              style: layered,
+              states: states,
+              face: layered.on(_window(theme, states)),
+              motion: StudioTheme.of(context).motion.lamp,
+              child: child,
+            );
+          },
+          child: IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (widget.leading != null) ...[
+                  ExcludeSemantics(child: _plate(context, widget.leading!)),
+                  _groove(c),
+                ],
+                Expanded(
+                  child: Padding(
+                    padding:
+                        frame.padding(Directionality.of(context)) ??
+                        const EdgeInsets.symmetric(
+                          horizontal: StudioSpacing.medium + StudioSpacing.hair,
+                        ),
+                    child: _Entry(
+                      controller: _controller,
+                      focusNode: _focus,
+                      hint: studioWordsOr(widget.hint, widget.hintText),
+                      enabled: widget.enabled,
+                      textStyle: frame.textStyle,
+                      minHeight: frame.heightOf(theme.controlHeight),
+                      semanticLabel:
+                          widget.labelText ?? studioPlainText(widget.label),
+                      onChanged: widget.onChanged,
+                      onSubmitted: widget.onSubmitted,
+                      keyboardType: widget.keyboardType,
+                      inputFormatters: widget.inputFormatters,
+                    ),
                   ),
                 ),
-              ),
-              if (widget.trailing != null) ...[
-                _groove(c),
-                ExcludeSemantics(child: _plate(context, widget.trailing!)),
+                if (widget.trailing != null) ...[
+                  _groove(c),
+                  ExcludeSemantics(child: _plate(context, widget.trailing!)),
+                ],
               ],
-            ],
+            ),
           ),
         ),
       ),
@@ -683,9 +720,9 @@ class StudioCodeField extends StatelessWidget {
   /// Its style, over [StudioComponentThemes.codeField].
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `shadows`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
+  /// `shadows`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
   final StudioStyle? style;
 
   /// How many figures.
@@ -779,14 +816,20 @@ class StudioCodeField extends StatelessWidget {
             height: 52,
             child: AnimatedStudioSurface(
               motion: StudioTheme.of(context).motion.lamp,
-              face: c.readoutFace.copyWith(
-                radius: StudioTheme.of(context).radiusSmall,
-                rim: slot.isError
-                    ? c.danger
-                    : slot.active && slot.focused
-                    ? c.readoutLit.withValues(alpha: 0.9)
-                    : c.readoutLit.withValues(alpha: 0),
-              ),
+              face:
+                  RawStyleOf([
+                    style,
+                    StudioTheme.of(context).components.codeField,
+                  ], const {}).reliefOn(
+                    c.readoutFace.copyWith(
+                      radius: StudioTheme.of(context).radiusSmall,
+                      rim: slot.isError
+                          ? c.danger
+                          : slot.active && slot.focused
+                          ? c.readoutLit.withValues(alpha: 0.9)
+                          : c.readoutLit.withValues(alpha: 0),
+                    ),
+                  ),
               child: Center(
                 child: Text(
                   figure.isEmpty
@@ -849,9 +892,9 @@ class StudioStepper extends StatelessWidget {
   /// Its style, over [StudioComponentThemes.stepper].
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `shadows`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
+  /// `shadows`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
   final StudioStyle? style;
 
   /// The count.
@@ -965,12 +1008,18 @@ class StudioStepper extends StatelessWidget {
                 ExcludeSemantics(
                   child: AnimatedStudioSurface(
                     motion: StudioTheme.of(context).motion.lamp,
-                    face: c.readoutFace.copyWith(
-                      radius: StudioTheme.of(context).radiusSmall,
-                      rim: focused
-                          ? c.readoutLit.withValues(alpha: 0.9)
-                          : c.readoutLit.withValues(alpha: 0),
-                    ),
+                    face:
+                        RawStyleOf([
+                          style,
+                          StudioTheme.of(context).components.stepper,
+                        ], const {}).reliefOn(
+                          c.readoutFace.copyWith(
+                            radius: StudioTheme.of(context).radiusSmall,
+                            rim: focused
+                                ? c.readoutLit.withValues(alpha: 0.9)
+                                : c.readoutLit.withValues(alpha: 0),
+                          ),
+                        ),
                     child: ConstrainedBox(
                       constraints: BoxConstraints(
                         minWidth: 64,
@@ -1056,9 +1105,9 @@ class StudioFormField extends StatelessWidget {
   /// Its style, over [StudioComponentThemes.formField].
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `shadows`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`,
+  /// `shadows`, `backgroundBuilder` and `foregroundBuilder`.
   final StudioStyle? style;
 
   /// The control.
@@ -1427,8 +1476,8 @@ class StudioCombobox<T extends Object> extends StatelessWidget {
   /// The window's style, over [StudioComponentThemes.textField].
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `minimumSize`, `textStyle`, `depth` and
-  /// `shadows`.
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
   final StudioStyle? style;
 
   @override
@@ -1626,8 +1675,9 @@ class StudioTagInput<T extends Object> extends StatefulWidget {
   /// The window's style, over [StudioComponentThemes.textField].
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `alignment`, `textStyle`, `mouseCursor`,
-  /// `depth`, `shadows`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `textStyle`, `mouseCursor`, `depth`, `shadows`,
+  /// `motion`, `backgroundBuilder` and `foregroundBuilder`.
   final StudioStyle? style;
 
   @override
@@ -1720,9 +1770,13 @@ class _StudioTagInputState<T extends Object> extends State<StudioTagInput<T>> {
                 ),
               ),
               child: ConstrainedBox(
-                constraints: BoxConstraints(minHeight: theme.controlHeight),
+                constraints: layered.within(
+                  BoxConstraints(minHeight: theme.controlHeight),
+                ),
                 child: Padding(
-                  padding: const EdgeInsets.all(StudioMetrics.recessInset),
+                  padding:
+                      layered.padding(Directionality.of(context)) ??
+                      const EdgeInsets.all(StudioMetrics.recessInset),
                   child: RawChipGroup(
                     spacing: StudioSpacing.tight,
                     runSpacing: StudioSpacing.tight,

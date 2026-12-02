@@ -17,6 +17,7 @@ import 'parts/corners.dart';
 import 'parts/strip.dart';
 import 'menu.dart';
 import 'select.dart';
+import 'component_themes.dart' show studioTapFloor;
 import 'surface.dart';
 import 'theme.dart';
 import 'lettering.dart';
@@ -132,9 +133,9 @@ class StudioFloatingKey extends StatelessWidget {
   /// Its style, over [StudioComponentThemes.floatingKey].
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `minimumSize`, `alignment`, `textStyle`,
-  /// `mouseCursor`, `depth`, `shadows`, `motion`, `backgroundBuilder` and
-  /// `foregroundBuilder`.
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
+  /// `shadows`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
   final StudioStyle? style;
 
   /// {@macro design.focusNode}
@@ -155,14 +156,14 @@ class StudioFloatingKey extends StatelessWidget {
           style,
           theme.components.floatingKey,
         ], states);
-        final side = layered.minimumSize?.height ?? 56;
+        final side = layered.heightOf(56);
         final face = layered.on(_litFace(c, states, side / 2));
         final light = face.foreground ?? c.onLitKey;
         final on = !states.contains(WidgetState.disabled);
         final pressed = states.contains(WidgetState.pressed);
         final glyph = IconTheme.merge(
           data: IconThemeData(
-            size: 22,
+            size: layered.iconSize ?? 22,
             color: light,
             shadows: _glow(light, on),
           ),
@@ -194,10 +195,12 @@ class StudioFloatingKey extends StatelessWidget {
               child: label == null
                   ? Center(child: glyph)
                   : Padding(
-                      padding: const EdgeInsetsDirectional.only(
-                        start: StudioSpacing.regular,
-                        end: StudioSpacing.large,
-                      ),
+                      padding:
+                          layered.padding(Directionality.of(context)) ??
+                          const EdgeInsetsDirectional.only(
+                            start: StudioSpacing.regular,
+                            end: StudioSpacing.large,
+                          ),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
@@ -294,9 +297,9 @@ class StudioKeyRow extends StatelessWidget {
   /// Each key's style, over [StudioComponentThemes.keyRow].
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `minimumSize`, `alignment`, `textStyle`,
-  /// `iconSize`, `mouseCursor`, `depth`, `shadows`, `motion`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
+  /// `shadows`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
   final StudioStyle? style;
 
   @override
@@ -305,7 +308,7 @@ class StudioKeyRow extends StatelessWidget {
     final c = theme.colors;
     const inset = StudioMetrics.recessInset;
     final frame = RawStyleOf([style, theme.components.keyRow], const {});
-    final minimumHeight = frame.minimumSize?.height ?? theme.controlHeight;
+    final minimumHeight = frame.heightOf(theme.controlHeight);
     final words = frame.text(theme.textTheme.label);
     final height = items.any((item) => !item.iconOnly)
         ? math.max(
@@ -381,11 +384,15 @@ class StudioKeyRow extends StatelessWidget {
                               states: states,
                               face: face,
                               child: Padding(
-                                padding: EdgeInsets.symmetric(
-                                  horizontal: item.iconOnly
-                                      ? 0
-                                      : StudioSpacing.medium,
-                                ),
+                                padding:
+                                    layered.padding(
+                                      Directionality.of(context),
+                                    ) ??
+                                    EdgeInsets.symmetric(
+                                      horizontal: item.iconOnly
+                                          ? 0
+                                          : StudioSpacing.medium,
+                                    ),
                                 child: Row(
                                   mainAxisSize: MainAxisSize.min,
                                   mainAxisAlignment: MainAxisAlignment.center,
@@ -512,9 +519,9 @@ class StudioToggleBank<T> extends StatelessWidget {
   /// Each key's style, over [StudioComponentThemes.toggleBank].
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `minimumSize`, `alignment`, `textStyle`,
-  /// `iconSize`, `mouseCursor`, `depth`, `shadows`, `motion`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
+  /// `shadows`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
   final StudioStyle? style;
 
   @override
@@ -523,7 +530,7 @@ class StudioToggleBank<T> extends StatelessWidget {
     final c = theme.colors;
     const inset = StudioMetrics.recessInset;
     final frame = RawStyleOf([style, theme.components.toggleBank], const {});
-    final height = frame.minimumSize?.height ?? theme.controlHeight;
+    final height = frame.heightOf(theme.controlHeight);
     final outer = studioOuterCorners(
       theme,
       frame,
@@ -596,9 +603,12 @@ class StudioToggleBank<T> extends StatelessWidget {
                     states: states,
                     face: face,
                     child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: StudioSpacing.small + StudioSpacing.hair,
-                      ),
+                      padding:
+                          layered.padding(Directionality.of(context)) ??
+                          const EdgeInsets.symmetric(
+                            horizontal:
+                                StudioSpacing.small + StudioSpacing.hair,
+                          ),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         mainAxisAlignment: MainAxisAlignment.center,
@@ -704,8 +714,9 @@ class StudioSplitKey extends StatelessWidget {
   /// Both halves' style.
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `minimumSize`, `alignment`, `textStyle`,
-  /// `mouseCursor`, `depth`, `shadows`, `motion`, `backgroundBuilder` and
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
+  /// `shadows`, `tapTargetSize`, `motion`, `backgroundBuilder` and
   /// `foregroundBuilder`.
   final StudioStyle? style;
 
@@ -754,7 +765,7 @@ class StudioSplitKey extends StatelessWidget {
           if (open && part == RawSplitPart.toggle) WidgetState.pressed,
         };
         final layered = RawStyleOf(layers, now);
-        final height = layered.minimumSize?.height ?? theme.controlHeight;
+        final height = layered.heightOf(theme.controlHeight);
         final keyed = layered.on(
           lit
               ? _litFace(c, now, theme.radiusKey)
@@ -774,6 +785,7 @@ class StudioSplitKey extends StatelessWidget {
         final ink = face.foreground ?? c.onKey;
         final glowing = lit && !now.contains(WidgetState.disabled);
         return RawTapTargetPadding(
+          minSize: studioTapFloor(context, layered.tapTargetSize),
           child: SizedBox(
             height: height,
             width: part == RawSplitPart.toggle ? height * 0.8 : null,
@@ -783,9 +795,11 @@ class StudioSplitKey extends StatelessWidget {
               face: face,
               child: part == RawSplitPart.main
                   ? Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: StudioSpacing.regular + 2,
-                      ),
+                      padding:
+                          layered.padding(Directionality.of(context)) ??
+                          const EdgeInsets.symmetric(
+                            horizontal: StudioSpacing.regular + 2,
+                          ),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
@@ -828,7 +842,7 @@ class StudioSplitKey extends StatelessWidget {
                             : const Duration(milliseconds: 160),
                         child: StudioGlyph(
                           RawGlyph.dropdown,
-                          size: StudioIconSizes.medium,
+                          size: layered.iconSize ?? StudioIconSizes.medium,
                           color: ink,
                         ),
                       ),
@@ -902,8 +916,10 @@ class StudioLink extends StatelessWidget {
 
   /// Its style, over [StudioComponentThemes.link].
   ///
-  /// Reads only `foreground`, `alignment`, `textStyle`, `mouseCursor`,
-  /// `motion`, `backgroundBuilder` and `foregroundBuilder`.
+  /// Reads only `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `alignment`, `textStyle`, `mouseCursor`, `depth`,
+  /// `shadows`, `tapTargetSize`, `motion`, `backgroundBuilder` and
+  /// `foregroundBuilder`.
   final StudioStyle? style;
 
   @override
@@ -928,18 +944,23 @@ class StudioLink extends StatelessWidget {
             )
             .merge(layered.textStyle);
         return RawTapTargetPadding(
+          minSize: studioTapFloor(context, layered.tapTargetSize),
           child: AnimatedStudioSurface(
             style: layered,
             states: states,
-            face: c.recessFace.copyWith(
-              radius: theme.radiusSmall,
-              presence: states.contains(WidgetState.pressed) ? 1 : 0,
-              focus: _ring(c, states),
+            // An app's outline, line, relief and shadows on the recess a
+            // press shows.
+            face: layered.frameOn(
+              c.recessFace.copyWith(
+                radius: theme.radiusSmall,
+                presence: states.contains(WidgetState.pressed) ? 1 : 0,
+                focus: _ring(c, states),
+              ),
             ),
             child: Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: StudioSpacing.hair,
-              ),
+              padding:
+                  layered.padding(Directionality.of(context)) ??
+                  const EdgeInsets.symmetric(horizontal: StudioSpacing.hair),
               child: StudioWords(label, style: text),
             ),
           ),
@@ -1002,8 +1023,8 @@ class StudioKbd extends StatelessWidget {
   /// Each cap's style, over [StudioComponentThemes.kbd].
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `minimumSize`, `textStyle`, `depth` and
-  /// `shadows`.
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `depth` and `shadows`.
   final StudioStyle? style;
 
   @override
@@ -1011,7 +1032,7 @@ class StudioKbd extends StatelessWidget {
     final theme = StudioTheme.of(context);
     final c = theme.colors;
     final layered = RawStyleOf([style, theme.components.kbd], const {});
-    final side = layered.minimumSize?.height ?? 24;
+    final side = layered.heightOf(24);
     final shortcut = this.shortcut;
     final keys = shortcut == null
         ? this.keys
@@ -1033,9 +1054,11 @@ class StudioKbd extends StatelessWidget {
               child: StudioSurface(
                 face: layered.on(c.keyFace.copyWith(radius: theme.radiusSmall)),
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: StudioSpacing.tight + StudioSpacing.hair,
-                  ),
+                  padding:
+                      layered.padding(Directionality.of(context)) ??
+                      const EdgeInsets.symmetric(
+                        horizontal: StudioSpacing.tight + StudioSpacing.hair,
+                      ),
                   child: Center(
                     widthFactor: 1,
                     child: Text(

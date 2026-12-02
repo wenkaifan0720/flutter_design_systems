@@ -240,8 +240,8 @@ class StudioTextField extends StatefulWidget {
   /// Its style, over [StudioComponentThemes.textField].
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `minimumSize`, `textStyle`, `depth` and
-  /// `shadows`.
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
   final StudioStyle? style;
 
   @override
@@ -341,7 +341,7 @@ class _StudioTextFieldState extends State<StudioTextField> {
       ),
     );
     final Widget entryBox = RawTextEntryBox(
-      minHeight: layered.minimumSize?.height ?? theme.controlHeight,
+      minHeight: layered.heightOf(theme.controlHeight),
       controller: _controller,
       maxLines: widget.maxLines,
       hint: switch (studioWordsOr(widget.hint, widget.hintText)) {
@@ -404,65 +404,74 @@ class _StudioTextFieldState extends State<StudioTextField> {
         child: entryBox,
       ),
     );
-    final box = MouseRegion(
-      cursor: widget.enabled
-          ? SystemMouseCursors.text
-          : SystemMouseCursors.basic,
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        excludeFromSemantics: true,
-        onTap: widget.enabled ? _focus.requestFocus : null,
-        child: Stack(
-          children: [
-            Positioned.fill(
-              child: AnimatedStudioSurface(
-                face: face,
-                motion: StudioTheme.of(context).motion.lamp,
-                child: const SizedBox.expand(),
+    // A style's sizes hold the window.
+    final box = ConstrainedBox(
+      constraints: layered.box(Size.zero),
+      child: MouseRegion(
+        cursor: widget.enabled
+            ? SystemMouseCursors.text
+            : SystemMouseCursors.basic,
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          excludeFromSemantics: true,
+          onTap: widget.enabled ? _focus.requestFocus : null,
+          child: Stack(
+            children: [
+              Positioned.fill(
+                child: AnimatedStudioSurface(
+                  face: face,
+                  motion: StudioTheme.of(context).motion.lamp,
+                  child: const SizedBox.expand(),
+                ),
               ),
-            ),
-            IconTheme.merge(
-              data: IconThemeData(color: c.onDisplayMuted, size: 20),
-              child: Row(
-                crossAxisAlignment: oneLine
-                    ? CrossAxisAlignment.center
-                    : CrossAxisAlignment.start,
-                children: [
-                  if (widget.prefixIcon != null)
-                    Padding(
-                      padding: EdgeInsetsDirectional.only(
-                        start: StudioSpacing.medium,
-                        top: oneLine ? 0 : StudioSpacing.medium,
+              IconTheme.merge(
+                data: IconThemeData(
+                  color: c.onDisplayMuted,
+                  size: layered.iconSize ?? 20,
+                ),
+                child: Row(
+                  crossAxisAlignment: oneLine
+                      ? CrossAxisAlignment.center
+                      : CrossAxisAlignment.start,
+                  children: [
+                    if (widget.prefixIcon != null)
+                      Padding(
+                        padding: EdgeInsetsDirectional.only(
+                          start: StudioSpacing.medium,
+                          top: oneLine ? 0 : StudioSpacing.medium,
+                        ),
+                        child: widget.prefixIcon,
                       ),
-                      child: widget.prefixIcon,
-                    ),
-                  Expanded(
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: StudioSpacing.medium + 2,
-                      ),
-                      child: oneLine
-                          ? RawCapCenter(
-                              capHeightFactor: theme.capHeightFactor,
-                              child: entry,
-                            )
-                          : entry,
-                    ),
-                  ),
-                  if (widget.suffix != null)
-                    Padding(
-                      padding: const EdgeInsetsDirectional.only(
-                        end: StudioSpacing.medium,
-                      ),
-                      child: DefaultTextStyle(
-                        style: theme.textTheme.secondary,
-                        child: widget.suffix!,
+                    Expanded(
+                      child: Padding(
+                        padding:
+                            layered.padding(Directionality.of(context)) ??
+                            const EdgeInsets.symmetric(
+                              horizontal: StudioSpacing.medium + 2,
+                            ),
+                        child: oneLine
+                            ? RawCapCenter(
+                                capHeightFactor: theme.capHeightFactor,
+                                child: entry,
+                              )
+                            : entry,
                       ),
                     ),
-                ],
+                    if (widget.suffix != null)
+                      Padding(
+                        padding: const EdgeInsetsDirectional.only(
+                          end: StudioSpacing.medium,
+                        ),
+                        child: DefaultTextStyle(
+                          style: theme.textTheme.secondary,
+                          child: widget.suffix!,
+                        ),
+                      ),
+                  ],
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

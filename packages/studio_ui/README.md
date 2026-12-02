@@ -126,12 +126,42 @@ rest. Nothing is held to a range; a radius, a colour, a depth or a glow given is
 - **Corners.** The theme's `shapeScheme` sets every part's radius by step; a style's `corners` (`RawCorners`) sets
   one part's corners by step, start and end as it reads, and its `shape` any outline, drawn as given (a stadium on a
   key is a pill). `StudioThemeData.shapeLimits` suggests the radii that read as milled hardware, for an app that
-  wants to stay near the look; the parts do not hold to it. Lamps, knobs, switches, faders and tabs keep their forms.
+  wants to stay near the look; the parts do not hold to it. The scheme leaves lamps, knobs, switches, faders and tabs in their forms; a style's shape or radius on a switch or a
+  fader draws its slot in that outline.
 - **Texture.** `textureStrength` brushes the metal from 0 (smooth) through 1 (the default grain) and on; high-contrast
   mode takes the grain off.
 - **Type and density.** A theme's `typeface` takes any `RawTypeface` (a family, its package, its cap height and
   fallbacks; `RawTypeface.fromAsset` reads the cap height from the font file) for a brand or a script; `StudioApp(density:)` (`StudioDensity.compact` and its kin) sets how
   tight the controls stand, never their touch targets.
+- **Sizes and shapes on every part.** Each part reads every style slot it has a place for, from its `style:`,
+  then its slot on the theme, then the look's own: fixed, least and most size, shape, radius and corners, side, depth
+  and shadows, padding, text style, icon size, cursor and tap target. A slot a part has no place for is named in its
+  `style` doc ("`x` doesn't apply: ..."). `tapTargetSize` raises a part's reach and never takes it under the
+  floor of 40, so a 20-point checkbox keeps a 40 target. What a part draws inside its outline (a switch's window, a
+  fader's lit run) follows the outline. A plain `side` gives a rim its width in every state, and a part in error
+  keeps its danger colour on it. For the whole app, on the theme:
+
+  ```dart
+  final theme = StudioThemeData.anodised(Brightness.light).copyWith(
+    checkboxStyle: StudioStyle.from(fixedSize: const Size.square(28)),
+    buttonStyle: StudioStyle.from(
+      minimumSize: const Size(0, 40),
+      borderRadius: const BorderRadius.all(Radius.circular(12)),
+      side: const BorderSide(width: 2),
+    ),
+  );
+  ```
+
+  For one part, by its parameter (it wins over the theme):
+
+  ```dart
+  StudioKnob(
+    value: 0.4,
+    onChanged: (value) {},
+    semanticLabel: 'Gain',
+    style: StudioStyle.from(fixedSize: const Size.square(64)),
+  );
+  ```
 - **One part, or one subtree.** Every part has a theme in `StudioThemeData.components` (`StudioComponentThemes`:
   `button`, `textField`, `knob`, `readout`, `lamp`, `menu`, `table` and the rest, set through
   `copyWith(buttonStyle: ...)` or `components:`) and a `style:` of its own, both a `StudioStyle`: fill,
@@ -160,7 +190,7 @@ rest. Nothing is held to a range; a radius, a colour, a depth or a glow given is
   `pageBuilder`.
 
 Six presets in `example/lib/presets/presets.dart` are written as an app writes its own: a name, a line on what it
-is, a style (the hardware, the density and how a chosen row shows, over any colours, naming none of its own) and the
+is, a style (the hardware, its sizes, the density and how a chosen row shows, over any colours, naming none of its own) and the
 light and finish it comes in, by day and by night. Between them every option appears. The shape they share, and how a
 preset becomes a theme in its own colours or in any other:
 
@@ -184,9 +214,8 @@ StudioThemeData presetTheme(
   StudioPreset preset,
   Brightness brightness, {
   StudioColors? colors,
-}) => preset.style(
-  StudioThemeData(colors: colors ?? preset.colors(brightness)),
-);
+}) =>
+    preset.style(StudioThemeData(colors: colors ?? preset.colors(brightness)));
 
 /// [theme] with a chosen row's slot washed in its indicator, so the chosen row shows at a glance by day and by night.
 StudioThemeData chosenRows(StudioThemeData theme) {
@@ -199,6 +228,30 @@ StudioThemeData chosenRows(StudioThemeData theme) {
         (states) => states.contains(WidgetState.selected) ? wash : null,
       ),
     ),
+  );
+}
+
+/// [theme] with its hardware's own sizes: checkboxes and radios a [box] square, switches a [toggle] slot, knobs a
+/// [knob] across and, when given, keys at least [keyHeight] high. Each stays one of Studio's parts: a key, a slot, a
+/// knob, only larger or smaller.
+StudioThemeData sizedParts(
+  StudioThemeData theme, {
+  required double box,
+  required Size toggle,
+  required double knob,
+  double? keyHeight,
+}) {
+  final choice = StudioStyle.from(fixedSize: Size.square(box));
+  final key = keyHeight == null
+      ? null
+      : StudioStyle.from(minimumSize: Size(0, keyHeight));
+  return theme.copyWith(
+    checkboxStyle: choice,
+    radioStyle: choice,
+    switchStyle: StudioStyle.from(fixedSize: toggle),
+    knobStyle: StudioStyle.from(fixedSize: Size.square(knob)),
+    buttonStyle: key,
+    litButtonStyle: key,
   );
 }
 
@@ -226,17 +279,22 @@ StudioColors litColors(
 final StudioPreset broadcastDesk = (
   name: 'Broadcast desk',
   description:
-      'Anodised metal, a vacuum-fluorescent display, encoders, mechanical keys with engraved legends, square lamps, '
-      'compact; its own colours are slate metal under an amber light.',
+      'Anodised metal, a vacuum-fluorescent display, small encoders, mechanical keys with engraved legends, square '
+      'lamps, compact with small choice keys; its own colours are slate metal under an amber light.',
   style: (theme) => chosenRows(
-    theme.copyWith(
-      density: StudioDensity.compact,
-      panel: StudioPanelMaterial.anodised,
-      display: StudioDisplayTech.vfd.copyWith(ink: theme.colors.indicator),
-      knob: StudioKnobForm.encoder,
-      key: StudioKeyForm.mechanical,
-      legend: StudioLegendPrint.engraved,
-      lamp: StudioLampForm.square,
+    sizedParts(
+      theme.copyWith(
+        density: StudioDensity.compact,
+        panel: StudioPanelMaterial.anodised,
+        display: StudioDisplayTech.vfd.copyWith(ink: theme.colors.indicator),
+        knob: StudioKnobForm.encoder,
+        key: StudioKeyForm.mechanical,
+        legend: StudioLegendPrint.engraved,
+        lamp: StudioLampForm.square,
+      ),
+      box: 20,
+      toggle: const Size(44, 24),
+      knob: 36,
     ),
   ),
   colors: (brightness) => litColors(
@@ -255,15 +313,20 @@ final StudioPreset broadcastDesk = (
 final StudioPreset valveAmp = (
   name: 'Valve amp',
   description:
-      'Powder coat between walnut cheeks, chicken-head knobs, a jewel pilot lamp; its own colours are cream metal '
-      'under a warm red light.',
+      'Powder coat between walnut cheeks, big chicken-head knobs, large toggles, a jewel pilot lamp; its own colours '
+      'are cream metal under a warm red light.',
   style: (theme) => chosenRows(
-    theme.copyWith(
-      panel: StudioPanelMaterial.powderCoat.copyWith(
-        cheeks: StudioPanelMaterial.walnut,
+    sizedParts(
+      theme.copyWith(
+        panel: StudioPanelMaterial.powderCoat.copyWith(
+          cheeks: StudioPanelMaterial.walnut,
+        ),
+        knob: StudioKnobForm.chickenHead,
+        lamp: StudioLampForm.jewel,
       ),
-      knob: StudioKnobForm.chickenHead,
-      lamp: StudioLampForm.jewel,
+      box: 28,
+      toggle: const Size(60, 32),
+      knob: 56,
     ),
   ),
   colors: (brightness) => litColors(
@@ -282,16 +345,22 @@ final StudioPreset valveAmp = (
 final StudioPreset synth = (
   name: 'Synth',
   description:
-      'Matte plastic, LED segment figures, knurled knobs, rubber pads with legends lit from behind, bar lamps; its own '
-      'colours are dark plastic under a red light.',
+      'Matte plastic, LED segment figures, small knurled knobs, big rubber pads with legends lit from behind, bar '
+      'lamps; its own colours are dark plastic under a red light.',
   style: (theme) => chosenRows(
-    theme.copyWith(
-      panel: StudioPanelMaterial.mattePlastic,
-      display: StudioDisplayTech.ledSegment,
-      knob: StudioKnobForm.knurled,
-      key: StudioKeyForm.rubberPad,
-      legend: StudioLegendPrint.backlit,
-      lamp: StudioLampForm.bar,
+    sizedParts(
+      theme.copyWith(
+        panel: StudioPanelMaterial.mattePlastic,
+        display: StudioDisplayTech.ledSegment,
+        knob: StudioKnobForm.knurled,
+        key: StudioKeyForm.rubberPad,
+        legend: StudioLegendPrint.backlit,
+        lamp: StudioLampForm.bar,
+      ),
+      box: 26,
+      toggle: const Size(56, 32),
+      knob: 40,
+      keyHeight: 52,
     ),
   ),
   colors: (brightness) => litColors(
@@ -310,16 +379,21 @@ final StudioPreset synth = (
 final StudioPreset labBench = (
   name: 'Lab bench',
   description:
-      'Bead-blasted metal, a grey-green LCD, skirted knobs with a scale, membrane keys, ring lamps, comfortable; its own '
-      'colours are beige metal under a green light.',
+      'Bead-blasted metal, a grey-green LCD, skirted knobs with a scale, membrane keys, ring lamps, comfortable with '
+      'large choice keys; its own colours are beige metal under a green light.',
   style: (theme) => chosenRows(
-    theme.copyWith(
-      density: StudioDensity.comfortable,
-      panel: StudioPanelMaterial.beadBlasted,
-      display: StudioDisplayTech.lcd,
-      knob: StudioKnobForm.skirted,
-      key: StudioKeyForm.membrane,
-      lamp: StudioLampForm.ring,
+    sizedParts(
+      theme.copyWith(
+        density: StudioDensity.comfortable,
+        panel: StudioPanelMaterial.beadBlasted,
+        display: StudioDisplayTech.lcd,
+        knob: StudioKnobForm.skirted,
+        key: StudioKeyForm.membrane,
+        lamp: StudioLampForm.ring,
+      ),
+      box: 30,
+      toggle: const Size(64, 34),
+      knob: 52,
     ),
   ),
   colors: (brightness) => litColors(
@@ -338,16 +412,21 @@ final StudioPreset labBench = (
 final StudioPreset hiFi = (
   name: 'Hi-fi',
   description:
-      'Brushed metal between teak cheeks, a vacuum-fluorescent display, fluted knobs, engraved legends; its own colours '
-      'are the silver under a cyan light.',
+      'Brushed metal between teak cheeks, a vacuum-fluorescent display, a big fluted volume knob, slim toggles, small '
+      'keys with engraved legends; its own colours are the silver under a cyan light.',
   style: (theme) => chosenRows(
-    theme.copyWith(
-      panel: StudioPanelMaterial.brushed.copyWith(
-        cheeks: StudioPanelMaterial.teak,
+    sizedParts(
+      theme.copyWith(
+        panel: StudioPanelMaterial.brushed.copyWith(
+          cheeks: StudioPanelMaterial.teak,
+        ),
+        display: StudioDisplayTech.vfd,
+        knob: StudioKnobForm.fluted,
+        legend: StudioLegendPrint.engraved,
       ),
-      display: StudioDisplayTech.vfd,
-      knob: StudioKnobForm.fluted,
-      legend: StudioLegendPrint.engraved,
+      box: 18,
+      toggle: const Size(56, 22),
+      knob: 68,
     ),
   ),
   colors: (brightness) => litColors(
@@ -365,15 +444,20 @@ final StudioPreset hiFi = (
 final StudioPreset fieldRecorder = (
   name: 'Field recorder',
   description:
-      'Anodised metal, an OLED panel, smooth knobs, rubber pads with backlit legends; its own colours are black metal '
-      'under a violet light.',
+      'Anodised metal, an OLED panel, small smooth knobs, rubber pads with backlit legends, small choice keys; its own '
+      'colours are black metal under a violet light.',
   style: (theme) => chosenRows(
-    theme.copyWith(
-      panel: StudioPanelMaterial.anodised,
-      display: StudioDisplayTech.oled,
-      knob: StudioKnobForm.smooth,
-      key: StudioKeyForm.rubberPad,
-      legend: StudioLegendPrint.backlit,
+    sizedParts(
+      theme.copyWith(
+        panel: StudioPanelMaterial.anodised,
+        display: StudioDisplayTech.oled,
+        knob: StudioKnobForm.smooth,
+        key: StudioKeyForm.rubberPad,
+        legend: StudioLegendPrint.backlit,
+      ),
+      box: 20,
+      toggle: const Size(46, 26),
+      knob: 34,
     ),
   ),
   colors: (brightness) => litColors(

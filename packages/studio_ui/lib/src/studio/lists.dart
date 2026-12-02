@@ -10,7 +10,6 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'component_themes.dart';
-import 'parts/corners.dart';
 import 'parts/control_light.dart';
 import 'parts/group_pane.dart';
 
@@ -43,7 +42,8 @@ class StudioSectionHeader extends StatelessWidget {
 
   /// Its style, over [StudioComponentThemes.sectionHeader].
   ///
-  /// Reads only `foreground` and `padding`.
+  /// Reads only `foreground`, `padding`, `minimumSize`, `maximumSize` and
+  /// `fixedSize`.
   final StudioStyle? style;
 
   @override
@@ -63,7 +63,7 @@ class StudioSectionHeader extends StatelessWidget {
               bottom: StudioSpacing.small,
             ),
         child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 24),
+          constraints: layered.within(const BoxConstraints(minHeight: 24)),
           // The legend takes the width its words need, up to the line less a
           // groove's least; longer (larger text on a phone), it wraps. Beside
           // an action, it shares the line with the groove.
@@ -128,9 +128,9 @@ class StudioListGroup extends StatelessWidget {
   /// Its style, over [StudioComponentThemes.listGroup].
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `shadows`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`,
+  /// `shadows`, `backgroundBuilder` and `foregroundBuilder`.
   final StudioStyle? style;
 
   /// The rows, usually [StudioListTile]s.
@@ -307,8 +307,9 @@ class StudioListTile extends StatelessWidget {
 
   /// Its style, over [StudioComponentThemes.listTile].
   ///
-  /// Reads only `fill`, `foreground`, `shape`, `corners`, `padding`,
-  /// `minimumSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`,
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`, `shadows`,
   /// `motion`, `backgroundBuilder` and `foregroundBuilder`.
   final StudioStyle? style;
 
@@ -356,18 +357,16 @@ class StudioListTile extends StatelessWidget {
       final muted = disabled ? c.disabled : c.onDisplayMuted;
       final chevron =
           showChevron ?? (!toggle && onTap != null && trailing == null);
-      final slot = StudioFace(
-        fill: layered.fill ?? Color.lerp(c.displayLow, c.shadow, 0.06)!,
-        fillLow: layered.fill ?? Color.lerp(c.display, c.shadow, 0.03)!,
-        depth: StudioDepth.sunk,
-        radius: theme.radiusDisplay - StudioMetrics.recessInset,
-        corners: layered.corners,
-        borderRadius: studioRadiiOf(
-          layered.shape,
-          theme.radiusDisplay - StudioMetrics.recessInset,
+      // An app's outline, rim, relief and shadows on the row's slot.
+      final slot = layered.frameOn(
+        StudioFace(
+          fill: layered.fill ?? Color.lerp(c.displayLow, c.shadow, 0.06)!,
+          fillLow: layered.fill ?? Color.lerp(c.display, c.shadow, 0.03)!,
+          depth: StudioDepth.sunk,
+          radius: theme.radiusDisplay - StudioMetrics.recessInset,
+          foreground: ink,
+          presence: pressed || selected ? 1 : 0,
         ),
-        foreground: ink,
-        presence: pressed || selected ? 1 : 0,
       );
       return AnimatedStudioSurface(
         style: layered,
@@ -375,10 +374,12 @@ class StudioListTile extends StatelessWidget {
         face: slot,
         motion: StudioTheme.of(context).motion.lamp,
         child: ConstrainedBox(
-          constraints: BoxConstraints(
-            minHeight:
-                layered.minimumSize?.height ??
-                (subtitle == null ? theme.rowHeight : theme.rowHeight + 12),
+          constraints: layered.within(
+            BoxConstraints(
+              minHeight: subtitle == null
+                  ? theme.rowHeight
+                  : theme.rowHeight + 12,
+            ),
           ),
           child: Padding(
             padding:

@@ -77,9 +77,9 @@ class StudioMenu extends StatelessWidget {
   /// Its style, over [StudioComponentThemes.menu].
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `shadows`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`,
+  /// `shadows`, `backgroundBuilder` and `foregroundBuilder`.
   final StudioStyle? style;
 
   /// The actions.
@@ -204,9 +204,10 @@ class StudioMenuBar extends StatelessWidget {
 
   /// Its style, over [StudioComponentThemes.menuBar].
   ///
-  /// Reads only `fill`, `foreground`, `shape`, `corners`, `minimumSize`,
-  /// `alignment`, `textStyle`, `mouseCursor`, `motion`, `backgroundBuilder` and
-  /// `foregroundBuilder`.
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `alignment`, `textStyle`, `mouseCursor`, `depth`, `shadows`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final StudioStyle? style;
 
   @override
@@ -218,10 +219,12 @@ class StudioMenuBar extends StatelessWidget {
     // Its titles stand a recess inset in from the bar's edges; where a finger
     // reaches them the bar grows so each title is a finger's floor tall.
     final height = math.max(
-      bar.minimumSize?.height ?? 40.0,
+      bar.heightOf(40.0),
       RawTapTargets.of(context).floorOn().height +
           2 * StudioMetrics.recessInset,
     );
+    // A style's widths hold the bar; its height is the one above.
+    final sized = bar.box(Size.zero);
     return RawMenuBar(
       menus: [
         for (final menu in menus)
@@ -239,25 +242,33 @@ class StudioMenuBar extends StatelessWidget {
             ],
           ),
       ],
-      barBuilder: (context, items) => StudioSurface(
-        face: c.panelFace.copyWith(
-          radius: theme.radiusSmall,
-          corners: bar.corners,
-          borderRadius: studioRadiiOf(bar.shape, theme.radiusSmall),
-          fill: bar.fill,
-          brushed: true,
+      barBuilder: (context, items) => ConstrainedBox(
+        constraints: BoxConstraints(
+          minWidth: sized.minWidth,
+          maxWidth: sized.maxWidth,
         ),
-        child: SizedBox(
-          height: height,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: StudioSpacing.tight,
-              vertical: StudioMetrics.recessInset,
+        child: StudioSurface(
+          face: bar.frameOn(
+            c.panelFace.copyWith(
+              radius: theme.radiusSmall,
+              fill: bar.fill,
+              brushed: true,
             ),
-            child: StudioStrip(
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: items,
+          ),
+          child: SizedBox(
+            height: height,
+            child: Padding(
+              padding:
+                  bar.padding(Directionality.of(context)) ??
+                  const EdgeInsets.symmetric(
+                    horizontal: StudioSpacing.tight,
+                    vertical: StudioMetrics.recessInset,
+                  ),
+              child: StudioStrip(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: items,
+                ),
               ),
             ),
           ),
@@ -428,7 +439,8 @@ class StudioCommandPalette extends StatelessWidget {
   /// Its style, over [StudioComponentThemes.commandPalette].
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `depth` and `shadows`.
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `depth` and `shadows`.
   final StudioStyle? style;
 
   RawCommandPalette _body(ValueChanged<RawCommand>? run) => RawCommandPalette(
@@ -548,7 +560,7 @@ Widget _panel(BuildContext context, StudioStyle? style, Widget child) {
     Directionality.of(context),
   );
   return ConstrainedBox(
-    constraints: const BoxConstraints(maxWidth: 560),
+    constraints: layered.within(const BoxConstraints(maxWidth: 560)),
     child: DecoratedBox(
       decoration: studioShadowed(
         radii: outer,
@@ -569,7 +581,8 @@ Widget _panel(BuildContext context, StudioStyle? style, Widget child) {
           padding:
               layered.padding(Directionality.of(context)) ??
               const EdgeInsets.all(StudioSpacing.medium),
-          child: child,
+          // A style's `textStyle` over the palette's words.
+          child: DefaultTextStyle.merge(style: layered.textStyle, child: child),
         ),
       ),
     ),
@@ -582,7 +595,8 @@ Widget _panel(BuildContext context, StudioStyle? style, Widget child) {
 /// [StudioLocalizations.commandPaletteHintText].
 ///
 /// [style] reads only `fill`, `foreground`, `iconColor`, `edge`, `side`,
-/// `shape`, `corners`, `padding`, `depth` and `shadows`.
+/// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+/// `fixedSize`, `textStyle`, `depth` and `shadows`.
 ///
 /// ```dart
 /// showStudioCommandPalette(context, commands: commands)

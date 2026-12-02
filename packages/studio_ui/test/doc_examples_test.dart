@@ -144,6 +144,12 @@ final Map<String, DocExample> _examples = {
       child: timeline,
     );
   },
+  'studioTapFloor': (context) => studioTapFloor(context, const Size(48, 48)),
+  'studioCornerRadii': (context) => studioCornerRadii(
+    StudioTheme.of(context),
+    const RawCorners.all(RawCorner.large),
+    6,
+  ),
   // signature.dart
   'StudioPanelMaterial': (context) => StudioPanelMaterial.powderCoat.copyWith(
     cheeks: StudioPanelMaterial.walnut,

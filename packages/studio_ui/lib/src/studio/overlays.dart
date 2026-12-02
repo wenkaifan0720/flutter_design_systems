@@ -174,7 +174,8 @@ class StudioDialog extends StatelessWidget {
   /// Its style, over [StudioComponentThemes.dialog].
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `depth` and `shadows`.
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `depth` and `shadows`.
   final StudioStyle? style;
 
   @override
@@ -192,84 +193,89 @@ class StudioDialog extends StatelessWidget {
     final narrow = screen.width < StudioMetrics.tablet;
     final night = c.brightness == Brightness.dark;
     // Never taller than the window: a long [content] scrolls between the
-    // title and the keys, which stay in view.
+    // title and the keys, which stay in view. A style's sizes are the
+    // panel's, within the window.
     return ConstrainedBox(
       constraints: BoxConstraints(
-        maxWidth: 440,
         maxHeight: math.max(0, screen.height - 2 * StudioSpacing.large),
       ),
-      child: Semantics(
-        scopesRoute: true,
-        namesRoute: true,
-        explicitChildNodes: true,
-        label: studioPlainText(title),
-        child: DecoratedBox(
-          decoration: studioShadowed(
-            radii: outer,
-            own: BorderRadius.circular(theme.radiusPanel),
-            shadows: [
-              BoxShadow(
-                color: c.shadow.withValues(alpha: night ? 0.6 : 0.28),
-                blurRadius: 32,
-                offset: const Offset(0, 14),
-              ),
-            ],
-          ),
-          child: StudioSurface(
-            face: layered.on(c.panelFace.copyWith(radius: theme.radiusPanel)),
-            child: Padding(
-              padding:
-                  layered.padding(Directionality.of(context)) ??
-                  const EdgeInsets.all(StudioSpacing.large),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  ExcludeSemantics(
-                    child: StudioWords(
-                      title,
-                      style: theme.textTheme.title.copyWith(
-                        fontSize: 20,
-                        height: 26 / 20,
-                        color: layered.foreground ?? c.legend,
-                      ),
-                    ),
-                  ),
-                  if (content != null) ...[
-                    const SizedBox(height: StudioSpacing.small),
-                    Flexible(
-                      child: SingleChildScrollView(
-                        child: DefaultTextStyle(
-                          style: theme.textTheme.body.copyWith(
-                            color: c.legendMuted,
-                            fontSize: 15,
-                            height: 22 / 15,
+      child: ConstrainedBox(
+        constraints: layered.within(const BoxConstraints(maxWidth: 440)),
+        child: Semantics(
+          scopesRoute: true,
+          namesRoute: true,
+          explicitChildNodes: true,
+          label: studioPlainText(title),
+          child: DecoratedBox(
+            decoration: studioShadowed(
+              radii: outer,
+              own: BorderRadius.circular(theme.radiusPanel),
+              shadows: [
+                BoxShadow(
+                  color: c.shadow.withValues(alpha: night ? 0.6 : 0.28),
+                  blurRadius: 32,
+                  offset: const Offset(0, 14),
+                ),
+              ],
+            ),
+            child: StudioSurface(
+              face: layered.on(c.panelFace.copyWith(radius: theme.radiusPanel)),
+              child: Padding(
+                padding:
+                    layered.padding(Directionality.of(context)) ??
+                    const EdgeInsets.all(StudioSpacing.large),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    ExcludeSemantics(
+                      child: StudioWords(
+                        title,
+                        style: layered.text(
+                          theme.textTheme.title.copyWith(
+                            fontSize: 20,
+                            height: 26 / 20,
+                            color: layered.foreground ?? c.legend,
                           ),
-                          child: content!,
                         ),
                       ),
                     ),
-                  ],
-                  if (actions.isNotEmpty) ...[
-                    const SizedBox(height: StudioSpacing.large),
-                    RawActionBar(
-                      expanded: narrow,
-                      spacing: StudioSpacing.medium,
-                      overflowSpacing: StudioSpacing.small,
-                      children: [
-                        // At the trailing edge each key is at least a
-                        // key's width.
-                        for (final action in actions)
-                          ConstrainedBox(
-                            constraints: BoxConstraints(
-                              minWidth: narrow ? 0 : _leastActionWidth,
+                    if (content != null) ...[
+                      const SizedBox(height: StudioSpacing.small),
+                      Flexible(
+                        child: SingleChildScrollView(
+                          child: DefaultTextStyle(
+                            style: theme.textTheme.body.copyWith(
+                              color: c.legendMuted,
+                              fontSize: 15,
+                              height: 22 / 15,
                             ),
-                            child: action,
+                            child: content!,
                           ),
-                      ],
-                    ),
+                        ),
+                      ),
+                    ],
+                    if (actions.isNotEmpty) ...[
+                      const SizedBox(height: StudioSpacing.large),
+                      RawActionBar(
+                        expanded: narrow,
+                        spacing: StudioSpacing.medium,
+                        overflowSpacing: StudioSpacing.small,
+                        children: [
+                          // At the trailing edge each key is at least a
+                          // key's width.
+                          for (final action in actions)
+                            ConstrainedBox(
+                              constraints: BoxConstraints(
+                                minWidth: narrow ? 0 : _leastActionWidth,
+                              ),
+                              child: action,
+                            ),
+                        ],
+                      ),
+                    ],
                   ],
-                ],
+                ),
               ),
             ),
           ),
@@ -300,7 +306,8 @@ const double _leastActionWidth = 112;
 /// moves in and back. It rises clear of the keyboard.
 ///
 /// [style] reads only `fill`, `foreground`, `iconColor`, `edge`, `side`,
-/// `shape`, `corners`, `padding`, `depth` and `shadows`.
+/// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+/// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
 ///
 /// ```dart
 /// showStudioBottomSheet<void>(context: context, title: 'Export', builder: (context) => const Text('MP3, 128 kbps'))
@@ -514,7 +521,8 @@ class StudioSheet extends StatelessWidget {
   /// Its style, over [StudioComponentThemes.bottomSheet].
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `depth` and `shadows`.
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
   final StudioStyle? style;
 
   @override
@@ -554,9 +562,11 @@ class StudioSheet extends StatelessWidget {
           StudioSpacing.regular,
         );
     return ConstrainedBox(
-      constraints: BoxConstraints(
-        maxWidth: size.width < StudioMetrics.tablet ? size.width : 560,
-        maxHeight: size.height * 0.9,
+      constraints: layered.within(
+        BoxConstraints(
+          maxWidth: size.width < StudioMetrics.tablet ? size.width : 560,
+          maxHeight: size.height * 0.9,
+        ),
       ),
       child: Semantics(
         scopesRoute: true,
@@ -608,16 +618,20 @@ class StudioSheet extends StatelessWidget {
                                       header: true,
                                       child: StudioWords(
                                         title!,
-                                        style: theme.textTheme.title.copyWith(
-                                          fontSize: 18,
-                                          height: 24 / 18,
-                                          color: layered.foreground ?? c.legend,
+                                        style: layered.text(
+                                          theme.textTheme.title.copyWith(
+                                            fontSize: 18,
+                                            height: 24 / 18,
+                                            color:
+                                                layered.foreground ?? c.legend,
+                                          ),
                                         ),
                                       ),
                                     ),
                                   ),
                                   _CloseKey(
                                     label: words.closeButtonLabel,
+                                    iconSize: layered.iconSize,
                                     onPressed: () =>
                                         Navigator.maybePop(context),
                                   ),
@@ -698,10 +712,16 @@ const double _slotHeight = 6;
 const double _slotWidth = 40;
 
 class _CloseKey extends StatelessWidget {
-  const _CloseKey({required this.label, required this.onPressed});
+  const _CloseKey({
+    required this.label,
+    required this.onPressed,
+    this.iconSize,
+  });
 
   final String label;
   final VoidCallback onPressed;
+  // The glyph's size, the sheet style's `iconSize`, else the look's.
+  final double? iconSize;
 
   @override
   Widget build(BuildContext context) {
@@ -722,7 +742,7 @@ class _CloseKey extends StatelessWidget {
           ),
           child: StudioGlyph(
             RawGlyph.close,
-            size: StudioIconSizes.regular,
+            size: iconSize ?? StudioIconSizes.regular,
             color: c.onKey,
           ),
         ),
@@ -752,14 +772,20 @@ class StudioToaster extends StatelessWidget {
 
   /// Every toast's style, over [StudioComponentThemes.toast].
   ///
-  /// Reads only `fill`, `foreground`, `shape` and `corners`.
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `depth` and `shadows`.
   final StudioStyle? style;
 
   @override
   Widget build(BuildContext context) => RawToaster(
     dampingRatio: StudioTheme.of(context).motion.overlay.dampingRatio,
     stiffness: StudioTheme.of(context).motion.overlay.stiffness,
-    constraints: const BoxConstraints(maxWidth: 480),
+    // A style's sizes are each toast's.
+    constraints: RawStyleOf([
+      style,
+      StudioTheme.of(context).components.toast,
+    ], const {}).within(const BoxConstraints(maxWidth: 480)),
     toastBuilder: (context, details) => _Toast(details, style),
     child: child,
   );
@@ -814,20 +840,22 @@ class _Toast extends StatelessWidget {
             ],
           ),
           child: StudioSurface(
-            face: c.readoutFace.copyWith(
-              radius: theme.radiusDisplay,
-              borderRadius: outer,
-              fill: layered.fill,
-              depth: StudioDepth.level,
-              focus: details.focused ? c.focusRing : null,
+            face: layered.on(
+              c.readoutFace.copyWith(
+                radius: theme.radiusDisplay,
+                depth: StudioDepth.level,
+                focus: details.focused ? c.focusRing : null,
+              ),
             ),
             child: Padding(
-              padding: const EdgeInsetsDirectional.only(
-                start: StudioSpacing.regular,
-                end: StudioSpacing.tight,
-                top: StudioSpacing.tight,
-                bottom: StudioSpacing.tight,
-              ),
+              padding:
+                  layered.padding(Directionality.of(context)) ??
+                  const EdgeInsetsDirectional.only(
+                    start: StudioSpacing.regular,
+                    end: StudioSpacing.tight,
+                    top: StudioSpacing.tight,
+                    bottom: StudioSpacing.tight,
+                  ),
               child: Row(
                 children: [
                   const StudioLamp(on: true),
@@ -851,10 +879,12 @@ class _Toast extends StatelessWidget {
                             ),
                           Text(
                             t.message,
-                            style: theme.textTheme.body.copyWith(
-                              color: ink,
-                              fontSize: 15,
-                              height: 20 / 15,
+                            style: layered.text(
+                              theme.textTheme.body.copyWith(
+                                color: ink,
+                                fontSize: 15,
+                                height: 20 / 15,
+                              ),
                             ),
                           ),
                         ],

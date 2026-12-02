@@ -13,7 +13,6 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'signature.dart';
-import 'parts/corners.dart';
 import 'surface.dart';
 import 'theme.dart';
 
@@ -148,7 +147,8 @@ class StudioFader extends StatefulWidget {
 
   /// Its style, over [StudioComponentThemes.fader].
   ///
-  /// Reads only `fill` and `minimumSize`.
+  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
+  /// `minimumSize`, `maximumSize`, `fixedSize`, `depth` and `shadows`.
   final StudioStyle? style;
 
   /// The slot's thickness.
@@ -247,10 +247,22 @@ class _StudioFaderState extends State<StudioFader> {
         if (_held) WidgetState.pressed,
       },
     );
+    // Its thickness across the slot, the style's sizes held to the cap's room.
     final thickness = math.max(
-      layered.minimumSize?.height ?? theme.controlHeight,
+      layered.heightOf(theme.controlHeight),
       StudioFader.cap.height + 4,
     );
+    // An app's outline, rim, relief and shadows on the slot.
+    final framed = layered
+        .frameOn(
+          const StudioFace(
+            fill: Color(0x00000000),
+            fillLow: Color(0x00000000),
+            depth: StudioDepth.sunk,
+            radius: StudioFader.slot / 2,
+          ),
+        )
+        .resolveCorners(theme);
     final along = widget.axis == Axis.horizontal;
     final ticks = widget.ticks ?? math.min(widget.divisions ?? 10, 20);
     final next = _snap(widget.value + _step);
@@ -258,6 +270,11 @@ class _StudioFaderState extends State<StudioFader> {
     final face = CustomPaint(
       painter: _FaderPainter(
         capRadius: StudioTheme.of(context).radiusCap,
+        slotRadii: framed.borderRadius?.resolve(Directionality.of(context)),
+        slotShape: framed.shape,
+        slotRim: framed.rim,
+        relief: framed.relief,
+        shadows: framed.shadows,
         t: _t,
         axis: widget.axis,
         rtl: rtl,
@@ -396,6 +413,11 @@ class _FaderPainter extends CustomPainter {
     required this.indexColor,
     required this.ratio,
     required this.capRadius,
+    this.slotRadii,
+    this.slotShape,
+    this.slotRim = const Color(0x00000000),
+    this.relief,
+    this.shadows,
   });
 
   final double t;
@@ -410,11 +432,43 @@ class _FaderPainter extends CustomPainter {
   final double ratio;
   // The handle's corners, the theme's cap.
   final double capRadius;
+  // An app's outline for the slot as it stands on the screen (its corners, else a shape), its rim, relief and
+  // shadows. The lit run stands concentric in its corners.
+  final BorderRadius? slotRadii;
+  final ShapeBorder? slotShape;
+  final Color slotRim;
+  final double? relief;
+  final List<BoxShadow>? shadows;
+
+  // [slotRadii] in the frame the slot is drawn in: turned for a standing fader, mirrored right to left.
+  BorderRadius? get _frameRadii {
+    final r = slotRadii;
+    if (r == null) return null;
+    Radius turn(Radius x) => Radius.elliptical(x.y, x.x);
+    if (axis == Axis.vertical) {
+      return BorderRadius.only(
+        topLeft: turn(r.bottomLeft),
+        topRight: turn(r.topLeft),
+        bottomLeft: turn(r.bottomRight),
+        bottomRight: turn(r.topRight),
+      );
+    }
+    if (rtl) {
+      return BorderRadius.only(
+        topLeft: r.topRight,
+        topRight: r.topLeft,
+        bottomLeft: r.bottomRight,
+        bottomRight: r.bottomLeft,
+      );
+    }
+    return r;
+  }
 
   @override
   void paint(Canvas canvas, Size size) {
     final c = light.colors;
     final along = axis == Axis.horizontal;
+    final radii = _frameRadii;
     // Work in the fader's own frame: x along the slot, y across it.
     canvas.save();
     if (!along) {
@@ -460,6 +514,11 @@ class _FaderPainter extends CustomPainter {
         fillLow: Color.lerp(c.slot, c.shadow, 0.3)!,
         depth: StudioDepth.sunk,
         radius: StudioFader.slot / 2,
+        borderRadius: radii,
+        shape: slotShape,
+        rim: slotRim,
+        relief: relief,
+        shadows: shadows,
       ),
       light,
       ratio: ratio,
@@ -472,10 +531,21 @@ class _FaderPainter extends CustomPainter {
         x,
         slot.bottom - 1,
       );
-      final rr = RRect.fromRectAndRadius(
-        litRect,
-        const Radius.circular(StudioFader.slot / 2 - 1),
-      );
+      // A hair in from the slot's corners, concentric.
+      Radius hairIn(Radius r) =>
+          Radius.elliptical(math.max(0, r.x - 1), math.max(0, r.y - 1));
+      final rr = radii == null
+          ? RRect.fromRectAndRadius(
+              litRect,
+              const Radius.circular(StudioFader.slot / 2 - 1),
+            )
+          : RRect.fromRectAndCorners(
+              litRect,
+              topLeft: hairIn(radii.topLeft),
+              topRight: hairIn(radii.topRight),
+              bottomLeft: hairIn(radii.bottomLeft),
+              bottomRight: hairIn(radii.bottomRight),
+            );
       final strength = enabled ? 1.0 : 0.3;
       canvas
         ..drawRRect(
@@ -529,7 +599,12 @@ class _FaderPainter extends CustomPainter {
       old.ticks != ticks ||
       old.indexColor != indexColor ||
       old.ratio != ratio ||
-      old.capRadius != capRadius;
+      old.capRadius != capRadius ||
+      old.slotRadii != slotRadii ||
+      old.slotShape != slotShape ||
+      old.slotRim != slotRim ||
+      old.relief != relief ||
+      !listEquals(old.shadows, shadows);
 }
 
 /// A rotary slider, a dial.
@@ -584,7 +659,7 @@ class StudioKnob extends StatefulWidget {
 
   /// Its style, over [StudioComponentThemes.knob].
   ///
-  /// Reads only `fill` and `minimumSize`.
+  /// Reads only `fill`, `minimumSize`, `maximumSize` and `fixedSize`.
   final StudioStyle? style;
 
   /// Its diameter.
@@ -674,7 +749,7 @@ class _StudioKnobState extends State<StudioKnob>
       [widget.style, theme.components.knob],
       {if (!enabled) WidgetState.disabled, if (_focused) WidgetState.focused},
     );
-    final size = layered.minimumSize?.height ?? StudioKnob.size;
+    final size = layered.heightOf(StudioKnob.size);
     final next = _snap(widget.value + _step);
     final prev = _snap(widget.value - _step);
     return Semantics(
@@ -1174,7 +1249,9 @@ class StudioMeter extends StatelessWidget {
   /// Its style (its `fill`, the lit segments), over
   /// [StudioComponentThemes.meter].
   ///
-  /// Reads only `fill`, `shape` and `corners`.
+  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
+  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `depth` and
+  /// `shadows`.
   final StudioStyle? style;
 
   @override
@@ -1183,33 +1260,38 @@ class StudioMeter extends StatelessWidget {
     final c = theme.colors;
     final layered = RawStyleOf([style, theme.components.meter], const {});
     final along = axis == Axis.horizontal;
+    // A style's sizes hold the window, its thickness among them.
+    final sized = layered.box(Size.zero);
     return Semantics(
       label: semanticLabel,
       value: '${(level * 100).round()}%',
-      child: SizedBox(
-        height: along ? thickness : null,
-        width: along ? null : thickness,
-        child: StudioSurface(
-          face: c.readoutFace.copyWith(
-            radius: theme.radiusCap,
-            corners: layered.corners,
-            borderRadius: studioRadiiOf(layered.shape, theme.radiusCap),
-          ),
-          child: Padding(
-            padding: const EdgeInsets.all(StudioSpacing.hair),
-            child: RepaintBoundary(
-              child: CustomPaint(
-                size: Size.infinite,
-                painter: _MeterPainter(
-                  level: level,
-                  peak: peak,
-                  segments: segments,
-                  clip: clip,
-                  axis: axis,
-                  rtl: Directionality.of(context) == TextDirection.rtl,
-                  lit: layered.fill ?? c.readoutLit,
-                  danger: c.litReadout ? c.dangerLegend : c.danger,
-                  off: Color.lerp(c.readout, c.readoutLit, 0.1)!,
+      child: ConstrainedBox(
+        constraints: sized,
+        child: SizedBox(
+          height: along ? sized.constrainHeight(thickness) : null,
+          width: along ? null : sized.constrainWidth(thickness),
+          child: StudioSurface(
+            face: layered.frameOn(
+              c.readoutFace.copyWith(radius: theme.radiusCap),
+            ),
+            child: Padding(
+              padding:
+                  layered.padding(Directionality.of(context)) ??
+                  const EdgeInsets.all(StudioSpacing.hair),
+              child: RepaintBoundary(
+                child: CustomPaint(
+                  size: Size.infinite,
+                  painter: _MeterPainter(
+                    level: level,
+                    peak: peak,
+                    segments: segments,
+                    clip: clip,
+                    axis: axis,
+                    rtl: Directionality.of(context) == TextDirection.rtl,
+                    lit: layered.fill ?? c.readoutLit,
+                    danger: c.litReadout ? c.dangerLegend : c.danger,
+                    off: Color.lerp(c.readout, c.readoutLit, 0.1)!,
+                  ),
                 ),
               ),
             ),

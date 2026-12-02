@@ -170,7 +170,7 @@ class StudioButton extends StatelessWidget {
           ),
         );
         return RawTapTargetPadding(
-          minSize: layered.tapTargetSize,
+          minSize: studioTapFloor(context, layered.tapTargetSize),
           child: ConstrainedBox(
             constraints: layered.box(Size(0, theme.controlHeight)),
             child: AnimatedStudioSurface(
@@ -409,7 +409,7 @@ class StudioIconButton extends StatelessWidget {
         );
         final side = layered.minimumSize?.height ?? theme.controlHeight;
         return RawTapTargetPadding(
-          minSize: layered.tapTargetSize,
+          minSize: studioTapFloor(context, layered.tapTargetSize),
           child: SizedBox.fromSize(
             size: layered.size(Size.square(side)),
             child: AnimatedStudioSurface(
@@ -473,9 +473,9 @@ class StudioTransportKey extends StatelessWidget {
   /// Its style, over [StudioComponentThemes.transportKey].
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `shadows`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
+  /// `shadows`, `tapTargetSize`, `backgroundBuilder` and `foregroundBuilder`.
   final StudioStyle? style;
 
   /// Its glyph.
@@ -544,11 +544,16 @@ class StudioTransportKey extends StatelessWidget {
           // lights its rim as well.
           rim: studioLitFocus(c, states, lit: lit),
         );
+        final layered = RawStyleOf([
+          style,
+          theme.components.transportKey,
+        ], states);
         return RawTapTargetPadding(
+          minSize: studioTapFloor(context, layered.tapTargetSize),
           child: SizedBox.square(
             dimension: size,
             child: AnimatedStudioSurface(
-              face: face,
+              face: layered.reliefOn(face),
               child: Stack(
                 alignment: Alignment.center,
                 children: [

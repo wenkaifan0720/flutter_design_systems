@@ -44,9 +44,9 @@ class StudioProgressBar extends StatefulWidget {
   /// Its style, over [StudioComponentThemes.progressBar].
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `shadows`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
+  /// `shadows`, `backgroundBuilder` and `foregroundBuilder`.
   final StudioStyle? style;
 
   /// How far, 0 to 1; null while it cannot say.
@@ -122,9 +122,15 @@ class _StudioProgressBarState extends State<StudioProgressBar>
       child: SizedBox(
         height: 14,
         child: StudioSurface(
-          face: c.readoutFace.copyWith(
-            radius: StudioTheme.of(context).radiusCap + 1,
-          ),
+          face:
+              RawStyleOf([
+                widget.style,
+                StudioTheme.of(context).components.progressBar,
+              ], const {}).reliefOn(
+                c.readoutFace.copyWith(
+                  radius: StudioTheme.of(context).radiusCap + 1,
+                ),
+              ),
           child: Padding(
             padding: const EdgeInsets.all(StudioMetrics.lip),
             child: RepaintBoundary(
@@ -221,9 +227,9 @@ class StudioLampRing extends StatelessWidget {
   /// Its style, over [StudioComponentThemes.lampRing].
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `shadows`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`,
+  /// `shadows`, `backgroundBuilder` and `foregroundBuilder`.
   final StudioStyle? style;
 
   /// How far round it is lit, 0 to 1.
@@ -289,9 +295,9 @@ class StudioSpinner extends StatefulWidget {
   /// Its style, over [StudioComponentThemes.spinner].
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `shadows`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`,
+  /// `shadows`, `backgroundBuilder` and `foregroundBuilder`.
   final StudioStyle? style;
 
   /// Its diameter.
@@ -438,9 +444,9 @@ class StudioSkeleton extends StatefulWidget {
   /// Its style, over [StudioComponentThemes.skeleton].
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `shadows`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`,
+  /// `shadows`, `backgroundBuilder` and `foregroundBuilder`.
   final StudioStyle? style;
 
   /// Its width; its column's when null.
@@ -543,9 +549,9 @@ class StudioStatusView extends StatelessWidget {
   /// Its style, over [StudioComponentThemes.statusView].
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `shadows`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
+  /// `shadows`, `backgroundBuilder` and `foregroundBuilder`.
   final StudioStyle? style;
 
   /// Something failed.
@@ -604,9 +610,15 @@ class StudioStatusView extends StatelessWidget {
       liveRegion: error,
       // What it says is read on glass (law 2), never on the bare metal.
       child: StudioSurface(
-        face: c.displayFace.copyWith(
-          radius: StudioTheme.of(context).radiusDisplay,
-        ),
+        face:
+            RawStyleOf([
+              style,
+              StudioTheme.of(context).components.statusView,
+            ], const {}).reliefOn(
+              c.displayFace.copyWith(
+                radius: StudioTheme.of(context).radiusDisplay,
+              ),
+            ),
         child: Padding(
           padding: const EdgeInsets.all(StudioSpacing.large),
           child: Column(
@@ -733,9 +745,9 @@ class StudioBanner extends StatelessWidget {
   /// Its style, over [StudioComponentThemes.banner].
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `shadows`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
+  /// `shadows`, `backgroundBuilder` and `foregroundBuilder`.
   final StudioStyle? style;
 
   /// What it says.
@@ -776,9 +788,15 @@ class StudioBanner extends StatelessWidget {
       liveRegion: true,
       child: StudioSurface(
         // Words are read on glass (law 2): the strip is a display's.
-        face: c.displayFace.copyWith(
-          radius: theme.radiusKey + StudioSpacing.small,
-        ),
+        face:
+            RawStyleOf([
+              style,
+              StudioTheme.of(context).components.banner,
+            ], const {}).reliefOn(
+              c.displayFace.copyWith(
+                radius: theme.radiusKey + StudioSpacing.small,
+              ),
+            ),
         child: Padding(
           padding: const EdgeInsetsDirectional.only(
             start: StudioSpacing.regular,

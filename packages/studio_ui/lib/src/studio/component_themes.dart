@@ -1,11 +1,13 @@
 /// Every part's theme in one place: [StudioComponentThemes], which [StudioThemeData.components] carries and lerps.
 library;
 
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import 'surface.dart' show StudioStyleFace;
+import 'surface.dart' show StudioDepth, StudioFace, StudioStyleFace;
 import 'theme.dart';
 
 /// Every part's style, as `ThemeData` holds Material's component themes: what [StudioThemeData.components] carries.
@@ -901,12 +903,13 @@ class StudioComponentThemes with Diagnosticable {
 /// Puts [style] over [component] on [child], for a part Studio draws whole (a lamp ring, a chart, a timeline): the
 /// `foreground` and `textStyle` reach its words, `iconColor` (else `foreground`) and `iconSize` its glyphs,
 /// `alignment` places it, `padding` and the sizes (`minimumSize`, `maximumSize`, `fixedSize`) make its box, a
-/// `fill` or `shadows` (with `side`, or `edge` at 1, round `shape`, else `borderRadius`) is laid behind it, the
+/// `fill` or `shadows` (with `side`, or `edge` at 1, round `shape`, else `borderRadius`, else `corners` in the
+/// theme's scale) is laid behind it, the
 /// builders draw under and round it, and `mouseCursor` stands over it. With neither layer, [child] is returned as it
 /// is.
 ///
 /// [style] reads only `fill`, `foreground`, `iconColor`, `edge`, `side`,
-/// `shape`, `borderRadius`, `padding`, `minimumSize`, `maximumSize`,
+/// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
 /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `shadows`,
 /// `backgroundBuilder` and `foregroundBuilder`.
 ///
@@ -960,11 +963,15 @@ Widget studioPartStyled(
       (layered.edge == null ? null : BorderSide(color: layered.edge!));
   if (fill != null || side != null || shadows != null) {
     final theme = StudioTheme.of(context);
+    final corners = layered.corners;
     final shape =
         layered.shape ??
         RoundedRectangleBorder(
           borderRadius:
-              layered.borderRadius ?? BorderRadius.circular(theme.radiusSmall),
+              layered.borderRadius ??
+              (corners == null
+                  ? BorderRadius.circular(theme.radiusSmall)
+                  : studioCornerRadii(theme, corners, theme.radiusSmall)),
         );
     out = DecoratedBox(
       decoration: ShapeDecoration(
@@ -984,3 +991,39 @@ Widget studioPartStyled(
   if (cursor != null) out = MouseRegion(cursor: cursor, child: out);
   return out;
 }
+
+/// The least tap target a part takes when its style asks for [asked] (`tapTargetSize`): the floor for what reaches
+/// the controls ([RawTapTargets.floorOn]) raised to [asked] on either side, never lowered under it. Null when nothing
+/// is asked, so the part keeps the floor.
+///
+/// ```dart
+/// studioTapFloor(context, const Size(48, 48))
+/// ```
+Size? studioTapFloor(BuildContext context, Size? asked) {
+  if (asked == null) return null;
+  final floor = RawTapTargets.of(context).floorOn();
+  return Size(
+    math.max(floor.width, asked.width),
+    math.max(floor.height, asked.height),
+  );
+}
+
+/// [corners] drawn in [theme]'s corner scale ([StudioThemeData.shapeScheme]), start and end as the part reads them; a
+/// corner [corners] leaves null stands at [own].
+///
+/// ```dart
+/// studioCornerRadii(StudioTheme.of(context), const RawCorners.all(RawCorner.large), 6)
+/// ```
+BorderRadiusDirectional studioCornerRadii(
+  StudioThemeData theme,
+  RawCorners corners,
+  double own,
+) =>
+    StudioFace(
+          fill: const Color(0x00000000),
+          fillLow: const Color(0x00000000),
+          depth: StudioDepth.level,
+          radius: own,
+          corners: corners,
+        ).resolveCorners(theme).borderRadius!
+        as BorderRadiusDirectional;

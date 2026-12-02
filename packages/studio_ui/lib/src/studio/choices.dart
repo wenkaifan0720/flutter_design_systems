@@ -71,8 +71,9 @@ class StudioCheckbox extends StatelessWidget {
   /// Its style, over [StudioComponentThemes.checkbox].
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `alignment`, `mouseCursor`, `depth`, `shadows`,
-  /// `motion`, `backgroundBuilder` and `foregroundBuilder`.
+  /// `borderRadius`, `corners`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `alignment`, `mouseCursor`, `depth`, `shadows`, `tapTargetSize`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final StudioStyle? style;
 
   /// The key's side.
@@ -89,6 +90,13 @@ class StudioCheckbox extends StatelessWidget {
     isError: isError,
     semanticLabel: semanticLabel,
     builder: (context, states, _) => RawTapTargetPadding(
+      minSize: studioTapFloor(
+        context,
+        RawStyleOf([
+          style,
+          StudioTheme.of(context).components.checkbox,
+        ], states).tapTargetSize,
+      ),
       child: _CheckKey(
         value: value,
         isError: isError,
@@ -131,7 +139,11 @@ class _CheckKey extends StatelessWidget {
     const size = StudioCheckbox.size;
     final layered = RawStyleOf(
       [style, theme.components.checkbox],
-      {...states, if (value) WidgetState.selected},
+      {
+        ...states,
+        if (value) WidgetState.selected,
+        if (isError) WidgetState.error,
+      },
     );
     final disabled = states.contains(WidgetState.disabled);
     final pressed = states.contains(WidgetState.pressed);
@@ -152,8 +164,9 @@ class _CheckKey extends StatelessWidget {
           ),
     );
     final light = layered.foreground ?? c.litLegend;
-    return SizedBox.square(
-      dimension: size,
+    // A style's size is the key's; the check scales with it.
+    return SizedBox.fromSize(
+      size: layered.box(Size.zero).constrain(const Size.square(size)),
       child: AnimatedStudioSurface(
         style: layered,
         states: states,
@@ -225,8 +238,9 @@ class StudioCheckRow extends StatelessWidget {
   /// The key's style, over [StudioComponentThemes.checkbox].
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `corners`, `alignment`, `depth`, `shadows`, `motion` and
-  /// `foregroundBuilder`.
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `textStyle`, `mouseCursor`, `depth`, `shadows`,
+  /// `motion`, `backgroundBuilder` and `foregroundBuilder`.
   final StudioStyle? style;
 
   @override
@@ -245,44 +259,59 @@ class StudioCheckRow extends StatelessWidget {
           ? studioPlainText(label)
           : '${studioPlainText(label) ?? ''}, ${studioPlainText(note) ?? ''}',
       excludeSemantics: true,
-      builder: (context, states, _) => ConstrainedBox(
-        constraints: BoxConstraints(minHeight: theme.controlHeight),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: StudioSpacing.small),
-          child: Row(
-            children: [
-              _CheckKey(
-                value: value,
-                isError: isError,
-                style: style,
-                states: states,
-              ),
-              const SizedBox(width: StudioSpacing.medium),
-              Expanded(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    StudioWords(
-                      label,
-                      style: theme.textTheme.label.copyWith(
-                        color: off ? c.disabled : c.legend,
-                      ),
-                    ),
-                    if (note != null)
+      builder: (context, states, _) {
+        // The row's padding and words take the checkbox's style.
+        final layered = RawStyleOf(
+          [style, theme.components.checkbox],
+          {
+            ...states,
+            if (value) WidgetState.selected,
+            if (isError) WidgetState.error,
+          },
+        );
+        return ConstrainedBox(
+          constraints: BoxConstraints(minHeight: theme.controlHeight),
+          child: Padding(
+            padding:
+                layered.padding(Directionality.of(context)) ??
+                const EdgeInsets.symmetric(vertical: StudioSpacing.small),
+            child: Row(
+              children: [
+                _CheckKey(
+                  value: value,
+                  isError: isError,
+                  style: style,
+                  states: states,
+                ),
+                const SizedBox(width: StudioSpacing.medium),
+                Expanded(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
                       StudioWords(
-                        note!,
-                        style: theme.textTheme.secondary.copyWith(
-                          color: off ? c.disabled : c.legendMuted,
+                        label,
+                        style: layered.text(
+                          theme.textTheme.label.copyWith(
+                            color: off ? c.disabled : c.legend,
+                          ),
                         ),
                       ),
-                  ],
+                      if (note != null)
+                        StudioWords(
+                          note!,
+                          style: theme.textTheme.secondary.copyWith(
+                            color: off ? c.disabled : c.legendMuted,
+                          ),
+                        ),
+                    ],
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 
@@ -431,8 +460,9 @@ class StudioRadio<T> extends StatelessWidget {
   /// Its style, over [StudioComponentThemes.radio].
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `alignment`, `mouseCursor`, `depth`, `shadows`,
-  /// `motion`, `backgroundBuilder` and `foregroundBuilder`.
+  /// `borderRadius`, `corners`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `alignment`, `mouseCursor`, `depth`, `shadows`, `tapTargetSize`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final StudioStyle? style;
 
   @override
@@ -448,6 +478,13 @@ class StudioRadio<T> extends StatelessWidget {
       inMutuallyExclusiveGroup: true,
       semanticLabel: semanticLabel,
       builder: (context, states, _) => RawTapTargetPadding(
+        minSize: studioTapFloor(
+          context,
+          RawStyleOf([
+            style,
+            StudioTheme.of(context).components.radio,
+          ], states).tapTargetSize,
+        ),
         child: _RadioKey(chosen: chosen, style: style, states: states),
       ),
     );
@@ -477,10 +514,14 @@ class _RadioKey extends StatelessWidget {
     );
     final disabled = states.contains(WidgetState.disabled);
     final pressed = states.contains(WidgetState.pressed);
+    // A style's size is the key's, round at any size.
+    final drawn = layered
+        .box(Size.zero)
+        .constrain(const Size.square(StudioCheckbox.size));
     final face = layered.on(
       c.keyFace
           .copyWith(
-            radius: 12,
+            radius: drawn.shortestSide / 2,
             travel: chosen || pressed ? 1 : 0,
             fill: disabled ? Color.lerp(c.key, c.panelLow, 0.5) : null,
             presence: disabled ? studioUnpowered : 1,
@@ -492,8 +533,8 @@ class _RadioKey extends StatelessWidget {
             focused: states.contains(WidgetState.focused),
           ),
     );
-    return SizedBox.square(
-      dimension: StudioCheckbox.size,
+    return SizedBox.fromSize(
+      size: drawn,
       child: AnimatedStudioSurface(
         style: layered,
         states: states,
@@ -571,8 +612,9 @@ class StudioRadioGroup<T> extends StatelessWidget {
   /// The keys' style, over [StudioComponentThemes.radio].
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `corners`, `alignment`, `depth`, `shadows`, `motion` and
-  /// `foregroundBuilder`.
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `textStyle`, `mouseCursor`, `depth`, `shadows`,
+  /// `motion`, `backgroundBuilder` and `foregroundBuilder`.
   final StudioStyle? style;
 
   @override
@@ -746,6 +788,8 @@ class _StudioRadioRow<T> extends StatelessWidget {
             if (radio.downPosition != null) WidgetState.pressed,
           };
           final off = states.contains(WidgetState.disabled);
+          // The row's padding and words take the radio's style.
+          final layered = RawStyleOf([style, theme.components.radio], states);
           return Semantics(
             label: label,
             child: ExcludeSemantics(
@@ -756,9 +800,11 @@ class _StudioRadioRow<T> extends StatelessWidget {
                 child: ConstrainedBox(
                   constraints: BoxConstraints(minHeight: theme.controlHeight),
                   child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      vertical: StudioSpacing.small,
-                    ),
+                    padding:
+                        layered.padding(Directionality.of(context)) ??
+                        const EdgeInsets.symmetric(
+                          vertical: StudioSpacing.small,
+                        ),
                     child: Row(
                       mainAxisSize: direction == Axis.vertical
                           ? MainAxisSize.max
@@ -773,8 +819,10 @@ class _StudioRadioRow<T> extends StatelessWidget {
                         Flexible(
                           child: Text(
                             label,
-                            style: theme.textTheme.label.copyWith(
-                              color: off ? c.disabled : c.legend,
+                            style: layered.text(
+                              theme.textTheme.label.copyWith(
+                                color: off ? c.disabled : c.legend,
+                              ),
                             ),
                           ),
                         ),
@@ -801,8 +849,9 @@ class _StudioRadioRow<T> extends StatelessWidget {
 ///
 /// A null [onChanged] disables it.
 ///
-/// Reads [style]'s `fill` (the lit slot) and `minimumSize`, then
-/// [StudioComponentThemes.switchTheme].
+/// Reads [style]'s `fill` (the lit slot), its sizes (the slot's, the cap standing in it a lip in), its `side`,
+/// `shape`, `borderRadius`, `corners`, `depth` and `shadows` (the slot's, the window and the cap concentric
+/// in it) and `tapTargetSize`, then [StudioComponentThemes.switchTheme].
 ///
 /// ```dart
 /// StudioSwitch(value: notify, onChanged: (v) => setState(() => notify = v), semanticLabel: 'New episodes')
@@ -836,7 +885,9 @@ class StudioSwitch extends StatefulWidget {
 
   /// Its style, over [StudioComponentThemes.switchTheme].
   ///
-  /// Reads only `fill`.
+  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
+  /// `minimumSize`, `maximumSize`, `fixedSize`, `depth`, `shadows` and
+  /// `tapTargetSize`.
   final StudioStyle? style;
 
   /// The slot's size.
@@ -870,10 +921,11 @@ class _StudioSwitchState extends State<StudioSwitch>
   );
   bool _dragging = false;
 
+  // The slot as last laid out: Studio's, or the size a style gives it.
+  Size _drawn = StudioSwitch.size;
+
   double get _throw =>
-      StudioSwitch.size.width -
-      2 * StudioSwitch.lip -
-      StudioSwitch.capSize.width;
+      _drawn.width - 2 * StudioSwitch.lip - _capOf(_drawn).width;
 
   @override
   void didUpdateWidget(StudioSwitch old) {
@@ -924,7 +976,23 @@ class _StudioSwitchState extends State<StudioSwitch>
           );
           final cue = studioControlLight(states);
           final pressed = states.contains(WidgetState.pressed);
+          // A style's size is the slot's; the cap stands in it a lip in.
+          final drawn = layered.box(Size.zero).constrain(StudioSwitch.size);
+          _drawn = drawn;
+          final slotRadius = StudioTheme.of(context).radiusSmall + 1;
+          // An app's outline, rim, relief and shadows on the slot.
+          final framed = layered
+              .frameOn(
+                StudioFace(
+                  fill: const Color(0x00000000),
+                  fillLow: const Color(0x00000000),
+                  depth: StudioDepth.sunk,
+                  radius: slotRadius,
+                ),
+              )
+              .resolveCorners(theme);
           return RawTapTargetPadding(
+            minSize: studioTapFloor(context, layered.tapTargetSize),
             child: GestureDetector(
               onHorizontalDragStart: enabled
                   ? (_) => setState(() => _dragging = true)
@@ -946,12 +1014,19 @@ class _StudioSwitchState extends State<StudioSwitch>
                   : null,
               dragStartBehavior: DragStartBehavior.down,
               child: SizedBox.fromSize(
-                size: StudioSwitch.size,
+                size: drawn,
                 child: AnimatedBuilder(
                   animation: _at,
                   builder: (context, _) => CustomPaint(
                     painter: _SwitchPainter(
-                      slotRadius: StudioTheme.of(context).radiusSmall + 1,
+                      slotRadius: slotRadius,
+                      slotRadii: framed.borderRadius?.resolve(
+                        Directionality.of(context),
+                      ),
+                      slotShape: framed.shape,
+                      slotRim: framed.rim,
+                      relief: framed.relief,
+                      shadows: framed.shadows,
                       capRadius: StudioTheme.of(context).radiusCap,
                       at: _at.value.clamp(0.0, 1.0),
                       rtl: rtl,
@@ -978,6 +1053,15 @@ class _StudioSwitchState extends State<StudioSwitch>
   }
 }
 
+// The cap in a slot of [slot]'s size: a lip short of it top and bottom, in Studio's proportions.
+Size _capOf(Size slot) {
+  final height = math.max(0.0, slot.height - 2 * StudioSwitch.lip);
+  return Size(
+    StudioSwitch.capSize.width * height / StudioSwitch.capSize.height,
+    height,
+  );
+}
+
 class _SwitchPainter extends CustomPainter {
   _SwitchPainter({
     required this.at,
@@ -991,6 +1075,11 @@ class _SwitchPainter extends CustomPainter {
     required this.ratio,
     required this.slotRadius,
     required this.capRadius,
+    this.slotRadii,
+    this.slotShape,
+    this.slotRim = const Color(0x00000000),
+    this.relief,
+    this.shadows,
   });
 
   final double at;
@@ -1006,6 +1095,35 @@ class _SwitchPainter extends CustomPainter {
   // The slot's corners and the cap's, the theme's.
   final double slotRadius;
   final double capRadius;
+  // An app's outline for the slot (its corners, else a shape), its rim, its relief and its shadows. With corners of
+  // its own, the window and the cap stand concentric in them, a lip in.
+  final BorderRadius? slotRadii;
+  final ShapeBorder? slotShape;
+  final Color slotRim;
+  final double? relief;
+  final List<BoxShadow>? shadows;
+
+  // A corner [lip] in from [r], square at the least.
+  static Radius _in(Radius r) => Radius.elliptical(
+    math.max(0, r.x - StudioSwitch.lip),
+    math.max(0, r.y - StudioSwitch.lip),
+  );
+
+  // The window's corners and the cap's: the slot's own, a lip in.
+  BorderRadius? get _windowRadii {
+    final radii = slotRadii;
+    if (radii == null) return null;
+    return BorderRadius.only(
+      topLeft: _in(radii.topLeft),
+      topRight: _in(radii.topRight),
+      bottomLeft: _in(radii.bottomLeft),
+      bottomRight: _in(radii.bottomRight),
+    );
+  }
+
+  RRect _window(Rect rect) =>
+      _windowRadii?.toRRect(rect) ??
+      RRect.fromRectAndRadius(rect, Radius.circular(capRadius));
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -1020,17 +1138,20 @@ class _SwitchPainter extends CustomPainter {
         fillLow: Color.lerp(c.slot, c.shadow, 0.3)!,
         depth: StudioDepth.sunk,
         radius: slotRadius,
+        borderRadius: slotRadii,
+        shape: slotShape,
+        rim: slotRim,
+        relief: relief,
+        shadows: shadows,
       ),
       light,
       ratio: ratio,
+      textDirection: rtl ? ui.TextDirection.rtl : ui.TextDirection.ltr,
     );
     // The slot is a lamp window: unlit glass when off, so an off switch
     // still shows where it stands on dark glass; at night its lip catches
     // the light as well.
-    final window = RRect.fromRectAndRadius(
-      slot.deflate(lip),
-      Radius.circular(capRadius),
-    );
+    final window = _window(slot.deflate(lip));
     // By night the unlit lens is fainter, so it never reads half lit.
     final night = c.brightness == ui.Brightness.dark;
     canvas.drawRRect(
@@ -1042,14 +1163,19 @@ class _SwitchPainter extends CustomPainter {
     );
     if (c.brightness == ui.Brightness.dark) {
       canvas.drawRRect(
-        RRect.fromRectAndRadius(slot.deflate(0.5), Radius.circular(slotRadius)),
+        slotRadii == null
+            ? RRect.fromRectAndRadius(
+                slot.deflate(0.5),
+                Radius.circular(slotRadius),
+              )
+            : slotRadii!.toRRect(slot).deflate(0.5),
         Paint()
           ..style = PaintingStyle.stroke
           ..strokeWidth = 1
           ..color = c.edgeLight.withValues(alpha: c.edgeLight.a * 1.6),
       );
     }
-    final cap = StudioSwitch.capSize;
+    final cap = _capOf(size);
     final travel = size.width - 2 * lip - cap.width;
     final x0 = rtl
         ? size.width - lip - cap.width - travel * at
@@ -1066,7 +1192,7 @@ class _SwitchPainter extends CustomPainter {
               size.height - lip,
             )
           : Rect.fromLTRB(lip, lip, capRect.center.dx, size.height - lip);
-      final rr = RRect.fromRectAndRadius(litRect, Radius.circular(capRadius));
+      final rr = _window(litRect);
       canvas.drawRRect(
         rr,
         Paint()
@@ -1106,9 +1232,11 @@ class _SwitchPainter extends CustomPainter {
         fillLow: enabled ? c.capLow : Color.lerp(c.capLow, c.slot, 0.35)!,
         depth: StudioDepth.raised,
         radius: capRadius,
+        borderRadius: _windowRadii,
         travel: pressed ? 0.6 : 0,
         brushed: true,
         rim: capFocus,
+        relief: relief,
       ),
       light,
       ratio: ratio,
@@ -1143,7 +1271,12 @@ class _SwitchPainter extends CustomPainter {
       old.capFocus != capFocus ||
       old.ratio != ratio ||
       old.slotRadius != slotRadius ||
-      old.capRadius != capRadius;
+      old.capRadius != capRadius ||
+      old.slotRadii != slotRadii ||
+      old.slotShape != slotShape ||
+      old.slotRim != slotRim ||
+      old.relief != relief ||
+      !listEquals(old.shadows, shadows);
 }
 
 /// One key of a [StudioSegmentedButton].
@@ -1217,9 +1350,9 @@ class StudioSegmentedButton<T> extends StatefulWidget {
   /// Its style, over [StudioComponentThemes.segmentedButton].
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `alignment`,
-  /// `textStyle`, `iconSize`, `mouseCursor`, `depth`, `shadows`, `motion`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
+  /// `shadows`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
   final StudioStyle? style;
 
   @override
@@ -1262,7 +1395,7 @@ class _StudioSegmentedButtonState<T> extends State<StudioSegmentedButton<T>> {
       if (widget.onChanged == null) WidgetState.disabled,
     });
     final words = frame.text(theme.textTheme.label);
-    final height = frame.minimumSize?.height ?? theme.controlHeight;
+    final height = frame.heightOf(theme.controlHeight);
     final scale = MediaQuery.textScalerOf(context);
     final direction = Directionality.of(context);
     final widths = <double>[];
@@ -1567,9 +1700,9 @@ class StudioPaletteSwatch extends StatelessWidget {
   /// Its style, over [StudioComponentThemes.paletteSwatch].
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `shadows`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
+  /// `shadows`, `backgroundBuilder` and `foregroundBuilder`.
   final StudioStyle? style;
 
   /// The palette shown.
@@ -1607,13 +1740,19 @@ class StudioPaletteSwatch extends StatelessWidget {
             border: Border.all(color: c.groove),
           ),
           child: StudioSurface(
-            face: StudioFace(
-              fill: metal,
-              fillLow: Color.lerp(metal, const Color(0xFF000000), 0.12)!,
-              depth: StudioDepth.raised,
-              radius: theme.radiusCap,
-              brushed: true,
-            ),
+            face:
+                RawStyleOf([
+                  style,
+                  StudioTheme.of(context).components.paletteSwatch,
+                ], const {}).reliefOn(
+                  StudioFace(
+                    fill: metal,
+                    fillLow: Color.lerp(metal, const Color(0xFF000000), 0.12)!,
+                    depth: StudioDepth.raised,
+                    radius: theme.radiusCap,
+                    brushed: true,
+                  ),
+                ),
             child: Center(child: StudioLamp(on: true, size: 8, color: lamp)),
           ),
         ),

@@ -14,7 +14,6 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'component_themes.dart';
-import 'parts/corners.dart';
 import 'parts/group_pane.dart';
 import 'button.dart';
 import 'feedback.dart';
@@ -127,9 +126,10 @@ class StudioDataTable<R> extends StatelessWidget {
 
   /// Its style, over [StudioComponentThemes.dataTable].
   ///
-  /// Reads only `fill`, `foreground`, `shape`, `corners`, `padding`,
-  /// `alignment`, `textStyle`, `mouseCursor`, `motion`, `backgroundBuilder` and
-  /// `foregroundBuilder`.
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `alignment`, `textStyle`, `mouseCursor`, `depth`, `shadows`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final StudioStyle? style;
 
   static const double _box = 44;
@@ -345,38 +345,41 @@ class StudioDataTable<R> extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
         children: [
-          StudioSurface(
-            face: c.displayFace.copyWith(
-              radius: StudioTheme.of(context).radiusDisplay,
-              fill: frame.fill,
-              corners: frame.corners,
-              borderRadius: studioRadiiOf(
-                frame.shape,
-                StudioTheme.of(context).radiusDisplay,
+          // A style's sizes hold the glass; its outline, rim, relief and
+          // shadows are the glass's.
+          ConstrainedBox(
+            constraints: frame.box(Size.zero),
+            child: StudioSurface(
+              face: frame.frameOn(
+                c.displayFace.copyWith(
+                  radius: StudioTheme.of(context).radiusDisplay,
+                  fill: frame.fill,
+                ),
               ),
-            ),
-            child: Padding(
-              padding: const EdgeInsets.all(StudioMetrics.recessInset),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  DefaultTextStyle.merge(
-                    style: t.body.copyWith(color: c.onDisplay),
-                    child: table,
-                  ),
-                  if (controller.pageRows.isEmpty) ...[
-                    line(),
-                    Padding(
-                      padding: const EdgeInsets.all(StudioSpacing.regular),
-                      child: Text(
-                        emptyText ??
-                            StudioLocalizations.of(context).dataTableEmptyLabel,
-                        style: t.secondary.copyWith(color: c.onDisplayMuted),
-                      ),
+              child: Padding(
+                padding: const EdgeInsets.all(StudioMetrics.recessInset),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    DefaultTextStyle.merge(
+                      style: t.body.copyWith(color: c.onDisplay),
+                      child: table,
                     ),
+                    if (controller.pageRows.isEmpty) ...[
+                      line(),
+                      Padding(
+                        padding: const EdgeInsets.all(StudioSpacing.regular),
+                        child: Text(
+                          emptyText ??
+                              StudioLocalizations.of(context)
+                                  .dataTableEmptyLabel,
+                          style: t.secondary.copyWith(color: c.onDisplayMuted),
+                        ),
+                      ),
+                    ],
                   ],
-                ],
+                ),
               ),
             ),
           ),
@@ -442,9 +445,9 @@ class StudioScrollArea extends StatelessWidget {
   /// Its style, over [StudioComponentThemes.scrollArea].
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `shadows`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
+  /// `shadows`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
   final StudioStyle? style;
 
   /// The scroll it shows.
@@ -499,14 +502,20 @@ class StudioScrollArea extends StatelessWidget {
           child: Padding(
             padding: const EdgeInsets.all(StudioSpacing.hair),
             child: StudioSurface(
-              face: StudioFace(
-                fill: c.cap,
-                fillLow: c.capLow,
-                depth: StudioDepth.raised,
-                radius: 4,
-                travel: held ? 0.5 : 0,
-                brushed: true,
-              ),
+              face:
+                  RawStyleOf([
+                    style,
+                    StudioTheme.of(context).components.scrollArea,
+                  ], const {}).reliefOn(
+                    StudioFace(
+                      fill: c.cap,
+                      fillLow: c.capLow,
+                      depth: StudioDepth.raised,
+                      radius: 4,
+                      travel: held ? 0.5 : 0,
+                      brushed: true,
+                    ),
+                  ),
             ),
           ),
         );
@@ -514,16 +523,22 @@ class StudioScrollArea extends StatelessWidget {
       // The frame is only its focus ring: the area lies on the glass it
       // scrolls in, and a face of its own would shade it.
       frameBuilder: (context, states, area) => AnimatedStudioSurface(
-        face: StudioFace(
-          fill: const Color(0x00000000),
-          fillLow: const Color(0x00000000),
-          depth: StudioDepth.level,
-          presence: 0,
-          radius: StudioTheme.of(context).radiusSmall,
-          focus: states.contains(WidgetState.focused)
-              ? c.focusRing
-              : c.focusRing.withValues(alpha: 0),
-        ),
+        face:
+            RawStyleOf([
+              style,
+              StudioTheme.of(context).components.scrollArea,
+            ], states).reliefOn(
+              StudioFace(
+                fill: const Color(0x00000000),
+                fillLow: const Color(0x00000000),
+                depth: StudioDepth.level,
+                presence: 0,
+                radius: StudioTheme.of(context).radiusSmall,
+                focus: states.contains(WidgetState.focused)
+                    ? c.focusRing
+                    : c.focusRing.withValues(alpha: 0),
+              ),
+            ),
         child: area,
       ),
       child: child,
@@ -563,9 +578,9 @@ class StudioSplitView extends StatelessWidget {
   /// Its style, over [StudioComponentThemes.splitView].
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `shadows`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
+  /// `shadows`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
   final StudioStyle? style;
 
   /// The start (or top) pane.
@@ -645,15 +660,21 @@ class StudioSplitView extends StatelessWidget {
                 width: along ? 12 : 36,
                 height: along ? 36 : 12,
                 child: AnimatedStudioSurface(
-                  face: StudioFace(
-                    fill: c.cap,
-                    fillLow: c.capLow,
-                    depth: StudioDepth.raised,
-                    radius: StudioTheme.of(context).radiusCap,
-                    travel: held ? 0.5 : 0,
-                    brushed: true,
-                    focus: _ring(c, states),
-                  ),
+                  face:
+                      RawStyleOf([
+                        style,
+                        StudioTheme.of(context).components.splitView,
+                      ], states).reliefOn(
+                        StudioFace(
+                          fill: c.cap,
+                          fillLow: c.capLow,
+                          depth: StudioDepth.raised,
+                          radius: StudioTheme.of(context).radiusCap,
+                          travel: held ? 0.5 : 0,
+                          brushed: true,
+                          focus: _ring(c, states),
+                        ),
+                      ),
                   child: Center(
                     child: Container(
                       width: along ? 2 : 16,
@@ -702,9 +723,9 @@ class StudioCarousel extends StatelessWidget {
   /// Its style, over [StudioComponentThemes.carousel].
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `shadows`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
+  /// `shadows`, `backgroundBuilder` and `foregroundBuilder`.
   final StudioStyle? style;
 
   /// How many slides.
@@ -744,12 +765,18 @@ class StudioCarousel extends StatelessWidget {
           AspectRatio(
             aspectRatio: aspectRatio,
             child: StudioSurface(
-              face: c.displayFace.copyWith(
-                radius: StudioTheme.of(context).radiusDisplay,
-                focus: controls.focused
-                    ? c.focusRing
-                    : c.focusRing.withValues(alpha: 0),
-              ),
+              face:
+                  RawStyleOf([
+                    style,
+                    StudioTheme.of(context).components.carousel,
+                  ], const {}).reliefOn(
+                    c.displayFace.copyWith(
+                      radius: StudioTheme.of(context).radiusDisplay,
+                      focus: controls.focused
+                          ? c.focusRing
+                          : c.focusRing.withValues(alpha: 0),
+                    ),
+                  ),
               child: Padding(
                 padding: const EdgeInsets.all(StudioMetrics.recessInset),
                 child: ClipRRect(
@@ -995,9 +1022,9 @@ class StudioSwipeRow extends StatelessWidget {
   /// Its style, over [StudioComponentThemes.swipeRow].
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `shadows`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
+  /// `shadows`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
   final StudioStyle? style;
 
   /// The row.
@@ -1060,12 +1087,18 @@ class StudioSwipeRow extends StatelessWidget {
               child: Padding(
                 padding: const EdgeInsets.all(StudioSpacing.tight),
                 child: AnimatedStudioSurface(
-                  face: c.keyFace.copyWith(
-                    radius: StudioTheme.of(context).radiusKey,
-                    travel: pressed || details.armed ? 1 : 0,
-                    foreground: ink,
-                    focus: _ring(c, details.states),
-                  ),
+                  face:
+                      RawStyleOf([
+                        style,
+                        StudioTheme.of(context).components.swipeRow,
+                      ], details.states).reliefOn(
+                        c.keyFace.copyWith(
+                          radius: StudioTheme.of(context).radiusKey,
+                          travel: pressed || details.armed ? 1 : 0,
+                          foreground: ink,
+                          focus: _ring(c, details.states),
+                        ),
+                      ),
                   child: Center(
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
@@ -1252,9 +1285,9 @@ class StudioTree<T extends Object> extends StatelessWidget {
   /// Its style, over [StudioComponentThemes.tree].
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `shadows`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
+  /// `shadows`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
   final StudioStyle? style;
 
   /// The nodes, open and chosen.
@@ -1324,16 +1357,22 @@ class StudioTree<T extends Object> extends StatelessWidget {
               Expanded(
                 child: AnimatedStudioSurface(
                   motion: StudioTheme.of(context).motion.lamp,
-                  face: c.recessFace.copyWith(
-                    radius: theme.radiusSmall,
-                    presence:
-                        item.selected ||
-                            states.contains(WidgetState.pressed) ||
-                            states.contains(WidgetState.hovered)
-                        ? 1
-                        : 0,
-                    focus: _ring(c, states),
-                  ),
+                  face:
+                      RawStyleOf([
+                        style,
+                        StudioTheme.of(context).components.tree,
+                      ], states).reliefOn(
+                        c.recessFace.copyWith(
+                          radius: theme.radiusSmall,
+                          presence:
+                              item.selected ||
+                                  states.contains(WidgetState.pressed) ||
+                                  states.contains(WidgetState.hovered)
+                              ? 1
+                              : 0,
+                          focus: _ring(c, states),
+                        ),
+                      ),
                   // A row is a little under a key's height, never under a
                   // finger's floor where a finger reaches it.
                   child: ConstrainedBox(

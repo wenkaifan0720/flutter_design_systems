@@ -114,7 +114,20 @@ void main() {
         ),
       ),
     );
-    expect(tester.getSize(find.byType(StudioIconButton)), const Size(30, 30));
+    // The face takes the most size; the key's reach stays at the tap floor (a
+    // tap target size raises it, never lowers it).
+    expect(
+      tester.getSize(
+        find
+            .descendant(
+              of: find.byType(StudioIconButton),
+              matching: find.byType(AnimatedStudioSurface),
+            )
+            .first,
+      ),
+      const Size(30, 30),
+    );
+    expect(tester.getSize(find.byType(StudioIconButton)), const Size(40, 40));
   });
 
   testWidgets(

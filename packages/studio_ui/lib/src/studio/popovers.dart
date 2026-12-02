@@ -38,7 +38,7 @@ Widget _panel(
     c.panelFace.copyWith(radius: theme.radiusPanel, brushed: true),
   );
   return ConstrainedBox(
-    constraints: BoxConstraints(maxWidth: width),
+    constraints: layered.within(BoxConstraints(maxWidth: width)),
     child: DecoratedBox(
       decoration: studioShadowed(
         radii: outer,
@@ -106,7 +106,8 @@ class StudioPopover extends StatelessWidget {
   /// Its style, over [StudioComponentThemes.popover].
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `corners`, `padding`, `textStyle`, `depth` and `shadows`.
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `depth` and `shadows`.
   final StudioStyle? style;
 
   @override
@@ -165,7 +166,8 @@ class StudioHoverCard extends StatelessWidget {
   /// Its style, over [StudioComponentThemes.popover].
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `corners`, `padding`, `textStyle`, `depth` and `shadows`.
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `depth` and `shadows`.
   final StudioStyle? style;
 
   @override
@@ -206,8 +208,8 @@ class StudioHoverCard extends StatelessWidget {
 /// below where there is no room); Studio paints the readout, fading it in
 /// and out with the tooltip.
 ///
-/// Reads [style]'s `fill`, `foreground` and `textStyle`, then
-/// [StudioComponentThemes.tooltip].
+/// Reads [style]'s `fill`, `foreground` and `textStyle`, its outline (`side`, `shape`, `borderRadius`,
+/// `corners`), `padding`, sizes, `iconSize` and `shadows`, then [StudioComponentThemes.tooltip].
 ///
 /// ```dart
 /// StudioTooltip(message: 'Skip back 15 seconds', child: skipBackKey)
@@ -234,8 +236,11 @@ class StudioTooltip extends StatelessWidget {
 
   /// Its style, over [StudioComponentThemes.tooltip].
   ///
-  /// Reads only `fill`, `foreground`, `shape`, `corners`, `padding` and
-  /// `textStyle`.
+  /// `depth` doesn't apply: a tip is a flat readout floating over the panel, with no relief to stand in.
+  ///
+  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize` and `shadows`.
   final StudioStyle? style;
 
   @override
@@ -269,19 +274,22 @@ class StudioTooltip extends StatelessWidget {
           tooltipBuilder: (context, animation) => FadeTransition(
             opacity: animation,
             child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 240),
+              constraints: layered.within(const BoxConstraints(maxWidth: 240)),
               child: DecoratedBox(
                 decoration: studioShadowed(
                   color: layered.fill ?? c.readout,
                   radii: outer,
                   own: BorderRadius.circular(theme.radiusSmall),
-                  shadows: [
-                    BoxShadow(
-                      color: c.shadow.withValues(alpha: 0.3),
-                      blurRadius: 8,
-                      offset: const Offset(0, 3),
-                    ),
-                  ],
+                  side: layered.side,
+                  shadows:
+                      layered.shadows ??
+                      [
+                        BoxShadow(
+                          color: c.shadow.withValues(alpha: 0.3),
+                          blurRadius: 8,
+                          offset: const Offset(0, 3),
+                        ),
+                      ],
                 ),
                 child: Padding(
                   padding:
@@ -293,7 +301,7 @@ class StudioTooltip extends StatelessWidget {
                   child: IconTheme.merge(
                     data: IconThemeData(
                       color: layered.foreground ?? c.onReadout,
-                      size: StudioIconSizes.small,
+                      size: layered.iconSize ?? StudioIconSizes.small,
                     ),
                     child: StudioWords(
                       content ?? Text(message),
@@ -333,7 +341,8 @@ class StudioTooltip extends StatelessWidget {
 /// Built on ui_core's RawSideSheetRoute.
 ///
 /// [style] reads only `fill`, `foreground`, `iconColor`, `edge`, `side`,
-/// `shape`, `corners`, `padding`, `textStyle`, `depth` and `shadows`.
+/// `shape`, `borderRadius`, `corners`, `padding`, `textStyle`, `depth` and
+/// `shadows`.
 ///
 /// ```dart
 /// showStudioSideSheet<void>(context: context, title: 'Filters', builder: (context) => filters)

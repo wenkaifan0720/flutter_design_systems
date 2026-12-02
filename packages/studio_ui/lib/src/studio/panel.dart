@@ -36,7 +36,7 @@ class StudioPanel extends StatelessWidget {
   /// Its style, over [StudioComponentThemes.panel].
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `depth` and `shadows`.
+  /// `borderRadius`, `corners`, `padding`, `textStyle`, `depth` and `shadows`.
   final StudioStyle? style;
 
   @override
@@ -61,7 +61,9 @@ class StudioPanel extends StatelessWidget {
                       const EdgeInsets.all(StudioSpacing.regular))
                   .add(EdgeInsets.symmetric(horizontal: cheekWidth)),
         child: DefaultTextStyle.merge(
-          style: TextStyle(color: layered.foreground ?? theme.colors.legend),
+          style: layered.text(
+            TextStyle(color: layered.foreground ?? theme.colors.legend),
+          ),
           child: child,
         ),
       ),
@@ -203,7 +205,8 @@ class StudioDisplay extends StatelessWidget {
   /// Its style, over [StudioComponentThemes.display].
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `corners`, `padding`, `alignment`, `depth`, `shadows`, `motion` and
+  /// `borderRadius`, `corners`, `padding`, `alignment`, `textStyle`,
+  /// `mouseCursor`, `depth`, `shadows`, `motion`, `backgroundBuilder` and
   /// `foregroundBuilder`.
   final StudioStyle? style;
 
@@ -246,7 +249,7 @@ class StudioDisplay extends StatelessWidget {
             layered.padding(Directionality.of(context)) ??
             const EdgeInsets.all(StudioSpacing.regular),
         child: DefaultTextStyle.merge(
-          style: TextStyle(color: face.foreground),
+          style: layered.text(TextStyle(color: face.foreground)),
           child: child,
         ),
       );

@@ -63,15 +63,17 @@ RawBand studioBandOf(double own) {
 /// corner is [radius], start and end as it reads in [direction], or null
 /// when it gives none and the part keeps its own.
 ///
-/// A `shape` wins, its radii as given (a bevel's or a corner border's too, cut in the theme's corner style); else
-/// `corners` name a step per corner, drawn in [theme]'s scale.
+/// A `shape` wins, its radii as given (a bevel's or a corner border's too, cut in the theme's corner style); else a
+/// `borderRadius`, as given; else `corners` name a step per corner, drawn in [theme]'s scale.
 BorderRadiusDirectional? studioOuterCorners(
   StudioThemeData theme,
   RawStyleOf frame,
   double radius,
   TextDirection direction,
 ) {
-  final radii = _anyRadii(frame.shape);
+  final radii =
+      _anyRadii(frame.shape) ??
+      (frame.shape == null ? frame.borderRadius : null);
   if (radii != null) return _directional(radii, direction);
   final corners = frame.corners;
   if (corners == null) return null;
@@ -164,13 +166,20 @@ RRect studioCornerRect(
 }
 
 /// A part's shadow (and [color]) under its corners: [own], or [radii] when
-/// an app gave the part its own.
+/// an app gave the part its own; with a [side], that line round them too.
 Decoration studioShadowed({
   required BorderRadiusGeometry? radii,
   required BorderRadiusGeometry own,
   Color? color,
   required List<BoxShadow> shadows,
-}) => radii == null
+  BorderSide? side,
+}) => side != null
+    ? ShapeDecoration(
+        color: color,
+        shape: RoundedRectangleBorder(borderRadius: radii ?? own, side: side),
+        shadows: shadows,
+      )
+    : radii == null
     ? BoxDecoration(color: color, borderRadius: own, boxShadow: shadows)
     : ShapeDecoration(
         color: color,

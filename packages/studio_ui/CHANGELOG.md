@@ -1,3 +1,33 @@
+## 2.1.0
+
+- **2.1: every style slot, and presets with range.** Additive: untouched, every part draws exactly as in 2.0 (the
+  published goldens move by nothing).
+- **Every part reads every slot that applies.** Each part draws the `StudioStyle` slots it has a place for, from its
+  `style:`, then its slot on the theme, then the look's own: fixed, least and most size, shape, radius and corners,
+  side, depth and shadows, padding, text style, icon size, cursor and the tap target. A checkbox's, a radio's, a
+  switch's, a knob's, a lamp's, a meter's, a chip's, a rating's and a fader's body take a fixed size; fields, list
+  tiles, tabs, menu bars and tables their least and most sizes; dialogs, sheets, toasts, popovers and tooltips their
+  widths. A slot that can't apply to a part is named in its `style` doc ("`x` doesn't apply: ..."), and each doc
+  still ends with what it reads.
+- **Inner lines follow the outline.** A style's shape or radius on a switch, a fader or a range fader draws its slot
+  in that outline; the window, the cap and the lit run inside stay concentric with it.
+- **The tap target is a floor.** `tapTargetSize` raises a part's reach and never takes it under 40: a 20-point
+  checkbox keeps a 40 target. (2.0 let a square key's reach shrink to its face.)
+- **States keep their signal under a plain side.** A plain `side` gives a rim its width and shape in every state; a
+  checkbox, field, input group, select or date field in error keeps its danger rim on it. A colour the style gives
+  the error state itself is drawn.
+- **A dark rubber pad keeps an even face.** A rubber pad's crown catches the light as far as its face is light: the
+  graphite main key by day (and any dark pad) no longer carries a white sheen across its upper half, only its crisp
+  top edge. Light pads draw as before. (In 2.0.0 too, with `key: StudioKeyForm.rubberPad`.)
+- **For parts of your own.** `StudioStyleFace` gains `rimLight`, `frameOn`, `reliefOn`, `heightOf` and `within`,
+  the reads Studio's parts use; `studioShadowed` takes a `side`; `studioTapFloor` and `studioCornerRadii` are new.
+- **Presets with range.** The example's presets differ in size as well as hardware: 20-point choice keys, small knobs
+  and a slim switch on the Broadcast desk and the Field recorder; 28-point keys, 56-point knobs and a 60 x 32 switch
+  on the Valve amp; 30-point keys and a 64 x 34 switch on the Lab bench; big 52-high rubber pads and small knurled
+  knobs on the Synth; a big 68-point volume knob, 56 x 22 toggles and 18-point keys on the Hi-fi.
+- **Make it yours** in the README shows sizes and shapes set for the whole app on the theme and for one part by its
+  `style:`.
+
 ## 2.0.0
 
 Studio goes to 2.0: what makes the look an app's own. From 2.0.0 a change that breaks an app comes only in a major

@@ -412,9 +412,9 @@ class StudioMenuList<T> extends StatefulWidget {
   /// Its style, over [StudioComponentThemes.menuRow].
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `shadows`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`,
+  /// `shadows`, `backgroundBuilder` and `foregroundBuilder`.
   final StudioStyle? style;
 
   /// The rows.
@@ -727,9 +727,9 @@ class StudioMenuRow extends StatelessWidget {
   /// Its style, over [StudioComponentThemes.menuRow].
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `shadows`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
+  /// `shadows`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
   final StudioStyle? style;
 
   /// Its words.
@@ -784,13 +784,15 @@ class StudioMenuRow extends StatelessWidget {
         : isDestructiveAction
         ? c.dangerLegend
         : Color.lerp(c.onDisplay, c.litLegend, cue)!;
-    final slot = StudioFace(
-      fill: Color.lerp(c.displayLow, c.shadow, 0.06)!,
-      fillLow: Color.lerp(c.display, c.shadow, 0.03)!,
-      depth: StudioDepth.sunk,
-      radius: theme.radiusBank - StudioMetrics.recessInset,
-      foreground: words,
-      presence: pressed && !disabled ? 1 : 0,
+    final slot = RawStyleOf([style, theme.components.menuRow], states).reliefOn(
+      StudioFace(
+        fill: Color.lerp(c.displayLow, c.shadow, 0.06)!,
+        fillLow: Color.lerp(c.display, c.shadow, 0.03)!,
+        depth: StudioDepth.sunk,
+        radius: theme.radiusBank - StudioMetrics.recessInset,
+        foreground: words,
+        presence: pressed && !disabled ? 1 : 0,
+      ),
     );
     return SizedBox(
       height: height ?? theme.controlHeight,

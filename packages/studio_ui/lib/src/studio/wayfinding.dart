@@ -55,8 +55,10 @@ class StudioBreadcrumb extends StatelessWidget {
 
   /// Its style, over [StudioComponentThemes.breadcrumb].
   ///
-  /// Reads only `foreground`, `alignment`, `textStyle`, `mouseCursor`,
-  /// `motion`, `backgroundBuilder` and `foregroundBuilder`.
+  /// Reads only `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`,
+  /// `depth`, `shadows`, `tapTargetSize`, `motion`, `backgroundBuilder` and
+  /// `foregroundBuilder`.
   final StudioStyle? style;
 
   @override
@@ -75,7 +77,12 @@ class StudioBreadcrumb extends StatelessWidget {
               ExcludeSemantics(
                 child: StudioGlyph(
                   RawGlyph.chevronEnd,
-                  size: StudioIconSizes.small,
+                  size:
+                      RawStyleOf([
+                        style,
+                        theme.components.breadcrumb,
+                      ], const {}).iconSize ??
+                      StudioIconSizes.small,
                   color: c.legendMuted,
                 ),
               ),
@@ -84,9 +91,14 @@ class StudioBreadcrumb extends StatelessWidget {
                 // The page you are on.
                 selected: i == crumbs.length - 1,
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: StudioSpacing.hair,
-                  ),
+                  padding:
+                      RawStyleOf(
+                        [style, theme.components.breadcrumb],
+                        const {WidgetState.selected},
+                      ).padding(Directionality.of(context)) ??
+                      const EdgeInsets.symmetric(
+                        horizontal: StudioSpacing.hair,
+                      ),
                   child: StudioWords(
                     crumb.label,
                     style:
@@ -114,20 +126,29 @@ class StudioBreadcrumb extends StatelessWidget {
                     theme.components.breadcrumb,
                   ], states);
                   return RawTapTargetPadding(
+                    minSize: studioTapFloor(context, layered.tapTargetSize),
                     child: AnimatedStudioSurface(
                       style: layered,
                       states: states,
-                      face: c.recessFace.copyWith(
-                        radius: theme.radiusSmall,
-                        presence: states.contains(WidgetState.pressed) ? 1 : 0,
-                        focus: states.contains(WidgetState.focused)
-                            ? c.focusRing
-                            : c.focusRing.withValues(alpha: 0),
+                      // An app's outline, line, relief and shadows on the
+                      // recess a press shows.
+                      face: layered.frameOn(
+                        c.recessFace.copyWith(
+                          radius: theme.radiusSmall,
+                          presence: states.contains(WidgetState.pressed)
+                              ? 1
+                              : 0,
+                          focus: states.contains(WidgetState.focused)
+                              ? c.focusRing
+                              : c.focusRing.withValues(alpha: 0),
+                        ),
                       ),
                       child: Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: StudioSpacing.hair,
-                        ),
+                        padding:
+                            layered.padding(Directionality.of(context)) ??
+                            const EdgeInsets.symmetric(
+                              horizontal: StudioSpacing.hair,
+                            ),
                         child: StudioWords(
                           crumb.label,
                           style: layered.text(
@@ -177,9 +198,9 @@ class StudioPagination extends StatelessWidget {
   /// Its style, over [StudioComponentThemes.pagination].
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `shadows`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`,
+  /// `shadows`, `backgroundBuilder` and `foregroundBuilder`.
   final StudioStyle? style;
 
   /// The page shown, from 1.
@@ -284,10 +305,12 @@ class StudioStepProgress extends StatelessWidget {
 
   /// Its style, over [StudioComponentThemes.stepProgress].
   ///
+  /// `depth` doesn't apply: the steps stand on no face of their own, and the lit run between them glows rather than stands.
+  ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `shadows`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`,
+  /// `shadows`, `backgroundBuilder` and `foregroundBuilder`.
   final StudioStyle? style;
 
   /// The steps' names, in order: each a [Text] or any widget.
@@ -443,9 +466,9 @@ class StudioPageDots extends StatelessWidget {
   /// Its style, over [StudioComponentThemes.pageDots].
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `shadows`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`,
+  /// `shadows`, `tapTargetSize`, `backgroundBuilder` and `foregroundBuilder`.
   final StudioStyle? style;
 
   /// How many pages.
@@ -487,8 +510,16 @@ class StudioPageDots extends StatelessWidget {
                     selected: i == index,
                     semanticSelected: i == index,
                     builder: (context, states, _) {
-                      final c = StudioTheme.of(context).colors;
+                      final theme = StudioTheme.of(context);
+                      final c = theme.colors;
                       return RawTapTargetPadding(
+                        minSize: studioTapFloor(
+                          context,
+                          RawStyleOf([
+                            style,
+                            theme.components.pageDots,
+                          ], states).tapTargetSize,
+                        ),
                         child: Container(
                           padding: const EdgeInsets.all(StudioSpacing.tight),
                           decoration: BoxDecoration(

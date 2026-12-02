@@ -95,6 +95,169 @@ class _ConsoleStrip extends StatelessWidget {
   );
 }
 
+/// A preset's parts side by side: checkboxes, radios and switches on and off, two knobs; a field with its label and
+/// its error, a key, a lit key and a chip; a fader, a meter and a rating. The presets sheet sets one under each preset,
+/// so the range between them shows at a glance.
+class _PartsStrip extends StatelessWidget {
+  const _PartsStrip();
+
+  static const _gap = SizedBox(width: 14);
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.all(16),
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            StudioCheckbox(value: true, onChanged: (_) {}, semanticLabel: 'On'),
+            _gap,
+            StudioCheckbox(
+              value: false,
+              onChanged: (_) {},
+              semanticLabel: 'Off',
+            ),
+            _gap,
+            StudioRadio<int>(
+              value: 1,
+              groupValue: 1,
+              onChanged: (_) {},
+              semanticLabel: 'One',
+            ),
+            _gap,
+            StudioRadio<int>(
+              value: 2,
+              groupValue: 1,
+              onChanged: (_) {},
+              semanticLabel: 'Two',
+            ),
+            _gap,
+            StudioSwitch(value: true, onChanged: (_) {}, semanticLabel: 'Sync'),
+            _gap,
+            StudioSwitch(
+              value: false,
+              onChanged: (_) {},
+              semanticLabel: 'Loop',
+            ),
+            _gap,
+            StudioKnob(value: .35, onChanged: (_) {}, semanticLabel: 'Gain'),
+            _gap,
+            StudioKnob(value: .7, onChanged: (_) {}, semanticLabel: 'Tone'),
+          ],
+        ),
+        const SizedBox(height: 16),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const SizedBox(
+              width: 300,
+              child: StudioTextField(
+                labelText: 'Episode',
+                hintText: 'Title',
+                errorText: 'Give it a title',
+              ),
+            ),
+            _gap,
+            Padding(
+              padding: const EdgeInsets.only(top: 24),
+              child: Row(
+                children: [
+                  StudioButton(const Text('Save'), onPressed: () {}),
+                  _gap,
+                  StudioButton.lit(const Text('Record'), onPressed: () {}),
+                  _gap,
+                  StudioChip(
+                    label: const Text('Live'),
+                    selected: true,
+                    onSelected: (_) {},
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 16),
+        Row(
+          children: [
+            SizedBox(
+              width: 300,
+              child: StudioFader(
+                value: .6,
+                onChanged: (_) {},
+                semanticLabel: 'Level',
+              ),
+            ),
+            _gap,
+            const SizedBox(
+              width: 220,
+              child: StudioMeter(level: .7, semanticLabel: 'Input'),
+            ),
+            _gap,
+            StudioRating(value: 3, onChanged: (_) {}, semanticLabel: 'Rating'),
+          ],
+        ),
+      ],
+    ),
+  );
+}
+
+/// One app style through the theme on every part: choices 28 square, controls at least 40 high, corners of 12 and a
+/// 2-point side; Studio's hardware, colours and laws for the rest.
+StudioThemeData _appStyle(Brightness b) {
+  const box = StudioStyle(
+    fixedSize: WidgetStatePropertyAll(Size.square(28)),
+    side: WidgetStatePropertyAll(
+      BorderSide(color: Color(0xFF5B6B7F), width: 2),
+    ),
+  );
+  const control = StudioStyle(
+    minimumSize: WidgetStatePropertyAll(Size(0, 40)),
+    borderRadius: WidgetStatePropertyAll(BorderRadius.all(Radius.circular(12))),
+    side: WidgetStatePropertyAll(
+      BorderSide(color: Color(0xFF5B6B7F), width: 2),
+    ),
+  );
+  const outline = StudioStyle(
+    borderRadius: WidgetStatePropertyAll(BorderRadius.all(Radius.circular(12))),
+    side: WidgetStatePropertyAll(
+      BorderSide(color: Color(0xFF5B6B7F), width: 2),
+    ),
+  );
+  return StudioThemeData.anodised(b).copyWith(
+    checkboxStyle: box,
+    radioStyle: box,
+    switchStyle: outline,
+    buttonStyle: control,
+    litButtonStyle: control,
+    textFieldStyle: control,
+    chipStyle: control,
+    faderStyle: outline,
+    meterStyle: outline,
+    ratingStyle: outline,
+  );
+}
+
+Widget _partsApp(StudioThemeData Function(Brightness) build, Brightness b) =>
+    StudioApp(
+      debugShowCheckedModeBanner: false,
+      theme: build(Brightness.light),
+      darkTheme: build(Brightness.dark),
+      brightness: b,
+      home: const StudioScreen(
+        body: Align(alignment: Alignment.topLeft, child: _PartsStrip()),
+      ),
+    );
+
+Future<void> _openParts(WidgetTester tester, Widget app) async {
+  tester.view.physicalSize = const Size(1040, 300) * 2;
+  tester.view.devicePixelRatio = 2;
+  addTearDown(tester.view.reset);
+  await tester.pumpWidget(app);
+  await tester.pump(const Duration(milliseconds: 600));
+}
+
 String _slug(String name) =>
     name.toLowerCase().replaceAll(RegExp('[^a-z0-9]+'), '_');
 
@@ -212,6 +375,34 @@ void main() {
     }
   }
 
+  for (final (name, build) in _shown) {
+    for (final b in Brightness.values) {
+      final mode = b == Brightness.light ? 'day' : 'night';
+      testWidgets('$name by $mode: its parts', (tester) async {
+        await _openParts(tester, _partsApp(build, b));
+        expect(tester.takeException(), isNull);
+        if (!_recorded) return;
+        await expectLater(
+          find.byType(StudioApp),
+          matchesGoldenFile('goldens/presets/parts_${_slug(name)}_$mode.png'),
+        );
+      }, tags: const ['goldens']);
+    }
+  }
+
+  for (final b in Brightness.values) {
+    final mode = b == Brightness.light ? 'day' : 'night';
+    testWidgets('an app style on every part, by $mode', (tester) async {
+      await _openParts(tester, _partsApp(_appStyle, b));
+      expect(tester.takeException(), isNull);
+      if (!_recorded) return;
+      await expectLater(
+        find.byType(StudioApp),
+        matchesGoldenFile('goldens/presets/app_style_$mode.png'),
+      );
+    }, tags: const ['goldens']);
+  }
+
   test("a preset's style keeps the colours it is given", () {
     for (final p in studioPresets) {
       for (final b in Brightness.values) {
@@ -254,6 +445,43 @@ void main() {
 
       expect(presetTheme(fieldRecorder, b).display, StudioDisplayTech.oled);
       expect(presetTheme(fieldRecorder, b).knob, StudioKnobForm.smooth);
+
+      // Each preset's hardware in its own sizes, from small keys to large.
+      Size? box(StudioThemeData t) =>
+          t.components.checkbox?.fixedSize?.resolve(const {});
+      Size? toggle(StudioThemeData t) =>
+          t.components.switchTheme?.fixedSize?.resolve(const {});
+      Size? dial(StudioThemeData t) =>
+          t.components.knob?.fixedSize?.resolve(const {});
+      expect(box(desk), const Size.square(20));
+      expect(toggle(desk), const Size(44, 24));
+      expect(dial(desk), const Size.square(36));
+      expect(box(amp), const Size.square(28));
+      expect(toggle(amp), const Size(60, 32));
+      expect(dial(amp), const Size.square(56));
+      expect(box(bench), const Size.square(30));
+      expect(dial(bench), const Size.square(52));
+      final recorder = presetTheme(fieldRecorder, b);
+      expect(box(recorder), const Size.square(20));
+      expect(dial(recorder), const Size.square(34));
+      for (final p in studioPresets) {
+        final t = presetTheme(p, b);
+        expect(
+          t.components.radio?.fixedSize?.resolve(const {}),
+          box(t),
+          reason: p.name,
+        );
+      }
+      expect(box(keys), const Size.square(26));
+      expect(dial(keys), const Size.square(40));
+      expect(
+        keys.components.button?.minimumSize?.resolve(const {})?.height,
+        52,
+      );
+      final hifi = presetTheme(hiFi, b);
+      expect(box(hifi), const Size.square(18));
+      expect(toggle(hifi), const Size(56, 22));
+      expect(dial(hifi), const Size.square(68));
     }
   });
 

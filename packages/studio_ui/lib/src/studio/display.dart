@@ -14,7 +14,6 @@ import 'package:ui_core/ui_core.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'component_themes.dart';
-import 'parts/corners.dart';
 import 'surface.dart';
 import 'theme.dart';
 import 'lettering.dart';
@@ -44,9 +43,9 @@ class StudioDisclosure extends StatefulWidget {
   /// Its style, over [StudioComponentThemes.disclosure].
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `shadows`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
+  /// `shadows`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
   final StudioStyle? style;
 
   /// What it is about.
@@ -106,13 +105,19 @@ class _StudioDisclosureState extends State<StudioDisclosure> {
           excludeSemantics: true,
           builder: (context, states, _) => AnimatedStudioSurface(
             motion: StudioTheme.of(context).motion.lamp,
-            face: c.recessFace.copyWith(
-              radius: theme.radiusSmall,
-              presence: states.contains(WidgetState.pressed) ? 1 : 0,
-              focus: states.contains(WidgetState.focused)
-                  ? c.focusRing
-                  : c.focusRing.withValues(alpha: 0),
-            ),
+            face:
+                RawStyleOf([
+                  widget.style,
+                  theme.components.disclosure,
+                ], states).reliefOn(
+                  c.recessFace.copyWith(
+                    radius: theme.radiusSmall,
+                    presence: states.contains(WidgetState.pressed) ? 1 : 0,
+                    focus: states.contains(WidgetState.focused)
+                        ? c.focusRing
+                        : c.focusRing.withValues(alpha: 0),
+                  ),
+                ),
             child: ConstrainedBox(
               constraints: BoxConstraints(minHeight: theme.controlHeight),
               child: Padding(
@@ -211,9 +216,9 @@ class StudioTable extends StatelessWidget {
   /// Its style, over [StudioComponentThemes.table].
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `shadows`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
+  /// `shadows`, `backgroundBuilder` and `foregroundBuilder`.
   final StudioStyle? style;
 
   /// The columns.
@@ -245,7 +250,10 @@ class StudioTable extends StatelessWidget {
       ],
     );
     return StudioSurface(
-      face: c.displayFace.copyWith(radius: theme.radiusDisplay),
+      face: RawStyleOf(
+        [style, theme.components.table],
+        const {},
+      ).reliefOn(c.displayFace.copyWith(radius: theme.radiusDisplay)),
       child: Padding(
         padding: const EdgeInsets.all(StudioMetrics.recessInset),
         child: Column(
@@ -336,9 +344,9 @@ class StudioDescriptionList extends StatelessWidget {
   /// Its style, over [StudioComponentThemes.descriptionList].
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `shadows`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`,
+  /// `shadows`, `backgroundBuilder` and `foregroundBuilder`.
   final StudioStyle? style;
 
   /// The pairs, in order.
@@ -452,10 +460,12 @@ class StudioTimeline extends StatelessWidget {
 
   /// Its style, over [StudioComponentThemes.timeline].
   ///
+  /// `depth` doesn't apply: a timeline stands on no face of its own, and its lit line glows rather than stands.
+  ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `shadows`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`,
+  /// `shadows`, `backgroundBuilder` and `foregroundBuilder`.
   final StudioStyle? style;
 
   /// The events, first to last.
@@ -612,9 +622,9 @@ class StudioAvatar extends StatelessWidget {
   /// Its style, over [StudioComponentThemes.avatar].
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `shadows`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
+  /// `shadows`, `backgroundBuilder` and `foregroundBuilder`.
   final StudioStyle? style;
 
   /// Their name: the initials, and what a screen reader says.
@@ -662,7 +672,10 @@ class StudioAvatar extends StatelessWidget {
       child: SizedBox.square(
         dimension: size,
         child: StudioSurface(
-          face: c.keyFace.copyWith(radius: size / 2),
+          face: RawStyleOf([
+            style,
+            theme.components.avatar,
+          ], const {}).reliefOn(c.keyFace.copyWith(radius: size / 2)),
           child: Padding(
             padding: EdgeInsets.all(
               size < StudioMetrics.smallAvatar
@@ -717,9 +730,9 @@ class StudioAvatarGroup extends StatelessWidget {
   /// Its style, over [StudioComponentThemes.avatar].
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `shadows`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
+  /// `shadows`, `backgroundBuilder` and `foregroundBuilder`.
   final StudioStyle? style;
 
   /// The people.
@@ -760,7 +773,10 @@ class StudioAvatarGroup extends StatelessWidget {
                 child: SizedBox.square(
                   dimension: size,
                   child: StudioSurface(
-                    face: c.keyFace.copyWith(radius: size / 2),
+                    face: RawStyleOf([
+                      style,
+                      theme.components.avatar,
+                    ], const {}).reliefOn(c.keyFace.copyWith(radius: size / 2)),
                     child: Padding(
                       padding: const EdgeInsets.all(StudioMetrics.lip),
                       child: ClipOval(
@@ -821,9 +837,9 @@ class StudioBadge extends StatelessWidget {
   /// Its style, over [StudioComponentThemes.badge].
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `shadows`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`,
+  /// `shadows`, `backgroundBuilder` and `foregroundBuilder`.
   final StudioStyle? style;
 
   /// What it is on.
@@ -960,7 +976,9 @@ class StudioTag extends StatelessWidget {
 
   /// Its style, over [StudioComponentThemes.tag].
   ///
-  /// Reads only `fill`, `foreground`, `shape`, `corners` and `textStyle`.
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `depth` and `shadows`.
   final StudioStyle? style;
 
   @override
@@ -984,18 +1002,17 @@ class StudioTag extends StatelessWidget {
                 : Color.lerp(c.danger, const Color(0xFFFFFFFF), 0.35)!,
         };
     final glass = tone == StudioTagTone.plain ? c.displayFace : c.readoutFace;
-    return StudioSurface(
-      face: glass.copyWith(
-        radius: theme.radiusCap + 1,
-        fill: layered.fill,
-        corners: layered.corners,
-        borderRadius: studioRadiiOf(layered.shape, theme.radiusCap + 1),
-      ),
+    final face = layered.on(glass.copyWith(radius: theme.radiusCap + 1));
+    final tag = StudioSurface(
+      // A fill of the app's falls to the glass's own foot, as in 2.0.
+      face: layered.fill == null ? face : face.copyWith(fillLow: glass.fillLow),
       child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: StudioSpacing.small,
-          vertical: 3,
-        ),
+        padding:
+            layered.padding(Directionality.of(context)) ??
+            const EdgeInsets.symmetric(
+              horizontal: StudioSpacing.small,
+              vertical: 3,
+            ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -1024,6 +1041,7 @@ class StudioTag extends StatelessWidget {
         ),
       ),
     );
+    return ConstrainedBox(constraints: layered.box(Size.zero), child: tag);
   }
 
   @override
@@ -1056,9 +1074,9 @@ class StudioMedia extends StatelessWidget {
   /// Its style, over [StudioComponentThemes.media].
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `shadows`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
+  /// `shadows`, `backgroundBuilder` and `foregroundBuilder`.
   final StudioStyle? style;
 
   /// The picture; null shows the stand-in.
@@ -1098,9 +1116,15 @@ class StudioMedia extends StatelessWidget {
       child: AspectRatio(
         aspectRatio: aspectRatio,
         child: StudioSurface(
-          face: c.recessFace.copyWith(
-            radius: StudioTheme.of(context).radiusDisplay,
-          ),
+          face:
+              RawStyleOf([
+                style,
+                StudioTheme.of(context).components.media,
+              ], const {}).reliefOn(
+                c.recessFace.copyWith(
+                  radius: StudioTheme.of(context).radiusDisplay,
+                ),
+              ),
           child: Padding(
             padding: const EdgeInsets.all(inset - 1),
             child: ClipRRect(

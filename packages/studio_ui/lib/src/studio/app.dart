@@ -605,9 +605,9 @@ class StudioScreen extends StatelessWidget {
   /// Its style, over [StudioComponentThemes.screen].
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `shadows`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
+  /// `shadows`, `backgroundBuilder` and `foregroundBuilder`.
   final StudioStyle? style;
 
   /// The page's content.
@@ -701,13 +701,19 @@ class StudioScreen extends StatelessWidget {
           // footer buttons.
           RawToasterKeepClear(
             child: StudioSurface(
-              face: StudioFace(
-                fill: c.bar,
-                fillLow: c.barLow,
-                depth: StudioDepth.level,
-                radius: 0,
-                brushed: !sheet,
-              ),
+              face:
+                  RawStyleOf([
+                    style,
+                    StudioTheme.of(context).components.screen,
+                  ], const {}).reliefOn(
+                    StudioFace(
+                      fill: c.bar,
+                      fillLow: c.barLow,
+                      depth: StudioDepth.level,
+                      radius: 0,
+                      brushed: !sheet,
+                    ),
+                  ),
               child: Padding(
                 padding: EdgeInsets.fromLTRB(
                   margin,
@@ -923,9 +929,9 @@ class StudioAppShell extends StatelessWidget {
   /// Its style, over [StudioComponentThemes.screen].
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `shadows`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`,
+  /// `shadows`, `backgroundBuilder` and `foregroundBuilder`.
   final StudioStyle? style;
 
   /// A shell whose places each keep a navigator of their own, starting on
@@ -1215,9 +1221,9 @@ class StudioLoadingState extends StatelessWidget {
   /// Its style, over [StudioComponentThemes.loadingState].
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `shadows`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`,
+  /// `shadows`, `backgroundBuilder` and `foregroundBuilder`.
   final StudioStyle? style;
 
   /// The word under the lamps, which a screen reader says too; null takes the
@@ -1295,9 +1301,9 @@ class StudioErrorState extends StatelessWidget {
   /// Its style, over [StudioComponentThemes.errorState].
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `shadows`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`,
+  /// `shadows`, `backgroundBuilder` and `foregroundBuilder`.
   final StudioStyle? style;
 
   /// What happened, in a few words.

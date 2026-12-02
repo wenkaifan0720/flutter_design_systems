@@ -146,14 +146,15 @@ class StudioAppBar extends StatelessWidget {
   /// Its style, over [StudioComponentThemes.appBar].
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `minimumSize`, `depth` and `shadows`.
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
   final StudioStyle? style;
 
   @override
   Widget build(BuildContext context) {
     final theme = StudioTheme.of(context);
     final layered = RawStyleOf([style, theme.components.appBar], const {});
-    final height = layered.minimumSize?.height ?? _barHeight(theme);
+    final height = layered.heightOf(_barHeight(theme));
     final margin = StudioSpacing.pageMargin(MediaQuery.sizeOf(context).width);
     final lead =
         leading ?? (automaticallyImplyLeading ? autoLeading(context) : null);
@@ -168,44 +169,51 @@ class StudioAppBar extends StatelessWidget {
             SizedBox(
               height: height,
               child: Padding(
-                padding: EdgeInsets.symmetric(horizontal: margin),
+                padding:
+                    layered.padding(Directionality.of(context)) ??
+                    EdgeInsets.symmetric(horizontal: margin),
                 // On a page's measure: the title over the body's start, the
                 // actions over its end.
                 child: StudioPageMeasure.hold(
                   context,
-                  Row(
-                    children: [
-                      if (lead != null) ...[
-                        lead,
-                        const SizedBox(width: StudioSpacing.medium),
-                      ],
-                      Expanded(
-                        child: title == null
-                            ? const SizedBox.shrink()
-                            : Semantics(
-                                header: true,
-                                child: RawCapCenter(
-                                  capHeightFactor: theme.capHeightFactor,
-                                  child: StudioWords(
-                                    title!,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: theme.textTheme.title.copyWith(
-                                      fontSize: 18,
-                                      height: 24 / 18,
-                                      color:
-                                          layered.foreground ??
-                                          theme.colors.legend,
+                  IconTheme.merge(
+                    data: IconThemeData(size: layered.iconSize),
+                    child: Row(
+                      children: [
+                        if (lead != null) ...[
+                          lead,
+                          const SizedBox(width: StudioSpacing.medium),
+                        ],
+                        Expanded(
+                          child: title == null
+                              ? const SizedBox.shrink()
+                              : Semantics(
+                                  header: true,
+                                  child: RawCapCenter(
+                                    capHeightFactor: theme.capHeightFactor,
+                                    child: StudioWords(
+                                      title!,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: layered.text(
+                                        theme.textTheme.title.copyWith(
+                                          fontSize: 18,
+                                          height: 24 / 18,
+                                          color:
+                                              layered.foreground ??
+                                              theme.colors.legend,
+                                        ),
+                                      ),
                                     ),
                                   ),
                                 ),
-                              ),
-                      ),
-                      for (final (i, a) in actions.indexed) ...[
-                        if (i > 0) const SizedBox(width: StudioSpacing.small),
-                        a,
+                        ),
+                        for (final (i, a) in actions.indexed) ...[
+                          if (i > 0) const SizedBox(width: StudioSpacing.small),
+                          a,
+                        ],
                       ],
-                    ],
+                    ),
                   ),
                 ),
               ),
@@ -328,15 +336,15 @@ class _BankFace extends StatelessWidget {
           Center(
             child: Padding(
               // Room between the legend and the key's walls.
-              padding: const EdgeInsets.symmetric(
-                horizontal: StudioSpacing.small,
-              ),
+              padding:
+                  layered.padding(Directionality.of(context)) ??
+                  const EdgeInsets.symmetric(horizontal: StudioSpacing.small),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   IconTheme.merge(
                     data: IconThemeData(
-                      size: StudioIconSizes.regular,
+                      size: layered.iconSize ?? StudioIconSizes.regular,
                       color: ink,
                     ),
                     child: selected
@@ -357,13 +365,15 @@ class _BankFace extends StatelessWidget {
                         destination.label,
                         maxLines: 1,
                         textAlign: TextAlign.center,
-                        style: theme.textTheme.caption.copyWith(
-                          fontSize: 12,
-                          height: 16 / 12,
-                          color: ink,
-                          fontWeight: selected
-                              ? FontWeight.w600
-                              : FontWeight.w500,
+                        style: layered.text(
+                          theme.textTheme.caption.copyWith(
+                            fontSize: 12,
+                            height: 16 / 12,
+                            color: ink,
+                            fontWeight: selected
+                                ? FontWeight.w600
+                                : FontWeight.w500,
+                          ),
                         ),
                       ),
                     ),
@@ -435,8 +445,9 @@ class StudioNavigationBar extends StatelessWidget {
   /// Its style, over [StudioComponentThemes.navigationBar].
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `minimumSize`, `alignment`, `mouseCursor`,
-  /// `depth`, `shadows`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
+  /// `shadows`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
   final StudioStyle? style;
 
   @override
@@ -446,7 +457,7 @@ class StudioNavigationBar extends StatelessWidget {
       style,
       theme.components.navigationBar,
     ], const {});
-    final key = layered.minimumSize?.height ?? _bankKeyHeight(context, theme);
+    final key = layered.heightOf(_bankKeyHeight(context, theme));
     const inset = StudioMetrics.recessInset;
     final places =
         _places ??
@@ -565,8 +576,9 @@ class StudioNavigationRail extends StatelessWidget {
   /// Its style, over [StudioComponentThemes.navigationRail].
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `minimumSize`, `alignment`, `mouseCursor`,
-  /// `depth`, `shadows`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
+  /// `shadows`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
   final StudioStyle? style;
 
   /// Its width.
@@ -579,7 +591,7 @@ class StudioNavigationRail extends StatelessWidget {
       style,
       theme.components.navigationRail,
     ], const {});
-    final key = layered.minimumSize?.height ?? 60.0;
+    final key = layered.heightOf(60.0);
     const inset = StudioMetrics.recessInset;
     final places =
         _places ??
@@ -709,8 +721,9 @@ class StudioSideNavigation extends StatelessWidget {
   /// Its style, over [StudioComponentThemes.sideNavigation].
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `minimumSize`, `alignment`, `mouseCursor`,
-  /// `depth`, `shadows`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
+  /// `shadows`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
   final StudioStyle? style;
 
   /// Its width.
@@ -724,7 +737,7 @@ class StudioSideNavigation extends StatelessWidget {
       style,
       theme.components.sideNavigation,
     ], const {});
-    final row = layered.minimumSize?.height ?? theme.controlHeight;
+    final row = layered.heightOf(theme.controlHeight);
     final places =
         _places ??
         [
@@ -914,11 +927,16 @@ class _SideFace extends StatelessWidget {
         states: states,
         face: face,
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: StudioSpacing.medium),
+          padding:
+              layered.padding(Directionality.of(context)) ??
+              const EdgeInsets.symmetric(horizontal: StudioSpacing.medium),
           child: Row(
             children: [
               IconTheme.merge(
-                data: IconThemeData(size: StudioIconSizes.regular, color: ink),
+                data: IconThemeData(
+                  size: layered.iconSize ?? StudioIconSizes.regular,
+                  color: ink,
+                ),
                 child: selected
                     ? destination.selectedIcon ?? destination.icon
                     : destination.icon,
@@ -931,9 +949,13 @@ class _SideFace extends StatelessWidget {
                     destination.label,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.label.copyWith(
-                      color: ink,
-                      fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
+                    style: layered.text(
+                      theme.textTheme.label.copyWith(
+                        color: ink,
+                        fontWeight: selected
+                            ? FontWeight.w600
+                            : FontWeight.w500,
+                      ),
                     ),
                   ),
                 ),
@@ -981,7 +1003,8 @@ class StudioTabBar extends StatefulWidget {
 
   /// Its style, over [StudioComponentThemes.tabBar].
   ///
-  /// Reads only `fill`, `foreground` and `minimumSize`.
+  /// Reads only `fill`, `foreground`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `iconSize` and `tapTargetSize`.
   final StudioStyle? style;
 
   @override
@@ -1060,7 +1083,7 @@ class _StudioTabBarState extends State<StudioTabBar>
       widget.style,
       theme.components.tabBar,
     ], const {});
-    final height = layered.minimumSize?.height ?? theme.controlHeight;
+    final height = layered.heightOf(theme.controlHeight);
     // The gap from a legend's words to its neighbour's is twice this.
     const half = StudioSpacing.regular;
     final bar = layered.fill ?? c.indicator;
@@ -1117,13 +1140,22 @@ class _StudioTabBarState extends State<StudioTabBar>
                       : layered.foreground ?? c.legendMuted;
                 }
                 return RawTapTargetPadding(
+                  minSize: studioTapFloor(
+                    context,
+                    RawStyleOf([
+                      widget.style,
+                      theme.components.tabBar,
+                    ], states).tapTargetSize,
+                  ),
                   child: SizedBox(
                     height: height,
                     child: Padding(
-                      padding: EdgeInsetsDirectional.only(
-                        start: i == 0 ? 0 : half,
-                        end: half,
-                      ),
+                      padding:
+                          layered.padding(Directionality.of(context)) ??
+                          EdgeInsetsDirectional.only(
+                            start: i == 0 ? 0 : half,
+                            end: half,
+                          ),
                       child: Center(
                         widthFactor: 1,
                         child: CustomPaint(
@@ -1148,17 +1180,21 @@ class _StudioTabBarState extends State<StudioTabBar>
                               return IconTheme.merge(
                                 data: IconThemeData(
                                   color: color,
-                                  size: StudioIconSizes.small,
+                                  size:
+                                      layered.iconSize ?? StudioIconSizes.small,
                                 ),
                                 child: StudioWords(
                                   widget.tabs[i],
                                   maxLines: 1,
-                                  style: theme.textTheme.label.copyWith(
-                                    color: color,
-                                    // One weight chosen or not: choosing never
-                                    // moves the legends beside it.
-                                    fontWeight: FontWeight.w600,
-                                  ),
+                                  style: layered
+                                      .text(
+                                        theme.textTheme.label.copyWith(
+                                          // One weight chosen or not: choosing
+                                          // never moves the legends beside it.
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                      )
+                                      .copyWith(color: color),
                                 ),
                               );
                             },
@@ -1313,9 +1349,9 @@ class StudioScaffold extends StatelessWidget {
   /// Its style, over [StudioComponentThemes.screen].
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `shadows`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
+  /// `shadows`, `backgroundBuilder` and `foregroundBuilder`.
   final StudioStyle? style;
 
   /// A frame whose places each keep a navigator of their own, starting on
@@ -1395,14 +1431,20 @@ class StudioScaffold extends StatelessWidget {
         Expanded(
           child: RepaintBoundary(
             child: StudioSurface(
-              face: StudioFace(
-                fill: c.panel,
-                fillLow: c.panelLow,
-                depth: StudioDepth.level,
-                radius: 0,
-                brushed: true,
-                foreground: c.legend,
-              ),
+              face:
+                  RawStyleOf([
+                    style,
+                    StudioTheme.of(context).components.screen,
+                  ], const {}).reliefOn(
+                    StudioFace(
+                      fill: c.panel,
+                      fillLow: c.panelLow,
+                      depth: StudioDepth.level,
+                      radius: 0,
+                      brushed: true,
+                      foreground: c.legend,
+                    ),
+                  ),
               // The body a semantics container of its own: a navigator in it
               // (a desk's pages) puts a modal barrier over its routes, which
               // would otherwise hide the places beside it from a screen

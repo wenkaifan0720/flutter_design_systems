@@ -60,6 +60,7 @@ String _figure(RawWidgetsLocalizations words, double v) =>
 // A chart's frame: the scope window, and the legend under it.
 class _Scope extends StatelessWidget {
   const _Scope({
+    required this.layered,
     required this.semanticLabel,
     required this.readOut,
     required this.legend,
@@ -67,6 +68,8 @@ class _Scope extends StatelessWidget {
     required this.chart,
   });
 
+  // The chart's style, for its scope's relief and corners.
+  final RawStyleOf layered;
   final String semanticLabel;
   final String readOut;
   final List<(String, Color)> legend;
@@ -89,7 +92,9 @@ class _Scope extends StatelessWidget {
           SizedBox(
             height: height,
             child: StudioSurface(
-              face: c.readoutFace.copyWith(radius: theme.radiusDisplay),
+              face: layered.reliefOn(
+                c.readoutFace.copyWith(radius: theme.radiusDisplay),
+              ),
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(
                   StudioSpacing.small,
@@ -461,6 +466,7 @@ class _BarPainter extends _AxesPainter {
 // graticule, its legend, and its values read out to a screen reader.
 Widget _axesChart(
   BuildContext context, {
+  required RawStyleOf layered,
   required List<String> labels,
   required List<StudioSeries> series,
   required String semanticLabel,
@@ -487,6 +493,7 @@ Widget _axesChart(
   final scope = painter(c, text, Directionality.of(context));
   if (scope is _AxesPainter) scope.words = words;
   return _Scope(
+    layered: layered,
     semanticLabel: semanticLabel,
     readOut: readOut,
     height: height,
@@ -517,9 +524,9 @@ class StudioLineChart extends StatelessWidget {
   /// Its style, over [StudioComponentThemes.chart].
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `shadows`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
+  /// `shadows`, `backgroundBuilder` and `foregroundBuilder`.
   final StudioStyle? style;
 
   /// The steps' names, along the scope's foot.
@@ -544,6 +551,10 @@ class StudioLineChart extends StatelessWidget {
 
   Widget _build(BuildContext context) => _axesChart(
     context,
+    layered: RawStyleOf([
+      style,
+      StudioTheme.of(context).components.chart,
+    ], const {}),
     labels: labels,
     series: series,
     semanticLabel: semanticLabel,
@@ -587,9 +598,9 @@ class StudioAreaChart extends StatelessWidget {
   /// Its style, over [StudioComponentThemes.chart].
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `shadows`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
+  /// `shadows`, `backgroundBuilder` and `foregroundBuilder`.
   final StudioStyle? style;
 
   /// The steps' names, along the scope's foot.
@@ -614,6 +625,10 @@ class StudioAreaChart extends StatelessWidget {
 
   Widget _build(BuildContext context) => _axesChart(
     context,
+    layered: RawStyleOf([
+      style,
+      StudioTheme.of(context).components.chart,
+    ], const {}),
     labels: labels,
     series: series,
     semanticLabel: semanticLabel,
@@ -656,9 +671,9 @@ class StudioBarChart extends StatelessWidget {
   /// Its style, over [StudioComponentThemes.chart].
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `shadows`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
+  /// `shadows`, `backgroundBuilder` and `foregroundBuilder`.
   final StudioStyle? style;
 
   /// The steps' names, along the scope's foot.
@@ -683,6 +698,10 @@ class StudioBarChart extends StatelessWidget {
 
   Widget _build(BuildContext context) => _axesChart(
     context,
+    layered: RawStyleOf([
+      style,
+      StudioTheme.of(context).components.chart,
+    ], const {}),
     labels: labels,
     series: series,
     semanticLabel: semanticLabel,
@@ -741,9 +760,9 @@ class StudioPieChart extends StatelessWidget {
   /// Its style, over [StudioComponentThemes.chart].
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `shadows`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
+  /// `shadows`, `backgroundBuilder` and `foregroundBuilder`.
   final StudioStyle? style;
 
   /// The shares.
@@ -776,6 +795,7 @@ class StudioPieChart extends StatelessWidget {
         '${s.label} ${total == 0 ? 0 : (s.value / total * 100).round()}%',
     ].join(', ');
     return _Scope(
+      layered: RawStyleOf([style, theme.components.chart], const {}),
       semanticLabel: semanticLabel,
       readOut: readOut,
       height: size + StudioSpacing.medium * 2,
@@ -903,9 +923,9 @@ class StudioSparkline extends StatelessWidget {
   /// Its style, over [StudioComponentThemes.chart].
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `shadows`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`,
+  /// `shadows`, `backgroundBuilder` and `foregroundBuilder`.
   final StudioStyle? style;
 
   /// The values, in order.
