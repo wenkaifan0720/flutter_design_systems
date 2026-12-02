@@ -202,7 +202,13 @@ async function run(browser, edition, width) {
       const labels = [...document.querySelectorAll('flt-semantics')].map(e => e.getAttribute('aria-label') || '');
       return labels.length > 10 && !labels.some(l => /^Loading/.test(l));
     }, null, {timeout: 60000});
-    // A phone opens a record over the list once the list stands: hold out for a second of calm.
+    // The task list can settle before its editor opens. Every English edition
+    // exposes the editor's Title field once the requested record is present.
+    if (screen === 'detail') {
+      await page.getByRole('textbox', {name: 'Title', exact: true}).first()
+        .waitFor({state: 'attached', timeout: 15000});
+    }
+    // Wait for the route and any controls beneath it to finish moving.
     return settle(6);
   }
 

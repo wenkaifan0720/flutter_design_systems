@@ -1071,7 +1071,7 @@
     "theme": "LacquerThemeData",
     "sheetOnBar": true,
     "sheetNote": "Lacquer’s sheet stands on the scaffold’s bar of places on a phone; from 1024 px wide it opens as the dialog.",
-    "version": "2.0.1",
+    "version": "2.0.2",
     "styles": {
       "default": "Default",
       "salon": "Salon",
@@ -1922,7 +1922,7 @@
     "fontLoader": "termLoadFonts",
     "theme": "TermThemeData",
     "sheetOnBar": true,
-    "version": "2.0.0",
+    "version": "2.0.2",
     "styles": {
       "default": "Default",
       "soft_shell": "Soft shell",

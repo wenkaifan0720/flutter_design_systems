@@ -15,7 +15,7 @@ dependencies:
   material_ui: ^1.11.1
   cupertino_ui: ^1.1.7
   cupertino_icons: ^1.0.8
-  ui_core: 2.0.0
+  ui_core: 2.0.1
   web: ^1.1.0
   appliance_ui: 2.0.2
   brutal_ui: 2.1.2
@@ -27,7 +27,7 @@ dependencies:
   frosted_ui: 2.0.1
   gloss_ui: 2.0.0
   keycap_ui: 2.1.2
-  lacquer_ui: 2.0.1
+  lacquer_ui: 2.0.2
   ledger_ui: 2.0.0
   material_expressive_ui: 2.1.0
   minimal_ui: 2.0.0
@@ -35,7 +35,7 @@ dependencies:
   retro_desktop_ui: 2.1.0
   sketch_ui: 2.0.0
   studio_ui: 2.1.0
-  terminal_ui: 2.0.0
+  terminal_ui: 2.0.2
   stint_material:
     path: ../study/material_ui
   stint_cupertino:
