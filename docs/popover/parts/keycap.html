@@ -22,8 +22,7 @@
     </div>
     <div class="source" role="tabpanel" id="read-sharing-details-code" aria-labelledby="read-sharing-details-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;popover&#47;keycap&#47;read_sharing_details.dart</span><button type="button" class="copy">Copy code</button></div>
-      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:keycap_ui/keycap_ui.dart'</span>;
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:keycap_ui/keycap_ui.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">ReadSharingDetails</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatelessWidget</span> </span>{
   <span class="hljs-keyword">const</span> ReadSharingDetails({<span class="hljs-keyword">super</span>.key});
@@ -39,11 +38,16 @@
         <span class="hljs-keyword">const</span> Text(<span class="hljs-string">'Only invited people can read this file.'</span>),
   );
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> KeycapApp(
+    home: Center(child: ReadSharingDetails()),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;keycap_ui&#47;latest&#47;keycap_ui&#47;KeycapPopover-class.html">KeycapPopover API ↗</a></div>
-  <dl><div><dt><code>builder</code></dt><dd>Draws the key that opens it.</dd></div><div><dt><code>content</code></dt><dd>What it holds; `close` puts it away.</dd></div><div><dt><code>semanticLabel</code></dt><dd>Its name, for a screen reader.</dd></div><div><dt><code>width</code></dt><dd>Its width.</dd></div></dl>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;keycap_ui&#47;2.1.2&#47;keycap_ui&#47;KeycapPopover-class.html">KeycapPopover API ↗</a></div>
+  <dl><div><dt><code>builder</code></dt><dd>Draws the key that opens it.</dd></div><div><dt><code>content</code></dt><dd>What it holds; <code>close</code> puts it away.</dd></div><div><dt><code>semanticLabel</code></dt><dd>Its name, for a screen reader.</dd></div><div><dt><code>width</code></dt><dd>Its width.</dd></div></dl>
 </section>

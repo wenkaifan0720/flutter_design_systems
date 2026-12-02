@@ -22,8 +22,7 @@
     </div>
     <div class="source" role="tabpanel" id="read-message-code" aria-labelledby="read-message-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;list-row&#47;frosted&#47;read_message.dart</span><button type="button" class="copy">Copy code</button></div>
-      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:frosted_ui/frosted_ui.dart'</span>;
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:frosted_ui/frosted_ui.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">ReadMessage</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
   <span class="hljs-keyword">const</span> ReadMessage({<span class="hljs-keyword">super</span>.key});
@@ -37,17 +36,22 @@
   Widget build(BuildContext context) =&gt; ConstrainedBox(
     constraints: <span class="hljs-keyword">const</span> BoxConstraints(maxWidth: <span class="hljs-number">440</span>),
     child: FrostedListTile(
-      title: <span class="hljs-string">'Route change'</span>,
-      meta: read ? <span class="hljs-string">'Read'</span> : <span class="hljs-string">'Unread'</span>,
+      title: Text(<span class="hljs-string">'Route change'</span>),
+      meta: Text(read ? <span class="hljs-string">'Read'</span> : <span class="hljs-string">'Unread'</span>),
       onPressed: () =&gt; setState(() =&gt; read = !read),
     ),
   );
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> FrostedApp(
+    home: Center(child: ReadMessage()),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;frosted_ui&#47;latest&#47;frosted_ui&#47;FrostedListTile-class.html">FrostedListTile API ↗</a></div>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;frosted_ui&#47;2.0.1&#47;frosted_ui&#47;FrostedListTile-class.html">FrostedListTile API ↗</a></div>
   <dl><div><dt><code>title</code></dt><dd>The main heading or row label.</dd></div><div><dt><code>meta</code></dt><dd>Shows secondary information beside the title.</dd></div><div><dt><code>onPressed</code></dt><dd>Runs when the reader activates the component.</dd></div><div><dt><code>selected</code></dt><dd>Marks the row as selected.</dd></div></dl>
 </section>

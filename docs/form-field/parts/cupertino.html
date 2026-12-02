@@ -47,11 +47,16 @@
     ),
   );
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> CupertinoApp(
+    home: CupertinoPageScaffold(child: Center(child: NameProject())),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;cupertino_ui&#47;latest&#47;cupertino_ui&#47;CupertinoTextFormFieldRow-class.html">CupertinoTextFormFieldRow API ↗</a></div>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;cupertino_ui&#47;1.1.7&#47;cupertino_ui&#47;CupertinoTextFormFieldRow-class.html">CupertinoTextFormFieldRow API ↗</a></div>
   <dl><div><dt><code>validator</code></dt><dd>Returns the error for the current text, or null when it is valid; it shows under the row.</dd></div><div><dt><code>autovalidateMode</code></dt><dd>When the row checks itself: on each edit after the first, or only when its Form asks.</dd></div><div><dt><code>prefix</code></dt><dd>The row&#39;s label, before the input.</dd></div><div><dt><code>placeholder</code></dt><dd>The words shown while the row is empty.</dd></div><div><dt><code>onSaved</code></dt><dd>Called with the text when the enclosing Form saves.</dd></div></dl>
 </section>

@@ -22,8 +22,7 @@
     </div>
     <div class="source" role="tabpanel" id="invite-reviewer-code" aria-labelledby="invite-reviewer-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;avatar-group&#47;frosted&#47;invite_reviewer.dart</span><button type="button" class="copy">Copy code</button></div>
-      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:frosted_ui/frosted_ui.dart'</span>;
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:frosted_ui/frosted_ui.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">InviteReviewer</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
   <span class="hljs-keyword">const</span> InviteReviewer({<span class="hljs-keyword">super</span>.key});
@@ -47,19 +46,24 @@
           Text(names.join(<span class="hljs-string">', '</span>)),
           <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
           FrostedButton(
-            invited ? <span class="hljs-string">'Remove Kim'</span> : <span class="hljs-string">'Invite Kim'</span>,
             onPressed: () =&gt; setState(() =&gt; invited = !invited),
+            child: Text(invited ? <span class="hljs-string">'Remove Kim'</span> : <span class="hljs-string">'Invite Kim'</span>),
           ),
         ],
       ),
     );
   }
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> FrostedApp(
+    home: Center(child: InviteReviewer()),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;frosted_ui&#47;latest&#47;frosted_ui&#47;FrostedAvatarGroup-class.html">FrostedAvatarGroup API ↗</a></div>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;frosted_ui&#47;2.0.1&#47;frosted_ui&#47;FrostedAvatarGroup-class.html">FrostedAvatarGroup API ↗</a></div>
   <dl><div><dt><code>names</code></dt><dd>The people in display order.</dd></div><div><dt><code>max</code></dt><dd>The maximum number of people shown before the overflow count.</dd></div><div><dt><code>total</code></dt><dd>The total number of people represented by the group.</dd></div></dl>
 </section>

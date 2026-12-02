@@ -22,8 +22,7 @@
     </div>
     <div class="source" role="tabpanel" id="resize-cover-code" aria-labelledby="resize-cover-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;media&#47;sketch&#47;resize_cover.dart</span><button type="button" class="copy">Copy code</button></div>
-      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:sketch_ui/sketch_ui.dart'</span>;
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:sketch_ui/sketch_ui.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">ResizeCover</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
   <span class="hljs-keyword">const</span> ResizeCover({<span class="hljs-keyword">super</span>.key});
@@ -62,11 +61,16 @@
     );
   }
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> SketchApp(
+    home: Center(child: ResizeCover()),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;sketch_ui&#47;latest&#47;sketch_ui&#47;SketchMedia-class.html">SketchMedia API ↗</a></div>
-  <dl><div><dt><code>image</code></dt><dd>The picture; null (not chosen or not loaded yet) shows a picture glyph in the frame, named `semanticLabel` all the same.</dd></div><div><dt><code>semanticLabel</code></dt><dd>What it shows, for a screen reader.</dd></div><div><dt><code>aspectRatio</code></dt><dd>Its width over its height.</dd></div><div><dt><code>fit</code></dt><dd>How the picture fills the frame.</dd></div></dl>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;sketch_ui&#47;2.0.0&#47;sketch_ui&#47;SketchMedia-class.html">SketchMedia API ↗</a></div>
+  <dl><div><dt><code>image</code></dt><dd>The picture; null (not chosen or not loaded yet) shows a picture glyph in the frame, named <code>semanticLabel</code> all the same.</dd></div><div><dt><code>semanticLabel</code></dt><dd>What it shows, for a screen reader.</dd></div><div><dt><code>aspectRatio</code></dt><dd>Its width over its height.</dd></div><div><dt><code>fit</code></dt><dd>How the picture fills the frame.</dd></div></dl>
 </section>

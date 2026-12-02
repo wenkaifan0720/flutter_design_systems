@@ -22,8 +22,7 @@
     </div>
     <div class="source" role="tabpanel" id="review-order-code" aria-labelledby="review-order-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;step-progress&#47;keycap&#47;review_order.dart</span><button type="button" class="copy">Copy code</button></div>
-      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:keycap_ui/keycap_ui.dart'</span>;
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:keycap_ui/keycap_ui.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">ReviewOrder</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
   <span class="hljs-keyword">const</span> ReviewOrder({<span class="hljs-keyword">super</span>.key});
@@ -42,7 +41,10 @@
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          KeycapStepProgress(steps: steps, currentStep: step),
+          KeycapStepProgress(
+            steps: [<span class="hljs-keyword">for</span> (<span class="hljs-keyword">final</span> step <span class="hljs-keyword">in</span> steps) Text(step)],
+            currentStep: step,
+          ),
           <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
           Text(<span class="hljs-string">'Step <span class="hljs-subst">${step + <span class="hljs-number">1</span>}</span>: <span class="hljs-subst">${steps[step]}</span>'</span>),
           <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
@@ -55,11 +57,16 @@
     ),
   );
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> KeycapApp(
+    home: Center(child: ReviewOrder()),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;keycap_ui&#47;latest&#47;keycap_ui&#47;KeycapStepProgress-class.html">KeycapStepProgress API ↗</a></div>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;keycap_ui&#47;2.1.2&#47;keycap_ui&#47;KeycapStepProgress-class.html">KeycapStepProgress API ↗</a></div>
   <dl><div><dt><code>steps</code></dt><dd>Each step&#39;s name.</dd></div><div><dt><code>currentStep</code></dt><dd>The step under way (from 0); steps&#39; length once all are done.</dd></div></dl>
 </section>

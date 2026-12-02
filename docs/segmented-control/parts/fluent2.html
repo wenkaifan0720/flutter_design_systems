@@ -22,8 +22,7 @@
     </div>
     <div class="source" role="tabpanel" id="choose-period-code" aria-labelledby="choose-period-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;segmented-control&#47;fluent2&#47;choose_period.dart</span><button type="button" class="copy">Copy code</button></div>
-      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:fluent2_design_ui/fluent2_design_ui.dart'</span>;
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:fluent2_design_ui/fluent2_design_ui.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">ChoosePeriod</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
   <span class="hljs-keyword">const</span> ChoosePeriod({<span class="hljs-keyword">super</span>.key});
@@ -55,11 +54,16 @@
     ),
   );
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> Fluent2App(
+    home: Center(child: ChoosePeriod()),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;fluent2_design_ui&#47;latest&#47;fluent2_design_ui&#47;Fluent2SegmentedButton-class.html">Fluent2SegmentedButton API ↗</a></div>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;fluent2_design_ui&#47;2.0.0&#47;fluent2_design_ui&#47;Fluent2SegmentedButton-class.html">Fluent2SegmentedButton API ↗</a></div>
   <dl><div><dt><code>segments</code></dt><dd>Available reporting periods in reading order.</dd></div><div><dt><code>value</code></dt><dd>Period currently selected.</dd></div><div><dt><code>onChanged</code></dt><dd>Receives the chosen period.</dd></div></dl>
 </section>

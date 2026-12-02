@@ -22,8 +22,7 @@
     </div>
     <div class="source" role="tabpanel" id="review-order-code" aria-labelledby="review-order-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;step-progress&#47;cyberdeck&#47;review_order.dart</span><button type="button" class="copy">Copy code</button></div>
-      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:cyberdeck_ui/cyberdeck_ui.dart'</span>;
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:cyberdeck_ui/cyberdeck_ui.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">ReviewOrder</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
   <span class="hljs-keyword">const</span> ReviewOrder({<span class="hljs-keyword">super</span>.key});
@@ -35,9 +34,9 @@
   <span class="hljs-built_in">int</span> step = <span class="hljs-number">0</span>;
   <span class="hljs-keyword">static</span> <span class="hljs-keyword">const</span> steps = [<span class="hljs-string">'Cart'</span>, <span class="hljs-string">'Address'</span>, <span class="hljs-string">'Review'</span>];
   <span class="hljs-keyword">static</span> <span class="hljs-keyword">const</span> stages = [
-    CyberdeckStep(label: <span class="hljs-string">'Cart'</span>),
-    CyberdeckStep(label: <span class="hljs-string">'Address'</span>),
-    CyberdeckStep(label: <span class="hljs-string">'Review'</span>),
+    CyberdeckStep(label: Text(<span class="hljs-string">'Cart'</span>)),
+    CyberdeckStep(label: Text(<span class="hljs-string">'Address'</span>)),
+    CyberdeckStep(label: Text(<span class="hljs-string">'Review'</span>)),
   ];
 
   <span class="hljs-meta">@override</span>
@@ -60,11 +59,16 @@
     ),
   );
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> CyberdeckApp(
+    home: Center(child: ReviewOrder()),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;cyberdeck_ui&#47;latest&#47;cyberdeck_ui&#47;CyberdeckStepProgress-class.html">CyberdeckStepProgress API ↗</a></div>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;cyberdeck_ui&#47;2.1.1&#47;cyberdeck_ui&#47;CyberdeckStepProgress-class.html">CyberdeckStepProgress API ↗</a></div>
   <dl><div><dt><code>steps</code></dt><dd>Ordered steps.</dd></div><div><dt><code>currentStep</code></dt><dd>Zero-based active step index.</dd></div></dl>
 </section>

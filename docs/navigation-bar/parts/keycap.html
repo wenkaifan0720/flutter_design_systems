@@ -22,8 +22,7 @@
     </div>
     <div class="source" role="tabpanel" id="switch-destination-code" aria-labelledby="switch-destination-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;navigation-bar&#47;keycap&#47;switch_destination.dart</span><button type="button" class="copy">Copy code</button></div>
-      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:material_ui/material_ui.dart'</span> <span class="hljs-keyword">show</span> Icons;
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:material_ui/material_ui.dart'</span> <span class="hljs-keyword">show</span> Icons;
 <span class="hljs-keyword">import</span> <span class="hljs-string">'package:keycap_ui/keycap_ui.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">SwitchDestination</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
@@ -35,8 +34,8 @@
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">_SwitchDestinationState</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">State</span>&lt;<span class="hljs-title">SwitchDestination</span>&gt; </span>{
   <span class="hljs-built_in">int</span> selected = <span class="hljs-number">0</span>;
   <span class="hljs-keyword">static</span> <span class="hljs-keyword">const</span> destinations = [
-    KeycapDestination(icon: Icons.home_outlined, label: <span class="hljs-string">'Home'</span>),
-    KeycapDestination(icon: Icons.search, label: <span class="hljs-string">'Search'</span>),
+    KeycapDestination(icon: Icon(Icons.home_outlined), label: Text(<span class="hljs-string">'Home'</span>)),
+    KeycapDestination(icon: Icon(Icons.search), label: Text(<span class="hljs-string">'Search'</span>)),
   ];
 
   <span class="hljs-meta">@override</span>
@@ -53,11 +52,16 @@
     ],
   );
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> KeycapApp(
+    home: Center(child: SwitchDestination()),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;keycap_ui&#47;latest&#47;keycap_ui&#47;KeycapNavigationBar-class.html">KeycapNavigationBar API ↗</a></div>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;keycap_ui&#47;2.1.2&#47;keycap_ui&#47;KeycapNavigationBar-class.html">KeycapNavigationBar API ↗</a></div>
   <dl><div><dt><code>destinations</code></dt><dd>The places.</dd></div><div><dt><code>selectedIndex</code></dt><dd>The current place.</dd></div><div><dt><code>onDestinationSelected</code></dt><dd>Called with the place chosen.</dd></div></dl>
 </section>

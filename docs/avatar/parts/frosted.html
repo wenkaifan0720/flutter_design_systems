@@ -22,8 +22,7 @@
     </div>
     <div class="source" role="tabpanel" id="switch-reviewer-code" aria-labelledby="switch-reviewer-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;avatar&#47;frosted&#47;switch_reviewer.dart</span><button type="button" class="copy">Copy code</button></div>
-      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:frosted_ui/frosted_ui.dart'</span>;
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:frosted_ui/frosted_ui.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">SwitchReviewer</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
   <span class="hljs-keyword">const</span> SwitchReviewer({<span class="hljs-keyword">super</span>.key});
@@ -47,19 +46,24 @@
           Text(name),
           <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
           FrostedButton(
-            <span class="hljs-string">'Switch reviewer'</span>,
             onPressed: () =&gt; setState(() =&gt; ana = !ana),
+            child: Text(<span class="hljs-string">'Switch reviewer'</span>),
           ),
         ],
       ),
     );
   }
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> FrostedApp(
+    home: Center(child: SwitchReviewer()),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;frosted_ui&#47;latest&#47;frosted_ui&#47;FrostedAvatar-class.html">FrostedAvatar API ↗</a></div>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;frosted_ui&#47;2.0.1&#47;frosted_ui&#47;FrostedAvatar-class.html">FrostedAvatar API ↗</a></div>
   <dl><div><dt><code>initials</code></dt><dd>The letters displayed when an image is unavailable.</dd></div><div><dt><code>image</code></dt><dd>The image to show when available.</dd></div><div><dt><code>size</code></dt><dd>Sets the avatar’s size.</dd></div><div><dt><code>name</code></dt><dd>The person identified by this avatar.</dd></div></dl>
 </section>

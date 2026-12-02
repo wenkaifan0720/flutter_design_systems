@@ -22,8 +22,7 @@
     </div>
     <div class="source" role="tabpanel" id="read-message-code" aria-labelledby="read-message-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;list-row&#47;clay&#47;read_message.dart</span><button type="button" class="copy">Copy code</button></div>
-      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:clay_ui/clay_ui.dart'</span>;
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:clay_ui/clay_ui.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">ReadMessage</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
   <span class="hljs-keyword">const</span> ReadMessage({<span class="hljs-keyword">super</span>.key});
@@ -37,17 +36,22 @@
   Widget build(BuildContext context) =&gt; ConstrainedBox(
     constraints: <span class="hljs-keyword">const</span> BoxConstraints(maxWidth: <span class="hljs-number">440</span>),
     child: ClayListTile(
-      title: <span class="hljs-string">'Route change'</span>,
-      subtitle: read ? <span class="hljs-string">'Read'</span> : <span class="hljs-string">'Unread'</span>,
+      title: Text(<span class="hljs-string">'Route change'</span>),
+      subtitle: Text(read ? <span class="hljs-string">'Read'</span> : <span class="hljs-string">'Unread'</span>),
       onTap: () =&gt; setState(() =&gt; read = !read),
     ),
   );
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> ClayApp(
+    home: Center(child: ReadMessage()),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;clay_ui&#47;latest&#47;clay_ui&#47;ClayListTile-class.html">ClayListTile API ↗</a></div>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;clay_ui&#47;2.1.2&#47;clay_ui&#47;ClayListTile-class.html">ClayListTile API ↗</a></div>
   <dl><div><dt><code>title</code></dt><dd>The row&#39;s words.</dd></div><div><dt><code>subtitle</code></dt><dd>A second line under them.</dd></div><div><dt><code>leading</code></dt><dd>A glyph or a badge before them.</dd></div><div><dt><code>trailing</code></dt><dd>A control at the row&#39;s end (a switch, a checkbox).</dd></div><div><dt><code>trailingText</code></dt><dd>A value at the row&#39;s end.</dd></div><div><dt><code>onTap</code></dt><dd>Called when the row is pressed; null: the row is not a control.</dd></div><div><dt><code>selected</code></dt><dd>Whether the row is the one shown beside the list (a list beside its detail).</dd></div><div><dt><code>showChevron</code></dt><dd>Whether a chevron shows at the end; by default when onTap is set and no trailing control is.</dd></div><div><dt><code>isDestructiveAction</code></dt><dd>Whether the row destroys something: its words in the danger ink.</dd></div><div><dt><code>enabled</code></dt><dd>Whether the row is on.</dd></div><div><dt><code>semanticLabel</code></dt><dd>What a screen reader says for the row, when not its words.</dd></div><div><dt><code>style</code></dt><dd>This row&#39;s own style, over ClayThemeData.listTileStyle.</dd></div></dl>
 </section>

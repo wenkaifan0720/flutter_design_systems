@@ -22,8 +22,7 @@
     </div>
     <div class="source" role="tabpanel" id="weigh-parcel-code" aria-labelledby="weigh-parcel-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;input-group&#47;sketch&#47;weigh_parcel.dart</span><button type="button" class="copy">Copy code</button></div>
-      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:sketch_ui/sketch_ui.dart'</span>;
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:sketch_ui/sketch_ui.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">WeighParcel</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
   <span class="hljs-keyword">const</span> WeighParcel({<span class="hljs-keyword">super</span>.key});
@@ -53,11 +52,16 @@
     ),
   );
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> SketchApp(
+    home: Center(child: WeighParcel()),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;sketch_ui&#47;latest&#47;sketch_ui&#47;SketchInputGroup-class.html">SketchInputGroup API ↗</a></div>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;sketch_ui&#47;2.0.0&#47;sketch_ui&#47;SketchInputGroup-class.html">SketchInputGroup API ↗</a></div>
   <dl><div><dt><code>controller</code></dt><dd>The words; the field keeps its own when null.</dd></div><div><dt><code>focusNode</code></dt><dd>Its focus node.</dd></div><div><dt><code>labelText</code></dt><dd>The words over the field.</dd></div><div><dt><code>hintText</code></dt><dd>The words in an empty field.</dd></div><div><dt><code>helperText</code></dt><dd>Help under it.</dd></div><div><dt><code>errorText</code></dt><dd>What is wrong, under it.</dd></div><div><dt><code>prefixText</code></dt><dd>The add-on before the words.</dd></div><div><dt><code>suffixText</code></dt><dd>The add-on after the words.</dd></div><div><dt><code>keyboardType</code></dt><dd>The keyboard to show.</dd></div><div><dt><code>inputFormatters</code></dt><dd>Rules for what may be entered.</dd></div><div><dt><code>onChanged</code></dt><dd>Called as the words change.</dd></div><div><dt><code>enabled</code></dt><dd>Whether it takes input.</dd></div></dl>
 </section>

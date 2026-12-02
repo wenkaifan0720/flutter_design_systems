@@ -22,8 +22,7 @@
     </div>
     <div class="source" role="tabpanel" id="read-messages-code" aria-labelledby="read-messages-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;badge&#47;neumorphism&#47;read_messages.dart</span><button type="button" class="copy">Copy code</button></div>
-      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:neumorphism_ui/neumorphism_ui.dart'</span>;
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:neumorphism_ui/neumorphism_ui.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">ReadMessages</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
   <span class="hljs-keyword">const</span> ReadMessages({<span class="hljs-keyword">super</span>.key});
@@ -45,7 +44,7 @@
         NeumorphicBadge(unread, semanticLabel: <span class="hljs-string">'<span class="hljs-subst">$unread</span> unread messages'</span>),
         <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
         NeumorphicButton(
-          unread == <span class="hljs-number">0</span> ? <span class="hljs-string">'Reset inbox'</span> : <span class="hljs-string">'Mark one read'</span>,
+          child: Text(unread == <span class="hljs-number">0</span> ? <span class="hljs-string">'Reset inbox'</span> : <span class="hljs-string">'Mark one read'</span>),
           onPressed: () =&gt;
               setState(() =&gt; unread = unread == <span class="hljs-number">0</span> ? <span class="hljs-number">3</span> : unread - <span class="hljs-number">1</span>),
         ),
@@ -53,11 +52,16 @@
     ),
   );
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> NeumorphicApp(
+    home: Center(child: ReadMessages()),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;neumorphism_ui&#47;latest&#47;neumorphism_ui&#47;NeumorphicBadge-class.html">NeumorphicBadge API ↗</a></div>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;neumorphism_ui&#47;2.0.0&#47;neumorphism_ui&#47;NeumorphicBadge-class.html">NeumorphicBadge API ↗</a></div>
   <dl><div><dt><code>count</code></dt><dd>The number represented by the badge.</dd></div><div><dt><code>semanticLabel</code></dt><dd>An optional accessible description of the count.</dd></div><div><dt><code>max</code></dt><dd>Sets the highest count displayed before the overflow marker.</dd></div><div><dt><code>child</code></dt><dd>Optional content carrying the badge.</dd></div><div><dt><code>style</code></dt><dd>Count plate and type before the badge theme.</dd></div></dl>
 </section>

@@ -22,8 +22,7 @@
     </div>
     <div class="source" role="tabpanel" id="file-actions-code" aria-labelledby="file-actions-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;action-sheet&#47;ledger&#47;file_actions.dart</span><button type="button" class="copy">Copy code</button></div>
-      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:ledger_ui/ledger_ui.dart'</span>;
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:ledger_ui/ledger_ui.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">FileActions</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
   <span class="hljs-keyword">const</span> FileActions({<span class="hljs-keyword">super</span>.key});
@@ -39,9 +38,9 @@
     mainAxisSize: MainAxisSize.min,
     children: [
       LedgerButton(
-        <span class="hljs-string">'File actions'</span>,
+        Text(<span class="hljs-string">'File actions'</span>),
         onPressed: () <span class="hljs-keyword">async</span> {
-          <span class="hljs-keyword">final</span> choice = <span class="hljs-keyword">await</span> showLedgerActionSheet&lt;<span class="hljs-built_in">bool</span>&gt;(
+          <span class="hljs-keyword">final</span> choice = <span class="hljs-keyword">await</span> LedgerActionSheet.<span class="hljs-keyword">show</span>&lt;<span class="hljs-built_in">bool</span>&gt;(
             context,
             title: <span class="hljs-string">'File actions'</span>,
             acts: <span class="hljs-keyword">const</span> [
@@ -57,11 +56,17 @@
     ],
   );
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> LedgerApp(
+    currency: <span class="hljs-string">'USD'</span>,
+    home: Center(child: FileActions()),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;ledger_ui&#47;latest&#47;ledger_ui&#47;showLedgerActionSheet.html">showLedgerActionSheet API ↗</a></div>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;ledger_ui&#47;2.0.0&#47;ledger_ui&#47;LedgerActionSheet&#47;show.html">LedgerActionSheet.show API ↗</a></div>
   <dl><div><dt><code>title</code></dt><dd>Names the item or set of actions.</dd></div><div><dt><code>acts</code></dt><dd>Lists the choices in reading order.</dd></div><div><dt><code>message</code></dt><dd>Optional explanation above the choices.</dd></div><div><dt><code>cancelLabel</code></dt><dd>Words on the cancel action.</dd></div></dl>
 </section>

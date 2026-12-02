@@ -22,8 +22,7 @@
     </div>
     <div class="source" role="tabpanel" id="filter-saved-code" aria-labelledby="filter-saved-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;chips&#47;keycap&#47;filter_saved.dart</span><button type="button" class="copy">Copy code</button></div>
-      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:keycap_ui/keycap_ui.dart'</span>;
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:keycap_ui/keycap_ui.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">FilterSaved</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
   <span class="hljs-keyword">const</span> FilterSaved({<span class="hljs-keyword">super</span>.key});
@@ -39,7 +38,7 @@
     mainAxisSize: MainAxisSize.min,
     children: [
       KeycapChip(
-        <span class="hljs-string">'Saved'</span>,
+        Text(<span class="hljs-string">'Saved'</span>),
         selected: savedOnly,
         onSelected: (next) =&gt; setState(() =&gt; savedOnly = next),
       ),
@@ -48,11 +47,16 @@
     ],
   );
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> KeycapApp(
+    home: Center(child: FilterSaved()),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;keycap_ui&#47;latest&#47;keycap_ui&#47;KeycapChip-class.html">KeycapChip API ↗</a></div>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;keycap_ui&#47;2.1.2&#47;keycap_ui&#47;KeycapChip-class.html">KeycapChip API ↗</a></div>
   <dl><div><dt><code>label</code></dt><dd>Its words.</dd></div><div><dt><code>selected</code></dt><dd>Whether it is latched.</dd></div><div><dt><code>onSelected</code></dt><dd>Called with its new state when pressed; null: it does not latch.</dd></div></dl>
 </section>

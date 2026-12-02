@@ -22,8 +22,7 @@
     </div>
     <div class="source" role="tabpanel" id="browse-days-code" aria-labelledby="browse-days-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;section-header&#47;cyberdeck&#47;browse_days.dart</span><button type="button" class="copy">Copy code</button></div>
-      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:cyberdeck_ui/cyberdeck_ui.dart'</span>;
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:cyberdeck_ui/cyberdeck_ui.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">BrowseDays</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
   <span class="hljs-keyword">const</span> BrowseDays({<span class="hljs-keyword">super</span>.key});
@@ -41,7 +40,7 @@
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          CyberdeckSectionHeader(title: tomorrow ? <span class="hljs-string">'Tomorrow'</span> : <span class="hljs-string">'Today'</span>),
+          CyberdeckSectionHeader(title: Text(tomorrow ? <span class="hljs-string">'Tomorrow'</span> : <span class="hljs-string">'Today'</span>)),
           <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
           Text(tomorrow ? <span class="hljs-string">'10 am · Walk'</span> : <span class="hljs-string">'2 pm · Workshop'</span>),
           <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
@@ -54,11 +53,16 @@
     ),
   );
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> CyberdeckApp(
+    home: Center(child: BrowseDays()),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;cyberdeck_ui&#47;latest&#47;cyberdeck_ui&#47;CyberdeckSectionHeader-class.html">CyberdeckSectionHeader API ↗</a></div>
-  <dl><div><dt><code>title</code></dt><dd>The section&#39;s name.</dd></div><div><dt><code>index</code></dt><dd>Optional short index or code (`01`, `02`, `SEC-A`) in a contrasting block.</dd></div><div><dt><code>trailing</code></dt><dd>An action at the rule&#39;s end.</dd></div><div><dt><code>style</code></dt><dd>Overrides, over `CyberdeckThemeData.sectionHeaderStyle`.</dd></div></dl>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;cyberdeck_ui&#47;2.1.1&#47;cyberdeck_ui&#47;CyberdeckSectionHeader-class.html">CyberdeckSectionHeader API ↗</a></div>
+  <dl><div><dt><code>title</code></dt><dd>The section&#39;s name.</dd></div><div><dt><code>index</code></dt><dd>Optional short index or code (<code>01</code>, <code>02</code>, <code>SEC-A</code>) in a contrasting block.</dd></div><div><dt><code>trailing</code></dt><dd>An action at the rule&#39;s end.</dd></div><div><dt><code>style</code></dt><dd>Overrides, over <code>CyberdeckThemeData.sectionHeaderStyle</code>.</dd></div></dl>
 </section>

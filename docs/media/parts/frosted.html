@@ -22,8 +22,7 @@
     </div>
     <div class="source" role="tabpanel" id="resize-cover-code" aria-labelledby="resize-cover-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;media&#47;frosted&#47;resize_cover.dart</span><button type="button" class="copy">Copy code</button></div>
-      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:frosted_ui/frosted_ui.dart'</span>;
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:frosted_ui/frosted_ui.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">ResizeCover</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
   <span class="hljs-keyword">const</span> ResizeCover({<span class="hljs-keyword">super</span>.key});
@@ -51,19 +50,24 @@
           ),
           <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
           FrostedButton(
-            square ? <span class="hljs-string">'Wide cover'</span> : <span class="hljs-string">'Square cover'</span>,
             onPressed: () =&gt; setState(() =&gt; square = !square),
+            child: Text(square ? <span class="hljs-string">'Wide cover'</span> : <span class="hljs-string">'Square cover'</span>),
           ),
         ],
       ),
     ),
   );
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> FrostedApp(
+    home: Center(child: ResizeCover()),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;frosted_ui&#47;latest&#47;frosted_ui&#47;FrostedMedia-class.html">FrostedMedia API ↗</a></div>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;frosted_ui&#47;2.0.1&#47;frosted_ui&#47;FrostedMedia-class.html">FrostedMedia API ↗</a></div>
   <dl><div><dt><code>image</code></dt><dd>The image to show when available.</dd></div><div><dt><code>seed</code></dt><dd>A stable value for the fallback image treatment.</dd></div><div><dt><code>aspect</code></dt><dd>The ratio of width to height.</dd></div><div><dt><code>fit</code></dt><dd>Controls how the image fills the available space.</dd></div><div><dt><code>label</code></dt><dd>Describes the media to a screen reader.</dd></div></dl>
 </section>

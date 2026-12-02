@@ -22,8 +22,7 @@
     </div>
     <div class="source" role="tabpanel" id="draft-details-code" aria-labelledby="draft-details-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;dialog&#47;keycap&#47;draft_details.dart</span><button type="button" class="copy">Copy code</button></div>
-      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:keycap_ui/keycap_ui.dart'</span>;
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:keycap_ui/keycap_ui.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">DraftDetails</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatelessWidget</span> </span>{
   <span class="hljs-keyword">const</span> DraftDetails({<span class="hljs-keyword">super</span>.key});
@@ -33,7 +32,7 @@
     onPressed: () =&gt; showKeycapDialog&lt;<span class="hljs-keyword">void</span>&gt;(
       context: context,
       builder: (dialogContext) =&gt; KeycapDialog(
-        title: <span class="hljs-string">'Draft details'</span>,
+        title: Text(<span class="hljs-string">'Draft details'</span>),
         content: <span class="hljs-keyword">const</span> Text(<span class="hljs-string">'Only visible to you until you publish'</span>),
         actions: [
           KeycapButton.accent(
@@ -46,11 +45,16 @@
     child: <span class="hljs-keyword">const</span> Text(<span class="hljs-string">'View draft details'</span>),
   );
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> KeycapApp(
+    home: Center(child: DraftDetails()),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;keycap_ui&#47;latest&#47;keycap_ui&#47;KeycapDialog-class.html">KeycapDialog API ↗</a></div>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;keycap_ui&#47;2.1.2&#47;keycap_ui&#47;KeycapDialog-class.html">KeycapDialog API ↗</a></div>
   <dl><div><dt><code>title</code></dt><dd>The dialog&#39;s question or name.</dd></div><div><dt><code>content</code></dt><dd>What it says.</dd></div><div><dt><code>actions</code></dt><dd>Its keys, the main one last.</dd></div></dl>
 </section>

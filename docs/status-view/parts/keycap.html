@@ -22,8 +22,7 @@
     </div>
     <div class="source" role="tabpanel" id="retry-file-list-code" aria-labelledby="retry-file-list-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;status-view&#47;keycap&#47;retry_file_list.dart</span><button type="button" class="copy">Copy code</button></div>
-      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:keycap_ui/keycap_ui.dart'</span>;
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:keycap_ui/keycap_ui.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">RetryFileList</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
   <span class="hljs-keyword">const</span> RetryFileList({<span class="hljs-keyword">super</span>.key});
@@ -40,8 +39,8 @@
     child: failed
         ? KeycapStatusView(
             status: KeycapStatus.error,
-            title: <span class="hljs-string">'Files unavailable'</span>,
-            message: <span class="hljs-string">'The connection was interrupted.'</span>,
+            title: Text(<span class="hljs-string">'Files unavailable'</span>),
+            message: Text(<span class="hljs-string">'The connection was interrupted.'</span>),
             action: KeycapButton(
               onPressed: () =&gt; setState(() =&gt; failed = <span class="hljs-keyword">false</span>),
               child: <span class="hljs-keyword">const</span> Text(<span class="hljs-string">'Retry'</span>),
@@ -60,11 +59,16 @@
           ),
   );
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> KeycapApp(
+    home: Center(child: RetryFileList()),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;keycap_ui&#47;latest&#47;keycap_ui&#47;KeycapStatusView-class.html">KeycapStatusView API ↗</a></div>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;keycap_ui&#47;2.1.2&#47;keycap_ui&#47;KeycapStatusView-class.html">KeycapStatusView API ↗</a></div>
   <dl><div><dt><code>title</code></dt><dd>Its headline.</dd></div><div><dt><code>status</code></dt><dd>What it shows.</dd></div><div><dt><code>message</code></dt><dd>More words.</dd></div><div><dt><code>action</code></dt><dd>The one thing to do about it: a key.</dd></div></dl>
 </section>

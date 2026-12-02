@@ -22,8 +22,7 @@
     </div>
     <div class="source" role="tabpanel" id="set-volume-code" aria-labelledby="set-volume-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;slider&#47;clay&#47;set_volume.dart</span><button type="button" class="copy">Copy code</button></div>
-      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:clay_ui/clay_ui.dart'</span>;
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:clay_ui/clay_ui.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">SetVolume</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
   <span class="hljs-keyword">const</span> SetVolume({<span class="hljs-keyword">super</span>.key});
@@ -53,11 +52,16 @@
     ),
   );
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> ClayApp(
+    home: Center(child: SetVolume()),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;clay_ui&#47;latest&#47;clay_ui&#47;ClaySlider-class.html">ClaySlider API ↗</a></div>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;clay_ui&#47;2.1.2&#47;clay_ui&#47;ClaySlider-class.html">ClaySlider API ↗</a></div>
   <dl><div><dt><code>value</code></dt><dd>Where the ball sits.</dd></div><div><dt><code>max</code></dt><dd>The groove&#39;s end.</dd></div><div><dt><code>divisions</code></dt><dd>How many steps it snaps to; null: any value.</dd></div><div><dt><code>semanticLabel</code></dt><dd>What a screen reader calls it.</dd></div><div><dt><code>semanticFormatterCallback</code></dt><dd>How a screen reader says the value ((v) =&gt; &#39;${v.round()} km&#39;); null reads a percentage, as Flutter&#39;s Slider does.</dd></div><div><dt><code>onChanged</code></dt><dd>The new value as the ball moves; null turns the slider off.</dd></div></dl>
 </section>

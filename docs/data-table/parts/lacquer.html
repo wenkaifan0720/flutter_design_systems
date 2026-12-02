@@ -22,8 +22,7 @@
     </div>
     <div class="source" role="tabpanel" id="sort-stock-code" aria-labelledby="sort-stock-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;data-table&#47;lacquer&#47;sort_stock.dart</span><button type="button" class="copy">Copy code</button></div>
-      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:lacquer_ui/lacquer_ui.dart'</span>;
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:lacquer_ui/lacquer_ui.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">SortStock</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
   <span class="hljs-keyword">const</span> SortStock({<span class="hljs-keyword">super</span>.key});
@@ -58,16 +57,22 @@
     child: SingleChildScrollView(
       child: LacquerDataTable&lt;(<span class="hljs-built_in">String</span>, <span class="hljs-built_in">int</span>)&gt;(
         controller: stock,
-        cell: (item, column) =&gt; column == <span class="hljs-string">'item'</span> ? item.$<span class="hljs-number">1</span> : <span class="hljs-string">'<span class="hljs-subst">${item.$<span class="hljs-number">2</span>}</span>'</span>,
+        cellBuilder: (_, item, column) =&gt;
+            Text(column == <span class="hljs-string">'item'</span> ? item.$<span class="hljs-number">1</span> : <span class="hljs-string">'<span class="hljs-subst">${item.$<span class="hljs-number">2</span>}</span>'</span>),
       ),
     ),
   );
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> LacquerApp(
+    home: Center(child: SortStock()),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;lacquer_ui&#47;latest&#47;lacquer_ui&#47;LacquerDataTable-class.html">LacquerDataTable API ↗</a></div>
-  <dl><div><dt><code>controller</code></dt><dd>The rows and their state.</dd></div><div><dt><code>cell</code></dt><dd>A cell&#39;s words: the row and the column&#39;s id.</dd></div><div><dt><code>selectable</code></dt><dd>Whether rows can be chosen.</dd></div><div><dt><code>onActivate</code></dt><dd>A row opened (Enter, or a double tap).</dd></div><div><dt><code>emptyText</code></dt><dd>What it says when no row matches; null: &quot;No results&quot;.</dd></div></dl>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;lacquer_ui&#47;2.0.2&#47;lacquer_ui&#47;LacquerDataTable-class.html">LacquerDataTable API ↗</a></div>
+  <dl><div><dt><code>controller</code></dt><dd>The rows and their state.</dd></div><div><dt><code>cellBuilder</code></dt><dd>Builds the widget for a row and column.</dd></div><div><dt><code>selectable</code></dt><dd>Whether rows can be chosen.</dd></div><div><dt><code>onActivate</code></dt><dd>A row opened (Enter, or a double tap).</dd></div><div><dt><code>empty</code></dt><dd>The widget shown when there are no results.</dd></div></dl>
 </section>

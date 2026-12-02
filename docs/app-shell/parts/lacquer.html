@@ -22,8 +22,7 @@
     </div>
     <div class="source" role="tabpanel" id="navigate-workspace-code" aria-labelledby="navigate-workspace-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;app-shell&#47;lacquer&#47;navigate_workspace.dart</span><button type="button" class="copy">Copy code</button></div>
-      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:material_ui/material_ui.dart'</span> <span class="hljs-keyword">show</span> Icons;
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:material_ui/material_ui.dart'</span> <span class="hljs-keyword">show</span> Icons;
 <span class="hljs-keyword">import</span> <span class="hljs-string">'package:lacquer_ui/lacquer_ui.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">NavigateWorkspace</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
@@ -39,22 +38,28 @@
   Widget build(BuildContext context) =&gt; LacquerScaffold.branches(
     header: <span class="hljs-keyword">const</span> Text(<span class="hljs-string">'Workspace'</span>),
     destinations: <span class="hljs-keyword">const</span> [
-      LacquerDestination(icon: Icons.home_outlined, label: <span class="hljs-string">'Home'</span>),
-      LacquerDestination(icon: Icons.search, label: <span class="hljs-string">'Search'</span>),
+      LacquerDestination(icon: Icon(Icons.home_outlined), label: Text(<span class="hljs-string">'Home'</span>)),
+      LacquerDestination(icon: Icon(Icons.search), label: Text(<span class="hljs-string">'Search'</span>)),
     ],
     selectedIndex: selected,
     onDestinationSelected: (next) =&gt; setState(() =&gt; selected = next),
     branches: [
       (context) =&gt; <span class="hljs-keyword">const</span> LacquerScreen(body: Center(child: Text(<span class="hljs-string">'Home page'</span>))),
-      (context) =&gt; <span class="hljs-keyword">const</span> LacquerScreen(body: Center(child: Text(<span class="hljs-string">'Search page'</span>))),
+      (context) =&gt;
+          <span class="hljs-keyword">const</span> LacquerScreen(body: Center(child: Text(<span class="hljs-string">'Search page'</span>))),
     ],
   );
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> LacquerApp(
+    home: Center(child: NavigateWorkspace()),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;lacquer_ui&#47;latest&#47;lacquer_ui&#47;LacquerScaffold-class.html">LacquerScaffold API ↗</a></div>
-  <dl><div><dt><code>destinations</code></dt><dd>The places.</dd></div><div><dt><code>selectedIndex</code></dt><dd>The current place.</dd></div><div><dt><code>onDestinationSelected</code></dt><dd>Called with the place chosen.</dd></div><div><dt><code>body</code></dt><dd>The app&#39;s own pages; null for `LacquerScaffold.branches`.</dd></div><div><dt><code>header</code></dt><dd>The side column&#39;s header (from 1024): the app&#39;s name.</dd></div><div><dt><code>sideFooter</code></dt><dd>The side column&#39;s foot.</dd></div><div><dt><code>showNavigation</code></dt><dd>Whether a phone&#39;s bar stands.</dd></div><div><dt><code>modeForWidth</code></dt><dd>How the places show for the shell&#39;s width.</dd></div></dl>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;lacquer_ui&#47;2.0.2&#47;lacquer_ui&#47;LacquerScaffold-class.html">LacquerScaffold API ↗</a></div>
+  <dl><div><dt><code>destinations</code></dt><dd>The places.</dd></div><div><dt><code>selectedIndex</code></dt><dd>The current place.</dd></div><div><dt><code>onDestinationSelected</code></dt><dd>Called with the place chosen.</dd></div><div><dt><code>body</code></dt><dd>The app&#39;s own pages; null for <code>LacquerScaffold.branches</code>.</dd></div><div><dt><code>header</code></dt><dd>The side column&#39;s header (from 1024): the app&#39;s name.</dd></div><div><dt><code>sideFooter</code></dt><dd>The side column&#39;s foot.</dd></div><div><dt><code>showNavigation</code></dt><dd>Whether a phone&#39;s bar stands.</dd></div><div><dt><code>modeForWidth</code></dt><dd>How the places show for the shell&#39;s width.</dd></div></dl>
 </section>

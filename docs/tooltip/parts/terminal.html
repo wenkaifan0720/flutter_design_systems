@@ -22,8 +22,7 @@
     </div>
     <div class="source" role="tabpanel" id="bookmark-hint-code" aria-labelledby="bookmark-hint-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;tooltip&#47;terminal&#47;bookmark_hint.dart</span><button type="button" class="copy">Copy code</button></div>
-      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:terminal_ui/terminal_ui.dart'</span>;
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:terminal_ui/terminal_ui.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">BookmarkHint</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
   <span class="hljs-keyword">const</span> BookmarkHint({<span class="hljs-keyword">super</span>.key});
@@ -38,16 +37,21 @@
   Widget build(BuildContext context) =&gt; TermTooltip(
     message: saved ? <span class="hljs-string">'Remove from Saved files'</span> : <span class="hljs-string">'Keep in Saved files'</span>,
     child: TermButton(
-      label: saved ? <span class="hljs-string">'Remove bookmark'</span> : <span class="hljs-string">'Bookmark'</span>,
+      label: Text(saved ? <span class="hljs-string">'Remove bookmark'</span> : <span class="hljs-string">'Bookmark'</span>),
       onPressed: () =&gt; setState(() =&gt; saved = !saved),
     ),
   );
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> TermApp(
+    home: Center(child: BookmarkHint()),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;terminal_ui&#47;latest&#47;terminal_ui&#47;TermTooltip-class.html">TermTooltip API ↗</a></div>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;terminal_ui&#47;2.0.2&#47;terminal_ui&#47;TermTooltip-class.html">TermTooltip API ↗</a></div>
   <dl><div><dt><code>message</code></dt><dd>Hint for the button in its current state.</dd></div><div><dt><code>child</code></dt><dd>The control that owns the hint.</dd></div></dl>
 </section>

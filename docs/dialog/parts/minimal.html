@@ -22,30 +22,34 @@
     </div>
     <div class="source" role="tabpanel" id="draft-details-code" aria-labelledby="draft-details-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;dialog&#47;minimal&#47;draft_details.dart</span><button type="button" class="copy">Copy code</button></div>
-      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:minimal_ui/minimal_ui.dart'</span>;
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:minimal_ui/minimal_ui.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">DraftDetails</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatelessWidget</span> </span>{
   <span class="hljs-keyword">const</span> DraftDetails({<span class="hljs-keyword">super</span>.key});
 
   <span class="hljs-meta">@override</span>
   Widget build(BuildContext context) =&gt; MinimalButton(
-    <span class="hljs-string">'View draft details'</span>,
+    child: Text(<span class="hljs-string">'View draft details'</span>),
     onPressed: () =&gt; showMinimalDialog&lt;<span class="hljs-built_in">bool</span>&gt;(
       context,
       builder: (_) =&gt; <span class="hljs-keyword">const</span> MinimalDialog(
-        title: <span class="hljs-string">'Draft details'</span>,
-        message: <span class="hljs-string">'Only visible to you until you publish'</span>,
-        confirmLabel: <span class="hljs-string">'Done'</span>,
+        title: Text(<span class="hljs-string">'Draft details'</span>),
+        message: Text(<span class="hljs-string">'Only visible to you until you publish'</span>),
+        confirmLabel: Text(<span class="hljs-string">'Done'</span>),
       ),
     ),
   );
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> MinimalApp(
+    home: Center(child: DraftDetails()),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;minimal_ui&#47;latest&#47;minimal_ui&#47;MinimalDialog-class.html">MinimalDialog API ↗</a></div>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;minimal_ui&#47;2.0.0&#47;minimal_ui&#47;MinimalDialog-class.html">MinimalDialog API ↗</a></div>
   <dl><div><dt><code>title</code></dt><dd>Heading that names this route.</dd></div><div><dt><code>message</code></dt><dd>Text explaining the decision.</dd></div><div><dt><code>confirmLabel</code></dt><dd>Label on the confirming action.</dd></div><div><dt><code>cancelLabel</code></dt><dd>Adds a second action that returns false.</dd></div><div><dt><code>destructive</code></dt><dd>Applies the destructive treatment to the confirming action.</dd></div><div><dt><code>onConfirm</code></dt><dd>Runs when the reader confirms.</dd></div><div><dt><code>onCancel</code></dt><dd>Runs when the reader cancels.</dd></div><div><dt><code>autofocus</code></dt><dd>Requests focus for an inline dialog. The raised dialog focuses the safe action.</dd></div><div><dt><code>elevated</code></dt><dd>Controls the shadow below the dialog.</dd></div><div><dt><code>style</code></dt><dd>Overrides the component’s themed appearance.</dd></div></dl>
 </section>

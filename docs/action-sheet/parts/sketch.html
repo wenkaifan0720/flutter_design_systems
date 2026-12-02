@@ -22,8 +22,7 @@
     </div>
     <div class="source" role="tabpanel" id="file-actions-code" aria-labelledby="file-actions-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;action-sheet&#47;sketch&#47;file_actions.dart</span><button type="button" class="copy">Copy code</button></div>
-      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:sketch_ui/sketch_ui.dart'</span>;
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:sketch_ui/sketch_ui.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">FileActions</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
   <span class="hljs-keyword">const</span> FileActions({<span class="hljs-keyword">super</span>.key});
@@ -38,27 +37,35 @@
   Widget build(BuildContext context) =&gt; Column(
     mainAxisSize: MainAxisSize.min,
     children: [
-      SketchButton(onPressed: () <span class="hljs-keyword">async</span> {
+      SketchButton(
+        onPressed: () <span class="hljs-keyword">async</span> {
           <span class="hljs-keyword">final</span> choice = <span class="hljs-keyword">await</span> showSketchActionSheet&lt;<span class="hljs-built_in">bool</span>&gt;(
             context: context,
-            title: <span class="hljs-string">'File actions'</span>,
+            title: Text(<span class="hljs-string">'File actions'</span>),
             actions: <span class="hljs-keyword">const</span> [
               SketchSheetAction(label: <span class="hljs-string">'Pin'</span>, value: <span class="hljs-keyword">true</span>),
               SketchSheetAction(label: <span class="hljs-string">'Unpin'</span>, value: <span class="hljs-keyword">false</span>),
             ],
           );
           <span class="hljs-keyword">if</span> (mounted &amp;&amp; choice != <span class="hljs-keyword">null</span>) setState(() =&gt; pinned = choice);
-        }, child: <span class="hljs-keyword">const</span> Text(<span class="hljs-string">'File actions'</span>),),
+        },
+        child: <span class="hljs-keyword">const</span> Text(<span class="hljs-string">'File actions'</span>),
+      ),
       <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
       Text(pinned ? <span class="hljs-string">'Pinned'</span> : <span class="hljs-string">'Unpinned'</span>),
     ],
   );
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> SketchApp(
+    home: Center(child: FileActions()),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;sketch_ui&#47;latest&#47;sketch_ui&#47;showSketchActionSheet.html">showSketchActionSheet API ↗</a></div>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;sketch_ui&#47;2.0.0&#47;sketch_ui&#47;showSketchActionSheet.html">showSketchActionSheet API ↗</a></div>
   <dl><div><dt><code>context</code></dt><dd>The context the sheet opens over.</dd></div><div><dt><code>actions</code></dt><dd>Lists the choices in reading order.</dd></div><div><dt><code>title</code></dt><dd>Names the item or set of actions.</dd></div><div><dt><code>message</code></dt><dd>Optional explanation above the choices.</dd></div><div><dt><code>cancelLabel</code></dt><dd>Words on the cancel action.</dd></div></dl>
 </section>

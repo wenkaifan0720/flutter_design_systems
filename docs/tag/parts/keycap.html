@@ -22,8 +22,7 @@
     </div>
     <div class="source" role="tabpanel" id="label-draft-code" aria-labelledby="label-draft-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;tag&#47;keycap&#47;label_draft.dart</span><button type="button" class="copy">Copy code</button></div>
-      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:keycap_ui/keycap_ui.dart'</span>;
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:keycap_ui/keycap_ui.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">LabelDraft</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
   <span class="hljs-keyword">const</span> LabelDraft({<span class="hljs-keyword">super</span>.key});
@@ -41,7 +40,7 @@
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         KeycapTag(
-          published ? <span class="hljs-string">'Published'</span> : <span class="hljs-string">'Draft'</span>,
+          Text(published ? <span class="hljs-string">'Published'</span> : <span class="hljs-string">'Draft'</span>),
           tone: published ? KeycapTone.success : <span class="hljs-keyword">null</span>,
         ),
         <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
@@ -53,11 +52,16 @@
     ),
   );
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> KeycapApp(
+    home: Center(child: LabelDraft()),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;keycap_ui&#47;latest&#47;keycap_ui&#47;KeycapTag-class.html">KeycapTag API ↗</a></div>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;keycap_ui&#47;2.1.2&#47;keycap_ui&#47;KeycapTag-class.html">KeycapTag API ↗</a></div>
   <dl><div><dt><code>label</code></dt><dd>Its word.</dd></div><div><dt><code>tone</code></dt><dd>Its ink; the muted ink when null.</dd></div><div><dt><code>icon</code></dt><dd>A glyph before the word.</dd></div><div><dt><code>style</code></dt><dd>Overrides, over KeycapThemeData.tagStyle: RawStyle.foreground its ink, RawStyle.fill its floor.</dd></div></dl>
 </section>

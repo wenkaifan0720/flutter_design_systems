@@ -22,8 +22,7 @@
     </div>
     <div class="source" role="tabpanel" id="choose-delivery-code" aria-labelledby="choose-delivery-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;radio-group&#47;gloss&#47;choose_delivery.dart</span><button type="button" class="copy">Copy code</button></div>
-      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:gloss_ui/gloss_ui.dart'</span>;
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:gloss_ui/gloss_ui.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">ChooseDelivery</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
   <span class="hljs-keyword">const</span> ChooseDelivery({<span class="hljs-keyword">super</span>.key});
@@ -76,11 +75,16 @@
     ),
   );
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> GlossApp(
+    home: Center(child: ChooseDelivery()),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;gloss_ui&#47;latest&#47;gloss_ui&#47;GlossRadio-class.html">GlossRadio API ↗</a></div>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;gloss_ui&#47;2.0.0&#47;gloss_ui&#47;GlossRadio-class.html">GlossRadio API ↗</a></div>
   <dl><div><dt><code>semanticLabel</code></dt><dd>Spoken name of this option.</dd></div><div><dt><code>value</code></dt><dd>Value represented by this radio.</dd></div><div><dt><code>groupValue</code></dt><dd>Value currently shared by the group.</dd></div><div><dt><code>onChanged</code></dt><dd>Updates the current delivery method.</dd></div></dl>
 </section>

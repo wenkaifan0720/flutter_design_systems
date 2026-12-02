@@ -22,8 +22,7 @@
     </div>
     <div class="source" role="tabpanel" id="preview-owner-code" aria-labelledby="preview-owner-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;hover-card&#47;cyberdeck&#47;preview_owner.dart</span><button type="button" class="copy">Copy code</button></div>
-      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:cyberdeck_ui/cyberdeck_ui.dart'</span>;
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:cyberdeck_ui/cyberdeck_ui.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">PreviewOwner</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
   <span class="hljs-keyword">const</span> PreviewOwner({<span class="hljs-keyword">super</span>.key});
@@ -41,7 +40,7 @@
       CyberdeckHoverCard(
         content: <span class="hljs-keyword">const</span> Text(<span class="hljs-string">'Design lead in Toronto.'</span>),
         child: CyberdeckLink(
-          label: <span class="hljs-string">'Mara Chen'</span>,
+          label: Text(<span class="hljs-string">'Mara Chen'</span>),
           onPressed: () =&gt; setState(() =&gt; showProfile = !showProfile),
         ),
       ),
@@ -50,11 +49,16 @@
     ],
   );
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> CyberdeckApp(
+    home: Center(child: PreviewOwner()),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;cyberdeck_ui&#47;latest&#47;cyberdeck_ui&#47;CyberdeckHoverCard-class.html">CyberdeckHoverCard API ↗</a></div>
-  <dl><div><dt><code>child</code></dt><dd>The trigger widget.</dd></div><div><dt><code>content</code></dt><dd>Preview content shown inside the cut hover panel.</dd></div><div><dt><code>placement</code></dt><dd>Placement relative to `child`.</dd></div><div><dt><code>style</code></dt><dd>Overrides, over `CyberdeckThemeData.menuStyle`.</dd></div></dl>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;cyberdeck_ui&#47;2.1.1&#47;cyberdeck_ui&#47;CyberdeckHoverCard-class.html">CyberdeckHoverCard API ↗</a></div>
+  <dl><div><dt><code>child</code></dt><dd>The trigger widget.</dd></div><div><dt><code>content</code></dt><dd>Preview content shown inside the cut hover panel.</dd></div><div><dt><code>placement</code></dt><dd>Placement relative to <code>child</code>.</dd></div><div><dt><code>style</code></dt><dd>Overrides, over <code>CyberdeckThemeData.menuStyle</code>.</dd></div></dl>
 </section>

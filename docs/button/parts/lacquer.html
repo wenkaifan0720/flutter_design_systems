@@ -22,8 +22,7 @@
     </div>
     <div class="source" role="tabpanel" id="save-draft-code" aria-labelledby="save-draft-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;button&#47;lacquer&#47;save_draft.dart</span><button type="button" class="copy">Copy code</button></div>
-      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:lacquer_ui/lacquer_ui.dart'</span>;
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:lacquer_ui/lacquer_ui.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">SaveDraft</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
   <span class="hljs-keyword">const</span> SaveDraft({<span class="hljs-keyword">super</span>.key});
@@ -51,11 +50,16 @@
     ],
   );
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> LacquerApp(
+    home: Center(child: SaveDraft()),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;lacquer_ui&#47;latest&#47;lacquer_ui&#47;LacquerButton-class.html">LacquerButton API ↗</a></div>
-  <dl><div><dt><code>onPressed</code></dt><dd>What a press does; null, the button is off.</dd></div><div><dt><code>onLongPress</code></dt><dd>What a long press does.</dd></div><div><dt><code>child</code></dt><dd>Its words (a `Text` is set in tracked capitals).</dd></div><div><dt><code>icon</code></dt><dd>A glyph before the words.</dd></div><div><dt><code>isDestructiveAction</code></dt><dd>Whether it destroys something: vermilion.</dd></div><div><dt><code>style</code></dt><dd>Overrides, over the theme&#39;s button style.</dd></div><div><dt><code>focusNode</code></dt><dd>{@macro design.focusNode}</dd></div><div><dt><code>autofocus</code></dt><dd>{@macro design.autofocus}</dd></div><div><dt><code>semanticLabel</code></dt><dd>The name a screen reader says, when not its words.</dd></div></dl>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;lacquer_ui&#47;2.0.2&#47;lacquer_ui&#47;LacquerButton-class.html">LacquerButton API ↗</a></div>
+  <dl><div><dt><code>onPressed</code></dt><dd>What a press does; null, the button is off.</dd></div><div><dt><code>onLongPress</code></dt><dd>What a long press does.</dd></div><div><dt><code>child</code></dt><dd>Its words (a <code>Text</code> is set in tracked capitals).</dd></div><div><dt><code>icon</code></dt><dd>A glyph before the words.</dd></div><div><dt><code>isDestructiveAction</code></dt><dd>Whether it destroys something: vermilion.</dd></div><div><dt><code>style</code></dt><dd>Overrides, over the theme&#39;s button style.</dd></div><div><dt><code>focusNode</code></dt><dd>Supplies a focus node owned and disposed by the caller.</dd></div><div><dt><code>autofocus</code></dt><dd>Requests focus when the control first appears.</dd></div><div><dt><code>semanticLabel</code></dt><dd>The name a screen reader says, when not its words.</dd></div></dl>
 </section>

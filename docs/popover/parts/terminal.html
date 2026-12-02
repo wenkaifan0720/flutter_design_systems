@@ -22,25 +22,29 @@
     </div>
     <div class="source" role="tabpanel" id="read-sharing-details-code" aria-labelledby="read-sharing-details-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;popover&#47;terminal&#47;read_sharing_details.dart</span><button type="button" class="copy">Copy code</button></div>
-      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:terminal_ui/terminal_ui.dart'</span>;
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:terminal_ui/terminal_ui.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">ReadSharingDetails</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatelessWidget</span> </span>{
   <span class="hljs-keyword">const</span> ReadSharingDetails({<span class="hljs-keyword">super</span>.key});
 
   <span class="hljs-meta">@override</span>
   Widget build(BuildContext context) =&gt; TermPopover(
-    title: <span class="hljs-string">'Sharing details'</span>,
+    title: Text(<span class="hljs-string">'Sharing details'</span>),
     anchorBuilder: (_, anchor) =&gt;
-        TermButton(label: <span class="hljs-string">'Sharing details'</span>, onPressed: anchor.toggle),
+        TermButton(label: Text(<span class="hljs-string">'Sharing details'</span>), onPressed: anchor.toggle),
     builder: (_) =&gt; <span class="hljs-keyword">const</span> Text(<span class="hljs-string">'Only invited people can read this file.'</span>),
   );
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> TermApp(
+    home: Center(child: ReadSharingDetails()),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;terminal_ui&#47;latest&#47;terminal_ui&#47;TermPopover-class.html">TermPopover API ↗</a></div>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;terminal_ui&#47;2.0.2&#47;terminal_ui&#47;TermPopover-class.html">TermPopover API ↗</a></div>
   <dl><div><dt><code>anchorBuilder</code></dt><dd>Builds the trigger for the panel.</dd></div><div><dt><code>builder</code></dt><dd>Builds the note inside the panel.</dd></div><div><dt><code>title</code></dt><dd>Heading of the anchored pane.</dd></div></dl>
 </section>

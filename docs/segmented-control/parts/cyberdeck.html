@@ -22,8 +22,7 @@
     </div>
     <div class="source" role="tabpanel" id="choose-period-code" aria-labelledby="choose-period-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;segmented-control&#47;cyberdeck&#47;choose_period.dart</span><button type="button" class="copy">Copy code</button></div>
-      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:cyberdeck_ui/cyberdeck_ui.dart'</span>;
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:cyberdeck_ui/cyberdeck_ui.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">ChoosePeriod</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
   <span class="hljs-keyword">const</span> ChoosePeriod({<span class="hljs-keyword">super</span>.key});
@@ -42,12 +41,12 @@
       children: [
         CyberdeckSegmentedButton&lt;<span class="hljs-built_in">String</span>&gt;(
           segments: <span class="hljs-keyword">const</span> [
-            CyberdeckSegment(value: <span class="hljs-string">'Week'</span>, label: <span class="hljs-string">'Week'</span>),
-            CyberdeckSegment(value: <span class="hljs-string">'Month'</span>, label: <span class="hljs-string">'Month'</span>),
+            CyberdeckSegment(value: <span class="hljs-string">'Week'</span>, label: Text(<span class="hljs-string">'Week'</span>)),
+            CyberdeckSegment(value: <span class="hljs-string">'Month'</span>, label: Text(<span class="hljs-string">'Month'</span>)),
           ],
           semanticLabel: <span class="hljs-string">'Reporting period'</span>,
-          selected: period,
-          onSelectionChanged: (next) =&gt; setState(() =&gt; period = next),
+          value: period,
+          onChanged: (next) =&gt; setState(() =&gt; period = next),
         ),
         <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
         Text(<span class="hljs-string">'Report period: <span class="hljs-subst">$period</span>'</span>),
@@ -55,11 +54,16 @@
     ),
   );
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> CyberdeckApp(
+    home: Center(child: ChoosePeriod()),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;cyberdeck_ui&#47;latest&#47;cyberdeck_ui&#47;CyberdeckSegmentedButton-class.html">CyberdeckSegmentedButton API ↗</a></div>
-  <dl><div><dt><code>segments</code></dt><dd>The choices, two to five.</dd></div><div><dt><code>selected</code></dt><dd>The chosen value.</dd></div><div><dt><code>onSelectionChanged</code></dt><dd>Called with a new choice; null turns the control off.</dd></div><div><dt><code>semanticLabel</code></dt><dd>The control&#39;s name, for a screen reader.</dd></div><div><dt><code>style</code></dt><dd>Overrides, over `CyberdeckThemeData.segmentedButtonStyle`.</dd></div></dl>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;cyberdeck_ui&#47;2.1.1&#47;cyberdeck_ui&#47;CyberdeckSegmentedButton-class.html">CyberdeckSegmentedButton API ↗</a></div>
+  <dl><div><dt><code>segments</code></dt><dd>The choices, two to five.</dd></div><div><dt><code>value</code></dt><dd>The current value.</dd></div><div><dt><code>onChanged</code></dt><dd>Called with a new choice; null turns the control off.</dd></div><div><dt><code>semanticLabel</code></dt><dd>The control&#39;s name, for a screen reader.</dd></div><div><dt><code>style</code></dt><dd>Overrides, over <code>CyberdeckThemeData.segmentedButtonStyle</code>.</dd></div></dl>
 </section>

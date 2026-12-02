@@ -22,8 +22,7 @@
     </div>
     <div class="source" role="tabpanel" id="track-parcel-code" aria-labelledby="track-parcel-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;timeline&#47;minimal&#47;track_parcel.dart</span><button type="button" class="copy">Copy code</button></div>
-      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:minimal_ui/minimal_ui.dart'</span>;
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:minimal_ui/minimal_ui.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">TrackParcel</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
   <span class="hljs-keyword">const</span> TrackParcel({<span class="hljs-keyword">super</span>.key});
@@ -58,7 +57,7 @@
           ),
           <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
           MinimalButton(
-            delivered ? <span class="hljs-string">'Reset'</span> : <span class="hljs-string">'Record delivery'</span>,
+            child: Text(delivered ? <span class="hljs-string">'Reset'</span> : <span class="hljs-string">'Record delivery'</span>),
             onPressed: () =&gt; setState(() =&gt; delivered = !delivered),
           ),
         ],
@@ -66,11 +65,16 @@
     ),
   );
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> MinimalApp(
+    home: Center(child: TrackParcel()),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;minimal_ui&#47;latest&#47;minimal_ui&#47;MinimalTimeline-class.html">MinimalTimeline API ↗</a></div>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;minimal_ui&#47;2.0.0&#47;minimal_ui&#47;MinimalTimeline-class.html">MinimalTimeline API ↗</a></div>
   <dl><div><dt><code>entries</code></dt><dd>The entries, in the order they print.</dd></div><div><dt><code>emptyLabel</code></dt><dd>What an empty log says, in the faint ink.</dd></div></dl>
 </section>

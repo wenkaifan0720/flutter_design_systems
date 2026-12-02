@@ -22,8 +22,7 @@
     </div>
     <div class="source" role="tabpanel" id="request-receipt-code" aria-labelledby="request-receipt-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;checkbox&#47;ledger&#47;request_receipt.dart</span><button type="button" class="copy">Copy code</button></div>
-      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:ledger_ui/ledger_ui.dart'</span>;
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:ledger_ui/ledger_ui.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">RequestReceipt</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
   <span class="hljs-keyword">const</span> RequestReceipt({<span class="hljs-keyword">super</span>.key});
@@ -42,7 +41,7 @@
       mainAxisSize: MainAxisSize.min,
       children: [
         LedgerCheckbox(
-          label: <span class="hljs-string">'Email receipt'</span>,
+          label: Text(<span class="hljs-string">'Email receipt'</span>),
           value: receipt,
           onChanged: (next) =&gt; setState(() =&gt; receipt = next ?? <span class="hljs-keyword">false</span>),
         ),
@@ -54,11 +53,17 @@
     ),
   );
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> LedgerApp(
+    currency: <span class="hljs-string">'USD'</span>,
+    home: Center(child: RequestReceipt()),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;ledger_ui&#47;latest&#47;ledger_ui&#47;LedgerCheckbox-class.html">LedgerCheckbox API ↗</a></div>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;ledger_ui&#47;2.0.0&#47;ledger_ui&#47;LedgerCheckbox-class.html">LedgerCheckbox API ↗</a></div>
   <dl><div><dt><code>label</code></dt><dd>Names the choice.</dd></div><div><dt><code>value</code></dt><dd>Whether a receipt is requested.</dd></div><div><dt><code>onChanged</code></dt><dd>Updates the request when the checkbox changes.</dd></div></dl>
 </section>

@@ -22,23 +22,22 @@
     </div>
     <div class="source" role="tabpanel" id="draft-details-code" aria-labelledby="draft-details-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;dialog&#47;clay&#47;draft_details.dart</span><button type="button" class="copy">Copy code</button></div>
-      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:clay_ui/clay_ui.dart'</span>;
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:clay_ui/clay_ui.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">DraftDetails</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatelessWidget</span> </span>{
   <span class="hljs-keyword">const</span> DraftDetails({<span class="hljs-keyword">super</span>.key});
 
   <span class="hljs-meta">@override</span>
   Widget build(BuildContext context) =&gt; ClayButton.filled(
-    <span class="hljs-string">'View draft details'</span>,
+    child: Text(<span class="hljs-string">'View draft details'</span>),
     onPressed: () =&gt; showClayDialog(
       context: context,
       builder: (context) =&gt; ClayDialog(
-        title: <span class="hljs-string">'Draft details'</span>,
+        title: Text(<span class="hljs-string">'Draft details'</span>),
         content: <span class="hljs-keyword">const</span> Text(<span class="hljs-string">'Only visible to you until you publish'</span>),
         actions: [
           ClayDialogAction(
-            label: <span class="hljs-string">'Done'</span>,
+            label: Text(<span class="hljs-string">'Done'</span>),
             isDefaultAction: <span class="hljs-keyword">true</span>,
             onPressed: () =&gt; Navigator.pop(context),
           ),
@@ -47,11 +46,16 @@
     ),
   );
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> ClayApp(
+    home: Center(child: DraftDetails()),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;clay_ui&#47;latest&#47;clay_ui&#47;ClayDialog-class.html">ClayDialog API ↗</a></div>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;clay_ui&#47;2.1.2&#47;clay_ui&#47;ClayDialog-class.html">ClayDialog API ↗</a></div>
   <dl><div><dt><code>title</code></dt><dd>What the dialog asks or says.</dd></div><div><dt><code>content</code></dt><dd>More words under the title.</dd></div><div><dt><code>actions</code></dt><dd>Its keys, the safe one first.</dd></div></dl>
 </section>

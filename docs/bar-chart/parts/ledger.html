@@ -22,8 +22,7 @@
     </div>
     <div class="source" role="tabpanel" id="compare-quarters-code" aria-labelledby="compare-quarters-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;bar-chart&#47;ledger&#47;compare_quarters.dart</span><button type="button" class="copy">Copy code</button></div>
-      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:ledger_ui/ledger_ui.dart'</span>;
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:ledger_ui/ledger_ui.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">CompareQuarters</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
   <span class="hljs-keyword">const</span> CompareQuarters({<span class="hljs-keyword">super</span>.key});
@@ -59,7 +58,7 @@
           ),
           <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
           LedgerButton(
-            alternate ? <span class="hljs-string">'Show Q1'</span> : <span class="hljs-string">'Show Q2'</span>,
+            Text(alternate ? <span class="hljs-string">'Show Q1'</span> : <span class="hljs-string">'Show Q2'</span>),
             onPressed: () =&gt; setState(() =&gt; alternate = !alternate),
           ),
         ],
@@ -67,11 +66,17 @@
     ),
   );
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> LedgerApp(
+    currency: <span class="hljs-string">'USD'</span>,
+    home: Center(child: CompareQuarters()),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;ledger_ui&#47;latest&#47;ledger_ui&#47;LedgerMonthBars-class.html">LedgerMonthBars API ↗</a></div>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;ledger_ui&#47;2.0.0&#47;ledger_ui&#47;LedgerMonthBars-class.html">LedgerMonthBars API ↗</a></div>
   <dl><div><dt><code>values</code></dt><dd>One order count per month.</dd></div><div><dt><code>months</code></dt><dd>Month names in data order.</dd></div><div><dt><code>semanticLabel</code></dt><dd>Spoken summary of the series.</dd></div><div><dt><code>height</code></dt><dd>Sets the plot height.</dd></div></dl>
 </section>

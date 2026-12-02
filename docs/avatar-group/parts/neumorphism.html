@@ -22,8 +22,7 @@
     </div>
     <div class="source" role="tabpanel" id="invite-reviewer-code" aria-labelledby="invite-reviewer-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;avatar-group&#47;neumorphism&#47;invite_reviewer.dart</span><button type="button" class="copy">Copy code</button></div>
-      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:neumorphism_ui/neumorphism_ui.dart'</span>;
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:neumorphism_ui/neumorphism_ui.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">InviteReviewer</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
   <span class="hljs-keyword">const</span> InviteReviewer({<span class="hljs-keyword">super</span>.key});
@@ -55,7 +54,7 @@
           Text(names.join(<span class="hljs-string">', '</span>)),
           <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
           NeumorphicButton(
-            invited ? <span class="hljs-string">'Remove Kim'</span> : <span class="hljs-string">'Invite Kim'</span>,
+            child: Text(invited ? <span class="hljs-string">'Remove Kim'</span> : <span class="hljs-string">'Invite Kim'</span>),
             onPressed: () =&gt; setState(() =&gt; invited = !invited),
           ),
         ],
@@ -63,11 +62,16 @@
     );
   }
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> NeumorphicApp(
+    home: Center(child: InviteReviewer()),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;neumorphism_ui&#47;latest&#47;neumorphism_ui&#47;NeumorphicAvatarGroup-class.html">NeumorphicAvatarGroup API ↗</a></div>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;neumorphism_ui&#47;2.0.0&#47;neumorphism_ui&#47;NeumorphicAvatarGroup-class.html">NeumorphicAvatarGroup API ↗</a></div>
   <dl><div><dt><code>faces</code></dt><dd>The available face data, in display order.</dd></div><div><dt><code>focusNode</code></dt><dd>Supplies a focus node owned and disposed by the caller.</dd></div><div><dt><code>autofocus</code></dt><dd>Whether the control takes focus when it first appears.</dd></div><div><dt><code>most</code></dt><dd>The maximum number of individual faces displayed.</dd></div><div><dt><code>total</code></dt><dd>The complete count when only some portraits have been loaded.</dd></div><div><dt><code>size</code></dt><dd>The diameter of each face in logical pixels.</dd></div><div><dt><code>semanticLabel</code></dt><dd>The text identifying this item or control.</dd></div><div><dt><code>onPressed</code></dt><dd>Opens the people behind the group. Null shows the group without a press.</dd></div><div><dt><code>style</code></dt><dd>Overrides the component’s themed appearance for this instance.</dd></div></dl>
 </section>

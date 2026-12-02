@@ -22,8 +22,7 @@
     </div>
     <div class="source" role="tabpanel" id="save-draft-code" aria-labelledby="save-draft-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;button&#47;keycap&#47;save_draft.dart</span><button type="button" class="copy">Copy code</button></div>
-      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:keycap_ui/keycap_ui.dart'</span>;
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:keycap_ui/keycap_ui.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">SaveDraft</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
   <span class="hljs-keyword">const</span> SaveDraft({<span class="hljs-keyword">super</span>.key});
@@ -51,11 +50,16 @@
     ],
   );
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> KeycapApp(
+    home: Center(child: SaveDraft()),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;keycap_ui&#47;latest&#47;keycap_ui&#47;KeycapButton-class.html">KeycapButton API ↗</a></div>
-  <dl><div><dt><code>onPressed</code></dt><dd>Called when the key is pressed; null turns it off.</dd></div><div><dt><code>icon</code></dt><dd>A glyph before the legend.</dd></div><div><dt><code>onLongPress</code></dt><dd>Called when the key is held.</dd></div><div><dt><code>isDestructiveAction</code></dt><dd>Whether the action destroys something.</dd></div><div><dt><code>style</code></dt><dd>Overrides for this key, over its component theme.</dd></div><div><dt><code>child</code></dt><dd>The legend: usually a `Text`.</dd></div></dl>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;keycap_ui&#47;2.1.2&#47;keycap_ui&#47;KeycapButton-class.html">KeycapButton API ↗</a></div>
+  <dl><div><dt><code>onPressed</code></dt><dd>Called when the key is pressed; null turns it off.</dd></div><div><dt><code>icon</code></dt><dd>A glyph before the legend.</dd></div><div><dt><code>onLongPress</code></dt><dd>Called when the key is held.</dd></div><div><dt><code>isDestructiveAction</code></dt><dd>Whether the action destroys something.</dd></div><div><dt><code>style</code></dt><dd>Overrides for this key, over its component theme.</dd></div><div><dt><code>child</code></dt><dd>The legend: usually a <code>Text</code>.</dd></div></dl>
 </section>

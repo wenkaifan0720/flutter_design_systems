@@ -22,8 +22,7 @@
     </div>
     <div class="source" role="tabpanel" id="compare-budgets-code" aria-labelledby="compare-budgets-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;pie-chart&#47;cyberdeck&#47;compare_budgets.dart</span><button type="button" class="copy">Copy code</button></div>
-      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:cyberdeck_ui/cyberdeck_ui.dart'</span>;
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:cyberdeck_ui/cyberdeck_ui.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">CompareBudgets</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
   <span class="hljs-keyword">const</span> CompareBudgets({<span class="hljs-keyword">super</span>.key});
@@ -67,11 +66,16 @@
     ),
   );
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> CyberdeckApp(
+    home: Center(child: CompareBudgets()),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;cyberdeck_ui&#47;latest&#47;cyberdeck_ui&#47;CyberdeckDonutChart-class.html">CyberdeckDonutChart API ↗</a></div>
-  <dl><div><dt><code>slices</code></dt><dd>Data slices.</dd></div><div><dt><code>semanticLabel</code></dt><dd>Screen-reader summary label.</dd></div><div><dt><code>size</code></dt><dd>Outer chart square dimension.</dd></div><div><dt><code>holeRadius</code></dt><dd>Inner hole radius fraction (`0` for solid pie, `0.56` default donut).</dd></div><div><dt><code>centerLabel</code></dt><dd>Optional center mono readout; defaults to the total value.</dd></div><div><dt><code>showLegend</code></dt><dd>Whether to show the slice legend alongside the donut.</dd></div><div><dt><code>style</code></dt><dd>Overrides, over `CyberdeckThemeData.cardStyle`.</dd></div></dl>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;cyberdeck_ui&#47;2.1.1&#47;cyberdeck_ui&#47;CyberdeckDonutChart-class.html">CyberdeckDonutChart API ↗</a></div>
+  <dl><div><dt><code>slices</code></dt><dd>Data slices.</dd></div><div><dt><code>semanticLabel</code></dt><dd>Screen-reader summary label.</dd></div><div><dt><code>size</code></dt><dd>Outer chart square dimension.</dd></div><div><dt><code>holeRadius</code></dt><dd>Inner hole radius fraction (<code>0</code> for solid pie, <code>0.56</code> default donut).</dd></div><div><dt><code>centerLabel</code></dt><dd>Optional center mono readout; defaults to the total value.</dd></div><div><dt><code>showLegend</code></dt><dd>Whether to show the slice legend alongside the donut.</dd></div><div><dt><code>style</code></dt><dd>Overrides, over <code>CyberdeckThemeData.cardStyle</code>.</dd></div></dl>
 </section>

@@ -22,8 +22,7 @@
     </div>
     <div class="source" role="tabpanel" id="read-pickup-code" aria-labelledby="read-pickup-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;disclosure&#47;retro_desktop&#47;read_pickup.dart</span><button type="button" class="copy">Copy code</button></div>
-      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:retro_desktop_ui/retro_desktop_ui.dart'</span>;
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:retro_desktop_ui/retro_desktop_ui.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">ReadPickup</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatelessWidget</span> </span>{
   <span class="hljs-keyword">const</span> ReadPickup({<span class="hljs-keyword">super</span>.key});
@@ -32,17 +31,22 @@
     constraints: <span class="hljs-keyword">const</span> BoxConstraints(maxWidth: <span class="hljs-number">440</span>),
     child: SingleChildScrollView(
       child: <span class="hljs-keyword">const</span> RetroDesktopDisclosure(
-        title: <span class="hljs-string">'Pickup instructions'</span>,
+        title: Text(<span class="hljs-string">'Pickup instructions'</span>),
         child: Text(<span class="hljs-string">'Collect your parcel at the front desk.'</span>),
       ),
     ),
   );
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> RetroDesktopApp(
+    home: Center(child: ReadPickup()),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;retro_desktop_ui&#47;latest&#47;retro_desktop_ui&#47;RetroDesktopDisclosure-class.html">RetroDesktopDisclosure API ↗</a></div>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;retro_desktop_ui&#47;2.1.0&#47;retro_desktop_ui&#47;RetroDesktopDisclosure-class.html">RetroDesktopDisclosure API ↗</a></div>
   <dl><div><dt><code>title</code></dt><dd>The heading displayed above the content.</dd></div><div><dt><code>subtitle</code></dt><dd>Supporting text shown with the main content.</dd></div><div><dt><code>child</code></dt><dd>The widget displayed inside this part.</dd></div><div><dt><code>initiallyExpanded</code></dt><dd>Whether the disclosure starts expanded when uncontrolled.</dd></div><div><dt><code>expanded</code></dt><dd>The controlled disclosure state, or null to manage it internally.</dd></div><div><dt><code>onExpansionChanged</code></dt><dd>Reports a request to expand or collapse the disclosure.</dd></div><div><dt><code>style</code></dt><dd>Overrides the component’s themed appearance for this instance.</dd></div><div><dt><code>enabled</code></dt><dd>Whether the part accepts user interaction.</dd></div></dl>
 </section>

@@ -1,6 +1,6 @@
 <section class="example" id="choose-day" data-example="choose-day">
   <div class="section-title"><h2>Choose a day with a wheel</h2><a class="permalink" href="#choose-day" aria-label="Link to Choose a day with a wheel">#</a></div>
-  <p>Choose a day in November. Ledger supplies a date wheel, Appliance a knob with stops, and the other examples a short list of days.</p>
+  <p>Choose a day in November. Most looks show a wheel picker. Ledger uses a date wheel and Appliance uses a knob with stops.</p>
 
   <p class="keyboard-note" hidden></p>
   <div class="workbench">
@@ -22,8 +22,7 @@
     </div>
     <div class="source" role="tabpanel" id="choose-day-code" aria-labelledby="choose-day-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;wheel-picker&#47;frosted&#47;choose_day.dart</span><button type="button" class="copy">Copy code</button></div>
-      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:frosted_ui/frosted_ui.dart'</span>;
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:frosted_ui/frosted_ui.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">ChooseDay</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
   <span class="hljs-keyword">const</span> ChooseDay({<span class="hljs-keyword">super</span>.key});
@@ -44,11 +43,11 @@
           FrostedWheelPicker&lt;<span class="hljs-built_in">int</span>&gt;(
             semanticLabel: <span class="hljs-string">'Day in November'</span>,
             options: <span class="hljs-keyword">const</span> [
-              FrostedSelectOption(<span class="hljs-number">10</span>, <span class="hljs-string">'10'</span>),
-              FrostedSelectOption(<span class="hljs-number">11</span>, <span class="hljs-string">'11'</span>),
-              FrostedSelectOption(<span class="hljs-number">12</span>, <span class="hljs-string">'12'</span>),
-              FrostedSelectOption(<span class="hljs-number">13</span>, <span class="hljs-string">'13'</span>),
-              FrostedSelectOption(<span class="hljs-number">14</span>, <span class="hljs-string">'14'</span>),
+              FrostedSelectOption(<span class="hljs-number">10</span>, Text(<span class="hljs-string">'10'</span>)),
+              FrostedSelectOption(<span class="hljs-number">11</span>, Text(<span class="hljs-string">'11'</span>)),
+              FrostedSelectOption(<span class="hljs-number">12</span>, Text(<span class="hljs-string">'12'</span>)),
+              FrostedSelectOption(<span class="hljs-number">13</span>, Text(<span class="hljs-string">'13'</span>)),
+              FrostedSelectOption(<span class="hljs-number">14</span>, Text(<span class="hljs-string">'14'</span>)),
             ],
             value: day,
             onChanged: (next) =&gt; setState(() =&gt; day = next),
@@ -60,11 +59,16 @@
     ),
   );
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> FrostedApp(
+    home: Center(child: ChooseDay()),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;frosted_ui&#47;latest&#47;frosted_ui&#47;FrostedWheelPicker-class.html">FrostedWheelPicker API ↗</a></div>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;frosted_ui&#47;2.0.1&#47;frosted_ui&#47;FrostedWheelPicker-class.html">FrostedWheelPicker API ↗</a></div>
   <dl><div><dt><code>semanticLabel</code></dt><dd>Names the wheel.</dd></div><div><dt><code>options</code></dt><dd>Days available in order.</dd></div><div><dt><code>value</code></dt><dd>Currently selected day.</dd></div><div><dt><code>onChanged</code></dt><dd>Receives the day at the selected stop.</dd></div></dl>
 </section>

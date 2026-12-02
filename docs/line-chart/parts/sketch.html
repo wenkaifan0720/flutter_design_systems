@@ -22,8 +22,7 @@
     </div>
     <div class="source" role="tabpanel" id="compare-balances-code" aria-labelledby="compare-balances-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;line-chart&#47;sketch&#47;compare_balances.dart</span><button type="button" class="copy">Copy code</button></div>
-      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:sketch_ui/sketch_ui.dart'</span>;
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:sketch_ui/sketch_ui.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">CompareBalances</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
   <span class="hljs-keyword">const</span> CompareBalances({<span class="hljs-keyword">super</span>.key});
@@ -72,11 +71,16 @@
     ),
   );
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> SketchApp(
+    home: Center(child: CompareBalances()),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;sketch_ui&#47;latest&#47;sketch_ui&#47;SketchLineChart-class.html">SketchLineChart API ↗</a></div>
-  <dl><div><dt><code>series</code></dt><dd>The series.</dd></div><div><dt><code>semanticLabel</code></dt><dd>The chart&#39;s name, for a screen reader.</dd></div><div><dt><code>xAxis</code></dt><dd>How x reads.</dd></div><div><dt><code>categories</code></dt><dd>The categories&#39; names, with `RawChartXAxis.band`.</dd></div><div><dt><code>formatX</code></dt><dd>An x value in words.</dd></div><div><dt><code>formatY</code></dt><dd>A y value in words.</dd></div><div><dt><code>yIncludesZero</code></dt><dd>Whether the y axis starts at 0.</dd></div><div><dt><code>height</code></dt><dd>Its height.</dd></div><div><dt><code>semanticSummary</code></dt><dd>What it shows, in a sentence, for a screen reader.</dd></div><div><dt><code>onActivePointChanged</code></dt><dd>Called as a point is picked (null when none is).</dd></div></dl>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;sketch_ui&#47;2.0.0&#47;sketch_ui&#47;SketchLineChart-class.html">SketchLineChart API ↗</a></div>
+  <dl><div><dt><code>series</code></dt><dd>The series.</dd></div><div><dt><code>semanticLabel</code></dt><dd>The chart&#39;s name, for a screen reader.</dd></div><div><dt><code>xAxis</code></dt><dd>How x reads.</dd></div><div><dt><code>categories</code></dt><dd>The categories&#39; names, with <code>RawChartXAxis.band</code>.</dd></div><div><dt><code>formatX</code></dt><dd>An x value in words.</dd></div><div><dt><code>formatY</code></dt><dd>A y value in words.</dd></div><div><dt><code>yIncludesZero</code></dt><dd>Whether the y axis starts at 0.</dd></div><div><dt><code>height</code></dt><dd>Its height.</dd></div><div><dt><code>semanticSummary</code></dt><dd>What it shows, in a sentence, for a screen reader.</dd></div><div><dt><code>onActivePointChanged</code></dt><dd>Called as a point is picked (null when none is).</dd></div></dl>
 </section>

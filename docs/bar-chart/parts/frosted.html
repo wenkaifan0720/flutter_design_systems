@@ -22,8 +22,7 @@
     </div>
     <div class="source" role="tabpanel" id="compare-quarters-code" aria-labelledby="compare-quarters-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;bar-chart&#47;frosted&#47;compare_quarters.dart</span><button type="button" class="copy">Copy code</button></div>
-      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:frosted_ui/frosted_ui.dart'</span>;
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:frosted_ui/frosted_ui.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">CompareQuarters</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
   <span class="hljs-keyword">const</span> CompareQuarters({<span class="hljs-keyword">super</span>.key});
@@ -58,19 +57,24 @@
           ),
           <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
           FrostedButton(
-            alternate ? <span class="hljs-string">'Show Q1'</span> : <span class="hljs-string">'Show Q2'</span>,
             onPressed: () =&gt; setState(() =&gt; alternate = !alternate),
+            child: Text(alternate ? <span class="hljs-string">'Show Q1'</span> : <span class="hljs-string">'Show Q2'</span>),
           ),
         ],
       ),
     ),
   );
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> FrostedApp(
+    home: Center(child: CompareQuarters()),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;frosted_ui&#47;latest&#47;frosted_ui&#47;FrostedBarChart-class.html">FrostedBarChart API ↗</a></div>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;frosted_ui&#47;2.0.1&#47;frosted_ui&#47;FrostedBarChart-class.html">FrostedBarChart API ↗</a></div>
   <dl><div><dt><code>labels</code></dt><dd>A label for each position along the horizontal axis.</dd></div><div><dt><code>series</code></dt><dd>The series name and ordered measurements.</dd></div><div><dt><code>label</code></dt><dd>Names the chart and period.</dd></div><div><dt><code>height</code></dt><dd>Sets the plot height.</dd></div><div><dt><code>format</code></dt><dd>Formats numeric readings.</dd></div></dl>
 </section>

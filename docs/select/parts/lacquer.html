@@ -22,8 +22,7 @@
     </div>
     <div class="source" role="tabpanel" id="choose-paper-code" aria-labelledby="choose-paper-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;select&#47;lacquer&#47;choose_paper.dart</span><button type="button" class="copy">Copy code</button></div>
-      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:lacquer_ui/lacquer_ui.dart'</span>;
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:lacquer_ui/lacquer_ui.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">ChoosePaper</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
   <span class="hljs-keyword">const</span> ChoosePaper({<span class="hljs-keyword">super</span>.key});
@@ -45,9 +44,9 @@
           labelText: <span class="hljs-string">'Paper size'</span>,
           value: paper,
           items: <span class="hljs-keyword">const</span> [
-            LacquerSelectItem(value: <span class="hljs-string">'A4'</span>, label: <span class="hljs-string">'A4'</span>),
-            LacquerSelectItem(value: <span class="hljs-string">'A5'</span>, label: <span class="hljs-string">'A5'</span>),
-            LacquerSelectItem(value: <span class="hljs-string">'Letter'</span>, label: <span class="hljs-string">'Letter'</span>),
+            LacquerSelectItem(value: <span class="hljs-string">'A4'</span>, label: Text(<span class="hljs-string">'A4'</span>)),
+            LacquerSelectItem(value: <span class="hljs-string">'A5'</span>, label: Text(<span class="hljs-string">'A5'</span>)),
+            LacquerSelectItem(value: <span class="hljs-string">'Letter'</span>, label: Text(<span class="hljs-string">'Letter'</span>)),
           ],
           onChanged: (value) =&gt; setState(() =&gt; paper = value),
         ),
@@ -57,11 +56,16 @@
     ),
   );
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> LacquerApp(
+    home: Center(child: ChoosePaper()),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;lacquer_ui&#47;latest&#47;lacquer_ui&#47;LacquerSelect-class.html">LacquerSelect API ↗</a></div>
-  <dl><div><dt><code>items</code></dt><dd>The choices.</dd></div><div><dt><code>value</code></dt><dd>The chosen value; null shows `hintText`.</dd></div><div><dt><code>onChanged</code></dt><dd>Called with a new choice; null turns the select off.</dd></div><div><dt><code>labelText</code></dt><dd>The words over the select.</dd></div><div><dt><code>semanticLabel</code></dt><dd>The select&#39;s name for a screen reader, when there is no `labelText`.</dd></div><div><dt><code>hintText</code></dt><dd>The words shown while nothing is chosen.</dd></div><div><dt><code>helperText</code></dt><dd>Help under it.</dd></div><div><dt><code>errorText</code></dt><dd>What is wrong, under it.</dd></div><div><dt><code>focusNode</code></dt><dd>{@macro design.focusNode}</dd></div><div><dt><code>style</code></dt><dd>Overrides, over `LacquerThemeData.selectStyle`.</dd></div></dl>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;lacquer_ui&#47;2.0.2&#47;lacquer_ui&#47;LacquerSelect-class.html">LacquerSelect API ↗</a></div>
+  <dl><div><dt><code>items</code></dt><dd>The choices.</dd></div><div><dt><code>value</code></dt><dd>The chosen value; null shows <code>hintText</code>.</dd></div><div><dt><code>onChanged</code></dt><dd>Called with a new choice; null turns the select off.</dd></div><div><dt><code>labelText</code></dt><dd>The words over the select.</dd></div><div><dt><code>semanticLabel</code></dt><dd>The select&#39;s name for a screen reader, when there is no <code>labelText</code>.</dd></div><div><dt><code>hintText</code></dt><dd>The words shown while nothing is chosen.</dd></div><div><dt><code>helperText</code></dt><dd>Help under it.</dd></div><div><dt><code>errorText</code></dt><dd>What is wrong, under it.</dd></div><div><dt><code>focusNode</code></dt><dd>Supplies a focus node owned and disposed by the caller.</dd></div><div><dt><code>style</code></dt><dd>Overrides, over <code>LacquerThemeData.selectStyle</code>.</dd></div></dl>
 </section>

@@ -22,8 +22,7 @@
     </div>
     <div class="source" role="tabpanel" id="read-pickup-code" aria-labelledby="read-pickup-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;disclosure&#47;fluent2&#47;read_pickup.dart</span><button type="button" class="copy">Copy code</button></div>
-      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:fluent2_design_ui/fluent2_design_ui.dart'</span>;
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:fluent2_design_ui/fluent2_design_ui.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">ReadPickup</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatelessWidget</span> </span>{
   <span class="hljs-keyword">const</span> ReadPickup({<span class="hljs-keyword">super</span>.key});
@@ -43,11 +42,16 @@
     ),
   );
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> Fluent2App(
+    home: Center(child: ReadPickup()),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;fluent2_design_ui&#47;latest&#47;fluent2_design_ui&#47;Fluent2Accordion-class.html">Fluent2Accordion API ↗</a></div>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;fluent2_design_ui&#47;2.0.0&#47;fluent2_design_ui&#47;Fluent2Accordion-class.html">Fluent2Accordion API ↗</a></div>
   <dl><div><dt><code>items</code></dt><dd>The sections, in order.</dd></div><div><dt><code>multiple</code></dt><dd>Whether more than one section may stand open.</dd></div><div><dt><code>collapsible</code></dt><dd>Whether the open section may be shut again (with none open after).</dd></div><div><dt><code>expanded</code></dt><dd>Controls whether the detail is expanded. Leave it unset for internal state.</dd></div><div><dt><code>initiallyExpanded</code></dt><dd>The sections open at first, by value.</dd></div><div><dt><code>onExpansionChanged</code></dt><dd>Told the section pressed and whether it is now open.</dd></div><div><dt><code>size</code></dt><dd>Selects the size of the component.</dd></div><div><dt><code>expandIconPosition</code></dt><dd>Places the expansion indicator at the start or end.</dd></div></dl>
 </section>

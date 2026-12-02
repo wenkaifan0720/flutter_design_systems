@@ -22,8 +22,7 @@
     </div>
     <div class="source" role="tabpanel" id="resize-cover-code" aria-labelledby="resize-cover-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;media&#47;terminal&#47;resize_cover.dart</span><button type="button" class="copy">Copy code</button></div>
-      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:terminal_ui/terminal_ui.dart'</span>;
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:terminal_ui/terminal_ui.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">ResizeCover</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
   <span class="hljs-keyword">const</span> ResizeCover({<span class="hljs-keyword">super</span>.key});
@@ -58,7 +57,7 @@
           ),
           <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
           TermButton(
-            label: square ? <span class="hljs-string">'Wide cover'</span> : <span class="hljs-string">'Square cover'</span>,
+            label: Text(square ? <span class="hljs-string">'Wide cover'</span> : <span class="hljs-string">'Square cover'</span>),
             onPressed: () =&gt; setState(() =&gt; square = !square),
           ),
         ],
@@ -66,11 +65,16 @@
     ),
   );
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> TermApp(
+    home: Center(child: ResizeCover()),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;terminal_ui&#47;latest&#47;terminal_ui&#47;TermMedia-class.html">TermMedia API ↗</a></div>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;terminal_ui&#47;2.0.2&#47;terminal_ui&#47;TermMedia-class.html">TermMedia API ↗</a></div>
   <dl><div><dt><code>image</code></dt><dd>The image to show when available.</dd></div><div><dt><code>slotId</code></dt><dd>A stable identifier for the media placeholder.</dd></div><div><dt><code>alt</code></dt><dd>Describes the image to a screen reader.</dd></div><div><dt><code>lines</code></dt><dd>The height in terminal text lines.</dd></div><div><dt><code>fit</code></dt><dd>Controls how the image fills the available space.</dd></div></dl>
 </section>

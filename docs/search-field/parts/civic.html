@@ -22,8 +22,7 @@
     </div>
     <div class="source" role="tabpanel" id="find-title-code" aria-labelledby="find-title-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;search-field&#47;civic&#47;find_title.dart</span><button type="button" class="copy">Copy code</button></div>
-      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:civic_ui/civic_ui.dart'</span>;
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:civic_ui/civic_ui.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">FindTitle</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
   <span class="hljs-keyword">const</span> FindTitle({<span class="hljs-keyword">super</span>.key});
@@ -62,11 +61,16 @@
     ),
   );
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> CivicApp(
+    home: Center(child: FindTitle()),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;civic_ui&#47;latest&#47;civic_ui&#47;CivicSearchField-class.html">CivicSearchField API ↗</a></div>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;civic_ui&#47;2.1.1&#47;civic_ui&#47;CivicSearchField-class.html">CivicSearchField API ↗</a></div>
   <dl><div><dt><code>hintText</code></dt><dd>Prompt shown before a query is entered.</dd></div><div><dt><code>onChanged</code></dt><dd>Filters the titles as the query changes.</dd></div><div><dt><code>onSubmitted</code></dt><dd>Applies the current query from Enter or the search button.</dd></div></dl>
 </section>

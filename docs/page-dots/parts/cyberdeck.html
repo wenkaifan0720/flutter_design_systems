@@ -22,8 +22,7 @@
     </div>
     <div class="source" role="tabpanel" id="browse-pages-code" aria-labelledby="browse-pages-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;page-dots&#47;cyberdeck&#47;browse_pages.dart</span><button type="button" class="copy">Copy code</button></div>
-      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:cyberdeck_ui/cyberdeck_ui.dart'</span>;
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:cyberdeck_ui/cyberdeck_ui.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">BrowsePages</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
   <span class="hljs-keyword">const</span> BrowsePages({<span class="hljs-keyword">super</span>.key});
@@ -43,17 +42,22 @@
       <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
       CyberdeckPageDots(
         count: titles.length,
-        current: page,
-        onSelected: (next) =&gt; setState(() =&gt; page = next),
+        selectedIndex: page,
+        onChanged: (next) =&gt; setState(() =&gt; page = next),
       ),
     ],
   );
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> CyberdeckApp(
+    home: Center(child: BrowsePages()),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;cyberdeck_ui&#47;latest&#47;cyberdeck_ui&#47;CyberdeckPageDots-class.html">CyberdeckPageDots API ↗</a></div>
-  <dl><div><dt><code>count</code></dt><dd>Total page count.</dd></div><div><dt><code>current</code></dt><dd>Active zero-based index.</dd></div><div><dt><code>onSelected</code></dt><dd>Optional tap callback to jump directly to a page.</dd></div></dl>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;cyberdeck_ui&#47;2.1.1&#47;cyberdeck_ui&#47;CyberdeckPageDots-class.html">CyberdeckPageDots API ↗</a></div>
+  <dl><div><dt><code>count</code></dt><dd>Total page count.</dd></div><div><dt><code>selectedIndex</code></dt><dd>Active zero-based index.</dd></div><div><dt><code>onChanged</code></dt><dd>Optional tap callback to jump directly to a page.</dd></div></dl>
 </section>

@@ -22,8 +22,7 @@
     </div>
     <div class="source" role="tabpanel" id="set-volume-code" aria-labelledby="set-volume-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;slider&#47;neumorphism&#47;set_volume.dart</span><button type="button" class="copy">Copy code</button></div>
-      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:neumorphism_ui/neumorphism_ui.dart'</span>;
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:neumorphism_ui/neumorphism_ui.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">SetVolume</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
   <span class="hljs-keyword">const</span> SetVolume({<span class="hljs-keyword">super</span>.key});
@@ -53,11 +52,16 @@
     ),
   );
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> NeumorphicApp(
+    home: Center(child: SetVolume()),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;neumorphism_ui&#47;latest&#47;neumorphism_ui&#47;NeumorphicSlider-class.html">NeumorphicSlider API ↗</a></div>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;neumorphism_ui&#47;2.0.0&#47;neumorphism_ui&#47;NeumorphicSlider-class.html">NeumorphicSlider API ↗</a></div>
   <dl><div><dt><code>value</code></dt><dd>Current volume on the track.</dd></div><div><dt><code>max</code></dt><dd>Highest volume the thumb can reach.</dd></div><div><dt><code>divisions</code></dt><dd>Number of equal intervals on the track.</dd></div><div><dt><code>semanticLabel</code></dt><dd>Names the volume control.</dd></div><div><dt><code>valueLabel</code></dt><dd>Formats the value a screen reader hears, and the values a step either side.</dd></div><div><dt><code>onChanged</code></dt><dd>Receives the new volume.</dd></div></dl>
 </section>

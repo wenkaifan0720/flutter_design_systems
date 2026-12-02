@@ -22,8 +22,7 @@
     </div>
     <div class="source" role="tabpanel" id="file-actions-code" aria-labelledby="file-actions-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;action-sheet&#47;frosted&#47;file_actions.dart</span><button type="button" class="copy">Copy code</button></div>
-      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:frosted_ui/frosted_ui.dart'</span>;
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:frosted_ui/frosted_ui.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">FileActions</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
   <span class="hljs-keyword">const</span> FileActions({<span class="hljs-keyword">super</span>.key});
@@ -39,31 +38,36 @@
     mainAxisSize: MainAxisSize.min,
     children: [
       FrostedButton(
-        <span class="hljs-string">'File actions'</span>,
         onPressed: () <span class="hljs-keyword">async</span> {
           <span class="hljs-keyword">final</span> choice = <span class="hljs-keyword">await</span> showFrostedActionSheet&lt;<span class="hljs-built_in">bool</span>&gt;(
             context,
             builder: (_) =&gt; <span class="hljs-keyword">const</span> FrostedActionSheet&lt;<span class="hljs-built_in">bool</span>&gt;(
-              title: <span class="hljs-string">'File actions'</span>,
+              title: Text(<span class="hljs-string">'File actions'</span>),
               actions: [
-                FrostedActionSheetAction(<span class="hljs-string">'Pin'</span>, value: <span class="hljs-keyword">true</span>),
-                FrostedActionSheetAction(<span class="hljs-string">'Unpin'</span>, value: <span class="hljs-keyword">false</span>),
+                FrostedActionSheetAction(Text(<span class="hljs-string">'Pin'</span>), value: <span class="hljs-keyword">true</span>),
+                FrostedActionSheetAction(Text(<span class="hljs-string">'Unpin'</span>), value: <span class="hljs-keyword">false</span>),
               ],
             ),
           );
           <span class="hljs-keyword">if</span> (mounted &amp;&amp; choice != <span class="hljs-keyword">null</span>) setState(() =&gt; pinned = choice);
         },
+        child: Text(<span class="hljs-string">'File actions'</span>),
       ),
       <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
       Text(pinned ? <span class="hljs-string">'Pinned'</span> : <span class="hljs-string">'Unpinned'</span>),
     ],
   );
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> FrostedApp(
+    home: Center(child: FileActions()),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;frosted_ui&#47;latest&#47;frosted_ui&#47;FrostedActionSheet-class.html">FrostedActionSheet API ↗</a></div>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;frosted_ui&#47;2.0.1&#47;frosted_ui&#47;FrostedActionSheet-class.html">FrostedActionSheet API ↗</a></div>
   <dl><div><dt><code>title</code></dt><dd>Heading above the choices.</dd></div><div><dt><code>actions</code></dt><dd>Named options with typed return values.</dd></div><div><dt><code>cancelLabel</code></dt><dd>Text on the dismissal button.</dd></div></dl>
 </section>

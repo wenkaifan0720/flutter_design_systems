@@ -22,8 +22,7 @@
     </div>
     <div class="source" role="tabpanel" id="file-actions-code" aria-labelledby="file-actions-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;action-sheet&#47;minimal&#47;file_actions.dart</span><button type="button" class="copy">Copy code</button></div>
-      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:minimal_ui/minimal_ui.dart'</span>;
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:minimal_ui/minimal_ui.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">FileActions</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
   <span class="hljs-keyword">const</span> FileActions({<span class="hljs-keyword">super</span>.key});
@@ -39,17 +38,17 @@
     mainAxisSize: MainAxisSize.min,
     children: [
       MinimalButton(
-        <span class="hljs-string">'File actions'</span>,
+        child: Text(<span class="hljs-string">'File actions'</span>),
         onPressed: () =&gt; showMinimalActionSheet(
           context,
-          title: <span class="hljs-string">'File actions'</span>,
+          title: Text(<span class="hljs-string">'File actions'</span>),
           actions: [
             MinimalActionSheetAction(
-              <span class="hljs-string">'Pin'</span>,
+              Text(<span class="hljs-string">'Pin'</span>),
               onPressed: () =&gt; setState(() =&gt; pinned = <span class="hljs-keyword">true</span>),
             ),
             MinimalActionSheetAction(
-              <span class="hljs-string">'Unpin'</span>,
+              Text(<span class="hljs-string">'Unpin'</span>),
               onPressed: () =&gt; setState(() =&gt; pinned = <span class="hljs-keyword">false</span>),
             ),
           ],
@@ -60,11 +59,16 @@
     ],
   );
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> MinimalApp(
+    home: Center(child: FileActions()),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;minimal_ui&#47;latest&#47;minimal_ui&#47;showMinimalActionSheet.html">showMinimalActionSheet API ↗</a></div>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;minimal_ui&#47;2.0.0&#47;minimal_ui&#47;showMinimalActionSheet.html">showMinimalActionSheet API ↗</a></div>
   <dl><div><dt><code>title</code></dt><dd>Names the item or set of actions.</dd></div><div><dt><code>actions</code></dt><dd>Lists the choices in reading order.</dd></div><div><dt><code>message</code></dt><dd>Optional explanation above the choices.</dd></div></dl>
 </section>

@@ -22,8 +22,7 @@
     </div>
     <div class="source" role="tabpanel" id="compare-costs-code" aria-labelledby="compare-costs-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;table&#47;cyberdeck&#47;compare_costs.dart</span><button type="button" class="copy">Copy code</button></div>
-      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:cyberdeck_ui/cyberdeck_ui.dart'</span>;
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:cyberdeck_ui/cyberdeck_ui.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">CompareCosts</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
   <span class="hljs-keyword">const</span> CompareCosts({<span class="hljs-keyword">super</span>.key});
@@ -42,10 +41,10 @@
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           CyberdeckTable(
-            columns: <span class="hljs-keyword">const</span> [<span class="hljs-string">'Item'</span>, <span class="hljs-string">'Cost'</span>],
+            columns: <span class="hljs-keyword">const</span> [Text(<span class="hljs-string">'Item'</span>), Text(<span class="hljs-string">'Cost'</span>)],
             rows: [
-              [<span class="hljs-string">'Paper'</span>, doubleOrder ? <span class="hljs-string">'£8'</span> : <span class="hljs-string">'£4'</span>],
-              [<span class="hljs-string">'Ink'</span>, doubleOrder ? <span class="hljs-string">'£14'</span> : <span class="hljs-string">'£7'</span>],
+              [Text(<span class="hljs-string">'Paper'</span>), Text(doubleOrder ? <span class="hljs-string">'£8'</span> : <span class="hljs-string">'£4'</span>)],
+              [Text(<span class="hljs-string">'Ink'</span>), Text(doubleOrder ? <span class="hljs-string">'£14'</span> : <span class="hljs-string">'£7'</span>)],
             ],
           ),
           <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
@@ -58,11 +57,16 @@
     ),
   );
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> CyberdeckApp(
+    home: Center(child: CompareCosts()),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;cyberdeck_ui&#47;latest&#47;cyberdeck_ui&#47;CyberdeckTable-class.html">CyberdeckTable API ↗</a></div>
-  <dl><div><dt><code>columns</code></dt><dd>Column header labels.</dd></div><div><dt><code>rows</code></dt><dd>Row cell strings matching `columns`.</dd></div><div><dt><code>style</code></dt><dd>Overrides, over `CyberdeckThemeData.cardStyle`.</dd></div></dl>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;cyberdeck_ui&#47;2.1.1&#47;cyberdeck_ui&#47;CyberdeckTable-class.html">CyberdeckTable API ↗</a></div>
+  <dl><div><dt><code>columns</code></dt><dd>Column header labels.</dd></div><div><dt><code>rows</code></dt><dd>Row cell strings matching <code>columns</code>.</dd></div><div><dt><code>style</code></dt><dd>Overrides, over <code>CyberdeckThemeData.cardStyle</code>.</dd></div></dl>
 </section>

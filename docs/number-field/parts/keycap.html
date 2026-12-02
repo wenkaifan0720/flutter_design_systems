@@ -22,8 +22,7 @@
     </div>
     <div class="source" role="tabpanel" id="count-copies-code" aria-labelledby="count-copies-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;number-field&#47;keycap&#47;count_copies.dart</span><button type="button" class="copy">Copy code</button></div>
-      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:keycap_ui/keycap_ui.dart'</span>;
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:keycap_ui/keycap_ui.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">CountCopies</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
   <span class="hljs-keyword">const</span> CountCopies({<span class="hljs-keyword">super</span>.key});
@@ -56,11 +55,16 @@
     ),
   );
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> KeycapApp(
+    home: Center(child: CountCopies()),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;keycap_ui&#47;latest&#47;keycap_ui&#47;KeycapStepper-class.html">KeycapStepper API ↗</a></div>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;keycap_ui&#47;2.1.2&#47;keycap_ui&#47;KeycapStepper-class.html">KeycapStepper API ↗</a></div>
   <dl><div><dt><code>semanticLabel</code></dt><dd>Its name, for a screen reader.</dd></div><div><dt><code>min</code></dt><dd>The least it may be.</dd></div><div><dt><code>max</code></dt><dd>The most it may be.</dd></div><div><dt><code>value</code></dt><dd>The number; null when empty.</dd></div><div><dt><code>onChanged</code></dt><dd>Called with the new number; null turns the stepper off.</dd></div></dl>
 </section>

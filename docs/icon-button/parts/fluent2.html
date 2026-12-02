@@ -22,8 +22,7 @@
     </div>
     <div class="source" role="tabpanel" id="add-a-day-code" aria-labelledby="add-a-day-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;icon-button&#47;fluent2&#47;add_a_day.dart</span><button type="button" class="copy">Copy code</button></div>
-      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:fluent2_design_ui/fluent2_design_ui.dart'</span>;
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:fluent2_design_ui/fluent2_design_ui.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">AddADay</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
   <span class="hljs-keyword">const</span> AddADay({<span class="hljs-keyword">super</span>.key});
@@ -40,7 +39,7 @@
     mainAxisSize: MainAxisSize.min,
     children: [
       Fluent2IconButton(
-        Fluent2Icons.add,
+        Icon(Fluent2Icons.add),
         semanticLabel: <span class="hljs-string">'Add a day'</span>,
         onPressed: () =&gt; setState(() =&gt; days++),
       ),
@@ -49,11 +48,16 @@
     ],
   );
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> Fluent2App(
+    home: Center(child: AddADay()),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;fluent2_design_ui&#47;latest&#47;fluent2_design_ui&#47;Fluent2IconButton-class.html">Fluent2IconButton API ↗</a></div>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;fluent2_design_ui&#47;2.0.0&#47;fluent2_design_ui&#47;Fluent2IconButton-class.html">Fluent2IconButton API ↗</a></div>
   <dl><div><dt><code>icon</code></dt><dd>Plus symbol for extending the loan.</dd></div><div><dt><code>semanticLabel</code></dt><dd>Accessible name for the icon-only action.</dd></div><div><dt><code>onPressed</code></dt><dd>Adds one day to the current loan period.</dd></div></dl>
 </section>

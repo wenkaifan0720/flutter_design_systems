@@ -22,8 +22,7 @@
     </div>
     <div class="source" role="tabpanel" id="order-stops-code" aria-labelledby="order-stops-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;reorderable-list&#47;frosted&#47;order_stops.dart</span><button type="button" class="copy">Copy code</button></div>
-      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:frosted_ui/frosted_ui.dart'</span>;
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:frosted_ui/frosted_ui.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">OrderStops</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
   <span class="hljs-keyword">const</span> OrderStops({<span class="hljs-keyword">super</span>.key});
@@ -51,19 +50,24 @@
         shrinkWrap: <span class="hljs-keyword">true</span>,
         onReorder: move,
         itemBuilder: (context, stop) =&gt; FrostedListTile(
-          title: stop,
-          meta: <span class="hljs-string">'Make first'</span>,
+          title: Text(stop),
+          meta: Text(<span class="hljs-string">'Make first'</span>),
           onPressed: () =&gt; move(stops.indexOf(stop), <span class="hljs-number">0</span>),
         ),
       ),
     ),
   );
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> FrostedApp(
+    home: Center(child: OrderStops()),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;frosted_ui&#47;latest&#47;frosted_ui&#47;FrostedReorderableListView-class.html">FrostedReorderableListView API ↗</a></div>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;frosted_ui&#47;2.0.1&#47;frosted_ui&#47;FrostedReorderableListView-class.html">FrostedReorderableListView API ↗</a></div>
   <dl><div><dt><code>items</code></dt><dd>The items in their current order.</dd></div><div><dt><code>onReorder</code></dt><dd>Receives the old index and the new index after removal.</dd></div><div><dt><code>itemBuilder</code></dt><dd>Builds the content for each item.</dd></div><div><dt><code>labelOf</code></dt><dd>Returns a readable name for an item.</dd></div><div><dt><code>keyOf</code></dt><dd>Provides a stable identity for an item as its position changes.</dd></div><div><dt><code>shrinkWrap</code></dt><dd>Sizes the list to its rows.</dd></div></dl>
 </section>

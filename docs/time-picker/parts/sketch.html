@@ -22,8 +22,7 @@
     </div>
     <div class="source" role="tabpanel" id="set-reminder-code" aria-labelledby="set-reminder-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;time-picker&#47;sketch&#47;set_reminder.dart</span><button type="button" class="copy">Copy code</button></div>
-      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:sketch_ui/sketch_ui.dart'</span>;
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:sketch_ui/sketch_ui.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">SetReminder</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
   <span class="hljs-keyword">const</span> SetReminder({<span class="hljs-keyword">super</span>.key});
@@ -55,11 +54,16 @@
     ),
   );
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> SketchApp(
+    home: Center(child: SetReminder()),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;sketch_ui&#47;latest&#47;sketch_ui&#47;SketchTimeField-class.html">SketchTimeField API ↗</a></div>
-  <dl><div><dt><code>value</code></dt><dd>The time; null is empty.</dd></div><div><dt><code>onChanged</code></dt><dd>Called with the new time; null turns it off.</dd></div><div><dt><code>labelText</code></dt><dd>The words over it.</dd></div><div><dt><code>helperText</code></dt><dd>Help under it.</dd></div><div><dt><code>errorText</code></dt><dd>What is wrong, under it.</dd></div><div><dt><code>alwaysUse24HourFormat</code></dt><dd>Whether the clock runs to 24; null follows the platform.</dd></div><div><dt><code>semanticLabel</code></dt><dd>What a screen reader calls it when there is no `labelText`.</dd></div></dl>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;sketch_ui&#47;2.0.0&#47;sketch_ui&#47;SketchTimeField-class.html">SketchTimeField API ↗</a></div>
+  <dl><div><dt><code>value</code></dt><dd>The time; null is empty.</dd></div><div><dt><code>onChanged</code></dt><dd>Called with the new time; null turns it off.</dd></div><div><dt><code>labelText</code></dt><dd>The words over it.</dd></div><div><dt><code>helperText</code></dt><dd>Help under it.</dd></div><div><dt><code>errorText</code></dt><dd>What is wrong, under it.</dd></div><div><dt><code>alwaysUse24HourFormat</code></dt><dd>Whether the clock runs to 24; null follows the platform.</dd></div><div><dt><code>semanticLabel</code></dt><dd>What a screen reader calls it when there is no <code>labelText</code>.</dd></div></dl>
 </section>

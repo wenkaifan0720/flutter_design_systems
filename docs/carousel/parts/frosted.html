@@ -22,8 +22,7 @@
     </div>
     <div class="source" role="tabpanel" id="browse-rooms-code" aria-labelledby="browse-rooms-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;carousel&#47;frosted&#47;browse_rooms.dart</span><button type="button" class="copy">Copy code</button></div>
-      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:frosted_ui/frosted_ui.dart'</span>;
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:frosted_ui/frosted_ui.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">BrowseRooms</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatelessWidget</span> </span>{
   <span class="hljs-keyword">const</span> BrowseRooms({<span class="hljs-keyword">super</span>.key});
@@ -41,11 +40,16 @@
     ),
   );
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> FrostedApp(
+    home: Center(child: BrowseRooms()),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;frosted_ui&#47;latest&#47;frosted_ui&#47;FrostedCarouselView-class.html">FrostedCarouselView API ↗</a></div>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;frosted_ui&#47;2.0.1&#47;frosted_ui&#47;FrostedCarouselView-class.html">FrostedCarouselView API ↗</a></div>
   <dl><div><dt><code>children</code></dt><dd>The child widgets in reading order.</dd></div><div><dt><code>height</code></dt><dd>The vertical space reserved for the component.</dd></div><div><dt><code>viewportFraction</code></dt><dd>Sets the share of the viewport used by one slide.</dd></div><div><dt><code>loop</code></dt><dd>Allows the sequence to wrap around.</dd></div><div><dt><code>onPageChanged</code></dt><dd>Receives the index of the new slide.</dd></div><div><dt><code>semanticLabel</code></dt><dd>The label exposed to a screen reader.</dd></div></dl>
 </section>

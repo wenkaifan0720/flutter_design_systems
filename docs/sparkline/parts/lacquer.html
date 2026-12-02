@@ -22,8 +22,7 @@
     </div>
     <div class="source" role="tabpanel" id="read-daily-trend-code" aria-labelledby="read-daily-trend-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;sparkline&#47;lacquer&#47;read_daily_trend.dart</span><button type="button" class="copy">Copy code</button></div>
-      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:lacquer_ui/lacquer_ui.dart'</span>;
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:lacquer_ui/lacquer_ui.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">ReadDailyTrend</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
   <span class="hljs-keyword">const</span> ReadDailyTrend({<span class="hljs-keyword">super</span>.key});
@@ -68,11 +67,16 @@
     ),
   );
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> LacquerApp(
+    home: Center(child: ReadDailyTrend()),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;lacquer_ui&#47;latest&#47;lacquer_ui&#47;LacquerSparkline-class.html">LacquerSparkline API ↗</a></div>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;lacquer_ui&#47;2.0.2&#47;lacquer_ui&#47;LacquerSparkline-class.html">LacquerSparkline API ↗</a></div>
   <dl><div><dt><code>values</code></dt><dd>The values, in order.</dd></div><div><dt><code>semanticLabel</code></dt><dd>What a screen reader calls it.</dd></div><div><dt><code>width</code></dt><dd>Its width; null: as wide as it may.</dd></div><div><dt><code>height</code></dt><dd>Its height.</dd></div><div><dt><code>formatValue</code></dt><dd>The last value in words; null: the reader&#39;s number.</dd></div></dl>
 </section>

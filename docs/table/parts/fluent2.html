@@ -22,8 +22,7 @@
     </div>
     <div class="source" role="tabpanel" id="compare-costs-code" aria-labelledby="compare-costs-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;table&#47;fluent2&#47;compare_costs.dart</span><button type="button" class="copy">Copy code</button></div>
-      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:fluent2_design_ui/fluent2_design_ui.dart'</span>;
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:fluent2_design_ui/fluent2_design_ui.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">CompareCosts</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
   <span class="hljs-keyword">const</span> CompareCosts({<span class="hljs-keyword">super</span>.key});
@@ -63,19 +62,24 @@
           ),
           <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
           Fluent2Button(
-            doubleOrder ? <span class="hljs-string">'One order'</span> : <span class="hljs-string">'Two orders'</span>,
             onPressed: () =&gt; setState(() =&gt; doubleOrder = !doubleOrder),
+            child: Text(doubleOrder ? <span class="hljs-string">'One order'</span> : <span class="hljs-string">'Two orders'</span>),
           ),
         ],
       ),
     ),
   );
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> Fluent2App(
+    home: Center(child: CompareCosts()),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;fluent2_design_ui&#47;latest&#47;fluent2_design_ui&#47;Fluent2Table-class.html">Fluent2Table API ↗</a></div>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;fluent2_design_ui&#47;2.0.0&#47;fluent2_design_ui&#47;Fluent2Table-class.html">Fluent2Table API ↗</a></div>
   <dl><div><dt><code>columns</code></dt><dd>The columns, in order.</dd></div><div><dt><code>rows</code></dt><dd>The rows, in order.</dd></div><div><dt><code>sortColumn</code></dt><dd>The sorted column&#39;s index.</dd></div><div><dt><code>sortDirection</code></dt><dd>Which way the sorted column runs.</dd></div><div><dt><code>onSort</code></dt><dd>Asked to sort by the column pressed.</dd></div><div><dt><code>selected</code></dt><dd>Indicates whether the item is selected.</dd></div><div><dt><code>onSelectionChanged</code></dt><dd>Receives the updated row selection.</dd></div><div><dt><code>size</code></dt><dd>Selects the size of the component.</dd></div><div><dt><code>selectionAppearance</code></dt><dd>The fill a selected row wears.</dd></div><div><dt><code>semanticLabel</code></dt><dd>What a screen reader calls the table.</dd></div></dl>
 </section>

@@ -22,8 +22,7 @@
     </div>
     <div class="source" role="tabpanel" id="start-list-code" aria-labelledby="start-list-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;empty-state&#47;civic&#47;start_list.dart</span><button type="button" class="copy">Copy code</button></div>
-      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:civic_ui/civic_ui.dart'</span>;
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:civic_ui/civic_ui.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">StartList</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
   <span class="hljs-keyword">const</span> StartList({<span class="hljs-keyword">super</span>.key});
@@ -51,7 +50,7 @@
               ],
             )
           : CivicEmptyState(
-              title: <span class="hljs-string">'No books yet'</span>,
+              title: Text(<span class="hljs-string">'No books yet'</span>),
               actions: [
                 CivicButton(
                   onPressed: () =&gt; setState(() =&gt; added = <span class="hljs-keyword">true</span>),
@@ -63,11 +62,16 @@
     ),
   );
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> CivicApp(
+    home: Center(child: StartList()),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;civic_ui&#47;latest&#47;civic_ui&#47;CivicEmptyState-class.html">CivicEmptyState API ↗</a></div>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;civic_ui&#47;2.1.1&#47;civic_ui&#47;CivicEmptyState-class.html">CivicEmptyState API ↗</a></div>
   <dl><div><dt><code>title</code></dt><dd>What there is not, in a sentence.</dd></div><div><dt><code>children</code></dt><dd>What it means and what to try, a paragraph apart.</dd></div><div><dt><code>actions</code></dt><dd>Supplies the actions in reading order.</dd></div><div><dt><code>announce</code></dt><dd>Whether a screen reader hears title as it appears.</dd></div><div><dt><code>isPageHeading</code></dt><dd>Treats the empty-state title as the page heading.</dd></div></dl>
 </section>

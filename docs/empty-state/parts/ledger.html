@@ -22,8 +22,7 @@
     </div>
     <div class="source" role="tabpanel" id="start-list-code" aria-labelledby="start-list-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;empty-state&#47;ledger&#47;start_list.dart</span><button type="button" class="copy">Copy code</button></div>
-      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:ledger_ui/ledger_ui.dart'</span>;
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:ledger_ui/ledger_ui.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">StartList</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
   <span class="hljs-keyword">const</span> StartList({<span class="hljs-keyword">super</span>.key});
@@ -45,25 +44,31 @@
                 <span class="hljs-keyword">const</span> Text(<span class="hljs-string">'A Field Guide'</span>),
                 <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
                 LedgerButton(
-                  <span class="hljs-string">'Remove book'</span>,
+                  Text(<span class="hljs-string">'Remove book'</span>),
                   onPressed: () =&gt; setState(() =&gt; added = <span class="hljs-keyword">false</span>),
                 ),
               ],
             )
           : LedgerEmptyState(
-              title: <span class="hljs-string">'No books yet'</span>,
-              body: <span class="hljs-string">'Books you save will appear here.'</span>,
-              actionLabel: <span class="hljs-string">'Add book'</span>,
+              title: Text(<span class="hljs-string">'No books yet'</span>),
+              body: Text(<span class="hljs-string">'Books you save will appear here.'</span>),
+              actionLabel: Text(<span class="hljs-string">'Add book'</span>),
               onActionPressed: () =&gt; setState(() =&gt; added = <span class="hljs-keyword">true</span>),
             ),
     ),
   );
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> LedgerApp(
+    currency: <span class="hljs-string">'USD'</span>,
+    home: Center(child: StartList()),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;ledger_ui&#47;latest&#47;ledger_ui&#47;LedgerEmptyState-class.html">LedgerEmptyState API ↗</a></div>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;ledger_ui&#47;2.0.0&#47;ledger_ui&#47;LedgerEmptyState-class.html">LedgerEmptyState API ↗</a></div>
   <dl><div><dt><code>title</code></dt><dd>What is not there, in the serif.</dd></div><div><dt><code>titleItalic</code></dt><dd>Words set in the italic after the title, a space between.</dd></div><div><dt><code>body</code></dt><dd>More of it, in the second ink.</dd></div><div><dt><code>seal</code></dt><dd>The stamp at the page&#39;s top end.</dd></div><div><dt><code>actionLabel</code></dt><dd>Sets the text of the empty state’s action.</dd></div><div><dt><code>actionIcon</code></dt><dd>The act&#39;s glyph.</dd></div><div><dt><code>onActionPressed</code></dt><dd>Called when the act is pressed.</dd></div><div><dt><code>actionKey</code></dt><dd>The walkthrough key set on the act.</dd></div></dl>
 </section>

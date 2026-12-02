@@ -22,8 +22,7 @@
     </div>
     <div class="source" role="tabpanel" id="track-uploads-code" aria-labelledby="track-uploads-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;linear-progress&#47;retro_desktop&#47;track_uploads.dart</span><button type="button" class="copy">Copy code</button></div>
-      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:retro_desktop_ui/retro_desktop_ui.dart'</span>;
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:retro_desktop_ui/retro_desktop_ui.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">TrackUploads</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
   <span class="hljs-keyword">const</span> TrackUploads({<span class="hljs-keyword">super</span>.key});
@@ -42,13 +41,13 @@
       children: [
         RetroDesktopLinearProgressIndicator(
           value: completed / <span class="hljs-number">4</span>,
-          label: <span class="hljs-string">'Uploading files'</span>,
+          label: Text(<span class="hljs-string">'Uploading files'</span>),
         ),
         <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
         Text(<span class="hljs-string">'Uploaded <span class="hljs-subst">$completed</span> of 4 files'</span>),
         <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
         RetroDesktopButton(
-          completed == <span class="hljs-number">4</span> ? <span class="hljs-string">'Start over'</span> : <span class="hljs-string">'Complete next file'</span>,
+          Text(completed == <span class="hljs-number">4</span> ? <span class="hljs-string">'Start over'</span> : <span class="hljs-string">'Complete next file'</span>),
           onPressed: () =&gt;
               setState(() =&gt; completed = completed == <span class="hljs-number">4</span> ? <span class="hljs-number">1</span> : completed + <span class="hljs-number">1</span>),
         ),
@@ -56,11 +55,16 @@
     ),
   );
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> RetroDesktopApp(
+    home: Center(child: TrackUploads()),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;retro_desktop_ui&#47;latest&#47;retro_desktop_ui&#47;RetroDesktopLinearProgressIndicator-class.html">RetroDesktopLinearProgressIndicator API ↗</a></div>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;retro_desktop_ui&#47;2.1.0&#47;retro_desktop_ui&#47;RetroDesktopLinearProgressIndicator-class.html">RetroDesktopLinearProgressIndicator API ↗</a></div>
   <dl><div><dt><code>value</code></dt><dd>Completed files divided by the total.</dd></div><div><dt><code>label</code></dt><dd>Names the task the bar measures.</dd></div><div><dt><code>quiet</code></dt><dd>Selects a quieter progress treatment.</dd></div></dl>
 </section>

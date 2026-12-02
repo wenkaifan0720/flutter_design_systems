@@ -22,8 +22,7 @@
     </div>
     <div class="source" role="tabpanel" id="set-due-date-code" aria-labelledby="set-due-date-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;date-picker&#47;clay&#47;set_due_date.dart</span><button type="button" class="copy">Copy code</button></div>
-      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:material_ui/material_ui.dart'</span> <span class="hljs-keyword">show</span> MaterialLocalizations;
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:material_ui/material_ui.dart'</span> <span class="hljs-keyword">show</span> MaterialLocalizations;
 <span class="hljs-keyword">import</span> <span class="hljs-string">'package:clay_ui/clay_ui.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">SetDueDate</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
@@ -59,11 +58,16 @@
     ),
   );
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> ClayApp(
+    home: Center(child: SetDueDate()),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;clay_ui&#47;latest&#47;clay_ui&#47;ClayDatePicker-class.html">ClayDatePicker API ↗</a></div>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;clay_ui&#47;2.1.2&#47;clay_ui&#47;ClayDatePicker-class.html">ClayDatePicker API ↗</a></div>
   <dl><div><dt><code>value</code></dt><dd>The chosen day.</dd></div><div><dt><code>firstDate</code></dt><dd>The first day it offers.</dd></div><div><dt><code>lastDate</code></dt><dd>The last day it offers.</dd></div><div><dt><code>onChanged</code></dt><dd>A day chosen; null disables it.</dd></div><div><dt><code>labelText</code></dt><dd>The words above the well.</dd></div><div><dt><code>currentDate</code></dt><dd>Today; null: the clock&#39;s.</dd></div></dl>
 </section>

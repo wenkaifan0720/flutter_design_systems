@@ -22,23 +22,22 @@
     </div>
     <div class="source" role="tabpanel" id="draft-details-code" aria-labelledby="draft-details-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;dialog&#47;terminal&#47;draft_details.dart</span><button type="button" class="copy">Copy code</button></div>
-      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:terminal_ui/terminal_ui.dart'</span>;
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:terminal_ui/terminal_ui.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">DraftDetails</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatelessWidget</span> </span>{
   <span class="hljs-keyword">const</span> DraftDetails({<span class="hljs-keyword">super</span>.key});
 
   <span class="hljs-meta">@override</span>
   Widget build(BuildContext context) =&gt; TermButton.filled(
-    label: <span class="hljs-string">'View draft details'</span>,
+    label: Text(<span class="hljs-string">'View draft details'</span>),
     onPressed: () =&gt; showTermDialog(
       context: context,
       builder: (context) =&gt; TermDialog(
-        title: <span class="hljs-string">'Draft details'</span>,
+        title: Text(<span class="hljs-string">'Draft details'</span>),
         content: <span class="hljs-keyword">const</span> Text(<span class="hljs-string">'Only visible to you until you publish'</span>),
         actions: [
           TermButton.filled(
-            label: <span class="hljs-string">'Done'</span>,
+            label: Text(<span class="hljs-string">'Done'</span>),
             onPressed: () =&gt; Navigator.pop(context),
           ),
         ],
@@ -46,11 +45,16 @@
     ),
   );
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> TermApp(
+    home: Center(child: DraftDetails()),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;terminal_ui&#47;latest&#47;terminal_ui&#47;TermDialog-class.html">TermDialog API ↗</a></div>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;terminal_ui&#47;2.0.2&#47;terminal_ui&#47;TermDialog-class.html">TermDialog API ↗</a></div>
   <dl><div><dt><code>title</code></dt><dd>Heading that identifies the dialog.</dd></div><div><dt><code>content</code></dt><dd>Widget inside the box-drawn pane.</dd></div><div><dt><code>actions</code></dt><dd>Action buttons in reading order.</dd></div><div><dt><code>footer</code></dt><dd>Key hints in the bottom line.</dd></div><div><dt><code>cols</code></dt><dd>Maximum width in character cells.</dd></div></dl>
 </section>

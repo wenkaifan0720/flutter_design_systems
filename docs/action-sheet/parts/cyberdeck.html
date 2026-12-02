@@ -22,8 +22,7 @@
     </div>
     <div class="source" role="tabpanel" id="file-actions-code" aria-labelledby="file-actions-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;action-sheet&#47;cyberdeck&#47;file_actions.dart</span><button type="button" class="copy">Copy code</button></div>
-      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:cyberdeck_ui/cyberdeck_ui.dart'</span>;
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:cyberdeck_ui/cyberdeck_ui.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">FileActions</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
   <span class="hljs-keyword">const</span> FileActions({<span class="hljs-keyword">super</span>.key});
@@ -41,14 +40,14 @@
       CyberdeckButton(
         onPressed: () =&gt; showCyberdeckActionSheet(
           context: context,
-          title: <span class="hljs-string">'File actions'</span>,
+          title: Text(<span class="hljs-string">'File actions'</span>),
           actions: [
             CyberdeckActionSheetItem(
-              label: <span class="hljs-string">'Pin'</span>,
+              label: Text(<span class="hljs-string">'Pin'</span>),
               onPressed: () =&gt; setState(() =&gt; pinned = <span class="hljs-keyword">true</span>),
             ),
             CyberdeckActionSheetItem(
-              label: <span class="hljs-string">'Unpin'</span>,
+              label: Text(<span class="hljs-string">'Unpin'</span>),
               onPressed: () =&gt; setState(() =&gt; pinned = <span class="hljs-keyword">false</span>),
             ),
           ],
@@ -60,11 +59,16 @@
     ],
   );
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> CyberdeckApp(
+    home: Center(child: FileActions()),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;cyberdeck_ui&#47;latest&#47;cyberdeck_ui&#47;showCyberdeckActionSheet.html">showCyberdeckActionSheet API ↗</a></div>
-  <dl><div><dt><code>context</code></dt><dd>The context the sheet opens over.</dd></div><div><dt><code>title</code></dt><dd>Names the item or set of actions.</dd></div><div><dt><code>actions</code></dt><dd>The choices in reading order: `CyberdeckActionSheetItem`s, a loss marked `isDestructive`.</dd></div></dl>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;cyberdeck_ui&#47;2.1.1&#47;cyberdeck_ui&#47;showCyberdeckActionSheet.html">showCyberdeckActionSheet API ↗</a></div>
+  <dl><div><dt><code>context</code></dt><dd>The context the sheet opens over.</dd></div><div><dt><code>title</code></dt><dd>Names the item or set of actions.</dd></div><div><dt><code>actions</code></dt><dd>The choices in reading order: <code>CyberdeckActionSheetItem</code>s, a loss marked <code>isDestructive</code>.</dd></div></dl>
 </section>

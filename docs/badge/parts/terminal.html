@@ -22,8 +22,7 @@
     </div>
     <div class="source" role="tabpanel" id="read-messages-code" aria-labelledby="read-messages-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;badge&#47;terminal&#47;read_messages.dart</span><button type="button" class="copy">Copy code</button></div>
-      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:terminal_ui/terminal_ui.dart'</span>;
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:terminal_ui/terminal_ui.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">ReadMessages</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
   <span class="hljs-keyword">const</span> ReadMessages({<span class="hljs-keyword">super</span>.key});
@@ -45,7 +44,7 @@
         TermBadge(count: unread, semanticLabel: <span class="hljs-string">'<span class="hljs-subst">$unread</span> unread messages'</span>),
         <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
         TermButton(
-          label: unread == <span class="hljs-number">0</span> ? <span class="hljs-string">'Reset inbox'</span> : <span class="hljs-string">'Mark one read'</span>,
+          label: Text(unread == <span class="hljs-number">0</span> ? <span class="hljs-string">'Reset inbox'</span> : <span class="hljs-string">'Mark one read'</span>),
           onPressed: () =&gt;
               setState(() =&gt; unread = unread == <span class="hljs-number">0</span> ? <span class="hljs-number">3</span> : unread - <span class="hljs-number">1</span>),
         ),
@@ -53,11 +52,16 @@
     ),
   );
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> TermApp(
+    home: Center(child: ReadMessages()),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;terminal_ui&#47;latest&#47;terminal_ui&#47;TermBadge-class.html">TermBadge API ↗</a></div>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;terminal_ui&#47;2.0.2&#47;terminal_ui&#47;TermBadge-class.html">TermBadge API ↗</a></div>
   <dl><div><dt><code>count</code></dt><dd>The number displayed by the badge.</dd></div><div><dt><code>tone</code></dt><dd>Sets the semantic colour treatment.</dd></div><div><dt><code>max</code></dt><dd>The largest count shown before a plus sign is used.</dd></div><div><dt><code>semanticLabel</code></dt><dd>Names the component for a screen reader.</dd></div></dl>
 </section>

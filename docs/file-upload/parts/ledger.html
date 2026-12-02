@@ -22,8 +22,7 @@
     </div>
     <div class="source" role="tabpanel" id="attach-file-code" aria-labelledby="attach-file-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;file-upload&#47;ledger&#47;attach_file.dart</span><button type="button" class="copy">Copy code</button></div>
-      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:web/web.dart'</span> <span class="hljs-keyword">as</span> web;
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:web/web.dart'</span> <span class="hljs-keyword">as</span> web;
 <span class="hljs-keyword">import</span> <span class="hljs-string">'package:ledger_ui/ledger_ui.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">AttachFile</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
@@ -61,11 +60,17 @@
     ),
   );
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> LedgerApp(
+    currency: <span class="hljs-string">'USD'</span>,
+    home: Center(child: AttachFile()),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;ledger_ui&#47;latest&#47;ledger_ui&#47;LedgerFileUpload-class.html">LedgerFileUpload API ↗</a></div>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;ledger_ui&#47;2.0.0&#47;ledger_ui&#47;LedgerFileUpload-class.html">LedgerFileUpload API ↗</a></div>
   <dl><div><dt><code>labelText</code></dt><dd>Identifies the attachment field.</dd></div><div><dt><code>onPick</code></dt><dd>Opens the browser’s file chooser.</dd></div><div><dt><code>files</code></dt><dd>Files already selected.</dd></div><div><dt><code>onRemove</code></dt><dd>Removes the chosen file from this example.</dd></div><div><dt><code>hintText</code></dt><dd>Text on the picker button.</dd></div><div><dt><code>note</code></dt><dd>Optional size or format guidance below the button.</dd></div></dl>
 </section>

@@ -22,8 +22,7 @@
     </div>
     <div class="source" role="tabpanel" id="track-parcel-code" aria-labelledby="track-parcel-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;timeline&#47;terminal&#47;track_parcel.dart</span><button type="button" class="copy">Copy code</button></div>
-      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:terminal_ui/terminal_ui.dart'</span>;
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:terminal_ui/terminal_ui.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">TrackParcel</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
   <span class="hljs-keyword">const</span> TrackParcel({<span class="hljs-keyword">super</span>.key});
@@ -43,10 +42,10 @@
         children: [
           TermTimeline(
             entries: [
-              <span class="hljs-keyword">const</span> TermTimelineEntry(title: <span class="hljs-string">'Packed'</span>, time: <span class="hljs-string">'10 am'</span>),
+              <span class="hljs-keyword">const</span> TermTimelineEntry(title: Text(<span class="hljs-string">'Packed'</span>), time: <span class="hljs-string">'10 am'</span>),
               <span class="hljs-keyword">if</span> (delivered)
                 <span class="hljs-keyword">const</span> TermTimelineEntry(
-                  title: <span class="hljs-string">'Delivered'</span>,
+                  title: Text(<span class="hljs-string">'Delivered'</span>),
                   time: <span class="hljs-string">'2 pm'</span>,
                   tone: TermTone.success,
                 ),
@@ -54,7 +53,7 @@
           ),
           <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
           TermButton(
-            label: delivered ? <span class="hljs-string">'Reset'</span> : <span class="hljs-string">'Record delivery'</span>,
+            label: Text(delivered ? <span class="hljs-string">'Reset'</span> : <span class="hljs-string">'Record delivery'</span>),
             onPressed: () =&gt; setState(() =&gt; delivered = !delivered),
           ),
         ],
@@ -62,11 +61,16 @@
     ),
   );
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> TermApp(
+    home: Center(child: TrackParcel()),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;terminal_ui&#47;latest&#47;terminal_ui&#47;TermTimeline-class.html">TermTimeline API ↗</a></div>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;terminal_ui&#47;2.0.2&#47;terminal_ui&#47;TermTimeline-class.html">TermTimeline API ↗</a></div>
   <dl><div><dt><code>entries</code></dt><dd>The events in chronological order.</dd></div><div><dt><code>style</code></dt><dd>Overrides the component’s themed appearance.</dd></div></dl>
 </section>

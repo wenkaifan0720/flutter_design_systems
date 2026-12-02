@@ -22,8 +22,7 @@
     </div>
     <div class="source" role="tabpanel" id="archive-note-code" aria-labelledby="archive-note-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;swipe-actions&#47;frosted&#47;archive_note.dart</span><button type="button" class="copy">Copy code</button></div>
-      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:frosted_ui/frosted_ui.dart'</span>;
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:frosted_ui/frosted_ui.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">ArchiveNote</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
   <span class="hljs-keyword">const</span> ArchiveNote({<span class="hljs-keyword">super</span>.key});
@@ -39,33 +38,38 @@
     constraints: <span class="hljs-keyword">const</span> BoxConstraints(maxWidth: <span class="hljs-number">440</span>),
     child: archived
         ? FrostedButton(
-            <span class="hljs-string">'Restore note'</span>,
             onPressed: () =&gt; setState(() {
               archived = <span class="hljs-keyword">false</span>;
               read = <span class="hljs-keyword">false</span>;
             }),
+            child: Text(<span class="hljs-string">'Restore note'</span>),
           )
         : FrostedSwipeActions(
             trailing: [
               FrostedSwipeAction(
-                label: <span class="hljs-string">'Archive'</span>,
-                icon: FrostedGlyphs.file,
+                label: Text(<span class="hljs-string">'Archive'</span>),
+                icon: Icon(FrostedGlyphs.file),
                 onPressed: () =&gt; setState(() =&gt; archived = <span class="hljs-keyword">true</span>),
               ),
             ],
             child: FrostedListTile(
-              title: <span class="hljs-string">'Route note'</span>,
-              meta: read ? <span class="hljs-string">'Read'</span> : <span class="hljs-string">'Unread'</span>,
+              title: Text(<span class="hljs-string">'Route note'</span>),
+              meta: Text(read ? <span class="hljs-string">'Read'</span> : <span class="hljs-string">'Unread'</span>),
               onPressed: () =&gt; setState(() =&gt; read = !read),
             ),
           ),
   );
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> FrostedApp(
+    home: Center(child: ArchiveNote()),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;frosted_ui&#47;latest&#47;frosted_ui&#47;FrostedSwipeActions-class.html">FrostedSwipeActions API ↗</a></div>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;frosted_ui&#47;2.0.1&#47;frosted_ui&#47;FrostedSwipeActions-class.html">FrostedSwipeActions API ↗</a></div>
   <dl><div><dt><code>child</code></dt><dd>Supplies the contents of the component.</dd></div><div><dt><code>leading</code></dt><dd>Actions at the reading-start edge.</dd></div><div><dt><code>trailing</code></dt><dd>Actions revealed from the reading-end edge.</dd></div><div><dt><code>fullSwipe</code></dt><dd>Allows a full swipe to run the outer action.</dd></div></dl>
 </section>

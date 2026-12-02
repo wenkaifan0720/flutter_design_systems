@@ -22,8 +22,7 @@
     </div>
     <div class="source" role="tabpanel" id="create-note-code" aria-labelledby="create-note-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;floating-action-button&#47;fluent2&#47;create_note.dart</span><button type="button" class="copy">Copy code</button></div>
-      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:fluent2_design_ui/fluent2_design_ui.dart'</span>;
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:fluent2_design_ui/fluent2_design_ui.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">CreateNote</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
   <span class="hljs-keyword">const</span> CreateNote({<span class="hljs-keyword">super</span>.key});
@@ -49,8 +48,8 @@
           Align(
             alignment: AlignmentDirectional.bottomEnd,
             child: Fluent2FloatingActionButton(
-              icon: Fluent2Icons.add,
-              label: <span class="hljs-string">'Add note'</span>,
+              icon: Icon(Fluent2Icons.add),
+              label: Text(<span class="hljs-string">'Add note'</span>),
               onPressed: () =&gt; setState(() =&gt; notes++),
             ),
           ),
@@ -59,11 +58,16 @@
     ),
   );
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> Fluent2App(
+    home: Center(child: CreateNote()),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;fluent2_design_ui&#47;latest&#47;fluent2_design_ui&#47;Fluent2FloatingActionButton-class.html">Fluent2FloatingActionButton API ↗</a></div>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;fluent2_design_ui&#47;2.0.0&#47;fluent2_design_ui&#47;Fluent2FloatingActionButton-class.html">Fluent2FloatingActionButton API ↗</a></div>
   <dl><div><dt><code>icon</code></dt><dd>Symbol on the floating action.</dd></div><div><dt><code>label</code></dt><dd>Text beside the plus.</dd></div><div><dt><code>onPressed</code></dt><dd>Creates a note and updates the count.</dd></div></dl>
 </section>

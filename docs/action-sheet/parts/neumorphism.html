@@ -22,8 +22,7 @@
     </div>
     <div class="source" role="tabpanel" id="file-actions-code" aria-labelledby="file-actions-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;action-sheet&#47;neumorphism&#47;file_actions.dart</span><button type="button" class="copy">Copy code</button></div>
-      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:neumorphism_ui/neumorphism_ui.dart'</span>;
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:neumorphism_ui/neumorphism_ui.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">FileActions</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
   <span class="hljs-keyword">const</span> FileActions({<span class="hljs-keyword">super</span>.key});
@@ -39,14 +38,14 @@
     mainAxisSize: MainAxisSize.min,
     children: [
       NeumorphicButton(
-        <span class="hljs-string">'File actions'</span>,
+        child: Text(<span class="hljs-string">'File actions'</span>),
         onPressed: () <span class="hljs-keyword">async</span> {
           <span class="hljs-keyword">final</span> choice = <span class="hljs-keyword">await</span> showNeumorphicActionSheet&lt;<span class="hljs-built_in">bool</span>&gt;(
             context,
             title: <span class="hljs-string">'File actions'</span>,
             actions: <span class="hljs-keyword">const</span> [
-              NeumorphicActionSheetAction(<span class="hljs-keyword">true</span>, <span class="hljs-string">'Pin'</span>),
-              NeumorphicActionSheetAction(<span class="hljs-keyword">false</span>, <span class="hljs-string">'Unpin'</span>),
+              NeumorphicActionSheetAction(<span class="hljs-keyword">true</span>, label: Text(<span class="hljs-string">'Pin'</span>)),
+              NeumorphicActionSheetAction(<span class="hljs-keyword">false</span>, label: Text(<span class="hljs-string">'Unpin'</span>)),
             ],
           );
           <span class="hljs-keyword">if</span> (mounted &amp;&amp; choice != <span class="hljs-keyword">null</span>) setState(() =&gt; pinned = choice);
@@ -57,11 +56,16 @@
     ],
   );
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> NeumorphicApp(
+    home: Center(child: FileActions()),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;neumorphism_ui&#47;latest&#47;neumorphism_ui&#47;showNeumorphicActionSheet.html">showNeumorphicActionSheet API ↗</a></div>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;neumorphism_ui&#47;2.0.0&#47;neumorphism_ui&#47;showNeumorphicActionSheet.html">showNeumorphicActionSheet API ↗</a></div>
   <dl><div><dt><code>title</code></dt><dd>Names the item or set of actions.</dd></div><div><dt><code>actions</code></dt><dd>Lists the choices in reading order.</dd></div><div><dt><code>message</code></dt><dd>Optional explanation above the choices.</dd></div><div><dt><code>useRootNavigator</code></dt><dd>Presents the sheet on the root navigator.</dd></div><div><dt><code>cancelLabel</code></dt><dd>Words on the cancel action.</dd></div></dl>
 </section>

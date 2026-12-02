@@ -22,8 +22,7 @@
     </div>
     <div class="source" role="tabpanel" id="inspect-file-code" aria-labelledby="inspect-file-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;side-sheet&#47;lacquer&#47;inspect_file.dart</span><button type="button" class="copy">Copy code</button></div>
-      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:lacquer_ui/lacquer_ui.dart'</span>;
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:lacquer_ui/lacquer_ui.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">InspectFile</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatelessWidget</span> </span>{
   <span class="hljs-keyword">const</span> InspectFile({<span class="hljs-keyword">super</span>.key});
@@ -32,17 +31,22 @@
   Widget build(BuildContext context) =&gt; LacquerButton(
     onPressed: () =&gt; showLacquerSideSheet&lt;<span class="hljs-keyword">void</span>&gt;(
       context: context,
-      title: <span class="hljs-string">'File details'</span>,
+      title: Text(<span class="hljs-string">'File details'</span>),
       builder: (_) =&gt; <span class="hljs-keyword">const</span> Text(<span class="hljs-string">'Owner: Mara Chen\nLast edited: 14 June'</span>),
     ),
     child: <span class="hljs-keyword">const</span> Text(<span class="hljs-string">'File details'</span>),
   );
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> LacquerApp(
+    home: Center(child: InspectFile()),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;lacquer_ui&#47;latest&#47;lacquer_ui&#47;showLacquerSideSheet.html">showLacquerSideSheet API ↗</a></div>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;lacquer_ui&#47;2.0.2&#47;lacquer_ui&#47;showLacquerSideSheet.html">showLacquerSideSheet API ↗</a></div>
   <dl><div><dt><code>context</code></dt><dd>The context the sheet opens over.</dd></div><div><dt><code>builder</code></dt><dd>Builds the content inside the sheet.</dd></div><div><dt><code>title</code></dt><dd>Heading at the top of the panel.</dd></div><div><dt><code>footer</code></dt><dd>Keys along the panel’s foot, the main one last.</dd></div><div><dt><code>edge</code></dt><dd>Places the panel at the reading start or end.</dd></div><div><dt><code>width</code></dt><dd>Requested width of the open panel.</dd></div></dl>
 </section>

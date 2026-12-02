@@ -22,8 +22,7 @@
     </div>
     <div class="source" role="tabpanel" id="split-receipt-code" aria-labelledby="split-receipt-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;divider&#47;lacquer&#47;split_receipt.dart</span><button type="button" class="copy">Copy code</button></div>
-      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:lacquer_ui/lacquer_ui.dart'</span>;
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:lacquer_ui/lacquer_ui.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">SplitReceipt</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
   <span class="hljs-keyword">const</span> SplitReceipt({<span class="hljs-keyword">super</span>.key});
@@ -54,11 +53,16 @@
     ),
   );
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> LacquerApp(
+    home: Center(child: SplitReceipt()),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;lacquer_ui&#47;latest&#47;lacquer_ui&#47;LacquerDivider-class.html">LacquerDivider API ↗</a></div>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;lacquer_ui&#47;2.0.2&#47;lacquer_ui&#47;LacquerDivider-class.html">LacquerDivider API ↗</a></div>
   <dl><div><dt><code>axis</code></dt><dd>Which way it runs.</dd></div><div><dt><code>indent</code></dt><dd>The room before it.</dd></div><div><dt><code>endIndent</code></dt><dd>The room after it.</dd></div><div><dt><code>ornament</code></dt><dd>Whether it is the brass rule with a lozenge.</dd></div></dl>
 </section>

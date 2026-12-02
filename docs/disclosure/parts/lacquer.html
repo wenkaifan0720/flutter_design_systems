@@ -22,8 +22,7 @@
     </div>
     <div class="source" role="tabpanel" id="read-pickup-code" aria-labelledby="read-pickup-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;disclosure&#47;lacquer&#47;read_pickup.dart</span><button type="button" class="copy">Copy code</button></div>
-      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:lacquer_ui/lacquer_ui.dart'</span>;
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:lacquer_ui/lacquer_ui.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">ReadPickup</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatelessWidget</span> </span>{
   <span class="hljs-keyword">const</span> ReadPickup({<span class="hljs-keyword">super</span>.key});
@@ -32,17 +31,22 @@
     constraints: <span class="hljs-keyword">const</span> BoxConstraints(maxWidth: <span class="hljs-number">440</span>),
     child: SingleChildScrollView(
       child: <span class="hljs-keyword">const</span> LacquerDisclosure(
-        title: <span class="hljs-string">'Pickup instructions'</span>,
+        title: Text(<span class="hljs-string">'Pickup instructions'</span>),
         child: Text(<span class="hljs-string">'Collect your parcel at the front desk.'</span>),
       ),
     ),
   );
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> LacquerApp(
+    home: Center(child: ReadPickup()),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;lacquer_ui&#47;latest&#47;lacquer_ui&#47;LacquerDisclosure-class.html">LacquerDisclosure API ↗</a></div>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;lacquer_ui&#47;2.0.2&#47;lacquer_ui&#47;LacquerDisclosure-class.html">LacquerDisclosure API ↗</a></div>
   <dl><div><dt><code>title</code></dt><dd>Its heading.</dd></div><div><dt><code>child</code></dt><dd>What it holds.</dd></div><div><dt><code>subtitle</code></dt><dd>A line under the heading.</dd></div><div><dt><code>expanded</code></dt><dd>Whether it is open, when the caller keeps it; null: it keeps its own.</dd></div><div><dt><code>initiallyExpanded</code></dt><dd>Whether it starts open when it keeps its own.</dd></div><div><dt><code>onExpansionChanged</code></dt><dd>It opened (true) or closed.</dd></div></dl>
 </section>

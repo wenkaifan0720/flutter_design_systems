@@ -22,8 +22,7 @@
     </div>
     <div class="source" role="tabpanel" id="edit-note-code" aria-labelledby="edit-note-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;menu-bar&#47;studio&#47;edit_note.dart</span><button type="button" class="copy">Copy code</button></div>
-      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:studio_ui/studio_ui.dart'</span>;
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:studio_ui/studio_ui.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">EditNote</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
   <span class="hljs-keyword">const</span> EditNote({<span class="hljs-keyword">super</span>.key});
@@ -42,13 +41,13 @@
       children: [
         StudioMenuBar(
           menus: [
-            StudioMenuBarMenu(<span class="hljs-string">'Edit'</span>, [
+            StudioMenuBarMenu(Text(<span class="hljs-string">'Edit'</span>), [
               StudioMenuItem(
-                label: <span class="hljs-string">'Mark reviewed'</span>,
+                label: Text(<span class="hljs-string">'Mark reviewed'</span>),
                 onPressed: () =&gt; setState(() =&gt; reviewed = <span class="hljs-keyword">true</span>),
               ),
               StudioMenuItem(
-                label: <span class="hljs-string">'Clear review'</span>,
+                label: Text(<span class="hljs-string">'Clear review'</span>),
                 onPressed: () =&gt; setState(() =&gt; reviewed = <span class="hljs-keyword">false</span>),
               ),
             ]),
@@ -60,11 +59,16 @@
     ),
   );
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> StudioApp(
+    home: Center(child: EditNote()),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;studio_ui&#47;latest&#47;studio_ui&#47;StudioMenuBar-class.html">StudioMenuBar API ↗</a></div>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;studio_ui&#47;2.1.0&#47;studio_ui&#47;StudioMenuBar-class.html">StudioMenuBar API ↗</a></div>
   <dl><div><dt><code>menus</code></dt><dd>Top-level menus and their ordered commands.</dd></div></dl>
 </section>

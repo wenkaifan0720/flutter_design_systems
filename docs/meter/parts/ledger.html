@@ -22,8 +22,7 @@
     </div>
     <div class="source" role="tabpanel" id="check-capacity-code" aria-labelledby="check-capacity-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;meter&#47;ledger&#47;check_capacity.dart</span><button type="button" class="copy">Copy code</button></div>
-      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:ledger_ui/ledger_ui.dart'</span>;
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:ledger_ui/ledger_ui.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">CheckCapacity</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
   <span class="hljs-keyword">const</span> CheckCapacity({<span class="hljs-keyword">super</span>.key});
@@ -43,14 +42,14 @@
         LedgerGauge(
           ratio: people / <span class="hljs-number">8</span>,
           semanticLabel: <span class="hljs-string">'Room capacity'</span>,
-          startLabel: <span class="hljs-string">'0'</span>,
-          endLabel: <span class="hljs-string">'8'</span>,
+          startLabel: Text(<span class="hljs-string">'0'</span>),
+          endLabel: Text(<span class="hljs-string">'8'</span>),
         ),
         <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
         Text(<span class="hljs-string">'Using <span class="hljs-subst">$people</span> of 8 places'</span>),
         <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
         LedgerButton(
-          people == <span class="hljs-number">8</span> ? <span class="hljs-string">'Reset room'</span> : <span class="hljs-string">'Add two people'</span>,
+          Text(people == <span class="hljs-number">8</span> ? <span class="hljs-string">'Reset room'</span> : <span class="hljs-string">'Add two people'</span>),
           onPressed: () =&gt;
               setState(() =&gt; people = people == <span class="hljs-number">8</span> ? <span class="hljs-number">2</span> : people + <span class="hljs-number">2</span>),
         ),
@@ -58,11 +57,17 @@
     ),
   );
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> LedgerApp(
+    currency: <span class="hljs-string">'USD'</span>,
+    home: Center(child: CheckCapacity()),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;ledger_ui&#47;latest&#47;ledger_ui&#47;LedgerGauge-class.html">LedgerGauge API ↗</a></div>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;ledger_ui&#47;2.0.0&#47;ledger_ui&#47;LedgerGauge-class.html">LedgerGauge API ↗</a></div>
   <dl><div><dt><code>ratio</code></dt><dd>Occupied places as a fraction of capacity.</dd></div><div><dt><code>startLabel</code></dt><dd>Text at the empty end of the gauge.</dd></div><div><dt><code>endLabel</code></dt><dd>Text at the full end.</dd></div><div><dt><code>semanticLabel</code></dt><dd>Names the reading.</dd></div></dl>
 </section>

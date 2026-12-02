@@ -40,11 +40,16 @@
   BottomNavigationBarItem(icon: Icon(CupertinoIcons.house), label: <span class="hljs-string">'Home'</span>),
   BottomNavigationBarItem(icon: Icon(CupertinoIcons.search), label: <span class="hljs-string">'Search'</span>),
 ];
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> CupertinoApp(
+    home: CupertinoPageScaffold(child: Center(child: NavigateWorkspace())),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;cupertino_ui&#47;latest&#47;cupertino_ui&#47;CupertinoTabScaffold-class.html">CupertinoTabScaffold API ↗</a></div>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;cupertino_ui&#47;1.1.7&#47;cupertino_ui&#47;CupertinoTabScaffold-class.html">CupertinoTabScaffold API ↗</a></div>
   <dl><div><dt><code>tabBar</code></dt><dd>The bar along the bottom, a CupertinoTabBar.</dd></div><div><dt><code>tabBuilder</code></dt><dd>Builds the page for each tab.</dd></div><div><dt><code>controller</code></dt><dd>Holds the current tab and switches it from code.</dd></div><div><dt><code>backgroundColor</code></dt><dd>The screen&#39;s fill behind the pages.</dd></div><div><dt><code>resizeToAvoidBottomInset</code></dt><dd>Whether the pages shrink above the keyboard.</dd></div></dl>
 </section>

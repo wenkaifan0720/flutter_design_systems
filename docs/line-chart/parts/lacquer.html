@@ -22,8 +22,7 @@
     </div>
     <div class="source" role="tabpanel" id="compare-balances-code" aria-labelledby="compare-balances-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;line-chart&#47;lacquer&#47;compare_balances.dart</span><button type="button" class="copy">Copy code</button></div>
-      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:lacquer_ui/lacquer_ui.dart'</span>;
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:lacquer_ui/lacquer_ui.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">CompareBalances</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
   <span class="hljs-keyword">const</span> CompareBalances({<span class="hljs-keyword">super</span>.key});
@@ -72,11 +71,16 @@
     ),
   );
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> LacquerApp(
+    home: Center(child: CompareBalances()),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;lacquer_ui&#47;latest&#47;lacquer_ui&#47;LacquerLineChart-class.html">LacquerLineChart API ↗</a></div>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;lacquer_ui&#47;2.0.2&#47;lacquer_ui&#47;LacquerLineChart-class.html">LacquerLineChart API ↗</a></div>
   <dl><div><dt><code>series</code></dt><dd>The data.</dd></div><div><dt><code>semanticLabel</code></dt><dd>The chart&#39;s name, said first.</dd></div><div><dt><code>xAxis</code></dt><dd>What the x values are.</dd></div><div><dt><code>categories</code></dt><dd>A band axis&#39;s category names.</dd></div><div><dt><code>formatX</code></dt><dd>The x values in words; null: the reader&#39;s numbers or dates.</dd></div><div><dt><code>formatY</code></dt><dd>The y values in words; null: the reader&#39;s numbers.</dd></div><div><dt><code>yIncludesZero</code></dt><dd>Whether the y scale reaches 0.</dd></div><div><dt><code>height</code></dt><dd>The chart&#39;s height.</dd></div><div><dt><code>semanticSummary</code></dt><dd>What a screen reader hears of the data; null: a sentence built from it.</dd></div><div><dt><code>onActivePointChanged</code></dt><dd>The picked point changed (null: none).</dd></div></dl>
 </section>

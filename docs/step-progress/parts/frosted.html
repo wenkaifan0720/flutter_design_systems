@@ -22,8 +22,7 @@
     </div>
     <div class="source" role="tabpanel" id="review-order-code" aria-labelledby="review-order-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;step-progress&#47;frosted&#47;review_order.dart</span><button type="button" class="copy">Copy code</button></div>
-      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:frosted_ui/frosted_ui.dart'</span>;
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:frosted_ui/frosted_ui.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">ReviewOrder</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
   <span class="hljs-keyword">const</span> ReviewOrder({<span class="hljs-keyword">super</span>.key});
@@ -45,25 +44,30 @@
           FrostedStepProgress(
             count: steps.length,
             currentStep: step,
-            name: <span class="hljs-string">'Checkout'</span>,
+            name: Text(<span class="hljs-string">'Checkout'</span>),
           ),
           <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
           Text(<span class="hljs-string">'Step <span class="hljs-subst">${step + <span class="hljs-number">1</span>}</span>: <span class="hljs-subst">${steps[step]}</span>'</span>),
           <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
           FrostedButton(
-            step == steps.length - <span class="hljs-number">1</span> ? <span class="hljs-string">'Start again'</span> : <span class="hljs-string">'Continue'</span>,
             onPressed: () =&gt; setState(() =&gt; step = (step + <span class="hljs-number">1</span>) % steps.length),
+            child: Text(step == steps.length - <span class="hljs-number">1</span> ? <span class="hljs-string">'Start again'</span> : <span class="hljs-string">'Continue'</span>),
           ),
         ],
       ),
     ),
   );
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> FrostedApp(
+    home: Center(child: ReviewOrder()),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;frosted_ui&#47;latest&#47;frosted_ui&#47;FrostedStepProgress-class.html">FrostedStepProgress API ↗</a></div>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;frosted_ui&#47;2.0.1&#47;frosted_ui&#47;FrostedStepProgress-class.html">FrostedStepProgress API ↗</a></div>
   <dl><div><dt><code>count</code></dt><dd>Total number of steps.</dd></div><div><dt><code>currentStep</code></dt><dd>Zero-based index of the current step.</dd></div><div><dt><code>name</code></dt><dd>Accessible name for the sequence.</dd></div></dl>
 </section>

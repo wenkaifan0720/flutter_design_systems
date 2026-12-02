@@ -22,8 +22,7 @@
     </div>
     <div class="source" role="tabpanel" id="choose-channel-code" aria-labelledby="choose-channel-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;grouped-list&#47;retro_desktop&#47;choose_channel.dart</span><button type="button" class="copy">Copy code</button></div>
-      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:retro_desktop_ui/retro_desktop_ui.dart'</span>;
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:retro_desktop_ui/retro_desktop_ui.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">ChooseChannel</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
   <span class="hljs-keyword">const</span> ChooseChannel({<span class="hljs-keyword">super</span>.key});
@@ -42,11 +41,11 @@
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           RetroDesktopListSection(
-            title: <span class="hljs-string">'Delivery'</span>,
+            title: Text(<span class="hljs-string">'Delivery'</span>),
             children: [
               <span class="hljs-keyword">for</span> (<span class="hljs-keyword">final</span> name <span class="hljs-keyword">in</span> [<span class="hljs-string">'Email'</span>, <span class="hljs-string">'Post'</span>])
                 RetroDesktopListTile(
-                  title: name,
+                  title: Text(name),
                   isFirst: name == <span class="hljs-string">'Email'</span>,
                   onPressed: () =&gt; setState(() =&gt; channel = name),
                 ),
@@ -59,11 +58,16 @@
     ),
   );
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> RetroDesktopApp(
+    home: Center(child: ChooseChannel()),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;retro_desktop_ui&#47;latest&#47;retro_desktop_ui&#47;RetroDesktopListSection-class.html">RetroDesktopListSection API ↗</a></div>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;retro_desktop_ui&#47;2.1.0&#47;retro_desktop_ui&#47;RetroDesktopListSection-class.html">RetroDesktopListSection API ↗</a></div>
   <dl><div><dt><code>title</code></dt><dd>The heading displayed above the content.</dd></div><div><dt><code>footer</code></dt><dd>Optional content below the main items.</dd></div><div><dt><code>style</code></dt><dd>Overrides the component’s themed appearance for this instance.</dd></div><div><dt><code>children</code></dt><dd>The child widgets in reading order.</dd></div></dl>
 </section>

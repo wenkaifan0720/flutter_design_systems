@@ -22,8 +22,7 @@
     </div>
     <div class="source" role="tabpanel" id="check-capacity-code" aria-labelledby="check-capacity-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;meter&#47;brutal&#47;check_capacity.dart</span><button type="button" class="copy">Copy code</button></div>
-      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:brutal_ui/brutal_ui.dart'</span>;
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:brutal_ui/brutal_ui.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">CheckCapacity</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
   <span class="hljs-keyword">const</span> CheckCapacity({<span class="hljs-keyword">super</span>.key});
@@ -40,12 +39,16 @@
     child: Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        BrutalMeter(label: <span class="hljs-string">'Room capacity'</span>, value: people.toDouble(), max: <span class="hljs-number">8</span>),
+        BrutalMeter(
+          label: Text(<span class="hljs-string">'Room capacity'</span>),
+          value: people.toDouble(),
+          max: <span class="hljs-number">8</span>,
+        ),
         <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
         Text(<span class="hljs-string">'Using <span class="hljs-subst">$people</span> of 8 places'</span>),
         <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
         BrutalButton(
-          people == <span class="hljs-number">8</span> ? <span class="hljs-string">'Reset room'</span> : <span class="hljs-string">'Add two people'</span>,
+          child: Text(people == <span class="hljs-number">8</span> ? <span class="hljs-string">'Reset room'</span> : <span class="hljs-string">'Add two people'</span>),
           onPressed: () =&gt;
               setState(() =&gt; people = people == <span class="hljs-number">8</span> ? <span class="hljs-number">2</span> : people + <span class="hljs-number">2</span>),
         ),
@@ -53,11 +56,16 @@
     ),
   );
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> BrutalApp(
+    home: Center(child: CheckCapacity()),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;brutal_ui&#47;latest&#47;brutal_ui&#47;BrutalMeter-class.html">BrutalMeter API ↗</a></div>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;brutal_ui&#47;2.1.2&#47;brutal_ui&#47;BrutalMeter-class.html">BrutalMeter API ↗</a></div>
   <dl><div><dt><code>value</code></dt><dd>Current number of occupants.</dd></div><div><dt><code>max</code></dt><dd>Capacity of the room.</dd></div><div><dt><code>label</code></dt><dd>Names the measured quantity.</dd></div><div><dt><code>high</code></dt><dd>Sets the threshold for a high reading.</dd></div><div><dt><code>valueText</code></dt><dd>Supplies the text used to describe the amount.</dd></div></dl>
 </section>

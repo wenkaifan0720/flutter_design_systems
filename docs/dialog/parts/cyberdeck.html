@@ -22,8 +22,7 @@
     </div>
     <div class="source" role="tabpanel" id="draft-details-code" aria-labelledby="draft-details-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;dialog&#47;cyberdeck&#47;draft_details.dart</span><button type="button" class="copy">Copy code</button></div>
-      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:cyberdeck_ui/cyberdeck_ui.dart'</span>;
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:cyberdeck_ui/cyberdeck_ui.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">DraftDetails</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatelessWidget</span> </span>{
   <span class="hljs-keyword">const</span> DraftDetails({<span class="hljs-keyword">super</span>.key});
@@ -33,7 +32,7 @@
     onPressed: () =&gt; showCyberdeckDialog&lt;<span class="hljs-keyword">void</span>&gt;(
       context: context,
       builder: (dialogContext) =&gt; CyberdeckDialog(
-        title: <span class="hljs-string">'Draft details'</span>,
+        title: Text(<span class="hljs-string">'Draft details'</span>),
         content: <span class="hljs-keyword">const</span> Text(<span class="hljs-string">'Only visible to you until you publish'</span>),
         actions: [
           CyberdeckButton.primary(
@@ -46,11 +45,16 @@
     child: <span class="hljs-keyword">const</span> Text(<span class="hljs-string">'View draft details'</span>),
   );
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> CyberdeckApp(
+    home: Center(child: DraftDetails()),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;cyberdeck_ui&#47;latest&#47;cyberdeck_ui&#47;CyberdeckDialog-class.html">CyberdeckDialog API ↗</a></div>
-  <dl><div><dt><code>title</code></dt><dd>What the dialog asks or says.</dd></div><div><dt><code>content</code></dt><dd>More: a sentence, a field.</dd></div><div><dt><code>actions</code></dt><dd>Its buttons, the main one last.</dd></div><div><dt><code>isDestructive</code></dt><dd>Whether it confirms a loss: the hazard band and the line in the danger ink.</dd></div><div><dt><code>style</code></dt><dd>Overrides, over `CyberdeckThemeData.dialogStyle`.</dd></div></dl>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;cyberdeck_ui&#47;2.1.1&#47;cyberdeck_ui&#47;CyberdeckDialog-class.html">CyberdeckDialog API ↗</a></div>
+  <dl><div><dt><code>title</code></dt><dd>What the dialog asks or says.</dd></div><div><dt><code>content</code></dt><dd>More: a sentence, a field.</dd></div><div><dt><code>actions</code></dt><dd>Its buttons, the main one last.</dd></div><div><dt><code>isDestructiveAction</code></dt><dd>Whether it confirms a loss: the hazard band and the line in the danger ink.</dd></div><div><dt><code>style</code></dt><dd>Overrides, over <code>CyberdeckThemeData.dialogStyle</code>.</dd></div></dl>
 </section>

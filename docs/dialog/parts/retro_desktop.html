@@ -22,30 +22,36 @@
     </div>
     <div class="source" role="tabpanel" id="draft-details-code" aria-labelledby="draft-details-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;dialog&#47;retro_desktop&#47;draft_details.dart</span><button type="button" class="copy">Copy code</button></div>
-      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:retro_desktop_ui/retro_desktop_ui.dart'</span>;
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:retro_desktop_ui/retro_desktop_ui.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">DraftDetails</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatelessWidget</span> </span>{
   <span class="hljs-keyword">const</span> DraftDetails({<span class="hljs-keyword">super</span>.key});
 
   <span class="hljs-meta">@override</span>
   Widget build(BuildContext context) =&gt; RetroDesktopButton(
-    <span class="hljs-string">'View draft details'</span>,
+    Text(<span class="hljs-string">'View draft details'</span>),
     onPressed: () =&gt; showRetroDesktopDialog(
       context,
       builder: (_) =&gt; <span class="hljs-keyword">const</span> RetroDesktopDialog(
-        title: <span class="hljs-string">'Draft details'</span>,
-        message: <span class="hljs-string">'Only visible to you until you publish'</span>,
-        actions: [RetroDesktopDialogAction(<span class="hljs-string">'Done'</span>, isDefaultAction: <span class="hljs-keyword">true</span>)],
+        title: Text(<span class="hljs-string">'Draft details'</span>),
+        message: Text(<span class="hljs-string">'Only visible to you until you publish'</span>),
+        actions: [
+          RetroDesktopDialogAction(Text(<span class="hljs-string">'Done'</span>), isDefaultAction: <span class="hljs-keyword">true</span>),
+        ],
       ),
     ),
   );
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> RetroDesktopApp(
+    home: Center(child: DraftDetails()),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;retro_desktop_ui&#47;latest&#47;retro_desktop_ui&#47;RetroDesktopDialog-class.html">RetroDesktopDialog API ↗</a></div>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;retro_desktop_ui&#47;2.1.0&#47;retro_desktop_ui&#47;RetroDesktopDialog-class.html">RetroDesktopDialog API ↗</a></div>
   <dl><div><dt><code>title</code></dt><dd>Heading that identifies the dialog.</dd></div><div><dt><code>message</code></dt><dd>Explanatory text below the heading.</dd></div><div><dt><code>actions</code></dt><dd>Controls at the foot of the window.</dd></div><div><dt><code>content</code></dt><dd>Additional widgets below the message.</dd></div><div><dt><code>tone</code></dt><dd>Selects the alert illustration.</dd></div><div><dt><code>style</code></dt><dd>Overrides the appearance of the dialog window.</dd></div></dl>
 </section>

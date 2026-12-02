@@ -22,8 +22,7 @@
     </div>
     <div class="source" role="tabpanel" id="split-receipt-code" aria-labelledby="split-receipt-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;divider&#47;fluent2&#47;split_receipt.dart</span><button type="button" class="copy">Copy code</button></div>
-      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:fluent2_design_ui/fluent2_design_ui.dart'</span>;
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:fluent2_design_ui/fluent2_design_ui.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">SplitReceipt</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
   <span class="hljs-keyword">const</span> SplitReceipt({<span class="hljs-keyword">super</span>.key});
@@ -47,18 +46,23 @@
         Text(delivery ? <span class="hljs-string">'Total £15'</span> : <span class="hljs-string">'Total £12'</span>),
         <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
         Fluent2Button(
-          delivery ? <span class="hljs-string">'Remove delivery'</span> : <span class="hljs-string">'Add delivery'</span>,
           onPressed: () =&gt; setState(() =&gt; delivery = !delivery),
+          child: Text(delivery ? <span class="hljs-string">'Remove delivery'</span> : <span class="hljs-string">'Add delivery'</span>),
         ),
       ],
     ),
   );
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> Fluent2App(
+    home: Center(child: SplitReceipt()),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;fluent2_design_ui&#47;latest&#47;fluent2_design_ui&#47;Fluent2Divider-class.html">Fluent2Divider API ↗</a></div>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;fluent2_design_ui&#47;2.0.0&#47;fluent2_design_ui&#47;Fluent2Divider-class.html">Fluent2Divider API ↗</a></div>
   <dl><div><dt><code>label</code></dt><dd>The words in the line (an &quot;or&quot;, a day).</dd></div><div><dt><code>vertical</code></dt><dd>Whether it runs up and down rather than across.</dd></div><div><dt><code>align</code></dt><dd>Positions the label along the divider.</dd></div><div><dt><code>appearance</code></dt><dd>Selects the component’s visual treatment.</dd></div><div><dt><code>inset</code></dt><dd>Keeps 12 off the line&#39;s two ends.</dd></div></dl>
 </section>

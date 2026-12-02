@@ -22,8 +22,7 @@
     </div>
     <div class="source" role="tabpanel" id="load-file-details-code" aria-labelledby="load-file-details-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;skeleton&#47;studio&#47;load_file_details.dart</span><button type="button" class="copy">Copy code</button></div>
-      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:studio_ui/studio_ui.dart'</span>;
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:studio_ui/studio_ui.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">LoadFileDetails</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
   <span class="hljs-keyword">const</span> LoadFileDetails({<span class="hljs-keyword">super</span>.key});
@@ -57,18 +56,23 @@
           <span class="hljs-keyword">const</span> Text(<span class="hljs-string">'Owner: Mara Chen'</span>),
         ],
         StudioButton(
-          loading ? <span class="hljs-string">'Show details'</span> : <span class="hljs-string">'Reload'</span>,
+          Text(loading ? <span class="hljs-string">'Show details'</span> : <span class="hljs-string">'Reload'</span>),
           onPressed: () =&gt; setState(() =&gt; loading = !loading),
         ),
       ],
     ),
   );
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> StudioApp(
+    home: Center(child: LoadFileDetails()),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;studio_ui&#47;latest&#47;studio_ui&#47;StudioSkeleton-class.html">StudioSkeleton API ↗</a></div>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;studio_ui&#47;2.1.0&#47;studio_ui&#47;StudioSkeleton-class.html">StudioSkeleton API ↗</a></div>
   <dl><div><dt><code>width</code></dt><dd>Width of one placeholder line.</dd></div><div><dt><code>height</code></dt><dd>Thickness of that line.</dd></div></dl>
 </section>

@@ -22,8 +22,7 @@
     </div>
     <div class="source" role="tabpanel" id="attach-file-code" aria-labelledby="attach-file-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;file-upload&#47;sketch&#47;attach_file.dart</span><button type="button" class="copy">Copy code</button></div>
-      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:web/web.dart'</span> <span class="hljs-keyword">as</span> web;
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:web/web.dart'</span> <span class="hljs-keyword">as</span> web;
 <span class="hljs-keyword">import</span> <span class="hljs-string">'package:sketch_ui/sketch_ui.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">AttachFile</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
@@ -51,6 +50,7 @@
         mainAxisSize: MainAxisSize.min,
         children: [
           SketchFileUpload(
+            buttonLabel: <span class="hljs-keyword">const</span> Text(<span class="hljs-string">'Choose file'</span>),
             labelText: <span class="hljs-string">'Attachment'</span>,
             onPressed: chooseFile,
             files: [<span class="hljs-keyword">if</span> (attachment <span class="hljs-keyword">case</span> <span class="hljs-keyword">final</span> file?) file.name],
@@ -61,11 +61,16 @@
     ),
   );
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> SketchApp(
+    home: Center(child: AttachFile()),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;sketch_ui&#47;latest&#47;sketch_ui&#47;SketchFileUpload-class.html">SketchFileUpload API ↗</a></div>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;sketch_ui&#47;2.0.0&#47;sketch_ui&#47;SketchFileUpload-class.html">SketchFileUpload API ↗</a></div>
   <dl><div><dt><code>onPressed</code></dt><dd>Opens the app&#39;s file chooser; null turns the box off.</dd></div><div><dt><code>files</code></dt><dd>The files chosen, by name.</dd></div><div><dt><code>onRemoved</code></dt><dd>Called with the index of a file to take away; null shows no keys.</dd></div><div><dt><code>labelText</code></dt><dd>The words over it.</dd></div><div><dt><code>message</code></dt><dd>The words in the box; &quot;Attach a file to this entry&quot; when null.</dd></div><div><dt><code>buttonLabel</code></dt><dd>The key&#39;s words; &quot;Choose a file&quot; when null.</dd></div><div><dt><code>helperText</code></dt><dd>Help under it.</dd></div><div><dt><code>errorText</code></dt><dd>What is wrong, under it.</dd></div></dl>
 </section>

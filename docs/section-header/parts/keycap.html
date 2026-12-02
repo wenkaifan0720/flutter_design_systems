@@ -22,8 +22,7 @@
     </div>
     <div class="source" role="tabpanel" id="browse-days-code" aria-labelledby="browse-days-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;section-header&#47;keycap&#47;browse_days.dart</span><button type="button" class="copy">Copy code</button></div>
-      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:keycap_ui/keycap_ui.dart'</span>;
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:keycap_ui/keycap_ui.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">BrowseDays</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
   <span class="hljs-keyword">const</span> BrowseDays({<span class="hljs-keyword">super</span>.key});
@@ -41,7 +40,7 @@
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          KeycapSectionHeader(tomorrow ? <span class="hljs-string">'Tomorrow'</span> : <span class="hljs-string">'Today'</span>),
+          KeycapSectionHeader(Text(tomorrow ? <span class="hljs-string">'Tomorrow'</span> : <span class="hljs-string">'Today'</span>)),
           <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
           Text(tomorrow ? <span class="hljs-string">'10 am · Walk'</span> : <span class="hljs-string">'2 pm · Workshop'</span>),
           <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
@@ -54,11 +53,16 @@
     ),
   );
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> KeycapApp(
+    home: Center(child: BrowseDays()),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;keycap_ui&#47;latest&#47;keycap_ui&#47;KeycapSectionHeader-class.html">KeycapSectionHeader API ↗</a></div>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;keycap_ui&#47;2.1.2&#47;keycap_ui&#47;KeycapSectionHeader-class.html">KeycapSectionHeader API ↗</a></div>
   <dl><div><dt><code>text</code></dt><dd>The header&#39;s words (printed in capitals).</dd></div><div><dt><code>trailing</code></dt><dd>A text key or a count at its end.</dd></div></dl>
 </section>

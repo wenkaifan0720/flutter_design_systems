@@ -22,8 +22,7 @@
     </div>
     <div class="source" role="tabpanel" id="choose-price-range-code" aria-labelledby="choose-price-range-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;range-slider&#47;fluent2&#47;choose_price_range.dart</span><button type="button" class="copy">Copy code</button></div>
-      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:fluent2_design_ui/fluent2_design_ui.dart'</span>;
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:fluent2_design_ui/fluent2_design_ui.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">ChoosePriceRange</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
   <span class="hljs-keyword">const</span> ChoosePriceRange({<span class="hljs-keyword">super</span>.key});
@@ -54,11 +53,16 @@
     ),
   );
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> Fluent2App(
+    home: Center(child: ChoosePriceRange()),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;fluent2_design_ui&#47;latest&#47;fluent2_design_ui&#47;Fluent2RangeSlider-class.html">Fluent2RangeSlider API ↗</a></div>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;fluent2_design_ui&#47;2.0.0&#47;fluent2_design_ui&#47;Fluent2RangeSlider-class.html">Fluent2RangeSlider API ↗</a></div>
   <dl><div><dt><code>values</code></dt><dd>Lower and upper prices on the track.</dd></div><div><dt><code>max</code></dt><dd>Largest allowed price.</dd></div><div><dt><code>valueLabel</code></dt><dd>Formats the selected price in dollars.</dd></div><div><dt><code>semanticLabel</code></dt><dd>Names the price range.</dd></div><div><dt><code>onChanged</code></dt><dd>Receives the updated bounds.</dd></div></dl>
 </section>

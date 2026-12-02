@@ -22,8 +22,7 @@
     </div>
     <div class="source" role="tabpanel" id="order-stops-code" aria-labelledby="order-stops-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;reorderable-list&#47;sketch&#47;order_stops.dart</span><button type="button" class="copy">Copy code</button></div>
-      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:sketch_ui/sketch_ui.dart'</span>;
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:sketch_ui/sketch_ui.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">OrderStops</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
   <span class="hljs-keyword">const</span> OrderStops({<span class="hljs-keyword">super</span>.key});
@@ -59,11 +58,16 @@
     ),
   );
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> SketchApp(
+    home: Center(child: OrderStops()),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;sketch_ui&#47;latest&#47;sketch_ui&#47;SketchReorderableList-class.html">SketchReorderableList API ↗</a></div>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;sketch_ui&#47;2.0.0&#47;sketch_ui&#47;SketchReorderableList-class.html">SketchReorderableList API ↗</a></div>
   <dl><div><dt><code>items</code></dt><dd>The items, in order.</dd></div><div><dt><code>onReorder</code></dt><dd>Called with an item&#39;s old place and its new one.</dd></div><div><dt><code>itemBuilder</code></dt><dd>Builds an item&#39;s row.</dd></div><div><dt><code>labelOf</code></dt><dd>An item&#39;s name, for a screen reader.</dd></div><div><dt><code>shrinkWrap</code></dt><dd>Whether the list sizes itself to its rows.</dd></div></dl>
 </section>

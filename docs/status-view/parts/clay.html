@@ -22,8 +22,7 @@
     </div>
     <div class="source" role="tabpanel" id="retry-file-list-code" aria-labelledby="retry-file-list-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;status-view&#47;clay&#47;retry_file_list.dart</span><button type="button" class="copy">Copy code</button></div>
-      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:clay_ui/clay_ui.dart'</span>;
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:clay_ui/clay_ui.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">RetryFileList</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
   <span class="hljs-keyword">const</span> RetryFileList({<span class="hljs-keyword">super</span>.key});
@@ -40,11 +39,11 @@
     child: failed
         ? ClayStateView(
             state: ClayState.error,
-            title: <span class="hljs-string">'Files unavailable'</span>,
-            message: <span class="hljs-string">'The connection was interrupted.'</span>,
+            title: Text(<span class="hljs-string">'Files unavailable'</span>),
+            message: Text(<span class="hljs-string">'The connection was interrupted.'</span>),
             actions: [
               ClayButton(
-                <span class="hljs-string">'Retry'</span>,
+                child: Text(<span class="hljs-string">'Retry'</span>),
                 onPressed: () =&gt; setState(() =&gt; failed = <span class="hljs-keyword">false</span>),
               ),
             ],
@@ -55,18 +54,23 @@
               <span class="hljs-keyword">const</span> Text(<span class="hljs-string">'Planning notes'</span>),
               <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
               ClayButton(
-                <span class="hljs-string">'Reset example'</span>,
+                child: Text(<span class="hljs-string">'Reset example'</span>),
                 onPressed: () =&gt; setState(() =&gt; failed = <span class="hljs-keyword">true</span>),
               ),
             ],
           ),
   );
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> ClayApp(
+    home: Center(child: RetryFileList()),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;clay_ui&#47;latest&#47;clay_ui&#47;ClayStateView-class.html">ClayStateView API ↗</a></div>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;clay_ui&#47;2.1.2&#47;clay_ui&#47;ClayStateView-class.html">ClayStateView API ↗</a></div>
   <dl><div><dt><code>title</code></dt><dd>What it says first.</dd></div><div><dt><code>state</code></dt><dd>Which state.</dd></div><div><dt><code>actions</code></dt><dd>Keys to move on.</dd></div><div><dt><code>message</code></dt><dd>More.</dd></div></dl>
 </section>

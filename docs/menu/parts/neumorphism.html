@@ -22,8 +22,7 @@
     </div>
     <div class="source" role="tabpanel" id="sort-files-code" aria-labelledby="sort-files-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;menu&#47;neumorphism&#47;sort_files.dart</span><button type="button" class="copy">Copy code</button></div>
-      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:neumorphism_ui/neumorphism_ui.dart'</span>;
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:neumorphism_ui/neumorphism_ui.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">SortFiles</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
   <span class="hljs-keyword">const</span> SortFiles({<span class="hljs-keyword">super</span>.key});
@@ -40,7 +39,7 @@
     children: [
       Builder(
         builder: (anchor) =&gt; NeumorphicButton(
-          <span class="hljs-string">'Sort files'</span>,
+          child: Text(<span class="hljs-string">'Sort files'</span>),
           onPressed: () <span class="hljs-keyword">async</span> {
             <span class="hljs-keyword">final</span> box = anchor.findRenderObject()! <span class="hljs-keyword">as</span> RenderBox;
             <span class="hljs-keyword">final</span> sort = <span class="hljs-keyword">await</span> showNeumorphicMenu&lt;<span class="hljs-built_in">String</span>&gt;(
@@ -48,8 +47,8 @@
               anchor: box.localToGlobal(Offset.zero) &amp; box.size,
               label: <span class="hljs-string">'Sort files'</span>,
               items: <span class="hljs-keyword">const</span> [
-                NeumorphicMenuItem(<span class="hljs-string">'Name'</span>, <span class="hljs-string">'Name'</span>),
-                NeumorphicMenuItem(<span class="hljs-string">'Date'</span>, <span class="hljs-string">'Date'</span>),
+                NeumorphicMenuItem(<span class="hljs-string">'Name'</span>, label: Text(<span class="hljs-string">'Name'</span>)),
+                NeumorphicMenuItem(<span class="hljs-string">'Date'</span>, label: Text(<span class="hljs-string">'Date'</span>)),
               ],
             );
             <span class="hljs-keyword">if</span> (mounted &amp;&amp; sort != <span class="hljs-keyword">null</span>) setState(() =&gt; order = sort);
@@ -61,11 +60,16 @@
     ],
   );
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> NeumorphicApp(
+    home: Center(child: SortFiles()),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;neumorphism_ui&#47;latest&#47;neumorphism_ui&#47;showNeumorphicMenu.html">showNeumorphicMenu API ↗</a></div>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;neumorphism_ui&#47;2.0.0&#47;neumorphism_ui&#47;showNeumorphicMenu.html">showNeumorphicMenu API ↗</a></div>
   <dl><div><dt><code>anchor</code></dt><dd>Global bounds of the button that opened the menu.</dd></div><div><dt><code>items</code></dt><dd>Typed commands with visible names.</dd></div><div><dt><code>label</code></dt><dd>Accessible name for the menu.</dd></div><div><dt><code>width</code></dt><dd>Requested width of the menu.</dd></div></dl>
 </section>

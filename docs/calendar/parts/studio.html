@@ -22,8 +22,7 @@
     </div>
     <div class="source" role="tabpanel" id="pick-day-code" aria-labelledby="pick-day-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;calendar&#47;studio&#47;pick_day.dart</span><button type="button" class="copy">Copy code</button></div>
-      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:material_ui/material_ui.dart'</span> <span class="hljs-keyword">show</span> MaterialLocalizations;
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:material_ui/material_ui.dart'</span> <span class="hljs-keyword">show</span> MaterialLocalizations;
 <span class="hljs-keyword">import</span> <span class="hljs-string">'package:studio_ui/studio_ui.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">PickDay</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
@@ -58,11 +57,16 @@
     ),
   );
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> StudioApp(
+    home: Center(child: PickDay()),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;studio_ui&#47;latest&#47;studio_ui&#47;StudioCalendar-class.html">StudioCalendar API ↗</a></div>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;studio_ui&#47;2.1.0&#47;studio_ui&#47;StudioCalendar-class.html">StudioCalendar API ↗</a></div>
   <dl><div><dt><code>selectedDate</code></dt><dd>Day marked on the grid.</dd></div><div><dt><code>onDateChanged</code></dt><dd>Receives the chosen day.</dd></div><div><dt><code>firstDate</code></dt><dd>First day available.</dd></div><div><dt><code>lastDate</code></dt><dd>Last day available.</dd></div></dl>
 </section>

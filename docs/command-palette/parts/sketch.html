@@ -22,8 +22,7 @@
     </div>
     <div class="source" role="tabpanel" id="find-command-code" aria-labelledby="find-command-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;command-palette&#47;sketch&#47;find_command.dart</span><button type="button" class="copy">Copy code</button></div>
-      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:sketch_ui/sketch_ui.dart'</span>;
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:sketch_ui/sketch_ui.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">FindCommand</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
   <span class="hljs-keyword">const</span> FindCommand({<span class="hljs-keyword">super</span>.key});
@@ -38,7 +37,8 @@
   Widget build(BuildContext context) =&gt; Column(
     mainAxisSize: MainAxisSize.min,
     children: [
-      SketchButton(onPressed: () =&gt; showSketchCommandPalette(
+      SketchButton(
+        onPressed: () =&gt; showSketchCommandPalette(
           context,
           commands: [
             SketchCommand(
@@ -50,17 +50,24 @@
               onPressed: () =&gt; setState(() =&gt; reviewed = <span class="hljs-keyword">false</span>),
             ),
           ],
-        ), child: <span class="hljs-keyword">const</span> Text(<span class="hljs-string">'Commands'</span>),),
+        ),
+        child: <span class="hljs-keyword">const</span> Text(<span class="hljs-string">'Commands'</span>),
+      ),
       <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
       Text(reviewed ? <span class="hljs-string">'Reviewed'</span> : <span class="hljs-string">'Draft'</span>),
     ],
   );
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> SketchApp(
+    home: Center(child: FindCommand()),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;sketch_ui&#47;latest&#47;sketch_ui&#47;SketchCommandPalette-class.html">SketchCommandPalette API ↗</a></div>
-  <dl><div><dt><code>commands</code></dt><dd>The commands it searches.</dd></div><div><dt><code>onSelected</code></dt><dd>A command run (after its own `SketchCommand.onPressed`).</dd></div><div><dt><code>hintText</code></dt><dd>What the empty box says; null: the app&#39;s word for search.</dd></div><div><dt><code>emptyText</code></dt><dd>What it says when nothing matches; null: the app&#39;s &quot;No results&quot;.</dd></div><div><dt><code>autofocus</code></dt><dd>Whether the box takes the focus once built.</dd></div></dl>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;sketch_ui&#47;2.0.0&#47;sketch_ui&#47;SketchCommandPalette-class.html">SketchCommandPalette API ↗</a></div>
+  <dl><div><dt><code>commands</code></dt><dd>The commands it searches.</dd></div><div><dt><code>onSelected</code></dt><dd>A command run (after its own <code>SketchCommand.onPressed</code>).</dd></div><div><dt><code>hintText</code></dt><dd>What the empty box says; null: the app&#39;s word for search.</dd></div><div><dt><code>emptyText</code></dt><dd>What it says when nothing matches; null: the app&#39;s &quot;No results&quot;.</dd></div><div><dt><code>autofocus</code></dt><dd>Whether the box takes the focus once built.</dd></div></dl>
 </section>

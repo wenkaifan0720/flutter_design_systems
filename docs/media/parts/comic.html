@@ -22,8 +22,7 @@
     </div>
     <div class="source" role="tabpanel" id="resize-cover-code" aria-labelledby="resize-cover-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;media&#47;comic&#47;resize_cover.dart</span><button type="button" class="copy">Copy code</button></div>
-      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:comic_ui/comic_ui.dart'</span>;
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:comic_ui/comic_ui.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">ResizeCover</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
   <span class="hljs-keyword">const</span> ResizeCover({<span class="hljs-keyword">super</span>.key});
@@ -53,7 +52,7 @@
             ),
             <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
             ComicButton(
-              square ? <span class="hljs-string">'Wide cover'</span> : <span class="hljs-string">'Square cover'</span>,
+              child: Text(square ? <span class="hljs-string">'Wide cover'</span> : <span class="hljs-string">'Square cover'</span>),
               onPressed: () =&gt; setState(() =&gt; square = !square),
             ),
           ],
@@ -62,11 +61,16 @@
     );
   }
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> ComicApp(
+    home: Center(child: ResizeCover()),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;comic_ui&#47;latest&#47;comic_ui&#47;ComicMedia-class.html">ComicMedia API ↗</a></div>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;comic_ui&#47;2.1.2&#47;comic_ui&#47;ComicMedia-class.html">ComicMedia API ↗</a></div>
   <dl><div><dt><code>slotId</code></dt><dd>The host image slot supplying this picture.</dd></div><div><dt><code>aspect</code></dt><dd>The width divided by the height of the picture.</dd></div><div><dt><code>semanticLabel</code></dt><dd>Describes the picture to a screen reader.</dd></div><div><dt><code>fit</code></dt><dd>How the image or drawing fits its allocated bounds.</dd></div><div><dt><code>width</code></dt><dd>Sets the width of the media frame.</dd></div><div><dt><code>bare</code></dt><dd>Draws the image without its usual frame.</dd></div><div><dt><code>image</code></dt><dd>Caller-supplied content instead of a media slot, such as an asset image.</dd></div></dl>
 </section>

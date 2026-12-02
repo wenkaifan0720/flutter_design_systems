@@ -22,8 +22,7 @@
     </div>
     <div class="source" role="tabpanel" id="compare-quarters-code" aria-labelledby="compare-quarters-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;bar-chart&#47;clay&#47;compare_quarters.dart</span><button type="button" class="copy">Copy code</button></div>
-      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:clay_ui/clay_ui.dart'</span>;
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:clay_ui/clay_ui.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">CompareQuarters</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
   <span class="hljs-keyword">const</span> CompareQuarters({<span class="hljs-keyword">super</span>.key});
@@ -66,7 +65,7 @@
           ),
           <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
           ClayButton(
-            alternate ? <span class="hljs-string">'Show Q1'</span> : <span class="hljs-string">'Show Q2'</span>,
+            child: Text(alternate ? <span class="hljs-string">'Show Q1'</span> : <span class="hljs-string">'Show Q2'</span>),
             onPressed: () =&gt; setState(() =&gt; alternate = !alternate),
           ),
         ],
@@ -74,11 +73,16 @@
     ),
   );
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> ClayApp(
+    home: Center(child: CompareQuarters()),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;clay_ui&#47;latest&#47;clay_ui&#47;ClayBarChart-class.html">ClayBarChart API ↗</a></div>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;clay_ui&#47;2.1.2&#47;clay_ui&#47;ClayBarChart-class.html">ClayBarChart API ↗</a></div>
   <dl><div><dt><code>categories</code></dt><dd>The x axis&#39;s category names, in reading order.</dd></div><div><dt><code>series</code></dt><dd>The data: each point&#39;s x its category&#39;s index.</dd></div><div><dt><code>semanticLabel</code></dt><dd>The chart&#39;s name, said first.</dd></div><div><dt><code>height</code></dt><dd>The plot&#39;s height.</dd></div></dl>
 </section>

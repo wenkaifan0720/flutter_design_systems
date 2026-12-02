@@ -22,8 +22,7 @@
     </div>
     <div class="source" role="tabpanel" id="preview-owner-code" aria-labelledby="preview-owner-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;hover-card&#47;frosted&#47;preview_owner.dart</span><button type="button" class="copy">Copy code</button></div>
-      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:frosted_ui/frosted_ui.dart'</span>;
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:frosted_ui/frosted_ui.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">PreviewOwner</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
   <span class="hljs-keyword">const</span> PreviewOwner({<span class="hljs-keyword">super</span>.key});
@@ -51,11 +50,16 @@
     ],
   );
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> FrostedApp(
+    home: Center(child: PreviewOwner()),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;frosted_ui&#47;latest&#47;frosted_ui&#47;FrostedHoverCard-class.html">FrostedHoverCard API ↗</a></div>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;frosted_ui&#47;2.0.1&#47;frosted_ui&#47;FrostedHoverCard-class.html">FrostedHoverCard API ↗</a></div>
   <dl><div><dt><code>child</code></dt><dd>The link that anchors the preview.</dd></div><div><dt><code>content</code></dt><dd>The short profile shown on pointer hover.</dd></div><div><dt><code>width</code></dt><dd>Maximum width of the card.</dd></div></dl>
 </section>

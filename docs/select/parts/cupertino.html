@@ -75,11 +75,16 @@
     ],
   );
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> CupertinoApp(
+    home: CupertinoPageScaffold(child: Center(child: ChoosePaper())),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;cupertino_ui&#47;latest&#47;cupertino_ui&#47;CupertinoPicker-class.html">CupertinoPicker API ↗</a></div>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;cupertino_ui&#47;1.1.7&#47;cupertino_ui&#47;CupertinoPicker-class.html">CupertinoPicker API ↗</a></div>
   <dl><div><dt><code>children</code></dt><dd>The options, one widget per row of the wheel.</dd></div><div><dt><code>itemExtent</code></dt><dd>The height of each row.</dd></div><div><dt><code>onSelectedItemChanged</code></dt><dd>Called with the index of the row that settles in the middle.</dd></div><div><dt><code>scrollController</code></dt><dd>A FixedExtentScrollController that sets the first row shown.</dd></div><div><dt><code>useMagnifier</code></dt><dd>Whether the middle row is drawn larger.</dd></div><div><dt><code>selectionOverlay</code></dt><dd>The band drawn over the middle row.</dd></div></dl>
 </section>

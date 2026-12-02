@@ -22,8 +22,7 @@
     </div>
     <div class="source" role="tabpanel" id="track-spending-code" aria-labelledby="track-spending-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;area-chart&#47;terminal&#47;track_spending.dart</span><button type="button" class="copy">Copy code</button></div>
-      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:terminal_ui/terminal_ui.dart'</span>;
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:terminal_ui/terminal_ui.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">TrackSpending</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
   <span class="hljs-keyword">const</span> TrackSpending({<span class="hljs-keyword">super</span>.key});
@@ -56,7 +55,7 @@
           ),
           <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
           TermButton(
-            label: alternate ? <span class="hljs-string">'Show January'</span> : <span class="hljs-string">'Show February'</span>,
+            label: Text(alternate ? <span class="hljs-string">'Show January'</span> : <span class="hljs-string">'Show February'</span>),
             onPressed: () =&gt; setState(() =&gt; alternate = !alternate),
           ),
         ],
@@ -64,11 +63,16 @@
     ),
   );
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> TermApp(
+    home: Center(child: TrackSpending()),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;terminal_ui&#47;latest&#47;terminal_ui&#47;TermAreaChart-class.html">TermAreaChart API ↗</a></div>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;terminal_ui&#47;2.0.2&#47;terminal_ui&#47;TermAreaChart-class.html">TermAreaChart API ↗</a></div>
   <dl><div><dt><code>series</code></dt><dd>Named measurements in chronological order.</dd></div><div><dt><code>xLabels</code></dt><dd>Labels at the beginning and end of the plot.</dd></div><div><dt><code>lines</code></dt><dd>Number of text rows in the plot.</dd></div><div><dt><code>semanticLabel</code></dt><dd>Names the series and period.</dd></div></dl>
 </section>

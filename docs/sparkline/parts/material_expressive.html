@@ -22,8 +22,7 @@
     </div>
     <div class="source" role="tabpanel" id="read-daily-trend-code" aria-labelledby="read-daily-trend-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;sparkline&#47;material_expressive&#47;read_daily_trend.dart</span><button type="button" class="copy">Copy code</button></div>
-      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:material_expressive_ui/material_expressive_ui.dart'</span>;
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:material_expressive_ui/material_expressive_ui.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">ReadDailyTrend</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
   <span class="hljs-keyword">const</span> ReadDailyTrend({<span class="hljs-keyword">super</span>.key});
@@ -63,7 +62,7 @@
           ),
           <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
           ExpressiveFilledButton(
-            alternate ? <span class="hljs-string">'Show Week 1'</span> : <span class="hljs-string">'Show Week 2'</span>,
+            child: Text(alternate ? <span class="hljs-string">'Show Week 1'</span> : <span class="hljs-string">'Show Week 2'</span>),
             onPressed: () =&gt; setState(() =&gt; alternate = !alternate),
           ),
         ],
@@ -71,11 +70,16 @@
     ),
   );
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> ExpressiveApp(
+    home: Center(child: ReadDailyTrend()),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;material_expressive_ui&#47;latest&#47;material_expressive_ui&#47;ExpressiveSparkline-class.html">ExpressiveSparkline API ↗</a></div>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;material_expressive_ui&#47;2.1.0&#47;material_expressive_ui&#47;ExpressiveSparkline-class.html">ExpressiveSparkline API ↗</a></div>
   <dl><div><dt><code>points</code></dt><dd>Daily names and measurements in chronological order.</dd></div><div><dt><code>aspectRatio</code></dt><dd>Width of the small plot relative to its height.</dd></div></dl>
 </section>

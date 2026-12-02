@@ -22,15 +22,14 @@
     </div>
     <div class="source" role="tabpanel" id="read-delivery-note-code" aria-labelledby="read-delivery-note-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;bottom-sheet&#47;material_expressive&#47;read_delivery_note.dart</span><button type="button" class="copy">Copy code</button></div>
-      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:material_expressive_ui/material_expressive_ui.dart'</span>;
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:material_expressive_ui/material_expressive_ui.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">ReadDeliveryNote</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatelessWidget</span> </span>{
   <span class="hljs-keyword">const</span> ReadDeliveryNote({<span class="hljs-keyword">super</span>.key});
 
   <span class="hljs-meta">@override</span>
   Widget build(BuildContext context) =&gt; ExpressiveFilledButton(
-    <span class="hljs-string">'Delivery note'</span>,
+    child: Text(<span class="hljs-string">'Delivery note'</span>),
     onPressed: () =&gt; showExpressiveBottomSheet&lt;<span class="hljs-keyword">void</span>&gt;(
       context,
       builder: (sheetContext) =&gt; Padding(
@@ -43,7 +42,7 @@
             <span class="hljs-keyword">const</span> Text(<span class="hljs-string">'Leave the parcel at the side door.'</span>),
             <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
             ExpressiveFilledButton(
-              <span class="hljs-string">'Done'</span>,
+              child: Text(<span class="hljs-string">'Done'</span>),
               onPressed: () =&gt; Navigator.pop(sheetContext),
             ),
           ],
@@ -52,11 +51,16 @@
     ),
   );
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> ExpressiveApp(
+    home: Center(child: ReadDeliveryNote()),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;material_expressive_ui&#47;latest&#47;material_expressive_ui&#47;showExpressiveBottomSheet.html">showExpressiveBottomSheet API ↗</a></div>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;material_expressive_ui&#47;2.1.0&#47;material_expressive_ui&#47;showExpressiveBottomSheet.html">showExpressiveBottomSheet API ↗</a></div>
   <dl><div><dt><code>builder</code></dt><dd>Builds the contents of the modal sheet.</dd></div><div><dt><code>skipPartiallyExpanded</code></dt><dd>Opens the sheet fully expanded.</dd></div><div><dt><code>useRootNavigator</code></dt><dd>Selects the navigator that presents the sheet.</dd></div></dl>
 </section>

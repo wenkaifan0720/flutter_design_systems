@@ -22,8 +22,7 @@
     </div>
     <div class="source" role="tabpanel" id="create-note-code" aria-labelledby="create-note-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;floating-action-button&#47;studio&#47;create_note.dart</span><button type="button" class="copy">Copy code</button></div>
-      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:studio_ui/studio_ui.dart'</span>;
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:studio_ui/studio_ui.dart'</span>;
 <span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/cupertino.dart'</span> <span class="hljs-keyword">show</span> CupertinoIcons;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">CreateNote</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
@@ -51,7 +50,7 @@
             alignment: AlignmentDirectional.bottomEnd,
             child: StudioFloatingKey.extended(
               icon: <span class="hljs-keyword">const</span> Icon(CupertinoIcons.plus),
-              label: <span class="hljs-string">'Add note'</span>,
+              label: Text(<span class="hljs-string">'Add note'</span>),
               onPressed: () =&gt; setState(() =&gt; notes++),
             ),
           ),
@@ -60,11 +59,16 @@
     ),
   );
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> StudioApp(
+    home: Center(child: CreateNote()),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;studio_ui&#47;latest&#47;studio_ui&#47;StudioFloatingKey-class.html">StudioFloatingKey API ↗</a></div>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;studio_ui&#47;2.1.0&#47;studio_ui&#47;StudioFloatingKey-class.html">StudioFloatingKey API ↗</a></div>
   <dl><div><dt><code>icon</code></dt><dd>Symbol on the floating action.</dd></div><div><dt><code>label</code></dt><dd>Text beside the plus.</dd></div><div><dt><code>onPressed</code></dt><dd>Creates a note and updates the count.</dd></div></dl>
 </section>

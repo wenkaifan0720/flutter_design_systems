@@ -22,8 +22,7 @@
     </div>
     <div class="source" role="tabpanel" id="filter-saved-code" aria-labelledby="filter-saved-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;chips&#47;sketch&#47;filter_saved.dart</span><button type="button" class="copy">Copy code</button></div>
-      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:sketch_ui/sketch_ui.dart'</span>;
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:sketch_ui/sketch_ui.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">FilterSaved</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
   <span class="hljs-keyword">const</span> FilterSaved({<span class="hljs-keyword">super</span>.key});
@@ -39,7 +38,7 @@
     mainAxisSize: MainAxisSize.min,
     children: [
       SketchChip(
-        label: <span class="hljs-string">'Saved'</span>,
+        label: Text(<span class="hljs-string">'Saved'</span>),
         selected: savedOnly,
         onSelected: (next) =&gt; setState(() =&gt; savedOnly = next),
       ),
@@ -48,11 +47,16 @@
     ],
   );
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> SketchApp(
+    home: Center(child: FilterSaved()),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;sketch_ui&#47;latest&#47;sketch_ui&#47;SketchChip-class.html">SketchChip API ↗</a></div>
-  <dl><div><dt><code>label</code></dt><dd>Its words.</dd></div><div><dt><code>selected</code></dt><dd>Whether it is chosen.</dd></div><div><dt><code>onSelected</code></dt><dd>Called with the next value; null turns it off.</dd></div><div><dt><code>icon</code></dt><dd>A glyph before its words, when not chosen.</dd></div><div><dt><code>avatar</code></dt><dd>A small picture before its words (a palette&#39;s swatch), chosen or not; about 14 across.</dd></div><div><dt><code>style</code></dt><dd>Overrides, over `SketchThemeData.chipStyle`; `RawStyle.corners` gives each corner its step.</dd></div></dl>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;sketch_ui&#47;2.0.0&#47;sketch_ui&#47;SketchChip-class.html">SketchChip API ↗</a></div>
+  <dl><div><dt><code>label</code></dt><dd>Its words.</dd></div><div><dt><code>selected</code></dt><dd>Whether it is chosen.</dd></div><div><dt><code>onSelected</code></dt><dd>Called with the next value; null turns it off.</dd></div><div><dt><code>icon</code></dt><dd>A glyph before its words, when not chosen.</dd></div><div><dt><code>avatar</code></dt><dd>A small picture before its words (a palette&#39;s swatch), chosen or not; about 14 across.</dd></div><div><dt><code>style</code></dt><dd>Overrides, over <code>SketchThemeData.chipStyle</code>; <code>RawStyle.corners</code> gives each corner its step.</dd></div></dl>
 </section>

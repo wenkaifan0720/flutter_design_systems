@@ -22,8 +22,7 @@
     </div>
     <div class="source" role="tabpanel" id="attach-file-code" aria-labelledby="attach-file-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;file-upload&#47;frosted&#47;attach_file.dart</span><button type="button" class="copy">Copy code</button></div>
-      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:web/web.dart'</span> <span class="hljs-keyword">as</span> web;
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:web/web.dart'</span> <span class="hljs-keyword">as</span> web;
 <span class="hljs-keyword">import</span> <span class="hljs-string">'package:frosted_ui/frosted_ui.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">AttachFile</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
@@ -50,17 +49,24 @@
       child: FrostedFileUpload(
         labelText: <span class="hljs-string">'Attachment'</span>,
         onPressed: chooseFile,
-        files: [<span class="hljs-keyword">if</span> (attachment <span class="hljs-keyword">case</span> <span class="hljs-keyword">final</span> file?) FrostedUploadFile(file.name)],
+        files: [
+          <span class="hljs-keyword">if</span> (attachment <span class="hljs-keyword">case</span> <span class="hljs-keyword">final</span> file?) FrostedUploadFile(Text(file.name)),
+        ],
         onRemoved: (_) =&gt; setState(() =&gt; attachment = <span class="hljs-keyword">null</span>),
       ),
     ),
   );
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> FrostedApp(
+    home: Center(child: AttachFile()),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;frosted_ui&#47;latest&#47;frosted_ui&#47;FrostedFileUpload-class.html">FrostedFileUpload API ↗</a></div>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;frosted_ui&#47;2.0.1&#47;frosted_ui&#47;FrostedFileUpload-class.html">FrostedFileUpload API ↗</a></div>
   <dl><div><dt><code>labelText</code></dt><dd>Identifies the attachment field.</dd></div><div><dt><code>onPressed</code></dt><dd>Opens the browser’s file chooser.</dd></div><div><dt><code>files</code></dt><dd>Files already selected.</dd></div><div><dt><code>onRemoved</code></dt><dd>Removes the chosen file from this example.</dd></div></dl>
 </section>

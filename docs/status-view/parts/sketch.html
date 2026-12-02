@@ -22,8 +22,7 @@
     </div>
     <div class="source" role="tabpanel" id="retry-file-list-code" aria-labelledby="retry-file-list-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;status-view&#47;sketch&#47;retry_file_list.dart</span><button type="button" class="copy">Copy code</button></div>
-      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:sketch_ui/sketch_ui.dart'</span>;
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:sketch_ui/sketch_ui.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">RetryFileList</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
   <span class="hljs-keyword">const</span> RetryFileList({<span class="hljs-keyword">super</span>.key});
@@ -40,8 +39,8 @@
     child: failed
         ? SketchStatusView(
             status: SketchStatus.error,
-            title: <span class="hljs-string">'Files unavailable'</span>,
-            message: <span class="hljs-string">'The connection was interrupted.'</span>,
+            title: Text(<span class="hljs-string">'Files unavailable'</span>),
+            message: Text(<span class="hljs-string">'The connection was interrupted.'</span>),
             actions: [
               SketchButton(
                 onPressed: () =&gt; setState(() =&gt; failed = <span class="hljs-keyword">false</span>),
@@ -62,11 +61,16 @@
           ),
   );
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> SketchApp(
+    home: Center(child: RetryFileList()),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;sketch_ui&#47;latest&#47;sketch_ui&#47;SketchStatusView-class.html">SketchStatusView API ↗</a></div>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;sketch_ui&#47;2.0.0&#47;sketch_ui&#47;SketchStatusView-class.html">SketchStatusView API ↗</a></div>
   <dl><div><dt><code>status</code></dt><dd>What it says.</dd></div><div><dt><code>title</code></dt><dd>Its title.</dd></div><div><dt><code>message</code></dt><dd>More words under it.</dd></div><div><dt><code>icon</code></dt><dd>Its glyph; null: the status&#39;s own.</dd></div><div><dt><code>actions</code></dt><dd>Buttons under it.</dd></div></dl>
 </section>

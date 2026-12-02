@@ -22,8 +22,7 @@
     </div>
     <div class="source" role="tabpanel" id="track-spending-code" aria-labelledby="track-spending-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;area-chart&#47;sketch&#47;track_spending.dart</span><button type="button" class="copy">Copy code</button></div>
-      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:sketch_ui/sketch_ui.dart'</span>;
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:sketch_ui/sketch_ui.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">TrackSpending</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
   <span class="hljs-keyword">const</span> TrackSpending({<span class="hljs-keyword">super</span>.key});
@@ -72,11 +71,16 @@
     ),
   );
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> SketchApp(
+    home: Center(child: TrackSpending()),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;sketch_ui&#47;latest&#47;sketch_ui&#47;SketchAreaChart-class.html">SketchAreaChart API ↗</a></div>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;sketch_ui&#47;2.0.0&#47;sketch_ui&#47;SketchAreaChart-class.html">SketchAreaChart API ↗</a></div>
   <dl><div><dt><code>series</code></dt><dd>Series to plot.</dd></div><div><dt><code>semanticLabel</code></dt><dd>Screen-reader summary label.</dd></div><div><dt><code>xAxis</code></dt><dd>The labels along the horizontal axis.</dd></div><div><dt><code>categories</code></dt><dd>Optional category labels along the x-axis.</dd></div><div><dt><code>formatX</code></dt><dd>Writes a point’s horizontal value for its readout.</dd></div><div><dt><code>formatY</code></dt><dd>Writes a point’s value for its readout and the axis.</dd></div><div><dt><code>height</code></dt><dd>Chart canvas height in logical pixels.</dd></div><div><dt><code>semanticSummary</code></dt><dd>What a screen reader hears of the whole chart; null, a summary from the data.</dd></div><div><dt><code>onActivePointChanged</code></dt><dd>Called with the point a pointer, a finger or the arrow keys pick; null when none.</dd></div></dl>
 </section>

@@ -22,8 +22,7 @@
     </div>
     <div class="source" role="tabpanel" id="browse-days-code" aria-labelledby="browse-days-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;section-header&#47;brutal&#47;browse_days.dart</span><button type="button" class="copy">Copy code</button></div>
-      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:brutal_ui/brutal_ui.dart'</span>;
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:brutal_ui/brutal_ui.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">BrowseDays</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
   <span class="hljs-keyword">const</span> BrowseDays({<span class="hljs-keyword">super</span>.key});
@@ -41,12 +40,12 @@
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          BrutalSectionHeader(tomorrow ? <span class="hljs-string">'Tomorrow'</span> : <span class="hljs-string">'Today'</span>),
+          BrutalSectionHeader(Text(tomorrow ? <span class="hljs-string">'Tomorrow'</span> : <span class="hljs-string">'Today'</span>)),
           <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
           Text(tomorrow ? <span class="hljs-string">'10 am · Walk'</span> : <span class="hljs-string">'2 pm · Workshop'</span>),
           <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
           BrutalButton(
-            tomorrow ? <span class="hljs-string">'Show today'</span> : <span class="hljs-string">'Show tomorrow'</span>,
+            child: Text(tomorrow ? <span class="hljs-string">'Show today'</span> : <span class="hljs-string">'Show tomorrow'</span>),
             onPressed: () =&gt; setState(() =&gt; tomorrow = !tomorrow),
           ),
         ],
@@ -54,11 +53,16 @@
     ),
   );
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> BrutalApp(
+    home: Center(child: BrowseDays()),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;brutal_ui&#47;latest&#47;brutal_ui&#47;BrutalSectionHeader-class.html">BrutalSectionHeader API ↗</a></div>
-  <dl><div><dt><code>text</code></dt><dd>Supplies the displayed text.</dd></div><div><dt><code>trailing</code></dt><dd>An action at the line&#39;s end, such as a text button.</dd></div><div><dt><code>style</code></dt><dd>Its style, over BrutalThemeData.sectionHeaderStyle.</dd></div></dl>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;brutal_ui&#47;2.1.2&#47;brutal_ui&#47;BrutalSectionHeader-class.html">BrutalSectionHeader API ↗</a></div>
+  <dl><div><dt><code>label</code></dt><dd>Supplies the displayed text.</dd></div><div><dt><code>trailing</code></dt><dd>An action at the line&#39;s end, such as a text button.</dd></div><div><dt><code>style</code></dt><dd>Its style, over BrutalThemeData.sectionHeaderStyle.</dd></div></dl>
 </section>

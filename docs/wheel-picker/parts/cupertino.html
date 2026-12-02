@@ -1,6 +1,6 @@
 <section class="example" id="choose-day" data-example="choose-day">
   <div class="section-title"><h2>Choose a day with a wheel</h2><a class="permalink" href="#choose-day" aria-label="Link to Choose a day with a wheel">#</a></div>
-  <p>Choose a day in November. Ledger supplies a date wheel, Appliance a knob with stops, and the other examples a short list of days.</p>
+  <p>Choose a day in November. Most looks show a wheel picker. Ledger uses a date wheel and Appliance uses a knob with stops.</p>
 
   <p class="keyboard-note" hidden></p>
   <div class="workbench">
@@ -57,11 +57,16 @@
     ),
   );
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> CupertinoApp(
+    home: CupertinoPageScaffold(child: Center(child: ChooseDay())),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;cupertino_ui&#47;latest&#47;cupertino_ui&#47;CupertinoPicker-class.html">CupertinoPicker API ↗</a></div>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;cupertino_ui&#47;1.1.7&#47;cupertino_ui&#47;CupertinoPicker-class.html">CupertinoPicker API ↗</a></div>
   <dl><div><dt><code>children</code></dt><dd>The rows of the wheel.</dd></div><div><dt><code>itemExtent</code></dt><dd>The height of each row.</dd></div><div><dt><code>onSelectedItemChanged</code></dt><dd>Called with the index of the row that settles in the middle.</dd></div><div><dt><code>scrollController</code></dt><dd>A FixedExtentScrollController that sets the first row shown.</dd></div><div><dt><code>looping</code></dt><dd>Whether the wheel wraps from the last row to the first.</dd></div><div><dt><code>useMagnifier</code></dt><dd>Whether the middle row is drawn larger.</dd></div></dl>
 </section>

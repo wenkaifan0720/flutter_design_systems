@@ -22,8 +22,7 @@
     </div>
     <div class="source" role="tabpanel" id="choose-delivery-code" aria-labelledby="choose-delivery-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;radio-group&#47;keycap&#47;choose_delivery.dart</span><button type="button" class="copy">Copy code</button></div>
-      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:keycap_ui/keycap_ui.dart'</span>;
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:keycap_ui/keycap_ui.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">ChooseDelivery</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
   <span class="hljs-keyword">const</span> ChooseDelivery({<span class="hljs-keyword">super</span>.key});
@@ -43,7 +42,9 @@
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         <span class="hljs-comment">// The group already announces its name.</span>
-        <span class="hljs-keyword">const</span> ExcludeSemantics(child: KeycapFieldLabel(<span class="hljs-string">'Delivery method'</span>)),
+        <span class="hljs-keyword">const</span> ExcludeSemantics(
+          child: KeycapFieldLabel(Text(<span class="hljs-string">'Delivery method'</span>)),
+        ),
         KeycapRadioGroup&lt;<span class="hljs-built_in">String</span>&gt;(
           semanticLabel: <span class="hljs-string">'Delivery method'</span>,
           options: <span class="hljs-keyword">const</span> [<span class="hljs-string">'Pickup'</span>, <span class="hljs-string">'Courier'</span>],
@@ -57,11 +58,16 @@
     ),
   );
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> KeycapApp(
+    home: Center(child: ChooseDelivery()),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;keycap_ui&#47;latest&#47;keycap_ui&#47;KeycapRadioGroup-class.html">KeycapRadioGroup API ↗</a></div>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;keycap_ui&#47;2.1.2&#47;keycap_ui&#47;KeycapRadioGroup-class.html">KeycapRadioGroup API ↗</a></div>
   <dl><div><dt><code>semanticLabel</code></dt><dd>The group&#39;s name, for a screen reader.</dd></div><div><dt><code>groupValue</code></dt><dd>The chosen one.</dd></div><div><dt><code>onChanged</code></dt><dd>Called with a new choice; null turns the group off.</dd></div><div><dt><code>options</code></dt><dd>The choices.</dd></div><div><dt><code>labelOf</code></dt><dd>A choice&#39;s words.</dd></div></dl>
 </section>

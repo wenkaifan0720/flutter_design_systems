@@ -22,8 +22,7 @@
     </div>
     <div class="source" role="tabpanel" id="browse-folders-code" aria-labelledby="browse-folders-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;tree-view&#47;fluent2&#47;browse_folders.dart</span><button type="button" class="copy">Copy code</button></div>
-      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:fluent2_design_ui/fluent2_design_ui.dart'</span>;
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:fluent2_design_ui/fluent2_design_ui.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">BrowseFolders</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatelessWidget</span> </span>{
   <span class="hljs-keyword">const</span> BrowseFolders({<span class="hljs-keyword">super</span>.key});
@@ -47,11 +46,16 @@
     ),
   );
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> Fluent2App(
+    home: Center(child: BrowseFolders()),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;fluent2_design_ui&#47;latest&#47;fluent2_design_ui&#47;Fluent2Tree-class.html">Fluent2Tree API ↗</a></div>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;fluent2_design_ui&#47;2.0.0&#47;fluent2_design_ui&#47;Fluent2Tree-class.html">Fluent2Tree API ↗</a></div>
   <dl><div><dt><code>items</code></dt><dd>The top-level items, in order.</dd></div><div><dt><code>value</code></dt><dd>The selected leaf&#39;s value.</dd></div><div><dt><code>onChanged</code></dt><dd>Receives the updated value.</dd></div><div><dt><code>initiallyExpanded</code></dt><dd>The branches open on the first frame.</dd></div><div><dt><code>size</code></dt><dd>Selects the size of the component.</dd></div><div><dt><code>semanticLabel</code></dt><dd>What a screen reader calls the tree.</dd></div></dl>
 </section>

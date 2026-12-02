@@ -22,8 +22,7 @@
     </div>
     <div class="source" role="tabpanel" id="check-secret-code" aria-labelledby="check-secret-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;password-field&#47;neumorphism&#47;check_secret.dart</span><button type="button" class="copy">Copy code</button></div>
-      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:neumorphism_ui/neumorphism_ui.dart'</span>;
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:neumorphism_ui/neumorphism_ui.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">CheckSecret</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
   <span class="hljs-keyword">const</span> CheckSecret({<span class="hljs-keyword">super</span>.key});
@@ -51,11 +50,16 @@
     ),
   );
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> NeumorphicApp(
+    home: Center(child: CheckSecret()),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;neumorphism_ui&#47;latest&#47;neumorphism_ui&#47;NeumorphicPasswordField-class.html">NeumorphicPasswordField API ↗</a></div>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;neumorphism_ui&#47;2.0.0&#47;neumorphism_ui&#47;NeumorphicPasswordField-class.html">NeumorphicPasswordField API ↗</a></div>
   <dl><div><dt><code>labelText</code></dt><dd>Identifies the password even when the entry is concealed.</dd></div><div><dt><code>onChanged</code></dt><dd>Updates the confirmation when the entry becomes empty or nonempty.</dd></div></dl>
 </section>

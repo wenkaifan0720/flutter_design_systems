@@ -22,8 +22,7 @@
     </div>
     <div class="source" role="tabpanel" id="retry-file-list-code" aria-labelledby="retry-file-list-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;status-view&#47;civic&#47;retry_file_list.dart</span><button type="button" class="copy">Copy code</button></div>
-      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:civic_ui/civic_ui.dart'</span>;
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:civic_ui/civic_ui.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">RetryFileList</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
   <span class="hljs-keyword">const</span> RetryFileList({<span class="hljs-keyword">super</span>.key});
@@ -39,7 +38,7 @@
     constraints: <span class="hljs-keyword">const</span> BoxConstraints(maxWidth: <span class="hljs-number">380</span>),
     child: failed
         ? CivicEmptyState(
-            title: <span class="hljs-string">'Files unavailable'</span>,
+            title: Text(<span class="hljs-string">'Files unavailable'</span>),
             actions: [
               CivicButton(
                 onPressed: () =&gt; setState(() =&gt; failed = <span class="hljs-keyword">false</span>),
@@ -62,11 +61,16 @@
           ),
   );
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> CivicApp(
+    home: Center(child: RetryFileList()),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;civic_ui&#47;latest&#47;civic_ui&#47;CivicEmptyState-class.html">CivicEmptyState API ↗</a></div>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;civic_ui&#47;2.1.1&#47;civic_ui&#47;CivicEmptyState-class.html">CivicEmptyState API ↗</a></div>
   <dl><div><dt><code>title</code></dt><dd>Heading that describes the failure.</dd></div><div><dt><code>children</code></dt><dd>Explanation below the heading.</dd></div><div><dt><code>actions</code></dt><dd>Recovery actions offered to the reader.</dd></div><div><dt><code>announce</code></dt><dd>Announces changes to the status region.</dd></div></dl>
 </section>

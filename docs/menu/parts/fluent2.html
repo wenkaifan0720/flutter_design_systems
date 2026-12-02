@@ -22,8 +22,7 @@
     </div>
     <div class="source" role="tabpanel" id="sort-files-code" aria-labelledby="sort-files-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;menu&#47;fluent2&#47;sort_files.dart</span><button type="button" class="copy">Copy code</button></div>
-      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:fluent2_design_ui/fluent2_design_ui.dart'</span>;
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:fluent2_design_ui/fluent2_design_ui.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">SortFiles</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
   <span class="hljs-keyword">const</span> SortFiles({<span class="hljs-keyword">super</span>.key});
@@ -40,7 +39,6 @@
     children: [
       Builder(
         builder: (anchor) =&gt; Fluent2Button(
-          <span class="hljs-string">'Sort files'</span>,
           onPressed: () <span class="hljs-keyword">async</span> {
             <span class="hljs-keyword">final</span> sort = <span class="hljs-keyword">await</span> Fluent2Menu.<span class="hljs-keyword">show</span>&lt;<span class="hljs-built_in">String</span>&gt;(
               anchor,
@@ -52,6 +50,7 @@
             );
             <span class="hljs-keyword">if</span> (mounted &amp;&amp; sort != <span class="hljs-keyword">null</span>) setState(() =&gt; order = sort);
           },
+          child: Text(<span class="hljs-string">'Sort files'</span>),
         ),
       ),
       <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
@@ -59,11 +58,16 @@
     ],
   );
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> Fluent2App(
+    home: Center(child: SortFiles()),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;fluent2_design_ui&#47;latest&#47;fluent2_design_ui&#47;Fluent2Menu-class.html">Fluent2Menu API ↗</a></div>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;fluent2_design_ui&#47;2.0.0&#47;fluent2_design_ui&#47;Fluent2Menu-class.html">Fluent2Menu API ↗</a></div>
   <dl><div><dt><code>items</code></dt><dd>Commands and their return values.</dd></div><div><dt><code>semanticLabel</code></dt><dd>Accessible name for the menu.</dd></div><div><dt><code>title</code></dt><dd>Optional heading above the commands.</dd></div></dl>
 </section>

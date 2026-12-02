@@ -22,37 +22,41 @@
     </div>
     <div class="source" role="tabpanel" id="draft-details-code" aria-labelledby="draft-details-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;dialog&#47;fluent2&#47;draft_details.dart</span><button type="button" class="copy">Copy code</button></div>
-      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:fluent2_design_ui/fluent2_design_ui.dart'</span>;
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:fluent2_design_ui/fluent2_design_ui.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">DraftDetails</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatelessWidget</span> </span>{
   <span class="hljs-keyword">const</span> DraftDetails({<span class="hljs-keyword">super</span>.key});
 
   <span class="hljs-meta">@override</span>
   Widget build(BuildContext context) =&gt; Fluent2Button(
-    <span class="hljs-string">'View draft details'</span>,
     appearance: Fluent2ButtonAppearance.primary,
     onPressed: () =&gt; showFluent2Dialog&lt;<span class="hljs-keyword">void</span>&gt;(
       context,
       builder: (dialogContext) =&gt; Fluent2Dialog(
-        title: <span class="hljs-string">'Draft details'</span>,
-        message: <span class="hljs-string">'Only visible to you until you publish'</span>,
+        title: Text(<span class="hljs-string">'Draft details'</span>),
+        message: Text(<span class="hljs-string">'Only visible to you until you publish'</span>),
         actions: [
           Fluent2Button(
-            <span class="hljs-string">'Done'</span>,
             appearance: Fluent2ButtonAppearance.primary,
             onPressed: () =&gt; Navigator.pop(dialogContext),
+            child: Text(<span class="hljs-string">'Done'</span>),
           ),
         ],
       ),
     ),
+    child: Text(<span class="hljs-string">'View draft details'</span>),
   );
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> Fluent2App(
+    home: Center(child: DraftDetails()),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;fluent2_design_ui&#47;latest&#47;fluent2_design_ui&#47;Fluent2Dialog-class.html">Fluent2Dialog API ↗</a></div>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;fluent2_design_ui&#47;2.0.0&#47;fluent2_design_ui&#47;Fluent2Dialog-class.html">Fluent2Dialog API ↗</a></div>
   <dl><div><dt><code>title</code></dt><dd>Heading that names the dialog.</dd></div><div><dt><code>message</code></dt><dd>Body text below the heading.</dd></div><div><dt><code>actions</code></dt><dd>Widgets in the action row.</dd></div><div><dt><code>style</code></dt><dd>Overrides the component’s themed appearance.</dd></div><div><dt><code>content</code></dt><dd>Places custom content below the heading.</dd></div></dl>
 </section>

@@ -22,8 +22,7 @@
     </div>
     <div class="source" role="tabpanel" id="choose-channel-code" aria-labelledby="choose-channel-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;grouped-list&#47;fluent2&#47;choose_channel.dart</span><button type="button" class="copy">Copy code</button></div>
-      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:fluent2_design_ui/fluent2_design_ui.dart'</span>;
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:fluent2_design_ui/fluent2_design_ui.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">ChooseChannel</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
   <span class="hljs-keyword">const</span> ChooseChannel({<span class="hljs-keyword">super</span>.key});
@@ -42,14 +41,14 @@
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Fluent2ListSection(
-            title: <span class="hljs-string">'Delivery'</span>,
+            title: Text(<span class="hljs-string">'Delivery'</span>),
             rows: [
               Fluent2ListItem(
-                title: <span class="hljs-string">'Email'</span>,
+                title: Text(<span class="hljs-string">'Email'</span>),
                 onTap: () =&gt; setState(() =&gt; channel = <span class="hljs-string">'Email'</span>),
               ),
               Fluent2ListItem(
-                title: <span class="hljs-string">'Post'</span>,
+                title: Text(<span class="hljs-string">'Post'</span>),
                 onTap: () =&gt; setState(() =&gt; channel = <span class="hljs-string">'Post'</span>),
               ),
             ],
@@ -61,11 +60,16 @@
     ),
   );
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> Fluent2App(
+    home: Center(child: ChooseChannel()),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;fluent2_design_ui&#47;latest&#47;fluent2_design_ui&#47;Fluent2ListSection-class.html">Fluent2ListSection API ↗</a></div>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;fluent2_design_ui&#47;2.0.0&#47;fluent2_design_ui&#47;Fluent2ListSection-class.html">Fluent2ListSection API ↗</a></div>
   <dl><div><dt><code>title</code></dt><dd>The section&#39;s heading.</dd></div><div><dt><code>rows</code></dt><dd>The rows (Fluent2ListItems), all of one kind.</dd></div><div><dt><code>aside</code></dt><dd>A count or a note after the title.</dd></div><div><dt><code>action</code></dt><dd>The head&#39;s act (a Fluent2SectionHeader.link).</dd></div><div><dt><code>selector</code></dt><dd>What picks the set of rows shown (tabs), under the head.</dd></div><div><dt><code>footer</code></dt><dd>A quiet line under the rows.</dd></div><div><dt><code>asCard</code></dt><dd>Whether the rows stand on a card.</dd></div><div><dt><code>dividers</code></dt><dd>Whether a hairline stands between rows.</dd></div></dl>
 </section>

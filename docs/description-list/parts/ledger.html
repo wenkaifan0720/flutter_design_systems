@@ -22,8 +22,7 @@
     </div>
     <div class="source" role="tabpanel" id="inspect-booking-code" aria-labelledby="inspect-booking-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;description-list&#47;ledger&#47;inspect_booking.dart</span><button type="button" class="copy">Copy code</button></div>
-      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:ledger_ui/ledger_ui.dart'</span>;
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:ledger_ui/ledger_ui.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">InspectBooking</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
   <span class="hljs-keyword">const</span> InspectBooking({<span class="hljs-keyword">super</span>.key});
@@ -49,7 +48,7 @@
           ),
           <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
           LedgerButton(
-            second ? <span class="hljs-string">'First booking'</span> : <span class="hljs-string">'Second booking'</span>,
+            Text(second ? <span class="hljs-string">'First booking'</span> : <span class="hljs-string">'Second booking'</span>),
             onPressed: () =&gt; setState(() =&gt; second = !second),
           ),
         ],
@@ -57,11 +56,17 @@
     ),
   );
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> LedgerApp(
+    currency: <span class="hljs-string">'USD'</span>,
+    home: Center(child: InspectBooking()),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;ledger_ui&#47;latest&#47;ledger_ui&#47;LedgerFacts-class.html">LedgerFacts API ↗</a></div>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;ledger_ui&#47;2.0.0&#47;ledger_ui&#47;LedgerFacts-class.html">LedgerFacts API ↗</a></div>
   <dl><div><dt><code>facts</code></dt><dd>The facts, in order.</dd></div><div><dt><code>columns</code></dt><dd>How the facts stand.</dd></div><div><dt><code>ruled</code></dt><dd>Whether the ink rule stands over them (no head stands above).</dd></div></dl>
 </section>

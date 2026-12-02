@@ -22,8 +22,7 @@
     </div>
     <div class="source" role="tabpanel" id="choose-price-range-code" aria-labelledby="choose-price-range-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;range-slider&#47;retro_desktop&#47;choose_price_range.dart</span><button type="button" class="copy">Copy code</button></div>
-      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:retro_desktop_ui/retro_desktop_ui.dart'</span>;
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:retro_desktop_ui/retro_desktop_ui.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">ChoosePriceRange</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
   <span class="hljs-keyword">const</span> ChoosePriceRange({<span class="hljs-keyword">super</span>.key});
@@ -44,9 +43,9 @@
           values: prices,
           max: <span class="hljs-number">100</span>,
           divisions: <span class="hljs-number">20</span>,
-          label: <span class="hljs-string">'Price'</span>,
+          label: Text(<span class="hljs-string">'Price'</span>),
           onChanged: (next) =&gt; setState(() =&gt; prices = next),
-          semanticFormatterCallback: (price) =&gt; <span class="hljs-string">'\$<span class="hljs-subst">${price.round()}</span>'</span>,
+          valueLabel: (price) =&gt; <span class="hljs-string">'\$<span class="hljs-subst">${price.round()}</span>'</span>,
         ),
         <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
         Text(<span class="hljs-string">'From \$<span class="hljs-subst">${prices.start.round()}</span> to \$<span class="hljs-subst">${prices.end.round()}</span>'</span>),
@@ -54,11 +53,16 @@
     ),
   );
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> RetroDesktopApp(
+    home: Center(child: ChoosePriceRange()),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;retro_desktop_ui&#47;latest&#47;retro_desktop_ui&#47;RetroDesktopRangeSlider-class.html">RetroDesktopRangeSlider API ↗</a></div>
-  <dl><div><dt><code>values</code></dt><dd>Lower and upper prices on the track.</dd></div><div><dt><code>max</code></dt><dd>Largest allowed price.</dd></div><div><dt><code>semanticFormatterCallback</code></dt><dd>Formats the selected price in dollars.</dd></div><div><dt><code>label</code></dt><dd>Names the price range.</dd></div><div><dt><code>onChanged</code></dt><dd>Receives the updated bounds.</dd></div></dl>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;retro_desktop_ui&#47;2.1.0&#47;retro_desktop_ui&#47;RetroDesktopRangeSlider-class.html">RetroDesktopRangeSlider API ↗</a></div>
+  <dl><div><dt><code>values</code></dt><dd>Lower and upper prices on the track.</dd></div><div><dt><code>max</code></dt><dd>Largest allowed price.</dd></div><div><dt><code>valueLabel</code></dt><dd>Formats the selected price in dollars.</dd></div><div><dt><code>label</code></dt><dd>Names the price range.</dd></div><div><dt><code>onChanged</code></dt><dd>Receives the updated bounds.</dd></div></dl>
 </section>

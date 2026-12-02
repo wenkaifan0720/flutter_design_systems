@@ -22,23 +22,22 @@
     </div>
     <div class="source" role="tabpanel" id="draft-details-code" aria-labelledby="draft-details-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;dialog&#47;neumorphism&#47;draft_details.dart</span><button type="button" class="copy">Copy code</button></div>
-      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:neumorphism_ui/neumorphism_ui.dart'</span>;
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:neumorphism_ui/neumorphism_ui.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">DraftDetails</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatelessWidget</span> </span>{
   <span class="hljs-keyword">const</span> DraftDetails({<span class="hljs-keyword">super</span>.key});
 
   <span class="hljs-meta">@override</span>
   Widget build(BuildContext context) =&gt; NeumorphicButton.filled(
-    <span class="hljs-string">'View draft details'</span>,
+    child: Text(<span class="hljs-string">'View draft details'</span>),
     onPressed: () =&gt; showNeumorphicDialog(
       context,
       builder: (context) =&gt; NeumorphicDialog(
-        title: <span class="hljs-string">'Draft details'</span>,
-        message: <span class="hljs-string">'Only visible to you until you publish'</span>,
+        title: Text(<span class="hljs-string">'Draft details'</span>),
+        message: Text(<span class="hljs-string">'Only visible to you until you publish'</span>),
         actions: [
           NeumorphicButton.filled(
-            <span class="hljs-string">'Done'</span>,
+            child: Text(<span class="hljs-string">'Done'</span>),
             onPressed: () =&gt; Navigator.pop(context),
           ),
         ],
@@ -46,11 +45,16 @@
     ),
   );
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> NeumorphicApp(
+    home: Center(child: DraftDetails()),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;neumorphism_ui&#47;latest&#47;neumorphism_ui&#47;NeumorphicDialog-class.html">NeumorphicDialog API ↗</a></div>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;neumorphism_ui&#47;2.0.0&#47;neumorphism_ui&#47;NeumorphicDialog-class.html">NeumorphicDialog API ↗</a></div>
   <dl><div><dt><code>title</code></dt><dd>Heading that identifies the dialog.</dd></div><div><dt><code>message</code></dt><dd>Text below the heading.</dd></div><div><dt><code>actions</code></dt><dd>Actions below the message.</dd></div><div><dt><code>content</code></dt><dd>Additional widgets inside the raised surface.</dd></div><div><dt><code>mark</code></dt><dd>Illustration above the title.</dd></div></dl>
 </section>

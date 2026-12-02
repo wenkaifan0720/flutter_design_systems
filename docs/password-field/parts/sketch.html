@@ -22,8 +22,7 @@
     </div>
     <div class="source" role="tabpanel" id="check-secret-code" aria-labelledby="check-secret-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;password-field&#47;sketch&#47;check_secret.dart</span><button type="button" class="copy">Copy code</button></div>
-      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:sketch_ui/sketch_ui.dart'</span>;
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:sketch_ui/sketch_ui.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">CheckSecret</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
   <span class="hljs-keyword">const</span> CheckSecret({<span class="hljs-keyword">super</span>.key});
@@ -51,11 +50,16 @@
     ),
   );
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> SketchApp(
+    home: Center(child: CheckSecret()),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;sketch_ui&#47;latest&#47;sketch_ui&#47;SketchPasswordField-class.html">SketchPasswordField API ↗</a></div>
-  <dl><div><dt><code>controller</code></dt><dd>The words; the field keeps its own when null.</dd></div><div><dt><code>focusNode</code></dt><dd>Its focus node.</dd></div><div><dt><code>labelText</code></dt><dd>The words over the field.</dd></div><div><dt><code>hintText</code></dt><dd>The words in an empty field.</dd></div><div><dt><code>helperText</code></dt><dd>Help under it.</dd></div><div><dt><code>errorText</code></dt><dd>What is wrong, under it.</dd></div><div><dt><code>onChanged</code></dt><dd>Called as the words change.</dd></div><div><dt><code>onSubmitted</code></dt><dd>Called when the reader submits.</dd></div><div><dt><code>validator</code></dt><dd>Checks the words in a `RawForm`.</dd></div><div><dt><code>enabled</code></dt><dd>Whether it takes input.</dd></div><div><dt><code>autofillHints</code></dt><dd>What autofill may offer.</dd></div></dl>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;sketch_ui&#47;2.0.0&#47;sketch_ui&#47;SketchPasswordField-class.html">SketchPasswordField API ↗</a></div>
+  <dl><div><dt><code>controller</code></dt><dd>The words; the field keeps its own when null.</dd></div><div><dt><code>focusNode</code></dt><dd>Its focus node.</dd></div><div><dt><code>labelText</code></dt><dd>The words over the field.</dd></div><div><dt><code>hintText</code></dt><dd>The words in an empty field.</dd></div><div><dt><code>helperText</code></dt><dd>Help under it.</dd></div><div><dt><code>errorText</code></dt><dd>What is wrong, under it.</dd></div><div><dt><code>onChanged</code></dt><dd>Called as the words change.</dd></div><div><dt><code>onSubmitted</code></dt><dd>Called when the reader submits.</dd></div><div><dt><code>validator</code></dt><dd>Checks the words in a <code>RawForm</code>.</dd></div><div><dt><code>enabled</code></dt><dd>Whether it takes input.</dd></div><div><dt><code>autofillHints</code></dt><dd>What autofill may offer.</dd></div></dl>
 </section>

@@ -22,8 +22,7 @@
     </div>
     <div class="source" role="tabpanel" id="switch-reviewer-code" aria-labelledby="switch-reviewer-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;avatar&#47;retro_desktop&#47;switch_reviewer.dart</span><button type="button" class="copy">Copy code</button></div>
-      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:retro_desktop_ui/retro_desktop_ui.dart'</span>;
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:retro_desktop_ui/retro_desktop_ui.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">SwitchReviewer</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
   <span class="hljs-keyword">const</span> SwitchReviewer({<span class="hljs-keyword">super</span>.key});
@@ -47,7 +46,7 @@
           Text(name),
           <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
           RetroDesktopButton(
-            <span class="hljs-string">'Switch reviewer'</span>,
+            Text(<span class="hljs-string">'Switch reviewer'</span>),
             onPressed: () =&gt; setState(() =&gt; ana = !ana),
           ),
         ],
@@ -55,11 +54,16 @@
     );
   }
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> RetroDesktopApp(
+    home: Center(child: SwitchReviewer()),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;retro_desktop_ui&#47;latest&#47;retro_desktop_ui&#47;RetroDesktopAvatar-class.html">RetroDesktopAvatar API ↗</a></div>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;retro_desktop_ui&#47;2.1.0&#47;retro_desktop_ui&#47;RetroDesktopAvatar-class.html">RetroDesktopAvatar API ↗</a></div>
   <dl><div><dt><code>initials</code></dt><dd>The letters displayed when an image is unavailable.</dd></div><div><dt><code>image</code></dt><dd>The image to display, with the component&#39;s fallback when unavailable.</dd></div><div><dt><code>size</code></dt><dd>Selects the size of the component.</dd></div><div><dt><code>selected</code></dt><dd>Whether the part represents the current selection.</dd></div><div><dt><code>name</code></dt><dd>The name identifying this item.</dd></div><div><dt><code>style</code></dt><dd>Overrides the component’s themed appearance for this instance.</dd></div></dl>
 </section>

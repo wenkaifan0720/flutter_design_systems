@@ -22,8 +22,7 @@
     </div>
     <div class="source" role="tabpanel" id="sort-files-code" aria-labelledby="sort-files-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;menu&#47;lacquer&#47;sort_files.dart</span><button type="button" class="copy">Copy code</button></div>
-      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:lacquer_ui/lacquer_ui.dart'</span>;
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:lacquer_ui/lacquer_ui.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">SortFiles</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
   <span class="hljs-keyword">const</span> SortFiles({<span class="hljs-keyword">super</span>.key});
@@ -43,25 +42,28 @@
         items: [
           <span class="hljs-keyword">for</span> (<span class="hljs-keyword">final</span> sort <span class="hljs-keyword">in</span> [<span class="hljs-string">'Name'</span>, <span class="hljs-string">'Date'</span>])
             LacquerMenuItem(
-              label: sort,
+              label: Text(sort),
               onPressed: () =&gt; setState(() =&gt; order = sort),
             ),
         ],
-        builder: (_, toggle, open) =&gt; LacquerButton(
-          onPressed: toggle,
-          child: <span class="hljs-keyword">const</span> Text(<span class="hljs-string">'Sort files'</span>),
-        ),
+        builder: (_, toggle, open) =&gt;
+            LacquerButton(onPressed: toggle, child: <span class="hljs-keyword">const</span> Text(<span class="hljs-string">'Sort files'</span>)),
       ),
       <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
       Text(<span class="hljs-string">'Sort order: <span class="hljs-subst">$order</span>'</span>),
     ],
   );
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> LacquerApp(
+    home: Center(child: SortFiles()),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;lacquer_ui&#47;latest&#47;lacquer_ui&#47;LacquerMenu-class.html">LacquerMenu API ↗</a></div>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;lacquer_ui&#47;2.0.2&#47;lacquer_ui&#47;LacquerMenu-class.html">LacquerMenu API ↗</a></div>
   <dl><div><dt><code>items</code></dt><dd>What it holds.</dd></div><div><dt><code>builder</code></dt><dd>The key that opens it: given the toggle and whether it is open.</dd></div><div><dt><code>semanticLabel</code></dt><dd>What a screen reader calls the menu.</dd></div><div><dt><code>alignEnd</code></dt><dd>Whether it lines up with the key&#39;s end rather than its start.</dd></div></dl>
 </section>

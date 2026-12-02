@@ -22,8 +22,7 @@
     </div>
     <div class="source" role="tabpanel" id="navigate-workspace-code" aria-labelledby="navigate-workspace-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;app-shell&#47;terminal&#47;navigate_workspace.dart</span><button type="button" class="copy">Copy code</button></div>
-      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:terminal_ui/terminal_ui.dart'</span>;
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:terminal_ui/terminal_ui.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">NavigateWorkspace</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
   <span class="hljs-keyword">const</span> NavigateWorkspace({<span class="hljs-keyword">super</span>.key});
@@ -36,24 +35,31 @@
 
   <span class="hljs-meta">@override</span>
   Widget build(BuildContext context) =&gt; TermScaffold.branches(
-    title: <span class="hljs-string">'workspace'</span>,
+    title: Text(<span class="hljs-string">'workspace'</span>),
     destinations: <span class="hljs-keyword">const</span> [
-      TermNavigationDestination(label: <span class="hljs-string">'home'</span>, glyph: <span class="hljs-string">'~'</span>),
-      TermNavigationDestination(label: <span class="hljs-string">'search'</span>, glyph: <span class="hljs-string">'/'</span>),
+      TermNavigationDestination(label: Text(<span class="hljs-string">'home'</span>), glyph: Text(<span class="hljs-string">'~'</span>)),
+      TermNavigationDestination(label: Text(<span class="hljs-string">'search'</span>), glyph: Text(<span class="hljs-string">'/'</span>)),
     ],
     selectedIndex: selected,
     onDestinationSelected: (next) =&gt; setState(() =&gt; selected = next),
     branches: [
-      (context) =&gt; <span class="hljs-keyword">const</span> TermScreen(title: <span class="hljs-string">'home'</span>, body: Text(<span class="hljs-string">'home page'</span>)),
-      (context) =&gt; <span class="hljs-keyword">const</span> TermScreen(title: <span class="hljs-string">'search'</span>, body: Text(<span class="hljs-string">'search page'</span>)),
+      (context) =&gt;
+          <span class="hljs-keyword">const</span> TermScreen(title: Text(<span class="hljs-string">'home'</span>), body: Text(<span class="hljs-string">'home page'</span>)),
+      (context) =&gt;
+          <span class="hljs-keyword">const</span> TermScreen(title: Text(<span class="hljs-string">'search'</span>), body: Text(<span class="hljs-string">'search page'</span>)),
     ],
   );
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> TermApp(
+    home: Center(child: NavigateWorkspace()),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;terminal_ui&#47;latest&#47;terminal_ui&#47;TermScaffold-class.html">TermScaffold API ↗</a></div>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;terminal_ui&#47;2.0.2&#47;terminal_ui&#47;TermScaffold-class.html">TermScaffold API ↗</a></div>
   <dl><div><dt><code>title</code></dt><dd>Names the app beside its navigation on wider windows.</dd></div><div><dt><code>destinations</code></dt><dd>The places, each an icon and a label, in reading order.</dd></div><div><dt><code>selectedIndex</code></dt><dd>The place on screen.</dd></div><div><dt><code>onDestinationSelected</code></dt><dd>Receives the place the reader chooses.</dd></div><div><dt><code>branches</code></dt><dd>Builds each place’s first page; each place keeps its own pages, and choosing it again returns to its first.</dd></div></dl>
 </section>

@@ -22,8 +22,7 @@
     </div>
     <div class="source" role="tabpanel" id="show-connection-status-code" aria-labelledby="show-connection-status-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;banner&#47;cyberdeck&#47;show_connection_status.dart</span><button type="button" class="copy">Copy code</button></div>
-      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:cyberdeck_ui/cyberdeck_ui.dart'</span>;
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:cyberdeck_ui/cyberdeck_ui.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">ShowConnectionStatus</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
   <span class="hljs-keyword">const</span> ShowConnectionStatus({<span class="hljs-keyword">super</span>.key});
@@ -42,8 +41,8 @@
       children: [
         <span class="hljs-keyword">if</span> (offline) ...[
           <span class="hljs-keyword">const</span> CyberdeckBanner(
-            title: <span class="hljs-string">'Sync paused'</span>,
-            message: <span class="hljs-string">'Edits will sync when you reconnect.'</span>,
+            title: Text(<span class="hljs-string">'Sync paused'</span>),
+            message: Text(<span class="hljs-string">'Edits will sync when you reconnect.'</span>),
           ),
           <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
         ],
@@ -55,11 +54,16 @@
     ),
   );
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> CyberdeckApp(
+    home: Center(child: ShowConnectionStatus()),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;cyberdeck_ui&#47;latest&#47;cyberdeck_ui&#47;CyberdeckBanner-class.html">CyberdeckBanner API ↗</a></div>
-  <dl><div><dt><code>message</code></dt><dd>Body text explaining the status.</dd></div><div><dt><code>title</code></dt><dd>Short heading above `message`.</dd></div><div><dt><code>tone</code></dt><dd>Semantic status tone.</dd></div><div><dt><code>action</code></dt><dd>Optional inline action control.</dd></div><div><dt><code>onDismiss</code></dt><dd>Called when the close button is pressed; null omits the button.</dd></div><div><dt><code>style</code></dt><dd>Overrides, over `CyberdeckThemeData.cardStyle`.</dd></div></dl>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;cyberdeck_ui&#47;2.1.1&#47;cyberdeck_ui&#47;CyberdeckBanner-class.html">CyberdeckBanner API ↗</a></div>
+  <dl><div><dt><code>message</code></dt><dd>Body text explaining the status.</dd></div><div><dt><code>title</code></dt><dd>Short heading above <code>message</code>.</dd></div><div><dt><code>tone</code></dt><dd>Semantic status tone.</dd></div><div><dt><code>action</code></dt><dd>Optional inline action control.</dd></div><div><dt><code>onDismiss</code></dt><dd>Called when the close button is pressed; null omits the button.</dd></div><div><dt><code>style</code></dt><dd>Overrides, over <code>CyberdeckThemeData.cardStyle</code>.</dd></div></dl>
 </section>

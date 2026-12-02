@@ -57,11 +57,16 @@
     ),
   );
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> CupertinoApp(
+    home: CupertinoPageScaffold(child: Center(child: FindTitle())),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;cupertino_ui&#47;latest&#47;cupertino_ui&#47;CupertinoSearchTextField-class.html">CupertinoSearchTextField API ↗</a></div>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;cupertino_ui&#47;1.1.7&#47;cupertino_ui&#47;CupertinoSearchTextField-class.html">CupertinoSearchTextField API ↗</a></div>
   <dl><div><dt><code>controller</code></dt><dd>Holds and edits the query.</dd></div><div><dt><code>placeholder</code></dt><dd>The words shown while the field is empty.</dd></div><div><dt><code>onChanged</code></dt><dd>Called with the query after each edit, and with an empty one when it is cleared.</dd></div><div><dt><code>onSubmitted</code></dt><dd>Called with the query when the user submits it.</dd></div><div><dt><code>onSuffixTap</code></dt><dd>Replaces the clear button&#39;s default of emptying the field.</dd></div><div><dt><code>suffixMode</code></dt><dd>When the clear button shows.</dd></div></dl>
 </section>

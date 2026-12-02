@@ -22,8 +22,7 @@
     </div>
     <div class="source" role="tabpanel" id="start-list-code" aria-labelledby="start-list-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;empty-state&#47;brutal&#47;start_list.dart</span><button type="button" class="copy">Copy code</button></div>
-      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:brutal_ui/brutal_ui.dart'</span>;
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:brutal_ui/brutal_ui.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">StartList</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
   <span class="hljs-keyword">const</span> StartList({<span class="hljs-keyword">super</span>.key});
@@ -45,18 +44,18 @@
                 <span class="hljs-keyword">const</span> Text(<span class="hljs-string">'A Field Guide'</span>),
                 <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
                 BrutalButton(
-                  <span class="hljs-string">'Remove book'</span>,
+                  child: Text(<span class="hljs-string">'Remove book'</span>),
                   onPressed: () =&gt; setState(() =&gt; added = <span class="hljs-keyword">false</span>),
                 ),
               ],
             )
           : BrutalStateView(
               state: BrutalState.empty,
-              title: <span class="hljs-string">'No books yet'</span>,
-              message: <span class="hljs-string">'Books you save will appear here.'</span>,
+              title: Text(<span class="hljs-string">'No books yet'</span>),
+              message: Text(<span class="hljs-string">'Books you save will appear here.'</span>),
               actions: [
                 BrutalButton(
-                  <span class="hljs-string">'Add book'</span>,
+                  child: Text(<span class="hljs-string">'Add book'</span>),
                   onPressed: () =&gt; setState(() =&gt; added = <span class="hljs-keyword">true</span>),
                 ),
               ],
@@ -64,11 +63,16 @@
     ),
   );
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> BrutalApp(
+    home: Center(child: StartList()),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;brutal_ui&#47;latest&#47;brutal_ui&#47;BrutalStateView-class.html">BrutalStateView API ↗</a></div>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;brutal_ui&#47;2.1.2&#47;brutal_ui&#47;BrutalStateView-class.html">BrutalStateView API ↗</a></div>
   <dl><div><dt><code>state</code></dt><dd>Which state it reports.</dd></div><div><dt><code>title</code></dt><dd>What it is, in a few words.</dd></div><div><dt><code>message</code></dt><dd>Why, and what to do next.</dd></div><div><dt><code>icon</code></dt><dd>A glyph in place of the state&#39;s own (not shown while loading).</dd></div><div><dt><code>actions</code></dt><dd>Supplies the actions in reading order.</dd></div><div><dt><code>style</code></dt><dd>Its style, over BrutalThemeData.stateViewStyle.</dd></div></dl>
 </section>

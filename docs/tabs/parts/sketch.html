@@ -22,8 +22,7 @@
     </div>
     <div class="source" role="tabpanel" id="draft-sections-code" aria-labelledby="draft-sections-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;tabs&#47;sketch&#47;draft_sections.dart</span><button type="button" class="copy">Copy code</button></div>
-      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:sketch_ui/sketch_ui.dart'</span>;
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:sketch_ui/sketch_ui.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">DraftSections</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
   <span class="hljs-keyword">const</span> DraftSections({<span class="hljs-keyword">super</span>.key});
@@ -51,11 +50,16 @@
     ],
   );
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> SketchApp(
+    home: Center(child: DraftSections()),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;sketch_ui&#47;latest&#47;sketch_ui&#47;SketchTabBar-class.html">SketchTabBar API ↗</a></div>
-  <dl><div><dt><code>tabs</code></dt><dd>The tabs, in order.</dd></div><div><dt><code>value</code></dt><dd>The chosen tab&#39;s value.</dd></div><div><dt><code>onChanged</code></dt><dd>Called with a newly chosen tab&#39;s value; null turns the row off.</dd></div><div><dt><code>semanticLabel</code></dt><dd>What a screen reader calls the row.</dd></div><div><dt><code>style</code></dt><dd>Overrides, over `SketchThemeData.tabStyle`: `RawStyle.foreground` the words, `RawStyle.edge` the double rule.</dd></div></dl>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;sketch_ui&#47;2.0.0&#47;sketch_ui&#47;SketchTabBar-class.html">SketchTabBar API ↗</a></div>
+  <dl><div><dt><code>tabs</code></dt><dd>The tabs, in order.</dd></div><div><dt><code>value</code></dt><dd>The chosen tab&#39;s value.</dd></div><div><dt><code>onChanged</code></dt><dd>Called with a newly chosen tab&#39;s value; null turns the row off.</dd></div><div><dt><code>semanticLabel</code></dt><dd>What a screen reader calls the row.</dd></div><div><dt><code>style</code></dt><dd>Overrides, over <code>SketchThemeData.tabStyle</code>: <code>RawStyle.foreground</code> the words, <code>RawStyle.edge</code> the double rule.</dd></div></dl>
 </section>

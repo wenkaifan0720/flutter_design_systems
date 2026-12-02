@@ -22,8 +22,7 @@
     </div>
     <div class="source" role="tabpanel" id="weigh-parcel-code" aria-labelledby="weigh-parcel-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;input-group&#47;cyberdeck&#47;weigh_parcel.dart</span><button type="button" class="copy">Copy code</button></div>
-      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:cyberdeck_ui/cyberdeck_ui.dart'</span>;
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:cyberdeck_ui/cyberdeck_ui.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">WeighParcel</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
   <span class="hljs-keyword">const</span> WeighParcel({<span class="hljs-keyword">super</span>.key});
@@ -52,11 +51,16 @@
     ),
   );
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> CyberdeckApp(
+    home: Center(child: WeighParcel()),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;cyberdeck_ui&#47;latest&#47;cyberdeck_ui&#47;CyberdeckInputGroup-class.html">CyberdeckInputGroup API ↗</a></div>
-  <dl><div><dt><code>prefix</code></dt><dd>Optional leading add-on widget.</dd></div><div><dt><code>suffix</code></dt><dd>Optional trailing add-on widget.</dd></div><div><dt><code>controller</code></dt><dd>Optional editing controller.</dd></div><div><dt><code>focusNode</code></dt><dd>Optional focus node.</dd></div><div><dt><code>labelText</code></dt><dd>Optional label above the group.</dd></div><div><dt><code>hintText</code></dt><dd>Hint text inside the input slot.</dd></div><div><dt><code>helperText</code></dt><dd>Optional helper copy.</dd></div><div><dt><code>errorText</code></dt><dd>Optional error message.</dd></div><div><dt><code>onChanged</code></dt><dd>Called as the text changes.</dd></div><div><dt><code>enabled</code></dt><dd>Whether input is enabled.</dd></div><div><dt><code>style</code></dt><dd>Overrides, over `CyberdeckThemeData.textFieldStyle`.</dd></div></dl>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;cyberdeck_ui&#47;2.1.1&#47;cyberdeck_ui&#47;CyberdeckInputGroup-class.html">CyberdeckInputGroup API ↗</a></div>
+  <dl><div><dt><code>prefix</code></dt><dd>Optional leading add-on widget.</dd></div><div><dt><code>suffix</code></dt><dd>Optional trailing add-on widget.</dd></div><div><dt><code>controller</code></dt><dd>Optional editing controller.</dd></div><div><dt><code>focusNode</code></dt><dd>Optional focus node.</dd></div><div><dt><code>labelText</code></dt><dd>Optional label above the group.</dd></div><div><dt><code>hintText</code></dt><dd>Hint text inside the input slot.</dd></div><div><dt><code>helperText</code></dt><dd>Optional helper copy.</dd></div><div><dt><code>errorText</code></dt><dd>Optional error message.</dd></div><div><dt><code>onChanged</code></dt><dd>Called as the text changes.</dd></div><div><dt><code>enabled</code></dt><dd>Whether input is enabled.</dd></div><div><dt><code>style</code></dt><dd>Overrides, over <code>CyberdeckThemeData.textFieldStyle</code>.</dd></div></dl>
 </section>

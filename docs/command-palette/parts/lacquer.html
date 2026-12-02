@@ -22,8 +22,7 @@
     </div>
     <div class="source" role="tabpanel" id="find-command-code" aria-labelledby="find-command-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;command-palette&#47;lacquer&#47;find_command.dart</span><button type="button" class="copy">Copy code</button></div>
-      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:lacquer_ui/lacquer_ui.dart'</span>;
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:lacquer_ui/lacquer_ui.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">FindCommand</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
   <span class="hljs-keyword">const</span> FindCommand({<span class="hljs-keyword">super</span>.key});
@@ -38,29 +37,37 @@
   Widget build(BuildContext context) =&gt; Column(
     mainAxisSize: MainAxisSize.min,
     children: [
-      LacquerButton(onPressed: () =&gt; showLacquerCommandPalette(
+      LacquerButton(
+        onPressed: () =&gt; showLacquerCommandPalette(
           context,
           commands: [
             LacquerCommand(
-              label: <span class="hljs-string">'Review note'</span>,
+              label: Text(<span class="hljs-string">'Review note'</span>),
               onPressed: () =&gt; setState(() =&gt; reviewed = <span class="hljs-keyword">true</span>),
             ),
             LacquerCommand(
-              label: <span class="hljs-string">'Reset note'</span>,
+              label: Text(<span class="hljs-string">'Reset note'</span>),
               onPressed: () =&gt; setState(() =&gt; reviewed = <span class="hljs-keyword">false</span>),
             ),
           ],
-        ), child: <span class="hljs-keyword">const</span> Text(<span class="hljs-string">'Commands'</span>),),
+        ),
+        child: <span class="hljs-keyword">const</span> Text(<span class="hljs-string">'Commands'</span>),
+      ),
       <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
       Text(reviewed ? <span class="hljs-string">'Reviewed'</span> : <span class="hljs-string">'Draft'</span>),
     ],
   );
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> LacquerApp(
+    home: Center(child: FindCommand()),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;lacquer_ui&#47;latest&#47;lacquer_ui&#47;LacquerCommandPalette-class.html">LacquerCommandPalette API ↗</a></div>
-  <dl><div><dt><code>commands</code></dt><dd>The commands it searches.</dd></div><div><dt><code>onSelected</code></dt><dd>A command run (after its own `LacquerCommand.onPressed`).</dd></div><div><dt><code>hintText</code></dt><dd>What the empty well says; null: &quot;Search&quot;.</dd></div><div><dt><code>emptyText</code></dt><dd>What it says when nothing matches; null: &quot;No results&quot;.</dd></div><div><dt><code>autofocus</code></dt><dd>Whether the well takes the focus once built.</dd></div></dl>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;lacquer_ui&#47;2.0.2&#47;lacquer_ui&#47;LacquerCommandPalette-class.html">LacquerCommandPalette API ↗</a></div>
+  <dl><div><dt><code>commands</code></dt><dd>The commands it searches.</dd></div><div><dt><code>onSelected</code></dt><dd>A command run (after its own <code>LacquerCommand.onPressed</code>).</dd></div><div><dt><code>hintText</code></dt><dd>What the empty well says; null: &quot;Search&quot;.</dd></div><div><dt><code>empty</code></dt><dd>The widget shown when there are no results.</dd></div><div><dt><code>autofocus</code></dt><dd>Whether the well takes the focus once built.</dd></div></dl>
 </section>

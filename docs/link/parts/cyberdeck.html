@@ -22,15 +22,14 @@
     </div>
     <div class="source" role="tabpanel" id="read-guide-code" aria-labelledby="read-guide-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;link&#47;cyberdeck&#47;read_guide.dart</span><button type="button" class="copy">Copy code</button></div>
-      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:cyberdeck_ui/cyberdeck_ui.dart'</span>;
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:cyberdeck_ui/cyberdeck_ui.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">ReadGuide</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatelessWidget</span> </span>{
   <span class="hljs-keyword">const</span> ReadGuide({<span class="hljs-keyword">super</span>.key});
 
   <span class="hljs-meta">@override</span>
   Widget build(BuildContext context) =&gt; CyberdeckLink(
-    label: <span class="hljs-string">'Reading guide'</span>,
+    label: Text(<span class="hljs-string">'Reading guide'</span>),
     onPressed: () =&gt; Navigator.of(context).push&lt;<span class="hljs-keyword">void</span>&gt;(
       PageRouteBuilder&lt;<span class="hljs-keyword">void</span>&gt;(
         pageBuilder: (context, animation, secondaryAnimation) =&gt; Padding(
@@ -45,7 +44,7 @@
                 ),
                 <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
                 CyberdeckLink(
-                  label: <span class="hljs-string">'Back to library'</span>,
+                  label: Text(<span class="hljs-string">'Back to library'</span>),
                   onPressed: () =&gt; Navigator.of(context).pop(),
                 ),
               ],
@@ -56,11 +55,16 @@
     ),
   );
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> CyberdeckApp(
+    home: Center(child: ReadGuide()),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;cyberdeck_ui&#47;latest&#47;cyberdeck_ui&#47;CyberdeckLink-class.html">CyberdeckLink API ↗</a></div>
-  <dl><div><dt><code>label</code></dt><dd>Visible link text.</dd></div><div><dt><code>onPressed</code></dt><dd>Called when activated; null disables the link.</dd></div><div><dt><code>icon</code></dt><dd>Optional trailing icon.</dd></div><div><dt><code>style</code></dt><dd>Overrides, over `CyberdeckThemeData.textButtonStyle`.</dd></div><div><dt><code>focusNode</code></dt><dd>Optional focus node.</dd></div><div><dt><code>autofocus</code></dt><dd>Whether to take focus when mounted.</dd></div></dl>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;cyberdeck_ui&#47;2.1.1&#47;cyberdeck_ui&#47;CyberdeckLink-class.html">CyberdeckLink API ↗</a></div>
+  <dl><div><dt><code>label</code></dt><dd>Visible link text.</dd></div><div><dt><code>onPressed</code></dt><dd>Called when activated; null disables the link.</dd></div><div><dt><code>icon</code></dt><dd>Optional trailing icon.</dd></div><div><dt><code>style</code></dt><dd>Overrides, over <code>CyberdeckThemeData.textButtonStyle</code>.</dd></div><div><dt><code>focusNode</code></dt><dd>Optional focus node.</dd></div><div><dt><code>autofocus</code></dt><dd>Whether to take focus when mounted.</dd></div></dl>
 </section>

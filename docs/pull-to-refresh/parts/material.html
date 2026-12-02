@@ -66,11 +66,16 @@
     ),
   );
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> MaterialApp(
+    home: Scaffold(body: Center(child: UpdateBoard())),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;material_ui&#47;latest&#47;material_ui&#47;RefreshIndicator-class.html">RefreshIndicator API ↗</a></div>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;material_ui&#47;1.12.0&#47;material_ui&#47;RefreshIndicator-class.html">RefreshIndicator API ↗</a></div>
   <dl><div><dt><code>onRefresh</code></dt><dd>Called when the user pulls far enough; the spinner stays until its Future completes.</dd></div><div><dt><code>child</code></dt><dd>The scrolling content; it must scroll even when it fits.</dd></div><div><dt><code>displacement</code></dt><dd>How far below the top the spinner settles.</dd></div><div><dt><code>edgeOffset</code></dt><dd>Where the spinner starts, below any bar over the content.</dd></div><div><dt><code>triggerMode</code></dt><dd>Whether a pull must start at the top of the content.</dd></div></dl>
 </section>

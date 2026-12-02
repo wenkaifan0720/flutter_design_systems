@@ -22,8 +22,7 @@
     </div>
     <div class="source" role="tabpanel" id="sort-files-code" aria-labelledby="sort-files-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;menu&#47;cyberdeck&#47;sort_files.dart</span><button type="button" class="copy">Copy code</button></div>
-      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:cyberdeck_ui/cyberdeck_ui.dart'</span>;
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:cyberdeck_ui/cyberdeck_ui.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">SortFiles</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
   <span class="hljs-keyword">const</span> SortFiles({<span class="hljs-keyword">super</span>.key});
@@ -43,7 +42,7 @@
         items: [
           <span class="hljs-keyword">for</span> (<span class="hljs-keyword">final</span> sort <span class="hljs-keyword">in</span> [<span class="hljs-string">'Name'</span>, <span class="hljs-string">'Date'</span>])
             CyberdeckMenuItem(
-              label: sort,
+              label: Text(sort),
               onPressed: () =&gt; setState(() =&gt; order = sort),
             ),
         ],
@@ -57,11 +56,16 @@
     ],
   );
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> CyberdeckApp(
+    home: Center(child: SortFiles()),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;cyberdeck_ui&#47;latest&#47;cyberdeck_ui&#47;CyberdeckMenu-class.html">CyberdeckMenu API ↗</a></div>
-  <dl><div><dt><code>items</code></dt><dd>Menu entries.</dd></div><div><dt><code>anchorBuilder</code></dt><dd>Builds the button or widget that toggles the menu.</dd></div><div><dt><code>controller</code></dt><dd>Optional controller.</dd></div><div><dt><code>placement</code></dt><dd>Placement relative to the anchor.</dd></div><div><dt><code>semanticLabel</code></dt><dd>Semantic label for the popup menu.</dd></div><div><dt><code>style</code></dt><dd>Overrides, over `CyberdeckThemeData.menuStyle`.</dd></div></dl>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;cyberdeck_ui&#47;2.1.1&#47;cyberdeck_ui&#47;CyberdeckMenu-class.html">CyberdeckMenu API ↗</a></div>
+  <dl><div><dt><code>items</code></dt><dd>Menu entries.</dd></div><div><dt><code>anchorBuilder</code></dt><dd>Builds the button or widget that toggles the menu.</dd></div><div><dt><code>controller</code></dt><dd>Optional controller.</dd></div><div><dt><code>placement</code></dt><dd>Placement relative to the anchor.</dd></div><div><dt><code>semanticLabel</code></dt><dd>Semantic label for the popup menu.</dd></div><div><dt><code>style</code></dt><dd>Overrides, over <code>CyberdeckThemeData.menuStyle</code>.</dd></div></dl>
 </section>

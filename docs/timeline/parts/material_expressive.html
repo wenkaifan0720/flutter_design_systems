@@ -22,8 +22,7 @@
     </div>
     <div class="source" role="tabpanel" id="track-parcel-code" aria-labelledby="track-parcel-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;timeline&#47;material_expressive&#47;track_parcel.dart</span><button type="button" class="copy">Copy code</button></div>
-      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:material_expressive_ui/material_expressive_ui.dart'</span>;
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:material_expressive_ui/material_expressive_ui.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">TrackParcel</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
   <span class="hljs-keyword">const</span> TrackParcel({<span class="hljs-keyword">super</span>.key});
@@ -43,14 +42,20 @@
         children: [
           ExpressiveTimeline(
             entries: [
-              <span class="hljs-keyword">const</span> ExpressiveTimelineEntry(title: <span class="hljs-string">'Packed'</span>, time: <span class="hljs-string">'10 am'</span>),
+              <span class="hljs-keyword">const</span> ExpressiveTimelineEntry(
+                title: Text(<span class="hljs-string">'Packed'</span>),
+                time: Text(<span class="hljs-string">'10 am'</span>),
+              ),
               <span class="hljs-keyword">if</span> (delivered)
-                <span class="hljs-keyword">const</span> ExpressiveTimelineEntry(title: <span class="hljs-string">'Delivered'</span>, time: <span class="hljs-string">'2 pm'</span>),
+                <span class="hljs-keyword">const</span> ExpressiveTimelineEntry(
+                  title: Text(<span class="hljs-string">'Delivered'</span>),
+                  time: Text(<span class="hljs-string">'2 pm'</span>),
+                ),
             ],
           ),
           <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
           ExpressiveOutlinedButton(
-            delivered ? <span class="hljs-string">'Reset'</span> : <span class="hljs-string">'Record delivery'</span>,
+            child: Text(delivered ? <span class="hljs-string">'Reset'</span> : <span class="hljs-string">'Record delivery'</span>),
             onPressed: () =&gt; setState(() =&gt; delivered = !delivered),
           ),
         ],
@@ -58,11 +63,16 @@
     ),
   );
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> ExpressiveApp(
+    home: Center(child: TrackParcel()),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;material_expressive_ui&#47;latest&#47;material_expressive_ui&#47;ExpressiveTimeline-class.html">ExpressiveTimeline API ↗</a></div>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;material_expressive_ui&#47;2.1.0&#47;material_expressive_ui&#47;ExpressiveTimeline-class.html">ExpressiveTimeline API ↗</a></div>
   <dl><div><dt><code>entries</code></dt><dd>What happened, in the order it is read.</dd></div><div><dt><code>currentStep</code></dt><dd>The index of the entry where things stand now, if any.</dd></div></dl>
 </section>

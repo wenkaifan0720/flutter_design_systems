@@ -22,8 +22,7 @@
     </div>
     <div class="source" role="tabpanel" id="load-file-details-code" aria-labelledby="load-file-details-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;skeleton&#47;sketch&#47;load_file_details.dart</span><button type="button" class="copy">Copy code</button></div>
-      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:sketch_ui/sketch_ui.dart'</span>;
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:sketch_ui/sketch_ui.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">LoadFileDetails</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
   <span class="hljs-keyword">const</span> LoadFileDetails({<span class="hljs-keyword">super</span>.key});
@@ -64,11 +63,16 @@
     ),
   );
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> SketchApp(
+    home: Center(child: LoadFileDetails()),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;sketch_ui&#47;latest&#47;sketch_ui&#47;SketchSkeleton-class.html">SketchSkeleton API ↗</a></div>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;sketch_ui&#47;2.0.0&#47;sketch_ui&#47;SketchSkeleton-class.html">SketchSkeleton API ↗</a></div>
   <dl><div><dt><code>width</code></dt><dd>Its width; null fills the row.</dd></div><div><dt><code>height</code></dt><dd>Its height.</dd></div><div><dt><code>round</code></dt><dd>Whether it is a circle (an avatar&#39;s place).</dd></div><div><dt><code>semanticLabel</code></dt><dd>What a screen reader hears; null: it is skipped.</dd></div></dl>
 </section>

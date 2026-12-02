@@ -45,11 +45,16 @@
     child: <span class="hljs-keyword">const</span> Text(<span class="hljs-string">'View draft details'</span>),
   );
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> MaterialApp(
+    home: Scaffold(body: Center(child: DraftDetails())),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;material_ui&#47;latest&#47;material_ui&#47;AlertDialog-class.html">AlertDialog API ↗</a></div>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;material_ui&#47;1.12.0&#47;material_ui&#47;AlertDialog-class.html">AlertDialog API ↗</a></div>
   <dl><div><dt><code>title</code></dt><dd>The dialog&#39;s heading.</dd></div><div><dt><code>content</code></dt><dd>The dialog&#39;s message.</dd></div><div><dt><code>actions</code></dt><dd>The buttons along the bottom, usually TextButton widgets.</dd></div><div><dt><code>icon</code></dt><dd>A glyph above the title.</dd></div><div><dt><code>scrollable</code></dt><dd>Whether the title and content scroll when they do not fit.</dd></div></dl>
 </section>

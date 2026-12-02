@@ -22,8 +22,7 @@
     </div>
     <div class="source" role="tabpanel" id="choose-channel-code" aria-labelledby="choose-channel-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;grouped-list&#47;studio&#47;choose_channel.dart</span><button type="button" class="copy">Copy code</button></div>
-      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:studio_ui/studio_ui.dart'</span>;
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:studio_ui/studio_ui.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">ChooseChannel</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
   <span class="hljs-keyword">const</span> ChooseChannel({<span class="hljs-keyword">super</span>.key});
@@ -42,14 +41,14 @@
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           StudioListGroup(
-            header: <span class="hljs-string">'Delivery'</span>,
+            header: Text(<span class="hljs-string">'Delivery'</span>),
             children: [
               StudioListTile(
-                title: <span class="hljs-string">'Email'</span>,
+                title: Text(<span class="hljs-string">'Email'</span>),
                 onTap: () =&gt; setState(() =&gt; channel = <span class="hljs-string">'Email'</span>),
               ),
               StudioListTile(
-                title: <span class="hljs-string">'Post'</span>,
+                title: Text(<span class="hljs-string">'Post'</span>),
                 onTap: () =&gt; setState(() =&gt; channel = <span class="hljs-string">'Post'</span>),
               ),
             ],
@@ -61,11 +60,16 @@
     ),
   );
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> StudioApp(
+    home: Center(child: ChooseChannel()),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;studio_ui&#47;latest&#47;studio_ui&#47;StudioListGroup-class.html">StudioListGroup API ↗</a></div>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;studio_ui&#47;2.1.0&#47;studio_ui&#47;StudioListGroup-class.html">StudioListGroup API ↗</a></div>
   <dl><div><dt><code>children</code></dt><dd>The rows, usually StudioListTiles.</dd></div><div><dt><code>header</code></dt><dd>Its name, above it.</dd></div><div><dt><code>footer</code></dt><dd>A note under it.</dd></div><div><dt><code>dividerIndent</code></dt><dd>Sets where dividers begin inside the group.</dd></div></dl>
 </section>

@@ -22,8 +22,7 @@
     </div>
     <div class="source" role="tabpanel" id="tag-draft-code" aria-labelledby="tag-draft-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;multi-select&#47;gloss&#47;tag_draft.dart</span><button type="button" class="copy">Copy code</button></div>
-      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:gloss_ui/gloss_ui.dart'</span>;
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:gloss_ui/gloss_ui.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">TagDraft</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
   <span class="hljs-keyword">const</span> TagDraft({<span class="hljs-keyword">super</span>.key});
@@ -55,11 +54,16 @@
     ),
   );
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> GlossApp(
+    home: Center(child: TagDraft()),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;gloss_ui&#47;latest&#47;gloss_ui&#47;GlossTagInput-class.html">GlossTagInput API ↗</a></div>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;gloss_ui&#47;2.0.0&#47;gloss_ui&#47;GlossTagInput-class.html">GlossTagInput API ↗</a></div>
   <dl><div><dt><code>labelText</code></dt><dd>Names the collection of selected tags.</dd></div><div><dt><code>options</code></dt><dd>Labels available to attach.</dd></div><div><dt><code>values</code></dt><dd>Labels already on the draft.</dd></div><div><dt><code>onChanged</code></dt><dd>Receives the updated collection after an addition or removal.</dd></div></dl>
 </section>

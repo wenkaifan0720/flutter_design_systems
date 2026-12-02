@@ -22,8 +22,7 @@
     </div>
     <div class="source" role="tabpanel" id="track-parcel-code" aria-labelledby="track-parcel-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;timeline&#47;keycap&#47;track_parcel.dart</span><button type="button" class="copy">Copy code</button></div>
-      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:keycap_ui/keycap_ui.dart'</span>;
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:keycap_ui/keycap_ui.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">TrackParcel</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
   <span class="hljs-keyword">const</span> TrackParcel({<span class="hljs-keyword">super</span>.key});
@@ -43,9 +42,15 @@
         children: [
           KeycapTimeline(
             entries: [
-              <span class="hljs-keyword">const</span> KeycapTimelineEntry(title: <span class="hljs-string">'Packed'</span>, time: <span class="hljs-string">'10 am'</span>),
+              <span class="hljs-keyword">const</span> KeycapTimelineEntry(
+                title: Text(<span class="hljs-string">'Packed'</span>),
+                time: Text(<span class="hljs-string">'10 am'</span>),
+              ),
               <span class="hljs-keyword">if</span> (delivered)
-                <span class="hljs-keyword">const</span> KeycapTimelineEntry(title: <span class="hljs-string">'Delivered'</span>, time: <span class="hljs-string">'2 pm'</span>),
+                <span class="hljs-keyword">const</span> KeycapTimelineEntry(
+                  title: Text(<span class="hljs-string">'Delivered'</span>),
+                  time: Text(<span class="hljs-string">'2 pm'</span>),
+                ),
             ],
           ),
           <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
@@ -58,11 +63,16 @@
     ),
   );
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> KeycapApp(
+    home: Center(child: TrackParcel()),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;keycap_ui&#47;latest&#47;keycap_ui&#47;KeycapTimeline-class.html">KeycapTimeline API ↗</a></div>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;keycap_ui&#47;2.1.2&#47;keycap_ui&#47;KeycapTimeline-class.html">KeycapTimeline API ↗</a></div>
   <dl><div><dt><code>entries</code></dt><dd>The entries, first to last.</dd></div></dl>
 </section>

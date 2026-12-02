@@ -22,8 +22,7 @@
     </div>
     <div class="source" role="tabpanel" id="switch-destination-code" aria-labelledby="switch-destination-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;navigation-drawer&#47;terminal&#47;switch_destination.dart</span><button type="button" class="copy">Copy code</button></div>
-      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:terminal_ui/terminal_ui.dart'</span>;
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:terminal_ui/terminal_ui.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">SwitchDestination</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
   <span class="hljs-keyword">const</span> SwitchDestination({<span class="hljs-keyword">super</span>.key});
@@ -34,8 +33,8 @@
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">_SwitchDestinationState</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">State</span>&lt;<span class="hljs-title">SwitchDestination</span>&gt; </span>{
   <span class="hljs-built_in">int</span> selected = <span class="hljs-number">0</span>;
   <span class="hljs-keyword">static</span> <span class="hljs-keyword">const</span> destinations = [
-    TermNavigationDestination(label: <span class="hljs-string">'Home'</span>, glyph: <span class="hljs-string">'#'</span>),
-    TermNavigationDestination(label: <span class="hljs-string">'Search'</span>, glyph: <span class="hljs-string">'?'</span>),
+    TermNavigationDestination(label: Text(<span class="hljs-string">'Home'</span>), glyph: Text(<span class="hljs-string">'#'</span>)),
+    TermNavigationDestination(label: Text(<span class="hljs-string">'Search'</span>), glyph: Text(<span class="hljs-string">'?'</span>)),
   ];
 
   <span class="hljs-meta">@override</span>
@@ -59,11 +58,16 @@
     ),
   );
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> TermApp(
+    home: Center(child: SwitchDestination()),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;terminal_ui&#47;latest&#47;terminal_ui&#47;TermSideBar-class.html">TermSideBar API ↗</a></div>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;terminal_ui&#47;2.0.2&#47;terminal_ui&#47;TermSideBar-class.html">TermSideBar API ↗</a></div>
   <dl><div><dt><code>destinations</code></dt><dd>The destinations in reading order.</dd></div><div><dt><code>selectedIndex</code></dt><dd>Zero-based index of the visible page.</dd></div><div><dt><code>onDestinationSelected</code></dt><dd>Receives the index of the chosen destination.</dd></div></dl>
 </section>

@@ -22,8 +22,7 @@
     </div>
     <div class="source" role="tabpanel" id="choose-price-range-code" aria-labelledby="choose-price-range-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;range-slider&#47;keycap&#47;choose_price_range.dart</span><button type="button" class="copy">Copy code</button></div>
-      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:keycap_ui/keycap_ui.dart'</span>;
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:keycap_ui/keycap_ui.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">ChoosePriceRange</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
   <span class="hljs-keyword">const</span> ChoosePriceRange({<span class="hljs-keyword">super</span>.key});
@@ -46,7 +45,7 @@
           divisions: <span class="hljs-number">20</span>,
           startLabel: <span class="hljs-string">'Minimum price'</span>,
           endLabel: <span class="hljs-string">'Maximum price'</span>,
-          semanticFormatterCallback: (v) =&gt; <span class="hljs-string">'\$<span class="hljs-subst">${v.round()}</span>'</span>,
+          valueText: (v) =&gt; <span class="hljs-string">'\$<span class="hljs-subst">${v.round()}</span>'</span>,
           onChanged: (next) =&gt; setState(() =&gt; prices = next),
         ),
         <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
@@ -55,11 +54,16 @@
     ),
   );
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> KeycapApp(
+    home: Center(child: ChoosePriceRange()),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;keycap_ui&#47;latest&#47;keycap_ui&#47;KeycapRangeSlider-class.html">KeycapRangeSlider API ↗</a></div>
-  <dl><div><dt><code>values</code></dt><dd>The range.</dd></div><div><dt><code>max</code></dt><dd>The most.</dd></div><div><dt><code>semanticFormatterCallback</code></dt><dd>A value in words, for a screen reader.</dd></div><div><dt><code>startLabel</code></dt><dd>The lower key&#39;s name, for a screen reader.</dd></div><div><dt><code>endLabel</code></dt><dd>The upper key&#39;s.</dd></div><div><dt><code>onChanged</code></dt><dd>Called as it changes; null turns it off.</dd></div><div><dt><code>divisions</code></dt><dd>How many steps the slot has; smooth when null.</dd></div></dl>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;keycap_ui&#47;2.1.2&#47;keycap_ui&#47;KeycapRangeSlider-class.html">KeycapRangeSlider API ↗</a></div>
+  <dl><div><dt><code>values</code></dt><dd>The range.</dd></div><div><dt><code>max</code></dt><dd>The most.</dd></div><div><dt><code>valueText</code></dt><dd>A value in words, for a screen reader.</dd></div><div><dt><code>startLabel</code></dt><dd>The lower key&#39;s name, for a screen reader.</dd></div><div><dt><code>endLabel</code></dt><dd>The upper key&#39;s.</dd></div><div><dt><code>onChanged</code></dt><dd>Called as it changes; null turns it off.</dd></div><div><dt><code>divisions</code></dt><dd>How many steps the slot has; smooth when null.</dd></div></dl>
 </section>

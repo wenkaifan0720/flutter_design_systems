@@ -22,8 +22,7 @@
     </div>
     <div class="source" role="tabpanel" id="write-note-code" aria-labelledby="write-note-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;text-area&#47;clay&#47;write_note.dart</span><button type="button" class="copy">Copy code</button></div>
-      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:clay_ui/clay_ui.dart'</span>;
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:clay_ui/clay_ui.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">WriteNote</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
   <span class="hljs-keyword">const</span> WriteNote({<span class="hljs-keyword">super</span>.key});
@@ -55,11 +54,16 @@
     ),
   );
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> ClayApp(
+    home: Center(child: WriteNote()),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;clay_ui&#47;latest&#47;clay_ui&#47;ClayTextArea-class.html">ClayTextArea API ↗</a></div>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;clay_ui&#47;2.1.2&#47;clay_ui&#47;ClayTextArea-class.html">ClayTextArea API ↗</a></div>
   <dl><div><dt><code>labelText</code></dt><dd>The words above the well.</dd></div><div><dt><code>onChanged</code></dt><dd>Each change of the words.</dd></div><div><dt><code>minLines</code></dt><dd>The lines it shows when empty.</dd></div><div><dt><code>maxLines</code></dt><dd>The most lines it grows to before it scrolls; null: any.</dd></div></dl>
 </section>

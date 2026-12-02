@@ -22,8 +22,7 @@
     </div>
     <div class="source" role="tabpanel" id="set-due-date-code" aria-labelledby="set-due-date-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;date-picker&#47;civic&#47;set_due_date.dart</span><button type="button" class="copy">Copy code</button></div>
-      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:civic_ui/civic_ui.dart'</span>;
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:civic_ui/civic_ui.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">SetDueDate</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatelessWidget</span> </span>{
   <span class="hljs-keyword">const</span> SetDueDate({<span class="hljs-keyword">super</span>.key});
@@ -42,11 +41,16 @@
     ),
   );
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> CivicApp(
+    home: Center(child: SetDueDate()),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;civic_ui&#47;latest&#47;civic_ui&#47;CivicDateInput-class.html">CivicDateInput API ↗</a></div>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;civic_ui&#47;2.1.1&#47;civic_ui&#47;CivicDateInput-class.html">CivicDateInput API ↗</a></div>
   <dl><div><dt><code>labelText</code></dt><dd>Names the whole date.</dd></div><div><dt><code>dayLabel</code></dt><dd>Label on the day entry.</dd></div><div><dt><code>monthLabel</code></dt><dd>Label on the month entry.</dd></div><div><dt><code>yearLabel</code></dt><dd>Label on the year entry.</dd></div></dl>
 </section>

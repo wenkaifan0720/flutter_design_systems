@@ -22,8 +22,7 @@
     </div>
     <div class="source" role="tabpanel" id="adjust-zoom-code" aria-labelledby="adjust-zoom-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;button-group&#47;comic&#47;adjust_zoom.dart</span><button type="button" class="copy">Copy code</button></div>
-      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:comic_ui/comic_ui.dart'</span>;
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:comic_ui/comic_ui.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">AdjustZoom</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
   <span class="hljs-keyword">const</span> AdjustZoom({<span class="hljs-keyword">super</span>.key});
@@ -57,11 +56,16 @@
     ],
   );
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> ComicApp(
+    home: Center(child: AdjustZoom()),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;comic_ui&#47;latest&#47;comic_ui&#47;ComicButtonGroup-class.html">ComicButtonGroup API ↗</a></div>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;comic_ui&#47;2.1.2&#47;comic_ui&#47;ComicButtonGroup-class.html">ComicButtonGroup API ↗</a></div>
   <dl><div><dt><code>items</code></dt><dd>Zoom commands in reading order.</dd></div><div><dt><code>semanticLabel</code></dt><dd>Names the group for assistive technology.</dd></div></dl>
 </section>

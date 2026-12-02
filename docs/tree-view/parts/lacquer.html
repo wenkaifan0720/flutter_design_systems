@@ -22,8 +22,7 @@
     </div>
     <div class="source" role="tabpanel" id="browse-folders-code" aria-labelledby="browse-folders-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;tree-view&#47;lacquer&#47;browse_folders.dart</span><button type="button" class="copy">Copy code</button></div>
-      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:lacquer_ui/lacquer_ui.dart'</span>;
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:lacquer_ui/lacquer_ui.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">BrowseFolders</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
   <span class="hljs-keyword">const</span> BrowseFolders({<span class="hljs-keyword">super</span>.key});
@@ -55,11 +54,16 @@
     ),
   );
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> LacquerApp(
+    home: Center(child: BrowseFolders()),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;lacquer_ui&#47;latest&#47;lacquer_ui&#47;LacquerTree-class.html">LacquerTree API ↗</a></div>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;lacquer_ui&#47;2.0.2&#47;lacquer_ui&#47;LacquerTree-class.html">LacquerTree API ↗</a></div>
   <dl><div><dt><code>controller</code></dt><dd>The nodes and their state.</dd></div><div><dt><code>labelOf</code></dt><dd>A node&#39;s words.</dd></div><div><dt><code>iconOf</code></dt><dd>A node&#39;s glyph.</dd></div><div><dt><code>onActivate</code></dt><dd>A node opened (Enter, or a tap on a leaf).</dd></div><div><dt><code>semanticLabel</code></dt><dd>What a screen reader calls it.</dd></div></dl>
 </section>

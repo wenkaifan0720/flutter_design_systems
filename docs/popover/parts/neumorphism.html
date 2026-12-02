@@ -22,8 +22,7 @@
     </div>
     <div class="source" role="tabpanel" id="read-sharing-details-code" aria-labelledby="read-sharing-details-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;popover&#47;neumorphism&#47;read_sharing_details.dart</span><button type="button" class="copy">Copy code</button></div>
-      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:neumorphism_ui/neumorphism_ui.dart'</span>;
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:neumorphism_ui/neumorphism_ui.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">ReadSharingDetails</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatelessWidget</span> </span>{
   <span class="hljs-keyword">const</span> ReadSharingDetails({<span class="hljs-keyword">super</span>.key});
@@ -32,15 +31,20 @@
   Widget build(BuildContext context) =&gt; NeumorphicPopover(
     semanticLabel: <span class="hljs-string">'Sharing details'</span>,
     trigger: (_, toggle) =&gt;
-        NeumorphicButton(<span class="hljs-string">'Sharing details'</span>, onPressed: toggle),
+        NeumorphicButton(onPressed: toggle, child: Text(<span class="hljs-string">'Sharing details'</span>)),
     content: <span class="hljs-keyword">const</span> Text(<span class="hljs-string">'Only invited people can read this file.'</span>),
   );
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> NeumorphicApp(
+    home: Center(child: ReadSharingDetails()),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;neumorphism_ui&#47;latest&#47;neumorphism_ui&#47;NeumorphicPopover-class.html">NeumorphicPopover API ↗</a></div>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;neumorphism_ui&#47;2.0.0&#47;neumorphism_ui&#47;NeumorphicPopover-class.html">NeumorphicPopover API ↗</a></div>
   <dl><div><dt><code>trigger</code></dt><dd>Builds the control that opens the popover.</dd></div><div><dt><code>content</code></dt><dd>Supplies the note inside the open panel.</dd></div><div><dt><code>semanticLabel</code></dt><dd>Names the panel for assistive technology.</dd></div><div><dt><code>width</code></dt><dd>Sets the preferred width of the open panel.</dd></div><div><dt><code>align</code></dt><dd>Aligns the panel with its anchor.</dd></div></dl>
 </section>

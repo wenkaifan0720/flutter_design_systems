@@ -63,11 +63,16 @@
     ),
   );
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> MaterialApp(
+    home: Scaffold(body: Center(child: ReviewOrder())),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;material_ui&#47;latest&#47;material_ui&#47;Stepper-class.html">Stepper API ↗</a></div>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;material_ui&#47;1.12.0&#47;material_ui&#47;Stepper-class.html">Stepper API ↗</a></div>
   <dl><div><dt><code>steps</code></dt><dd>The steps, as Step titles with content.</dd></div><div><dt><code>currentStep</code></dt><dd>The index of the open step.</dd></div><div><dt><code>type</code></dt><dd>Lays the steps out down the page or across it.</dd></div><div><dt><code>onStepContinue</code></dt><dd>Called by the Continue button.</dd></div><div><dt><code>onStepTapped</code></dt><dd>Called with the index of a tapped step.</dd></div><div><dt><code>controlsBuilder</code></dt><dd>Builds the buttons under the open step.</dd></div></dl>
 </section>

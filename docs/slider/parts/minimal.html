@@ -22,8 +22,7 @@
     </div>
     <div class="source" role="tabpanel" id="set-volume-code" aria-labelledby="set-volume-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;slider&#47;minimal&#47;set_volume.dart</span><button type="button" class="copy">Copy code</button></div>
-      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:minimal_ui/minimal_ui.dart'</span>;
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:minimal_ui/minimal_ui.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">SetVolume</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
   <span class="hljs-keyword">const</span> SetVolume({<span class="hljs-keyword">super</span>.key});
@@ -44,7 +43,7 @@
           value: volume,
           max: <span class="hljs-number">100</span>,
           divisions: <span class="hljs-number">20</span>,
-          label: <span class="hljs-string">'Volume'</span>,
+          label: Text(<span class="hljs-string">'Volume'</span>),
           onChanged: (next) =&gt; setState(() =&gt; volume = next),
         ),
         <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
@@ -53,11 +52,16 @@
     ),
   );
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> MinimalApp(
+    home: Center(child: SetVolume()),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;minimal_ui&#47;latest&#47;minimal_ui&#47;MinimalSlider-class.html">MinimalSlider API ↗</a></div>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;minimal_ui&#47;2.0.0&#47;minimal_ui&#47;MinimalSlider-class.html">MinimalSlider API ↗</a></div>
   <dl><div><dt><code>value</code></dt><dd>Current volume on the track.</dd></div><div><dt><code>min</code></dt><dd>The least value the thumb reaches (0 by default).</dd></div><div><dt><code>max</code></dt><dd>Highest volume the thumb can reach.</dd></div><div><dt><code>divisions</code></dt><dd>Number of equal intervals on the track.</dd></div><div><dt><code>format</code></dt><dd>How each figure prints ((v) =&gt; &#39;${(v * 100).round()}%&#39;), on the line and to a screen reader. Figures and symbols only.</dd></div><div><dt><code>unit</code></dt><dd>The word after the figure (&quot;pages&quot;, &quot;min&quot;), announced with every value.</dd></div><div><dt><code>label</code></dt><dd>Names the volume control.</dd></div><div><dt><code>onChanged</code></dt><dd>Receives the new volume.</dd></div></dl>
 </section>

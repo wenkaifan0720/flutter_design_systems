@@ -65,11 +65,16 @@
     ],
   );
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> CupertinoApp(
+    home: CupertinoPageScaffold(child: Center(child: SetReminder())),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;cupertino_ui&#47;latest&#47;cupertino_ui&#47;CupertinoDatePicker-class.html">CupertinoDatePicker API ↗</a></div>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;cupertino_ui&#47;1.1.7&#47;cupertino_ui&#47;CupertinoDatePicker-class.html">CupertinoDatePicker API ↗</a></div>
   <dl><div><dt><code>mode</code></dt><dd>CupertinoDatePickerMode.time shows only the hour and minute wheels.</dd></div><div><dt><code>initialDateTime</code></dt><dd>The time shown when the wheels are first built.</dd></div><div><dt><code>onDateTimeChanged</code></dt><dd>Called with the time as the wheels settle.</dd></div><div><dt><code>use24hFormat</code></dt><dd>Whether the hours run from 0 to 23 with no AM or PM wheel.</dd></div><div><dt><code>minuteInterval</code></dt><dd>The step between the minutes on the wheel.</dd></div></dl>
 </section>

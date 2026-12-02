@@ -22,24 +22,28 @@
     </div>
     <div class="source" role="tabpanel" id="read-sharing-details-code" aria-labelledby="read-sharing-details-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;popover&#47;retro_desktop&#47;read_sharing_details.dart</span><button type="button" class="copy">Copy code</button></div>
-      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:retro_desktop_ui/retro_desktop_ui.dart'</span>;
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:retro_desktop_ui/retro_desktop_ui.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">ReadSharingDetails</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatelessWidget</span> </span>{
   <span class="hljs-keyword">const</span> ReadSharingDetails({<span class="hljs-keyword">super</span>.key});
 
   <span class="hljs-meta">@override</span>
   Widget build(BuildContext context) =&gt; RetroDesktopPopover(
-    label: <span class="hljs-string">'Sharing details'</span>,
+    label: Text(<span class="hljs-string">'Sharing details'</span>),
     semanticLabel: <span class="hljs-string">'Sharing details'</span>,
     content: (_) =&gt; <span class="hljs-keyword">const</span> Text(<span class="hljs-string">'Only invited people can read this file.'</span>),
   );
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> RetroDesktopApp(
+    home: Center(child: ReadSharingDetails()),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;retro_desktop_ui&#47;latest&#47;retro_desktop_ui&#47;RetroDesktopPopover-class.html">RetroDesktopPopover API ↗</a></div>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;retro_desktop_ui&#47;2.1.0&#47;retro_desktop_ui&#47;RetroDesktopPopover-class.html">RetroDesktopPopover API ↗</a></div>
   <dl><div><dt><code>label</code></dt><dd>Words on the built-in button.</dd></div><div><dt><code>content</code></dt><dd>Builds the note in the open window.</dd></div><div><dt><code>semanticLabel</code></dt><dd>Names the open popover.</dd></div><div><dt><code>width</code></dt><dd>Sets the preferred width of the open panel.</dd></div></dl>
 </section>

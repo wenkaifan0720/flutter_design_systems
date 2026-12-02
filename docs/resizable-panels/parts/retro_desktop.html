@@ -22,8 +22,7 @@
     </div>
     <div class="source" role="tabpanel" id="resize-panes-code" aria-labelledby="resize-panes-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;resizable-panels&#47;retro_desktop&#47;resize_panes.dart</span><button type="button" class="copy">Copy code</button></div>
-      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:retro_desktop_ui/retro_desktop_ui.dart'</span>;
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:retro_desktop_ui/retro_desktop_ui.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">ResizePanes</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatelessWidget</span> </span>{
   <span class="hljs-keyword">const</span> ResizePanes({<span class="hljs-keyword">super</span>.key});
@@ -41,11 +40,16 @@
     ),
   );
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> RetroDesktopApp(
+    home: Center(child: ResizePanes()),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;retro_desktop_ui&#47;latest&#47;retro_desktop_ui&#47;RetroDesktopResizable-class.html">RetroDesktopResizable API ↗</a></div>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;retro_desktop_ui&#47;2.1.0&#47;retro_desktop_ui&#47;RetroDesktopResizable-class.html">RetroDesktopResizable API ↗</a></div>
   <dl><div><dt><code>second</code></dt><dd>The panes, start then end (or top then bottom).</dd></div><div><dt><code>axis</code></dt><dd>Which way they stand.</dd></div><div><dt><code>initialFraction</code></dt><dd>Where the bar starts, 0 to 1.</dd></div><div><dt><code>minSecond</code></dt><dd>The minimum extent of the second pane.</dd></div><div><dt><code>onChanged</code></dt><dd>Reports where the bar moved to.</dd></div><div><dt><code>semanticLabel</code></dt><dd>The bar&#39;s name for a screen reader.</dd></div><div><dt><code>focusNode</code></dt><dd>Supplies a focus node owned and disposed by the caller.</dd></div><div><dt><code>autofocus</code></dt><dd>Whether the bar takes the focus when it first appears and nothing else has it.</dd></div><div><dt><code>first</code></dt><dd>The pane on the reading-start side.</dd></div><div><dt><code>minFirst</code></dt><dd>The minimum extent of the first pane.</dd></div></dl>
 </section>

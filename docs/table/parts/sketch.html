@@ -22,8 +22,7 @@
     </div>
     <div class="source" role="tabpanel" id="compare-costs-code" aria-labelledby="compare-costs-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;table&#47;sketch&#47;compare_costs.dart</span><button type="button" class="copy">Copy code</button></div>
-      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:sketch_ui/sketch_ui.dart'</span>;
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:sketch_ui/sketch_ui.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">CompareCosts</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
   <span class="hljs-keyword">const</span> CompareCosts({<span class="hljs-keyword">super</span>.key});
@@ -61,11 +60,16 @@
     ),
   );
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> SketchApp(
+    home: Center(child: CompareCosts()),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;sketch_ui&#47;latest&#47;sketch_ui&#47;SketchTable-class.html">SketchTable API ↗</a></div>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;sketch_ui&#47;2.0.0&#47;sketch_ui&#47;SketchTable-class.html">SketchTable API ↗</a></div>
   <dl><div><dt><code>columns</code></dt><dd>Its columns.</dd></div><div><dt><code>rows</code></dt><dd>Its rows, a cell&#39;s words per column.</dd></div><div><dt><code>minWidth</code></dt><dd>The least width it keeps before it scrolls sideways.</dd></div></dl>
 </section>

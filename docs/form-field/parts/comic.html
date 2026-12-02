@@ -22,8 +22,7 @@
     </div>
     <div class="source" role="tabpanel" id="name-project-code" aria-labelledby="name-project-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;form-field&#47;comic&#47;name_project.dart</span><button type="button" class="copy">Copy code</button></div>
-      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:comic_ui/comic_ui.dart'</span>;
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:comic_ui/comic_ui.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">NameProject</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
   <span class="hljs-keyword">const</span> NameProject({<span class="hljs-keyword">super</span>.key});
@@ -39,7 +38,7 @@
     constraints: <span class="hljs-keyword">const</span> BoxConstraints(maxWidth: <span class="hljs-number">400</span>),
     child: SingleChildScrollView(
       child: ComicFormField(
-        <span class="hljs-string">'Project name'</span>,
+        Text(<span class="hljs-string">'Project name'</span>),
         helperText: <span class="hljs-string">'For example, Field notes.'</span>,
         errorText: tooShort ? <span class="hljs-string">'Use at least two letters.'</span> : <span class="hljs-keyword">null</span>,
         child: ComicTextField(
@@ -50,11 +49,16 @@
     ),
   );
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> ComicApp(
+    home: Center(child: NameProject()),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;comic_ui&#47;latest&#47;comic_ui&#47;ComicFormField-class.html">ComicFormField API ↗</a></div>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;comic_ui&#47;2.1.2&#47;comic_ui&#47;ComicFormField-class.html">ComicFormField API ↗</a></div>
   <dl><div><dt><code>label</code></dt><dd>Visible name for the entry.</dd></div><div><dt><code>helperText</code></dt><dd>Instruction displayed beside the entry.</dd></div><div><dt><code>errorText</code></dt><dd>Validation message for a one-letter project name.</dd></div></dl>
 </section>

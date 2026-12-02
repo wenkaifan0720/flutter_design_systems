@@ -22,8 +22,7 @@
     </div>
     <div class="source" role="tabpanel" id="reset-counter-code" aria-labelledby="reset-counter-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;keyboard-key&#47;sketch&#47;reset_counter.dart</span><button type="button" class="copy">Copy code</button></div>
-      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:sketch_ui/sketch_ui.dart'</span>;
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:sketch_ui/sketch_ui.dart'</span>;
 <span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/services.dart'</span> <span class="hljs-keyword">show</span> LogicalKeyboardKey;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">ResetCounter</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
@@ -43,13 +42,16 @@
     child: Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        SketchButton(onPressed: () =&gt; setState(() =&gt; count++), child: <span class="hljs-keyword">const</span> Text(<span class="hljs-string">'Count one'</span>),),
+        SketchButton(
+          onPressed: () =&gt; setState(() =&gt; count++),
+          child: <span class="hljs-keyword">const</span> Text(<span class="hljs-string">'Count one'</span>),
+        ),
         <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
         <span class="hljs-keyword">const</span> Wrap(
           alignment: WrapAlignment.center,
           crossAxisAlignment: WrapCrossAlignment.center,
           spacing: <span class="hljs-number">8</span>,
-          children: [SketchKbd(<span class="hljs-string">'Esc'</span>), Text(<span class="hljs-string">'Reset count'</span>)],
+          children: [SketchKbd(Text(<span class="hljs-string">'Esc'</span>)), Text(<span class="hljs-string">'Reset count'</span>)],
         ),
         <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
         Text(<span class="hljs-string">'Count: <span class="hljs-subst">$count</span>'</span>),
@@ -57,11 +59,16 @@
     ),
   );
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> SketchApp(
+    home: Center(child: ResetCounter()),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;sketch_ui&#47;latest&#47;sketch_ui&#47;SketchKbd-class.html">SketchKbd API ↗</a></div>
-  <dl><div><dt><code>label</code></dt><dd>What is printed on the cap.</dd></div><div><dt><code>semanticLabel</code></dt><dd>What a screen reader says for it; null, `label`.</dd></div></dl>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;sketch_ui&#47;2.0.0&#47;sketch_ui&#47;SketchKbd-class.html">SketchKbd API ↗</a></div>
+  <dl><div><dt><code>label</code></dt><dd>What is printed on the cap.</dd></div><div><dt><code>semanticLabel</code></dt><dd>What a screen reader says for it; null, <code>label</code>.</dd></div></dl>
 </section>

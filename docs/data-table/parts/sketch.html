@@ -22,8 +22,7 @@
     </div>
     <div class="source" role="tabpanel" id="sort-stock-code" aria-labelledby="sort-stock-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;data-table&#47;sketch&#47;sort_stock.dart</span><button type="button" class="copy">Copy code</button></div>
-      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:sketch_ui/sketch_ui.dart'</span>;
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:sketch_ui/sketch_ui.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">SortStock</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
   <span class="hljs-keyword">const</span> SortStock({<span class="hljs-keyword">super</span>.key});
@@ -63,11 +62,16 @@
     ),
   );
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> SketchApp(
+    home: Center(child: SortStock()),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;sketch_ui&#47;latest&#47;sketch_ui&#47;SketchDataTable-class.html">SketchDataTable API ↗</a></div>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;sketch_ui&#47;2.0.0&#47;sketch_ui&#47;SketchDataTable-class.html">SketchDataTable API ↗</a></div>
   <dl><div><dt><code>controller</code></dt><dd>Its rows and columns.</dd></div><div><dt><code>cell</code></dt><dd>A cell&#39;s words for a row and a column&#39;s id.</dd></div><div><dt><code>selectable</code></dt><dd>Whether rows can be chosen.</dd></div><div><dt><code>onActivate</code></dt><dd>Called when a row is opened (Enter, a double press).</dd></div><div><dt><code>emptyText</code></dt><dd>What it says with no rows; null: the app&#39;s &quot;No results&quot;.</dd></div></dl>
 </section>

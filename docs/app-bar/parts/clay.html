@@ -22,8 +22,7 @@
     </div>
     <div class="source" role="tabpanel" id="save-note-code" aria-labelledby="save-note-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;app-bar&#47;clay&#47;save_note.dart</span><button type="button" class="copy">Copy code</button></div>
-      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:clay_ui/clay_ui.dart'</span>;
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:clay_ui/clay_ui.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">SaveNote</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
   <span class="hljs-keyword">const</span> SaveNote({<span class="hljs-keyword">super</span>.key});
@@ -39,9 +38,12 @@
     mainAxisSize: MainAxisSize.min,
     children: [
       ClayTopBar(
-        title: <span class="hljs-string">'Notes'</span>,
+        title: Text(<span class="hljs-string">'Notes'</span>),
         actions: [
-          ClayButton(<span class="hljs-string">'Save'</span>, onPressed: () =&gt; setState(() =&gt; saved = <span class="hljs-keyword">true</span>)),
+          ClayButton(
+            child: Text(<span class="hljs-string">'Save'</span>),
+            onPressed: () =&gt; setState(() =&gt; saved = <span class="hljs-keyword">true</span>),
+          ),
         ],
       ),
       <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
@@ -49,11 +51,16 @@
     ],
   );
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> ClayApp(
+    home: Center(child: SaveNote()),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;clay_ui&#47;latest&#47;clay_ui&#47;ClayTopBar-class.html">ClayTopBar API ↗</a></div>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;clay_ui&#47;2.1.2&#47;clay_ui&#47;ClayTopBar-class.html">ClayTopBar API ↗</a></div>
   <dl><div><dt><code>title</code></dt><dd>The place&#39;s name.</dd></div><div><dt><code>actions</code></dt><dd>Keys at the bar&#39;s end (Clay icon buttons).</dd></div></dl>
 </section>

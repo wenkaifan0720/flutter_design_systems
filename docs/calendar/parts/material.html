@@ -56,11 +56,16 @@
     ),
   );
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> MaterialApp(
+    home: Scaffold(body: Center(child: PickDay())),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;material_ui&#47;latest&#47;material_ui&#47;CalendarDatePicker-class.html">CalendarDatePicker API ↗</a></div>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;material_ui&#47;1.12.0&#47;material_ui&#47;CalendarDatePicker-class.html">CalendarDatePicker API ↗</a></div>
   <dl><div><dt><code>initialDate</code></dt><dd>The date chosen when the calendar is first built.</dd></div><div><dt><code>firstDate</code></dt><dd>The earliest date that can be chosen.</dd></div><div><dt><code>lastDate</code></dt><dd>The latest date that can be chosen.</dd></div><div><dt><code>currentDate</code></dt><dd>The day marked as today.</dd></div><div><dt><code>onDateChanged</code></dt><dd>Called with the chosen date.</dd></div><div><dt><code>onDisplayedMonthChanged</code></dt><dd>Called when the user browses to another month.</dd></div><div><dt><code>selectableDayPredicate</code></dt><dd>Turns off the days it returns false for.</dd></div></dl>
 </section>

@@ -22,8 +22,7 @@
     </div>
     <div class="source" role="tabpanel" id="order-stops-code" aria-labelledby="order-stops-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;reorderable-list&#47;comic&#47;order_stops.dart</span><button type="button" class="copy">Copy code</button></div>
-      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:comic_ui/comic_ui.dart'</span>;
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:comic_ui/comic_ui.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">OrderStops</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
   <span class="hljs-keyword">const</span> OrderStops({<span class="hljs-keyword">super</span>.key});
@@ -51,8 +50,8 @@
         onReorder: move,
         shrinkWrap: <span class="hljs-keyword">true</span>,
         itemBuilder: (context, stop) =&gt; ComicListTile(
-          title: stop,
-          subtitle: <span class="hljs-string">'Make first'</span>,
+          title: Text(stop),
+          subtitle: Text(<span class="hljs-string">'Make first'</span>),
           semanticLabel: <span class="hljs-string">'<span class="hljs-subst">$stop</span>, make first'</span>,
           onPressed: () =&gt; move(stops.indexOf(stop), <span class="hljs-number">0</span>),
         ),
@@ -60,11 +59,16 @@
     ),
   );
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> ComicApp(
+    home: Center(child: OrderStops()),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;comic_ui&#47;latest&#47;comic_ui&#47;ComicReorderableListView-class.html">ComicReorderableListView API ↗</a></div>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;comic_ui&#47;2.1.2&#47;comic_ui&#47;ComicReorderableListView-class.html">ComicReorderableListView API ↗</a></div>
   <dl><div><dt><code>items</code></dt><dd>The rows, in their order.</dd></div><div><dt><code>onReorder</code></dt><dd>Told the row moved from one index to another.</dd></div><div><dt><code>itemBuilder</code></dt><dd>Draws a row&#39;s words.</dd></div><div><dt><code>labelOf</code></dt><dd>What a screen reader calls a row.</dd></div><div><dt><code>keyOf</code></dt><dd>A row&#39;s identity, when the item itself is not.</dd></div><div><dt><code>shrinkWrap</code></dt><dd>Whether the list is only as tall as its rows.</dd></div><div><dt><code>controller</code></dt><dd>The scroll position.</dd></div><div><dt><code>padding</code></dt><dd>Room around the rows.</dd></div></dl>
 </section>

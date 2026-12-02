@@ -22,8 +22,7 @@
     </div>
     <div class="source" role="tabpanel" id="browse-rooms-code" aria-labelledby="browse-rooms-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;carousel&#47;lacquer&#47;browse_rooms.dart</span><button type="button" class="copy">Copy code</button></div>
-      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:lacquer_ui/lacquer_ui.dart'</span>;
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:lacquer_ui/lacquer_ui.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">BrowseRooms</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatelessWidget</span> </span>{
   <span class="hljs-keyword">const</span> BrowseRooms({<span class="hljs-keyword">super</span>.key});
@@ -39,11 +38,16 @@
     ),
   );
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> LacquerApp(
+    home: Center(child: BrowseRooms()),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;lacquer_ui&#47;latest&#47;lacquer_ui&#47;LacquerCarousel-class.html">LacquerCarousel API ↗</a></div>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;lacquer_ui&#47;2.0.2&#47;lacquer_ui&#47;LacquerCarousel-class.html">LacquerCarousel API ↗</a></div>
   <dl><div><dt><code>itemCount</code></dt><dd>How many slides.</dd></div><div><dt><code>itemBuilder</code></dt><dd>Builds a slide.</dd></div><div><dt><code>aspectRatio</code></dt><dd>The frame&#39;s shape.</dd></div><div><dt><code>semanticLabel</code></dt><dd>What a screen reader calls it.</dd></div><div><dt><code>onPageChanged</code></dt><dd>A slide turned to.</dd></div></dl>
 </section>

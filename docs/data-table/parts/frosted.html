@@ -22,8 +22,7 @@
     </div>
     <div class="source" role="tabpanel" id="sort-stock-code" aria-labelledby="sort-stock-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;data-table&#47;frosted&#47;sort_stock.dart</span><button type="button" class="copy">Copy code</button></div>
-      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:frosted_ui/frosted_ui.dart'</span>;
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:frosted_ui/frosted_ui.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">SortStock</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
   <span class="hljs-keyword">const</span> SortStock({<span class="hljs-keyword">super</span>.key});
@@ -64,11 +63,16 @@
     ),
   );
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> FrostedApp(
+    home: Center(child: SortStock()),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;frosted_ui&#47;latest&#47;frosted_ui&#47;FrostedDataTable-class.html">FrostedDataTable API ↗</a></div>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;frosted_ui&#47;2.0.1&#47;frosted_ui&#47;FrostedDataTable-class.html">FrostedDataTable API ↗</a></div>
   <dl><div><dt><code>controller</code></dt><dd>Holds the records, columns, sort order, selection and current page.</dd></div><div><dt><code>cellBuilder</code></dt><dd>Builds a cell from its row and column.</dd></div><div><dt><code>selectable</code></dt><dd>Allows readers to select rows.</dd></div><div><dt><code>onActivate</code></dt><dd>Runs when the reader opens a row or node.</dd></div><div><dt><code>semanticLabel</code></dt><dd>The label exposed to a screen reader.</dd></div></dl>
 </section>

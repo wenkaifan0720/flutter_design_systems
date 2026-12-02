@@ -22,8 +22,7 @@
     </div>
     <div class="source" role="tabpanel" id="browse-results-code" aria-labelledby="browse-results-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;pagination&#47;cyberdeck&#47;browse_results.dart</span><button type="button" class="copy">Copy code</button></div>
-      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:cyberdeck_ui/cyberdeck_ui.dart'</span>;
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:cyberdeck_ui/cyberdeck_ui.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">BrowseResults</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
   <span class="hljs-keyword">const</span> BrowseResults({<span class="hljs-keyword">super</span>.key});
@@ -52,11 +51,16 @@
     ),
   );
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> CyberdeckApp(
+    home: Center(child: BrowseResults()),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;cyberdeck_ui&#47;latest&#47;cyberdeck_ui&#47;CyberdeckPagination-class.html">CyberdeckPagination API ↗</a></div>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;cyberdeck_ui&#47;2.1.1&#47;cyberdeck_ui&#47;CyberdeckPagination-class.html">CyberdeckPagination API ↗</a></div>
   <dl><div><dt><code>page</code></dt><dd>Current 1-based page number.</dd></div><div><dt><code>pageCount</code></dt><dd>Total number of pages.</dd></div><div><dt><code>onPageChanged</code></dt><dd>Called with the newly selected 1-based page.</dd></div></dl>
 </section>

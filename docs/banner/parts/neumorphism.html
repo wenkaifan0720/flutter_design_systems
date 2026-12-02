@@ -22,8 +22,7 @@
     </div>
     <div class="source" role="tabpanel" id="show-connection-status-code" aria-labelledby="show-connection-status-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;banner&#47;neumorphism&#47;show_connection_status.dart</span><button type="button" class="copy">Copy code</button></div>
-      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:neumorphism_ui/neumorphism_ui.dart'</span>;
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:neumorphism_ui/neumorphism_ui.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">ShowConnectionStatus</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
   <span class="hljs-keyword">const</span> ShowConnectionStatus({<span class="hljs-keyword">super</span>.key});
@@ -42,24 +41,29 @@
       children: [
         <span class="hljs-keyword">if</span> (offline) ...[
           <span class="hljs-keyword">const</span> NeumorphicBanner(
-            <span class="hljs-string">'Edits will sync when you reconnect.'</span>,
-            title: <span class="hljs-string">'Sync paused'</span>,
+            message: Text(<span class="hljs-string">'Edits will sync when you reconnect.'</span>),
+            title: Text(<span class="hljs-string">'Sync paused'</span>),
           ),
           <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
         ],
         NeumorphicButton(
-          offline ? <span class="hljs-string">'Reconnect'</span> : <span class="hljs-string">'Go offline'</span>,
+          child: Text(offline ? <span class="hljs-string">'Reconnect'</span> : <span class="hljs-string">'Go offline'</span>),
           onPressed: () =&gt; setState(() =&gt; offline = !offline),
         ),
       ],
     ),
   );
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> NeumorphicApp(
+    home: Center(child: ShowConnectionStatus()),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;neumorphism_ui&#47;latest&#47;neumorphism_ui&#47;NeumorphicBanner-class.html">NeumorphicBanner API ↗</a></div>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;neumorphism_ui&#47;2.0.0&#47;neumorphism_ui&#47;NeumorphicBanner-class.html">NeumorphicBanner API ↗</a></div>
   <dl><div><dt><code>title</code></dt><dd>Heading that names the condition.</dd></div><div><dt><code>message</code></dt><dd>Explanation of what the connection change means.</dd></div><div><dt><code>tone</code></dt><dd>Chooses the notice’s visual emphasis.</dd></div><div><dt><code>onDismiss</code></dt><dd>Handles the notice’s dismiss action.</dd></div></dl>
 </section>

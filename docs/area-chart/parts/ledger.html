@@ -22,8 +22,7 @@
     </div>
     <div class="source" role="tabpanel" id="track-spending-code" aria-labelledby="track-spending-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;area-chart&#47;ledger&#47;track_spending.dart</span><button type="button" class="copy">Copy code</button></div>
-      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:ledger_ui/ledger_ui.dart'</span>;
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:ledger_ui/ledger_ui.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">TrackSpending</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
   <span class="hljs-keyword">const</span> TrackSpending({<span class="hljs-keyword">super</span>.key});
@@ -51,17 +50,17 @@
           LedgerCumulativeChart(
             cumulative: totals,
             budget: <span class="hljs-number">120</span>,
-            budgetLabel: <span class="hljs-string">'Budget 120'</span>,
+            budgetLabel: Text(<span class="hljs-string">'Budget 120'</span>),
             days: alternate ? <span class="hljs-number">28</span> : <span class="hljs-number">31</span>,
             high: <span class="hljs-number">150</span>,
             grid: <span class="hljs-keyword">const</span> [LedgerGridLine(<span class="hljs-number">60</span>, <span class="hljs-string">'60'</span>), LedgerGridLine(<span class="hljs-number">120</span>, <span class="hljs-string">'120'</span>)],
-            month: period,
+            month: <span class="hljs-built_in">DateTime</span>(<span class="hljs-number">2025</span>, alternate ? <span class="hljs-number">2</span> : <span class="hljs-number">1</span>),
             semanticLabel:
                 <span class="hljs-string">'<span class="hljs-subst">$period</span> cumulative spending: <span class="hljs-subst">${totals.map((v) =&gt; v.round()).join(<span class="hljs-string">', '</span>)}</span>'</span>,
           ),
           <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
           LedgerButton(
-            alternate ? <span class="hljs-string">'Show January'</span> : <span class="hljs-string">'Show February'</span>,
+            Text(alternate ? <span class="hljs-string">'Show January'</span> : <span class="hljs-string">'Show February'</span>),
             onPressed: () =&gt; setState(() =&gt; alternate = !alternate),
           ),
         ],
@@ -69,11 +68,17 @@
     ),
   );
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> LedgerApp(
+    currency: <span class="hljs-string">'USD'</span>,
+    home: Center(child: TrackSpending()),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;ledger_ui&#47;latest&#47;ledger_ui&#47;LedgerCumulativeChart-class.html">LedgerCumulativeChart API ↗</a></div>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;ledger_ui&#47;2.0.0&#47;ledger_ui&#47;LedgerCumulativeChart-class.html">LedgerCumulativeChart API ↗</a></div>
   <dl><div><dt><code>cumulative</code></dt><dd>Running total for each recorded day.</dd></div><div><dt><code>budget</code></dt><dd>Limit shown by the budget rule.</dd></div><div><dt><code>days</code></dt><dd>Number of days available in the month.</dd></div><div><dt><code>high</code></dt><dd>Upper bound of the plot.</dd></div><div><dt><code>grid</code></dt><dd>Values and labels for the ruler.</dd></div><div><dt><code>semanticLabel</code></dt><dd>Spoken summary of the totals.</dd></div><div><dt><code>height</code></dt><dd>Sets the plot height.</dd></div></dl>
 </section>

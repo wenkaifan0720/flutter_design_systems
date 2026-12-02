@@ -51,11 +51,16 @@
     child: <span class="hljs-keyword">const</span> Text(<span class="hljs-string">'Delivery note'</span>),
   );
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> CupertinoApp(
+    home: CupertinoPageScaffold(child: Center(child: ReadDeliveryNote())),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;cupertino_ui&#47;latest&#47;cupertino_ui&#47;showCupertinoSheet.html">showCupertinoSheet API ↗</a></div>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;cupertino_ui&#47;1.1.7&#47;cupertino_ui&#47;showCupertinoSheet.html">showCupertinoSheet API ↗</a></div>
   <dl><div><dt><code>context</code></dt><dd>Where the sheet opens.</dd></div><div><dt><code>scrollableBuilder</code></dt><dd>Builds the sheet&#39;s page around the given ScrollController, so a drag on its content can also close the sheet.</dd></div><div><dt><code>enableDrag</code></dt><dd>Whether a downward drag closes the sheet.</dd></div><div><dt><code>showDragHandle</code></dt><dd>Whether a handle shows at the top of the sheet.</dd></div><div><dt><code>useNestedNavigation</code></dt><dd>Whether the sheet keeps its own Navigator for pages inside it.</dd></div></dl>
 </section>

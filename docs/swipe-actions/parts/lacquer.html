@@ -22,8 +22,7 @@
     </div>
     <div class="source" role="tabpanel" id="archive-note-code" aria-labelledby="archive-note-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;swipe-actions&#47;lacquer&#47;archive_note.dart</span><button type="button" class="copy">Copy code</button></div>
-      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:lacquer_ui/lacquer_ui.dart'</span>;
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:lacquer_ui/lacquer_ui.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">ArchiveNote</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
   <span class="hljs-keyword">const</span> ArchiveNote({<span class="hljs-keyword">super</span>.key});
@@ -48,23 +47,28 @@
         : LacquerSwipeRow(
             endActions: [
               LacquerSwipeAction(
-                label: <span class="hljs-string">'Archive'</span>,
+                label: Text(<span class="hljs-string">'Archive'</span>),
                 onPressed: () =&gt; setState(() =&gt; archived = <span class="hljs-keyword">true</span>),
               ),
             ],
             child: LacquerListTile(
-              title: <span class="hljs-string">'Route note'</span>,
-              subtitle: read ? <span class="hljs-string">'Read'</span> : <span class="hljs-string">'Unread'</span>,
+              title: Text(<span class="hljs-string">'Route note'</span>),
+              subtitle: Text(read ? <span class="hljs-string">'Read'</span> : <span class="hljs-string">'Unread'</span>),
               onTap: () =&gt; setState(() =&gt; read = !read),
             ),
           ),
   );
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> LacquerApp(
+    home: Center(child: ArchiveNote()),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;lacquer_ui&#47;latest&#47;lacquer_ui&#47;LacquerSwipeRow-class.html">LacquerSwipeRow API ↗</a></div>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;lacquer_ui&#47;2.0.2&#47;lacquer_ui&#47;LacquerSwipeRow-class.html">LacquerSwipeRow API ↗</a></div>
   <dl><div><dt><code>child</code></dt><dd>The row.</dd></div><div><dt><code>startActions</code></dt><dd>The actions a swipe toward the end shows.</dd></div><div><dt><code>endActions</code></dt><dd>The actions a swipe toward the start shows.</dd></div></dl>
 </section>

@@ -22,8 +22,7 @@
     </div>
     <div class="source" role="tabpanel" id="tag-draft-code" aria-labelledby="tag-draft-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;multi-select&#47;sketch&#47;tag_draft.dart</span><button type="button" class="copy">Copy code</button></div>
-      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:sketch_ui/sketch_ui.dart'</span>;
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:sketch_ui/sketch_ui.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">TagDraft</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
   <span class="hljs-keyword">const</span> TagDraft({<span class="hljs-keyword">super</span>.key});
@@ -56,11 +55,16 @@
     ),
   );
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> SketchApp(
+    home: Center(child: TagDraft()),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;sketch_ui&#47;latest&#47;sketch_ui&#47;SketchTagInput-class.html">SketchTagInput API ↗</a></div>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;sketch_ui&#47;2.0.0&#47;sketch_ui&#47;SketchTagInput-class.html">SketchTagInput API ↗</a></div>
   <dl><div><dt><code>values</code></dt><dd>The tags.</dd></div><div><dt><code>onChanged</code></dt><dd>Called with the new tags.</dd></div><div><dt><code>options</code></dt><dd>What it offers.</dd></div><div><dt><code>onCreate</code></dt><dd>Makes a tag of typed words; null takes options only.</dd></div><div><dt><code>displayStringForOption</code></dt><dd>A tag&#39;s words.</dd></div><div><dt><code>labelText</code></dt><dd>The words over it.</dd></div><div><dt><code>hintText</code></dt><dd>Words shown while no words are typed.</dd></div><div><dt><code>helperText</code></dt><dd>Help under it.</dd></div><div><dt><code>errorText</code></dt><dd>What is wrong, under it.</dd></div><div><dt><code>maxTags</code></dt><dd>The most tags it takes.</dd></div><div><dt><code>focusNode</code></dt><dd>Its focus node.</dd></div></dl>
 </section>

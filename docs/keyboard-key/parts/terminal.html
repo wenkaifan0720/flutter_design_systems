@@ -22,8 +22,7 @@
     </div>
     <div class="source" role="tabpanel" id="reset-counter-code" aria-labelledby="reset-counter-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;keyboard-key&#47;terminal&#47;reset_counter.dart</span><button type="button" class="copy">Copy code</button></div>
-      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:terminal_ui/terminal_ui.dart'</span>;
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:terminal_ui/terminal_ui.dart'</span>;
 <span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/services.dart'</span> <span class="hljs-keyword">show</span> LogicalKeyboardKey;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">ResetCounter</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
@@ -44,7 +43,7 @@
       mainAxisSize: MainAxisSize.min,
       children: [
         TermButton(
-          label: <span class="hljs-string">'Count one'</span>,
+          label: Text(<span class="hljs-string">'Count one'</span>),
           onPressed: () =&gt; setState(() =&gt; count++),
         ),
         <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
@@ -60,11 +59,16 @@
     ),
   );
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> TermApp(
+    home: Center(child: ResetCounter()),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;terminal_ui&#47;latest&#47;terminal_ui&#47;TermKey-class.html">TermKey API ↗</a></div>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;terminal_ui&#47;2.0.2&#47;terminal_ui&#47;TermKey-class.html">TermKey API ↗</a></div>
   <dl><div><dt><code>keys</code></dt><dd>Escape key shown beside the reset command.</dd></div></dl>
 </section>

@@ -22,8 +22,7 @@
     </div>
     <div class="source" role="tabpanel" id="tag-draft-code" aria-labelledby="tag-draft-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;multi-select&#47;clay&#47;tag_draft.dart</span><button type="button" class="copy">Copy code</button></div>
-      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:clay_ui/clay_ui.dart'</span>;
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:clay_ui/clay_ui.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">TagDraft</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
   <span class="hljs-keyword">const</span> TagDraft({<span class="hljs-keyword">super</span>.key});
@@ -55,11 +54,16 @@
     ),
   );
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> ClayApp(
+    home: Center(child: TagDraft()),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;clay_ui&#47;latest&#47;clay_ui&#47;ClayTagInput-class.html">ClayTagInput API ↗</a></div>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;clay_ui&#47;2.1.2&#47;clay_ui&#47;ClayTagInput-class.html">ClayTagInput API ↗</a></div>
   <dl><div><dt><code>labelText</code></dt><dd>The words above the well.</dd></div><div><dt><code>options</code></dt><dd>Suggestions, filtered by the words typed.</dd></div><div><dt><code>values</code></dt><dd>The tags.</dd></div><div><dt><code>onChanged</code></dt><dd>The new tags; a disabled input ignores it.</dd></div></dl>
 </section>

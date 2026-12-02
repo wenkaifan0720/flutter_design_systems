@@ -22,8 +22,7 @@
     </div>
     <div class="source" role="tabpanel" id="attach-file-code" aria-labelledby="attach-file-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;file-upload&#47;lacquer&#47;attach_file.dart</span><button type="button" class="copy">Copy code</button></div>
-      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:web/web.dart'</span> <span class="hljs-keyword">as</span> web;
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:web/web.dart'</span> <span class="hljs-keyword">as</span> web;
 <span class="hljs-keyword">import</span> <span class="hljs-string">'package:lacquer_ui/lacquer_ui.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">AttachFile</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
@@ -48,21 +47,25 @@
     constraints: <span class="hljs-keyword">const</span> BoxConstraints(maxWidth: <span class="hljs-number">400</span>),
     child: SingleChildScrollView(
       child: LacquerFileDrop(
+        chooseLabel: <span class="hljs-keyword">const</span> Text(<span class="hljs-string">'Choose file'</span>),
         labelText: <span class="hljs-string">'Attachment'</span>,
         onChoose: chooseFile,
-        files: [
-          <span class="hljs-keyword">if</span> (attachment <span class="hljs-keyword">case</span> <span class="hljs-keyword">final</span> file?) file.name,
-        ],
+        files: [<span class="hljs-keyword">if</span> (attachment <span class="hljs-keyword">case</span> <span class="hljs-keyword">final</span> file?) file.name],
         onRemove: (_) =&gt; setState(() =&gt; attachment = <span class="hljs-keyword">null</span>),
       ),
     ),
   );
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> LacquerApp(
+    home: Center(child: AttachFile()),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;lacquer_ui&#47;latest&#47;lacquer_ui&#47;LacquerFileDrop-class.html">LacquerFileDrop API ↗</a></div>
-  <dl><div><dt><code>onChoose</code></dt><dd>Called when the plate is pressed: open the picker.</dd></div><div><dt><code>files</code></dt><dd>The names of the files chosen.</dd></div><div><dt><code>onRemove</code></dt><dd>Called with a file&#39;s place in `files` when its key is pressed; null: the files show no key.</dd></div><div><dt><code>labelText</code></dt><dd>What it asks for, over it.</dd></div><div><dt><code>hintText</code></dt><dd>What it takes (kinds, sizes), inside the well.</dd></div><div><dt><code>chooseLabel</code></dt><dd>The plate&#39;s words.</dd></div><div><dt><code>helperText</code></dt><dd>Help under it.</dd></div><div><dt><code>errorText</code></dt><dd>What is wrong, under it.</dd></div><div><dt><code>icon</code></dt><dd>The glyph in the well.</dd></div></dl>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;lacquer_ui&#47;2.0.2&#47;lacquer_ui&#47;LacquerFileDrop-class.html">LacquerFileDrop API ↗</a></div>
+  <dl><div><dt><code>onChoose</code></dt><dd>Called when the plate is pressed: open the picker.</dd></div><div><dt><code>files</code></dt><dd>The names of the files chosen.</dd></div><div><dt><code>onRemove</code></dt><dd>Called with a file&#39;s place in <code>files</code> when its key is pressed; null: the files show no key.</dd></div><div><dt><code>labelText</code></dt><dd>What it asks for, over it.</dd></div><div><dt><code>hintText</code></dt><dd>What it takes (kinds, sizes), inside the well.</dd></div><div><dt><code>chooseLabel</code></dt><dd>The plate&#39;s words.</dd></div><div><dt><code>helperText</code></dt><dd>Help under it.</dd></div><div><dt><code>errorText</code></dt><dd>What is wrong, under it.</dd></div><div><dt><code>icon</code></dt><dd>The glyph in the well.</dd></div></dl>
 </section>

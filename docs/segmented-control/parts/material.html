@@ -50,11 +50,16 @@
     ],
   );
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> MaterialApp(
+    home: Scaffold(body: Center(child: ChoosePeriod())),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;material_ui&#47;latest&#47;material_ui&#47;SegmentedButton-class.html">SegmentedButton API ↗</a></div>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;material_ui&#47;1.12.0&#47;material_ui&#47;SegmentedButton-class.html">SegmentedButton API ↗</a></div>
   <dl><div><dt><code>segments</code></dt><dd>The choices, as ButtonSegment values with labels or icons.</dd></div><div><dt><code>selected</code></dt><dd>The chosen values.</dd></div><div><dt><code>onSelectionChanged</code></dt><dd>Called with the next set of chosen values.</dd></div><div><dt><code>multiSelectionEnabled</code></dt><dd>Whether more than one segment can be chosen.</dd></div><div><dt><code>emptySelectionAllowed</code></dt><dd>Whether every segment can be cleared.</dd></div><div><dt><code>showSelectedIcon</code></dt><dd>Whether a chosen segment shows a check mark.</dd></div></dl>
 </section>

@@ -22,8 +22,7 @@
     </div>
     <div class="source" role="tabpanel" id="choose-channel-code" aria-labelledby="choose-channel-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;grouped-list&#47;minimal&#47;choose_channel.dart</span><button type="button" class="copy">Copy code</button></div>
-      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:minimal_ui/minimal_ui.dart'</span>;
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:minimal_ui/minimal_ui.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">ChooseChannel</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
   <span class="hljs-keyword">const</span> ChooseChannel({<span class="hljs-keyword">super</span>.key});
@@ -51,11 +50,11 @@
                 inset: <span class="hljs-keyword">true</span>,
                 children: [
                   MinimalListTile(
-                    title: <span class="hljs-string">'Email'</span>,
+                    title: Text(<span class="hljs-string">'Email'</span>),
                     onTap: () =&gt; setState(() =&gt; channel = <span class="hljs-string">'Email'</span>),
                   ),
                   MinimalListTile(
-                    title: <span class="hljs-string">'Post'</span>,
+                    title: Text(<span class="hljs-string">'Post'</span>),
                     onTap: () =&gt; setState(() =&gt; channel = <span class="hljs-string">'Post'</span>),
                   ),
                 ],
@@ -69,11 +68,16 @@
     ),
   );
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> MinimalApp(
+    home: Center(child: ChooseChannel()),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;minimal_ui&#47;latest&#47;minimal_ui&#47;MinimalListSection-class.html">MinimalListSection API ↗</a></div>
-  <dl><div><dt><code>children</code></dt><dd>Its rows.</dd></div><div><dt><code>divided</code></dt><dd>Hairlines between the rows.</dd></div><div><dt><code>gutter</code></dt><dd>Applies the list’s horizontal gutter.</dd></div><div><dt><code>inset</code></dt><dd>Stand the group in its own card rather than full bleed on the page.</dd></div><div><dt><code>style</code></dt><dd>Overrides the component’s themed appearance for this instance.</dd></div></dl>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;minimal_ui&#47;2.0.0&#47;minimal_ui&#47;MinimalListSection-class.html">MinimalListSection API ↗</a></div>
+  <dl><div><dt><code>children</code></dt><dd>Its rows.</dd></div><div><dt><code>dividers</code></dt><dd>Hairlines between the rows.</dd></div><div><dt><code>gutter</code></dt><dd>Applies the list’s horizontal gutter.</dd></div><div><dt><code>inset</code></dt><dd>Stand the group in its own card rather than full bleed on the page.</dd></div><div><dt><code>style</code></dt><dd>Overrides the component’s themed appearance for this instance.</dd></div></dl>
 </section>

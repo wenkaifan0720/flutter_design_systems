@@ -22,8 +22,7 @@
     </div>
     <div class="source" role="tabpanel" id="sync-folder-code" aria-labelledby="sync-folder-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;circular-progress&#47;lacquer&#47;sync_folder.dart</span><button type="button" class="copy">Copy code</button></div>
-      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:lacquer_ui/lacquer_ui.dart'</span>;
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:lacquer_ui/lacquer_ui.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">SyncFolder</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
   <span class="hljs-keyword">const</span> SyncFolder({<span class="hljs-keyword">super</span>.key});
@@ -48,11 +47,16 @@
     ],
   );
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> LacquerApp(
+    home: Center(child: SyncFolder()),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;lacquer_ui&#47;latest&#47;lacquer_ui&#47;LacquerSpinner-class.html">LacquerSpinner API ↗</a></div>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;lacquer_ui&#47;2.0.2&#47;lacquer_ui&#47;LacquerSpinner-class.html">LacquerSpinner API ↗</a></div>
   <dl><div><dt><code>value</code></dt><dd>How far done, 0 to 1; null while it cannot say.</dd></div><div><dt><code>size</code></dt><dd>Its side.</dd></div><div><dt><code>color</code></dt><dd>The ticks&#39; or the arc&#39;s colour; null: the theme&#39;s brass.</dd></div><div><dt><code>semanticLabel</code></dt><dd>What a screen reader hears; null: &quot;Loading&quot;.</dd></div></dl>
 </section>

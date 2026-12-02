@@ -22,8 +22,7 @@
     </div>
     <div class="source" role="tabpanel" id="browse-folders-code" aria-labelledby="browse-folders-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;tree-view&#47;retro_desktop&#47;browse_folders.dart</span><button type="button" class="copy">Copy code</button></div>
-      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:retro_desktop_ui/retro_desktop_ui.dart'</span>;
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:retro_desktop_ui/retro_desktop_ui.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">BrowseFolders</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
   <span class="hljs-keyword">const</span> BrowseFolders({<span class="hljs-keyword">super</span>.key});
@@ -55,11 +54,16 @@
     ),
   );
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> RetroDesktopApp(
+    home: Center(child: BrowseFolders()),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;retro_desktop_ui&#47;latest&#47;retro_desktop_ui&#47;RetroDesktopTreeView-class.html">RetroDesktopTreeView API ↗</a></div>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;retro_desktop_ui&#47;2.1.0&#47;retro_desktop_ui&#47;RetroDesktopTreeView-class.html">RetroDesktopTreeView API ↗</a></div>
   <dl><div><dt><code>controller</code></dt><dd>Holds the tree’s nodes, expanded branches and selection.</dd></div><div><dt><code>labelOf</code></dt><dd>A node&#39;s words.</dd></div><div><dt><code>iconOf</code></dt><dd>A node&#39;s glyph, if any.</dd></div><div><dt><code>onActivate</code></dt><dd>Called when a node is opened (Enter, or a double press).</dd></div><div><dt><code>semanticLabel</code></dt><dd>The tree&#39;s name for a screen reader.</dd></div></dl>
 </section>

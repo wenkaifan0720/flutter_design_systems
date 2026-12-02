@@ -22,8 +22,7 @@
     </div>
     <div class="source" role="tabpanel" id="choose-channel-code" aria-labelledby="choose-channel-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;grouped-list&#47;material_expressive&#47;choose_channel.dart</span><button type="button" class="copy">Copy code</button></div>
-      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:material_expressive_ui/material_expressive_ui.dart'</span>;
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:material_expressive_ui/material_expressive_ui.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">ChooseChannel</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
   <span class="hljs-keyword">const</span> ChooseChannel({<span class="hljs-keyword">super</span>.key});
@@ -42,7 +41,7 @@
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           ExpressiveListSection(
-            header: <span class="hljs-string">'Delivery'</span>,
+            header: Text(<span class="hljs-string">'Delivery'</span>),
             children: [
               ExpressiveListTile(
                 title: Text(<span class="hljs-string">'Email'</span>),
@@ -61,11 +60,16 @@
     ),
   );
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> ExpressiveApp(
+    home: Center(child: ChooseChannel()),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;material_expressive_ui&#47;latest&#47;material_expressive_ui&#47;ExpressiveListSection-class.html">ExpressiveListSection API ↗</a></div>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;material_expressive_ui&#47;2.1.0&#47;material_expressive_ui&#47;ExpressiveListSection-class.html">ExpressiveListSection API ↗</a></div>
   <dl><div><dt><code>children</code></dt><dd>The items, top to bottom.</dd></div><div><dt><code>header</code></dt><dd>The group&#39;s title, above it.</dd></div><div><dt><code>footer</code></dt><dd>A note beneath the group.</dd></div><div><dt><code>segmented</code></dt><dd>Whether the items are segments (gapped, cornered) or a plain list.</dd></div><div><dt><code>divider</code></dt><dd>Supplies the divider between adjacent rows.</dd></div><div><dt><code>containerColor</code></dt><dd>Overrides the group’s background colour.</dd></div></dl>
 </section>

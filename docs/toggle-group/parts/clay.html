@@ -22,8 +22,7 @@
     </div>
     <div class="source" role="tabpanel" id="choose-layout-code" aria-labelledby="choose-layout-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;toggle-group&#47;clay&#47;choose_layout.dart</span><button type="button" class="copy">Copy code</button></div>
-      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:clay_ui/clay_ui.dart'</span>;
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:clay_ui/clay_ui.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">ChooseLayout</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
   <span class="hljs-keyword">const</span> ChooseLayout({<span class="hljs-keyword">super</span>.key});
@@ -42,8 +41,8 @@
       ClayToggleGroup&lt;<span class="hljs-built_in">String</span>&gt;(
         semanticLabel: <span class="hljs-string">'Layout'</span>,
         toggles: <span class="hljs-keyword">const</span> [
-          ClayToggle(value: <span class="hljs-string">'List'</span>, label: <span class="hljs-string">'List'</span>),
-          ClayToggle(value: <span class="hljs-string">'Grid'</span>, label: <span class="hljs-string">'Grid'</span>),
+          ClayToggle(value: <span class="hljs-string">'List'</span>, label: Text(<span class="hljs-string">'List'</span>)),
+          ClayToggle(value: <span class="hljs-string">'Grid'</span>, label: Text(<span class="hljs-string">'Grid'</span>)),
         ],
         multiSelectionEnabled: <span class="hljs-keyword">false</span>,
         emptySelectionAllowed: <span class="hljs-keyword">false</span>,
@@ -55,11 +54,16 @@
     ],
   );
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> ClayApp(
+    home: Center(child: ChooseLayout()),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;clay_ui&#47;latest&#47;clay_ui&#47;ClayToggleGroup-class.html">ClayToggleGroup API ↗</a></div>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;clay_ui&#47;2.1.2&#47;clay_ui&#47;ClayToggleGroup-class.html">ClayToggleGroup API ↗</a></div>
   <dl><div><dt><code>semanticLabel</code></dt><dd>What a screen reader calls the group.</dd></div><div><dt><code>toggles</code></dt><dd>The toggles, in order.</dd></div><div><dt><code>selected</code></dt><dd>The values that are on.</dd></div><div><dt><code>onSelectionChanged</code></dt><dd>The new set of values on; null disables the group.</dd></div><div><dt><code>multiSelectionEnabled</code></dt><dd>Whether any number may be on; false makes it one choice of several.</dd></div><div><dt><code>emptySelectionAllowed</code></dt><dd>Whether every toggle may be off at once.</dd></div></dl>
 </section>

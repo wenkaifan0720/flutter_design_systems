@@ -22,8 +22,7 @@
     </div>
     <div class="source" role="tabpanel" id="confirm-save-code" aria-labelledby="confirm-save-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;toast&#47;retro_desktop&#47;confirm_save.dart</span><button type="button" class="copy">Copy code</button></div>
-      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:retro_desktop_ui/retro_desktop_ui.dart'</span>;
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:retro_desktop_ui/retro_desktop_ui.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">ConfirmSave</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
   <span class="hljs-keyword">const</span> ConfirmSave({<span class="hljs-keyword">super</span>.key});
@@ -36,16 +35,21 @@
 
   <span class="hljs-meta">@override</span>
   Widget build(BuildContext context) =&gt; RetroDesktopButton(
-    <span class="hljs-string">'Save draft'</span>,
+    Text(<span class="hljs-string">'Save draft'</span>),
     onPressed: () =&gt;
         showRetroDesktopSnackBar(context, <span class="hljs-string">'Revision <span class="hljs-subst">${++revision}</span> saved'</span>),
   );
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> RetroDesktopApp(
+    home: Center(child: ConfirmSave()),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;retro_desktop_ui&#47;latest&#47;retro_desktop_ui&#47;showRetroDesktopSnackBar.html">showRetroDesktopSnackBar API ↗</a></div>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;retro_desktop_ui&#47;2.1.0&#47;retro_desktop_ui&#47;showRetroDesktopSnackBar.html">showRetroDesktopSnackBar API ↗</a></div>
   <dl><div><dt><code>message</code></dt><dd>Text in the notice window.</dd></div><div><dt><code>duration</code></dt><dd>How long the notice stays open.</dd></div><div><dt><code>onAction</code></dt><dd>Handles an optional notice action.</dd></div><div><dt><code>title</code></dt><dd>Optional heading for the notice.</dd></div></dl>
 </section>

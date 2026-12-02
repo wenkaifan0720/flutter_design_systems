@@ -22,8 +22,7 @@
     </div>
     <div class="source" role="tabpanel" id="split-receipt-code" aria-labelledby="split-receipt-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;divider&#47;frosted&#47;split_receipt.dart</span><button type="button" class="copy">Copy code</button></div>
-      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:frosted_ui/frosted_ui.dart'</span>;
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:frosted_ui/frosted_ui.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">SplitReceipt</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
   <span class="hljs-keyword">const</span> SplitReceipt({<span class="hljs-keyword">super</span>.key});
@@ -47,18 +46,23 @@
         Text(delivery ? <span class="hljs-string">'Total £15'</span> : <span class="hljs-string">'Total £12'</span>),
         <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
         FrostedButton(
-          delivery ? <span class="hljs-string">'Remove delivery'</span> : <span class="hljs-string">'Add delivery'</span>,
           onPressed: () =&gt; setState(() =&gt; delivery = !delivery),
+          child: Text(delivery ? <span class="hljs-string">'Remove delivery'</span> : <span class="hljs-string">'Add delivery'</span>),
         ),
       ],
     ),
   );
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> FrostedApp(
+    home: Center(child: SplitReceipt()),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;frosted_ui&#47;latest&#47;frosted_ui&#47;FrostedDivider-class.html">FrostedDivider API ↗</a></div>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;frosted_ui&#47;2.0.1&#47;frosted_ui&#47;FrostedDivider-class.html">FrostedDivider API ↗</a></div>
   <dl><div><dt><code>height</code></dt><dd>The vertical space reserved for the component.</dd></div><div><dt><code>thickness</code></dt><dd>Sets the thickness of the line.</dd></div><div><dt><code>indent</code></dt><dd>Insets the line at its reading start.</dd></div><div><dt><code>endIndent</code></dt><dd>Insets the line at its reading end.</dd></div></dl>
 </section>

@@ -22,8 +22,7 @@
     </div>
     <div class="source" role="tabpanel" id="resize-panes-code" aria-labelledby="resize-panes-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;resizable-panels&#47;comic&#47;resize_panes.dart</span><button type="button" class="copy">Copy code</button></div>
-      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:comic_ui/comic_ui.dart'</span>;
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:comic_ui/comic_ui.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">ResizePanes</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatelessWidget</span> </span>{
   <span class="hljs-keyword">const</span> ResizePanes({<span class="hljs-keyword">super</span>.key});
@@ -41,11 +40,16 @@
     ),
   );
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> ComicApp(
+    home: Center(child: ResizePanes()),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;comic_ui&#47;latest&#47;comic_ui&#47;ComicResizable-class.html">ComicResizable API ↗</a></div>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;comic_ui&#47;2.1.2&#47;comic_ui&#47;ComicResizable-class.html">ComicResizable API ↗</a></div>
   <dl><div><dt><code>first</code></dt><dd>The pane before the rule.</dd></div><div><dt><code>second</code></dt><dd>The pane after the rule.</dd></div><div><dt><code>axis</code></dt><dd>Chooses the horizontal or vertical axis.</dd></div><div><dt><code>fraction</code></dt><dd>first&#39;s share, when the caller holds it.</dd></div><div><dt><code>initialFraction</code></dt><dd>first&#39;s share to begin with, when the widget holds it.</dd></div><div><dt><code>onChanged</code></dt><dd>Told the new share as the rule moves.</dd></div><div><dt><code>minSecond</code></dt><dd>The minimum extent of the second pane.</dd></div><div><dt><code>semanticLabel</code></dt><dd>What a screen reader calls the rule.</dd></div><div><dt><code>focusNode</code></dt><dd>Supplies a focus node owned and disposed by the caller.</dd></div><div><dt><code>autofocus</code></dt><dd>Requests focus when the control first appears.</dd></div><div><dt><code>minFirst</code></dt><dd>The minimum extent of the first pane.</dd></div></dl>
 </section>

@@ -22,8 +22,7 @@
     </div>
     <div class="source" role="tabpanel" id="browse-stops-code" aria-labelledby="browse-stops-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;scroll-area&#47;sketch&#47;browse_stops.dart</span><button type="button" class="copy">Copy code</button></div>
-      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:sketch_ui/sketch_ui.dart'</span>;
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:sketch_ui/sketch_ui.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">BrowseStops</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
   <span class="hljs-keyword">const</span> BrowseStops({<span class="hljs-keyword">super</span>.key});
@@ -61,11 +60,16 @@
     ),
   );
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> SketchApp(
+    home: Center(child: BrowseStops()),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;sketch_ui&#47;latest&#47;sketch_ui&#47;SketchScrollArea-class.html">SketchScrollArea API ↗</a></div>
-  <dl><div><dt><code>controller</code></dt><dd>Its scroll position; the caller makes it and disposes it.</dd></div><div><dt><code>child</code></dt><dd>What scrolls: a scroll view on `controller`.</dd></div><div><dt><code>axis</code></dt><dd>Which way it scrolls.</dd></div><div><dt><code>semanticLabel</code></dt><dd>What a screen reader calls it.</dd></div></dl>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;sketch_ui&#47;2.0.0&#47;sketch_ui&#47;SketchScrollArea-class.html">SketchScrollArea API ↗</a></div>
+  <dl><div><dt><code>controller</code></dt><dd>Its scroll position; the caller makes it and disposes it.</dd></div><div><dt><code>child</code></dt><dd>What scrolls: a scroll view on <code>controller</code>.</dd></div><div><dt><code>axis</code></dt><dd>Which way it scrolls.</dd></div><div><dt><code>semanticLabel</code></dt><dd>What a screen reader calls it.</dd></div></dl>
 </section>

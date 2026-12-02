@@ -22,8 +22,7 @@
     </div>
     <div class="source" role="tabpanel" id="order-stops-code" aria-labelledby="order-stops-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;reorderable-list&#47;gloss&#47;order_stops.dart</span><button type="button" class="copy">Copy code</button></div>
-      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:gloss_ui/gloss_ui.dart'</span>;
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:gloss_ui/gloss_ui.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">OrderStops</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
   <span class="hljs-keyword">const</span> OrderStops({<span class="hljs-keyword">super</span>.key});
@@ -50,19 +49,24 @@
         labelOf: (stop) =&gt; stop,
         onReorder: move,
         itemBuilder: (context, stop) =&gt; GlossListTile(
-          title: stop,
-          subtitle: <span class="hljs-string">'Make first'</span>,
+          title: Text(stop),
+          subtitle: Text(<span class="hljs-string">'Make first'</span>),
           onTap: () =&gt; move(stops.indexOf(stop), <span class="hljs-number">0</span>),
         ),
       ),
     ),
   );
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> GlossApp(
+    home: Center(child: OrderStops()),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;gloss_ui&#47;latest&#47;gloss_ui&#47;GlossReorderableList-class.html">GlossReorderableList API ↗</a></div>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;gloss_ui&#47;2.0.0&#47;gloss_ui&#47;GlossReorderableList-class.html">GlossReorderableList API ↗</a></div>
   <dl><div><dt><code>items</code></dt><dd>The items.</dd></div><div><dt><code>onReorder</code></dt><dd>Moves the item at from to to (after it is taken out).</dd></div><div><dt><code>itemBuilder</code></dt><dd>A row&#39;s body.</dd></div><div><dt><code>labelOf</code></dt><dd>An item&#39;s words, for a screen reader&#39;s moves.</dd></div><div><dt><code>shrinkWrap</code></dt><dd>Whether it is as tall as its rows (inside another scroll).</dd></div></dl>
 </section>

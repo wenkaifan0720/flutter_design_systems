@@ -22,8 +22,7 @@
     </div>
     <div class="source" role="tabpanel" id="label-draft-code" aria-labelledby="label-draft-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;tag&#47;ledger&#47;label_draft.dart</span><button type="button" class="copy">Copy code</button></div>
-      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:ledger_ui/ledger_ui.dart'</span>;
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:ledger_ui/ledger_ui.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">LabelDraft</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
   <span class="hljs-keyword">const</span> LabelDraft({<span class="hljs-keyword">super</span>.key});
@@ -40,21 +39,27 @@
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        LedgerTag(published ? <span class="hljs-string">'Published'</span> : <span class="hljs-string">'Draft'</span>),
+        LedgerTag(Text(published ? <span class="hljs-string">'Published'</span> : <span class="hljs-string">'Draft'</span>)),
         <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
         LedgerButton(
-          published ? <span class="hljs-string">'Return to draft'</span> : <span class="hljs-string">'Publish'</span>,
+          Text(published ? <span class="hljs-string">'Return to draft'</span> : <span class="hljs-string">'Publish'</span>),
           onPressed: () =&gt; setState(() =&gt; published = !published),
         ),
       ],
     ),
   );
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> LedgerApp(
+    currency: <span class="hljs-string">'USD'</span>,
+    home: Center(child: LabelDraft()),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;ledger_ui&#47;latest&#47;ledger_ui&#47;LedgerTag-class.html">LedgerTag API ↗</a></div>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;ledger_ui&#47;2.0.0&#47;ledger_ui&#47;LedgerTag-class.html">LedgerTag API ↗</a></div>
   <dl><div><dt><code>text</code></dt><dd>The tag&#39;s words, set in capitals.</dd></div><div><dt><code>tone</code></dt><dd>How it is ringed.</dd></div></dl>
 </section>

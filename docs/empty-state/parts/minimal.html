@@ -22,8 +22,7 @@
     </div>
     <div class="source" role="tabpanel" id="start-list-code" aria-labelledby="start-list-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;empty-state&#47;minimal&#47;start_list.dart</span><button type="button" class="copy">Copy code</button></div>
-      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:minimal_ui/minimal_ui.dart'</span>;
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:minimal_ui/minimal_ui.dart'</span>;
 <span class="hljs-keyword">import</span> <span class="hljs-string">'package:material_ui/material_ui.dart'</span> <span class="hljs-keyword">show</span> Icons;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">StartList</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
@@ -46,26 +45,31 @@
                 <span class="hljs-keyword">const</span> Text(<span class="hljs-string">'A Field Guide'</span>),
                 <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
                 MinimalButton(
-                  <span class="hljs-string">'Remove book'</span>,
+                  child: Text(<span class="hljs-string">'Remove book'</span>),
                   onPressed: () =&gt; setState(() =&gt; added = <span class="hljs-keyword">false</span>),
                 ),
               ],
             )
           : MinimalEmptyState(
-              icon: Icons.inbox_outlined,
-              title: <span class="hljs-string">'No books yet'</span>,
-              body: <span class="hljs-string">'Books you save will appear here.'</span>,
-              actionLabel: <span class="hljs-string">'Add book'</span>,
+              icon: Icon(Icons.inbox_outlined),
+              title: Text(<span class="hljs-string">'No books yet'</span>),
+              body: Text(<span class="hljs-string">'Books you save will appear here.'</span>),
+              actionLabel: Text(<span class="hljs-string">'Add book'</span>),
               onAction: () =&gt; setState(() =&gt; added = <span class="hljs-keyword">true</span>),
             ),
     ),
   );
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> MinimalApp(
+    home: Center(child: StartList()),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;minimal_ui&#47;latest&#47;minimal_ui&#47;MinimalEmptyState-class.html">MinimalEmptyState API ↗</a></div>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;minimal_ui&#47;2.0.0&#47;minimal_ui&#47;MinimalEmptyState-class.html">MinimalEmptyState API ↗</a></div>
   <dl><div><dt><code>icon</code></dt><dd>Its glyph.</dd></div><div><dt><code>title</code></dt><dd>What is empty.</dd></div><div><dt><code>body</code></dt><dd>What fills it.</dd></div><div><dt><code>actionLabel</code></dt><dd>What its button says.</dd></div><div><dt><code>onAction</code></dt><dd>Runs the empty state’s action.</dd></div></dl>
 </section>

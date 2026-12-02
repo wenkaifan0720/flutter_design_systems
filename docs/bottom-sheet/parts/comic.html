@@ -22,29 +22,33 @@
     </div>
     <div class="source" role="tabpanel" id="read-delivery-note-code" aria-labelledby="read-delivery-note-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;bottom-sheet&#47;comic&#47;read_delivery_note.dart</span><button type="button" class="copy">Copy code</button></div>
-      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:comic_ui/comic_ui.dart'</span>;
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:comic_ui/comic_ui.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">ReadDeliveryNote</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatelessWidget</span> </span>{
   <span class="hljs-keyword">const</span> ReadDeliveryNote({<span class="hljs-keyword">super</span>.key});
 
   <span class="hljs-meta">@override</span>
   Widget build(BuildContext context) =&gt; ComicButton(
-    <span class="hljs-string">'Delivery note'</span>,
+    child: Text(<span class="hljs-string">'Delivery note'</span>),
     onPressed: () =&gt; showComicBottomSheet&lt;<span class="hljs-keyword">void</span>&gt;(
       context,
       builder: (_) =&gt; <span class="hljs-keyword">const</span> ComicBottomSheet(
-        title: <span class="hljs-string">'Delivery note'</span>,
+        title: Text(<span class="hljs-string">'Delivery note'</span>),
         child: Text(<span class="hljs-string">'Leave the parcel at the side door.'</span>),
       ),
     ),
   );
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> ComicApp(
+    home: Center(child: ReadDeliveryNote()),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;comic_ui&#47;latest&#47;comic_ui&#47;ComicBottomSheet-class.html">ComicBottomSheet API ↗</a></div>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;comic_ui&#47;2.1.2&#47;comic_ui&#47;ComicBottomSheet-class.html">ComicBottomSheet API ↗</a></div>
   <dl><div><dt><code>title</code></dt><dd>Heading inside the sheet.</dd></div><div><dt><code>child</code></dt><dd>Details shown below the heading.</dd></div><div><dt><code>onClose</code></dt><dd>Handles the close button.</dd></div></dl>
 </section>

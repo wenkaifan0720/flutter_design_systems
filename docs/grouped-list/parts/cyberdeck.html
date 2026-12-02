@@ -22,8 +22,7 @@
     </div>
     <div class="source" role="tabpanel" id="choose-channel-code" aria-labelledby="choose-channel-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;grouped-list&#47;cyberdeck&#47;choose_channel.dart</span><button type="button" class="copy">Copy code</button></div>
-      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:cyberdeck_ui/cyberdeck_ui.dart'</span>;
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:cyberdeck_ui/cyberdeck_ui.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">ChooseChannel</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
   <span class="hljs-keyword">const</span> ChooseChannel({<span class="hljs-keyword">super</span>.key});
@@ -42,7 +41,7 @@
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           CyberdeckDataFrame(
-            header: <span class="hljs-keyword">const</span> CyberdeckListHeader(titleLabel: <span class="hljs-string">'Delivery'</span>),
+            header: <span class="hljs-keyword">const</span> CyberdeckListHeader(titleLabel: Text(<span class="hljs-string">'Delivery'</span>)),
             children: [
               CyberdeckListTile(
                 title: <span class="hljs-keyword">const</span> Text(<span class="hljs-string">'Email'</span>),
@@ -62,11 +61,16 @@
     ),
   );
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> CyberdeckApp(
+    home: Center(child: ChooseChannel()),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;cyberdeck_ui&#47;latest&#47;cyberdeck_ui&#47;CyberdeckDataFrame-class.html">CyberdeckDataFrame API ↗</a></div>
-  <dl><div><dt><code>header</code></dt><dd>Optional column header bar (e.g. `CyberdeckListHeader`).</dd></div><div><dt><code>children</code></dt><dd>The list rows inside the frame.</dd></div><div><dt><code>trailingWidth</code></dt><dd>Optional fixed width for the trailing column so dividers align across rows.</dd></div><div><dt><code>style</code></dt><dd>Overrides for fill, edge or corners.</dd></div></dl>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;cyberdeck_ui&#47;2.1.1&#47;cyberdeck_ui&#47;CyberdeckDataFrame-class.html">CyberdeckDataFrame API ↗</a></div>
+  <dl><div><dt><code>header</code></dt><dd>Optional column header bar (e.g. <code>CyberdeckListHeader</code>).</dd></div><div><dt><code>children</code></dt><dd>The list rows inside the frame.</dd></div><div><dt><code>trailingWidth</code></dt><dd>Optional fixed width for the trailing column so dividers align across rows.</dd></div><div><dt><code>style</code></dt><dd>Overrides for fill, edge or corners.</dd></div></dl>
 </section>

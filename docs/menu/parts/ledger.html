@@ -22,8 +22,7 @@
     </div>
     <div class="source" role="tabpanel" id="sort-files-code" aria-labelledby="sort-files-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;menu&#47;ledger&#47;sort_files.dart</span><button type="button" class="copy">Copy code</button></div>
-      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:ledger_ui/ledger_ui.dart'</span>;
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:ledger_ui/ledger_ui.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">SortFiles</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
   <span class="hljs-keyword">const</span> SortFiles({<span class="hljs-keyword">super</span>.key});
@@ -39,21 +38,19 @@
     mainAxisSize: MainAxisSize.min,
     children: [
       LedgerButton(
-        <span class="hljs-string">'Sort files'</span>,
+        Text(<span class="hljs-string">'Sort files'</span>),
         onPressed: () <span class="hljs-keyword">async</span> {
           <span class="hljs-keyword">final</span> sort = <span class="hljs-keyword">await</span> LedgerSheet.<span class="hljs-keyword">show</span>&lt;<span class="hljs-built_in">String</span>&gt;(
             context,
             title: <span class="hljs-string">'Sort files'</span>,
             builder: (sheet) =&gt; [
-              LedgerMenu(
+              LedgerMenu&lt;<span class="hljs-built_in">String</span>&gt;(
+                value: order,
+                onChanged: (sort) =&gt; Navigator.pop(sheet, sort),
                 semanticLabel: <span class="hljs-string">'Sort order'</span>,
                 items: [
                   <span class="hljs-keyword">for</span> (<span class="hljs-keyword">final</span> sort <span class="hljs-keyword">in</span> [<span class="hljs-string">'Name'</span>, <span class="hljs-string">'Date'</span>])
-                    LedgerMenuItem(
-                      sort,
-                      selected: order == sort,
-                      onTap: () =&gt; Navigator.pop(sheet, sort),
-                    ),
+                    LedgerMenuItem(value: sort, label: sort),
                 ],
               ),
             ],
@@ -66,11 +63,17 @@
     ],
   );
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> LedgerApp(
+    currency: <span class="hljs-string">'USD'</span>,
+    home: Center(child: SortFiles()),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;ledger_ui&#47;latest&#47;ledger_ui&#47;LedgerMenu-class.html">LedgerMenu API ↗</a></div>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;ledger_ui&#47;2.0.0&#47;ledger_ui&#47;LedgerMenu-class.html">LedgerMenu API ↗</a></div>
   <dl><div><dt><code>items</code></dt><dd>The menu rows, including their labels and callbacks.</dd></div><div><dt><code>semanticLabel</code></dt><dd>Names the list of commands.</dd></div><div><dt><code>head</code></dt><dd>Optional heading set above the rows.</dd></div></dl>
 </section>

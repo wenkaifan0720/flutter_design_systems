@@ -22,8 +22,7 @@
     </div>
     <div class="source" role="tabpanel" id="compare-balances-code" aria-labelledby="compare-balances-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;line-chart&#47;retro_desktop&#47;compare_balances.dart</span><button type="button" class="copy">Copy code</button></div>
-      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:retro_desktop_ui/retro_desktop_ui.dart'</span>;
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:retro_desktop_ui/retro_desktop_ui.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">CompareBalances</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
   <span class="hljs-keyword">const</span> CompareBalances({<span class="hljs-keyword">super</span>.key});
@@ -55,7 +54,7 @@
           ),
           <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
           RetroDesktopButton(
-            alternate ? <span class="hljs-string">'Show January'</span> : <span class="hljs-string">'Show February'</span>,
+            Text(alternate ? <span class="hljs-string">'Show January'</span> : <span class="hljs-string">'Show February'</span>),
             onPressed: () =&gt; setState(() =&gt; alternate = !alternate),
           ),
         ],
@@ -63,11 +62,16 @@
     ),
   );
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> RetroDesktopApp(
+    home: Center(child: CompareBalances()),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;retro_desktop_ui&#47;latest&#47;retro_desktop_ui&#47;RetroDesktopLineChart-class.html">RetroDesktopLineChart API ↗</a></div>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;retro_desktop_ui&#47;2.1.0&#47;retro_desktop_ui&#47;RetroDesktopLineChart-class.html">RetroDesktopLineChart API ↗</a></div>
   <dl><div><dt><code>labels</code></dt><dd>A label for each position along the horizontal axis.</dd></div><div><dt><code>series</code></dt><dd>The series name and ordered measurements.</dd></div><div><dt><code>semanticLabel</code></dt><dd>Names the chart and period.</dd></div><div><dt><code>height</code></dt><dd>Sets the plot height.</dd></div><div><dt><code>format</code></dt><dd>Formats numeric readings.</dd></div></dl>
 </section>

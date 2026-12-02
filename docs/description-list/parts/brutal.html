@@ -22,8 +22,7 @@
     </div>
     <div class="source" role="tabpanel" id="inspect-booking-code" aria-labelledby="inspect-booking-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;description-list&#47;brutal&#47;inspect_booking.dart</span><button type="button" class="copy">Copy code</button></div>
-      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:brutal_ui/brutal_ui.dart'</span>;
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:brutal_ui/brutal_ui.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">InspectBooking</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
   <span class="hljs-keyword">const</span> InspectBooking({<span class="hljs-keyword">super</span>.key});
@@ -43,13 +42,16 @@
         children: [
           BrutalDescriptionList(
             entries: [
-              BrutalDescription(<span class="hljs-string">'Room'</span>, second ? <span class="hljs-string">'Loft'</span> : <span class="hljs-string">'Hall'</span>),
-              BrutalDescription(<span class="hljs-string">'Day'</span>, second ? <span class="hljs-string">'Friday'</span> : <span class="hljs-string">'Monday'</span>),
+              BrutalDescription(Text(<span class="hljs-string">'Room'</span>), Text(second ? <span class="hljs-string">'Loft'</span> : <span class="hljs-string">'Hall'</span>)),
+              BrutalDescription(
+                Text(<span class="hljs-string">'Day'</span>),
+                Text(second ? <span class="hljs-string">'Friday'</span> : <span class="hljs-string">'Monday'</span>),
+              ),
             ],
           ),
           <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
           BrutalButton(
-            second ? <span class="hljs-string">'First booking'</span> : <span class="hljs-string">'Second booking'</span>,
+            child: Text(second ? <span class="hljs-string">'First booking'</span> : <span class="hljs-string">'Second booking'</span>),
             onPressed: () =&gt; setState(() =&gt; second = !second),
           ),
         ],
@@ -57,11 +59,16 @@
     ),
   );
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> BrutalApp(
+    home: Center(child: InspectBooking()),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;brutal_ui&#47;latest&#47;brutal_ui&#47;BrutalDescriptionList-class.html">BrutalDescriptionList API ↗</a></div>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;brutal_ui&#47;2.1.2&#47;brutal_ui&#47;BrutalDescriptionList-class.html">BrutalDescriptionList API ↗</a></div>
   <dl><div><dt><code>entries</code></dt><dd>The terms, top to bottom.</dd></div><div><dt><code>style</code></dt><dd>Its style, over BrutalThemeData.descriptionListStyle.</dd></div></dl>
 </section>

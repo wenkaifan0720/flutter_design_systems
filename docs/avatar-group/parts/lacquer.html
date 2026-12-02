@@ -22,8 +22,7 @@
     </div>
     <div class="source" role="tabpanel" id="invite-reviewer-code" aria-labelledby="invite-reviewer-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;avatar-group&#47;lacquer&#47;invite_reviewer.dart</span><button type="button" class="copy">Copy code</button></div>
-      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:lacquer_ui/lacquer_ui.dart'</span>;
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:lacquer_ui/lacquer_ui.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">InviteReviewer</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
   <span class="hljs-keyword">const</span> InviteReviewer({<span class="hljs-keyword">super</span>.key});
@@ -49,17 +48,25 @@
           <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
           Text(names.join(<span class="hljs-string">', '</span>)),
           <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
-          LacquerButton(onPressed: () =&gt; setState(() =&gt; invited = !invited), child: Text(invited ? <span class="hljs-string">'Remove Kim'</span> : <span class="hljs-string">'Invite Kim'</span>),),
+          LacquerButton(
+            onPressed: () =&gt; setState(() =&gt; invited = !invited),
+            child: Text(invited ? <span class="hljs-string">'Remove Kim'</span> : <span class="hljs-string">'Invite Kim'</span>),
+          ),
         ],
       ),
     );
   }
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> LacquerApp(
+    home: Center(child: InviteReviewer()),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;lacquer_ui&#47;latest&#47;lacquer_ui&#47;LacquerAvatarGroup-class.html">LacquerAvatarGroup API ↗</a></div>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;lacquer_ui&#47;2.0.2&#47;lacquer_ui&#47;LacquerAvatarGroup-class.html">LacquerAvatarGroup API ↗</a></div>
   <dl><div><dt><code>avatars</code></dt><dd>The people.</dd></div><div><dt><code>max</code></dt><dd>How many show before a disc counts the rest.</dd></div><div><dt><code>size</code></dt><dd>Each disc&#39;s width and height.</dd></div></dl>
 </section>

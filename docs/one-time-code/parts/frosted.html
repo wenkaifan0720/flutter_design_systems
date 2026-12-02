@@ -22,8 +22,7 @@
     </div>
     <div class="source" role="tabpanel" id="enter-code-code" aria-labelledby="enter-code-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;one-time-code&#47;frosted&#47;enter_code.dart</span><button type="button" class="copy">Copy code</button></div>
-      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:frosted_ui/frosted_ui.dart'</span>;
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:frosted_ui/frosted_ui.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">EnterCode</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
   <span class="hljs-keyword">const</span> EnterCode({<span class="hljs-keyword">super</span>.key});
@@ -52,11 +51,16 @@
     ),
   );
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> FrostedApp(
+    home: Center(child: EnterCode()),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;frosted_ui&#47;latest&#47;frosted_ui&#47;FrostedInputOtp-class.html">FrostedInputOtp API ↗</a></div>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;frosted_ui&#47;2.0.1&#47;frosted_ui&#47;FrostedInputOtp-class.html">FrostedInputOtp API ↗</a></div>
   <dl><div><dt><code>labelText</code></dt><dd>Names the single code entry.</dd></div><div><dt><code>length</code></dt><dd>Number of digits expected.</dd></div><div><dt><code>onChanged</code></dt><dd>Receives the whole value after each edit.</dd></div></dl>
 </section>

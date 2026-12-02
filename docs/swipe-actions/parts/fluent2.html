@@ -22,8 +22,7 @@
     </div>
     <div class="source" role="tabpanel" id="archive-note-code" aria-labelledby="archive-note-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;swipe-actions&#47;fluent2&#47;archive_note.dart</span><button type="button" class="copy">Copy code</button></div>
-      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:fluent2_design_ui/fluent2_design_ui.dart'</span>;
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:fluent2_design_ui/fluent2_design_ui.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">ArchiveNote</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
   <span class="hljs-keyword">const</span> ArchiveNote({<span class="hljs-keyword">super</span>.key});
@@ -39,33 +38,38 @@
     constraints: <span class="hljs-keyword">const</span> BoxConstraints(maxWidth: <span class="hljs-number">440</span>),
     child: archived
         ? Fluent2Button(
-            <span class="hljs-string">'Restore note'</span>,
             onPressed: () =&gt; setState(() {
               archived = <span class="hljs-keyword">false</span>;
               read = <span class="hljs-keyword">false</span>;
             }),
+            child: Text(<span class="hljs-string">'Restore note'</span>),
           )
         : Fluent2SwipeActions(
             trailing: [
               Fluent2SwipeAction(
                 label: <span class="hljs-string">'Archive'</span>,
-                icon: Fluent2Icons.archive,
+                icon: Icon(Fluent2Icons.archive),
                 onPressed: () =&gt; setState(() =&gt; archived = <span class="hljs-keyword">true</span>),
               ),
             ],
             child: Fluent2ListItem(
-              title: <span class="hljs-string">'Route note'</span>,
-              subtitle: read ? <span class="hljs-string">'Read'</span> : <span class="hljs-string">'Unread'</span>,
+              title: Text(<span class="hljs-string">'Route note'</span>),
+              subtitle: Text(read ? <span class="hljs-string">'Read'</span> : <span class="hljs-string">'Unread'</span>),
               onTap: () =&gt; setState(() =&gt; read = !read),
             ),
           ),
   );
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> Fluent2App(
+    home: Center(child: ArchiveNote()),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;fluent2_design_ui&#47;latest&#47;fluent2_design_ui&#47;Fluent2SwipeActions-class.html">Fluent2SwipeActions API ↗</a></div>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;fluent2_design_ui&#47;2.0.0&#47;fluent2_design_ui&#47;Fluent2SwipeActions-class.html">Fluent2SwipeActions API ↗</a></div>
   <dl><div><dt><code>child</code></dt><dd>Supplies the content inside the component.</dd></div><div><dt><code>leading</code></dt><dd>The acts a drag toward the end shows, the first nearest the edge.</dd></div><div><dt><code>trailing</code></dt><dd>The acts a drag toward the start shows, the first nearest the edge.</dd></div><div><dt><code>fullSwipe</code></dt><dd>Whether a drag past 60% of the row does its edge&#39;s first act.</dd></div><div><dt><code>initiallyOpen</code></dt><dd>Starts the row with its actions revealed.</dd></div></dl>
 </section>

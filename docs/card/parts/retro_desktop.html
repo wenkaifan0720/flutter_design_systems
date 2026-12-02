@@ -22,8 +22,7 @@
     </div>
     <div class="source" role="tabpanel" id="pin-note-code" aria-labelledby="pin-note-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;card&#47;retro_desktop&#47;pin_note.dart</span><button type="button" class="copy">Copy code</button></div>
-      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:retro_desktop_ui/retro_desktop_ui.dart'</span>;
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:retro_desktop_ui/retro_desktop_ui.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">PinNote</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
   <span class="hljs-keyword">const</span> PinNote({<span class="hljs-keyword">super</span>.key});
@@ -38,11 +37,11 @@
     constraints: <span class="hljs-keyword">const</span> BoxConstraints(maxWidth: <span class="hljs-number">440</span>),
     child: SingleChildScrollView(
       child: RetroDesktopCard(
-        title: <span class="hljs-string">'Route note'</span>,
+        title: Text(<span class="hljs-string">'Route note'</span>),
         children: [
           <span class="hljs-keyword">const</span> Text(<span class="hljs-string">'Meet at the west entrance.'</span>),
           RetroDesktopButton(
-            pinned ? <span class="hljs-string">'Unpin'</span> : <span class="hljs-string">'Pin'</span>,
+            Text(pinned ? <span class="hljs-string">'Unpin'</span> : <span class="hljs-string">'Pin'</span>),
             onPressed: () =&gt; setState(() =&gt; pinned = !pinned),
           ),
         ],
@@ -50,11 +49,16 @@
     ),
   );
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> RetroDesktopApp(
+    home: Center(child: PinNote()),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;retro_desktop_ui&#47;latest&#47;retro_desktop_ui&#47;RetroDesktopCard-class.html">RetroDesktopCard API ↗</a></div>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;retro_desktop_ui&#47;2.1.0&#47;retro_desktop_ui&#47;RetroDesktopCard-class.html">RetroDesktopCard API ↗</a></div>
   <dl><div><dt><code>style</code></dt><dd>Overrides the component’s themed appearance for this instance.</dd></div><div><dt><code>title</code></dt><dd>The heading displayed above the content.</dd></div><div><dt><code>child</code></dt><dd>The widget displayed inside this part.</dd></div><div><dt><code>children</code></dt><dd>The child widgets in reading order.</dd></div></dl>
 </section>

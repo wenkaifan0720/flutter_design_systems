@@ -22,8 +22,7 @@
     </div>
     <div class="source" role="tabpanel" id="review-order-code" aria-labelledby="review-order-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;step-progress&#47;terminal&#47;review_order.dart</span><button type="button" class="copy">Copy code</button></div>
-      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:terminal_ui/terminal_ui.dart'</span>;
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:terminal_ui/terminal_ui.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">ReviewOrder</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
   <span class="hljs-keyword">const</span> ReviewOrder({<span class="hljs-keyword">super</span>.key});
@@ -56,7 +55,7 @@
           Text(<span class="hljs-string">'Step <span class="hljs-subst">${step + <span class="hljs-number">1</span>}</span>: <span class="hljs-subst">${labels[step]}</span>'</span>),
           <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
           TermButton(
-            label: step == labels.length - <span class="hljs-number">1</span> ? <span class="hljs-string">'Start again'</span> : <span class="hljs-string">'Continue'</span>,
+            label: Text(step == labels.length - <span class="hljs-number">1</span> ? <span class="hljs-string">'Start again'</span> : <span class="hljs-string">'Continue'</span>),
             onPressed: () =&gt; setState(() =&gt; step = (step + <span class="hljs-number">1</span>) % labels.length),
           ),
         ],
@@ -64,11 +63,16 @@
     ),
   );
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> TermApp(
+    home: Center(child: ReviewOrder()),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;terminal_ui&#47;latest&#47;terminal_ui&#47;TermSteps-class.html">TermSteps API ↗</a></div>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;terminal_ui&#47;2.0.2&#47;terminal_ui&#47;TermSteps-class.html">TermSteps API ↗</a></div>
   <dl><div><dt><code>steps</code></dt><dd>Names and completion states in reading order.</dd></div></dl>
 </section>

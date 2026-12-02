@@ -22,8 +22,7 @@
     </div>
     <div class="source" role="tabpanel" id="confirm-save-code" aria-labelledby="confirm-save-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;toast&#47;terminal&#47;confirm_save.dart</span><button type="button" class="copy">Copy code</button></div>
-      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:terminal_ui/terminal_ui.dart'</span>;
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:terminal_ui/terminal_ui.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">ConfirmSave</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
   <span class="hljs-keyword">const</span> ConfirmSave({<span class="hljs-keyword">super</span>.key});
@@ -39,8 +38,8 @@
     child: Center(
       child: Builder(
         builder: (context) =&gt; TermButton(
-          label: <span class="hljs-string">'Save draft'</span>,
-          onPressed: () =&gt; TermToaster.<span class="hljs-keyword">show</span>(
+          label: Text(<span class="hljs-string">'Save draft'</span>),
+          onPressed: () =&gt; showTermToast(
             context,
             message: <span class="hljs-string">'Revision <span class="hljs-subst">${++revision}</span> saved'</span>,
             tone: TermTone.success,
@@ -50,11 +49,16 @@
     ),
   );
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> TermApp(
+    home: Center(child: ConfirmSave()),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;terminal_ui&#47;latest&#47;terminal_ui&#47;TermToaster-class.html">TermToaster API ↗</a></div>
-  <dl><div><dt><code>child</code></dt><dd>The area where the notices appear.</dd></div><div><dt><code>message</code></dt><dd>Confirmation passed to show.</dd></div><div><dt><code>tone</code></dt><dd>Selects the notice ink.</dd></div></dl>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;terminal_ui&#47;2.0.2&#47;terminal_ui&#47;showTermToast.html">showTermToast API ↗</a></div>
+  <dl><div><dt><code>message</code></dt><dd>The confirmation announced after a save.</dd></div><div><dt><code>tone</code></dt><dd>Selects the notice ink.</dd></div></dl>
 </section>

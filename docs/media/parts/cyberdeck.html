@@ -22,8 +22,7 @@
     </div>
     <div class="source" role="tabpanel" id="resize-cover-code" aria-labelledby="resize-cover-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;media&#47;cyberdeck&#47;resize_cover.dart</span><button type="button" class="copy">Copy code</button></div>
-      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:cyberdeck_ui/cyberdeck_ui.dart'</span>;
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:cyberdeck_ui/cyberdeck_ui.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">ResizeCover</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
   <span class="hljs-keyword">const</span> ResizeCover({<span class="hljs-keyword">super</span>.key});
@@ -46,8 +45,7 @@
             SizedBox(
               width: <span class="hljs-number">156</span>,
               child: CyberdeckMedia(
-                slotId: <span class="hljs-string">'route-guide'</span>,
-                alt: <span class="hljs-string">'Route guide cover'</span>,
+                semanticLabel: <span class="hljs-string">'Route guide cover'</span>,
                 aspectRatio: aspect,
               ),
             ),
@@ -62,11 +60,16 @@
     );
   }
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> CyberdeckApp(
+    home: Center(child: ResizeCover()),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;cyberdeck_ui&#47;latest&#47;cyberdeck_ui&#47;CyberdeckMedia-class.html">CyberdeckMedia API ↗</a></div>
-  <dl><div><dt><code>alt</code></dt><dd>Accessible description and fallback caption.</dd></div><div><dt><code>slotId</code></dt><dd>Optional ui_core media slot identifier.</dd></div><div><dt><code>image</code></dt><dd>Optional explicit image widget.</dd></div><div><dt><code>aspectRatio</code></dt><dd>Frame aspect ratio.</dd></div><div><dt><code>fit</code></dt><dd>Image fit inside the cut frame.</dd></div><div><dt><code>style</code></dt><dd>Overrides, over `CyberdeckThemeData.cardStyle`.</dd></div></dl>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;cyberdeck_ui&#47;2.1.1&#47;cyberdeck_ui&#47;CyberdeckMedia-class.html">CyberdeckMedia API ↗</a></div>
+  <dl><div><dt><code>semanticLabel</code></dt><dd>Accessible description and fallback caption.</dd></div><div><dt><code>image</code></dt><dd>Optional explicit image widget.</dd></div><div><dt><code>aspectRatio</code></dt><dd>Frame aspect ratio.</dd></div><div><dt><code>fit</code></dt><dd>Image fit inside the cut frame.</dd></div><div><dt><code>style</code></dt><dd>Overrides, over <code>CyberdeckThemeData.cardStyle</code>.</dd></div></dl>
 </section>

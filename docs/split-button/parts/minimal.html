@@ -22,8 +22,7 @@
     </div>
     <div class="source" role="tabpanel" id="save-options-code" aria-labelledby="save-options-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;split-button&#47;minimal&#47;save_options.dart</span><button type="button" class="copy">Copy code</button></div>
-      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:minimal_ui/minimal_ui.dart'</span>;
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:minimal_ui/minimal_ui.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">SaveOptions</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
   <span class="hljs-keyword">const</span> SaveOptions({<span class="hljs-keyword">super</span>.key});
@@ -55,11 +54,16 @@
     ],
   );
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> MinimalApp(
+    home: Center(child: SaveOptions()),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;minimal_ui&#47;latest&#47;minimal_ui&#47;MinimalSplitButton-class.html">MinimalSplitButton API ↗</a></div>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;minimal_ui&#47;2.0.0&#47;minimal_ui&#47;MinimalSplitButton-class.html">MinimalSplitButton API ↗</a></div>
   <dl><div><dt><code>label</code></dt><dd>Name of the primary action.</dd></div><div><dt><code>onPressed</code></dt><dd>Saves the current draft.</dd></div><div><dt><code>actions</code></dt><dd>Supplies the alternate save action.</dd></div><div><dt><code>menuLabel</code></dt><dd>Names the control that opens the alternate action.</dd></div></dl>
 </section>

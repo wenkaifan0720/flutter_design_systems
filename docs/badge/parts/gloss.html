@@ -22,8 +22,7 @@
     </div>
     <div class="source" role="tabpanel" id="read-messages-code" aria-labelledby="read-messages-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;badge&#47;gloss&#47;read_messages.dart</span><button type="button" class="copy">Copy code</button></div>
-      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:gloss_ui/gloss_ui.dart'</span>;
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:gloss_ui/gloss_ui.dart'</span>;
 <span class="hljs-keyword">import</span> <span class="hljs-string">'package:material_ui/material_ui.dart'</span> <span class="hljs-keyword">show</span> Icons;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">ReadMessages</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
@@ -50,7 +49,7 @@
         ),
         <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
         GlossButton(
-          unread == <span class="hljs-number">0</span> ? <span class="hljs-string">'Reset inbox'</span> : <span class="hljs-string">'Mark one read'</span>,
+          child: Text(unread == <span class="hljs-number">0</span> ? <span class="hljs-string">'Reset inbox'</span> : <span class="hljs-string">'Mark one read'</span>),
           onPressed: () =&gt;
               setState(() =&gt; unread = unread == <span class="hljs-number">0</span> ? <span class="hljs-number">3</span> : unread - <span class="hljs-number">1</span>),
         ),
@@ -58,11 +57,16 @@
     ),
   );
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> GlossApp(
+    home: Center(child: ReadMessages()),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;gloss_ui&#47;latest&#47;gloss_ui&#47;GlossBadge-class.html">GlossBadge API ↗</a></div>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;gloss_ui&#47;2.0.0&#47;gloss_ui&#47;GlossBadge-class.html">GlossBadge API ↗</a></div>
   <dl><div><dt><code>count</code></dt><dd>Sets the count displayed by the badge.</dd></div><div><dt><code>child</code></dt><dd>What it sits on.</dd></div><div><dt><code>maxCount</code></dt><dd>The most it shows.</dd></div><div><dt><code>semanticLabel</code></dt><dd>Names what the badge counts for a screen reader.</dd></div><div><dt><code>style</code></dt><dd>Its own style, over GlossThemeData.badgeStyle.</dd></div></dl>
 </section>

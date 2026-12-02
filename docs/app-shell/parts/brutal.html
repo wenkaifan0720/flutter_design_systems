@@ -22,8 +22,7 @@
     </div>
     <div class="source" role="tabpanel" id="navigate-workspace-code" aria-labelledby="navigate-workspace-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;app-shell&#47;brutal&#47;navigate_workspace.dart</span><button type="button" class="copy">Copy code</button></div>
-      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:material_ui/material_ui.dart'</span> <span class="hljs-keyword">show</span> Icons;
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:material_ui/material_ui.dart'</span> <span class="hljs-keyword">show</span> Icons;
 <span class="hljs-keyword">import</span> <span class="hljs-string">'package:brutal_ui/brutal_ui.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">NavigateWorkspace</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
@@ -37,10 +36,10 @@
 
   <span class="hljs-meta">@override</span>
   Widget build(BuildContext context) =&gt; BrutalAppShell.branches(
-    brand: <span class="hljs-string">'Workspace'</span>,
-    tabs: <span class="hljs-keyword">const</span> [
-      BrutalTab(Icons.home_outlined, <span class="hljs-string">'Home'</span>),
-      BrutalTab(Icons.search, <span class="hljs-string">'Search'</span>),
+    brand: Text(<span class="hljs-string">'Workspace'</span>),
+    destinations: <span class="hljs-keyword">const</span> [
+      BrutalDestination(icon: Icon(Icons.home_outlined), label: Text(<span class="hljs-string">'Home'</span>)),
+      BrutalDestination(icon: Icon(Icons.search), label: Text(<span class="hljs-string">'Search'</span>)),
     ],
     selectedIndex: selected,
     onDestinationSelected: (next) =&gt; setState(() =&gt; selected = next),
@@ -50,11 +49,16 @@
     ],
   );
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> BrutalApp(
+    home: Center(child: NavigateWorkspace()),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;brutal_ui&#47;latest&#47;brutal_ui&#47;BrutalAppShell-class.html">BrutalAppShell API ↗</a></div>
-  <dl><div><dt><code>brand</code></dt><dd>Names the app beside its navigation on wider windows.</dd></div><div><dt><code>tabs</code></dt><dd>The places, each an icon and a label, in reading order.</dd></div><div><dt><code>selectedIndex</code></dt><dd>The place on screen.</dd></div><div><dt><code>onDestinationSelected</code></dt><dd>Receives the place the reader chooses.</dd></div><div><dt><code>branches</code></dt><dd>Builds each place’s first page; each place keeps its own pages, and choosing it again returns to its first.</dd></div></dl>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;brutal_ui&#47;2.1.2&#47;brutal_ui&#47;BrutalAppShell-class.html">BrutalAppShell API ↗</a></div>
+  <dl><div><dt><code>brand</code></dt><dd>Names the app beside its navigation on wider windows.</dd></div><div><dt><code>destinations</code></dt><dd>The places, each an icon and a label, in reading order.</dd></div><div><dt><code>selectedIndex</code></dt><dd>The place on screen.</dd></div><div><dt><code>onDestinationSelected</code></dt><dd>Receives the place the reader chooses.</dd></div><div><dt><code>branches</code></dt><dd>Builds each place’s first page; each place keeps its own pages, and choosing it again returns to its first.</dd></div></dl>
 </section>

@@ -22,8 +22,7 @@
     </div>
     <div class="source" role="tabpanel" id="read-message-code" aria-labelledby="read-message-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;list-row&#47;cyberdeck&#47;read_message.dart</span><button type="button" class="copy">Copy code</button></div>
-      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:cyberdeck_ui/cyberdeck_ui.dart'</span>;
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:cyberdeck_ui/cyberdeck_ui.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">ReadMessage</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
   <span class="hljs-keyword">const</span> ReadMessage({<span class="hljs-keyword">super</span>.key});
@@ -43,11 +42,16 @@
     ),
   );
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> CyberdeckApp(
+    home: Center(child: ReadMessage()),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;cyberdeck_ui&#47;latest&#47;cyberdeck_ui&#47;CyberdeckListTile-class.html">CyberdeckListTile API ↗</a></div>
-  <dl><div><dt><code>title</code></dt><dd>The row&#39;s first line.</dd></div><div><dt><code>subtitle</code></dt><dd>Its second line.</dd></div><div><dt><code>index</code></dt><dd>Optional short index (`01`, `02`) set in a ruled tabular monospace column.</dd></div><div><dt><code>leading</code></dt><dd>A glyph or a thumbnail at its start.</dd></div><div><dt><code>trailing</code></dt><dd>A mark, a tag or a figure at its end.</dd></div><div><dt><code>onTap</code></dt><dd>Called when the row is pressed; null for a row that is not a button.</dd></div><div><dt><code>selected</code></dt><dd>Whether the row is the chosen one: inverted into the fill ink.</dd></div><div><dt><code>showRule</code></dt><dd>Whether a 1 px rule runs under it.</dd></div><div><dt><code>style</code></dt><dd>Overrides, over `CyberdeckThemeData.listTileStyle`.</dd></div></dl>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;cyberdeck_ui&#47;2.1.1&#47;cyberdeck_ui&#47;CyberdeckListTile-class.html">CyberdeckListTile API ↗</a></div>
+  <dl><div><dt><code>title</code></dt><dd>The row&#39;s first line.</dd></div><div><dt><code>subtitle</code></dt><dd>Its second line.</dd></div><div><dt><code>index</code></dt><dd>Optional short index (<code>01</code>, <code>02</code>) set in a ruled tabular monospace column.</dd></div><div><dt><code>leading</code></dt><dd>A glyph or a thumbnail at its start.</dd></div><div><dt><code>trailing</code></dt><dd>A mark, a tag or a figure at its end.</dd></div><div><dt><code>onTap</code></dt><dd>Called when the row is pressed; null for a row that is not a button.</dd></div><div><dt><code>selected</code></dt><dd>Whether the row is the chosen one: inverted into the fill ink.</dd></div><div><dt><code>showRule</code></dt><dd>Whether a 1 px rule runs under it.</dd></div><div><dt><code>style</code></dt><dd>Overrides, over <code>CyberdeckThemeData.listTileStyle</code>.</dd></div></dl>
 </section>

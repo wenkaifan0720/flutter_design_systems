@@ -22,8 +22,7 @@
     </div>
     <div class="source" role="tabpanel" id="choose-layout-code" aria-labelledby="choose-layout-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;toggle-group&#47;gloss&#47;choose_layout.dart</span><button type="button" class="copy">Copy code</button></div>
-      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:gloss_ui/gloss_ui.dart'</span>;
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:gloss_ui/gloss_ui.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">ChooseLayout</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
   <span class="hljs-keyword">const</span> ChooseLayout({<span class="hljs-keyword">super</span>.key});
@@ -42,8 +41,8 @@
       GlossToggleGroup&lt;<span class="hljs-built_in">String</span>&gt;(
         semanticLabel: <span class="hljs-string">'Layout'</span>,
         toggles: <span class="hljs-keyword">const</span> [
-          GlossToggle(value: <span class="hljs-string">'List'</span>, label: <span class="hljs-string">'List'</span>),
-          GlossToggle(value: <span class="hljs-string">'Grid'</span>, label: <span class="hljs-string">'Grid'</span>),
+          GlossToggle(value: <span class="hljs-string">'List'</span>, label: Text(<span class="hljs-string">'List'</span>)),
+          GlossToggle(value: <span class="hljs-string">'Grid'</span>, label: Text(<span class="hljs-string">'Grid'</span>)),
         ],
         multiSelectionEnabled: <span class="hljs-keyword">false</span>,
         emptySelectionAllowed: <span class="hljs-keyword">false</span>,
@@ -55,11 +54,16 @@
     ],
   );
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> GlossApp(
+    home: Center(child: ChooseLayout()),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;gloss_ui&#47;latest&#47;gloss_ui&#47;GlossToggleGroup-class.html">GlossToggleGroup API ↗</a></div>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;gloss_ui&#47;2.0.0&#47;gloss_ui&#47;GlossToggleGroup-class.html">GlossToggleGroup API ↗</a></div>
   <dl><div><dt><code>semanticLabel</code></dt><dd>Names the group.</dd></div><div><dt><code>toggles</code></dt><dd>List and Grid, in reading order.</dd></div><div><dt><code>selected</code></dt><dd>Current layout.</dd></div><div><dt><code>onSelectionChanged</code></dt><dd>Receives the new selection.</dd></div></dl>
 </section>

@@ -46,11 +46,16 @@
     child: <span class="hljs-keyword">const</span> Text(<span class="hljs-string">'View draft details'</span>),
   );
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> CupertinoApp(
+    home: CupertinoPageScaffold(child: Center(child: DraftDetails())),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;cupertino_ui&#47;latest&#47;cupertino_ui&#47;CupertinoAlertDialog-class.html">CupertinoAlertDialog API ↗</a></div>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;cupertino_ui&#47;1.1.7&#47;cupertino_ui&#47;CupertinoAlertDialog-class.html">CupertinoAlertDialog API ↗</a></div>
   <dl><div><dt><code>title</code></dt><dd>The dialog&#39;s heading.</dd></div><div><dt><code>content</code></dt><dd>The dialog&#39;s message.</dd></div><div><dt><code>actions</code></dt><dd>The buttons, as CupertinoDialogAction widgets.</dd></div><div><dt><code>scrollController</code></dt><dd>Scrolls the title and message when they do not fit.</dd></div></dl>
 </section>

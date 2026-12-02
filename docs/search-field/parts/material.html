@@ -79,11 +79,16 @@
     ),
   );
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> MaterialApp(
+    home: Scaffold(body: Center(child: FindTitle())),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;material_ui&#47;latest&#47;material_ui&#47;SearchBar-class.html">SearchBar API ↗</a></div>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;material_ui&#47;1.12.0&#47;material_ui&#47;SearchBar-class.html">SearchBar API ↗</a></div>
   <dl><div><dt><code>controller</code></dt><dd>Holds and edits the query.</dd></div><div><dt><code>hintText</code></dt><dd>The words shown while the bar is empty.</dd></div><div><dt><code>leading</code></dt><dd>A widget before the query, usually a search Icon.</dd></div><div><dt><code>trailing</code></dt><dd>Widgets after the query, such as a clear button.</dd></div><div><dt><code>onChanged</code></dt><dd>Called with the query after each edit.</dd></div><div><dt><code>onSubmitted</code></dt><dd>Called with the query when the user submits it.</dd></div></dl>
 </section>

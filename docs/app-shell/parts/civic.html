@@ -22,8 +22,7 @@
     </div>
     <div class="source" role="tabpanel" id="navigate-workspace-code" aria-labelledby="navigate-workspace-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;app-shell&#47;civic&#47;navigate_workspace.dart</span><button type="button" class="copy">Copy code</button></div>
-      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:material_ui/material_ui.dart'</span> <span class="hljs-keyword">show</span> Icons;
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:material_ui/material_ui.dart'</span> <span class="hljs-keyword">show</span> Icons;
 <span class="hljs-keyword">import</span> <span class="hljs-string">'package:civic_ui/civic_ui.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">NavigateWorkspace</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
@@ -39,28 +38,36 @@
   Widget build(BuildContext context) =&gt; CivicAppShell.branches(
     brand: <span class="hljs-string">'Workspace'</span>,
     destinations: <span class="hljs-keyword">const</span> [
-      CivicNavItem(Icons.home_outlined, <span class="hljs-string">'Home'</span>),
-      CivicNavItem(Icons.search, <span class="hljs-string">'Search'</span>),
+      CivicNavigationDestination(
+        icon: Icon(Icons.home_outlined),
+        label: <span class="hljs-string">'Home'</span>,
+      ),
+      CivicNavigationDestination(icon: Icon(Icons.search), label: <span class="hljs-string">'Search'</span>),
     ],
     selectedIndex: selected,
     onDestinationSelected: (next) =&gt; setState(() =&gt; selected = next),
     branches: [
       (context) =&gt; <span class="hljs-keyword">const</span> CivicScreen(
-        topBar: CivicTopBar(title: <span class="hljs-string">'Home'</span>),
+        topBar: CivicTopBar(title: Text(<span class="hljs-string">'Home'</span>)),
         body: Center(child: Text(<span class="hljs-string">'Home page'</span>)),
       ),
       (context) =&gt; <span class="hljs-keyword">const</span> CivicScreen(
-        topBar: CivicTopBar(title: <span class="hljs-string">'Search'</span>),
+        topBar: CivicTopBar(title: Text(<span class="hljs-string">'Search'</span>)),
         body: Center(child: Text(<span class="hljs-string">'Search page'</span>)),
       ),
     ],
   );
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> CivicApp(
+    home: Center(child: NavigateWorkspace()),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;civic_ui&#47;latest&#47;civic_ui&#47;CivicAppShell-class.html">CivicAppShell API ↗</a></div>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;civic_ui&#47;2.1.1&#47;civic_ui&#47;CivicAppShell-class.html">CivicAppShell API ↗</a></div>
   <dl><div><dt><code>brand</code></dt><dd>Names the app beside its navigation on wider windows.</dd></div><div><dt><code>destinations</code></dt><dd>The places, each an icon and a label, in reading order.</dd></div><div><dt><code>selectedIndex</code></dt><dd>The place on screen.</dd></div><div><dt><code>onDestinationSelected</code></dt><dd>Receives the place the reader chooses.</dd></div><div><dt><code>branches</code></dt><dd>Builds each place’s first page; each place keeps its own pages, and choosing it again returns to its first.</dd></div></dl>
 </section>

@@ -22,8 +22,7 @@
     </div>
     <div class="source" role="tabpanel" id="read-message-code" aria-labelledby="read-message-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;list-row&#47;material_expressive&#47;read_message.dart</span><button type="button" class="copy">Copy code</button></div>
-      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:material_expressive_ui/material_expressive_ui.dart'</span>;
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:material_expressive_ui/material_expressive_ui.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">ReadMessage</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
   <span class="hljs-keyword">const</span> ReadMessage({<span class="hljs-keyword">super</span>.key});
@@ -43,11 +42,16 @@
     ),
   );
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> ExpressiveApp(
+    home: Center(child: ReadMessage()),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;material_expressive_ui&#47;latest&#47;material_expressive_ui&#47;ExpressiveListTile-class.html">ExpressiveListTile API ↗</a></div>
-  <dl><div><dt><code>title</code></dt><dd>Supplies the main title.</dd></div><div><dt><code>style</code></dt><dd>Stateful visual overrides before the list-tile theme.</dd></div><div><dt><code>overline</code></dt><dd>A line above the headline.</dd></div><div><dt><code>subtitle</code></dt><dd>Adds a second line below the title.</dd></div><div><dt><code>leading</code></dt><dd>Places a widget before the main label.</dd></div><div><dt><code>trailing</code></dt><dd>Places a widget at the trailing edge.</dd></div><div><dt><code>onTap</code></dt><dd>Runs when the reader activates the component. Leave it unset for a read-only item.</dd></div><div><dt><code>onLongPress</code></dt><dd>What a long press does.</dd></div><div><dt><code>enabled</code></dt><dd>Controls whether the row accepts input.</dd></div><div><dt><code>dragged</code></dt><dd>Applies the visual treatment for a dragged item.</dd></div><div><dt><code>expanded</code></dt><dd>Reports the current expanded state.</dd></div><div><dt><code>tileColor</code></dt><dd>Overrides the row’s background colour.</dd></div><div><dt><code>contentPadding</code></dt><dd>Overrides the space around the row’s contents.</dd></div><div><dt><code>semanticLabel</code></dt><dd>What a screen reader says, over the content&#39;s own text.</dd></div><div><dt><code>focusNode</code></dt><dd>Supplies a focus node owned and disposed by the caller.</dd></div><div><dt><code>autofocus</code></dt><dd>Whether to take focus when first built.</dd></div><div><dt><code>selected</code></dt><dd>Whether the item is selected (checked, for a toggleable one).</dd></div><div><dt><code>onChanged</code></dt><dd>Receives the updated value.</dd></div></dl>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;material_expressive_ui&#47;2.1.0&#47;material_expressive_ui&#47;ExpressiveListTile-class.html">ExpressiveListTile API ↗</a></div>
+  <dl><div><dt><code>title</code></dt><dd>Supplies the main title.</dd></div><div><dt><code>style</code></dt><dd>Stateful visual overrides before the list-tile theme.</dd></div><div><dt><code>overline</code></dt><dd>A line above the headline.</dd></div><div><dt><code>subtitle</code></dt><dd>Adds a second line below the title.</dd></div><div><dt><code>leading</code></dt><dd>Places a widget before the main label.</dd></div><div><dt><code>trailing</code></dt><dd>Places a widget at the trailing edge.</dd></div><div><dt><code>onTap</code></dt><dd>Runs when the reader activates the component. Leave it unset for a read-only item.</dd></div><div><dt><code>onLongPress</code></dt><dd>What a long press does.</dd></div><div><dt><code>enabled</code></dt><dd>Controls whether the row accepts input.</dd></div><div><dt><code>dragged</code></dt><dd>Applies the visual treatment for a dragged item.</dd></div><div><dt><code>expanded</code></dt><dd>Reports the current expanded state.</dd></div><div><dt><code>semanticLabel</code></dt><dd>What a screen reader says, over the content&#39;s own text.</dd></div><div><dt><code>focusNode</code></dt><dd>Supplies a focus node owned and disposed by the caller.</dd></div><div><dt><code>autofocus</code></dt><dd>Whether to take focus when first built.</dd></div><div><dt><code>selected</code></dt><dd>Whether the item is selected (checked, for a toggleable one).</dd></div><div><dt><code>onChanged</code></dt><dd>Receives the updated value.</dd></div></dl>
 </section>

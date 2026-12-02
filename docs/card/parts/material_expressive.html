@@ -22,8 +22,7 @@
     </div>
     <div class="source" role="tabpanel" id="pin-note-code" aria-labelledby="pin-note-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;card&#47;material_expressive&#47;pin_note.dart</span><button type="button" class="copy">Copy code</button></div>
-      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:material_expressive_ui/material_expressive_ui.dart'</span>;
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:material_expressive_ui/material_expressive_ui.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">PinNote</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
   <span class="hljs-keyword">const</span> PinNote({<span class="hljs-keyword">super</span>.key});
@@ -49,7 +48,7 @@
               <span class="hljs-keyword">const</span> Text(<span class="hljs-string">'Meet at the west entrance.'</span>),
               <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
               ExpressiveOutlinedButton(
-                pinned ? <span class="hljs-string">'Unpin'</span> : <span class="hljs-string">'Pin'</span>,
+                child: Text(pinned ? <span class="hljs-string">'Unpin'</span> : <span class="hljs-string">'Pin'</span>),
                 onPressed: () =&gt; setState(() =&gt; pinned = !pinned),
               ),
             ],
@@ -59,11 +58,16 @@
     ),
   );
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> ExpressiveApp(
+    home: Center(child: PinNote()),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;material_expressive_ui&#47;latest&#47;material_expressive_ui&#47;ExpressiveCard-class.html">ExpressiveCard API ↗</a></div>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;material_expressive_ui&#47;2.1.0&#47;material_expressive_ui&#47;ExpressiveCard-class.html">ExpressiveCard API ↗</a></div>
   <dl><div><dt><code>child</code></dt><dd>The card&#39;s content.</dd></div><div><dt><code>style</code></dt><dd>Stateful visual overrides before the card theme and global knobs.</dd></div><div><dt><code>variant</code></dt><dd>The card&#39;s style.</dd></div><div><dt><code>onPressed</code></dt><dd>Handles activation when the component is interactive.</dd></div><div><dt><code>onLongPress</code></dt><dd>What a long press on the card does.</dd></div><div><dt><code>padding</code></dt><dd>Sets the space between the frame and its content.</dd></div><div><dt><code>semanticLabel</code></dt><dd>What a screen reader says for the card, over its content&#39;s own text.</dd></div><div><dt><code>dragged</code></dt><dd>Applies the visual treatment for a dragged item.</dd></div><div><dt><code>focusNode</code></dt><dd>Supplies a focus node owned and disposed by the caller.</dd></div></dl>
 </section>

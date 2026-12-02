@@ -22,8 +22,7 @@
     </div>
     <div class="source" role="tabpanel" id="sync-folder-code" aria-labelledby="sync-folder-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;circular-progress&#47;frosted&#47;sync_folder.dart</span><button type="button" class="copy">Copy code</button></div>
-      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:frosted_ui/frosted_ui.dart'</span>;
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:frosted_ui/frosted_ui.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">SyncFolder</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
   <span class="hljs-keyword">const</span> SyncFolder({<span class="hljs-keyword">super</span>.key});
@@ -43,17 +42,22 @@
         <span class="hljs-keyword">const</span> FrostedCircularProgressIndicator(label: <span class="hljs-string">'Syncing folder'</span>),
       Text(running ? <span class="hljs-string">'Syncing folder'</span> : <span class="hljs-string">'Folder ready'</span>),
       FrostedButton(
-        running ? <span class="hljs-string">'Finish sync'</span> : <span class="hljs-string">'Start sync'</span>,
         onPressed: () =&gt; setState(() =&gt; running = !running),
+        child: Text(running ? <span class="hljs-string">'Finish sync'</span> : <span class="hljs-string">'Start sync'</span>),
       ),
     ],
   );
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> FrostedApp(
+    home: Center(child: SyncFolder()),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;frosted_ui&#47;latest&#47;frosted_ui&#47;FrostedCircularProgressIndicator-class.html">FrostedCircularProgressIndicator API ↗</a></div>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;frosted_ui&#47;2.0.1&#47;frosted_ui&#47;FrostedCircularProgressIndicator-class.html">FrostedCircularProgressIndicator API ↗</a></div>
   <dl><div><dt><code>label</code></dt><dd>Names the operation while it is running.</dd></div><div><dt><code>size</code></dt><dd>Sets the spinner size.</dd></div><div><dt><code>value</code></dt><dd>Sets determinate progress when a fraction is known.</dd></div><div><dt><code>strokeWidth</code></dt><dd>Width of the progress ring.</dd></div></dl>
 </section>

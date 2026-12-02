@@ -22,8 +22,7 @@
     </div>
     <div class="source" role="tabpanel" id="navigate-workspace-code" aria-labelledby="navigate-workspace-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;app-shell&#47;material_expressive&#47;navigate_workspace.dart</span><button type="button" class="copy">Copy code</button></div>
-      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:material_expressive_ui/material_expressive_ui.dart'</span>;
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:material_expressive_ui/material_expressive_ui.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">NavigateWorkspace</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
   <span class="hljs-keyword">const</span> NavigateWorkspace({<span class="hljs-keyword">super</span>.key});
@@ -37,28 +36,33 @@
   <span class="hljs-meta">@override</span>
   Widget build(BuildContext context) =&gt; ExpressiveAppShell.branches(
     destinations: <span class="hljs-keyword">const</span> [
-      ExpressiveNavItem(ExpressiveSymbols.home, <span class="hljs-string">'Home'</span>),
-      ExpressiveNavItem(ExpressiveSymbols.search, <span class="hljs-string">'Search'</span>),
+      ExpressiveNavItem(Icon(ExpressiveSymbols.home), Text(<span class="hljs-string">'Home'</span>)),
+      ExpressiveNavItem(Icon(ExpressiveSymbols.search), Text(<span class="hljs-string">'Search'</span>)),
     ],
     selectedIndex: selected,
     onDestinationSelected: (next) =&gt; setState(() =&gt; selected = next),
     branches: [
       (context) =&gt; <span class="hljs-keyword">const</span> ExpressiveScaffold(
-        topBar: ExpressiveAppBar(title: <span class="hljs-string">'Home'</span>),
+        topBar: ExpressiveAppBar(title: Text(<span class="hljs-string">'Home'</span>)),
         body: Center(child: Text(<span class="hljs-string">'Home page'</span>)),
       ),
       (context) =&gt; <span class="hljs-keyword">const</span> ExpressiveScaffold(
-        topBar: ExpressiveAppBar(title: <span class="hljs-string">'Search'</span>),
+        topBar: ExpressiveAppBar(title: Text(<span class="hljs-string">'Search'</span>)),
         body: Center(child: Text(<span class="hljs-string">'Search page'</span>)),
       ),
     ],
   );
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> ExpressiveApp(
+    home: Center(child: NavigateWorkspace()),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;material_expressive_ui&#47;latest&#47;material_expressive_ui&#47;ExpressiveAppShell-class.html">ExpressiveAppShell API ↗</a></div>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;material_expressive_ui&#47;2.1.0&#47;material_expressive_ui&#47;ExpressiveAppShell-class.html">ExpressiveAppShell API ↗</a></div>
   <dl><div><dt><code>destinations</code></dt><dd>The places, each an icon and a label, in reading order.</dd></div><div><dt><code>selectedIndex</code></dt><dd>The place on screen.</dd></div><div><dt><code>onDestinationSelected</code></dt><dd>Receives the place the reader chooses.</dd></div><div><dt><code>branches</code></dt><dd>Builds each place’s first page; each place keeps its own pages, and choosing it again returns to its first.</dd></div></dl>
 </section>

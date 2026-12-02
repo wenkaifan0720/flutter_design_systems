@@ -22,8 +22,7 @@
     </div>
     <div class="source" role="tabpanel" id="adjust-zoom-code" aria-labelledby="adjust-zoom-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;button-group&#47;sketch&#47;adjust_zoom.dart</span><button type="button" class="copy">Copy code</button></div>
-      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:sketch_ui/sketch_ui.dart'</span>;
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:sketch_ui/sketch_ui.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">AdjustZoom</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
   <span class="hljs-keyword">const</span> AdjustZoom({<span class="hljs-keyword">super</span>.key});
@@ -56,11 +55,16 @@
     ],
   );
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> SketchApp(
+    home: Center(child: AdjustZoom()),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;sketch_ui&#47;latest&#47;sketch_ui&#47;SketchButtonGroup-class.html">SketchButtonGroup API ↗</a></div>
-  <dl><div><dt><code>items</code></dt><dd>The keys, in order.</dd></div><div><dt><code>iconsOnly</code></dt><dd>Whether the keys show their glyphs alone (each item needs an icon).</dd></div><div><dt><code>style</code></dt><dd>Overrides, over `SketchThemeData.buttonStyle`: `RawStyle.fill` the paper, `RawStyle.edge` the line, `RawStyle.foreground` the words, `RawStyle.corners` the box&#39;s corners.</dd></div></dl>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;sketch_ui&#47;2.0.0&#47;sketch_ui&#47;SketchButtonGroup-class.html">SketchButtonGroup API ↗</a></div>
+  <dl><div><dt><code>items</code></dt><dd>The keys, in order.</dd></div><div><dt><code>iconsOnly</code></dt><dd>Whether the keys show their glyphs alone (each item needs an icon).</dd></div><div><dt><code>style</code></dt><dd>Overrides, over <code>SketchThemeData.buttonStyle</code>: <code>RawStyle.fill</code> the paper, <code>RawStyle.edge</code> the line, <code>RawStyle.foreground</code> the words, <code>RawStyle.corners</code> the box&#39;s corners.</dd></div></dl>
 </section>

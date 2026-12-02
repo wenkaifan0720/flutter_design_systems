@@ -22,8 +22,7 @@
     </div>
     <div class="source" role="tabpanel" id="request-receipt-code" aria-labelledby="request-receipt-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;checkbox&#47;lacquer&#47;request_receipt.dart</span><button type="button" class="copy">Copy code</button></div>
-      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:lacquer_ui/lacquer_ui.dart'</span>;
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:lacquer_ui/lacquer_ui.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">RequestReceipt</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
   <span class="hljs-keyword">const</span> RequestReceipt({<span class="hljs-keyword">super</span>.key});
@@ -54,11 +53,16 @@
     ),
   );
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> LacquerApp(
+    home: Center(child: RequestReceipt()),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;lacquer_ui&#47;latest&#47;lacquer_ui&#47;LacquerCheckbox-class.html">LacquerCheckbox API ↗</a></div>
-  <dl><div><dt><code>value</code></dt><dd>Checked, unchecked, or (with `tristate`) null: mixed.</dd></div><div><dt><code>onChanged</code></dt><dd>Called with the next value; null turns it off.</dd></div><div><dt><code>tristate</code></dt><dd>Whether null (mixed) is a value.</dd></div><div><dt><code>semanticLabel</code></dt><dd>Its name, for a screen reader.</dd></div><div><dt><code>focusNode</code></dt><dd>{@macro design.focusNode}</dd></div><div><dt><code>style</code></dt><dd>Overrides, over `LacquerThemeData.toggleStyle`.</dd></div></dl>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;lacquer_ui&#47;2.0.2&#47;lacquer_ui&#47;LacquerCheckbox-class.html">LacquerCheckbox API ↗</a></div>
+  <dl><div><dt><code>value</code></dt><dd>Checked, unchecked, or (with <code>tristate</code>) null: mixed.</dd></div><div><dt><code>onChanged</code></dt><dd>Called with the next value; null turns it off.</dd></div><div><dt><code>tristate</code></dt><dd>Whether null (mixed) is a value.</dd></div><div><dt><code>semanticLabel</code></dt><dd>Its name, for a screen reader.</dd></div><div><dt><code>focusNode</code></dt><dd>Supplies a focus node owned and disposed by the caller.</dd></div><div><dt><code>style</code></dt><dd>Overrides, over <code>LacquerThemeData.toggleStyle</code>.</dd></div></dl>
 </section>

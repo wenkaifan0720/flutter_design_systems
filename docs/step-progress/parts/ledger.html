@@ -22,8 +22,7 @@
     </div>
     <div class="source" role="tabpanel" id="review-order-code" aria-labelledby="review-order-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;step-progress&#47;ledger&#47;review_order.dart</span><button type="button" class="copy">Copy code</button></div>
-      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:ledger_ui/ledger_ui.dart'</span>;
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:ledger_ui/ledger_ui.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">ReviewOrder</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
   <span class="hljs-keyword">const</span> ReviewOrder({<span class="hljs-keyword">super</span>.key});
@@ -42,12 +41,15 @@
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          LedgerStepProgress(steps: steps, currentStep: step),
+          LedgerStepProgress(
+            steps: [<span class="hljs-keyword">for</span> (<span class="hljs-keyword">final</span> step <span class="hljs-keyword">in</span> steps) Text(step)],
+            currentStep: step,
+          ),
           <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
           Text(<span class="hljs-string">'Step <span class="hljs-subst">${step + <span class="hljs-number">1</span>}</span>: <span class="hljs-subst">${steps[step]}</span>'</span>),
           <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
           LedgerButton(
-            step == steps.length - <span class="hljs-number">1</span> ? <span class="hljs-string">'Start again'</span> : <span class="hljs-string">'Continue'</span>,
+            Text(step == steps.length - <span class="hljs-number">1</span> ? <span class="hljs-string">'Start again'</span> : <span class="hljs-string">'Continue'</span>),
             onPressed: () =&gt; setState(() =&gt; step = (step + <span class="hljs-number">1</span>) % steps.length),
           ),
         ],
@@ -55,11 +57,17 @@
     ),
   );
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> LedgerApp(
+    currency: <span class="hljs-string">'USD'</span>,
+    home: Center(child: ReviewOrder()),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;ledger_ui&#47;latest&#47;ledger_ui&#47;LedgerStepProgress-class.html">LedgerStepProgress API ↗</a></div>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;ledger_ui&#47;2.0.0&#47;ledger_ui&#47;LedgerStepProgress-class.html">LedgerStepProgress API ↗</a></div>
   <dl><div><dt><code>steps</code></dt><dd>Step labels in the order they are completed.</dd></div><div><dt><code>currentStep</code></dt><dd>Zero-based index of the current step.</dd></div></dl>
 </section>

@@ -22,8 +22,7 @@
     </div>
     <div class="source" role="tabpanel" id="inspect-booking-code" aria-labelledby="inspect-booking-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;description-list&#47;frosted&#47;inspect_booking.dart</span><button type="button" class="copy">Copy code</button></div>
-      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:frosted_ui/frosted_ui.dart'</span>;
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:frosted_ui/frosted_ui.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">InspectBooking</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
   <span class="hljs-keyword">const</span> InspectBooking({<span class="hljs-keyword">super</span>.key});
@@ -43,28 +42,36 @@
         children: [
           FrostedDescriptionList(
             children: [
-              FrostedKeyValue(label: <span class="hljs-string">'Room'</span>, value: second ? <span class="hljs-string">'Loft'</span> : <span class="hljs-string">'Hall'</span>),
               FrostedKeyValue(
-                label: <span class="hljs-string">'Day'</span>,
-                value: second ? <span class="hljs-string">'Friday'</span> : <span class="hljs-string">'Monday'</span>,
+                label: Text(<span class="hljs-string">'Room'</span>),
+                value: Text(second ? <span class="hljs-string">'Loft'</span> : <span class="hljs-string">'Hall'</span>),
+              ),
+              FrostedKeyValue(
+                label: Text(<span class="hljs-string">'Day'</span>),
+                value: Text(second ? <span class="hljs-string">'Friday'</span> : <span class="hljs-string">'Monday'</span>),
               ),
             ],
           ),
           <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
           FrostedButton(
-            second ? <span class="hljs-string">'First booking'</span> : <span class="hljs-string">'Second booking'</span>,
             onPressed: () =&gt; setState(() =&gt; second = !second),
+            child: Text(second ? <span class="hljs-string">'First booking'</span> : <span class="hljs-string">'Second booking'</span>),
           ),
         ],
       ),
     ),
   );
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> FrostedApp(
+    home: Center(child: InspectBooking()),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;frosted_ui&#47;latest&#47;frosted_ui&#47;FrostedDescriptionList-class.html">FrostedDescriptionList API ↗</a></div>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;frosted_ui&#47;2.0.1&#47;frosted_ui&#47;FrostedDescriptionList-class.html">FrostedDescriptionList API ↗</a></div>
   <dl><div><dt><code>children</code></dt><dd>The child widgets in reading order.</dd></div><div><dt><code>grid</code></dt><dd>Controls how the label–value pairs are laid out.</dd></div></dl>
 </section>

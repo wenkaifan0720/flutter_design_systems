@@ -102,11 +102,16 @@
   <span class="hljs-meta">@override</span>
   <span class="hljs-built_in">int</span> <span class="hljs-keyword">get</span> selectedRowCount =&gt; selected.length;
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> MaterialApp(
+    home: Scaffold(body: Center(child: SortStock())),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;material_ui&#47;latest&#47;material_ui&#47;PaginatedDataTable-class.html">PaginatedDataTable API ↗</a></div>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;material_ui&#47;1.12.0&#47;material_ui&#47;PaginatedDataTable-class.html">PaginatedDataTable API ↗</a></div>
   <dl><div><dt><code>source</code></dt><dd>A DataTableSource that builds the rows of each page and tracks the chosen ones.</dd></div><div><dt><code>columns</code></dt><dd>The headings, as DataColumn labels; onSort makes a column sortable.</dd></div><div><dt><code>rowsPerPage</code></dt><dd>The rows on each page.</dd></div><div><dt><code>sortColumnIndex</code></dt><dd>The column the rows are sorted by.</dd></div><div><dt><code>sortAscending</code></dt><dd>Whether that sort runs upward.</dd></div><div><dt><code>onPageChanged</code></dt><dd>Called with the index of the first row on the new page.</dd></div></dl>
 </section>

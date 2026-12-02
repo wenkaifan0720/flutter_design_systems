@@ -22,8 +22,7 @@
     </div>
     <div class="source" role="tabpanel" id="attach-file-code" aria-labelledby="attach-file-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;file-upload&#47;cyberdeck&#47;attach_file.dart</span><button type="button" class="copy">Copy code</button></div>
-      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:web/web.dart'</span> <span class="hljs-keyword">as</span> web;
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:web/web.dart'</span> <span class="hljs-keyword">as</span> web;
 <span class="hljs-keyword">import</span> <span class="hljs-string">'package:cyberdeck_ui/cyberdeck_ui.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">AttachFile</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
@@ -51,9 +50,9 @@
         mainAxisSize: MainAxisSize.min,
         children: [
           CyberdeckFileUpload(
-            title: <span class="hljs-string">'Attachment'</span>,
-            buttonLabel: <span class="hljs-string">'Choose file'</span>,
-            files: [?attachment?.name],
+            title: Text(<span class="hljs-string">'Attachment'</span>),
+            buttonLabel: Text(<span class="hljs-string">'Choose file'</span>),
+            files: [<span class="hljs-keyword">if</span> (attachment <span class="hljs-keyword">case</span> <span class="hljs-keyword">final</span> file?) Text(file.name)],
             onPick: chooseFile,
           ),
           <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
@@ -63,11 +62,16 @@
     ),
   );
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> CyberdeckApp(
+    home: Center(child: AttachFile()),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;cyberdeck_ui&#47;latest&#47;cyberdeck_ui&#47;CyberdeckFileUpload-class.html">CyberdeckFileUpload API ↗</a></div>
-  <dl><div><dt><code>title</code></dt><dd>Primary prompt inside the zone.</dd></div><div><dt><code>subtitle</code></dt><dd>Accepted formats or size limit hint.</dd></div><div><dt><code>buttonLabel</code></dt><dd>Action button label.</dd></div><div><dt><code>files</code></dt><dd>Currently selected file names.</dd></div><div><dt><code>onPick</code></dt><dd>Callback to open a file picker; null disables the zone.</dd></div><div><dt><code>style</code></dt><dd>Overrides, over `CyberdeckThemeData.cardStyle`.</dd></div></dl>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;cyberdeck_ui&#47;2.1.1&#47;cyberdeck_ui&#47;CyberdeckFileUpload-class.html">CyberdeckFileUpload API ↗</a></div>
+  <dl><div><dt><code>title</code></dt><dd>Primary prompt inside the zone.</dd></div><div><dt><code>subtitle</code></dt><dd>Accepted formats or size limit hint.</dd></div><div><dt><code>buttonLabel</code></dt><dd>Action button label.</dd></div><div><dt><code>files</code></dt><dd>Currently selected file names.</dd></div><div><dt><code>onPick</code></dt><dd>Callback to open a file picker; null disables the zone.</dd></div><div><dt><code>style</code></dt><dd>Overrides, over <code>CyberdeckThemeData.cardStyle</code>.</dd></div></dl>
 </section>

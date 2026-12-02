@@ -22,8 +22,7 @@
     </div>
     <div class="source" role="tabpanel" id="draft-sections-code" aria-labelledby="draft-sections-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;tabs&#47;keycap&#47;draft_sections.dart</span><button type="button" class="copy">Copy code</button></div>
-      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:keycap_ui/keycap_ui.dart'</span>;
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:keycap_ui/keycap_ui.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">DraftSections</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
   <span class="hljs-keyword">const</span> DraftSections({<span class="hljs-keyword">super</span>.key});
@@ -40,8 +39,8 @@
     children: [
       KeycapTabBar&lt;<span class="hljs-built_in">int</span>&gt;(
         tabs: <span class="hljs-keyword">const</span> [
-          KeycapSegment(value: <span class="hljs-number">0</span>, label: <span class="hljs-string">'Overview'</span>),
-          KeycapSegment(value: <span class="hljs-number">1</span>, label: <span class="hljs-string">'Activity'</span>),
+          KeycapSegment(value: <span class="hljs-number">0</span>, label: Text(<span class="hljs-string">'Overview'</span>)),
+          KeycapSegment(value: <span class="hljs-number">1</span>, label: Text(<span class="hljs-string">'Activity'</span>)),
         ],
         value: selected,
         onChanged: (index) =&gt; setState(() =&gt; selected = index),
@@ -51,11 +50,16 @@
     ],
   );
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> KeycapApp(
+    home: Center(child: DraftSections()),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;keycap_ui&#47;latest&#47;keycap_ui&#47;KeycapTabBar-class.html">KeycapTabBar API ↗</a></div>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;keycap_ui&#47;2.1.2&#47;keycap_ui&#47;KeycapTabBar-class.html">KeycapTabBar API ↗</a></div>
   <dl><div><dt><code>tabs</code></dt><dd>The tabs.</dd></div><div><dt><code>style</code></dt><dd>Overrides for the keys, over KeycapThemeData.keyRowStyle.</dd></div><div><dt><code>value</code></dt><dd>The current tab&#39;s value.</dd></div><div><dt><code>onChanged</code></dt><dd>Called with the tab chosen.</dd></div></dl>
 </section>

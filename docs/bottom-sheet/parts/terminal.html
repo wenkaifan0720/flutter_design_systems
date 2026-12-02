@@ -22,32 +22,39 @@
     </div>
     <div class="source" role="tabpanel" id="read-delivery-note-code" aria-labelledby="read-delivery-note-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;bottom-sheet&#47;terminal&#47;read_delivery_note.dart</span><button type="button" class="copy">Copy code</button></div>
-      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:terminal_ui/terminal_ui.dart'</span>;
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:terminal_ui/terminal_ui.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">ReadDeliveryNote</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatelessWidget</span> </span>{
   <span class="hljs-keyword">const</span> ReadDeliveryNote({<span class="hljs-keyword">super</span>.key});
 
   <span class="hljs-meta">@override</span>
   Widget build(BuildContext context) =&gt; TermButton(
-    label: <span class="hljs-string">'Delivery note'</span>,
+    label: Text(<span class="hljs-string">'Delivery note'</span>),
     onPressed: () =&gt; showTermSheet&lt;<span class="hljs-keyword">void</span>&gt;(
       context: context,
       builder: (sheet) =&gt; TermSheet(
-        title: <span class="hljs-string">'Delivery note'</span>,
+        title: Text(<span class="hljs-string">'Delivery note'</span>),
         actions: [
-          TermButton(label: <span class="hljs-string">'Done'</span>, onPressed: () =&gt; Navigator.pop(sheet)),
+          TermButton(
+            label: Text(<span class="hljs-string">'Done'</span>),
+            onPressed: () =&gt; Navigator.pop(sheet),
+          ),
         ],
         child: <span class="hljs-keyword">const</span> Text(<span class="hljs-string">'Leave the parcel at the side door.'</span>),
       ),
     ),
   );
 }
-</code></pre>
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> TermApp(
+    home: Center(child: ReadDeliveryNote()),
+  ),
+);</code></pre>
     </div>
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;terminal_ui&#47;latest&#47;terminal_ui&#47;TermSheet-class.html">TermSheet API ↗</a></div>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;terminal_ui&#47;2.0.2&#47;terminal_ui&#47;TermSheet-class.html">TermSheet API ↗</a></div>
   <dl><div><dt><code>title</code></dt><dd>Heading inside the terminal panel.</dd></div><div><dt><code>child</code></dt><dd>Contents of the panel.</dd></div><div><dt><code>footer</code></dt><dd>Keyboard hint along the lower edge.</dd></div></dl>
 </section>
