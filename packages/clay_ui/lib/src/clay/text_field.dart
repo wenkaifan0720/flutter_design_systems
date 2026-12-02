@@ -431,18 +431,14 @@ class _ClayTextFieldState extends State<ClayTextField> {
         .copyWith(color: widget.enabled ? c.ink : c.inkDisabled);
     final oneLine = widget.maxLines == 1;
     final radius = clayCornerRadius(theme, layered, RawCorner.medium);
-    var face = clayStyledFace(
-      ClayFace.well(c, color: layered.fill, radius: radius),
-      theme,
-      layered,
-      RawCorner.medium,
-    );
+    var face = ClayFace.well(c, color: layered.fill, radius: radius);
     face = face.copyWith(
       // Off, the well fills nearly level with the ground.
       shadeOpacity: widget.enabled ? null : face.shadeOpacity * 0.4,
       focusColor: errorText ? c.danger : (layered.edge ?? c.focus),
       focus: focused || errorText ? 1 : 0,
     );
+    face = clayStyledFace(face, theme, layered, RawCorner.medium);
     // The field's box: the control height, or the style's sizes.
     final sized = layered.boxOf(BoxConstraints(minHeight: theme.controlHeight));
     final entry = RawTextEntryBox(

@@ -171,13 +171,13 @@ class ClayCheckMark extends StatelessWidget {
             color: disabled ? c.trackOff : c.track,
             radius: radius,
           );
-    face = clayStyledFace(face, theme, layered, RawCorner.small, own: radius);
     face = face.copyWith(
       press: states.contains(WidgetState.pressed) ? 1 : 0,
       focus: states.contains(WidgetState.focused) || isError ? 1 : 0,
       focusColor: isError ? c.danger : null,
       shadeOpacity: !on && disabled ? face.shadeOpacity * 0.4 : null,
     );
+    face = clayStyledFace(face, theme, layered, RawCorner.small, own: radius);
     final mark =
         layered.foreground ?? (disabled ? c.inkDisabled : c.onColor(fill));
     return SizedBox.square(

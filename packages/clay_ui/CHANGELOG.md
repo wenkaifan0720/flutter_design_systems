@@ -1,3 +1,7 @@
+## 2.1.1
+
+- Error outlines keep their danger colour at the app’s stroke width. Disabled outlines fade the app colour, and an outline that answers the state keeps its own colour.
+
 ## 2.1.0
 
 - **Every part honours its style, as Material's do.** Each part reads its `style:`, then its theme slot, then

@@ -128,6 +128,51 @@ BorderSide? claySideOf(RawStyleOf layered) {
   return own == null || own.style == BorderStyle.none ? null : own;
 }
 
+/// The outline an app supplied for an error or disabled state.
+BorderSide? claySignalSide(
+  RawStyleOf style,
+  ClayThemeData theme, {
+  Color? ground,
+}) {
+  final error = style.states.contains(WidgetState.error);
+  final disabled = style.states.contains(WidgetState.disabled);
+  if (!error && !disabled) return null;
+  final side = claySideOf(style);
+  final edge = style.edge;
+  final global = theme.edge.style == BorderStyle.none ? null : theme.edge;
+  if (side == null && edge == null && global == null) return null;
+  final stroke = side ?? global ?? BorderSide(width: error ? 2 : 1);
+  final rest = style.at(
+    style.states.difference(const {WidgetState.error, WidgetState.disabled}),
+  );
+  if (side != null && side.color != claySideOf(rest)?.color) return side;
+  if (edge != null && edge != rest.edge) return stroke.copyWith(color: edge);
+  final ordinary = side?.color ?? edge ?? stroke.color;
+  // A disabled well retains forty percent of its relief.
+  if (error) return stroke.copyWith(color: theme.colors.danger);
+  // A saturated slab uses the page ground for the mix, so its fill cannot
+  // make the disabled action stronger than an enabled neighbour.
+  final faint = ground == null
+      ? ordinary.withValues(alpha: ordinary.a * .4)
+      : Color.lerp(
+          ground,
+          ordinary.withValues(alpha: 1),
+          .4,
+        )!.withValues(alpha: ordinary.a);
+  return stroke.copyWith(color: faint);
+}
+
+/// The signal on a nested key follows the key's own outline.
+ClayFace claySignalFace(
+  ClayFace face,
+  ClayThemeData theme,
+  RawStyleOf style, {
+  Color? ground,
+}) {
+  final side = claySignalSide(style, theme, ground: ground);
+  return side == null ? face : face.copyWith(side: side);
+}
+
 /// [face] with the corners, the outline, the line, the depth and the
 /// shadows a part's style gives it ([clayCornerRadius] from the face's own
 /// radius, or [own], [clayCornerShape], [claySideOf], [clayAtDepth], and
@@ -148,7 +193,8 @@ ClayFace clayStyledFace(
       ? clayCornerRadius(theme, layered, base, own: mine)
       : face.radius;
   final shape = clayCornerShape(theme, layered, base, own: mine);
-  final side = claySideOf(layered);
+  final signal = claySignalSide(layered, theme);
+  final side = signal ?? claySideOf(layered);
   final depth = layered.depth;
   final shadows = layered.shadows;
   if (shape == null &&
@@ -162,6 +208,9 @@ ClayFace clayStyledFace(
     radius: radius,
     shape: shape,
     side: side,
+    focusColor: signal != null && layered.states.contains(WidgetState.error)
+        ? const Color(0x00000000)
+        : null,
     shadows: shadows,
   );
   return depth == null ? styled : clayAtDepth(styled, depth);

@@ -560,7 +560,10 @@ class _PickerField extends StatelessWidget {
       builder: (context, states, _) {
         final open = anchor.isOpen;
         final pressed = states.contains(WidgetState.pressed);
-        final layered = RawStyleOf(styles, states);
+        final layered = RawStyleOf(styles, {
+          ...states,
+          if (error) WidgetState.error,
+        });
         final well = clayStyledFace(
           clayEntryFace(
             theme,
@@ -1199,7 +1202,10 @@ class ClayWheelPicker<T> extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = ClayTheme.of(context);
     final at = math.max(0, items.indexOf(value));
-    final layered = RawStyleOf([style, theme.wheelPickerStyle], const {});
+    final layered = RawStyleOf(
+      [style, theme.wheelPickerStyle],
+      {if (onChanged == null) WidgetState.disabled},
+    );
     return _drumWell(
       context,
       theme,
@@ -1276,7 +1282,10 @@ class ClayTimePicker extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = ClayTheme.of(context);
     final c = theme.colors;
-    final layered = RawStyleOf([style, theme.timePickerStyle], const {});
+    final layered = RawStyleOf(
+      [style, theme.timePickerStyle],
+      {if (onChanged == null) WidgetState.disabled},
+    );
     final h24 = MediaQuery.maybeAlwaysUse24HourFormatOf(context) ?? false;
     final minutes = [for (var m = 0; m < 60; m += minuteInterval) m];
     final minuteAt = math.max(0, minutes.indexWhere((m) => m >= value.minute));
@@ -1512,7 +1521,13 @@ class ClayTimeField extends StatelessWidget {
         autofocus: autofocus,
         semanticLabel: labelText ?? clayWordsOf(label),
         frameBuilder: (context, states, segments) {
-          final layered = RawStyleOf([style, theme.timeFieldStyle], states);
+          final layered = RawStyleOf(
+            [style, theme.timeFieldStyle],
+            {
+              ...states,
+              if (errorText != null || error != null) WidgetState.error,
+            },
+          );
           return ConstrainedBox(
             constraints: layered.boxOf(BoxConstraints.tightFor(height: height)),
             child: AnimatedClaySurface(
@@ -1750,10 +1765,10 @@ class _ClayColorPickerState extends State<ClayColorPicker> {
   Widget _picker(BuildContext context) {
     final theme = ClayTheme.of(context);
     final c = theme.colors;
-    final layered = RawStyleOf([
-      widget.style,
-      theme.colorPickerStyle,
-    ], const {});
+    final layered = RawStyleOf(
+      [widget.style, theme.colorPickerStyle],
+      {if (widget.onChanged == null) WidgetState.disabled},
+    );
     // The area's well in the style's outline, line, depth and shadows; the
     // colours cut to its corners less its padding (family rule 8).
     final well = clayStyledFace(

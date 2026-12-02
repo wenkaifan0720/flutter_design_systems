@@ -231,7 +231,11 @@ class _DentKey extends StatelessWidget {
           layered,
           child: _inSlab(
             AnimatedClaySurface(
-              face: _dent(c, states, radius, layered.fill, shape: shape),
+              face: claySignalFace(
+                _dent(c, states, radius, layered.fill, shape: shape),
+                theme,
+                layered,
+              ),
               child: ClayPressDepth(
                 pressed: states.contains(WidgetState.pressed),
                 builder: (depth) => Transform.translate(
@@ -481,7 +485,11 @@ class ClayToggleGroup<T> extends StatelessWidget {
               : c.inkSecondary);
       return _inSlab(
         AnimatedClaySurface(
-          face: on ? clayReliefOf(face, layered) : face,
+          face: claySignalFace(
+            on ? clayReliefOf(face, layered) : face,
+            theme,
+            layered,
+          ),
           child: _KeyLabel(
             label: toggle.label,
             icon: toggle.icon,
@@ -671,12 +679,17 @@ class ClaySplitButton extends StatelessWidget {
                 layered,
                 child: _inSlab(
                   AnimatedClaySurface(
-                    face: _dent(
-                      c,
-                      shown,
-                      dent.radius,
-                      filled ? fill : null,
-                      shape: dent.shape,
+                    face: claySignalFace(
+                      _dent(
+                        c,
+                        shown,
+                        dent.radius,
+                        filled ? fill : null,
+                        shape: dent.shape,
+                      ),
+                      theme,
+                      layered.at(shown),
+                      ground: filled ? c.ground : null,
                     ),
                     child: main
                         ? _KeyLabel(

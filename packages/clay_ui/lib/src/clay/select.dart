@@ -142,7 +142,7 @@ class ClaySelect<T> extends StatelessWidget {
         var face = enabled
             ? ClayFace.raised(c, color: fill, radius: radius)
             : ClayFace.flat(c, color: fill, radius: radius);
-        face = clayStyledFace(face, theme, layered, RawCorner.medium).copyWith(
+        face = face.copyWith(
           press: states.contains(WidgetState.pressed) || open ? 1 : 0,
           lift: states.contains(WidgetState.hovered) ? 0.6 : 0,
           focus:
@@ -152,6 +152,7 @@ class ClaySelect<T> extends StatelessWidget {
               : 0,
           focusColor: (errorText != null || error != null) ? c.danger : null,
         );
+        face = clayStyledFace(face, theme, layered, RawCorner.medium);
         final ink = !enabled
             ? c.inkDisabled
             : chosen == null

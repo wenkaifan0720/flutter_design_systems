@@ -565,7 +565,10 @@ class _ClayRatingState extends State<ClayRating> {
     final theme = ClayTheme.of(context);
     final c = theme.colors;
     final enabled = widget.onChanged != null || widget.readOnly;
-    final row = RawStyleOf([widget.style, theme.ratingStyle], const {});
+    final row = RawStyleOf(
+      [widget.style, theme.ratingStyle],
+      {if (!enabled) WidgetState.disabled},
+    );
     final size = row.squareOf(widget.size);
     // Each star stands in a finger's tap at least (the touch floor).
     final floor = RawTapTargets.of(context).touch.height;
