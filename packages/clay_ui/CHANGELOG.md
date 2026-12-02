@@ -1,3 +1,8 @@
+## 2.1.2
+
+- Switching a running screen to or from Candy preserves its pill keys through the
+  transition. Unbounded radii switch halfway while finite radii interpolate.
+
 ## 2.1.1
 
 - Error outlines keep their danger colour at the app’s stroke width. Disabled outlines fade the app colour, and an outline that answers the state keeps its own colour.

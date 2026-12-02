@@ -1053,7 +1053,9 @@ class ClayRelief with Diagnosticable {
   /// Between [a] and [b].
   static ClayRelief lerp(ClayRelief a, ClayRelief b, double t) {
     if (identical(a, b)) return a;
-    double l(double x, double y) => lerpDouble(x, y, t)!;
+    // An app can supply an unbounded relief factor.
+    double l(double x, double y) =>
+        x.isFinite && y.isFinite ? lerpDouble(x, y, t)! : (t < 0.5 ? x : y);
     return ClayRelief(
       light: l(a.light, b.light),
       shade: l(a.shade, b.shade),

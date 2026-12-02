@@ -6,8 +6,8 @@
 library;
 
 import 'dart:math' as math;
-import 'dart:ui' as ui show Gradient;
 import 'dart:ui' show lerpDouble;
+import 'dart:ui' as ui show Gradient;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
@@ -234,7 +234,9 @@ class ClayFace with Diagnosticable {
   /// Between [a] and [b].
   static ClayFace lerp(ClayFace a, ClayFace b, double t) {
     if (identical(a, b)) return a;
-    double l(double x, double y) => lerpDouble(x, y, t)!;
+    // A pill can have an unbounded radius until the painter knows its size.
+    double l(double x, double y) =>
+        x.isFinite && y.isFinite ? lerpDouble(x, y, t)! : (t < 0.5 ? x : y);
     Color c(Color x, Color y) => Color.lerp(x, y, t)!;
     return ClayFace(
       color: c(a.color, b.color),
@@ -268,6 +270,10 @@ class ClayFace with Diagnosticable {
   // corner of it on the way.
   static OutlinedBorder? _lerpShape(ClayFace a, ClayFace b, double t) {
     if (a.shape == null && b.shape == null) return null;
+    // Keep the outline and its radius together when either is a pill.
+    if (!a.radius.isFinite || !b.radius.isFinite) {
+      return t < 0.5 ? a.shape : b.shape;
+    }
     if (t == 0) return a.shape;
     if (t == 1) return b.shape;
     OutlinedBorder own(ClayFace f) =>
