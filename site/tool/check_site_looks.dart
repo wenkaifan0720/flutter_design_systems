@@ -77,6 +77,9 @@ void main(List<String> args) {
         read('$slug/parts/$id.html');
         read('$slug/$id/index.html');
       }
+      if (!chipColours(id, stint, looks[id]!)) {
+        problems.add('Stint draws no chip colours for $id');
+      }
     }
   }
   if (problems.isNotEmpty) {
@@ -92,4 +95,35 @@ void main(List<String> args) {
   stdout.writeln(
     '${expected.length} looks: ${ours.length} design systems and Flutter’s ${references.values.join(' and ')}, each with its Stint edition and ${components.length} components${args.isEmpty ? '' : ', all in the build'}.',
   );
+}
+
+/// Whether Stint's design-system select carries [id]'s chip colours, by day
+/// and by night: every style's for a design system, every palette's for
+/// Flutter's own libraries.
+bool chipColours(String id, String stint, Map look) {
+  final option = RegExp('<option value="$id"[^>]*>').firstMatch(stint)?[0];
+  final reference = references.containsKey(id);
+  final attribute = reference ? 'data-palettes' : 'data-style-colours';
+  final value = RegExp('$attribute="([^"]*)"').firstMatch(option ?? '')?[1];
+  if (value == null) return false;
+  final drawn = jsonDecode(
+    value
+        .replaceAll('&quot;', '"')
+        .replaceAll('&#39;', "'")
+        .replaceAll('&#47;', '/')
+        .replaceAll('&lt;', '<')
+        .replaceAll('&gt;', '>')
+        .replaceAll('&amp;', '&'),
+  );
+  bool painted(Object? colours) =>
+      colours is Map &&
+      [
+        colours['day'],
+        colours['night'],
+      ].every((c) => c is List && c.isNotEmpty);
+  return reference
+      ? drawn is List && drawn.isNotEmpty && drawn.every(painted)
+      : drawn is Map &&
+            drawn.keys.toSet().containsAll((look['styles'] as Map).keys) &&
+            drawn.values.every(painted);
 }

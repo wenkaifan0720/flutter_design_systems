@@ -29,3 +29,14 @@ LedgerThemeData siteTheme(
   final base = colors.ledgerPaletteTheme(palette!, brightness);
   return p == null ? base : p.style(base);
 }
+
+/// The colours a Style or Palette chip draws for [style] on [palette]: the
+/// roles each palette's own swatches show, in their order.
+List<Color> siteSwatches(
+  String? style,
+  String? palette,
+  Brightness brightness,
+) {
+  final theme = siteTheme(style, palette, brightness);
+  return [theme.accent, theme.background];
+}

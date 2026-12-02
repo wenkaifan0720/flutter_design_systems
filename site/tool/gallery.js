@@ -13,7 +13,7 @@ const chosen = {
 };
 
 function showGallery() {
-  chosen.palette = fillChoices(paletteGroup, paletteChoices(catalog, chosen.theme), chosen.palette);
+  chosen.palette = fillChoices(paletteGroup, paletteChoices(catalog, chosen.theme, chosen.preset), chosen.palette);
   showChoice(styleGroup, chosen.preset);
   showChoice(modeGroup, chosen.theme);
   const {preset, palette, theme} = chosen;

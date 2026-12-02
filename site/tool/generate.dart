@@ -16,6 +16,15 @@ final site = File.fromUri(Platform.script).parent.parent;
 late final Directory output;
 final libraries = Directory.fromUri(site.uri.resolve('examples/lib/'));
 final looks = readJson(site.uri.resolve('looks.json')).cast<String, Json>();
+
+/// The colours the Style and Palette chips draw, which build.sh reads from
+/// each look's theme data (examples/tool/site_swatches.dart) before it
+/// generates the pages. Without a build, the chips fall back to each
+/// palette's swatches and an outline for a style's own colours.
+final swatches = () {
+  final file = File.fromUri(site.uri.resolve('../build/site-swatches.json'));
+  return file.existsSync() ? readJson(file.uri) : <String, dynamic>{};
+}();
 final studyPackages = discoverStudies();
 final components = discoverComponents();
 final template = File.fromUri(site.uri.resolve('tool/page.html'))

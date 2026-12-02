@@ -137,15 +137,23 @@ function appearanceOptions(option) {
     styles,
     palettes: styles.length ? [['preset','Preset colours'], ...colors.map(p => [p.id, p.name])] : [],
     colors,
+    styleColours: option.dataset.styleColours ? JSON.parse(option.dataset.styleColours) : {},
   };
 }
 
-// The palette chips for a look with presets: the preset's own colours first, then each palette's
-// colours by day or by night. Flutter's own libraries have none.
-function paletteChoices(catalog, theme) {
+// The palette chips for a look with presets: the chosen style's own colours first, then each
+// palette's colours by day or by night. Flutter's own libraries have none.
+function paletteChoices(catalog, theme, style) {
   if (!catalog.styles.length) return [];
-  return [{id: 'preset', name: 'Preset colours', own: true},
+  return [ownColours(catalog, theme, style),
     ...catalog.colors.map(p => ({id: p.id, name: p.name, dots: p[theme] || p.day}))];
+}
+
+// The "Preset colours" chip: the style's own colours, read from its theme when the site was built
+// (an outline where the build named none).
+function ownColours(catalog, theme, style) {
+  const dots = catalog.styleColours?.[style]?.[theme];
+  return dots ? {id: 'preset', name: 'Preset colours', dots} : {id: 'preset', name: 'Preset colours', own: true};
 }
 
 // One choice among several, drawn as chips or segments: a radiogroup with one tab stop, at the
@@ -210,7 +218,7 @@ function fillChoices(group, entries, selected) {
     chip.append(name);
     return chip;
   }));
-  group.closest('.prow').hidden = entries.length === 0;
+  group.closest('.prow, .sgroup').hidden = entries.length === 0;
   const value = entries.some(entry => entry.id === selected) ? selected : entries[0]?.id;
   showChoice(group, value);
   if (focused) group.querySelector('[data-value="' + CSS.escape(focused) + '"]')?.focus({preventScroll: true});

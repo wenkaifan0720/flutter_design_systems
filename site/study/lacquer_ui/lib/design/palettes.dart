@@ -302,9 +302,10 @@ final List<RawNamedPalette> lacquerPalettes = [
     RawNamedPalette(
       id: id,
       label: _labels[id]!,
-      swatches: _swatches(lacquerColors(id, Brightness.light)),
-      darkSwatches: _swatches(lacquerColors(id, Brightness.dark)),
+      swatches: paletteSwatches(lacquerColors(id, Brightness.light)),
+      darkSwatches: paletteSwatches(lacquerColors(id, Brightness.dark)),
     ),
 ];
 
-List<Color> _swatches(LacquerColors c) => [c.ground, c.metal, c.lacquer];
+/// A palette's swatches for a picker: its ground, brass and red lacquer.
+List<Color> paletteSwatches(LacquerColors c) => [c.ground, c.metal, c.lacquer];

@@ -27,7 +27,7 @@ class _AppState extends State<StintCupertino> {
   late final c = StintController(
     widget.repository ?? widget.launch.createRepository(),
     launch: widget.launch,
-    palettes: _palettes,
+    palettes: stintCupertinoPalettes,
   )..refresh();
   @override
   void dispose() {
@@ -46,14 +46,11 @@ class _AppState extends State<StintCupertino> {
         localizationsDelegates: GlobalCupertinoLocalizations.delegates,
         supportedLocales: StintLanguage.locales,
         locale: s.language.locale,
-        theme: CupertinoThemeData(
-          brightness: switch (s.appearance) {
-            Appearance.night => Brightness.dark,
-            Appearance.day => Brightness.light,
-            Appearance.system => null,
-          },
-          primaryColor: _accent(s.accent),
-        ),
+        theme: stintCupertinoTheme(s.accent, switch (s.appearance) {
+          Appearance.night => Brightness.dark,
+          Appearance.day => Brightness.light,
+          Appearance.system => null,
+        }),
         builder: (context, child) => MediaQuery(
           data: MediaQuery.of(context).copyWith(
             textScaler: s.scale == null
@@ -61,7 +58,7 @@ class _AppState extends State<StintCupertino> {
                 : TextScaler.linear(s.scale!),
           ),
           child: ColoredBox(
-            color: CupertinoColors.systemGroupedBackground.resolveFrom(context),
+            color: stintCupertinoGround.resolveFrom(context),
             child: child!,
           ),
         ),
@@ -821,9 +818,31 @@ class _FormSheet extends StatelessWidget {
 
 /// Cupertino's own system blue, then Stint's five seeds, for a host's
 /// palette menu.
-final _palettes = StintAccent.palettesAfter(
+final stintCupertinoPalettes = StintAccent.palettesAfter(
   const StintPalette('look', CupertinoColors.systemBlue, label: 'Look’s own'),
 );
+
+/// The page under every screen.
+const stintCupertinoGround = CupertinoColors.systemGroupedBackground;
+
+/// The theme for palette [accent], one of [stintCupertinoPalettes], in
+/// [brightness] (the platform's when null).
+CupertinoThemeData stintCupertinoTheme(
+  String? accent,
+  Brightness? brightness,
+) => CupertinoThemeData(brightness: brightness, primaryColor: _accent(accent));
+
+/// The colours a host's palette menu draws for palette [accent]: the
+/// theme's primary and the page under it.
+List<Color> stintCupertinoSwatches(String accent, Brightness brightness) {
+  Color resolve(Color color) => color is CupertinoDynamicColor
+      ? (brightness == Brightness.dark ? color.darkColor : color.color)
+      : color;
+  return [
+    resolve(stintCupertinoTheme(accent, brightness).primaryColor),
+    resolve(stintCupertinoGround),
+  ];
+}
 
 /// The palette's accent; by night a lighter tone of its hue wherever the
 /// colour itself would sink into the dark grounds (navy on black), as each

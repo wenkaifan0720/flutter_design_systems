@@ -29,3 +29,13 @@ LacquerThemeData siteTheme(
   final base = colors.lacquerPreset(palette!, brightness);
   return p == null ? base : p.theme(brightness).copyWith(colors: base.colors);
 }
+
+/// The colours a Style or Palette chip draws for [style] on [palette]: the
+/// roles each palette's own swatches show, in their order.
+List<Color> siteSwatches(
+  String? style,
+  String? palette,
+  Brightness brightness,
+) {
+  return colors.paletteSwatches(siteTheme(style, palette, brightness).colors);
+}

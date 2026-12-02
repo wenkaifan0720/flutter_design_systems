@@ -216,12 +216,13 @@ final List<RawNamedPalette> cyberdeckPalettes = [
     RawNamedPalette(
       id: id,
       label: '${id[0].toUpperCase()}${id.substring(1)}',
-      swatches: _swatches(_palettes[id]!.build(Brightness.light)),
-      darkSwatches: _swatches(_palettes[id]!.build(Brightness.dark)),
+      swatches: paletteSwatches(_palettes[id]!.build(Brightness.light)),
+      darkSwatches: paletteSwatches(_palettes[id]!.build(Brightness.dark)),
     ),
 ];
 
-List<Color> _swatches(CyberdeckColors c) => [
+/// A palette's swatches for a picker: its fill, its line (its focus where the line is the fill) and its mark.
+List<Color> paletteSwatches(CyberdeckColors c) => [
   c.fill,
   c.line == c.fill ? c.focus : c.line,
   c.mark,

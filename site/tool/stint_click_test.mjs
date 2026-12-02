@@ -504,13 +504,13 @@ async function checkPage(browser) {
   const address = look => new URL('../stint/?look=' + look, args.base).href;
   const menu = page => page.evaluate(() => {
     const group = document.querySelector('[data-set="accent"]');
-    return {hidden: group.closest('.prow').hidden, options: [...group.querySelectorAll('[role="radio"]')].map(b =>
+    return {hidden: group.closest('.prow, .sgroup').hidden, options: [...group.querySelectorAll('[role="radio"]')].map(b =>
       ({id: b.dataset.value, name: b.textContent.trim(), pressed: b.getAttribute('aria-checked') === 'true',
         tabbable: b.tabIndex === 0}))};
   });
   const listed = page => page.waitForFunction(() => {
     const group = document.querySelector('[data-set="accent"]');
-    return !group.closest('.prow').hidden && group.querySelector('[role="radio"]');
+    return !group.closest('.prow, .sgroup').hidden && group.querySelector('[role="radio"]');
   }, null, {timeout: 90000});
   const [first, second] = editions.length > 1 ? editions : [editions[0], looks.find(l => l !== editions[0])];
 
@@ -544,6 +544,20 @@ async function checkPage(browser) {
           : !own.options[0].pressed || own.options.slice(1).some(o => o.pressed) ? 'the look\'s own is not the one chosen'
           : own.options.filter(o => o.tabbable).length !== 1 || !own.options[0].tabbable ? 'not one tab stop at the chosen palette'
           : null);
+      // Beside a wide window the settings sit in a column and the whole app shows; on a phone they
+      // open from Customise.
+      if (!phone) {
+        const fit = await page.evaluate(() => {
+          const settings = document.querySelector('#settings').getBoundingClientRect();
+          const app = document.querySelector('#study .viewport').getBoundingClientRect();
+          return {beside: !document.querySelector('#settings').hasAttribute('role') && settings.left >= app.right,
+            fits: app.bottom <= innerHeight + 1, across: document.documentElement.scrollWidth <= innerWidth};
+        });
+        record(width, 'Settings beside the app; the whole app in the window',
+          fit.beside && fit.fits && fit.across ? null : JSON.stringify(fit));
+      } else {
+        await page.click('#customise');
+      }
       // The note names the floor of what reaches the app here.
       await page.click('[data-toggle="targets"]');
       // The note follows the app's answer.
@@ -552,7 +566,29 @@ async function checkPage(browser) {
       const note = await page.textContent('#quick-note');
       const want = phone ? 'the 40 × 40 touch floor' : 'the 24 × 24 pointer floor (40 × 40 on touch)';
       record(width, 'Tap targets note', note.includes(want) ? null : 'says "' + note + '", not "' + want + '"');
-      if (phone) continue;
+      if (phone) {
+        // The drawer keeps Tab inside; Esc, the scrim and Close shut it and give focus back.
+        const drawer = () => page.evaluate(() => ({open: document.querySelector('#settings').classList.contains('open'),
+          inside: document.querySelector('#settings').contains(document.activeElement),
+          focus: document.activeElement?.id, expanded: document.querySelector('#customise').getAttribute('aria-expanded')}));
+        for (let i = 0; i < 16; i++) await page.keyboard.press('Tab');
+        const tabbed = await drawer();
+        await page.keyboard.press('Escape');
+        await page.waitForTimeout(300);
+        const shut = [await drawer()];
+        await page.click('#customise');
+        await page.mouse.click(10, 400);
+        await page.waitForTimeout(300);
+        shut.push(await drawer());
+        await page.click('#customise');
+        await page.click('#settings .drawer-close');
+        await page.waitForTimeout(300);
+        shut.push(await drawer());
+        record(width, 'Customise drawer: Tab stays inside; Esc, scrim and Close return focus',
+          !tabbed.open || !tabbed.inside ? 'Tab left the drawer' :
+          shut.every(s => !s.open && s.focus === 'customise' && s.expanded === 'false') ? null : JSON.stringify(shut));
+        continue;
+      }
 
       // A choice is kept across a reload, as every other setting is.
       // Keys: from the chosen palette, ArrowRight twice chooses the third, End the last, Home the
@@ -585,7 +621,7 @@ async function checkPage(browser) {
 
       // Flutter's own libraries have no style presets of ours: no Style menu.
       const reference = Boolean(lookData[first]?.reference);
-      const styleHidden = await page.locator('.prow:has([data-set="preset"])').isHidden();
+      const styleHidden = await page.locator('.sgroup:has([data-set="preset"])').isHidden();
       if (reference || styleHidden) {
         record(width, 'Style row only for a look with presets', reference && styleHidden ? null
           : reference ? 'shows a Style row for Flutter\'s own library' : 'hides the Style row');

@@ -17,10 +17,14 @@ String lookOptions({String? selected}) {
   String option(MapEntry<String, Json> entry) {
     final look = entry.value;
     final name = escape(look['name']);
-    // Flutter's own libraries have no style presets or palettes of ours.
+    final colours = swatches[entry.key] as Json?;
+    String drawn(String attribute, Object? value) =>
+        value == null ? '' : ' $attribute="${escape(jsonEncode(value))}"';
+    // Flutter's own libraries have no style presets; their palettes are their
+    // Stint edition's.
     final appearance = isReference(entry.key)
-        ? ''
-        : ' data-styles="${escape(jsonEncode(look['styles']))}" data-palettes="${escape(jsonEncode(look['paletteOptions']))}"';
+        ? drawn('data-palettes', colours?['palettes'])
+        : '${drawn('data-styles', look['styles'])}${drawn('data-palettes', look['paletteOptions'])}${drawn('data-style-colours', colours?['styles'])}';
     return '<option value="${entry.key}"${entry.key == selected ? ' selected' : ''}$appearance data-name="$name" data-swatch="${look['swatch']}" data-package="${look['package']}" data-study="${studyPackages.containsKey(entry.key)}"${look['stintDensity'] == false ? ' data-density="false"' : ''}>$name</option>';
   }
 
@@ -362,74 +366,80 @@ void renderStint() {
     script: 'stint.js',
     content:
         '''
-      <h1>Stint</h1>
-      <p class="lead">$intro</p>
-      <div class="look-bar">${lookPicker('look')}
-        <a class="look-details" id="look-details" href="../looks/$first/">About this look</a>
+      <div class="stint-app">
+        <div class="stint-head"><h1>Stint</h1><p class="lead">$intro</p></div>
+        <div class="ds-row">
+          <div class="look-bar" id="look-bar">${lookPicker('look')}<a class="look-details" id="look-details" href="../looks/$first/">About this look</a></div>
+          <button type="button" class="customise" id="customise" aria-haspopup="dialog" aria-controls="settings" aria-expanded="false"><svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M2 4h7M13 4h1M2 12h2M8 12h6"/><circle cx="11" cy="4" r="1.8"/><circle cx="6" cy="12" r="1.8"/></svg>Customise</button>
+        </div>
+        <noscript><p><a href="../examples/?stint=$first">Open the ${escape(looks[first]!['name'])} app</a>. Stint requires JavaScript.</p></noscript>
+        <div id="unavailable" hidden><p role="status"></p>
+          <ul class="editions">${studyPackages.keys.map((id) => '<li><a href="?look=$id">${escape(looks[id]!['name'])}</a></li>').join()}</ul>
+        </div>
+        <div class="workbench study" id="study" data-start="$first" hidden>
+          <div class="frame-bar"><span class="frame-size"></span><a class="open-preview" href="../examples/?stint=$first" target="_blank" rel="noopener">Open full app <span aria-hidden="true">↗</span></a></div>
+          <div class="stage"><div class="viewport"><div class="frame"><iframe title="Stint app"></iframe></div></div></div>
+        </div>
       </div>
-      <noscript><p><a href="../examples/?stint=$first">Open the ${escape(looks[first]!['name'])} app</a>. Stint requires JavaScript.</p></noscript>
-      <div id="unavailable" hidden><p role="status"></p>
-        <ul class="editions">${studyPackages.keys.map((id) => '<li><a href="?look=$id">${escape(looks[id]!['name'])}</a></li>').join()}</ul>
-      </div>
-      <div class="workbench study" id="study" data-start="$first" hidden>
-        ${studyPanel(first)}
-        <div class="stage"><div class="viewport"><div class="frame"><iframe title="Stint app"></iframe></div></div></div>
-      </div>''',
+      ${studyPanel()}
+      <div class="scrim" id="scrim"></div>''',
   );
 }
 
-/// The Stint page's settings panel. Look (style and palette) leads; View, Language and
-/// Accessibility follow on a quieter band, all in view. Each choice changes the running app in
-/// place; the palette row stays hidden until the edition names its palettes.
-String studyPanel(String first) {
-  String item(
+/// The Stint page's settings: the design system (when they sit beside the app), the style and
+/// palette, then View, Language and Accessibility, all in view. At 1200 px and wider they sit in a
+/// column beside the app; below, they open as a drawer from the Customise button. Each choice
+/// changes the running app in place; the palette row stays hidden until the edition names its
+/// palettes.
+String studyPanel() {
+  String chips(String id, String label, String set) =>
+      '<div class="sgroup" hidden><span class="sg-title" id="$id">$label</span>'
+      '<div class="chips" role="radiogroup" aria-labelledby="$id" data-set="$set"></div></div>';
+  String row(
     String key,
     String label,
     List<List<String>> options, [
     String extra = '',
   ]) =>
-      '<span class="qitem"><span class="qcap" id="cap-$key">$label</span>${segment(key, 'group-view cap-$key', options)}$extra</span>';
+      '<div class="vrow"><span class="qcap" id="cap-$key">$label</span>'
+      '<div>${segment(key, 'group-view cap-$key', options)}$extra</div></div>';
   String toggle(String key, String label) =>
       '<button type="button" class="toggle" data-toggle="$key" aria-pressed="false"><i class="box" aria-hidden="true"></i>$label</button>';
-  String quiet(String id, String label, String body, {bool group = true}) =>
-      '<div class="pgroup"${group ? ' role="group" aria-labelledby="group-$id"' : ''}>'
-      '<span class="pg-label" id="group-$id">$label</span>'
-      '<div class="scroller"><div class="qrow">$body</div></div></div>';
-  return '<div class="panel" role="group" aria-label="App settings">'
-      '<div class="panel-top"><span class="pg-label" id="group-look">Look</span>'
-      '<div class="study-display"><span class="frame-size"></span><a class="open-preview" href="../examples/?stint=$first" target="_blank" rel="noopener">Open full app <span aria-hidden="true">↗</span></a></div></div>'
-      '<div class="prime" role="group" aria-labelledby="group-look">'
-      '${chipRow('label-style', 'Style', 'preset', group: 'group-look')}'
-      '${chipRow('label-palette', 'Palette', 'accent', group: 'group-look')}'
-      '</div><div class="quiet-groups">'
-      '${quiet('view', 'View', [
-        item('width', 'Device', [
-          ['1440', 'Desktop', 'monitor'],
-          ['390', 'Phone', 'phone'],
-        ]),
-        item('theme', 'Theme', [
-          ['day', 'Day'],
-          ['night', 'Night'],
-        ]),
-        item('scale', 'Text', [
-          ['1', '100%'],
-          ['1.5', '150%'],
-          ['2', '200%'],
-        ]),
-        item('density', 'Density', [
-          ['standard', 'Standard'],
-          ['compact', 'Compact'],
-        ], '<span class="seg-off" hidden></span>'),
-      ].join())}'
-      '${quiet('lang', 'Language', segment('lang', 'group-lang', [
+  return '<section class="settings" id="settings" aria-labelledby="settings-title">'
+      '<div class="s-head"><h2 id="settings-title" tabindex="-1">Customise</h2>'
+      '<button type="button" class="drawer-close" aria-label="Close">×</button></div>'
+      '<div class="ds-slot"></div><div class="settings-body">'
+      '${chips('label-style', 'Style', 'preset')}'
+      '${chips('label-palette', 'Palette', 'accent')}'
+      '<div class="sgroup" role="group" aria-labelledby="group-view"><span class="sg-title" id="group-view">View</span>'
+      '${row('width', 'Device', [
+        ['1440', 'Desktop', 'monitor'],
+        ['390', 'Phone', 'phone'],
+      ])}'
+      '${row('theme', 'Theme', [
+        ['day', 'Day'],
+        ['night', 'Night'],
+      ])}'
+      '${row('scale', 'Text', [
+        ['1', '100%'],
+        ['1.5', '150%'],
+        ['2', '200%'],
+      ])}'
+      '${row('density', 'Density', [
+        ['standard', 'Standard'],
+        ['compact', 'Compact'],
+      ], '<span class="seg-off" hidden></span>')}'
+      '</div>'
+      '<div class="sgroup"><span class="sg-title" id="group-lang">Language</span>${segment('lang', 'group-lang', [
         ['en', 'English', '', 'en'],
         ['ar', 'العربية', '', 'ar'],
         ['ja', '日本語', '', 'ja'],
         ['de', 'Deutsch', '', 'de'],
-      ]), group: false)}'
-      '${quiet('access', 'Accessibility', [toggle('motion', 'Reduce motion'), toggle('bold', 'Bold text'), toggle('targets', 'Tap targets'), toggle('reader', 'Screen reader')].join())}'
-      '</div></div>'
-      '<p class="quick-note" id="quick-note" hidden></p>';
+      ])}</div>'
+      '<div class="sgroup" role="group" aria-labelledby="group-access"><span class="sg-title" id="group-access">Accessibility</span>'
+      '<div class="qrow">${[toggle('motion', 'Reduce motion'), toggle('bold', 'Bold text'), toggle('targets', 'Tap targets'), toggle('reader', 'Screen reader')].join()}</div></div>'
+      '<p class="quick-note" id="quick-note" hidden></p>'
+      '</div></section>';
 }
 
 void renderNotFound() {

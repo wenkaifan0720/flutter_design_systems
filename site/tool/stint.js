@@ -4,14 +4,14 @@ const studyFrame = study.querySelector('iframe');
 const viewport = study.querySelector('.viewport');
 const stage = study.querySelector('.stage');
 const scaleLabel = study.querySelector('.frame-size');
-const panel = study.querySelector('.panel');
-const quickNote = study.querySelector('#quick-note');
-const accentGroup = panel.querySelector('[data-set="accent"]');
-const presetGroup = panel.querySelector('[data-set="preset"]');
+const settings = document.querySelector('#settings');
+const quickNote = settings.querySelector('#quick-note');
+const accentGroup = settings.querySelector('[data-set="accent"]');
+const presetGroup = settings.querySelector('[data-set="preset"]');
 let width = ['390', '1440'].includes(params.get('width')) ? params.get('width')
   : matchMedia('(max-width: 760px)').matches ? '390' : '1440';
 
-// The app's settings the panel's controls change in place, by message: the
+// The app's settings the settings' controls change in place, by message: the
 // address keeps each choice, and a new edition opens with them.
 const settingKeys = ['theme', 'preset', 'accent', 'scale', 'lang', 'density', 'motion', 'bold', 'targets', 'reader'];
 const toggleValues = {motion: ['reduce', 'full'], bold: ['1', '0'], targets: ['1', '0'], reader: ['1', '0']};
@@ -32,15 +32,27 @@ function frameUrl(id) {
   return url;
 }
 
+// The app fits the stage's width and, in a window wider than a phone, the height left under the
+// header, so that all of it shows without scrolling the page.
 function sizeStudy() {
   if (study.hidden) return;
   const phone = width === '390';
-  const height = phone ? 844 : 960;
+  const [across, down] = phone ? [390, 844] : [1440, 960];
   viewport.classList.toggle('phone-frame', phone);
-  viewport.style.aspectRatio = width + '/' + height;
-  studyFrame.style.width = width + 'px';
-  studyFrame.style.height = height + 'px';
-  const factor = phone ? 1 : Math.min(1, viewport.getBoundingClientRect().width / Number(width));
+  studyFrame.style.width = across + 'px';
+  studyFrame.style.height = down + 'px';
+  const box = getComputedStyle(stage);
+  const room = stage.clientWidth - parseFloat(box.paddingLeft) - parseFloat(box.paddingRight);
+  let height = Infinity;
+  if (matchMedia('(min-width: 761px)').matches) {
+    const column = stage.closest('.stint-app');
+    height = column.getBoundingClientRect().bottom - parseFloat(getComputedStyle(column).paddingBottom) -
+      stage.getBoundingClientRect().top - (stage.offsetHeight - stage.clientHeight) -
+      parseFloat(box.paddingTop) - parseFloat(box.paddingBottom);
+  }
+  const factor = Math.max(.2, Math.min(1, room / across, height / down));
+  viewport.style.width = across * factor + 'px';
+  viewport.style.height = down * factor + 'px';
   studyFrame.style.transform = factor === 1 ? '' : 'scale(' + factor + ')';
   scaleLabel.textContent = 'Shown at ' + Math.round(factor * 100) + '%';
 }
@@ -52,13 +64,13 @@ function same(key, a, b) {
 
 function showChoices() {
   const state = {...chosen, ...effective, width};
-  showPalettes(offered, state.theme);
-  for (const group of panel.querySelectorAll('[data-set]')) {
+  showPalettes(offered, state.theme, state.preset);
+  for (const group of settings.querySelectorAll('[data-set]')) {
     const key = group.dataset.set;
     const option = [...group.querySelectorAll('[data-value]')].find(b => same(key, b.dataset.value, state[key]));
     showChoice(group, option?.dataset.value);
   }
-  for (const button of panel.querySelectorAll('[data-toggle]')) {
+  for (const button of settings.querySelectorAll('[data-toggle]')) {
     button.setAttribute('aria-pressed', state[button.dataset.toggle] === toggleValues[button.dataset.toggle][0]);
   }
   stage.classList.toggle('night', state.theme === 'night');
@@ -85,17 +97,18 @@ function floorWords(app) {
 // It stays hidden until the edition names them, and empties while another edition loads.
 let offered = [];
 let shownPalettes = '';
-function showPalettes(palettes, theme = 'day') {
+function showPalettes(palettes, theme = 'day', style) {
   const valid = (Array.isArray(palettes) ? palettes : []).filter(p =>
     p && typeof p.id === 'string' && typeof p.name === 'string' && /^#[0-9a-f]{6}$/i.test(p.swatch));
-  const key = JSON.stringify(valid) + theme;
+  const catalog = appearanceOptions(selector.selectedOptions[0]);
+  const colors = new Map(catalog.colors.map(p => [p.id, p]));
+  const entries = valid.map(p => p.id === 'preset' ? ownColours(catalog, theme, style)
+    : {id: p.id, name: p.name, dots: colors.get(p.id)?.[theme] || [p.swatch]});
+  const key = JSON.stringify(entries);
   if (key === shownPalettes) return;
   shownPalettes = key;
   offered = valid;
-  const colors = new Map(appearanceOptions(selector.selectedOptions[0]).colors.map(p => [p.id, p]));
-  fillChoices(accentGroup, valid.map(p => p.id === 'preset' ? {id: p.id, name: p.name, own: true}
-    : {id: p.id, name: p.name, dots: colors.get(p.id)?.[theme] || [p.swatch]}),
-    ({...chosen, ...effective}).accent);
+  fillChoices(accentGroup, entries, ({...chosen, ...effective}).accent);
 }
 
 function forget(key) {
@@ -180,6 +193,7 @@ function showStudy() {
   }
   unavailable.hidden = available;
   study.hidden = !available;
+  settings.querySelector('.settings-body').hidden = !available;
   setLook(id, {width, ...(chosen.theme ? {theme:chosen.theme} : {})});
   if (!available) {
     studyFrame.removeAttribute('src');
@@ -187,7 +201,7 @@ function showStudy() {
     return;
   }
   const density = option.dataset.density !== 'false';
-  const densityGroup = panel.querySelector('[data-set="density"]');
+  const densityGroup = settings.querySelector('[data-set="density"]');
   densityGroup.hidden = !density;
   const off = densityGroup.parentElement.querySelector('.seg-off');
   off.textContent = density ? '' : 'One density in ' + name;
@@ -214,7 +228,7 @@ function showStudy() {
 }
 
 followFrame(studyFrame);
-new ResizeObserver(sizeStudy).observe(viewport);
+new ResizeObserver(sizeStudy).observe(stage.closest('.stint-app'));
 selector.value = selectedLook([...selector.options].map(o => o.value), study.dataset.start);
 // Palettes belong to a look: another look opens in its own.
 selector.addEventListener('change', () => {
@@ -223,17 +237,111 @@ selector.addEventListener('change', () => {
   showStudy();
 });
 // The style and palette chips come and go with the edition; each group listens once.
-for (const group of panel.querySelectorAll('[data-set]')) {
+for (const group of settings.querySelectorAll('[data-set]')) {
   onChoice(group, value => {
     if (group.dataset.set !== 'width') return choose(group.dataset.set, value);
     width = value;
     showStudy();
   });
 }
-for (const button of panel.querySelectorAll('[data-toggle]')) {
+for (const button of settings.querySelectorAll('[data-toggle]')) {
   button.addEventListener('click', () => {
     const [on, off] = toggleValues[button.dataset.toggle];
     choose(button.dataset.toggle, button.getAttribute('aria-pressed') === 'true' ? off : on);
   });
 }
+// At 1200 px and wider the settings sit beside the app, with the design-system select at their
+// top. Below, they open from Customise as a drawer over the page: the rest of the page is inert
+// while it is open, and Esc, the scrim, Close or a swipe to the right close it and return focus.
+const scrim = document.querySelector('#scrim');
+const customise = document.querySelector('#customise');
+const lookBar = document.querySelector('#look-bar');
+const beside = matchMedia('(min-width: 1200px)');
+const outside = ['.skip', '.mast', '#sidebar', '.stint-app'].map(selector => document.querySelector(selector));
+
+function placeSettings() {
+  if (beside.matches) {
+    closeSettings(false);
+    settings.querySelector('.ds-slot').append(lookBar);
+    settings.removeAttribute('role');
+    settings.removeAttribute('aria-modal');
+  } else {
+    customise.before(lookBar);
+    settings.setAttribute('role', 'dialog');
+    settings.setAttribute('aria-modal', 'true');
+  }
+  sizeStudy();
+}
+
+function openSettings() {
+  settings.classList.add('open');
+  scrim.classList.add('open');
+  document.documentElement.classList.add('locked');
+  for (const element of outside) element.inert = true;
+  customise.setAttribute('aria-expanded', 'true');
+  settings.querySelector('#settings-title').focus();
+}
+
+function closeSettings(returnFocus = true) {
+  if (!settings.classList.contains('open')) return;
+  settings.classList.remove('open');
+  scrim.classList.remove('open');
+  settings.style.transform = '';
+  document.documentElement.classList.remove('locked');
+  for (const element of outside) element.inert = false;
+  customise.setAttribute('aria-expanded', 'false');
+  if (returnFocus) customise.focus();
+}
+
+customise.addEventListener('click', openSettings);
+settings.querySelector('.drawer-close').addEventListener('click', () => closeSettings());
+scrim.addEventListener('click', () => closeSettings());
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && settings.classList.contains('open')) {
+    event.preventDefault();
+    closeSettings();
+  }
+});
+// Tab and Shift+Tab go round the open drawer.
+settings.addEventListener('keydown', event => {
+  if (event.key !== 'Tab' || !settings.classList.contains('open')) return;
+  const stops = [...settings.querySelectorAll('button, select, a[href]')]
+    .filter(stop => stop.tabIndex >= 0 && stop.getClientRects().length);
+  const first = stops[0];
+  const last = stops.at(-1);
+  if (event.shiftKey && (document.activeElement === first || document.activeElement.id === 'settings-title')) {
+    event.preventDefault();
+    last.focus();
+  } else if (!event.shiftKey && document.activeElement === last) {
+    event.preventDefault();
+    first.focus();
+  }
+});
+let swipe = null;
+settings.addEventListener('pointerdown', event => {
+  if (event.pointerType !== 'mouse' && settings.classList.contains('open')) {
+    swipe = {id: event.pointerId, x: event.clientX, y: event.clientY, dx: 0};
+  }
+});
+settings.addEventListener('pointermove', event => {
+  if (swipe?.id !== event.pointerId) return;
+  const dx = event.clientX - swipe.x;
+  if (dx > 8 && dx > Math.abs(event.clientY - swipe.y)) {
+    swipe.dx = dx;
+    settings.style.transition = 'none';
+    settings.style.transform = 'translateX(' + dx + 'px)';
+  }
+});
+function endSwipe(event) {
+  if (swipe?.id !== event.pointerId) return;
+  const far = swipe.dx > 72;
+  swipe = null;
+  settings.style.transition = '';
+  settings.style.transform = '';
+  if (far) closeSettings();
+}
+settings.addEventListener('pointerup', endSwipe);
+settings.addEventListener('pointercancel', endSwipe);
+beside.addEventListener('change', placeSettings);
+placeSettings();
 showStudy();

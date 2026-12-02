@@ -36,7 +36,7 @@ const resize = new ResizeObserver(entries => {
 
 function renderSettings() {
   showChoice(styleGroup, state.preset);
-  state.palette = fillChoices(paletteGroup, paletteChoices(catalog, state.theme), state.palette) ?? state.palette;
+  state.palette = fillChoices(paletteGroup, paletteChoices(catalog, state.theme, state.preset), state.palette) ?? state.palette;
   for (const example of specimens.querySelectorAll('[data-example]')) {
     const target = new URL(page.root + 'examples/', location.href);
     const iframe = example.querySelector('iframe');
