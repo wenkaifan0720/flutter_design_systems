@@ -9,6 +9,7 @@ import 'package:flutter/services.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'shared/field_frame.dart';
+import 'shared/state_rule.dart';
 import 'surface.dart';
 import 'theme.dart';
 import 'shared/slot.dart';
@@ -520,8 +521,7 @@ class _BrutalTextFieldState extends State<BrutalTextField> {
       BrutalFace(
         fill: layered.fill ?? c.surface,
         border:
-            layered.side?.color ??
-            layered.edge ??
+            layered.ruleColor(c) ??
             (!widget.enabled
                 ? c.disabled
                 : errorText != null

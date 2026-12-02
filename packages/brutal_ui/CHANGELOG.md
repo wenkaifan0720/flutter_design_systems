@@ -1,3 +1,7 @@
+## 2.1.1
+
+- Error and disabled outlines keep their state colour at the width of an app's plain side. A state-specific side or edge can supply its own colour.
+
 ## 2.1.0
 
 - **Every part honours its style, as Material's do.** Each part reads its `style:`, then its theme slot, then

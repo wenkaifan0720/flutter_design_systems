@@ -13,6 +13,7 @@ import 'actions.dart';
 import 'lists.dart';
 import 'localizations.dart';
 import 'menu.dart';
+import 'shared/state_rule.dart';
 import 'surface.dart';
 import 'text_field.dart';
 import 'theme.dart';
@@ -228,11 +229,12 @@ class _StripCell extends StatelessWidget {
 Widget _strip(
   BrutalThemeData theme,
   List<BrutalStyle?> layers,
-  List<Widget> cells,
-) {
+  List<Widget> cells, {
+  required bool disabled,
+}) {
   final c = theme.colors;
-  final strip = RawStyleOf(layers, const {});
-  final rule = strip.side?.color ?? strip.edge ?? theme.ruleInk;
+  final strip = RawStyleOf(layers, {if (disabled) WidgetState.disabled});
+  final rule = strip.ruleColor(c) ?? theme.ruleInk;
   return Align(
     alignment: AlignmentDirectional.centerStart,
     widthFactor: 1,
@@ -261,7 +263,7 @@ Widget _strip(
             for (final (i, cell) in cells.indexed) ...[
               if (i > 0)
                 SizedBox(
-                  width: theme.borderWidth,
+                  width: strip.ruleWidth(theme.borderWidth),
                   child: ColoredBox(color: rule),
                 ),
               cell,
@@ -424,7 +426,7 @@ class BrutalPagination extends StatelessWidget {
               layers: layers,
               child: brutalGlyph(context, RawGlyph.chevronEnd),
             ),
-          ]),
+          ], disabled: onPageChanged == null),
         );
       },
     );

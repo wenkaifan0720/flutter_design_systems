@@ -10,6 +10,7 @@ import 'package:ui_core/ui_core.dart';
 import 'feedback.dart' show BrutalSpinner;
 import 'menu.dart';
 import 'options.dart';
+import 'shared/state_rule.dart';
 import 'surface.dart';
 import 'theme.dart';
 import 'shared/slot.dart';
@@ -405,7 +406,7 @@ BrutalFace _buttonFace(
     return layered.form(
       BrutalFace(
         fill: layered.fill ?? c.surface,
-        border: layered.edge ?? c.disabled,
+        border: layered.ruleColor(c) ?? c.disabled,
         foreground: layered.foreground ?? c.disabled,
         shadow: theme.shadowInk.withValues(alpha: 0),
       ),
@@ -613,7 +614,9 @@ class BrutalIconButton extends StatelessWidget {
                     : (plain ? c.ink.withValues(alpha: 0) : c.surface)),
             border: plain
                 ? c.ink.withValues(alpha: 0)
-                : layered.edge ?? (disabled ? c.disabled : c.ink),
+                : disabled
+                ? layered.ruleColor(c) ?? c.disabled
+                : layered.edge ?? c.ink,
             foreground:
                 layered.foreground ??
                 (layered.fill != null

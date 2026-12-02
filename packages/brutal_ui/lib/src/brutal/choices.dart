@@ -14,6 +14,7 @@ import 'package:ui_core/ui_core.dart';
 
 import 'shared/group_clip.dart';
 import 'shared/ruled_cells.dart';
+import 'shared/state_rule.dart';
 import 'surface.dart';
 import 'theme.dart';
 import 'shared/slot.dart';
@@ -137,8 +138,7 @@ class BrutalCheckbox extends StatelessWidget {
         );
         final disabled = states.contains(WidgetState.disabled);
         final rule =
-            layered.side?.color ??
-            layered.edge ??
+            layered.ruleColor(c) ??
             (disabled
                 ? c.disabled
                 : isError
@@ -402,10 +402,7 @@ class _BrutalRadioState<T> extends State<_BrutalRadio<T>> {
           final disabled = states.contains(WidgetState.disabled);
           final focused = states.contains(WidgetState.focused);
           final pressed = states.contains(WidgetState.pressed) && !disabled;
-          final rule =
-              layered.side?.color ??
-              layered.edge ??
-              (disabled ? c.disabled : c.ink);
+          final rule = layered.ruleColor(c) ?? (disabled ? c.disabled : c.ink);
           final face = layered.fill ?? c.surface;
           return Semantics(
             label: radio.semanticLabel,
@@ -431,7 +428,7 @@ class _BrutalRadioState<T> extends State<_BrutalRadio<T>> {
                           // Held down, it turns over: an ink face, a paper dot.
                           face: pressed ? rule : face,
                           dot: pressed ? face : rule,
-                          width: theme.borderWidth,
+                          width: layered.ruleWidth(theme.borderWidth),
                           focus: focused ? theme.focusInkOn(c.paper) : null,
                         ),
                       ),
@@ -591,10 +588,7 @@ class BrutalSwitch extends StatelessWidget {
           {...states, if (value) WidgetState.selected},
         );
         final disabled = states.contains(WidgetState.disabled);
-        final rule =
-            layered.side?.color ??
-            layered.edge ??
-            (disabled ? c.disabled : c.ink);
+        final rule = layered.ruleColor(c) ?? (disabled ? c.disabled : c.ink);
         // Held down, it turns over: ink for paper. Letting go then only
         // slides the thumb.
         final inked =
@@ -789,10 +783,8 @@ class BrutalSegmentedButton<T> extends StatelessWidget {
     final style = frame.text(
       theme.textTheme.label.copyWith(fontSize: 15, height: 20 / 15),
     );
-    final rule =
-        frame.side?.color ??
-        frame.edge ??
-        (onChanged == null ? c.disabled : c.ink);
+    final rule = frame.ruleColor(c) ?? (onChanged == null ? c.disabled : c.ink);
+    final width = frame.ruleWidth(theme.borderWidth);
     final scale = MediaQuery.textScalerOf(context);
     double widest = 0;
     for (final s in segments) {
@@ -815,8 +807,7 @@ class BrutalSegmentedButton<T> extends StatelessWidget {
     // fall between pixels, a grey seam inside a chosen cell's rules.
     final cell = (widest + 2 * BrutalSpacing.regular).ceilToDouble();
     // Hugging its words only while they fit the room it has; else it fills.
-    final hugged =
-        segments.length * cell + (segments.length + 1) * theme.borderWidth;
+    final hugged = segments.length * cell + (segments.length + 1) * width;
     return LayoutBuilder(
       builder: (context, constraints) {
         final wide =
@@ -840,13 +831,12 @@ class BrutalSegmentedButton<T> extends StatelessWidget {
           // ink running on under its rules and the frame's.
           layout: (context, items) => brutalRuledCells(
             cells: items,
-            gap: theme.borderWidth,
+            gap: width,
             rule: () => SizedBox(
-              width: theme.borderWidth,
+              width: width,
               child: ColoredBox(color: rule),
             ),
-            reach: (_) =>
-                EdgeInsets.symmetric(horizontal: theme.borderWidth / 2),
+            reach: (_) => EdgeInsets.symmetric(horizontal: width / 2),
             width: wide ? null : cell,
             mainAxisSize: wide ? MainAxisSize.max : MainAxisSize.min,
           ),
@@ -872,15 +862,13 @@ class BrutalSegmentedButton<T> extends StatelessWidget {
                 decoration: brutalFrame(
                   theme,
                   rule,
-                  theme.borderWidth,
+                  width,
                   shape: frame.outlineIn(theme),
                 ),
                 child: ColoredBox(
                   color: frame.fill ?? c.surface,
                   child: Padding(
-                    padding: EdgeInsets.symmetric(
-                      horizontal: theme.borderWidth,
-                    ),
+                    padding: EdgeInsets.symmetric(horizontal: width),
                     child: row,
                   ),
                 ),
@@ -1237,8 +1225,7 @@ class BrutalStepper extends StatelessWidget {
     final off = onChanged == null;
     final layers = [style, theme.stepperStyle];
     final frame = RawStyleOf(layers, {if (off) WidgetState.disabled});
-    final ruleColor =
-        frame.side?.color ?? frame.edge ?? (off ? c.disabled : c.ink);
+    final ruleColor = frame.ruleColor(c) ?? (off ? c.disabled : c.ink);
     final numberStyle = frame.text(
       theme.textTheme.label.copyWith(
         color: off ? c.disabled : c.ink,

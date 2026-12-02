@@ -16,6 +16,7 @@ import 'shared/field_frame.dart';
 import 'shared/keep_in_view.dart';
 import 'shared/keyed_row.dart';
 import 'shared/type_ahead.dart';
+import 'shared/state_rule.dart';
 import 'surface.dart';
 import 'text_field.dart';
 import 'theme.dart';
@@ -229,8 +230,7 @@ class _BrutalSelectState<T> extends State<BrutalSelect<T>> {
             },
           );
           final rule =
-              layered.side?.color ??
-              layered.edge ??
+              layered.ruleColor(c) ??
               (!enabled
                   ? c.disabled
                   : errorText != null || widget.error != null

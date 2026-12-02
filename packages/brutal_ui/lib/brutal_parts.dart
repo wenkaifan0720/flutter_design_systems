@@ -23,5 +23,6 @@ export 'src/brutal/shared/row_inset.dart';
 export 'src/brutal/shared/ruled_cells.dart';
 export 'src/brutal/shared/ruled_column.dart';
 export 'src/brutal/shared/slot.dart';
+export 'src/brutal/shared/state_rule.dart';
 export 'src/brutal/shared/type_ahead.dart';
 export 'src/brutal/surface.dart';

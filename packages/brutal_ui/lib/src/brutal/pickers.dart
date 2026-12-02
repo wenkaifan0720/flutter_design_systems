@@ -15,6 +15,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'shared/field_frame.dart';
+import 'shared/state_rule.dart';
 import 'surface.dart';
 import 'theme.dart';
 import 'shared/slot.dart';
@@ -162,6 +163,7 @@ class _Cell extends StatelessWidget {
     required this.height,
     required this.child,
     required this.rule,
+    required this.width,
     this.fill,
     this.focus,
   });
@@ -169,6 +171,7 @@ class _Cell extends StatelessWidget {
   final double height;
   final Widget child;
   final Color rule;
+  final double width;
   final Color? fill;
   final Color? focus;
 
@@ -176,7 +179,7 @@ class _Cell extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = BrutalTheme.of(context);
     final c = theme.colors;
-    final w = theme.borderWidth;
+    final w = width;
     final direction = Directionality.of(context);
     final pixel = 1 / MediaQuery.devicePixelRatioOf(context);
     return SizedBox(
@@ -203,14 +206,15 @@ class _Cell extends StatelessWidget {
 
 /// The table's end and bottom rules round [child].
 class _Table extends StatelessWidget {
-  const _Table({required this.rule, required this.child});
+  const _Table({required this.rule, required this.width, required this.child});
 
   final Color rule;
+  final double width;
   final Widget child;
 
   @override
   Widget build(BuildContext context) {
-    final w = BrutalTheme.of(context).borderWidth;
+    final w = width;
     final direction = Directionality.of(context);
     return CustomPaint(
       foregroundPainter: _EndBottom(rule, direction, w),
@@ -423,9 +427,9 @@ class _BrutalCalendarState extends State<BrutalCalendar> {
     final t = theme.textTheme;
     final words = RawWidgetsLocalizations.of(context);
     final layers = [widget.style, theme.calendarStyle];
-    final frame = RawStyleOf(layers, const {});
-    final rule = frame.side?.color ?? frame.edge ?? theme.ruleInk;
-    final w = theme.borderWidth;
+    final frame = RawStyleOf(layers, {if (!_enabled) WidgetState.disabled});
+    final rule = frame.ruleColor(c) ?? theme.ruleInk;
+    final w = frame.ruleWidth(theme.borderWidth);
     // A day's row grows with its figure (at large text, to twice its
     // size), never under the look's week (a visual row, which a finger's
     // floor of 40 stands inside) nor under the look's tap floor where it
@@ -456,6 +460,7 @@ class _BrutalCalendarState extends State<BrutalCalendar> {
               return _Cell(
                 height: dayHeight + w,
                 rule: rule,
+                width: w,
                 fill: pressed ? c.ink : null,
                 focus: states.contains(WidgetState.focused)
                     ? theme.focusInkOn(pressed ? c.ink : c.surface)
@@ -476,6 +481,7 @@ class _BrutalCalendarState extends State<BrutalCalendar> {
         maxScaleFactor: _maxTextScale,
         child: _Table(
           rule: rule,
+          width: w,
           child: RawCalendarDatePicker(
             controller: _controller,
             months: widget.months,
@@ -502,6 +508,7 @@ class _BrutalCalendarState extends State<BrutalCalendar> {
                     child: _Cell(
                       height: dayHeight + w,
                       rule: rule,
+                      width: w,
                       child: RawCapCenter(
                         capHeightFactor: BrutalTheme.of(context)
                             .capHeightFactor,
@@ -522,6 +529,7 @@ class _BrutalCalendarState extends State<BrutalCalendar> {
             weekdayBuilder: (context, weekday, label) => _Cell(
               height: 32,
               rule: rule,
+              width: w,
               child: Text(
                 theme.letters(label),
                 maxLines: 1,
@@ -538,6 +546,7 @@ class _BrutalCalendarState extends State<BrutalCalendar> {
               final middle = !end && (day.inRange || day.inPreview);
               final layered = RawStyleOf(layers, {
                 ...states,
+                if (!day.enabled) WidgetState.disabled,
                 if (end) WidgetState.selected,
               });
               final Color? fill;
@@ -562,7 +571,8 @@ class _BrutalCalendarState extends State<BrutalCalendar> {
               }
               return _Cell(
                 height: dayHeight,
-                rule: rule,
+                rule: layered.ruleColor(c) ?? rule,
+                width: layered.ruleWidth(w),
                 fill: fill,
                 focus: states.contains(WidgetState.focused)
                     ? theme.focusInkOn(fill ?? c.surface)
@@ -649,8 +659,7 @@ class _PickerField extends StatelessWidget {
           {...states, if (error) WidgetState.error},
         );
         final rule =
-            layered.side?.color ??
-            layered.edge ??
+            layered.ruleColor(c) ??
             (!enabled
                 ? c.disabled
                 : error
@@ -1211,10 +1220,8 @@ Widget _wheels(
   final theme = BrutalTheme.of(context);
   final c = theme.colors;
   final enabled = onChanged != null;
-  final box = RawStyleOf(layers, const {});
-  final rule = enabled
-      ? box.side?.color ?? box.edge ?? theme.ruleInk
-      : c.disabled;
+  final box = RawStyleOf(layers, {if (onChanged == null) WidgetState.disabled});
+  final rule = box.ruleColor(c) ?? (enabled ? theme.ruleInk : c.disabled);
   final half = theme.borderWidth / 2;
   final last = labels.length - 1;
   // What of a column the rules stand over: half a rule at a side with a
@@ -1278,10 +1285,12 @@ Widget _wheels(
           );
         },
         columnBuilder: (context, column, wheel) {
-          final layered = RawStyleOf(layers, column.states);
-          final band = enabled
-              ? layered.side?.color ?? layered.edge ?? theme.ruleInk
-              : c.disabled;
+          final layered = RawStyleOf(layers, {
+            ...column.states,
+            if (!enabled) WidgetState.disabled,
+          });
+          final band =
+              layered.ruleColor(c) ?? (enabled ? theme.ruleInk : c.disabled);
           // A rule between two columns is half in each one's reach, so a drag
           // on it turns a wheel; the later column draws it whole, over the
           // half before its start. What a column paints stands clear of it.
@@ -1410,7 +1419,9 @@ class BrutalWheelPicker<T> extends StatelessWidget {
     final theme = BrutalTheme.of(context);
     final c = theme.colors;
     final layers = [style, theme.wheelPickerStyle];
-    final box = RawStyleOf(layers, const {});
+    final box = RawStyleOf(layers, {
+      if (onChanged == null) WidgetState.disabled,
+    });
     return // Its sizes hold it.
     box.constrain(
       Align(
@@ -1423,9 +1434,9 @@ class BrutalWheelPicker<T> extends StatelessWidget {
             face: box.form(
               BrutalFace(
                 fill: box.fill ?? c.surface,
-                border: onChanged == null
-                    ? c.disabled
-                    : box.side?.color ?? box.edge ?? theme.ruleInk,
+                border:
+                    box.ruleColor(c) ??
+                    (onChanged == null ? c.disabled : theme.ruleInk),
                 foreground: c.ink,
               ),
             ),
@@ -1516,10 +1527,10 @@ class BrutalTimePicker extends StatelessWidget {
     final c = theme.colors;
     final enabled = onChanged != null;
     final layers = [style, theme.wheelPickerStyle];
-    final box = RawStyleOf(layers, const {});
-    final rule = enabled
-        ? box.side?.color ?? box.edge ?? theme.ruleInk
-        : c.disabled;
+    final box = RawStyleOf(layers, {
+      if (onChanged == null) WidgetState.disabled,
+    });
+    final rule = box.ruleColor(c) ?? (enabled ? theme.ruleInk : c.disabled);
     // The wheels' figures in the app's digits on the locale's 24-hour clock
     // (formatHour: "09", Arabic's "٠٩", Persian's "۹"), and their spoken
     // names in the reader's language.
@@ -1721,14 +1732,12 @@ class _BrutalColorPickerState extends State<BrutalColorPicker> {
     final theme = BrutalTheme.of(context);
     final c = theme.colors;
     final w = theme.borderWidth;
-    final layered = RawStyleOf([
-      widget.style,
-      theme.colorPickerStyle,
-    ], const {});
+    final layered = RawStyleOf(
+      [widget.style, theme.colorPickerStyle],
+      {if (widget.onChanged == null) WidgetState.disabled},
+    );
     final off = widget.onChanged == null;
-    final rule = off
-        ? c.disabled
-        : layered.side?.color ?? layered.edge ?? theme.ruleInk;
+    final rule = layered.ruleColor(c) ?? (off ? c.disabled : theme.ruleInk);
     Widget ruled(Widget child) => BrutalSurface(
       face: layered.form(
         BrutalFace(

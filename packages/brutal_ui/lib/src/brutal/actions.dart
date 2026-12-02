@@ -9,6 +9,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'shared/glyph_slot.dart';
+import 'shared/state_rule.dart';
 import 'surface.dart';
 import 'theme.dart';
 import 'shared/slot.dart';
@@ -308,8 +309,7 @@ class BrutalToggleGroup<T> extends StatelessWidget {
     final enabled = onSelectionChanged != null;
     final layers = [style, theme.toggleGroupStyle];
     final strip = RawStyleOf(layers, {if (!enabled) WidgetState.disabled});
-    final rule =
-        strip.side?.color ?? strip.edge ?? (enabled ? c.ink : c.disabled);
+    final rule = strip.ruleColor(c) ?? (enabled ? c.ink : c.disabled);
     // The strip's height, and its width as long as its cells, as its
     // style's sizes hold them.
     final box = strip.boxOf(

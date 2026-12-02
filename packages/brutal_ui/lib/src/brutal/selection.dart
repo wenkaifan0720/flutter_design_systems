@@ -13,6 +13,7 @@ import 'package:ui_core/ui_core.dart';
 
 import 'localizations.dart';
 import 'shared/glyph_slot.dart';
+import 'shared/state_rule.dart';
 import 'surface.dart';
 import 'theme.dart';
 import 'shared/slot.dart';
@@ -51,7 +52,7 @@ class _Track extends StatelessWidget {
     final c = BrutalTheme.of(context).colors;
     final layered = RawStyleOf(layers, {if (!enabled) WidgetState.disabled});
     final ink = layered.foreground ?? (enabled ? c.ink : c.disabled);
-    final rule = layered.side?.color ?? layered.edge ?? ink;
+    final rule = layered.ruleColor(c) ?? ink;
     return SizedBox(
       height: _track,
       child: BrutalSurface(
@@ -106,10 +107,7 @@ Widget _thumbFace(
         face: layered.form(
           BrutalFace(
             fill: layered.fill ?? c.surface,
-            border:
-                layered.side?.color ??
-                layered.edge ??
-                (disabled ? c.disabled : c.ink),
+            border: layered.ruleColor(c) ?? (disabled ? c.disabled : c.ink),
             foreground: c.ink,
             shadow: disabled
                 ? theme.shadowInk.withValues(alpha: 0)
@@ -553,9 +551,7 @@ class BrutalChip extends StatelessWidget {
                       ? (layered.fill ?? (disabled ? c.disabled : c.ink))
                       : c.surface,
                   border:
-                      layered.side?.color ??
-                      layered.edge ??
-                      (disabled ? c.disabled : c.ink),
+                      layered.ruleColor(c) ?? (disabled ? c.disabled : c.ink),
                   foreground: words,
                   focus: states.contains(WidgetState.focused)
                       ? theme.focusInkOn(
@@ -685,8 +681,7 @@ class BrutalRating extends StatelessWidget {
     final enabled = onChanged != null;
     final layers = [style, theme.ratingStyle];
     final strip = RawStyleOf(layers, {if (!enabled) WidgetState.disabled});
-    final rule =
-        strip.side?.color ?? strip.edge ?? (enabled ? c.ink : c.disabled);
+    final rule = strip.ruleColor(c) ?? (enabled ? c.ink : c.disabled);
     final side = strip.squareOf(strip.minimumSize?.height ?? 40.0);
     // The strip's states, the same for every cell (the strip is one stop).
     var focused = false;
@@ -873,7 +868,7 @@ class BrutalFileDrop extends StatelessWidget {
     final rest = RawStyleOf(layers, {
       if (onChoose == null) WidgetState.disabled,
     });
-    final fileRule = rest.side?.color ?? rest.edge ?? theme.ruleInk;
+    final fileRule = rest.ruleColor(c) ?? theme.ruleInk;
     final words = RawWidgetsLocalizations.of(context);
     final call = buttonLabel ?? BrutalLocalizations.of(context).chooseFileLabel;
     final box = RawButton(
@@ -894,17 +889,14 @@ class BrutalFileDrop extends StatelessWidget {
                 : c.ink);
         return CustomPaint(
           painter: _DashedRule(
-            color:
-                layered.side?.color ??
-                layered.edge ??
-                (disabled ? c.disabled : c.ink),
+            color: layered.ruleColor(c) ?? (disabled ? c.disabled : c.ink),
             fill: pressed && !disabled ? c.ink : (layered.fill ?? c.surface),
             focus: states.contains(WidgetState.focused)
                 ? theme.focusInkOn(
                     pressed && !disabled ? c.ink : (layered.fill ?? c.surface),
                   )
                 : null,
-            width: theme.borderWidth,
+            width: layered.ruleWidth(theme.borderWidth),
           ),
           child: Padding(
             padding:

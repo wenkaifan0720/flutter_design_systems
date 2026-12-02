@@ -22,6 +22,7 @@ import 'shared/group_clip.dart';
 import 'shared/drop_mark.dart';
 import 'shared/field_frame.dart';
 import 'shared/glyph_slot.dart';
+import 'shared/state_rule.dart';
 import 'surface.dart';
 import 'text_field.dart';
 import 'theme.dart';
@@ -803,8 +804,7 @@ class _BrutalInputGroupState extends State<BrutalInputGroup> {
       if (widget.errorText != null) WidgetState.error,
     });
     final rule =
-        rest.side?.color ??
-        rest.edge ??
+        rest.ruleColor(c) ??
         (!widget.enabled
             ? c.disabled
             : widget.errorText != null
@@ -1130,8 +1130,7 @@ class _BrutalCodeFieldState extends State<BrutalCodeField> {
       },
     );
     final rule =
-        layered.side?.color ??
-        layered.edge ??
+        layered.ruleColor(c) ??
         (!widget.enabled
             ? c.disabled
             : widget.errorText != null
@@ -1828,8 +1827,7 @@ class _BrutalTagInputState<T extends Object> extends State<BrutalTagInput<T>> {
       if (_focus.hasFocus) WidgetState.focused,
     });
     final rule =
-        layered.side?.color ??
-        layered.edge ??
+        layered.ruleColor(c) ??
         (!widget.enabled
             ? c.disabled
             : widget.errorText != null
