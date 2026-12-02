@@ -31,6 +31,7 @@ Widget _fieldWell(
   KeycapThemeData theme,
   Set<WidgetState> states,
   KeycapStyle? style, {
+  required bool hasErrorWidget,
   required Widget child,
   EdgeInsetsGeometry padding = EdgeInsets.zero,
 }) {
@@ -40,6 +41,9 @@ Widget _fieldWell(
   final wrong = states.contains(WidgetState.error);
   final off = states.contains(WidgetState.disabled);
   return KeycapWell(
+    rimStyle: hasErrorWidget
+        ? layered.at({...states, WidgetState.error})
+        : layered,
     radius: BorderRadius.circular(theme.radius(RawCorner.small)),
     style: keycapWellStyle(layered),
     floor: layered.fill ?? (off ? Color.lerp(c.well, c.ground, 0.6) : null),
@@ -451,6 +455,7 @@ class _KeycapComboboxState<T extends Object> extends State<KeycapCombobox<T>> {
                 if (widget.errorText != null) WidgetState.error,
               },
               widget.style,
+              hasErrorWidget: widget.error != null,
               child: Row(
                 children: [
                   Expanded(
@@ -712,6 +717,7 @@ class _KeycapTagInputState<T extends Object> extends State<KeycapTagInput<T>> {
                   theme,
                   states,
                   widget.style,
+                  hasErrorWidget: widget.error != null,
                   padding:
                       sized.padding(Directionality.of(context)) ??
                       EdgeInsets.symmetric(
@@ -1136,6 +1142,7 @@ class KeycapDropZone extends StatelessWidget {
     return keycapSized(
       layered,
       KeycapWell(
+        rimStyle: layered,
         floor: layered.fill ?? (active ? c.wellPressed : null),
         rim: layered.edge ?? (active ? c.focus : null),
         padding:

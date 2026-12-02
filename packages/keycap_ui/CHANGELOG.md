@@ -1,3 +1,7 @@
+## 2.1.2
+
+- Errors keep their red outline at the app’s stroke width. Disabled keys and wells fade the app’s outline, and a state-specific side or edge can supply its own colour.
+
 ## 2.1.1
 
 - **Fields and tooltips take their size.** `KeycapTextField`, `KeycapPasswordField` and `KeycapSearchField` draw

@@ -559,7 +559,7 @@ class KeycapListTile extends StatelessWidget {
       final placed =
           own ?? (nest == null ? null : _rowIn(nest, direction, first, last));
       // A side the style gives runs round the floor, in its outline.
-      final side = rowStyle.side;
+      final side = keycapStateSide(rowStyle);
       final shape = side == null
           ? placed
           : (placed ?? const RoundedRectangleBorder()).copyWith(side: side);

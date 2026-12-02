@@ -497,6 +497,9 @@ class _KeycapInputGroupState extends State<KeycapInputGroup> {
           ], states);
           final focused = states.contains(WidgetState.focused);
           return KeycapWell(
+            rimStyle: widget.error == null
+                ? layered
+                : layered.at({...states, WidgetState.error}),
             radius: BorderRadius.circular(theme.radius(RawCorner.small)),
             floor:
                 layered.fill ??
@@ -723,6 +726,7 @@ class KeycapOtpField extends StatelessWidget {
         return SizedBox.fromSize(
           size: keycapFaceSize(layered, Size(w, h)),
           child: KeycapWell(
+            rimStyle: layered,
             radius: BorderRadius.circular(theme.radius(RawCorner.small)),
             floor:
                 layered.fill ??
@@ -873,6 +877,7 @@ class KeycapStepper extends StatelessWidget {
               excludeFromSemantics: true,
               onTap: enabled ? d.focusNode.requestFocus : null,
               child: KeycapWell(
+                rimStyle: layered,
                 radius: BorderRadius.circular(theme.radius(RawCorner.small)),
                 style: keycapWellStyle(layered),
                 floor:

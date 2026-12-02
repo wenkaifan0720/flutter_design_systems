@@ -581,7 +581,6 @@ class KeycapRating extends StatelessWidget {
         const EdgeInsets.all(KeycapSpacing.tight);
     // A star's focus band in the style's outline, its edge the style's side.
     final outline = keycapStyledOutline(theme, layered, RawCorner.extraSmall);
-    final edge = layered.side;
     return RawRating(
       value: value,
       onChanged: onChanged,
@@ -599,6 +598,7 @@ class KeycapRating extends StatelessWidget {
         ],
       ),
       itemBuilder: (context, d) {
+        final edge = keycapStateSide(layered.at(d.states));
         final off = d.states.contains(WidgetState.disabled);
         final ink = off
             ? c.inkDisabled
@@ -794,7 +794,10 @@ class KeycapWheelPicker extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = KeycapTheme.of(context);
     final c = theme.colors;
-    final layered = RawStyleOf([style, theme.wheelPickerStyle], const {});
+    final layered = RawStyleOf(
+      [style, theme.wheelPickerStyle],
+      {if (onChanged == null) WidgetState.disabled},
+    );
     final direction = Directionality.of(context);
     final pad =
         layered.padding(direction) ?? const EdgeInsets.all(KeycapSpacing.tight);
@@ -829,6 +832,7 @@ class KeycapWheelPicker extends StatelessWidget {
     return SizedBox(
       height: height + inset.vertical,
       child: KeycapWell(
+        rimStyle: layered,
         style: keycapWellStyle(layered),
         padding: pad,
         child: Stack(

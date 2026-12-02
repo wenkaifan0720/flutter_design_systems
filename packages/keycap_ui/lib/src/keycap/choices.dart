@@ -622,6 +622,7 @@ class KeycapSwitch extends StatelessWidget {
                     children: [
                       Positioned.fill(
                         child: KeycapWell(
+                          rimStyle: layered,
                           radius: BorderRadius.circular(
                             theme.radius(RawCorner.extraSmall) + inset,
                           ),

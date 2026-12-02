@@ -466,6 +466,9 @@ class _KeycapTextFieldState extends State<KeycapTextField> {
         excludeFromSemantics: true,
         onTap: widget.enabled ? _focus.requestFocus : null,
         child: KeycapWell(
+          rimStyle: widget.error == null
+              ? layered
+              : layered.at({...states, WidgetState.error}),
           radius: BorderRadius.circular(theme.radius(RawCorner.small)),
           floor:
               layered.fill ??

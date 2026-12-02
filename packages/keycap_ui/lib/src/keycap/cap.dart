@@ -287,6 +287,36 @@ class KeycapFace with Diagnosticable {
   }
 }
 
+/// The app's outline at the part's current state.
+BorderSide? keycapStateSide(
+  RawStyleOf style, {
+  Color? errorColor,
+  Color? ground,
+}) {
+  final side = style.side;
+  final edge = style.edge;
+  final ordinary = side?.color ?? edge;
+  if (ordinary == null) return null;
+  final border = side ?? const BorderSide();
+  if (border.style == BorderStyle.none) {
+    return border.copyWith(color: const Color(0x00000000));
+  }
+  final error = style.states.contains(WidgetState.error);
+  final disabled = style.states.contains(WidgetState.disabled);
+  if (!error && !disabled) return border.copyWith(color: edge ?? ordinary);
+  final rest = style.at(
+    style.states.difference(const {WidgetState.error, WidgetState.disabled}),
+  );
+  if (side != null && side.color != rest.side?.color) return side;
+  if (edge != null && edge != rest.edge) return border.copyWith(color: edge);
+  if (error && errorColor != null) return border.copyWith(color: errorColor);
+  // A disabled key retains 45 percent of its plastic. Its app rim fades with it.
+  final faint = ordinary.withValues(alpha: ordinary.a * .45);
+  return border.copyWith(
+    color: ground == null ? faint : Color.alphaBlend(faint, ground),
+  );
+}
+
 /// Lays a part's `style:` over a face it computed: [RawStyle.fill]
 /// recolours the cap's plastic (its walls shaded from it),
 /// [RawStyle.overlay] tints its top face, [RawStyle.foreground] its legend,
@@ -321,17 +351,13 @@ extension KeycapStyleFace on RawStyleOf {
     }
     final fg = foreground;
     if (fg != null) out = out.copyWith(legend: fg);
-    final s = side;
-    if (s != null) {
+    final stroke = keycapStateSide(this, errorColor: face.edge);
+    if (stroke != null) {
       out = out.copyWith(
-        edge: s.style == BorderStyle.none
-            ? s.color.withValues(alpha: 0)
-            : s.color,
-        edgeWidth: s.width,
+        edge: stroke.color,
+        edgeWidth: side?.width ?? out.edgeWidth,
       );
     }
-    final e = edge;
-    if (e != null) out = out.copyWith(edge: e);
     final given = shape;
     final radii = borderRadius;
     final steps = corners;
@@ -894,6 +920,7 @@ class KeycapWell extends StatelessWidget {
     this.floor,
     this.rim,
     this.rimWidth = KeycapMetrics.focusWidth,
+    this.rimStyle,
     this.padding = EdgeInsets.zero,
     this.style,
     this.clip = true,
@@ -923,6 +950,9 @@ class KeycapWell extends StatelessWidget {
 
   /// A band inside the well's edge (a focused field's), or none.
   final Color? rim;
+
+  /// The enclosing control's style and states for its outline.
+  final RawStyleOf? rimStyle;
 
   /// The band's width.
   final double rimWidth;
@@ -962,13 +992,27 @@ class KeycapWell extends StatelessWidget {
             : given == null
             ? theme.shapeOf(RawCorner.medium)
             : theme.shapeFor(resolved));
+    final parent = rimStyle;
+    final strokeStyle = parent == null
+        ? layered
+        : RawStyleOf([...parent.layers, style, theme.wellStyle], parent.states);
     final side = layered.side;
+    final hasSignal =
+        strokeStyle.states.contains(WidgetState.error) ||
+        strokeStyle.states.contains(WidgetState.disabled);
+    final signal = hasSignal
+        ? keycapStateSide(
+            strokeStyle,
+            errorColor: c.dangerInk,
+            ground: c.ground,
+          )
+        : null;
     final paint = _WellLook(
       floor: floor ?? layered.fill ?? (page ? c.page : c.well),
       shade: c.wellShade,
       lip: c.wellLip,
-      edge: layered.edge ?? side?.color ?? c.edge,
-      rim: rim ?? c.focus.withValues(alpha: 0),
+      edge: signal == null ? layered.edge ?? side?.color ?? c.edge : c.edge,
+      rim: signal?.color ?? rim ?? c.focus.withValues(alpha: 0),
     );
     // The well's own style sets its room over [padding]; the theme's well
     // style leaves each part's room as the part sets it.
@@ -992,9 +1036,9 @@ class KeycapWell extends StatelessWidget {
       look: paint,
       radius: resolved,
       shape: shape,
-      edgeWidth: side?.width ?? 1,
+      edgeWidth: signal == null ? side?.width ?? 1 : 1,
       direction: direction,
-      rimWidth: rimWidth,
+      rimWidth: signal?.width ?? rimWidth,
       child: inner,
     );
   }
@@ -1752,14 +1796,23 @@ KeycapStyle? keycapWellStyle(RawStyleOf style) {
   final radius = style.borderRadius;
   final corners = style.corners;
   final side = style.side;
-  if (shape == null && radius == null && corners == null && side == null) {
+  if (shape == null &&
+      radius == null &&
+      corners == null &&
+      side == null &&
+      style.edge == null) {
     return null;
   }
   return KeycapStyle(
     shape: shape == null ? null : WidgetStatePropertyAll(shape),
     borderRadius: radius == null ? null : WidgetStatePropertyAll(radius),
     corners: corners == null ? null : WidgetStatePropertyAll(corners),
-    side: side == null ? null : WidgetStatePropertyAll(side),
+    side: side == null
+        ? null
+        : WidgetStateProperty.resolveWith((states) => style.at(states).side),
+    edge: style.edge == null
+        ? null
+        : WidgetStateProperty.resolveWith((states) => style.at(states).edge),
   );
 }
 

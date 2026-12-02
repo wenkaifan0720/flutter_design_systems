@@ -231,7 +231,11 @@ class _KeycapSelectState<T> extends State<KeycapSelect<T>> {
           builder: (context, states, _) {
             final layered = RawStyleOf(
               [style, theme.selectStyle],
-              {...states, if (errorText != null) WidgetState.error},
+              {
+                ...states,
+                if (errorText != null || widget.error != null)
+                  WidgetState.error,
+              },
             );
             var face = keycapKeyFace(theme, KeycapKind.alpha, {
               ...states,
@@ -244,7 +248,9 @@ class _KeycapSelectState<T> extends State<KeycapSelect<T>> {
             if (!states.contains(WidgetState.focused) || open) {
               face = face.copyWith(focus: c.focus.withValues(alpha: 0));
             }
-            if (errorText != null && enabled) {
+            if ((errorText != null && enabled) ||
+                (layered.states.contains(WidgetState.error) &&
+                    (layered.side != null || layered.edge != null))) {
               face = face.copyWith(
                 edge: c.dangerInk,
                 focus: states.contains(WidgetState.focused) && !open

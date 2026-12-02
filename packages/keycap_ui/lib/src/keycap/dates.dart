@@ -387,6 +387,7 @@ class _PickerKey extends StatefulWidget {
     required this.empty,
     required this.enabled,
     required this.error,
+    required this.hasErrorWidget,
     required this.icon,
     required this.semanticLabel,
     required this.title,
@@ -399,6 +400,7 @@ class _PickerKey extends StatefulWidget {
   final bool empty;
   final bool enabled;
   final bool error;
+  final bool hasErrorWidget;
   final RawGlyph icon;
   // The key's own name, only when it has no field label: the KeycapField
   // round it names it with its label, read once.
@@ -468,14 +470,16 @@ class _PickerKeyState extends State<_PickerKey> {
         builder: (context, states, _) {
           final layered = RawStyleOf(
             [style, theme.selectStyle],
-            {...states, if (error) WidgetState.error},
+            {...states, if (error || widget.hasErrorWidget) WidgetState.error},
           );
           var face = keycapKeyFace(theme, KeycapKind.alpha, states);
           if (open && !states.contains(WidgetState.pressed)) {
             face = face.copyWith(travel: keycapLatchTravel);
           }
           if (open) face = face.copyWith(focus: c.focus.withValues(alpha: 0));
-          if (error && enabled) {
+          if ((error && enabled) ||
+              (layered.states.contains(WidgetState.error) &&
+                  (layered.side != null || layered.edge != null))) {
             face = face.copyWith(
               edge: c.dangerInk,
               focus: states.contains(WidgetState.focused) && !open
@@ -714,6 +718,7 @@ class KeycapDatePicker extends StatelessWidget {
         empty: chosen == null,
         enabled: enabled,
         error: errorText != null,
+        hasErrorWidget: error != null,
         icon: RawGlyph.calendar,
         semanticLabel: semanticLabel,
         title: semanticLabel ?? labelText ?? keycapWordsOf(label),
@@ -855,6 +860,7 @@ class KeycapDateRangePicker extends StatelessWidget {
         empty: range == null,
         enabled: enabled,
         error: errorText != null,
+        hasErrorWidget: error != null,
         icon: KeycapGlyph.dateRange,
         semanticLabel: semanticLabel,
         title: semanticLabel ?? labelText ?? keycapWordsOf(label),
@@ -985,6 +991,7 @@ class KeycapTimePicker extends StatelessWidget {
         empty: t == null,
         enabled: enabled,
         error: errorText != null,
+        hasErrorWidget: error != null,
         icon: RawGlyph.clock,
         semanticLabel: semanticLabel,
         title: semanticLabel ?? labelText ?? keycapWordsOf(label),
