@@ -7,9 +7,10 @@ library;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'icons.dart';
+import 'parts/styled.dart';
+import 'parts/words.dart';
 import 'pencil.dart';
 import 'theme.dart';
 
@@ -104,11 +105,34 @@ class SketchButton extends StatelessWidget {
   /// Its name for a screen reader, when its words are not.
   final String? semanticLabel;
 
-  /// Overrides, over the theme's style for its kind: [RawStyle.fill] the
-  /// paper inside, [RawStyle.edge] the line, [RawStyle.foreground] the
-  /// words, [RawStyle.padding], [RawStyle.minimumSize], [RawStyle.textStyle],
-  /// [RawStyle.corners] each corner's step (one per corner).
+  /// Overrides, over the theme's style for its kind
+  /// ([SketchThemeData.buttonStyle], [SketchThemeData.primaryButtonStyle],
+  /// [SketchThemeData.textButtonStyle]), for its state: its paper
+  /// ([RawStyle.fill]), its line ([RawStyle.side], else [RawStyle.edge]),
+  /// its outline ([RawStyle.shape], [RawStyle.borderRadius] or
+  /// [RawStyle.corners], each corner's step), [RawStyle.shadows], its wash
+  /// ([RawStyle.overlay]), its words ([RawStyle.foreground],
+  /// [RawStyle.textStyle]) and glyph ([RawStyle.iconColor],
+  /// [RawStyle.iconSize]), its room ([RawStyle.padding]), its size
+  /// ([RawStyle.minimumSize], [RawStyle.maximumSize], [RawStyle.fixedSize]),
+  /// where its face stands in it ([RawStyle.alignment]), its target
+  /// ([RawStyle.tapTargetSize], never under a finger's), its pointer
+  /// ([RawStyle.mouseCursor]), the spring it presses on ([RawStyle.motion])
+  /// and what stands under and over it ([RawStyle.backgroundBuilder],
+  /// [RawStyle.foregroundBuilder]).
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
+  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
+  /// `maximumSize`, `fixedSize`, `alignment`, `textStyle`, `iconSize`,
+  /// `mouseCursor`, `shadows`, `tapTargetSize`, `motion`, `backgroundBuilder`
+  /// and `foregroundBuilder`.
   final SketchStyle? style;
+
+  RawStyle? _themed(SketchThemeData theme) => switch (_kind) {
+    _Kind.plain => theme.buttonStyle,
+    _Kind.primary => theme.primaryButtonStyle,
+    _Kind.text => theme.textButtonStyle,
+  };
 
   @override
   Widget build(BuildContext context) {
@@ -118,6 +142,7 @@ class SketchButton extends StatelessWidget {
       focusNode: focusNode,
       autofocus: autofocus,
       semanticLabel: semanticLabel,
+      mouseCursor: sketchCursor([style, _themed(theme)]),
       builder: (context, states, _) => _face(context, theme, states),
     );
   }
@@ -132,12 +157,7 @@ class SketchButton extends StatelessWidget {
     final pressed = states.contains(WidgetState.pressed);
     final hovered = states.contains(WidgetState.hovered);
     final focused = states.contains(WidgetState.focused);
-    final themed = switch (_kind) {
-      _Kind.plain => theme.buttonStyle,
-      _Kind.primary => theme.primaryButtonStyle,
-      _Kind.text => theme.textButtonStyle,
-    };
-    final layered = RawStyleOf([style, themed], states);
+    final layered = RawStyleOf([style, _themed(theme)], states);
     final danger = isDestructiveAction;
     final ink = switch (_kind) {
       _Kind.primary => danger ? c.danger : c.accent,
@@ -173,17 +193,22 @@ class SketchButton extends StatelessWidget {
       ),
       _Kind.text => (null, null, ink, 0.0),
     };
-    final wash = off || _kind == _Kind.primary
-        ? null
-        : pressed
-        ? c.pressWash
-        : hovered
-        ? c.hoverWash
-        : null;
+    final wash =
+        layered.overlay?.resolve(states) ??
+        (off || _kind == _Kind.primary
+            ? null
+            : pressed
+            ? c.pressWash
+            : hovered
+            ? c.hoverWash
+            : null);
     final height =
         layered.minimumSize?.height ??
         (small
-            ? theme.density.height(SketchMetrics.smallButtonHeight, least: 32)
+            ? theme.density.height(
+                SketchMetrics.of(context).smallButtonHeight,
+                least: 32,
+              )
             : theme.controlHeight);
     final pad =
         layered.padding(Directionality.of(context)) ??
@@ -193,7 +218,7 @@ class SketchButton extends StatelessWidget {
                   ? SketchSpacing.medium - 2
                   : (small ? 14 : 18)) +
               theme.density.paddingDelta / 2,
-          vertical: SketchMetrics.labelInset,
+          vertical: SketchMetrics.of(context).labelInset,
         );
     final fg = layered.foreground ?? words;
     final label = theme.textTheme.label
@@ -206,7 +231,8 @@ class SketchButton extends StatelessWidget {
       child is Text ? (child as Text).data : semanticLabel,
     );
     final glyph =
-        icon ?? (danger ? const SketchIcon(LucideIcons.trash2) : null);
+        (icon == null ? null : sketchIconSlot(icon!)) ??
+        (danger ? sketchGlyph(context, SketchGlyph.delete) : null);
     // The scribble runs under the glyph and the words, clear of the box's
     // foot: on the ink's fill in the words' colour, on a key that removes
     // in the danger ink.
@@ -226,7 +252,7 @@ class SketchButton extends StatelessWidget {
           if (glyph != null) ...[
             IconTheme.merge(
               data: IconThemeData(
-                color: fg,
+                color: layered.iconColor ?? fg,
                 size: layered.iconSize ?? (small ? 16 : 18),
               ),
               child: glyph,
@@ -248,40 +274,59 @@ class SketchButton extends StatelessWidget {
         ],
       ),
     );
-    final corners = theme.radiiFor(
-      const RawCorners.all(RawCorner.small),
-      Size(64, height),
-      override: layered.corners,
-    );
-    return RawTapTargetPadding(
-      child: ConstrainedBox(
-        constraints: BoxConstraints(
-          minHeight: height,
-          minWidth:
-              layered.minimumSize?.width ?? (_kind == _Kind.text ? 40 : 64),
-        ),
-        child: SketchFrame(
+    final box = Size(64, height);
+    final at = layered.alignment;
+    final framed = ConstrainedBox(
+      constraints: sketchConstraints(
+        layered,
+        minHeight: height,
+        minWidth: _kind == _Kind.text ? 40 : 64,
+      ),
+      child: sketchLayers(
+        layered,
+        states,
+        SketchFrame(
           seed: seed,
-          spring: pressed ? SketchMotion.press : SketchMotion.release,
-          ink: SketchInk(
-            fill: layered.fill ?? fill,
-            edge: layered.edge ?? edge,
-            stroke: theme.stroke,
-            emphasis: emphasis,
-            wash: wash,
-            radii: corners,
+          spring:
+              sketchSpring(layered) ??
+              (pressed
+                  ? SketchMotion.of(context).pressSpring
+                  : SketchMotion.of(context).releaseSpring),
+          ink: sketchInk(
+            theme,
+            layered,
+            SketchInk(
+              fill: fill,
+              edge: edge,
+              stroke: theme.stroke,
+              emphasis: emphasis,
+              wash: wash,
+              radii: theme.radiiFor(const RawCorners.all(RawCorner.small), box),
+            ),
+            corners: const RawCorners.all(RawCorner.small),
+            size: box,
           ),
           child: Padding(
             padding: pad,
-            child: Center(
-              widthFactor: expand ? null : 1,
-              heightFactor: 1,
-              child: face,
-            ),
+            child: at == null
+                ? Center(
+                    widthFactor: expand ? null : 1,
+                    heightFactor: 1,
+                    child: face,
+                  )
+                : Align(
+                    alignment: at,
+                    widthFactor: expand ? null : 1,
+                    heightFactor: 1,
+                    child: face,
+                  ),
           ),
         ),
       ),
     );
+    return layered.tapTargetSize == null
+        ? RawTapTargetPadding(child: framed)
+        : sketchTarget(layered, framed);
   }
 
   @override
@@ -338,8 +383,24 @@ class SketchIconButton extends StatelessWidget {
   /// Its focus node.
   final FocusNode? focusNode;
 
-  /// Overrides, over [SketchThemeData.iconButtonStyle]: [RawStyle.foreground]
-  /// the glyph's colour, [RawStyle.minimumSize] its side, [RawStyle.iconSize].
+  /// Overrides, over [SketchThemeData.iconButtonStyle], for its state
+  /// (selected while held down): its paper ([RawStyle.fill]), its line
+  /// ([RawStyle.side], else [RawStyle.edge]), its outline (a circle unless
+  /// [RawStyle.shape], [RawStyle.borderRadius] or [RawStyle.corners] give
+  /// another), [RawStyle.shadows], its wash ([RawStyle.overlay]), the
+  /// glyph's colour ([RawStyle.iconColor], else [RawStyle.foreground]) and
+  /// size ([RawStyle.iconSize]), its side ([RawStyle.minimumSize]'s
+  /// shortest, 40 of its own; [RawStyle.fixedSize], [RawStyle.maximumSize]),
+  /// its target ([RawStyle.tapTargetSize], never under a finger's), its
+  /// pointer ([RawStyle.mouseCursor]), its spring ([RawStyle.motion]) and
+  /// what stands under and over it ([RawStyle.backgroundBuilder],
+  /// [RawStyle.foregroundBuilder]). `padding` and `textStyle` don't apply:
+  /// a glyph stands alone in its circle.
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
+  /// `shape`, `borderRadius`, `corners`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `iconSize`, `mouseCursor`, `shadows`, `tapTargetSize`,
+  /// `motion`, `backgroundBuilder` and `foregroundBuilder`.
   final SketchStyle? style;
 
   @override
@@ -353,11 +414,15 @@ class SketchIconButton extends StatelessWidget {
       toggled: selected,
       semanticLabel: semanticLabel,
       excludeSemantics: true,
+      mouseCursor: sketchCursor([style, theme.iconButtonStyle]),
       builder: (context, states, _) {
         final layered = RawStyleOf([style, theme.iconButtonStyle], states);
         final off = states.contains(WidgetState.disabled);
         final on = selected ?? false;
         final side = layered.minimumSize?.shortestSide ?? 40.0;
+        final face = layered.fixedSize == null && layered.maximumSize == null
+            ? Size.square(side)
+            : sketchFaceSize(layered, Size.square(side));
         final fg =
             layered.foreground ??
             (off
@@ -365,24 +430,35 @@ class SketchIconButton extends StatelessWidget {
                 : on
                 ? c.accent
                 : c.ink);
-        final wash = off
-            ? null
-            : states.contains(WidgetState.pressed)
-            ? c.pressWash
-            : states.contains(WidgetState.hovered)
-            ? c.hoverWash
-            : null;
-        return RawTapTargetPadding(
-          child: SizedBox.square(
-            dimension: side,
-            child: SketchFrame(
+        final wash =
+            layered.overlay?.resolve(states) ??
+            (off
+                ? null
+                : states.contains(WidgetState.pressed)
+                ? c.pressWash
+                : states.contains(WidgetState.hovered)
+                ? c.hoverWash
+                : null);
+        final key = SizedBox.fromSize(
+          size: face,
+          child: sketchLayers(
+            layered,
+            states,
+            SketchFrame(
               seed: sketchSeed(semanticLabel),
-              ink: SketchInk(
-                round: true,
-                fill: on ? SketchColors.mix(c.accent, 0.12, c.surface) : null,
-                edge: on ? c.accent : null,
-                stroke: theme.stroke,
-                wash: wash,
+              spring: sketchSpring(layered),
+              ink: sketchInk(
+                theme,
+                layered,
+                SketchInk(
+                  round: true,
+                  fill: on ? SketchColors.mix(c.accent, 0.12, c.surface) : null,
+                  edge: on ? c.accent : null,
+                  stroke: theme.stroke,
+                  wash: wash,
+                ),
+                corners: const RawCorners.all(RawCorner.full),
+                size: face,
               ),
               // Focus: a short pencil zigzag under the glyph, inside the
               // face, on a chosen key's filled circle too: centred and
@@ -393,10 +469,10 @@ class SketchIconButton extends StatelessWidget {
                   children: [
                     IconTheme.merge(
                       data: IconThemeData(
-                        color: fg,
+                        color: layered.iconColor ?? fg,
                         size: layered.iconSize ?? 20,
                       ),
-                      child: icon,
+                      child: sketchIconSlot(icon),
                     ),
                     SketchScribble(
                       shown: states.contains(WidgetState.focused),
@@ -411,6 +487,9 @@ class SketchIconButton extends StatelessWidget {
             ),
           ),
         );
+        return layered.tapTargetSize == null
+            ? RawTapTargetPadding(child: key)
+            : sketchTarget(layered, key);
       },
     );
   }

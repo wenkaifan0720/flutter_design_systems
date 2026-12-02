@@ -13,6 +13,7 @@ import '../pencil.dart';
 import '../theme.dart';
 import 'spring.dart';
 import 'state_wash.dart';
+import 'styled.dart';
 
 /// The wash a choice's face takes under a pointer: the press's, then the
 /// hover's; none when disabled.
@@ -34,6 +35,7 @@ class SketchChoiceTick extends StatelessWidget {
     required this.color,
     required this.seed,
     this.halo,
+    this.spring,
   });
 
   /// Ticked, mixed (null) or not.
@@ -47,6 +49,9 @@ class SketchChoiceTick extends StatelessWidget {
 
   /// The box's fill, two pixels either side of the tick, under it.
   final Color? halo;
+
+  /// The spring it is drawn on with; null: the theme's scribble spring.
+  final ({double dampingRatio, double stiffness})? spring;
 
   @override
   Widget build(BuildContext context) {
@@ -66,7 +71,7 @@ class SketchChoiceTick extends StatelessWidget {
     }
     return SketchSpringValue(
       value: value == false ? 0 : 1,
-      spring: SketchMotion.scribble,
+      spring: spring ?? SketchMotion.of(context).scribbleSpring,
       builder: (context, t, _) => CustomPaint(
         painter: _TickPainter(
           t: t.clamp(0.0, 1.0),
@@ -185,7 +190,7 @@ class SketchOnKeyline extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => SizedBox(
-    width: SketchMetrics.checkSide,
+    width: SketchMetrics.of(context).checkSide,
     child: OverflowBox(
       minWidth: 0,
       maxWidth: double.infinity,
@@ -206,6 +211,7 @@ class SketchRadioFace extends StatelessWidget {
     required this.states,
     this.seed = 0x4ad1,
     this.showsFocus = true,
+    this.style,
   });
 
   /// The radio's states.
@@ -218,49 +224,74 @@ class SketchRadioFace extends StatelessWidget {
   /// it show it.
   final bool showsFocus;
 
+  /// The part's style, for [states]: the circle's paper ([RawStyle.fill]),
+  /// line ([RawStyle.side], else [RawStyle.edge]), outline ([RawStyle.shape],
+  /// [RawStyle.borderRadius] or [RawStyle.corners]), [RawStyle.shadows] and
+  /// size ([RawStyle.fixedSize], at most [RawStyle.maximumSize]; a row
+  /// beside it takes [RawStyle.minimumSize]); the wash ([RawStyle.overlay]); the dot's
+  /// ink and side ([RawStyle.iconColor], [RawStyle.iconSize]) and the spring
+  /// it is drawn in on ([RawStyle.motion]).
+  final RawStyleOf? style;
+
   @override
   Widget build(BuildContext context) {
     final theme = SketchTheme.of(context);
     final c = theme.colors;
+    final layered = style ?? const RawStyleOf([], {});
     final off = states.contains(WidgetState.disabled);
     final on = states.contains(WidgetState.selected);
-    final fill = off ? c.disabledFill : c.sunk;
+    final fill = layered.fill ?? (off ? c.disabledFill : c.sunk);
     final hatched = showsFocus && states.contains(WidgetState.focused);
+    final face = sketchFaceSize(
+      layered,
+      Size.square(SketchMetrics.of(context).checkSide),
+      least: false,
+    );
+    final ink = off ? c.inkDisabled : layered.iconColor ?? c.accent;
+    final side = layered.iconSize ?? 10;
     return SizedBox.square(
       dimension: 40,
       child: SketchStateWash(
-        wash: sketchChoiceWash(c, states),
+        wash: layered.overlay?.resolve(states) ?? sketchChoiceWash(c, states),
         child: Center(
-          child: SizedBox.square(
-            dimension: SketchMetrics.checkSide,
+          child: SizedBox.fromSize(
+            size: face,
             child: SketchFrame(
               seed: seed,
-              ink: SketchInk(
-                round: true,
-                fill: fill,
-                edge: off
-                    ? c.inkFaint
-                    : on
-                    ? c.accent
-                    : c.pencil,
-                focus: hatched ? c.accent : null,
-                stroke: theme.stroke,
+              ink: sketchInk(
+                theme,
+                layered,
+                SketchInk(
+                  round: true,
+                  fill: fill,
+                  edge: off
+                      ? c.inkFaint
+                      : on
+                      ? c.accent
+                      : c.pencil,
+                  focus: hatched ? c.accent : null,
+                  stroke: theme.stroke,
+                ),
+                corners: const RawCorners.all(RawCorner.full),
+                size: face,
               ),
               child: Center(
                 child: SketchSpringValue(
                   value: on ? 1 : 0,
-                  spring: SketchMotion.state,
+                  spring:
+                      sketchSpring(layered) ??
+                      SketchMotion.of(context).stateSpring,
                   builder: (context, t, _) {
                     final dot = SizedBox.square(
-                      dimension: 10 * t.clamp(0.0, 1.0),
+                      dimension: side * t.clamp(0.0, 1.0),
                       child: t <= 0.01
                           ? null
                           : SketchFrame(
                               seed: seed ^ 0x3c,
                               ink: SketchInk(
                                 round: true,
-                                fill: off ? c.inkDisabled : c.accent,
-                                edge: off ? c.inkDisabled : c.accent,
+                                fill: ink,
+                                edge: ink,
                                 stroke: 1.2,
                               ),
                             ),
@@ -310,7 +341,22 @@ class SketchSwitchFace extends StatelessWidget {
   /// The seed its lines are drawn from.
   final int seed;
 
-  /// Overrides, over [SketchThemeData.toggleStyle].
+  /// Overrides, over [SketchThemeData.switchStyle] (then
+  /// [SketchThemeData.toggleStyle]), for its state (selected while on):
+  /// the pill's paper ([RawStyle.fill]), line ([RawStyle.side], else
+  /// [RawStyle.edge]), outline (round unless [RawStyle.shape],
+  /// [RawStyle.borderRadius] or [RawStyle.corners] give another),
+  /// [RawStyle.shadows] and size ([RawStyle.fixedSize],
+  /// [RawStyle.minimumSize], [RawStyle.maximumSize]); the thumb's ink
+  /// ([RawStyle.iconColor]) and side ([RawStyle.iconSize]); the wash on it
+  /// ([RawStyle.overlay]); the spring it slides on ([RawStyle.motion]); and
+  /// what stands under and over the face ([RawStyle.backgroundBuilder],
+  /// [RawStyle.foregroundBuilder]).
+  ///
+  /// Reads only `fill`, `iconColor`, `edge`, `overlay`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `iconSize`, `shadows`, `motion`, `backgroundBuilder` and
+  /// `foregroundBuilder`.
   final SketchStyle? style;
 
   /// Whether the face shows the keyboard's focus; false where words beside
@@ -321,81 +367,91 @@ class SketchSwitchFace extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = SketchTheme.of(context);
     final c = theme.colors;
-    final layered = RawStyleOf([style, theme.toggleStyle], states);
+    final given = {...states, if (value) WidgetState.selected};
+    final layered = RawStyleOf([
+      style,
+      theme.switchStyle,
+      theme.toggleStyle,
+    ], given);
     final off = states.contains(WidgetState.disabled);
-    const size = SketchMetrics.switchSize;
-    const thumb = SketchMetrics.switchThumb;
-    final inset =
-        (SketchMetrics.switchSize.height - SketchMetrics.switchThumb) / 2;
-    return SizedBox(
-      width: size.width,
-      height: math.max(size.height, 40),
-      child: SketchSpringValue(
-        value: value ? 1 : 0,
-        spring: SketchMotion.state,
-        builder: (context, t, _) => Stack(
-          clipBehavior: Clip.none,
-          alignment: Alignment.center,
-          children: [
-            SizedBox(
-              width: size.width,
-              height: size.height,
-              child: SketchFrame(
-                seed: seed,
-                ink: SketchInk(
-                  round: true,
-                  fill:
-                      layered.fill ??
-                      (off
+    final size = sketchFaceSize(layered, theme.metrics.switchSize);
+    final thumb = layered.iconSize ?? theme.metrics.switchThumb;
+    final inset = (size.height - thumb) / 2;
+    final knob = off ? null : layered.iconColor;
+    final track = sketchInk(
+      theme,
+      layered,
+      SketchInk(
+        round: true,
+        fill: off
+            ? c.disabledFill
+            : value
+            ? c.surface
+            : c.sunk,
+        edge: off
+            ? c.inkFaint
+            : value
+            ? c.accent
+            : c.pencil,
+        hatch: value && !off
+            ? c.accent.withValues(alpha: c.accent.a * 0.75)
+            : null,
+        stroke: theme.stroke,
+      ),
+      corners: const RawCorners.all(RawCorner.full),
+      size: size,
+    );
+    return sketchLayers(
+      layered,
+      given,
+      SizedBox(
+        width: size.width,
+        height: math.max(size.height, 40),
+        child: SketchSpringValue(
+          value: value ? 1 : 0,
+          spring: sketchSpring(layered) ?? SketchMotion.of(context).stateSpring,
+          builder: (context, t, _) => Stack(
+            clipBehavior: Clip.none,
+            alignment: Alignment.center,
+            children: [
+              SizedBox(
+                width: size.width,
+                height: size.height,
+                child: SketchFrame(seed: seed, ink: track),
+              ),
+              PositionedDirectional(
+                // From the pill's start end (off) to its far end (on).
+                start:
+                    inset +
+                    (size.width - thumb - 2 * inset) * t.clamp(0.0, 1.0),
+                width: thumb,
+                height: thumb,
+                child: SketchStateWash(
+                  wash:
+                      layered.overlay?.resolve(given) ??
+                      sketchChoiceWash(c, states),
+                  child: SketchFrame(
+                    seed: seed ^ 0x77,
+                    ink: SketchInk(
+                      round: true,
+                      fill: off
                           ? c.disabledFill
-                          : value
-                          ? c.surface
-                          : c.sunk),
-                  edge:
-                      layered.edge ??
-                      (off
+                          : knob ?? (value ? c.accent : c.raised),
+                      edge: off
                           ? c.inkFaint
                           : value
-                          ? c.accent
-                          : c.pencil),
-                  hatch: value && !off
-                      ? c.accent.withValues(alpha: c.accent.a * 0.75)
-                      : null,
-                  stroke: theme.stroke,
-                ),
-              ),
-            ),
-            PositionedDirectional(
-              // From the pill's start end (off) to its far end (on).
-              start:
-                  inset + (size.width - thumb - 2 * inset) * t.clamp(0.0, 1.0),
-              width: thumb,
-              height: thumb,
-              child: SketchStateWash(
-                wash: sketchChoiceWash(c, states),
-                child: SketchFrame(
-                  seed: seed ^ 0x77,
-                  ink: SketchInk(
-                    round: true,
-                    fill: off
-                        ? c.disabledFill
-                        : value
-                        ? c.accent
-                        : c.raised,
-                    edge: off
-                        ? c.inkFaint
-                        : value
-                        ? c.accent
-                        : c.pencil,
-                    focus: showsFocus && states.contains(WidgetState.focused)
-                        ? (value ? c.onAccent : c.accent)
-                        : null,
-                    stroke: theme.stroke,
+                          ? knob ?? c.accent
+                          : c.pencil,
+                      focus: showsFocus && states.contains(WidgetState.focused)
+                          ? (value ? c.onAccent : c.accent)
+                          : null,
+                      stroke: track.stroke,
+                    ),
                   ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

@@ -24,3 +24,5 @@ export 'src/sketch/parts/menu.dart';
 export 'src/sketch/parts/page_column.dart';
 export 'src/sketch/parts/spring.dart';
 export 'src/sketch/parts/state_wash.dart';
+export 'src/sketch/parts/styled.dart';
+export 'src/sketch/parts/words.dart';

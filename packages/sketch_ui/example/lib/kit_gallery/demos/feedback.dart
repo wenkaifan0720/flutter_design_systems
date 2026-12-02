@@ -19,11 +19,11 @@ class _Tags extends StatelessWidget {
     children: [
       KitRow(
         children: [
-          SketchTag(label: 'To read'),
-          SketchTag(label: 'Reading', tone: SketchTone.info),
-          SketchTag(label: 'Finished', tone: SketchTone.success),
-          SketchTag(label: 'Paused', tone: SketchTone.warning),
-          SketchTag(label: 'Overdue', tone: SketchTone.danger),
+          SketchTag(label: Text('To read')),
+          SketchTag(label: Text('Reading'), tone: SketchTone.info),
+          SketchTag(label: Text('Finished'), tone: SketchTone.success),
+          SketchTag(label: Text('Paused'), tone: SketchTone.warning),
+          SketchTag(label: Text('Overdue'), tone: SketchTone.danger),
         ],
       ),
     ],

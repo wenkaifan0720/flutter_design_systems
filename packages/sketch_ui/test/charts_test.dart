@@ -142,8 +142,8 @@ void main() {
       tester,
       SketchPieChart(
         semanticLabel: 'Reading by shelf',
-        centerLabel: '42',
-        centerCaption: 'books',
+        centerLabel: const Text('42'),
+        centerCaption: const Text('books'),
         slices: const [
           SketchPieSlice(label: 'Fiction', value: 24),
           SketchPieSlice(label: 'Poetry', value: 10),

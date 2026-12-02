@@ -2,8 +2,8 @@
 // published API: Sketch's own blue (SketchColors.light and .dark), and five
 // more from it with copyWith (graphite, indigo ink, sepia, forest and plum).
 // The five left the package in 0.3.0 and live on as these fixtures, so the
-// suite proves an app's own palette holds the look's laws (words at 4.5:1,
-// marks at 3:1, the swatch, the charts, the sweeps) as the default does.
+// suite proves an app's own palette draws as the default does (the swatch,
+// the charts, the sweeps).
 // The docs site carries the same five as code to copy.
 import 'package:sketch_ui/sketch_ui.dart';
 

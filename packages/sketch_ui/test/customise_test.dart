@@ -5,7 +5,7 @@ void main() {
   test('the body face alone keeps the hand on the labels', () {
     final own = SketchThemeData.from(
       brightness: Brightness.light,
-      fontFamily: 'Inter',
+      typeface: const RawTypeface(family: 'Inter'),
     ).textTheme;
     final sketch = SketchThemeData.light().textTheme;
     expect(own.body.fontFamily, 'Inter');
@@ -18,7 +18,7 @@ void main() {
   test('the hand face sets the labels, and the fallback follows both', () {
     final own = SketchThemeData.from(
       brightness: Brightness.light,
-      handFontFamily: 'Marker',
+      handTypeface: const RawTypeface(family: 'Marker'),
       fontFamilyFallback: const ['Noto Sans JP'],
     ).textTheme;
     expect(own.label.fontFamily, 'Marker');
@@ -28,7 +28,21 @@ void main() {
     expect(own.body.fontFamilyFallback!.last, 'Noto Sans JP');
   });
 
-  test('a style keeps each pair of corners alike', () {
+  test("a face's capitals are its typeface's, Sketch's by default", () {
+    final sketch = SketchThemeData.light().textTheme;
+    expect(sketch.handTypeface, SketchTextTheme.caveat);
+    expect(sketch.typeface, SketchTextTheme.shantellSans);
+    final own = SketchTextTheme.from(
+      SketchColors.light,
+      typeface: const RawTypeface(family: 'Inter', capHeight: 0.728),
+    );
+    expect(own.textCapHeightFactor, 0.728);
+    expect(own.handCapHeightFactor, sketch.handCapHeightFactor);
+    // Caveat falls back to the app's reading face for what it lacks.
+    expect(own.label.fontFamilyFallback!.first, 'Inter');
+  });
+
+  test("a style's corners draw each as given", () {
     final theme = SketchThemeData.light();
     const size = Size(120, 40);
     final one = theme
@@ -38,8 +52,8 @@ void main() {
           override: const RawCorners(topEnd: RawCorner.full),
         )
         .resolve(TextDirection.ltr);
-    expect(one.topLeft, one.topRight);
-    expect(one.topLeft.x, 20);
+    expect(one.topRight.x, 20);
+    expect(one.topLeft, Radius.zero);
     expect(one.bottomLeft, Radius.zero);
     expect(one.bottomRight, Radius.zero);
     final two = theme
@@ -52,8 +66,9 @@ void main() {
           ),
         )
         .resolve(TextDirection.rtl);
-    expect(two.bottomLeft, two.bottomRight);
+    // Right to left, the end is the left.
     expect(two.bottomLeft.x, 20);
+    expect(two.bottomRight, Radius.zero);
   });
 
   testWidgets('a toast with an action stays at least 10 s', (tester) async {

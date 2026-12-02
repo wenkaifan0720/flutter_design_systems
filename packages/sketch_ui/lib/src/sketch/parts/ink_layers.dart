@@ -10,6 +10,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
 import '../effects.dart';
+import '../pen.dart';
 import '../pencil.dart';
 import '../theme.dart';
 
@@ -35,11 +36,13 @@ Path _outline(
       ) *
       roughness;
   final over = SketchMetrics.overshootFor(size, past);
-  final radii = ink.round
+  final shape = ink.shape;
+  final round = ink.round && shape == null;
+  final radii = round
       ? BorderRadius.circular(short / 2)
       : ink.radii.resolve(textDirection);
   final rrect = radii.toRRect(rect);
-  final looped = ink.round || radii != BorderRadius.zero;
+  final looped = round || radii != BorderRadius.zero;
   // A steadier line moves inside its box, up to half its weight, so a
   // straight edge lands on whole pixels as a fine pen's does (a line
   // centred on the box's edge straddles two rows of half-tone); the drawn
@@ -52,11 +55,26 @@ Path _outline(
   final lined = edge != null && edge.a > 0;
   // The line, and the closed edge it bows along: the paper and the wash
   // follow it, so nothing shows between them (a dialog over the dim).
-  final outline = lined && !ink.round ? Path() : null;
+  final outline = lined && !round ? Path() : null;
+  if (shape != null) {
+    final drawn = outline ?? Path();
+    SketchPencil.trace(
+      seed,
+      shape.getOuterPath(
+        outline == null ? rect : lineRect,
+        textDirection: textDirection,
+      ),
+      wobble: wobble,
+      over: outline == null ? 0 : 0.12 * past,
+      fill: drawn,
+      bowing: effects.bowing,
+    );
+    return drawn;
+  }
   if (outline == null) {
     // Paper with no line of its own is laid by hand, as SketchInkPainter
     // lays it.
-    if (ink.round && (size.width - size.height).abs() < 0.5) {
+    if (round && (size.width - size.height).abs() < 0.5) {
       return SketchPencil.disc(
         seed,
         rect,
@@ -65,9 +83,23 @@ Path _outline(
     }
     final laid = Path();
     if (looped) {
-      SketchPencil.loop(seed, rrect, wobble: wobble, over: 0, fill: laid);
+      SketchPencil.loop(
+        seed,
+        rrect,
+        wobble: wobble,
+        over: 0,
+        fill: laid,
+        bowing: effects.bowing,
+      );
     } else {
-      SketchPencil.box(seed, rect, wobble: wobble, overshoot: 0, fill: laid);
+      SketchPencil.box(
+        seed,
+        rect,
+        wobble: wobble,
+        overshoot: 0,
+        fill: laid,
+        bowing: effects.bowing,
+      );
     }
     return laid;
   }
@@ -78,6 +110,7 @@ Path _outline(
       wobble: wobble,
       over: 0.12 * past,
       fill: outline,
+      bowing: effects.bowing,
     );
   } else {
     SketchPencil.box(
@@ -86,6 +119,7 @@ Path _outline(
       wobble: wobble,
       overshoot: over,
       fill: outline,
+      bowing: effects.bowing,
     );
   }
   return outline;
@@ -115,11 +149,20 @@ class SketchWallFrame extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final effects = SketchTheme.of(context).effects;
+    final theme = SketchTheme.of(context);
+    final effects = theme.effects;
+    final pen = theme.pen;
     final direction = Directionality.of(context);
     return CustomPaint(
-      painter: _Layer(ink, seed, direction, effects, paper: true),
-      foregroundPainter: _Layer(ink, seed, direction, effects, paper: false),
+      painter: _Layer(ink, seed, direction, effects, pen, paper: true),
+      foregroundPainter: _Layer(
+        ink,
+        seed,
+        direction,
+        effects,
+        pen,
+        paper: false,
+      ),
       child: _DrawnClip(
         clipper: _Wall(ink, seed, direction, effects),
         child: child,
@@ -135,7 +178,8 @@ class _Layer extends CustomPainter {
     this.ink,
     this.seed,
     this.textDirection,
-    this.effects, {
+    this.effects,
+    this.pen, {
     required this.paper,
   });
 
@@ -143,11 +187,30 @@ class _Layer extends CustomPainter {
   final int seed;
   final TextDirection textDirection;
   final SketchEffects effects;
+  final SketchPen pen;
   final bool paper;
 
   @override
   void paint(Canvas canvas, Size size) {
     if (paper) {
+      if (ink.shadows != null || ink.drawnShadow != null) {
+        SketchInkPainter(
+          ink: SketchInk(
+            shadows: ink.shadows,
+            // The line's ink for a shadow that takes it, with no line drawn.
+            drawnShadow: ink.drawnShadow?.color == null
+                ? ink.drawnShadow?.copyWith(color: ink.edge)
+                : ink.drawnShadow,
+            shape: ink.shape,
+            round: ink.round,
+            radii: ink.radii,
+            wobbleScale: ink.wobbleScale,
+          ),
+          seed: seed,
+          textDirection: textDirection,
+          effects: effects,
+        ).paint(canvas, size);
+      }
       canvas.save();
       canvas.clipPath(
         _outline(
@@ -169,6 +232,7 @@ class _Layer extends CustomPainter {
           round: ink.round,
           radii: ink.radii,
           wobbleScale: ink.wobbleScale,
+          shape: ink.shape,
         ),
         seed: seed,
         textDirection: textDirection,
@@ -184,10 +248,12 @@ class _Layer extends CustomPainter {
           round: ink.round,
           radii: ink.radii,
           wobbleScale: ink.wobbleScale,
+          shape: ink.shape,
         ),
         seed: seed,
         textDirection: textDirection,
         effects: effects,
+        pen: pen,
       ).paint(canvas, size);
     }
   }
@@ -198,6 +264,7 @@ class _Layer extends CustomPainter {
       old.seed != seed ||
       old.textDirection != textDirection ||
       old.effects != effects ||
+      old.pen != pen ||
       old.paper != paper;
 }
 

@@ -8,8 +8,10 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'parts/spring.dart';
+import 'parts/styled.dart';
 import 'pencil.dart';
 import 'effects.dart';
+import 'parts/words.dart';
 import 'theme.dart';
 
 /// What a [SketchTag] says about its thing. Each tone has its own pip, so
@@ -38,7 +40,7 @@ enum SketchTone {
 /// neutral hatches a band at its inline start and draws it in its colour.
 ///
 /// ```dart
-/// const SketchTag(label: 'Reading', tone: SketchTone.info)
+/// const SketchTag(label: Text('Reading'), tone: SketchTone.info)
 /// ```
 ///
 /// {@category Feedback}
@@ -48,17 +50,35 @@ class SketchTag extends StatelessWidget {
     super.key,
     required this.label,
     this.tone = SketchTone.neutral,
+    this.semanticLabel,
     this.style,
   });
 
-  /// Its words.
-  final String label;
+  /// Its words, in the small hand on one line (a [Text] takes it).
+  final Widget label;
+
+  /// Its name to a screen reader; null: [label]'s words.
+  final String? semanticLabel;
 
   /// What it says about its thing.
   final SketchTone tone;
 
-  /// Overrides, over [SketchThemeData.tagStyle]: [RawStyle.fill],
-  /// [RawStyle.edge], [RawStyle.foreground].
+  /// Overrides, over [SketchThemeData.tagStyle]: its paper
+  /// ([RawStyle.fill]), its line ([RawStyle.side], else [RawStyle.edge]),
+  /// its outline ([RawStyle.shape], [RawStyle.borderRadius] or
+  /// [RawStyle.corners]), [RawStyle.shadows], its words
+  /// ([RawStyle.foreground], [RawStyle.textStyle]), its pip
+  /// ([RawStyle.iconColor], [RawStyle.iconSize]), the room inside
+  /// ([RawStyle.padding]), its size ([RawStyle.minimumSize],
+  /// [RawStyle.maximumSize], [RawStyle.fixedSize]) and what stands under
+  /// and over it ([RawStyle.backgroundBuilder],
+  /// [RawStyle.foregroundBuilder]). `overlay` doesn't apply: a tag is not
+  /// a key.
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `iconSize`, `shadows`, `backgroundBuilder` and
+  /// `foregroundBuilder`.
   final SketchStyle? style;
 
   @override
@@ -74,56 +94,73 @@ class SketchTag extends StatelessWidget {
       SketchTone.warning => c.warning,
       SketchTone.danger => c.danger,
     };
-    final fill =
-        layered.fill ??
-        (neutral ? c.surface : SketchColors.mix(hue, 0.13, c.surface));
-    // Its words in its tone where they read (4.5:1), else in the ink.
-    final words =
-        layered.foreground ??
-        (RawPalette.contrastRatio(hue, fill) >= 4.5 ? hue : c.ink);
+    // Its words in its tone.
+    final words = layered.foreground ?? hue;
     const band = 8.0;
+    final said = sketchWordsOf(label);
+    final own = SketchInk(
+      fill: neutral ? c.surface : SketchColors.mix(hue, 0.13, c.surface),
+      edge: neutral ? c.pencil : hue,
+      stroke: 1.2,
+      hatch: neutral ? null : hue,
+      hatchBand: neutral ? null : band,
+    );
     return Semantics(
       container: true,
-      label: label,
+      label: semanticLabel ?? said,
       child: ExcludeSemantics(
         child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: SketchMetrics.tagHeight),
-          child: SketchFrame(
-            seed: sketchSeed('tag$label'),
-            ink: SketchInk(
-              fill: fill,
-              edge: layered.edge ?? (neutral ? c.pencil : hue),
-              stroke: 1.2,
-              hatch: neutral ? null : hue,
-              hatchBand: neutral ? null : band,
-            ),
-            child: Padding(
-              padding: EdgeInsetsDirectional.only(
-                start: neutral ? 9 : band + 6,
-                end: 9,
+          constraints: sketchConstraints(
+            layered,
+            minHeight: theme.metrics.tagHeight,
+          ),
+          child: sketchLayers(
+            layered,
+            const {},
+            SketchFrame(
+              seed: sketchSeed('tag$said'),
+              ink: sketchInk(
+                theme,
+                layered,
+                own,
+                corners: const RawCorners.all(RawCorner.none),
+                size: Size(64, theme.metrics.tagHeight),
               ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  CustomPaint(
-                    size: const Size.square(8),
-                    painter: _PipPainter(
-                      tone: tone,
-                      color: neutral ? c.inkMuted : hue,
-                      seed: sketchSeed('pip$label'),
-                      roughness: theme.effects.line,
-                    ),
+              child: Padding(
+                padding: sketchPadding(
+                  layered,
+                  context,
+                  EdgeInsetsDirectional.only(
+                    start: neutral ? 9 : band + 6,
+                    end: 9,
                   ),
-                  const SizedBox(width: 5),
-                  RawCapCenter(
-                    capHeightFactor: theme.textTheme.handCapHeightFactor,
-                    child: Text(
-                      label,
-                      maxLines: 1,
-                      style: theme.textTheme.labelSmall.copyWith(color: words),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    CustomPaint(
+                      size: Size.square(layered.iconSize ?? 8),
+                      painter: _PipPainter(
+                        tone: tone,
+                        color:
+                            layered.iconColor ?? (neutral ? c.inkMuted : hue),
+                        seed: sketchSeed('pip$said'),
+                        roughness: theme.effects.line,
+                      ),
                     ),
-                  ),
-                ],
+                    const SizedBox(width: 5),
+                    RawCapCenter(
+                      capHeightFactor: theme.textTheme.handCapHeightFactor,
+                      child: sketchWords(
+                        label,
+                        maxLines: 1,
+                        style: theme.textTheme.labelSmall
+                            .merge(layered.textStyle)
+                            .copyWith(color: words),
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
@@ -136,7 +173,7 @@ class SketchTag extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('label', label))
+      ..add(StringProperty('label', sketchWordsOf(label)))
       ..add(EnumProperty<SketchTone>('tone', tone));
   }
 }
@@ -228,6 +265,7 @@ class SketchProgressBar extends StatelessWidget {
     required this.value,
     this.semanticLabel,
     this.color,
+    this.style,
   });
 
   /// How far, 0 to 1.
@@ -236,32 +274,54 @@ class SketchProgressBar extends StatelessWidget {
   /// What it measures, for a screen reader.
   final String? semanticLabel;
 
-  /// The hatching's colour; the accent when null.
+  /// The hatching's colour; the style's [RawStyle.foreground], else the
+  /// accent, when null.
   final Color? color;
+
+  /// Overrides, over [SketchThemeData.progressStyle]: the paper pressed in
+  /// ([RawStyle.fill]), the box's line ([RawStyle.side] colour, else
+  /// [RawStyle.edge]), the hatching's ink ([RawStyle.foreground]), its
+  /// height and width ([RawStyle.fixedSize], [RawStyle.minimumSize],
+  /// [RawStyle.maximumSize]; 9 tall of its own) and the spring the hatching
+  /// grows on ([RawStyle.motion]). `overlay`, `shape`, `borderRadius`,
+  /// `corners`, `shadows`, `padding` and `textStyle` don't apply: the bar
+  /// is a box drawn by hand, hatched.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `minimumSize`,
+  /// `maximumSize`, `fixedSize` and `motion`.
+  final SketchStyle? style;
 
   @override
   Widget build(BuildContext context) {
     final theme = SketchTheme.of(context);
     final c = theme.colors;
     final v = value.clamp(0.0, 1.0);
+    final layered = RawStyleOf([style, theme.progressStyle], const {});
+    final side = layered.side;
     return Semantics(
       label: semanticLabel,
       value: '${(v * 100).round()}%',
-      child: SizedBox(
-        height: 9,
-        width: double.infinity,
-        child: SketchSpringValue(
-          value: v,
-          spring: SketchMotion.panel,
-          builder: (context, t, _) => CustomPaint(
-            painter: _BarPainter(
-              t: t.clamp(0.0, 1.0),
-              paper: c.sunk,
-              line: c.pencil,
-              ink: color ?? c.accent,
-              rtl: Directionality.of(context) == TextDirection.rtl,
-              seed: sketchSeed(semanticLabel),
-              effects: theme.effects,
+      child: sketchSized(
+        layered,
+        SizedBox(
+          height: layered.fixedSize?.height ?? 9,
+          width: double.infinity,
+          child: SketchSpringValue(
+            value: v,
+            spring:
+                sketchSpring(layered) ?? SketchMotion.of(context).panelSpring,
+            builder: (context, t, _) => CustomPaint(
+              painter: _BarPainter(
+                t: t.clamp(0.0, 1.0),
+                paper: layered.fill ?? c.sunk,
+                line: side?.style == BorderStyle.none
+                    ? const Color(0x00000000)
+                    : side?.color ?? layered.edge ?? c.pencil,
+                ink: color ?? layered.foreground ?? c.accent,
+                rtl: Directionality.of(context) == TextDirection.rtl,
+                seed: sketchSeed(semanticLabel),
+                effects: theme.effects,
+              ),
             ),
           ),
         ),
@@ -332,21 +392,20 @@ class _BarPainter extends CustomPainter {
         ..clipRect(rect)
         ..clipPath(edge);
       // Flat (SketchEffects.hatch): the ink itself, as the value's mark.
-      if (effects.hatch == SketchHatch.flat) {
+      final hatch = effects.hatch;
+      if (hatch.pattern == SketchHatchPattern.solid) {
         canvas.drawRect(rect, Paint()..color = ink);
       } else {
-        canvas.drawPath(
-          SketchPencil.hatch(
-            seed ^ 0x6a09,
-            rect,
-            gap: effects.hatch == SketchHatch.sparse ? 6 : 3,
-            wobble: 0.3,
-          ),
-          Paint()
-            ..color = ink
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = effects.hatch == SketchHatch.sparse ? 1.6 : 1.2
-            ..strokeCap = StrokeCap.round,
+        // A sparser hatch draws heavier strokes (a third of its spread), so
+        // the value keeps its weight.
+        hatch.paint(
+          canvas,
+          rect,
+          seed: seed ^ 0x6a09,
+          gap: 3,
+          width: 1.2 * (1 + (hatch.spacing - 1) / 3),
+          color: ink,
+          wobble: 0.3,
         );
       }
       canvas.restore();

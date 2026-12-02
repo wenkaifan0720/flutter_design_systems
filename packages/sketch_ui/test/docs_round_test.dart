@@ -12,8 +12,8 @@ import 'package:sketch_ui/sketch_ui.dart';
 import 'support/host.dart';
 
 const _places = [
-  SketchDestination(icon: LucideIcons.bookOpen, label: 'Books'),
-  SketchDestination(icon: LucideIcons.settings, label: 'Settings'),
+  SketchDestination(icon: SketchIcon(LucideIcons.bookOpen), label: 'Books'),
+  SketchDestination(icon: SketchIcon(LucideIcons.settings), label: 'Settings'),
 ];
 
 Widget _column({required double textScale}) => Builder(
@@ -208,7 +208,7 @@ void main() {
             child: Wrap(
               children: [
                 SketchChip(
-                  label: 'تبديل المهمة الحالية',
+                  label: const Text('تبديل المهمة الحالية'),
                   selected: true,
                   onSelected: (_) {},
                 ),

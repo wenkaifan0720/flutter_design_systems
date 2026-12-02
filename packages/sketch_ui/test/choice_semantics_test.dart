@@ -74,7 +74,11 @@ void main() {
     for (final selected in [true, false]) {
       await pumpSketch(
         t,
-        SketchChip(label: 'day', selected: selected, onSelected: (_) {}),
+        SketchChip(
+          label: const Text('day'),
+          selected: selected,
+          onSelected: (_) {},
+        ),
       );
       expect(_said(t, 'day'), selected ? on : off);
     }

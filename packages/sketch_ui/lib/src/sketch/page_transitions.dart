@@ -196,7 +196,7 @@ class SketchPage<T> extends Page<T> {
 /// pushes, as a Material app pushes a `MaterialPageRoute`.
 ///
 /// ```dart
-/// Navigator.of(context).push(SketchPageRoute<void>(builder: (context) => const SketchScreen(topBar: SketchAppBar(title: 'Stoner'), body: SizedBox())))
+/// Navigator.of(context).push(SketchPageRoute<void>(builder: (context) => const SketchScreen(topBar: SketchAppBar(title: Text('Stoner')), body: SizedBox())))
 /// ```
 ///
 /// {@category Shell and navigation}

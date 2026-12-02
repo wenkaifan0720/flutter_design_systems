@@ -23,7 +23,7 @@ class _Overlays extends StatelessWidget {
             onPressed: () => showSketchDialog<void>(
               context: context,
               builder: (context) => SketchDialog(
-                title: 'Remove “Paper Boats”?',
+                title: Text('Remove “Paper Boats”?'),
                 content: const Text('Its notes and quotes go with it.'),
                 actions: [
                   SketchButton(
@@ -43,7 +43,7 @@ class _Overlays extends StatelessWidget {
           SketchButton(
             onPressed: () => showSketchBottomSheet<void>(
               context: context,
-              title: 'Sort books by',
+              title: Text('Sort books by'),
               builder: (context) => SketchRadioGroup<String>(
                 options: const ['Recently opened', 'Title', 'Author'],
                 groupValue: 'Title',
@@ -65,7 +65,7 @@ class _Overlays extends StatelessWidget {
         ],
       ),
       const SketchDialog(
-        title: 'A dialog, at rest',
+        title: Text('A dialog, at rest'),
         content: Text('As it stands over the page.'),
       ),
     ],

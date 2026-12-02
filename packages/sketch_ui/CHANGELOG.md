@@ -1,3 +1,107 @@
+## 2.0.0
+
+- **2.0: make Sketch yours.** Every value Sketch draws is open, and a widget goes wherever words did. An app that
+  sets nothing draws as on 0.3.
+- **The look's signature, as options on the theme.**
+  - `pen:` is the tool every frame's line, its second pass and every rule is drawn with: `SketchPen.pencil` (the
+    default), `.fineliner`, `.ballpoint`, `.marker`, `.charcoal`, `.crayon` and `.chalk`, or one of the app's
+    own from its `weight`, `taper`, `grain`, `opacity`, `jitter`, `cap` and `dash`.
+  - `paper:` is the sheet a `SketchScreen` stands on: `SketchPaper.plain` (the default), `.ruled(gap:, margin:)`,
+    `.grid(gap:)`, `.dots(gap:)` or `.image(DecorationImage)`. It is a `Decoration`, it stands still behind a
+    scrolling page, and a page's body starts past a ruled sheet's margin line.
+  - `shadow:` gives raised parts a drawn shadow (`SketchShadow`): a card, a list group, a dialog, a sheet, a
+    menu's panel and a toast have their outline laid again under them, solid or hatched, mirrored right to left.
+    There is none by default.
+  - `SketchEffects.hatch` is a `SketchHatch` with a `pattern` (`hachure`, `crossHatch`, `zigzag`, `dots`,
+    `dashed` or `solid`), a `spacing`, an `angle` and a `weight`. `SketchHatch.dense`, `.sparse` and `.flat`
+    stay.
+  - `SketchEffects.bowing` curves each long line along its length.
+  - Each of these lerps and takes part in `copyWith` and equality.
+- **Measures and motion on the theme.** `metrics:` (`SketchMetrics`) holds every part's height and size: the keys,
+  fields, tags, choices, the switch, the slider's thumb, segments, chips, tabs and the state wash. `density:` moves
+  the controls together. `motion:` (`SketchMotion`) holds every spring a part moves on, each a ui_core
+  `RawMotion`; `SketchMotion.off` stills them all.
+- **The two hands are typefaces.** `SketchTextTheme` holds `handTypeface` and `typeface` as `RawTypeface`s
+  (`SketchTextTheme.caveat` and `.shantellSans` by default), each with its package, fallbacks and cap height.
+- **Glyphs and tokens on the theme.** `glyphs:` draws every glyph a part draws for itself by role: close, back,
+  the chevrons, a field's marks, sorting, status and a picture's placeholders. The default is Lucide's, redrawn in
+  pencil. `SketchGlyph` names Sketch's own roles and `sketchGlyph` draws one. `extensions:` carries an app's own
+  tokens (`theme.extension<T>()`).
+- **Words as widgets.** Every title, label, message, header and value a reader sees takes a widget, and so does every
+  icon slot. A `Text` is set in Sketch's hand and seeds its line from its words, so an untouched page draws as
+  before; any other widget is laid out as given. Fields take `label:`, `hint:`, `helper:` and `error:` widgets
+  beside their strings. Select items take a `child` for their open row, the combobox and tag input an
+  `optionBuilder`, and `SketchTable` and `SketchDataTable` a `cellBuilder`.
+- **A style for every part.** `SketchThemeData` gains a slot for each part that had none (59 of them), and every
+  part takes `style:`. A style's slot wins over the theme's, which wins over the look's own. Each part reads every
+  slot it draws: its fill, its line (`side`, whose width is the line's weight, or `edge`), its outline (`shape`,
+  drawn by hand, `borderRadius` or `corners`), `padding`, `textStyle`, `foreground`, `iconColor`,
+  `iconSize`, sizes, `tapTargetSize` (which raises the target, never lowers it), `shadows`, `mouseCursor`,
+  builders and `motion`. Each part's `style` doc ends with the slots it reads ("Reads only ..."). Fills inside a
+  shaped frame run concentric (`sketchNested`).
+- **Lines keep their state.** A style's plain side sets a part's line, its width and its outline in every state. A
+  wrong or an off part keeps its own colour (the danger ink, the faint line) on that width, unless the style gives
+  that state a colour of its own (`sketchLineColor`).
+- **Nothing is held to a band or moved to meet a ratio.** Colours are used as given: a tag's words are its tone, a
+  toast's action the accent and a chart's series the palette's tones (Sketch's own palettes drew these unchanged).
+  The shape scheme is not clamped (`SketchShapes.shapeRanges` lists Sketch's own ranges and nothing applies them).
+  A style's corners are drawn each as given. The wobble and overshoot run as given. The look's laws live in its
+  defaults and in the presets.
+- **Five presets as code**, each a style and a palette. The style sets everything but the colours, so it can be worn
+  in any palette; the palette gives the preset's own by day and by night. Marker, Draftsman, Print hand, Notebook and
+  Blueprint each change the paper, the pen, the hatching, the bowing, the corners, the control heights (36 to 48) and
+  the hand. There is one block each in the README, and all six (Sketch's own first) are in the example's
+  `lib/presets/sketch_presets.dart`.
+- **Helpers for an app's own parts** (in `sketch_parts.dart`), the ones the parts use: `sketchInk`, `sketchOutline`,
+  `sketchLineColor`, `sketchConstraints`, `sketchSized`, `sketchFaceSize`, `sketchTarget`, `sketchShaped`,
+  `sketchNested`, `sketchInkOutline`, `SketchInkClipper`, `sketchContent`, `sketchLayers`, `sketchAligned`,
+  `sketchPadding`, `sketchSpring`, `sketchWords`, `sketchWordsOf`, `sketchIconAt`, `sketchIconSlot` and
+  `sketchMenuHeight`.
+- Requires ui_core 2.0.0 (ui_core_test 2.0.0 for the checks).
+
+### Moving from 0.3
+
+Every change below changes a type, a constructor's arguments, or a static to a field, so no data-driven fix can make
+it. The analyzer names every line to change.
+
+- **Strings to widgets.** Wrap the words in `Text`:
+  - `label:` on `SketchSplitButton`, `SketchLink`, `SketchKbd`, `SketchChip`, `SketchTag`, `SketchMeter` and
+    `SketchStat`.
+  - `title:` on `SketchAppBar`, `SketchDialog`, `SketchSheet`, `SketchDisclosure`, `SketchBanner` and
+    `SketchStatusView`, and on `showSketchBottomSheet`, `showSketchSideSheet` and `showSketchActionSheet`.
+  - `message:` on `SketchBanner`, `SketchStatusView`, `SketchFileUpload` and `showSketchActionSheet`.
+  - `SketchMeter.valueText`, `SketchStat.value` and `.note`, `SketchFileUpload.buttonLabel`,
+    `SketchListGroup.header` and `.footer`, and `SketchPieChart.centerLabel` and `.centerCaption`.
+  - `SketchStepProgress(steps:)` takes a list of widgets.
+  - `SketchSectionHeader('Reading now')` is `SketchSectionHeader(Text('Reading now'))`, and its field `text` is
+    `title`.
+  - Code that read the words back reads the widget: `(tag.label as Text).data`.
+- **Icons to widgets.** `icon:` on `SketchDestination`, `SketchSegment`, `SketchChip`, `SketchButtonGroupItem`,
+  `SketchSwipeAction`, `SketchSheetAction`, `SketchMenuItem`, `SketchCommand`, `SketchBanner`,
+  `SketchStatusView` and `SketchPickerBox` takes a widget: `icon: const SketchIcon(SketchIcons.bookOpen)` (or any
+  `Icon`). `SketchTree(iconOf:)` returns one.
+- **An app's face is a `RawTypeface`.** `SketchThemeData.from` and `SketchTextTheme.from` take
+  `typeface: RawTypeface(family: 'Jost', package: 'my_fonts', capHeight: 0.7)` in place of `fontFamily:` and
+  `fontPackage:`, and `handTypeface:` in place of `handFontFamily:`. A face's cap height rides on its typeface,
+  so `SketchTextTheme(handCapHeightFactor:, textCapHeightFactor:)` and `SketchTextTheme.from`'s cap factors are
+  gone. `SketchTextTheme.from(fontFamilyFallback:)` is a list (empty by default), not null.
+- **`SketchMetrics` and `SketchMotion` are values on the theme.**
+  - The statics `SketchMetrics.buttonHeight`, `.smallButtonHeight`, `.fieldHeight`, `.tagHeight`, `.checkSide`,
+    `.switchSize`, `.switchThumb`, `.sliderThumb`, `.segmentedHeight`, `.labelInset`, `.chipHeight`,
+    `.tabHeight` and `.stateWash` are fields. Read them from `SketchMetrics.of(context)` (the theme's) or
+    `SketchMetrics.standard` (Sketch's own).
+  - `SketchMotion.press`, `.release`, `.state`, `.scribble`, `.panel` and `.sheet` are fields of
+    `SketchMotion.of(context)`, each a `RawMotion` (it was a record of a damping ratio and a stiffness).
+- **`SketchHatch` is a class.** `SketchHatch.dense`, `.sparse` and `.flat` stay. A `switch` on it reads
+  `hatch.pattern`, and `SketchHatch.values` and `.name` are gone.
+- **`SketchShapes.limits` and `SketchEffects.leastWobble` are gone** with the bands they set. A style's
+  `RawCorners` are drawn as given (0.3 gave a pair of corners the rounder of the two), so give the corners you
+  want.
+- **Sizes that follow the style.** `SketchScreen.maxWidth`, `SketchPopover.width`, `SketchHoverCard.width`,
+  `SketchRating.size`, `SketchSpinner.size`, `SketchAvatar.size`, `SketchAvatarGroup.size`,
+  `SketchSkeleton.height`, `SketchCard.padding` and `SketchStateWash.diameter` may be null, meaning the style's
+  value or else Sketch's own. Code that reads one checks for null.
+
 ## 0.3.0
 
 - **Requires ui_core 1.0.0** (and ui_core_test 1.0.0 in tests).

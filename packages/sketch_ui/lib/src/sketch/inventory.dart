@@ -29,9 +29,9 @@ import 'wayfinding.dart';
 void _none() {}
 
 const _places = [
-  SketchDestination(icon: LucideIcons.bookOpen, label: 'Reading'),
-  SketchDestination(icon: LucideIcons.notebookPen, label: 'Notes'),
-  SketchDestination(icon: LucideIcons.settings, label: 'Settings'),
+  SketchDestination(icon: SketchIcon(LucideIcons.bookOpen), label: 'Reading'),
+  SketchDestination(icon: SketchIcon(LucideIcons.notebookPen), label: 'Notes'),
+  SketchDestination(icon: SketchIcon(LucideIcons.settings), label: 'Settings'),
 ];
 
 final _first = DateTime(2026);
@@ -152,7 +152,7 @@ RawInventory _registry() => RawInventory(
     _row(
       'SplitButton',
       (_) => const SketchSplitButton.primary(
-        label: 'Save',
+        label: Text('Save'),
         onPressed: _none,
         actions: [
           SketchSplitAction(label: 'Save a copy', onPressed: _none),
@@ -162,11 +162,14 @@ RawInventory _registry() => RawInventory(
     ),
     _row(
       'Link',
-      (_) => const SketchLink('Read the first chapter', onPressed: _none),
+      (_) => const SketchLink(Text('Read the first chapter'), onPressed: _none),
     ),
     _row(
       'Kbd',
-      (_) => const Wrap(spacing: 6, children: [SketchKbd('⌘'), SketchKbd('K')]),
+      (_) => const Wrap(
+        spacing: 6,
+        children: [SketchKbd(Text('⌘')), SketchKbd(Text('K'))],
+      ),
     ),
 
     // Entry.
@@ -336,8 +339,11 @@ RawInventory _registry() => RawInventory(
       'Chip',
       (_) => _Live<bool>(
         true,
-        (context, v, set) =>
-            SketchChip(label: 'Unread', selected: v, onSelected: set),
+        (context, v, set) => SketchChip(
+          label: const Text('Unread'),
+          selected: v,
+          onSelected: set,
+        ),
       ),
     ),
     _row(
@@ -356,8 +362,8 @@ RawInventory _registry() => RawInventory(
       (_) => const SketchFileUpload(
         onPressed: _none,
         labelText: 'Cover',
-        message: 'Attach a file to this entry',
-        buttonLabel: 'Choose a file',
+        message: Text('Attach a file to this entry'),
+        buttonLabel: Text('Choose a file'),
         files: ['middlemarch.jpg'],
       ),
     ),
@@ -459,7 +465,7 @@ RawInventory _registry() => RawInventory(
     _row(
       'AppBar',
       (_) => const SketchAppBar(
-        title: 'Middlemarch',
+        title: Text('Middlemarch'),
         onBack: _none,
         actions: [
           SketchIconButton(
@@ -546,7 +552,7 @@ RawInventory _registry() => RawInventory(
     _row(
       'StepProgress',
       (_) => const SketchStepProgress(
-        steps: ['Book', 'Pace', 'Reminders'],
+        steps: [Text('Book'), Text('Pace'), Text('Reminders')],
         currentStep: 1,
       ),
     ),
@@ -589,7 +595,7 @@ RawInventory _registry() => RawInventory(
             SketchCommand(
               label: 'New book',
               group: 'Books',
-              icon: LucideIcons.plus,
+              icon: SketchIcon(LucideIcons.plus),
               shortcut: '⌘N',
               onPressed: _none,
             ),
@@ -597,7 +603,7 @@ RawInventory _registry() => RawInventory(
             SketchCommand(
               label: 'Settings',
               group: 'Go to',
-              icon: LucideIcons.settings,
+              icon: SketchIcon(LucideIcons.settings),
               onPressed: _none,
             ),
           ],
@@ -660,14 +666,14 @@ RawInventory _registry() => RawInventory(
     _row(
       'SectionHeader',
       (_) => const SketchSectionHeader(
-        'Reading now',
+        Text('Reading now'),
         trailing: SketchButton.text(onPressed: _none, child: Text('See all')),
       ),
     ),
     _row(
       'Disclosure',
       (_) => const SketchDisclosure(
-        title: 'About this edition',
+        title: Text('About this edition'),
         child: Text('First published in eight parts, 1871 to 1872.'),
       ),
     ),
@@ -729,12 +735,12 @@ RawInventory _registry() => RawInventory(
         endActions: [
           SketchSwipeAction(
             label: 'Archive',
-            icon: LucideIcons.archive,
+            icon: SketchIcon(LucideIcons.archive),
             onPressed: _none,
           ),
           SketchSwipeAction(
             label: 'Remove',
-            icon: LucideIcons.trash2,
+            icon: SketchIcon(LucideIcons.trash2),
             onPressed: _none,
             isDestructiveAction: true,
           ),
@@ -810,7 +816,7 @@ RawInventory _registry() => RawInventory(
     ),
     _row(
       'Tag',
-      (_) => const SketchTag(label: 'Reading', tone: SketchTone.info),
+      (_) => const SketchTag(label: Text('Reading'), tone: SketchTone.info),
     ),
     _row(
       'Media',
@@ -824,8 +830,8 @@ RawInventory _registry() => RawInventory(
       'EmptyState',
       (_) => const SketchStatusView(
         status: SketchStatus.empty,
-        title: 'No books yet',
-        message: 'Add the first one to start a shelf.',
+        title: Text('No books yet'),
+        message: Text('Add the first one to start a shelf.'),
         actions: [
           SketchButton.primary(onPressed: _none, child: Text('Add book')),
         ],
@@ -849,7 +855,7 @@ RawInventory _registry() => RawInventory(
         onPressed: () => showSketchDialog<void>(
           context: context,
           builder: (context) => SketchDialog(
-            title: 'Remove this book?',
+            title: const Text('Remove this book?'),
             content: const Text('Its notes go with it.'),
             actions: [
               SketchButton(
@@ -872,7 +878,7 @@ RawInventory _registry() => RawInventory(
       (context) => SketchButton(
         onPressed: () => showSketchBottomSheet<void>(
           context: context,
-          title: 'Sort by',
+          title: const Text('Sort by'),
           builder: (context) => const Text('Author, title or date added'),
         ),
         child: const Text('Sort…'),
@@ -883,7 +889,7 @@ RawInventory _registry() => RawInventory(
       (context) => SketchButton(
         onPressed: () => showSketchSideSheet<void>(
           context: context,
-          title: 'Filters',
+          title: const Text('Filters'),
           builder: (context) => const Text('Every shelf'),
         ),
         child: const Text('Filters…'),
@@ -894,7 +900,7 @@ RawInventory _registry() => RawInventory(
       (context) => SketchButton(
         onPressed: () => showSketchActionSheet<String>(
           context: context,
-          title: 'Middlemarch',
+          title: const Text('Middlemarch'),
           actions: const [
             SketchSheetAction(label: 'Move to shelf', value: 'move'),
             SketchSheetAction(
@@ -920,7 +926,7 @@ RawInventory _registry() => RawInventory(
       'HoverCard',
       (_) => SketchHoverCard(
         content: (context) => const Text('George Eliot (1819–1880), novelist.'),
-        child: const SketchLink('George Eliot', onPressed: _none),
+        child: const SketchLink(Text('George Eliot'), onPressed: _none),
       ),
     ),
     _row(
@@ -941,12 +947,12 @@ RawInventory _registry() => RawInventory(
         items: const [
           SketchMenuItem(
             label: 'Shelve',
-            icon: LucideIcons.bookMarked,
+            icon: SketchIcon(LucideIcons.bookMarked),
             onPressed: _none,
           ),
           SketchMenuItem(
             label: 'Remove',
-            icon: LucideIcons.trash2,
+            icon: SketchIcon(LucideIcons.trash2),
             isDestructiveAction: true,
             onPressed: _none,
           ),
@@ -975,8 +981,8 @@ RawInventory _registry() => RawInventory(
     _row(
       'Banner',
       (_) => const SketchBanner(
-        title: 'Sync is paused',
-        message: 'Changes stay on this device.',
+        title: Text('Sync is paused'),
+        message: Text('Changes stay on this device.'),
         tone: SketchTone.warning,
       ),
     ),
@@ -1008,12 +1014,15 @@ RawInventory _registry() => RawInventory(
       'StatusView',
       (_) => const SketchStatusView(
         status: SketchStatus.error,
-        title: "Couldn't sync",
-        message: 'Check the connection and try again.',
+        title: Text("Couldn't sync"),
+        message: Text('Check the connection and try again.'),
         actions: [SketchButton(onPressed: _none, child: Text('Try again'))],
       ),
     ),
-    _row('Meter', (_) => const SketchMeter(value: 0.62, label: 'Shelf space')),
+    _row(
+      'Meter',
+      (_) => const SketchMeter(value: 0.62, label: Text('Shelf space')),
+    ),
 
     // Charts.
     _row(
@@ -1047,8 +1056,8 @@ RawInventory _registry() => RawInventory(
       'PieChart',
       (_) => const SketchPieChart(
         semanticLabel: 'Books by genre',
-        centerLabel: '24',
-        centerCaption: 'books',
+        centerLabel: Text('24'),
+        centerCaption: Text('books'),
         slices: [
           SketchPieSlice(label: 'Novels', value: 14),
           SketchPieSlice(label: 'Poetry', value: 6),

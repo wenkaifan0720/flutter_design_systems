@@ -1,7 +1,7 @@
 // A part's own corners (ui_core 0.8.7): Sketch takes a step for each
 // corner, so a card (square by default) can round its two top corners
 // while its foot stays square; the shape stays the same right to left; a
-// scale an app opens inside Sketch's limits gives each step; and a part
+// scale an app opens inside Sketch's ranges gives each step; and a part
 // with no override keeps its own.
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -107,13 +107,13 @@ void main() {
     expect(r.bottomRight, const Radius.circular(4));
   });
 
-  test("Sketch's limits take a step for each corner", () {
-    expect(SketchShapes.limits.cornerFreedom, RawCornerFreedom.perCorner);
+  test("Sketch's own scheme stands inside its ranges", () {
+    expect(SketchShapes.shapeRanges.describe(SketchShapes.scheme), isEmpty);
   });
 
-  test('the opened scale stands inside those limits', () {
+  test('the opened scale stands inside those ranges', () {
     final c = _opened.corners;
-    final l = SketchShapes.limits;
+    final l = SketchShapes.shapeRanges;
     expect(l.extraSmall.contains(c.extraSmall), isTrue);
     expect(l.small.contains(c.small), isTrue);
     expect(l.medium.contains(c.medium), isTrue);

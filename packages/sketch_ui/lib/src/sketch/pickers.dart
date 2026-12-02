@@ -8,13 +8,14 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'button.dart';
 import 'icons.dart';
+import 'parts/words.dart';
 import 'parts/field_box.dart';
 import 'parts/menu.dart';
 import 'parts/state_wash.dart';
+import 'parts/styled.dart';
 import 'pencil.dart';
 import 'text_field.dart';
 import 'theme.dart';
@@ -84,6 +85,7 @@ class SketchCalendar extends StatefulWidget {
     this.currentDate,
     this.selectableDayPredicate,
     this.autofocus = false,
+    this.style,
   }) : selectedRange = null,
        onRangeChanged = null,
        months = 1,
@@ -100,6 +102,7 @@ class SketchCalendar extends StatefulWidget {
     this.selectableDayPredicate,
     this.months = 1,
     this.autofocus = false,
+    this.style,
   }) : selectedDate = null,
        onDateChanged = null,
        _range = true;
@@ -133,6 +136,21 @@ class SketchCalendar extends StatefulWidget {
 
   /// Whether it takes focus when it first appears.
   final bool autofocus;
+
+  /// Overrides, over [SketchThemeData.calendarStyle], for each day's state
+  /// (selected for a chosen day or a span's end, hovered, pressed, focused,
+  /// disabled): its paper ([RawStyle.fill]; the ink on a chosen day of its
+  /// own), its figure ([RawStyle.foreground], [RawStyle.textStyle]), its
+  /// line ([RawStyle.side], else [RawStyle.edge]), its outline (a circle
+  /// unless [RawStyle.shape], [RawStyle.borderRadius] or [RawStyle.corners]
+  /// give another), [RawStyle.shadows], its wash ([RawStyle.overlay]) and
+  /// its size; the month keys' glyphs ([RawStyle.iconColor],
+  /// [RawStyle.iconSize]) and the room round it all ([RawStyle.padding]).
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
+  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
+  /// `maximumSize`, `fixedSize`, `textStyle`, `iconSize` and `shadows`.
+  final SketchStyle? style;
 
   final bool _range;
 
@@ -211,7 +229,6 @@ class _SketchCalendarState extends State<SketchCalendar> {
     final theme = SketchTheme.of(context);
     final c = theme.colors;
     final words = RawWidgetsLocalizations.of(context);
-    final rtl = Directionality.of(context) == TextDirection.rtl;
     // A day's figures grow with the text up to 1.3 times, as material_ui's
     // calendar caps them: two figures always fit their circle.
     final dayScaler = MediaQuery.textScalerOf(context)
@@ -221,8 +238,12 @@ class _SketchCalendarState extends State<SketchCalendar> {
       dayScaler.scale(15) * 1.4 + 12,
     );
     final wash = SketchColors.mix(c.accent, 0.16, c.surface);
-    return ConstrainedBox(
-      constraints: BoxConstraints(
+    final layers = [widget.style, theme.calendarStyle];
+    final rest = RawStyleOf(layers, const {});
+    final room = rest.padding(Directionality.of(context));
+    final calendar = ConstrainedBox(
+      constraints: sketchConstraints(
+        rest,
         maxWidth:
             widget.months * 360.0 + (widget.months - 1) * SketchSpacing.large,
       ),
@@ -250,15 +271,21 @@ class _SketchCalendarState extends State<SketchCalendar> {
               SketchIconButton(
                 onPressed: header.previous,
                 semanticLabel: words.previousMonthTooltip,
-                icon: SketchIcon(
-                  rtl ? LucideIcons.chevronRight : LucideIcons.chevronLeft,
+                icon: sketchGlyph(
+                  context,
+                  RawGlyph.chevronStart,
+                  size: rest.iconSize,
+                  color: rest.iconColor,
                 ),
               ),
               SketchIconButton(
                 onPressed: header.next,
                 semanticLabel: words.nextMonthTooltip,
-                icon: SketchIcon(
-                  rtl ? LucideIcons.chevronLeft : LucideIcons.chevronRight,
+                icon: sketchGlyph(
+                  context,
+                  RawGlyph.chevronEnd,
+                  size: rest.iconSize,
+                  color: rest.iconColor,
                 ),
               ),
             ],
@@ -308,6 +335,12 @@ class _SketchCalendarState extends State<SketchCalendar> {
               !chosen &&
               (states.contains(WidgetState.hovered) ||
                   states.contains(WidgetState.pressed));
+          final dayStates = {...states, if (chosen) WidgetState.selected};
+          final layered = RawStyleOf(layers, dayStates);
+          final face = sketchFaceSize(
+            layered,
+            Size.square(math.min(dayHeight - 4, 40)),
+          );
           return SizedBox(
             height: dayHeight,
             child: Stack(
@@ -324,21 +357,29 @@ class _SketchCalendarState extends State<SketchCalendar> {
                     child: ColoredBox(color: wash),
                   ),
                 Center(
-                  child: SizedBox.square(
-                    dimension: math.min(dayHeight - 4, 40),
+                  child: SizedBox.fromSize(
+                    size: face,
                     child: SketchStateWash(
-                      wash: hover ? c.hoverWash : null,
+                      wash:
+                          layered.overlay?.resolve(dayStates) ??
+                          (hover ? c.hoverWash : null),
                       child: SketchFrame(
                         seed: day.date.day * 31 + day.date.month,
-                        ink: SketchInk(
-                          round: true,
-                          fill: chosen && day.enabled ? c.accent : null,
-                          edge: chosen
-                              ? c.accent
-                              : day.isToday && day.inMonth
-                              ? c.pencil
-                              : null,
-                          stroke: theme.stroke,
+                        ink: sketchInk(
+                          theme,
+                          layered,
+                          SketchInk(
+                            round: true,
+                            fill: chosen && day.enabled ? c.accent : null,
+                            edge: chosen
+                                ? c.accent
+                                : day.isToday && day.inMonth
+                                ? c.pencil
+                                : null,
+                            stroke: theme.stroke,
+                          ),
+                          corners: const RawCorners.all(RawCorner.full),
+                          size: face,
                         ),
                         child: Center(
                           child: SketchScribble(
@@ -350,10 +391,14 @@ class _SketchCalendarState extends State<SketchCalendar> {
                               maxLines: 1,
                               softWrap: false,
                               textScaler: dayScaler,
-                              style: theme.textTheme.figure.copyWith(
-                                fontSize: 15,
-                                color: figure,
-                              ),
+                              style: theme.textTheme.figure
+                                  .copyWith(fontSize: 15)
+                                  .merge(layered.textStyle)
+                                  .copyWith(
+                                    color: day.enabled
+                                        ? layered.foreground ?? figure
+                                        : figure,
+                                  ),
                             ),
                           ),
                         ),
@@ -367,6 +412,7 @@ class _SketchCalendarState extends State<SketchCalendar> {
         },
       ),
     );
+    return room == null ? calendar : Padding(padding: room, child: calendar);
   }
 }
 
@@ -398,15 +444,17 @@ Widget _clearable(BuildContext context, Widget calendar, VoidCallback? clear) {
   );
 }
 
-Widget _calendarPanel(RawPopoverInfo info, Widget calendar) =>
-    SketchPanelReveal(
-      animation: info.animation,
-      below: info.side != RawPopoverSide.above,
-      child: SketchPanel(
-        padding: const EdgeInsets.all(SketchSpacing.medium),
-        child: calendar,
-      ),
-    );
+Widget _calendarPanel(RawPopoverInfo info, Widget calendar) => Builder(
+  builder: (context) => SketchPanelReveal(
+    animation: info.animation,
+    below: info.side != RawPopoverSide.above,
+    child: SketchPanel(
+      style: RawStyleOf([SketchTheme.of(context).popoverStyle], const {}),
+      padding: const EdgeInsets.all(SketchSpacing.medium),
+      child: calendar,
+    ),
+  ),
+);
 
 /// A date field: a pencil box showing the chosen day as the app's locale
 /// writes it ("Nov 23, 2026" in English), a calendar glyph at its end.
@@ -433,12 +481,18 @@ class SketchDatePicker extends StatelessWidget {
     required this.firstDate,
     required this.lastDate,
     this.labelText,
+    this.label,
     this.hintText,
+    this.hint,
     this.helperText,
+    this.helper,
     this.errorText,
+    this.error,
     this.currentDate,
     this.selectableDayPredicate,
     this.clearable = false,
+    this.style,
+    this.calendarStyle,
   });
 
   /// The chosen day; null shows [hintText].
@@ -461,14 +515,27 @@ class SketchDatePicker extends StatelessWidget {
   /// What it asks for, over it.
   final String? labelText;
 
+  /// What the field is, drawn over it in place of [labelText].
+  final Widget? label;
+
   /// Words shown while no day is chosen.
   final String? hintText;
+
+  /// Shown while it is empty, in place of [hintText].
+  final Widget? hint;
 
   /// Help under it.
   final String? helperText;
 
+  /// Help under it, in place of [helperText].
+  final Widget? helper;
+
   /// What is wrong, under it.
   final String? errorText;
+
+  /// What is wrong, under it, in place of [errorText]; given, the field is
+  /// wrong.
+  final Widget? error;
 
   /// Today; null: the clock's.
   final DateTime? currentDate;
@@ -476,31 +543,54 @@ class SketchDatePicker extends StatelessWidget {
   /// Whether a day may be chosen; null: every day between the bounds.
   final bool Function(DateTime day)? selectableDayPredicate;
 
+  /// Overrides for the field, over [SketchThemeData.datePickerStyle] (then
+  /// [SketchThemeData.textFieldStyle]), as [SketchSelect.style] reads them.
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
+  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
+  /// `maximumSize`, `fixedSize`, `textStyle`, `iconSize`, `mouseCursor`,
+  /// `shadows`, `tapTargetSize`, `motion`, `backgroundBuilder` and
+  /// `foregroundBuilder`.
+  final SketchStyle? style;
+
+  /// Overrides for the calendar it opens, over
+  /// [SketchThemeData.calendarStyle], as [SketchCalendar.style] reads them;
+  /// the sheet it stands on takes [SketchThemeData.popoverStyle].
+  final SketchStyle? calendarStyle;
+
   @override
   Widget build(BuildContext context) {
     final words = RawWidgetsLocalizations.of(context);
+    final theme = SketchTheme.of(context);
     final enabled = onChanged != null;
     return SketchField(
       labelText: labelText,
+      label: label,
       helperText: helperText,
+      helper: helper,
       errorText: errorText,
+      error: error,
       enabled: enabled,
       child: SketchOwnFocus(
         child: RawPopover(
           semanticLabel: labelText,
           placement: _calendarPlacement,
-          dampingRatio: SketchMotion.panel.dampingRatio,
-          stiffness: SketchMotion.panel.stiffness,
+          dampingRatio: SketchMotion.of(context).panelSpring.dampingRatio,
+          stiffness: SketchMotion.of(context).panelSpring.stiffness,
           anchorBuilder: (context, anchor) => SketchPickerBox(
+            styles: [style, theme.datePickerStyle, theme.textFieldStyle],
             onPressed: enabled ? anchor.toggle : null,
-            icon: LucideIcons.calendar,
+            icon: sketchGlyph(context, RawGlyph.calendar),
             text: value == null ? null : words.formatMediumDate(value!),
             spoken: value == null ? null : words.formatFullDate(value!),
             hint: hintText,
-            isError: errorText != null,
+            hintWidget: hint,
+            isError: errorText != null || error != null,
             open: anchor.isOpen,
             // The field's own label names it; the hint only when it has none.
-            semanticLabel: labelText == null ? hintText : null,
+            semanticLabel: labelText == null && label == null
+                ? hintText ?? sketchWordsOf(hint)
+                : null,
           ),
           overlayBuilder: (context, info) => _calendarPanel(
             info,
@@ -513,6 +603,7 @@ class SketchDatePicker extends StatelessWidget {
                 currentDate: currentDate,
                 selectableDayPredicate: selectableDayPredicate,
                 autofocus: true,
+                style: calendarStyle,
                 onDateChanged: (day) {
                   info.close();
                   onChanged?.call(day);
@@ -561,11 +652,17 @@ class SketchDateRangePicker extends StatelessWidget {
     required this.firstDate,
     required this.lastDate,
     this.labelText,
+    this.label,
     this.hintText,
+    this.hint,
     this.helperText,
+    this.helper,
     this.errorText,
+    this.error,
     this.currentDate,
     this.clearable = false,
+    this.style,
+    this.calendarStyle,
   });
 
   /// The chosen span; null shows [hintText].
@@ -588,38 +685,71 @@ class SketchDateRangePicker extends StatelessWidget {
   /// What it asks for, over it.
   final String? labelText;
 
+  /// What the field is, drawn over it in place of [labelText].
+  final Widget? label;
+
   /// Words shown while no span is chosen.
   final String? hintText;
+
+  /// Shown while it is empty, in place of [hintText].
+  final Widget? hint;
 
   /// Help under it.
   final String? helperText;
 
+  /// Help under it, in place of [helperText].
+  final Widget? helper;
+
   /// What is wrong, under it.
   final String? errorText;
+
+  /// What is wrong, under it, in place of [errorText]; given, the field is
+  /// wrong.
+  final Widget? error;
 
   /// Today; null: the clock's.
   final DateTime? currentDate;
 
+  /// Overrides for the field, over [SketchThemeData.datePickerStyle] (then
+  /// [SketchThemeData.textFieldStyle]), as [SketchSelect.style] reads them.
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
+  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
+  /// `maximumSize`, `fixedSize`, `textStyle`, `iconSize`, `mouseCursor`,
+  /// `shadows`, `tapTargetSize`, `motion`, `backgroundBuilder` and
+  /// `foregroundBuilder`.
+  final SketchStyle? style;
+
+  /// Overrides for the calendar it opens, over
+  /// [SketchThemeData.calendarStyle], as [SketchCalendar.style] reads them;
+  /// the sheet it stands on takes [SketchThemeData.popoverStyle].
+  final SketchStyle? calendarStyle;
+
   @override
   Widget build(BuildContext context) {
     final words = RawWidgetsLocalizations.of(context);
+    final theme = SketchTheme.of(context);
     final enabled = onChanged != null;
     final wide = MediaQuery.sizeOf(context).width >= 760;
     final span = value;
     return SketchField(
       labelText: labelText,
+      label: label,
       helperText: helperText,
+      helper: helper,
       errorText: errorText,
+      error: error,
       enabled: enabled,
       child: SketchOwnFocus(
         child: RawPopover(
           semanticLabel: labelText,
           placement: _calendarPlacement,
-          dampingRatio: SketchMotion.panel.dampingRatio,
-          stiffness: SketchMotion.panel.stiffness,
+          dampingRatio: SketchMotion.of(context).panelSpring.dampingRatio,
+          stiffness: SketchMotion.of(context).panelSpring.stiffness,
           anchorBuilder: (context, anchor) => SketchPickerBox(
+            styles: [style, theme.datePickerStyle, theme.textFieldStyle],
             onPressed: enabled ? anchor.toggle : null,
-            icon: LucideIcons.calendarRange,
+            icon: sketchGlyph(context, SketchGlyph.dateRange),
             text: span == null
                 ? null
                 : '${words.formatMediumDate(span.start)} – '
@@ -629,10 +759,13 @@ class SketchDateRangePicker extends StatelessWidget {
                 : '${words.formatFullDate(span.start)} – '
                       '${words.formatFullDate(span.end)}',
             hint: hintText,
-            isError: errorText != null,
+            hintWidget: hint,
+            isError: errorText != null || error != null,
             open: anchor.isOpen,
             // The field's own label names it; the hint only when it has none.
-            semanticLabel: labelText == null ? hintText : null,
+            semanticLabel: labelText == null && label == null
+                ? hintText ?? sketchWordsOf(hint)
+                : null,
           ),
           overlayBuilder: (context, info) => _calendarPanel(
             info,
@@ -645,6 +778,7 @@ class SketchDateRangePicker extends StatelessWidget {
                 currentDate: currentDate,
                 months: wide ? 2 : 1,
                 autofocus: true,
+                style: calendarStyle,
                 onRangeChanged: (range) {
                   info.close();
                   onChanged?.call(range);
@@ -687,10 +821,14 @@ class SketchTimeField extends StatelessWidget {
     required this.value,
     required this.onChanged,
     this.labelText,
+    this.label,
     this.helperText,
+    this.helper,
     this.errorText,
+    this.error,
     this.alwaysUse24HourFormat,
     this.semanticLabel,
+    this.style,
   });
 
   /// The time; null is empty.
@@ -702,11 +840,21 @@ class SketchTimeField extends StatelessWidget {
   /// The words over it.
   final String? labelText;
 
+  /// What the field is, drawn over it in place of [labelText].
+  final Widget? label;
+
   /// Help under it.
   final String? helperText;
 
+  /// Help under it, in place of [helperText].
+  final Widget? helper;
+
   /// What is wrong, under it.
   final String? errorText;
+
+  /// What is wrong, under it, in place of [errorText]; given, the field is
+  /// wrong.
+  final Widget? error;
 
   /// Whether the clock runs to 24; null follows the platform.
   final bool? alwaysUse24HourFormat;
@@ -714,15 +862,36 @@ class SketchTimeField extends StatelessWidget {
   /// What a screen reader calls it when there is no [labelText].
   final String? semanticLabel;
 
+  /// Overrides, over [SketchThemeData.timeFieldStyle] (then
+  /// [SketchThemeData.textFieldStyle]), for its state: the box's paper,
+  /// wash, line, outline, shadows, room and size, as
+  /// [SketchTextField.style] reads them; the figures ([RawStyle.foreground],
+  /// [RawStyle.textStyle]) and the wash on the segment the keys are on
+  /// ([RawStyle.overlay], focused); the clock glyph ([RawStyle.iconColor],
+  /// [RawStyle.iconSize]).
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
+  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
+  /// `maximumSize`, `fixedSize`, `textStyle`, `iconSize`, `shadows`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
+  final SketchStyle? style;
+
   @override
   Widget build(BuildContext context) {
     final theme = SketchTheme.of(context);
     final c = theme.colors;
     final enabled = onChanged != null;
+    final layers = [style, theme.timeFieldStyle, theme.textFieldStyle];
+    final rest = RawStyleOf(layers, const {});
+    final wrong = errorText != null || error != null;
+    final figures = theme.textTheme.figure.merge(rest.textStyle);
     return SketchField(
       labelText: labelText,
+      label: label,
       helperText: helperText,
+      helper: helper,
       errorText: errorText,
+      error: error,
       enabled: enabled,
       mergeSemantics: false,
       child: SketchOwnFocus(
@@ -732,11 +901,15 @@ class SketchTimeField extends StatelessWidget {
           alwaysUse24HourFormat: alwaysUse24HourFormat,
           semanticLabel: labelText ?? semanticLabel,
           frameBuilder: (context, states, segments) => SketchFieldBox(
+            style: RawStyleOf(layers, {
+              ...states,
+              if (wrong) WidgetState.error,
+            }),
             enabled: enabled,
             focused: states.contains(WidgetState.focused),
             focusShown: states.contains(WidgetState.focused),
             hovered: states.contains(WidgetState.hovered),
-            isError: errorText != null,
+            isError: wrong,
             seed: sketchSeed('time$labelText'),
             padding: const EdgeInsetsDirectional.only(start: 10, end: 12),
             child: Row(
@@ -747,18 +920,17 @@ class SketchTimeField extends StatelessWidget {
                     child: segments,
                   ),
                 ),
-                SketchIcon(
-                  LucideIcons.clock,
-                  size: 20,
-                  color: enabled ? c.inkMuted : c.inkDisabled,
+                sketchGlyph(
+                  context,
+                  RawGlyph.clock,
+                  size: rest.iconSize ?? 20,
+                  color: enabled ? rest.iconColor ?? c.inkMuted : c.inkDisabled,
                 ),
               ],
             ),
           ),
-          literalBuilder: (context, literal) => Text(
-            literal,
-            style: theme.textTheme.figure.copyWith(color: c.inkMuted),
-          ),
+          literalBuilder: (context, literal) =>
+              Text(literal, style: figures.copyWith(color: c.inkMuted)),
           segmentBuilder: (context, segment) {
             final on = segment.states.contains(WidgetState.focused);
             final touch = RawTapTargets.of(context).touch;
@@ -774,7 +946,9 @@ class SketchTimeField extends StatelessWidget {
                 heightFactor: 1,
                 child: DecoratedBox(
                   decoration: BoxDecoration(
-                    color: on ? SketchColors.mix(c.accent, 0.18, c.sunk) : null,
+                    color:
+                        rest.overlay?.resolve(segment.states) ??
+                        (on ? SketchColors.mix(c.accent, 0.18, c.sunk) : null),
                     borderRadius: const BorderRadius.all(Radius.circular(3)),
                   ),
                   child: Padding(
@@ -784,10 +958,10 @@ class SketchTimeField extends StatelessWidget {
                     ),
                     child: Text(
                       segment.text,
-                      style: theme.textTheme.figure.copyWith(
+                      style: figures.copyWith(
                         color: !enabled || segment.isPlaceholder
                             ? c.inkDisabled
-                            : c.ink,
+                            : rest.foreground ?? c.ink,
                       ),
                     ),
                   ),
@@ -830,6 +1004,7 @@ class SketchWheelPicker extends StatelessWidget {
     required this.onChanged,
     this.semanticLabel,
     this.visibleItemCount = 5,
+    this.style,
   });
 
   /// Its columns, for the current [selection].
@@ -847,72 +1022,113 @@ class SketchWheelPicker extends StatelessWidget {
   /// How many rows show.
   final int visibleItemCount;
 
+  /// Overrides, over [SketchThemeData.wheelPickerStyle]: the chosen row's
+  /// words ([RawStyle.foreground], [RawStyle.textStyle]; the others take
+  /// the style in the pencil's grey), each row's least height
+  /// ([RawStyle.minimumSize], 40 of its own), the band's lines
+  /// ([RawStyle.side], else [RawStyle.edge], for a column's state:
+  /// focused), the spring a column settles on ([RawStyle.motion]) and the
+  /// wheel's size. `fill`, `shape`, `borderRadius`, `corners`, `depth`,
+  /// `shadows` and `padding` don't apply: a wheel is words under a band.
+  ///
+  /// Reads only `foreground`, `edge`, `side`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle` and `motion`.
+  final SketchStyle? style;
+
   @override
   Widget build(BuildContext context) {
     final theme = SketchTheme.of(context);
     final c = theme.colors;
+    final layers = [style, theme.wheelPickerStyle];
+    final rest = RawStyleOf(layers, const {});
     final extent = math.max(
-      40.0,
+      rest.minimumSize?.height ?? 40.0,
       MediaQuery.textScalerOf(context).scale(16) * 1.5 + 12,
     );
-    return RawPicker(
-      columns: (_) => columns,
-      selection: selection,
-      onChanged: onChanged,
-      itemExtent: extent,
-      visibleItemCount: visibleItemCount,
-      semanticLabel: semanticLabel,
-      dampingRatio: SketchMotion.state.dampingRatio,
-      stiffness: SketchMotion.state.stiffness,
-      itemBuilder: (context, item) => Center(
-        child: Text(
-          item.label,
-          style: item.selected
-              ? theme.textTheme.strong.copyWith(color: c.ink)
-              : theme.textTheme.body.copyWith(
-                  color: item.enabled ? c.inkMuted : c.inkDisabled,
-                ),
-        ),
-      ),
-      columnBuilder: (context, details, wheel) => Stack(
-        children: [
-          wheel,
-          Positioned.fill(
-            child: IgnorePointer(
-              child: Center(
-                child: SizedBox(
-                  height: extent,
-                  child: SketchScribble(
-                    shown: details.states.contains(WidgetState.focused),
-                    seed: 0x77,
-                    child: CustomPaint(
-                      painter: _BandPainter(
-                        color: details.states.contains(WidgetState.focused)
-                            ? c.accent
-                            : c.pencil,
-                        roughness: theme.effects.line,
+    final spring = sketchSpring(rest) ?? SketchMotion.of(context).stateSpring;
+    return sketchSized(
+      rest,
+      RawPicker(
+        columns: (_) => columns,
+        selection: selection,
+        onChanged: onChanged,
+        itemExtent: extent,
+        visibleItemCount: visibleItemCount,
+        semanticLabel: semanticLabel,
+        dampingRatio: spring.dampingRatio,
+        stiffness: spring.stiffness,
+        itemBuilder: (context, item) => Center(
+          child: Text(
+            item.label,
+            style: item.selected
+                ? theme.textTheme.strong
+                      .merge(rest.textStyle)
+                      .copyWith(color: rest.foreground ?? c.ink)
+                : theme.textTheme.body
+                      .merge(rest.textStyle)
+                      .copyWith(
+                        color: item.enabled ? c.inkMuted : c.inkDisabled,
                       ),
-                      child: const SizedBox.expand(),
+          ),
+        ),
+        columnBuilder: (context, details, wheel) => Stack(
+          children: [
+            wheel,
+            Positioned.fill(
+              child: IgnorePointer(
+                child: Center(
+                  child: SizedBox(
+                    height: extent,
+                    child: SketchScribble(
+                      shown: details.states.contains(WidgetState.focused),
+                      seed: 0x77,
+                      child: Builder(
+                        builder: (context) {
+                          final layered = RawStyleOf(layers, details.states);
+                          final side = layered.side;
+                          return CustomPaint(
+                            painter: _BandPainter(
+                              color: side?.style == BorderStyle.none
+                                  ? const Color(0x00000000)
+                                  : side?.color ??
+                                        layered.edge ??
+                                        (details.states.contains(
+                                              WidgetState.focused,
+                                            )
+                                            ? c.accent
+                                            : c.pencil),
+                              width: side?.width ?? 1.3,
+                              roughness: theme.effects.line,
+                            ),
+                            child: const SizedBox.expand(),
+                          );
+                        },
+                      ),
                     ),
                   ),
                 ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
+        layoutBuilder: (context, wheels) =>
+            Row(children: [for (final w in wheels) Expanded(child: w)]),
       ),
-      layoutBuilder: (context, wheels) =>
-          Row(children: [for (final w in wheels) Expanded(child: w)]),
     );
   }
 }
 
 // The chosen row's band: a pencil line over it and one under it.
 class _BandPainter extends CustomPainter {
-  const _BandPainter({required this.color, required this.roughness});
+  const _BandPainter({
+    required this.color,
+    required this.roughness,
+    this.width = 1.3,
+  });
 
   final Color color;
   final double roughness;
+  final double width;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -940,14 +1156,14 @@ class _BandPainter extends CustomPainter {
       Paint()
         ..color = color
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.3
+        ..strokeWidth = width
         ..strokeCap = StrokeCap.round,
     );
   }
 
   @override
   bool shouldRepaint(_BandPainter old) =>
-      old.color != color || old.roughness != roughness;
+      old.color != color || old.roughness != roughness || old.width != width;
 }
 
 /// A colour picker: a field of the hue's shades (across its saturation, up
@@ -967,6 +1183,7 @@ class SketchColorPicker extends StatefulWidget {
     required this.value,
     required this.onChanged,
     this.showAlpha = false,
+    this.style,
   });
 
   /// The colour.
@@ -977,6 +1194,21 @@ class SketchColorPicker extends StatefulWidget {
 
   /// Whether it offers the colour's alpha.
   final bool showAlpha;
+
+  /// Overrides, over [SketchThemeData.colorPickerStyle]: the pencil line
+  /// round the field, the strips and the swatch ([RawStyle.side], else
+  /// [RawStyle.edge]), the swatch's outline ([RawStyle.shape],
+  /// [RawStyle.borderRadius] or [RawStyle.corners]) and
+  /// [RawStyle.shadows], the wash on a thumb for its state
+  /// ([RawStyle.overlay]), the hex code ([RawStyle.foreground],
+  /// [RawStyle.textStyle]), the room round it all ([RawStyle.padding]) and
+  /// its size (360 wide at most of its own). `fill` doesn't apply: the
+  /// swatch is the colour.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle` and `shadows`.
+  final SketchStyle? style;
 
   @override
   State<SketchColorPicker> createState() => _SketchColorPickerState();
@@ -1022,15 +1254,23 @@ class _SketchColorPickerState extends State<SketchColorPicker> {
   Widget build(BuildContext context) {
     final theme = SketchTheme.of(context);
     final c = theme.colors;
+    final layers = [widget.style, theme.colorPickerStyle];
+    final rest = RawStyleOf(layers, const {});
+    final side = rest.side;
+    Color line(Color own) => side?.style == BorderStyle.none
+        ? const Color(0x00000000)
+        : side?.color ?? rest.edge ?? own;
+    final room = rest.padding(Directionality.of(context));
     Widget thumb(Set<WidgetState> states, Color fill) => Center(
       child: SketchStateWash(
         wash:
-            states.contains(WidgetState.hovered) ||
-                states.contains(WidgetState.pressed)
-            ? c.hoverWash
-            : null,
+            RawStyleOf(layers, states).overlay?.resolve(states) ??
+            (states.contains(WidgetState.hovered) ||
+                    states.contains(WidgetState.pressed)
+                ? c.hoverWash
+                : null),
         child: SizedBox.square(
-          dimension: SketchMetrics.sliderThumb + 2,
+          dimension: SketchMetrics.of(context).sliderThumb + 2,
           child: SketchFrame(
             seed: 0x7468,
             ink: SketchInk(
@@ -1044,14 +1284,17 @@ class _SketchColorPickerState extends State<SketchColorPicker> {
         ),
       ),
     );
-    return ConstrainedBox(
-      constraints: const BoxConstraints(maxWidth: 360),
+    final picker = ConstrainedBox(
+      constraints: sketchConstraints(rest, maxWidth: 360),
       child: RawColorPicker(
         controller: _controller,
         showAlpha: widget.showAlpha,
         areaBuilder: (context, area) => SketchFrame(
           seed: 0x6172,
-          ink: SketchInk(edge: c.pencil, stroke: theme.stroke),
+          ink: SketchInk(
+            edge: line(c.pencil),
+            stroke: side?.width ?? theme.stroke,
+          ),
           child: Padding(
             padding: const EdgeInsets.all(1.5),
             child: DecoratedBox(
@@ -1082,7 +1325,7 @@ class _SketchColorPickerState extends State<SketchColorPicker> {
           height: 14,
           child: SketchFrame(
             seed: channel.index + 0x7472,
-            ink: SketchInk(edge: c.pencil, stroke: 1.2),
+            ink: SketchInk(edge: line(c.pencil), stroke: side?.width ?? 1.2),
             child: Padding(
               padding: const EdgeInsets.all(1.2),
               child: DecoratedBox(
@@ -1122,17 +1365,25 @@ class _SketchColorPickerState extends State<SketchColorPicker> {
                   dimension: 28,
                   child: SketchFrame(
                     seed: 0x7377,
-                    ink: SketchInk(
-                      fill: _controller.color,
-                      edge: c.pencil,
-                      stroke: theme.stroke,
-                    ),
+                    ink: sketchInk(
+                      theme,
+                      rest,
+                      SketchInk(
+                        fill: _controller.color,
+                        edge: c.pencil,
+                        stroke: theme.stroke,
+                      ),
+                      corners: const RawCorners.all(RawCorner.none),
+                      size: const Size.square(28),
+                    ).copyWith(fill: _controller.color),
                   ),
                 ),
                 const SizedBox(width: SketchSpacing.medium),
                 Text(
                   _controller.hex,
-                  style: theme.textTheme.figure.copyWith(color: c.ink),
+                  style: theme.textTheme.figure
+                      .merge(rest.textStyle)
+                      .copyWith(color: rest.foreground ?? c.ink),
                 ),
               ],
             ),
@@ -1140,6 +1391,7 @@ class _SketchColorPickerState extends State<SketchColorPicker> {
         ),
       ),
     );
+    return room == null ? picker : Padding(padding: room, child: picker);
   }
 }
 
@@ -1161,8 +1413,9 @@ class SketchRating extends StatelessWidget {
     required this.onChanged,
     this.itemCount = 5,
     this.allowHalf = false,
-    this.size = 24,
+    this.size,
     this.semanticLabel,
+    this.style,
   });
 
   /// The rating, 0 to [itemCount].
@@ -1177,17 +1430,35 @@ class SketchRating extends StatelessWidget {
   /// Whether it takes halves.
   final bool allowHalf;
 
-  /// A star's side.
-  final double size;
+  /// A star's side; null: the style's [RawStyle.iconSize], else 24.
+  final double? size;
 
   /// What a screen reader calls it.
   final String? semanticLabel;
+
+  /// Overrides, over [SketchThemeData.ratingStyle], for each star's state
+  /// (selected while it is filled, hovered, focused, disabled): the ink it
+  /// fills with ([RawStyle.iconColor]; a preview in a lighter one), its
+  /// side ([RawStyle.iconSize], 24 of its own; [RawStyle.fixedSize], at
+  /// least [RawStyle.minimumSize], at most [RawStyle.maximumSize]) and its
+  /// pencil line ([RawStyle.side], else
+  /// [RawStyle.edge]). `fill`, `overlay`, `shape`, `borderRadius`,
+  /// `corners`, `shadows`, `padding`, `foreground` and `textStyle` don't
+  /// apply: a star is a pencil line, filled.
+  ///
+  /// Reads only `iconColor`, `edge`, `side`, `minimumSize`, `maximumSize`,
+  /// `fixedSize` and `iconSize`.
+  final SketchStyle? style;
 
   @override
   Widget build(BuildContext context) {
     final theme = SketchTheme.of(context);
     final c = theme.colors;
     final readOnly = onChanged == null;
+    final layers = [style, theme.ratingStyle];
+    final still = RawStyleOf(layers, const {});
+    final side =
+        size ?? sketchFaceSize(still, Size.square(still.iconSize ?? 24)).width;
     final at = value <= 0 ? 0 : (value.ceil() - 1).clamp(0, itemCount - 1);
     return RawRating(
       value: value,
@@ -1196,32 +1467,49 @@ class SketchRating extends StatelessWidget {
       itemCount: itemCount,
       allowHalf: allowHalf,
       semanticLabel: semanticLabel,
-      itemBuilder: (context, item) => SizedBox.square(
-        dimension: readOnly ? size : math.max(size, 40),
-        child: Center(
-          child: SizedBox.square(
-            dimension: size,
-            child: CustomPaint(
-              painter: _StarPainter(
-                fill: item.fill,
-                ink: item.isPreview
-                    ? SketchColors.mix(c.accent, 0.6, c.surface)
-                    : c.accent,
-                line: readOnly
-                    ? c.accent
-                    : (item.fill > 0 ? c.accent : c.pencil),
-                focus:
-                    !readOnly &&
-                        item.states.contains(WidgetState.focused) &&
-                        item.index == at
-                    ? c.accent
-                    : null,
-                seed: item.index + 0x5354,
+      itemBuilder: (context, item) {
+        final layered = RawStyleOf(layers, {
+          ...item.states,
+          if (item.fill > 0) WidgetState.selected,
+        });
+        final ink = layered.iconColor ?? c.accent;
+        final pen = layered.side;
+        final star =
+            size ??
+            sketchFaceSize(
+              layered,
+              Size.square(layered.iconSize ?? side),
+            ).width;
+        return SizedBox.square(
+          dimension: readOnly ? star : math.max(star, 40),
+          child: Center(
+            child: SizedBox.square(
+              dimension: star,
+              child: CustomPaint(
+                painter: _StarPainter(
+                  fill: item.fill,
+                  ink: item.isPreview
+                      ? SketchColors.mix(ink, 0.6, c.surface)
+                      : ink,
+                  line: pen?.style == BorderStyle.none
+                      ? const Color(0x00000000)
+                      : pen?.color ??
+                            layered.edge ??
+                            (readOnly || item.fill > 0 ? ink : c.pencil),
+                  width: pen?.width ?? 1.5,
+                  focus:
+                      !readOnly &&
+                          item.states.contains(WidgetState.focused) &&
+                          item.index == at
+                      ? ink
+                      : null,
+                  seed: item.index + 0x5354,
+                ),
               ),
             ),
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 }
@@ -1235,6 +1523,7 @@ class _StarPainter extends CustomPainter {
     required this.line,
     required this.focus,
     required this.seed,
+    this.width = 1.5,
   });
 
   final double fill;
@@ -1242,6 +1531,7 @@ class _StarPainter extends CustomPainter {
   final Color line;
   final Color? focus;
   final int seed;
+  final double width;
 
   Path _star(Size size) {
     final cx = size.width / 2;
@@ -1290,7 +1580,7 @@ class _StarPainter extends CustomPainter {
       Paint()
         ..color = line
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.5
+        ..strokeWidth = width
         ..strokeJoin = StrokeJoin.round,
     );
   }
@@ -1301,5 +1591,6 @@ class _StarPainter extends CustomPainter {
       old.ink != ink ||
       old.line != line ||
       old.focus != focus ||
-      old.seed != seed;
+      old.seed != seed ||
+      old.width != width;
 }

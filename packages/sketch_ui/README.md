@@ -38,7 +38,7 @@ import 'package:sketch_ui/sketch_ui.dart';
 void main() => runApp(
   const SketchApp(
     home: SketchScreen(
-      topBar: SketchAppBar(title: 'Books'),
+      topBar: SketchAppBar(title: Text('Books')),
       body: SketchListTile(title: Text('Stoner')),
     ),
   ),
@@ -99,47 +99,310 @@ whichever reads better. To let a reader choose among your palettes, give a `Sket
 `RawNamedPalette` (an `id` to store, a `label` to show, three swatches by day and by night) with
 `secondaryOf: (p) => SketchPaletteSwatch(palette: p)`, as the example's Settings does.
 
-Check a palette of your own as Sketch checks its own: words at 4.5:1 and marks at 3:1 on every paper, by day and by
-night (`RawPalette.contrastRatio(colors.ink, colors.paper)`), and in a widget test ui_core_test's `DesignContrastCheck` reads
-the words and icons a screen draws and `DesignToneCheck` the tones. Ready-made palettes to copy (graphite, indigo
+Read a palette of your own on every paper, by day and by night, as you would any design: the words, the marks and the
+line on the paper and on the raised surfaces. Ready-made palettes to copy (graphite, indigo
 ink, sepia, forest and plum) are on [Sketch's docs page](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/sketch/).
 
 ## Make it yours
+
+Start from a preset below, or from Sketch's own theme, and change what you need. Sketch's laws hold under every
+setting: a hand-drawn line round a regular, symmetric shape (a box, a rounded box, a pill, a circle), paper and ink
+surfaces, the handwritten labels apart from the words to read, focus inside the part, the 40 dp touch floor, text up
+to 200% and right to left.
 
 - **Day and night.** `SketchApp(brightness:)` (or `SketchHost(brightness:)`) left null follows the device;
   `Brightness.light` or `Brightness.dark` pins it. Day and night turn on one frame, the page and every part together,
   and a new ink comes in on a calm spring. `theme` and `darkTheme` are used as they are.
 - **Your own ink and faces.** `SketchThemeData.from(brightness:, accent:)` builds an ink from a brand's colour and can
-  set the faces, each apart: `fontFamily:` sets the words to read and keeps the handwritten labels (they are the
-  look), `handFontFamily:` sets the labels, and `fontFamilyFallback:` follows both for the scripts they don't draw
-  (Chinese, Japanese, Thai...). A page reads its colours from `SketchTheme.of(context).colors`.
+  set the faces, each apart, as `RawTypeface`s: `typeface:` sets the words to read and keeps the handwritten labels
+  (they are the look), `handTypeface:` sets the labels, and `fontFamilyFallback:` follows both for the scripts they
+  don't draw (Chinese, Japanese, Thai...). A face's `capHeight` is what its labels centre by. A page reads its colours
+  from `SketchTheme.of(context).colors`.
+- **The pen.** `SketchThemeData.pen` is the tool every frame's line, its second pass and every rule is drawn with:
+  `SketchPen.pencil` (the look's), `.fineliner`, `.ballpoint`, `.marker`, `.charcoal`, `.crayon` or `.chalk`, or
+  your own from its knobs: `weight` (every line's width, a share of what the part gives), `taper` (thinner ends, as
+  pressure eases), `grain` (the paper's tooth breaking the line), `opacity`, `jitter` (a ragged second edge), `cap` and
+  `dash` (`[6, 4]` a dashed line, `[1, 3]` a dotted one). A soft pen 3 px and wider fills a dense hatch's gaps: give it
+  a sparser hatch.
+- **The paper.** `SketchThemeData.paper` is the sheet a `SketchScreen` stands on: `SketchPaper.plain` (the look's),
+  `SketchPaper.ruled(gap:, margin:)`, `.grid(gap:)`, `.dots(gap:)` or `.image(DecorationImage)` (kraft, a board, a
+  photo of a page). It is a `Decoration`: its lines take `SketchColors.hairline` and a ruled sheet's margin the danger
+  ink at half strength unless you give them colours, and it stands still behind a scrolling page. A page's body starts
+  past a ruled sheet's margin line.
 - **Effects.** `SketchThemeData.effects` (or `SketchHost(effects:)`) holds the decorative layers. `SketchEffects.full`
   (the default) is the look as drawn. `.quiet` keeps the hand with the loud layers off: a calmer wobble, the line
   barely past its corners, the second pass close, sparse hatching and still motion. `.plain` is the identity alone: a
-  ruler's line (straight lines, true circles, Lucide's exact icons), square corners met exactly, one heavier line for emphasis, flat tints, still motion. `copyWith` moves
-  one knob: `wobble` (1 down to 0), `overshoot` (1 to 0, how far a line runs past a
-  square corner), `secondPass` (`apart`, `close`, `off`: off draws one heavier line), `hatch` (`dense`, `sparse`,
-  `flat`), `drawOn` (the focus scribble and a tick drawn on from their start), `pageTravel` (a new page travelling up
-  as it settles) and `tilt` (a dialog turning a hair as it is laid down). No knob reaches the fine steady line on a
-  regular shape, the paper and ink surfaces, the handwritten labels, the contrast, the touch floor, focus inside the
-  part, text up to 200% or right to left.
+  ruler's line (straight lines, true circles, Lucide's exact icons), square corners met exactly, one heavier line for
+  emphasis, flat tints, still motion. `copyWith` moves one knob: `wobble` (1 the look's, 0 a ruler's), `bowing` (0 the
+  look's; 1 curves each long line along its length, each side of a box its own way), `overshoot` (how far a line
+  runs past a square corner), `secondPass` (`apart`, `close`, `off`: off draws one heavier line), `hatch`, `drawOn`
+  (the focus scribble and a tick drawn on from their start), `pageTravel` (a new page travelling up as it settles)
+  and `tilt` (a dialog turning a hair as it is laid down). A wobble far above 1 takes a line past its part's box by up
+  to 2.4 px a step; parts don't clip, so tight neighbours may touch.
+- **Hatching.** `SketchEffects.hatch` is a `SketchHatch`: its `pattern` (`hachure`, the look's, `crossHatch`,
+  `zigzag`, `dots`, `dashed` or `solid`, a flat tint), its strokes' `spacing` and `weight` (shares of each patch's
+  own) and the `angle` they rise at. `SketchHatch.dense`, `.sparse` and `.flat` are the three 0.3 offered.
+- **A drawn shadow.** `SketchThemeData.shadow` (none by default: paper lies flat) gives raised parts (a card, a list
+  group, a dialog, a sheet, a menu's panel, a toast) their outline again under them, `offset` toward the inline end and
+  down (mirrored right to left), filled solid or hatched with a `SketchHatch`, in the part's line unless you give a
+  `color`. A part's `style:` still takes `RawStyle.shadows` for soft shadows of its own.
 - **Corners.** Sketch's own corners are square: every step of its scale (`SketchShapes.scheme`) is 0, and only
-  `RawCorner.full` rounds (a pill, a circle). Its laws (`SketchShapes.limits`) open the scale on the theme's `shapes`
-  (a `RawShapeScheme`) inside bands: extra small 0 to 6, small 0 to 8, medium 0 to 12, large and extra large 0 to 16;
-  the stroke is 1.5 (1.2 to 2), and depth is not opened. A part's `style:` (`RawStyle.corners`) gives each corner its
-  own step, the pencil drawing round them. Sketch holds them in pairs: the two top corners alike and the two bottom ones
-  alike, so a style that gives one corner of a pair, or the two differently, gives both the rounder step.
+  `RawCorner.full` rounds (a pill, a circle). The theme's `shapes` (a `RawShapeScheme`) takes any scale and stroke as
+  given, the pencil drawing round them; `SketchShapes.shapeRanges` lists the ranges Sketch's own design keeps to, for
+  sliders and docs, and nothing applies them. A part's `style:` (`RawStyle.corners`) gives each corner its own step.
+- **Sizes.** `SketchThemeData.metrics` holds the parts' heights and sizes (`SketchMetrics.standard`: 44 high keys, 48
+  high fields, a 20 checkbox, a 50 by 28 switch...), each taken as given, and `density` moves the controls together;
+  a part's `style:` gives one part its own (`fixedSize`, `minimumSize`, `padding`).
+- **Lines in every state.** A part's `style:` side (`RawStyle.side`, else `edge`) is its line in every state, its
+  width and its colour. A wrong or an off part keeps its own colour (the danger ink, the faint line) on that width,
+  unless the style gives that state a colour of its own (`WidgetStateProperty.resolveWith`).
 - **Icons.** `SketchIcon` is an `Icon` that draws one of `SketchIcons` with the pencil (a line a little off its
   course, a circle not quite closed); any other `IconData` is drawn as given. Its size and colour come from the
   `IconTheme` as `Icon`'s do, and `SketchEffects.plain` draws Lucide's exact outline.
 - **The pencil.** `SketchFrame` draws any widget's frame from a `SketchInk` (its paper, its line, a second pass, a
-  wash and hatching), and `SketchRule` one line along a side. Every line is a hand stroke that wanders a little along
-  its length, every round mark a hand circle whose stroke runs a little past its start, and `SketchIcon` redraws
-  Lucide's icons (`SketchIcons`) the same way. A line is drawn from a seed and its size, so a part draws the same line
-  every frame (no shimmer on a rebuild, a hover or a press), and its wobble is at most 4% of the frame's short side, so
-  a circle still reads as a circle.
+  wash, hatching and a drawn shadow), and `SketchRule` one line along a side. A line is drawn from a seed and its size,
+  so a part draws the same line every frame (no shimmer on a rebuild, a hover or a press).
 - **Pages.** Sketch's page motion needs nothing set: `SketchApp`'s routes change pages in Sketch's way, and a
   `SketchPageRoute` pushed by the app does too.
+
+### Presets
+
+Five styles to copy, each a style function (everything but the colours) and a palette of its own, so a style can be
+worn in any palette: `markerStyle(myColors)`. `example/lib/presets/sketch_presets.dart` holds them, with the look's
+own; none is part of the package's API.
+
+```dart
+/// Marker: a felt marker on plain paper. A broad, see-through line in a
+/// calmer hand, barely past its corners, the emphasis drawn close, flat
+/// fills and round corners. Big friendly parts: 48 high keys, 52 high
+/// fields, a 24 checkbox and a 56 by 32 switch.
+SketchThemeData markerStyle(SketchColors colors) => SketchThemeData(
+  colors: colors,
+  pen: SketchPen.marker,
+  effects: const SketchEffects(
+    wobble: 0.6,
+    overshoot: 0.4,
+    secondPass: SketchSecondPass.close,
+    hatch: SketchHatch.flat,
+  ),
+  shapes: SketchShapes.scheme.copyWith(
+    corners: const RawCornerScale(
+      extraSmall: 4,
+      small: 6,
+      medium: 10,
+      large: 14,
+      extraLarge: 16,
+    ),
+  ),
+  metrics: const SketchMetrics(
+    buttonHeight: 48,
+    smallButtonHeight: 40,
+    fieldHeight: 52,
+    tagHeight: 28,
+    checkSide: 24,
+    switchSize: Size(56, 32),
+    switchThumb: 24,
+    sliderThumb: 22,
+    segmentedHeight: 44,
+    chipHeight: 40,
+  ),
+);
+
+/// Marker's black and red-orange inks on white.
+SketchColors markerPalette(Brightness brightness) {
+  final night = brightness == Brightness.dark;
+  return SketchColors.from(
+    brightness: brightness,
+    accent: night ? const Color(0xFFFF8A5B) : const Color(0xFFC2410C),
+  ).copyWith(
+    paper: night ? const Color(0xFF18181A) : const Color(0xFFFFFFFF),
+    surface: night ? const Color(0xFF1E1E21) : const Color(0xFFFFFFFF),
+    pencil: night ? const Color(0xFFE6E3DC) : const Color(0xFF2B2B2B),
+    ink: night ? const Color(0xFFF4F2EE) : const Color(0xFF161616),
+  );
+}
+```
+
+```dart
+/// Draftsman: a fine pen on squared paper. A steady hand whose lines meet
+/// square corners exactly, the emphasis drawn close, cross-hatching a little
+/// open. Compact parts: 36 high keys, 40 high fields, a 16 checkbox and a 40
+/// by 22 switch.
+SketchThemeData draftsmanStyle(SketchColors colors) => SketchThemeData(
+  colors: colors,
+  pen: SketchPen.fineliner,
+  paper: const SketchPaper.grid(gap: 16),
+  effects: const SketchEffects(
+    wobble: 0.35,
+    overshoot: 0,
+    secondPass: SketchSecondPass.close,
+    hatch: SketchHatch(pattern: SketchHatchPattern.crossHatch, spacing: 1.3),
+  ),
+  metrics: const SketchMetrics(
+    buttonHeight: 36,
+    smallButtonHeight: 32,
+    fieldHeight: 40,
+    tagHeight: 22,
+    checkSide: 16,
+    switchSize: Size(40, 22),
+    switchThumb: 16,
+    sliderThumb: 14,
+    segmentedHeight: 36,
+    chipHeight: 32,
+    tabHeight: 44,
+  ),
+);
+
+/// Draftsman's graphite and drafting-blue inks on a pale film.
+SketchColors draftsmanPalette(Brightness brightness) {
+  final night = brightness == Brightness.dark;
+  return SketchColors.from(
+    brightness: brightness,
+    accent: night ? const Color(0xFF7FB0F0) : const Color(0xFF1F5AA6),
+  ).copyWith(
+    paper: night ? const Color(0xFF15191D) : const Color(0xFFF4F6F3),
+    surface: night ? const Color(0xFF1A1F24) : const Color(0xFFFAFBF9),
+    hairline: night ? const Color(0xFF27313B) : const Color(0xFFDCE3E6),
+    pencil: night ? const Color(0xFFA9B4BF) : const Color(0xFF3D4650),
+  );
+}
+```
+
+```dart
+/// Print hand: neat printed letters. The labels in Shantell Sans's hand
+/// (not Caveat's script), a ballpoint whose strokes ease off at their ends
+/// on dotted paper, lines that bow a little, dotted fills and gently rounded
+/// corners. Standard sizes: 44 high keys and fields, a 20 checkbox.
+SketchThemeData printHandStyle(SketchColors colors) => SketchThemeData(
+  colors: colors,
+  textTheme: SketchTextTheme.from(
+    colors,
+    handTypeface: SketchTextTheme.shantellSans,
+  ),
+  pen: SketchPen.ballpoint,
+  paper: const SketchPaper.dots(gap: 18),
+  effects: const SketchEffects(
+    wobble: 0.8,
+    bowing: 0.6,
+    hatch: SketchHatch(pattern: SketchHatchPattern.dots, spacing: 1.2),
+  ),
+  shapes: SketchShapes.scheme.copyWith(
+    corners: const RawCornerScale(
+      extraSmall: 3,
+      small: 4,
+      medium: 6,
+      large: 8,
+      extraLarge: 10,
+    ),
+  ),
+  metrics: const SketchMetrics(
+    fieldHeight: 44,
+    switchSize: Size(48, 26),
+    switchThumb: 18,
+  ),
+);
+
+/// Print hand's ballpoint blue on warm paper.
+SketchColors printHandPalette(Brightness brightness) {
+  final night = brightness == Brightness.dark;
+  return SketchColors.from(
+    brightness: brightness,
+    accent: night ? const Color(0xFF8FA6FF) : const Color(0xFF2340A8),
+  ).copyWith(
+    paper: night ? const Color(0xFF1B1C22) : const Color(0xFFFBF8F1),
+    hairline: night ? const Color(0xFF3A3C48) : const Color(0xFFCFC9BC),
+  );
+}
+```
+
+```dart
+/// Notebook: a school notebook. Ruled lines 28 apart and a margin line, a
+/// ballpoint, lines that bow along their length, steep hachures, and cards,
+/// dialogs, sheets, menus and toasts casting a hatched shadow. Slimmer
+/// parts: 40 high keys, 44 high fields, an 18 checkbox and a 46 by 26
+/// switch.
+SketchThemeData notebookStyle(SketchColors colors) => SketchThemeData(
+  colors: colors,
+  pen: SketchPen.ballpoint,
+  paper: const SketchPaper.ruled(gap: 28, margin: 56),
+  effects: const SketchEffects(bowing: 1, hatch: SketchHatch(angle: 60)),
+  shadow: const SketchShadow(
+    offset: Offset(4, 5),
+    hatch: SketchHatch(spacing: 1.2),
+  ),
+  metrics: const SketchMetrics(
+    buttonHeight: 40,
+    smallButtonHeight: 32,
+    fieldHeight: 44,
+    checkSide: 18,
+    switchSize: Size(46, 26),
+    switchThumb: 18,
+    segmentedHeight: 36,
+    chipHeight: 32,
+    tabHeight: 44,
+  ),
+);
+
+/// Notebook's blue ink on cream, its rules a pale blue.
+SketchColors notebookPalette(Brightness brightness) {
+  final night = brightness == Brightness.dark;
+  return SketchColors.from(
+    brightness: brightness,
+    accent: night ? const Color(0xFF8EA9F5) : const Color(0xFF2B59C3),
+  ).copyWith(
+    paper: night ? const Color(0xFF1A1C22) : const Color(0xFFFDFBF3),
+    hairline: night ? const Color(0xFF2E3A52) : const Color(0xFFBFD3EA),
+  );
+}
+```
+
+```dart
+/// Blueprint: chalk on a drawing office's sheet. A grid in the pencil's ink,
+/// a chalk line in a steadier hand running long past square corners, as a
+/// draughtsman's lines cross, and dashed fills. Larger choices: a 22
+/// checkbox and a 52 by 28 switch.
+SketchThemeData blueprintStyle(SketchColors colors) => SketchThemeData(
+  colors: colors,
+  pen: SketchPen.chalk,
+  paper: SketchPaper.grid(
+    gap: 24,
+    lineColor: colors.pencil.withValues(alpha: 0.2),
+  ),
+  effects: const SketchEffects(
+    wobble: 0.5,
+    overshoot: 1.6,
+    hatch: SketchHatch(pattern: SketchHatchPattern.dashed),
+  ),
+  metrics: const SketchMetrics(
+    checkSide: 22,
+    switchSize: Size(52, 28),
+    tagHeight: 26,
+  ),
+);
+
+/// Blueprint's colours, part of what it is: white chalk on blueprint blue by
+/// night, blue lines on a whiteprint by day, a yellow pencil for the accent
+/// by night.
+SketchColors blueprintPalette(Brightness brightness) {
+  final night = brightness == Brightness.dark;
+  return SketchColors.from(
+    brightness: brightness,
+    accent: night ? const Color(0xFFFFD45C) : const Color(0xFF1F5FBF),
+    onAccent: night ? const Color(0xFF1A1A1A) : const Color(0xFFFFFFFF),
+  ).copyWith(
+    paper: night ? const Color(0xFF12386B) : const Color(0xFFEEF3FA),
+    surface: night ? const Color(0xFF164280) : const Color(0xFFF6F9FD),
+    raised: night ? const Color(0xFF1A4A8E) : const Color(0xFFFFFFFF),
+    sunk: night ? const Color(0xFF10305C) : const Color(0xFFE6EDF7),
+    hairline: night ? const Color(0xFF3D67A3) : const Color(0xFFC3D3EA),
+    pencil: night ? const Color(0xFFE8F1FF) : const Color(0xFF2A5CA8),
+    ink: night ? const Color(0xFFF4F8FF) : const Color(0xFF0F2C5C),
+    inkMuted: night ? const Color(0xFFC2D3EE) : const Color(0xFF3B5A8C),
+    inkFaint: night ? const Color(0xFF87A2CC) : const Color(0xFF7B93BB),
+    disabledFill: night ? const Color(0xFF1C4278) : const Color(0xFFE1E8F2),
+  );
+}
+```
 
 ## Good to know
 

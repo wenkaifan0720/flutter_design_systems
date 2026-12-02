@@ -2,15 +2,18 @@
 /// shows a choice in a field: a select, a combobox, a date, a number.
 library;
 
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart'
     show Material, MaterialType, TextField;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import '../icons.dart';
 import '../pencil.dart';
 import '../theme.dart';
+import 'styled.dart';
+import 'words.dart';
 
 /// A field's box: paper pressed in, a pencil line round it; the line in the
 /// ink with focus, twice after a key ([focusShown]); in the danger ink,
@@ -29,6 +32,7 @@ class SketchFieldBox extends StatelessWidget {
     this.seed,
     this.corners,
     this.padding = const EdgeInsetsDirectional.symmetric(horizontal: 14),
+    this.style,
   });
 
   /// What stands inside.
@@ -58,37 +62,66 @@ class SketchFieldBox extends StatelessWidget {
   /// An app's corners for it, over its own.
   final RawCorners? corners;
 
-  /// The room inside its line.
+  /// The room inside its line; [RawStyle.padding] wins over it.
   final EdgeInsetsGeometry padding;
+
+  /// The part's style, resolved for this box's state: its paper, line,
+  /// outline, shadows, wash ([RawStyle.overlay]), room, size and the layers
+  /// under and over it.
+  final RawStyleOf? style;
 
   @override
   Widget build(BuildContext context) {
     final theme = SketchTheme.of(context);
     final c = theme.colors;
+    final layered = style ?? const RawStyleOf([], {});
+    final states = <WidgetState>{
+      ...layered.states,
+      if (!enabled) WidgetState.disabled,
+      if (focused) WidgetState.focused,
+      if (hovered) WidgetState.hovered,
+      if (isError) WidgetState.error,
+    };
     final height = minHeight ?? theme.fieldHeight;
     return ConstrainedBox(
-      constraints: BoxConstraints(minHeight: height),
-      child: SketchFrame(
-        seed: seed,
-        ink: SketchInk(
-          fill: enabled ? c.sunk : c.disabledFill,
-          edge: !enabled
-              ? c.inkFaint
-              : isError
-              ? c.danger
-              : focused
-              ? c.accent
-              : c.pencil,
-          stroke: theme.stroke,
-          emphasis: enabled && (isError || focusShown) ? 1 : 0,
-          wash: enabled && hovered && !focused ? c.hoverWash : null,
-          radii: theme.radiiFor(
-            const RawCorners.all(RawCorner.small),
-            Size(64, height),
-            override: corners,
+      constraints: sketchConstraints(layered, minHeight: height),
+      child: sketchLayers(
+        layered,
+        states,
+        SketchFrame(
+          seed: seed,
+          spring: sketchSpring(layered),
+          ink: sketchInk(
+            theme,
+            layered,
+            SketchInk(
+              fill: enabled ? c.sunk : c.disabledFill,
+              edge: !enabled
+                  ? c.inkFaint
+                  : isError
+                  ? c.danger
+                  : focused
+                  ? c.accent
+                  : c.pencil,
+              stroke: theme.stroke,
+              emphasis: enabled && (isError || focusShown) ? 1 : 0,
+              wash:
+                  layered.overlay?.resolve(states) ??
+                  (enabled && hovered && !focused ? c.hoverWash : null),
+              radii: theme.radiiFor(
+                const RawCorners.all(RawCorner.small),
+                Size(64, height),
+                override: corners,
+              ),
+            ),
+            corners: corners ?? const RawCorners.all(RawCorner.small),
+            size: Size(64, height),
+          ),
+          child: Padding(
+            padding: sketchPadding(layered, context, padding),
+            child: child,
           ),
         ),
-        child: Padding(padding: padding, child: child),
       ),
     );
   }
@@ -107,19 +140,21 @@ class SketchPickerBox extends StatelessWidget {
     this.text,
     this.spoken,
     this.hint,
+    this.hintWidget,
     this.isError = false,
     this.open = false,
     this.semanticLabel,
     this.focusNode,
     this.seed,
     this.corners,
+    this.styles = const [],
   });
 
   /// What a press does; null turns it off.
   final VoidCallback? onPressed;
 
   /// The glyph at its end.
-  final IconData icon;
+  final Widget icon;
 
   /// What it shows; null shows [hint].
   final String? text;
@@ -129,6 +164,9 @@ class SketchPickerBox extends StatelessWidget {
 
   /// Words shown while it holds nothing.
   final String? hint;
+
+  /// Shown while it holds nothing, in place of [hint].
+  final Widget? hintWidget;
 
   /// Whether its value is wrong.
   final bool isError;
@@ -148,6 +186,13 @@ class SketchPickerBox extends StatelessWidget {
   /// An app's corners for it.
   final RawCorners? corners;
 
+  /// The part's style layers, first over last: the box's paper, line,
+  /// outline, shadows, wash, room and size, the words
+  /// ([RawStyle.foreground], [RawStyle.textStyle]), the glyph at its end
+  /// ([RawStyle.iconColor], [RawStyle.iconSize]), its cursor and its
+  /// target ([RawStyle.tapTargetSize], which raises the touch floor only).
+  final List<RawStyle?> styles;
+
   @override
   Widget build(BuildContext context) {
     final theme = SketchTheme.of(context);
@@ -156,47 +201,83 @@ class SketchPickerBox extends StatelessWidget {
       onPressed: onPressed,
       focusNode: focusNode,
       semanticLabel: semanticLabel,
-      semanticValue: spoken ?? text ?? hint,
+      semanticValue: spoken ?? text ?? hint ?? sketchWordsOf(hintWidget),
       excludeSemantics: true,
       expanded: open,
+      mouseCursor: sketchCursor(styles),
       builder: (context, states, _) {
         final enabled = !states.contains(WidgetState.disabled);
         final focused = states.contains(WidgetState.focused);
+        final layered = RawStyleOf(styles, {
+          ...states,
+          if (open) WidgetState.selected,
+          if (isError) WidgetState.error,
+        });
+        final given = layered.tapTargetSize;
+        final words = theme.textTheme.body.merge(layered.textStyle);
         return RawTapTargetPadding(
+          minSize: given == null
+              ? null
+              : Size(
+                  math.max(
+                    given.width,
+                    RawTapTargets.of(context).floorOn().width,
+                  ),
+                  math.max(
+                    given.height,
+                    RawTapTargets.of(context).floorOn().height,
+                  ),
+                ),
           child: SketchFieldBox(
+            style: layered,
             enabled: enabled,
             focused: focused || open,
             focusShown: focused,
             hovered: states.contains(WidgetState.hovered),
             isError: isError,
-            seed: seed ?? sketchSeed(semanticLabel ?? hint),
+            seed:
+                seed ??
+                sketchSeed(semanticLabel ?? hint ?? sketchWordsOf(hintWidget)),
             corners: corners,
-            padding: const EdgeInsetsDirectional.fromSTEB(
+            padding: EdgeInsetsDirectional.fromSTEB(
               14,
-              SketchMetrics.labelInset,
+              theme.metrics.labelInset,
               10,
-              SketchMetrics.labelInset,
+              theme.metrics.labelInset,
             ),
             child: Row(
               children: [
                 Expanded(
                   child: RawCapCenter(
                     capHeightFactor: theme.textTheme.textCapHeightFactor,
-                    child: Text(
-                      text ?? hint ?? '',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.body.copyWith(
-                        color: !enabled || text == null ? c.inkDisabled : c.ink,
-                      ),
-                    ),
+                    child: text == null && hintWidget != null
+                        ? sketchWords(
+                            hintWidget!,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: words.copyWith(color: c.inkDisabled),
+                          )
+                        : Text(
+                            text ?? hint ?? '',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: words.copyWith(
+                              color: !enabled || text == null
+                                  ? c.inkDisabled
+                                  : layered.foreground ?? c.ink,
+                            ),
+                          ),
                   ),
                 ),
                 const SizedBox(width: SketchSpacing.small),
-                SketchIcon(
-                  icon,
-                  size: 20,
-                  color: enabled ? c.inkMuted : c.inkDisabled,
+                IconTheme.merge(
+                  data: IconThemeData(
+                    size: layered.iconSize ?? 20,
+                    color:
+                        layered.iconColor ??
+                        (enabled ? c.inkMuted : c.inkDisabled),
+                  ),
+                  child: icon,
                 ),
               ],
             ),
@@ -216,6 +297,7 @@ class SketchEditable extends StatelessWidget {
     required this.controller,
     required this.focusNode,
     this.hintText,
+    this.hint,
     this.enabled = true,
     this.keyboardType,
     this.inputFormatters,
@@ -227,6 +309,8 @@ class SketchEditable extends StatelessWidget {
     this.autofocus = false,
     this.textInputAction,
     this.minHeight = 24,
+    this.textStyle,
+    this.color,
   });
 
   /// The words.
@@ -237,6 +321,9 @@ class SketchEditable extends StatelessWidget {
 
   /// Words shown while it is empty.
   final String? hintText;
+
+  /// Shown while it is empty, in place of [hintText].
+  final Widget? hint;
 
   /// Whether it takes input.
   final bool enabled;
@@ -271,17 +358,31 @@ class SketchEditable extends StatelessWidget {
   /// Its least height.
   final double minHeight;
 
+  /// A style merged over the body hand the words take.
+  final TextStyle? textStyle;
+
+  /// The words' ink while it takes input; the ink when null.
+  final Color? color;
+
   @override
   Widget build(BuildContext context) {
     final theme = SketchTheme.of(context);
     final c = theme.colors;
-    final words = theme.textTheme.body.copyWith(
-      color: enabled ? c.ink : c.inkDisabled,
-    );
+    final words = theme.textTheme.body
+        .merge(textStyle)
+        .copyWith(color: enabled ? color ?? c.ink : c.inkDisabled);
     return RawTextEntryBox(
       minHeight: minHeight,
       controller: controller,
-      hint: hintText == null
+      hint: hint != null
+          ? sketchWords(
+              hint!,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              textAlign: textAlign,
+              style: words.copyWith(color: c.inkDisabled),
+            )
+          : hintText == null
           ? null
           : Text(
               hintText!,

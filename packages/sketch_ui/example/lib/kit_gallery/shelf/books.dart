@@ -34,7 +34,7 @@ class ShelfBooks extends StatelessWidget {
       runSpacing: SketchSpacing.small,
       children: [
         SketchChip(
-          label: l10n.all,
+          label: Text(l10n.all),
           selected: library.filter == null,
           onSelected: (_) => library.showFilter(null, prefs.sort),
         ),
@@ -44,7 +44,7 @@ class ShelfBooks extends StatelessWidget {
           ShelfStatus.finished,
         ])
           SketchChip(
-            label: l10n.status(s),
+            label: Text(l10n.status(s)),
             selected: library.filter == s,
             onSelected: (on) => library.showFilter(on ? s : null, prefs.sort),
           ),
@@ -80,7 +80,7 @@ class ShelfBooks extends StatelessWidget {
                                 Text(b.author),
                                 const SizedBox(height: SketchSpacing.tight),
                                 SketchTag(
-                                  label: l10n.status(b.status),
+                                  label: Text(l10n.status(b.status)),
                                   tone: b.status.tone,
                                 ),
                               ],
@@ -89,7 +89,7 @@ class ShelfBooks extends StatelessWidget {
                       trailing: under
                           ? null
                           : SketchTag(
-                              label: l10n.status(b.status),
+                              label: Text(l10n.status(b.status)),
                               tone: b.status.tone,
                             ),
                       selected: open?.id == b.id,

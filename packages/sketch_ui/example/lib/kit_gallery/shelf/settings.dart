@@ -33,12 +33,12 @@ class ShelfSettings extends StatelessWidget {
                 SketchSegment(
                   value: ShelfAppearance.light,
                   label: l10n.day,
-                  icon: SketchIcons.sun,
+                  icon: SketchIcon(SketchIcons.sun),
                 ),
                 SketchSegment(
                   value: ShelfAppearance.dark,
                   label: l10n.night,
-                  icon: SketchIcons.moon,
+                  icon: SketchIcon(SketchIcons.moon),
                 ),
                 SketchSegment(
                   value: ShelfAppearance.system,
@@ -211,7 +211,7 @@ class ShelfSettings extends StatelessWidget {
       ),
     );
     final motion = SketchListGroup(
-      header: l10n.motion,
+      header: Text(l10n.motion),
       children: [
         SketchSwitchListTile(
           leading: const SketchIcon(SketchIcons.penLine),
@@ -234,7 +234,7 @@ class ShelfSettings extends StatelessWidget {
       ],
     );
     final reading = SketchListGroup(
-      header: l10n.reading,
+      header: Text(l10n.reading),
       children: [
         SketchSwitchListTile(
           leading: const SketchIcon(SketchIcons.bell),
@@ -285,7 +285,7 @@ class ShelfSettings extends StatelessWidget {
       ),
     );
     final about = SketchListGroup(
-      header: l10n.about,
+      header: Text(l10n.about),
       children: [
         SketchListTile(
           leading: const SketchIcon(SketchIcons.info),
@@ -301,12 +301,12 @@ class ShelfSettings extends StatelessWidget {
     );
     final appearance = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [SketchSectionHeader(l10n.appearance), look],
+      children: [SketchSectionHeader(Text(l10n.appearance)), look],
     );
     final tuning = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        SketchSectionHeader(l10n.effects),
+        SketchSectionHeader(Text(l10n.effects)),
         effects,
         const SizedBox(height: SketchSpacing.large),
         motion,
@@ -315,7 +315,7 @@ class ShelfSettings extends StatelessWidget {
     final below = [
       reading,
       shelfGroupGap,
-      SketchSectionHeader(l10n.goal),
+      SketchSectionHeader(Text(l10n.goal)),
       goal,
       shelfGroupGap,
       about,

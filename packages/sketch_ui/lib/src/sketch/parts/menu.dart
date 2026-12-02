@@ -2,19 +2,27 @@
 /// and a hover card stand on, and a menu's row.
 library;
 
+import 'dart:math' as math;
+
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import '../icons.dart';
 import '../pencil.dart';
 import '../popovers.dart' show SketchMenuItem;
 import '../theme.dart';
+import 'styled.dart';
+import 'words.dart';
 
 /// The narrowest and widest a menu stands.
 const double sketchMenuMinWidth = 168;
 
 /// The widest a menu stands.
 const double sketchMenuMaxWidth = 320;
+
+/// The tallest an open list stands in [room]: [menu]'s
+/// [RawStyle.maximumSize] height ([own] of its own), never under 120.
+double sketchMenuHeight(RawStyleOf menu, double room, [double own = 360]) =>
+    math.max(120, math.min(room, menu.maximumSize?.height ?? own));
 
 /// A sheet of paper floating over the page: raised, a darker pencil drawn
 /// round it, its [child] scrolling past [maxHeight].
@@ -26,6 +34,7 @@ class SketchPanel extends StatelessWidget {
     this.maxHeight,
     this.padding = const EdgeInsets.all(SketchSpacing.tight),
     this.seed = 0x7061,
+    this.style,
   });
 
   /// What it holds.
@@ -40,29 +49,48 @@ class SketchPanel extends StatelessWidget {
   /// The seed its line is drawn from.
   final int seed;
 
+  /// The part's style: the panel's paper ([RawStyle.fill]), its line
+  /// ([RawStyle.side], else [RawStyle.edge]), its outline ([RawStyle.shape],
+  /// [RawStyle.borderRadius] or [RawStyle.corners]), [RawStyle.shadows]
+  /// and its size (an open list folds a [RawStyle.maximumSize] height into
+  /// [maxHeight] with [sketchMenuHeight]).
+  final RawStyleOf? style;
+
   @override
   Widget build(BuildContext context) {
     final theme = SketchTheme.of(context);
     final c = theme.colors;
+    final layered = style ?? const RawStyleOf([], {});
     final body = Padding(padding: padding, child: child);
-    return SketchFrame(
-      seed: seed,
-      ink: SketchInk(
-        fill: c.raised,
-        edge: c.inkMuted,
-        stroke: theme.stroke,
-        wobbleScale: 1.1,
-        radii: theme.radiiFor(
-          const RawCorners.all(RawCorner.medium),
-          const Size(240, 200),
-        ),
-      ),
-      child: maxHeight == null
-          ? body
-          : ConstrainedBox(
-              constraints: BoxConstraints(maxHeight: maxHeight!),
-              child: SingleChildScrollView(child: body),
+    final tallest = maxHeight;
+    return sketchSized(
+      layered,
+      SketchFrame(
+        seed: seed,
+        ink: sketchInk(
+          theme,
+          layered,
+          SketchInk(
+            fill: c.raised,
+            edge: c.inkMuted,
+            stroke: theme.stroke,
+            wobbleScale: 1.1,
+            drawnShadow: theme.shadow,
+            radii: theme.radiiFor(
+              const RawCorners.all(RawCorner.medium),
+              const Size(240, 200),
             ),
+          ),
+          corners: const RawCorners.all(RawCorner.medium),
+          size: const Size(240, 200),
+        ),
+        child: tallest == null
+            ? body
+            : ConstrainedBox(
+                constraints: BoxConstraints(maxHeight: tallest),
+                child: SingleChildScrollView(child: body),
+              ),
+      ),
     );
   }
 }
@@ -121,10 +149,15 @@ class SketchMenuRow extends StatelessWidget {
     this.isDestructiveAction = false,
     this.leading,
     this.trailing,
+    this.content,
+    this.styles = const [],
   });
 
   /// Its words.
   final String label;
+
+  /// What it shows in place of [label]'s words.
+  final Widget? content;
 
   /// Whether it can be chosen.
   final bool enabled;
@@ -151,38 +184,69 @@ class SketchMenuRow extends StatelessWidget {
   /// A shortcut or a mark after its words.
   final Widget? trailing;
 
+  /// The menu's style layers, first over last, for the row's state
+  /// (disabled, focused, hovered when [lit] or [hovered], selected): its
+  /// wash ([RawStyle.overlay]) and its corners ([RawStyle.borderRadius]),
+  /// its words ([RawStyle.foreground], [RawStyle.textStyle]), its glyphs
+  /// ([RawStyle.iconColor], [RawStyle.iconSize]), its room
+  /// ([RawStyle.padding]) and its height ([RawStyle.minimumSize]).
+  final List<RawStyle?> styles;
+
   @override
   Widget build(BuildContext context) {
     final theme = SketchTheme.of(context);
     final c = theme.colors;
+    final states = <WidgetState>{
+      if (!enabled) WidgetState.disabled,
+      if (focused) WidgetState.focused,
+      if (lit || hovered) WidgetState.hovered,
+      if (selected) WidgetState.selected,
+    };
+    final layered = RawStyleOf(styles, states);
     final ink = !enabled
         ? c.inkDisabled
         : isDestructiveAction
         ? c.danger
-        : c.ink;
+        : layered.foreground ?? c.ink;
+    final glyph = !enabled || isDestructiveAction
+        ? ink
+        : layered.iconColor ?? ink;
+    final words = theme.textTheme.body
+        .merge(layered.textStyle)
+        .copyWith(color: ink);
     return ConstrainedBox(
-      constraints: const BoxConstraints(minHeight: 40),
+      constraints: sketchConstraints(layered, minHeight: 40),
       child: DecoratedBox(
         decoration: BoxDecoration(
           color: !enabled
               ? null
-              : lit
-              ? c.pressWash
-              : hovered
-              ? c.hoverWash
-              : null,
-          borderRadius: const BorderRadius.all(Radius.circular(2)),
+              : layered.overlay?.resolve(states) ??
+                    (lit
+                        ? c.pressWash
+                        : hovered
+                        ? c.hoverWash
+                        : null),
+          borderRadius:
+              layered.borderRadius ??
+              const BorderRadius.all(Radius.circular(2)),
         ),
         child: Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: SketchSpacing.medium,
-            vertical: SketchSpacing.small,
+          padding: sketchPadding(
+            layered,
+            context,
+            const EdgeInsets.symmetric(
+              horizontal: SketchSpacing.medium,
+              vertical: SketchSpacing.small,
+            ),
           ),
           child: Row(
             children: [
               if (leading != null) ...[
                 IconTheme.merge(
-                  data: IconThemeData(size: 18, color: ink),
+                  data: IconThemeData(
+                    size: layered.iconSize ?? 18,
+                    color: glyph,
+                  ),
                   child: leading!,
                 ),
                 const SizedBox(width: SketchSpacing.medium),
@@ -194,13 +258,17 @@ class SketchMenuRow extends StatelessWidget {
                     shown: focused && enabled,
                     seed: sketchSeed('row$label'),
                     color: isDestructiveAction ? c.danger : null,
-                    child: RawCapCenter(
-                      capHeightFactor: theme.textTheme.textCapHeightFactor,
-                      child: Text(
-                        label,
-                        style: theme.textTheme.body.copyWith(color: ink),
+                    child: switch (content) {
+                      null => RawCapCenter(
+                        capHeightFactor: theme.textTheme.textCapHeightFactor,
+                        child: Text(label, style: words),
                       ),
-                    ),
+                      final Text given => RawCapCenter(
+                        capHeightFactor: theme.textTheme.textCapHeightFactor,
+                        child: sketchWords(given, style: words),
+                      ),
+                      final shown => sketchWords(shown, style: words),
+                    },
                   ),
                 ),
               ),
@@ -211,17 +279,20 @@ class SketchMenuRow extends StatelessWidget {
                     color: enabled ? c.inkMuted : c.inkDisabled,
                   ),
                   child: IconTheme.merge(
-                    data: IconThemeData(size: 18, color: c.accent),
+                    data: IconThemeData(
+                      size: layered.iconSize ?? 18,
+                      color: layered.iconColor ?? c.accent,
+                    ),
                     child: trailing!,
                   ),
                 ),
               ] else if (selected) ...[
                 const SizedBox(width: SketchSpacing.large),
                 SizedBox.square(
-                  dimension: 18,
+                  dimension: layered.iconSize ?? 18,
                   child: CustomPaint(
                     painter: SketchTickPainter(
-                      c.accent,
+                      layered.iconColor ?? c.accent,
                       roughness: theme.effects.line,
                     ),
                   ),
@@ -237,17 +308,22 @@ class SketchMenuRow extends StatelessWidget {
 
 /// A menu entry's row, for ui_core's menus: [entry]'s words, its glyph
 /// (a [SketchMenuItem]'s), its shortcut and its tick, lit for [states].
-Widget sketchMenuEntryRow(RawMenuEntry entry, Set<WidgetState> states) {
+Widget sketchMenuEntryRow(
+  RawMenuEntry entry,
+  Set<WidgetState> states, {
+  List<RawStyle?> styles = const [],
+}) {
   final item = entry.data is SketchMenuItem
       ? entry.data! as SketchMenuItem
       : null;
   return SketchMenuRow(
     label: entry.label,
     enabled: entry.enabled,
-    leading: item?.icon == null ? null : SketchIcon(item!.icon),
+    leading: item?.icon == null ? null : sketchIconSlot(item!.icon!),
     trailing: entry.shortcut == null ? null : Text(entry.shortcut!),
     selected: entry.checked ?? false,
     isDestructiveAction: entry.isDestructiveAction,
+    styles: styles,
     focused: states.contains(WidgetState.focused),
     lit:
         states.contains(WidgetState.focused) ||

@@ -198,8 +198,8 @@ void main() {
       tester,
       SketchFileUpload(
         labelText: 'Cover',
-        message: 'A JPEG, up to 5 MB',
-        buttonLabel: 'Choose a file',
+        message: const Text('A JPEG, up to 5 MB'),
+        buttonLabel: const Text('Choose a file'),
         files: const ['cover.jpg'],
         onPressed: () => chose++,
         onRemoved: (i) => removed = i,

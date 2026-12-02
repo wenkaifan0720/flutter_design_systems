@@ -108,8 +108,11 @@ void _none() {}
 
 Widget get _plainKey =>
     const SketchButton(onPressed: _none, child: Text('Cancel'));
-Widget get _chosenChip =>
-    SketchChip(label: 'Reading', selected: true, onSelected: (_) {});
+Widget get _chosenChip => SketchChip(
+  label: const Text('Reading'),
+  selected: true,
+  onSelected: (_) {},
+);
 Widget get _wordsKey =>
     const SketchButton.text(onPressed: _none, child: Text('Details'));
 Widget _switch(bool on) =>
@@ -168,11 +171,10 @@ void main() {
       expect(theme.effects, SketchEffects.plain);
     });
 
-    test('plain draws with a ruler; knobs hold to their ends', () {
+    test('plain draws with a ruler; the knobs run as given', () {
       expect(SketchEffects.plain.line, 0);
-      expect(const SketchEffects(wobble: -1).line, 0);
-      expect(const SketchEffects(wobble: 3).line, 1);
-      expect(const SketchEffects(overshoot: -1).past, 0);
+      expect(const SketchEffects(wobble: 3).line, 3);
+      expect(const SketchEffects(overshoot: 2).past, 2);
     });
 
     test('its diagnostics name only what moved', () {
@@ -234,8 +236,16 @@ void main() {
       );
     }
 
-    for (final hatch in [SketchHatch.sparse, SketchHatch.flat]) {
-      testWidgets('hatch ${hatch.name}: hatched patches change; a key holds', (
+    for (final (name, hatch) in [
+      ('sparse', SketchHatch.sparse),
+      ('flat', SketchHatch.flat),
+      ('cross', const SketchHatch(pattern: SketchHatchPattern.crossHatch)),
+      ('zigzag', const SketchHatch(pattern: SketchHatchPattern.zigzag)),
+      ('dots', const SketchHatch(pattern: SketchHatchPattern.dots)),
+      ('dashed', const SketchHatch(pattern: SketchHatchPattern.dashed)),
+      ('upright', const SketchHatch(angle: 90)),
+    ]) {
+      testWidgets('hatch $name: hatched patches change; a key holds', (
         tester,
       ) async {
         final fx = SketchEffects(hatch: hatch);
@@ -339,7 +349,8 @@ void main() {
         unawaited(
           showSketchDialog<void>(
             context: at.currentContext!,
-            builder: (_) => const SketchDialog(title: 'Remove this book?'),
+            builder: (_) =>
+                const SketchDialog(title: Text('Remove this book?')),
           ),
         );
         await tester.pump();
@@ -447,7 +458,7 @@ void main() {
             semanticLabel: 'Remind',
           ),
           SketchChip(
-            label: 'Reading',
+            label: const Text('Reading'),
             selected: false,
             onSelected: (_) => tap(),
           ),

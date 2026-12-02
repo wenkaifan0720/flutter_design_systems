@@ -8,6 +8,7 @@ import 'dart:collection';
 import 'dart:math' as math;
 
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'pencil.dart';
@@ -984,3 +985,224 @@ final class _HandGlyph {
     }
   }
 }
+
+/// Sketch's own glyph roles, beside ui_core's shared ones ([RawGlyph]):
+/// each drawn by [SketchThemeData.glyphs] like the rest.
+///
+/// ```dart
+/// SketchThemeData.light().copyWith(glyphs: SketchGlyph.pencil.merge(RawGlyphs({SketchGlyph.empty: (context) => const SketchIcon(SketchIcons.bookMarked)})))
+/// ```
+///
+/// {@category Theme}
+abstract final class SketchGlyph {
+  /// A picture's mark while it has none: Lucide's image.
+  static const RawGlyph image = RawGlyph('sketch.image');
+
+  /// A picture's mark when it fails to load: Lucide's image off.
+  static const RawGlyph brokenImage = RawGlyph('sketch.brokenImage');
+
+  /// An empty status view's mark: Lucide's open book.
+  static const RawGlyph empty = RawGlyph('sketch.empty');
+
+  /// An offline status view's mark: Lucide's wifi off.
+  static const RawGlyph offline = RawGlyph('sketch.offline');
+
+  /// A neutral banner's mark: Lucide's message square.
+  static const RawGlyph note = RawGlyph('sketch.note');
+
+  /// A date range field's mark: Lucide's calendar range.
+  static const RawGlyph dateRange = RawGlyph('sketch.dateRange');
+
+  /// A file upload's choose key: Lucide's paperclip.
+  static const RawGlyph attach = RawGlyph('sketch.attach');
+
+  /// A chosen file's mark in a file upload: Lucide's file.
+  static const RawGlyph file = RawGlyph('sketch.file');
+
+  /// A danger key's mark when it is given none: Lucide's trash.
+  static const RawGlyph delete = RawGlyph('sketch.delete');
+
+  /// A combobox's mark: Lucide's chevrons up and down.
+  static const RawGlyph combobox = RawGlyph('sketch.combobox');
+
+  /// Sketch's glyphs: Lucide's, each redrawn in pencil ([SketchIcon]). A
+  /// directional role (back, forward, the start and end chevrons) is drawn
+  /// as it reads left to right, and the chevrons as they read right to left
+  /// in a right-to-left page.
+  static const RawGlyphs pencil = RawGlyphs({
+    RawGlyph.back: _back,
+    RawGlyph.forward: _forward,
+    RawGlyph.chevronStart: _chevronStart,
+    RawGlyph.chevronEnd: _chevronEnd,
+    RawGlyph.close: _close,
+    RawGlyph.menu: _menu,
+    RawGlyph.more: _more,
+    RawGlyph.expand: _expand,
+    RawGlyph.collapse: _collapse,
+    RawGlyph.dropdown: _dropdown,
+    RawGlyph.check: _check,
+    RawGlyph.indeterminate: _indeterminate,
+    RawGlyph.search: _search,
+    RawGlyph.clear: _clear,
+    RawGlyph.calendar: _calendar,
+    RawGlyph.clock: _clock,
+    RawGlyph.reveal: _reveal,
+    RawGlyph.conceal: _conceal,
+    RawGlyph.sortAscending: _sortAscending,
+    RawGlyph.sortDescending: _sortDescending,
+    RawGlyph.sortable: _sortable,
+    RawGlyph.dragHandle: _dragHandle,
+    RawGlyph.add: _add,
+    RawGlyph.remove: _remove,
+    RawGlyph.upload: _upload,
+    RawGlyph.busy: _busy,
+    RawGlyph.info: _info,
+    RawGlyph.success: _success,
+    RawGlyph.warning: _warning,
+    RawGlyph.error: _error,
+    SketchGlyph.image: _ownImage,
+    SketchGlyph.brokenImage: _ownBrokenImage,
+    SketchGlyph.empty: _ownEmpty,
+    SketchGlyph.offline: _ownOffline,
+    SketchGlyph.note: _ownNote,
+    SketchGlyph.dateRange: _ownDateRange,
+    SketchGlyph.attach: _ownAttach,
+    SketchGlyph.file: _ownFile,
+    SketchGlyph.delete: _ownDelete,
+    SketchGlyph.combobox: _ownCombobox,
+  });
+}
+
+/// [glyph] as the theme's [SketchThemeData.glyphs] draw it, at [size] in
+/// [color] when given, else in the `IconTheme` around it.
+///
+/// ```dart
+/// sketchGlyph(context, RawGlyph.close, size: 18)
+/// ```
+///
+/// {@category Theme}
+Widget sketchGlyph(
+  BuildContext context,
+  RawGlyph glyph, {
+  double? size,
+  Color? color,
+}) {
+  final drawn = Builder(
+    builder: (context) => SketchTheme.of(context).glyphs.build(context, glyph),
+  );
+  return size == null && color == null
+      ? drawn
+      : IconTheme.merge(
+          data: IconThemeData(size: size, color: color),
+          child: drawn,
+        );
+}
+
+Widget _back(BuildContext context) => const SketchIcon(LucideIcons.arrowLeft);
+
+Widget _forward(BuildContext context) =>
+    const SketchIcon(LucideIcons.arrowRight);
+
+Widget _chevronStart(BuildContext context) =>
+    _turned(context, LucideIcons.chevronLeft, LucideIcons.chevronRight);
+
+Widget _chevronEnd(BuildContext context) =>
+    _turned(context, LucideIcons.chevronRight, LucideIcons.chevronLeft);
+
+// A chevron right to left is the pencil's own [rtl] chevron: the set mirrors
+// a directional glyph, so it is mirrored here once more and reads as drawn.
+Widget _turned(BuildContext context, IconData ltr, IconData rtl) =>
+    Directionality.of(context) == TextDirection.rtl
+    ? Transform.flip(flipX: true, child: SketchIcon(rtl))
+    : SketchIcon(ltr);
+
+Widget _close(BuildContext context) => const SketchIcon(LucideIcons.x);
+
+Widget _menu(BuildContext context) => const SketchIcon(LucideIcons.menu);
+
+Widget _more(BuildContext context) => const SketchIcon(LucideIcons.ellipsis);
+
+Widget _expand(BuildContext context) =>
+    const SketchIcon(LucideIcons.chevronDown);
+
+Widget _collapse(BuildContext context) =>
+    const SketchIcon(LucideIcons.chevronUp);
+
+Widget _dropdown(BuildContext context) =>
+    const SketchIcon(LucideIcons.chevronDown);
+
+Widget _check(BuildContext context) => const SketchIcon(LucideIcons.check);
+
+Widget _indeterminate(BuildContext context) =>
+    const SketchIcon(LucideIcons.minus);
+
+Widget _search(BuildContext context) => const SketchIcon(LucideIcons.search);
+
+Widget _clear(BuildContext context) => const SketchIcon(LucideIcons.x);
+
+Widget _calendar(BuildContext context) =>
+    const SketchIcon(LucideIcons.calendar);
+
+Widget _clock(BuildContext context) => const SketchIcon(LucideIcons.clock);
+
+Widget _reveal(BuildContext context) => const SketchIcon(LucideIcons.eye);
+
+Widget _conceal(BuildContext context) => const SketchIcon(LucideIcons.eyeOff);
+
+Widget _sortAscending(BuildContext context) =>
+    const SketchIcon(LucideIcons.arrowUp);
+
+Widget _sortDescending(BuildContext context) =>
+    const SketchIcon(LucideIcons.arrowDown);
+
+Widget _sortable(BuildContext context) =>
+    const SketchIcon(LucideIcons.arrowUpDown);
+
+Widget _dragHandle(BuildContext context) =>
+    const SketchIcon(LucideIcons.gripVertical);
+
+Widget _add(BuildContext context) => const SketchIcon(LucideIcons.plus);
+
+Widget _remove(BuildContext context) => const SketchIcon(LucideIcons.minus);
+
+Widget _upload(BuildContext context) => const SketchIcon(LucideIcons.upload);
+
+Widget _busy(BuildContext context) => const SketchIcon(LucideIcons.loader);
+
+Widget _info(BuildContext context) => const SketchIcon(LucideIcons.info);
+
+Widget _success(BuildContext context) =>
+    const SketchIcon(LucideIcons.circleCheck);
+
+Widget _warning(BuildContext context) =>
+    const SketchIcon(LucideIcons.triangleAlert);
+
+Widget _error(BuildContext context) =>
+    const SketchIcon(LucideIcons.circleAlert);
+
+Widget _ownImage(BuildContext context) => const SketchIcon(LucideIcons.image);
+
+Widget _ownBrokenImage(BuildContext context) =>
+    const SketchIcon(LucideIcons.imageOff);
+
+Widget _ownEmpty(BuildContext context) =>
+    const SketchIcon(LucideIcons.bookOpen);
+
+Widget _ownOffline(BuildContext context) =>
+    const SketchIcon(LucideIcons.wifiOff);
+
+Widget _ownNote(BuildContext context) =>
+    const SketchIcon(LucideIcons.messageSquare);
+
+Widget _ownDateRange(BuildContext context) =>
+    const SketchIcon(LucideIcons.calendarRange);
+
+Widget _ownAttach(BuildContext context) =>
+    const SketchIcon(LucideIcons.paperclip);
+
+Widget _ownFile(BuildContext context) => const SketchIcon(LucideIcons.file);
+
+Widget _ownDelete(BuildContext context) => const SketchIcon(LucideIcons.trash2);
+
+Widget _ownCombobox(BuildContext context) =>
+    const SketchIcon(LucideIcons.chevronsUpDown);

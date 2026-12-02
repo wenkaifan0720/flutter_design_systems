@@ -105,7 +105,7 @@ class _InventoryPage extends StatelessWidget {
     return SketchScreen(
       scroll: false,
       topBar: SketchAppBar(
-        title: 'Inventory',
+        title: Text('Inventory'),
         onBack: route?.canPop ?? false
             ? () => Navigator.of(context).maybePop()
             : null,
@@ -116,7 +116,7 @@ class _InventoryPage extends StatelessWidget {
         groupBuilder: (context, group, present, total) => Padding(
           padding: const EdgeInsets.only(top: SketchSpacing.large),
           child: SketchSectionHeader(
-            group,
+            Text(group),
             trailing: Text(
               '$present of $total',
               style: theme.textTheme.bodySmall.copyWith(color: c.inkMuted),

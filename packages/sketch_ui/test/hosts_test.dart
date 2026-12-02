@@ -11,7 +11,7 @@ class _LibraryPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => SketchScreen(
-    topBar: const SketchAppBar(title: 'Library'),
+    topBar: const SketchAppBar(title: Text('Library')),
     body: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -21,7 +21,7 @@ class _LibraryPage extends StatelessWidget {
           onPressed: () => showSketchDialog<void>(
             context: context,
             builder: (context) => SketchDialog(
-              title: 'Remove Orlando?',
+              title: const Text('Remove Orlando?'),
               content: const Text('Its notes stay in Notes.'),
               actions: [
                 SketchButton(

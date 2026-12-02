@@ -15,7 +15,7 @@ class SketchStateWash extends StatelessWidget {
     super.key,
     required this.wash,
     required this.child,
-    this.diameter = SketchMetrics.stateWash,
+    this.diameter,
   });
 
   /// The wash; null draws none.
@@ -24,14 +24,21 @@ class SketchStateWash extends StatelessWidget {
   /// The control.
   final Widget child;
 
-  /// The wash's diameter.
-  final double diameter;
+  /// The wash's diameter; [SketchMetrics.stateWash] when null.
+  final double? diameter;
 
   @override
-  Widget build(BuildContext context) => CustomPaint(
-    painter: _WashPainter(wash, diameter, SketchTheme.of(context).effects.line),
-    child: child,
-  );
+  Widget build(BuildContext context) {
+    final theme = SketchTheme.of(context);
+    return CustomPaint(
+      painter: _WashPainter(
+        wash,
+        diameter ?? theme.metrics.stateWash,
+        theme.effects.line,
+      ),
+      child: child,
+    );
+  }
 }
 
 class _WashPainter extends CustomPainter {

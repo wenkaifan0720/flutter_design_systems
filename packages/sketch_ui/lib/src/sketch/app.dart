@@ -38,7 +38,7 @@ import 'theme.dart';
 /// pages change in Sketch's way with [SketchPage].
 ///
 /// ```dart
-/// SketchApp(home: const SketchScreen(topBar: SketchAppBar(title: 'Books'), body: SketchListTile(title: Text('Stoner'))))
+/// SketchApp(home: const SketchScreen(topBar: SketchAppBar(title: Text('Books')), body: SketchListTile(title: Text('Stoner'))))
 /// ```
 ///
 /// {@category Shell and navigation}
@@ -425,7 +425,7 @@ class _RightToLeftWords extends DefaultWidgetsLocalizations {
 /// app's own below the host wins.
 ///
 /// ```dart
-/// SketchApp(scrollBehavior: const SketchScrollBehavior(), home: const SketchScreen(topBar: SketchAppBar(title: 'Notes'), body: SizedBox()))
+/// SketchApp(scrollBehavior: const SketchScrollBehavior(), home: const SketchScreen(topBar: SketchAppBar(title: Text('Notes')), body: SizedBox()))
 /// ```
 ///
 /// {@category Shell and navigation}
@@ -542,7 +542,7 @@ class _HandThumb extends OutlinedBorder {
 /// `WidgetsApp` puts it in their `builder:`.
 ///
 /// ```dart
-/// WidgetsApp(color: const Color(0xFF2453C0), builder: (context, child) => SketchHost(child: child!), home: const SketchScreen(topBar: SketchAppBar(title: 'Books'), body: SizedBox()))
+/// WidgetsApp(color: const Color(0xFF2453C0), builder: (context, child) => SketchHost(child: child!), home: const SketchScreen(topBar: SketchAppBar(title: Text('Books')), body: SizedBox()))
 /// ```
 ///
 /// {@category Shell and navigation}

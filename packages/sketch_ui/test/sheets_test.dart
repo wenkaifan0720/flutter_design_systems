@@ -10,9 +10,9 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'support/host.dart';
 
 const _places = [
-  SketchDestination(icon: LucideIcons.bookOpen, label: 'Books'),
-  SketchDestination(icon: LucideIcons.library, label: 'Shelves'),
-  SketchDestination(icon: LucideIcons.settings, label: 'Settings'),
+  SketchDestination(icon: SketchIcon(LucideIcons.bookOpen), label: 'Books'),
+  SketchDestination(icon: SketchIcon(LucideIcons.library), label: 'Shelves'),
+  SketchDestination(icon: SketchIcon(LucideIcons.settings), label: 'Settings'),
 ];
 
 Future<void> _shell(WidgetTester tester, double width) async {
@@ -31,7 +31,7 @@ Future<void> _shell(WidgetTester tester, double width) async {
             child: SketchButton(
               onPressed: () => showSketchBottomSheet<void>(
                 context: context,
-                title: 'Move to shelf',
+                title: const Text('Move to shelf'),
                 builder: (context) => const Text('Poetry'),
               ),
               child: const Text('Move'),
@@ -70,7 +70,7 @@ void main() {
         builder: (context) => SketchButton(
           onPressed: () => showSketchBottomSheet<void>(
             context: context,
-            title: 'Move to shelf',
+            title: const Text('Move to shelf'),
             builder: (context) => const Text('Poetry'),
           ),
           child: const Text('Move'),
@@ -101,7 +101,7 @@ void main() {
         builder: (context) => SketchButton(
           onPressed: () => showSketchSideSheet<void>(
             context: context,
-            title: 'Filters',
+            title: const Text('Filters'),
             builder: (context) => const Text('Every shelf'),
           ),
           child: const Text('Open filters'),
@@ -126,7 +126,7 @@ void main() {
         builder: (context) => SketchButton(
           onPressed: () async => chosen = await showSketchActionSheet<String>(
             context: context,
-            title: 'Orlando',
+            title: const Text('Orlando'),
             actions: const [
               SketchSheetAction(label: 'Move to shelf', value: 'move'),
               SketchSheetAction(

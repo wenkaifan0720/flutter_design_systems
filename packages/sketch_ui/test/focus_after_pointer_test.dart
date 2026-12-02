@@ -22,7 +22,7 @@ Widget _opener() => Builder(
     onPressed: () => showSketchDialog<void>(
       context: context,
       builder: (dialog) => SketchDialog(
-        title: 'Remove this book?',
+        title: const Text('Remove this book?'),
         actions: [
           SketchButton(
             key: const ValueKey('keep'),

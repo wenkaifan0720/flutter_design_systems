@@ -139,7 +139,7 @@ final _parts = <String, _Part>{
       builder: (context) => SketchButton(
         onPressed: () => showSketchBottomSheet<void>(
           context: context,
-          title: 'Sort by',
+          title: const Text('Sort by'),
           builder: (context) => Column(
             mainAxisSize: MainAxisSize.min,
             children: _lines(60, 'Order'),
@@ -159,7 +159,7 @@ final _parts = <String, _Part>{
         onPressed: () => showSketchDialog<void>(
           context: context,
           builder: (context) => SketchDialog(
-            title: 'Terms',
+            title: const Text('Terms'),
             content: Column(
               mainAxisSize: MainAxisSize.min,
               children: _lines(80, 'Clause'),
@@ -252,7 +252,7 @@ void main() {
         addTearDown(scroll.dispose);
         final page = SketchScreen(
           scroll: false,
-          topBar: const SketchAppBar(title: 'Shelf'),
+          topBar: const SketchAppBar(title: Text('Shelf')),
           body: Padding(
             padding: const EdgeInsets.all(16),
             child: Align(

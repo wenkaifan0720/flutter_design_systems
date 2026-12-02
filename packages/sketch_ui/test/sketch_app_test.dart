@@ -12,7 +12,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:sketch_ui/sketch_ui.dart';
 
 Widget _page(String title, {Widget? body, bool scroll = true}) => SketchScreen(
-  topBar: SketchAppBar(title: title),
+  topBar: SketchAppBar(title: Text(title)),
   scroll: scroll,
   body: body ?? const SizedBox(),
 );
@@ -154,7 +154,7 @@ void main() {
       showSketchDialog<void>(
         context: context,
         builder: (context) => SketchDialog(
-          title: 'Remove Stoner?',
+          title: const Text('Remove Stoner?'),
           actions: [
             SketchButton(
               onPressed: () => Navigator.of(context).pop(),

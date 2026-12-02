@@ -142,7 +142,7 @@ class _ShelfAppState extends State<ShelfApp> {
     final sure = await showSketchDialog<bool>(
       context: context,
       builder: (context) => SketchDialog(
-        title: 'Remove “${book.title}”?',
+        title: Text('Remove “${book.title}”?'),
         content: const Text('It leaves your shelf.'),
         actions: [
           SketchButton(
@@ -179,9 +179,15 @@ class _ShelfAppState extends State<ShelfApp> {
     supportedLocales: const [Locale('en'), Locale('ar')],
     home: SketchScaffold.branches(
       destinations: const [
-        SketchDestination(icon: SketchIcons.bookOpen, label: 'Books'),
-        SketchDestination(icon: SketchIcons.plus, label: 'Add'),
-        SketchDestination(icon: SketchIcons.settings, label: 'Settings'),
+        SketchDestination(
+          icon: SketchIcon(SketchIcons.bookOpen),
+          label: 'Books',
+        ),
+        SketchDestination(icon: SketchIcon(SketchIcons.plus), label: 'Add'),
+        SketchDestination(
+          icon: SketchIcon(SketchIcons.settings),
+          label: 'Settings',
+        ),
       ],
       selectedIndex: place,
       onDestinationSelected: (i) => setState(() => place = i),
@@ -214,12 +220,12 @@ class _Books extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => SketchScreen(
-    topBar: const SketchAppBar(title: 'Books'),
+    topBar: const SketchAppBar(title: Text('Books')),
     maxWidth: 640,
     body: books.isEmpty
         ? const Text('No books on the shelf.')
         : SketchListGroup(
-            header: '${books.length} books',
+            header: Text('${books.length} books'),
             children: [
               for (final book in books)
                 SketchSwipeRow(
@@ -227,7 +233,7 @@ class _Books extends StatelessWidget {
                   endActions: [
                     SketchSwipeAction(
                       label: 'Remove',
-                      icon: SketchIcons.trash2,
+                      icon: SketchIcon(SketchIcons.trash2),
                       isDestructiveAction: true,
                       onPressed: () => onRemove(context, book),
                     ),
@@ -236,7 +242,7 @@ class _Books extends StatelessWidget {
                     title: Text(book.title),
                     subtitle: Text(book.author),
                     trailing: SketchTag(
-                      label: book.status.label,
+                      label: Text(book.status.label),
                       tone: book.status.tone,
                     ),
                     onTap: () => Navigator.of(context).push(
@@ -264,7 +270,7 @@ class _BookPage extends StatelessWidget {
     final started = book.started;
     return SketchScreen(
       topBar: SketchAppBar(
-        title: book.title,
+        title: Text(book.title),
         leading: SketchAppBar.autoLeading(context),
       ),
       maxWidth: 640,
@@ -282,7 +288,7 @@ class _BookPage extends StatelessWidget {
           children: [
             Text(book.author, style: context.sketchTheme.textTheme.title),
             const SizedBox(height: SketchSpacing.small),
-            SketchTag(label: book.status.label, tone: book.status.tone),
+            SketchTag(label: Text(book.status.label), tone: book.status.tone),
             const SizedBox(height: SketchSpacing.regular),
             // A day written as the date field writes it.
             Text(
@@ -328,7 +334,7 @@ class _AddBookState extends State<_AddBook> {
   Widget build(BuildContext context) {
     const gap = SizedBox(height: SketchSpacing.large);
     return SketchScreen(
-      topBar: const SketchAppBar(title: 'Add a book'),
+      topBar: const SketchAppBar(title: Text('Add a book')),
       maxWidth: 640,
       footer: SketchButton.primary(
         onPressed: () => form.currentState!.submit(),
@@ -412,7 +418,7 @@ class _Settings extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => SketchScreen(
-    topBar: const SketchAppBar(title: 'Settings'),
+    topBar: const SketchAppBar(title: Text('Settings')),
     maxWidth: 640,
     body: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -426,12 +432,12 @@ class _Settings extends StatelessWidget {
               SketchSegment(
                 value: Brightness.light,
                 label: 'Day',
-                icon: SketchIcons.sun,
+                icon: SketchIcon(SketchIcons.sun),
               ),
               SketchSegment(
                 value: Brightness.dark,
                 label: 'Night',
-                icon: SketchIcons.moon,
+                icon: SketchIcon(SketchIcons.moon),
               ),
             ],
             selected: {brightness},

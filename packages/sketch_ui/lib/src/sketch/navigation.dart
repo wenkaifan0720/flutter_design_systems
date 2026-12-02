@@ -9,11 +9,13 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'button.dart';
 import 'icons.dart';
+import 'parts/words.dart';
 import 'parts/page_column.dart';
+import 'parts/styled.dart';
+import 'paper.dart' show SketchPaperKind;
 import 'pencil.dart';
 import 'theme.dart';
 
@@ -28,7 +30,7 @@ const double _deskBarHeight = 68;
 /// the page's content does; its paper and its line run the page's width.
 ///
 /// ```dart
-/// SketchAppBar(title: 'Settings', onBack: () => Navigator.pop(context))
+/// SketchAppBar(title: const Text('Settings'), onBack: () => Navigator.pop(context))
 /// ```
 ///
 /// {@category Shell and navigation}
@@ -44,8 +46,9 @@ class SketchAppBar extends StatelessWidget {
     this.style,
   });
 
-  /// The page's name.
-  final String? title;
+  /// The page's name, in the hand on one line (a [Text] takes the title
+  /// style).
+  final Widget? title;
 
   /// Called by the back key; shows one when given.
   final VoidCallback? onBack;
@@ -59,9 +62,19 @@ class SketchAppBar extends StatelessWidget {
   /// A row under the bar (tabs, a search field).
   final Widget? bottom;
 
-  /// Overrides, over [SketchThemeData.appBarStyle]: [RawStyle.fill] its
-  /// paper, [RawStyle.foreground] the title's colour, [RawStyle.textStyle]
-  /// its style, [RawStyle.padding] the bar's.
+  /// Overrides, over [SketchThemeData.appBarStyle]: its paper
+  /// ([RawStyle.fill]), the pencil line along its foot ([RawStyle.side],
+  /// else [RawStyle.edge]), the title's words ([RawStyle.foreground],
+  /// [RawStyle.textStyle]), the bar's room ([RawStyle.padding]), its size
+  /// ([RawStyle.minimumSize], [RawStyle.maximumSize], [RawStyle.fixedSize];
+  /// [height] high at least of its own, 68 from 600 wide) and what stands
+  /// under and over it ([RawStyle.backgroundBuilder],
+  /// [RawStyle.foregroundBuilder]). `shape`, `borderRadius`, `corners`
+  /// and `shadows` don't apply: the bar is the page's top, ruled off.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `padding`, `minimumSize`,
+  /// `maximumSize`, `fixedSize`, `textStyle`, `backgroundBuilder` and
+  /// `foregroundBuilder`.
   final SketchStyle? style;
 
   /// The bar's height on a phone, under the status bar; 68 from 600 wide.
@@ -70,10 +83,7 @@ class SketchAppBar extends StatelessWidget {
   /// A back key: an arrow pointing against the reading direction.
   static Widget backKey(BuildContext context, VoidCallback onBack) =>
       SketchIconButton(
-        icon: Transform.flip(
-          flipX: Directionality.of(context) == TextDirection.rtl,
-          child: const SketchIcon(LucideIcons.arrowLeft),
-        ),
+        icon: sketchGlyph(context, RawGlyph.back),
         semanticLabel: RawWidgetsLocalizations.of(context).backButtonTooltip,
         onPressed: onBack,
       );
@@ -81,7 +91,7 @@ class SketchAppBar extends StatelessWidget {
   /// A close key, for a page raised as a sheet.
   static Widget closeKey(BuildContext context, VoidCallback onClose) =>
       SketchIconButton(
-        icon: const SketchIcon(LucideIcons.x),
+        icon: sketchGlyph(context, RawGlyph.close),
         semanticLabel: RawWidgetsLocalizations.of(context).closeButtonLabel,
         onPressed: onClose,
       );
@@ -110,69 +120,75 @@ class SketchAppBar extends StatelessWidget {
     return Semantics(
       container: true,
       explicitChildNodes: true,
-      child: SketchRule(
-        color: c.pencil,
-        seed: sketchSeed('bar${title ?? ''}'),
-        child: ColoredBox(
-          color: layered.fill ?? c.paper,
-          child: _OnColumn(
-            maxWidth: column == null ? null : column + 2 * margin,
-            child: Padding(
-              padding:
-                  layered.padding(Directionality.of(context)) ??
-                  EdgeInsetsDirectional.fromSTEB(
-                    start == null ? margin : margin - 8,
-                    media.padding.top,
-                    actions.isEmpty ? margin : margin - 8,
-                    0,
-                  ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  ConstrainedBox(
-                    constraints: BoxConstraints(
-                      minHeight: wide ? _deskBarHeight : height,
+      child: sketchLayers(
+        layered,
+        const {},
+        SketchRule(
+          color: _navLine(layered, c.pencil),
+          width: layered.side?.width ?? 1.2,
+          seed: sketchSeed('bar${sketchWordsOf(title) ?? ''}'),
+          child: ColoredBox(
+            color: layered.fill ?? c.paper,
+            child: _OnColumn(
+              maxWidth: column == null ? null : column + 2 * margin,
+              child: Padding(
+                padding:
+                    layered.padding(Directionality.of(context)) ??
+                    EdgeInsetsDirectional.fromSTEB(
+                      start == null ? margin : margin - 8,
+                      media.padding.top,
+                      actions.isEmpty ? margin : margin - 8,
+                      0,
                     ),
-                    child: Row(
-                      children: [
-                        if (start != null) ...[
-                          start,
-                          const SizedBox(width: SketchSpacing.small),
-                        ],
-                        Expanded(
-                          child: title == null
-                              ? const SizedBox()
-                              : Semantics(
-                                  header: true,
-                                  child: RawCapCenter(
-                                    capHeightFactor:
-                                        theme.textTheme.handCapHeightFactor,
-                                    child: Text(
-                                      title!,
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style:
-                                          (wide
-                                                  ? theme.textTheme.headline
-                                                  : theme.textTheme.title)
-                                              .merge(layered.textStyle)
-                                              .copyWith(
-                                                color: layered.foreground,
-                                              ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    ConstrainedBox(
+                      constraints: sketchConstraints(
+                        layered,
+                        minHeight: wide ? _deskBarHeight : height,
+                      ),
+                      child: Row(
+                        children: [
+                          if (start != null) ...[
+                            start,
+                            const SizedBox(width: SketchSpacing.small),
+                          ],
+                          Expanded(
+                            child: title == null
+                                ? const SizedBox()
+                                : Semantics(
+                                    header: true,
+                                    child: RawCapCenter(
+                                      capHeightFactor:
+                                          theme.textTheme.handCapHeightFactor,
+                                      child: sketchWords(
+                                        title!,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style:
+                                            (wide
+                                                    ? theme.textTheme.headline
+                                                    : theme.textTheme.title)
+                                                .merge(layered.textStyle)
+                                                .copyWith(
+                                                  color: layered.foreground,
+                                                ),
+                                      ),
                                     ),
                                   ),
-                                ),
-                        ),
-                        for (final action in actions) ...[
-                          const SizedBox(width: SketchSpacing.tight),
-                          action,
+                          ),
+                          for (final action in actions) ...[
+                            const SizedBox(width: SketchSpacing.tight),
+                            action,
+                          ],
                         ],
-                      ],
+                      ),
                     ),
-                  ),
-                  ?bottom,
-                ],
+                    ?bottom,
+                  ],
+                ),
               ),
             ),
           ),
@@ -185,7 +201,7 @@ class SketchAppBar extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('title', title, defaultValue: null))
+      ..add(StringProperty('title', sketchWordsOf(title), defaultValue: null))
       ..add(FlagProperty('back', value: onBack != null, ifTrue: 'back'))
       ..add(IntProperty('actions', actions.length));
   }
@@ -217,7 +233,7 @@ class _OnColumn extends StatelessWidget {
 /// One place in an app's navigation.
 ///
 /// ```dart
-/// const SketchDestination(icon: SketchIcons.bookOpen, label: 'Books')
+/// const SketchDestination(icon: SketchIcon(SketchIcons.bookOpen), label: 'Books')
 /// ```
 ///
 /// {@category Shell and navigation}
@@ -227,7 +243,7 @@ class SketchDestination {
   const SketchDestination({required this.icon, required this.label, this.key});
 
   /// Its glyph.
-  final IconData icon;
+  final Widget icon;
 
   /// Its name.
   final String label;
@@ -255,13 +271,17 @@ Widget _stackedPlace(
   SketchDestination d,
   Set<WidgetState> states,
   bool current,
-  double height,
-) {
+  double height, [
+  List<RawStyle?> layers = const [],
+]) {
   final theme = SketchTheme.of(context);
   final c = theme.colors;
+  final given = {...states, if (current) WidgetState.selected};
+  final layered = RawStyleOf(layers, given);
   final tone = current ? c.accent : c.inkMuted;
+  final pen = layered.side;
   return SizedBox(
-    height: height,
+    height: layered.minimumSize?.height ?? height,
     child: Column(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
@@ -270,13 +290,29 @@ Widget _stackedPlace(
           height: 32,
           child: SketchFrame(
             seed: sketchSeed('place${d.label}'),
-            ink: SketchInk(
-              round: true,
-              edge: current ? c.accent : c.accent.withValues(alpha: 0),
-              stroke: 1.6,
-              wash: _placeWash(c, states),
+            ink: sketchOutline(
+              theme,
+              layered,
+              SketchInk(
+                round: true,
+                edge: !current
+                    ? c.accent.withValues(alpha: 0)
+                    : pen?.style == BorderStyle.none
+                    ? const Color(0x00000000)
+                    : pen?.color ?? layered.edge ?? c.accent,
+                stroke: pen?.width ?? 1.6,
+                wash: layered.overlay?.resolve(given) ?? _placeWash(c, states),
+              ),
+              corners: const RawCorners.all(RawCorner.full),
+              size: const Size(52, 32),
             ),
-            child: Center(child: SketchIcon(d.icon, size: 22, color: tone)),
+            child: Center(
+              child: sketchIconAt(
+                d.icon,
+                size: layered.iconSize ?? 22,
+                color: layered.iconColor ?? tone,
+              ),
+            ),
           ),
         ),
         const SizedBox(height: 2),
@@ -291,7 +327,9 @@ Widget _stackedPlace(
                 maxLines: 1,
                 textAlign: TextAlign.center,
                 textScaler: _placeNameScaler(context),
-                style: theme.textTheme.labelSmall.copyWith(color: tone),
+                style: theme.textTheme.labelSmall
+                    .merge(layered.textStyle)
+                    .copyWith(color: layered.foreground ?? tone),
               ),
             ),
           ),
@@ -307,35 +345,53 @@ Widget _rowPlace(
   BuildContext context,
   SketchDestination d,
   Set<WidgetState> states,
-  bool current,
-) {
+  bool current, [
+  List<RawStyle?> layers = const [],
+]) {
   final theme = SketchTheme.of(context);
   final c = theme.colors;
+  final given = {...states, if (current) WidgetState.selected};
+  final layered = RawStyleOf(layers, given);
+  final pen = layered.side;
   return ConstrainedBox(
-    constraints: const BoxConstraints(
-      minHeight: SketchSideNavigation.itemHeight,
+    constraints: BoxConstraints(
+      minHeight: layered.minimumSize?.height ?? SketchSideNavigation.itemHeight,
     ),
     child: SketchFrame(
       seed: sketchSeed('side${d.label}'),
-      ink: SketchInk(
-        fill: current ? SketchColors.mix(c.accent, 0.09, c.surface) : null,
-        edge: current ? c.pencil : null,
-        emphasis: current ? 1 : 0,
-        stroke: theme.stroke,
-        wash: _placeWash(c, states),
-        radii: theme.radiiFor(
-          const RawCorners.all(RawCorner.small),
-          const Size(232, 42),
+      ink: sketchOutline(
+        theme,
+        layered,
+        SketchInk(
+          fill: current ? SketchColors.mix(c.accent, 0.09, c.surface) : null,
+          edge: !current
+              ? null
+              : pen?.style == BorderStyle.none
+              ? const Color(0x00000000)
+              : pen?.color ?? layered.edge ?? c.pencil,
+          emphasis: current ? 1 : 0,
+          stroke: pen?.width ?? theme.stroke,
+          wash: layered.overlay?.resolve(given) ?? _placeWash(c, states),
+          radii: theme.radiiFor(
+            const RawCorners.all(RawCorner.small),
+            const Size(232, 42),
+          ),
         ),
+        corners: const RawCorners.all(RawCorner.small),
+        size: const Size(232, 42),
       ),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: SketchSpacing.medium),
+        padding: sketchPadding(
+          layered,
+          context,
+          const EdgeInsets.symmetric(horizontal: SketchSpacing.medium),
+        ),
         child: Row(
           children: [
-            SketchIcon(
+            sketchIconAt(
               d.icon,
-              size: 20,
-              color: current ? c.accent : c.inkMuted,
+              size: layered.iconSize ?? 20,
+              color: layered.iconColor ?? (current ? c.accent : c.inkMuted),
             ),
             const SizedBox(width: SketchSpacing.medium),
             Flexible(
@@ -348,9 +404,13 @@ Widget _rowPlace(
                     d.label,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.label.copyWith(
-                      color: current ? c.ink : c.inkMuted,
-                    ),
+                    style: theme.textTheme.label
+                        .merge(layered.textStyle)
+                        .copyWith(
+                          color:
+                              layered.foreground ??
+                              (current ? c.ink : c.inkMuted),
+                        ),
                   ),
                 ),
               ),
@@ -366,12 +426,15 @@ List<Widget> _ownItems(
   List<SketchDestination> destinations,
   int selectedIndex,
   ValueChanged<int> onSelected,
-  Widget Function(BuildContext, SketchDestination, Set<WidgetState>, bool) face,
-) => [
+  Widget Function(BuildContext, SketchDestination, Set<WidgetState>, bool)
+  face, [
+  MouseCursor? cursor,
+]) => [
   for (final (i, d) in destinations.indexed)
     KeyedSubtree(
       key: d.key,
       child: RawButton(
+        mouseCursor: cursor,
         onPressed: () => onSelected(i),
         selected: i == selectedIndex,
         semanticSelected: i == selectedIndex,
@@ -384,6 +447,12 @@ List<Widget> _ownItems(
 ];
 
 void _ignore(int _) {}
+
+// The pencil line along a bar, a rail or a side column, as [style] gives it.
+Color _navLine(RawStyleOf style, Color own) =>
+    style.side?.style == BorderStyle.none
+    ? const Color(0x00000000)
+    : style.side?.color ?? style.edge ?? own;
 
 /// A phone's navigation: the places in a row at the screen's foot, under a
 /// pencil line. Most apps want [SketchScaffold], which chooses it by width.
@@ -403,11 +472,10 @@ class SketchNavigationBar extends StatelessWidget {
     this.style,
   }) : _items = null;
 
-  const SketchNavigationBar._shell(List<Widget> this._items)
+  const SketchNavigationBar._shell(List<Widget> this._items, {this.style})
     : destinations = const [],
       selectedIndex = 0,
-      onDestinationSelected = _ignore,
-      style = null;
+      onDestinationSelected = _ignore;
 
   final List<Widget>? _items;
 
@@ -420,8 +488,24 @@ class SketchNavigationBar extends StatelessWidget {
   /// Called with the place chosen.
   final ValueChanged<int> onDestinationSelected;
 
-  /// Overrides, over [SketchThemeData.navigationStyle]: [RawStyle.fill] the
-  /// bar's paper.
+  /// Overrides, over [SketchThemeData.navigationStyle]: the bar's paper
+  /// ([RawStyle.fill]), the pencil line along it ([RawStyle.side], else
+  /// [RawStyle.edge]) and the room round its places ([RawStyle.padding],
+  /// over the safe area at its foot); each place, for its state (selected
+  /// for the current one, hovered, pressed, focused): its wash
+  /// ([RawStyle.overlay]), its glyph ([RawStyle.iconColor],
+  /// [RawStyle.iconSize]), its name ([RawStyle.foreground],
+  /// [RawStyle.textStyle]), its height ([RawStyle.minimumSize]), its
+  /// pointer ([RawStyle.mouseCursor]) and the mark round
+  /// the current place: its line ([RawStyle.side], else [RawStyle.edge], for
+  /// the selected state), its outline ([RawStyle.shape],
+  /// [RawStyle.borderRadius] or [RawStyle.corners]) and
+  /// [RawStyle.shadows]. `maximumSize` and `fixedSize` don't apply: the
+  /// bar spans the screen, as tall as its places.
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
+  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`, `textStyle`,
+  /// `iconSize`, `mouseCursor` and `shadows`.
   final SketchStyle? style;
 
   /// A place's height.
@@ -430,8 +514,10 @@ class SketchNavigationBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = SketchTheme.of(context);
-    final layered = RawStyleOf([style, theme.navigationStyle], const {});
+    final layers = [style, theme.navigationStyle];
+    final layered = RawStyleOf(layers, const {});
     final media = MediaQuery.of(context);
+    final room = layered.padding(Directionality.of(context));
     final items =
         _items ??
         _ownItems(
@@ -439,22 +525,33 @@ class SketchNavigationBar extends StatelessWidget {
           selectedIndex,
           onDestinationSelected,
           (context, d, states, current) => RawTapTargetPadding(
-            child: _stackedPlace(context, d, states, current, itemHeight),
+            child: _stackedPlace(
+              context,
+              d,
+              states,
+              current,
+              itemHeight,
+              layers,
+            ),
           ),
+          sketchCursor(layers),
         );
     final Widget strip = SketchRule(
-      color: theme.colors.pencil,
+      color: _navLine(layered, theme.colors.pencil),
+      width: layered.side?.width ?? 1.2,
       side: AxisDirection.up,
       seed: 0x6261,
       child: ColoredBox(
         color: layered.fill ?? theme.colors.paper,
         child: Padding(
-          padding: EdgeInsets.fromLTRB(
-            SketchSpacing.small,
-            SketchSpacing.small,
-            SketchSpacing.small,
-            SketchSpacing.small + media.padding.bottom,
-          ),
+          padding: room == null
+              ? EdgeInsets.fromLTRB(
+                  SketchSpacing.small,
+                  SketchSpacing.small,
+                  SketchSpacing.small,
+                  SketchSpacing.small + media.padding.bottom,
+                )
+              : room.copyWith(bottom: room.bottom + media.padding.bottom),
           child: Row(children: [for (final k in items) Expanded(child: k)]),
         ),
       ),
@@ -488,12 +585,16 @@ class SketchNavigationRail extends StatelessWidget {
     required this.selectedIndex,
     required this.onDestinationSelected,
     this.action,
+    this.style,
   }) : _items = null;
 
-  const SketchNavigationRail._shell(List<Widget> this._items, {this.action})
-    : destinations = const [],
-      selectedIndex = 0,
-      onDestinationSelected = _ignore;
+  const SketchNavigationRail._shell(
+    List<Widget> this._items, {
+    this.action,
+    this.style,
+  }) : destinations = const [],
+       selectedIndex = 0,
+       onDestinationSelected = _ignore;
 
   /// The places.
   final List<SketchDestination> destinations;
@@ -507,6 +608,27 @@ class SketchNavigationRail extends StatelessWidget {
   /// A key over the places (a screen's main action).
   final Widget? action;
 
+  /// Overrides, over [SketchThemeData.navigationStyle]: the rail's paper
+  /// ([RawStyle.fill]), the pencil line along it ([RawStyle.side], else
+  /// [RawStyle.edge]), its width ([RawStyle.fixedSize], at most
+  /// [RawStyle.maximumSize]; [width] of its own) and the room round
+  /// its places ([RawStyle.padding], over the safe area); each place, for
+  /// its state (selected for the current one, hovered, pressed, focused):
+  /// its wash ([RawStyle.overlay]), its glyph ([RawStyle.iconColor],
+  /// [RawStyle.iconSize]), its name ([RawStyle.foreground],
+  /// [RawStyle.textStyle]), its height ([RawStyle.minimumSize]), its
+  /// pointer ([RawStyle.mouseCursor]) and the mark round
+  /// the current place: its line ([RawStyle.side], else [RawStyle.edge], for
+  /// the selected state), its outline ([RawStyle.shape],
+  /// [RawStyle.borderRadius] or [RawStyle.corners]) and
+  /// [RawStyle.shadows].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
+  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
+  /// `maximumSize`, `fixedSize`, `textStyle`, `iconSize`, `mouseCursor` and
+  /// `shadows`.
+  final SketchStyle? style;
+
   final List<Widget>? _items;
 
   /// The rail's width.
@@ -519,6 +641,16 @@ class SketchNavigationRail extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = SketchTheme.of(context);
     final media = MediaQuery.of(context);
+    final layers = [style, theme.navigationStyle];
+    final layered = RawStyleOf(layers, const {});
+    final wide = sketchFaceSize(
+      layered,
+      const Size(width, 0),
+      least: false,
+    ).width;
+    final room =
+        layered.padding(Directionality.of(context)) ??
+        const EdgeInsets.symmetric(vertical: SketchSpacing.regular);
     final items =
         _items ??
         _ownItems(
@@ -526,20 +658,22 @@ class SketchNavigationRail extends StatelessWidget {
           selectedIndex,
           onDestinationSelected,
           (context, d, states, current) =>
-              _stackedPlace(context, d, states, current, itemHeight),
+              _stackedPlace(context, d, states, current, itemHeight, layers),
+          sketchCursor(layers),
         );
     return SketchRule(
-      color: theme.colors.pencil,
+      color: _navLine(layered, theme.colors.pencil),
+      width: layered.side?.width ?? 1.2,
       side: AxisDirection.right,
       seed: 0x7261,
       child: ColoredBox(
-        color: theme.colors.paper,
+        color: layered.fill ?? theme.colors.paper,
         child: SizedBox(
-          width: width,
+          width: wide,
           child: Padding(
-            padding: EdgeInsets.only(
-              top: media.padding.top + SketchSpacing.regular,
-              bottom: media.padding.bottom + SketchSpacing.regular,
+            padding: room.copyWith(
+              top: media.padding.top + room.top,
+              bottom: media.padding.bottom + room.bottom,
             ),
             child: Column(
               children: [
@@ -549,7 +683,7 @@ class SketchNavigationRail extends StatelessWidget {
                 ],
                 for (final (i, k) in items.indexed) ...[
                   if (i > 0) const SizedBox(height: SketchSpacing.tight),
-                  SizedBox(width: width - 12, child: k),
+                  SizedBox(width: wide - 12, child: k),
                 ],
               ],
             ),
@@ -579,6 +713,7 @@ class SketchSideNavigation extends StatelessWidget {
     this.header,
     this.action,
     this.footer,
+    this.style,
   }) : _items = null;
 
   const SketchSideNavigation._shell(
@@ -586,6 +721,7 @@ class SketchSideNavigation extends StatelessWidget {
     this.header,
     this.action,
     this.footer,
+    this.style,
   }) : destinations = const [],
        selectedIndex = 0,
        onDestinationSelected = _ignore;
@@ -612,6 +748,27 @@ class SketchSideNavigation extends StatelessWidget {
   /// What stands at the column's foot.
   final Widget? footer;
 
+  /// Overrides, over [SketchThemeData.navigationStyle]: the column's paper
+  /// ([RawStyle.fill]), the pencil line along it ([RawStyle.side], else
+  /// [RawStyle.edge]), its width ([RawStyle.fixedSize], at most
+  /// [RawStyle.maximumSize]; [width] of its own); each
+  /// place, for its state (selected for the current one, hovered, pressed,
+  /// focused): its wash ([RawStyle.overlay]), its glyph
+  /// ([RawStyle.iconColor], [RawStyle.iconSize]), its name
+  /// ([RawStyle.foreground], [RawStyle.textStyle]), its height
+  /// ([RawStyle.minimumSize]), its room ([RawStyle.padding]; a side
+  /// column's rows), its pointer ([RawStyle.mouseCursor]) and the mark round
+  /// the current place: its line ([RawStyle.side], else [RawStyle.edge], for
+  /// the selected state), its outline ([RawStyle.shape],
+  /// [RawStyle.borderRadius] or [RawStyle.corners]) and
+  /// [RawStyle.shadows].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
+  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
+  /// `maximumSize`, `fixedSize`, `textStyle`, `iconSize`, `mouseCursor` and
+  /// `shadows`.
+  final SketchStyle? style;
+
   final List<Widget>? _items;
 
   /// The column's width.
@@ -624,22 +781,31 @@ class SketchSideNavigation extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = SketchTheme.of(context);
     final media = MediaQuery.of(context);
+    final layers = [style, theme.navigationStyle];
+    final layered = RawStyleOf(layers, const {});
     final items =
         _items ??
         _ownItems(
           destinations,
           selectedIndex,
           onDestinationSelected,
-          _rowPlace,
+          (context, d, states, current) =>
+              _rowPlace(context, d, states, current, layers),
+          sketchCursor(layers),
         );
     return SketchRule(
-      color: theme.colors.pencil,
+      color: _navLine(layered, theme.colors.pencil),
+      width: layered.side?.width ?? 1.2,
       side: AxisDirection.right,
       seed: 0x7369,
       child: ColoredBox(
-        color: theme.colors.paper,
+        color: layered.fill ?? theme.colors.paper,
         child: SizedBox(
-          width: width,
+          width: sketchFaceSize(
+            layered,
+            const Size(width, 0),
+            least: false,
+          ).width,
           // A column too short for its places (twice the text, a short
           // window) scrolls; a tall one keeps its footer at the foot. The
           // foot takes the room the places leave, read from the scroll view
@@ -757,7 +923,7 @@ class SketchSideNavigation extends StatelessWidget {
 /// the app's own [body] (an `IndexedStack`, a router's shell).
 ///
 /// ```dart
-/// SketchScaffold.branches(destinations: const [SketchDestination(icon: SketchIcons.house, label: 'Today'), SketchDestination(icon: SketchIcons.bookOpen, label: 'Books')], selectedIndex: place, onDestinationSelected: (i) => setState(() => place = i), header: const Text('Shelf'), branches: [(context) => const TodayPage(), (context) => const BooksPage()])
+/// SketchScaffold.branches(destinations: const [SketchDestination(icon: SketchIcon(SketchIcons.house), label: 'Today'), SketchDestination(icon: SketchIcon(SketchIcons.bookOpen), label: 'Books')], selectedIndex: place, onDestinationSelected: (i) => setState(() => place = i), header: const Text('Shelf'), branches: [(context) => const TodayPage(), (context) => const BooksPage()])
 /// ```
 ///
 /// {@category Shell and navigation}
@@ -775,6 +941,7 @@ class SketchScaffold extends StatelessWidget {
     this.sideFooter,
     this.showNavigation = true,
     this.modeForWidth = SketchScaffold.modeFor,
+    this.style,
   }) : branches = null,
        navigatorKeys = null,
        backBehavior = RawBranchBackBehavior.firstDestination,
@@ -797,6 +964,7 @@ class SketchScaffold extends StatelessWidget {
     this.sideFooter,
     this.showNavigation = true,
     this.modeForWidth = SketchScaffold.modeFor,
+    this.style,
   }) : body = null;
 
   /// Sketch's places for a shell [width] wide: the bar under 600, the rail
@@ -855,6 +1023,22 @@ class SketchScaffold extends StatelessWidget {
   /// How the places show for the shell's width: [modeFor] by default.
   final RawNavigationModeForWidth modeForWidth;
 
+  /// Overrides for its places and the bar, rail or side column they stand
+  /// in, over [SketchThemeData.scaffoldStyle] (then
+  /// [SketchThemeData.navigationStyle]), as [SketchNavigationBar.style]
+  /// reads them; and the spring the shell moves on ([RawStyle.motion]).
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
+  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
+  /// `maximumSize`, `fixedSize`, `textStyle`, `iconSize`, `shadows` and
+  /// `motion`.
+  final SketchStyle? style;
+
+  // The scaffold's own style over its theme slot, for the places' parts to
+  // lay over navigationStyle.
+  SketchStyle? _own(SketchThemeData theme) =>
+      style?.merge(theme.scaffoldStyle) ?? theme.scaffoldStyle;
+
   Widget _destination(
     BuildContext context,
     RawNavigationDestination _,
@@ -862,6 +1046,13 @@ class SketchScaffold extends StatelessWidget {
   ) {
     final d = destinations[details.index];
     final current = details.index == selectedIndex;
+    final theme = SketchTheme.of(context);
+    final layers = [style, theme.scaffoldStyle, theme.navigationStyle];
+    final rail = sketchFaceSize(
+      RawStyleOf(layers, const {}),
+      const Size(SketchNavigationRail.width, 0),
+      least: false,
+    ).width;
     return KeyedSubtree(
       key: d.key,
       child: switch (details.mode) {
@@ -872,16 +1063,18 @@ class SketchScaffold extends StatelessWidget {
             details.states,
             current,
             SketchNavigationBar.itemHeight,
+            layers,
           ),
         ),
         RawNavigationMode.rail || RawNavigationMode.top => SizedBox(
-          width: SketchNavigationRail.width - 12,
+          width: rail - 12,
           child: _stackedPlace(
             context,
             d,
             details.states,
             current,
             SketchNavigationRail.itemHeight,
+            layers,
           ),
         ),
         RawNavigationMode.sidebar => _rowPlace(
@@ -889,31 +1082,50 @@ class SketchScaffold extends StatelessWidget {
           d,
           details.states,
           current,
+          layers,
         ),
       },
     );
   }
 
-  Widget _navigation(BuildContext context, RawNavigationDetails details) =>
-      switch (details.mode) {
-        RawNavigationMode.bar => SketchNavigationBar._shell(
-          details.destinations,
-        ),
-        RawNavigationMode.rail || RawNavigationMode.top =>
-          SketchNavigationRail._shell(details.destinations, action: action),
-        RawNavigationMode.sidebar => SketchSideNavigation._shell(
-          details.destinations,
-          header: header,
-          action: wideAction ?? action,
-          footer: sideFooter,
-        ),
-      };
+  Widget _navigation(BuildContext context, RawNavigationDetails details) {
+    final own = _own(SketchTheme.of(context));
+    return switch (details.mode) {
+      RawNavigationMode.bar => SketchNavigationBar._shell(
+        details.destinations,
+        style: own,
+      ),
+      RawNavigationMode.rail ||
+      RawNavigationMode.top => SketchNavigationRail._shell(
+        details.destinations,
+        action: action,
+        style: own,
+      ),
+      RawNavigationMode.sidebar => SketchSideNavigation._shell(
+        details.destinations,
+        header: header,
+        action: wideAction ?? action,
+        footer: sideFooter,
+        style: own,
+      ),
+    };
+  }
 
   @override
   Widget build(BuildContext context) {
+    final theme = SketchTheme.of(context);
+    final spring =
+        sketchSpring(
+          RawStyleOf([
+            style,
+            theme.scaffoldStyle,
+            theme.navigationStyle,
+          ], const {}),
+        ) ??
+        SketchMotion.of(context).panelSpring;
     final destinations = [
       for (final d in this.destinations)
-        RawNavigationDestination(label: d.label, icon: d.icon),
+        RawNavigationDestination(label: d.label, icon: sketchIconSlot(d.icon)),
     ];
     final branches = this.branches;
     if (branches != null) {
@@ -923,8 +1135,8 @@ class SketchScaffold extends StatelessWidget {
         hideBarOnPush: hideBarOnPush,
         backBehavior: backBehavior,
         navigatorKeys: navigatorKeys,
-        dampingRatio: SketchMotion.panel.dampingRatio,
-        stiffness: SketchMotion.panel.stiffness,
+        dampingRatio: spring.dampingRatio,
+        stiffness: spring.stiffness,
         destinations: destinations,
         selectedIndex: selectedIndex,
         onDestinationSelected: onDestinationSelected,
@@ -936,8 +1148,8 @@ class SketchScaffold extends StatelessWidget {
     return RawAdaptiveShell(
       modeForWidth: modeForWidth,
       showNavigation: showNavigation,
-      dampingRatio: SketchMotion.panel.dampingRatio,
-      stiffness: SketchMotion.panel.stiffness,
+      dampingRatio: spring.dampingRatio,
+      stiffness: spring.stiffness,
       destinations: destinations,
       selectedIndex: selectedIndex,
       onDestinationSelected: onDestinationSelected,
@@ -985,7 +1197,7 @@ class SketchScaffold extends StatelessWidget {
 /// buttons.
 ///
 /// ```dart
-/// SketchScreen(topBar: const SketchAppBar(title: 'Settings'), body: settings)
+/// SketchScreen(topBar: const SketchAppBar(title: Text('Settings')), body: settings)
 /// ```
 ///
 /// {@category Shell and navigation}
@@ -998,8 +1210,9 @@ class SketchScreen extends StatelessWidget {
     this.footer,
     this.scroll = true,
     this.fullBleed = false,
-    this.maxWidth = pageWidth,
+    this.maxWidth,
     this.scrollController,
+    this.style,
   });
 
   /// The page's content.
@@ -1038,11 +1251,24 @@ class SketchScreen extends StatelessWidget {
   /// Whether the body runs edge to edge, with no margin.
   final bool fullBleed;
 
-  /// The widest the body stands.
-  final double maxWidth;
+  /// The widest the body stands; null: the style's [RawStyle.maximumSize]
+  /// width, else [pageWidth].
+  final double? maxWidth;
 
   /// The body's scroll controller.
   final ScrollController? scrollController;
+
+  /// Overrides, over [SketchThemeData.screenStyle]: the page's paper and
+  /// its footer's ([RawStyle.fill]), the pencil line over the footer
+  /// ([RawStyle.side], else [RawStyle.edge]), the room round the body
+  /// ([RawStyle.padding]; the page margin and its own gaps of its own) and
+  /// the widest the body stands ([RawStyle.maximumSize] width). `overlay`,
+  /// `shape`, `borderRadius`, `corners`, `shadows`, `foreground` and
+  /// `textStyle` don't apply: a page is the paper the parts stand on.
+  /// `minimumSize` and `fixedSize` don't apply: a page fills the window.
+  ///
+  /// Reads only `fill`, `edge`, `side`, `padding` and `maximumSize`.
+  final SketchStyle? style;
 
   /// The widest a page's content stands by default.
   static const double pageWidth = 1040;
@@ -1052,10 +1278,13 @@ class SketchScreen extends StatelessWidget {
     final theme = SketchTheme.of(context);
     final media = MediaQuery.of(context);
     final margin = SketchSpacing.pageMargin(media.size.width);
+    final layered = RawStyleOf([style, theme.screenStyle], const {});
+    final paper = layered.fill ?? theme.colors.paper;
+    final widest = maxWidth ?? layered.maximumSize?.width ?? pageWidth;
     final topBar = this.topBar;
     final bar = topBar == null || fullBleed
         ? topBar
-        : SketchPageColumn(maxWidth: maxWidth, child: topBar);
+        : SketchPageColumn(maxWidth: widest, child: topBar);
     final foot = footer;
     // From 600 wide a scrolling page's footer follows its body: right under
     // it while the body is shorter than the window, at the window's foot
@@ -1063,15 +1292,27 @@ class SketchScreen extends StatelessWidget {
     final follows = foot != null && scroll && media.size.width >= 600;
     final top = bar == null ? media.padding.top : 0.0;
     final bottom = foot == null ? media.padding.bottom : 0.0;
+    final room = layered.padding(Directionality.of(context));
+    // The sheet (SketchThemeData.paper). A ruled sheet's margin line stands
+    // clear of the body, as words start past a notebook's margin: the body
+    // starts a gap past it.
+    final sheet = theme.paper;
+    final ruled = sheet.kind == SketchPaperKind.ruled ? sheet.margin : null;
+    final start = ruled == null
+        ? margin
+        : math.max(margin, ruled + SketchSpacing.medium);
     final Widget page = fullBleed
         ? body
         : Padding(
-            padding: EdgeInsets.fromLTRB(
-              margin,
-              SketchSpacing.large + top,
-              margin,
-              (scroll ? SketchSpacing.huge : SketchSpacing.large) + bottom,
-            ),
+            padding: room == null
+                ? EdgeInsetsDirectional.fromSTEB(
+                    start,
+                    SketchSpacing.large + top,
+                    margin,
+                    (scroll ? SketchSpacing.huge : SketchSpacing.large) +
+                        bottom,
+                  )
+                : room + EdgeInsets.only(top: top, bottom: bottom),
             child: body,
           );
     final Widget column = fullBleed
@@ -1080,7 +1321,9 @@ class SketchScreen extends StatelessWidget {
             alignment: AlignmentDirectional.topStart,
             heightFactor: scroll ? 1 : null,
             child: ConstrainedBox(
-              constraints: BoxConstraints(maxWidth: maxWidth + 2 * margin),
+              constraints: BoxConstraints(
+                maxWidth: widest + (room?.horizontal ?? start + margin),
+              ),
               child: page,
             ),
           );
@@ -1091,54 +1334,66 @@ class SketchScreen extends StatelessWidget {
             child: column,
           )
         : column;
-    return ColoredBox(
-      color: theme.colors.paper,
-      child: Padding(
-        padding: EdgeInsets.only(bottom: media.viewInsets.bottom),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            ?bar,
-            if (follows) Flexible(child: content) else Expanded(child: content),
-            // The foot, a pencil line along its top. A toast stands above
-            // it, as a Scaffold keeps a snackbar above its footer buttons.
-            if (foot != null)
-              RawToasterKeepClear(
-                child: SketchRule(
-                  color: theme.colors.pencil,
-                  side: AxisDirection.up,
-                  seed: 0x666f,
-                  child: ColoredBox(
-                    color: theme.colors.paper,
-                    child: Align(
-                      alignment: AlignmentDirectional.topStart,
-                      child: ConstrainedBox(
-                        constraints: BoxConstraints(
-                          maxWidth: fullBleed
-                              ? double.infinity
-                              : maxWidth + 2 * margin,
+    // The sheet stands still behind a scrolling page, as a pad on a desk
+    // does.
+    final Widget sheetBody = Padding(
+      padding: EdgeInsets.only(bottom: media.viewInsets.bottom),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          ?bar,
+          if (follows) Flexible(child: content) else Expanded(child: content),
+          // The foot, a pencil line along its top. A toast stands above
+          // it, as a Scaffold keeps a snackbar above its footer buttons.
+          if (foot != null)
+            RawToasterKeepClear(
+              child: SketchRule(
+                color: _navLine(layered, theme.colors.pencil),
+                width: layered.side?.width ?? 1.2,
+                side: AxisDirection.up,
+                seed: 0x666f,
+                child: ColoredBox(
+                  color: paper,
+                  child: Align(
+                    alignment: AlignmentDirectional.topStart,
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(
+                        maxWidth: fullBleed
+                            ? double.infinity
+                            : widest + (room?.horizontal ?? 2 * margin),
+                      ),
+                      child: Padding(
+                        padding: EdgeInsets.fromLTRB(
+                          room?.left ?? margin,
+                          SketchSpacing.regular,
+                          room?.right ?? margin,
+                          SketchSpacing.regular + media.padding.bottom,
                         ),
-                        child: Padding(
-                          padding: EdgeInsets.fromLTRB(
-                            margin,
-                            SketchSpacing.regular,
-                            margin,
-                            SketchSpacing.regular + media.padding.bottom,
-                          ),
-                          child: Align(
-                            alignment: AlignmentDirectional.centerEnd,
-                            child: foot,
-                          ),
+                        child: Align(
+                          alignment: AlignmentDirectional.centerEnd,
+                          child: foot,
                         ),
                       ),
                     ),
                   ),
                 ),
               ),
-          ],
-        ),
+            ),
+        ],
       ),
     );
+    return sheet.isPlain
+        ? ColoredBox(color: paper, child: sheetBody)
+        : DecoratedBox(
+            decoration: sheet.resolve(
+              paper: paper,
+              line: theme.colors.hairline,
+              margin: theme.colors.danger.withValues(
+                alpha: theme.colors.danger.a * 0.5,
+              ),
+            ),
+            child: sheetBody,
+          );
   }
 
   @override

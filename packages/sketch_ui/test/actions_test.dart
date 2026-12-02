@@ -112,7 +112,7 @@ void main() {
         items: [
           SketchButtonGroupItem(
             label: 'Bookmark',
-            icon: LucideIcons.bookmark,
+            icon: const SketchIcon(LucideIcons.bookmark),
             onPressed: () => marked++,
           ),
         ],
@@ -183,7 +183,7 @@ void main() {
     await pumpSketch(
       tester,
       SketchSplitButton(
-        label: 'Save',
+        label: const Text('Save'),
         menuLabel: 'More ways to save',
         onPressed: () => ran.add('save'),
         actions: [
@@ -212,8 +212,8 @@ void main() {
       tester,
       Column(
         children: [
-          SketchLink('Reading terms', onPressed: () => followed++),
-          const SketchLink('Privacy', onPressed: null),
+          SketchLink(const Text('Reading terms'), onPressed: () => followed++),
+          const SketchLink(Text('Privacy'), onPressed: null),
         ],
       ),
     );
@@ -229,8 +229,8 @@ void main() {
       const Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          SketchKbd('⌘'),
-          SketchKbd('⇧', semanticLabel: 'Shift'),
+          SketchKbd(Text('⌘')),
+          SketchKbd(Text('⇧'), semanticLabel: 'Shift'),
         ],
       ),
     );

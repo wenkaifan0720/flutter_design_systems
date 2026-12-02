@@ -105,12 +105,16 @@ class _SegmentsState extends State<_Segments> {
         children: [
           for (final c in const ['Reading', 'To read', 'Finished', 'Paused'])
             SketchChip(
-              label: c,
+              label: Text(c),
               selected: _chips.contains(c),
               onSelected: (on) =>
                   setState(() => on ? _chips.add(c) : _chips.remove(c)),
             ),
-          const SketchChip(label: 'Off', selected: false, onSelected: null),
+          const SketchChip(
+            label: Text('Off'),
+            selected: false,
+            onSelected: null,
+          ),
         ],
       ),
     ],

@@ -68,13 +68,16 @@ class _ShelfBookDetailState extends State<ShelfBookDetail> {
           spacing: SketchSpacing.small,
           runSpacing: SketchSpacing.small,
           children: [
-            SketchTag(label: l10n.status(b.status), tone: b.status.tone),
-            SketchTag(label: l10n.format(b.format)),
+            SketchTag(label: Text(l10n.status(b.status)), tone: b.status.tone),
+            SketchTag(label: Text(l10n.format(b.format))),
             // The day as a date field writes it: one format for a day.
             if (started != null)
               SketchTag(
-                label: l10n.started(
-                  RawWidgetsLocalizations.of(context).formatMediumDate(started),
+                label: Text(
+                  l10n.started(
+                    RawWidgetsLocalizations.of(context)
+                        .formatMediumDate(started),
+                  ),
                 ),
               ),
           ],

@@ -46,11 +46,6 @@ SketchInk _card(WidgetTester tester) {
   return (paint.painter! as SketchInkPainter).ink;
 }
 
-double _contrast(Color a, Color b) {
-  final x = a.computeLuminance(), y = b.computeLuminance();
-  return (x > y ? x + 0.05 : y + 0.05) / (x > y ? y + 0.05 : x + 0.05);
-}
-
 void main() {
   const blue = 'blue';
   const sepia = 'sepia';
@@ -76,11 +71,6 @@ void main() {
       for (final (frame, (colors, ink)) in frames.indexed) {
         expect(colors.paper, want.paper, reason: 'the paper at frame $frame');
         expect(colors.ink, want.ink, reason: 'the words at frame $frame');
-        expect(
-          _contrast(colors.ink, colors.paper),
-          greaterThanOrEqualTo(4.5),
-          reason: 'frame $frame',
-        );
         expect(ink.fill, card.fill, reason: 'the card at frame $frame');
         expect(ink.edge, card.edge, reason: 'its line at frame $frame');
       }

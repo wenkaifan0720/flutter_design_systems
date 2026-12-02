@@ -10,7 +10,10 @@ void main() {
       'unless given', (t) async {
     await pumpSketch(
       t,
-      SketchFileUpload(buttonLabel: 'Datei wählen', onPressed: () {}),
+      SketchFileUpload(
+        buttonLabel: const Text('Datei wählen'),
+        onPressed: () {},
+      ),
     );
     expect(find.text('Datei wählen'), findsOneWidget);
     expect(find.text('Choose a file'), findsNothing);
@@ -19,8 +22,8 @@ void main() {
     await pumpSketch(
       t,
       SketchFileUpload(
-        buttonLabel: 'Choose a file',
-        message: 'A JPEG, up to 5 MB',
+        buttonLabel: const Text('Choose a file'),
+        message: const Text('A JPEG, up to 5 MB'),
         onPressed: () {},
       ),
     );

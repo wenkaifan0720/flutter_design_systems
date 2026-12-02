@@ -72,7 +72,7 @@ void main() {
     await pumpSketch(
       tester,
       const SketchStepProgress(
-        steps: ['Book', 'Shelf', 'Reminder'],
+        steps: [Text('Book'), Text('Shelf'), Text('Reminder')],
         currentStep: 1,
       ),
     );

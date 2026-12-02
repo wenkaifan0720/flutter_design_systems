@@ -11,9 +11,9 @@ Widget kitNavigationDemo(Brightness brightness) => kitScreen(
 );
 
 const _places = [
-  SketchDestination(icon: SketchIcons.house, label: 'Overview'),
-  SketchDestination(icon: SketchIcons.libraryBig, label: 'Books'),
-  SketchDestination(icon: SketchIcons.settings, label: 'Settings'),
+  SketchDestination(icon: SketchIcon(SketchIcons.house), label: 'Overview'),
+  SketchDestination(icon: SketchIcon(SketchIcons.libraryBig), label: 'Books'),
+  SketchDestination(icon: SketchIcon(SketchIcons.settings), label: 'Settings'),
 ];
 
 class _Bars extends StatefulWidget {
@@ -34,7 +34,7 @@ class _BarsState extends State<_Bars> {
     gap: SketchSpacing.large,
     children: [
       SketchAppBar(
-        title: 'Books',
+        title: Text('Books'),
         onBack: () {},
         actions: [
           SketchIconButton(

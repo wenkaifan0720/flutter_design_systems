@@ -31,7 +31,7 @@ class _Frame extends StatelessWidget {
               SketchPageRoute<void>(
                 builder: (context) => SketchScreen(
                   topBar: SketchAppBar(
-                    title: 'Pushed',
+                    title: Text('Pushed'),
                     onBack: () => Navigator.of(context).pop(),
                   ),
                   body: SketchCard(

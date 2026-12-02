@@ -10,6 +10,7 @@ import 'package:ui_core/ui_core.dart';
 
 import 'parts/spring.dart';
 import 'parts/state_wash.dart';
+import 'parts/styled.dart';
 import 'pencil.dart';
 import 'theme.dart';
 
@@ -78,7 +79,17 @@ class SketchSlider extends StatefulWidget {
   final bool autofocus;
 
   /// Overrides, over [SketchThemeData.sliderStyle]: [RawStyle.fill] the
-  /// ink of the stretch chosen and the thumb, [RawStyle.edge] the line.
+  /// ink of the stretch chosen and the thumb, [RawStyle.edge] the line; for each thumb's
+  /// state, its outline ([RawStyle.shape], [RawStyle.borderRadius] or
+  /// [RawStyle.corners]; round of its own), [RawStyle.shadows], its size
+  /// ([RawStyle.fixedSize], [RawStyle.minimumSize], [RawStyle.maximumSize])
+  /// and the wash round it ([RawStyle.overlay]); the pointer over it
+  /// ([RawStyle.mouseCursor]). The spring the
+  /// thumb follows a key on ([RawStyle.motion]).
+  ///
+  /// Reads only `fill`, `edge`, `overlay`, `shape`, `borderRadius`, `corners`,
+  /// `minimumSize`, `maximumSize`, `fixedSize`, `mouseCursor`, `shadows` and
+  /// `motion`.
   final SketchStyle? style;
 
   @override
@@ -135,7 +146,10 @@ class _SketchSliderState extends State<SketchSlider> {
         final width = box.maxWidth.isFinite ? box.maxWidth : 240.0;
         void drag(double dx) => widget.onChanged?.call(_at(dx, width, rtl));
         return MouseRegion(
-          cursor: enabled ? SystemMouseCursors.click : MouseCursor.defer,
+          cursor: enabled
+              ? sketchCursor([widget.style, theme.sliderStyle]) ??
+                    SystemMouseCursors.click
+              : MouseCursor.defer,
           child: GestureDetector(
             behavior: HitTestBehavior.opaque,
             // The thumb's handle is the slider to a screen reader.
@@ -163,7 +177,10 @@ class _SketchSliderState extends State<SketchSlider> {
               height: height,
               child: SketchSpringValue(
                 value: fraction,
-                spring: _dragging ? SketchMotion.press : SketchMotion.state,
+                spring: _dragging
+                    ? SketchMotion.of(context).pressSpring
+                    : sketchSpring(layered) ??
+                          SketchMotion.of(context).stateSpring,
                 builder: (context, f, _) {
                   final x = _reach / 2 + (rtl ? 1 - f : f) * (width - _reach);
                   return Stack(
@@ -211,35 +228,61 @@ class _SketchSliderState extends State<SketchSlider> {
                           focusNode: widget.focusNode,
                           autofocus: widget.autofocus,
                           minimumSize: Size(_reach, height),
-                          builder: (context, states) => Center(
-                            child: SketchStateWash(
-                              wash: !enabled
-                                  ? null
-                                  : _dragging ||
-                                        states.contains(WidgetState.pressed)
-                                  ? c.pressWash
-                                  : states.contains(WidgetState.hovered)
-                                  ? c.hoverWash
-                                  : null,
-                              child: SizedBox.square(
-                                dimension: SketchMetrics.sliderThumb,
-                                child: SketchFrame(
-                                  seed: sketchSeed(
-                                    'thumb${widget.semanticLabel}',
-                                  ),
-                                  ink: SketchInk(
-                                    round: true,
-                                    fill: enabled ? ink : c.disabledFill,
-                                    edge: ink,
-                                    focus: states.contains(WidgetState.focused)
-                                        ? c.onAccent
-                                        : null,
-                                    stroke: theme.stroke,
+                          builder: (context, states) {
+                            final thumb = RawStyleOf([
+                              widget.style,
+                              theme.sliderStyle,
+                            ], states);
+                            final face = sketchFaceSize(
+                              thumb,
+                              Size.square(
+                                SketchMetrics.of(context).sliderThumb,
+                              ),
+                            );
+                            return Center(
+                              child: SketchStateWash(
+                                wash: !enabled
+                                    ? null
+                                    : thumb.overlay?.resolve(states) ??
+                                          (_dragging ||
+                                                  states.contains(
+                                                    WidgetState.pressed,
+                                                  )
+                                              ? c.pressWash
+                                              : states.contains(
+                                                  WidgetState.hovered,
+                                                )
+                                              ? c.hoverWash
+                                              : null),
+                                child: SizedBox.fromSize(
+                                  size: face,
+                                  child: SketchFrame(
+                                    seed: sketchSeed(
+                                      'thumb${widget.semanticLabel}',
+                                    ),
+                                    ink: sketchOutline(
+                                      theme,
+                                      thumb,
+                                      SketchInk(
+                                        round: true,
+                                        fill: enabled ? ink : c.disabledFill,
+                                        edge: ink,
+                                        focus:
+                                            states.contains(WidgetState.focused)
+                                            ? c.onAccent
+                                            : null,
+                                        stroke: theme.stroke,
+                                      ),
+                                      corners: const RawCorners.all(
+                                        RawCorner.full,
+                                      ),
+                                      size: face,
+                                    ),
                                   ),
                                 ),
                               ),
-                            ),
-                          ),
+                            );
+                          },
                         ),
                       ),
                     ],
@@ -424,7 +467,15 @@ class SketchRangeSlider extends StatelessWidget {
   final ValueChanged<RawRangeValues>? onChangeEnd;
 
   /// Overrides, over [SketchThemeData.sliderStyle]: [RawStyle.fill] the
-  /// ink of the stretch and the thumbs, [RawStyle.edge] the line.
+  /// ink of the stretch and the thumbs, [RawStyle.edge] the line; for each thumb's
+  /// state, its outline ([RawStyle.shape], [RawStyle.borderRadius] or
+  /// [RawStyle.corners]; round of its own), [RawStyle.shadows], its size
+  /// ([RawStyle.fixedSize], [RawStyle.minimumSize], [RawStyle.maximumSize])
+  /// and the wash round it ([RawStyle.overlay]); the pointer over it
+  /// ([RawStyle.mouseCursor]).
+  ///
+  /// Reads only `fill`, `edge`, `overlay`, `shape`, `borderRadius`, `corners`,
+  /// `minimumSize`, `maximumSize`, `fixedSize`, `mouseCursor` and `shadows`.
   final SketchStyle? style;
 
   @override
@@ -466,30 +517,50 @@ class SketchRangeSlider extends StatelessWidget {
           ),
         ),
       ),
-      thumbBuilder: (context, index, states) => Center(
-        child: SketchStateWash(
-          wash: !enabled
-              ? null
-              : states.contains(WidgetState.pressed)
-              ? c.pressWash
-              : states.contains(WidgetState.hovered)
-              ? c.hoverWash
-              : null,
-          child: SizedBox.square(
-            dimension: SketchMetrics.sliderThumb,
-            child: SketchFrame(
-              seed: sketchSeed('range-thumb$index'),
-              ink: SketchInk(
-                round: true,
-                fill: enabled ? ink : c.disabledFill,
-                edge: ink,
-                focus: states.contains(WidgetState.focused) ? c.onAccent : null,
-                stroke: theme.stroke,
+      thumbBuilder: (context, index, states) {
+        final thumb = RawStyleOf([style, theme.sliderStyle], states);
+        final face = sketchFaceSize(
+          thumb,
+          Size.square(SketchMetrics.of(context).sliderThumb),
+        );
+        final shown = Center(
+          child: SketchStateWash(
+            wash: !enabled
+                ? null
+                : thumb.overlay?.resolve(states) ??
+                      (states.contains(WidgetState.pressed)
+                          ? c.pressWash
+                          : states.contains(WidgetState.hovered)
+                          ? c.hoverWash
+                          : null),
+            child: SizedBox.fromSize(
+              size: face,
+              child: SketchFrame(
+                seed: sketchSeed('range-thumb$index'),
+                ink: sketchOutline(
+                  theme,
+                  thumb,
+                  SketchInk(
+                    round: true,
+                    fill: enabled ? ink : c.disabledFill,
+                    edge: ink,
+                    focus: states.contains(WidgetState.focused)
+                        ? c.onAccent
+                        : null,
+                    stroke: theme.stroke,
+                  ),
+                  corners: const RawCorners.all(RawCorner.full),
+                  size: face,
+                ),
               ),
             ),
           ),
-        ),
-      ),
+        );
+        final cursor = sketchCursor([style, theme.sliderStyle]);
+        return cursor == null || !enabled
+            ? shown
+            : MouseRegion(cursor: cursor, child: shown);
+      },
     );
   }
 

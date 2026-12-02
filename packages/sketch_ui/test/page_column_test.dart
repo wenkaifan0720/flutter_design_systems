@@ -31,7 +31,7 @@ Future<void> _page(
         textDirection: direction,
         child: SketchScreen(
           topBar: SketchAppBar(
-            title: 'Piranesi',
+            title: const Text('Piranesi'),
             onBack: () {},
             actions: [
               SketchIconButton(

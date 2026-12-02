@@ -439,7 +439,7 @@ class ShelfFrameState extends State<ShelfFrame> {
       context: context,
       isAlert: true,
       builder: (context) => SketchDialog(
-        title: words.removeTitle(doomed.title),
+        title: Text(words.removeTitle(doomed.title)),
         content: Text(words.removeNote),
         actions: [
           SketchButton(
@@ -476,7 +476,7 @@ class ShelfFrameState extends State<ShelfFrame> {
     // becomes has that one key and no second Close beside it.
     final sort = await showSketchBottomSheet<String>(
       context: context,
-      title: words.sortBooksBy,
+      title: Text(words.sortBooksBy),
       footer: [
         Builder(
           builder: (context) => SketchButton.primary(
@@ -496,9 +496,18 @@ class ShelfFrameState extends State<ShelfFrame> {
   Widget build(BuildContext context) {
     final words = ShelfLocalizations.of(context);
     final places = [
-      SketchDestination(icon: SketchIcons.house, label: words.overview),
-      SketchDestination(icon: SketchIcons.libraryBig, label: words.books),
-      SketchDestination(icon: SketchIcons.settings, label: words.settings),
+      SketchDestination(
+        icon: SketchIcon(SketchIcons.house),
+        label: words.overview,
+      ),
+      SketchDestination(
+        icon: SketchIcon(SketchIcons.libraryBig),
+        label: words.books,
+      ),
+      SketchDestination(
+        icon: SketchIcon(SketchIcons.settings),
+        label: words.settings,
+      ),
     ];
     final page = switch (_place) {
       ShelfPlace.overview => ShelfOverview(parts: widget.parts),
@@ -631,7 +640,7 @@ class ShelfPage extends StatelessWidget {
     return SketchScreen(
       maxWidth: maxWidth,
       topBar: SketchAppBar(
-        title: title,
+        title: Text(title),
         onBack: canPop ? () => Navigator.of(context).maybePop() : null,
         actions: actions,
       ),

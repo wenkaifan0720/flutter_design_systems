@@ -13,7 +13,7 @@ void main() {
     await pumpSketch(
       tester,
       SketchDisclosure(
-        title: 'Reading notes',
+        title: const Text('Reading notes'),
         onOpenChanged: heard.add,
         child: const Text('Kept on this phone.'),
       ),
@@ -152,7 +152,7 @@ void main() {
   ) async {
     await pumpSketch(
       tester,
-      const SketchMeter(value: 0.9, high: 0.8, label: 'Storage'),
+      const SketchMeter(value: 0.9, high: 0.8, label: Text('Storage')),
     );
     expect(tester.getSemantics(find.bySemanticsLabel('Storage')).value, '90%');
   });
@@ -162,8 +162,8 @@ void main() {
     await pumpSketch(
       tester,
       SketchBanner(
-        title: 'Sync failed',
-        message: 'Your notes are safe on this phone.',
+        title: const Text('Sync failed'),
+        message: const Text('Your notes are safe on this phone.'),
         tone: SketchTone.danger,
         live: true,
         actions: [
@@ -184,14 +184,17 @@ void main() {
       tester,
       const SketchStatusView(
         status: SketchStatus.empty,
-        title: 'No books yet',
-        message: 'Books you add appear here.',
+        title: Text('No books yet'),
+        message: Text('Books you add appear here.'),
       ),
     );
     expect(find.byIcon(LucideIcons.bookOpen), findsOneWidget);
     await pumpSketch(
       tester,
-      const SketchStatusView(status: SketchStatus.loading, title: 'Loading'),
+      const SketchStatusView(
+        status: SketchStatus.loading,
+        title: Text('Loading'),
+      ),
       settle: false,
     );
     expect(find.byType(SketchSpinner), findsOneWidget);

@@ -10,12 +10,13 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'button.dart';
 import 'icons.dart';
+import 'parts/words.dart';
 import 'parts/field_box.dart';
 import 'parts/menu.dart';
+import 'parts/styled.dart';
 import 'pencil.dart';
 import 'text_field.dart';
 import 'theme.dart';
@@ -35,12 +36,15 @@ class SketchSearchField extends StatefulWidget {
     this.controller,
     this.focusNode,
     this.hintText,
+    this.hint,
     this.labelText,
+    this.label,
     this.semanticLabel,
     this.onChanged,
     this.onSubmitted,
     this.enabled = true,
     this.autofocus = false,
+    this.style,
   });
 
   /// The words; the field keeps its own when null.
@@ -52,8 +56,14 @@ class SketchSearchField extends StatefulWidget {
   /// The words in an empty field.
   final String? hintText;
 
+  /// Shown while it is empty, in place of [hintText].
+  final Widget? hint;
+
   /// The words over the field.
   final String? labelText;
+
+  /// What the field is, drawn over it in place of [labelText].
+  final Widget? label;
 
   /// Its name for a screen reader when there is no [labelText]; the
   /// localized "Search" when both are null.
@@ -70,6 +80,16 @@ class SketchSearchField extends StatefulWidget {
 
   /// Whether it takes focus when it first appears.
   final bool autofocus;
+
+  /// Overrides, over [SketchThemeData.textFieldStyle], as
+  /// [SketchTextField.style] reads them: the magnifier and the clear key
+  /// take its glyph slots.
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
+  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
+  /// `maximumSize`, `fixedSize`, `textStyle`, `iconSize`, `mouseCursor`,
+  /// `shadows`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
+  final SketchStyle? style;
 
   @override
   State<SketchSearchField> createState() => _SketchSearchFieldState();
@@ -111,18 +131,21 @@ class _SketchSearchFieldState extends State<SketchSearchField> {
       controller: _controller,
       focusNode: widget.focusNode,
       labelText: widget.labelText,
+      label: widget.label,
       hintText: widget.hintText,
+      hint: widget.hint,
       semanticLabel:
           widget.semanticLabel ??
           (widget.labelText == null ? words.searchFieldLabel : null),
       enabled: widget.enabled,
       autofocus: widget.autofocus,
       textInputAction: TextInputAction.search,
-      leading: const SketchIcon(LucideIcons.search),
+      style: widget.style,
+      leading: sketchGlyph(context, RawGlyph.search),
       trailing: _controller.text.isEmpty || !widget.enabled
           ? null
           : SketchIconButton(
-              icon: const SketchIcon(LucideIcons.x),
+              icon: sketchGlyph(context, RawGlyph.clear),
               semanticLabel: words.clearButtonTooltip,
               onPressed: () {
                 _controller.clear();
@@ -151,14 +174,19 @@ class SketchPasswordField extends StatelessWidget {
     this.controller,
     this.focusNode,
     this.labelText,
+    this.label,
     this.hintText,
+    this.hint,
     this.helperText,
+    this.helper,
     this.errorText,
+    this.error,
     this.onChanged,
     this.onSubmitted,
     this.validator,
     this.enabled = true,
     this.autofillHints = const [AutofillHints.password],
+    this.style,
   });
 
   /// The words; the field keeps its own when null.
@@ -170,14 +198,27 @@ class SketchPasswordField extends StatelessWidget {
   /// The words over the field.
   final String? labelText;
 
+  /// What the field is, drawn over it in place of [labelText].
+  final Widget? label;
+
   /// The words in an empty field.
   final String? hintText;
+
+  /// Shown while it is empty, in place of [hintText].
+  final Widget? hint;
 
   /// Help under it.
   final String? helperText;
 
+  /// Help under it, in place of [helperText].
+  final Widget? helper;
+
   /// What is wrong, under it.
   final String? errorText;
+
+  /// What is wrong, under it, in place of [errorText]; given, the field is
+  /// wrong.
+  final Widget? error;
 
   /// Called as the words change.
   final ValueChanged<String>? onChanged;
@@ -194,6 +235,16 @@ class SketchPasswordField extends StatelessWidget {
   /// What autofill may offer.
   final Iterable<String>? autofillHints;
 
+  /// Overrides, over [SketchThemeData.textFieldStyle], as
+  /// [SketchTextField.style] reads them: the eye at its end takes its glyph
+  /// slots.
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
+  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
+  /// `maximumSize`, `fixedSize`, `textStyle`, `iconSize`, `mouseCursor`,
+  /// `shadows`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
+  final SketchStyle? style;
+
   @override
   Widget build(BuildContext context) => RawPasswordReveal(
     focusNode: focusNode,
@@ -201,9 +252,13 @@ class SketchPasswordField extends StatelessWidget {
       controller: controller,
       focusNode: focusNode,
       labelText: labelText,
+      label: label,
       hintText: hintText,
+      hint: hint,
       helperText: helperText,
+      helper: helper,
       errorText: errorText,
+      error: error,
       onChanged: onChanged,
       onSubmitted: onSubmitted,
       validator: validator,
@@ -211,9 +266,11 @@ class SketchPasswordField extends StatelessWidget {
       obscureText: password.obscured,
       autofillHints: autofillHints,
       keyboardType: TextInputType.visiblePassword,
+      style: style,
       trailing: SketchIconButton(
-        icon: SketchIcon(
-          password.obscured ? LucideIcons.eye : LucideIcons.eyeOff,
+        icon: sketchGlyph(
+          context,
+          password.obscured ? RawGlyph.reveal : RawGlyph.conceal,
         ),
         semanticLabel: password.toggleLabel,
         selected: !password.obscured,
@@ -239,15 +296,20 @@ class SketchInputGroup extends StatefulWidget {
     this.controller,
     this.focusNode,
     this.labelText,
+    this.label,
     this.hintText,
+    this.hint,
     this.helperText,
+    this.helper,
     this.errorText,
+    this.error,
     this.prefixText,
     this.suffixText,
     this.keyboardType,
     this.inputFormatters,
     this.onChanged,
     this.enabled = true,
+    this.style,
   });
 
   /// The words; the field keeps its own when null.
@@ -259,14 +321,41 @@ class SketchInputGroup extends StatefulWidget {
   /// The words over the field.
   final String? labelText;
 
+  /// What the field is, drawn over it in place of [labelText].
+  final Widget? label;
+
   /// The words in an empty field.
   final String? hintText;
+
+  /// Shown while it is empty, in place of [hintText].
+  final Widget? hint;
 
   /// Help under it.
   final String? helperText;
 
+  /// Help under it, in place of [helperText].
+  final Widget? helper;
+
   /// What is wrong, under it.
   final String? errorText;
+
+  /// What is wrong, under it, in place of [errorText]; given, the field is
+  /// wrong.
+  final Widget? error;
+
+  /// Overrides, over [SketchThemeData.inputGroupStyle] (then
+  /// [SketchThemeData.textFieldStyle]), for its state: the box's paper,
+  /// wash, line (and the rules beside the add-ons: [RawStyle.side], else
+  /// [RawStyle.edge]), outline, shadows, room and size, as
+  /// [SketchTextField.style] reads them; the words ([RawStyle.foreground],
+  /// [RawStyle.textStyle]; the add-ons take the style, in the pencil's
+  /// grey) and the layers under and over it.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `shadows`, `motion`, `backgroundBuilder` and
+  /// `foregroundBuilder`.
+  final SketchStyle? style;
 
   /// The add-on before the words.
   final String? prefixText;
@@ -325,10 +414,16 @@ class _SketchInputGroupState extends State<SketchInputGroup> {
   Widget build(BuildContext context) {
     final theme = SketchTheme.of(context);
     final c = theme.colors;
-    final wrong = widget.errorText != null;
-    final style = theme.textTheme.body.copyWith(
-      color: widget.enabled ? c.inkMuted : c.inkDisabled,
-    );
+    final wrong = widget.errorText != null || widget.error != null;
+    final layers = [widget.style, theme.inputGroupStyle, theme.textFieldStyle];
+    final rest = RawStyleOf(layers, const {});
+    final style = theme.textTheme.body
+        .merge(rest.textStyle)
+        .copyWith(color: widget.enabled ? c.inkMuted : c.inkDisabled);
+    final side = rest.side;
+    final ruled = side?.style == BorderStyle.none
+        ? const Color(0x00000000)
+        : side?.color ?? rest.edge ?? c.pencil;
     Widget addOn(String words) => Padding(
       padding: const EdgeInsets.symmetric(horizontal: SketchSpacing.medium),
       child: Center(widthFactor: 1, child: Text(words, style: style)),
@@ -336,8 +431,8 @@ class _SketchInputGroupState extends State<SketchInputGroup> {
     Widget rule() => Padding(
       padding: const EdgeInsets.symmetric(vertical: 10),
       child: SketchRule(
-        color: c.pencil,
-        width: 1,
+        color: ruled,
+        width: side?.width ?? 1,
         side: AxisDirection.left,
         seed: 0x6164,
         child: const SizedBox(width: 1),
@@ -345,8 +440,11 @@ class _SketchInputGroupState extends State<SketchInputGroup> {
     );
     return SketchField(
       labelText: widget.labelText,
+      label: widget.label,
       helperText: widget.helperText,
+      helper: widget.helper,
       errorText: widget.errorText,
+      error: widget.error,
       enabled: widget.enabled,
       focusNode: _focus,
       child: SketchOwnFocus(
@@ -357,6 +455,7 @@ class _SketchInputGroupState extends State<SketchInputGroup> {
             enabled: widget.enabled,
             isError: wrong,
             builder: (context, states, child) => SketchFieldBox(
+              style: RawStyleOf(layers, states),
               enabled: widget.enabled,
               focused: focused,
               focusShown: shown,
@@ -388,8 +487,8 @@ class _SketchInputGroupState extends State<SketchInputGroup> {
                     final across = Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 10),
                       child: SketchRule(
-                        color: c.pencil,
-                        width: 1,
+                        color: ruled,
+                        width: side?.width ?? 1,
                         seed: 0x6163,
                         child: const SizedBox(height: 1),
                       ),
@@ -439,10 +538,13 @@ class _SketchInputGroupState extends State<SketchInputGroup> {
                 controller: _text,
                 focusNode: _focus,
                 hintText: widget.hintText,
+                hint: widget.hint,
                 enabled: widget.enabled,
                 keyboardType: widget.keyboardType,
                 inputFormatters: widget.inputFormatters,
                 onChanged: widget.onChanged,
+                textStyle: rest.textStyle,
+                color: rest.foreground,
               ),
             ),
           ),
@@ -473,10 +575,12 @@ class SketchOtpField extends StatelessWidget {
     this.onChanged,
     this.onCompleted,
     this.errorText,
+    this.error,
     this.obscureText = false,
     this.enabled = true,
     this.autofocus = false,
     this.semanticLabel,
+    this.style,
   });
 
   /// How many figures.
@@ -498,6 +602,10 @@ class SketchOtpField extends StatelessWidget {
   /// danger ink; null: nothing.
   final String? errorText;
 
+  /// What is wrong, under it, in place of [errorText]; given, the field is
+  /// wrong.
+  final Widget? error;
+
   /// Whether the figures show as dots.
   final bool obscureText;
 
@@ -512,17 +620,33 @@ class SketchOtpField extends StatelessWidget {
   /// in the app's language.
   final String? semanticLabel;
 
+  /// Overrides, over [SketchThemeData.otpFieldStyle] (then
+  /// [SketchThemeData.textFieldStyle]), for each box's state (the one the
+  /// next figure goes in focused): its paper, wash, line, outline, shadows,
+  /// room and size (44 by 52 of its own), as [SketchTextField.style] reads
+  /// them, and the figure's words ([RawStyle.foreground],
+  /// [RawStyle.textStyle]).
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `shadows`, `motion`, `backgroundBuilder` and
+  /// `foregroundBuilder`.
+  final SketchStyle? style;
+
   @override
   Widget build(BuildContext context) {
     final theme = SketchTheme.of(context);
     final c = theme.colors;
+    final layers = [style, theme.otpFieldStyle, theme.textFieldStyle];
+    final rest = RawStyleOf(layers, const {});
+    final face = sketchFaceSize(rest, const Size(44, 52));
     final field = RawOtpField(
       length: length,
       controller: controller,
       focusNode: focusNode,
       onChanged: onChanged,
       onCompleted: onCompleted,
-      isError: errorText != null,
+      isError: errorText != null || error != null,
       obscureText: obscureText,
       enabled: enabled,
       autofocus: autofocus,
@@ -533,9 +657,14 @@ class SketchOtpField extends StatelessWidget {
         children: slots,
       ),
       slotBuilder: (context, slot) => SizedBox(
-        width: 44,
+        width: face.width,
         child: SketchFieldBox(
-          minHeight: 52,
+          style: RawStyleOf(layers, {
+            if (!slot.enabled) WidgetState.disabled,
+            if (slot.active && slot.focused) WidgetState.focused,
+            if (slot.isError) WidgetState.error,
+          }),
+          minHeight: face.height,
           enabled: slot.enabled,
           focused: slot.active && slot.focused,
           focusShown: slot.active && slot.focused,
@@ -543,7 +672,7 @@ class SketchOtpField extends StatelessWidget {
           seed: sketchSeed('otp${slot.index}'),
           padding: EdgeInsets.zero,
           child: SizedBox(
-            height: 52,
+            height: face.height,
             child: Center(
               child: Text(
                 slot.character.isEmpty
@@ -551,17 +680,26 @@ class SketchOtpField extends StatelessWidget {
                     : slot.obscured
                     ? '•'
                     : slot.character,
-                style: theme.textTheme.figure.copyWith(
-                  fontSize: 22,
-                  color: slot.enabled ? c.ink : c.inkDisabled,
-                ),
+                style: theme.textTheme.figure
+                    .copyWith(fontSize: 22)
+                    .merge(rest.textStyle)
+                    .copyWith(
+                      color: slot.enabled
+                          ? rest.foreground ?? c.ink
+                          : c.inkDisabled,
+                    ),
               ),
             ),
           ),
         ),
       ),
     );
-    return SketchField(errorText: errorText, enabled: enabled, child: field);
+    return SketchField(
+      errorText: errorText,
+      error: error,
+      enabled: enabled,
+      child: field,
+    );
   }
 }
 
@@ -585,10 +723,14 @@ class SketchNumberField extends StatefulWidget {
     this.step = 1,
     this.fractionDigits,
     this.labelText,
+    this.label,
     this.helperText,
+    this.helper,
     this.errorText,
+    this.error,
     this.semanticLabel,
     this.focusNode,
+    this.style,
   });
 
   /// The number; null is empty.
@@ -612,17 +754,42 @@ class SketchNumberField extends StatefulWidget {
   /// The words over it.
   final String? labelText;
 
+  /// What the field is, drawn over it in place of [labelText].
+  final Widget? label;
+
   /// Help under it.
   final String? helperText;
 
+  /// Help under it, in place of [helperText].
+  final Widget? helper;
+
   /// What is wrong, under it.
   final String? errorText;
+
+  /// What is wrong, under it, in place of [errorText]; given, the field is
+  /// wrong.
+  final Widget? error;
 
   /// What a screen reader calls it when there is no [labelText].
   final String? semanticLabel;
 
   /// Its focus node.
   final FocusNode? focusNode;
+
+  /// Overrides, over [SketchThemeData.numberFieldStyle] (then
+  /// [SketchThemeData.textFieldStyle]), for its state: the box's paper,
+  /// wash, line, outline, shadows, room and size, as
+  /// [SketchTextField.style] reads them; the figure's words
+  /// ([RawStyle.foreground], [RawStyle.textStyle]); the minus and plus keys'
+  /// glyphs ([RawStyle.iconColor], [RawStyle.iconSize]), their wash
+  /// ([RawStyle.overlay], for each key's state) and their size (40 by 40 of
+  /// their own, [RawStyle.fixedSize]).
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
+  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
+  /// `maximumSize`, `fixedSize`, `textStyle`, `iconSize`, `shadows`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
+  final SketchStyle? style;
 
   @override
   State<SketchNumberField> createState() => _SketchNumberFieldState();
@@ -653,11 +820,20 @@ class _SketchNumberFieldState extends State<SketchNumberField> {
     final theme = SketchTheme.of(context);
     final c = theme.colors;
     final enabled = widget.onChanged != null;
-    final wrong = widget.errorText != null;
+    final wrong = widget.errorText != null || widget.error != null;
+    final layers = [widget.style, theme.numberFieldStyle, theme.textFieldStyle];
+    final rest = RawStyleOf(layers, const {});
+    final key = sketchFaceSize(
+      RawStyleOf([widget.style, theme.numberFieldStyle], const {}),
+      const Size.square(40),
+    );
     return SketchField(
       labelText: widget.labelText,
+      label: widget.label,
       helperText: widget.helperText,
+      helper: widget.helper,
       errorText: widget.errorText,
+      error: widget.error,
       enabled: enabled,
       focusNode: _focus,
       child: SketchOwnFocus(
@@ -680,30 +856,33 @@ class _SketchNumberFieldState extends State<SketchNumberField> {
               onEditingComplete: field.onEditingComplete,
               textAlign: TextAlign.center,
               enabled: enabled,
+              textStyle: rest.textStyle,
+              color: rest.foreground,
             ),
             buttonBuilder: (context, button) {
               final off = button.states.contains(WidgetState.disabled);
-              final wash = off
-                  ? null
-                  : button.states.contains(WidgetState.pressed)
-                  ? c.pressWash
-                  : button.states.contains(WidgetState.hovered)
-                  ? c.hoverWash
-                  : null;
-              return SizedBox.square(
-                dimension: 40,
+              final wash =
+                  rest.overlay?.resolve(button.states) ??
+                  (off
+                      ? null
+                      : button.states.contains(WidgetState.pressed)
+                      ? c.pressWash
+                      : button.states.contains(WidgetState.hovered)
+                      ? c.hoverWash
+                      : null);
+              return SizedBox.fromSize(
+                size: key,
                 child: ColoredBox(
                   color: wash ?? const Color(0x00000000),
                   child: Center(
                     child: SketchScribble(
                       shown: button.states.contains(WidgetState.focused),
                       seed: button.isIncrement ? 0x2b : 0x2d,
-                      child: SketchIcon(
-                        button.isIncrement
-                            ? LucideIcons.plus
-                            : LucideIcons.minus,
-                        size: 18,
-                        color: off ? c.inkDisabled : c.ink,
+                      child: sketchGlyph(
+                        context,
+                        button.isIncrement ? RawGlyph.add : RawGlyph.remove,
+                        size: rest.iconSize ?? 18,
+                        color: off ? c.inkDisabled : rest.iconColor ?? c.ink,
                       ),
                     ),
                   ),
@@ -712,6 +891,11 @@ class _SketchNumberFieldState extends State<SketchNumberField> {
             },
             layoutBuilder: (context, field, decrement, increment) =>
                 SketchFieldBox(
+                  style: RawStyleOf(layers, {
+                    if (!enabled) WidgetState.disabled,
+                    if (focused) WidgetState.focused,
+                    if (wrong) WidgetState.error,
+                  }),
                   enabled: enabled,
                   focused: focused,
                   focusShown: shown,
@@ -743,13 +927,18 @@ class SketchSelectItem<T> {
     required this.value,
     required this.label,
     this.enabled = true,
+    this.child,
   });
 
   /// What choosing it means.
   final T value;
 
-  /// Its words.
+  /// Its words: its name to a screen reader, and what the closed field
+  /// shows when it is chosen.
   final String label;
+
+  /// What its row in the open list shows, in place of [label]'s words.
+  final Widget? child;
 
   /// Whether it may be chosen.
   final bool enabled;
@@ -772,10 +961,16 @@ class SketchSelect<T> extends StatelessWidget {
     required this.value,
     required this.onChanged,
     this.labelText,
+    this.label,
     this.hintText,
+    this.hint,
     this.helperText,
+    this.helper,
     this.errorText,
+    this.error,
     this.semanticLabel,
+    this.style,
+    this.menuStyle,
   });
 
   /// Its choices.
@@ -790,26 +985,65 @@ class SketchSelect<T> extends StatelessWidget {
   /// The words over it.
   final String? labelText;
 
+  /// What the field is, drawn over it in place of [labelText].
+  final Widget? label;
+
   /// Words shown while nothing is chosen.
   final String? hintText;
+
+  /// Shown while it is empty, in place of [hintText].
+  final Widget? hint;
 
   /// Help under it.
   final String? helperText;
 
+  /// Help under it, in place of [helperText].
+  final Widget? helper;
+
   /// What is wrong, under it.
   final String? errorText;
+
+  /// What is wrong, under it, in place of [errorText]; given, the field is
+  /// wrong.
+  final Widget? error;
 
   /// Its name for a screen reader when there is no [labelText].
   final String? semanticLabel;
 
+  /// Overrides for the field, over [SketchThemeData.selectStyle] (then
+  /// [SketchThemeData.textFieldStyle]), for its state: its paper, wash,
+  /// line, outline, shadows, room and size, as [SketchTextField.style] reads
+  /// them; its words ([RawStyle.foreground], [RawStyle.textStyle]), its
+  /// chevron ([RawStyle.iconColor], [RawStyle.iconSize]), its cursor and its
+  /// target ([RawStyle.tapTargetSize]).
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
+  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
+  /// `maximumSize`, `fixedSize`, `textStyle`, `iconSize`, `mouseCursor`,
+  /// `shadows`, `tapTargetSize`, `motion`, `backgroundBuilder` and
+  /// `foregroundBuilder`.
+  final SketchStyle? style;
+
+  /// Overrides for the list it opens, over [SketchThemeData.menuStyle]: the
+  /// panel's paper, line, outline, shadows and size (a
+  /// [RawStyle.maximumSize] height its tallest, 360 of its own); each row's
+  /// wash, words, glyphs, room and height, for the row's state.
+  final SketchStyle? menuStyle;
+
   @override
   Widget build(BuildContext context) {
+    final theme = SketchTheme.of(context);
     final chosen = items.where((i) => i.value == value).firstOrNull;
     final change = onChanged;
+    final menu = [menuStyle, theme.menuStyle];
+    final panel = RawStyleOf(menu, const {});
     return SketchField(
       labelText: labelText,
+      label: label,
       helperText: helperText,
+      helper: helper,
       errorText: errorText,
+      error: error,
       enabled: change != null,
       child: SketchOwnFocus(
         child: RawPopover(
@@ -820,8 +1054,8 @@ class SketchSelect<T> extends StatelessWidget {
             margin: SketchSpacing.small,
             maxWidth: 480,
           ),
-          dampingRatio: SketchMotion.panel.dampingRatio,
-          stiffness: SketchMotion.panel.stiffness,
+          dampingRatio: SketchMotion.of(context).panelSpring.dampingRatio,
+          stiffness: SketchMotion.of(context).panelSpring.stiffness,
           anchorBuilder: (context, anchor) => Focus(
             canRequestFocus: false,
             skipTraversal: true,
@@ -837,11 +1071,13 @@ class SketchSelect<T> extends StatelessWidget {
               return KeyEventResult.handled;
             },
             child: SketchPickerBox(
+              styles: [style, theme.selectStyle, theme.textFieldStyle],
               onPressed: change == null ? null : anchor.toggle,
-              icon: LucideIcons.chevronDown,
+              icon: sketchGlyph(context, RawGlyph.dropdown),
               text: chosen?.label,
               hint: hintText,
-              isError: errorText != null,
+              hintWidget: hint,
+              isError: errorText != null || error != null,
               open: anchor.isOpen,
               // The field's own label names it; this only when it has none.
               semanticLabel: labelText == null ? semanticLabel : null,
@@ -851,7 +1087,8 @@ class SketchSelect<T> extends StatelessWidget {
             animation: info.animation,
             below: info.side != RawPopoverSide.above,
             child: SketchPanel(
-              maxHeight: info.maxSize.height.clamp(120.0, 360.0),
+              style: panel,
+              maxHeight: sketchMenuHeight(panel, info.maxSize.height),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -877,9 +1114,12 @@ class SketchSelect<T> extends StatelessWidget {
                       semanticSelected: item.value == value,
                       semanticLabel: item.label,
                       excludeSemantics: true,
+                      mouseCursor: sketchCursor(menu),
                       builder: (context, states, _) => SketchMenuRow(
+                        styles: menu,
                         label: item.label,
                         enabled: item.enabled,
+                        content: item.child,
                         selected: item.value == value,
                         focused: states.contains(WidgetState.focused),
                         lit:
@@ -923,13 +1163,20 @@ class SketchCombobox<T extends Object> extends StatefulWidget {
     this.onSelected,
     this.value,
     this.displayStringForOption = _defaultLabel,
+    this.optionBuilder,
     this.labelText,
+    this.label,
     this.hintText,
+    this.hint,
     this.helperText,
+    this.helper,
     this.errorText,
+    this.error,
     this.requireSelection = false,
     this.enabled = true,
     this.focusNode,
+    this.style,
+    this.menuStyle,
   });
 
   static String _defaultLabel(Object option) => option.toString();
@@ -946,17 +1193,34 @@ class SketchCombobox<T extends Object> extends StatefulWidget {
   /// An option's words.
   final String Function(T option) displayStringForOption;
 
+  /// What an option's row shows, in place of its words; the words still
+  /// narrow the list and name the option to a screen reader.
+  final Widget Function(BuildContext context, T option)? optionBuilder;
+
   /// The words over it.
   final String? labelText;
+
+  /// What the field is, drawn over it in place of [labelText].
+  final Widget? label;
 
   /// Words shown while it is empty.
   final String? hintText;
 
+  /// Shown while it is empty, in place of [hintText].
+  final Widget? hint;
+
   /// Help under it.
   final String? helperText;
 
+  /// Help under it, in place of [helperText].
+  final Widget? helper;
+
   /// What is wrong, under it.
   final String? errorText;
+
+  /// What is wrong, under it, in place of [errorText]; given, the field is
+  /// wrong.
+  final Widget? error;
 
   /// Whether the words must end as one of [options].
   final bool requireSelection;
@@ -966,6 +1230,22 @@ class SketchCombobox<T extends Object> extends StatefulWidget {
 
   /// Its focus node.
   final FocusNode? focusNode;
+
+  /// Overrides for the field, over [SketchThemeData.comboboxStyle] (then
+  /// [SketchThemeData.textFieldStyle]), for its state: its paper, wash,
+  /// line, outline, shadows, room and size, as [SketchTextField.style] reads
+  /// them; the typed words ([RawStyle.foreground], [RawStyle.textStyle]) and
+  /// the glyph at its end ([RawStyle.iconColor], [RawStyle.iconSize]).
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
+  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
+  /// `maximumSize`, `fixedSize`, `textStyle`, `iconSize`, `shadows`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
+  final SketchStyle? style;
+
+  /// Overrides for the list it opens, over [SketchThemeData.menuStyle], as
+  /// [SketchSelect.menuStyle] reads them.
+  final SketchStyle? menuStyle;
 
   @override
   State<SketchCombobox<T>> createState() => _SketchComboboxState<T>();
@@ -986,10 +1266,18 @@ class _SketchComboboxState<T extends Object> extends State<SketchCombobox<T>> {
   Widget build(BuildContext context) {
     final theme = SketchTheme.of(context);
     final c = theme.colors;
+    final layers = [widget.style, theme.comboboxStyle, theme.textFieldStyle];
+    final rest = RawStyleOf(layers, const {});
+    final menu = [widget.menuStyle, theme.menuStyle];
+    final panel = RawStyleOf(menu, const {});
+    final wrong = widget.errorText != null || widget.error != null;
     return SketchField(
       labelText: widget.labelText,
+      label: widget.label,
       helperText: widget.helperText,
+      helper: widget.helper,
       errorText: widget.errorText,
+      error: widget.error,
       enabled: widget.enabled,
       focusNode: _focus,
       child: SketchOwnFocus(
@@ -1004,10 +1292,15 @@ class _SketchComboboxState<T extends Object> extends State<SketchCombobox<T>> {
           fieldBuilder: (context, field) => SketchFocusShown(
             node: field.focusNode,
             builder: (context, focused, shown) => SketchFieldBox(
+              style: RawStyleOf(layers, {
+                if (!widget.enabled) WidgetState.disabled,
+                if (focused) WidgetState.focused,
+                if (wrong) WidgetState.error,
+              }),
               enabled: widget.enabled,
               focused: focused,
               focusShown: shown,
-              isError: widget.errorText != null,
+              isError: wrong,
               seed: sketchSeed('combo${widget.labelText}'),
               padding: const EdgeInsetsDirectional.only(start: 14, end: 10),
               child: Row(
@@ -1017,29 +1310,38 @@ class _SketchComboboxState<T extends Object> extends State<SketchCombobox<T>> {
                       controller: field.controller,
                       focusNode: field.focusNode,
                       hintText: widget.hintText,
+                      hint: widget.hint,
                       enabled: widget.enabled,
                       onEditingComplete: field.submit,
+                      textStyle: rest.textStyle,
+                      color: rest.foreground,
                     ),
                   ),
-                  SketchIcon(
-                    LucideIcons.chevronsUpDown,
-                    size: 18,
-                    color: widget.enabled ? c.inkMuted : c.inkDisabled,
+                  sketchGlyph(
+                    context,
+                    SketchGlyph.combobox,
+                    size: rest.iconSize ?? 18,
+                    color: widget.enabled
+                        ? rest.iconColor ?? c.inkMuted
+                        : c.inkDisabled,
                   ),
                 ],
               ),
             ),
           ),
           optionBuilder: (context, option, states) => SketchMenuRow(
+            styles: menu,
             label: widget.displayStringForOption(option),
             enabled: !states.contains(WidgetState.disabled),
             selected: option == widget.value,
+            content: widget.optionBuilder?.call(context, option),
             lit:
                 states.contains(WidgetState.focused) ||
                 states.contains(WidgetState.hovered) ||
                 states.contains(WidgetState.selected),
           ),
-          surfaceBuilder: (context, list) => SketchPanel(child: list),
+          surfaceBuilder: (context, list) =>
+              SketchPanel(style: panel, child: list),
           emptyBuilder: (context) => Padding(
             padding: const EdgeInsets.all(SketchSpacing.medium),
             child: Text(
@@ -1072,12 +1374,19 @@ class SketchTagInput<T extends Object> extends StatefulWidget {
     this.options = const [],
     this.onCreate,
     this.displayStringForOption = _defaultLabel,
+    this.optionBuilder,
     this.labelText,
+    this.label,
     this.hintText,
+    this.hint,
     this.helperText,
+    this.helper,
     this.errorText,
+    this.error,
     this.maxTags,
     this.focusNode,
+    this.style,
+    this.menuStyle,
   });
 
   static String _defaultLabel(Object option) => option.toString();
@@ -1097,23 +1406,57 @@ class SketchTagInput<T extends Object> extends StatefulWidget {
   /// A tag's words.
   final String Function(T value) displayStringForOption;
 
+  /// What an option's row shows, in place of its words; the words still
+  /// narrow the list and name the option to a screen reader.
+  final Widget Function(BuildContext context, T option)? optionBuilder;
+
   /// The words over it.
   final String? labelText;
+
+  /// What the field is, drawn over it in place of [labelText].
+  final Widget? label;
 
   /// Words shown while no words are typed.
   final String? hintText;
 
+  /// Shown while it is empty, in place of [hintText].
+  final Widget? hint;
+
   /// Help under it.
   final String? helperText;
 
+  /// Help under it, in place of [helperText].
+  final Widget? helper;
+
   /// What is wrong, under it.
   final String? errorText;
+
+  /// What is wrong, under it, in place of [errorText]; given, the field is
+  /// wrong.
+  final Widget? error;
 
   /// The most tags it takes.
   final int? maxTags;
 
   /// Its focus node.
   final FocusNode? focusNode;
+
+  /// Overrides for the field, over [SketchThemeData.tagInputStyle] (then
+  /// [SketchThemeData.textFieldStyle]), for its state: its paper, wash,
+  /// line, outline, shadows, room and size, as [SketchTextField.style] reads
+  /// them, and the typed words ([RawStyle.foreground], [RawStyle.textStyle]).
+  /// Its tags take [SketchThemeData.tagStyle]: their paper, line, outline,
+  /// words and the glyph of the key that removes one.
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
+  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
+  /// `maximumSize`, `fixedSize`, `textStyle`, `iconSize`, `shadows`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
+  final SketchStyle? style;
+
+  /// Overrides for the list it opens, over [SketchThemeData.menuStyle], as
+  /// [SketchSelect.menuStyle] reads them.
+  final SketchStyle? menuStyle;
 
   @override
   State<SketchTagInput<T>> createState() => _SketchTagInputState<T>();
@@ -1135,10 +1478,18 @@ class _SketchTagInputState<T extends Object> extends State<SketchTagInput<T>> {
     final theme = SketchTheme.of(context);
     final c = theme.colors;
     final words = RawWidgetsLocalizations.of(context);
+    final layers = [widget.style, theme.tagInputStyle, theme.textFieldStyle];
+    final rest = RawStyleOf(layers, const {});
+    final menu = [widget.menuStyle, theme.menuStyle];
+    final panel = RawStyleOf(menu, const {});
+    final wrong = widget.errorText != null || widget.error != null;
     return SketchField(
       labelText: widget.labelText,
+      label: widget.label,
       helperText: widget.helperText,
+      helper: widget.helper,
       errorText: widget.errorText,
+      error: widget.error,
       focusNode: _focus,
       child: SketchOwnFocus(
         child: SketchFocusShown(
@@ -1156,27 +1507,43 @@ class _SketchTagInputState<T extends Object> extends State<SketchTagInput<T>> {
               controller: field.controller,
               focusNode: field.focusNode,
               hintText: widget.values.isEmpty ? widget.hintText : null,
+              hint: widget.values.isEmpty ? widget.hint : null,
               onEditingComplete: field.submit,
               minHeight: 32,
+              textStyle: rest.textStyle,
+              color: rest.foreground,
             ),
             optionBuilder: (context, option, states) => SketchMenuRow(
+              styles: menu,
               label: widget.displayStringForOption(option),
               enabled: !states.contains(WidgetState.disabled),
+              content: widget.optionBuilder?.call(context, option),
               lit:
                   states.contains(WidgetState.focused) ||
                   states.contains(WidgetState.hovered) ||
                   states.contains(WidgetState.selected),
             ),
-            surfaceBuilder: (context, list) => SketchPanel(child: list),
+            surfaceBuilder: (context, list) =>
+                SketchPanel(style: panel, child: list),
             tagBuilder: (context, value, tag) {
               final label = widget.displayStringForOption(value);
+              final chip = RawStyleOf(
+                [theme.tagStyle],
+                {if (tag.focused) WidgetState.focused},
+              );
               return SketchFrame(
                 seed: sketchSeed('tag$label'),
-                ink: SketchInk(
-                  fill: SketchColors.mix(c.accent, 0.1, c.surface),
-                  edge: c.accent,
-                  stroke: 1.2,
-                  emphasis: tag.focused ? 1 : 0,
+                ink: sketchInk(
+                  theme,
+                  chip,
+                  SketchInk(
+                    fill: SketchColors.mix(c.accent, 0.1, c.surface),
+                    edge: c.accent,
+                    stroke: 1.2,
+                    emphasis: tag.focused ? 1 : 0,
+                  ),
+                  corners: const RawCorners.all(RawCorner.none),
+                  size: const Size(80, 30),
                 ),
                 child: Padding(
                   padding: const EdgeInsetsDirectional.only(start: 10),
@@ -1188,9 +1555,9 @@ class _SketchTagInputState<T extends Object> extends State<SketchTagInput<T>> {
                         seed: sketchSeed('tagz$label'),
                         child: Text(
                           label,
-                          style: theme.textTheme.bodySmall.copyWith(
-                            color: c.ink,
-                          ),
+                          style: theme.textTheme.bodySmall
+                              .merge(chip.textStyle)
+                              .copyWith(color: chip.foreground ?? c.ink),
                         ),
                       ),
                       RawButton(
@@ -1200,10 +1567,11 @@ class _SketchTagInputState<T extends Object> extends State<SketchTagInput<T>> {
                         builder: (context, states, _) => RawTapTargetPadding(
                           child: SizedBox.square(
                             dimension: 30,
-                            child: SketchIcon(
-                              LucideIcons.x,
-                              size: 14,
-                              color: c.inkMuted,
+                            child: sketchGlyph(
+                              context,
+                              RawGlyph.clear,
+                              size: chip.iconSize ?? 14,
+                              color: chip.iconColor ?? c.inkMuted,
                             ),
                           ),
                         ),
@@ -1214,9 +1582,13 @@ class _SketchTagInputState<T extends Object> extends State<SketchTagInput<T>> {
               );
             },
             layoutBuilder: (context, tags, field) => SketchFieldBox(
+              style: RawStyleOf(layers, {
+                if (focused) WidgetState.focused,
+                if (wrong) WidgetState.error,
+              }),
               focused: focused,
               focusShown: shown,
-              isError: widget.errorText != null,
+              isError: wrong,
               seed: sketchSeed('tags${widget.labelText}'),
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 7),
               child: Wrap(
@@ -1248,7 +1620,7 @@ class _SketchTagInputState<T extends Object> extends State<SketchTagInput<T>> {
 /// [files] stand under it by name, each with a key that takes it away.
 ///
 /// ```dart
-/// SketchFileUpload(buttonLabel: 'Choose a file', files: names, onPressed: chooseFiles, onRemoved: removeFile)
+/// SketchFileUpload(buttonLabel: const Text('Choose a file'), files: names, onPressed: chooseFiles, onRemoved: removeFile)
 /// ```
 ///
 /// {@category Forms}
@@ -1261,9 +1633,13 @@ class SketchFileUpload extends StatelessWidget {
     this.files = const [],
     this.onRemoved,
     this.labelText,
+    this.label,
     this.message,
     this.helperText,
+    this.helper,
     this.errorText,
+    this.error,
+    this.style,
   });
 
   /// Opens the app's file chooser; null turns the box off.
@@ -1278,18 +1654,41 @@ class SketchFileUpload extends StatelessWidget {
   /// The words over it.
   final String? labelText;
 
+  /// What the field is, drawn over it in place of [labelText].
+  final Widget? label;
+
   /// The words in the box over its key (what to attach); null for none.
-  final String? message;
+  final Widget? message;
 
   /// The key's words (`Choose a file`): what the app's chooser does, the
   /// app's own, as a button's are.
-  final String buttonLabel;
+  final Widget buttonLabel;
 
   /// Help under it.
   final String? helperText;
 
+  /// Help under it, in place of [helperText].
+  final Widget? helper;
+
   /// What is wrong, under it.
   final String? errorText;
+
+  /// What is wrong, under it, in place of [errorText]; given, the field is
+  /// wrong.
+  final Widget? error;
+
+  /// Overrides, over [SketchThemeData.fileUploadStyle], for the box: its
+  /// paper ([RawStyle.fill]), its dashed line ([RawStyle.side], else
+  /// [RawStyle.edge]; the danger ink stays when it is wrong, and the faint
+  /// line when off, unless the style gives that state a colour), its room
+  /// ([RawStyle.padding]) and size, its words ([RawStyle.foreground],
+  /// [RawStyle.textStyle]) and its glyph ([RawStyle.iconColor],
+  /// [RawStyle.iconSize]). `shape`, `borderRadius`, `corners`, `depth` and
+  /// `shadows` don't apply: its dashes follow a box drawn by hand.
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `padding`,
+  /// `minimumSize`, `maximumSize`, `fixedSize`, `textStyle` and `iconSize`.
+  final SketchStyle? style;
 
   @override
   Widget build(BuildContext context) {
@@ -1297,10 +1696,22 @@ class SketchFileUpload extends StatelessWidget {
     final c = theme.colors;
     final words = RawWidgetsLocalizations.of(context);
     final enabled = onPressed != null;
+    final layered = RawStyleOf(
+      [style, theme.fileUploadStyle],
+      {
+        if (!enabled) WidgetState.disabled,
+        if (errorText != null || error != null) WidgetState.error,
+      },
+    );
+    final side = layered.side;
+    final paper = layered.fill;
     return SketchField(
       labelText: labelText,
+      label: label,
       helperText: helperText,
+      helper: helper,
       errorText: errorText,
+      error: error,
       enabled: enabled,
       mergeSemantics: false,
       child: SketchOwnFocus(
@@ -1308,44 +1719,64 @@ class SketchFileUpload extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           mainAxisSize: MainAxisSize.min,
           children: [
-            CustomPaint(
-              painter: _DashedBox(
-                color: errorText != null
-                    ? c.danger
-                    : enabled
-                    ? c.pencil
-                    : c.inkFaint,
-                stroke: theme.stroke,
-                roughness: theme.effects.line,
-              ),
-              child: Padding(
-                padding: const EdgeInsets.all(SketchSpacing.large),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    SketchIcon(
-                      LucideIcons.upload,
-                      size: 24,
-                      color: enabled ? c.inkMuted : c.inkDisabled,
-                    ),
-                    if (message case final message?) ...[
-                      const SizedBox(height: SketchSpacing.small),
-                      Text(
-                        message,
-                        textAlign: TextAlign.center,
-                        style: theme.textTheme.bodySmall.copyWith(
-                          color: enabled ? c.inkMuted : c.inkDisabled,
+            sketchSized(
+              layered,
+              CustomPaint(
+                painter: _DashedBox(
+                  color: side?.style == BorderStyle.none
+                      ? const Color(0x00000000)
+                      : sketchLineColor(
+                          layered,
+                          errorText != null || error != null
+                              ? c.danger
+                              : enabled
+                              ? c.pencil
+                              : c.inkFaint,
+                        )!,
+                  stroke: side?.width ?? theme.stroke,
+                  roughness: theme.effects.line,
+                  fill: paper,
+                ),
+                child: Padding(
+                  padding: sketchPadding(
+                    layered,
+                    context,
+                    const EdgeInsets.all(SketchSpacing.large),
+                  ),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      sketchGlyph(
+                        context,
+                        RawGlyph.upload,
+                        size: layered.iconSize ?? 24,
+                        color: enabled
+                            ? layered.iconColor ?? c.inkMuted
+                            : c.inkDisabled,
+                      ),
+                      if (message case final message?) ...[
+                        const SizedBox(height: SketchSpacing.small),
+                        sketchWords(
+                          message,
+                          textAlign: TextAlign.center,
+                          style: theme.textTheme.bodySmall
+                              .merge(layered.textStyle)
+                              .copyWith(
+                                color: enabled
+                                    ? layered.foreground ?? c.inkMuted
+                                    : c.inkDisabled,
+                              ),
                         ),
+                      ],
+                      const SizedBox(height: SketchSpacing.medium),
+                      SketchButton(
+                        small: true,
+                        onPressed: onPressed,
+                        icon: sketchGlyph(context, SketchGlyph.attach),
+                        child: buttonLabel,
                       ),
                     ],
-                    const SizedBox(height: SketchSpacing.medium),
-                    SketchButton(
-                      small: true,
-                      onPressed: onPressed,
-                      icon: const SketchIcon(LucideIcons.paperclip),
-                      child: Text(buttonLabel),
-                    ),
-                  ],
+                  ),
                 ),
               ),
             ),
@@ -1354,7 +1785,12 @@ class SketchFileUpload extends StatelessWidget {
                 padding: const EdgeInsets.only(top: SketchSpacing.small),
                 child: Row(
                   children: [
-                    SketchIcon(LucideIcons.file, size: 18, color: c.inkMuted),
+                    sketchGlyph(
+                      context,
+                      SketchGlyph.file,
+                      size: 18,
+                      color: c.inkMuted,
+                    ),
                     const SizedBox(width: SketchSpacing.small),
                     Expanded(
                       child: Text(
@@ -1366,7 +1802,7 @@ class SketchFileUpload extends StatelessWidget {
                     ),
                     if (onRemoved != null)
                       SketchIconButton(
-                        icon: const SketchIcon(LucideIcons.x),
+                        icon: sketchGlyph(context, RawGlyph.clear),
                         semanticLabel: '${words.deleteButtonTooltip} $name',
                         onPressed: () => onRemoved!(i),
                       ),
@@ -1387,11 +1823,13 @@ class _DashedBox extends CustomPainter {
     required this.color,
     required this.stroke,
     required this.roughness,
+    this.fill,
   });
 
   final Color color;
   final double stroke;
   final double roughness;
+  final Color? fill;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -1405,6 +1843,9 @@ class _DashedBox extends CustomPainter {
         roughness;
     final outline = Path();
     SketchPencil.box(0x6473, rect, wobble: wobble, overshoot: 0, fill: outline);
+    if (fill case final paper?) {
+      canvas.drawPath(outline, Paint()..color = paper);
+    }
     final pen = Paint()
       ..color = color
       ..style = PaintingStyle.stroke
@@ -1424,5 +1865,8 @@ class _DashedBox extends CustomPainter {
 
   @override
   bool shouldRepaint(_DashedBox old) =>
-      old.color != color || old.stroke != stroke || old.roughness != roughness;
+      old.color != color ||
+      old.stroke != stroke ||
+      old.roughness != roughness ||
+      old.fill != fill;
 }

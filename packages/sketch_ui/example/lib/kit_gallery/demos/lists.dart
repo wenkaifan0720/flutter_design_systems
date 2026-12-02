@@ -22,14 +22,19 @@ class _RowsState extends State<_Rows> {
 
   @override
   Widget build(BuildContext context) => SketchListGroup(
-    header: 'Rows',
-    footer: 'Light hand hairlines between rows: every line the pencil draws.',
+    header: Text('Rows'),
+    footer: Text(
+      'Light hand hairlines between rows: every line the pencil draws.',
+    ),
     children: [
       SketchListTile(
         leading: const SketchIcon(SketchIcons.bookOpen),
         title: const Text('The Salt Orchard'),
         subtitle: const Text('Mira Okafor'),
-        trailing: const SketchTag(label: 'Reading', tone: SketchTone.info),
+        trailing: const SketchTag(
+          label: Text('Reading'),
+          tone: SketchTone.info,
+        ),
         onTap: () {},
       ),
       SketchListTile(
@@ -57,7 +62,7 @@ class _Cards extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const SketchSectionHeader('Cards'),
+        const SketchSectionHeader(Text('Cards')),
         SketchCard(
           child: Text('A card: a box drawn round raised paper.', style: t.body),
         ),
@@ -77,16 +82,17 @@ class _Cards extends StatelessWidget {
           children: [
             Expanded(
               child: SketchStat(
-                value:
-                    '${shelfLog.yearFinished(shelfBooks.where((b) => b.status == ShelfStatus.finished).length)}',
-                label: 'Books this year',
+                value: Text(
+                  '${shelfLog.yearFinished(shelfBooks.where((b) => b.status == ShelfStatus.finished).length)}',
+                ),
+                label: Text('Books this year'),
               ),
             ),
             const SizedBox(width: SketchSpacing.medium),
             Expanded(
               child: SketchStat(
-                value: '${shelfLog.weekTotal}',
-                label: 'Pages this week',
+                value: Text('${shelfLog.weekTotal}'),
+                label: Text('Pages this week'),
               ),
             ),
           ],

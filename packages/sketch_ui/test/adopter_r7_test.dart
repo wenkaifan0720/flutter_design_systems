@@ -169,8 +169,14 @@ void main() {
           ),
           home: SketchScaffold(
             destinations: const [
-              SketchDestination(icon: LucideIcons.bookOpen, label: 'Books'),
-              SketchDestination(icon: LucideIcons.settings, label: 'Settings'),
+              SketchDestination(
+                icon: SketchIcon(LucideIcons.bookOpen),
+                label: 'Books',
+              ),
+              SketchDestination(
+                icon: SketchIcon(LucideIcons.settings),
+                label: 'Settings',
+              ),
             ],
             selectedIndex: 0,
             onDestinationSelected: (_) {},
@@ -178,7 +184,7 @@ void main() {
             // glyphs are each an em wide (the hand face's 'Shelf' is too).
             header: const Text('Ink'),
             body: const SketchScreen(
-              topBar: SketchAppBar(title: 'Reading list'),
+              topBar: SketchAppBar(title: Text('Reading list')),
               body: SizedBox(height: 200),
             ),
           ),

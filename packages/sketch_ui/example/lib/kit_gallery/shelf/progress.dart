@@ -25,7 +25,7 @@ class ShelfProgressPage extends StatelessWidget {
       title: l10n.readingLog,
       maxWidth: 760,
       children: [
-        SketchSectionHeader(l10n.thisWeek),
+        SketchSectionHeader(Text(l10n.thisWeek)),
         const SizedBox(height: SketchSpacing.small),
         SketchBarChart(
           series: [
@@ -46,16 +46,16 @@ class ShelfProgressPage extends StatelessWidget {
           semanticSummary: l10n.weekSummary(log.weekTotal, log.busiestWeekday),
         ),
         gap,
-        SketchSectionHeader(l10n.today),
+        SketchSectionHeader(Text(l10n.today)),
         const SizedBox(height: SketchSpacing.small),
         SketchMeter(
           value: log.todayMinutes.toDouble(),
           max: goal,
-          label: l10n.dailyGoal,
-          valueText: l10n.goalSoFar(log.todayMinutes, goal.round()),
+          label: Text(l10n.dailyGoal),
+          valueText: Text(l10n.goalSoFar(log.todayMinutes, goal.round())),
         ),
         gap,
-        SketchSectionHeader(l10n.month(shelfToday)),
+        SketchSectionHeader(Text(l10n.month(shelfToday))),
         const SizedBox(height: SketchSpacing.small),
         SketchDescriptionList(
           entries: [

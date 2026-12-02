@@ -74,7 +74,10 @@ void main() {
       const steps = ['Cart', 'Shipping address', 'Payment', 'Review order'];
       await pumpSketch(
         tester,
-        const SketchStepProgress(steps: steps, currentStep: 1),
+        SketchStepProgress(
+          steps: [for (final s in steps) Text(s)],
+          currentStep: 1,
+        ),
       );
       expect(tester.takeException(), isNull);
       for (final name in steps) {
