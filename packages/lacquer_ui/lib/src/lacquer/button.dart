@@ -369,7 +369,8 @@ class LacquerIconButton extends StatelessWidget {
   /// {@macro design.autofocus}
   final bool autofocus;
 
-  /// Whether it is on (a toggled tool): its glyph in brass.
+  /// Whether it is on (a toggled tool): its glyph in brass, and a screen
+  /// reader hears it selected.
   final bool selected;
 
   /// Its side.
@@ -383,6 +384,9 @@ class LacquerIconButton extends StatelessWidget {
       focusNode: focusNode,
       autofocus: autofocus,
       selected: selected,
+      // On, a toggle button: a button that is selected, as Flutter's
+      // IconButton(isSelected:) reads; off, a plain button.
+      semanticSelected: selected ? true : null,
       semanticLabel: semanticLabel,
       excludeSemantics: true,
       builder: (context, states, _) => LacquerStateSprings(

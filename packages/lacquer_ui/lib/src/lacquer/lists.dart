@@ -358,7 +358,8 @@ class LacquerListTile extends StatelessWidget {
   /// What a press does; null, the row is not a button.
   final VoidCallback? onTap;
 
-  /// Whether it is the chosen row (a list beside its detail).
+  /// Whether it is the chosen row (a list beside its detail); with [onTap], a
+  /// screen reader hears it selected.
   final bool selected;
 
   /// Its name to a screen reader, when not its words.
@@ -573,6 +574,8 @@ class LacquerListTile extends StatelessWidget {
     return RawButton(
       onPressed: onTap,
       selected: selected,
+      // The chosen row reads selected, as the family's chosen rows do.
+      semanticSelected: selected ? true : null,
       semanticLabel: semanticLabel ?? (spoken ? names.join('\n') : null),
       excludeSemantics: spoken && below == null && trailing == null,
       builder: (context, states, _) => LacquerStateSprings(

@@ -1,3 +1,9 @@
+## 2.0.2
+
+- A screen reader hears an icon button that is on (`LacquerIconButton(selected: true)`) and a list's chosen row
+  (`LacquerListTile(selected: true)` with `onTap`) as selected buttons, as the other looks' toggled tools and chosen
+  rows read. Off, or not chosen, they read as plain buttons, as before.
+
 ## 2.0.1
 
 - A plain app rim keeps its requested width. Errors use the danger colour, and disabled
