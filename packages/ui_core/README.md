@@ -8,7 +8,7 @@ it, so an app that uses a look rarely imports it directly. Add it to build a loo
 
 ```yaml
 dependencies:
-  ui_core: ^2.0.1
+  ui_core: ^2.0.2
 ```
 
 ```dart

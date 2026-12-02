@@ -920,6 +920,27 @@ final Map<String, DocExample> _examples = {
       ],
     );
   },
+  'RawTabBar.scrollInsets': (context) {
+    const tabs = [
+      RawTab(label: 'Inbox'),
+      RawTab(label: 'Supplier reconciliation history'),
+    ];
+    final controller = _own(
+      RawTabController(length: tabs.length, vsync: const TestVSync()),
+    );
+    return RawTabBar(
+      controller: controller,
+      tabs: tabs,
+      isScrollable: true,
+      scrollInsets: const EdgeInsets.symmetric(horizontal: 24),
+      tabBuilder: (context, tab, state) => Text(
+        tab.label,
+        textDirection: RawTabBar.labelDirectionOf(context, tab.label),
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+      ),
+    );
+  },
   'RawRovingFocusIntent': (context) {
     const vsync = TestVSync();
     final controller = _own(RawTabController(length: 2, vsync: vsync));

@@ -1,3 +1,12 @@
+## 2.0.2
+
+- **A selected tab wider than its scrolling strip shows where its words start.** `RawTabBar` reveals such a tab at
+  its reading start, left to right or right to left, instead of at whichever end is nearer.
+- **`RawTabBar.scrollInsets` keeps room for a look's scroll hints.** Opt-in: while the tabs overrun the width, they
+  scroll between the insets, so no hint covers a tab, and no tab is wider than the room between them. The strip is
+  fitted in its own layout and shows the tab in use from its first frame and after a resize.
+- **`RawTabBar.labelDirectionOf`** gives a caption its own reading direction, so an ellipsis follows its words.
+
 ## 2.0.1
 
 - **A toast covers no part kept clear.** A `RawToasterKeepClear` part that reaches neither edge and stands on no

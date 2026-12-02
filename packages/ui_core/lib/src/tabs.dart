@@ -697,12 +697,51 @@ class RawTabBar extends StatefulWidget {
     required this.tabBuilder,
     this.indicatorBuilder,
     this.isScrollable = false,
+    this.scrollInsets,
     this.direction = Axis.horizontal,
     this.selectionFollowsFocus = true,
     this.semanticLabel,
     this.indicatorPosition = DecorationPosition.background,
     this.mouseCursor,
   });
+
+  static final _firstLetter = RegExp(
+    r'[\u200e\u200f\u061c\p{L}]',
+    unicode: true,
+  );
+
+  /// The reading direction of a tab caption, for a one-line [Text] whose
+  /// ellipsis should follow its words. The order of tabs, icons and numbers
+  /// still follows the surrounding [Directionality]. A caption with no
+  /// strong letter or direction mark takes the surrounding direction.
+  static TextDirection labelDirectionOf(BuildContext context, String? caption) {
+    final ambient = Directionality.of(context);
+    if (caption == null) return ambient;
+    final initial = _firstLetter.firstMatch(caption)?.group(0);
+    if (initial == null) return ambient;
+    final code = initial.codeUnitAt(0);
+    if (code < 128 || code == 0x200e) return TextDirection.ltr;
+    if (code == 0x200f || code == 0x061c) return TextDirection.rtl;
+    // Ask the text engine for the letter's resolved bidi run, once per
+    // letter. This keeps the same script coverage as the paragraph that will
+    // draw the label.
+    return _letterDirections[initial] ??= () {
+      final painter = TextPainter(
+        text: TextSpan(text: initial),
+        textDirection: TextDirection.ltr,
+      )..layout();
+      try {
+        final boxes = painter.getBoxesForSelection(
+          TextSelection(baseOffset: 0, extentOffset: initial.length),
+        );
+        return boxes.firstOrNull?.direction ?? TextDirection.ltr;
+      } finally {
+        painter.dispose();
+      }
+    }();
+  }
+
+  static final _letterDirections = <String, TextDirection>{};
 
   /// Which tab is selected; the caller's.
   final RawTabController controller;
@@ -732,6 +771,32 @@ class RawTabBar extends StatefulWidget {
 
   /// Whether the tabs keep their own widths and the bar scrolls.
   final bool isScrollable;
+
+  /// Room kept clear at the left and right edges of a scrollable horizontal
+  /// strip, for the look's scroll hints, while its tabs overrun the width.
+  ///
+  /// While they do, the tabs scroll between these edges, so a hint drawn in
+  /// the room never covers a tab, and no tab is wider than the width between
+  /// them. A strip whose tabs fit keeps the whole width. Only the horizontal
+  /// edges are read. Use [EdgeInsets.zero] to fit long tabs to a strip
+  /// without hints. With null (the default), tabs keep their own widths, even
+  /// one wider than the strip.
+  ///
+  /// The [tabBuilder] decides how a label fits the width it is given, for
+  /// example:
+  ///
+  /// ```dart
+  /// RawTabBar(
+  ///   controller: controller,
+  ///   tabs: tabs,
+  ///   isScrollable: true,
+  ///   scrollInsets: const EdgeInsets.symmetric(horizontal: 24),
+  ///   tabBuilder: (context, tab, state) =>
+  ///       Text(tab.label, textDirection: RawTabBar.labelDirectionOf(context, tab.label),
+  ///           maxLines: 1, overflow: TextOverflow.ellipsis),
+  /// )
+  /// ```
+  final EdgeInsetsGeometry? scrollInsets;
 
   /// Which way the tabs run.
   final Axis direction;
@@ -787,6 +852,13 @@ class RawTabBar extends StatefulWidget {
           defaultValue: true,
         ),
       )
+      ..add(
+        DiagnosticsProperty<EdgeInsetsGeometry>(
+          'scrollInsets',
+          scrollInsets,
+          defaultValue: null,
+        ),
+      )
       ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))
       ..add(
         EnumProperty<DecorationPosition>(
@@ -810,6 +882,14 @@ class _RawTabBarState extends State<RawTabBar>
   )..addListener(_stripMoved);
   // The index the bar last brought into view.
   int _shown = 0;
+  // The fitted strip, shared by its viewport and the strip itself.
+  final _fit = _TabFit();
+  bool _revealPending = false;
+
+  bool get _fitsViewport =>
+      widget.isScrollable &&
+      widget.direction == Axis.horizontal &&
+      widget.scrollInsets != null;
 
   RawTabController get _controller => widget.controller;
 
@@ -871,9 +951,10 @@ class _RawTabBarState extends State<RawTabBar>
     });
   }
 
-  // Scrolls the strip, on the controller's spring, the least way that shows
-  // tab [i] whole.
-  void _reveal(int i) {
+  // Scrolls the strip, on the controller's spring (or at once, with [jump]),
+  // the least way that shows tab [i] whole; a tab wider than the strip, the
+  // least way that shows where its words start.
+  void _reveal(int i, {bool jump = false}) {
     if (!widget.isScrollable || !_scroll.hasClients) return;
     if (i >= widget.tabs.length) return;
     final tab = _nodes[i].context?.findRenderObject();
@@ -883,11 +964,17 @@ class _RawTabBarState extends State<RawTabBar>
     final position = _scroll.position;
     final start = viewport.getOffsetToReveal(tab, 0).offset;
     final end = viewport.getOffsetToReveal(tab, 1).offset;
-    final to = position.pixels
-        .clamp(math.min(start, end), math.max(start, end))
+    // Revealed at its leading edge (its reading start, either way round),
+    // the tab is shown whole when it fits: past [end] it is cut at its end.
+    final to = (end <= start ? position.pixels.clamp(end, start) : start)
         .clamp(position.minScrollExtent, position.maxScrollExtent)
         .toDouble();
     if ((to - position.pixels).abs() < .5) return;
+    if (jump) {
+      _strip.stop();
+      position.jumpTo(to);
+      return;
+    }
     _strip
       ..value = position.pixels
       ..animateWith(
@@ -900,6 +987,22 @@ class _RawTabBarState extends State<RawTabBar>
           to: to,
         ),
       );
+  }
+
+  // The viewport fitted the strip anew (its first layout, another width, or
+  // tabs that began or stopped overrunning it): once laid out, the tab in
+  // use is shown at once.
+  void _fitted() {
+    if (_revealPending) return;
+    _revealPending = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _revealPending = false;
+      if (!mounted) return;
+      final focus = widget.selectionFollowsFocus
+          ? -1
+          : _nodes.indexWhere((node) => node.hasFocus);
+      _reveal(focus < 0 ? _controller.index : focus, jump: true);
+    });
   }
 
   void _stripMoved() {
@@ -929,6 +1032,7 @@ class _RawTabBarState extends State<RawTabBar>
     Widget bar = _TabStrip(
       direction: widget.direction,
       fill: !widget.isScrollable,
+      fit: _fitsViewport ? _fit : null,
       hasIndicator: indicator != null,
       indicatorAbove: widget.indicatorPosition == DecorationPosition.foreground,
       children: [
@@ -960,6 +1064,14 @@ class _RawTabBarState extends State<RawTabBar>
         controller: _scroll,
         child: bar,
       );
+      if (_fitsViewport) {
+        bar = _TabViewport(
+          fit: _fit,
+          insets: widget.scrollInsets!.resolve(Directionality.of(context)),
+          onFitted: _fitted,
+          child: bar,
+        );
+      }
     }
     return bar;
   }
@@ -1001,6 +1113,123 @@ class _RawTabBarState extends State<RawTabBar>
   }
 }
 
+// What a fitted strip and its viewport share: the strip, for the viewport to
+// read its tabs' own widths and set how wide a tab may be.
+class _TabFit {
+  _RenderTabStrip? strip;
+}
+
+// A scrollable strip in the width it is given. While its tabs (more than
+// one) overrun that width, the strip scrolls inside [insets], each tab at most
+// as wide as the room between them; a strip that fits keeps the whole width.
+// Fitted in its own layout, so no frame shows a strip unfitted. [onFitted]
+// runs whenever the fit changes, the first layout included.
+class _TabViewport extends SingleChildRenderObjectWidget {
+  const _TabViewport({
+    required this.fit,
+    required this.insets,
+    required this.onFitted,
+    required super.child,
+  });
+
+  final _TabFit fit;
+  final EdgeInsets insets;
+  final VoidCallback onFitted;
+
+  @override
+  _RenderTabViewport createRenderObject(BuildContext context) =>
+      _RenderTabViewport(fit: fit, insets: insets, onFitted: onFitted);
+
+  @override
+  void updateRenderObject(
+    BuildContext context,
+    _RenderTabViewport renderObject,
+  ) {
+    renderObject
+      ..fit = fit
+      ..insets = insets
+      ..onFitted = onFitted;
+  }
+}
+
+class _RenderTabViewport extends RenderShiftedBox {
+  _RenderTabViewport({
+    required this._fit,
+    required this._insets,
+    required this.onFitted,
+  }) : super(null);
+
+  _TabFit _fit;
+  set fit(_TabFit value) {
+    if (identical(value, _fit)) return;
+    _fit = value;
+    markNeedsLayout();
+  }
+
+  EdgeInsets _insets;
+  set insets(EdgeInsets value) {
+    if (value == _insets) return;
+    _insets = value;
+    markNeedsLayout();
+  }
+
+  VoidCallback onFitted;
+
+  // Whether the tabs, at their own widths, overrun the width given.
+  bool _overruns = false;
+  // The width and overrun the last fit was for.
+  (double?, bool)? _fitted;
+
+  @override
+  Size computeDryLayout(covariant BoxConstraints constraints) {
+    final child = this.child;
+    if (child == null) return constraints.smallest;
+    return constraints.constrain(child.getDryLayout(constraints));
+  }
+
+  @override
+  void performLayout() {
+    final child = this.child;
+    if (child == null) {
+      size = constraints.smallest;
+      return;
+    }
+    final width = constraints.hasBoundedWidth ? constraints.maxWidth : null;
+    final strip = _fit.strip;
+    void layOut() {
+      final scrolls = _overruns && (strip?.tabCount ?? 0) > 1;
+      final room = scrolls
+          ? EdgeInsets.only(left: _insets.left, right: _insets.right)
+          : EdgeInsets.zero;
+      final limit = _overruns && width != null
+          ? math.max(0.0, width - room.horizontal)
+          : null;
+      if (strip != null && strip.limit != limit) {
+        invokeLayoutCallback<BoxConstraints>((_) => strip.limit = limit);
+      }
+      child.layout(constraints.deflate(room), parentUsesSize: true);
+      (child.parentData! as BoxParentData).offset = Offset(room.left, 0);
+      size = constraints.constrain(
+        Size(child.size.width + room.horizontal, child.size.height),
+      );
+    }
+
+    layOut();
+    // The tabs' own widths tell whether they overrun the whole width: a
+    // strip that began or stopped overrunning it is laid out again.
+    final overruns =
+        width != null && strip != null && strip.naturalWidth > width;
+    if (overruns != _overruns) {
+      _overruns = overruns;
+      layOut();
+    }
+    if (_fitted != (width, overruns)) {
+      _fitted = (width, overruns);
+      onFitted();
+    }
+  }
+}
+
 // The tabs in a row (or a column), then the indicator: tabs share a bounded
 // row's width when [fill], else keep their own; every face as tall as the
 // tallest (as wide as the widest, in a column), a touch target larger than
@@ -1010,6 +1239,7 @@ class _TabStrip extends MultiChildRenderObjectWidget {
   const _TabStrip({
     required this.direction,
     required this.fill,
+    required this.fit,
     required this.hasIndicator,
     required this.indicatorAbove,
     required super.children,
@@ -1017,6 +1247,7 @@ class _TabStrip extends MultiChildRenderObjectWidget {
 
   final Axis direction;
   final bool fill;
+  final _TabFit? fit;
   final bool hasIndicator;
   final bool indicatorAbove;
 
@@ -1024,6 +1255,7 @@ class _TabStrip extends MultiChildRenderObjectWidget {
   _RenderTabStrip createRenderObject(BuildContext context) => _RenderTabStrip(
     direction: direction,
     fill: fill,
+    fit: fit,
     hasIndicator: hasIndicator,
     indicatorAbove: indicatorAbove,
     textDirection: Directionality.of(context),
@@ -1034,6 +1266,7 @@ class _TabStrip extends MultiChildRenderObjectWidget {
     renderObject
       ..direction = direction
       ..fill = fill
+      ..fit = fit
       ..hasIndicator = hasIndicator
       ..indicatorAbove = indicatorAbove
       ..textDirection = Directionality.of(context);
@@ -1049,6 +1282,7 @@ class _RenderTabStrip extends RenderBox
   _RenderTabStrip({
     required this._direction,
     required this._fill,
+    required this._fit,
     required this._hasIndicator,
     required this._indicatorAbove,
     required this._textDirection,
@@ -1068,6 +1302,48 @@ class _RenderTabStrip extends RenderBox
     if (value == _fill) return;
     _fill = value;
     markNeedsLayout();
+  }
+
+  // The viewport that fits this strip, if one does.
+  _TabFit? _fit;
+  set fit(_TabFit? value) {
+    if (identical(value, _fit)) return;
+    if (_fit?.strip == this) _fit!.strip = null;
+    _fit = value;
+    if (value == null) {
+      limit = null;
+    } else if (attached) {
+      value.strip = this;
+    }
+  }
+
+  /// The tabs' widths laid end to end, each at its own width: what a fitted
+  /// strip compares with its viewport.
+  double get naturalWidth => _naturalWidth;
+  double _naturalWidth = 0;
+
+  /// The widest a tab may be in a horizontal scrolling strip; null, its own
+  /// width. Its fitting viewport sets it.
+  double? get limit => _limit;
+  double? _limit;
+  set limit(double? value) {
+    if (value == _limit) return;
+    _limit = value;
+    markNeedsLayout();
+  }
+
+  int get tabCount => childCount - (hasIndicator ? 1 : 0);
+
+  @override
+  void attach(PipelineOwner owner) {
+    super.attach(owner);
+    _fit?.strip = this;
+  }
+
+  @override
+  void detach() {
+    if (_fit?.strip == this) _fit!.strip = null;
+    super.detach();
   }
 
   bool get hasIndicator => _hasIndicator;
@@ -1137,16 +1413,40 @@ class _RenderTabStrip extends RenderBox
             maxHeight: constraints.maxHeight,
           )
         : BoxConstraints(maxWidth: constraints.maxWidth);
-    final measured = [for (final t in tabs) measure(t, run)];
+    // A short, expanding face keeps its natural width. Only a tab which
+    // exceeds the viewport needs the finite constraint for its label.
+    final limit = horizontal && !fill ? _limit : null;
+    final runs = <BoxConstraints>[];
+    final measured = <Size>[];
+    var total = 0.0;
+    for (final tab in tabs) {
+      final natural = measure(tab, run);
+      total += natural.width;
+      final c = limit != null && natural.width > limit
+          ? run.copyWith(maxWidth: limit)
+          : run;
+      runs.add(c);
+      measured.add(identical(c, run) ? natural : measure(tab, c));
+    }
+    if (!dry) _naturalWidth = total;
     // Dry, a tab's face is taken for the whole tab.
     final faces = dry
         ? [for (final size in measured) Offset.zero & size]
         : _faces(tabs);
     final broadest = most([for (final f in faces) across(f.size)]);
-    final fit = horizontal
-        ? run.copyWith(minHeight: constraints.constrainHeight(broadest))
-        : run.copyWith(minWidth: constraints.constrainWidth(broadest));
-    final sizes = [for (final t in tabs) measure(t, fit)];
+    final sizes = [
+      for (var i = 0; i < n; i++)
+        measure(
+          tabs[i],
+          horizontal
+              ? runs[i].copyWith(
+                  minHeight: constraints.constrainHeight(broadest),
+                )
+              : runs[i].copyWith(
+                  minWidth: constraints.constrainWidth(broadest),
+                ),
+        ),
+    ];
     final breadth = most([for (final s in sizes) across(s)]);
     final rects = <Rect>[];
     var at = 0.0;
