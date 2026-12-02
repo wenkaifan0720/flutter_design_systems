@@ -75,8 +75,8 @@ void main() {
                       (v ?? '').trim().isEmpty ? 'Enter a title' : null,
                 ),
                 Fluent2Button(
-                  'Save',
                   onPressed: () => Fluent2Form.submit(context),
+                  child: const Text('Save'),
                 ),
               ],
             ),
@@ -268,7 +268,7 @@ void main() {
       showFluent2Dialog<void>(
         page,
         isAlert: true,
-        builder: (_) => const Fluent2Dialog(title: 'Delete the book?'),
+        builder: (_) => const Fluent2Dialog(title: Text('Delete the book?')),
       ),
     );
     await tester.pumpAndSettle();

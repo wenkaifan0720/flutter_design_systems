@@ -2,6 +2,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import '../../parts/relief.dart';
+import '../../parts/sizes.dart';
 import '../../icons.dart';
 import '../../parts/cap_label.dart';
 import '../../parts/chosen.dart';
@@ -13,6 +15,8 @@ import '../../styled.dart';
 import '../../theme.dart';
 import '../pressable/pressable.dart';
 import 'check_indicator.dart';
+import '../icon/icon.dart';
+import '../../parts/words.dart';
 
 /// What `chevron_right` 16 leaves blank after its ink: its art ends at 10.85
 /// of its 16.
@@ -33,7 +37,7 @@ const double _chevronBlank = 5;
 /// its parts.
 ///
 /// ```dart
-/// Fluent2ListItem(icon: Fluent2Icons.document, title: 'Q3 plan.docx', subtitle: 'Kai Tanaka edited 2h ago', chevron: true, onTap: open)
+/// Fluent2ListItem(icon: Fluent2Icon(Fluent2Icons.document), title: Text('Q3 plan.docx'), subtitle: Text('Kai Tanaka edited 2h ago'), chevron: true, onTap: open)
 /// ```
 class Fluent2ListItem extends StatelessWidget {
   /// A list item titled [title].
@@ -64,22 +68,25 @@ class Fluent2ListItem extends StatelessWidget {
   /// `foreground` (the title's ink), `textStyle` (the title's type),
   /// `padding` and `minimumSize`. The theme's density moves a desktop
   /// row's height and padding; a phone's row keeps its 44.
+  ///
+  /// Reads only `fill`, `foreground`, `overlay`, `padding`, `minimumSize`,
+  /// `maximumSize`, `fixedSize`, `textStyle` and `iconSize`.
   final Fluent2Style? style;
 
   /// The item's main words.
-  final String title;
+  final Widget title;
 
   /// The line under the title.
-  final String? subtitle;
+  final Widget? subtitle;
 
   /// What stands at the start: an avatar, an image, a control.
   final Widget? leading;
 
   /// A glyph at the start where there is no [leading] part.
-  final IconData? icon;
+  final Widget? icon;
 
   /// A value at the end, before [trailing] (Monthly, 12 MB).
-  final String? value;
+  final Widget? value;
 
   /// What stands at the end: a tag, a switch, a time.
   final Widget? trailing;
@@ -93,7 +100,7 @@ class Fluent2ListItem extends StatelessWidget {
   /// from the row's press and the words read with it.
   ///
   /// ```dart
-  /// Fluent2ListItem(title: 'Q3 plan.docx', selected: true, onTap: open, action: Fluent2IconButton(Fluent2Icons.moreHorizontal, semanticLabel: 'More options', onPressed: openMenu))
+  /// Fluent2ListItem(title: Text('Q3 plan.docx'), selected: true, onTap: open, action: Fluent2IconButton(Fluent2Icon(Fluent2Icons.moreHorizontal), semanticLabel: 'More options', onPressed: openMenu))
   /// ```
   final Widget? action;
 
@@ -147,22 +154,22 @@ class Fluent2ListItem extends StatelessWidget {
         : check != null
         ? (change == null ? null : () => change(!check))
         : onTap;
-    final side = wide ? Fluent2Spacing.m : Fluent2Spacing.l;
+    final side = wide ? t.spacing.m : t.spacing.l;
     final layers = [style, t.listItemTheme];
     // A row that presses speaks its own label and value, so its words stay
     // out of the reading: merged in too, each was heard twice.
     final speaks = press != null || onTap != null || check != null;
 
     final inert = !enabled || (check != null && change == null);
-    Fluent2StyleOf lookOf(Fluent2Press state) => Fluent2StyleOf(layers, {
+    Set<WidgetState> statesOf(Fluent2Press state) => {
       if (inert || state == Fluent2Press.disabled) WidgetState.disabled,
       if (state == Fluent2Press.hover) WidgetState.hovered,
       if (state == Fluent2Press.pressed) WidgetState.pressed,
       if (selected || (check ?? false)) WidgetState.selected,
-    });
+    };
     // The row's ground in [state]: its fill, under the style's wash.
     Color groundOf(Fluent2Press state) {
-      final look = lookOf(state);
+      final look = Fluent2StyleOf(layers, statesOf(state));
       final own = state == Fluent2Press.disabled
           ? t.colors.subtleBackground
           : selected
@@ -186,7 +193,7 @@ class Fluent2ListItem extends StatelessWidget {
     final pill = fluent2OnWindows(t) && selected && check == null;
 
     Widget face(Fluent2Press state) {
-      final look = lookOf(state);
+      final look = Fluent2StyleOf(layers, statesOf(state));
       final ink = look.foreground ?? (inert ? t.textDisabled : t.textPrimary);
       final quiet = inert ? t.textDisabled : t.textSecondary;
       final glyph = inert ? t.textDisabled : t.textSecondary;
@@ -198,12 +205,14 @@ class Fluent2ListItem extends StatelessWidget {
           MediaQuery.textScalerOf(context).scale(14) > 14 * _largeText;
       final value = large ? null : this.value;
       final under = large ? this.value : null;
-      final int? subtitleLines = subtitle == null || !subtitle.contains(' ')
+      final int? subtitleLines =
+          subtitle == null ||
+              !(fluent2PlainText(subtitle)?.contains(' ') ?? true)
           ? 1
           : large
           ? null
           : 2;
-      final head = Text(
+      final head = fluent2Words(
         title,
         maxLines: large ? 3 : 1,
         overflow: TextOverflow.ellipsis,
@@ -225,7 +234,7 @@ class Fluent2ListItem extends StatelessWidget {
           // cap would still cut the first line too wide, so a subtitle that
           // runs on clips, which it never needs.)
           if (subtitle != null)
-            Text(
+            fluent2Words(
               subtitle,
               maxLines: subtitleLines,
               overflow: subtitleLines == null
@@ -233,7 +242,7 @@ class Fluent2ListItem extends StatelessWidget {
                   : TextOverflow.ellipsis,
               style: t.caption1.c(quiet),
             ),
-          if (under != null) Text(under, style: t.body1.c(quiet)),
+          if (under != null) fluent2Words(under, style: t.body1.c(quiet)),
         ],
       );
       final lead =
@@ -241,10 +250,12 @@ class Fluent2ListItem extends StatelessWidget {
           (icon == null
               ? null
               // The glyph grows with the reader's text, as the title does.
-              : Icon(
-                  icon,
-                  size: MediaQuery.textScalerOf(context)
-                      .scale(wide ? Fluent2IconSize.i20 : Fluent2IconSize.i24),
+              : fluent2IconSlot(
+                  icon!,
+                  size: MediaQuery.textScalerOf(context).scale(
+                    look.iconSize ??
+                        (wide ? Fluent2IconSize.i20 : Fluent2IconSize.i24),
+                  ),
                   color: glyph,
                 ));
       final ground = control == null
@@ -257,7 +268,7 @@ class Fluent2ListItem extends StatelessWidget {
               child: ExcludeSemantics(
                 excluding: speaks,
                 child: fluent2CapCentred(
-                  Text(
+                  fluent2Words(
                     value,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -284,10 +295,7 @@ class Fluent2ListItem extends StatelessWidget {
         final room =
             look.padding(Directionality.of(context)) ??
             t.density.padding(
-              EdgeInsets.symmetric(
-                horizontal: side,
-                vertical: Fluent2Spacing.s,
-              ),
+              EdgeInsets.symmetric(horizontal: side, vertical: t.spacing.s),
             );
         // The room over and under is the words': a part at the end (a
         // switch's touch target) stands in the row's height, centred,
@@ -299,11 +307,11 @@ class Fluent2ListItem extends StatelessWidget {
         final box = ColoredBox(
           color: ground,
           child: ConstrainedBox(
-            constraints: BoxConstraints(minHeight: least),
+            constraints: fluent2Constraints(look, minHeight: least),
             child: Padding(
               padding: EdgeInsets.only(left: room.left, right: room.right),
               child: Row(
-                spacing: Fluent2Spacing.m,
+                spacing: t.spacing.m,
                 children: [
                   if (check != null)
                     Fluent2CheckIndicator(
@@ -311,7 +319,10 @@ class Fluent2ListItem extends StatelessWidget {
                       press: inert ? Fluent2Press.disabled : state,
                     ),
                   if (lead != null)
-                    Fluent2RowLeading(title: title, child: lead),
+                    Fluent2RowLeading(
+                      title: fluent2PlainText(title) ?? '',
+                      child: lead,
+                    ),
                   Expanded(
                     child: trailing == null
                         ? padded
@@ -321,13 +332,13 @@ class Fluent2ListItem extends StatelessWidget {
                                 ? end!
                                 : Row(
                                     mainAxisSize: MainAxisSize.min,
-                                    spacing: Fluent2Spacing.m,
+                                    spacing: t.spacing.m,
                                     children: [
                                       valueBox,
                                       Flexible(child: end!),
                                     ],
                                   ),
-                            gap: Fluent2Spacing.m,
+                            gap: t.spacing.m,
                           ),
                   ),
                   if (trailing == null) ?valueBox,
@@ -367,7 +378,12 @@ class Fluent2ListItem extends StatelessWidget {
       });
     }
 
-    final spoken = semanticLabel ?? [title, ?subtitle].join(', ');
+    final spoken =
+        semanticLabel ??
+        [
+          ?fluent2PlainText(title),
+          if (subtitle != null) ?fluent2PlainText(subtitle),
+        ].join(', ');
     final still = enabled ? Fluent2Press.rest : Fluent2Press.disabled;
     // The state goes on the node that speaks, as a check box's does: on a
     // container round it, a reader heard an empty "checked" and then the row.
@@ -385,7 +401,7 @@ class Fluent2ListItem extends StatelessWidget {
               onPressed: press,
               onLongPress: onLongPress,
               semanticLabel: spoken,
-              value: value,
+              value: fluent2PlainText(value),
               checked: check,
               selected: check == null && selected ? true : null,
               excludeChild: false,
@@ -416,12 +432,12 @@ class Fluent2ListItem extends StatelessWidget {
       ..add(
         DiagnosticsProperty<Fluent2Style>('style', style, defaultValue: null),
       )
-      ..add(StringProperty('title', title))
-      ..add(StringProperty('subtitle', subtitle, defaultValue: null))
-      ..add(DiagnosticsProperty<IconData>('icon', icon, defaultValue: null))
-      ..add(StringProperty('value', value, defaultValue: null))
+      ..add(fluent2WidgetProperty('title', title))
+      ..add(fluent2WidgetProperty('subtitle', subtitle, defaultValue: null))
+      ..add(fluent2WidgetProperty('icon', icon, defaultValue: null))
+      ..add(fluent2WidgetProperty('value', value, defaultValue: null))
       ..add(FlagProperty('chevron', value: chevron, ifTrue: 'chevron'))
-      ..add(DiagnosticsProperty<Widget>('action', action, defaultValue: null))
+      ..add(fluent2WidgetProperty('action', action, defaultValue: null))
       ..add(ObjectFlagProperty<VoidCallback?>.has('onTap', onTap))
       ..add(ObjectFlagProperty<VoidCallback?>.has('onLongPress', onLongPress))
       ..add(FlagProperty('selected', value: selected, ifTrue: 'selected'))
@@ -495,7 +511,7 @@ class _ActionRowState extends State<_ActionRow> {
 /// alone. Read as its title's heading over the rows.
 ///
 /// ```dart
-/// Fluent2ListGroup(title: 'Recent files', children: [Fluent2ListItem(icon: Fluent2Icons.document, title: 'Q3 plan.docx', onTap: open), Fluent2ListItem(icon: Fluent2Icons.documentText, title: 'Brand guidelines.pdf', onTap: open)])
+/// Fluent2ListGroup(title: Text('Recent files'), children: [Fluent2ListItem(icon: Fluent2Icon(Fluent2Icons.document), title: Text('Q3 plan.docx'), onTap: open), Fluent2ListItem(icon: Fluent2Icon(Fluent2Icons.documentText), title: Text('Brand guidelines.pdf'), onTap: open)])
 /// ```
 class Fluent2ListGroup extends StatelessWidget {
   /// A grouped list of [children].
@@ -507,6 +523,7 @@ class Fluent2ListGroup extends StatelessWidget {
     this.footer,
     this.asCard = true,
     this.dividers = true,
+    this.style,
     super.key,
   });
 
@@ -514,16 +531,16 @@ class Fluent2ListGroup extends StatelessWidget {
   final List<Widget> children;
 
   /// The group's head.
-  final String? title;
+  final Widget? title;
 
   /// A count or a note at the head's end.
-  final String? aside;
+  final Widget? aside;
 
   /// The head's act (a [Fluent2SectionHeader.action]).
   final Widget? action;
 
   /// The quiet line under the group.
-  final String? footer;
+  final Widget? footer;
 
   /// Whether the rows stand on a card (true) or on the bare ground.
   final bool asCard;
@@ -531,8 +548,23 @@ class Fluent2ListGroup extends StatelessWidget {
   /// Whether a hairline stands between each pair of rows.
   final bool dividers;
 
+  /// How it looks over its component theme
+  /// ([Fluent2ComponentThemes.listGroup]): a plate, rim, outline, padding and
+  /// least size round the whole part, and the ink of the words and icons it
+  /// leaves unstyled ([Fluent2Styled]).
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize`, `depth`, `shadows` and `tapTargetSize`.
+  final Fluent2Style? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => Fluent2Styled(
+    layers: [style, context.fluent2Theme.components.listGroup],
+    child: _buildPart(context),
+  );
+
+  Widget _buildPart(BuildContext context) {
     final t = context.fluent2Theme;
     final title = this.title;
     final footer = this.footer;
@@ -543,7 +575,7 @@ class Fluent2ListGroup extends StatelessWidget {
         for (final (i, row) in children.indexed) ...[
           if (i > 0 && dividers)
             SizedBox(
-              height: Fluent2Stroke.thin,
+              height: t.strokes.thin,
               child: ColoredBox(color: fluent2Step(t, t.colors.neutralStroke2)),
             ),
           row,
@@ -568,15 +600,23 @@ class Fluent2ListGroup extends StatelessWidget {
                 look.side ??
                 (edge == null
                     ? BorderSide.none
-                    : BorderSide(color: edge, width: Fluent2Stroke.thin)),
+                    : BorderSide(color: edge, width: t.strokes.thin)),
             radius: BorderRadius.circular(t.radiusMedium),
             shape: look.outline(t, RawCorner.small),
-            shadows: windows ? const [] : t.shadows.shadow4,
+            shadows: windows
+                ? const []
+                : fluent2Shadows(look, t.shadows.shadow4),
             clip: true,
             // The rows share the card's keylines (the keyline check).
-            child: RawKeylineRegion(label: title ?? 'List', child: rows),
+            child: RawKeylineRegion(
+              label: fluent2PlainText(title) ?? 'List',
+              child: rows,
+            ),
           )
-        : RawKeylineRegion(label: title ?? 'List', child: rows);
+        : RawKeylineRegion(
+            label: fluent2PlainText(title) ?? 'List',
+            child: rows,
+          );
     // The section header reads the title as a heading over the rows; a
     // label here as well would say it twice.
     return Semantics(
@@ -591,8 +631,8 @@ class Fluent2ListGroup extends StatelessWidget {
           body,
           if (footer != null)
             Padding(
-              padding: const EdgeInsets.only(top: Fluent2Spacing.s),
-              child: Text(footer, style: t.caption1.c(t.textTertiary)),
+              padding: EdgeInsets.only(top: t.spacing.s),
+              child: fluent2Words(footer, style: t.caption1.c(t.textTertiary)),
             ),
         ],
       ),
@@ -602,10 +642,13 @@ class Fluent2ListGroup extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<Fluent2Style>('style', style, defaultValue: null),
+    );
     properties
-      ..add(StringProperty('title', title, defaultValue: null))
-      ..add(StringProperty('aside', aside, defaultValue: null))
-      ..add(StringProperty('footer', footer, defaultValue: null))
+      ..add(fluent2WidgetProperty('title', title, defaultValue: null))
+      ..add(fluent2WidgetProperty('aside', aside, defaultValue: null))
+      ..add(fluent2WidgetProperty('footer', footer, defaultValue: null))
       ..add(FlagProperty('asCard', value: asCard, ifFalse: 'asCard: false'))
       ..add(
         FlagProperty('dividers', value: dividers, ifFalse: 'dividers: false'),
@@ -619,17 +662,23 @@ class Fluent2ListGroup extends StatelessWidget {
 /// Read as a heading.
 ///
 /// ```dart
-/// Fluent2SectionHeader('Meetings today', aside: '3', action: Fluent2SectionHeader.link('See all', onPressed: openCalendar))
+/// Fluent2SectionHeader(Text('Meetings today'), aside: Text('3'), action: Fluent2SectionHeader.link('See all', onPressed: openCalendar))
 /// ```
 class Fluent2SectionHeader extends StatelessWidget {
   /// A section header reading [title].
-  const Fluent2SectionHeader(this.title, {this.aside, this.action, super.key});
+  const Fluent2SectionHeader(
+    this.title, {
+    this.aside,
+    this.action,
+    this.style,
+    super.key,
+  });
 
   /// The header's words.
-  final String title;
+  final Widget title;
 
   /// A count or a note after the title.
-  final String? aside;
+  final Widget? aside;
 
   /// What stands at the end: a [link], a small button.
   final Widget? action;
@@ -640,38 +689,73 @@ class Fluent2SectionHeader extends StatelessWidget {
   static Widget link(String label, {required VoidCallback? onPressed}) =>
       _HeaderLink(label, onTap: onPressed);
 
+  /// How it looks over its component theme
+  /// ([Fluent2ComponentThemes.listGroup]): a plate, rim, outline, padding and
+  /// least size round the whole part, and the ink of the words and icons it
+  /// leaves unstyled ([Fluent2Styled]).
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize` and `tapTargetSize`.
+  final Fluent2Style? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => Fluent2Styled(
+    layers: [style, context.fluent2Theme.components.listGroup],
+    child: _buildPart(context),
+  );
+
+  Widget _buildPart(BuildContext context) {
     final t = context.fluent2Theme;
     final aside = this.aside;
     final action = this.action;
     return Padding(
-      padding: const EdgeInsets.only(bottom: Fluent2Spacing.s),
+      padding: EdgeInsets.only(bottom: t.spacing.s),
       child: ConstrainedBox(
         constraints: const BoxConstraints(minHeight: 32),
         child: Row(
-          spacing: Fluent2Spacing.s,
+          spacing: t.spacing.s,
           children: [
             Expanded(
               child: Semantics(
                 header: true,
-                child: Text.rich(
-                  TextSpan(
+                child: switch ((
+                  fluent2PlainText(title),
+                  aside == null ? '' : fluent2PlainText(aside),
+                )) {
+                  (final words?, final note?) => Text.rich(
+                    TextSpan(
+                      children: [
+                        TextSpan(text: words),
+                        if (note.isNotEmpty)
+                          // The aside breaks from the title as a whole, never
+                          // inside itself ("3 meetings" runs on together).
+                          TextSpan(
+                            text: '  ${note.replaceAll(' ', '\u00a0')}',
+                            style: t.body1.c(t.textTertiary),
+                          ),
+                      ],
+                    ),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: t.subtitle2,
+                  ),
+                  // An app's own widgets: the title, then the aside.
+                  _ => Wrap(
+                    spacing: t.spacing.s,
+                    crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
-                      TextSpan(text: title),
-                      if (aside != null)
-                        // The aside breaks from the title as a whole, never
-                        // inside itself ("3 meetings" runs on together).
-                        TextSpan(
-                          text: '  ${aside.replaceAll(' ', '\u00a0')}',
-                          style: t.body1.c(t.textTertiary),
-                        ),
+                      fluent2Words(
+                        title,
+                        style: t.subtitle2,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      if (aside case final aside?)
+                        fluent2Words(aside, style: t.body1.c(t.textTertiary)),
                     ],
                   ),
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: t.subtitle2,
-                ),
+                },
               ),
             ),
             ?action,
@@ -684,9 +768,12 @@ class Fluent2SectionHeader extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<Fluent2Style>('style', style, defaultValue: null),
+    );
     properties
-      ..add(StringProperty('title', title))
-      ..add(StringProperty('aside', aside, defaultValue: null));
+      ..add(fluent2WidgetProperty('title', title))
+      ..add(fluent2WidgetProperty('aside', aside, defaultValue: null));
   }
 }
 

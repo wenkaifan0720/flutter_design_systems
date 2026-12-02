@@ -20,6 +20,9 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import '../../parts/sizes.dart';
+import '../../parts/signal.dart';
+import '../../parts/relief.dart';
 import '../../chrome_metrics.dart';
 import '../../icons.dart';
 import '../../parts/cap_label.dart';
@@ -31,6 +34,9 @@ import '../../styled.dart';
 import '../../theme.dart';
 import '../pressable/pressable.dart';
 import 'context_menu.dart';
+
+import '../icon/icon.dart';
+import '../../parts/words.dart';
 
 /// The least height of a one-line field's words under a finger at
 /// [context]: a line of [style] at the app's text size and a hairline over
@@ -273,6 +279,7 @@ class Fluent2FieldEditor extends StatelessWidget {
     required this.style,
     required this.enabled,
     this.hint,
+    this.hintWidget,
     this.hintStyle,
     this.hintMaxLines,
     this.groupId,
@@ -310,6 +317,10 @@ class Fluent2FieldEditor extends StatelessWidget {
   /// What the empty field says, in [hintStyle] (the type in the
   /// placeholder's ink).
   final String? hint;
+
+  /// [hint] as a widget of the app's own, drawn in its place in
+  /// [hintStyle].
+  final Widget? hintWidget;
 
   /// The type and ink of [hint].
   final TextStyle? hintStyle;
@@ -404,6 +415,7 @@ class Fluent2FieldEditor extends StatelessWidget {
         contextMenuBuilder: Fluent2FieldContextMenu.editable,
         decoration: _bareDecoration(
           hint: hint,
+          hintWidget: hintWidget,
           hintStyle: hintStyle,
           hintMaxLines: hintMaxLines,
         ),
@@ -443,6 +455,7 @@ class Fluent2FieldEditor extends StatelessWidget {
       ..add(DiagnosticsProperty<TextStyle>('style', style))
       ..add(DiagnosticsProperty<bool>('enabled', enabled))
       ..add(StringProperty('hint', hint, defaultValue: null))
+      ..add(fluent2WidgetProperty('hintWidget', hintWidget, defaultValue: null))
       ..add(
         DiagnosticsProperty<TextStyle>(
           'hintStyle',
@@ -510,10 +523,19 @@ class Fluent2FieldEditor extends StatelessWidget {
 /// ring, and its row the icons.
 InputDecoration _bareDecoration({
   String? hint,
+  Widget? hintWidget,
   TextStyle? hintStyle,
   int? hintMaxLines,
 }) => InputDecoration(
-  hintText: hint,
+  hint: hintWidget == null
+      ? null
+      : fluent2Words(
+          hintWidget,
+          style: hintStyle,
+          maxLines: hintMaxLines,
+          overflow: hintMaxLines == null ? null : TextOverflow.ellipsis,
+        ),
+  hintText: hintWidget == null ? hint : null,
   hintStyle: hintStyle,
   hintMaxLines: hintMaxLines,
   isCollapsed: true,
@@ -625,7 +647,7 @@ typedef Fluent2FieldFace = ({Color fill, Color side, Color bottom});
 /// A field's placeholder ink: Fluent's `neutralForeground4` on a field
 /// with a fill of its own, `neutralForeground3` on the underline field,
 /// whose words stand on the page, and on the filled-darker field, whose
-/// grey is laid over the page (the fourth ink misses 4.5:1 on the light
+/// grey is laid over the page (the fourth ink reads faintly on the light
 /// presets' ground and on that grey).
 Color fluent2PlaceholderInk(
   Fluent2ThemeData t,
@@ -817,6 +839,10 @@ class Fluent2FieldFrame extends StatefulWidget {
   final double? radius;
 
   /// The field's own look, over the text field theme.
+  ///
+  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
+  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `depth` and
+  /// `shadows`.
   final Fluent2Style? style;
 
   /// The field's row: its slots and its editor.
@@ -890,16 +916,15 @@ class _Fluent2FieldFrameState extends State<Fluent2FieldFrame> {
       active: widget.focused || widget.pressed,
       invalid: widget.invalid,
     );
-    final look = Fluent2StyleOf(
-      [widget.style, t.textFieldTheme],
-      fluent2States(
-        enabled: enabled,
-        hovered: _hover,
-        focused: widget.focused,
-        pressed: widget.pressed,
-        error: widget.invalid,
-      ),
+    final layers = [widget.style, t.textFieldTheme];
+    final states = fluent2States(
+      enabled: enabled,
+      hovered: _hover,
+      focused: widget.focused,
+      pressed: widget.pressed,
+      error: widget.invalid,
     );
+    final look = Fluent2StyleOf(layers, states);
     final square = widget.appearance == Fluent2InputAppearance.underline;
     final radius = square
         ? 0.0
@@ -909,17 +934,23 @@ class _Fluent2FieldFrameState extends State<Fluent2FieldFrame> {
     // bottom and underline follow them, each end as its own corner rounds.
     final held = square || widget.radius != null
         ? null
-        : look.heldCorners(t, RawCorner.small);
+        : look.partCorners(t, RawCorner.small);
     final corners = held == null
         ? BorderRadius.circular(radius)
-        : fluent2HeldRadii(
+        : fluent2CornerRadii(
             t,
             held,
             double.infinity,
           ).resolve(Directionality.of(context));
     final rim = look.side;
-    final edge = rim?.color ?? look.edge;
+    // An invalid or a disabled field keeps its own colour on an app's plain
+    // rim, drawn at that rim's width.
+    final edge =
+        fluent2KeepsSignal(layers, states, (s) => (s.side?.color, s.edge))
+        ? null
+        : rim?.color ?? look.edge;
     final fill = look.fill ?? face.fill;
+    final shadows = fluent2Shadows(look, null);
     return fluent2EasedInks([fill, edge ?? face.side, edge ?? face.bottom], (
       context,
       inks,
@@ -930,7 +961,8 @@ class _Fluent2FieldFrameState extends State<Fluent2FieldFrame> {
           look.minimumSize?.height ??
           (widget.minHeight == 0
               ? 0.0
-              // Never under 20, Fluent's smallest control, as a button.
+              // 20 at the tightest density, Fluent's smallest control, as a
+              // button; a style's least height is drawn as given.
               : t.density.height(widget.minHeight, least: 20));
       // Under a finger the frame stands a whole target tall overall, as a
       // button's and a strip's faces do, so a row shows one height; its line
@@ -947,6 +979,17 @@ class _Fluent2FieldFrameState extends State<Fluent2FieldFrame> {
       final rims = touchLine
           ? EdgeInsets.only(left: strokes.left, right: strokes.right)
           : strokes;
+      // A style's sizes, as a Material button's; under a finger never
+      // shorter than the line.
+      var box = fluent2Constraints(look, minHeight: least);
+      if (touchLine && box.minHeight < least) {
+        box = BoxConstraints(
+          minWidth: box.minWidth,
+          maxWidth: box.maxWidth,
+          minHeight: least,
+          maxHeight: math.max(box.maxHeight, least),
+        );
+      }
       final room =
           look.padding(Directionality.of(context)) ??
           t.density.padding(widget.padding.resolve(Directionality.of(context)));
@@ -959,8 +1002,8 @@ class _Fluent2FieldFrameState extends State<Fluent2FieldFrame> {
       final duration = !Fluent2Motion.on(context) || windows
           ? Duration.zero
           : widget.focused
-          ? Fluent2Motion.normal
-          : Fluent2Motion.ultraFast;
+          ? t.motion.normal
+          : t.motion.ultraFast;
       final frame = MouseRegion(
         cursor: enabled ? widget.cursor : SystemMouseCursors.basic,
         onEnter: enabled ? (_) => setState(() => _hover = true) : null,
@@ -969,28 +1012,32 @@ class _Fluent2FieldFrameState extends State<Fluent2FieldFrame> {
           tween: Tween<double>(end: grow),
           duration: duration,
           curve: widget.focused
-              ? Fluent2Motion.decelerateMid
-              : Fluent2Motion.accelerateMid,
-          builder: (context, g, child) => CustomPaint(
-            painter: _FrameGround(fill, corners),
-            foregroundPainter: _FrameStrokes(
-              side: sideInk,
-              bottom: bottomInk,
-              width: rim?.width ?? Fluent2ChromeMetrics.hairline,
-              thick: Fluent2Stroke.thick,
-              corners: corners,
-              underlineOnly: square,
-              grow: g,
-              brand: windows
-                  ? Fluent2WinAccent.of(t).fill
-                  : widget.pressed
-                  ? t.colors.compoundBrandStrokePressed
-                  : t.colors.compoundBrandStroke,
+              ? t.motion.decelerateMid
+              : t.motion.accelerateMid,
+          builder: (context, g, child) => fluent2Cast(
+            shadows,
+            corners,
+            CustomPaint(
+              painter: _FrameGround(fill, corners),
+              foregroundPainter: _FrameStrokes(
+                side: sideInk,
+                bottom: bottomInk,
+                width: rim?.width ?? Fluent2ChromeMetrics.hairline,
+                thick: t.strokes.thick,
+                corners: corners,
+                underlineOnly: square,
+                grow: g,
+                brand: windows
+                    ? Fluent2WinAccent.of(t).fill
+                    : widget.pressed
+                    ? t.colors.compoundBrandStrokePressed
+                    : t.colors.compoundBrandStroke,
+              ),
+              child: child,
             ),
-            child: child,
           ),
           child: ConstrainedBox(
-            constraints: BoxConstraints(minHeight: least),
+            constraints: box,
             child: Padding(padding: rims.add(room), child: widget.child),
           ),
         ),
@@ -1367,10 +1414,16 @@ class _Fluent2PopoverState extends State<Fluent2FieldPopover>
   void _follow() {
     if (widget.controller.isShowing) {
       if (!_portal.isShowing) _portal = OverlayPortalController()..show();
-      _shown.duration = Fluent2Motion.of(context, Fluent2Motion.normal);
+      _shown.duration = Fluent2Motion.of(
+        context,
+        Fluent2Theme.of(context).motion.normal,
+      );
       if (!_shown.isForwardOrCompleted) _shown.forward();
     } else if (_portal.isShowing && _shown.isForwardOrCompleted) {
-      _shown.reverseDuration = Fluent2Motion.of(context, Fluent2Motion.faster);
+      _shown.reverseDuration = Fluent2Motion.of(
+        context,
+        Fluent2Theme.of(context).motion.faster,
+      );
       _shown.reverse();
     }
   }
@@ -1488,8 +1541,8 @@ class _Fluent2PopoverState extends State<Fluent2FieldPopover>
     final rect = origin & anchor.size;
     final screen = overlay.size;
     final media = MediaQuery.of(context);
-    const edge = Fluent2Spacing.s;
-    const gap = Fluent2Spacing.xs;
+    final edge = Fluent2Spacing.s;
+    final gap = Fluent2Spacing.xs;
     final below =
         screen.height -
         math.max(media.viewInsets.bottom, media.padding.bottom) -
@@ -1548,8 +1601,10 @@ class _Fluent2PopoverState extends State<Fluent2FieldPopover>
                       builder: (context, child) {
                         final t = _shown.value;
                         final eased = _shown.status == AnimationStatus.reverse
-                            ? Fluent2Motion.accelerateMid.transform(t)
-                            : Fluent2Motion.decelerateMid.transform(t);
+                            ? Fluent2Theme.of(context).motion.accelerateMid
+                                  .transform(t)
+                            : Fluent2Theme.of(context).motion.decelerateMid
+                                  .transform(t);
                         return Opacity(
                           opacity: eased,
                           child: Transform.translate(
@@ -1598,6 +1653,9 @@ class Fluent2PopoverSurface extends StatelessWidget {
 
   /// This menu or list surface's own look, slot by slot, over its component theme
   /// ([Fluent2ThemeData.menuTheme]): the slots its doc names.
+  ///
+  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
+  /// `padding`, `depth` and `shadows`.
   final Fluent2Style? style;
 
   /// What the surface holds.
@@ -1621,7 +1679,7 @@ class Fluent2PopoverSurface extends StatelessWidget {
       ),
       radius: BorderRadius.circular(t.radiusMedium),
       shape: look.outline(t, RawCorner.small),
-      shadows: t.shadows.shadow16,
+      shadows: fluent2Shadows(look, t.shadows.shadow16),
       padding: look.padding(Directionality.of(context)) ?? padding,
       clip: true,
       child: child,
@@ -1657,6 +1715,7 @@ class Fluent2PopoverSurface extends StatelessWidget {
 class Fluent2OptionRow extends StatelessWidget {
   /// A pressable listbox row for [label].
   const Fluent2OptionRow({
+    this.content,
     required this.label,
     required this.selected,
     required this.onPressed,
@@ -1671,6 +1730,10 @@ class Fluent2OptionRow extends StatelessWidget {
   /// The option's words.
   final String label;
 
+  /// Drawn in place of [label] (an app's own widget); [label] still names
+  /// it.
+  final Widget? content;
+
   /// Whether the option is chosen (a check mark shows).
   final bool selected;
 
@@ -1678,7 +1741,7 @@ class Fluent2OptionRow extends StatelessWidget {
   final VoidCallback? onPressed;
 
   /// The glyph before [label]; null shows none.
-  final IconData? icon;
+  final Widget? icon;
 
   /// Quieter words at the row's end; null shows none.
   final String? secondary;
@@ -1701,6 +1764,7 @@ class Fluent2OptionRow extends StatelessWidget {
     selected: selected,
     focusNode: focusNode,
     builder: (context, states) => Fluent2OptionFace(
+      content: content,
       label: label,
       selected: selected,
       states: states,
@@ -1714,11 +1778,14 @@ class Fluent2OptionRow extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<Widget>('content', content, defaultValue: null),
+    );
     properties
       ..add(StringProperty('label', label))
       ..add(DiagnosticsProperty<bool>('selected', selected))
       ..add(ObjectFlagProperty<VoidCallback?>.has('onPressed', onPressed))
-      ..add(DiagnosticsProperty<IconData>('icon', icon, defaultValue: null))
+      ..add(fluent2WidgetProperty('icon', icon, defaultValue: null))
       ..add(StringProperty('secondary', secondary, defaultValue: null))
       ..add(
         FlagProperty('multiselect', value: multiselect, ifTrue: 'multiselect'),
@@ -1743,6 +1810,7 @@ class Fluent2OptionRow extends StatelessWidget {
 class Fluent2OptionFace extends StatelessWidget {
   /// The face of a listbox row for [label] in [states].
   const Fluent2OptionFace({
+    this.content,
     required this.label,
     required this.selected,
     required this.states,
@@ -1756,6 +1824,10 @@ class Fluent2OptionFace extends StatelessWidget {
   /// The option's words.
   final String label;
 
+  /// Drawn in place of [label] (an app's own widget); [label] still names
+  /// it.
+  final Widget? content;
+
   /// Whether the option is chosen.
   final bool selected;
 
@@ -1764,7 +1836,7 @@ class Fluent2OptionFace extends StatelessWidget {
   final Set<WidgetState> states;
 
   /// The glyph before [label]; null shows none.
-  final IconData? icon;
+  final Widget? icon;
 
   /// Quieter words at the row's end; null shows none.
   final String? secondary;
@@ -1839,11 +1911,11 @@ class Fluent2OptionFace extends StatelessWidget {
       ),
       // The check stands 2 into the start room and 2 + 4 before the
       // words (Fluent's negative margin and column gap).
-      padding: const EdgeInsetsDirectional.fromSTEB(
-        Fluent2Spacing.sNudge,
-        Fluent2Spacing.sNudge,
-        Fluent2Spacing.s,
-        Fluent2Spacing.sNudge,
+      padding: EdgeInsetsDirectional.fromSTEB(
+        t.spacing.sNudge,
+        t.spacing.sNudge,
+        t.spacing.s,
+        t.spacing.sNudge,
       ),
       decoration: BoxDecoration(
         color:
@@ -1859,14 +1931,12 @@ class Fluent2OptionFace extends StatelessWidget {
       child: Row(
         children: [
           Padding(
-            padding: const EdgeInsetsDirectional.only(
-              end: Fluent2Spacing.sNudge,
-            ),
+            padding: EdgeInsetsDirectional.only(end: t.spacing.sNudge),
             child: check,
           ),
           if (icon != null) ...[
-            Icon(icon, size: 20, color: ink),
-            const SizedBox(width: Fluent2Spacing.xs),
+            fluent2IconSlot(icon!, size: 20, color: ink),
+            SizedBox(width: t.spacing.xs),
           ],
           // The second word at the row's end, as Fluent's secondary
           // content stands; each takes at most half the room when both run
@@ -1876,15 +1946,15 @@ class Fluent2OptionFace extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Flexible(
-                  child: Text(
-                    label,
+                  child: fluent2Words(
+                    content ?? Text(label),
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: t.body1.c(ink),
                   ),
                 ),
                 if (secondary != null) ...[
-                  const SizedBox(width: Fluent2Spacing.s),
+                  SizedBox(width: t.spacing.s),
                   Flexible(
                     child: Text(
                       secondary!,
@@ -1917,7 +1987,7 @@ class Fluent2OptionFace extends StatelessWidget {
       position: DecorationPosition.foreground,
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(t.radiusMedium),
-        border: Border.all(color: c.strokeFocus2, width: Fluent2Stroke.thick),
+        border: Border.all(color: c.strokeFocus2, width: t.strokes.thick),
       ),
       child: chosen,
     );
@@ -1926,11 +1996,14 @@ class Fluent2OptionFace extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<Widget>('content', content, defaultValue: null),
+    );
     properties
       ..add(StringProperty('label', label))
       ..add(DiagnosticsProperty<bool>('selected', selected))
       ..add(IterableProperty<WidgetState>('states', states))
-      ..add(DiagnosticsProperty<IconData>('icon', icon, defaultValue: null))
+      ..add(fluent2WidgetProperty('icon', icon, defaultValue: null))
       ..add(StringProperty('secondary', secondary, defaultValue: null))
       ..add(
         FlagProperty('multiselect', value: multiselect, ifTrue: 'multiselect'),
@@ -1967,9 +2040,9 @@ class Fluent2ListboxColumn extends StatelessWidget {
     final t = context.fluent2Theme;
     if (children.isEmpty) {
       return Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: Fluent2Spacing.s,
-          vertical: Fluent2Spacing.sNudge,
+        padding: EdgeInsets.symmetric(
+          horizontal: t.spacing.s,
+          vertical: t.spacing.sNudge,
         ),
         child: Text(
           empty ?? RawWidgetsLocalizations.of(context).noResultsLabel,
@@ -1982,7 +2055,7 @@ class Fluent2ListboxColumn extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: Fluent2Spacing.xxs,
+        spacing: t.spacing.xxs,
         children: children,
       ),
     );

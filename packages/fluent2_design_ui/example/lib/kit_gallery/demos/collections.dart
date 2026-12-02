@@ -85,8 +85,8 @@ Widget kitLiveScrollArea() => KitOwned(
           ])
             Fluent2ListItem(
               leading: const Icon(Fluent2Icons.document),
-              title: name,
-              subtitle: edited,
+              title: Text(name),
+              subtitle: Text(edited),
               onTap: () {},
             ),
         ],
@@ -214,7 +214,7 @@ Widget kitSpecimenReorderableListView() {
         final moved = order.removeAt(from);
         order.insert(to > from ? to - 1 : to, moved);
       }),
-      itemBuilder: (context, item) => Fluent2ListItem(title: item),
+      itemBuilder: (context, item) => Fluent2ListItem(title: Text(item)),
     ),
   );
 }
@@ -225,9 +225,12 @@ Widget kitLiveRefreshIndicator() => SizedBox(
     onRefresh: () => Future<void>.delayed(const Duration(seconds: 1)),
     child: ListView(
       children: const [
-        Fluent2ListItem(title: 'Budget', subtitle: 'Pull down to refresh'),
-        Fluent2ListItem(title: 'Roadmap'),
-        Fluent2ListItem(title: 'Handbook'),
+        Fluent2ListItem(
+          title: Text('Budget'),
+          subtitle: Text('Pull down to refresh'),
+        ),
+        Fluent2ListItem(title: Text('Roadmap')),
+        Fluent2ListItem(title: Text('Handbook')),
       ],
     ),
   ),
@@ -237,19 +240,19 @@ Widget kitSpecimenTimeline() => const Fluent2Timeline(
   entries: [
     Fluent2TimelineEntry(
       title: 'Ana Ruiz created Budget',
-      time: 'Monday, 9:12 AM',
-      icon: Fluent2Icons.document,
+      time: Text('Monday, 9:12 AM'),
+      icon: Fluent2Icon(Fluent2Icons.document),
     ),
     Fluent2TimelineEntry(
       title: 'Kai Ito commented',
-      time: 'Tuesday, 2:30 PM',
-      body: 'Can we split travel from events?',
-      icon: Fluent2Icons.chat,
+      time: Text('Tuesday, 2:30 PM'),
+      body: Text('Can we split travel from events?'),
+      icon: Fluent2Icon(Fluent2Icons.chat),
     ),
     Fluent2TimelineEntry(
       title: 'Approved',
-      time: 'Today, 10:05 AM',
-      icon: Fluent2Icons.checkmark,
+      time: Text('Today, 10:05 AM'),
+      icon: Fluent2Icon(Fluent2Icons.checkmark),
       tone: Fluent2Tone.success,
     ),
   ],

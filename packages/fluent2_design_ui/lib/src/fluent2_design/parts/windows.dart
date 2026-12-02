@@ -5,7 +5,6 @@ import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:ui_core/ui_core.dart';
 
 import '../components/acrylic.dart';
 import '../components/pressable/pressable.dart';
@@ -349,11 +348,8 @@ final class Fluent2WinColors {
 /// its hover and pressed the same at 0.9 and 0.8 opacity, and writes accent
 /// words in `SystemAccentColorDark2` and `Light3`
 /// (`AccentTextFillColorPrimary`). The palette's key colour is the accent
-/// (shade 80); its shades are the ramp's, Dark1 to Dark2 one step of 10
-/// apart toward black and Light2 to Light3 steps of 20 toward white, each
-/// moved further along the ramp until its job's contrast holds: the fill
-/// 4.5:1 under its words (`TextOnAccentFillColorPrimary`, white by day,
-/// black by night), the accent words 4.5:1 on every ground they stand on.
+/// (shade 80); its shades are the ramp's: Dark1 (70) and Dark2 (60) toward
+/// black, Light2 (120) and Light3 (140) toward white.
 @immutable
 final class Fluent2WinAccent {
   const Fluent2WinAccent._({required this.fill, required this.text});
@@ -377,43 +373,11 @@ final class Fluent2WinAccent {
   static Fluent2WinAccent of(Fluent2ThemeData t) =>
       _made[t] ??= _derive(t.brandVariants, dark: t.isDark);
 
-  static Fluent2WinAccent _derive(List<Color> ramp, {required bool dark}) {
-    final w = dark ? Fluent2WinColors.dark : Fluent2WinColors.light;
-    // The grounds accent words stand on: the window's, the layer's, a
-    // card's on the layer and the acrylic's fallback.
-    final layer = Color.alphaBlend(
-      w.layerFillColorDefault,
-      w.solidBackgroundFillColorBase,
-    );
-    final grounds = [
-      w.solidBackgroundFillColorBase,
-      layer,
-      Color.alphaBlend(w.cardBackgroundFillColorDefault, layer),
-      w.solidBackgroundFillColorTertiary,
-    ];
-    // The first shade from [from], stepping [by] along the ramp, that
-    // passes [holds]; the ramp's end when none does.
-    Color first(int from, int by, bool Function(Color) holds) {
-      for (var i = from; i >= 0 && i < ramp.length; i += by) {
-        if (holds(ramp[i])) return ramp[i];
-      }
-      return ramp[(by < 0 ? 0 : ramp.length - 1)];
-    }
-
-    bool reads(Color words, Color fill) =>
-        RawPalette.contrastRatio(words, fill) >= 4.5;
-    final under = w.textOnAccentFillColorPrimary;
-    // Shade n is ramp[n ~/ 10 - 1]: Dark1 70, Dark2 60; Light2 120, Light3 140.
-    return dark
-        ? Fluent2WinAccent._(
-            fill: first(11, 1, (c) => reads(under, c)),
-            text: first(13, 1, (c) => grounds.every((g) => reads(c, g))),
-          )
-        : Fluent2WinAccent._(
-            fill: first(6, -1, (c) => reads(under, c)),
-            text: first(5, -1, (c) => grounds.every((g) => reads(c, g))),
-          );
-  }
+  // Shade n is ramp[n ~/ 10 - 1]: Dark1 70, Dark2 60; Light2 120, Light3 140.
+  static Fluent2WinAccent _derive(List<Color> ramp, {required bool dark}) =>
+      dark
+      ? Fluent2WinAccent._(fill: ramp[11], text: ramp[13])
+      : Fluent2WinAccent._(fill: ramp[6], text: ramp[5]);
 }
 
 /// WinUI's measures and timings the Windows flavour takes, by resource key
@@ -806,7 +770,7 @@ Widget fluent2MenuPlate(
   );
 }
 
-/// The ground a contrast check reads: the theme's
+/// The solid ground under the page: the theme's
 /// [Fluent2ThemeData.background], over the Mica fallback
 /// (`SolidBackgroundFillColorBase`) where it lets the window show through
 /// (a transparent ground under a window plugin's Mica).

@@ -15,7 +15,7 @@ const _body = 'Three meetings before noon.';
 final _pages = <String, Widget>{
   'a section header': const Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [Fluent2SectionHeader(_heading), Text(_body)],
+    children: [Fluent2SectionHeader(Text(_heading)), Text(_body)],
   ),
   'a heading of its own': Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,

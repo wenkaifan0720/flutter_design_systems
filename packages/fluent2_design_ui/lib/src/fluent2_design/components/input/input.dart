@@ -13,6 +13,10 @@ import 'field_core.dart';
 
 import 'package:ui_core/ui_core.dart';
 
+import '../../styled.dart';
+import '../icon/icon.dart';
+import '../../parts/words.dart';
+
 /// An input's or a textarea's editor: the shared [Fluent2FieldEditor] in
 /// the field's type and inks.
 class _Editor extends StatelessWidget {
@@ -23,6 +27,7 @@ class _Editor extends StatelessWidget {
     required this.enabled,
     this.label,
     this.placeholder,
+    this.placeholderWidget,
     this.onChanged,
     this.onSubmitted,
     this.readOnly = false,
@@ -41,6 +46,7 @@ class _Editor extends StatelessWidget {
   final bool enabled;
   final String? label;
   final String? placeholder;
+  final Widget? placeholderWidget;
   final ValueChanged<String>? onChanged;
   final ValueChanged<String>? onSubmitted;
   final bool readOnly;
@@ -79,6 +85,7 @@ class _Editor extends StatelessWidget {
         maxLines: multiline ? null : 1,
         style: style.c(ink),
         hint: placeholder,
+        hintWidget: placeholderWidget,
         hintStyle: style.c(hint),
       ),
     );
@@ -107,6 +114,7 @@ class Fluent2TextField extends StatefulWidget {
     this.controller,
     this.focusNode,
     this.hintText,
+    this.hint,
     this.appearance = Fluent2InputAppearance.outline,
     this.size = Fluent2InputSize.medium,
     this.prefixIcon,
@@ -121,6 +129,7 @@ class Fluent2TextField extends StatefulWidget {
     this.autofocus = false,
     this.obscureText = false,
     this.validationMessage,
+    this.validation,
     this.style,
     super.key,
   });
@@ -128,6 +137,10 @@ class Fluent2TextField extends StatefulWidget {
   /// This field's own look, slot by slot, over the text field theme
   /// ([Fluent2ThemeData.textFieldTheme]): the slots [Fluent2FieldFrame]
   /// names.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize`, `depth`, `shadows` and `tapTargetSize`.
   final Fluent2Style? style;
 
   /// The spoken name; null takes the enclosing field's label.
@@ -151,6 +164,11 @@ class Fluent2TextField extends StatefulWidget {
   /// What the empty field says, in the fourth ink.
   final String? hintText;
 
+  /// [hintText] as a widget of the app's own, drawn in its place in the
+  /// placeholder's type and ink; [hintText] (or a [Text]'s words) still names
+  /// the field to a screen reader.
+  final Widget? hint;
+
   /// {@macro fluent2.appearance}
   final Fluent2InputAppearance appearance;
 
@@ -158,10 +176,10 @@ class Fluent2TextField extends StatefulWidget {
   final Fluent2InputSize size;
 
   /// A glyph before the words (a search, a mail, a person).
-  final IconData? prefixIcon;
+  final Widget? prefixIcon;
 
   /// A glyph after the words (a unit's mark, a lock).
-  final IconData? suffixIcon;
+  final Widget? suffixIcon;
 
   /// A control at the field's end (a transparent small button).
   final Widget? trailing;
@@ -194,6 +212,11 @@ class Fluent2TextField extends StatefulWidget {
   /// A validation message under the field, which also draws the error
   /// stroke; inside a `Fluent2FormField` the field's own message stands instead.
   final String? validationMessage;
+
+  /// [validationMessage] as a widget of the app's own, drawn in its place
+  /// in the message's type and ink; a [Text]'s words are what a screen
+  /// reader hears.
+  final Widget? validation;
 
   @override
   State<Fluent2TextField> createState() => _Fluent2TextFieldState();
@@ -231,6 +254,7 @@ class Fluent2TextField extends StatefulWidget {
         ),
       )
       ..add(StringProperty('hintText', hintText, defaultValue: null))
+      ..add(fluent2WidgetProperty('hint', hint, defaultValue: null))
       ..add(
         EnumProperty<Fluent2InputAppearance>(
           'appearance',
@@ -245,20 +269,8 @@ class Fluent2TextField extends StatefulWidget {
           defaultValue: Fluent2InputSize.medium,
         ),
       )
-      ..add(
-        DiagnosticsProperty<IconData>(
-          'prefixIcon',
-          prefixIcon,
-          defaultValue: null,
-        ),
-      )
-      ..add(
-        DiagnosticsProperty<IconData>(
-          'suffixIcon',
-          suffixIcon,
-          defaultValue: null,
-        ),
-      )
+      ..add(fluent2WidgetProperty('prefixIcon', prefixIcon, defaultValue: null))
+      ..add(fluent2WidgetProperty('suffixIcon', suffixIcon, defaultValue: null))
       ..add(FlagProperty('password', value: password, ifTrue: 'password'))
       ..add(FlagProperty('invalid', value: invalid, ifTrue: 'invalid'))
       ..add(FlagProperty('readOnly', value: readOnly, ifTrue: 'readOnly'))
@@ -293,6 +305,9 @@ class Fluent2TextField extends StatefulWidget {
           validationMessage,
           defaultValue: null,
         ),
+      )
+      ..add(
+        fluent2WidgetProperty('validation', validation, defaultValue: null),
       );
   }
 }
@@ -316,6 +331,8 @@ class _Fluent2TextFieldState extends State<Fluent2TextField>
     final scope = Fluent2FieldScope.maybeOf(context);
     final enabled = widget.onChanged != null || widget.controller != null;
     final m = Fluent2FieldMetrics.of(widget.size);
+    final look = Fluent2StyleOf([widget.style, t.textFieldTheme], const {});
+    final glyphSize = look.iconSize ?? m.glyph;
     final slot = enabled
         ? t.colors.neutralForeground3
         : t.colors.neutralForegroundDisabled;
@@ -328,11 +345,11 @@ class _Fluent2TextFieldState extends State<Fluent2TextField>
         widget.password || (widget.obscureText && widget.trailing == null);
     final after = <Widget>[
       if (widget.suffixIcon case final glyph?)
-        Icon(glyph, size: m.glyph, color: slot),
+        fluent2IconSlot(glyph, size: glyphSize, color: slot),
       ?widget.trailing,
       if (password)
         Fluent2IconButton(
-          _revealed ? Fluent2Icons.eyeOff : Fluent2Icons.eye,
+          Fluent2Icon(_revealed ? Fluent2Icons.eyeOff : Fluent2Icons.eye),
           semanticLabel: _revealed
               ? RawWidgetsLocalizations.of(context).hidePasswordLabel
               : RawWidgetsLocalizations.of(context).showPasswordLabel,
@@ -346,6 +363,7 @@ class _Fluent2TextFieldState extends State<Fluent2TextField>
         ),
     ];
     final validationMessage = scope == null ? widget.validationMessage : null;
+    final validation = scope == null ? widget.validation : null;
     final input = Fluent2FieldFrame(
       appearance: widget.appearance,
       style: widget.style,
@@ -354,6 +372,7 @@ class _Fluent2TextFieldState extends State<Fluent2TextField>
       invalid:
           widget.invalid ||
           validationMessage != null ||
+          validation != null ||
           (scope?.invalid ?? false),
       textNode: true,
       minHeight: m.height,
@@ -367,7 +386,8 @@ class _Fluent2TextFieldState extends State<Fluent2TextField>
       child: Row(
         spacing: m.gap,
         children: [
-          if (before != null) Icon(before, size: m.glyph, color: slot),
+          if (before != null)
+            fluent2IconSlot(before, size: glyphSize, color: slot),
           Expanded(
             child: Padding(
               padding: EdgeInsetsDirectional.only(
@@ -378,10 +398,19 @@ class _Fluent2TextFieldState extends State<Fluent2TextField>
                 appearance: widget.appearance,
                 controller: fieldController,
                 focusNode: fieldFocus,
-                style: Fluent2FieldMetrics.typeOf(t, widget.size),
+                style: Fluent2FieldMetrics.typeOf(
+                  t,
+                  widget.size,
+                ).merge(look.textStyle),
                 enabled: enabled,
-                label: widget.semanticLabel ?? scope?.label,
+                label:
+                    widget.semanticLabel ??
+                    scope?.label ??
+                    (widget.hintText == null
+                        ? fluent2PlainText(widget.hint)
+                        : null),
                 placeholder: widget.hintText,
+                placeholderWidget: widget.hint,
                 onChanged: widget.onChanged,
                 onSubmitted: widget.onSubmitted,
                 readOnly: widget.readOnly,
@@ -404,8 +433,12 @@ class _Fluent2TextFieldState extends State<Fluent2TextField>
     // node is the field's, its label, help and error read on it, and a
     // button at its end (a password's reveal) keeps a node of its own in
     // it, as Material's text field with a suffix button.
-    if (validationMessage == null) return input;
-    return Fluent2FormField(validationMessage: validationMessage, child: input);
+    if (validationMessage == null && validation == null) return input;
+    return Fluent2FormField(
+      validationMessage: validationMessage,
+      validation: validation,
+      child: input,
+    );
   }
 }
 
@@ -429,6 +462,7 @@ class Fluent2TextArea extends StatefulWidget {
     this.focusNode,
     this.autofocus = false,
     this.hintText,
+    this.hint,
     this.appearance = Fluent2InputAppearance.outline,
     this.size = Fluent2InputSize.medium,
     this.invalid = false,
@@ -443,6 +477,10 @@ class Fluent2TextArea extends StatefulWidget {
   /// This field's own look, slot by slot, over the text field theme
   /// ([Fluent2ThemeData.textFieldTheme]): the slots [Fluent2FieldFrame]
   /// names.
+  ///
+  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
+  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`, `depth`
+  /// and `shadows`.
   final Fluent2Style? style;
 
   /// What a screen reader calls the field; null reads the surrounding form
@@ -466,6 +504,11 @@ class Fluent2TextArea extends StatefulWidget {
 
   /// The words shown while it is empty.
   final String? hintText;
+
+  /// [hintText] as a widget of the app's own, drawn in its place in the
+  /// placeholder's type and ink; [hintText] (or a [Text]'s words) still names
+  /// the field to a screen reader.
+  final Widget? hint;
 
   /// {@macro fluent2.appearance}
   final Fluent2InputAppearance appearance;
@@ -510,6 +553,7 @@ class Fluent2TextArea extends StatefulWidget {
       )
       ..add(FlagProperty('autofocus', value: autofocus, ifTrue: 'autofocus'))
       ..add(StringProperty('hintText', hintText, defaultValue: null))
+      ..add(fluent2WidgetProperty('hint', hint, defaultValue: null))
       ..add(
         EnumProperty<Fluent2InputAppearance>(
           'appearance',
@@ -554,7 +598,7 @@ class _Fluent2TextareaState extends State<Fluent2TextArea>
       Fluent2InputSize.large => (64.0, 320.0, 8.0, 14.0),
     };
     return ConstrainedBox(
-      constraints: BoxConstraints(maxHeight: max + 2 + Fluent2Stroke.thick),
+      constraints: BoxConstraints(maxHeight: max + 2 + t.strokes.thick),
       child: Fluent2FieldFrame(
         appearance: widget.appearance,
         style: widget.style,
@@ -562,17 +606,23 @@ class _Fluent2TextareaState extends State<Fluent2TextArea>
         enabled: enabled,
         invalid: widget.invalid || (scope?.invalid ?? false),
         textNode: true,
-        minHeight: min + 2 + Fluent2Stroke.thick,
-        padding: EdgeInsets.fromLTRB(h, v, h, v + Fluent2Stroke.thick),
+        minHeight: min + 2 + t.strokes.thick,
+        padding: EdgeInsets.fromLTRB(h, v, h, v + t.strokes.thick),
         child: _Editor(
           appearance: widget.appearance,
           controller: fieldController,
           focusNode: fieldFocus,
           autofocus: widget.autofocus,
-          style: Fluent2FieldMetrics.typeOf(t, widget.size),
+          style: Fluent2FieldMetrics.typeOf(t, widget.size).merge(
+            Fluent2StyleOf([
+              widget.style,
+              t.textFieldTheme,
+            ], const {}).textStyle,
+          ),
           enabled: enabled,
           label: widget.semanticLabel ?? scope?.label,
           placeholder: widget.hintText,
+          placeholderWidget: widget.hint,
           onChanged: widget.onChanged,
           readOnly: widget.readOnly,
           multiline: true,
@@ -602,6 +652,7 @@ class Fluent2SearchBox extends StatefulWidget {
     this.controller,
     this.focusNode,
     this.hintText,
+    this.hint,
     this.semanticLabel,
     this.appearance = Fluent2InputAppearance.outline,
     this.size = Fluent2InputSize.medium,
@@ -613,6 +664,10 @@ class Fluent2SearchBox extends StatefulWidget {
   /// This field's own look, slot by slot, over the text field theme
   /// ([Fluent2ThemeData.textFieldTheme]): the slots [Fluent2FieldFrame]
   /// names.
+  ///
+  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
+  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`,
+  /// `iconSize`, `depth` and `shadows`.
   final Fluent2Style? style;
 
   /// The words it starts with; null starts empty.
@@ -635,6 +690,11 @@ class Fluent2SearchBox extends StatefulWidget {
 
   /// The empty words; null is "Search" in the app's language.
   final String? hintText;
+
+  /// [hintText] as a widget of the app's own, drawn in its place in the
+  /// placeholder's type and ink; [hintText] (or a [Text]'s words) still names
+  /// the field to a screen reader.
+  final Widget? hint;
 
   /// The spoken name; null says [hintText].
   final String? semanticLabel;
@@ -684,6 +744,7 @@ class Fluent2SearchBox extends StatefulWidget {
         ),
       )
       ..add(StringProperty('hintText', hintText, defaultValue: null))
+      ..add(fluent2WidgetProperty('hint', hint, defaultValue: null))
       ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))
       ..add(
         EnumProperty<Fluent2InputAppearance>(
@@ -726,19 +787,23 @@ class _Fluent2SearchBoxState extends State<Fluent2SearchBox>
     final t = context.fluent2Theme;
     final enabled = widget.onChanged != null || widget.controller != null;
     final m = Fluent2FieldMetrics.of(widget.size);
+    final look = Fluent2StyleOf([widget.style, t.textFieldTheme], const {});
+    final glyphSize = look.iconSize ?? m.glyph;
     // SearchBox: the root 6, 8, 10 at the sides; the words 6 after the
     // glyph; the dismiss 12 after the words.
     final side = switch (widget.size) {
-      Fluent2InputSize.small => Fluent2Spacing.sNudge,
-      Fluent2InputSize.medium => Fluent2Spacing.s,
-      Fluent2InputSize.large => Fluent2Spacing.mNudge,
+      Fluent2InputSize.small => t.spacing.sNudge,
+      Fluent2InputSize.medium => t.spacing.s,
+      Fluent2InputSize.large => t.spacing.mNudge,
     };
     final slot = enabled
         ? t.colors.neutralForeground3
         : t.colors.neutralForegroundDisabled;
     final filled = fieldController.text.isNotEmpty;
     final hint =
-        widget.hintText ?? RawWidgetsLocalizations.of(context).searchFieldLabel;
+        widget.hintText ??
+        fluent2PlainText(widget.hint) ??
+        RawWidgetsLocalizations.of(context).searchFieldLabel;
     final frame = Fluent2FieldFrame(
       appearance: widget.appearance,
       style: widget.style,
@@ -749,21 +814,25 @@ class _Fluent2SearchBoxState extends State<Fluent2SearchBox>
       padding: EdgeInsets.symmetric(horizontal: side),
       child: Row(
         children: [
-          Icon(Fluent2Icons.search, size: m.glyph, color: slot),
+          Icon(Fluent2Icons.search, size: glyphSize, color: slot),
           Expanded(
             child: Padding(
               padding: EdgeInsetsDirectional.only(
-                start: Fluent2Spacing.sNudge,
+                start: t.spacing.sNudge,
                 end: filled ? 0 : side,
               ),
               child: _Editor(
                 appearance: widget.appearance,
                 controller: fieldController,
                 focusNode: fieldFocus,
-                style: Fluent2FieldMetrics.typeOf(t, widget.size),
+                style: Fluent2FieldMetrics.typeOf(
+                  t,
+                  widget.size,
+                ).merge(look.textStyle),
                 enabled: enabled,
                 label: widget.semanticLabel ?? hint,
                 placeholder: hint,
+                placeholderWidget: widget.hint,
                 onChanged: widget.onChanged,
                 onSubmitted: widget.onSubmitted,
                 textInputAction: TextInputAction.search,
@@ -773,9 +842,7 @@ class _Fluent2SearchBoxState extends State<Fluent2SearchBox>
           ),
           if (filled)
             Padding(
-              padding: const EdgeInsetsDirectional.only(
-                start: Fluent2Spacing.m,
-              ),
+              padding: EdgeInsetsDirectional.only(start: t.spacing.m),
               child: Fluent2Pressable(
                 onPressed: enabled ? _clear : null,
                 semanticLabel: RawWidgetsLocalizations.of(context)
@@ -783,7 +850,7 @@ class _Fluent2SearchBoxState extends State<Fluent2SearchBox>
                 radius: t.radiusSmall,
                 builder: (context, states) => Icon(
                   Fluent2Icons.dismiss,
-                  size: m.glyph,
+                  size: glyphSize,
                   color: states.press.pick(
                     t.colors.neutralForeground3,
                     t.colors.neutralForeground3Hover,
@@ -819,10 +886,12 @@ class Fluent2SearchEntry extends StatelessWidget {
   const Fluent2SearchEntry({
     required this.onPressed,
     this.hintText,
+    this.hint,
     this.query,
     this.onFilter,
     this.appearance = Fluent2InputAppearance.outline,
     this.size = Fluent2InputSize.medium,
+    this.style,
     super.key,
   });
 
@@ -831,6 +900,11 @@ class Fluent2SearchEntry extends StatelessWidget {
 
   /// The empty words; null is "Search" in the app's language.
   final String? hintText;
+
+  /// [hintText] as a widget of the app's own, drawn in its place in the
+  /// placeholder's type and ink; [hintText] (or a [Text]'s words) still names
+  /// the field to a screen reader.
+  final Widget? hint;
 
   /// The query the page holds, drawn in place of the placeholder.
   final String? query;
@@ -844,25 +918,40 @@ class Fluent2SearchEntry extends StatelessWidget {
   /// Fluent's `size`: how large it is drawn.
   final Fluent2InputSize size;
 
+  /// How it looks, round the whole part: a plate, rim, outline, padding and
+  /// least size, and the ink of the words and icons it leaves unstyled
+  /// ([Fluent2Styled]). The parts inside read
+  /// [Fluent2ComponentThemes.textField].
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize` and `tapTargetSize`.
+  final Fluent2Style? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      Fluent2Styled(layers: [style], child: _buildPart(context));
+
+  Widget _buildPart(BuildContext context) {
     final t = context.fluent2Theme;
     final m = Fluent2FieldMetrics.of(size);
     final enabled = onPressed != null;
     final side = switch (size) {
-      Fluent2InputSize.small => Fluent2Spacing.sNudge,
-      Fluent2InputSize.medium => Fluent2Spacing.s,
-      Fluent2InputSize.large => Fluent2Spacing.mNudge,
+      Fluent2InputSize.small => t.spacing.sNudge,
+      Fluent2InputSize.medium => t.spacing.s,
+      Fluent2InputSize.large => t.spacing.mNudge,
     };
     final words = query;
     final own = Fluent2Localizations.of(context);
-    final hint =
-        hintText ?? RawWidgetsLocalizations.of(context).searchFieldLabel;
+    final said =
+        hintText ??
+        fluent2PlainText(hint) ??
+        RawWidgetsLocalizations.of(context).searchFieldLabel;
     final entry = RawTapTargetPadding(
       minSize: Fluent2Layout.tapFloorOf(context),
       child: Fluent2Pressable(
         onPressed: onPressed,
-        semanticLabel: words ?? hint,
+        semanticLabel: words ?? said,
         hint: own.opensSearch,
         builder: (context, states) => Fluent2FieldFrame(
           appearance: appearance,
@@ -873,7 +962,7 @@ class Fluent2SearchEntry extends StatelessWidget {
           minHeight: m.height,
           padding: EdgeInsets.symmetric(horizontal: side),
           child: Row(
-            spacing: Fluent2Spacing.sNudge,
+            spacing: t.spacing.sNudge,
             children: [
               Icon(
                 Fluent2Icons.search,
@@ -883,8 +972,8 @@ class Fluent2SearchEntry extends StatelessWidget {
                     : t.colors.neutralForegroundDisabled,
               ),
               Expanded(
-                child: Text(
-                  words ?? hint,
+                child: fluent2Words(
+                  words != null ? Text(words) : hint ?? Text(said),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: Fluent2FieldMetrics.typeOf(t, size).c(
@@ -914,7 +1003,7 @@ class Fluent2SearchEntry extends StatelessWidget {
           : entry;
     }
     return Row(
-      spacing: Fluent2Spacing.s,
+      spacing: t.spacing.s,
       children: [
         if (roomy)
           Flexible(
@@ -926,7 +1015,7 @@ class Fluent2SearchEntry extends StatelessWidget {
         else
           Expanded(child: entry),
         Fluent2IconButton(
-          Fluent2Icons.filter,
+          const Fluent2Icon(Fluent2Icons.filter),
           semanticLabel: own.filters,
           appearance: Fluent2ButtonAppearance.secondary,
           size: switch (size) {
@@ -943,9 +1032,13 @@ class Fluent2SearchEntry extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<Fluent2Style>('style', style, defaultValue: null),
+    );
     properties
       ..add(ObjectFlagProperty<VoidCallback?>.has('onPressed', onPressed))
       ..add(StringProperty('hintText', hintText, defaultValue: null))
+      ..add(fluent2WidgetProperty('hint', hint, defaultValue: null))
       ..add(StringProperty('query', query, defaultValue: null))
       ..add(ObjectFlagProperty<VoidCallback?>.has('onFilter', onFilter))
       ..add(

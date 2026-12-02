@@ -33,16 +33,15 @@ class _Home extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Fluent2Scaffold(
-    topBar: const Fluent2AppBar(title: 'Books'),
+    topBar: const Fluent2AppBar(title: Text('Books')),
     body: Column(
       children: [
-        const Fluent2ListItem(title: 'Stoner'),
+        const Fluent2ListItem(title: Text('Stoner')),
         Fluent2Button(
-          'Save',
           onPressed: () => showFluent2Toast(context, 'Saved'),
+          child: const Text('Save'),
         ),
         Fluent2Button(
-          'Remove',
           onPressed: () async {
             final yes = await Fluent2Dialog.confirm(
               context,
@@ -55,6 +54,7 @@ class _Home extends StatelessWidget {
               showFluent2Toast(context, 'Removed');
             }
           },
+          child: const Text('Remove'),
         ),
       ],
     ),
@@ -228,7 +228,7 @@ void main() {
             locale: Locale(language),
             supportedLocales: const [Locale('en'), Locale('ar')],
             home: Fluent2Scaffold(
-              topBar: const Fluent2AppBar(title: 'Add'),
+              topBar: const Fluent2AppBar(title: Text('Add')),
               body: Fluent2TextField(
                 semanticLabel: 'Title',
                 controller: controller,

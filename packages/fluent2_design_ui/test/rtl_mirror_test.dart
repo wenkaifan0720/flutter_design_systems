@@ -72,14 +72,18 @@ void main() {
   final parts = <(String, Widget, Finder)>[
     (
       'a button: its glyph',
-      const Fluent2Button('Send', icon: Fluent2Icons.send, onPressed: _noop),
+      const Fluent2Button(
+        icon: Fluent2Icon(Fluent2Icons.send),
+        onPressed: _noop,
+        child: Text('Send'),
+      ),
       find.byIcon(Fluent2Icons.send),
     ),
     (
       'a check box: its label',
       const Fluent2Checkbox(
         value: true,
-        label: 'Remember me',
+        label: Text('Remember me'),
         onChanged: _drop,
       ),
       find.text('Remember me'),
@@ -87,7 +91,10 @@ void main() {
     (
       'a radio group: its first label',
       const Fluent2RadioGroup<int>(
-        options: [Fluent2Radio(1, 'Daily'), Fluent2Radio(2, 'Weekly')],
+        options: [
+          Fluent2Radio(1, Text('Daily')),
+          Fluent2Radio(2, Text('Weekly')),
+        ],
         value: 1,
         onChanged: _drop,
       ),
@@ -97,7 +104,7 @@ void main() {
       'a switch: its label',
       const Fluent2Switch(
         value: true,
-        label: 'Show me as away',
+        label: Text('Show me as away'),
         onChanged: _drop,
       ),
       find.text('Show me as away'),
@@ -108,15 +115,15 @@ void main() {
         semanticLabel: 'Search',
         value: 'Northwind',
         onChanged: _drop,
-        prefixIcon: Fluent2Icons.search,
+        prefixIcon: Fluent2Icon(Fluent2Icons.search),
       ),
       find.byIcon(Fluent2Icons.search),
     ),
     (
       'a list row: its glyph',
       const Fluent2ListItem(
-        icon: Fluent2Icons.document,
-        title: 'Q3 plan.docx',
+        icon: Fluent2Icon(Fluent2Icons.document),
+        title: Text('Q3 plan.docx'),
         chevron: true,
         onTap: _noop,
       ),
@@ -125,8 +132,8 @@ void main() {
     (
       'a list row: its chevron',
       const Fluent2ListItem(
-        icon: Fluent2Icons.document,
-        title: 'Q3 plan.docx',
+        icon: Fluent2Icon(Fluent2Icons.document),
+        title: Text('Q3 plan.docx'),
         chevron: true,
         onTap: _noop,
       ),
@@ -135,7 +142,7 @@ void main() {
     (
       'tabs: the first tab',
       const Fluent2TabList(
-        tabs: ['Chat', 'Files', 'Notes'],
+        tabs: [Text('Chat'), Text('Files'), Text('Notes')],
         selectedIndex: 0,
         onChanged: _drop,
       ),
@@ -156,13 +163,13 @@ void main() {
     ),
     (
       'a tag: its dismiss',
-      const Fluent2Tag('Launch', onDeleted: _noop),
+      const Fluent2Tag(Text('Launch'), onDeleted: _noop),
       find.byIcon(Fluent2Icons.dismiss),
     ),
     (
       'a navigation item: its glyph',
       const Fluent2NavigationDrawerItem(
-        icon: Fluent2Icons.folder,
+        icon: Fluent2Icon(Fluent2Icons.folder),
         label: 'Files',
         selected: false,
         onPressed: _noop,
@@ -210,7 +217,11 @@ void main() {
   );
 
   testWidgets('right to left flips the list row\'s chevron', (t) async {
-    const row = Fluent2ListItem(title: 'Settings', chevron: true, onTap: _noop);
+    const row = Fluent2ListItem(
+      title: Text('Settings'),
+      chevron: true,
+      onTap: _noop,
+    );
     await _pump(t, row, TextDirection.ltr);
     expect(_flipped(t, Fluent2Icons.chevronRight16), isFalse);
     await _pump(t, row, TextDirection.rtl);

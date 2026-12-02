@@ -3,6 +3,7 @@
 import 'package:flutter/widgets.dart' show IconData, WidgetState;
 
 import '../icons.dart';
+import '../tokens.dart';
 
 /// [icon]'s filled design, or [icon] when it is not a regular Fluent glyph
 /// (a filled one already, another face's).
@@ -10,15 +11,32 @@ IconData fluent2Filled(IconData icon) => icon.fontFamily == 'Fluent2Icons'
     ? (_filled[icon.codePoint] ?? icon)
     : icon;
 
-/// [icon] as a control wears it in [states]: the filled design under the
-/// pointer and while pressed, as Fluent's bundled icons fill in; the regular
-/// one at rest and while disabled.
-IconData fluent2FillOn(IconData icon, Set<WidgetState> states) =>
-    !states.contains(WidgetState.disabled) &&
-        (states.contains(WidgetState.hovered) ||
-            states.contains(WidgetState.pressed))
-    ? fluent2Filled(icon)
-    : icon;
+/// [icon] as a control wears it in [states] under [fill]: by
+/// [Fluent2IconFill.interactive] the filled design under the pointer and
+/// while pressed, as Fluent's bundled icons fill in, the regular one at rest
+/// and while disabled; [Fluent2IconFill.always] and
+/// [Fluent2IconFill.never] whatever the states.
+IconData fluent2FillOn(
+  IconData icon,
+  Set<WidgetState> states, [
+  Fluent2IconFill fill = Fluent2IconFill.interactive,
+]) => fluent2FillWhen(
+  icon,
+  !states.contains(WidgetState.disabled) &&
+      (states.contains(WidgetState.hovered) ||
+          states.contains(WidgetState.pressed)),
+  fill,
+);
+
+/// [icon] under [fill], [active] (hovered, pressed or chosen) or not: by
+/// [Fluent2IconFill.interactive] filled while active, else filled always or
+/// never.
+IconData fluent2FillWhen(IconData icon, bool active, Fluent2IconFill fill) =>
+    switch (fill) {
+      Fluent2IconFill.never => icon,
+      Fluent2IconFill.always => fluent2Filled(icon),
+      Fluent2IconFill.interactive => active ? fluent2Filled(icon) : icon,
+    };
 
 const Map<int, IconData> _filled = {
   0xe018: Fluent2Icons.alertBadgeFilled,

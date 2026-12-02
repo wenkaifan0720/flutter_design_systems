@@ -18,6 +18,7 @@ import 'collections.dart' show Fluent2ScrollArea;
 import 'field/field.dart' show Fluent2FormSection;
 import 'sheet.dart';
 import 'top_bar.dart';
+import '../parts/words.dart';
 
 /// Root of every page: the ground (the page's ground on a phone, the content layer
 /// on the desktop), its top bar and the [body] in a column at the gutter.
@@ -54,7 +55,7 @@ import 'top_bar.dart';
 /// under that.
 ///
 /// ```dart
-/// Fluent2Scaffold(topBar: const Fluent2AppBar(title: 'Files'), body: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: sections))
+/// Fluent2Scaffold(topBar: const Fluent2AppBar(title: Text('Files')), body: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: sections))
 /// ```
 class Fluent2Scaffold extends StatefulWidget {
   /// A page: [topBar] over [body].
@@ -314,8 +315,8 @@ class _Fluent2ScreenState extends State<Fluent2Scaffold> {
                           )
                         : Padding(
                             padding: EdgeInsetsDirectional.only(
-                              start: side + roomStart - Fluent2Spacing.xs,
-                              end: roomEnd - Fluent2Spacing.xs,
+                              start: side + roomStart - t.spacing.xs,
+                              end: roomEnd - t.spacing.xs,
                             ),
                             child: bar,
                           ),
@@ -346,10 +347,10 @@ class _Fluent2ScreenState extends State<Fluent2Scaffold> {
                   child: Padding(
                     padding: EdgeInsetsDirectional.fromSTEB(
                       side + roomStart,
-                      Fluent2Spacing.m,
+                      t.spacing.m,
                       roomEnd,
                       math.max(
-                        Fluent2Spacing.m,
+                        t.spacing.m,
                         (mq.viewPadding.bottom - mq.viewInsets.bottom).clamp(
                           0.0,
                           double.infinity,
@@ -374,7 +375,7 @@ class _Fluent2ScreenState extends State<Fluent2Scaffold> {
   /// fields start on one line and end on another (the keyline check).
   Widget _held(Widget body) => RawKeylineRegion(
     label: switch (widget.topBar) {
-      Fluent2AppBar(:final title?) => title,
+      Fluent2AppBar(:final title?) => fluent2PlainText(title) ?? 'Screen',
       _ => 'Screen',
     },
     child: body,

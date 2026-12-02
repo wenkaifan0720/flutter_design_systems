@@ -82,7 +82,9 @@ void main() {
       'name: "Ines Duarte"',
     ]);
     expect(
-      _description(const Fluent2ProgressBar(value: .62, label: 'Uploading')),
+      _description(
+        const Fluent2ProgressBar(value: .62, label: Text('Uploading')),
+      ),
       ['value: 0.6', 'label: "Uploading"'],
     );
   });

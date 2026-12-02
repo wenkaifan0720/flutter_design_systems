@@ -41,7 +41,7 @@ Widget _app(
           child: StatefulBuilder(
             builder: (context, set) => Fluent2FormField(
               labelText: label,
-              info: info,
+              info: info == null ? null : Text(info),
               helperText: 'Some help',
               mergeSemantics: merge,
               child: Align(

@@ -31,9 +31,9 @@ Widget kitProgressDemo(Brightness brightness) => kitScreen(
 /// A determinate ring toward a goal (a meter): the storage used and the
 /// week's goal.
 Widget _progressRings() => kitRow(const [
-  Fluent2Spinner(label: 'Storage used', value: .62, below: false),
+  Fluent2Spinner(label: Text('Storage used'), value: .62, below: false),
   Fluent2Spinner(
-    label: 'Goal this week',
+    label: Text('Goal this week'),
     value: .3,
     size: Fluent2SpinnerSize.extraLarge,
     below: false,
@@ -48,15 +48,15 @@ Widget kitSpecimenProgressBars() => Column(
   children: [
     Fluent2ProgressBar(
       value: 0.62,
-      label: kitW('Uploading Launch plan.docx'),
-      hint: kitW('3 of 5 files'),
+      label: Text(kitW('Uploading Launch plan.docx')),
+      hint: Text(kitW('3 of 5 files')),
     ),
     Fluent2ProgressBar(
       value: 9.4,
       max: 10,
       thickness: Fluent2ProgressThickness.large,
-      label: kitW('Team storage'),
-      hint: kitW('9.4 GB of 10 GB used'),
+      label: Text(kitW('Team storage')),
+      hint: Text(kitW('9.4 GB of 10 GB used')),
     ),
   ],
 );
@@ -107,8 +107,8 @@ Widget kitSpecimenProgressBarColours() => Column(
 /// Indeterminate, with its field: a third of the track, held still at
 /// the middle.
 Widget kitSpecimenProgressBarBusy() => const Fluent2ProgressBar(
-  label: 'Preparing the export',
-  hint: 'This can take a minute',
+  label: Text('Preparing the export'),
+  hint: Text('This can take a minute'),
 );
 
 /// What fills the team's storage, the rest left free.

@@ -26,7 +26,6 @@ Widget kitStatesDemo(Brightness brightness) => kitScreen(
           builder: (context) => kitRow([
             for (final intent in Fluent2ToastIntent.values)
               Fluent2Button(
-                kitW(kitSay(intent)),
                 onPressed: () => showFluent2Toast(
                   context,
                   kitW(_toastWords[intent]!.$2),
@@ -37,6 +36,7 @@ Widget kitStatesDemo(Brightness brightness) => kitScreen(
                       : null,
                   onAction: intent == Fluent2ToastIntent.success ? () {} : null,
                 ),
+                child: Text(kitW(kitSay(intent))),
               ),
           ]),
         ),
@@ -49,8 +49,8 @@ Widget kitStatesDemo(Brightness brightness) => kitScreen(
           kitAsShown(
             Fluent2ChromeMetrics.toastWidth,
             Fluent2Toast(
-              kitW(_toastWords[intent]!.$2),
-              title: kitW(_toastWords[intent]!.$1),
+              Text(kitW(_toastWords[intent]!.$2)),
+              title: Text(kitW(_toastWords[intent]!.$1)),
               tone: intent,
             ),
           ),
@@ -92,7 +92,7 @@ class _Sizes extends StatelessWidget {
           ),
           child: Fluent2Spinner(
             inverted: true,
-            label: kitW('Uploading the cover'),
+            label: Text(kitW('Uploading the cover')),
           ),
         ),
       ],
@@ -105,45 +105,45 @@ class _Sizes extends StatelessWidget {
 // styles them; a builder never names a style.
 
 Widget kitSpecimenStateLoading() =>
-    Fluent2LoadingState(message: kitW('Loading files'));
+    Fluent2LoadingState(message: Text(kitW('Loading files')));
 
 Widget kitSpecimenStateEmpty() => Fluent2EmptyState(
-  title: kitW('No files yet'),
-  body: kitW('Files you create or upload to Northwind show up here.'),
-  icon: Fluent2Icons.folder,
-  actionLabel: kitW('Upload'),
-  actionIcon: Fluent2Icons.arrowUpload,
+  title: Text(kitW('No files yet')),
+  body: Text(kitW('Files you create or upload to Northwind show up here.')),
+  icon: Fluent2Icon(Fluent2Icons.folder),
+  actionLabel: Text(kitW('Upload')),
+  actionIcon: Fluent2Icon(Fluent2Icons.arrowUpload),
   onAction: () {},
 );
 
 Widget kitSpecimenStateError() => Fluent2ErrorState(
-  title: kitW("Couldn't load your chats"),
-  message: kitW('Check your connection and try again.'),
+  title: Text(kitW("Couldn't load your chats")),
+  message: Text(kitW('Check your connection and try again.')),
   onRetry: () {},
 );
 
 /// The medium spinner with its words under it, and the small one with its
 /// words after it.
 Widget kitSpecimenSpinner() => kitRow([
-  Fluent2Spinner(label: kitW('Loading files')),
+  Fluent2Spinner(label: Text(kitW('Loading files'))),
   Fluent2Spinner(
     size: Fluent2SpinnerSize.small,
     below: false,
-    label: kitW('Syncing'),
+    label: Text(kitW('Syncing')),
   ),
 ]);
 
 /// An invitation sent: the success status with what comes next.
 Widget kitSpecimenStatusView() => Fluent2StatusView.success(
-  title: kitW('Invitation sent'),
-  message: kitW('Ana Ruiz will get an email with a link to Budget.'),
-  actionLabel: kitW('Invite someone else'),
+  title: Text(kitW('Invitation sent')),
+  message: Text(kitW('Ana Ruiz will get an email with a link to Budget.')),
+  actionLabel: Text(kitW('Invite someone else')),
   onAction: () {},
 );
 
 Widget kitSpecimenToastSuccess() => Fluent2Toast(
-  kitW(_toastWords[Fluent2ToastIntent.success]!.$2),
-  title: kitW(_toastWords[Fluent2ToastIntent.success]!.$1),
-  actionLabel: kitW('Undo'),
+  Text(kitW(_toastWords[Fluent2ToastIntent.success]!.$2)),
+  title: Text(kitW(_toastWords[Fluent2ToastIntent.success]!.$1)),
+  actionLabel: Text(kitW('Undo')),
   onAction: () {},
 );

@@ -44,19 +44,19 @@ void main() {
       _app(
         Builder(
           builder: (context) => Fluent2Button(
-            'Delete',
             onPressed: () => showFluent2Dialog<void>(
               context,
               builder: (dialogContext) => Fluent2Dialog(
-                title: 'Delete the book?',
+                title: const Text('Delete the book?'),
                 actions: [
                   Fluent2Button(
-                    'Cancel',
                     onPressed: () => Navigator.of(dialogContext).pop(),
+                    child: const Text('Cancel'),
                   ),
                 ],
               ),
             ),
+            child: const Text('Delete'),
           ),
         ),
       ),
@@ -88,17 +88,17 @@ void main() {
                     trailing: [
                       Fluent2SwipeAction(
                         label: 'Remove',
-                        icon: Fluent2Icons.delete,
+                        icon: const Fluent2Icon(Fluent2Icons.delete),
                         tone: Fluent2Tone.danger,
                         onPressed: () => showFluent2Dialog<void>(
                           context,
                           builder: (dialogContext) => Fluent2Dialog(
-                            title: 'Delete the book?',
+                            title: const Text('Delete the book?'),
                             actions: [
                               Fluent2Button(
-                                'Cancel',
                                 onPressed: () =>
                                     Navigator.of(dialogContext).pop(),
+                                child: const Text('Cancel'),
                               ),
                             ],
                           ),
@@ -106,17 +106,17 @@ void main() {
                       ),
                     ],
                     child: Fluent2ListItem(
-                      title: title,
-                      subtitle: 'George Eliot',
-                      icon: Fluent2Icons.book,
+                      title: Text(title),
+                      subtitle: const Text('George Eliot'),
+                      icon: const Fluent2Icon(Fluent2Icons.book),
                       trailing: const Fluent2LabelBadge(
-                        label: 'Reading',
+                        label: Text('Reading'),
                         appearance: Fluent2BadgeAppearance.tint,
                       ),
                       chevron: true,
                       onTap: () {},
                       action: Fluent2IconButton(
-                        Fluent2Icons.delete,
+                        const Fluent2Icon(Fluent2Icons.delete),
                         semanticLabel: 'Delete $title',
                         onPressed: () {},
                       ),
@@ -157,7 +157,6 @@ void main() {
       _app(
         Builder(
           builder: (context) => Fluent2Button(
-            'Sort',
             onPressed: () => showFluent2Menu<String>(
               context,
               anchor: context,
@@ -166,6 +165,7 @@ void main() {
                 Fluent2MenuItem('author', 'Author'),
               ],
             ),
+            child: const Text('Sort'),
           ),
         ),
       ),

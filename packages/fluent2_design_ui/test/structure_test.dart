@@ -58,7 +58,10 @@ void main() {
             onPressed: () => taps++,
             semanticLabel: 'Q3 plan',
             children: const [
-              Fluent2CardHeader(header: 'Q3 plan.docx', description: '2h ago'),
+              Fluent2CardHeader(
+                header: Text('Q3 plan.docx'),
+                description: Text('2h ago'),
+              ),
               Fluent2CardPreview(height: 80, child: SizedBox.expand()),
               Fluent2CardFooter(children: [Text('Open')]),
             ],
@@ -82,7 +85,7 @@ void main() {
           Fluent2Card(
             selected: false,
             onSelected: (v) => asked = v,
-            children: const [Fluent2CardHeader(header: 'Offsite photos')],
+            children: const [Fluent2CardHeader(header: Text('Offsite photos'))],
           ),
         ),
       );
@@ -94,7 +97,7 @@ void main() {
         _host(
           const Fluent2Card(
             selected: true,
-            children: [Fluent2CardHeader(header: 'Offsite photos')],
+            children: [Fluent2CardHeader(header: Text('Offsite photos'))],
           ),
         ),
       );
@@ -112,8 +115,8 @@ void main() {
       await t.pumpWidget(
         _host(
           Fluent2ListItem(
-            icon: Fluent2Icons.document,
-            title: 'Q3 plan.docx',
+            icon: const Fluent2Icon(Fluent2Icons.document),
+            title: const Text('Q3 plan.docx'),
             onTap: () => taps++,
           ),
         ),
@@ -133,15 +136,15 @@ void main() {
       await t.pumpWidget(
         _host(
           Fluent2ListGroup(
-            title: 'Checklist',
+            title: const Text('Checklist'),
             children: [
               Fluent2ListItem(
-                title: 'Book the room',
+                title: const Text('Book the room'),
                 checked: false,
                 onChanged: (v) => asked = v,
               ),
               Fluent2ListItem(
-                title: 'Archived',
+                title: const Text('Archived'),
                 enabled: false,
                 onTap: () => taps++,
               ),
@@ -162,8 +165,8 @@ void main() {
       await t.pumpWidget(
         _host(
           Fluent2SectionHeader(
-            'Meetings today',
-            aside: '3',
+            const Text('Meetings today'),
+            aside: const Text('3'),
             action: Fluent2SectionHeader.link(
               'See all',
               onPressed: () => taps++,
@@ -209,7 +212,7 @@ void main() {
           Fluent2TabList(
             selectedIndex: 0,
             onChanged: (_) {},
-            tabs: [for (var i = 0; i < 9; i++) 'Section $i'],
+            tabs: [for (var i = 0; i < 9; i++) Text('Section $i')],
           ),
         ),
       );
@@ -226,8 +229,11 @@ void main() {
         return t.getSize(find.text(label).first).height * m;
       }
 
-      Widget row(List<String> tabs) =>
-          Fluent2TabList(selectedIndex: 0, onChanged: (_) {}, tabs: tabs);
+      Widget row(List<String> tabs) => Fluent2TabList(
+        selectedIndex: 0,
+        onChanged: (_) {},
+        tabs: [for (final w in tabs) Text(w)],
+      );
       final nine = [for (var i = 0; i < 9; i++) 'Section $i'];
       await t.pumpWidget(_host(row(nine)));
       final own = drawn('Section 0');
@@ -299,14 +305,14 @@ void main() {
           Fluent2Toolbar(
             items: [
               Fluent2ToolbarItem.button(
-                icon: Fluent2Icons.add,
+                icon: const Fluent2Icon(Fluent2Icons.add),
                 label: 'New',
                 showLabel: true,
                 onPressed: () => taps++,
               ),
               const Fluent2ToolbarItem.divider(),
               Fluent2ToolbarItem.toggle(
-                icon: Fluent2Icons.pin,
+                icon: const Fluent2Icon(Fluent2Icons.pin),
                 label: 'Pin',
                 showLabel: true,
                 checked: false,
@@ -327,7 +333,7 @@ void main() {
         _host(
           const Column(
             children: [
-              Fluent2Divider(label: 'Yesterday'),
+              Fluent2Divider(label: Text('Yesterday')),
               SizedBox(
                 height: 40,
                 child: Row(children: [Fluent2Divider(vertical: true)]),
@@ -531,7 +537,7 @@ void main() {
       await t.pumpWidget(
         _host(
           const Fluent2DescriptionList(
-            title: 'Details',
+            title: Text('Details'),
             properties: [
               Fluent2DescriptionItem('Owner', 'Kai Tanaka'),
               Fluent2DescriptionItem('Size', '2.4 MB'),
@@ -551,9 +557,9 @@ void main() {
       await t.pumpWidget(
         _host(
           Fluent2BottomActionBar(
-            primaryLabel: 'Send invite',
+            primaryLabel: const Text('Send invite'),
             onPrimaryPressed: () => heard.add('send'),
-            secondaryLabel: 'Cancel',
+            secondaryLabel: const Text('Cancel'),
             onSecondaryPressed: () => heard.add('cancel'),
           ),
         ),
@@ -577,7 +583,7 @@ void main() {
             trailing: [
               Fluent2SwipeAction(
                 label: 'Delete',
-                icon: Fluent2Icons.delete,
+                icon: const Fluent2Icon(Fluent2Icons.delete),
                 tone: Fluent2Tone.danger,
                 onPressed: () => heard.add('delete'),
               ),
@@ -614,7 +620,7 @@ void main() {
             leading: [
               Fluent2SwipeAction(
                 label: 'Archive',
-                icon: Fluent2Icons.archive,
+                icon: const Fluent2Icon(Fluent2Icons.archive),
                 tone: Fluent2Tone.success,
                 onPressed: () {},
               ),
@@ -641,9 +647,14 @@ void main() {
       await t.pumpWidget(
         _host(
           Fluent2ListSection(
-            title: 'Recent files',
-            aside: '1',
-            rows: [Fluent2ListItem(title: 'Q3 plan.docx', onTap: () => taps++)],
+            title: const Text('Recent files'),
+            aside: const Text('1'),
+            rows: [
+              Fluent2ListItem(
+                title: const Text('Q3 plan.docx'),
+                onTap: () => taps++,
+              ),
+            ],
           ),
         ),
       );
@@ -669,21 +680,27 @@ void main() {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Fluent2ListSection(
-                title: 'Files shared with the Northwind product team',
-                aside: '128',
+                title: const Text(
+                  'Files shared with the Northwind product team',
+                ),
+                aside: const Text('128'),
                 action: Fluent2SectionHeader.link('See all', onPressed: () {}),
                 rows: [
                   Fluent2ListItem(
-                    title: 'Quarterly planning document for the team.docx',
+                    title: const Text(
+                      'Quarterly planning document for the team.docx',
+                    ),
                     onTap: () {},
                   ),
                 ],
               ),
               Fluent2ListItem(
-                icon: Fluent2Icons.document,
-                title: 'Brand guidelines for every Northwind product.pdf',
-                subtitle: 'Mara Okafor edited yesterday afternoon',
-                value: '8.1 MB',
+                icon: const Fluent2Icon(Fluent2Icons.document),
+                title: const Text(
+                  'Brand guidelines for every Northwind product.pdf',
+                ),
+                subtitle: const Text('Mara Okafor edited yesterday afternoon'),
+                value: const Text('8.1 MB'),
                 chevron: true,
                 onTap: () {},
               ),
@@ -691,8 +708,8 @@ void main() {
                 onPressed: () {},
                 children: const [
                   Fluent2CardHeader(
-                    header: 'Mara Okafor mentioned you in a comment',
-                    description: 'Brand guidelines.pdf · 5 minutes ago',
+                    header: Text('Mara Okafor mentioned you in a comment'),
+                    description: Text('Brand guidelines.pdf · 5 minutes ago'),
                   ),
                 ],
               ),
@@ -704,10 +721,10 @@ void main() {
                 ],
               ),
               Fluent2BottomActionBar(
-                summary: '3 files selected for sharing',
-                primaryLabel: 'Share with the team',
+                summary: const Text('3 files selected for sharing'),
+                primaryLabel: const Text('Share with the team'),
                 onPrimaryPressed: () {},
-                secondaryLabel: 'Download all',
+                secondaryLabel: const Text('Download all'),
                 onSecondaryPressed: () {},
               ),
               const Fluent2DescriptionList(

@@ -3,6 +3,8 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import '../../parts/relief.dart';
+import '../../parts/sizes.dart';
 import '../../parts/arrow.dart';
 import '../../parts/corners.dart';
 import '../../styled.dart';
@@ -57,6 +59,10 @@ class Fluent2TooltipBubble extends StatelessWidget {
 
   /// This tooltip's own look, slot by slot, over its component theme
   /// ([Fluent2ThemeData.tooltipTheme]): the slots its doc names.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `depth` and `shadows`.
   final Fluent2Style? style;
 
   /// The tip's words.
@@ -91,13 +97,13 @@ class Fluent2TooltipBubble extends StatelessWidget {
             : t.colors.neutralForeground1);
     final p = placement;
     final bubble = ConstrainedBox(
-      constraints: const BoxConstraints(maxWidth: 240),
+      constraints: fluent2Constraints(look, maxWidth: 240),
       child: Fluent2Plate(
         fill: fill,
         side: fluent2Rim(t, look, t.colors.transparentStroke),
         radius: BorderRadius.circular(t.radiusMedium),
         shape: look.outline(t, RawCorner.small),
-        shadows: t.shadows.shadow8,
+        shadows: fluent2Shadows(look, t.shadows.shadow8),
         padding: look.padding(Directionality.of(context)) ?? _bubbleInsets,
         child: Text(message, style: t.caption1.merge(look.textStyle).c(ink)),
       ),
@@ -193,7 +199,7 @@ class _ArrowPainter extends CustomPainter {
 /// goes). Never put an act or the only copy of something needed inside one.
 ///
 /// ```dart
-/// Fluent2Tooltip(message: 'Share', child: Fluent2IconButton(Fluent2Icons.share, semanticLabel: 'Share', onPressed: share))
+/// Fluent2Tooltip(message: 'Share', child: Fluent2IconButton(Fluent2Icon(Fluent2Icons.share), semanticLabel: 'Share', onPressed: share))
 /// ```
 class Fluent2Tooltip extends StatelessWidget {
   /// A tooltip that names [child] with [message] on hover, long press or focus.
@@ -210,6 +216,10 @@ class Fluent2Tooltip extends StatelessWidget {
 
   /// This tooltip's own look, slot by slot, over its component theme
   /// ([Fluent2ThemeData.tooltipTheme]): the slots its doc names.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `depth` and `shadows`.
   final Fluent2Style? style;
 
   /// The tip's words.

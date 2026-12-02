@@ -55,15 +55,15 @@ final _parts = <_Part>[
     _p(
       'Button · ${a.name}',
       (enabled, error) => Fluent2Button(
-        'Share',
         appearance: a,
         onPressed: enabled ? _noop : null,
+        child: const Text('Share'),
       ),
     ),
   _p(
     'Icon button',
     (enabled, error) => Fluent2IconButton(
-      Fluent2Icons.share,
+      const Fluent2Icon(Fluent2Icons.share),
       semanticLabel: 'Share',
       onPressed: enabled ? _noop : null,
     ),
@@ -71,61 +71,68 @@ final _parts = <_Part>[
   _p(
     'Toggle button',
     (enabled, error) => Fluent2ToggleButton(
-      'Bold',
       value: false,
       onChanged: enabled ? _drop : null,
+      child: const Text('Bold'),
     ),
   ),
   _p(
     'Compound button',
     (enabled, error) => Fluent2CompoundButton(
-      'Share',
-      secondary: 'With the team',
+      secondary: const Text('With the team'),
       onPressed: enabled ? _noop : null,
+      child: const Text('Share'),
     ),
   ),
   _p(
     'Menu button',
-    (enabled, error) =>
-        Fluent2MenuButton('Sort', onPressed: enabled ? _noop : null),
+    (enabled, error) => Fluent2MenuButton(
+      onPressed: enabled ? _noop : null,
+      child: const Text('Sort'),
+    ),
   ),
   _p(
     'Split button',
     (enabled, error) => Fluent2SplitButton(
-      'Publish',
       onPressed: enabled ? _noop : null,
       actions: [
         if (enabled) const Fluent2SplitAction('Schedule', onPressed: _noop),
       ],
+      child: const Text('Publish'),
     ),
   ),
   _p(
     'Link',
-    (enabled, error) =>
-        Fluent2Link('Read the guide', onPressed: enabled ? _noop : null),
+    (enabled, error) => Fluent2Link(
+      const Text('Read the guide'),
+      onPressed: enabled ? _noop : null,
+    ),
   ),
   _p(
     'Floating action button',
     (enabled, error) => Fluent2FloatingActionButton(
-      icon: Fluent2Icons.add,
-      label: 'New',
+      icon: const Fluent2Icon(Fluent2Icons.add),
+      label: const Text('New'),
       onPressed: enabled ? _noop : null,
     ),
   ),
   _p(
     'Chip',
-    (enabled, error) =>
-        Fluent2InteractionTag('Shared', onPressed: enabled ? _noop : null),
+    (enabled, error) => Fluent2InteractionTag(
+      const Text('Shared'),
+      onPressed: enabled ? _noop : null,
+    ),
   ),
   _p(
     'Tag · dismissible',
-    (enabled, error) => Fluent2Tag('Draft', onDeleted: _noop, enabled: enabled),
+    (enabled, error) =>
+        Fluent2Tag(const Text('Draft'), onDeleted: _noop, enabled: enabled),
   ),
   _p(
     'Checkbox',
     (enabled, error) => Fluent2Checkbox(
       value: true,
-      label: 'Agree',
+      label: const Text('Agree'),
       onChanged: enabled ? _drop : null,
     ),
   ),
@@ -133,7 +140,10 @@ final _parts = <_Part>[
     'Radio group',
     (enabled, error) => Fluent2RadioGroup<String>(
       value: 'a',
-      options: const [Fluent2Radio('a', 'Email'), Fluent2Radio('b', 'Phone')],
+      options: const [
+        Fluent2Radio('a', Text('Email')),
+        Fluent2Radio('b', Text('Phone')),
+      ],
       onChanged: enabled ? _drop : null,
     ),
   ),
@@ -141,7 +151,7 @@ final _parts = <_Part>[
     'Switch',
     (enabled, error) => Fluent2Switch(
       value: true,
-      label: 'Sync',
+      label: const Text('Sync'),
       onChanged: enabled ? _drop : null,
     ),
   ),
@@ -184,7 +194,7 @@ final _parts = <_Part>[
       320,
       Fluent2ListItem(
         leading: const Icon(Fluent2Icons.document),
-        title: 'Budget',
+        title: const Text('Budget'),
         onTap: _noop,
         enabled: enabled,
       ),
@@ -210,7 +220,7 @@ final _parts = <_Part>[
     (enabled, error) => _w(
       260,
       Fluent2NavigationDrawerItem(
-        icon: Fluent2Icons.home,
+        icon: const Fluent2Icon(Fluent2Icons.home),
         label: 'Home',
         selected: false,
         onPressed: enabled ? _noop : null,
@@ -220,7 +230,7 @@ final _parts = <_Part>[
   _p(
     'Tab bar',
     (enabled, error) => Fluent2TabList(
-      tabs: const ['Files', 'Shared'],
+      tabs: const [Text('Files'), Text('Shared')],
       selectedIndex: 0,
       onChanged: enabled ? _drop : null,
     ),

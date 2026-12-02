@@ -35,12 +35,12 @@ Future<SemanticsData> _backNode(
           MaterialPageRoute<void>(
             builder: (context) => Fluent2Scaffold(
               topBar: Fluent2AppBar(
-                title: 'Task',
+                title: const Text('Task'),
                 leading: Fluent2Tooltip(
                   message: message,
                   excludeFromSemantics: excludeFromSemantics,
                   child: Fluent2IconButton(
-                    Fluent2Icons.arrowLeft,
+                    const Fluent2Icon(Fluent2Icons.arrowLeft),
                     key: _back,
                     semanticLabel: 'Back',
                     onPressed: () {},

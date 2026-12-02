@@ -13,7 +13,7 @@ import 'package:fluent2_design_ui/fluent2_design_ui.dart';
 import 'tiers.dart';
 import 'palette_fixtures.dart';
 
-DesignAlignmentTheme _under(Fluent2Density density, {ThemeData? host}) =>
+DesignThemeWrap _under(Fluent2Density density, {ThemeData? host}) =>
     (context, child) {
       final theme = testTheme(
         'lapis',

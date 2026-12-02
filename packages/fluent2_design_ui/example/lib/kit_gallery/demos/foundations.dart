@@ -473,12 +473,12 @@ class _OwnCorners extends StatelessWidget {
             ),
           ),
           Fluent2Button(
-            'Next',
             appearance: Fluent2ButtonAppearance.primary,
             style: const Fluent2Style(
               corners: WidgetStatePropertyAll(RawCorners.all(RawCorner.full)),
             ),
             onPressed: () {},
+            child: Text('Next'),
           ),
         ]),
         Text(

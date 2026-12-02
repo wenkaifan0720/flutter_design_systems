@@ -11,7 +11,7 @@ Widget kitInventoryDemo(Brightness brightness) => kitSurface(
   brightness: brightness,
   child: const Fluent2Scaffold(
     scroll: false,
-    topBar: Fluent2AppBar(title: 'Every component, row by row'),
+    topBar: Fluent2AppBar(title: Text('Every component, row by row')),
     body: Fluent2InventoryGallery(),
   ),
 );

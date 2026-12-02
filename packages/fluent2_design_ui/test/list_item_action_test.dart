@@ -44,17 +44,20 @@ Future<void> _pump(
                   children: [
                     Fluent2ListItem(
                       key: _row,
-                      title: 'Proof the studio map',
-                      subtitle: 'Open studio',
+                      title: const Text('Proof the studio map'),
+                      subtitle: const Text('Open studio'),
                       selected: selected,
                       onTap: onOpen ?? () {},
                       action: Fluent2IconButton(
-                        Fluent2Icons.moreHorizontal,
+                        const Fluent2Icon(Fluent2Icons.moreHorizontal),
                         semanticLabel: 'Task actions',
                         onPressed: onMenu ?? () {},
                       ),
                     ),
-                    Fluent2ListItem(title: 'Ship the brief', onTap: () {}),
+                    Fluent2ListItem(
+                      title: const Text('Ship the brief'),
+                      onTap: () {},
+                    ),
                   ],
                 ),
               ),

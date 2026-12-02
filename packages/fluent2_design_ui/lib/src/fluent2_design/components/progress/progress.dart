@@ -3,13 +3,13 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter/widgets.dart';
-import 'package:ui_core/ui_core.dart';
 
 import '../../localizations.dart';
 import '../../parts/well.dart';
-import '../../parts/windows.dart';
 import '../../theme.dart';
 import '../charts/charts.dart';
+import '../../styled.dart';
+import '../../parts/words.dart';
 
 /// A progress bar's thickness, Fluent's `thickness`: [medium] 2 (the
 /// default), [large] 4.
@@ -59,8 +59,8 @@ enum Fluent2ProgressColor {
 Color fluent2ProgressTrack(Fluent2ThemeData t) => fluent2Rail(t);
 
 /// The fill of [color]: Fluent's (`compoundBrandBackground`, the red,
-/// dark orange and green `Background3`), or the tone's ink where Fluent's
-/// reads under 3:1 on the track (its status fills on the dark track).
+/// dark orange and green `Background3`); by night a status bar takes its
+/// tone's ink, lighter than the deep status fills on the dark track.
 Color fluent2ProgressFill(Fluent2ThemeData t, Fluent2ProgressColor color) {
   final c = t.colors;
   final s = t.sharedColors;
@@ -73,14 +73,7 @@ Color fluent2ProgressFill(Fluent2ThemeData t, Fluent2ProgressColor color) {
     Fluent2ProgressColor.warning => (s.paletteDarkOrangeBackground3, t.warning),
     Fluent2ProgressColor.error => (s.paletteRedBackground3, t.danger),
   };
-  // The track as it stands on a card and on the page.
-  final track = fluent2ProgressTrack(t);
-  return [t.surface, fluent2SolidGround(t)].every(
-        (g) =>
-            RawPalette.contrastRatio(fluent, Color.alphaBlend(track, g)) >= 3,
-      )
-      ? fluent
-      : ink;
+  return t.isDark && color != Fluent2ProgressColor.brand ? ink : fluent;
 }
 
 String _percent(double fraction) => '${(fraction * 100).round()}%';
@@ -95,7 +88,7 @@ String _percent(double fraction) => '${(fraction * 100).round()}%';
 /// Read as a progress bar named [label] with its percentage, or as busy.
 ///
 /// ```dart
-/// Fluent2ProgressBar(value: 0.62, label: 'Uploading Launch plan.docx', hint: '3 of 5 files')
+/// Fluent2ProgressBar(value: 0.62, label: Text('Uploading Launch plan.docx'), hint: Text('3 of 5 files'))
 /// ```
 class Fluent2ProgressBar extends StatefulWidget {
   /// A progress bar at [value] of [max], or moving while [value] is null.
@@ -108,6 +101,7 @@ class Fluent2ProgressBar extends StatefulWidget {
     this.label,
     this.hint,
     this.semanticLabel,
+    this.style,
     super.key,
   }) : assert(max > 0, 'progress toward a positive max'),
        assert(
@@ -131,13 +125,23 @@ class Fluent2ProgressBar extends StatefulWidget {
   final Fluent2ProgressColor color;
 
   /// The field's label over the bar.
-  final String? label;
+  final Widget? label;
 
   /// The field's hint under the bar.
-  final String? hint;
+  final Widget? hint;
 
   /// What a screen reader calls it; null says [label] (else "Progress").
   final String? semanticLabel;
+
+  /// How it looks over its component theme
+  /// ([Fluent2ComponentThemes.progressBar]): a plate, rim, outline, padding and
+  /// least size round the whole part, and the ink of the words and icons it
+  /// leaves unstyled ([Fluent2Styled]).
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize` and `tapTargetSize`.
+  final Fluent2Style? style;
 
   @override
   State<Fluent2ProgressBar> createState() => _Fluent2ProgressBarState();
@@ -145,6 +149,9 @@ class Fluent2ProgressBar extends StatefulWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<Fluent2Style>('style', style, defaultValue: null),
+    );
     properties
       ..add(DoubleProperty('value', value, defaultValue: null))
       ..add(DoubleProperty('max', max, defaultValue: 1))
@@ -169,8 +176,8 @@ class Fluent2ProgressBar extends StatefulWidget {
           defaultValue: Fluent2ProgressColor.brand,
         ),
       )
-      ..add(StringProperty('label', label, defaultValue: null))
-      ..add(StringProperty('hint', hint, defaultValue: null))
+      ..add(fluent2WidgetProperty('label', label, defaultValue: null))
+      ..add(fluent2WidgetProperty('hint', hint, defaultValue: null))
       ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null));
   }
 }
@@ -199,7 +206,12 @@ class _Fluent2ProgressBarState extends State<Fluent2ProgressBar>
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => Fluent2Styled(
+    layers: [widget.style, context.fluent2Theme.components.progressBar],
+    child: _buildPart(context),
+  );
+
+  Widget _buildPart(BuildContext context) {
     _sync();
     final t = context.fluent2Theme;
     final w = widget;
@@ -229,13 +241,15 @@ class _Fluent2ProgressBarState extends State<Fluent2ProgressBar>
         : TweenAnimationBuilder<double>(
             tween: Tween(end: fraction),
             duration: Fluent2Motion.on(context) && fraction > 0.01
-                ? Fluent2Motion.slow
+                ? t.motion.slow
                 : Duration.zero,
             curve: Curves.ease,
             builder: (context, shown, _) => bar(shown),
           );
     final name =
-        w.semanticLabel ?? w.label ?? Fluent2Localizations.of(context).progress;
+        w.semanticLabel ??
+        fluent2PlainText(w.label) ??
+        Fluent2Localizations.of(context).progress;
     final measured = Semantics(
       label: name,
       role: fraction == null
@@ -244,7 +258,7 @@ class _Fluent2ProgressBarState extends State<Fluent2ProgressBar>
       value: fraction == null ? null : _percent(fraction),
       minValue: fraction == null ? null : '0',
       maxValue: fraction == null ? null : '100',
-      hint: w.hint,
+      hint: fluent2PlainText(w.hint),
       excludeSemantics: true,
       child: drawn,
     );
@@ -256,19 +270,19 @@ class _Fluent2ProgressBarState extends State<Fluent2ProgressBar>
         if (w.label != null)
           ExcludeSemantics(
             child: Padding(
-              padding: const EdgeInsets.only(
-                top: Fluent2Spacing.xxs,
-                bottom: Fluent2Spacing.xxs * 2,
+              padding: EdgeInsets.only(
+                top: t.spacing.xxs,
+                bottom: t.spacing.xxs * 2,
               ),
-              child: Text(w.label!, style: t.body1.c(t.textPrimary)),
+              child: fluent2Words(w.label!, style: t.body1.c(t.textPrimary)),
             ),
           ),
         measured,
         if (w.hint != null)
           ExcludeSemantics(
             child: Padding(
-              padding: const EdgeInsets.only(top: Fluent2Spacing.xxs),
-              child: Text(w.hint!, style: t.caption1.c(t.textTertiary)),
+              padding: EdgeInsets.only(top: t.spacing.xxs),
+              child: fluent2Words(w.hint!, style: t.caption1.c(t.textTertiary)),
             ),
           ),
       ],
@@ -366,12 +380,17 @@ class Fluent2SegmentBarPart {
   const Fluent2SegmentBarPart(
     this.label,
     this.value, {
+    this.labelWidget,
     this.valueText,
     this.hue,
   }) : assert(value >= 0, 'a segment is never negative');
 
   /// The part's name, in the legend.
   final String label;
+
+  /// [label] as a widget of the app's own, drawn in its place in the
+  /// legend; [label] still names it (for a screen reader).
+  final Widget? labelWidget;
 
   /// How much of the whole the part is.
   final double value;
@@ -404,6 +423,7 @@ class Fluent2SegmentBar extends StatelessWidget {
     this.thickness = 8,
     this.legend = true,
     this.semanticLabel,
+    this.style,
     super.key,
   }) : assert(total == null || total > 0, 'a positive total'),
        assert(thickness > 0, 'a bar of some thickness');
@@ -434,8 +454,23 @@ class Fluent2SegmentBar extends StatelessWidget {
         (v == v.roundToDouble() ? '${v.round()}' : v.toStringAsFixed(1));
   }
 
+  /// How it looks over its component theme
+  /// ([Fluent2ComponentThemes.progressBar]): a plate, rim, outline, padding and
+  /// least size round the whole part, and the ink of the words and icons it
+  /// leaves unstyled ([Fluent2Styled]).
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize` and `tapTargetSize`.
+  final Fluent2Style? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => Fluent2Styled(
+    layers: [style, context.fluent2Theme.components.progressBar],
+    child: _buildPart(context),
+  );
+
+  Widget _buildPart(BuildContext context) {
     final t = context.fluent2Theme;
     final sum = segments.fold<double>(0, (a, s) => a + math.max(0, s.value));
     final whole = math.max(total ?? sum, sum);
@@ -469,15 +504,15 @@ class Fluent2SegmentBar extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 bar,
-                const SizedBox(height: Fluent2Spacing.s),
+                SizedBox(height: t.spacing.s),
                 Wrap(
-                  spacing: Fluent2Spacing.l,
-                  runSpacing: Fluent2Spacing.xs,
+                  spacing: t.spacing.l,
+                  runSpacing: t.spacing.xs,
                   children: [
                     for (final (i, s) in segments.indexed)
                       Row(
                         mainAxisSize: MainAxisSize.min,
-                        spacing: Fluent2Spacing.sNudge,
+                        spacing: t.spacing.sNudge,
                         children: [
                           Container(
                             width: 8,
@@ -491,15 +526,17 @@ class Fluent2SegmentBar extends StatelessWidget {
                             child: Text.rich(
                               TextSpan(
                                 children: [
-                                  TextSpan(
-                                    text: '${s.label} ',
+                                  fluent2Span(
+                                    context,
+                                    s.labelWidget ?? Text(s.label),
                                     style: t.caption1.c(t.textSecondary),
+                                    after: ' ',
                                   ),
                                   TextSpan(
                                     text: _amount(s),
-                                    style: t.caption1Strong.tabular.c(
-                                      t.textPrimary,
-                                    ),
+                                    style: t.caption1Strong
+                                        .figuresIn(t)
+                                        .c(t.textPrimary),
                                   ),
                                 ],
                               ),
@@ -519,6 +556,9 @@ class Fluent2SegmentBar extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<Fluent2Style>('style', style, defaultValue: null),
+    );
     properties
       ..add(IterableProperty<Fluent2SegmentBarPart>('segments', segments))
       ..add(DoubleProperty('total', total, defaultValue: null))

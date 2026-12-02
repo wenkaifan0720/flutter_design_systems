@@ -39,7 +39,7 @@ Widget kitSpecimenAppShell() {
         selectedIndex: at,
         onDestinationSelected: (i) => set(() => at = i),
         body: Fluent2Scaffold(
-          topBar: Fluent2AppBar(title: kitTabs[at].label),
+          topBar: Fluent2AppBar(title: Text(kitTabs[at].label)),
           body: const SizedBox(height: 120),
         ),
       ),
@@ -93,7 +93,7 @@ Widget kitSpecimenNavPaneBeside({bool media = false}) {
           items: kitTabs,
           selectedIndex: at,
           onDestinationSelected: (i) => set(() => at = i),
-          brand: 'Northwind',
+          brand: Text('Northwind'),
           collapsed: box.maxWidth < 560,
           solid: media,
         );
@@ -139,7 +139,7 @@ Widget kitSpecimenStepProgress() => const Column(
       count: 4,
       currentStep: 1,
       name: 'Choose a plan',
-      phase: 'Setup',
+      phase: Text('Setup'),
     ),
     Fluent2StepProgress(count: 4, currentStep: 3, name: 'Invite your team'),
   ],

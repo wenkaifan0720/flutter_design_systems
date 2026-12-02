@@ -885,7 +885,7 @@ final class Fluent2Colors {
   final Color statusDangerBackground3Pressed;
 
   /// Every colour by its field name, for a theme built from another
-  /// record ([Fluent2Colors.fromMap]) and for the contrast tests.
+  /// record ([Fluent2Colors.fromMap]) and for an app's own tools.
   Map<String, Color> toMap() => {
     'neutralForeground1': neutralForeground1,
     'neutralForeground1Hover': neutralForeground1Hover,
@@ -1107,11 +1107,10 @@ final class Fluent2Colors {
     'statusDangerBackground3Pressed': statusDangerBackground3Pressed,
   };
 
-  /// The colours [map] names, every field required: an expert's escape that
-  /// sets Fluent's alias tokens raw. It holds no contrast (an ink may fall
-  /// below 4.5:1 on its ground, a stroke below 3:1) and keeps no brand ramp
-  /// in step; `Fluent2ThemeData.from(brand:)` builds a brand's colours with
-  /// contrast held, and is the way to rebrand.
+  /// The colours [map] names, every field required: Fluent's alias tokens
+  /// set raw, each used as given. It keeps no brand ramp in step;
+  /// `Fluent2ThemeData.from(brand:)` builds a brand's colours from one
+  /// colour.
   factory Fluent2Colors.fromMap(Map<String, Color> map) => Fluent2Colors(
     neutralForeground1: map['neutralForeground1']!,
     neutralForeground1Hover: map['neutralForeground1Hover']!,

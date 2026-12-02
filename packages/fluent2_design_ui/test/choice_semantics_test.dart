@@ -76,13 +76,13 @@ const _toggle = (
 const _toggles = [
   Fluent2ToolbarToggle(
     0,
-    icon: Fluent2Icons.flag,
+    icon: Fluent2Icon(Fluent2Icons.flag),
     label: 'Day',
     showLabel: true,
   ),
   Fluent2ToolbarToggle(
     1,
-    icon: Fluent2Icons.attach,
+    icon: Fluent2Icon(Fluent2Icons.attach),
     label: 'Week',
     showLabel: true,
   ),

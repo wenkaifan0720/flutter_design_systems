@@ -31,8 +31,8 @@ import 'package:fluent2_design_ui/fluent2_design_ui.dart';
 void main() => runApp(
   const Fluent2App(
     home: Fluent2Scaffold(
-      topBar: Fluent2AppBar(title: 'Books'),
-      body: Fluent2ListItem(title: 'Middlemarch', subtitle: 'George Eliot'),
+      topBar: Fluent2AppBar(title: Text('Books')),
+      body: Fluent2ListItem(title: Text('Middlemarch')),
     ),
   ),
 );
@@ -78,8 +78,8 @@ Fluent2App(
     brightness: Brightness.dark,
   ),
   home: const Fluent2Scaffold(
-    topBar: Fluent2AppBar(title: 'Books'),
-    body: Fluent2ListItem(title: 'Middlemarch'),
+    topBar: Fluent2AppBar(title: Text('Books')),
+    body: Fluent2ListItem(title: Text('Middlemarch')),
   ),
 )
 ```
@@ -98,6 +98,9 @@ to copy: iris, juniper, pumpkin, berry and flint.
 
 ## Make it yours
 
+Every value Fluent 2 draws is open. The theme carries the look's signature, each part's slot in `components` and its
+`style:` carry the rest, and a widget goes wherever words and glyphs did. Left alone, Fluent 2 draws as it did on 1.0.
+
 - **Light and dark.** `Fluent2App(brightness:)` left null follows the platform; `Brightness.light` or
   `Brightness.dark` pins it. The app eases every change of theme or appearance.
 - **Density.** `Fluent2App(density:)` sets both appearances, at every window width. Left null, each theme keeps its
@@ -108,39 +111,257 @@ to copy: iris, juniper, pumpkin, berry and flint.
   more on a control's height, 2 on each side's padding).
 - **Through the app.** `Fluent2App(customize: (theme) => theme.copyWith(...))` changes both themes, by day and by
   night, so a palette picker keeps your density, corners and typeface; any `copyWith` change belongs there.
-  `copyWith` takes a typeface from your app's assets, and `solidAcrylic: true` replaces acrylic's blur with an opaque
-  surface.
-- **Corners.** `Fluent2ThemeData.shapeScheme` holds Fluent's radius tokens, `borderRadiusSmall` to
-  `borderRadius2XLarge` (2, 4, 6, 8, 12): a check box and a tag 2; buttons, fields, cards and menus 4; dialogs, toasts
-  and flyouts 8. `Fluent2ThemeData.shapeLimits` holds each to a band where it still reads as Fluent (a control from 2
-  to 8; the web and Windows 11 both round a control 4 and what floats over the page 8), round only; pills and discs
-  stay round, strokes and elevations stay Fluent's. `defaultShapeScheme.corners.scaled(2)` in `customize:` gives
-  rounder controls, easing across; a part of your own reads `Fluent2Theme.of(context).radiusMedium`.
+  `Fluent2App(light:, dark:)` takes two whole themes, as the presets below give them.
+- **Brand.** `Fluent2ThemeData.from(brand:, brightness:)` builds Fluent's brand ramp from any colour, each alias on a
+  fixed shade of it by day and by night; `copyWith(colors:)` sets any alias of your own.
+- **Flavour.** `flavor: Fluent2Flavor.windows` (or `Fluent2App(flavor:)`) takes the desktop flavour: its ground,
+  corners 4 in the page and 8 on what floats, its controls' faces and measures, and Segoe UI Variable (Selawik where
+  the platform has none).
+- **Corners.** `shapeScheme` holds Fluent's radius tokens, `borderRadiusSmall` to `borderRadius2XLarge` (2, 4, 6, 8,
+  12): a check box and a tag 2; buttons, fields, cards and menus 4; dialogs, toasts and flyouts 8. Any value goes:
+  `defaultShapeScheme.corners.scaled(0)` squares every part, `.scaled(2)` doubles them, and
+  `.copyWith(style: RawCornerStyle.continuous)` (or `.bevel`, `.notch`) changes their form; pills and discs stay
+  round, and the change eases across. A part of your own reads `Fluent2Theme.of(context).radiusMedium`.
 - **One part's corners.** `Fluent2Style(corners:)` takes a `RawCorners` step per corner (start and end as the part
-  reads): a card's top a step rounder over a square foot, a capsule button with `RawCorners.all(RawCorner.full)`. Fluent
-  sets its radius tokens corner by corner (a split button's halves, a tab's attached side), so one corner may differ;
-  each corner is held to its band. A part made of pieces (a split button, an
-  interaction tag, a segmented button) takes the corners on its outside, and the focus ring, press and clip follow. A
-  style's `shape` wins over its `corners`.
-- **Component themes and states.** Override a component theme on the theme
-  (`copyWith(checkboxTheme: Fluent2Style(...))`) or pass a `Fluent2Style` to one widget; its properties are
-  `WidgetStateProperty`s, so a value can differ under hover, focus, selection and press.
+  reads): a card's top a step rounder over a square foot, a capsule button with `RawCorners.all(RawCorner.full)`.
+  Fluent sets its radius tokens corner by corner (a split button's halves, a tab's attached side), so one corner may
+  differ. A part made of pieces (a split button, an interaction tag, a segmented button) takes the corners on its
+  outside, and the focus ring, press and clip follow. A style's `shape`, any `OutlinedBorder`, wins over its
+  `corners`.
+- **Strokes.** `strokes: Fluent2Strokes(thin:, thick:, thicker:, thickest:)`, Fluent's 1, 2, 3 and 4 unless given:
+  every rim, divider, focus ring and selection bar reads them.
+- **Shadows.** `shadows:` and `brandShadows:` take the six elevations: `Fluent2Shadows.of(ambient, key)` builds
+  Fluent's from two colours of your own (a brand tint, a deeper key), and `Fluent2Shadows.flat` lays every part flat,
+  strokes and grounds alone setting what floats.
+- **Type.** `typeface:` (and `monoTypeface:` for figures and code) takes a face from your app's assets;
+  `typeRamp: Fluent2TypeRamp.from(face, scale:, titles:)` sizes Fluent's ramp (13/14 for a denser screen, 1.125 for
+  reading) and sets the titles in a face of their own, and the ramp's `copyWith` changes any step.
+- **Spacing.** `spacing: Fluent2SpacingRamp.standard.scaled(1.5)` widens every gap and inset Fluent's ramp sets.
+- **Icon fill.** `iconFill: Fluent2IconFill.interactive` is Fluent's (the filled design under the pointer, pressed
+  and chosen; the regular one at rest); `.always` and `.never` hold one design.
+- **Material.** `acrylic: theme.acrylic.copyWith(tint:, tintOpacity:)` tints acrylic's blur, and
+  `solidAcrylic: true` replaces it with an opaque surface.
+- **Motion.** `motion: Fluent2MotionTokens.none` stills every ease.
+- **Words and glyphs as widgets.** Every label, title, message and glyph takes a widget. A `Text` is drawn in
+  Fluent's type on its face's middle and names its part to a screen reader (a dialog's route, a row's spoken line, a
+  split button's "More options for ..."); any other widget (a `Row` with a badge, a `Text.rich`) is laid out as
+  given in the part's text style and icon colour, and the part's `semanticLabel` names it where the part has one. A
+  glyph is a `Fluent2Icon(Fluent2Icons.add)` or any widget of your own, which takes the slot's size and colour from
+  `IconTheme`. Fields take `label:`, `helper:`, `hint:` and `validation:` widgets beside their `labelText:`-style
+  strings, and an item a list searches through (a segment, a tab, an option) keeps its words beside a `labelWidget`.
+- **Component themes and states.** Each part has its slot in the theme's `components`
+  (`copyWith(components: theme.components.copyWith(checkbox: Fluent2Style(...)))`), or takes a `Fluent2Style` as its
+  `style:`; its properties are `WidgetStateProperty`s, so a value can differ under hover, focus, selection and press,
+  and a value left null falls through to the next layer.
 - **One subtree.** `Fluent2Theme(data:)` themes a subtree and `AnimatedFluent2Theme` eases between two;
   `context.fluent2Theme` reads the theme in scope.
 - **Pages.** `Fluent2App` pushes every route on a `Fluent2PageRoute`, Fluent's push and pop; push one yourself as
   `CupertinoPageRoute` is pushed.
 
+### Every part's size and shape
+
+Each part reads every slot of its style that applies to what it draws, as Material's `ButtonStyle` does:
+`fixedSize`, `minimumSize` and `maximumSize` size its box; `shape`, `borderRadius` and `corners` its outline,
+an inner face (a switch's thumb, a radio's dot, a segment's plate) staying concentric inside it; `side`, `depth` and
+`shadows` its edge; `padding`, `textStyle` and `iconSize` what stands inside. A control keeps the platform's
+tap target (40 under a finger) whatever its size, and `tapTargetSize` raises it. An invalid or a disabled part keeps
+its own colour on a plain `side` you give it, at that side's width; a `WidgetStateProperty` that names the state
+gives it yours. Each part's `style` doc ends with the slots it reads.
+
+One app style for every part, through the theme, handed to `Fluent2App(customize: appStyle)`:
+
+```dart
+Fluent2ThemeData appStyle(Fluent2ThemeData base) {
+  const radius = RoundedRectangleBorder(
+    borderRadius: BorderRadius.all(Radius.circular(12)),
+  );
+  final edge = BorderSide(width: 2, color: base.colors.brandStroke1);
+  final framed = Fluent2Style.from(
+    minimumSize: const Size(0, 40),
+    shape: radius,
+    side: edge,
+  );
+  return base.copyWith(
+    primaryButtonTheme: Fluent2Style.from(
+      minimumSize: const Size(0, 40),
+      shape: radius,
+    ),
+    secondaryButtonTheme: framed,
+    textFieldTheme: framed,
+    segmentedButtonTheme: framed,
+    checkboxTheme: Fluent2Style.from(
+      fixedSize: const Size.square(28),
+      side: edge,
+    ),
+    radioTheme: Fluent2Style.from(fixedSize: const Size.square(28), side: edge),
+    switchTheme: Fluent2Style.from(fixedSize: const Size(52, 28), side: edge),
+    tagTheme: Fluent2Style.from(shape: radius, side: edge),
+    tabListTheme: Fluent2Style.from(shape: radius),
+  );
+}
+```
+
+One part, through its `style:`:
+
+```dart
+Fluent2Button(
+  appearance: Fluent2ButtonAppearance.primary,
+  style: Fluent2Style.from(
+    fixedSize: const Size(160, 44),
+    shape: const StadiumBorder(),
+    textStyle: const TextStyle(fontSize: 16),
+  ),
+  onPressed: () {},
+  child: const Text('Save'),
+)
+```
+
+### Five presets
+
+Five starting points, built with the API above alone, each leaning on different options; the example app carries them
+with Fluent 2's own in `example/lib/presets/fluent2_presets.dart`. Copy the one nearest your brand and change what you
+like, then hand it to the app: `Fluent2App(light: portalTheme(Brightness.light), dark: portalTheme(Brightness.dark))`.
+
+- **Desktop**, at home on a desktop: the desktop flavour (its ground, its corners and its controls' faces and
+  measures, Segoe UI Variable), a deeper blue, compact controls and a solid material where acrylic would blur.
+- **Brand portal**, a customer-facing site in its brand's green: corners twice as round, roomier controls and spacing,
+  deeper shadows tinted with the brand, the chosen row in a green tint, filled icons throughout, acrylic tinted green.
+- **Data desk**, dense tables and dashboards: indigo, compact controls on a ramp at 13, corners half as round, a flat
+  page (no shadows, a solid material), the chosen row in an indigo tint, regular icons only, no motion. Give its
+  figures a mono face of your own through `monoTypeface:`.
+- **Editorial**, long reading: a larger ramp with heavier titles, airy spacing, smooth corners a half again as round,
+  a flat page, the chosen row in a red tint and regular icons, in a deep red. Give it a serif through `typeface:`.
+- **Square**, a hard-edged tool: no rounding anywhere, every stroke a step heavier, a flat page, the chosen row in a
+  plum tint, filled icons.
+
+```dart
+RawShapeScheme _corners(
+  double factor, {
+  RawCornerStyle style = RawCornerStyle.round,
+}) => Fluent2ThemeData.defaultShapeScheme.copyWith(
+  corners: Fluent2ThemeData.defaultShapeScheme.corners
+      .scaled(factor)
+      .copyWith(style: style),
+);
+
+Fluent2ComponentThemes _chosenRows(Fluent2Colors c) => Fluent2ComponentThemes(
+  listItem: Fluent2Style(
+    fill: WidgetStateProperty.resolveWith(
+      (s) => !s.contains(WidgetState.selected)
+          ? null
+          : s.contains(WidgetState.pressed)
+          ? c.brandBackground2Pressed
+          : s.contains(WidgetState.hovered)
+          ? c.brandBackground2Hover
+          : c.brandBackground2,
+    ),
+    foreground: WidgetStateProperty.resolveWith(
+      (s) => s.contains(WidgetState.selected) ? c.brandForeground1 : null,
+    ),
+  ),
+);
+
+Fluent2ThemeData desktopTheme(Brightness brightness) => Fluent2ThemeData.from(
+  brand: const Color(0xFF0067C0),
+  brightness: brightness,
+  id: 'desktop',
+  flavor: Fluent2Flavor.windows,
+  density: Fluent2Density.compact,
+).copyWith(solidAcrylic: true);
+
+Fluent2ThemeData portalTheme(Brightness brightness) {
+  final base = Fluent2ThemeData.from(
+    brand: const Color(0xFF0A7D4F),
+    brightness: brightness,
+    id: 'portal',
+    density: const Fluent2Density(horizontal: 1, vertical: 1),
+    shapeScheme: _corners(2),
+  );
+  final brand = base.colors.brandBackground;
+  return base.copyWith(
+    spacing: Fluent2SpacingRamp.standard.scaled(1.25),
+    shadows: Fluent2Shadows.of(
+      brand.withValues(alpha: 0.16),
+      brand.withValues(alpha: 0.28),
+    ),
+    components: _chosenRows(base.colors),
+    iconFill: Fluent2IconFill.always,
+    acrylic: base.acrylic.copyWith(
+      tint: base.colors.brandBackground2,
+      tintOpacity: 0.6,
+    ),
+  );
+}
+
+Fluent2ThemeData deskTheme(Brightness brightness) {
+  final base = Fluent2ThemeData.from(
+    brand: const Color(0xFF5B5FC7),
+    brightness: brightness,
+    id: 'desk',
+    density: Fluent2Density.compact,
+    shapeScheme: _corners(0.5),
+    typeRamp: Fluent2TypeRamp.from(Fluent2Typeface.look, scale: 13 / 14),
+  );
+  return base.copyWith(
+    components: _chosenRows(base.colors),
+    shadows: Fluent2Shadows.flat,
+    solidAcrylic: true,
+    iconFill: Fluent2IconFill.never,
+    motion: Fluent2MotionTokens.none,
+  );
+}
+
+Fluent2ThemeData editorialTheme(Brightness brightness) {
+  final ramp = Fluent2TypeRamp.from(Fluent2Typeface.look, scale: 1.125);
+  TextStyle heavier(TextStyle s) =>
+      s.copyWith(fontWeight: FontWeight.w700, letterSpacing: -0.25);
+  final base = Fluent2ThemeData.from(
+    brand: const Color(0xFFA4262C),
+    brightness: brightness,
+    id: 'editorial',
+    shapeScheme: _corners(1.5, style: RawCornerStyle.continuous),
+    typeRamp: ramp.copyWith(
+      subtitle1: heavier(ramp.subtitle1),
+      title3: heavier(ramp.title3),
+      title2: heavier(ramp.title2),
+      title1: heavier(ramp.title1),
+      largeTitle: heavier(ramp.largeTitle),
+      display: heavier(ramp.display),
+    ),
+  );
+  return base.copyWith(
+    spacing: Fluent2SpacingRamp.standard.scaled(1.5),
+    shadows: Fluent2Shadows.flat,
+    iconFill: Fluent2IconFill.never,
+    components: _chosenRows(base.colors),
+  );
+}
+
+Fluent2ThemeData squareTheme(Brightness brightness) {
+  final base = Fluent2ThemeData.from(
+    brand: const Color(0xFF8764B8),
+    brightness: brightness,
+    id: 'square',
+    shapeScheme: _corners(0),
+  );
+  return base.copyWith(
+    components: _chosenRows(base.colors),
+    strokes: const Fluent2Strokes(thin: 2, thick: 3, thicker: 4, thickest: 5),
+    shadows: Fluent2Shadows.flat,
+    iconFill: Fluent2IconFill.always,
+  );
+}
+```
+
 ## Good to know
 
-- **Icons.** Fluent draws its own glyphs (`Fluent2Icons`, Fluent's regular and filled icon fonts), so a part takes
-  an `IconData`, with a `selectedIcon` (the filled twin) where Fluent swaps the glyph for the chosen tab or page. Your
-  own glyphs come in the same way, as an `IconData` of your icon font.
-- **Words are Strings.** A button's label and a dialog's, a list row's and an app bar's title are Strings: each also
-  names its part to a screen reader (the dialog's route, the row's spoken line, a split button's "More options for
-  ...", the back button's place to go back to) and stands on its capitals. Glyphs go in `icon:`, a row's own widgets
-  in `leading:` and `trailing:`, a dialog's in `content:` and `actions:`.
-- **Radius bands.** `Fluent2ThemeData.shapeLimits` is this package's choice, beyond Fluent's own tokens (which take any
-  value): a control rounded from 2 to 8 still reads as Fluent on the web and on Windows 11.
+- **Icons.** Fluent draws its own glyphs (`Fluent2Icons`, Fluent's regular and filled icon fonts): a part takes a
+  glyph as a widget, `Fluent2Icon(Fluent2Icons.add)`, with a `selectedIcon` (the filled twin) where Fluent swaps the
+  glyph for the chosen tab or page. Your own glyphs come in the same way, any widget that reads `IconTheme`.
+- **Words are widgets.** A button's label and a dialog's, a list row's and an app bar's title take a widget. A
+  `Text`'s words also name its part to a screen reader (the dialog's route, the row's spoken line, a split button's
+  "More options for ...", the back button's place to go back to), and it stands on its capitals. Glyphs go in
+  `icon:`, a row's own widgets in `leading:` and `trailing:`, a dialog's in `content:` and `actions:`.
 - **Imports.** `package:fluent2_design_ui/fluent2_design_ui.dart` holds every part, `Fluent2Host` and `Fluent2Icons`
   included, and re-exports Flutter's widgets and ui_core (`RawNamedPalette`, `RawWidgetsLocalizations`, the `Raw*`
   parts) and the text input types a field takes (`TextInputAction`, `TextInputType`, `TextCapitalization`,

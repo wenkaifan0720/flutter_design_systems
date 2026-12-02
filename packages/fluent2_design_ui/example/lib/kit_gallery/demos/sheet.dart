@@ -32,8 +32,7 @@ class _RaiseState extends State<_Raise> {
         children: [
           kitRow([
             Fluent2Button(
-              '${kitW('Move to')} · ${kitW(_folder)}',
-              icon: Fluent2Icons.folder,
+              icon: Fluent2Icon(Fluent2Icons.folder),
               onPressed: () async {
                 final picked = await Fluent2Sheet.show<String>(
                   context,
@@ -46,26 +45,27 @@ class _RaiseState extends State<_Raise> {
                 );
                 if (picked != null) setState(() => _folder = picked);
               },
+              child: Text('${kitW('Move to')} · ${kitW(_folder)}'),
             ),
             Fluent2Button(
-              kitW('Share'),
-              icon: Fluent2Icons.share,
+              icon: Fluent2Icon(Fluent2Icons.share),
               onPressed: () => Fluent2Sheet.show<void>(
                 context,
                 title: kitW('Share Launch plan'),
                 builder: (sheet) => const [_ShareBody()],
                 foot: (sheet) => [
                   Fluent2Button(
-                    kitW('Cancel'),
                     onPressed: () => Navigator.of(sheet).pop(),
+                    child: Text(kitW('Cancel')),
                   ),
                   Fluent2Button(
-                    kitW('Send'),
                     appearance: Fluent2ButtonAppearance.primary,
                     onPressed: () => Navigator.of(sheet).pop(),
+                    child: Text(kitW('Send')),
                   ),
                 ],
               ),
+              child: Text(kitW('Share')),
             ),
           ]),
         ],
@@ -155,7 +155,7 @@ class _ShareBody extends StatelessWidget {
         for (final person in kitPeople.skip(1).take(3))
           Fluent2Persona(
             name: kitW(person.name),
-            secondary: kitW('Can edit'),
+            secondary: Text(kitW('Can edit')),
             size: 32,
           ),
       ],
@@ -181,11 +181,11 @@ Widget kitSpecimenSheetShare() => Fluent2SheetShell(
   title: kitW('Share Launch plan'),
   onClose: () {},
   foot: [
-    Fluent2Button(kitW('Cancel'), onPressed: () {}),
+    Fluent2Button(onPressed: () {}, child: Text(kitW('Cancel'))),
     Fluent2Button(
-      kitW('Send'),
       appearance: Fluent2ButtonAppearance.primary,
       onPressed: () {},
+      child: Text(kitW('Send')),
     ),
   ],
   children: const [_ShareBody()],

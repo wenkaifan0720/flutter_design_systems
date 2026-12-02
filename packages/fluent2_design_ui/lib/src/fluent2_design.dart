@@ -33,6 +33,8 @@ export 'fluent2_design/components/feedback/spinner.dart';
 export 'fluent2_design/components/field/field.dart';
 export 'fluent2_design/components/form/form.dart';
 export 'fluent2_design/components/host.dart';
+export 'fluent2_design/components/icon/icon.dart'
+    hide fluent2IconActiveOn, fluent2IconSlot;
 export 'fluent2_design/components/icon_tile/icon_tile.dart';
 export 'fluent2_design/components/image/image.dart';
 export 'fluent2_design/components/input/context_menu.dart';
@@ -90,7 +92,7 @@ export 'fluent2_design/icons.dart';
 export 'fluent2_design/localizations.dart';
 export 'fluent2_design/palette_swatch.dart';
 export 'fluent2_design/styled.dart'
-    hide fluent2CornerOf, fluent2EasedInks, fluent2Rim;
+    hide Fluent2PartInk, fluent2CornerOf, fluent2EasedInks, fluent2Rim;
 export 'fluent2_design/theme.dart' hide fluent2CssShadow;
 
 // The shared kit's values the look's parts take and hand back: a range, a
@@ -112,11 +114,10 @@ export 'package:ui_core/ui_core.dart'
     show
         RawBand,
         RawCorner,
-        RawCornerFreedom,
         RawCorners,
         RawCornerScale,
         RawCornerStyle,
-        RawShapeLimits,
+        RawShapeRanges,
         RawShapeScheme;
 export 'package:ui_core/ui_core.dart' show RawSheetEdge;
 export 'package:ui_core/ui_core.dart' show RawToastController;

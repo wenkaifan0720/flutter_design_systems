@@ -58,7 +58,7 @@ Widget kitScreen({
   return _kitApp(
     brightness: brightness,
     home: Fluent2Scaffold(
-      topBar: Fluent2AppBar(title: kitW(title)),
+      topBar: Fluent2AppBar(title: Text(kitW(title))),
       footer: footer,
       body:
           body ??
@@ -282,15 +282,30 @@ Widget kitInRegister(RawRoutePresentation register, Widget child) =>
 /// Northwind's four root tabs, regular glyphs at rest and filled ones
 /// selected, as Fluent's navigation draws them.
 const List<Fluent2NavItem> kitTabs = [
-  Fluent2NavItem(Fluent2Icons.home, 'Home', null, Fluent2Icons.homeFilled),
-  Fluent2NavItem(Fluent2Icons.chat, 'Chat', null, Fluent2Icons.chatFilled),
   Fluent2NavItem(
-    Fluent2Icons.calendarLtr,
+    Fluent2Icon(Fluent2Icons.home),
+    'Home',
+    null,
+    Fluent2Icon(Fluent2Icons.homeFilled),
+  ),
+  Fluent2NavItem(
+    Fluent2Icon(Fluent2Icons.chat),
+    'Chat',
+    null,
+    Fluent2Icon(Fluent2Icons.chatFilled),
+  ),
+  Fluent2NavItem(
+    Fluent2Icon(Fluent2Icons.calendarLtr),
     'Calendar',
     null,
-    Fluent2Icons.calendarLtrFilled,
+    Fluent2Icon(Fluent2Icons.calendarLtrFilled),
   ),
-  Fluent2NavItem(Fluent2Icons.folder, 'Files', null, Fluent2Icons.folderFilled),
+  Fluent2NavItem(
+    Fluent2Icon(Fluent2Icons.folder),
+    'Files',
+    null,
+    Fluent2Icon(Fluent2Icons.folderFilled),
+  ),
 ];
 
 /// The owner, as the chrome draws her. Her profile and notifications are

@@ -61,7 +61,7 @@ void main() {
             _host(
               StatefulBuilder(
                 builder: (context, set) => Fluent2TabList(
-                  tabs: const ['Recent', 'Shared', 'Starred'],
+                  tabs: const [Text('Recent'), Text('Shared'), Text('Starred')],
                   selectedIndex: chosen,
                   appearance: appearance,
                   size: size,
@@ -100,7 +100,7 @@ void main() {
     await t.pumpWidget(
       _host(
         Fluent2TabList(
-          tabs: const ['Recent', 'Shared'],
+          tabs: const [Text('Recent'), Text('Shared')],
           selectedIndex: 0,
           appearance: Fluent2TabAppearance.filledCircular,
           onChanged: (_) {},

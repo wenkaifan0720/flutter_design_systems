@@ -2,6 +2,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import '../../parts/sizes.dart';
+import '../../parts/relief.dart';
 import '../../parts/corners.dart';
 import '../../parts/well.dart';
 import '../../parts/windows.dart';
@@ -9,6 +11,7 @@ import '../../styled.dart';
 import '../../theme.dart';
 import '../list/check_indicator.dart';
 import '../pressable/pressable.dart';
+import '../../parts/words.dart';
 
 /// How a [Fluent2Card] stands on the page, Fluent's `appearance`: [filled]
 /// the surface (`neutralBackground1`) raised by `shadow4` (the default),
@@ -69,7 +72,7 @@ enum Fluent2CardOrientation {
 /// `side` and `shape` (else the size's corner).
 ///
 /// ```dart
-/// Fluent2Card(onPressed: open, children: [Fluent2CardHeader(header: 'Q3 plan.docx', description: 'Kai Tanaka edited 2h ago')])
+/// Fluent2Card(onPressed: open, children: [Fluent2CardHeader(header: Text('Q3 plan.docx'), description: Text('Kai Tanaka edited 2h ago'))])
 /// ```
 class Fluent2Card extends StatelessWidget {
   /// A card of [children].
@@ -89,6 +92,10 @@ class Fluent2Card extends StatelessWidget {
   });
 
   /// This card's own look, slot by slot, over the card theme.
+  ///
+  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
+  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `depth`, `shadows`
+  /// and `motion`.
   final Fluent2Style? style;
 
   /// The parts: [Fluent2CardPreview], [Fluent2CardHeader], words, a
@@ -154,10 +161,16 @@ class Fluent2Card extends StatelessWidget {
     final disabled = selectable && press == null;
     final radius = radiusOf(size, t);
     final corner = BorderRadius.circular(radius);
-    final content = _layout(paddingOf(size));
-    final preview = children.any((c) => c is Fluent2CardPreview);
     final on = selected ?? false;
     final layers = [style, t.cardTheme];
+    // A style's padding stands for the card's own room round its parts; the
+    // gap between them stays the size's.
+    final content = _layout(
+      paddingOf(size),
+      Fluent2StyleOf(layers, const {}).padding(Directionality.of(context)),
+      Directionality.of(context) == TextDirection.rtl,
+    );
+    final preview = children.any((c) => c is Fluent2CardPreview);
     // The style's outline, else its corners held over the card's own step.
     final step = switch (size) {
       Fluent2CardSize.small => RawCorner.extraSmall,
@@ -177,7 +190,7 @@ class Fluent2Card extends StatelessWidget {
         value: _face(t, s.press, on),
         lerp: _CardFace.lerp,
         same: _CardFace.same,
-        duration: Fluent2Motion.fast,
+        duration: t.motion.fast,
         builder: (context, f) {
           final look = Fluent2StyleOf(layers, s);
           final wash = Fluent2Style.first(layers, (x) => x.overlay, s);
@@ -200,12 +213,12 @@ class Fluent2Card extends StatelessWidget {
                 ? BoxDecoration(
                     color: wash == null ? fill : Color.alphaBlend(wash, fill),
                     borderRadius: corner,
-                    boxShadow: f.shadow,
+                    boxShadow: fluent2Shadows(look, f.shadow),
                   )
                 : ShapeDecoration(
                     color: wash == null ? fill : Color.alphaBlend(wash, fill),
                     shape: shape,
-                    shadows: f.shadow,
+                    shadows: fluent2Shadows(look, f.shadow),
                   ),
             foregroundDecoration: shape == null
                 ? BoxDecoration(
@@ -224,8 +237,8 @@ class Fluent2Card extends StatelessWidget {
               children: [
                 box,
                 PositionedDirectional(
-                  top: Fluent2Spacing.m,
-                  end: Fluent2Spacing.m,
+                  top: t.spacing.m,
+                  end: t.spacing.m,
                   child: Fluent2CheckIndicator(
                     checked: selected,
                     press: s.press,
@@ -234,7 +247,7 @@ class Fluent2Card extends StatelessWidget {
               ],
             );
           }
-          return box;
+          return fluent2Sized(look, box);
         },
       );
     }
@@ -273,9 +286,13 @@ class Fluent2Card extends StatelessWidget {
     );
   }
 
-  Widget _layout(double p) {
+  Widget _layout(double p, EdgeInsets? room, bool rtl) {
     final parts = <Widget>[];
     final vertical = orientation == Fluent2CardOrientation.vertical;
+    final start = room == null ? p : (rtl ? room.right : room.left);
+    final end = room == null ? p : (rtl ? room.left : room.right);
+    final top = room?.top ?? p;
+    final bottom = room?.bottom ?? p;
     for (final (i, child) in children.indexed) {
       if (i > 0) {
         parts.add(SizedBox(width: vertical ? 0 : p, height: vertical ? p : 0));
@@ -286,7 +303,7 @@ class Fluent2Card extends StatelessWidget {
           preview
               ? child
               : Padding(
-                  padding: EdgeInsets.symmetric(horizontal: p),
+                  padding: EdgeInsetsDirectional.only(start: start, end: end),
                   child: child,
                 ),
         );
@@ -295,7 +312,7 @@ class Fluent2Card extends StatelessWidget {
         final padded = preview
             ? child
             : Padding(
-                padding: EdgeInsets.symmetric(vertical: p),
+                padding: EdgeInsets.only(top: top, bottom: bottom),
                 child: Align(
                   alignment: AlignmentDirectional.centerStart,
                   widthFactor: grows ? null : 1,
@@ -309,7 +326,10 @@ class Fluent2Card extends StatelessWidget {
     final last = children.isNotEmpty && children.last is Fluent2CardPreview;
     if (vertical) {
       return Padding(
-        padding: EdgeInsets.only(top: first ? 0 : p, bottom: last ? 0 : p),
+        padding: EdgeInsets.only(
+          top: first ? 0 : top,
+          bottom: last ? 0 : bottom,
+        ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -319,8 +339,8 @@ class Fluent2Card extends StatelessWidget {
     }
     return Padding(
       padding: EdgeInsetsDirectional.only(
-        start: first ? 0 : p,
-        end: last ? 0 : p,
+        start: first ? 0 : start,
+        end: last ? 0 : end,
       ),
       child: IntrinsicHeight(
         child: Row(
@@ -500,7 +520,7 @@ final class _CardFace {
 /// icon button) 12 after them at the end. A [Fluent2Card]'s part.
 ///
 /// ```dart
-/// Fluent2CardHeader(image: const Fluent2Avatar(name: 'Mara Okafor', color: Fluent2AvatarColor.colorful), header: 'Mara Okafor mentioned you', description: 'Brand guidelines.pdf · 5m ago')
+/// Fluent2CardHeader(image: const Fluent2Avatar(name: 'Mara Okafor', color: Fluent2AvatarColor.colorful), header: Text('Mara Okafor mentioned you'), description: Text('Brand guidelines.pdf · 5m ago'))
 /// ```
 class Fluent2CardHeader extends StatelessWidget {
   /// A card's header.
@@ -509,14 +529,15 @@ class Fluent2CardHeader extends StatelessWidget {
     this.description,
     this.image,
     this.action,
+    this.style,
     super.key,
   });
 
   /// What the card is about.
-  final String header;
+  final Widget header;
 
   /// The quiet line under it (who, when, where).
-  final String? description;
+  final Widget? description;
 
   /// What stands before the words.
   final Widget? image;
@@ -524,14 +545,27 @@ class Fluent2CardHeader extends StatelessWidget {
   /// What stands at the end (a "More options" icon button).
   final Widget? action;
 
+  /// How it looks, round the whole part: a plate, rim, outline, padding and
+  /// least size, and the ink of the words and icons it leaves unstyled
+  /// ([Fluent2Styled]). The parts inside read
+  /// [Fluent2ComponentThemes.card].
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize` and `tapTargetSize`.
+  final Fluent2Style? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      Fluent2Styled(layers: [style], child: _buildPart(context));
+
+  Widget _buildPart(BuildContext context) {
     final t = context.fluent2Theme;
     final description = this.description;
     final image = this.image;
     final action = this.action;
     return Row(
-      spacing: Fluent2Spacing.m,
+      spacing: t.spacing.m,
       children: [
         ?image,
         Expanded(
@@ -539,14 +573,14 @@ class Fluent2CardHeader extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
+              fluent2Words(
                 header,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 style: t.body1Strong,
               ),
               if (description != null)
-                Text(
+                fluent2Words(
                   description,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
@@ -563,9 +597,14 @@ class Fluent2CardHeader extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<Fluent2Style>('style', style, defaultValue: null),
+    );
     properties
-      ..add(StringProperty('header', header))
-      ..add(StringProperty('description', description, defaultValue: null));
+      ..add(fluent2WidgetProperty('header', header))
+      ..add(
+        fluent2WidgetProperty('description', description, defaultValue: null),
+      );
   }
 }
 
@@ -586,6 +625,7 @@ class Fluent2CardPreview extends StatelessWidget {
     this.height,
     this.width,
     this.logo,
+    this.style,
     super.key,
   });
 
@@ -604,8 +644,21 @@ class Fluent2CardPreview extends StatelessWidget {
   /// A mark over the picture's bottom start (an app's logo).
   final Widget? logo;
 
+  /// How it looks, round the whole part: a plate, rim, outline, padding and
+  /// least size, and the ink of the words and icons it leaves unstyled
+  /// ([Fluent2Styled]). The parts inside read
+  /// [Fluent2ComponentThemes.card].
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize` and `tapTargetSize`.
+  final Fluent2Style? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      Fluent2Styled(layers: [style], child: _buildPart(context));
+
+  Widget _buildPart(BuildContext context) {
     final ratio = aspectRatio;
     final logo = this.logo;
     Widget picture = SizedBox(
@@ -632,6 +685,9 @@ class Fluent2CardPreview extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<Fluent2Style>('style', style, defaultValue: null),
+    );
     properties
       ..add(DoubleProperty('aspectRatio', aspectRatio, defaultValue: null))
       ..add(DoubleProperty('height', height, defaultValue: null))
@@ -644,13 +700,14 @@ class Fluent2CardPreview extends StatelessWidget {
 /// [Fluent2Card]'s part.
 ///
 /// ```dart
-/// Fluent2CardFooter(children: [Fluent2Button('Open', icon: Fluent2Icons.open, onPressed: open), Fluent2Button('Share', icon: Fluent2Icons.share, onPressed: share)])
+/// Fluent2CardFooter(children: [Fluent2Button(icon: Fluent2Icon(Fluent2Icons.open), onPressed: open, child: Text('Open')), Fluent2Button(icon: Fluent2Icon(Fluent2Icons.share), onPressed: share, child: Text('Share'))])
 /// ```
 class Fluent2CardFooter extends StatelessWidget {
   /// A card's footer: its acts.
   const Fluent2CardFooter({
     this.children = const <Widget>[],
     this.action,
+    this.style,
     super.key,
   });
 
@@ -660,8 +717,21 @@ class Fluent2CardFooter extends StatelessWidget {
   /// The act at the end.
   final Widget? action;
 
+  /// How it looks, round the whole part: a plate, rim, outline, padding and
+  /// least size, and the ink of the words and icons it leaves unstyled
+  /// ([Fluent2Styled]). The parts inside read
+  /// [Fluent2ComponentThemes.card].
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize` and `tapTargetSize`.
+  final Fluent2Style? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      Fluent2Styled(layers: [style], child: _buildPart(context));
+
+  Widget _buildPart(BuildContext context) {
     final action = this.action;
     return Row(
       spacing: Fluent2Spacing.m,
@@ -676,6 +746,14 @@ class Fluent2CardFooter extends StatelessWidget {
         ),
         ?action,
       ],
+    );
+  }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<Fluent2Style>('style', style, defaultValue: null),
     );
   }
 }

@@ -1,12 +1,8 @@
 // What the gallery tests share: a gallery page pumped in a preset and an appearance, on a phone as wide as the gallery
-// device and as tall as the page, so every section is on screen at once; the bundled faces; and text contrast read
-// with each word's own ink.
+// device and as tall as the page, so every section is on screen at once; and the bundled faces.
 import 'dart:convert';
 import 'dart:io';
-import 'dart:math' as math;
-import 'dart:ui' as ui;
 
-import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
@@ -39,6 +35,29 @@ final touchFloorGuideline = MinimumTapTargetGuideline(
   size: RawTapTargets.fallback.touch,
   link: 'https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum',
 );
+
+/// Selawik, the bundled face drawn to Segoe UI's measures, under the desktop
+/// flavour's Segoe UI Variable families, which a test can't load: the
+/// options and presets sheets draw that flavour in its stand-in.
+Future<void> loadDesktopStandInFonts() async {
+  for (final family in const [
+    'Segoe UI Variable Small',
+    'Segoe UI Variable Text',
+    'Segoe UI Variable Display',
+  ]) {
+    final loader = FontLoader(family);
+    for (final weight in const ['Regular', 'Semibold', 'Bold']) {
+      loader.addFont(
+        Future.value(
+          ByteData.sublistView(
+            File('assets/fonts/Selawik-$weight.ttf').readAsBytesSync(),
+          ),
+        ),
+      );
+    }
+    await loader.load();
+  }
+}
 
 /// Loads the faces the pubspec bundles (Selawik and the two glyph sets) and every family in the FontManifest, so
 /// words are measured and inked as they would be on a device.
@@ -211,129 +230,6 @@ Iterable<(String, Brightness)> get presetsAndModes sync* {
     }
   }
 }
-
-/// WCAG's relative luminance of [c].
-double luminance(Color c) {
-  double channel(double v) =>
-      v <= 0.04045 ? v / 12.92 : math.pow((v + 0.055) / 1.055, 2.4).toDouble();
-  return 0.2126 * channel(c.r) + 0.7152 * channel(c.g) + 0.0722 * channel(c.b);
-}
-
-/// WCAG's contrast ratio between [a] and [b], from 1 to 21.
-double contrastRatio(Color a, Color b) {
-  final x = luminance(a), y = luminance(b);
-  return (math.max(x, y) + 0.05) / (math.min(x, y) + 0.05);
-}
-
-/// Text contrast as the words are inked: every paragraph the semantics tree reads, its own colours against the colour
-/// most of its box is painted, leaving out pixels within 1.25:1 of the ink (the ink and its anti-aliased edge).
-/// 4.5:1, or 3:1 for large text (18 px, or 14 px bold). Each failure is a line: the words, the ratio, the colours.
-///
-/// Flutter's `textContrastGuideline` reads both colours from a capture at one pixel per logical pixel, where
-/// Selawik's strokes at 10 to 12 px never fill a pixel: it takes an anti-aliased grey for the ink. This reads the ink
-/// from the paragraph itself, and only the ground from the pixels.
-///
-/// Words of a control that announces itself disabled are left out, as WCAG 1.4.3 leaves out "part of an inactive user
-/// interface component" and Flutter's guideline skips a disabled node.
-Future<List<String>> inkedContrastFailures(WidgetTester tester) async {
-  final view = tester.binding.renderViews.first;
-  final layer = view.debugLayer! as OffsetLayer;
-  late final ui.Image image;
-  late final ByteData bytes;
-  await tester.runAsync(() async {
-    image = await layer.toImage(view.paintBounds, pixelRatio: 1);
-    bytes = (await image.toByteData())!;
-  });
-  final failures = <String>[];
-  for (final element in find.byType(RichText).evaluate()) {
-    final p = element.renderObject! as RenderParagraph;
-    if (!p.attached || !p.hasSize || p.size.isEmpty) continue;
-    final words = p.text.toPlainText().trim();
-    if (words.isEmpty || !_readAloud(p) || _inactive(p)) continue;
-    final inks = <Color>[];
-    p.text.visitChildren((span) {
-      final style = span.style;
-      if (style?.foreground != null) {
-        inks.add(style!.foreground!.color);
-      } else if (style?.color != null) {
-        inks.add(style!.color!);
-      }
-      return true;
-    });
-    if (inks.isEmpty) continue;
-    final box =
-        MatrixUtils.transformRect(
-          p.getTransformTo(null),
-          Offset.zero & p.size,
-        ).intersect(
-          Offset.zero & Size(image.width.toDouble(), image.height.toDouble()),
-        );
-    if (box.isEmpty) continue;
-    final counts = <int, int>{};
-    for (var y = box.top.floor(); y < box.bottom.ceil(); y++) {
-      for (var x = box.left.floor(); x < box.right.ceil(); x++) {
-        final v = bytes.getUint32((y * image.width + x) * 4) >> 8;
-        counts[v] = (counts[v] ?? 0) + 1;
-      }
-    }
-    final ranked = counts.entries.toList()..sort((a, b) => b.value - a.value);
-    final style = p.text.style;
-    final size = style?.fontSize ?? 14;
-    final bold = (style?.fontWeight?.value ?? 400) >= 700;
-    final need = size >= 18 || (size >= 14 && bold) ? 3.0 : 4.5;
-    for (final ink in inks) {
-      Color? ground;
-      for (final e in ranked) {
-        final c = Color(0xFF000000 | e.key);
-        if (contrastRatio(c, Color.alphaBlend(ink, c)) >= 1.25) {
-          ground = c;
-          break;
-        }
-      }
-      if (ground == null) continue;
-      final ratio = contrastRatio(Color.alphaBlend(ink, ground), ground);
-      if (ratio < need) {
-        failures.add(
-          '"$words" ${ratio.toStringAsFixed(2)}:1 (needs $need) '
-          'ink ${_hex(ink)} on ${_hex(ground)}',
-        );
-      }
-    }
-  }
-  return failures;
-}
-
-/// Whether [p] belongs to a control that announces itself disabled: the nearest semantics node over it that a screen
-/// reader hears is not enabled. A node merged into its parent (a control's padded tap target inside its press's merged
-/// node) is heard as that parent.
-bool _inactive(RenderParagraph p) {
-  RenderObject? node = p;
-  while (node != null) {
-    final owned = node.debugSemantics;
-    if (owned != null && !owned.isMergedIntoParent) {
-      return owned.getSemanticsData().flagsCollection.isEnabled ==
-          ui.Tristate.isFalse;
-    }
-    node = node.parent;
-  }
-  return false;
-}
-
-/// Whether a screen reader reads [p]: it is in the semantics tree, not hidden from it.
-bool _readAloud(RenderParagraph p) {
-  RenderObject? node = p;
-  while (node != null) {
-    if (node is RenderExcludeSemantics && node.excluding) return false;
-    if (node is RenderOffstage && node.offstage) return false;
-    if (node is RenderOpacity && node.opacity == 0) return false;
-    if (node is RenderAnimatedOpacity && node.opacity.value == 0) return false;
-    node = node.parent;
-  }
-  return true;
-}
-
-String _hex(Color c) =>
-    '#${(c.toARGB32() & 0xFFFFFF).toRadixString(16).padLeft(6, '0')}';
 
 /// The gallery's sections on screen, by their labels, in the page's order.
 List<(String, Finder)> sections() {

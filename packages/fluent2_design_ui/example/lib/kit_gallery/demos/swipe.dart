@@ -45,8 +45,8 @@ Widget _row(String name, String line) => Builder(
     color: context.fluent2Theme.surface,
     child: Fluent2ListItem(
       leading: Fluent2Avatar(name: name, color: Fluent2AvatarColor.colorful),
-      title: name,
-      subtitle: line,
+      title: Text(name),
+      subtitle: Text(line),
       onTap: () {},
     ),
   ),
@@ -55,13 +55,13 @@ Widget _row(String name, String line) => Builder(
 List<Fluent2SwipeAction> _trailing() => [
   Fluent2SwipeAction(
     label: 'Delete',
-    icon: Fluent2Icons.delete,
+    icon: Fluent2Icon(Fluent2Icons.delete),
     tone: Fluent2Tone.danger,
     onPressed: () {},
   ),
   Fluent2SwipeAction(
     label: 'Flag',
-    icon: Fluent2Icons.flag,
+    icon: Fluent2Icon(Fluent2Icons.flag),
     tone: Fluent2Tone.warning,
     onPressed: () {},
   ),
@@ -70,7 +70,7 @@ List<Fluent2SwipeAction> _trailing() => [
 List<Fluent2SwipeAction> _leading() => [
   Fluent2SwipeAction(
     label: 'Archive',
-    icon: Fluent2Icons.archive,
+    icon: Fluent2Icon(Fluent2Icons.archive),
     tone: Fluent2Tone.success,
     onPressed: () {},
   ),
@@ -101,7 +101,7 @@ Widget kitSpecimenSwipeLive() => _Live<List<(String, String)>>(
           leading: [
             Fluent2SwipeAction(
               label: 'Archive',
-              icon: Fluent2Icons.archive,
+              icon: Fluent2Icon(Fluent2Icons.archive),
               tone: Fluent2Tone.success,
               onPressed: () => set([...chats]..removeAt(i)),
             ),
@@ -109,13 +109,13 @@ Widget kitSpecimenSwipeLive() => _Live<List<(String, String)>>(
           trailing: [
             Fluent2SwipeAction(
               label: 'Delete',
-              icon: Fluent2Icons.delete,
+              icon: Fluent2Icon(Fluent2Icons.delete),
               tone: Fluent2Tone.danger,
               onPressed: () => set([...chats]..removeAt(i)),
             ),
             Fluent2SwipeAction(
               label: 'Pin',
-              icon: Fluent2Icons.pin,
+              icon: Fluent2Icon(Fluent2Icons.pin),
               tone: Fluent2Tone.brand,
               onPressed: () {},
             ),

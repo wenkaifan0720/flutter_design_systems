@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import '../../parts/sizes.dart';
 import '../../icons.dart';
 import '../../localizations.dart';
 import '../../parts/cap_label.dart';
@@ -12,6 +13,8 @@ import '../../parts/in_row.dart';
 import '../../styled.dart';
 import '../../theme.dart';
 import '../pressable/pressable.dart';
+import '../icon/icon.dart';
+import '../../parts/words.dart';
 
 /// How an avatar is coloured, Fluent's `color`: [neutral] the quiet grey
 /// (the default), [brand] the brand's fill, [colorful] one of Fluent's
@@ -156,7 +159,11 @@ class Fluent2Avatar extends StatelessWidget {
   });
 
   /// This avatar's own look, slot by slot, over its component theme
-  /// ([Fluent2ThemeData.avatarTheme]): the slots its doc names.
+  /// ([Fluent2ThemeData.avatarTheme]): the slots its doc names. `padding`
+  /// doesn't apply: the picture or the initials fill the avatar's face.
+  ///
+  /// Reads only `side`, `shape`, `borderRadius`, `corners`, `minimumSize`,
+  /// `maximumSize`, `fixedSize`, `textStyle`, `iconSize` and `tapTargetSize`.
   final Fluent2Style? style;
 
   /// The person's (or the group's) name: spoken, and the initials' source.
@@ -193,7 +200,7 @@ class Fluent2Avatar extends StatelessWidget {
 
   /// The glyph drawn with neither picture nor initials; null is the
   /// person (or the people, for a square group).
-  final IconData? icon;
+  final Widget? icon;
 
   /// {@template fluent2.focusNode}
   /// The control's focus node; null makes and disposes its own.
@@ -262,9 +269,12 @@ class Fluent2Avatar extends StatelessWidget {
     // An avatar in a row's register (up to 40) grows with the reader's text,
     // as the name beside it does, its initials stepping up Fluent's type
     // with it; a larger one is a portrait and keeps its size.
-    final size = this.size > _rowMax
+    final own = this.size > _rowMax
         ? this.size
         : MediaQuery.textScalerOf(context).scale(this.size);
+    final look = Fluent2StyleOf([style, t.avatarTheme], const {});
+    // A style's sizes, as a Material button's, on the avatar's square.
+    final size = fluent2FaceSize(look, Size.square(own)).shortestSide;
     final who = name ?? '';
     final letters = initials ?? fluent2Initials(who, single: size <= 16);
     final (Color fill, Color ink) = switch (color) {
@@ -278,10 +288,22 @@ class Fluent2Avatar extends StatelessWidget {
       ),
       Fluent2AvatarColor.colorful => fluent2AvatarHue(t, who),
     };
-    // The avatar theme's outline, else a circle, draws a circular avatar; a square one keeps Fluent's corner for its size.
-    final look = Fluent2StyleOf([style, t.avatarTheme], const {});
+    // The avatar theme's outline, else a circle, draws a circular avatar; a
+    // square one keeps Fluent's corner for its size unless a style gives
+    // its own shape.
+    final styled =
+        look.shape != null || look.borderRadius != null || look.corners != null;
     final outline = shape == Fluent2AvatarShape.circular
         ? look.outline(t, RawCorner.full)
+        : styled
+        ? look.outline(
+            t,
+            size <= 24
+                ? RawCorner.small
+                : size <= 48
+                ? RawCorner.medium
+                : RawCorner.large,
+          )
         : null;
     final radius = shape == Fluent2AvatarShape.circular
         ? BorderRadius.circular(size / 2)
@@ -294,10 +316,11 @@ class Fluent2Avatar extends StatelessWidget {
         width: size,
         height: size,
         fit: BoxFit.cover,
-        errorBuilder: (context, _, _) => _letters(t, size, letters, fill, ink),
+        errorBuilder: (context, _, _) =>
+            _letters(t, look, size, letters, fill, ink),
       );
     } else {
-      face = _letters(t, size, letters, fill, ink);
+      face = _letters(t, look, size, letters, fill, ink);
     }
     face = outline == null
         ? ClipRRect(
@@ -311,6 +334,18 @@ class Fluent2Avatar extends StatelessWidget {
             ),
             child: SizedBox.square(dimension: size, child: face),
           );
+    // A style's side, drawn round the face on its outline.
+    final side = look.side;
+    if (side != null) {
+      face = DecoratedBox(
+        position: DecorationPosition.foreground,
+        decoration: ShapeDecoration(
+          shape: (outline ?? RoundedRectangleBorder(borderRadius: radius))
+              .copyWith(side: side),
+        ),
+        child: face,
+      );
+    }
     if (selected) {
       final ring = size <= 48
           ? 2.0
@@ -366,7 +401,7 @@ class Fluent2Avatar extends StatelessWidget {
       );
     }
     return RawTapTargetPadding(
-      minSize: Fluent2Layout.tapFloorOf(context),
+      minSize: fluent2TapArea(Fluent2Layout.tapFloorOf(context), look),
       child: Fluent2Pressable(
         focusNode: focusNode,
         autofocus: autofocus,
@@ -380,6 +415,7 @@ class Fluent2Avatar extends StatelessWidget {
 
   Widget _letters(
     Fluent2ThemeData t,
+    Fluent2StyleOf look,
     double size,
     String letters,
     Color fill,
@@ -388,12 +424,14 @@ class Fluent2Avatar extends StatelessWidget {
     color: fill,
     child: Center(
       child: letters.isEmpty
-          ? Icon(
+          ? fluent2IconSlot(
               icon ??
-                  (shape == Fluent2AvatarShape.square
-                      ? Fluent2Icons.people
-                      : Fluent2Icons.person),
-              size: math.max(12, (size * 0.6).roundToDouble()),
+                  Fluent2Icon(
+                    shape == Fluent2AvatarShape.square
+                        ? Fluent2Icons.people
+                        : Fluent2Icons.person,
+                  ),
+              size: look.iconSize ?? math.max(12, (size * 0.6).roundToDouble()),
               color: ink,
             )
           : fluent2CapCentred(
@@ -401,7 +439,7 @@ class Fluent2Avatar extends StatelessWidget {
                 letters,
                 maxLines: 1,
                 textScaler: TextScaler.noScaling,
-                style: typeOf(t, size).c(ink),
+                style: typeOf(t, size).merge(look.textStyle).c(ink),
               ),
             ),
     ),
@@ -440,7 +478,7 @@ class Fluent2Avatar extends StatelessWidget {
       ..add(FlagProperty('selected', value: selected, ifTrue: 'selected'))
       ..add(ObjectFlagProperty<VoidCallback?>.has('onPressed', onPressed))
       ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))
-      ..add(DiagnosticsProperty<IconData>('icon', icon, defaultValue: null))
+      ..add(fluent2WidgetProperty('icon', icon, defaultValue: null))
       ..add(
         DiagnosticsProperty<FocusNode>(
           'focusNode',
@@ -463,7 +501,12 @@ class Fluent2Avatar extends StatelessWidget {
 /// ```
 class Fluent2PresenceBadge extends StatelessWidget {
   /// A badge showing [presence] at [size].
-  const Fluent2PresenceBadge(this.presence, {this.size = 12, super.key});
+  const Fluent2PresenceBadge(
+    this.presence, {
+    this.size = 12,
+    this.style,
+    super.key,
+  });
 
   /// The presence it shows.
   final Fluent2Presence presence;
@@ -471,8 +514,23 @@ class Fluent2PresenceBadge extends StatelessWidget {
   /// Its side, in pixels.
   final double size;
 
+  /// How it looks over its component theme
+  /// ([Fluent2ComponentThemes.presenceBadge]): a plate, rim, outline, padding and
+  /// least size round the whole part, and the ink of the words and icons it
+  /// leaves unstyled ([Fluent2Styled]).
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize` and `tapTargetSize`.
+  final Fluent2Style? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => Fluent2Styled(
+    layers: [style, context.fluent2Theme.components.presenceBadge],
+    child: _buildPart(context),
+  );
+
+  Widget _buildPart(BuildContext context) {
     final t = context.fluent2Theme;
     final s = t.sharedColors;
     final ring = size >= 20 ? 2.0 : 1.0;
@@ -513,6 +571,9 @@ class Fluent2PresenceBadge extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<Fluent2Style>('style', style, defaultValue: null),
+    );
     properties
       ..add(EnumProperty<Fluent2Presence>('presence', presence))
       ..add(DoubleProperty('size', size, defaultValue: 12));
@@ -660,6 +721,7 @@ class Fluent2AvatarGroup extends StatelessWidget {
     this.onPressed,
     this.focusNode,
     this.autofocus = false,
+    this.style,
     super.key,
   }) : assert(max >= 1, 'a group shows at least one face'),
        assert(size > 0, 'faces of some size');
@@ -706,8 +768,23 @@ class Fluent2AvatarGroup extends StatelessWidget {
       ? 8
       : 12;
 
+  /// How it looks over its component theme
+  /// ([Fluent2ComponentThemes.persona]): a plate, rim, outline, padding and
+  /// least size round the whole part, and the ink of the words and icons it
+  /// leaves unstyled ([Fluent2Styled]).
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize` and `tapTargetSize`.
+  final Fluent2Style? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => Fluent2Styled(
+    layers: [style, context.fluent2Theme.components.persona],
+    child: _buildPart(context),
+  );
+
+  Widget _buildPart(BuildContext context) {
     final t = context.fluent2Theme;
     final more = people.length > max;
     final shown = more ? people.take(max - 1).toList() : people;
@@ -802,6 +879,9 @@ class Fluent2AvatarGroup extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<Fluent2Style>('style', style, defaultValue: null),
+    );
     properties
       ..add(IterableProperty<Fluent2AvatarPerson>('people', people))
       ..add(IntProperty('max', max, defaultValue: 4))
@@ -831,7 +911,7 @@ class Fluent2AvatarGroup extends StatelessWidget {
 /// the presence and the lines.
 ///
 /// ```dart
-/// Fluent2Persona(name: 'Ines Duarte', secondary: 'Design lead', presence: Fluent2Presence.available)
+/// Fluent2Persona(name: 'Ines Duarte', secondary: Text('Design lead'), presence: Fluent2Presence.available)
 /// ```
 class Fluent2Persona extends StatelessWidget {
   /// A persona for [name]: an avatar beside their name and its lines.
@@ -843,6 +923,7 @@ class Fluent2Persona extends StatelessWidget {
     this.presence,
     this.size = 40,
     this.color = Fluent2AvatarColor.colorful,
+    this.style,
     super.key,
   });
 
@@ -850,10 +931,10 @@ class Fluent2Persona extends StatelessWidget {
   final String name;
 
   /// The second line (a role, an email); null shows none.
-  final String? secondary;
+  final Widget? secondary;
 
   /// The third line (a status); null shows none.
-  final String? tertiary;
+  final Widget? tertiary;
 
   /// The person's picture; null draws the initials.
   final ImageProvider? image;
@@ -867,8 +948,23 @@ class Fluent2Persona extends StatelessWidget {
   /// Fluent's `color`: the avatar's fill behind the initials.
   final Fluent2AvatarColor color;
 
+  /// How it looks over its component theme
+  /// ([Fluent2ComponentThemes.persona]): a plate, rim, outline, padding and
+  /// least size round the whole part, and the ink of the words and icons it
+  /// leaves unstyled ([Fluent2Styled]).
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize` and `tapTargetSize`.
+  final Fluent2Style? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => Fluent2Styled(
+    layers: [style, context.fluent2Theme.components.persona],
+    child: _buildPart(context),
+  );
+
+  Widget _buildPart(BuildContext context) {
     final t = context.fluent2Theme;
     final big = size >= 56;
     final first = big ? t.subtitle2 : t.body1;
@@ -889,20 +985,20 @@ class Fluent2Persona extends StatelessWidget {
           Align(
             alignment: AlignmentDirectional.topStart,
             widthFactor: 1,
-            heightFactor: (firstHeight - Fluent2Spacing.xxs) / firstHeight,
+            heightFactor: (firstHeight - t.spacing.xxs) / firstHeight,
             child: firstLine,
           )
         else
           firstLine,
         if (secondary != null)
-          Text(
+          fluent2Words(
             secondary!,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: t.caption1.c(t.colors.neutralForeground2),
           ),
         if (tertiary != null)
-          Text(
+          fluent2Words(
             tertiary!,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
@@ -913,7 +1009,7 @@ class Fluent2Persona extends StatelessWidget {
     return MergeSemantics(
       child: Row(
         mainAxisSize: MainAxisSize.min,
-        spacing: size <= 32 ? Fluent2Spacing.s : Fluent2Spacing.m,
+        spacing: size <= 32 ? t.spacing.s : t.spacing.m,
         children: [
           Fluent2Avatar(
             name: name,
@@ -931,10 +1027,13 @@ class Fluent2Persona extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<Fluent2Style>('style', style, defaultValue: null),
+    );
     properties
       ..add(StringProperty('name', name))
-      ..add(StringProperty('secondary', secondary, defaultValue: null))
-      ..add(StringProperty('tertiary', tertiary, defaultValue: null))
+      ..add(fluent2WidgetProperty('secondary', secondary, defaultValue: null))
+      ..add(fluent2WidgetProperty('tertiary', tertiary, defaultValue: null))
       ..add(
         DiagnosticsProperty<ImageProvider>('image', image, defaultValue: null),
       )

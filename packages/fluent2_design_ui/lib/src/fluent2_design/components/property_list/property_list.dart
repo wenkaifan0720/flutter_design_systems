@@ -5,6 +5,9 @@ import '../../icons.dart';
 import '../../parts/well.dart';
 import '../../theme.dart';
 import '../pressable/pressable.dart';
+import '../../styled.dart';
+import '../icon/icon.dart';
+import '../../parts/words.dart';
 
 /// How a [Fluent2DescriptionList] lays its pairs: [columns] the label at the
 /// start and the value beside it, [stacked] the label over the value (a
@@ -26,7 +29,7 @@ enum Fluent2DescriptionListLayout {
 /// the end).
 ///
 /// ```dart
-/// Fluent2DescriptionItem('Owner', 'Kai Tanaka', icon: Fluent2Icons.person)
+/// Fluent2DescriptionItem('Owner', 'Kai Tanaka', icon: Fluent2Icon(Fluent2Icons.person))
 /// ```
 @immutable
 class Fluent2DescriptionItem {
@@ -34,6 +37,7 @@ class Fluent2DescriptionItem {
   const Fluent2DescriptionItem(
     this.label,
     this.value, {
+    this.labelWidget,
     this.child,
     this.icon,
     this.onPressed,
@@ -42,6 +46,10 @@ class Fluent2DescriptionItem {
   /// The term.
   final String label;
 
+  /// [label] as a widget of the app's own, drawn in its place; [label]
+  /// still names it (for a screen reader, search and type-ahead).
+  final Widget? labelWidget;
+
   /// The value's words; null shows [child].
   final String? value;
 
@@ -49,7 +57,7 @@ class Fluent2DescriptionItem {
   final Widget? child;
 
   /// The glyph before [label]; null shows none.
-  final IconData? icon;
+  final Widget? icon;
 
   /// Called when the item is pressed; null makes it still.
   final VoidCallback? onPressed;
@@ -62,7 +70,7 @@ class Fluent2DescriptionItem {
 /// subtitle2. Read as label and value, pair by pair.
 ///
 /// ```dart
-/// Fluent2DescriptionList(title: 'Details', properties: const [Fluent2DescriptionItem('Type', 'Document'), Fluent2DescriptionItem('Size', '2.4 MB'), Fluent2DescriptionItem('Owner', 'Kai Tanaka')])
+/// Fluent2DescriptionList(title: Text('Details'), properties: const [Fluent2DescriptionItem('Type', 'Document'), Fluent2DescriptionItem('Size', '2.4 MB'), Fluent2DescriptionItem('Owner', 'Kai Tanaka')])
 /// ```
 class Fluent2DescriptionList extends StatelessWidget {
   /// A list of [properties].
@@ -72,6 +80,7 @@ class Fluent2DescriptionList extends StatelessWidget {
     this.layout = Fluent2DescriptionListLayout.auto,
     this.dividers = false,
     this.labelWidth = 128,
+    this.style,
     super.key,
   });
 
@@ -79,7 +88,7 @@ class Fluent2DescriptionList extends StatelessWidget {
   final List<Fluent2DescriptionItem> properties;
 
   /// The list's heading; null shows none.
-  final String? title;
+  final Widget? title;
 
   /// Each term beside its value, over it, or picked by the room.
   final Fluent2DescriptionListLayout layout;
@@ -90,8 +99,23 @@ class Fluent2DescriptionList extends StatelessWidget {
   /// The label column's width in the [Fluent2DescriptionListLayout.columns] layout.
   final double labelWidth;
 
+  /// How it looks over its component theme
+  /// ([Fluent2ComponentThemes.table]): a plate, rim, outline, padding and
+  /// least size round the whole part, and the ink of the words and icons it
+  /// leaves unstyled ([Fluent2Styled]).
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize` and `tapTargetSize`.
+  final Fluent2Style? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => Fluent2Styled(
+    layers: [style, context.fluent2Theme.components.table],
+    child: _buildPart(context),
+  );
+
+  Widget _buildPart(BuildContext context) {
     final t = context.fluent2Theme;
     final title = this.title;
     return LayoutBuilder(
@@ -107,10 +131,10 @@ class Fluent2DescriptionList extends StatelessWidget {
           children: [
             if (title != null)
               Padding(
-                padding: const EdgeInsets.only(bottom: Fluent2Spacing.s),
+                padding: EdgeInsets.only(bottom: t.spacing.s),
                 child: Semantics(
                   header: true,
-                  child: Text(title, style: t.subtitle2),
+                  child: fluent2Words(title, style: t.subtitle2),
                 ),
               ),
             for (final (i, p) in properties.indexed) ...[
@@ -132,11 +156,14 @@ class Fluent2DescriptionList extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<Fluent2Style>('style', style, defaultValue: null),
+    );
     properties
       ..add(
         IterableProperty<Fluent2DescriptionItem>('properties', this.properties),
       )
-      ..add(StringProperty('title', title, defaultValue: null))
+      ..add(fluent2WidgetProperty('title', title, defaultValue: null))
       ..add(
         EnumProperty<Fluent2DescriptionListLayout>(
           'layout',
@@ -166,8 +193,8 @@ class _Pair extends StatelessWidget {
     final p = property;
     final value = p.value;
     Widget pair(Fluent2Press press) {
-      final label = Text(
-        p.label,
+      final label = fluent2Words(
+        p.labelWidget ?? Text(p.label),
         maxLines: 2,
         overflow: TextOverflow.ellipsis,
         style: t.caption1.c(t.textTertiary).line(stacked ? 16 : 20),
@@ -190,13 +217,13 @@ class _Pair extends StatelessWidget {
           );
       final valueRow = Row(
         crossAxisAlignment: CrossAxisAlignment.start,
-        spacing: Fluent2Spacing.s,
+        spacing: t.spacing.s,
         children: [
           if (p.icon != null)
             Padding(
-              padding: const EdgeInsets.only(top: Fluent2Spacing.xxs),
-              child: Icon(
-                p.icon,
+              padding: EdgeInsets.only(top: t.spacing.xxs),
+              child: fluent2IconSlot(
+                p.icon!,
                 size: Fluent2IconSize.i16,
                 color: t.textSecondary,
               ),
@@ -214,7 +241,7 @@ class _Pair extends StatelessWidget {
           ),
           if (p.onPressed != null)
             Padding(
-              padding: const EdgeInsets.only(top: Fluent2Spacing.xxs),
+              padding: EdgeInsets.only(top: t.spacing.xxs),
               child: Icon(
                 Fluent2Icons.chevronRight16,
                 size: Fluent2IconSize.i16,
@@ -227,12 +254,12 @@ class _Pair extends StatelessWidget {
           ? Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: Fluent2Spacing.xxs,
+              spacing: t.spacing.xxs,
               children: [label, valueRow],
             )
           : Row(
               crossAxisAlignment: CrossAxisAlignment.start,
-              spacing: Fluent2Spacing.m,
+              spacing: t.spacing.m,
               children: [
                 SizedBox(width: labelWidth, child: label),
                 Expanded(child: valueRow),
@@ -245,7 +272,7 @@ class _Pair extends StatelessWidget {
               : Fluent2Layout.hitTargetOf(context),
         ),
         alignment: AlignmentDirectional.centerStart,
-        padding: const EdgeInsets.symmetric(vertical: Fluent2Spacing.sNudge),
+        padding: EdgeInsets.symmetric(vertical: t.spacing.sNudge),
         decoration: BoxDecoration(
           color: p.onPressed == null
               ? null

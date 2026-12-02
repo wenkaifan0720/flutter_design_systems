@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import '../../parts/sizes.dart';
 import '../../parts/key_focus.dart';
 import '../../parts/well.dart';
 import '../../parts/windows.dart';
@@ -58,7 +59,11 @@ class Fluent2Slider extends StatefulWidget {
        assert(max > min, 'a slider spans a range');
 
   /// This slider's own look, slot by slot, over its component theme
-  /// ([Fluent2ThemeData.sliderTheme]): the slots its doc names.
+  /// ([Fluent2ThemeData.sliderTheme]): the slots its doc names. `textStyle`
+  /// doesn't apply: a slider draws no words.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `padding`, `minimumSize`,
+  /// `maximumSize`, `fixedSize` and `tapTargetSize`.
   final Fluent2Style? style;
 
   /// The value the thumb stands at.
@@ -291,8 +296,14 @@ class _Fluent2SliderState extends State<Fluent2Slider> {
     ], fluent2States(enabled: live, hovered: _over, pressed: _down));
     // The target stands outside the slider's node, so the node is the
     // target's size and the rail's taps and drags are the slider's own.
+    final room = look.padding(Directionality.of(context));
+    final ownHeight = Fluent2Layout.padded(context)
+        ? Fluent2Layout.hitTargetOf(context)
+        : small
+        ? 24.0
+        : 32.0;
     return RawTapTargetPadding(
-      minSize: Fluent2Layout.tapFloorOf(context),
+      minSize: fluent2TapArea(Fluent2Layout.tapFloorOf(context), look),
       child: Semantics(
         container: true,
         slider: true,
@@ -310,9 +321,9 @@ class _Fluent2SliderState extends State<Fluent2Slider> {
           enabled: live,
           keys: live ? keys : const {},
           radius: t.radiusMedium,
-          ringInsets: const EdgeInsets.symmetric(
-            horizontal: Fluent2Spacing.xs,
-            vertical: Fluent2Spacing.xxs,
+          ringInsets: EdgeInsets.symmetric(
+            horizontal: t.spacing.xs,
+            vertical: t.spacing.xxs,
           ),
           child: MouseRegion(
             cursor: live ? SystemMouseCursors.click : MouseCursor.defer,
@@ -320,13 +331,65 @@ class _Fluent2SliderState extends State<Fluent2Slider> {
             onExit: live ? (_) => setState(() => _over = false) : null,
             child: LayoutBuilder(
               builder: (context, box) {
-                final width = box.maxWidth.isFinite ? box.maxWidth : 240.0;
+                // A style's sizes, as a Material button's, on the whole
+                // slider; its padding stands round the rail.
+                final face = fluent2FaceSize(
+                  look,
+                  Size(box.maxWidth.isFinite ? box.maxWidth : 240.0, ownHeight),
+                );
+                final width = face.width;
+                final inner = room == null ? width : width - room.horizontal;
+                void at(Offset local) => _at(
+                  room == null ? local : local - Offset(room.left, 0),
+                  inner,
+                );
+                final rail = fluent2OnWindows(t)
+                    ? _winRail(context, t, look, p, marks, live)
+                    : CustomPaint(
+                        painter: _SliderPainter(
+                          progress: p,
+                          thumb: _thumb,
+                          inner: _inner,
+                          rail: small ? 2 : 4,
+                          marks: marks,
+                          rtl: Directionality.of(context) == TextDirection.rtl,
+                          // The slider theme's colours over Fluent's, in its
+                          // states: `fill` (the filled rail and the thumb's
+                          // core), `foreground` (the rest of the rail),
+                          // `edge` (the thumb's rim).
+                          railInk:
+                              look.foreground ??
+                              (live
+                                  ? t.colors.neutralStrokeAccessible
+                                  // Fluent's disabled rail, as a step over
+                                  // the ground.
+                                  : fluent2Step(
+                                      t,
+                                      t.colors.neutralStrokeDisabled,
+                                    )),
+                          fill:
+                              look.fill ??
+                              (!live
+                                  ? t.colors.neutralForegroundDisabled
+                                  : _down
+                                  ? t.colors.compoundBrandBackgroundPressed
+                                  : _over
+                                  ? t.colors.compoundBrandBackgroundHover
+                                  : t.colors.compoundBrandBackground),
+                          ground: t.colors.neutralBackground1,
+                          edge:
+                              look.edge ??
+                              (live
+                                  ? t.colors.neutralStroke1
+                                  : t.colors.neutralForegroundDisabled),
+                        ),
+                      );
                 return GestureDetector(
                   behavior: HitTestBehavior.opaque,
                   onTapDown: live
                       ? (d) {
                           setState(() => _down = true);
-                          _at(d.localPosition, width);
+                          at(d.localPosition);
                         }
                       : null,
                   onTapUp: live ? (_) => _end() : null,
@@ -336,11 +399,11 @@ class _Fluent2SliderState extends State<Fluent2Slider> {
                   onHorizontalDragStart: live
                       ? (d) {
                           setState(() => _down = true);
-                          _at(d.localPosition, width);
+                          at(d.localPosition);
                         }
                       : null,
                   onHorizontalDragUpdate: live
-                      ? (d) => _at(d.localPosition, width)
+                      ? (d) => at(d.localPosition)
                       : null,
                   onHorizontalDragEnd: live ? (_) => _end() : null,
                   dragStartBehavior: DragStartBehavior.down,
@@ -348,54 +411,10 @@ class _Fluent2SliderState extends State<Fluent2Slider> {
                   // floor, 40).
                   child: SizedBox(
                     width: width,
-                    height: Fluent2Layout.padded(context)
-                        ? Fluent2Layout.hitTargetOf(context)
-                        : small
-                        ? 24
-                        : 32,
-                    child: fluent2OnWindows(t)
-                        ? _winRail(context, t, look, p, marks, live)
-                        : CustomPaint(
-                            painter: _SliderPainter(
-                              progress: p,
-                              thumb: _thumb,
-                              inner: _inner,
-                              rail: small ? 2 : 4,
-                              marks: marks,
-                              rtl:
-                                  Directionality.of(context) ==
-                                  TextDirection.rtl,
-                              // The slider theme's colours over Fluent's, in its
-                              // states: `fill` (the filled rail and the thumb's
-                              // core), `foreground` (the rest of the rail),
-                              // `edge` (the thumb's rim).
-                              railInk:
-                                  look.foreground ??
-                                  (live
-                                      ? t.colors.neutralStrokeAccessible
-                                      // Fluent's disabled rail, as a step over
-                                      // the ground.
-                                      : fluent2Step(
-                                          t,
-                                          t.colors.neutralStrokeDisabled,
-                                        )),
-                              fill:
-                                  look.fill ??
-                                  (!live
-                                      ? t.colors.neutralForegroundDisabled
-                                      : _down
-                                      ? t.colors.compoundBrandBackgroundPressed
-                                      : _over
-                                      ? t.colors.compoundBrandBackgroundHover
-                                      : t.colors.compoundBrandBackground),
-                              ground: t.colors.neutralBackground1,
-                              edge:
-                                  look.edge ??
-                                  (live
-                                      ? t.colors.neutralStroke1
-                                      : t.colors.neutralForegroundDisabled),
-                            ),
-                          ),
+                    height: face.height,
+                    child: room == null
+                        ? rail
+                        : Padding(padding: room, child: rail),
                   ),
                 );
               },

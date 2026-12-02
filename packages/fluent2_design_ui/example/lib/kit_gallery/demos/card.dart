@@ -45,8 +45,10 @@ Widget kitCardDemo(Brightness brightness) => kitScreen(
             children: [
               Fluent2CardHeader(
                 image: const Icon(Fluent2Icons.documentText),
-                header: 'Brand guidelines.pdf',
-                description: '${kitSay(appearance)} · Mara Okafor · 5m ago',
+                header: Text('Brand guidelines.pdf'),
+                description: Text(
+                  '${kitSay(appearance)} · Mara Okafor · 5m ago',
+                ),
               ),
             ],
           ),
@@ -64,8 +66,8 @@ Widget kitCardDemo(Brightness brightness) => kitScreen(
                   name: 'Kai Tanaka',
                   color: Fluent2AvatarColor.colorful,
                 ),
-                header: 'Kai Tanaka shared Q3 plan.docx',
-                description: '${kitSay(size)} · Planning',
+                header: Text('Kai Tanaka shared Q3 plan.docx'),
+                description: Text('${kitSay(size)} · Planning'),
               ),
             ],
           ),
@@ -100,10 +102,10 @@ Widget kitSpecimenCardFile() => Fluent2Card(
         name: 'Mara Okafor',
         color: Fluent2AvatarColor.colorful,
       ),
-      header: 'Mara Okafor mentioned you',
-      description: 'Brand guidelines.pdf · 5m ago',
+      header: Text('Mara Okafor mentioned you'),
+      description: Text('Brand guidelines.pdf · 5m ago'),
       action: Fluent2IconButton(
-        Fluent2Icons.moreHorizontal,
+        Fluent2Icon(Fluent2Icons.moreHorizontal),
         semanticLabel: 'More options',
         onPressed: () {},
       ),
@@ -114,8 +116,16 @@ Widget kitSpecimenCardFile() => Fluent2Card(
     ),
     Fluent2CardFooter(
       children: [
-        Fluent2Button('Open', icon: Fluent2Icons.open, onPressed: () {}),
-        Fluent2Button('Share', icon: Fluent2Icons.share, onPressed: () {}),
+        Fluent2Button(
+          icon: Fluent2Icon(Fluent2Icons.open),
+          onPressed: () {},
+          child: Text('Open'),
+        ),
+        Fluent2Button(
+          icon: Fluent2Icon(Fluent2Icons.share),
+          onPressed: () {},
+          child: Text('Share'),
+        ),
       ],
     ),
   ],
@@ -127,8 +137,8 @@ Widget kitSpecimenCardHorizontal() => Fluent2Card(
   children: [
     Fluent2CardPreview(width: 64, child: _picture(Fluent2Icons.calendarLtr)),
     const Fluent2CardHeader(
-      header: 'Roadmap review',
-      description: 'Today 14:00 · Video call · 6 people',
+      header: Text('Roadmap review'),
+      description: Text('Today 14:00 · Video call · 6 people'),
     ),
   ],
 );
@@ -146,8 +156,8 @@ Widget kitSpecimenCardSelectable() => _Live<Set<int>>(
           children: [
             Fluent2CardHeader(
               image: Icon(i == 0 ? Fluent2Icons.document : Fluent2Icons.folder),
-              header: name,
-              description: meta,
+              header: Text(name),
+              description: Text(meta),
             ),
           ],
         ),

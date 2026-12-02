@@ -103,7 +103,7 @@ void main() {
             leading: [
               Fluent2SwipeAction(
                 label: 'Archive',
-                icon: Fluent2Icons.archive,
+                icon: const Fluent2Icon(Fluent2Icons.archive),
                 tone: Fluent2Tone.success,
                 onPressed: () {},
               ),

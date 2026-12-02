@@ -19,12 +19,12 @@ Future<void> _show(WidgetTester tester, Widget child) async {
 }
 
 Fluent2RadioGroup<String> _group({String? label}) => Fluent2RadioGroup<String>(
-  label: label,
+  label: label == null ? null : Text(label),
   value: 'daily',
   onChanged: (_) {},
   options: const [
-    Fluent2Radio('daily', 'Daily'),
-    Fluent2Radio('weekly', 'Weekly'),
+    Fluent2Radio('daily', Text('Daily')),
+    Fluent2Radio('weekly', Text('Weekly')),
   ],
 );
 

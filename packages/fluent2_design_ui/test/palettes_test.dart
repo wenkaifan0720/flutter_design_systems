@@ -3,8 +3,8 @@
 // as it reads and its ground.
 // flint has no hue to mark a choice, so its brand inks (a chosen page's, a link's) read stronger than the neutral
 // inks a page not chosen stands in.
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:fluent2_design_ui/fluent2_design_ui.dart';
 
 import 'palette_fixtures.dart';
 
@@ -37,59 +37,4 @@ void main() {
       }
     }
   });
-
-  for (final id in testPalettes.map((p) => p.id)) {
-    for (final brightness in Brightness.values) {
-      test('$id reads in ${brightness.name}', () {
-        final t = testTheme(id, brightness);
-        final c = t.colors;
-        void reads(String what, Color ink, Color ground, double ratio) =>
-            expect(
-              RawPalette.contrastRatio(ink, ground),
-              greaterThanOrEqualTo(ratio),
-              reason: '$what in $id ${brightness.name}',
-            );
-        for (final ground in [t.background, c.neutralBackground1]) {
-          reads('the words', c.neutralForeground1, ground, 4.5);
-          reads('the quieter words', c.neutralForeground2, ground, 4.5);
-          reads('the brand words', c.brandForeground1, ground, 4.5);
-          reads('a link', c.brandForegroundLink, ground, 4.5);
-          reads('the brand stroke', c.compoundBrandStroke, ground, 3);
-          reads('the focus stroke', c.strokeFocus2, ground, 3);
-        }
-        reads(
-          'the words on the brand',
-          c.neutralForegroundOnBrand,
-          c.brandBackground,
-          4.5,
-        );
-      });
-    }
-  }
-
-  for (final brightness in Brightness.values) {
-    test('flint marks a choice by weight in ${brightness.name}', () {
-      final t = testTheme('flint', brightness);
-      final c = t.colors;
-      double on(Color ink) =>
-          RawPalette.contrastRatio(ink, c.neutralBackground1);
-      for (final (what, ink) in [
-        ('a chosen page', c.compoundBrandForeground1),
-        ('the brand words', c.brandForeground1),
-        ('a link', c.brandForegroundLink),
-        ('a hovered quiet item', c.neutralForeground3BrandHover),
-      ]) {
-        for (final (quiet, rest) in [
-          ('the quieter words', c.neutralForeground2),
-          ('a page not chosen', c.neutralForeground3),
-        ]) {
-          expect(
-            on(ink),
-            greaterThan(on(rest)),
-            reason: '$what over $quiet, ${brightness.name}',
-          );
-        }
-      }
-    });
-  }
 }

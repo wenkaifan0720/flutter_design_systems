@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import '../parts/sizes.dart';
 import '../chrome_metrics.dart';
 import '../icons.dart';
 import '../parts/measure.dart';
@@ -20,6 +21,10 @@ import 'popover/popover.dart';
 import 'pressable/pressable.dart';
 import 'sheet.dart';
 
+import '../styled.dart';
+import 'icon/icon.dart';
+import '../parts/words.dart';
+
 /// Raises the [Fluent2Dialog] [builder] makes over the whole app; completes
 /// with what it pops with, null when the overlay is tapped or Escape pressed.
 /// The way to raise a dialog: [Fluent2Dialog.confirm] is its short form for
@@ -28,7 +33,7 @@ import 'sheet.dart';
 /// reader hears an alert dialog.
 ///
 /// ```dart
-/// showFluent2Dialog<bool>(context, builder: (context) => Fluent2Dialog(title: 'Delete Q3 plan.docx?', message: 'It moves to the recycle bin for 30 days.', actions: [cancel, delete]))
+/// showFluent2Dialog<bool>(context, builder: (context) => Fluent2Dialog(title: Text('Delete Q3 plan.docx?'), message: Text('It moves to the recycle bin for 30 days.'), actions: [cancel, delete]))
 /// ```
 Future<T?> showFluent2Dialog<T>(
   BuildContext context, {
@@ -44,7 +49,7 @@ Future<T?> showFluent2Dialog<T>(
 /// where it was.
 ///
 /// ```dart
-/// showFluent2Sheet<void>(context, builder: (context, close) => Fluent2Sheet(title: 'Filters', onClose: close, child: filters))
+/// showFluent2Sheet<void>(context, builder: (context, close) => Fluent2Sheet(title: Text('Filters'), onClose: close, child: filters))
 /// ```
 Future<T?> showFluent2Sheet<T>(
   BuildContext context, {
@@ -81,7 +86,7 @@ Future<T?> showFluent2Sheet<T>(
 /// raises one.
 ///
 /// ```dart
-/// Fluent2BottomSheet(title: 'Share', onClose: close, child: people, actions: [Fluent2Button('Send', appearance: Fluent2ButtonAppearance.primary, onPressed: send)])
+/// Fluent2BottomSheet(title: Text('Share'), onClose: close, child: people, actions: [Fluent2Button(appearance: Fluent2ButtonAppearance.primary, onPressed: send, child: Text('Send'))])
 /// ```
 class Fluent2BottomSheet extends StatelessWidget {
   /// A bottom sheet holding [child].
@@ -100,10 +105,14 @@ class Fluent2BottomSheet extends StatelessWidget {
   /// This sheet's own look, slot by slot, over the bottom sheet theme
   /// ([Fluent2ThemeData.bottomSheetTheme]): the slots [Fluent2SheetCard]
   /// names.
+  ///
+  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
+  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `depth` and
+  /// `shadows`.
   final Fluent2Style? style;
 
   /// Its head; null draws only the handle.
-  final String? title;
+  final Widget? title;
 
   /// The acts at its foot, the primary last.
   final List<Widget> actions;
@@ -115,45 +124,59 @@ class Fluent2BottomSheet extends StatelessWidget {
   Widget build(BuildContext context) {
     final head = title;
     final close = onClose;
+    final look = Fluent2StyleOf([
+      style,
+      context.fluent2Theme.bottomSheetTheme,
+    ], const {});
     return _sheetWidth(
       context,
-      Fluent2ChromeMetrics.dialogWidth,
-      Fluent2SheetCard.bottom(
-        style: style,
-        child: SafeArea(
-          top: false,
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(
-              Fluent2ChromeMetrics.sheetSide,
-              Fluent2ChromeMetrics.sheetTop,
-              Fluent2ChromeMetrics.sheetSide,
-              Fluent2ChromeMetrics.sheetBottom,
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                const Fluent2SheetHandle(),
-                if (head != null) ...[
-                  Fluent2SheetHead(
-                    title: head,
-                    close: close == null
-                        ? null
-                        : Fluent2IconButton(
-                            Fluent2Icons.dismiss,
-                            semanticLabel: RawWidgetsLocalizations.of(context)
-                                .closeButtonLabel,
-                            onPressed: close,
-                          ),
+      fluent2Constraints(
+        look,
+        maxWidth: Fluent2ChromeMetrics.dialogWidth,
+      ).maxWidth,
+      fluent2Sized(
+        look,
+        Fluent2SheetCard.bottom(
+          style: style,
+          child: SafeArea(
+            top: false,
+            child: Padding(
+              padding:
+                  look.padding(Directionality.of(context)) ??
+                  const EdgeInsets.fromLTRB(
+                    Fluent2ChromeMetrics.sheetSide,
+                    Fluent2ChromeMetrics.sheetTop,
+                    Fluent2ChromeMetrics.sheetSide,
+                    Fluent2ChromeMetrics.sheetBottom,
                   ),
-                  const SizedBox(height: Fluent2ChromeMetrics.sheetBodyGap),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  const Fluent2SheetHandle(),
+                  if (head != null) ...[
+                    Fluent2SheetHead(
+                      title: head,
+                      close: close == null
+                          ? null
+                          : Fluent2IconButton(
+                              const Fluent2Icon(Fluent2Icons.dismiss),
+                              semanticLabel: RawWidgetsLocalizations.of(context)
+                                  .closeButtonLabel,
+                              onPressed: close,
+                            ),
+                    ),
+                    const SizedBox(height: Fluent2ChromeMetrics.sheetBodyGap),
+                  ],
+                  Flexible(child: SingleChildScrollView(child: child)),
+                  if (actions.isNotEmpty) ...[
+                    const SizedBox(
+                      height: Fluent2ChromeMetrics.dialogActionsGap,
+                    ),
+                    Fluent2SheetShell.footOf(actions),
+                  ],
                 ],
-                Flexible(child: SingleChildScrollView(child: child)),
-                if (actions.isNotEmpty) ...[
-                  const SizedBox(height: Fluent2ChromeMetrics.dialogActionsGap),
-                  Fluent2SheetShell.footOf(actions),
-                ],
-              ],
+              ),
             ),
           ),
         ),
@@ -165,7 +188,7 @@ class Fluent2BottomSheet extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('title', title, defaultValue: null))
+      ..add(fluent2WidgetProperty('title', title, defaultValue: null))
       ..add(ObjectFlagProperty<VoidCallback?>.has('onClose', onClose))
       ..add(
         DiagnosticsProperty<Fluent2Style>('style', style, defaultValue: null),
@@ -199,7 +222,7 @@ Widget _sheetWidth(BuildContext context, double maxWidth, Widget sheet) =>
 /// closes when let go low or flung down; focus goes back to what raised it.
 ///
 /// ```dart
-/// showFluent2BottomSheet<void>(context, builder: (context) => Fluent2BottomSheet(title: 'Share', onClose: () => Navigator.of(context).pop(), child: people))
+/// showFluent2BottomSheet<void>(context, builder: (context) => Fluent2BottomSheet(title: Text('Share'), onClose: () => Navigator.of(context).pop(), child: people))
 /// ```
 Future<T?> showFluent2BottomSheet<T>(
   BuildContext context, {
@@ -234,7 +257,7 @@ Future<T?> showFluent2BottomSheet<T>(
 /// One act of a [Fluent2ActionSheet].
 ///
 /// ```dart
-/// Fluent2ActionSheetAction('delete', 'Delete', icon: Fluent2Icons.delete, destructive: true)
+/// Fluent2ActionSheetAction('delete', 'Delete', icon: Fluent2Icon(Fluent2Icons.delete), destructive: true)
 /// ```
 @immutable
 class Fluent2ActionSheetAction<T> {
@@ -242,6 +265,7 @@ class Fluent2ActionSheetAction<T> {
   const Fluent2ActionSheetAction(
     this.value,
     this.label, {
+    this.labelWidget,
     this.icon,
     this.destructive = false,
     this.enabled = true,
@@ -253,8 +277,12 @@ class Fluent2ActionSheetAction<T> {
   /// Its words.
   final String label;
 
+  /// [label] as a widget of the app's own, drawn in its place; [label]
+  /// still names it (for a screen reader, search and type-ahead).
+  final Widget? labelWidget;
+
   /// The glyph before the words.
-  final IconData? icon;
+  final Widget? icon;
 
   /// A loss: its words take the danger ink.
   final bool destructive;
@@ -270,11 +298,12 @@ class Fluent2ActionSheetAction<T> {
 /// chosen value.
 ///
 /// ```dart
-/// Fluent2ActionSheet(title: 'Q3 plan.docx', actions: const [Fluent2ActionSheetAction('move', 'Move')], onSelected: act)
+/// Fluent2ActionSheet(title: Text('Q3 plan.docx'), actions: const [Fluent2ActionSheetAction('move', 'Move')], onSelected: act)
 /// ```
 class Fluent2ActionSheet<T> extends StatelessWidget {
   /// An action sheet of [actions].
   const Fluent2ActionSheet({
+    this.style,
     super.key,
     required this.actions,
     required this.onSelected,
@@ -291,19 +320,34 @@ class Fluent2ActionSheet<T> extends StatelessWidget {
   final ValueChanged<T> onSelected;
 
   /// Over the acts.
-  final String? title;
+  final Widget? title;
 
   /// Under the title.
-  final String? message;
+  final Widget? message;
 
   /// The way out, under the acts; null leaves it out.
   final VoidCallback? onCancel;
 
   /// The way out's words; null is [RawWidgetsLocalizations.cancelButtonLabel].
-  final String? cancelLabel;
+  final Widget? cancelLabel;
+
+  /// How it looks over its component theme
+  /// ([Fluent2ComponentThemes.actionSheet]): a plate, rim, outline, padding and
+  /// least size round the whole part, and the ink of the words and icons it
+  /// leaves unstyled ([Fluent2Styled]).
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize` and `tapTargetSize`.
+  final Fluent2Style? style;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => Fluent2Styled(
+    layers: [style, context.fluent2Theme.components.actionSheet],
+    child: _buildPart(context),
+  );
+
+  Widget _buildPart(BuildContext context) {
     final t = context.fluent2Theme;
     final cancel = onCancel;
     final heading = title;
@@ -311,13 +355,15 @@ class Fluent2ActionSheet<T> extends StatelessWidget {
     Widget row(
       String label,
       VoidCallback? onPressed, {
-      IconData? icon,
+      Widget? content,
+      Widget? icon,
       bool danger = false,
       bool emphasis = false,
     }) => Fluent2Pressable(
       onPressed: onPressed,
       semanticLabel: label,
       builder: (context, states) => Fluent2MenuRowFace(
+        content: content,
         label: label,
         states: states,
         icon: icon,
@@ -335,11 +381,11 @@ class Fluent2ActionSheet<T> extends StatelessWidget {
         child: SafeArea(
           top: false,
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(
-              Fluent2Spacing.s,
+            padding: EdgeInsets.fromLTRB(
+              t.spacing.s,
               Fluent2ChromeMetrics.sheetTop,
-              Fluent2Spacing.s,
-              Fluent2Spacing.s,
+              t.spacing.s,
+              t.spacing.s,
             ),
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -348,23 +394,26 @@ class Fluent2ActionSheet<T> extends StatelessWidget {
                 const Fluent2SheetHandle(),
                 if (heading != null || body != null)
                   Padding(
-                    padding: const EdgeInsets.fromLTRB(
-                      Fluent2Spacing.s,
-                      Fluent2Spacing.xs,
-                      Fluent2Spacing.s,
-                      Fluent2Spacing.s,
+                    padding: EdgeInsets.fromLTRB(
+                      t.spacing.s,
+                      t.spacing.xs,
+                      t.spacing.s,
+                      t.spacing.s,
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
-                      spacing: Fluent2Spacing.xxs,
+                      spacing: t.spacing.xxs,
                       children: [
                         if (heading != null)
                           Semantics(
                             header: true,
-                            child: Text(heading, style: t.body1Strong),
+                            child: fluent2Words(heading, style: t.body1Strong),
                           ),
                         if (body != null)
-                          Text(body, style: t.caption1.c(t.textSecondary)),
+                          fluent2Words(
+                            body,
+                            style: t.caption1.c(t.textSecondary),
+                          ),
                       ],
                     ),
                   ),
@@ -378,6 +427,7 @@ class Fluent2ActionSheet<T> extends StatelessWidget {
                           row(
                             a.label,
                             a.enabled ? () => onSelected(a.value) : null,
+                            content: a.labelWidget,
                             icon: a.icon,
                             danger: a.destructive,
                           ),
@@ -386,14 +436,15 @@ class Fluent2ActionSheet<T> extends StatelessWidget {
                   ),
                 ),
                 if (cancel != null) ...[
-                  const Padding(
-                    padding: EdgeInsets.symmetric(vertical: Fluent2Spacing.xs),
-                    child: Fluent2Divider(),
+                  Padding(
+                    padding: EdgeInsets.symmetric(vertical: t.spacing.xs),
+                    child: const Fluent2Divider(),
                   ),
                   row(
-                    cancelLabel ??
+                    fluent2PlainText(cancelLabel) ??
                         RawWidgetsLocalizations.of(context).cancelButtonLabel,
                     cancel,
+                    content: cancelLabel,
                     emphasis: true,
                   ),
                 ],
@@ -409,13 +460,18 @@ class Fluent2ActionSheet<T> extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<Fluent2Style>('style', style, defaultValue: null),
+    );
     properties
       ..add(IterableProperty<Fluent2ActionSheetAction<T>>('actions', actions))
       ..add(ObjectFlagProperty<ValueChanged<T>>.has('onSelected', onSelected))
-      ..add(StringProperty('title', title, defaultValue: null))
-      ..add(StringProperty('message', message, defaultValue: null))
+      ..add(fluent2WidgetProperty('title', title, defaultValue: null))
+      ..add(fluent2WidgetProperty('message', message, defaultValue: null))
       ..add(ObjectFlagProperty<VoidCallback?>.has('onCancel', onCancel))
-      ..add(StringProperty('cancelLabel', cancelLabel, defaultValue: null));
+      ..add(
+        fluent2WidgetProperty('cancelLabel', cancelLabel, defaultValue: null),
+      );
   }
 }
 
@@ -435,9 +491,9 @@ Future<T?> showFluent2ActionSheet<T>(
   context,
   builder: (sheetContext) => Fluent2ActionSheet<T>(
     actions: actions,
-    title: title,
-    message: message,
-    cancelLabel: cancelLabel,
+    title: title == null ? null : Text(title),
+    message: message == null ? null : Text(message),
+    cancelLabel: cancelLabel == null ? null : Text(cancelLabel),
     onSelected: (value) => Navigator.of(sheetContext).pop(value),
     onCancel: () => Navigator.of(sheetContext).pop(),
   ),
@@ -482,11 +538,12 @@ Widget _rise(RawPopoverInfo info, Widget child) => AnimatedBuilder(
 /// the menu theme ([Fluent2ThemeData.menuTheme]) where that sets them.
 ///
 /// ```dart
-/// Fluent2Popover(semanticLabel: 'Sharing', trigger: (context, toggle) => Fluent2Button('Share', onPressed: toggle), content: const Text('Shared with 4 people'))
+/// Fluent2Popover(semanticLabel: 'Sharing', trigger: (context, toggle) => Fluent2Button(onPressed: toggle, child: Text('Share')), content: const Text('Shared with 4 people'))
 /// ```
 class Fluent2Popover extends StatelessWidget {
   /// A popover opened by what [trigger] builds.
   const Fluent2Popover({
+    this.style,
     super.key,
     required this.semanticLabel,
     required this.trigger,
@@ -535,8 +592,23 @@ class Fluent2Popover extends StatelessWidget {
   /// the card, Fluent's `mouseLeaveDelay`.
   final Duration mouseLeaveDelay;
 
+  /// How it looks over its component theme
+  /// ([Fluent2ComponentThemes.popover]): a plate, rim, outline, padding and
+  /// least size round the whole part, and the ink of the words and icons it
+  /// leaves unstyled ([Fluent2Styled]).
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize` and `tapTargetSize`.
+  final Fluent2Style? style;
+
   @override
-  Widget build(BuildContext context) => RawPopover(
+  Widget build(BuildContext context) => Fluent2Styled(
+    layers: [style, context.fluent2Theme.components.popover],
+    child: _buildPart(context),
+  );
+
+  Widget _buildPart(BuildContext context) => RawPopover(
     semanticLabel: semanticLabel,
     trigger: openOnHover ? RawPopoverTrigger.hover : RawPopoverTrigger.press,
     // A hover card leaves focus where it was.
@@ -575,6 +647,9 @@ class Fluent2Popover extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<Fluent2Style>('style', style, defaultValue: null),
+    );
     properties
       ..add(StringProperty('semanticLabel', semanticLabel))
       ..add(

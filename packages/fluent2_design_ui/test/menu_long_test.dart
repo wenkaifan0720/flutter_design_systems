@@ -19,7 +19,6 @@ void main() {
               alignment: AlignmentDirectional.topStart,
               child: Builder(
                 builder: (context) => Fluent2Button(
-                  'Sort',
                   onPressed: () => Fluent2Menu.show<int>(
                     context,
                     items: [
@@ -27,6 +26,7 @@ void main() {
                         Fluent2MenuItem(i, 'Item $i'),
                     ],
                   ),
+                  child: const Text('Sort'),
                 ),
               ),
             ),

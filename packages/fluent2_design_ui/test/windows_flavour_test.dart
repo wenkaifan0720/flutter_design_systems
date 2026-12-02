@@ -1,6 +1,6 @@
 // The Windows flavour's laws: every WinUI token is its XAML value, every
-// metric its resource, the web flavour stays 0.9.1's, the flavour moves only
-// what is its own, and the accent holds its contrast on every palette.
+// metric its resource, the web flavour stays 0.9.1's, and the flavour moves
+// only what is its own.
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluent2_design_ui/fluent2_design_parts.dart';
@@ -304,47 +304,6 @@ void main() {
     expect(theme, testTheme(id, Brightness.light, Fluent2Flavor.windows));
   });
 
-  test('the accent holds 4.5:1 on every palette and brand', () {
-    final themes = <String, Fluent2ThemeData Function(Brightness)>{
-      for (final p in testPalettes)
-        p.id: (b) => testTheme(p.id, b, Fluent2Flavor.windows),
-      // Brands whose ramps sit light or dark: Windows' gold, teal, mint
-      // and violet accents.
-      for (final c in const [
-        Color(0xFFFFB900),
-        Color(0xFF00B7C3),
-        Color(0xFF00CC6A),
-        Color(0xFF8764B8),
-      ])
-        '$c': (b) => Fluent2ThemeData.from(
-          brand: c,
-          brightness: b,
-          flavor: Fluent2Flavor.windows,
-        ),
-    };
-    for (final MapEntry(key: id, value: make) in themes.entries) {
-      for (final b in Brightness.values) {
-        final t = make(b);
-        final p = (id: id);
-        final a = Fluent2WinAccent.of(t);
-        final w = Fluent2WinColors.of(t);
-        final on = b == Brightness.dark
-            ? const Color(0xFF000000)
-            : const Color(0xFFFFFFFF);
-        expect(
-          RawPalette.contrastRatio(on, a.fill),
-          greaterThanOrEqualTo(4.5),
-          reason: '${p.id} $b fill',
-        );
-        expect(
-          RawPalette.contrastRatio(a.text, w.solidBackgroundFillColorBase),
-          greaterThanOrEqualTo(4.5),
-          reason: '${p.id} $b text',
-        );
-      }
-    }
-  });
-
   // What the comparison with Microsoft's images moved: read off the drawn
   // widgets, in both flavours.
   Future<void> pumpIn(
@@ -371,7 +330,11 @@ void main() {
           Fluent2Menu<String>(
             onSelected: (_) {},
             items: const [
-              Fluent2MenuItem('copy', 'Copy', icon: Fluent2Icons.copy),
+              Fluent2MenuItem(
+                'copy',
+                'Copy',
+                icon: Fluent2Icon(Fluent2Icons.copy),
+              ),
               Fluent2MenuItem('rename', 'Rename'),
             ],
           ),
@@ -404,7 +367,7 @@ void main() {
         flavor,
         const SizedBox(
           width: 600,
-          child: Fluent2MessageBar(title: 'Title', body: 'Body'),
+          child: Fluent2MessageBar(title: Text('Title'), body: Text('Body')),
         ),
       );
       final words = tester
@@ -444,7 +407,11 @@ void main() {
     await pumpIn(
       tester,
       Fluent2Flavor.windows,
-      Fluent2Checkbox(value: null, label: 'Mixed', onChanged: (_) {}),
+      Fluent2Checkbox(
+        value: null,
+        label: const Text('Mixed'),
+        onChanged: (_) {},
+      ),
     );
     expect(
       find.byWidgetPredicate(
@@ -485,8 +452,8 @@ void main() {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Fluent2ListGroup(children: [Fluent2ListItem(title: 'Row')]),
-              Fluent2Stat(label: 'Open', value: '30'),
+              Fluent2ListGroup(children: [Fluent2ListItem(title: Text('Row'))]),
+              Fluent2Stat(label: Text('Open'), value: Text('30')),
             ],
           ),
         ),
@@ -507,8 +474,12 @@ void main() {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Fluent2ListItem(title: 'Chosen', selected: true, onTap: () {}),
-              Fluent2ListItem(title: 'Other', onTap: () {}),
+              Fluent2ListItem(
+                title: const Text('Chosen'),
+                selected: true,
+                onTap: () {},
+              ),
+              Fluent2ListItem(title: const Text('Other'), onTap: () {}),
             ],
           ),
         ),

@@ -74,11 +74,11 @@ Widget kitSpecimenScreenHome() => Stack(
   children: [
     Fluent2Scaffold(
       topBar: Fluent2AppBar(
-        title: kitW('Files'),
-        caption: kitW('Northwind'),
+        title: Text(kitW('Files')),
+        caption: Text(kitW('Northwind')),
         actions: [
           Fluent2IconButton(
-            Fluent2Icons.search,
+            Fluent2Icon(Fluent2Icons.search),
             semanticLabel: kitW('Search'),
             onPressed: () {},
           ),
@@ -147,11 +147,11 @@ Widget kitSpecimenScreenFooter() => kitInRegister(
   RawRoutePresentation.pushed,
   Fluent2Scaffold(
     topBar: Fluent2AppBar(
-      title: kitW('Design review'),
+      title: Text(kitW('Design review')),
       backLabel: kitW('Calendar'),
       actions: [
         Fluent2IconButton(
-          Fluent2Icons.moreHorizontal,
+          Fluent2Icon(Fluent2Icons.moreHorizontal),
           semanticLabel: kitW('More'),
           onPressed: () {},
         ),
@@ -160,12 +160,12 @@ Widget kitSpecimenScreenFooter() => kitInRegister(
     // The acts as a sheet's foot lays them: sharing the phone's width, at
     // their own widths at the end from the desktop's.
     footer: Fluent2SheetShell.footOf([
-      Fluent2Button(kitW('Decline'), onPressed: () {}),
+      Fluent2Button(onPressed: () {}, child: Text(kitW('Decline'))),
       Fluent2Button(
-        kitW('Join'),
         appearance: Fluent2ButtonAppearance.primary,
-        icon: Fluent2Icons.video,
+        icon: Fluent2Icon(Fluent2Icons.video),
         onPressed: () {},
+        child: Text(kitW('Join')),
       ),
     ]),
     body: Builder(
@@ -209,21 +209,22 @@ Widget _onGutter(Widget bar) => Builder(
   },
 );
 
-Widget kitSpecimenTopBarRoot() =>
-    _onGutter(Fluent2AppBar(title: kitW('Chat'), caption: kitW('Northwind')));
+Widget kitSpecimenTopBarRoot() => _onGutter(
+  Fluent2AppBar(title: Text(kitW('Chat')), caption: Text(kitW('Northwind'))),
+);
 
 Widget kitSpecimenTopBarCommands() => _onGutter(
   Fluent2AppBar(
-    title: kitW('Calendar'),
-    caption: kitW('November 2026'),
+    title: Text(kitW('Calendar')),
+    caption: Text(kitW('November 2026')),
     actions: [
       Fluent2IconButton(
-        Fluent2Icons.calendarAdd,
+        Fluent2Icon(Fluent2Icons.calendarAdd),
         semanticLabel: kitW('New event'),
         onPressed: () {},
       ),
       Fluent2IconButton(
-        Fluent2Icons.filter,
+        Fluent2Icon(Fluent2Icons.filter),
         semanticLabel: kitW('Filter'),
         onPressed: () {},
       ),
@@ -235,11 +236,11 @@ Widget kitSpecimenTopBarPushed() => kitInRegister(
   RawRoutePresentation.pushed,
   _onGutter(
     Fluent2AppBar(
-      title: kitW('Launch plan.docx'),
+      title: Text(kitW('Launch plan.docx')),
       backLabel: kitW('Files'),
       actions: [
         Fluent2IconButton(
-          Fluent2Icons.share,
+          Fluent2Icon(Fluent2Icons.share),
           semanticLabel: kitW('Share'),
           onPressed: () {},
         ),
@@ -261,7 +262,7 @@ Widget kitSpecimenTopBarSheet() => kitInRegister(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             if (!Fluent2Layout.isWide(context)) const Fluent2SheetHandle(),
-            Fluent2AppBar(title: kitW('Share Launch plan')),
+            Fluent2AppBar(title: Text(kitW('Share Launch plan'))),
           ],
         ),
       ),

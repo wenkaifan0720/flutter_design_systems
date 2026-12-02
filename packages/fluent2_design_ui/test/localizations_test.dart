@@ -141,12 +141,12 @@ void main() {
                 const Fluent2RatingDisplay(value: 4, count: 1204),
                 Builder(
                   builder: (context) => Fluent2Button(
-                    'Open',
                     onPressed: () => Fluent2Sheet.show<void>(
                       context,
                       title: 'Sheet',
                       builder: (_) => const [Text('Body')],
                     ),
+                    child: const Text('Open'),
                   ),
                 ),
               ],

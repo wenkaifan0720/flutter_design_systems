@@ -1,9 +1,7 @@
 import 'package:flutter/widgets.dart';
-import 'package:ui_core/ui_core.dart';
 
 import '../components/pressable/pressable.dart';
 import '../theme.dart';
-import 'windows.dart';
 
 /// The fill of a neutral well: a segmented control's track, a filled tag or
 /// a filled circular tab at rest, a neutral tile, in its [press] step (out
@@ -17,8 +15,8 @@ import 'windows.dart';
 /// step from white (8% ink); by night a step lighter, a raised grey strip as
 /// Windows 11 fills its controls (`ControlFillColorDefault`, white over the
 /// ground), 10% white. A night well a step darker than the page read as a
-/// hole in it. On the page, a card or the desktop layer it stands at least
-/// 1.15:1 from the ground. Under the pointer and pressed it takes
+/// hole in it. On the page, a card or the desktop layer it stands clear of
+/// the ground. Under the pointer and pressed it takes
 /// [fluent2WellWash] over it.
 Color fluent2Well(
   Fluent2ThemeData t, [
@@ -55,10 +53,10 @@ Color fluent2WellWash(Fluent2ThemeData t, Fluent2Press press) =>
 
 /// A filled-darker field's fill: by day the well a step lighter (6% ink,
 /// Fluent's `neutralBackground4` step from white), so the placeholder in
-/// the third ink and the words hold 4.5:1 on it over every preset's tinted
-/// page, and it still stands clear of that page (1.13:1 or more, beyond
-/// Fluent's own #F5F5F5 on white); by night Fluent's `neutralBackground3`
-/// step under a card (half ink), 1.1:1 or more from every ground.
+/// the third ink and the words read on it over every preset's tinted page,
+/// and it still stands clear of that page (further than Fluent's own
+/// #F5F5F5 on white); by night Fluent's `neutralBackground3` step under a
+/// card (half ink), clear of every ground.
 Color fluent2FieldWell(Fluent2ThemeData t) => t.brightness == Brightness.dark
     ? const Color(0x82000000)
     : const Color(0x0F000000);
@@ -66,7 +64,7 @@ Color fluent2FieldWell(Fluent2ThemeData t) => t.brightness == Brightness.dark
 /// A well out of use, and any disabled face (a button's, a card's, a tab's):
 /// by day Fluent's `neutralBackgroundDisabled` step from white (6% ink), by
 /// night Fluent's disabled fill, its `neutralBackground3` step under a card
-/// (half ink), where its own #141414 stood 1.08:1 on the warm night pages;
+/// (half ink), where its own #141414 all but vanished on the warm night pages;
 /// the part's disabled stroke and ink say the rest.
 Color fluent2WellDisabled(Fluent2ThemeData t) => t.brightness == Brightness.dark
     ? const Color(0x82000000)
@@ -90,35 +88,20 @@ Color fluent2Step(Fluent2ThemeData t, Color token) {
 /// The brand tint a part lays on the ground (a chosen day and the range
 /// round it, a brand tile, a date block, a brand-chosen table row, the
 /// empty state's disc, a banner), in its [press] step: Fluent's
-/// `brandBackground2`, or its hover shade (and on) where the tint would
-/// all but vanish on the brand-tinted page (#EBF3FC stood 1.02:1 on
-/// lapis's page by day, and by night on every preset's but iris's), so it
-/// stands at least 1.15:1 from the page, unless the brand's second ink
-/// would fall under 4.5:1 on the shade (a designer's teal by night: 4.23),
-/// where the words outrank the tint.
+/// `brandBackground2Hover` at rest, one step deeper than `brandBackground2`
+/// (#EBF3FC all but vanishes on the brand-tinted page), and
+/// `brandBackground2Pressed` under the pointer and pressed.
 Color fluent2BrandWell(
   Fluent2ThemeData t, [
   Fluent2Press press = Fluent2Press.rest,
 ]) {
   final c = t.colors;
-  final deep =
-      RawPalette.contrastRatio(c.brandBackground2, fluent2SolidGround(t)) <
-          1.15 &&
-      RawPalette.contrastRatio(c.brandForeground2, c.brandBackground2Hover) >=
-          4.5;
-  return deep
-      ? press.pick(
-          c.brandBackground2Hover,
-          c.brandBackground2Pressed,
-          c.brandBackground2Pressed,
-          c.brandBackground2Hover,
-        )
-      : press.pick(
-          c.brandBackground2,
-          c.brandBackground2Hover,
-          c.brandBackground2Pressed,
-          c.brandBackground2,
-        );
+  return press.pick(
+    c.brandBackground2Hover,
+    c.brandBackground2Pressed,
+    c.brandBackground2Pressed,
+    c.brandBackground2Hover,
+  );
 }
 
 /// The rail a measure runs in (a progress bar's track, a step bar's steps

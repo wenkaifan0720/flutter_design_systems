@@ -1,5 +1,5 @@
 // An app's corners on one part: a style's `corners` name a step per
-// corner, held to Fluent 2's steps over the part's own and drawn in the
+// corner, over the part's own and drawn in the
 // theme's scale, start and end as the part reads; a style's `shape` wins as
 // given. A joined part takes them on its outer corners alone (a split
 // button's act its start ones and its chevron its end ones, an interaction
@@ -16,30 +16,35 @@ import 'package:fluent2_design_ui/fluent2_design_ui.dart';
 typedef _Part = Widget Function(Fluent2Style? style);
 
 final Map<String, _Part> _parts = {
-  'Fluent2Button': (s) => Fluent2Button('Save', style: s, onPressed: () {}),
+  'Fluent2Button': (s) =>
+      Fluent2Button(style: s, onPressed: () {}, child: const Text('Save')),
   'Fluent2Button.circular': (s) => Fluent2Button(
-    'Save',
     shape: Fluent2ButtonShape.circular,
     style: s,
     onPressed: () {},
+    child: const Text('Save'),
   ),
   'Fluent2IconButton': (s) => Fluent2IconButton(
-    Fluent2Icons.share,
+    const Fluent2Icon(Fluent2Icons.share),
     semanticLabel: 'Share',
     appearance: Fluent2ButtonAppearance.secondary,
     style: s,
     onPressed: () {},
   ),
-  'Fluent2ToggleButton': (s) =>
-      Fluent2ToggleButton('Bold', value: true, style: s, onChanged: (_) {}),
+  'Fluent2ToggleButton': (s) => Fluent2ToggleButton(
+    value: true,
+    style: s,
+    onChanged: (_) {},
+    child: const Text('Bold'),
+  ),
   'Fluent2CompoundButton': (s) => Fluent2CompoundButton(
-    'Open',
-    secondary: 'The last file',
+    secondary: const Text('The last file'),
     style: s,
     onPressed: () {},
+    child: const Text('Open'),
   ),
   'Fluent2MenuButton': (s) =>
-      Fluent2MenuButton('Sort', style: s, onPressed: () {}),
+      Fluent2MenuButton(style: s, onPressed: () {}, child: const Text('Sort')),
   'Fluent2Card': (s) =>
       Fluent2Card(style: s, children: const [SizedBox(width: 160, height: 60)]),
   'Fluent2Card.large': (s) => Fluent2Card(
@@ -59,11 +64,13 @@ final Map<String, _Part> _parts = {
     value: 'list',
     onChanged: (_) {},
   ),
-  'Fluent2Tag': (s) => Fluent2Tag('Draft', style: s),
-  'Fluent2Tag.dismiss': (s) => Fluent2Tag('Draft', style: s, onDeleted: () {}),
+  'Fluent2Tag': (s) => Fluent2Tag(const Text('Draft'), style: s),
+  'Fluent2Tag.dismiss': (s) =>
+      Fluent2Tag(const Text('Draft'), style: s, onDeleted: () {}),
   'Fluent2InteractionTag': (s) =>
-      Fluent2InteractionTag('Draft', style: s, onPressed: () {}),
-  'Fluent2LabelBadge': (s) => Fluent2LabelBadge(label: 'Draft', style: s),
+      Fluent2InteractionTag(const Text('Draft'), style: s, onPressed: () {}),
+  'Fluent2LabelBadge': (s) =>
+      Fluent2LabelBadge(label: const Text('Draft'), style: s),
   'Fluent2Avatar': (s) => Fluent2Avatar(name: 'Kai Tanaka', style: s),
   'Fluent2Switch': (s) => Fluent2Switch(
     value: true,
@@ -74,7 +81,7 @@ final Map<String, _Part> _parts = {
   'Fluent2Radio': (s) => Fluent2RadioGroup<int>(
     value: 1,
     onChanged: (_) {},
-    options: [Fluent2Radio(1, 'One', style: s)],
+    options: [Fluent2Radio(1, const Text('One'), style: s)],
   ),
   'Fluent2Checkbox': (s) => Fluent2Checkbox(
     value: true,
@@ -84,8 +91,8 @@ final Map<String, _Part> _parts = {
     onChanged: (_) {},
   ),
   'Fluent2Dialog': (s) => Fluent2Dialog(
-    title: 'Delete the file?',
-    message: 'It goes to the bin.',
+    title: const Text('Delete the file?'),
+    message: const Text('It goes to the bin.'),
     style: s,
   ),
   'Fluent2Menu': (s) => Fluent2Menu<String>(
@@ -93,7 +100,7 @@ final Map<String, _Part> _parts = {
     items: const [Fluent2MenuItem('a', 'Copy'), Fluent2MenuItem('b', 'Paste')],
     onSelected: (_) {},
   ),
-  'Fluent2Toast': (s) => Fluent2Toast('Saved', style: s),
+  'Fluent2Toast': (s) => Fluent2Toast(const Text('Saved'), style: s),
   'Fluent2SheetCard.dialog': (s) => Fluent2SheetCard.dialog(
     style: s,
     child: const SizedBox(width: 200, height: 120),
@@ -228,13 +235,6 @@ const _diagonal = <(String, RawCorners)>[
 ];
 
 void main() {
-  test('Fluent 2 lets a style set a step per corner', () {
-    expect(
-      Fluent2ThemeData.shapeLimits.cornerFreedom,
-      RawCornerFreedom.perCorner,
-    );
-  });
-
   group('every shaped part takes a style\'s corners', () {
     for (final MapEntry(key: name, value: build) in _parts.entries) {
       for (final d in TextDirection.values) {
@@ -277,12 +277,12 @@ void main() {
     await tester.pumpWidget(
       _app(
         Fluent2Button(
-          'Save',
           style: const Fluent2Style(
             shape: WidgetStatePropertyAll(StadiumBorder()),
             corners: WidgetStatePropertyAll(_cutA),
           ),
           onPressed: () {},
+          child: const Text('Save'),
         ),
       ),
     );
@@ -332,7 +332,7 @@ void main() {
     await tester.pumpWidget(
       _app(
         Fluent2Dialog(
-          title: 'Delete the file?',
+          title: const Text('Delete the file?'),
           style: _with(
             const RawCorners(
               topStart: RawCorner.small,
@@ -375,10 +375,10 @@ void main() {
         await tester.pumpWidget(
           _app(
             Fluent2SplitButton(
-              'Save',
               style: _with(_cutA),
               onPressed: () {},
               actions: [Fluent2SplitAction('Save a copy', onPressed: () {})],
+              child: const Text('Save'),
             ),
             direction: d,
           ),
@@ -407,7 +407,7 @@ void main() {
         await tester.pumpWidget(
           _app(
             Fluent2InteractionTag(
-              'Draft',
+              const Text('Draft'),
               style: _with(_cutB),
               onPressed: () {},
               onDeleted: () {},
@@ -536,10 +536,10 @@ void main() {
         SizedBox(
           width: 320,
           child: Fluent2ListGroup(
-            title: 'Mail',
+            title: const Text('Mail'),
             children: [
-              Fluent2ListItem(title: 'Inbox', onTap: () {}),
-              Fluent2ListItem(title: 'Sent', onTap: () {}),
+              Fluent2ListItem(title: const Text('Inbox'), onTap: () {}),
+              Fluent2ListItem(title: const Text('Sent'), onTap: () {}),
             ],
           ),
         ),
@@ -560,7 +560,7 @@ void main() {
           message: 'Share the file',
           style: _with(_cutA),
           child: Fluent2IconButton(
-            Fluent2Icons.share,
+            const Fluent2Icon(Fluent2Icons.share),
             semanticLabel: 'Share',
             onPressed: () {},
           ),
@@ -591,7 +591,13 @@ void main() {
       ),
     );
     await tester.pumpWidget(
-      _app(Fluent2Button('Save', style: style, onPressed: () {})),
+      _app(
+        Fluent2Button(
+          style: style,
+          onPressed: () {},
+          child: const Text('Save'),
+        ),
+      ),
     );
     await tester.pumpAndSettle();
     ShapeBorder face() => tester
@@ -632,7 +638,13 @@ void main() {
     debugPrint = (String? m, {int? wrapWidth}) => printed.add(m ?? '');
     try {
       await tester.pumpWidget(
-        _app(Fluent2Button('Save', style: _with(_cutA), onPressed: () {})),
+        _app(
+          Fluent2Button(
+            style: _with(_cutA),
+            onPressed: () {},
+            child: const Text('Save'),
+          ),
+        ),
       );
       await tester.pumpAndSettle();
     } finally {

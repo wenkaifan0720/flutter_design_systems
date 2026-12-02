@@ -3,6 +3,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart' show RawCorner;
 
+import '../../parts/signal.dart';
+import '../../parts/sizes.dart';
 import '../../parts/cap_label.dart';
 import '../../parts/corners.dart';
 import '../../parts/measure.dart';
@@ -11,6 +13,8 @@ import '../../parts/well.dart';
 import '../../styled.dart';
 import '../../theme.dart';
 import '../pressable/pressable.dart';
+import '../icon/icon.dart';
+import '../../parts/words.dart';
 
 /// A segmented control's height: 24, 32 or 40.
 enum Fluent2SegmentedButtonSize {
@@ -35,6 +39,7 @@ class Fluent2ButtonSegment<T> {
   const Fluent2ButtonSegment(
     this.value,
     this.label, {
+    this.labelWidget,
     this.icon,
     this.enabled = true,
   });
@@ -45,8 +50,12 @@ class Fluent2ButtonSegment<T> {
   /// The segment's words.
   final String label;
 
+  /// [label] as a widget of the app's own, drawn in its place; [label]
+  /// still names it (for a screen reader, search and type-ahead).
+  final Widget? labelWidget;
+
   /// The glyph before [label]; null shows none.
-  final IconData? icon;
+  final Widget? icon;
 
   /// False draws the segment disabled; it cannot be chosen.
   final bool enabled;
@@ -107,6 +116,10 @@ class Fluent2SegmentedButton<T> extends StatelessWidget {
   /// states), `shape` (the corner of the strip and its thumb, at most a
   /// pill; without one a pill under a finger and the medium corner with a
   /// pointer).
+  ///
+  /// Reads only `fill`, `foreground`, `overlay`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize` and `textStyle`.
   final Fluent2Style? style;
 
   void _move(int by) {
@@ -133,48 +146,48 @@ class Fluent2SegmentedButton<T> extends StatelessWidget {
       TextStyle type,
       double glyph,
     ) = switch (size) {
-      Fluent2SegmentedButtonSize.small => (
-        24.0,
-        Fluent2Spacing.s,
-        t.caption1,
-        16.0,
-      ),
-      Fluent2SegmentedButtonSize.medium => (
-        32.0,
-        Fluent2Spacing.m,
-        t.body1,
-        20.0,
-      ),
-      Fluent2SegmentedButtonSize.large => (
-        40.0,
-        Fluent2Spacing.l,
-        t.body2,
-        20.0,
-      ),
+      Fluent2SegmentedButtonSize.small => (24.0, t.spacing.s, t.caption1, 16.0),
+      Fluent2SegmentedButtonSize.medium => (32.0, t.spacing.m, t.body1, 20.0),
+      Fluent2SegmentedButtonSize.large => (40.0, t.spacing.l, t.body2, 20.0),
     };
-    // With a pointer Fluent's height at the theme's density (never under
-    // 20, as a button); under a finger the whole target (the floor), as every
-    // control's face, so a row shows one height.
+    // With a pointer Fluent's height at the theme's density (20 at the
+    // tightest, as a button); under a finger the whole target (the floor), as
+    // every control's face, so a row shows one height.
     height = Fluent2Layout.padded(context)
         ? Fluent2Layout.hitTargetOf(context)
         : t.density.height(height, least: 20);
     final layers = [style, t.segmentedButtonTheme];
+    final base = Fluent2StyleOf(layers, const {});
+    // A style's sizes, as a Material button's, on the strip's height.
+    height = fluent2FaceSize(base, Size(0, height)).height;
+    final live = onChanged != null;
+    final trackStates = {if (!live) WidgetState.disabled};
+    final trackLook = Fluent2StyleOf(layers, trackStates);
+    // A style's side rims the strip; a disabled strip keeps its own colour
+    // on an app's plain side.
+    final rim = trackLook.side;
+    final rimInk =
+        fluent2KeepsSignal(layers, trackStates, (s) => (s.side?.color, s.edge))
+        ? fluent2Step(t, c.neutralStrokeDisabled)
+        : rim?.color;
+    final inset = rim?.width ?? 0;
+    final dir = Directionality.of(context);
     // The style's or the theme's outline rounds the strip and its thumb, at most to a pill; without one
     // a pill under a finger (Fluent 2 iOS and Android) and the buttons'
     // medium corner with a pointer (Fluent's toggle buttons on the web).
     final corner = fluent2CornerOf(
-      Fluent2Style.first(layers, (s) => s.shape, const {}),
+      base.shape ?? fluent2RadiusOutline(t, base.borderRadius),
       height,
       Fluent2Layout.padded(context) ? height / 2 : t.radiusMedium,
     ).clamp(0, height / 2).toDouble();
     // A style's corners round the strip's outer corners: the segment (and
     // the thumb) at either end takes that end's, every other corner the
     // strip's own.
-    final held = Fluent2StyleOf(layers, const {}).heldCorners(
+    final held = base.partCorners(
       t,
       Fluent2Layout.padded(context) ? RawCorner.full : RawCorner.small,
     );
-    BorderRadiusGeometry cell(int i) {
+    BorderRadiusGeometry outerCell(int i) {
       if (held == null) return BorderRadius.circular(corner);
       final own = Radius.circular(corner);
       Radius at(RawCorner? step) => fluent2StepRadius(t, step, height);
@@ -187,12 +200,15 @@ class Fluent2SegmentedButton<T> extends StatelessWidget {
       );
     }
 
-    final live = onChanged != null;
+    // Inside a rim the segments and the thumb keep concentric with it.
+    BorderRadiusGeometry cell(int i) =>
+        inset == 0 ? outerCell(i) : fluent2InnerRadii(outerCell(i), inset, dir);
+
     final n = segments.length;
     final at = segments.indexWhere((s) => s.value == value);
     final rtl = Directionality.of(context) == TextDirection.rtl;
     final duration = Fluent2Motion.on(context)
-        ? Fluent2Motion.normal
+        ? t.motion.normal
         : Duration.zero;
     final change = onChanged;
     Widget segment(int i) {
@@ -237,8 +253,9 @@ class Fluent2SegmentedButton<T> extends StatelessWidget {
               final wash = look.overlay?.resolve(look.states);
               final icon = s.icon;
               return Container(
-                constraints: BoxConstraints(minHeight: height),
-                padding: EdgeInsets.symmetric(horizontal: side),
+                constraints: BoxConstraints(minHeight: height - 2 * inset),
+                padding:
+                    look.padding(dir) ?? EdgeInsets.symmetric(horizontal: side),
                 decoration: BoxDecoration(
                   color: wash == null ? fill : Color.alphaBlend(wash, fill),
                   borderRadius: cell(i),
@@ -247,9 +264,10 @@ class Fluent2SegmentedButton<T> extends StatelessWidget {
                   heightFactor: 1,
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
-                    spacing: Fluent2Spacing.xs,
+                    spacing: t.spacing.xs,
                     children: [
-                      if (icon != null) Icon(icon, size: glyph, color: ink),
+                      if (icon != null)
+                        fluent2IconSlot(icon, size: glyph, color: ink),
                       // Segments share the track evenly, so a label that
                       // outgrows its share (a large text size) is drawn
                       // smaller, whole, as iOS's segmented control does,
@@ -258,15 +276,17 @@ class Fluent2SegmentedButton<T> extends StatelessWidget {
                         child: FittedBox(
                           fit: BoxFit.scaleDown,
                           child: fluent2CapCentred(
-                            Text(
-                              s.label,
+                            fluent2Words(
+                              s.labelWidget ?? Text(s.label),
                               maxLines: 1,
                               textAlign: TextAlign.center,
-                              style: (chosen ? t.body1Strong : type).copyWith(
-                                fontSize: type.fontSize,
-                                height: type.height,
-                                color: ink,
-                              ),
+                              style: (chosen ? t.body1Strong : type)
+                                  .copyWith(
+                                    fontSize: type.fontSize,
+                                    height: type.height,
+                                  )
+                                  .merge(look.textStyle)
+                                  .copyWith(color: ink),
                             ),
                           ),
                         ),
@@ -285,13 +305,13 @@ class Fluent2SegmentedButton<T> extends StatelessWidget {
     final track = Container(
       decoration: BoxDecoration(
         color:
-            Fluent2Style.first(layers, (s) => s.fill, {
-              if (!live) WidgetState.disabled,
-            }) ??
-            (live ? fluent2Well(t) : fluent2WellDisabled(t)),
+            trackLook.fill ?? (live ? fluent2Well(t) : fluent2WellDisabled(t)),
         borderRadius: held == null
             ? BorderRadius.circular(corner)
-            : fluent2HeldRadii(t, held, height),
+            : fluent2CornerRadii(t, held, height),
+        border: rim == null
+            ? null
+            : Border.all(color: rimInk ?? rim.color, width: rim.width),
       ),
       child: Stack(
         children: [
@@ -299,7 +319,7 @@ class Fluent2SegmentedButton<T> extends StatelessWidget {
             Positioned.fill(
               child: AnimatedAlign(
                 duration: duration,
-                curve: Fluent2Motion.easyEase,
+                curve: t.motion.easyEase,
                 alignment: Alignment(rtl ? -x : x, 0),
                 child: FractionallySizedBox(
                   widthFactor: 1 / n,
@@ -309,14 +329,14 @@ class Fluent2SegmentedButton<T> extends StatelessWidget {
                   child: TweenAnimationBuilder<BorderRadiusGeometry?>(
                     tween: _RadiusTween(end: cell(at)),
                     duration: duration,
-                    curve: Fluent2Motion.easyEase,
+                    curve: t.motion.easyEase,
                     builder: (context, radius, _) => DecoratedBox(
                       decoration: BoxDecoration(
                         color:
-                            Fluent2Style.first(layers, (s) => s.fill, {
+                            Fluent2StyleOf(layers, {
                               WidgetState.selected,
                               if (!live) WidgetState.disabled,
-                            }) ??
+                            }).fill ??
                             (live ? c.brandBackground : c.neutralBackground1),
                         border: live
                             ? null
@@ -344,12 +364,12 @@ class Fluent2SegmentedButton<T> extends StatelessWidget {
     );
     // Filling a phone's row; from 600 it keeps its segments' width.
     final sized = expand && !fluent2Roomy(context)
-        ? track
+        ? fluent2Sized(base, track)
         : Align(
             alignment: AlignmentDirectional.centerStart,
             widthFactor: 1,
             heightFactor: 1,
-            child: IntrinsicWidth(child: track),
+            child: fluent2Sized(base, IntrinsicWidth(child: track)),
           );
     return Semantics(
       container: true,

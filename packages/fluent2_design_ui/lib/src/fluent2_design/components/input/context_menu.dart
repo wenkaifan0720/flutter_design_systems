@@ -86,17 +86,17 @@ class Fluent2FieldContextMenu extends StatelessWidget {
     if (items.isEmpty) return const SizedBox.shrink();
     final t = context.fluent2Theme;
     final padding = MediaQuery.paddingOf(context);
-    const gap = Fluent2Spacing.s;
+    final gap = t.spacing.s;
     final shift = Offset(gap, padding.top + gap);
     return Padding(
       padding: EdgeInsets.fromLTRB(gap, padding.top + gap, gap, gap),
       child: CustomSingleChildLayout(
         delegate: TextSelectionToolbarLayoutDelegate(
-          anchorAbove: anchors.primaryAnchor - shift - const Offset(0, gap),
+          anchorAbove: anchors.primaryAnchor - shift - Offset(0, gap),
           anchorBelow:
               (anchors.secondaryAnchor ?? anchors.primaryAnchor) -
               shift +
-              const Offset(0, gap),
+              Offset(0, gap),
         ),
         child: Material(
           type: MaterialType.transparency,

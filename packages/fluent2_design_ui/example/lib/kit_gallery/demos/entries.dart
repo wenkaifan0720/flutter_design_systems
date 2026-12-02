@@ -52,15 +52,15 @@ Widget kitSpecimenInputGroup() => const Column(
       textDirection: TextDirection.ltr,
       child: Fluent2InputGroup(
         semanticLabel: 'Website',
-        prefix: 'https://',
-        suffix: '.com',
+        prefix: Text('https://'),
+        suffix: Text('.com'),
         hintText: 'northwind',
       ),
     ),
     Fluent2InputGroup(
       semanticLabel: 'Budget',
-      prefix: r'$',
-      suffix: 'per month',
+      prefix: Text(r'$'),
+      suffix: Text('per month'),
       hintText: '0',
     ),
   ],
@@ -86,14 +86,14 @@ Widget kitSpecimenFileUpload() => const Column(
   spacing: Fluent2Spacing.m,
   children: [
     Fluent2FileUpload(
-      label: 'Attachments',
-      hint: 'PDF or images, up to 25 MB',
+      label: Text('Attachments'),
+      hint: Text('PDF or images, up to 25 MB'),
       onPressed: _choose,
     ),
     Fluent2FormField(
       validationMessage: 'Add the receipt to send the claim',
       child: Fluent2FileUpload(
-        label: 'Receipt',
+        label: Text('Receipt'),
         onPressed: _choose,
         invalid: true,
       ),

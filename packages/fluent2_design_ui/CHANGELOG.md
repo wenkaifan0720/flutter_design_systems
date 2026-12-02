@@ -1,3 +1,87 @@
+## 2.0.0
+
+- **2.0: make Fluent 2 yours.** Every value Fluent 2 draws is open, and a widget goes wherever words and glyphs did.
+  An app that sets nothing draws exactly as on 1.0.
+- **The look's signature, as options on the theme.** `Fluent2ThemeData` has a public constructor with every field,
+  and `copyWith`, `lerp` and equality cover them all: `flavor`; `shapeScheme` with any corners in any
+  `RawCornerStyle` (round, continuous, bevel, notch); `strokes` (`Fluent2Strokes`); `shadows` and
+  `brandShadows` (`Fluent2Shadows.of(ambient, key)` builds Fluent's six elevations from two colours, and the new
+  `Fluent2Shadows.flat` draws none); `typeRamp` (`Fluent2TypeRamp.from(face, scale:, titles:)`), `typeface` and
+  `monoTypeface`; `spacing` (`Fluent2SpacingRamp.standard.scaled(f)`); `iconFill` (`Fluent2IconFill`);
+  `motion` (`Fluent2MotionTokens.none` stills every ease); `acrylic` and `solidAcrylic`; `tapTargets`. A theme,
+  its shadows, ramp and component themes lerp to their ends exactly at 0 and 1.
+- **A theme slot and a style for every part.** `Fluent2ThemeData.components` (`Fluent2ComponentThemes`) holds a
+  `Fluent2Style` for each part, and each part takes `style:`; a value resolves per state and falls through to the
+  next layer when null.
+- **Words and glyphs as widgets.** Every label, title and message takes a widget: a `Text` is drawn in Fluent's type
+  on its face's middle and names its part to a screen reader; any other widget is laid out as given in the part's text
+  style and icon colour. Every glyph takes a widget, `Fluent2Icon(Fluent2Icons.add)` or one of your own. A button's
+  words are its `child`. Fields add `label:`, `helper:`, `hint:` and `validation:` widgets beside `labelText:`,
+  `helperText:`, `hintText:` and `validationMessage:` (`Fluent2FormField`, `Fluent2TextFormField`,
+  `Fluent2TextField`, `Fluent2PasswordField`, `Fluent2TextArea`, `Fluent2SearchBox`, `Fluent2SearchEntry`,
+  `Fluent2InputGroup`, `Fluent2Composer`, `Fluent2MultiSelect`, `Fluent2Combobox`, `Fluent2DatePicker`). An item
+  a list searches or types ahead through keeps its words and takes a widget beside them: `labelWidget` on a segment,
+  a tab, an option and a segment bar's part, `titleWidget` on an accordion item and a timeline entry.
+- **Nothing is held to a band.** A corner is drawn as given: 1.x held each to a band where it still read as Fluent.
+  The look's laws live in its defaults and in the presets.
+- **Every part reads its style's sizes, shapes and edge**, as Material's `ButtonStyle` does: `fixedSize`,
+  `minimumSize` and `maximumSize` size its box; `shape`, `borderRadius` and `corners` its outline, an inner face (a
+  switch's thumb, a radio's dot, a segment's plate) kept concentric inside; `side`, `depth` and `shadows` its edge;
+  `padding`, `textStyle` and `iconSize` what stands inside. A control keeps the platform's tap target whatever its
+  size, and `tapTargetSize` raises it (`Fluent2ButtonLook.tapArea`). Each part's `style` doc ends with the slots it
+  reads; an avatar's `padding` and a slider's `textStyle` don't apply. `Fluent2MenuRowFace` takes a `textStyle`.
+- **A state keeps its colour on your side.** An invalid field and a disabled button, check box, radio, switch, tag,
+  tab or segmented strip keep their own colour on a plain `side` (or `edge`), drawn at that side's width and shape;
+  a `WidgetStateProperty` that names the state gives it yours.
+- **Five presets as code**, each leaning on different options: Desktop, Brand portal, Data desk, Editorial and Square,
+  in the README's Make it yours and in the example's `lib/presets/fluent2_presets.dart`.
+- On the desktop flavour an icon button is square at its height, its glyph inside it. 1.x gave it WinUI's content
+  width, nothing for a glyph alone, so the glyph spilled over its neighbours.
+
+### Moving from 1.x
+
+Most of these change a type, so the analyzer names every line to change. `dart fix --apply` moves a button's label
+to its child (`Fluent2Button('Save', ...)` becomes `Fluent2Button(..., child: Text('Save'))`, and so on for
+`Fluent2ToggleButton`, `Fluent2CompoundButton`, `Fluent2MenuButton` and `Fluent2SplitButton`) and still makes the
+earlier releases' renames, but for 0.5.0's `label`, `helper` and `hint` to `labelText`, `helperText` and
+`hintText` on the fields: those names are now the widget slots.
+
+- **Strings to widgets.** Wrap the words in `Text` (a nullable string `s == null ? null : Text(s)`):
+  - `title:` on `Fluent2Menu`, `Fluent2TeachingPopover`, `Fluent2Dialog`, `Fluent2FormSection`, `Fluent2ListItem`,
+    `Fluent2ListGroup`, `Fluent2SectionHeader`, `Fluent2ListSection`, `Fluent2MessageBar`, `Fluent2DescriptionList`,
+    `Fluent2BottomSheet`, `Fluent2ActionSheet`, `Fluent2SheetHead`, `Fluent2Sheet`, `Fluent2ErrorState`,
+    `Fluent2StatusView`, `Fluent2EmptyState`, `Fluent2Toast`, `Fluent2AppBar`;
+  - `message:` on `Fluent2Dialog`, `Fluent2ActionSheet`, `Fluent2LoadingState`, `Fluent2ErrorState`,
+    `Fluent2StatusView`, `Fluent2Toast`; `body:` on `Fluent2TeachingPopover`, `Fluent2TimelineEntry`,
+    `Fluent2MessageBar`, `Fluent2EmptyState`; `subtitle:` on `Fluent2ListItem`;
+  - `label:` on `Fluent2LabelBadge`, `Fluent2FloatingActionButton`, `Fluent2ProgressBar`, `Fluent2Tag`,
+    `Fluent2InteractionTag`, `Fluent2Checkbox`, `Fluent2Divider`, `Fluent2FileUpload`, `Fluent2Spinner`,
+    `Fluent2Radio`, `Fluent2RadioGroup`, `Fluent2Stat`, `Fluent2Switch`, `Fluent2Back`;
+  - the positional words of `Fluent2Label`, `Fluent2InfoLabel`, `Fluent2Link`; `secondary:` on `Fluent2Persona`,
+    `Fluent2CompoundButton`, `Fluent2Tag`, `Fluent2InteractionTag`, `tertiary:` on `Fluent2Persona`;
+  - `aside:` and `footer:` on `Fluent2ListGroup`, `Fluent2SectionHeader` and `Fluent2ListSection`;
+    `description:` and `footnote:` on `Fluent2FormSection`; `header:` and `description:` on `Fluent2CardHeader`;
+    `caption:` on `Fluent2AppBar`; `value:`, `unit:` and `caption:` on `Fluent2Stat`; `value:` on
+    `Fluent2ListItem`; `brand:` on `Fluent2NavigationDrawer`; `phase:` on `Fluent2StepProgress`; `hint:` on
+    `Fluent2ProgressBar` and `Fluent2FileUpload`; `info:` on `Fluent2InfoLabel` and `Fluent2FormField`;
+    `summary:` and `detail:` on `Fluent2BottomActionBar`; `time:` on `Fluent2TimelineEntry`; `prefix:` and
+    `suffix:` on `Fluent2InputGroup`;
+  - action words: `primaryLabel:` and `secondaryLabel:` on `Fluent2BottomActionBar` and `Fluent2TeachingPopover`,
+    `actionLabel:` on `Fluent2Toast`, `Fluent2StatusView` and `Fluent2EmptyState`, `retryLabel:` on
+    `Fluent2ErrorState`, `cancelLabel:` on `Fluent2ActionSheet`, `browseLabel:` on `Fluent2FileUpload`;
+  - `Fluent2TabList(tabs:)` is a `List<Widget>`.
+  - `showFluent2Toast`, `showFluent2ActionSheet` and `Fluent2TeachingPopover.show` keep their string words.
+  - Code that read a label back as a string reads the widget: `(row.title as Text).data`.
+- **Glyphs to widgets.** Wrap a glyph in `Fluent2Icon`: `icon: Fluent2Icons.add` becomes
+  `icon: Fluent2Icon(Fluent2Icons.add)`, and so on for `selectedIcon:`, `checkedIcon:`, `openIcon:`, `filled:`
+  (`Fluent2IconButton`), `prefixIcon:` and `suffixIcon:` (the text fields), `primaryIcon:`
+  (`Fluent2BottomActionBar`) and `actionIcon:` (`Fluent2EmptyState`).
+- **The bands are gone.** `Fluent2ThemeData.shapeLimits`, `fluent2HeldCorners`, `fluent2HeldRadii`,
+  `Fluent2ButtonLook.heldCorners` and `Fluent2CornerReading.heldCorners` are removed with the bands they held; a
+  copied part reads its corners as given.
+- **A button's room reads its direction.** `Fluent2ButtonLook.padding(states, fallback, direction)` takes the
+  `TextDirection` a style's directional padding is read for: pass `Directionality.of(context)`.
+
 ## 1.0.0
 
 - **1.0.** Fluent 2's API is stable: from 1.0.0 a change that breaks an app comes only in a major release. It

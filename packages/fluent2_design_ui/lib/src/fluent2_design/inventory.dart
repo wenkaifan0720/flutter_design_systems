@@ -10,9 +10,9 @@ import '../fluent2_design.dart';
 void _none() {}
 void _drop(Object? _) {}
 
-const _home = Fluent2NavItem(Fluent2Icons.home, 'Home');
-const _files = Fluent2NavItem(Fluent2Icons.folder, 'Files');
-const _people = Fluent2NavItem(Fluent2Icons.person, 'People');
+const _home = Fluent2NavItem(Fluent2Icon(Fluent2Icons.home), 'Home');
+const _files = Fluent2NavItem(Fluent2Icon(Fluent2Icons.folder), 'Files');
+const _people = Fluent2NavItem(Fluent2Icon(Fluent2Icons.person), 'People');
 
 const _sizes = [
   Fluent2Option('small', 'Small'),
@@ -84,12 +84,12 @@ final RawInventory fluent2Inventory = RawInventory(
     // Actions
     RawInventoryEntry.present(
       'Button',
-      (_) => const Fluent2Button('Share', onPressed: _none),
+      (_) => const Fluent2Button(onPressed: _none, child: Text('Share')),
     ),
     RawInventoryEntry.present(
       'IconButton',
       (_) => const Fluent2IconButton(
-        Fluent2Icons.share,
+        Fluent2Icon(Fluent2Icons.share),
         semanticLabel: 'Share',
         onPressed: _none,
       ),
@@ -97,8 +97,8 @@ final RawInventory fluent2Inventory = RawInventory(
     RawInventoryEntry.present(
       'FloatingActionButton',
       (_) => const Fluent2FloatingActionButton(
-        icon: Fluent2Icons.add,
-        label: 'New',
+        icon: Fluent2Icon(Fluent2Icons.add),
+        label: Text('New'),
         onPressed: _none,
       ),
     ),
@@ -108,12 +108,12 @@ final RawInventory fluent2Inventory = RawInventory(
         semanticLabel: 'Share',
         items: [
           Fluent2ToolbarItem.button(
-            icon: Fluent2Icons.link,
+            icon: Fluent2Icon(Fluent2Icons.link),
             label: 'Copy link',
             onPressed: _none,
           ),
           Fluent2ToolbarItem.button(
-            icon: Fluent2Icons.mail,
+            icon: Fluent2Icon(Fluent2Icons.mail),
             label: 'Email',
             onPressed: _none,
           ),
@@ -129,12 +129,12 @@ final RawInventory fluent2Inventory = RawInventory(
           toggles: const [
             Fluent2ToolbarToggle(
               'list',
-              icon: Fluent2Icons.list,
+              icon: Fluent2Icon(Fluent2Icons.list),
               label: 'List',
             ),
             Fluent2ToolbarToggle(
               'grid',
-              icon: Fluent2Icons.grid,
+              icon: Fluent2Icon(Fluent2Icons.grid),
               label: 'Tiles',
             ),
           ],
@@ -146,17 +146,17 @@ final RawInventory fluent2Inventory = RawInventory(
     RawInventoryEntry.present(
       'SplitButton',
       (_) => const Fluent2SplitButton(
-        'Publish',
         onPressed: _none,
         actions: [
           Fluent2SplitAction('Schedule', onPressed: _none),
           Fluent2SplitAction('Save as draft', onPressed: _none),
         ],
+        child: Text('Publish'),
       ),
     ),
     RawInventoryEntry.present(
       'Link',
-      (_) => const Fluent2Link('Read the guide', onPressed: _none),
+      (_) => const Fluent2Link(Text('Read the guide'), onPressed: _none),
     ),
     RawInventoryEntry.present('Kbd', (_) => const Fluent2Kbd(['Ctrl', 'K'])),
     // Inputs
@@ -184,8 +184,8 @@ final RawInventory fluent2Inventory = RawInventory(
       'InputGroup',
       (_) => const Fluent2InputGroup(
         semanticLabel: 'Website',
-        prefix: 'https://',
-        suffix: '.com',
+        prefix: Text('https://'),
+        suffix: Text('.com'),
       ),
     ),
     const RawInventoryEntry.absent(
@@ -231,7 +231,7 @@ final RawInventory fluent2Inventory = RawInventory(
     RawInventoryEntry.present(
       'Checkbox',
       (_) => const Fluent2Checkbox(
-        label: 'Include archived files',
+        label: Text('Include archived files'),
         value: true,
         onChanged: _drop,
       ),
@@ -241,12 +241,12 @@ final RawInventory fluent2Inventory = RawInventory(
       (_) => _choice<String>(
         'medium',
         (selected, select) => Fluent2RadioGroup<String>(
-          label: 'Size',
+          label: const Text('Size'),
           value: selected,
           options: const [
-            Fluent2Radio('small', 'Small'),
-            Fluent2Radio('medium', 'Medium'),
-            Fluent2Radio('large', 'Large'),
+            Fluent2Radio('small', Text('Small')),
+            Fluent2Radio('medium', Text('Medium')),
+            Fluent2Radio('large', Text('Large')),
           ],
           onChanged: select,
         ),
@@ -254,7 +254,11 @@ final RawInventory fluent2Inventory = RawInventory(
     ),
     RawInventoryEntry.present(
       'Switch',
-      (_) => const Fluent2Switch(label: 'Sync', value: true, onChanged: _drop),
+      (_) => const Fluent2Switch(
+        label: Text('Sync'),
+        value: true,
+        onChanged: _drop,
+      ),
     ),
     RawInventoryEntry.present(
       'Slider',
@@ -288,7 +292,7 @@ final RawInventory fluent2Inventory = RawInventory(
     RawInventoryEntry.present(
       'Chip',
       (_) => const Fluent2InteractionTag(
-        'Shared',
+        Text('Shared'),
         selected: true,
         onPressed: _none,
       ),
@@ -303,7 +307,8 @@ final RawInventory fluent2Inventory = RawInventory(
     ),
     RawInventoryEntry.present(
       'FileUpload',
-      (_) => Fluent2FileUpload(label: 'Attachments', onPressed: () {}),
+      (_) =>
+          Fluent2FileUpload(label: const Text('Attachments'), onPressed: () {}),
     ),
     RawInventoryEntry.present(
       'DatePicker',
@@ -380,7 +385,7 @@ final RawInventory fluent2Inventory = RawInventory(
     // Navigation
     RawInventoryEntry.present(
       'AppBar',
-      (_) => const Fluent2AppBar(title: 'Files'),
+      (_) => const Fluent2AppBar(title: Text('Files')),
     ),
     RawInventoryEntry.present(
       'NavigationBar',
@@ -409,7 +414,7 @@ final RawInventory fluent2Inventory = RawInventory(
     RawInventoryEntry.present(
       'TabBar',
       (_) => const Fluent2TabList(
-        tabs: ['Recent', 'Shared', 'Pinned'],
+        tabs: [Text('Recent'), Text('Shared'), Text('Pinned')],
         selectedIndex: 0,
         onChanged: _drop,
       ),
@@ -464,7 +469,7 @@ final RawInventory fluent2Inventory = RawInventory(
       'Scaffold',
       (_) => const Fluent2Scaffold(
         scroll: false,
-        topBar: Fluent2AppBar(title: 'Today'),
+        topBar: Fluent2AppBar(title: Text('Today')),
         body: Text('Two files changed'),
       ),
     ),
@@ -473,15 +478,18 @@ final RawInventory fluent2Inventory = RawInventory(
       'Card',
       (_) => const Fluent2Card(
         children: [
-          Fluent2CardHeader(header: 'Budget', description: 'Edited today'),
+          Fluent2CardHeader(
+            header: Text('Budget'),
+            description: Text('Edited today'),
+          ),
         ],
       ),
     ),
     RawInventoryEntry.present(
       'ListTile',
       (_) => const Fluent2ListItem(
-        title: 'Budget',
-        subtitle: 'Edited today',
+        title: Text('Budget'),
+        subtitle: Text('Edited today'),
         chevron: true,
         onTap: _none,
       ),
@@ -489,16 +497,16 @@ final RawInventory fluent2Inventory = RawInventory(
     RawInventoryEntry.present(
       'ListSection',
       (_) => const Fluent2ListSection(
-        title: 'Recent',
+        title: Text('Recent'),
         rows: [
-          Fluent2ListItem(title: 'Budget', onTap: _none),
-          Fluent2ListItem(title: 'Roadmap', onTap: _none),
+          Fluent2ListItem(title: Text('Budget'), onTap: _none),
+          Fluent2ListItem(title: Text('Roadmap'), onTap: _none),
         ],
       ),
     ),
     RawInventoryEntry.present(
       'SectionHeader',
-      (_) => const Fluent2SectionHeader('Recent'),
+      (_) => const Fluent2SectionHeader(Text('Recent')),
     ),
     RawInventoryEntry.present(
       'Disclosure',
@@ -574,7 +582,7 @@ final RawInventory fluent2Inventory = RawInventory(
             controller: scroll,
             children: [
               for (var i = 1; i <= 12; i++)
-                Fluent2ListItem(title: 'File $i', onTap: _none),
+                Fluent2ListItem(title: Text('File $i'), onTap: _none),
             ],
           ),
         ),
@@ -607,11 +615,11 @@ final RawInventory fluent2Inventory = RawInventory(
         trailing: [
           Fluent2SwipeAction(
             label: 'Share',
-            icon: Fluent2Icons.share,
+            icon: Fluent2Icon(Fluent2Icons.share),
             onPressed: _none,
           ),
         ],
-        child: Fluent2ListItem(title: 'Budget'),
+        child: Fluent2ListItem(title: Text('Budget')),
       ),
     ),
     RawInventoryEntry.present(
@@ -620,8 +628,8 @@ final RawInventory fluent2Inventory = RawInventory(
         onRefresh: () async {},
         child: ListView(
           children: const [
-            Fluent2ListItem(title: 'Budget'),
-            Fluent2ListItem(title: 'Roadmap'),
+            Fluent2ListItem(title: Text('Budget')),
+            Fluent2ListItem(title: Text('Roadmap')),
           ],
         ),
       ),
@@ -647,8 +655,8 @@ final RawInventory fluent2Inventory = RawInventory(
       'Timeline',
       (_) => const Fluent2Timeline(
         entries: [
-          Fluent2TimelineEntry(title: 'Created', time: 'Monday'),
-          Fluent2TimelineEntry(title: 'Approved', time: '2:30 PM'),
+          Fluent2TimelineEntry(title: 'Created', time: Text('Monday')),
+          Fluent2TimelineEntry(title: 'Approved', time: Text('2:30 PM')),
         ],
       ),
     ),
@@ -667,7 +675,7 @@ final RawInventory fluent2Inventory = RawInventory(
       ),
     ),
     RawInventoryEntry.present('Badge', (_) => const Fluent2Badge(3)),
-    RawInventoryEntry.present('Tag', (_) => const Fluent2Tag('Draft')),
+    RawInventoryEntry.present('Tag', (_) => const Fluent2Tag(Text('Draft'))),
     RawInventoryEntry.present(
       'Media',
       (_) => const Fluent2Image(width: 120, height: 80, semanticLabel: 'Cover'),
@@ -675,8 +683,8 @@ final RawInventory fluent2Inventory = RawInventory(
     RawInventoryEntry.present(
       'EmptyState',
       (_) => const Fluent2EmptyState(
-        title: 'No files yet',
-        body: 'Files you upload appear here.',
+        title: Text('No files yet'),
+        body: Text('Files you upload appear here.'),
       ),
     ),
     RawInventoryEntry.present(
@@ -692,25 +700,28 @@ final RawInventory fluent2Inventory = RawInventory(
     RawInventoryEntry.present(
       'Dialog',
       (_) => const Fluent2Dialog(
-        title: 'Discard the draft?',
-        message: 'Your changes will be lost.',
+        title: Text('Discard the draft?'),
+        message: Text('Your changes will be lost.'),
       ),
     ),
     RawInventoryEntry.present(
       'BottomSheet',
       (_) => const Fluent2BottomSheet(
-        title: 'Share',
+        title: Text('Share'),
         child: Text('Anyone with the link'),
       ),
     ),
     RawInventoryEntry.present(
       'Sheet',
-      (_) => const Fluent2Sheet(title: 'Details', child: Text('Edited today')),
+      (_) => const Fluent2Sheet(
+        title: Text('Details'),
+        child: Text('Edited today'),
+      ),
     ),
     RawInventoryEntry.present(
       'ActionSheet',
       (_) => const Fluent2ActionSheet<String>(
-        title: 'Budget',
+        title: Text('Budget'),
         onSelected: _drop,
         onCancel: _none,
         actions: [
@@ -723,7 +734,8 @@ final RawInventory fluent2Inventory = RawInventory(
       'Popover',
       (_) => Fluent2Popover(
         semanticLabel: 'Filters',
-        trigger: (_, toggle) => Fluent2Button('Filters', onPressed: toggle),
+        trigger: (_, toggle) =>
+            Fluent2Button(onPressed: toggle, child: const Text('Filters')),
         content: const Text('Only shared files'),
       ),
     ),
@@ -732,7 +744,8 @@ final RawInventory fluent2Inventory = RawInventory(
       (_) => Fluent2Popover(
         semanticLabel: 'Mara Okafor',
         openOnHover: true,
-        trigger: (_, toggle) => Fluent2Link('Mara Okafor', onPressed: toggle),
+        trigger: (_, toggle) =>
+            Fluent2Link(const Text('Mara Okafor'), onPressed: toggle),
         content: const Text('Design lead · Seattle'),
       ),
     ),
@@ -740,7 +753,7 @@ final RawInventory fluent2Inventory = RawInventory(
       'Tooltip',
       (_) => const Fluent2Tooltip(
         message: 'Share this file',
-        child: Fluent2Button('Share', onPressed: _none),
+        child: Fluent2Button(onPressed: _none, child: Text('Share')),
       ),
     ),
     RawInventoryEntry.present(
@@ -755,11 +768,11 @@ final RawInventory fluent2Inventory = RawInventory(
     ),
     RawInventoryEntry.present(
       'SnackBar',
-      (_) => const Fluent2Toast('Saved to Files'),
+      (_) => const Fluent2Toast(Text('Saved to Files')),
     ),
     RawInventoryEntry.present(
       'Banner',
-      (_) => const Fluent2MessageBar(body: 'A new version is ready.'),
+      (_) => const Fluent2MessageBar(body: Text('A new version is ready.')),
     ),
     // Feedback
     RawInventoryEntry.present(
@@ -768,7 +781,7 @@ final RawInventory fluent2Inventory = RawInventory(
     ),
     RawInventoryEntry.present(
       'CircularProgressIndicator',
-      (_) => const Fluent2Spinner(label: 'Loading files'),
+      (_) => const Fluent2Spinner(label: Text('Loading files')),
     ),
     RawInventoryEntry.present(
       'Skeleton',
@@ -777,14 +790,17 @@ final RawInventory fluent2Inventory = RawInventory(
     RawInventoryEntry.present(
       'StatusView',
       (_) => const Fluent2StatusView.success(
-        title: 'Invitation sent',
-        message: 'Sam will get an email.',
+        title: Text('Invitation sent'),
+        message: Text('Sam will get an email.'),
       ),
     ),
     RawInventoryEntry.present(
       'Meter',
-      (_) =>
-          const Fluent2Spinner(label: 'Storage used', value: .62, below: false),
+      (_) => const Fluent2Spinner(
+        label: Text('Storage used'),
+        value: .62,
+        below: false,
+      ),
     ),
     // Charts
     RawInventoryEntry.present(
@@ -844,7 +860,7 @@ final RawInventory fluent2Inventory = RawInventory(
 /// Each entry shows the widget name and a live example.
 ///
 /// ```dart
-/// Fluent2Scaffold(scroll: false, topBar: const Fluent2AppBar(title: 'Components'), body: const Fluent2InventoryGallery())
+/// Fluent2Scaffold(scroll: false, topBar: const Fluent2AppBar(title: Text('Components')), body: const Fluent2InventoryGallery())
 /// ```
 class Fluent2InventoryGallery extends StatelessWidget {
   /// Creates a scrollable component gallery.
@@ -872,23 +888,23 @@ class Fluent2InventoryGallery extends StatelessWidget {
       controller: controller,
       padding: padding,
       groupBuilder: (context, group, live, total) => Padding(
-        padding: const EdgeInsets.only(
-          top: Fluent2Spacing.xl,
-          bottom: Fluent2Spacing.m,
+        padding: EdgeInsets.only(top: t.spacing.xl, bottom: t.spacing.m),
+        child: Fluent2SectionHeader(
+          Text(group),
+          aside: Text('$live of $total'),
         ),
-        child: Fluent2SectionHeader(group, aside: '$live of $total'),
       ),
       rowBuilder: (context, row, entry, specimen) {
         final height = fluent2InventoryHeights[row.id];
         return KeyedSubtree(
           key: ValueKey<String>('inventory-${row.id}'),
           child: Padding(
-            padding: const EdgeInsets.only(bottom: Fluent2Spacing.m),
+            padding: EdgeInsets.only(bottom: t.spacing.m),
             child: Fluent2Card(
               children: [
                 Fluent2CardHeader(
-                  header: 'Fluent2${row.id}',
-                  description: row.name,
+                  header: Text('Fluent2${row.id}'),
+                  description: Text(row.name),
                 ),
                 if (specimen == null)
                   Text(

@@ -1,3 +1,4 @@
+import '../../styled.dart';
 import '../../parts/well.dart';
 
 import 'dart:math' as math;
@@ -56,6 +57,10 @@ class Fluent2SpinButton extends StatefulWidget {
   /// This field's own look, slot by slot, over the text field theme
   /// ([Fluent2ThemeData.textFieldTheme]): the slots [Fluent2FieldFrame]
   /// names.
+  ///
+  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
+  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`,
+  /// `iconSize`, `depth` and `shadows`.
   final Fluent2Style? style;
 
   /// The number shown.
@@ -162,9 +167,10 @@ class _Fluent2SpinButtonState extends State<Fluent2SpinButton> {
     final live = change != null;
     final small = widget.size == Fluent2InputSize.small;
     final format = widget.format;
-    final style = (small ? t.caption1 : t.body1).c(
-      live ? c.neutralForeground1 : c.neutralForegroundDisabled,
-    );
+    final look = Fluent2StyleOf([widget.style, t.textFieldTheme], const {});
+    final style = (small ? t.caption1 : t.body1)
+        .merge(look.textStyle)
+        .c(live ? c.neutralForeground1 : c.neutralForegroundDisabled);
     final h = small ? 24.0 : 32.0;
     // Fluent's SpinButton draws its border in an overlay over the root's
     // padding (10, small 8), so the words start that far from the edge,
@@ -260,6 +266,7 @@ class _Fluent2SpinButtonState extends State<Fluent2SpinButton> {
         touch: touch,
         appearance: widget.appearance,
         states: button.states,
+        glyph: look.iconSize ?? 16,
       ),
       // ui_core's node steps the value: it says the value too. A Material
       // text field and that node both say whether they are enabled, which
@@ -289,14 +296,12 @@ class _Fluent2SpinButtonState extends State<Fluent2SpinButton> {
             textNode: true,
             minHeight: h,
             padding: EdgeInsetsDirectional.only(
-              start:
-                  (small ? Fluent2Spacing.s : Fluent2Spacing.mNudge) -
-                  strokes.left,
+              start: (small ? t.spacing.s : t.spacing.mNudge) - strokes.left,
             ),
             child: SizedBox(
               height: line,
               child: Row(
-                spacing: Fluent2Spacing.xs,
+                spacing: t.spacing.xs,
                 children: touch
                     ? [
                         Expanded(child: field),
@@ -332,12 +337,16 @@ class _Stepper extends StatelessWidget {
     required this.touch,
     required this.appearance,
     required this.states,
+    required this.glyph,
   });
 
   final bool up;
   final bool touch;
   final Fluent2InputAppearance appearance;
   final Set<WidgetState> states;
+
+  /// The chevron's size: 16, else the field style's `iconSize`.
+  final double glyph;
 
   @override
   Widget build(BuildContext context) {
@@ -380,10 +389,10 @@ class _Stepper extends StatelessWidget {
             ? const Alignment(0, 0.25)
             : const Alignment(0, -0.25),
         child: OverflowBox(
-          maxHeight: 16,
+          maxHeight: glyph,
           child: Icon(
             up ? Fluent2Icons.chevronUp16 : Fluent2Icons.chevronDown16,
-            size: 16,
+            size: glyph,
             color: states.press.pick(
               c.neutralForeground3,
               c.neutralForeground3Hover,

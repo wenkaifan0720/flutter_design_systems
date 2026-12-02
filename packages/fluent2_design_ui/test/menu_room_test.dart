@@ -39,12 +39,12 @@ void main() {
         tester.view.devicePixelRatio = 1;
         addTearDown(tester.view.reset);
         final button = Fluent2SplitButton(
-          'Reply',
           onPressed: () {},
           actions: [
             for (var i = 0; i < 12; i++)
               Fluent2SplitAction('Choice $i', onPressed: () {}),
           ],
+          child: const Text('Reply'),
         );
         await tester.pumpWidget(_app(_low(above, button)));
         await tester.pumpAndSettle();
@@ -75,7 +75,7 @@ void main() {
         final popover = Fluent2Popover(
           semanticLabel: 'Notes',
           trigger: (context, toggle) =>
-              Fluent2Button('Notes', onPressed: toggle),
+              Fluent2Button(onPressed: toggle, child: const Text('Notes')),
           content: content,
         );
         await tester.pumpWidget(_app(_low(above, popover)));

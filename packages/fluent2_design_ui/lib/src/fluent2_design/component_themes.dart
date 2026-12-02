@@ -35,7 +35,6 @@ export 'package:ui_core/ui_core.dart' show RawStyle, RawStyleOf;
 ///
 /// ```dart
 /// Fluent2Button(
-///   'Send',
 ///   onPressed: () {},
 ///   style: Fluent2Style(
 ///     shape: WidgetStateProperty.resolveWith(
@@ -45,6 +44,7 @@ export 'package:ui_core/ui_core.dart' show RawStyle, RawStyleOf;
 ///     ),
 ///     padding: const WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 20)),
 ///   ),
+///   child: const Text('Send'),
 /// )
 /// ```
 typedef Fluent2Style = RawStyle;
@@ -79,6 +79,44 @@ class Fluent2ComponentThemes with Diagnosticable {
     this.tooltip = const Fluent2Style(),
     this.badge = const Fluent2Style(),
     this.avatar = const Fluent2Style(),
+    this.navigationBar = const Fluent2Style(),
+    this.navigationDrawer = const Fluent2Style(),
+    this.navigationRail = const Fluent2Style(),
+    this.appBar = const Fluent2Style(),
+    this.messageBar = const Fluent2Style(),
+    this.dataGrid = const Fluent2Style(),
+    this.table = const Fluent2Style(),
+    this.progressBar = const Fluent2Style(),
+    this.spinner = const Fluent2Style(),
+    this.breadcrumb = const Fluent2Style(),
+    this.pagination = const Fluent2Style(),
+    this.listGroup = const Fluent2Style(),
+    this.accordion = const Fluent2Style(),
+    this.popover = const Fluent2Style(),
+    this.teachingPopover = const Fluent2Style(),
+    this.toolbar = const Fluent2Style(),
+    this.calendar = const Fluent2Style(),
+    this.pickers = const Fluent2Style(),
+    this.tree = const Fluent2Style(),
+    this.persona = const Fluent2Style(),
+    this.presenceBadge = const Fluent2Style(),
+    this.skeleton = const Fluent2Style(),
+    this.rating = const Fluent2Style(),
+    this.image = const Fluent2Style(),
+    this.label = const Fluent2Style(),
+    this.divider = const Fluent2Style(),
+    this.carousel = const Fluent2Style(),
+    this.swipeActions = const Fluent2Style(),
+    this.fab = const Fluent2Style(),
+    this.actionSheet = const Fluent2Style(),
+    this.statusView = const Fluent2Style(),
+    this.charts = const Fluent2Style(),
+    this.kbd = const Fluent2Style(),
+    this.stat = const Fluent2Style(),
+    this.iconTile = const Fluent2Style(),
+    this.formField = const Fluent2Style(),
+    this.header = const Fluent2Style(),
+    this.signIn = const Fluent2Style(),
   });
 
   /// A primary button's: the brand fill, the one act of a surface.
@@ -150,6 +188,120 @@ class Fluent2ComponentThemes with Diagnosticable {
   /// An avatar's.
   final Fluent2Style avatar;
 
+  /// A phone tab bar's.
+  final Fluent2Style navigationBar;
+
+  /// The nav pane's and its items'.
+  final Fluent2Style navigationDrawer;
+
+  /// A navigation rail's.
+  final Fluent2Style navigationRail;
+
+  /// A top bar's and its back button's.
+  final Fluent2Style appBar;
+
+  /// A message bar's.
+  final Fluent2Style messageBar;
+
+  /// A data grid's.
+  final Fluent2Style dataGrid;
+
+  /// A table's and a description list's.
+  final Fluent2Style table;
+
+  /// A progress bar's, a segment bar's and a step progress'.
+  final Fluent2Style progressBar;
+
+  /// A spinner's.
+  final Fluent2Style spinner;
+
+  /// A breadcrumb's.
+  final Fluent2Style breadcrumb;
+
+  /// A pagination's and page dots'.
+  final Fluent2Style pagination;
+
+  /// A list group's, a list section's, a section header's and a timeline's.
+  final Fluent2Style listGroup;
+
+  /// An accordion's.
+  final Fluent2Style accordion;
+
+  /// A popover's and a flyout's.
+  final Fluent2Style popover;
+
+  /// A teaching popover's.
+  final Fluent2Style teachingPopover;
+
+  /// A toolbar's, its groups' and a bottom action bar's.
+  final Fluent2Style toolbar;
+
+  /// A calendar's, a week strip's and a date block's.
+  final Fluent2Style calendar;
+
+  /// The pickers': time, date range, wheel, colour and file upload.
+  final Fluent2Style pickers;
+
+  /// A tree's.
+  final Fluent2Style tree;
+
+  /// A persona's and an avatar group's.
+  final Fluent2Style persona;
+
+  /// A presence badge's.
+  final Fluent2Style presenceBadge;
+
+  /// A skeleton's.
+  final Fluent2Style skeleton;
+
+  /// A rating's.
+  final Fluent2Style rating;
+
+  /// An image's, a grid tile's and a media grid's.
+  final Fluent2Style image;
+
+  /// A label's and an info label's.
+  final Fluent2Style label;
+
+  /// A divider's.
+  final Fluent2Style divider;
+
+  /// A carousel's.
+  final Fluent2Style carousel;
+
+  /// A swipe row's.
+  final Fluent2Style swipeActions;
+
+  /// A floating action button's.
+  final Fluent2Style fab;
+
+  /// An action sheet's.
+  final Fluent2Style actionSheet;
+
+  /// A status view's: empty, error and loading.
+  final Fluent2Style statusView;
+
+  /// The charts': sparkline, bar, line, area and pie.
+  final Fluent2Style charts;
+
+  /// A key's (Kbd).
+  final Fluent2Style kbd;
+
+  /// A stat's and a meta line's.
+  final Fluent2Style stat;
+
+  /// An icon tile's.
+  final Fluent2Style iconTile;
+
+  /// A form field's and a form section's.
+  final Fluent2Style formField;
+
+  /// A page header's, a detail header's and a hero's.
+  final Fluent2Style header;
+
+  /// A sign-in button's and stack's.
+  final Fluent2Style signIn;
+
   static const List<String> _names = [
     'primaryButton',
     'secondaryButton',
@@ -174,6 +326,44 @@ class Fluent2ComponentThemes with Diagnosticable {
     'tooltip',
     'badge',
     'avatar',
+    'navigationBar',
+    'navigationDrawer',
+    'navigationRail',
+    'appBar',
+    'messageBar',
+    'dataGrid',
+    'table',
+    'progressBar',
+    'spinner',
+    'breadcrumb',
+    'pagination',
+    'listGroup',
+    'accordion',
+    'popover',
+    'teachingPopover',
+    'toolbar',
+    'calendar',
+    'pickers',
+    'tree',
+    'persona',
+    'presenceBadge',
+    'skeleton',
+    'rating',
+    'image',
+    'label',
+    'divider',
+    'carousel',
+    'swipeActions',
+    'fab',
+    'actionSheet',
+    'statusView',
+    'charts',
+    'kbd',
+    'stat',
+    'iconTile',
+    'formField',
+    'header',
+    'signIn',
   ];
 
   List<Fluent2Style> get _all => [
@@ -200,6 +390,44 @@ class Fluent2ComponentThemes with Diagnosticable {
     tooltip,
     badge,
     avatar,
+    navigationBar,
+    navigationDrawer,
+    navigationRail,
+    appBar,
+    messageBar,
+    dataGrid,
+    table,
+    progressBar,
+    spinner,
+    breadcrumb,
+    pagination,
+    listGroup,
+    accordion,
+    popover,
+    teachingPopover,
+    toolbar,
+    calendar,
+    pickers,
+    tree,
+    persona,
+    presenceBadge,
+    skeleton,
+    rating,
+    image,
+    label,
+    divider,
+    carousel,
+    swipeActions,
+    fab,
+    actionSheet,
+    statusView,
+    charts,
+    kbd,
+    stat,
+    iconTile,
+    formField,
+    header,
+    signIn,
   ];
 
   static Fluent2ComponentThemes _of(List<Fluent2Style> s) =>
@@ -227,6 +455,44 @@ class Fluent2ComponentThemes with Diagnosticable {
         tooltip: s[20],
         badge: s[21],
         avatar: s[22],
+        navigationBar: s[23],
+        navigationDrawer: s[24],
+        navigationRail: s[25],
+        appBar: s[26],
+        messageBar: s[27],
+        dataGrid: s[28],
+        table: s[29],
+        progressBar: s[30],
+        spinner: s[31],
+        breadcrumb: s[32],
+        pagination: s[33],
+        listGroup: s[34],
+        accordion: s[35],
+        popover: s[36],
+        teachingPopover: s[37],
+        toolbar: s[38],
+        calendar: s[39],
+        pickers: s[40],
+        tree: s[41],
+        persona: s[42],
+        presenceBadge: s[43],
+        skeleton: s[44],
+        rating: s[45],
+        image: s[46],
+        label: s[47],
+        divider: s[48],
+        carousel: s[49],
+        swipeActions: s[50],
+        fab: s[51],
+        actionSheet: s[52],
+        statusView: s[53],
+        charts: s[54],
+        kbd: s[55],
+        stat: s[56],
+        iconTile: s[57],
+        formField: s[58],
+        header: s[59],
+        signIn: s[60],
       );
 
   /// True when every theme is empty.
@@ -257,6 +523,44 @@ class Fluent2ComponentThemes with Diagnosticable {
     Fluent2Style? tooltip,
     Fluent2Style? badge,
     Fluent2Style? avatar,
+    Fluent2Style? navigationBar,
+    Fluent2Style? navigationDrawer,
+    Fluent2Style? navigationRail,
+    Fluent2Style? appBar,
+    Fluent2Style? messageBar,
+    Fluent2Style? dataGrid,
+    Fluent2Style? table,
+    Fluent2Style? progressBar,
+    Fluent2Style? spinner,
+    Fluent2Style? breadcrumb,
+    Fluent2Style? pagination,
+    Fluent2Style? listGroup,
+    Fluent2Style? accordion,
+    Fluent2Style? popover,
+    Fluent2Style? teachingPopover,
+    Fluent2Style? toolbar,
+    Fluent2Style? calendar,
+    Fluent2Style? pickers,
+    Fluent2Style? tree,
+    Fluent2Style? persona,
+    Fluent2Style? presenceBadge,
+    Fluent2Style? skeleton,
+    Fluent2Style? rating,
+    Fluent2Style? image,
+    Fluent2Style? label,
+    Fluent2Style? divider,
+    Fluent2Style? carousel,
+    Fluent2Style? swipeActions,
+    Fluent2Style? fab,
+    Fluent2Style? actionSheet,
+    Fluent2Style? statusView,
+    Fluent2Style? charts,
+    Fluent2Style? kbd,
+    Fluent2Style? stat,
+    Fluent2Style? iconTile,
+    Fluent2Style? formField,
+    Fluent2Style? header,
+    Fluent2Style? signIn,
   }) => Fluent2ComponentThemes(
     primaryButton: primaryButton ?? this.primaryButton,
     secondaryButton: secondaryButton ?? this.secondaryButton,
@@ -281,7 +585,53 @@ class Fluent2ComponentThemes with Diagnosticable {
     tooltip: tooltip ?? this.tooltip,
     badge: badge ?? this.badge,
     avatar: avatar ?? this.avatar,
+    navigationBar: navigationBar ?? this.navigationBar,
+    navigationDrawer: navigationDrawer ?? this.navigationDrawer,
+    navigationRail: navigationRail ?? this.navigationRail,
+    appBar: appBar ?? this.appBar,
+    messageBar: messageBar ?? this.messageBar,
+    dataGrid: dataGrid ?? this.dataGrid,
+    table: table ?? this.table,
+    progressBar: progressBar ?? this.progressBar,
+    spinner: spinner ?? this.spinner,
+    breadcrumb: breadcrumb ?? this.breadcrumb,
+    pagination: pagination ?? this.pagination,
+    listGroup: listGroup ?? this.listGroup,
+    accordion: accordion ?? this.accordion,
+    popover: popover ?? this.popover,
+    teachingPopover: teachingPopover ?? this.teachingPopover,
+    toolbar: toolbar ?? this.toolbar,
+    calendar: calendar ?? this.calendar,
+    pickers: pickers ?? this.pickers,
+    tree: tree ?? this.tree,
+    persona: persona ?? this.persona,
+    presenceBadge: presenceBadge ?? this.presenceBadge,
+    skeleton: skeleton ?? this.skeleton,
+    rating: rating ?? this.rating,
+    image: image ?? this.image,
+    label: label ?? this.label,
+    divider: divider ?? this.divider,
+    carousel: carousel ?? this.carousel,
+    swipeActions: swipeActions ?? this.swipeActions,
+    fab: fab ?? this.fab,
+    actionSheet: actionSheet ?? this.actionSheet,
+    statusView: statusView ?? this.statusView,
+    charts: charts ?? this.charts,
+    kbd: kbd ?? this.kbd,
+    stat: stat ?? this.stat,
+    iconTile: iconTile ?? this.iconTile,
+    formField: formField ?? this.formField,
+    header: header ?? this.header,
+    signIn: signIn ?? this.signIn,
   );
+
+  /// This with each of [other]'s themes merged over this one's
+  /// ([RawStyle.merge]): [other]'s slots win where it sets them.
+  Fluent2ComponentThemes merge(Fluent2ComponentThemes? other) {
+    if (other == null) return this;
+    final x = _all, y = other._all;
+    return _of([for (var i = 0; i < x.length; i++) x[i].merge(y[i])]);
+  }
 
   /// Between [a] and [b], theme by theme.
   static Fluent2ComponentThemes lerp(
@@ -289,7 +639,8 @@ class Fluent2ComponentThemes with Diagnosticable {
     Fluent2ComponentThemes b,
     double t,
   ) {
-    if (identical(a, b)) return a;
+    if (identical(a, b) || t == 0) return a;
+    if (t == 1) return b;
     final x = a._all, y = b._all;
     return _of([
       for (var i = 0; i < x.length; i++) Fluent2Style.lerp(x[i], y[i], t)!,

@@ -164,7 +164,7 @@ void main() {
             _app(
               const Fluent2Scaffold(
                 scroll: false,
-                topBar: Fluent2AppBar(title: 'Components'),
+                topBar: Fluent2AppBar(title: Text('Components')),
                 body: Fluent2InventoryGallery(),
               ),
               brightness: brightness,

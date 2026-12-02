@@ -29,10 +29,10 @@ Widget _app(
     pageBuilder: (context, _, _) => Center(
       child: Builder(
         builder: (context) => Fluent2Button(
-          'Pick',
           key: _pick,
           onPressed: () =>
               showFluent2TimePicker(context, value: const Fluent2Time(9, 30)),
+          child: const Text('Pick'),
         ),
       ),
     ),

@@ -17,8 +17,7 @@ Widget kitDialogDemo(Brightness brightness) => kitScreen(
         Builder(
           builder: (context) => kitRow([
             Fluent2Button(
-              kitW('Delete file'),
-              icon: Fluent2Icons.delete,
+              icon: Fluent2Icon(Fluent2Icons.delete),
               onPressed: () => Fluent2Dialog.confirm(
                 KitGalleryNavigator.dialogContext(context),
                 title: kitW('Delete Launch plan.docx?'),
@@ -26,16 +25,17 @@ Widget kitDialogDemo(Brightness brightness) => kitScreen(
                 confirmLabel: kitW('Delete'),
                 danger: true,
               ),
+              child: Text(kitW('Delete file')),
             ),
             Fluent2Button(
-              kitW('Leave meeting'),
-              icon: Fluent2Icons.arrowExit,
+              icon: Fluent2Icon(Fluent2Icons.arrowExit),
               onPressed: () => Fluent2Dialog.confirm(
                 KitGalleryNavigator.dialogContext(context),
                 title: kitW('Leave Design review?'),
                 message: kitW('The meeting goes on without you.'),
                 confirmLabel: kitW('Leave'),
               ),
+              child: Text(kitW('Leave meeting')),
             ),
           ]),
         ),
@@ -53,15 +53,15 @@ Widget kitDialogDemo(Brightness brightness) => kitScreen(
 
 /// Delete a file: Cancel beside Delete, a loss, on danger's solid.
 Widget kitSpecimenDialogConfirm() => Fluent2Dialog(
-  title: kitW('Delete Launch plan.docx?'),
+  title: Text(kitW('Delete Launch plan.docx?')),
   content: Text(kitW('It moves to the recycle bin for 30 days.')),
   actions: [
-    Fluent2Button(kitW('Cancel'), onPressed: () {}),
+    Fluent2Button(onPressed: () {}, child: Text(kitW('Cancel'))),
     Fluent2Button(
-      kitW('Delete'),
       appearance: Fluent2ButtonAppearance.primary,
       danger: true,
       onPressed: () {},
+      child: Text(kitW('Delete')),
     ),
   ],
 );
@@ -69,28 +69,28 @@ Widget kitSpecimenDialogConfirm() => Fluent2Dialog(
 /// Unsaved changes: three acts, the primary last, its other answer beside
 /// it and Cancel furthest (last in a phone's stack).
 Widget kitSpecimenDialogChoice() => Fluent2Dialog(
-  title: kitW('Save changes to Q4 notes?'),
+  title: Text(kitW('Save changes to Q4 notes?')),
   content: Text(kitW('Your edits since 14:20 are not saved yet.')),
   actions: [
-    Fluent2Button(kitW('Cancel'), onPressed: () {}),
-    Fluent2Button(kitW("Don't save"), onPressed: () {}),
+    Fluent2Button(onPressed: () {}, child: Text(kitW('Cancel'))),
+    Fluent2Button(onPressed: () {}, child: Text(kitW("Don't save"))),
     Fluent2Button(
-      kitW('Save'),
       appearance: Fluent2ButtonAppearance.primary,
       onPressed: () {},
+      child: Text(kitW('Save')),
     ),
   ],
 );
 
 /// One act and nothing to decide.
 Widget kitSpecimenDialogAck() => Fluent2Dialog(
-  title: kitW('Invite sent'),
+  title: Text(kitW('Invite sent')),
   content: Text(kitW('Priya Raman can join Northwind from her email.')),
   actions: [
     Fluent2Button(
-      kitW('Done'),
       appearance: Fluent2ButtonAppearance.primary,
       onPressed: () {},
+      child: Text(kitW('Done')),
     ),
   ],
 );

@@ -31,15 +31,16 @@ class Fluent2MessageReveal extends StatelessWidget {
     if (rawReduceMotionOf(context)) {
       return KeyedSubtree(key: ValueKey<Object?>(id), child: child);
     }
-    final duration = Fluent2Motion.normal;
+    final motion = Fluent2Theme.of(context).motion;
+    final duration = motion.normal;
     return AnimatedSize(
       duration: duration,
-      curve: Fluent2Motion.decelerateMid,
+      curve: motion.decelerateMid,
       alignment: AlignmentDirectional.topStart,
       child: AnimatedSwitcher(
         duration: duration,
-        switchInCurve: Fluent2Motion.decelerateMid,
-        switchOutCurve: Fluent2Motion.decelerateMid,
+        switchInCurve: motion.decelerateMid,
+        switchOutCurve: motion.decelerateMid,
         // The words going leave the screen reader's tree at once.
         layoutBuilder: (current, previous) => Stack(
           alignment: AlignmentDirectional.topStart,

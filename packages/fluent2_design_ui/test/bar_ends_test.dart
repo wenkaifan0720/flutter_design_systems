@@ -34,10 +34,10 @@ Widget _screen(RawRoutePresentation presentation, TextDirection direction) {
           presentation: presentation,
           child: Fluent2Scaffold(
             topBar: Fluent2AppBar(
-              title: 'Files',
+              title: const Text('Files'),
               actions: [
                 Fluent2IconButton(
-                  Fluent2Icons.moreHorizontal,
+                  const Fluent2Icon(Fluent2Icons.moreHorizontal),
                   semanticLabel: 'More',
                   onPressed: () {},
                 ),
@@ -74,7 +74,7 @@ void main() {
             debugShowCheckedModeBanner: false,
             builder: (context, route) => Fluent2Host(child: route!),
             home: const Fluent2Scaffold(
-              topBar: Fluent2AppBar(title: 'Home'),
+              topBar: Fluent2AppBar(title: Text('Home')),
               body: SizedBox(key: ValueKey('column'), height: 40),
             ),
           ),

@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart' show Material, MaterialType;
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import '../parts/relief.dart';
 import '../chrome_metrics.dart';
 import '../icons.dart';
 import '../parts/corners.dart';
@@ -13,13 +14,16 @@ import '../theme.dart';
 import 'button/button.dart';
 import 'host.dart';
 
+import 'icon/icon.dart';
+import '../parts/words.dart';
+
 /// A sheet's head (Fluent's `DrawerHeaderTitle` and `DialogTitle`): its
 /// [title] in subtitle1 and, at its end, the dismiss button ([close]; none
 /// for a dialog that closes by its own Cancel), or at its start the way
 /// back ([leading]), 8 between, at least 48 tall.
 ///
 /// ```dart
-/// Fluent2SheetHead(title: 'Share', close: Fluent2IconButton(Fluent2Icons.dismiss, semanticLabel: 'Close', onPressed: close))
+/// Fluent2SheetHead(title: Text('Share'), close: Fluent2IconButton(Fluent2Icon(Fluent2Icons.dismiss), semanticLabel: 'Close', onPressed: close))
 /// ```
 class Fluent2SheetHead extends StatelessWidget {
   /// A sheet's head showing [title].
@@ -28,11 +32,12 @@ class Fluent2SheetHead extends StatelessWidget {
     this.close,
     this.leading,
     this.actions = const [],
+    this.style,
     super.key,
   });
 
-  /// The sheet's title, in subtitle1; an empty one shows none.
-  final String title;
+  /// The sheet's title, in subtitle1; an empty `Text` shows none.
+  final Widget title;
 
   /// The way back at the head's start; null shows none.
   final Widget? leading;
@@ -43,23 +48,36 @@ class Fluent2SheetHead extends StatelessWidget {
   /// Further commands before [close].
   final List<Widget> actions;
 
+  /// How it looks, round the whole part: a plate, rim, outline, padding and
+  /// least size, and the ink of the words and icons it leaves unstyled
+  /// ([Fluent2Styled]). The parts inside read
+  /// [Fluent2ComponentThemes.bottomSheet].
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize` and `tapTargetSize`.
+  final Fluent2Style? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      Fluent2Styled(layers: [style], child: _buildPart(context));
+
+  Widget _buildPart(BuildContext context) {
     final t = context.fluent2Theme;
     return ConstrainedBox(
       constraints: const BoxConstraints(
         minHeight: Fluent2ChromeMetrics.sheetHead,
       ),
       child: Row(
-        spacing: Fluent2Spacing.s,
+        spacing: t.spacing.s,
         children: [
           ?leading,
           Expanded(
-            child: title.isEmpty
+            child: fluent2PlainText(title) == ''
                 ? const SizedBox.shrink()
                 : Semantics(
                     header: true,
-                    child: Text(title, style: t.subtitle1),
+                    child: fluent2Words(title, style: t.subtitle1),
                   ),
           ),
           ...actions,
@@ -72,7 +90,10 @@ class Fluent2SheetHead extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
-    properties.add(StringProperty('title', title));
+    properties.add(
+      DiagnosticsProperty<Fluent2Style>('style', style, defaultValue: null),
+    );
+    properties.add(fluent2WidgetProperty('title', title));
   }
 }
 
@@ -80,13 +101,26 @@ class Fluent2SheetHead extends StatelessWidget {
 /// accessible stroke, 8 under the sheet's top. Plumbing of the sheets.
 class Fluent2SheetHandle extends StatelessWidget {
   /// A bottom sheet's handle.
-  const Fluent2SheetHandle({super.key});
+  const Fluent2SheetHandle({this.style, super.key});
+
+  /// How it looks, round the whole part: a plate, rim, outline, padding and
+  /// least size, and the ink of the words and icons it leaves unstyled
+  /// ([Fluent2Styled]). The parts inside read
+  /// [Fluent2ComponentThemes.bottomSheet].
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize` and `tapTargetSize`.
+  final Fluent2Style? style;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      Fluent2Styled(layers: [style], child: _buildPart(context));
+
+  Widget _buildPart(BuildContext context) {
     final t = context.fluent2Theme;
     return Padding(
-      padding: const EdgeInsets.only(bottom: Fluent2Spacing.xs),
+      padding: EdgeInsets.only(bottom: t.spacing.xs),
       child: Center(
         child: Container(
           width: Fluent2ChromeMetrics.handleWidth,
@@ -99,6 +133,14 @@ class Fluent2SheetHandle extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<Fluent2Style>('style', style, defaultValue: null),
     );
   }
 }
@@ -114,7 +156,7 @@ class Fluent2SheetHandle extends StatelessWidget {
 /// sheet composed in place; [Fluent2Sheet.show] presents this same widget.
 ///
 /// ```dart
-/// Fluent2SheetShell(title: 'Share file', foot: [Fluent2Button('Cancel', onPressed: close), Fluent2Button('Share', appearance: Fluent2ButtonAppearance.primary, onPressed: share)], children: [people, message])
+/// Fluent2SheetShell(title: 'Share file', foot: [Fluent2Button(onPressed: close, child: Text('Cancel')), Fluent2Button(appearance: Fluent2ButtonAppearance.primary, onPressed: share, child: Text('Share'))], children: [people, message])
 /// ```
 class Fluent2SheetShell extends StatelessWidget {
   /// A sheet titled [title] over [children], its acts in [foot].
@@ -195,10 +237,10 @@ class Fluent2SheetShell extends StatelessWidget {
           children: [
             if (!wide) const Fluent2SheetHandle(),
             Fluent2SheetHead(
-              title: title,
+              title: Text(title),
               close: close
                   ? Fluent2IconButton(
-                      Fluent2Icons.dismiss,
+                      const Fluent2Icon(Fluent2Icons.dismiss),
                       key: closeKey,
                       semanticLabel: RawWidgetsLocalizations.of(context)
                           .closeButtonLabel,
@@ -266,6 +308,9 @@ class Fluent2SheetCard extends StatelessWidget {
   /// ([Fluent2ThemeData.bottomSheetTheme] on a phone,
   /// [Fluent2ThemeData.dialogTheme] where it stands as a dialog): the
   /// slots its doc names.
+  ///
+  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
+  /// `depth` and `shadows`.
   final Fluent2Style? style;
 
   final _SheetPlace? _place;
@@ -290,22 +335,22 @@ class Fluent2SheetCard extends StatelessWidget {
     );
     // A style's corners, on the free ones alone: a bottom sheet's top, a
     // dialog's four, a side drawer's inner edge (its start).
-    final held = look.heldCorners(
+    final held = look.partCorners(
       t,
       at == _SheetPlace.side ? RawCorner.none : RawCorner.large,
     );
     final pill = 2 * t.radiusXLarge * 3;
     final BorderRadiusGeometry radius = held != null
         ? switch (at) {
-            _SheetPlace.bottom => fluent2HeldRadii(
+            _SheetPlace.bottom => fluent2CornerRadii(
               t,
               held,
               pill,
               bottomStart: false,
               bottomEnd: false,
             ),
-            _SheetPlace.dialog => fluent2HeldRadii(t, held, pill),
-            _SheetPlace.side => fluent2HeldRadii(
+            _SheetPlace.dialog => fluent2CornerRadii(t, held, pill),
+            _SheetPlace.side => fluent2CornerRadii(
               t,
               held,
               pill,
@@ -328,12 +373,13 @@ class Fluent2SheetCard extends StatelessWidget {
           border: rim != null || (t.isDark && at == _SheetPlace.dialog)
               ? Border.all(
                   color: rim ?? t.colors.neutralStroke2,
-                  width: look.side?.width ?? Fluent2Stroke.thin,
+                  width: look.side?.width ?? t.strokes.thin,
                 )
               : null,
-          boxShadow: at == _SheetPlace.bottom
-              ? t.shadows.shadow28
-              : t.shadows.shadow64,
+          boxShadow: fluent2Shadows(
+            look,
+            at == _SheetPlace.bottom ? t.shadows.shadow28 : t.shadows.shadow64,
+          ),
         ),
         child: ClipRRect(
           borderRadius: radius,
@@ -380,6 +426,7 @@ class _OnCard extends InheritedWidget {
 class Fluent2Sheet extends StatelessWidget {
   /// A side panel headed [title] holding [child].
   const Fluent2Sheet({
+    this.style,
     super.key,
     required this.title,
     required this.child,
@@ -388,7 +435,7 @@ class Fluent2Sheet extends StatelessWidget {
   });
 
   /// What the panel is.
-  final String title;
+  final Widget title;
 
   /// What it holds; it scrolls past the panel's height.
   final Widget child;
@@ -399,12 +446,25 @@ class Fluent2Sheet extends StatelessWidget {
   /// What the dismiss does; null pops the panel's route.
   final VoidCallback? onClose;
 
+  /// How it looks, round the whole part: a plate, rim, outline, padding and
+  /// least size, and the ink of the words and icons it leaves unstyled
+  /// ([Fluent2Styled]). The parts inside read
+  /// [Fluent2ComponentThemes.bottomSheet].
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize` and `tapTargetSize`.
+  final Fluent2Style? style;
+
   @override
-  Widget build(BuildContext context) => Semantics(
+  Widget build(BuildContext context) =>
+      Fluent2Styled(layers: [style], child: _buildPart(context));
+
+  Widget _buildPart(BuildContext context) => Semantics(
     scopesRoute: true,
     namesRoute: true,
     explicitChildNodes: true,
-    label: title,
+    label: fluent2PlainText(title),
     child: Fluent2SheetCard.side(
       child: SafeArea(
         child: Padding(
@@ -415,7 +475,7 @@ class Fluent2Sheet extends StatelessWidget {
               Fluent2SheetHead(
                 title: title,
                 close: Fluent2IconButton(
-                  Fluent2Icons.dismiss,
+                  const Fluent2Icon(Fluent2Icons.dismiss),
                   semanticLabel: RawWidgetsLocalizations.of(context)
                       .closeButtonLabel,
                   onPressed: onClose ?? () => Navigator.of(context).maybePop(),
@@ -441,11 +501,11 @@ class Fluent2Sheet extends StatelessWidget {
   /// about as long ([Fluent2Motion.springGentle]).
   static AnimationStyle motionOf(BuildContext context) =>
       Fluent2Motion.on(context)
-      ? const AnimationStyle(
-          duration: Fluent2Motion.gentle,
-          curve: Fluent2Motion.decelerateMid,
-          reverseDuration: Fluent2Motion.normal,
-          reverseCurve: Fluent2Motion.accelerateMid,
+      ? AnimationStyle(
+          duration: Fluent2Theme.of(context).motion.gentle,
+          curve: Fluent2Theme.of(context).motion.decelerateMid,
+          reverseDuration: Fluent2Theme.of(context).motion.normal,
+          reverseCurve: Fluent2Theme.of(context).motion.accelerateMid,
         )
       : AnimationStyle.noAnimation;
 
@@ -617,8 +677,11 @@ class Fluent2Sheet extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<Fluent2Style>('style', style, defaultValue: null),
+    );
     properties
-      ..add(StringProperty('title', title))
+      ..add(fluent2WidgetProperty('title', title))
       ..add(ObjectFlagProperty<VoidCallback?>.has('onClose', onClose));
   }
 }

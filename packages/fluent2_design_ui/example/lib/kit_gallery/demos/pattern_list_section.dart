@@ -41,8 +41,8 @@ Widget kitPatternListSectionDemo(Brightness brightness) => kitScreen(
 Widget kitSpecimenListSectionFiles() => _Live<int>(
   0,
   (chosen, set) => Fluent2ListSection(
-    title: 'Files',
-    aside: '${_sets[_keys[chosen]]!.length}',
+    title: Text('Files'),
+    aside: Text('${_sets[_keys[chosen]]!.length}'),
     action: Fluent2SectionHeader.link('See all', onPressed: () {}),
     selector: Fluent2TabList(
       size: Fluent2TabSize.small,
@@ -50,14 +50,14 @@ Widget kitSpecimenListSectionFiles() => _Live<int>(
       semanticLabel: 'Which files',
       selectedIndex: chosen,
       onChanged: set,
-      tabs: const ['Recent', 'Shared'],
+      tabs: const [Text('Recent'), Text('Shared')],
     ),
     rows: [
       for (final (name, meta) in _sets[_keys[chosen]]!)
         Fluent2ListItem(
-          icon: Fluent2Icons.document,
-          title: name,
-          subtitle: meta,
+          icon: Fluent2Icon(Fluent2Icons.document),
+          title: Text(name),
+          subtitle: Text(meta),
           onTap: () {},
         ),
     ],
@@ -79,27 +79,27 @@ const Map<String, List<(String, String)>> _sets = {
 };
 
 Widget kitSpecimenListSectionMeetings() => Fluent2ListSection(
-  title: 'Today',
-  aside: '3 meetings',
+  title: Text('Today'),
+  aside: Text('3 meetings'),
   action: Fluent2SectionHeader.link('See all', onPressed: () {}),
   asCard: false,
   rows: [
     Fluent2ListItem(
-      icon: Fluent2Icons.video,
-      title: 'Standup',
-      subtitle: '09:30 · 15 min',
+      icon: Fluent2Icon(Fluent2Icons.video),
+      title: Text('Standup'),
+      subtitle: Text('09:30 · 15 min'),
       onTap: () {},
     ),
     Fluent2ListItem(
-      icon: Fluent2Icons.calendarLtr,
-      title: 'Roadmap review',
-      subtitle: '14:00 · Video call',
+      icon: Fluent2Icon(Fluent2Icons.calendarLtr),
+      title: Text('Roadmap review'),
+      subtitle: Text('14:00 · Video call'),
       onTap: () {},
     ),
     Fluent2ListItem(
-      icon: Fluent2Icons.people,
-      title: 'Design crit',
-      subtitle: '16:00 · Room 2',
+      icon: Fluent2Icon(Fluent2Icons.people),
+      title: Text('Design crit'),
+      subtitle: Text('16:00 · Room 2'),
       onTap: () {},
     ),
   ],

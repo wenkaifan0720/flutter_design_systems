@@ -4,6 +4,8 @@ import 'package:ui_core/ui_core.dart';
 
 import '../../theme.dart';
 import 'list.dart';
+import '../../styled.dart';
+import '../../parts/words.dart';
 
 /// A titled section of rows of one kind (a team's files, today's meetings,
 /// a channel's chats): a [Fluent2SectionHeader] ([title], a quiet
@@ -14,7 +16,7 @@ import 'list.dart';
 /// each pair ([dividers]) and a quiet [footer].
 ///
 /// ```dart
-/// Fluent2ListSection(title: 'Recent files', aside: '12', action: Fluent2SectionHeader.link('See all', onPressed: openFiles), rows: [Fluent2ListItem(icon: Fluent2Icons.document, title: 'Q3 plan.docx', onTap: open)])
+/// Fluent2ListSection(title: Text('Recent files'), aside: Text('12'), action: Fluent2SectionHeader.link('See all', onPressed: openFiles), rows: [Fluent2ListItem(icon: Fluent2Icon(Fluent2Icons.document), title: Text('Q3 plan.docx'), onTap: open)])
 /// ```
 class Fluent2ListSection extends StatelessWidget {
   /// A list section headed [title].
@@ -27,17 +29,18 @@ class Fluent2ListSection extends StatelessWidget {
     this.footer,
     this.asCard = true,
     this.dividers = true,
+    this.style,
     super.key,
   });
 
   /// The section's heading.
-  final String title;
+  final Widget title;
 
   /// The rows (Fluent2ListItems), all of one kind.
   final List<Widget> rows;
 
   /// A count or a note after the title.
-  final String? aside;
+  final Widget? aside;
 
   /// The head's act (a Fluent2SectionHeader.link).
   final Widget? action;
@@ -46,7 +49,7 @@ class Fluent2ListSection extends StatelessWidget {
   final Widget? selector;
 
   /// A quiet line under the rows.
-  final String? footer;
+  final Widget? footer;
 
   /// Whether the rows stand on a card.
   final bool asCard;
@@ -54,8 +57,23 @@ class Fluent2ListSection extends StatelessWidget {
   /// Whether a hairline stands between rows.
   final bool dividers;
 
+  /// How it looks over its component theme
+  /// ([Fluent2ComponentThemes.listGroup]): a plate, rim, outline, padding and
+  /// least size round the whole part, and the ink of the words and icons it
+  /// leaves unstyled ([Fluent2Styled]).
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize` and `tapTargetSize`.
+  final Fluent2Style? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => Fluent2Styled(
+    layers: [style, context.fluent2Theme.components.listGroup],
+    child: _buildPart(context),
+  );
+
+  Widget _buildPart(BuildContext context) {
     final selector = this.selector;
     return Semantics(
       container: true,
@@ -63,7 +81,7 @@ class Fluent2ListSection extends StatelessWidget {
       // The head, the selector and the card share the section's keylines
       // (the keyline check; the card's rows hold their own).
       child: RawKeylineRegion(
-        label: title,
+        label: fluent2PlainText(title),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -91,10 +109,13 @@ class Fluent2ListSection extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<Fluent2Style>('style', style, defaultValue: null),
+    );
     properties
-      ..add(StringProperty('title', title))
-      ..add(StringProperty('aside', aside, defaultValue: null))
-      ..add(StringProperty('footer', footer, defaultValue: null))
+      ..add(fluent2WidgetProperty('title', title))
+      ..add(fluent2WidgetProperty('aside', aside, defaultValue: null))
+      ..add(fluent2WidgetProperty('footer', footer, defaultValue: null))
       ..add(FlagProperty('asCard', value: asCard, ifFalse: 'asCard: false'))
       ..add(
         FlagProperty('dividers', value: dividers, ifFalse: 'dividers: false'),

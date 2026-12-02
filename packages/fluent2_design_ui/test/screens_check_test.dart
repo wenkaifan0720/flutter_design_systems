@@ -93,7 +93,7 @@ Future<List<String>> _sweep(
   for (final name in _densities.keys) {
     await _pump(t, page, width, density: name);
     const check = DesignLabelCheck(look: 'Fluent 2', drawnTolerance: 0.5);
-    DesignAlignmentReport report;
+    DesignReport report;
     try {
       report = await check.check(_shown(t), runAsync: t.runAsync);
     } on StateError {

@@ -47,28 +47,28 @@ class KitNorthwind extends StatelessWidget {
 
 List<Fluent2NavItem> get _tabs => [
   Fluent2NavItem(
-    Fluent2Icons.home,
+    Fluent2Icon(Fluent2Icons.home),
     kitW('Home'),
     null,
-    Fluent2Icons.homeFilled,
+    Fluent2Icon(Fluent2Icons.homeFilled),
   ),
   Fluent2NavItem(
-    Fluent2Icons.folder,
+    Fluent2Icon(Fluent2Icons.folder),
     kitW('Files'),
     null,
-    Fluent2Icons.folderFilled,
+    Fluent2Icon(Fluent2Icons.folderFilled),
   ),
   Fluent2NavItem(
-    Fluent2Icons.clipboard,
+    Fluent2Icon(Fluent2Icons.clipboard),
     kitW('Requests'),
     null,
-    Fluent2Icons.clipboardFilled,
+    Fluent2Icon(Fluent2Icons.clipboardFilled),
   ),
   Fluent2NavItem(
-    Fluent2Icons.settings,
+    Fluent2Icon(Fluent2Icons.settings),
     kitW('Settings'),
     null,
-    Fluent2Icons.settingsFilled,
+    Fluent2Icon(Fluent2Icons.settingsFilled),
   ),
 ];
 
@@ -106,7 +106,7 @@ class _ShellState extends State<_Shell> {
           items: _tabs,
           selectedIndex: _tab,
           onDestinationSelected: _select,
-          brand: kitW('Northwind'),
+          brand: Text(kitW('Northwind')),
           collapsed: wide ? _collapsed : !_opened,
           onToggle: () => setState(
             () => wide ? _collapsed = !_collapsed : _opened = !_opened,
@@ -197,43 +197,43 @@ class _Home extends StatelessWidget {
       ),
     );
     final today = Fluent2ListSection(
-      title: kitW('Today'),
-      aside: kitW('3 meetings'),
+      title: Text(kitW('Today')),
+      aside: Text(kitW('3 meetings')),
       action: Fluent2SectionHeader.link(kitW('Calendar'), onPressed: () {}),
       rows: [
         Fluent2ListItem(
-          icon: Fluent2Icons.video,
-          title: kitW('Standup'),
-          subtitle: kitW('09:30 · 15 min · Video call'),
+          icon: Fluent2Icon(Fluent2Icons.video),
+          title: Text(kitW('Standup')),
+          subtitle: Text(kitW('09:30 · 15 min · Video call')),
           onTap: () {},
         ),
         Fluent2ListItem(
-          icon: Fluent2Icons.calendarLtr,
-          title: kitW('Roadmap review'),
-          subtitle: kitW('14:00 · 1 h · Room 2'),
+          icon: Fluent2Icon(Fluent2Icons.calendarLtr),
+          title: Text(kitW('Roadmap review')),
+          subtitle: Text(kitW('14:00 · 1 h · Room 2')),
           onTap: () {},
         ),
         Fluent2ListItem(
-          icon: Fluent2Icons.people,
-          title: kitW('Design crit'),
-          subtitle: kitW('16:00 · 45 min · Studio'),
+          icon: Fluent2Icon(Fluent2Icons.people),
+          title: Text(kitW('Design crit')),
+          subtitle: Text(kitW('16:00 · 45 min · Studio')),
           onTap: () {},
         ),
       ],
     );
     final review = Fluent2ListSection(
-      title: kitW('Waiting on you'),
-      aside: kitW('2 requests'),
+      title: Text(kitW('Waiting on you')),
+      aside: Text(kitW('2 requests')),
       rows: [
         Fluent2ListItem(
           leading: Fluent2Avatar(
             name: kitW('Kai Tanaka'),
             color: Fluent2AvatarColor.colorful,
           ),
-          title: kitW('Second monitor'),
-          subtitle: kitW('Kai Tanaka · Equipment'),
+          title: Text(kitW('Second monitor')),
+          subtitle: Text(kitW('Kai Tanaka · Equipment')),
           trailing: Fluent2Tag(
-            kitW('Urgent'),
+            Text(kitW('Urgent')),
             appearance: Fluent2TagAppearance.brand,
             size: Fluent2TagSize.small,
           ),
@@ -245,8 +245,8 @@ class _Home extends StatelessWidget {
             name: kitW('Priya Raman'),
             color: Fluent2AvatarColor.colorful,
           ),
-          title: kitW('Access to Finance share'),
-          subtitle: kitW('Priya Raman · Access'),
+          title: Text(kitW('Access to Finance share')),
+          subtitle: Text(kitW('Priya Raman · Access')),
           chevron: true,
           onTap: () {},
         ),
@@ -256,31 +256,34 @@ class _Home extends StatelessWidget {
       children: [
         Fluent2CardHeader(
           image: const Icon(Fluent2Icons.cloud),
-          header: kitW('Storage'),
-          description: kitW('62 GB of 100 GB used'),
+          header: Text(kitW('Storage')),
+          description: Text(kitW('62 GB of 100 GB used')),
         ),
         Fluent2ProgressBar(value: .62, semanticLabel: kitW('Storage used')),
         Align(
           alignment: AlignmentDirectional.centerStart,
-          child: Fluent2Button(kitW('Manage storage'), onPressed: () {}),
+          child: Fluent2Button(
+            onPressed: () {},
+            child: Text(kitW('Manage storage')),
+          ),
         ),
       ],
     );
     final recent = Fluent2ListSection(
-      title: kitW('Recent files'),
+      title: Text(kitW('Recent files')),
       action: Fluent2SectionHeader.link(kitW('All files'), onPressed: () {}),
       rows: [
         for (final (name, meta) in _recent)
           Fluent2ListItem(
             leading: _fileTile(name),
-            title: kitW(name),
-            subtitle: kitW(meta),
+            title: Text(kitW(name)),
+            subtitle: Text(kitW(meta)),
             onTap: () {},
           ),
       ],
     );
     return Fluent2Scaffold(
-      topBar: Fluent2AppBar(title: kitW('Home')),
+      topBar: Fluent2AppBar(title: Text(kitW('Home'))),
       body: LayoutBuilder(
         builder: (context, box) {
           const gap = SizedBox.square(dimension: Fluent2Spacing.xxl);
@@ -355,7 +358,7 @@ Widget _fileTile(String name) {
     'png' || 'jpg' => (Fluent2Icons.imageFilled, Fluent2Hue.grape),
     _ => (Fluent2Icons.documentTextFilled, Fluent2Hue.royalBlue),
   };
-  return Fluent2IconTile(icon, hue: hue, size: 32);
+  return Fluent2IconTile(Fluent2Icon(icon), hue: hue, size: 32);
 }
 
 const Map<String, List<(String, List<_File>)>> _files = {
@@ -425,10 +428,10 @@ class _FilesState extends State<_Files> {
     ].where((g) => g.$2.isNotEmpty);
     return Fluent2Scaffold(
       topBar: Fluent2AppBar(
-        title: kitW('Files'),
+        title: Text(kitW('Files')),
         actions: [
           Fluent2IconButton(
-            Fluent2Icons.cloudArrowUp,
+            Fluent2Icon(Fluent2Icons.cloudArrowUp),
             semanticLabel: kitW('Upload'),
             onPressed: () {},
           ),
@@ -452,27 +455,31 @@ class _FilesState extends State<_Files> {
             semanticLabel: kitW('Which files'),
             selectedIndex: _set,
             onChanged: (i) => setState(() => _set = i),
-            tabs: [for (final set in _files.keys) kitW(set)],
+            tabs: [for (final set in _files.keys) Text(kitW(set))],
           ),
           const SizedBox.square(dimension: Fluent2Spacing.l),
           if (groups.isEmpty)
             Fluent2EmptyState(
-              icon: Fluent2Icons.search,
-              title: kitArabic
-                  ? 'لا ملفات تطابق «${_query.trim()}»'
-                  : 'No files match “${_query.trim()}”',
-              body: kitW('Try another name, or look in Shared and Starred.'),
+              icon: Fluent2Icon(Fluent2Icons.search),
+              title: Text(
+                kitArabic
+                    ? 'لا ملفات تطابق «${_query.trim()}»'
+                    : 'No files match “${_query.trim()}”',
+              ),
+              body: Text(
+                kitW('Try another name, or look in Shared and Starred.'),
+              ),
             ),
           for (final (title, files) in groups) ...[
             Fluent2ListGroup(
-              title: kitW(title),
+              title: Text(kitW(title)),
               children: [
                 for (final f in files)
                   Fluent2ListItem(
                     leading: _fileTile(f.name),
-                    title: kitW(f.name),
-                    subtitle: kitW(f.meta),
-                    value: kitW(f.size),
+                    title: Text(kitW(f.name)),
+                    subtitle: Text(kitW(f.meta)),
+                    value: Text(kitW(f.size)),
                     onTap: () => Navigator.of(context).push(
                       Fluent2PageRoute<void>(
                         builder: (context) => _FilePage(f),
@@ -527,11 +534,11 @@ class _FilePage extends StatelessWidget {
     };
     return Fluent2Scaffold(
       topBar: Fluent2AppBar(
-        title: kitW(file.name),
+        title: Text(kitW(file.name)),
         backLabel: kitW('Files'),
         actions: [
           Fluent2IconButton(
-            Fluent2Icons.share,
+            Fluent2Icon(Fluent2Icons.share),
             semanticLabel: kitW('Share'),
             onPressed: () {},
           ),
@@ -554,7 +561,7 @@ class _FilePage extends StatelessWidget {
           _measured(
             560,
             Fluent2DescriptionList(
-              title: kitW('Details'),
+              title: Text(kitW('Details')),
               properties: [
                 Fluent2DescriptionItem(kitW('Type'), kitW(kind)),
                 Fluent2DescriptionItem(kitW('Size'), kitW(file.size)),
@@ -567,11 +574,11 @@ class _FilePage extends StatelessWidget {
             runSpacing: Fluent2Spacing.s,
             children: [
               Fluent2Button(
-                kitW('Open'),
                 appearance: Fluent2ButtonAppearance.primary,
                 onPressed: () {},
+                child: Text(kitW('Open')),
               ),
-              Fluent2Button(kitW('Copy link'), onPressed: () {}),
+              Fluent2Button(onPressed: () {}, child: Text(kitW('Copy link'))),
             ],
           ),
         ],
@@ -650,7 +657,7 @@ class _RequestState extends State<_Request> {
   Widget build(BuildContext context) {
     final t = context.fluent2Theme;
     return Fluent2Scaffold(
-      topBar: Fluent2AppBar(title: kitW('New request')),
+      topBar: Fluent2AppBar(title: Text(kitW('New request'))),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -667,7 +674,7 @@ class _RequestState extends State<_Request> {
           ),
           const SizedBox.square(dimension: Fluent2Spacing.xxl),
           Fluent2FormSection(
-            title: kitW('What you need'),
+            title: Text(kitW('What you need')),
             children: [
               Fluent2FormField(
                 labelText: kitW('Title'),
@@ -718,7 +725,7 @@ class _RequestState extends State<_Request> {
           ),
           const SizedBox.square(dimension: Fluent2Spacing.xxl),
           Fluent2FormSection(
-            title: kitW('When and who'),
+            title: Text(kitW('When and who')),
             children: [
               Fluent2FormField(
                 labelText: kitW('Needed by'),
@@ -744,7 +751,7 @@ class _RequestState extends State<_Request> {
               ),
               Fluent2Checkbox(
                 value: _updates,
-                label: kitW('Email me when the status changes'),
+                label: Text(kitW('Email me when the status changes')),
                 onChanged: (v) => setState(() => _updates = v),
               ),
             ],
@@ -755,11 +762,11 @@ class _RequestState extends State<_Request> {
             runSpacing: Fluent2Spacing.s,
             children: [
               Fluent2Button(
-                kitW('Submit request'),
                 appearance: Fluent2ButtonAppearance.primary,
                 onPressed: _submit,
+                child: Text(kitW('Submit request')),
               ),
-              Fluent2Button(kitW('Clear'), onPressed: _clear),
+              Fluent2Button(onPressed: _clear, child: Text(kitW('Clear'))),
             ],
           ),
         ],
@@ -786,7 +793,7 @@ class _SettingsState extends State<_Settings> {
   Widget build(BuildContext context) {
     final gap = const SizedBox.square(dimension: Fluent2Spacing.xxl);
     return Fluent2Scaffold(
-      topBar: Fluent2AppBar(title: kitW('Settings')),
+      topBar: Fluent2AppBar(title: Text(kitW('Settings'))),
       body: _measured(
         720,
         Column(
@@ -801,8 +808,8 @@ class _SettingsState extends State<_Settings> {
                     color: Fluent2AvatarColor.colorful,
                     size: 40,
                   ),
-                  title: kitW('Ines Duarte'),
-                  subtitle: 'ines@northwind.example',
+                  title: Text(kitW('Ines Duarte')),
+                  subtitle: Text('ines@northwind.example'),
                   chevron: true,
                   onTap: () {},
                 ),
@@ -810,12 +817,12 @@ class _SettingsState extends State<_Settings> {
             ),
             gap,
             Fluent2ListGroup(
-              title: kitW('Notifications'),
-              footer: kitW('Quiet hours hold everything but calls.'),
+              title: Text(kitW('Notifications')),
+              footer: Text(kitW('Quiet hours hold everything but calls.')),
               children: [
                 Fluent2ListItem(
-                  icon: Fluent2Icons.alert,
-                  title: kitW('Push notifications'),
+                  icon: Fluent2Icon(Fluent2Icons.alert),
+                  title: Text(kitW('Push notifications')),
                   trailing: Fluent2Switch(
                     value: _push,
                     semanticLabel: kitW('Push notifications'),
@@ -823,9 +830,9 @@ class _SettingsState extends State<_Settings> {
                   ),
                 ),
                 Fluent2ListItem(
-                  icon: Fluent2Icons.chat,
-                  title: kitW('Mentions only'),
-                  subtitle: kitW('Skip the rest of a channel'),
+                  icon: Fluent2Icon(Fluent2Icons.chat),
+                  title: Text(kitW('Mentions only')),
+                  subtitle: Text(kitW('Skip the rest of a channel')),
                   trailing: Fluent2Switch(
                     value: _mentions,
                     semanticLabel: kitW('Mentions only'),
@@ -833,16 +840,16 @@ class _SettingsState extends State<_Settings> {
                   ),
                 ),
                 Fluent2ListItem(
-                  icon: Fluent2Icons.mail,
-                  title: kitW('Email digest'),
-                  value: kitW('Weekly'),
+                  icon: Fluent2Icon(Fluent2Icons.mail),
+                  title: Text(kitW('Email digest')),
+                  value: Text(kitW('Weekly')),
                   chevron: true,
                   onTap: () {},
                 ),
                 Fluent2ListItem(
-                  icon: Fluent2Icons.weatherMoon,
-                  title: kitW('Quiet hours'),
-                  value: '22:00–07:00',
+                  icon: Fluent2Icon(Fluent2Icons.weatherMoon),
+                  title: Text(kitW('Quiet hours')),
+                  value: Text('22:00–07:00'),
                   chevron: true,
                   onTap: () {},
                 ),
@@ -850,25 +857,25 @@ class _SettingsState extends State<_Settings> {
             ),
             gap,
             Fluent2ListGroup(
-              title: kitW('General'),
+              title: Text(kitW('General')),
               children: [
                 Fluent2ListItem(
-                  icon: Fluent2Icons.paintBrush,
-                  title: kitW('Appearance'),
-                  value: kitW('System'),
+                  icon: Fluent2Icon(Fluent2Icons.paintBrush),
+                  title: Text(kitW('Appearance')),
+                  value: Text(kitW('System')),
                   chevron: true,
                   onTap: () {},
                 ),
                 Fluent2ListItem(
-                  icon: Fluent2Icons.globe,
-                  title: kitW('Language'),
-                  value: kitW('English (UK)'),
+                  icon: Fluent2Icon(Fluent2Icons.globe),
+                  title: Text(kitW('Language')),
+                  value: Text(kitW('English (UK)')),
                   chevron: true,
                   onTap: () {},
                 ),
                 Fluent2ListItem(
-                  icon: Fluent2Icons.people,
-                  title: kitW('Show when I’m active'),
+                  icon: Fluent2Icon(Fluent2Icons.people),
+                  title: Text(kitW('Show when I’m active')),
                   trailing: Fluent2Switch(
                     value: _status,
                     semanticLabel: kitW('Show when I’m active'),
@@ -879,19 +886,19 @@ class _SettingsState extends State<_Settings> {
             ),
             gap,
             Fluent2ListGroup(
-              title: kitW('Privacy and security'),
+              title: Text(kitW('Privacy and security')),
               children: [
                 Fluent2ListItem(
-                  icon: Fluent2Icons.shieldCheckmark,
-                  title: kitW('Two-step verification'),
-                  value: kitW('On'),
+                  icon: Fluent2Icon(Fluent2Icons.shieldCheckmark),
+                  title: Text(kitW('Two-step verification')),
+                  value: Text(kitW('On')),
                   chevron: true,
                   onTap: () {},
                 ),
                 Fluent2ListItem(
-                  icon: Fluent2Icons.lockClosed,
-                  title: kitW('Signed-in devices'),
-                  value: '3',
+                  icon: Fluent2Icon(Fluent2Icons.lockClosed),
+                  title: Text(kitW('Signed-in devices')),
+                  value: Text('3'),
                   chevron: true,
                   onTap: () {},
                 ),
@@ -901,9 +908,9 @@ class _SettingsState extends State<_Settings> {
             Align(
               alignment: AlignmentDirectional.centerStart,
               child: Fluent2Button(
-                kitW('Sign out'),
-                icon: Fluent2Icons.signOut,
+                icon: Fluent2Icon(Fluent2Icons.signOut),
                 onPressed: () {},
+                child: Text(kitW('Sign out')),
               ),
             ),
           ],

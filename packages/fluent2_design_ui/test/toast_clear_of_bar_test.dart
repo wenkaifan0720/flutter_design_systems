@@ -46,17 +46,17 @@ Future<Rect> _toast(WidgetTester tester, {required bool footer}) async {
         Fluent2Scaffold(
           footer: footer
               ? Fluent2Button(
-                  'Submit',
                   appearance: Fluent2ButtonAppearance.primary,
                   expand: true,
                   onPressed: () {},
+                  child: const Text('Submit'),
                 )
               : null,
           body: Builder(
             builder: (context) => Center(
               child: Fluent2Button(
-                'Save',
                 onPressed: () => showFluent2Toast(context, 'Changes saved'),
+                child: const Text('Save'),
               ),
             ),
           ),

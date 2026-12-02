@@ -14,9 +14,9 @@ import 'package:fluent2_design_ui/fluent2_design_ui.dart';
 import 'package:fluent2_design_ui/fluent2_design_host.dart';
 
 const _places = [
-  Fluent2NavItem(Fluent2Icons.book, 'Books'),
-  Fluent2NavItem(Fluent2Icons.add, 'Add'),
-  Fluent2NavItem(Fluent2Icons.settings, 'Settings'),
+  Fluent2NavItem(Fluent2Icon(Fluent2Icons.book), 'Books'),
+  Fluent2NavItem(Fluent2Icon(Fluent2Icons.add), 'Add'),
+  Fluent2NavItem(Fluent2Icon(Fluent2Icons.settings), 'Settings'),
 ];
 
 class _Shell extends StatefulWidget {
@@ -40,25 +40,28 @@ class _ShellState extends State<_Shell> {
     header: const Text('Shelf'),
     branches: [
       (context) => Fluent2Scaffold(
-        topBar: const Fluent2AppBar(title: 'Books'),
+        topBar: const Fluent2AppBar(title: Text('Books')),
         body: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Fluent2Button(
-              'Open',
               onPressed: () => Navigator.of(context).push(
                 MaterialPageRoute<void>(
                   builder: (context) => const Fluent2Scaffold(
-                    topBar: Fluent2AppBar(title: 'Stoner', backLabel: 'Books'),
+                    topBar: Fluent2AppBar(
+                      title: Text('Stoner'),
+                      backLabel: 'Books',
+                    ),
                     body: Text('Detail body'),
                   ),
                 ),
               ),
+              child: const Text('Open'),
             ),
             Builder(
               builder: (context) => Fluent2Button(
-                'Toast',
                 onPressed: () => showFluent2Toast(context, 'Saved'),
+                child: const Text('Toast'),
               ),
             ),
           ],
@@ -104,7 +107,7 @@ SemanticsNode _place(WidgetTester tester, String label, int at) =>
     tester.getSemantics(_tab(label, at));
 
 Fluent2ShellAction _act(List<String> log) => Fluent2ShellAction(
-  icon: Fluent2Icons.add,
+  icon: const Fluent2Icon(Fluent2Icons.add),
   label: 'New book',
   accent: true,
   onPressed: (context) => log.add('act'),

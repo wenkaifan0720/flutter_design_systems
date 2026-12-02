@@ -3,279 +3,114 @@
 # after (`dart fix --compare-to-golden test_fixes`).
 version: 1
 transforms:
-  # 0.2.0: Fluent's elevations stay Fluent's. A theme's shadows are the preset's, so the fix drops the argument and the
-  # theme keeps them. (copyWith(acrylic:) has no mechanical fix: its replacement, solidAcrylic, is a choice.)
-  - title: "Remove 'shadows'"
-    date: 2026-11-14
-    element:
-      uris: ['fluent2_design_ui.dart']
-      method: 'copyWith'
-      inClass: 'Fluent2ThemeData'
-    changes:
-      - kind: 'removeParameter'
-        name: 'shadows'
-  - title: "Remove 'brandShadows'"
-    date: 2026-11-14
-    element:
-      uris: ['fluent2_design_ui.dart']
-      method: 'copyWith'
-      inClass: 'Fluent2ThemeData'
-    changes:
-      - kind: 'removeParameter'
-        name: 'brandShadows'
-
-  - title: "Rename to 'labelText'"
-    date: 2026-11-22
+  # 2.0.0: a button's words are its child, any widget. The fix moves a label to child: Text(label); the other
+  # String and IconData parameters that now take a widget are left to the analyzer, which names each line (a fix
+  # keyed to a parameter's type can't tell one argument from another). The guard leaves a call with no label alone.
+  - title: "Move the label to a Text child"
+    date: 2026-12-01
     element:
       uris: ['fluent2_design_ui.dart']
       constructor: ''
-      inClass: 'Fluent2FormField'
-    changes:
-      - kind: 'renameParameter'
-        oldName: 'label'
-        newName: 'labelText'
-
-  - title: "Rename to 'labelText'"
-    date: 2026-11-22
-    element:
-      uris: ['fluent2_design_ui.dart']
-      field: 'label'
-      inClass: 'Fluent2FormField'
-    changes:
-      - kind: 'rename'
-        newName: 'labelText'
-
-  - title: "Rename to 'helperText'"
-    date: 2026-11-22
-    element:
-      uris: ['fluent2_design_ui.dart']
-      constructor: ''
-      inClass: 'Fluent2FormField'
-    changes:
-      - kind: 'renameParameter'
-        oldName: 'helper'
-        newName: 'helperText'
-
-  - title: "Rename to 'helperText'"
-    date: 2026-11-22
-    element:
-      uris: ['fluent2_design_ui.dart']
-      field: 'helper'
-      inClass: 'Fluent2FormField'
-    changes:
-      - kind: 'rename'
-        newName: 'helperText'
-
-  - title: "Rename to 'hintText'"
-    date: 2026-11-22
+      inClass: 'Fluent2Button'
+    oneOf:
+      - if: "words != ''"
+        changes:
+          - kind: 'removeParameter'
+            index: 0
+          - kind: 'addParameter'
+            index: 99
+            name: 'child'
+            style: required_named
+            argumentValue:
+              expression: 'Text({% words %})'
+    variables:
+      words:
+        kind: 'fragment'
+        value: 'arguments[0]'
+  - title: "Move the label to a Text child"
+    date: 2026-12-01
     element:
       uris: ['fluent2_design_ui.dart']
       constructor: ''
-      inClass: 'Fluent2TextField'
-    changes:
-      - kind: 'renameParameter'
-        oldName: 'hint'
-        newName: 'hintText'
-
-  - title: "Rename to 'hintText'"
-    date: 2026-11-22
-    element:
-      uris: ['fluent2_design_ui.dart']
-      field: 'hint'
-      inClass: 'Fluent2TextField'
-    changes:
-      - kind: 'rename'
-        newName: 'hintText'
-
-  - title: "Rename to 'hintText'"
-    date: 2026-11-22
-    element:
-      uris: ['fluent2_design_ui.dart']
-      constructor: ''
-      inClass: 'Fluent2TextArea'
-    changes:
-      - kind: 'renameParameter'
-        oldName: 'hint'
-        newName: 'hintText'
-
-  - title: "Rename to 'hintText'"
-    date: 2026-11-22
-    element:
-      uris: ['fluent2_design_ui.dart']
-      field: 'hint'
-      inClass: 'Fluent2TextArea'
-    changes:
-      - kind: 'rename'
-        newName: 'hintText'
-
-  - title: "Rename to 'hintText'"
-    date: 2026-11-22
+      inClass: 'Fluent2ToggleButton'
+    oneOf:
+      - if: "words != ''"
+        changes:
+          - kind: 'removeParameter'
+            index: 0
+          - kind: 'addParameter'
+            index: 99
+            name: 'child'
+            style: required_named
+            argumentValue:
+              expression: 'Text({% words %})'
+    variables:
+      words:
+        kind: 'fragment'
+        value: 'arguments[0]'
+  - title: "Move the label to a Text child"
+    date: 2026-12-01
     element:
       uris: ['fluent2_design_ui.dart']
       constructor: ''
-      inClass: 'Fluent2SearchBox'
-    changes:
-      - kind: 'renameParameter'
-        oldName: 'hint'
-        newName: 'hintText'
-
-  - title: "Rename to 'hintText'"
-    date: 2026-11-22
-    element:
-      uris: ['fluent2_design_ui.dart']
-      field: 'hint'
-      inClass: 'Fluent2SearchBox'
-    changes:
-      - kind: 'rename'
-        newName: 'hintText'
-
-  - title: "Rename to 'hintText'"
-    date: 2026-11-22
-    element:
-      uris: ['fluent2_design_ui.dart']
-      constructor: ''
-      inClass: 'Fluent2SearchEntry'
-    changes:
-      - kind: 'renameParameter'
-        oldName: 'hint'
-        newName: 'hintText'
-
-  - title: "Rename to 'hintText'"
-    date: 2026-11-22
-    element:
-      uris: ['fluent2_design_ui.dart']
-      field: 'hint'
-      inClass: 'Fluent2SearchEntry'
-    changes:
-      - kind: 'rename'
-        newName: 'hintText'
-
-  - title: "Rename to 'hintText'"
-    date: 2026-11-22
+      inClass: 'Fluent2CompoundButton'
+    oneOf:
+      - if: "words != ''"
+        changes:
+          - kind: 'removeParameter'
+            index: 0
+          - kind: 'addParameter'
+            index: 99
+            name: 'child'
+            style: required_named
+            argumentValue:
+              expression: 'Text({% words %})'
+    variables:
+      words:
+        kind: 'fragment'
+        value: 'arguments[0]'
+  - title: "Move the label to a Text child"
+    date: 2026-12-01
     element:
       uris: ['fluent2_design_ui.dart']
       constructor: ''
-      inClass: 'Fluent2PasswordField'
-    changes:
-      - kind: 'renameParameter'
-        oldName: 'hint'
-        newName: 'hintText'
-
-  - title: "Rename to 'hintText'"
-    date: 2026-11-22
-    element:
-      uris: ['fluent2_design_ui.dart']
-      field: 'hint'
-      inClass: 'Fluent2PasswordField'
-    changes:
-      - kind: 'rename'
-        newName: 'hintText'
-
-  - title: "Rename to 'hintText'"
-    date: 2026-11-22
-    element:
-      uris: ['fluent2_design_ui.dart']
-      constructor: ''
-      inClass: 'Fluent2InputGroup'
-    changes:
-      - kind: 'renameParameter'
-        oldName: 'hint'
-        newName: 'hintText'
-
-  - title: "Rename to 'hintText'"
-    date: 2026-11-22
-    element:
-      uris: ['fluent2_design_ui.dart']
-      field: 'hint'
-      inClass: 'Fluent2InputGroup'
-    changes:
-      - kind: 'rename'
-        newName: 'hintText'
-
-  - title: "Rename to 'hintText'"
-    date: 2026-11-22
+      inClass: 'Fluent2MenuButton'
+    oneOf:
+      - if: "words != ''"
+        changes:
+          - kind: 'removeParameter'
+            index: 0
+          - kind: 'addParameter'
+            index: 99
+            name: 'child'
+            style: required_named
+            argumentValue:
+              expression: 'Text({% words %})'
+    variables:
+      words:
+        kind: 'fragment'
+        value: 'arguments[0]'
+  - title: "Move the label to a Text child"
+    date: 2026-12-01
     element:
       uris: ['fluent2_design_ui.dart']
       constructor: ''
-      inClass: 'Fluent2Combobox'
-    changes:
-      - kind: 'renameParameter'
-        oldName: 'hint'
-        newName: 'hintText'
-
-  - title: "Rename to 'hintText'"
-    date: 2026-11-22
-    element:
-      uris: ['fluent2_design_ui.dart']
-      field: 'hint'
-      inClass: 'Fluent2Combobox'
-    changes:
-      - kind: 'rename'
-        newName: 'hintText'
-
-  - title: "Rename to 'hintText'"
-    date: 2026-11-22
-    element:
-      uris: ['fluent2_design_ui.dart']
-      constructor: ''
-      inClass: 'Fluent2MultiSelect'
-    changes:
-      - kind: 'renameParameter'
-        oldName: 'hint'
-        newName: 'hintText'
-
-  - title: "Rename to 'hintText'"
-    date: 2026-11-22
-    element:
-      uris: ['fluent2_design_ui.dart']
-      field: 'hint'
-      inClass: 'Fluent2MultiSelect'
-    changes:
-      - kind: 'rename'
-        newName: 'hintText'
-
-  - title: "Rename to 'hintText'"
-    date: 2026-11-22
-    element:
-      uris: ['fluent2_design_ui.dart']
-      constructor: ''
-      inClass: 'Fluent2DatePicker'
-    changes:
-      - kind: 'renameParameter'
-        oldName: 'hint'
-        newName: 'hintText'
-
-  - title: "Rename to 'hintText'"
-    date: 2026-11-22
-    element:
-      uris: ['fluent2_design_ui.dart']
-      field: 'hint'
-      inClass: 'Fluent2DatePicker'
-    changes:
-      - kind: 'rename'
-        newName: 'hintText'
-
-  - title: "Rename to 'hintText'"
-    date: 2026-11-22
-    element:
-      uris: ['fluent2_design_ui.dart']
-      constructor: ''
-      inClass: 'Fluent2Composer'
-    changes:
-      - kind: 'renameParameter'
-        oldName: 'hint'
-        newName: 'hintText'
-
-  - title: "Rename to 'hintText'"
-    date: 2026-11-22
-    element:
-      uris: ['fluent2_design_ui.dart']
-      field: 'hint'
-      inClass: 'Fluent2Composer'
-    changes:
-      - kind: 'rename'
-        newName: 'hintText'
-
+      inClass: 'Fluent2SplitButton'
+    oneOf:
+      - if: "words != ''"
+        changes:
+          - kind: 'removeParameter'
+            index: 0
+          - kind: 'addParameter'
+            index: 99
+            name: 'child'
+            style: required_named
+            argumentValue:
+              expression: 'Text({% words %})'
+    variables:
+      words:
+        kind: 'fragment'
+        value: 'arguments[0]'
   # 0.8.0: clover's brand was Fluent's success green, so its primary read as a success; juniper is the green-blue
   # palette. Fluent2ThemeData.contrast was ui_core's RawPalette.contrastRatio. Fluent2Host's night theme is dark, as
   # its day theme is light (Fluent2Theme.darkData stays the media ground's theme).

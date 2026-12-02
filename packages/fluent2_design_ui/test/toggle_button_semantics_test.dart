@@ -52,7 +52,7 @@ void main() {
       await tester.pumpWidget(
         _host(
           Fluent2IconButton(
-            Fluent2Icons.star,
+            const Fluent2Icon(Fluent2Icons.star),
             semanticLabel: 'Pin',
             selected: on,
             onPressed: () {},
@@ -67,10 +67,10 @@ void main() {
       await tester.pumpWidget(
         _host(
           Fluent2ToggleButton(
-            'Mic',
             value: on,
-            icon: Fluent2Icons.mic,
+            icon: const Fluent2Icon(Fluent2Icons.mic),
             onChanged: (_) {},
+            child: const Text('Mic'),
           ),
         ),
       );
@@ -86,7 +86,7 @@ void main() {
     await tester.pumpWidget(
       _host(
         Fluent2IconButton(
-          Fluent2Icons.share,
+          const Fluent2Icon(Fluent2Icons.share),
           semanticLabel: 'Share',
           onPressed: () {},
         ),

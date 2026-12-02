@@ -33,7 +33,11 @@ List<Fluent2Option<String>> _options(TextDirection direction) =>
 
 List<Fluent2Option<String>> _glyphed(TextDirection direction) => [
   for (final o in _options(direction))
-    Fluent2Option(o.value, o.label, icon: Fluent2Icons.channel),
+    Fluent2Option(
+      o.value,
+      o.label,
+      icon: const Fluent2Icon(Fluent2Icons.channel),
+    ),
 ];
 
 final _fields = <String, Widget Function(TextDirection)>{

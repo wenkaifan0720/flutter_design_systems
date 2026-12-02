@@ -46,28 +46,28 @@ Widget kitListsDemo(Brightness brightness) => kitScreen(
 // --- Specimens --------------------------------------------------------------
 
 Widget kitSpecimenListFiles() => Fluent2ListGroup(
-  title: 'Recent files',
-  aside: '12',
+  title: Text('Recent files'),
+  aside: Text('12'),
   action: Fluent2SectionHeader.link('See all', onPressed: () {}),
   children: [
     Fluent2ListItem(
-      icon: Fluent2Icons.document,
-      title: 'Q3 plan.docx',
-      subtitle: 'Kai Tanaka edited 2h ago',
-      value: '2.4 MB',
+      icon: Fluent2Icon(Fluent2Icons.document),
+      title: Text('Q3 plan.docx'),
+      subtitle: Text('Kai Tanaka edited 2h ago'),
+      value: Text('2.4 MB'),
       onTap: () {},
     ),
     Fluent2ListItem(
-      icon: Fluent2Icons.documentText,
-      title: 'Brand guidelines.pdf',
-      subtitle: 'Mara Okafor · Design',
-      value: '8.1 MB',
+      icon: Fluent2Icon(Fluent2Icons.documentText),
+      title: Text('Brand guidelines.pdf'),
+      subtitle: Text('Mara Okafor · Design'),
+      value: Text('8.1 MB'),
       onTap: () {},
     ),
     Fluent2ListItem(
-      icon: Fluent2Icons.folder,
-      title: 'Offsite photos',
-      subtitle: '24 items',
+      icon: Fluent2Icon(Fluent2Icons.folder),
+      title: Text('Offsite photos'),
+      subtitle: Text('24 items'),
       chevron: true,
       onTap: () {},
     ),
@@ -82,8 +82,8 @@ Widget kitSpecimenListPeople() => Fluent2ListGroup(
           name: person.name,
           color: Fluent2AvatarColor.colorful,
         ),
-        title: person.name,
-        subtitle: 'Northwind · Product',
+        title: Text(person.name),
+        subtitle: Text('Northwind · Product'),
         chevron: true,
         onTap: () {},
       ),
@@ -93,11 +93,11 @@ Widget kitSpecimenListPeople() => Fluent2ListGroup(
 Widget kitSpecimenListChecks() => _Live<Set<String>>(
   const {'Book the room'},
   (done, set) => Fluent2ListGroup(
-    title: 'Offsite checklist',
+    title: Text('Offsite checklist'),
     children: [
       for (final task in _tasks)
         Fluent2ListItem(
-          title: task,
+          title: Text(task),
           checked: done.contains(task),
           onChanged: (v) =>
               set(v ? {...done, task} : {...done.where((d) => d != task)}),
@@ -110,24 +110,24 @@ const List<String> _tasks = ['Book the room', 'Send the agenda', 'Share notes'];
 
 Widget kitSpecimenListGroupGround() => Fluent2ListGroup(
   asCard: false,
-  footer: 'Shared with the Northwind team',
+  footer: Text('Shared with the Northwind team'),
   children: [
     Fluent2ListItem(
-      icon: Fluent2Icons.chat,
-      title: 'Design crit',
-      subtitle: 'Kai: the new cards look great',
+      icon: Fluent2Icon(Fluent2Icons.chat),
+      title: Text('Design crit'),
+      subtitle: Text('Kai: the new cards look great'),
       selected: true,
       onTap: () {},
       action: Fluent2IconButton(
-        Fluent2Icons.moreHorizontal,
+        Fluent2Icon(Fluent2Icons.moreHorizontal),
         semanticLabel: 'More options',
         onPressed: () {},
       ),
     ),
     Fluent2ListItem(
-      icon: Fluent2Icons.chat,
-      title: 'Launch channel',
-      subtitle: 'Archived',
+      icon: Fluent2Icon(Fluent2Icons.chat),
+      title: Text('Launch channel'),
+      subtitle: Text('Archived'),
       enabled: false,
       onTap: () {},
     ),
@@ -135,7 +135,7 @@ Widget kitSpecimenListGroupGround() => Fluent2ListGroup(
 );
 
 Widget kitSpecimenSectionHeader() => Fluent2SectionHeader(
-  'Meetings today',
-  aside: '3',
+  Text('Meetings today'),
+  aside: Text('3'),
   action: Fluent2SectionHeader.link('Open calendar', onPressed: () {}),
 );

@@ -125,7 +125,7 @@ void main() {
     await tester.pumpWidget(
       _app(
         Fluent2FormSection(
-          title: 'Book',
+          title: const Text('Book'),
           children: [
             Fluent2FormField(
               labelText: 'Title',

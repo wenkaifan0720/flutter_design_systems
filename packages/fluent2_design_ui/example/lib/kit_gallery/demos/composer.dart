@@ -104,7 +104,7 @@ Widget kitSpecimenComposerAssistant() => Fluent2Composer(
   onAttach: () {},
   actions: [
     Fluent2IconButton(
-      Fluent2Icons.sparkle,
+      Fluent2Icon(Fluent2Icons.sparkle),
       semanticLabel: kitW('Prompts'),
       size: Fluent2ButtonSize.small,
       onPressed: () {},

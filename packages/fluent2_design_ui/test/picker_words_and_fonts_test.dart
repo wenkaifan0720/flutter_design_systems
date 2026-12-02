@@ -13,7 +13,7 @@ class _Slanted extends Fluent2Typeface {
   const _Slanted();
 
   @override
-  TextStyle style(double size, double line, int weight, Color color) => super
+  TextStyle style(double size, double line, int weight, Color? color) => super
       .style(size, line, weight, color)
       .copyWith(fontStyle: FontStyle.italic, fontFamilyFallback: const ['Own']);
 }
@@ -73,7 +73,10 @@ Future<void> _pump(
 
 Widget _opens(Future<Object?> Function(BuildContext context) open) => Center(
   child: Builder(
-    builder: (context) => Fluent2Button('Open', onPressed: () => open(context)),
+    builder: (context) => Fluent2Button(
+      onPressed: () => open(context),
+      child: const Text('Open'),
+    ),
   ),
 );
 
@@ -255,7 +258,9 @@ void main() {
         Builder(
           builder: (context) {
             page = context;
-            return Center(child: Fluent2Button('Save', onPressed: () {}));
+            return Center(
+              child: Fluent2Button(onPressed: () {}, child: const Text('Save')),
+            );
           },
         ),
         theme: theme,

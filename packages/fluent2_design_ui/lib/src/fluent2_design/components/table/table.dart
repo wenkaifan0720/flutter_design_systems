@@ -11,6 +11,7 @@ import '../../styled.dart';
 import '../../theme.dart';
 import '../list/check_indicator.dart';
 import '../pressable/pressable.dart';
+import '../../parts/words.dart';
 
 /// Which way a [Fluent2Table]'s sorted column runs.
 enum Fluent2SortDirection {
@@ -58,6 +59,7 @@ class Fluent2TableColumn {
   /// A column headed [label].
   const Fluent2TableColumn(
     this.label, {
+    this.labelWidget,
     this.width,
     this.flex = 1,
     this.minWidth = 96,
@@ -67,6 +69,10 @@ class Fluent2TableColumn {
 
   /// The header's words.
   final String label;
+
+  /// [label] as a widget of the app's own, drawn in its place; [label]
+  /// still names it (for a screen reader, search and type-ahead).
+  final Widget? labelWidget;
 
   /// A fixed width; null takes a [flex] share.
   final double? width;
@@ -97,6 +103,7 @@ class Fluent2TableCell {
   /// A cell showing [text].
   const Fluent2TableCell(
     this.text, {
+    this.child,
     this.description,
     this.media,
     this.primary = false,
@@ -104,6 +111,10 @@ class Fluent2TableCell {
 
   /// The cell's words.
   final String text;
+
+  /// [text] as a widget of the app's own, drawn in its place; [text]
+  /// still names it (for a screen reader, search and type-ahead).
+  final Widget? child;
 
   /// A quieter line under [text]; null shows none.
   final String? description;
@@ -168,6 +179,7 @@ class Fluent2Table extends StatelessWidget {
     this.size = Fluent2TableSize.medium,
     this.selectionAppearance = Fluent2TableSelectionAppearance.neutral,
     this.semanticLabel,
+    this.style,
     super.key,
   });
 
@@ -230,8 +242,23 @@ class Fluent2Table extends StatelessWidget {
         : math.max(h, Fluent2Layout.hitTargetOf(context));
   }
 
+  /// How it looks over its component theme
+  /// ([Fluent2ComponentThemes.table]): a plate, rim, outline, padding and
+  /// least size round the whole part, and the ink of the words and icons it
+  /// leaves unstyled ([Fluent2Styled]).
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize` and `tapTargetSize`.
+  final Fluent2Style? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => Fluent2Styled(
+    layers: [style, context.fluent2Theme.components.table],
+    child: _buildPart(context),
+  );
+
+  Widget _buildPart(BuildContext context) {
     final selectable = selected != null;
     final lead = selectable ? selectionWidthOf(context) : 0.0;
     // A column's fixed and least widths grow with the reader's text, so at a
@@ -381,6 +408,9 @@ class Fluent2Table extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<Fluent2Style>('style', style, defaultValue: null),
+    );
     properties
       ..add(IterableProperty<Fluent2TableColumn>('columns', columns))
       ..add(IterableProperty<Fluent2TableRow>('rows', rows))
@@ -438,8 +468,8 @@ class _HeaderCell extends StatelessWidget {
     Widget face(Color ink, Color fill) {
       final words = Flexible(
         child: fluent2CapCentred(
-          Text(
-            column.label,
+          fluent2Words(
+            column.labelWidget ?? Text(column.label),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: type.c(ink),
@@ -449,7 +479,7 @@ class _HeaderCell extends StatelessWidget {
       final arrow = sorted == null
           ? null
           : Padding(
-              padding: const EdgeInsets.only(top: Fluent2Spacing.xxs),
+              padding: EdgeInsets.only(top: t.spacing.xxs),
               child: Icon(
                 sorted == Fluent2SortDirection.ascending
                     ? Fluent2Icons.arrowUp
@@ -460,13 +490,13 @@ class _HeaderCell extends StatelessWidget {
             );
       return Container(
         color: fill,
-        padding: const EdgeInsets.symmetric(horizontal: Fluent2Spacing.s),
+        padding: EdgeInsets.symmetric(horizontal: t.spacing.s),
         alignment: column.numeric
             ? AlignmentDirectional.centerEnd
             : AlignmentDirectional.centerStart,
         child: Row(
           mainAxisSize: MainAxisSize.min,
-          spacing: Fluent2Spacing.xs,
+          spacing: t.spacing.xs,
           children: [words, ?arrow],
         ),
       );
@@ -677,12 +707,12 @@ class _CellView extends StatelessWidget {
     final media = cell.media;
     final base = small ? t.caption1 : t.body1;
     final main = cell.primary ? base.strong : base;
-    final head = Text(
-      cell.text,
+    final head = fluent2Words(
+      cell.child ?? Text(cell.text),
       maxLines: 1,
       overflow: TextOverflow.ellipsis,
       textAlign: numeric ? TextAlign.end : TextAlign.start,
-      style: numeric ? main.tabular : main,
+      style: numeric ? main.figuresIn(t) : main,
     );
     // Words alone stand on the row's middle by their capitals.
     final words = Column(
@@ -707,12 +737,12 @@ class _CellView extends StatelessWidget {
         ? Fluent2IconSize.i24
         : Fluent2IconSize.i20;
     return Padding(
-      padding: const EdgeInsets.symmetric(
-        horizontal: Fluent2Spacing.s,
-        vertical: Fluent2Spacing.xxs,
+      padding: EdgeInsets.symmetric(
+        horizontal: t.spacing.s,
+        vertical: t.spacing.xxs,
       ),
       child: Row(
-        spacing: Fluent2Spacing.s,
+        spacing: t.spacing.s,
         children: [
           if (media != null)
             IconTheme.merge(

@@ -149,11 +149,11 @@ void main() {
           Center(
             child: Builder(
               builder: (context) => Fluent2Button(
-                'Time',
                 onPressed: () => showFluent2TimePicker(
                   context,
                   value: const Fluent2Time(21, 5),
                 ),
+                child: const Text('Time'),
               ),
             ),
           ),
@@ -178,11 +178,11 @@ void main() {
           Center(
             child: Builder(
               builder: (context) => Fluent2Button(
-                'Time',
                 onPressed: () => showFluent2TimePicker(
                   context,
                   value: const Fluent2Time(21, 5),
                 ),
+                child: const Text('Time'),
               ),
             ),
           ),

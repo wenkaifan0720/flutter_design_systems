@@ -9,19 +9,27 @@ import 'package:fluent2_design_ui/fluent2_design_ui.dart';
 import '../kit.dart';
 
 List<Fluent2MenuItem<String>> get _fileCommands => [
-  Fluent2MenuItem('open', kitW('Open'), icon: Fluent2Icons.open),
+  Fluent2MenuItem('open', kitW('Open'), icon: Fluent2Icon(Fluent2Icons.open)),
   Fluent2MenuItem(
     'rename',
     kitW('Rename'),
-    icon: Fluent2Icons.edit,
+    icon: Fluent2Icon(Fluent2Icons.edit),
     secondary: 'F2',
   ),
-  Fluent2MenuItem('copy', kitW('Copy link'), icon: Fluent2Icons.link),
-  Fluent2MenuItem('move', kitW('Move to'), icon: Fluent2Icons.folder),
+  Fluent2MenuItem(
+    'copy',
+    kitW('Copy link'),
+    icon: Fluent2Icon(Fluent2Icons.link),
+  ),
+  Fluent2MenuItem(
+    'move',
+    kitW('Move to'),
+    icon: Fluent2Icon(Fluent2Icons.folder),
+  ),
   Fluent2MenuItem(
     'delete',
     kitW('Delete'),
-    icon: Fluent2Icons.delete,
+    icon: Fluent2Icon(Fluent2Icons.delete),
     danger: true,
     divider: true,
   ),
@@ -79,7 +87,7 @@ class _OpenState extends State<_Open> {
         kitRow([
           Builder(
             builder: (anchor) => Fluent2IconButton(
-              Fluent2Icons.moreHorizontal,
+              Fluent2Icon(Fluent2Icons.moreHorizontal),
               semanticLabel: kitW('More options'),
               onPressed: () async {
                 final picked = await Fluent2Menu.show<String>(
@@ -92,8 +100,7 @@ class _OpenState extends State<_Open> {
           ),
           Builder(
             builder: (anchor) => Fluent2MenuButton(
-              kitW('Sort'),
-              icon: Fluent2Icons.arrowSort,
+              icon: Fluent2Icon(Fluent2Icons.arrowSort),
               onPressed: () async {
                 final picked = await Fluent2Menu.show<String>(
                   anchor,
@@ -102,6 +109,7 @@ class _OpenState extends State<_Open> {
                 );
                 if (picked != null) setState(() => _sort = picked);
               },
+              child: Text(kitW('Sort')),
             ),
           ),
         ]),
@@ -132,7 +140,7 @@ Widget kitSpecimenMenuFile() => Align(
 Widget kitSpecimenMenuSort() => Align(
   alignment: AlignmentDirectional.centerStart,
   child: Fluent2Menu<String>(
-    title: kitW('Sort by'),
+    title: Text(kitW('Sort by')),
     items: _sortBy('modified'),
     onSelected: (_) {},
   ),

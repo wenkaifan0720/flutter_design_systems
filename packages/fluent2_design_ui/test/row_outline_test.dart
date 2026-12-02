@@ -45,37 +45,45 @@ Map<String, Widget> _row(int size) {
   final s = Fluent2SegmentedButtonSize.values[size];
   return {
     'primary button': Fluent2Button(
-      'Save',
       onPressed: _none,
       appearance: Fluent2ButtonAppearance.primary,
       size: b,
+      child: const Text('Save'),
     ),
-    'secondary button': Fluent2Button('Cancel', onPressed: _none, size: b),
+    'secondary button': Fluent2Button(
+      onPressed: _none,
+      size: b,
+      child: const Text('Cancel'),
+    ),
     'outline button': Fluent2Button(
-      'Later',
       onPressed: _none,
       appearance: Fluent2ButtonAppearance.outline,
       size: b,
+      child: const Text('Later'),
     ),
     'toggle button': Fluent2ToggleButton(
-      'Bold',
       value: true,
       onChanged: _drop,
       size: b,
+      child: const Text('Bold'),
     ),
     'icon button': Fluent2IconButton(
-      Fluent2Icons.add,
+      const Fluent2Icon(Fluent2Icons.add),
       semanticLabel: 'Add',
       onPressed: _none,
       appearance: Fluent2ButtonAppearance.secondary,
       size: b,
     ),
-    'menu button': Fluent2MenuButton('Sort', onPressed: _none, size: b),
+    'menu button': Fluent2MenuButton(
+      onPressed: _none,
+      size: b,
+      child: const Text('Sort'),
+    ),
     'split button': Fluent2SplitButton(
-      'Reply',
       onPressed: _none,
       size: b,
       actions: const [Fluent2SplitAction('Reply all', onPressed: _none)],
+      child: const Text('Reply'),
     ),
     'segmented': Fluent2SegmentedButton<String>(
       semanticLabel: 'View',

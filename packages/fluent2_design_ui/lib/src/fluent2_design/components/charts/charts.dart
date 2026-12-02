@@ -2,7 +2,6 @@ import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:ui_core/ui_core.dart';
 
 import '../../parts/presets.g.dart' show fluent2SharedDark, fluent2SharedLight;
 import '../../localizations.dart';
@@ -10,6 +9,7 @@ import '../../parts/figure.dart';
 import '../../parts/well.dart';
 import '../../theme.dart';
 import '../pressable/pressable.dart';
+import '../../styled.dart';
 
 /// The colours Fluent 2's charts draw data in: the [brand] (Fluent's
 /// `compoundBrandBackground`, a single series' default), five of Fluent's
@@ -19,10 +19,10 @@ import '../pressable/pressable.dart';
 ///
 /// Light wears each hue's own Fluent primary (`palette<Hue>BorderActive`);
 /// dark the midpoint of its light and dark primaries (a step nearer the
-/// dark one where the midpoint misses 3:1 on a card), since the dark
+/// dark one where the midpoint reads faintly on a card), since the dark
 /// tokens are pastel steps (OKLCH L above 0.7) a fill reads washed out
-/// in. Both sets hold 3:1 on the surfaces and the colour-blind separation
-/// between neighbours (checked with the dataviz validator).
+/// in. Both sets stand clear of the surfaces and keep neighbours apart for
+/// colour-blind readers.
 enum Fluent2ChartHue {
   /// The brand colour, for a single series.
   brand,
@@ -57,21 +57,10 @@ enum Fluent2ChartHue {
 
   /// This hue in [t]'s appearance.
   Color of(Fluent2ThemeData t) {
-    // Dark: from the midpoint toward the dark primary, the first step
-    // that holds 3:1 on the surface and on a card (magenta's midpoint
-    // reads 2.6 on the card, so it takes a lighter step).
-    Color pair(Color light, Color dark) {
-      if (!t.isDark) return light;
-      for (var at = 0.5; at < 1; at += 0.05) {
-        final mixed = Color.lerp(light, dark, at)!;
-        if (RawPalette.contrastRatio(mixed, t.surface) >= 3 &&
-            RawPalette.contrastRatio(mixed, t.colors.neutralCardBackground) >=
-                3) {
-          return mixed;
-        }
-      }
-      return dark;
-    }
+    // Dark: the midpoint toward the dark primary (magenta three quarters
+    // of the way, lighter, as its midpoint sinks into a card).
+    Color pair(Color light, Color dark, [double at = 0.5]) =>
+        t.isDark ? Color.lerp(light, dark, at)! : light;
 
     final l = fluent2SharedLight;
     final d = fluent2SharedDark;
@@ -88,6 +77,7 @@ enum Fluent2ChartHue {
       magenta => pair(
         l.paletteMagentaBorderActive,
         d.paletteMagentaBorderActive,
+        0.75,
       ),
       forest => pair(l.paletteForestBorderActive, d.paletteForestBorderActive),
       lavender => pair(
@@ -119,6 +109,7 @@ class Fluent2Sparkline extends StatelessWidget {
     this.width,
     this.ground,
     this.semanticLabel,
+    this.style,
     super.key,
   });
 
@@ -144,8 +135,23 @@ class Fluent2Sparkline extends StatelessWidget {
   /// What it shows ("Files shared this week").
   final String? semanticLabel;
 
+  /// How it looks over its component theme
+  /// ([Fluent2ComponentThemes.charts]): a plate, rim, outline, padding and
+  /// least size round the whole part, and the ink of the words and icons it
+  /// leaves unstyled ([Fluent2Styled]).
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize` and `tapTargetSize`.
+  final Fluent2Style? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => Fluent2Styled(
+    layers: [style, context.fluent2Theme.components.charts],
+    child: _buildPart(context),
+  );
+
+  Widget _buildPart(BuildContext context) {
     final t = context.fluent2Theme;
     final name = semanticLabel ?? Fluent2Localizations.of(context).trend;
     final spoken = values.isEmpty
@@ -179,6 +185,9 @@ class Fluent2Sparkline extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<Fluent2Style>('style', style, defaultValue: null),
+    );
     properties
       ..add(IterableProperty<double>('values', values))
       ..add(
@@ -309,6 +318,7 @@ class Fluent2BarChart extends StatelessWidget {
     this.hue = Fluent2ChartHue.brand,
     this.height = 160,
     this.semanticLabel,
+    this.style,
     super.key,
   });
 
@@ -341,8 +351,23 @@ class Fluent2BarChart extends StatelessWidget {
   static String _shown(BuildContext context, Fluent2Bar b) =>
       _text(context, b).replaceAllMapped(_figureWord, (m) => '${m[1]}\u00A0');
 
+  /// How it looks over its component theme
+  /// ([Fluent2ComponentThemes.charts]): a plate, rim, outline, padding and
+  /// least size round the whole part, and the ink of the words and icons it
+  /// leaves unstyled ([Fluent2Styled]).
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize` and `tapTargetSize`.
+  final Fluent2Style? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => Fluent2Styled(
+    layers: [style, context.fluent2Theme.components.charts],
+    child: _buildPart(context),
+  );
+
+  Widget _buildPart(BuildContext context) {
     final t = context.fluent2Theme;
     final color = hue.of(t);
     final rest = highlight == null ? color : color.withValues(alpha: 0.4);
@@ -361,7 +386,7 @@ class Fluent2BarChart extends StatelessWidget {
         final painter = TextPainter(
           text: TextSpan(
             text: _shown(context, b),
-            style: t.caption1Strong.tabular,
+            style: t.caption1Strong.figuresIn(t),
           ),
           textDirection: direction,
           textScaler: scaler,
@@ -396,10 +421,10 @@ class Fluent2BarChart extends StatelessWidget {
                 textAlign: TextAlign.center,
                 overflow: TextOverflow.ellipsis,
                 style: lit
-                    ? t.caption1Strong.tabular.c(t.textPrimary)
-                    : t.caption1.tabular.c(t.textSecondary),
+                    ? t.caption1Strong.figuresIn(t).c(t.textPrimary)
+                    : t.caption1.figuresIn(t).c(t.textSecondary),
               ),
-              const SizedBox(height: Fluent2Spacing.xs),
+              SizedBox(height: t.spacing.xs),
               Container(
                 width: width,
                 height: h,
@@ -417,7 +442,7 @@ class Fluent2BarChart extends StatelessWidget {
                   color: fluent2Step(t, t.colors.neutralStroke2),
                 ),
               ),
-              const SizedBox(height: Fluent2Spacing.sNudge),
+              SizedBox(height: t.spacing.sNudge),
               Text(
                 b.label,
                 maxLines: 1,
@@ -465,6 +490,9 @@ class Fluent2BarChart extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<Fluent2Style>('style', style, defaultValue: null),
+    );
     properties
       ..add(IterableProperty<Fluent2Bar>('bars', bars))
       ..add(IntProperty('highlight', highlight, defaultValue: null))

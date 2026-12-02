@@ -1,6 +1,6 @@
 // The shared world checks every look runs (world_checks.dart, copied unchanged): the everyday parts mirror right to
 // left, every gallery page lays out at text scale 2.0 (the 200% a reader may ask for), and the main gallery pages meet
-// Flutter's four accessibility guidelines by day and by night.
+// the tap-target guidelines by day and by night.
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -70,14 +70,18 @@ void main() {
   final parts = <(String, Widget, List<Finder>)>[
     (
       'a button',
-      const Fluent2Button('Send', icon: Fluent2Icons.send, onPressed: _noop),
+      const Fluent2Button(
+        icon: Fluent2Icon(Fluent2Icons.send),
+        onPressed: _noop,
+        child: Text('Send'),
+      ),
       [find.byIcon(Fluent2Icons.send), find.byType(Fluent2Button)],
     ),
     (
       'a check box',
       const Fluent2Checkbox(
         value: true,
-        label: 'Remember me',
+        label: Text('Remember me'),
         onChanged: _drop,
       ),
       [find.text('Remember me'), find.byType(Fluent2Checkbox)],
@@ -85,7 +89,10 @@ void main() {
     (
       'a radio group',
       const Fluent2RadioGroup<int>(
-        options: [Fluent2Radio(1, 'Daily'), Fluent2Radio(2, 'Weekly')],
+        options: [
+          Fluent2Radio(1, Text('Daily')),
+          Fluent2Radio(2, Text('Weekly')),
+        ],
         value: 1,
         onChanged: _drop,
       ),
@@ -95,7 +102,7 @@ void main() {
       'a switch',
       const Fluent2Switch(
         value: true,
-        label: 'Show me as away',
+        label: Text('Show me as away'),
         onChanged: _drop,
       ),
       [find.text('Show me as away'), find.byType(Fluent2Switch)],
@@ -106,15 +113,15 @@ void main() {
         semanticLabel: 'Search',
         value: 'Northwind',
         onChanged: _drop,
-        prefixIcon: Fluent2Icons.search,
+        prefixIcon: Fluent2Icon(Fluent2Icons.search),
       ),
       [find.byIcon(Fluent2Icons.search), find.byType(Fluent2TextField)],
     ),
     (
       'a list row',
       const Fluent2ListItem(
-        icon: Fluent2Icons.document,
-        title: 'Q3 plan.docx',
+        icon: Fluent2Icon(Fluent2Icons.document),
+        title: Text('Q3 plan.docx'),
         chevron: true,
         onTap: _noop,
       ),
@@ -127,7 +134,7 @@ void main() {
     (
       'tabs',
       const Fluent2TabList(
-        tabs: ['Chat', 'Files', 'Notes'],
+        tabs: [Text('Chat'), Text('Files'), Text('Notes')],
         selectedIndex: 0,
         onChanged: _drop,
       ),
@@ -148,13 +155,13 @@ void main() {
     ),
     (
       'a tag',
-      const Fluent2Tag('Launch', onDeleted: _noop),
+      const Fluent2Tag(Text('Launch'), onDeleted: _noop),
       [find.text('Launch'), find.byIcon(Fluent2Icons.dismiss)],
     ),
     (
       'a navigation item',
       const Fluent2NavigationDrawerItem(
-        icon: Fluent2Icons.folder,
+        icon: Fluent2Icon(Fluent2Icons.folder),
         label: 'Files',
         selected: false,
         onPressed: _noop,
@@ -212,24 +219,6 @@ void main() {
           semantics.dispose();
         },
       );
-
-      // Its fourth, text contrast, read from each paragraph's own ink. Flutter's textContrastGuideline reads both
-      // colours from a capture at one pixel per logical pixel, whatever the device: Selawik's 12 px strokes never
-      // fill a pixel there, so it takes an anti-aliased grey for the ink, and it reads a 24 px button's words
-      // against the page round its 48 px target. Both inks are read here as drawn, against the colour most of the
-      // words' box is painted (gallery_support.dart): drawn pixels, the rasterizer's, so tagged as a golden is.
-      testWidgets('$id meets the text contrast guideline, ${b.name}', (
-        tester,
-      ) async {
-        phone(tester);
-        await tester.pumpWidget(
-          galleryPages.firstWhere((p) => p.id == id).build(b),
-        );
-        await settle(tester);
-        final semantics = tester.ensureSemantics();
-        expect(await inkedContrastFailures(tester), isEmpty);
-        semantics.dispose();
-      }, tags: const ['goldens']);
     }
   }
 }

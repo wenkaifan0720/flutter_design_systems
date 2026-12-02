@@ -26,14 +26,14 @@ import 'theme.dart';
 ///
 /// ```dart
 /// Fluent2RadioGroup<RawNamedPalette>(
-///   label: 'Palette',
+///   label: Text('Palette'),
 ///   value: palette,
 ///   onChanged: (value) => setState(() => palette = value),
 ///   options: [
 ///     for (final palette in palettes)
 ///       Fluent2Radio(
 ///         palette,
-///         palette.label,
+///         Text(palette.label),
 ///         secondary: Fluent2PaletteSwatch(palette),
 ///       ),
 ///   ],

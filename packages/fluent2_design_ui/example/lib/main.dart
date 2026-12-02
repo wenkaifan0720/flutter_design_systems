@@ -221,9 +221,9 @@ class _ShellState extends State<Shell> {
   Widget build(BuildContext context) => Fluent2AppShell.branches(
     header: Text('Shelf', style: context.fluent2Theme.subtitle2),
     destinations: const [
-      Fluent2NavItem(Fluent2Icons.book, 'Books'),
-      Fluent2NavItem(Fluent2Icons.bookmark, 'Reading'),
-      Fluent2NavItem(Fluent2Icons.settings, 'Settings'),
+      Fluent2NavItem(Fluent2Icon(Fluent2Icons.book), 'Books'),
+      Fluent2NavItem(Fluent2Icon(Fluent2Icons.bookmark), 'Reading'),
+      Fluent2NavItem(Fluent2Icon(Fluent2Icons.settings), 'Settings'),
     ],
     selectedIndex: _place,
     onDestinationSelected: (index) => setState(() => _place = index),
@@ -300,11 +300,11 @@ class BooksPage extends StatelessWidget {
     Book? open,
   ) => Fluent2Scaffold(
     topBar: Fluent2AppBar(
-      title: title,
-      caption: books.length == 1 ? '1 book' : '${books.length} books',
+      title: Text(title),
+      caption: Text(books.length == 1 ? '1 book' : '${books.length} books'),
       actions: [
         Fluent2IconButton(
-          Fluent2Icons.add,
+          Fluent2Icon(Fluent2Icons.add),
           semanticLabel: 'Add a book',
           onPressed: () => Navigator.of(context).push(
             Fluent2PageRoute<void>(
@@ -316,18 +316,18 @@ class BooksPage extends StatelessWidget {
     ),
     body: books.isEmpty
         ? const Fluent2EmptyState(
-            icon: Fluent2Icons.book,
-            title: 'Nothing here yet',
-            body: 'Books you add show up here.',
+            icon: Fluent2Icon(Fluent2Icons.book),
+            title: Text('Nothing here yet'),
+            body: Text('Books you add show up here.'),
           )
         : Fluent2ListGroup(
             children: [
               for (final book in books)
                 Fluent2ListItem(
-                  title: book.title,
-                  subtitle: book.author,
+                  title: Text(book.title),
+                  subtitle: Text(book.author),
                   trailing: Fluent2LabelBadge(
-                    label: book.status.label,
+                    label: Text(book.status.label),
                     appearance: Fluent2BadgeAppearance.tint,
                     color: book.status.color,
                   ),
@@ -362,18 +362,18 @@ Future<void> deleteBook(
   final sure = await showFluent2Dialog<bool>(
     context,
     builder: (context) => Fluent2Dialog(
-      title: 'Delete "${book.title}"?',
-      message: 'It leaves your shelf. This cannot be undone.',
+      title: Text('Delete "${book.title}"?'),
+      message: Text('It leaves your shelf. This cannot be undone.'),
       actions: [
         Fluent2Button(
-          'Keep',
           onPressed: () => Navigator.of(context).pop(false),
+          child: Text('Keep'),
         ),
         Fluent2Button(
-          'Delete',
           appearance: Fluent2ButtonAppearance.primary,
           danger: true,
           onPressed: () => Navigator.of(context).pop(true),
+          child: Text('Delete'),
         ),
       ],
     ),
@@ -403,11 +403,11 @@ class BookPage extends StatelessWidget {
       final started = book.started;
       return Fluent2Scaffold(
         topBar: Fluent2AppBar(
-          title: book.title,
+          title: Text(book.title),
           backLabel: parent,
           actions: [
             Fluent2IconButton(
-              Fluent2Icons.edit,
+              Fluent2Icon(Fluent2Icons.edit),
               semanticLabel: 'Edit',
               onPressed: () => Navigator.of(context).push(
                 Fluent2PageRoute<void>(
@@ -426,14 +426,14 @@ class BookPage extends StatelessWidget {
             Fluent2DescriptionItem(
               'Author',
               book.author,
-              icon: Fluent2Icons.person,
+              icon: Fluent2Icon(Fluent2Icons.person),
             ),
             Fluent2DescriptionItem(
               'Status',
               book.status.label,
-              icon: Fluent2Icons.flag,
+              icon: Fluent2Icon(Fluent2Icons.flag),
               child: Fluent2LabelBadge(
-                label: book.status.label,
+                label: Text(book.status.label),
                 appearance: Fluent2BadgeAppearance.tint,
                 color: book.status.color,
               ),
@@ -444,12 +444,12 @@ class BookPage extends StatelessWidget {
                   ? 'Not yet'
                   : RawWidgetsLocalizations.of(context)
                         .formatMediumDate(started),
-              icon: Fluent2Icons.calendarLtr,
+              icon: Fluent2Icon(Fluent2Icons.calendarLtr),
             ),
             Fluent2DescriptionItem(
               'Favourite',
               book.favourite ? 'Yes' : 'No',
-              icon: Fluent2Icons.heart,
+              icon: Fluent2Icon(Fluent2Icons.heart),
             ),
           ],
         ),
@@ -457,9 +457,9 @@ class BookPage extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.end,
           children: [
             Fluent2Button(
-              'Delete',
               danger: true,
               onPressed: () => deleteBook(context, library, book, leave: true),
+              child: Text('Delete'),
             ),
           ],
         ),
@@ -542,18 +542,20 @@ class _BookFormState extends State<BookForm> {
     onSubmitted: _save,
     child: Fluent2Scaffold(
       topBar: Fluent2AppBar(
-        title: widget.beside
-            ? widget.book!.title
-            : widget.book == null
-            ? 'New book'
-            : 'Edit',
+        title: Text(
+          widget.beside
+              ? widget.book!.title
+              : widget.book == null
+              ? 'New book'
+              : 'Edit',
+        ),
         backLabel: widget.beside ? null : widget.parent,
         // Beside the list the open book's Delete stands in its bar; on a
         // phone the book's own page has it.
         actions: [
           if (widget.beside)
             Fluent2IconButton(
-              Fluent2Icons.delete,
+              Fluent2Icon(Fluent2Icons.delete),
               semanticLabel: 'Delete',
               onPressed: () =>
                   deleteBook(context, widget.library, widget.book!),
@@ -598,7 +600,7 @@ class _BookFormState extends State<BookForm> {
             ),
           ),
           Fluent2Switch(
-            label: 'Favourite',
+            label: Text('Favourite'),
             value: _draft.favourite,
             onChanged: (value) => setState(() => _draft.favourite = value),
           ),
@@ -614,16 +616,18 @@ class _BookFormState extends State<BookForm> {
         children: [
           if (widget.beside)
             Builder(
-              builder: (context) =>
-                  Fluent2Button('Cancel', onPressed: () => _revert(context)),
+              builder: (context) => Fluent2Button(
+                onPressed: () => _revert(context),
+                child: Text('Cancel'),
+              ),
             ),
           // Under the form: submit checks every field, shows what is wrong
           // and moves focus to the first, or saves.
           Builder(
             builder: (context) => Fluent2Button(
-              'Save',
               appearance: Fluent2ButtonAppearance.primary,
               onPressed: () => Fluent2Form.submit(context),
+              child: Text('Save'),
             ),
           ),
         ],
@@ -643,11 +647,11 @@ class SettingsPage extends StatelessWidget {
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: library,
     builder: (context, _) => Fluent2Scaffold(
-      topBar: const Fluent2AppBar(title: 'Settings'),
+      topBar: const Fluent2AppBar(title: Text('Settings')),
       body: Fluent2FormSection(
         children: [
           Fluent2RadioGroup<String>(
-            label: 'Appearance',
+            label: Text('Appearance'),
             layout: Fluent2RadioLayout.horizontal,
             value: library.brightness?.name ?? 'system',
             onChanged: (value) => value == 'system'
@@ -656,20 +660,20 @@ class SettingsPage extends StatelessWidget {
                     brightness: Brightness.values.byName(value),
                   ),
             options: const [
-              Fluent2Radio('system', 'System'),
-              Fluent2Radio('light', 'Light'),
-              Fluent2Radio('dark', 'Dark'),
+              Fluent2Radio('system', Text('System')),
+              Fluent2Radio('light', Text('Light')),
+              Fluent2Radio('dark', Text('Dark')),
             ],
           ),
           Fluent2RadioGroup<RawNamedPalette>(
-            label: 'Palette',
+            label: Text('Palette'),
             value: library.palette,
             onChanged: (value) => library.setAppearance(palette: value),
             options: [
               for (final palette in shelfPalettes)
                 Fluent2Radio(
                   palette,
-                  palette.label,
+                  Text(palette.label),
                   secondary: Fluent2PaletteSwatch(palette),
                 ),
             ],

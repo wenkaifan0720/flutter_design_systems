@@ -7,7 +7,6 @@ import 'package:flutter/widgets.dart';
 import '../../icons.dart';
 import '../../localizations.dart';
 import '../../parts/cap_label.dart';
-import '../../parts/icon_fill.dart';
 import '../../parts/keys_shown.dart';
 import '../../parts/well.dart';
 import '../../styled.dart';
@@ -17,6 +16,9 @@ import '../menu/menu.dart';
 import '../pressable/pressable.dart';
 
 import 'package:ui_core/ui_core.dart';
+
+import '../icon/icon.dart';
+import '../../parts/words.dart';
 
 /// A toolbar's size, Fluent's `size`, which sets its room alone (Fluent's
 /// ToolbarButton is a medium button, 32, at every size): [small] 4 at its
@@ -42,13 +44,14 @@ enum _ToolbarKind { button, toggle, divider }
 /// with [showLabel], its glyph and its words.
 ///
 /// ```dart
-/// Fluent2ToolbarItem.button(icon: Fluent2Icons.share, label: 'Share', onPressed: share)
+/// Fluent2ToolbarItem.button(icon: Fluent2Icon(Fluent2Icons.share), label: 'Share', onPressed: share)
 /// ```
 @immutable
 class Fluent2ToolbarItem {
   /// A command: [icon], named by [label], doing [onPressed].
   const Fluent2ToolbarItem.button({
-    required IconData this.icon,
+    this.labelWidget,
+    required Widget this.icon,
     required String this.label,
     required this.onPressed,
     this.showLabel = false,
@@ -60,7 +63,8 @@ class Fluent2ToolbarItem {
   /// An on/off command: [checked] wears [checkedIcon] on the subtle
   /// selected face; a press asks [onChanged] for the other state.
   const Fluent2ToolbarItem.toggle({
-    required IconData this.icon,
+    this.labelWidget,
+    required Widget this.icon,
     required String this.label,
     required this.checked,
     required this.onChanged,
@@ -70,7 +74,7 @@ class Fluent2ToolbarItem {
        onPressed = null;
 
   /// The hairline between two groups of commands.
-  const Fluent2ToolbarItem.divider()
+  const Fluent2ToolbarItem.divider({this.labelWidget})
     : _kind = _ToolbarKind.divider,
       icon = null,
       label = null,
@@ -83,10 +87,14 @@ class Fluent2ToolbarItem {
   final _ToolbarKind _kind;
 
   /// The item's glyph; null for a word-only item.
-  final IconData? icon;
+  final Widget? icon;
 
   /// The item's words, shown or read as its name.
   final String? label;
+
+  /// [label] as a widget of the app's own, drawn in its place; [label]
+  /// still names it (for a screen reader, search and type-ahead).
+  final Widget? labelWidget;
 
   /// Called when the item is pressed; null puts it out of use.
   final VoidCallback? onPressed;
@@ -98,7 +106,7 @@ class Fluent2ToolbarItem {
   final ValueChanged<bool>? onChanged;
 
   /// The glyph a toggle item shows while on; null keeps [icon].
-  final IconData? checkedIcon;
+  final Widget? checkedIcon;
 
   /// Draws the words after the glyph.
   final bool showLabel;
@@ -114,7 +122,7 @@ class Fluent2ToolbarItem {
 /// in a column. 44 tall on a phone. Read as a toolbar of buttons.
 ///
 /// ```dart
-/// Fluent2Toolbar(items: [Fluent2ToolbarItem.button(icon: Fluent2Icons.add, label: 'New', onPressed: create), const Fluent2ToolbarItem.divider(), Fluent2ToolbarItem.button(icon: Fluent2Icons.share, label: 'Share', onPressed: share)])
+/// Fluent2Toolbar(items: [Fluent2ToolbarItem.button(icon: Fluent2Icon(Fluent2Icons.add), label: 'New', onPressed: create), const Fluent2ToolbarItem.divider(), Fluent2ToolbarItem.button(icon: Fluent2Icon(Fluent2Icons.share), label: 'Share', onPressed: share)])
 /// ```
 class Fluent2Toolbar extends StatelessWidget {
   /// A toolbar of [items].
@@ -123,6 +131,7 @@ class Fluent2Toolbar extends StatelessWidget {
     this.size = Fluent2ToolbarSize.medium,
     this.vertical = false,
     this.semanticLabel,
+    this.style,
     super.key,
   });
 
@@ -187,8 +196,23 @@ class Fluent2Toolbar extends StatelessWidget {
   Widget _part(Fluent2ToolbarItem item) =>
       _toolbarPart(item, vertical: vertical);
 
+  /// How it looks over its component theme
+  /// ([Fluent2ComponentThemes.toolbar]): a plate, rim, outline, padding and
+  /// least size round the whole part, and the ink of the words and icons it
+  /// leaves unstyled ([Fluent2Styled]).
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize` and `tapTargetSize`.
+  final Fluent2Style? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => Fluent2Styled(
+    layers: [style, context.fluent2Theme.components.toolbar],
+    child: _buildPart(context),
+  );
+
+  Widget _buildPart(BuildContext context) {
     final t = context.fluent2Theme;
     final wide = Fluent2Layout.isWide(context);
     final touch = Fluent2Layout.padded(context);
@@ -261,6 +285,9 @@ class Fluent2Toolbar extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<Fluent2Style>('style', style, defaultValue: null),
+    );
     properties
       ..add(IterableProperty<Fluent2ToolbarItem>('items', items))
       ..add(
@@ -292,13 +319,13 @@ Widget _toolbarPart(Fluent2ToolbarItem item, {required bool vertical}) {
     final change = item.onChanged;
     if (item.showLabel) {
       return Fluent2ToggleButton(
-        label,
         value: item.checked,
         appearance: Fluent2ButtonAppearance.subtle,
         size: _toolbarButtonSize,
         icon: icon,
         checkedIcon: item.checkedIcon,
         onChanged: change,
+        child: item.labelWidget ?? Text(label),
       );
     }
     return Fluent2IconButton(
@@ -312,11 +339,11 @@ Widget _toolbarPart(Fluent2ToolbarItem item, {required bool vertical}) {
   }
   if (item.showLabel) {
     return Fluent2Button(
-      label,
       icon: icon,
       appearance: Fluent2ButtonAppearance.subtle,
       size: _toolbarButtonSize,
       onPressed: item.onPressed,
+      child: item.labelWidget ?? Text(label),
     );
   }
   return Fluent2IconButton(
@@ -338,7 +365,7 @@ Widget _toolbarPart(Fluent2ToolbarItem item, {required bool vertical}) {
 /// toolbar's group, not a border.
 ///
 /// ```dart
-/// Fluent2ToolbarGroup(semanticLabel: 'Share', items: [Fluent2ToolbarItem.button(icon: Fluent2Icons.link, label: 'Copy link', onPressed: copy), Fluent2ToolbarItem.button(icon: Fluent2Icons.mail, label: 'Email', onPressed: email)])
+/// Fluent2ToolbarGroup(semanticLabel: 'Share', items: [Fluent2ToolbarItem.button(icon: Fluent2Icon(Fluent2Icons.link), label: 'Copy link', onPressed: copy), Fluent2ToolbarItem.button(icon: Fluent2Icon(Fluent2Icons.mail), label: 'Email', onPressed: email)])
 /// ```
 class Fluent2ToolbarGroup extends StatelessWidget {
   /// A group of [items], read as [semanticLabel].
@@ -346,6 +373,7 @@ class Fluent2ToolbarGroup extends StatelessWidget {
     required this.items,
     required this.semanticLabel,
     this.vertical = false,
+    this.style,
     super.key,
   });
 
@@ -358,8 +386,23 @@ class Fluent2ToolbarGroup extends StatelessWidget {
   /// Whether the items stand one under another.
   final bool vertical;
 
+  /// How it looks over its component theme
+  /// ([Fluent2ComponentThemes.toolbar]): a plate, rim, outline, padding and
+  /// least size round the whole part, and the ink of the words and icons it
+  /// leaves unstyled ([Fluent2Styled]).
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize` and `tapTargetSize`.
+  final Fluent2Style? style;
+
   @override
-  Widget build(BuildContext context) => _OwnWidth(
+  Widget build(BuildContext context) => Fluent2Styled(
+    layers: [style, context.fluent2Theme.components.toolbar],
+    child: _buildPart(context),
+  );
+
+  Widget _buildPart(BuildContext context) => _OwnWidth(
     child: Semantics(
       container: true,
       explicitChildNodes: true,
@@ -377,6 +420,9 @@ class Fluent2ToolbarGroup extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<Fluent2Style>('style', style, defaultValue: null),
+    );
     properties
       ..add(IterableProperty<Fluent2ToolbarItem>('items', items))
       ..add(StringProperty('semanticLabel', semanticLabel))
@@ -391,13 +437,14 @@ class Fluent2ToolbarGroup extends StatelessWidget {
 /// wears [checkedIcon], else [icon]'s filled twin.
 ///
 /// ```dart
-/// Fluent2ToolbarToggle('flagged', icon: Fluent2Icons.flag, label: 'Flagged')
+/// Fluent2ToolbarToggle('flagged', icon: Fluent2Icon(Fluent2Icons.flag), label: 'Flagged')
 /// ```
 @immutable
 class Fluent2ToolbarToggle<T> {
   /// A toggle that stands for [value].
   const Fluent2ToolbarToggle(
     this.value, {
+    this.labelWidget,
     required this.icon,
     required this.label,
     this.checkedIcon,
@@ -409,13 +456,17 @@ class Fluent2ToolbarToggle<T> {
   final T value;
 
   /// The toggle's glyph.
-  final IconData icon;
+  final Widget icon;
 
   /// The toggle's words, shown with [showLabel] or read as its name.
   final String label;
 
+  /// [label] as a widget of the app's own, drawn in its place; [label]
+  /// still names it (for a screen reader, search and type-ahead).
+  final Widget? labelWidget;
+
   /// The glyph it wears while chosen; null wears [icon]'s filled twin.
-  final IconData? checkedIcon;
+  final Widget? checkedIcon;
 
   /// Draws the words after the glyph.
   final bool showLabel;
@@ -439,7 +490,7 @@ class Fluent2ToolbarToggle<T> {
 /// control ([Fluent2SegmentedButton]) instead.
 ///
 /// ```dart
-/// Fluent2ToolbarToggleGroup<String>(semanticLabel: 'Show', multiSelectionEnabled: true, toggles: const [Fluent2ToolbarToggle('flagged', icon: Fluent2Icons.flag, label: 'Flagged'), Fluent2ToolbarToggle('attached', icon: Fluent2Icons.attach, label: 'With files')], selected: shown, onSelectionChanged: (next) => setState(() => shown = next))
+/// Fluent2ToolbarToggleGroup<String>(semanticLabel: 'Show', multiSelectionEnabled: true, toggles: const [Fluent2ToolbarToggle('flagged', icon: Fluent2Icon(Fluent2Icons.flag), label: 'Flagged'), Fluent2ToolbarToggle('attached', icon: Fluent2Icon(Fluent2Icons.attach), label: 'With files')], selected: shown, onSelectionChanged: (next) => setState(() => shown = next))
 /// ```
 class Fluent2ToolbarToggleGroup<T> extends StatelessWidget {
   /// A group of [toggles], [selected] chosen.
@@ -451,6 +502,7 @@ class Fluent2ToolbarToggleGroup<T> extends StatelessWidget {
     this.multiSelectionEnabled = false,
     this.emptySelectionAllowed = false,
     this.vertical = false,
+    this.style,
     super.key,
   });
 
@@ -477,8 +529,23 @@ class Fluent2ToolbarToggleGroup<T> extends StatelessWidget {
   /// Whether the toggles stand one under another.
   final bool vertical;
 
+  /// How it looks over its component theme
+  /// ([Fluent2ComponentThemes.toolbar]): a plate, rim, outline, padding and
+  /// least size round the whole part, and the ink of the words and icons it
+  /// leaves unstyled ([Fluent2Styled]).
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize` and `tapTargetSize`.
+  final Fluent2Style? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => Fluent2Styled(
+    layers: [style, context.fluent2Theme.components.toolbar],
+    child: _buildPart(context),
+  );
+
+  Widget _buildPart(BuildContext context) {
     final touch = Fluent2Layout.padded(context);
     final byValue = {for (final toggle in toggles) toggle.value: toggle};
     final values = [for (final toggle in toggles) toggle.value];
@@ -525,6 +592,9 @@ class Fluent2ToolbarToggleGroup<T> extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<Fluent2Style>('style', style, defaultValue: null),
+    );
     properties
       ..add(IterableProperty<Fluent2ToolbarToggle<T>>('toggles', toggles))
       ..add(IterableProperty<T>('selected', selected))
@@ -754,12 +824,11 @@ class _ToggleFace<T> extends StatelessWidget {
       value: look.face(states, checked: on),
       lerp: Fluent2ButtonFace.lerp,
       builder: (context, face) {
-        final glyph = Icon(
-          on
-              ? (toggle.checkedIcon ?? fluent2Filled(toggle.icon))
-              : fluent2FillOn(toggle.icon, states),
+        final glyph = fluent2IconSlot(
+          on ? (toggle.checkedIcon ?? toggle.icon) : toggle.icon,
           size: look.glyph(states),
           color: face.glyph,
+          active: on || fluent2IconActiveOn(states),
         );
         if (!toggle.showLabel) {
           return look.box(
@@ -781,8 +850,8 @@ class _ToggleFace<T> extends StatelessWidget {
               glyph,
               Flexible(
                 child: fluent2CapCentred(
-                  Text(
-                    toggle.label,
+                  fluent2Words(
+                    toggle.labelWidget ?? Text(toggle.label),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: look.type(states, face.ink),
@@ -823,7 +892,7 @@ class _More extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Builder(
     builder: (anchor) => Fluent2IconButton(
-      Fluent2Icons.moreHorizontal,
+      const Fluent2Icon(Fluent2Icons.moreHorizontal),
       semanticLabel: RawWidgetsLocalizations.of(anchor).moreButtonTooltip,
       size: size,
       onPressed: () async {
@@ -839,6 +908,7 @@ class _More extends StatelessWidget {
             Fluent2MenuItem(
               i,
               item.label!,
+              labelWidget: item.labelWidget,
               icon: item.icon,
               checked: toggle ? item.checked : null,
               divider: divider,
@@ -873,11 +943,11 @@ class _ToolbarDivider extends StatelessWidget {
     final line = ColoredBox(color: fluent2Step(t, t.colors.neutralStroke2));
     return vertical
         ? Padding(
-            padding: const EdgeInsets.symmetric(horizontal: Fluent2Spacing.m),
+            padding: EdgeInsets.symmetric(horizontal: t.spacing.m),
             child: SizedBox(width: 1, height: 20, child: line),
           )
         : Padding(
-            padding: const EdgeInsets.symmetric(vertical: Fluent2Spacing.m),
+            padding: EdgeInsets.symmetric(vertical: t.spacing.m),
             child: SizedBox(width: 20, height: 1, child: line),
           );
   }

@@ -206,10 +206,10 @@ class _GalleryAppState extends State<GalleryApp> {
                         onChanged: (v) => setState(() => _direction = v),
                       ),
                       Fluent2ToggleButton(
-                        'Customize',
-                        icon: Fluent2Icons.settings,
+                        icon: Fluent2Icon(Fluent2Icons.settings),
                         value: _customizing,
                         onChanged: (v) => setState(() => _customizing = v),
+                        child: Text('Customize'),
                       ),
                     ],
                   ),

@@ -1,8 +1,10 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
+import '../../parts/relief.dart';
 import '../../icons.dart';
 import '../../theme.dart';
+import '../../styled.dart';
 
 /// How a [Fluent2Image]'s picture fills its box, Fluent's `fit`: [fill]
 /// (Fluent's `default`) stretched to the box, [none] at its own size from
@@ -62,6 +64,7 @@ class Fluent2Image extends StatelessWidget {
     this.shadow = false,
     this.block = false,
     this.semanticLabel,
+    this.style,
     super.key,
   });
 
@@ -95,8 +98,23 @@ class Fluent2Image extends StatelessWidget {
   /// What the picture shows, for a screen reader; null is decoration.
   final String? semanticLabel;
 
+  /// How it looks over its component theme
+  /// ([Fluent2ComponentThemes.image]): a plate, rim, outline, padding and
+  /// least size round the whole part, and the ink of the words and icons it
+  /// leaves unstyled ([Fluent2Styled]).
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize`, `depth`, `shadows` and `tapTargetSize`.
+  final Fluent2Style? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => Fluent2Styled(
+    layers: [style, context.fluent2Theme.components.image],
+    child: _buildPart(context),
+  );
+
+  Widget _buildPart(BuildContext context) {
     final t = context.fluent2Theme;
     final image = this.image;
     final ratio = aspectRatio;
@@ -138,7 +156,10 @@ class Fluent2Image extends StatelessWidget {
       decoration: BoxDecoration(
         borderRadius: radius,
         shape: circle ? BoxShape.circle : BoxShape.rectangle,
-        boxShadow: shadow ? t.shadows.shadow4 : null,
+        boxShadow: fluent2Shadows(
+          Fluent2StyleOf([style, t.components.image], const {}),
+          shadow ? t.shadows.shadow4 : null,
+        ),
       ),
       position: DecorationPosition.background,
       child: DecoratedBox(
@@ -171,6 +192,9 @@ class Fluent2Image extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<Fluent2Style>('style', style, defaultValue: null),
+    );
     properties
       ..add(
         DiagnosticsProperty<ImageProvider>('image', image, defaultValue: null),

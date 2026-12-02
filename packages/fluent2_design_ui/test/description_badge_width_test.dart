@@ -25,7 +25,7 @@ void main() {
                   Fluent2DescriptionItem(
                     'Status',
                     'Want to read',
-                    child: Fluent2LabelBadge(label: 'Want to read'),
+                    child: Fluent2LabelBadge(label: Text('Want to read')),
                   ),
                 ],
               ),

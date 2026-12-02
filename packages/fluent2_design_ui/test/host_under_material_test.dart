@@ -36,16 +36,16 @@ void main() {
           builder: (context) => Column(
             children: [
               Fluent2Button(
-                'Save',
                 onPressed: () => showFluent2Toast(context, 'Saved'),
+                child: const Text('Save'),
               ),
               Fluent2Button(
-                'Remove',
                 onPressed: () => Fluent2Dialog.confirm(
                   context,
                   title: 'Remove the book?',
                   confirmLabel: 'Remove it',
                 ),
+                child: const Text('Remove'),
               ),
             ],
           ),
@@ -75,7 +75,7 @@ void main() {
         MaterialApp(
           builder: (context, child) => Fluent2Host(child: child!),
           home: Fluent2Scaffold(
-            topBar: const Fluent2AppBar(title: 'Add'),
+            topBar: const Fluent2AppBar(title: Text('Add')),
             body: Fluent2TextField(
               semanticLabel: 'Title',
               controller: controller,

@@ -2,13 +2,14 @@ import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart' show Material, MaterialType;
 import 'package:flutter/widgets.dart';
 
+import '../../parts/relief.dart';
+import '../../parts/sizes.dart';
 import '../../chrome_metrics.dart';
 import '../../icons.dart';
 import '../../localizations.dart';
 import '../../parts/cap_label.dart';
 import '../../parts/chosen.dart';
 import '../../parts/corners.dart';
-import '../../parts/icon_fill.dart';
 import '../../parts/list_keys.dart';
 import '../../parts/menu_lead.dart';
 import '../../parts/windows.dart';
@@ -19,6 +20,9 @@ import '../pressable/pressable.dart';
 
 import 'package:ui_core/ui_core.dart';
 
+import '../icon/icon.dart';
+import '../../parts/words.dart';
+
 /// One choice of a [Fluent2Menu] (Fluent's `MenuItem`): its [label], a
 /// glyph before it ([icon]), its [secondary] words at the end (a shortcut,
 /// a count), the check before it while [checked] (a `MenuItemRadio` or
@@ -26,7 +30,7 @@ import 'package:ui_core/ui_core.dart';
 /// [value] the menu returns. A [divider] draws a hairline above it.
 ///
 /// ```dart
-/// Fluent2MenuItem('rename', 'Rename', icon: Fluent2Icons.edit, secondary: 'F2')
+/// Fluent2MenuItem('rename', 'Rename', icon: Fluent2Icon(Fluent2Icons.edit), secondary: 'F2')
 /// ```
 @immutable
 class Fluent2MenuItem<T> {
@@ -34,6 +38,7 @@ class Fluent2MenuItem<T> {
   const Fluent2MenuItem(
     this.value,
     this.label, {
+    this.labelWidget,
     this.icon,
     this.secondary,
     this.checked,
@@ -49,8 +54,12 @@ class Fluent2MenuItem<T> {
   /// The item's words.
   final String label;
 
+  /// [label] as a widget of the app's own, drawn in its place; [label]
+  /// still names it (for a screen reader, search and type-ahead).
+  final Widget? labelWidget;
+
   /// The glyph before [label]; null shows none.
-  final IconData? icon;
+  final Widget? icon;
 
   /// Quieter words at the item's end (a shortcut); null shows none.
   final String? secondary;
@@ -90,7 +99,7 @@ class Fluent2MenuItem<T> {
 /// `side`, `shape` and `padding`.
 ///
 /// ```dart
-/// Builder(builder: (anchor) => Fluent2IconButton(Fluent2Icons.moreHorizontal, semanticLabel: 'More options', onPressed: () async { final picked = await Fluent2Menu.show<String>(anchor, items: actions); if (picked != null) run(picked); }))
+/// Builder(builder: (anchor) => Fluent2IconButton(Fluent2Icon(Fluent2Icons.moreHorizontal), semanticLabel: 'More options', onPressed: () async { final picked = await Fluent2Menu.show<String>(anchor, items: actions); if (picked != null) run(picked); }))
 /// ```
 class Fluent2Menu<T> extends StatefulWidget {
   /// A menu of [items].
@@ -110,13 +119,17 @@ class Fluent2Menu<T> extends StatefulWidget {
   final ValueChanged<T> onSelected;
 
   /// The group header over the items.
-  final String? title;
+  final Widget? title;
 
   /// What a screen reader calls the menu; null says [title].
   final String? semanticLabel;
 
   /// This menu's own look, slot by slot, over the menu theme
   /// ([Fluent2ThemeData.menuTheme]): the slots this class's doc names.
+  ///
+  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
+  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`, `depth`
+  /// and `shadows`.
   final Fluent2Style? style;
 
   /// Opens a menu under the control [context] belongs to, over the whole
@@ -152,7 +165,7 @@ class Fluent2Menu<T> extends StatefulWidget {
         builder: (menuContext) => themes.wrap(
           Fluent2Menu<T>(
             items: items,
-            title: title,
+            title: title == null ? null : Text(title),
             semanticLabel: semanticLabel,
             style: style,
             onSelected: (value) => Navigator.of(menuContext).pop(value),
@@ -171,7 +184,7 @@ class Fluent2Menu<T> extends StatefulWidget {
     properties
       ..add(IterableProperty<Fluent2MenuItem<T>>('items', items))
       ..add(ObjectFlagProperty<ValueChanged<T>>.has('onSelected', onSelected))
-      ..add(StringProperty('title', title, defaultValue: null))
+      ..add(fluent2WidgetProperty('title', title, defaultValue: null))
       ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))
       ..add(
         DiagnosticsProperty<Fluent2Style>('style', style, defaultValue: null),
@@ -238,11 +251,14 @@ class _Fluent2MenuState<T> extends State<Fluent2Menu<T>> {
       namesRoute: true,
       explicitChildNodes: true,
       label:
-          widget.semanticLabel ?? head ?? Fluent2Localizations.of(context).menu,
+          widget.semanticLabel ??
+          fluent2PlainText(head) ??
+          Fluent2Localizations.of(context).menu,
       child: Material(
         type: MaterialType.transparency,
         child: ConstrainedBox(
-          constraints: const BoxConstraints(
+          constraints: fluent2Constraints(
+            look,
             minWidth: Fluent2ChromeMetrics.menuMinWidth,
             maxWidth: Fluent2ChromeMetrics.menuMaxWidth,
           ),
@@ -258,7 +274,7 @@ class _Fluent2MenuState<T> extends State<Fluent2Menu<T>> {
               ),
               radius: BorderRadius.circular(t.radiusMedium),
               shape: look.outline(t, RawCorner.small),
-              shadows: t.shadows.shadow16,
+              shadows: fluent2Shadows(look, t.shadows.shadow16),
               // Fluent's 4 round the items, inside the 1 px stroke.
               padding:
                   look.padding(Directionality.of(context)) ??
@@ -280,13 +296,13 @@ class _Fluent2MenuState<T> extends State<Fluent2Menu<T>> {
                       children: [
                         if (head != null)
                           Padding(
-                            padding: const EdgeInsets.fromLTRB(
-                              Fluent2Spacing.s,
-                              Fluent2Spacing.sNudge,
-                              Fluent2Spacing.s,
-                              Fluent2Spacing.xs,
+                            padding: EdgeInsets.fromLTRB(
+                              t.spacing.s,
+                              t.spacing.sNudge,
+                              t.spacing.s,
+                              t.spacing.xs,
                             ),
-                            child: Text(
+                            child: fluent2Words(
                               head,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
@@ -296,8 +312,8 @@ class _Fluent2MenuState<T> extends State<Fluent2Menu<T>> {
                         for (final (i, item) in items.indexed) ...[
                           if (item.divider)
                             Padding(
-                              padding: const EdgeInsets.symmetric(
-                                vertical: Fluent2Spacing.xxs,
+                              padding: EdgeInsets.symmetric(
+                                vertical: t.spacing.xxs,
                               ),
                               child: SizedBox(
                                 height: 1,
@@ -311,6 +327,7 @@ class _Fluent2MenuState<T> extends State<Fluent2Menu<T>> {
                             item: item,
                             checks: checks,
                             icons: icons,
+                            textStyle: look.textStyle,
                             focusNode: _nodes[i],
                             onTap: item.enabled
                                 ? () => widget.onSelected(item.value)
@@ -347,6 +364,7 @@ class _MenuRow<T> extends StatelessWidget {
     required this.onTap,
     this.icons = false,
     this.focusNode,
+    this.textStyle,
     super.key,
   });
 
@@ -355,6 +373,7 @@ class _MenuRow<T> extends StatelessWidget {
   final bool icons;
   final VoidCallback? onTap;
   final FocusNode? focusNode;
+  final TextStyle? textStyle;
 
   @override
   Widget build(BuildContext context) {
@@ -367,6 +386,7 @@ class _MenuRow<T> extends StatelessWidget {
       // The face rings itself, as the open menu's lead says.
       ring: false,
       builder: (context, states) => Fluent2MenuRowFace(
+        content: item.labelWidget,
         label: item.label,
         states: states,
         icon: item.icon,
@@ -376,6 +396,7 @@ class _MenuRow<T> extends StatelessWidget {
         checked: item.checked == true,
         danger: item.danger,
         ring: true,
+        textStyle: textStyle,
       ),
     );
   }
@@ -395,6 +416,7 @@ class _MenuRow<T> extends StatelessWidget {
 class Fluent2MenuRowFace extends StatelessWidget {
   /// A row saying [label], drawn for [states].
   const Fluent2MenuRowFace({
+    this.content,
     super.key,
     required this.label,
     required this.states,
@@ -407,16 +429,25 @@ class Fluent2MenuRowFace extends StatelessWidget {
     this.submenu = false,
     this.ring = false,
     this.emphasis = false,
+    this.textStyle,
   });
 
   /// Its words.
   final String label;
 
+  /// Merged over the words' own type (a menu style's `textStyle`); null
+  /// keeps Fluent's.
+  final TextStyle? textStyle;
+
+  /// Drawn in place of [label] (an app's own widget); [label] still names
+  /// it.
+  final Widget? content;
+
   /// The press's states.
   final Set<WidgetState> states;
 
   /// The glyph before the words.
-  final IconData? icon;
+  final Widget? icon;
 
   /// The words at its end: a shortcut, a count.
   final String? secondary;
@@ -510,12 +541,13 @@ class Fluent2MenuRowFace extends StatelessWidget {
                       : null,
                 ),
               if (icon != null)
-                Icon(
-                  press == Fluent2Press.hover || press == Fluent2Press.pressed
-                      ? fluent2Filled(icon!)
-                      : icon,
+                fluent2IconSlot(
+                  icon!,
                   size: 20,
                   color: glyph,
+                  active:
+                      press == Fluent2Press.hover ||
+                      press == Fluent2Press.pressed,
                 )
               else if (icons)
                 const SizedBox(width: 20),
@@ -525,11 +557,13 @@ class Fluent2MenuRowFace extends StatelessWidget {
                     horizontal: Fluent2ChromeMetrics.menuItemWordsInset,
                   ),
                   child: fluent2CapCentred(
-                    Text(
-                      label,
+                    fluent2Words(
+                      content ?? Text(label),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: (emphasis ? t.body1Strong : t.body1).c(ink),
+                      style: (emphasis ? t.body1Strong : t.body1)
+                          .merge(textStyle)
+                          .c(ink),
                     ),
                   ),
                 ),
@@ -603,10 +637,13 @@ class Fluent2MenuRowFace extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<Widget>('content', content, defaultValue: null),
+    );
     properties
       ..add(StringProperty('label', label))
       ..add(IterableProperty<WidgetState>('states', states))
-      ..add(DiagnosticsProperty<IconData>('icon', icon, defaultValue: null))
+      ..add(fluent2WidgetProperty('icon', icon, defaultValue: null))
       ..add(StringProperty('secondary', secondary, defaultValue: null))
       ..add(FlagProperty('checks', value: checks, ifTrue: 'checks'))
       ..add(FlagProperty('icons', value: icons, ifTrue: 'icons'))
@@ -614,7 +651,14 @@ class Fluent2MenuRowFace extends StatelessWidget {
       ..add(FlagProperty('danger', value: danger, ifTrue: 'danger'))
       ..add(FlagProperty('submenu', value: submenu, ifTrue: 'submenu'))
       ..add(FlagProperty('ring', value: ring, ifTrue: 'ring'))
-      ..add(FlagProperty('emphasis', value: emphasis, ifTrue: 'emphasis'));
+      ..add(FlagProperty('emphasis', value: emphasis, ifTrue: 'emphasis'))
+      ..add(
+        DiagnosticsProperty<TextStyle>(
+          'textStyle',
+          textStyle,
+          defaultValue: null,
+        ),
+      );
   }
 }
 
@@ -645,8 +689,10 @@ class _MenuRoute<T> extends PopupRoute<T> {
   String? get barrierLabel => label;
 
   @override
-  Duration get transitionDuration =>
-      Fluent2Motion.of(navigator!.context, Fluent2Motion.normal);
+  Duration get transitionDuration => Fluent2Motion.of(
+    navigator!.context,
+    Fluent2Theme.of(navigator!.context).motion.normal,
+  );
 
   @override
   Widget buildPage(
@@ -656,7 +702,9 @@ class _MenuRoute<T> extends PopupRoute<T> {
   ) => FadeTransition(
     // A tween's drive, not a CurvedAnimation: nothing to dispose when the
     // route goes.
-    opacity: animation.drive(CurveTween(curve: Fluent2Motion.decelerateMid)),
+    opacity: animation.drive(
+      CurveTween(curve: Fluent2Theme.of(context).motion.decelerateMid),
+    ),
     child: CustomSingleChildLayout(
       delegate: _Below(anchor, Directionality.of(context)),
       child: builder(context),

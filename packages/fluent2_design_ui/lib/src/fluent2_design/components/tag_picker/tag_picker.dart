@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import '../../styled.dart';
 import '../../icons.dart';
 import '../../localizations.dart';
 import '../../parts/cap_label.dart';
@@ -14,6 +15,7 @@ import '../../theme.dart';
 import '../dropdown/dropdown.dart';
 import '../input/field_core.dart';
 import '../pressable/pressable.dart';
+import '../../parts/words.dart';
 
 /// A chosen tag's room at its start, and after its dismiss glyph: Fluent's
 /// TagPicker tag (5), so its words and glyph sit on the field's own
@@ -59,6 +61,7 @@ class Fluent2MultiSelect<T> extends StatefulWidget {
     required this.onChanged,
     this.semanticLabel,
     this.hintText,
+    this.hint,
     this.appearance = Fluent2InputAppearance.outline,
     this.size = Fluent2MultiSelectSize.medium,
     this.invalid = false,
@@ -73,6 +76,10 @@ class Fluent2MultiSelect<T> extends StatefulWidget {
   /// This field's own look, slot by slot, over the text field theme
   /// ([Fluent2ThemeData.textFieldTheme]): the slots [Fluent2FieldFrame]
   /// names.
+  ///
+  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
+  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`,
+  /// `iconSize`, `depth` and `shadows`.
   final Fluent2Style? style;
 
   /// The options, in order.
@@ -90,6 +97,11 @@ class Fluent2MultiSelect<T> extends StatefulWidget {
 
   /// The input's empty words; null is "Add people" in the app's language.
   final String? hintText;
+
+  /// [hintText] as a widget of the app's own, drawn in its place in the
+  /// placeholder's type and ink; [hintText] (or a [Text]'s words) still names
+  /// the field to a screen reader.
+  final Widget? hint;
 
   /// {@macro fluent2.appearance}
   final Fluent2InputAppearance appearance;
@@ -134,6 +146,7 @@ class Fluent2MultiSelect<T> extends StatefulWidget {
       )
       ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))
       ..add(StringProperty('hintText', hintText, defaultValue: null))
+      ..add(fluent2WidgetProperty('hint', hint, defaultValue: null))
       ..add(
         EnumProperty<Fluent2InputAppearance>(
           'appearance',
@@ -238,9 +251,10 @@ class _Fluent2MultiSelectState<T> extends State<Fluent2MultiSelect<T>> {
     final scope = Fluent2FieldScope.maybeOf(context);
     final live = _live;
     final large = widget.size == Fluent2MultiSelectSize.large;
-    final type = t.body1;
-    final vertical = large ? Fluent2Spacing.s : Fluent2Spacing.sNudge;
-    final gap = large ? Fluent2Spacing.sNudge : Fluent2Spacing.xs;
+    final look = Fluent2StyleOf([widget.style, t.textFieldTheme], const {});
+    final type = t.body1.merge(look.textStyle);
+    final vertical = large ? t.spacing.s : t.spacing.sNudge;
+    final gap = large ? t.spacing.sNudge : t.spacing.xs;
     final name = widget.semanticLabel ?? scope?.label;
     final words = Fluent2Localizations.of(context);
     return RawTagInput<Fluent2Option<T>>(
@@ -279,6 +293,7 @@ class _Fluent2MultiSelectState<T> extends State<Fluent2MultiSelect<T>> {
           hint: widget.selected.isEmpty
               ? (widget.hintText ?? words.addPeople)
               : null,
+          hintWidget: widget.selected.isEmpty ? widget.hint : null,
           hintStyle: type.c(
             live
                 ? fluent2PlaceholderInk(t, widget.appearance)
@@ -287,6 +302,7 @@ class _Fluent2MultiSelectState<T> extends State<Fluent2MultiSelect<T>> {
         ),
       ),
       optionBuilder: (context, o, states) => Fluent2OptionFace(
+        content: o.labelWidget,
         label: o.label,
         icon: o.icon,
         secondary: o.secondary,
@@ -297,7 +313,7 @@ class _Fluent2MultiSelectState<T> extends State<Fluent2MultiSelect<T>> {
         states: states,
       ),
       surfaceBuilder: (context, list) => Padding(
-        padding: const EdgeInsets.only(top: Fluent2Spacing.xs),
+        padding: EdgeInsets.only(top: t.spacing.xs),
         child: Fluent2PopoverSurface(child: list),
       ),
       tagBuilder: (context, o, tag) => LayoutBuilder(
@@ -324,9 +340,9 @@ class _Fluent2MultiSelectState<T> extends State<Fluent2MultiSelect<T>> {
           textNode: true,
           minHeight: large ? 40 : 32,
           cursor: SystemMouseCursors.text,
-          padding: const EdgeInsetsDirectional.only(
-            start: Fluent2Spacing.m,
-            end: Fluent2Spacing.s,
+          padding: EdgeInsetsDirectional.only(
+            start: t.spacing.m,
+            end: t.spacing.s,
           ),
           child: Row(
             children: [
@@ -371,7 +387,7 @@ class _Fluent2MultiSelectState<T> extends State<Fluent2MultiSelect<T>> {
                   },
                 ),
               ),
-              const SizedBox(width: Fluent2Spacing.xxs),
+              SizedBox(width: t.spacing.xxs),
               // The pointer's way to the list: the field holds the keyboard
               // and speaks for it, so the chevron is no tab stop or node.
               ExcludeFocus(
@@ -385,7 +401,7 @@ class _Fluent2MultiSelectState<T> extends State<Fluent2MultiSelect<T>> {
                         : null,
                     child: Icon(
                       Fluent2Icons.chevronDown,
-                      size: 20,
+                      size: look.iconSize ?? 20,
                       color: live
                           ? c.neutralStrokeAccessible
                           : c.neutralForegroundDisabled,
@@ -467,9 +483,7 @@ class _Tag extends StatelessWidget {
                 // its line box, `primaryText`'s padding, aims at the same).
                 Flexible(
                   child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: Fluent2Spacing.xxs,
-                    ),
+                    padding: EdgeInsets.symmetric(horizontal: t.spacing.xxs),
                     child: fluent2CapCentred(
                       Text(
                         label,
@@ -485,8 +499,8 @@ class _Tag extends StatelessWidget {
                   ),
                 ),
                 Padding(
-                  padding: const EdgeInsetsDirectional.only(
-                    start: Fluent2Spacing.xxs,
+                  padding: EdgeInsetsDirectional.only(
+                    start: t.spacing.xxs,
                     end: _tagStart,
                   ),
                   child: Icon(

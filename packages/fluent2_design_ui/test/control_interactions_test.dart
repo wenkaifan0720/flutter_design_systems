@@ -41,7 +41,7 @@ void main() {
           child: Fluent2Tooltip(
             message: 'Share',
             child: Fluent2IconButton(
-              Fluent2Icons.share,
+              const Fluent2Icon(Fluent2Icons.share),
               semanticLabel: 'Share file',
               onPressed: () {},
             ),
@@ -131,7 +131,7 @@ void main() {
               textDirection: direction,
               child: StatefulBuilder(
                 builder: (context, set) => Fluent2TabList(
-                  tabs: const ['Chat', 'Files', 'Wiki'],
+                  tabs: const [Text('Chat'), Text('Files'), Text('Wiki')],
                   selectedIndex: at,
                   onChanged: (i) => set(() => at = i),
                 ),
@@ -170,7 +170,7 @@ void main() {
       Fluent2TabList(
         selectedIndex: 0,
         onChanged: (_) {},
-        tabs: [for (var i = 0; i < 6; i++) 'Section $i'],
+        tabs: [for (var i = 0; i < 6; i++) Text('Section $i')],
       ),
     );
     await t.pumpWidget(row(1));
@@ -260,13 +260,13 @@ void main() {
         _host(
           Builder(
             builder: (context) => Fluent2Button(
-              'Delete',
               focusNode: opener,
               onPressed: () async => answer = await Fluent2Dialog.confirm(
                 context,
                 title: 'Delete Q3 plan.docx?',
                 confirmLabel: 'Delete',
               ),
+              child: const Text('Delete'),
             ),
           ),
         ),
@@ -298,12 +298,12 @@ void main() {
       _host(
         Builder(
           builder: (context) => Fluent2Button(
-            'Sort',
             onPressed: () async => picked = await Fluent2Sheet.show<String>(
               context,
               title: 'Sort by',
               builder: (context) => [const Text('Name'), const Text('Date')],
             ),
+            child: const Text('Sort'),
           ),
         ),
       ),

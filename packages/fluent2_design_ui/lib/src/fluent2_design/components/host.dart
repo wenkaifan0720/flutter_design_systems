@@ -154,8 +154,8 @@ class Fluent2Host extends StatelessWidget {
       child: AnimatedFluent2Theme(
         data: t,
         darkData: darkTheme,
-        duration: Fluent2Motion.of(context, Fluent2Motion.normal),
-        curve: Fluent2Motion.easyEase,
+        duration: Fluent2Motion.of(context, t.motion.normal),
+        curve: t.motion.easyEase,
         child: AnnotatedRegion<SystemUiOverlayStyle>(
           value: systemBarsOf(t),
           // Fluent's tap targets: ui_core's floors, 40 where a finger
@@ -163,10 +163,12 @@ class Fluent2Host extends StatelessWidget {
           // pointer; each control lays out at least that big
           // (RawTapTargetPadding).
           child: RawTapTargetScope(
-            targets: RawTapTargets(
-              input: Fluent2Layout.padded(context)
-                  ? RawInput.touch
-                  : RawInput.pointer,
+            targets: (t.tapTargets ?? RawTapTargets.fallback).copyWith(
+              input:
+                  t.tapTargets?.input ??
+                  (Fluent2Layout.padded(context)
+                      ? RawInput.touch
+                      : RawInput.pointer),
             ),
             child: Builder(
               builder: (context) => ColoredBox(

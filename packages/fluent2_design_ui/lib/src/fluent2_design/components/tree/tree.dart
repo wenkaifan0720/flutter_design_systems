@@ -7,6 +7,8 @@ import '../../parts/well.dart';
 import '../../styled.dart';
 import '../../theme.dart';
 import '../pressable/pressable.dart';
+import '../icon/icon.dart';
+import '../../parts/words.dart';
 
 /// A tree's size, Fluent's `size`: [small] items 24 tall in caption1,
 /// [medium] 32 in body1 (the default). On a phone every item keeps 44.
@@ -24,7 +26,7 @@ enum Fluent2TreeSize {
 /// branch.
 ///
 /// ```dart
-/// Fluent2TreeItem('design', 'Design', icon: Fluent2Icons.folder, openIcon: Fluent2Icons.folderFilled, children: [Fluent2TreeItem('brand', 'Brand guidelines.pdf', icon: Fluent2Icons.documentText)])
+/// Fluent2TreeItem('design', 'Design', icon: Fluent2Icon(Fluent2Icons.folder), openIcon: Fluent2Icon(Fluent2Icons.folderFilled), children: [Fluent2TreeItem('brand', 'Brand guidelines.pdf', icon: Fluent2Icon(Fluent2Icons.documentText))])
 /// ```
 @immutable
 class Fluent2TreeItem<T> {
@@ -32,6 +34,7 @@ class Fluent2TreeItem<T> {
   const Fluent2TreeItem(
     this.value,
     this.label, {
+    this.labelWidget,
     this.icon,
     this.openIcon,
     this.aside,
@@ -44,11 +47,15 @@ class Fluent2TreeItem<T> {
   /// The item's words.
   final String label;
 
+  /// [label] as a widget of the app's own, drawn in its place; [label]
+  /// still names it (for a screen reader, search and type-ahead).
+  final Widget? labelWidget;
+
   /// The glyph before [label]; null shows none.
-  final IconData? icon;
+  final Widget? icon;
 
   /// The glyph while its branch is open; null keeps [icon].
-  final IconData? openIcon;
+  final Widget? openIcon;
 
   /// A quiet word at the item's end (a count); null shows none.
   final String? aside;
@@ -82,6 +89,7 @@ class Fluent2Tree<T> extends StatefulWidget {
     this.initiallyExpanded,
     this.size = Fluent2TreeSize.medium,
     this.semanticLabel,
+    this.style,
     super.key,
   });
 
@@ -104,12 +112,25 @@ class Fluent2Tree<T> extends StatefulWidget {
   /// What a screen reader calls the tree.
   final String? semanticLabel;
 
+  /// How it looks over its component theme
+  /// ([Fluent2ComponentThemes.tree]): a plate, rim, outline, padding and
+  /// least size round the whole part, and the ink of the words and icons it
+  /// leaves unstyled ([Fluent2Styled]).
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize` and `tapTargetSize`.
+  final Fluent2Style? style;
+
   @override
   State<Fluent2Tree<T>> createState() => _Fluent2TreeState<T>();
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<Fluent2Style>('style', style, defaultValue: null),
+    );
     properties
       ..add(IterableProperty<Fluent2TreeItem<T>>('items', items))
       ..add(DiagnosticsProperty<T>('value', value, defaultValue: null))
@@ -189,7 +210,12 @@ class _Fluent2TreeState<T> extends State<Fluent2Tree<T>> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => Fluent2Styled(
+    layers: [widget.style, context.fluent2Theme.components.tree],
+    child: _buildPart(context),
+  );
+
+  Widget _buildPart(BuildContext context) {
     final change = widget.onChanged;
     return RawTree<Fluent2TreeItem<T>>(
       controller: _tree,
@@ -251,10 +277,10 @@ class _TreeRow<T> extends StatelessWidget {
         : 32.0;
     final type = small ? t.caption1 : t.body1;
     final duration = Fluent2Motion.on(context)
-        ? Fluent2Motion.normal
+        ? t.motion.normal
         : Duration.zero;
     final aside = item.aside;
-    final indent = (item.isBranch ? depth : depth + 1) * Fluent2Spacing.xxl;
+    final indent = (item.isBranch ? depth : depth + 1) * t.spacing.xxl;
     final press = inert ? Fluent2Press.disabled : states.press;
     final disabled = press == Fluent2Press.disabled;
     final ink = disabled
@@ -296,7 +322,7 @@ class _TreeRow<T> extends StatelessWidget {
           children: [
             if (item.isBranch)
               SizedBox(
-                width: Fluent2Spacing.xxl,
+                width: t.spacing.xxl,
                 child: AnimatedRotation(
                   // The mirrored glyph turns the other way right to left, so
                   // an open branch points down either way.
@@ -306,7 +332,7 @@ class _TreeRow<T> extends StatelessWidget {
                             : 0.25)
                       : 0,
                   duration: duration,
-                  curve: Fluent2Motion.easyEaseMax,
+                  curve: t.motion.easyEaseMax,
                   child: Icon(
                     Fluent2Icons.chevronRight12,
                     size: Fluent2IconSize.i12,
@@ -316,10 +342,12 @@ class _TreeRow<T> extends StatelessWidget {
               ),
             if (glyph != null)
               Padding(
-                padding: const EdgeInsetsDirectional.only(
-                  end: Fluent2Spacing.xs,
+                padding: EdgeInsetsDirectional.only(end: t.spacing.xs),
+                child: fluent2IconSlot(
+                  glyph,
+                  size: Fluent2IconSize.i20,
+                  color: ink,
                 ),
-                child: Icon(glyph, size: Fluent2IconSize.i20, color: ink),
               ),
             Expanded(
               // A label longer than the row wraps and the row grows with it,
@@ -327,23 +355,21 @@ class _TreeRow<T> extends StatelessWidget {
               // cut short, at any text size. The words keep clear of the row's
               // edges, where its focus ring is drawn.
               child: Padding(
-                padding: const EdgeInsetsDirectional.only(
-                  start: Fluent2Spacing.xxs,
-                  end: Fluent2Spacing.s,
-                  top: Fluent2Spacing.xs,
-                  bottom: Fluent2Spacing.xs,
+                padding: EdgeInsetsDirectional.only(
+                  start: t.spacing.xxs,
+                  end: t.spacing.s,
+                  top: t.spacing.xs,
+                  bottom: t.spacing.xs,
                 ),
-                child: Text(
-                  item.label,
+                child: fluent2Words(
+                  item.labelWidget ?? Text(item.label),
                   style: (selected ? type.strong : type).c(ink),
                 ),
               ),
             ),
             if (aside != null)
               Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: Fluent2Spacing.m,
-                ),
+                padding: EdgeInsets.symmetric(horizontal: t.spacing.m),
                 child: Text(
                   aside,
                   maxLines: 1,

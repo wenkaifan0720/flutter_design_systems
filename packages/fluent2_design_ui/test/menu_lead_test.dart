@@ -46,20 +46,20 @@ Future<void> _stage(WidgetTester t, Widget body) async {
 Widget _menuButton(FocusNode node, List<Fluent2MenuItem<String>> items) =>
     Builder(
       builder: (anchor) => Fluent2Button(
-        'Sort',
         focusNode: node,
         onPressed: () => Fluent2Menu.show<String>(anchor, items: items),
+        child: const Text('Sort'),
       ),
     );
 
 final _split = Fluent2SplitButton(
-  'Reply',
   onPressed: () {},
   actions: [
     Fluent2SplitAction('Reply all', onPressed: () {}),
     Fluent2SplitAction('Forward', onPressed: () {}),
     Fluent2SplitAction('Copy link', onPressed: () {}),
   ],
+  child: const Text('Reply'),
 );
 
 Finder _row(String label) =>

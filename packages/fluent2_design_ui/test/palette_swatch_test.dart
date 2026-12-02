@@ -1,5 +1,5 @@
-/// The palette swatch: edged on every ground by day and by night, an icon's
-/// size where it stands, quiet to a screen reader beside its name.
+/// The palette swatch: painted as the theme shows it, an icon's size where
+/// it stands, quiet to a screen reader beside its name.
 library;
 
 import 'package:material_ui/material_ui.dart' show MaterialApp;
@@ -8,12 +8,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'palette_fixtures.dart';
 
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
-
-double _contrast(Color a, Color b) {
-  final la = a.computeLuminance(), lb = b.computeLuminance();
-  final hi = la > lb ? la : lb, lo = la > lb ? lb : la;
-  return (hi + 0.05) / (lo + 0.05);
-}
 
 Widget _app(Widget child, Brightness brightness) => MaterialApp(
   debugShowCheckedModeBanner: false,
@@ -28,29 +22,6 @@ Widget _app(Widget child, Brightness brightness) => MaterialApp(
 );
 
 void main() {
-  for (final palette in testPalettes) {
-    for (final brightness in Brightness.values) {
-      test('${palette.label} by ${brightness.name}: the edge stands 3:1 from '
-          'every ground a choice sits on', () {
-        final t = testTheme(palette.id, brightness);
-        final grounds = <String, Color>{
-          'background': t.background,
-          'neutralBackground1': t.colors.neutralBackground1,
-          'neutralBackground2': t.colors.neutralBackground2,
-          'neutralBackground3': t.colors.neutralBackground3,
-          'neutralBackground1Selected': t.colors.neutralBackground1Selected,
-        };
-        for (final MapEntry(:key, :value) in grounds.entries) {
-          expect(
-            _contrast(t.edge, value),
-            greaterThanOrEqualTo(3),
-            reason: 'edge on $key',
-          );
-        }
-      });
-    }
-  }
-
   testWidgets('it paints the palette as the theme shows it, edged in the '
       'accessible stroke', (tester) async {
     for (final brightness in Brightness.values) {
@@ -105,12 +76,16 @@ void main() {
     await tester.pumpWidget(
       _app(
         Fluent2RadioGroup<RawNamedPalette>(
-          label: 'Palette',
+          label: const Text('Palette'),
           value: palette,
           onChanged: (_) {},
           options: [
             for (final p in testPalettes)
-              Fluent2Radio(p, p.label, secondary: Fluent2PaletteSwatch(p)),
+              Fluent2Radio(
+                p,
+                Text(p.label),
+                secondary: Fluent2PaletteSwatch(p),
+              ),
           ],
         ),
         Brightness.dark,

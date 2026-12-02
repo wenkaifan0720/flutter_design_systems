@@ -6,6 +6,8 @@ import '../../theme.dart';
 
 import 'package:ui_core/ui_core.dart';
 
+import '../../styled.dart';
+
 /// A skeleton's ground, Fluent's `appearance`: [opaque] the stencil grey
 /// (the default, on a surface), [translucent] its alpha step (on a tinted
 /// or photographic ground).
@@ -58,6 +60,7 @@ class Fluent2Skeleton extends StatefulWidget {
     this.appearance = Fluent2SkeletonAppearance.opaque,
     this.animation = Fluent2SkeletonAnimation.wave,
     this.semanticLabel,
+    this.style,
     super.key,
   });
 
@@ -73,12 +76,25 @@ class Fluent2Skeleton extends StatefulWidget {
   /// What a screen reader says; null is "Loading" in the app's language.
   final String? semanticLabel;
 
+  /// How it looks over its component theme
+  /// ([Fluent2ComponentThemes.skeleton]): a plate, rim, outline, padding and
+  /// least size round the whole part, and the ink of the words and icons it
+  /// leaves unstyled ([Fluent2Styled]).
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize` and `tapTargetSize`.
+  final Fluent2Style? style;
+
   @override
   State<Fluent2Skeleton> createState() => _Fluent2SkeletonState();
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<Fluent2Style>('style', style, defaultValue: null),
+    );
     properties
       ..add(
         EnumProperty<Fluent2SkeletonAppearance>(
@@ -124,7 +140,12 @@ class _Fluent2SkeletonState extends State<Fluent2Skeleton>
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => Fluent2Styled(
+    layers: [widget.style, context.fluent2Theme.components.skeleton],
+    child: _buildPart(context),
+  );
+
+  Widget _buildPart(BuildContext context) {
     _sync();
     return _drawn(context);
   }
@@ -182,6 +203,7 @@ class Fluent2SkeletonItem extends StatelessWidget {
     this.shape = Fluent2SkeletonShape.rectangle,
     this.size = 16,
     this.width,
+    this.style,
     super.key,
   }) : assert(size > 0, 'a placeholder of some size'),
        assert(width == null || width >= 0, 'a width is never negative');
@@ -195,8 +217,23 @@ class Fluent2SkeletonItem extends StatelessWidget {
   /// A rectangle's width; null fills the parent.
   final double? width;
 
+  /// How it looks over its component theme
+  /// ([Fluent2ComponentThemes.skeleton]): a plate, rim, outline, padding and
+  /// least size round the whole part, and the ink of the words and icons it
+  /// leaves unstyled ([Fluent2Styled]).
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize` and `tapTargetSize`.
+  final Fluent2Style? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => Fluent2Styled(
+    layers: [style, context.fluent2Theme.components.skeleton],
+    child: _buildPart(context),
+  );
+
+  Widget _buildPart(BuildContext context) {
     final t = context.fluent2Theme;
     final scope = context.dependOnInheritedWidgetOfExactType<_SkeletonScope>();
     final translucent =
@@ -235,6 +272,9 @@ class Fluent2SkeletonItem extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<Fluent2Style>('style', style, defaultValue: null),
+    );
     properties
       ..add(
         EnumProperty<Fluent2SkeletonShape>(

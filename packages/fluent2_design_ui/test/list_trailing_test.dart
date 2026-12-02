@@ -66,18 +66,18 @@ void main() {
           Fluent2ListGroup(
             children: [
               Fluent2ListItem(
-                title: 'Dune',
+                title: const Text('Dune'),
                 onTap: () {},
                 trailing: Fluent2IconButton(
-                  Fluent2Icons.share,
+                  const Fluent2Icon(Fluent2Icons.share),
                   semanticLabel: 'Share Dune',
                   onPressed: () {},
                 ),
               ),
               Fluent2ListItem(
-                title: 'Emma',
+                title: const Text('Emma'),
                 onTap: () {},
-                trailing: const Fluent2LabelBadge(label: 'To read'),
+                trailing: const Fluent2LabelBadge(label: Text('To read')),
               ),
             ],
           ),
@@ -118,12 +118,12 @@ void main() {
         Fluent2ListGroup(
           children: [
             Fluent2ListItem(
-              title: 'Piranesi',
+              title: const Text('Piranesi'),
               leading: const Fluent2Avatar(name: 'Piranesi'),
               onTap: () {},
             ),
             const Fluent2ListItem(
-              title: 'Ada Lovelace',
+              title: Text('Ada Lovelace'),
               leading: Fluent2Avatar(name: 'Ada Lovelace'),
             ),
           ],
@@ -141,10 +141,10 @@ void main() {
         Fluent2ListGroup(
           children: [
             Fluent2ListItem(
-              title: 'Piranesi',
+              title: const Text('Piranesi'),
               leading: const Fluent2Avatar(name: 'Piranesi'),
               trailing: const Fluent2LabelBadge(
-                label: 'Reading',
+                label: Text('Reading'),
                 appearance: Fluent2BadgeAppearance.tint,
               ),
               onTap: () {},
@@ -169,15 +169,15 @@ void main() {
           Fluent2ListGroup(
             children: [
               Fluent2ListItem(
-                title: 'Dune',
+                title: const Text('Dune'),
                 onTap: () {},
-                trailing: const Fluent2LabelBadge(label: _long),
+                trailing: const Fluent2LabelBadge(label: Text(_long)),
               ),
               Fluent2ListItem(
-                title: 'Emma',
-                value: 'Austen',
+                title: const Text('Emma'),
+                value: const Text('Austen'),
                 onTap: () {},
-                trailing: const Fluent2LabelBadge(label: _long),
+                trailing: const Fluent2LabelBadge(label: Text(_long)),
               ),
             ],
           ),
@@ -230,9 +230,9 @@ void main() {
             children: [
               for (final title in ['Dune', 'Emma'])
                 Fluent2ListItem(
-                  title: title,
+                  title: Text(title),
                   onTap: () {},
-                  trailing: const Fluent2LabelBadge(label: 'To read'),
+                  trailing: const Fluent2LabelBadge(label: Text('To read')),
                 ),
             ],
           ),

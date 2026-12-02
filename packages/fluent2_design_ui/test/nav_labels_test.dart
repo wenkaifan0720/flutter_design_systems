@@ -73,17 +73,17 @@ List<RenderParagraph> _whole(
 }
 
 const _tabs = [
-  Fluent2NavItem(Fluent2Icons.home, 'Home'),
-  Fluent2NavItem(Fluent2Icons.folder, 'Files'),
-  Fluent2NavItem(Fluent2Icons.clipboard, 'Requests'),
-  Fluent2NavItem(Fluent2Icons.settings, 'Settings'),
+  Fluent2NavItem(Fluent2Icon(Fluent2Icons.home), 'Home'),
+  Fluent2NavItem(Fluent2Icon(Fluent2Icons.folder), 'Files'),
+  Fluent2NavItem(Fluent2Icon(Fluent2Icons.clipboard), 'Requests'),
+  Fluent2NavItem(Fluent2Icon(Fluent2Icons.settings), 'Settings'),
 ];
 
 const _short = [
-  Fluent2NavItem(Fluent2Icons.home, 'Home'),
-  Fluent2NavItem(Fluent2Icons.folder, 'Docs'),
-  Fluent2NavItem(Fluent2Icons.clipboard, 'Jobs'),
-  Fluent2NavItem(Fluent2Icons.settings, 'Me'),
+  Fluent2NavItem(Fluent2Icon(Fluent2Icons.home), 'Home'),
+  Fluent2NavItem(Fluent2Icon(Fluent2Icons.folder), 'Docs'),
+  Fluent2NavItem(Fluent2Icon(Fluent2Icons.clipboard), 'Jobs'),
+  Fluent2NavItem(Fluent2Icon(Fluent2Icons.settings), 'Me'),
 ];
 
 void main() {
@@ -181,7 +181,12 @@ void main() {
                   // font (whose glyphs stand a whole em wide), and run
                   // past it at the reader's twice.
                   child: Fluent2TabList(
-                    tabs: const ['All', 'New', 'Top', 'Me'],
+                    tabs: const [
+                      Text('All'),
+                      Text('New'),
+                      Text('Top'),
+                      Text('Me'),
+                    ],
                     selectedIndex: 0,
                     appearance: appearance,
                     size: size,
@@ -249,17 +254,17 @@ void main() {
                 presentation: RawRoutePresentation.root,
                 child: Fluent2Scaffold(
                   topBar: Fluent2AppBar(
-                    title: title,
-                    caption: commands ? 'November 2026' : null,
+                    title: Text(title),
+                    caption: commands ? const Text('November 2026') : null,
                     actions: [
                       if (commands) ...[
                         Fluent2IconButton(
-                          Fluent2Icons.calendarAdd,
+                          const Fluent2Icon(Fluent2Icons.calendarAdd),
                           semanticLabel: 'New event',
                           onPressed: () {},
                         ),
                         Fluent2IconButton(
-                          Fluent2Icons.filter,
+                          const Fluent2Icon(Fluent2Icons.filter),
                           semanticLabel: 'Filter',
                           onPressed: () {},
                         ),

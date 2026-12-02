@@ -22,7 +22,7 @@ void main() {
             Expanded(
               child: Fluent2Preview(
                 child: Fluent2Scaffold(
-                  topBar: Fluent2AppBar(title: 'Files'),
+                  topBar: Fluent2AppBar(title: Text('Files')),
                   body: SizedBox.shrink(),
                 ),
               ),

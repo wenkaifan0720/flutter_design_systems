@@ -8,6 +8,7 @@ import '../../localizations.dart';
 import '../../parts/key_focus.dart';
 import '../../parts/well.dart';
 import '../../theme.dart';
+import '../../styled.dart';
 
 /// The ink a rating's stars wear: Fluent's `neutral` (the first ink),
 /// `brand`, or `marigold` (a review's gold).
@@ -46,7 +47,7 @@ double _starOf(Fluent2RatingSize size) => switch (size) {
 
 /// The colours of one rating: the chosen stars', the others' (outline or
 /// filled appearance), and the edge a light marigold star wears where its
-/// gold misses 3:1 on the surface.
+/// gold reads faintly on the surface.
 class _Inks {
   const _Inks(this.selected, this.unselected, this.edge);
 
@@ -88,9 +89,11 @@ class _Inks {
         );
       case Fluent2RatingColor.marigold:
         final gold = t.sharedColors.paletteMarigoldBorderActive;
-        final edge = RawPalette.contrastRatio(gold, t.surface) < 3
-            ? t.sharedColors.paletteMarigoldForeground2
-            : null;
+        // Light marigold fades into a light page: by day the stars take
+        // marigold's deeper ink as an edge; by night none.
+        final edge = t.isDark
+            ? null
+            : t.sharedColors.paletteMarigoldForeground2;
         return _Inks(gold, filled ? fluent2Rail(t) : (edge ?? gold), edge);
     }
   }
@@ -171,6 +174,7 @@ class Fluent2Rating extends StatelessWidget {
     this.size = Fluent2RatingSize.extraLarge,
     this.focusNode,
     this.autofocus = false,
+    this.style,
     super.key,
   }) : assert(max > 0, 'a rating out of at least one star'),
        assert(value >= 0 && value <= max, 'a rating between none and max');
@@ -202,8 +206,23 @@ class Fluent2Rating extends StatelessWidget {
   /// {@macro fluent2.autofocus}
   final bool autofocus;
 
+  /// How it looks over its component theme
+  /// ([Fluent2ComponentThemes.rating]): a plate, rim, outline, padding and
+  /// least size round the whole part, and the ink of the words and icons it
+  /// leaves unstyled ([Fluent2Styled]).
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize` and `tapTargetSize`.
+  final Fluent2Style? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => Fluent2Styled(
+    layers: [style, context.fluent2Theme.components.rating],
+    child: _buildPart(context),
+  );
+
+  Widget _buildPart(BuildContext context) {
     final t = context.fluent2Theme;
     final change = onChanged;
     final inks = _Inks.of(t, color, filled: false, enabled: change != null);
@@ -256,6 +275,9 @@ class Fluent2Rating extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<Fluent2Style>('style', style, defaultValue: null),
+    );
     properties
       ..add(DoubleProperty('value', value))
       ..add(
@@ -311,6 +333,7 @@ class Fluent2RatingDisplay extends StatelessWidget {
     this.size = Fluent2RatingSize.medium,
     this.compact = false,
     this.showValue = true,
+    this.style,
     super.key,
   }) : assert(max > 0, 'a rating out of at least one star'),
        assert(value >= 0 && value <= max, 'a rating between none and max'),
@@ -340,8 +363,23 @@ class Fluent2RatingDisplay extends StatelessWidget {
   /// Whether the score's figure follows the stars.
   final bool showValue;
 
+  /// How it looks over its component theme
+  /// ([Fluent2ComponentThemes.rating]): a plate, rim, outline, padding and
+  /// least size round the whole part, and the ink of the words and icons it
+  /// leaves unstyled ([Fluent2Styled]).
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize` and `tapTargetSize`.
+  final Fluent2Style? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => Fluent2Styled(
+    layers: [style, context.fluent2Theme.components.rating],
+    child: _buildPart(context),
+  );
+
+  Widget _buildPart(BuildContext context) {
     final t = context.fluent2Theme;
     final c = t.colors;
     final inks = _Inks.of(t, color, filled: true, enabled: true);
@@ -349,9 +387,9 @@ class Fluent2RatingDisplay extends StatelessWidget {
     final shown = (value * 2).round() / 2;
     final (TextStyle type, double gap) = switch (size) {
       Fluent2RatingSize.small ||
-      Fluent2RatingSize.medium => (t.caption1, Fluent2Spacing.xs),
-      Fluent2RatingSize.large => (t.body1, Fluent2Spacing.sNudge),
-      Fluent2RatingSize.extraLarge => (t.body2, Fluent2Spacing.s),
+      Fluent2RatingSize.medium => (t.caption1, t.spacing.xs),
+      Fluent2RatingSize.large => (t.body1, t.spacing.sNudge),
+      Fluent2RatingSize.extraLarge => (t.body2, t.spacing.s),
     };
     final n = count;
     final counted = n == null
@@ -412,6 +450,9 @@ class Fluent2RatingDisplay extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<Fluent2Style>('style', style, defaultValue: null),
+    );
     properties
       ..add(DoubleProperty('value', value))
       ..add(IntProperty('count', count, defaultValue: null))

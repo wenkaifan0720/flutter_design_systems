@@ -17,15 +17,17 @@ import '../components/pressable/pressable.dart';
 import '../styled.dart';
 import '../theme.dart';
 import 'cap_label.dart';
-import 'icon_fill.dart';
 import 'well.dart';
 import 'windows.dart';
+import '../components/icon/icon.dart';
+import 'words.dart';
 
 /// A phone tab bar's tab in [states]: its [icon] over its [label] at the
 /// bar's shared [scale], the brand's mark along the top while [selected].
 class Fluent2TabFace extends StatelessWidget {
   /// The tab showing [icon] over [label].
   const Fluent2TabFace({
+    this.content,
     super.key,
     required this.icon,
     this.selectedIcon,
@@ -36,13 +38,17 @@ class Fluent2TabFace extends StatelessWidget {
   });
 
   /// Its glyph.
-  final IconData icon;
+  final Widget icon;
 
   /// Its glyph while [selected]; the filled [icon] when null.
-  final IconData? selectedIcon;
+  final Widget? selectedIcon;
 
   /// Its name.
   final String label;
+
+  /// Drawn in place of [label] (an app's own widget); [label] still names
+  /// it.
+  final Widget? content;
 
   /// Whether it is the current one.
   final bool selected;
@@ -91,10 +97,11 @@ class Fluent2TabFace extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               spacing: Fluent2ChromeMetrics.tabGap,
               children: [
-                Icon(
-                  selected ? (selectedIcon ?? fluent2Filled(icon)) : icon,
+                fluent2IconSlot(
+                  (selected ? selectedIcon : null) ?? icon,
                   size: Fluent2ChromeMetrics.tabGlyph,
                   color: ink,
+                  active: selected,
                 ),
                 // Whole, at the bar's shared scale; a hair over its
                 // room (a font's rounding) is drawn smaller, not cut.
@@ -104,8 +111,8 @@ class Fluent2TabFace extends StatelessWidget {
                   ),
                   child: FittedBox(
                     fit: BoxFit.scaleDown,
-                    child: Text(
-                      label,
+                    child: fluent2Words(
+                      content ?? Text(label),
                       maxLines: 1,
                       softWrap: false,
                       textAlign: TextAlign.center,
@@ -125,9 +132,12 @@ class Fluent2TabFace extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<Widget>('content', content, defaultValue: null),
+    );
     properties
-      ..add(DiagnosticsProperty<IconData>('icon', icon))
-      ..add(DiagnosticsProperty<IconData>('selectedIcon', selectedIcon))
+      ..add(fluent2WidgetProperty('icon', icon))
+      ..add(fluent2WidgetProperty('selectedIcon', selectedIcon))
       ..add(StringProperty('label', label))
       ..add(DiagnosticsProperty<bool>('selected', selected))
       ..add(DoubleProperty('scale', scale))
@@ -141,6 +151,7 @@ class Fluent2TabFace extends StatelessWidget {
 class Fluent2PaneItemFace extends StatelessWidget {
   /// The item showing [icon] and [label].
   const Fluent2PaneItemFace({
+    this.content,
     super.key,
     required this.icon,
     required this.label,
@@ -152,13 +163,17 @@ class Fluent2PaneItemFace extends StatelessWidget {
   });
 
   /// The glyph.
-  final IconData icon;
+  final Widget icon;
 
   /// The glyph while selected; null wears [icon]'s filled twin.
-  final IconData? selectedIcon;
+  final Widget? selectedIcon;
 
   /// The words.
   final String label;
+
+  /// Drawn in place of [label] (an app's own widget); [label] still names
+  /// it.
+  final Widget? content;
 
   /// Whether it is the current destination.
   final bool selected;
@@ -207,14 +222,14 @@ class Fluent2PaneItemFace extends StatelessWidget {
       ],
       (context, inks) {
         final [fill, ink, glyphInk] = inks;
-        final glyph = Icon(
-          selected
-              ? (selectedIcon ?? fluent2Filled(icon))
-              : press == Fluent2Press.hover || press == Fluent2Press.pressed
-              ? fluent2Filled(icon)
-              : icon,
+        final glyph = fluent2IconSlot(
+          (selected ? selectedIcon : null) ?? icon,
           size: Fluent2IconSize.i20,
           color: glyphInk,
+          active:
+              selected ||
+              press == Fluent2Press.hover ||
+              press == Fluent2Press.pressed,
         );
         return Container(
           height: Fluent2ChromeMetrics.paneItem,
@@ -264,8 +279,8 @@ class Fluent2PaneItemFace extends StatelessWidget {
                               fit: BoxFit.scaleDown,
                               alignment: AlignmentDirectional.centerStart,
                               child: fluent2CapCentred(
-                                Text(
-                                  label,
+                                fluent2Words(
+                                  content ?? Text(label),
                                   maxLines: 1,
                                   softWrap: false,
                                   style: (selected ? t.body1Strong : t.body1).c(
@@ -316,10 +331,11 @@ class Fluent2PaneItemFace extends StatelessWidget {
         : w.textFillColorPrimary;
     return fluent2EasedInks([fill, ink], (context, inks) {
       final [fill, ink] = inks;
-      final glyph = Icon(
-        selected ? (selectedIcon ?? fluent2Filled(icon)) : icon,
+      final glyph = fluent2IconSlot(
+        (selected ? selectedIcon : null) ?? icon,
         size: Fluent2IconSize.i20,
         color: ink,
+        active: selected,
       );
       const room =
           (Fluent2ChromeMetrics.paneItem - Fluent2WinMetrics.paneItem) / 2;
@@ -364,8 +380,8 @@ class Fluent2PaneItemFace extends StatelessWidget {
                               fit: BoxFit.scaleDown,
                               alignment: AlignmentDirectional.centerStart,
                               child: fluent2CapCentred(
-                                Text(
-                                  label,
+                                fluent2Words(
+                                  content ?? Text(label),
                                   maxLines: 1,
                                   softWrap: false,
                                   style: t.body1.c(ink),
@@ -387,9 +403,12 @@ class Fluent2PaneItemFace extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<Widget>('content', content, defaultValue: null),
+    );
     properties
-      ..add(DiagnosticsProperty<IconData>('icon', icon))
-      ..add(DiagnosticsProperty<IconData>('selectedIcon', selectedIcon))
+      ..add(fluent2WidgetProperty('icon', icon))
+      ..add(fluent2WidgetProperty('selectedIcon', selectedIcon))
       ..add(StringProperty('label', label))
       ..add(DiagnosticsProperty<bool>('selected', selected))
       ..add(IterableProperty<WidgetState>('states', states))

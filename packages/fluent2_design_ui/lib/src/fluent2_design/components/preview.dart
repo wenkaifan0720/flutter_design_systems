@@ -336,7 +336,7 @@ class _Beside extends StatelessWidget {
       selectedIndex: activeIndex,
       onDestinationSelected: (_) {},
       action: fluent2ActionOf(action),
-      brand: brand,
+      brand: brand == null ? null : Text(brand!),
       onToggle: () {},
       profileCurrent: at != null && (account?.showsProfile(at) ?? false),
       noneCurrent: at != null && (account?.showsNotifications(at) ?? false),

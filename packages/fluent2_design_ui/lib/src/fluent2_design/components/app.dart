@@ -31,8 +31,8 @@ import 'page_motion.dart';
 /// void main() => runApp(
 ///   const Fluent2App(
 ///     home: Fluent2Scaffold(
-///       topBar: Fluent2AppBar(title: 'Books'),
-///       body: Fluent2ListItem(title: 'Middlemarch', subtitle: 'George Eliot'),
+///       topBar: Fluent2AppBar(title: Text('Books')),
+///       body: Fluent2ListItem(title: Text('Middlemarch'), subtitle: Text('George Eliot')),
 ///     ),
 ///   ),
 /// );
@@ -614,11 +614,19 @@ class Fluent2PageRoute<T> extends PageRoute<T> {
   @override
   final bool maintainState;
 
-  @override
-  Duration get transitionDuration => Fluent2Motion.gentle;
+  // The theme's motion tokens where the navigator stands under a Fluent 2
+  // theme, else Fluent's own.
+  Fluent2MotionTokens get _motion {
+    final at = navigator?.context;
+    return (at == null ? null : Fluent2Theme.maybeOf(at)?.motion) ??
+        Fluent2MotionTokens.standard;
+  }
 
   @override
-  Duration get reverseTransitionDuration => Fluent2Motion.normal;
+  Duration get transitionDuration => _motion.gentle;
+
+  @override
+  Duration get reverseTransitionDuration => _motion.normal;
 
   @override
   Color? get barrierColor => null;

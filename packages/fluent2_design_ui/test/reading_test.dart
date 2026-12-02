@@ -29,9 +29,9 @@ void main() {
     await t.pumpWidget(
       _app(
         Fluent2ListItem(
-          title: 'Q3 plan.docx',
-          subtitle: 'Kai Tanaka edited',
-          value: '2.4 MB',
+          title: const Text('Q3 plan.docx'),
+          subtitle: const Text('Kai Tanaka edited'),
+          value: const Text('2.4 MB'),
           onTap: () {},
         ),
       ),
@@ -53,8 +53,8 @@ void main() {
     await t.pumpWidget(
       _app(
         Fluent2ListItem(
-          title: 'Updates',
-          subtitle: 'Weekly',
+          title: const Text('Updates'),
+          subtitle: const Text('Weekly'),
           checked: true,
           onChanged: (_) {},
         ),
@@ -72,9 +72,9 @@ void main() {
     await t.pumpWidget(
       _app(
         const Fluent2ListItem(
-          title: 'Storage',
-          subtitle: 'Northwind',
-          value: '62%',
+          title: Text('Storage'),
+          subtitle: Text('Northwind'),
+          value: Text('62%'),
         ),
       ),
     );

@@ -28,18 +28,18 @@ class _LiveState<T> extends State<_Live<T>> {
 }
 
 const _channels = [
-  Fluent2Option('general', 'General', icon: Fluent2Icons.channel),
-  Fluent2Option('design', 'Design', icon: Fluent2Icons.channel),
+  Fluent2Option('general', 'General', icon: Fluent2Icon(Fluent2Icons.channel)),
+  Fluent2Option('design', 'Design', icon: Fluent2Icon(Fluent2Icons.channel)),
   Fluent2Option(
     'launch',
     'Launch',
-    icon: Fluent2Icons.channel,
+    icon: Fluent2Icon(Fluent2Icons.channel),
     secondary: '12',
   ),
   Fluent2Option(
     'archive',
     'Archive',
-    icon: Fluent2Icons.archive,
+    icon: Fluent2Icon(Fluent2Icons.archive),
     enabled: false,
   ),
 ];
@@ -139,7 +139,7 @@ Widget kitSpecimenInputStates() => _atFieldWidth(
         (v, set) => Fluent2TextField(
           semanticLabel: 'Email',
           value: v,
-          prefixIcon: Fluent2Icons.mail,
+          prefixIcon: Fluent2Icon(Fluent2Icons.mail),
           onChanged: set,
         ),
       ),
@@ -149,7 +149,7 @@ Widget kitSpecimenInputStates() => _atFieldWidth(
           semanticLabel: 'Password',
           value: v,
           password: true,
-          prefixIcon: Fluent2Icons.lockClosed,
+          prefixIcon: Fluent2Icon(Fluent2Icons.lockClosed),
           onChanged: set,
         ),
       ),
@@ -165,7 +165,7 @@ Widget kitSpecimenInputStates() => _atFieldWidth(
       const Fluent2TextField(
         semanticLabel: 'Workspace',
         value: 'Northwind',
-        suffixIcon: Fluent2Icons.lockClosed,
+        suffixIcon: Fluent2Icon(Fluent2Icons.lockClosed),
       ),
     ],
   ),
@@ -348,13 +348,13 @@ Widget kitSpecimenLink() => Builder(
       spacing: Fluent2Spacing.m,
       children: [
         kitRow([
-          Fluent2Link('Open the launch brief', onPressed: () {}),
+          Fluent2Link(Text('Open the launch brief'), onPressed: () {}),
           Fluent2Link(
-            'Version history',
+            Text('Version history'),
             appearance: Fluent2LinkAppearance.subtle,
             onPressed: () {},
           ),
-          const Fluent2Link('Archived file', onPressed: null),
+          const Fluent2Link(Text('Archived file'), onPressed: null),
         ]),
         Text.rich(
           TextSpan(
@@ -365,7 +365,7 @@ Widget kitSpecimenLink() => Builder(
                 alignment: PlaceholderAlignment.baseline,
                 baseline: TextBaseline.alphabetic,
                 child: Fluent2Link(
-                  'Launch deck v4',
+                  Text('Launch deck v4'),
                   inline: true,
                   onPressed: () {},
                 ),

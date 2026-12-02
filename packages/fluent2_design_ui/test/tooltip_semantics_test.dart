@@ -29,12 +29,15 @@ void main() {
     'Fluent2IconButton': (
       'Share',
       Fluent2IconButton(
-        Fluent2Icons.share,
+        const Fluent2Icon(Fluent2Icons.share),
         semanticLabel: 'Share',
         onPressed: () {},
       ),
     ),
-    'Fluent2Button': ('Archive', Fluent2Button('Archive', onPressed: () {})),
+    'Fluent2Button': (
+      'Archive',
+      Fluent2Button(onPressed: () {}, child: const Text('Archive')),
+    ),
   };
   for (final MapEntry(key: name, value: (label, key)) in keys.entries) {
     testWidgets("a tipped $name's own node carries its label, its tip and "

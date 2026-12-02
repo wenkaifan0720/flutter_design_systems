@@ -5,13 +5,17 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import '../../parts/corners.dart';
+import '../../parts/signal.dart';
+import '../../parts/sizes.dart';
 import '../../parts/cap_label.dart';
-import '../../parts/icon_fill.dart';
 import '../../parts/key_focus.dart';
 import '../../parts/well.dart';
 import '../../styled.dart';
 import '../../theme.dart';
 import '../pressable/pressable.dart';
+import '../icon/icon.dart';
+import '../../parts/words.dart';
 
 /// How a [Fluent2TabList] draws its tabs, Fluent's `appearance`:
 /// [transparent] words on no fill with the brand indicator under the
@@ -52,13 +56,14 @@ enum Fluent2TabSize {
 /// design), and whether it can be chosen ([enabled]).
 ///
 /// ```dart
-/// Fluent2Tab('Files', icon: Fluent2Icons.folder, selectedIcon: Fluent2Icons.folderFilled)
+/// Fluent2Tab('Files', icon: Fluent2Icon(Fluent2Icons.folder), selectedIcon: Fluent2Icon(Fluent2Icons.folderFilled))
 /// ```
 @immutable
 class Fluent2Tab {
   /// A tab labelled [label].
   const Fluent2Tab(
     this.label, {
+    this.labelWidget,
     this.icon,
     this.selectedIcon,
     this.enabled = true,
@@ -67,12 +72,16 @@ class Fluent2Tab {
   /// Its words.
   final String label;
 
+  /// [label] as a widget of the app's own, drawn in its place; [label]
+  /// still names it (for a screen reader, search and type-ahead).
+  final Widget? labelWidget;
+
   /// A glyph before the words.
-  final IconData? icon;
+  final Widget? icon;
 
   /// The glyph while it is the selected tab; null wears [icon]'s filled
   /// twin, which it also wears under the pointer.
-  final IconData? selectedIcon;
+  final Widget? selectedIcon;
 
   /// False draws it inert in the disabled ink.
   final bool enabled;
@@ -96,13 +105,13 @@ class Fluent2Tab {
 /// 3". It is ui_core's `RawTabBar` in Fluent's faces.
 ///
 /// ```dart
-/// Fluent2TabList(tabs: const ['Chat', 'Files', 'Notes'], selectedIndex: tab, onChanged: (i) => setState(() => tab = i))
+/// Fluent2TabList(tabs: const [Text('Chat'), Text('Files'), Text('Notes')], selectedIndex: tab, onChanged: (i) => setState(() => tab = i))
 /// ```
 class Fluent2TabList extends StatefulWidget {
   /// A tab per word in [tabs].
   const Fluent2TabList({
     super.key,
-    required List<String> this.tabs,
+    required List<Widget> this.tabs,
     required this.selectedIndex,
     this.onChanged,
     this.appearance = Fluent2TabAppearance.transparent,
@@ -128,10 +137,14 @@ class Fluent2TabList extends StatefulWidget {
 
   /// This tab list's own look, slot by slot, over its component theme
   /// ([Fluent2ThemeData.tabListTheme]): the slots its doc names.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle` and `tapTargetSize`.
   final Fluent2Style? style;
 
   /// The tabs' words (the default constructor).
-  final List<String>? tabs;
+  final List<Widget>? tabs;
 
   /// The tabs (the [Fluent2TabList.items] constructor).
   final List<Fluent2Tab>? items;
@@ -156,7 +169,11 @@ class Fluent2TabList extends StatefulWidget {
   final String? semanticLabel;
 
   List<Fluent2Tab> get _all =>
-      items ?? [for (final word in tabs!) Fluent2Tab(word)];
+      items ??
+      [
+        for (final word in tabs!)
+          Fluent2Tab(fluent2PlainText(word) ?? '', labelWidget: word),
+      ];
 
   int get _count => items?.length ?? tabs!.length;
 
@@ -170,7 +187,7 @@ class Fluent2TabList extends StatefulWidget {
       ..add(
         DiagnosticsProperty<Fluent2Style>('style', style, defaultValue: null),
       )
-      ..add(IterableProperty<String>('tabs', tabs, defaultValue: null))
+      ..add(IterableProperty<Widget>('tabs', tabs, defaultValue: null))
       ..add(IterableProperty<Fluent2Tab>('items', items, defaultValue: null))
       ..add(IntProperty('selectedIndex', selectedIndex))
       ..add(ObjectFlagProperty<ValueChanged<int>?>.has('onChanged', onChanged))
@@ -270,8 +287,8 @@ class _Fluent2TabListState extends State<Fluent2TabList>
     final all = widget._all;
     final t = context.fluent2Theme;
     final thick = widget.size == Fluent2TabSize.small
-        ? Fluent2Stroke.thick
-        : Fluent2Stroke.thicker;
+        ? t.strokes.thick
+        : t.strokes.thicker;
     final inset = switch (widget.size) {
       Fluent2TabSize.small => widget.vertical ? 4.0 : 6.0,
       Fluent2TabSize.medium => widget.vertical ? 8.0 : 12.0,
@@ -295,11 +312,7 @@ class _Fluent2TabListState extends State<Fluent2TabList>
       semanticLabel: widget.semanticLabel,
       tabs: [
         for (final tab in all)
-          RawTab(
-            label: tab.label,
-            icon: tab.icon,
-            enabled: live && tab.enabled,
-          ),
+          RawTab(label: tab.label, enabled: live && tab.enabled),
       ],
       tabBuilder: (context, tab, details) {
         final face = _Reveal(
@@ -443,8 +456,8 @@ class _Fluent2TabListState extends State<Fluent2TabList>
     if (!room.isFinite || tabs.isEmpty || reader <= 1) return reader;
     final glyph = large ? Fluent2IconSize.i24 : Fluent2IconSize.i20;
     final glyphGap = widget.size == Fluent2TabSize.small
-        ? Fluent2Spacing.xxs
-        : Fluent2Spacing.sNudge;
+        ? t.spacing.xxs
+        : t.spacing.sNudge;
     var fixed = gap * (tabs.length - 1);
     var words = 0.0;
     for (final tab in tabs) {
@@ -492,14 +505,15 @@ class _RevealState extends State<_Reveal> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       final duration = Fluent2Motion.on(context)
-          ? Fluent2Motion.normal
+          ? Fluent2Theme.of(context).motion.normal
           : Duration.zero;
+      final curve = Fluent2Theme.of(context).motion.decelerateMid;
       if (centre != null) {
         Scrollable.ensureVisible(
           context,
           alignment: centre,
           duration: duration,
-          curve: Fluent2Motion.decelerateMid,
+          curve: curve,
         );
         return;
       }
@@ -510,7 +524,7 @@ class _RevealState extends State<_Reveal> {
         Scrollable.ensureVisible(
           context,
           duration: duration,
-          curve: Fluent2Motion.decelerateMid,
+          curve: curve,
           alignmentPolicy: policy,
         );
       }
@@ -709,9 +723,7 @@ class _Tab extends StatelessWidget {
     // useTabStyles: the button's padding by size and axis; a circular tab
     // gives a pixel of its block padding to its 1 stroke.
     final EdgeInsets padding = switch ((size, vertical)) {
-      (Fluent2TabSize.small, false) => const EdgeInsets.all(
-        Fluent2Spacing.sNudge,
-      ),
+      (Fluent2TabSize.small, false) => EdgeInsets.all(t.spacing.sNudge),
       (Fluent2TabSize.small, true) => const EdgeInsets.symmetric(
         horizontal: 6,
         vertical: 2,
@@ -733,26 +745,28 @@ class _Tab extends StatelessWidget {
         vertical: 8,
       ),
     };
-    final room = _circular
-        ? EdgeInsets.symmetric(
-            horizontal: padding.left - 1,
-            vertical: switch (size) {
-              Fluent2TabSize.small => 1,
-              Fluent2TabSize.medium => 5,
-              Fluent2TabSize.large => 7,
-            },
-          )
-        : padding;
+    final layers = [style, t.tabListTheme];
+    final base = Fluent2StyleOf(layers, const {});
+    final room =
+        base.padding(Directionality.of(context)) ??
+        (_circular
+            ? EdgeInsets.symmetric(
+                horizontal: padding.left - 1,
+                vertical: switch (size) {
+                  Fluent2TabSize.small => 1,
+                  Fluent2TabSize.medium => 5,
+                  Fluent2TabSize.large => 7,
+                },
+              )
+            : padding);
     final glyphSize = large ? Fluent2IconSize.i24 : Fluent2IconSize.i20;
-    final gap = size == Fluent2TabSize.small
-        ? Fluent2Spacing.xxs
-        : Fluent2Spacing.sNudge;
+    final gap = size == Fluent2TabSize.small ? t.spacing.xxs : t.spacing.sNudge;
     final rest = large ? t.body2 : t.body1;
     final strong = large ? t.subtitle2 : t.body1Strong;
     // ui_core's bar presses the tab, moves the keys and names it to a screen
     // reader; the face paints its states and Fluent's focus ring.
     return RawTapTargetPadding(
-      minSize: Fluent2Layout.tapFloorOf(context),
+      minSize: fluent2TapArea(Fluent2Layout.tapFloorOf(context), base),
       child: Fluent2KeyRing(
         focused: states.contains(WidgetState.focused),
         radius: _circular ? 10000 : t.radiusMedium,
@@ -764,7 +778,19 @@ class _Tab extends StatelessWidget {
             // The tab bar theme's colours over Fluent's, in the tab's
             // states: `fill`, `foreground` (words and glyph), `edge` (the
             // selected indicator, or a circular tab's rim).
-            final look = Fluent2StyleOf([style, t.tabListTheme], states);
+            final look = Fluent2StyleOf(layers, states);
+            // A style's side rims the tab at its width; a disabled tab keeps
+            // its own colour on an app's plain side.
+            final side = look.side;
+            final keep = fluent2KeepsSignal(
+              layers,
+              states,
+              (s) => (s.side?.color, s.edge),
+            );
+            final outline = look.outline(
+              t,
+              _circular ? RawCorner.full : RawCorner.small,
+            );
             final ink = look.foreground ?? f.ink;
             final fill = look.fill ?? f.fill;
             return fluent2EasedInks(
@@ -773,20 +799,17 @@ class _Tab extends StatelessWidget {
                 final [ink, fill, glyphInk, edgeInk] = inks;
                 final icon = tab.icon == null
                     ? null
-                    : Icon(
-                        selected
-                            ? (tab.selectedIcon ?? fluent2Filled(tab.icon!))
-                            : fluent2FillOn(tab.icon!, states),
+                    : fluent2IconSlot(
+                        selected ? (tab.selectedIcon ?? tab.icon!) : tab.icon!,
                         size: glyphSize,
                         color: glyphInk,
+                        active: selected || fluent2IconActiveOn(states),
                       );
                 // The selected cut's width is kept by every state, so choosing
                 // a tab never moves its neighbours; the rest cut stands in the
                 // middle of it (Fluent's `contentReservedSpace`).
                 final words = Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: Fluent2Spacing.xxs,
-                  ),
+                  padding: EdgeInsets.symmetric(horizontal: t.spacing.xxs),
                   child: Stack(
                     alignment: Alignment.center,
                     children: [
@@ -795,11 +818,15 @@ class _Tab extends StatelessWidget {
                         maintainSize: true,
                         maintainAnimation: true,
                         maintainState: true,
-                        child: Text(tab.label, maxLines: 1, style: strong),
+                        child: fluent2Words(
+                          tab.labelWidget ?? Text(tab.label),
+                          maxLines: 1,
+                          style: strong,
+                        ),
                       ),
                       fluent2CapCentred(
-                        Text(
-                          tab.label,
+                        fluent2Words(
+                          tab.labelWidget ?? Text(tab.label),
                           maxLines: 1,
                           style: (selected ? strong : rest)
                               .merge(look.textStyle)
@@ -817,19 +844,37 @@ class _Tab extends StatelessWidget {
                 final shape = BorderRadius.circular(
                   _circular ? 10000 : t.radiusMedium,
                 );
-                Widget box = Container(
-                  padding: room,
-                  alignment: vertical
-                      ? AlignmentDirectional.centerStart
-                      : Alignment.center,
-                  decoration: BoxDecoration(
-                    color: fill,
-                    borderRadius: shape,
-                    border: _circular
-                        ? Border.all(color: edgeInk, width: Fluent2Stroke.thin)
-                        : null,
+                final rim = side == null
+                    ? (_circular
+                          ? BorderSide(color: edgeInk, width: t.strokes.thin)
+                          : null)
+                    : side.copyWith(color: keep ? f.stroke : side.color);
+                Widget box = fluent2Sized(
+                  base,
+                  Container(
+                    padding: room,
+                    alignment: vertical
+                        ? AlignmentDirectional.centerStart
+                        : Alignment.center,
+                    decoration: outline == null
+                        ? BoxDecoration(
+                            color: fill,
+                            borderRadius: shape,
+                            border: rim == null
+                                ? null
+                                : Border.all(
+                                    color: rim.color,
+                                    width: rim.width,
+                                  ),
+                          )
+                        : ShapeDecoration(
+                            color: fill,
+                            shape: outline.copyWith(
+                              side: rim ?? BorderSide.none,
+                            ),
+                          ),
+                    child: content,
                   ),
-                  child: content,
                 );
                 if (_circular || selected) return box;
                 // The selected tab's bar is ui_core's indicator; an
@@ -843,8 +888,8 @@ class _Tab extends StatelessWidget {
                       );
                 if (bar == null) return box;
                 final thick = size == Fluent2TabSize.small
-                    ? Fluent2Stroke.thick
-                    : Fluent2Stroke.thicker;
+                    ? t.strokes.thick
+                    : t.strokes.thicker;
                 final mark = DecoratedBox(
                   decoration: BoxDecoration(
                     color: bar,

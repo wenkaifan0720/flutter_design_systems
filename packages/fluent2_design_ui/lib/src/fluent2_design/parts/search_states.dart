@@ -20,7 +20,7 @@ Widget fluent2SearchLoading(BuildContext context) => Padding(
     widthFactor: 1,
     child: Fluent2Spinner(
       size: Fluent2SpinnerSize.extraTiny,
-      label: RawWidgetsLocalizations.of(context).loadingLabel,
+      label: Text(RawWidgetsLocalizations.of(context).loadingLabel),
       below: false,
     ),
   ),
@@ -40,9 +40,9 @@ Widget fluent2SearchFailed(BuildContext context, RawSearchError failure) {
       // The list says it as it appears; the row would say it twice.
       ExcludeSemantics(
         child: Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: Fluent2Spacing.s,
-            vertical: Fluent2Spacing.sNudge,
+          padding: EdgeInsets.symmetric(
+            horizontal: t.spacing.s,
+            vertical: t.spacing.sNudge,
           ),
           child: Text(
             words.searchFailedMessage,

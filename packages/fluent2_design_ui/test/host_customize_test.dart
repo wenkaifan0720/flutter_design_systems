@@ -83,7 +83,9 @@ void main() {
               customize: (theme) => theme.copyWith(density: density),
               child: app!,
             ),
-            home: Center(child: Fluent2Button('Save', onPressed: () {})),
+            home: Center(
+              child: Fluent2Button(onPressed: () {}, child: const Text('Save')),
+            ),
           ),
         );
         await tester.pumpAndSettle();

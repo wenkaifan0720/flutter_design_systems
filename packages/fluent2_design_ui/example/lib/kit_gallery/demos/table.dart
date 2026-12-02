@@ -155,14 +155,30 @@ Widget _filesTable({
 );
 
 const List<Fluent2DescriptionItem> _details = [
-  Fluent2DescriptionItem('Type', 'Document', icon: Fluent2Icons.document),
-  Fluent2DescriptionItem('Owner', 'Kai Tanaka', icon: Fluent2Icons.person),
-  Fluent2DescriptionItem('Modified', 'Today 11:42', icon: Fluent2Icons.clock),
-  Fluent2DescriptionItem('Size', '2.4 MB', icon: Fluent2Icons.cloud),
+  Fluent2DescriptionItem(
+    'Type',
+    'Document',
+    icon: Fluent2Icon(Fluent2Icons.document),
+  ),
+  Fluent2DescriptionItem(
+    'Owner',
+    'Kai Tanaka',
+    icon: Fluent2Icon(Fluent2Icons.person),
+  ),
+  Fluent2DescriptionItem(
+    'Modified',
+    'Today 11:42',
+    icon: Fluent2Icon(Fluent2Icons.clock),
+  ),
+  Fluent2DescriptionItem(
+    'Size',
+    '2.4 MB',
+    icon: Fluent2Icon(Fluent2Icons.cloud),
+  ),
   Fluent2DescriptionItem(
     'Location',
     'Northwind / Planning',
-    icon: Fluent2Icons.folder,
+    icon: Fluent2Icon(Fluent2Icons.folder),
   ),
 ];
 
@@ -196,14 +212,14 @@ Widget kitSpecimenTableSelected() => _Live<_View>(
 );
 
 Widget kitSpecimenPropertiesColumns() => const Fluent2DescriptionList(
-  title: 'Details',
+  title: Text('Details'),
   layout: Fluent2DescriptionListLayout.columns,
   dividers: true,
   properties: _details,
 );
 
 Widget kitSpecimenPropertiesStacked() => const Fluent2DescriptionList(
-  title: 'Details',
+  title: Text('Details'),
   layout: Fluent2DescriptionListLayout.stacked,
   properties: _details,
 );

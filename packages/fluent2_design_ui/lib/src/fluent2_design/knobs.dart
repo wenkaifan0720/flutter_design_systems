@@ -42,8 +42,9 @@ enum Fluent2Flavor {
 /// of [vertical] takes 4 from a control's height and each step of
 /// [horizontal] 2 from its padding at either side, from -4 (tightest) to 4
 /// (roomiest). The tap target does not move: the floor (ui_core's 40)
-/// where a touch reaches the control, 24 under a pointer, whatever the density, so a compact face
-/// stands in the same target with room around it. A control's own `size:`
+/// where a touch reaches the control, 24 under a pointer, whatever the
+/// density, so a compact face stands in the same target with room around
+/// it. A control's own `size:`
 /// (small, medium, large) picks Fluent's measures first; the density moves
 /// from there. A theme is [standard] unless set, on every platform:
 /// Fluent's measures are its desktop measures; touch grows targets, not
@@ -192,10 +193,10 @@ class Fluent2Typeface with Diagnosticable {
   final String? package;
 
   /// A ramp step in this face: [size] on a [line] px line at [weight], in
-  /// [color], with even leading so a line centres in its box and no tracking
-  /// (Fluent's type tokens carry none), so no ambient letter spacing, such as
-  /// Material's, reaches Fluent's words.
-  TextStyle style(double size, double line, int weight, Color color) =>
+  /// [color] (none: the theme's ink), with even leading so a line centres in
+  /// its box and no tracking (Fluent's type tokens carry none), so no ambient
+  /// letter spacing, such as Material's, reaches Fluent's words.
+  TextStyle style(double size, double line, int weight, Color? color) =>
       TextStyle(
         fontFamily: family,
         package: package,
@@ -243,7 +244,7 @@ final class _Fluent2WindowsTypeface extends Fluent2Typeface {
       : 'packages/$fluent2FontPackage/Selawik';
 
   @override
-  TextStyle style(double size, double line, int weight, Color color) =>
+  TextStyle style(double size, double line, int weight, Color? color) =>
       TextStyle(
         fontFamily: size <= 12
             ? 'Segoe UI Variable Small'

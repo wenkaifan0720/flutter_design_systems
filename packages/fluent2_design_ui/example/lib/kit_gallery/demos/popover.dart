@@ -25,7 +25,7 @@ Widget kitPopoverDemo(Brightness brightness) => kitScreen(
             Fluent2Tooltip(
               message: name,
               child: Fluent2IconButton(
-                icon,
+                Fluent2Icon(icon),
                 semanticLabel: name,
                 onPressed: () {},
               ),
@@ -36,7 +36,7 @@ Widget kitPopoverDemo(Brightness brightness) => kitScreen(
             position: Fluent2TooltipPosition.below,
             withArrow: true,
             child: Fluent2IconButton(
-              Fluent2Icons.link,
+              Fluent2Icon(Fluent2Icons.link),
               semanticLabel: 'Copy link',
               onPressed: () {},
             ),
@@ -72,10 +72,10 @@ Widget _hoverCard() => Builder(
           semanticLabel: 'Mara Okafor',
           openOnHover: true,
           trigger: (_, toggle) =>
-              Fluent2Link('Mara Okafor', onPressed: toggle, inline: true),
+              Fluent2Link(Text('Mara Okafor'), onPressed: toggle, inline: true),
           content: const Fluent2Persona(
             name: 'Mara Okafor',
-            secondary: 'Design lead · Seattle',
+            secondary: Text('Design lead · Seattle'),
           ),
         ),
       ],
@@ -143,9 +143,9 @@ Widget _flyouts() => Builder(
 
 /// A single tip pointing up at its control, in the brand.
 Widget kitSpecimenTeachingPopover() => Fluent2TeachingPopover(
-  title: 'Pin your files',
-  body: 'Pinned files stay at the top of Files for everyone on the team.',
-  secondaryLabel: 'Not now',
+  title: Text('Pin your files'),
+  body: Text('Pinned files stay at the top of Files for everyone on the team.'),
+  secondaryLabel: Text('Not now'),
   onSecondaryPressed: () {},
   onPrimaryPressed: () {},
   onDismiss: () {},
@@ -155,12 +155,12 @@ Widget kitSpecimenTeachingPopover() => Fluent2TeachingPopover(
 /// A tour's second step on the neutral surface, pointing down at its
 /// control.
 Widget kitSpecimenTeachingPopoverStep() => Fluent2TeachingPopover(
-  title: 'Channels keep work together',
-  body: 'Start one for each project; its files and chat stay in it.',
+  title: Text('Channels keep work together'),
+  body: Text('Start one for each project; its files and chat stay in it.'),
   appearance: Fluent2FlyoutAppearance.neutral,
-  secondaryLabel: 'Back',
+  secondaryLabel: Text('Back'),
   onSecondaryPressed: () {},
-  primaryLabel: 'Next',
+  primaryLabel: Text('Next'),
   onPrimaryPressed: () {},
   onDismiss: () {},
   step: 2,
@@ -177,8 +177,7 @@ class _OpenFlyout extends StatelessWidget {
     alignment: AlignmentDirectional.centerStart,
     child: Builder(
       builder: (context) => Fluent2Button(
-        'Who can see this',
-        icon: Fluent2Icons.people,
+        icon: Fluent2Icon(Fluent2Icons.people),
         onPressed: () => Fluent2Flyout.show<void>(
           context,
           label: 'Access',
@@ -199,6 +198,7 @@ class _OpenFlyout extends StatelessWidget {
             );
           },
         ),
+        child: Text('Who can see this'),
       ),
     ),
   );
@@ -212,8 +212,7 @@ class _OpenTour extends StatelessWidget {
     alignment: AlignmentDirectional.centerStart,
     child: Builder(
       builder: (context) => Fluent2Button(
-        'New channel',
-        icon: Fluent2Icons.add,
+        icon: Fluent2Icon(Fluent2Icons.add),
         appearance: Fluent2ButtonAppearance.primary,
         onPressed: () => Fluent2TeachingPopover.show(
           context,
@@ -224,6 +223,7 @@ class _OpenTour extends StatelessWidget {
           step: 2,
           steps: 3,
         ),
+        child: Text('New channel'),
       ),
     ),
   );

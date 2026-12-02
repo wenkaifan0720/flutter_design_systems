@@ -88,7 +88,7 @@ final _rowMisreads = <(RegExp, String)>[
       r'(top|bottom) is level with theirs as laid out, 1(\.0)? device px',
     ),
     'a chosen day\'s light brand tint and today\'s brand disc share one '
-        'circle; the tint\'s antialiased edge falls under the contrast floor',
+        'circle; the tint\'s antialiased edge is too faint to read as an edge',
   ),
   (
     RegExp(
