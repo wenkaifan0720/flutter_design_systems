@@ -6,16 +6,19 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
+import 'package:ui_core/ui_core.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../chrome_metrics.dart';
-import '../internal/cap_label.dart';
-import '../internal/controls.dart';
-import '../internal/face.dart';
-import '../internal/field.dart';
-import '../internal/styled.dart';
-import '../internal/tap_band.dart';
-import '../internal/text_entry.dart';
+import '../component_themes.dart';
+import '../glyphs.dart';
+import '../helpers/cap_label.dart';
+import '../helpers/controls.dart';
+import '../helpers/face.dart';
+import '../helpers/field.dart';
+import '../helpers/styled.dart';
+import '../helpers/tap_band.dart';
+import '../helpers/text_entry.dart';
 import '../localizations.dart';
 import '../theme.dart';
 import 'button.dart';
@@ -70,6 +73,7 @@ class MinimalSearchField extends StatefulWidget {
     this.scopeIndex = 0,
     this.onScopeChanged,
     this.shortcut,
+    this.style,
   });
 
   /// What an empty field says.
@@ -134,6 +138,17 @@ class MinimalSearchField extends StatefulWidget {
   /// where there are no keys to press.
   final String? shortcut;
 
+  /// The box's style, over `components.searchField`, for its state
+  /// (`focused`, `disabled`): `fill` its face (the surface, the quiet fill
+  /// when disabled, unless given), `side` (or `edge`) its rim (the ring's
+  /// colour while focused, unless given), `shape`, `borderRadius` and
+  /// `corners` its outline, `shadows` and `depth` a lift (the toolbar's
+  /// shadow unless given), `padding` its room, `minimumSize`,
+  /// `maximumSize` and `fixedSize` its size (the control height at least
+  /// unless given), `foreground` and `textStyle` the query's ink and type,
+  /// and `iconColor` and `iconSize` the search and clear glyphs.
+  final MinimalStyle? style;
+
   @override
   State<MinimalSearchField> createState() => _MinimalSearchFieldState();
 
@@ -197,7 +212,10 @@ class MinimalSearchField extends StatefulWidget {
           onScopeChanged,
         ),
       )
-      ..add(StringProperty('shortcut', shortcut, defaultValue: null));
+      ..add(StringProperty('shortcut', shortcut, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<MinimalStyle>('style', style, defaultValue: null),
+      );
   }
 }
 
@@ -246,6 +264,17 @@ class _MinimalSearchFieldState extends State<MinimalSearchField>
     final shortcut = widget.shortcut;
     final showClear =
         hasText && widget.enabled && (toolbar || widget.clearable);
+    final so = RawStyleOf(
+      [widget.style, t.components.searchField],
+      {
+        if (focused) WidgetState.focused,
+        if (!widget.enabled) WidgetState.disabled,
+      },
+    );
+    final layered = so.textStyle;
+    final query = layered == null && so.foreground == null
+        ? t.body
+        : so.text(t.body, so.foreground ?? t.body.color ?? t.foreground);
     // The text field's height at the theme's density, so the two line up,
     // grown as the text field's is with larger text: the query keeps its
     // air above and below.
@@ -265,9 +294,11 @@ class _MinimalSearchFieldState extends State<MinimalSearchField>
       onEditingComplete: widget.onEditingComplete,
       autofocus: widget.autofocus,
       textInputAction: TextInputAction.search,
-      style: t.body,
+      style: query,
       hint: widget.hintText ?? MinimalLocalizations.of(context).search,
-      hintStyle: t.body.c(t.mutedForeground),
+      hintStyle: (layered == null ? t.body : t.body.merge(layered)).c(
+        t.mutedForeground,
+      ),
     );
     // The line by its capitals, as every label beside it: caret, hint and
     // taps move with it.
@@ -278,27 +309,35 @@ class _MinimalSearchFieldState extends State<MinimalSearchField>
 
     // The rim lerps to each state: focus, rest.
     final field = MinimalFace(
-      constraints: BoxConstraints(minHeight: height),
-      padding: EdgeInsetsDirectional.only(
-        start: MinimalFieldMetrics.inset,
-        end: showClear ? MinimalSpacing.s2 : MinimalFieldMetrics.inset,
-      ),
+      constraints: so.faceBox(BoxConstraints(minHeight: height)),
+      padding:
+          so.paddingIn(context) ??
+          EdgeInsetsDirectional.only(
+            start: MinimalFieldMetrics.inset,
+            end: showClear ? MinimalSpacing.s2 : MinimalFieldMetrics.inset,
+          ),
       decoration: minimalFrame(
-        t.shapes.small,
+        so.outlineOr(t, RawCorner.small, t.shapes.small),
         // Disabled, it sinks onto the quiet fill, as a text field does.
-        fill: widget.enabled ? t.card : t.sunken,
-        side: BorderSide(color: focused ? t.ring : t.border, width: t.hairline),
-        shadows: toolbar ? t.shadowMd : null,
+        fill: so.fill ?? (widget.enabled ? t.card : t.sunken),
+        side:
+            so.side ??
+            minimalLineSide(
+              so.edge ?? (focused ? t.ring : t.border),
+              t.hairline,
+            ),
+        shadows: so.lift(t, toolbar ? t.shadowMd : null),
       ),
       foregroundDecoration: minimalFocusEdge(t, shown: focused),
       builder: (context, _) => Row(
         children: [
-          MinimalIcon(
-            LucideIcons.search,
-            size: MinimalIconSize.i16,
-            color: focused ? t.mutedForeground : t.textTertiary,
+          MinimalGlyph(
+            RawGlyph.search,
+            size: so.iconSize ?? MinimalIconSize.i16,
+            color:
+                so.iconColor ?? (focused ? t.mutedForeground : t.textTertiary),
           ),
-          const MinimalGap(MinimalSpacing.s8),
+          const SizedBox.square(dimension: MinimalSpacing.s8),
           // The input's node reaches its outline: outermost in the slot,
           // so no box round the line stops a tap past it.
           Expanded(
@@ -326,7 +365,7 @@ class _MinimalSearchFieldState extends State<MinimalSearchField>
             ),
           ),
           if (showClear) ...[
-            const MinimalGap(MinimalSpacing.s4),
+            const SizedBox.square(dimension: MinimalSpacing.s4),
             // Its target spans the box inside the rim: in the taller
             // toolbar box a tap above or below the glyph clears too.
             minimalInlineTargets(
@@ -347,17 +386,17 @@ class _MinimalSearchFieldState extends State<MinimalSearchField>
                     MinimalChromeMetrics.controlSm,
                     height - 2 * t.hairline,
                   ),
-                  child: MinimalIcon(
-                    LucideIcons.circleX,
-                    size: MinimalIconSize.i16,
+                  child: MinimalGlyph(
+                    RawGlyph.clear,
+                    size: so.iconSize ?? MinimalIconSize.i16,
                     // The clear button's only mark: 3:1 at least.
-                    color: t.mutedForeground,
+                    color: so.iconColor ?? t.mutedForeground,
                   ),
                 ),
               ),
             ),
           ] else if (shortcut != null && !focused) ...[
-            const MinimalGap(MinimalSpacing.s8),
+            const SizedBox.square(dimension: MinimalSpacing.s8),
             MinimalKbd.chord(shortcut),
           ],
         ],
@@ -368,40 +407,44 @@ class _MinimalSearchFieldState extends State<MinimalSearchField>
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Opacity(
-          opacity: widget.enabled ? 1 : 0.45,
-          child: Row(
-            children: [
-              // A tap anywhere on the box or the band round it focuses the
-              // field, its glyph and its padding too (the field's own tap,
-              // placing the caret, and the clear glyph's win the arena where
-              // they land).
-              Expanded(
-                // At a finger the box stands in a band as tall as the floor,
-                // laid out: a tap in it lands on the box's nearest edge.
-                child: MinimalTapBand(
-                  child: GestureDetector(
-                    behavior: HitTestBehavior.opaque,
-                    // A pointer's convenience: the field's own node is the
-                    // screen reader's.
-                    excludeFromSemantics: true,
-                    onTap: widget.enabled ? focusNode.requestFocus : null,
-                    child: field,
+        // Disabled, the field says so round its glyphs and words alike.
+        Semantics(
+          enabled: widget.enabled ? null : false,
+          child: Opacity(
+            opacity: widget.enabled ? 1 : t.disabledOpacity,
+            child: Row(
+              children: [
+                // A tap anywhere on the box or the band round it focuses the
+                // field, its glyph and its padding too (the field's own tap,
+                // placing the caret, and the clear glyph's win the arena where
+                // they land).
+                Expanded(
+                  // At a finger the box stands in a band as tall as the floor,
+                  // laid out: a tap in it lands on the box's nearest edge.
+                  child: MinimalTapBand(
+                    child: GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      // A pointer's convenience: the field's own node is the
+                      // screen reader's.
+                      excludeFromSemantics: true,
+                      onTap: widget.enabled ? focusNode.requestFocus : null,
+                      child: field,
+                    ),
                   ),
                 ),
-              ),
-              if (widget.showCancel && focused) ...[
-                const MinimalGap(MinimalSpacing.s4),
-                MinimalButton(
-                  MinimalLocalizations.of(context).cancel,
-                  variant: MinimalButtonVariant.ghost,
-                  size: toolbar
-                      ? MinimalButtonSize.large
-                      : MinimalButtonSize.medium,
-                  onPressed: _cancel,
-                ),
+                if (widget.showCancel && focused) ...[
+                  const SizedBox.square(dimension: MinimalSpacing.s4),
+                  MinimalButton(
+                    variant: MinimalButtonVariant.ghost,
+                    size: toolbar
+                        ? MinimalButtonSize.large
+                        : MinimalButtonSize.medium,
+                    onPressed: _cancel,
+                    child: Text(MinimalLocalizations.of(context).cancel),
+                  ),
+                ],
               ],
-            ],
+            ),
           ),
         ),
         if (widget.scopes.length >= 2)
@@ -414,7 +457,7 @@ class _MinimalSearchFieldState extends State<MinimalSearchField>
               children: [
                 for (final (i, label) in widget.scopes.indexed)
                   MinimalFilter(
-                    label,
+                    Text(label),
                     selected: i == widget.scopeIndex,
                     onPressed: widget.enabled && widget.onScopeChanged != null
                         ? () => widget.onScopeChanged!(i)
@@ -463,6 +506,7 @@ class MinimalSearchEntry extends StatelessWidget {
     this.shortcut,
     this.focusNode,
     this.autofocus = false,
+    this.style,
   });
 
   /// What it searches.
@@ -493,9 +537,23 @@ class MinimalSearchEntry extends StatelessWidget {
   /// {@macro minimal.autofocus}
   final bool autofocus;
 
+  /// The entry's style, over `components.searchField` as the field it
+  /// opens (`disabled` with nothing to open): `fill` its face, `side` (or
+  /// `edge`) its rim, `shape`, `borderRadius` and `corners` its outline,
+  /// `shadows` and `depth` a lift, `padding` its room, `minimumSize`,
+  /// `maximumSize` and `fixedSize` its size, `foreground` and `textStyle`
+  /// the label's ink and type, `iconColor` and `iconSize` the search glyph,
+  /// and `tapTargetSize` its press target. The filter square keeps the
+  /// look's.
+  final MinimalStyle? style;
+
   @override
   Widget build(BuildContext context) {
     final t = context.minimalTheme;
+    final so = RawStyleOf(
+      [style, t.components.searchField],
+      {if (onPressed == null) WidgetState.disabled},
+    );
     final detail = this.detail;
     final shortcut = this.shortcut;
     final onFilter = this.onFilter;
@@ -530,9 +588,9 @@ class MinimalSearchEntry extends StatelessWidget {
                     decoration: minimalFrame(
                       t.shapes.small,
                       fill: t.card,
-                      side: BorderSide(
-                        color: filtersActive ? t.foreground : t.border,
-                        width: t.hairline,
+                      side: minimalLineSide(
+                        filtersActive ? t.foreground : t.border,
+                        t.hairline,
                       ),
                     ),
                     child: Stack(
@@ -569,38 +627,44 @@ class MinimalSearchEntry extends StatelessWidget {
       onPressed: onPressed,
       enabled: onPressed != null,
       tapTarget: false,
+      style: so.press,
       outset: EdgeInsets.symmetric(vertical: -air),
       child: Padding(
         padding: EdgeInsets.symmetric(vertical: air),
         child: Container(
           // Grown with larger text, as the field it opens is.
-          constraints: BoxConstraints(
-            minHeight: minimalGrownHeight(
-              context,
-              MinimalChromeMetrics.control,
+          constraints: so.faceBox(
+            BoxConstraints(
+              minHeight: minimalGrownHeight(
+                context,
+                MinimalChromeMetrics.control,
+              ),
             ),
           ),
-          padding: const EdgeInsetsDirectional.fromSTEB(
-            MinimalFieldMetrics.inset,
-            MinimalSpacing.s4,
-            MinimalSpacing.s8,
-            MinimalSpacing.s4,
-          ),
+          padding:
+              so.paddingIn(context) ??
+              const EdgeInsetsDirectional.fromSTEB(
+                MinimalFieldMetrics.inset,
+                MinimalSpacing.s4,
+                MinimalSpacing.s8,
+                MinimalSpacing.s4,
+              ),
           // Disabled (nothing to open), it sinks onto the quiet fill, as a
           // disabled field does.
           decoration: minimalFrame(
-            t.shapes.small,
-            fill: onPressed != null ? t.card : t.sunken,
-            side: BorderSide(color: t.border, width: t.hairline),
+            so.outlineOr(t, RawCorner.small, t.shapes.small),
+            fill: so.fill ?? (onPressed != null ? t.card : t.sunken),
+            side: so.side ?? minimalLineSide(so.edge ?? t.border, t.hairline),
+            shadows: so.lift(t, null),
           ),
           child: Row(
             children: [
-              MinimalIcon(
-                LucideIcons.search,
-                size: MinimalIconSize.i16,
-                color: t.textTertiary,
+              MinimalGlyph(
+                RawGlyph.search,
+                size: so.iconSize ?? MinimalIconSize.i16,
+                color: so.iconColor ?? t.textTertiary,
               ),
-              const MinimalGap(MinimalSpacing.s8),
+              const SizedBox.square(dimension: MinimalSpacing.s8),
               Expanded(
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
@@ -608,7 +672,10 @@ class MinimalSearchEntry extends StatelessWidget {
                   children: [
                     Text(
                       label,
-                      style: t.body.c(t.mutedForeground),
+                      style: so.text(
+                        t.body,
+                        so.foreground ?? t.mutedForeground,
+                      ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -623,7 +690,7 @@ class MinimalSearchEntry extends StatelessWidget {
                 ),
               ),
               if (shortcut != null) ...[
-                const MinimalGap(MinimalSpacing.s8),
+                const SizedBox.square(dimension: MinimalSpacing.s8),
                 MinimalKbd.chord(shortcut),
               ],
             ],
@@ -640,8 +707,8 @@ class MinimalSearchEntry extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Expanded(child: entry),
-          MinimalGap(
-            filterAction == null
+          SizedBox.square(
+            dimension: filterAction == null
                 ? math.max(0, MinimalChromeMetrics.barActionGap - side)
                 : MinimalChromeMetrics.barActionGap,
           ),
@@ -674,6 +741,9 @@ class MinimalSearchEntry extends StatelessWidget {
           defaultValue: null,
         ),
       )
-      ..add(FlagProperty('autofocus', value: autofocus, ifTrue: 'autofocus'));
+      ..add(FlagProperty('autofocus', value: autofocus, ifTrue: 'autofocus'))
+      ..add(
+        DiagnosticsProperty<MinimalStyle>('style', style, defaultValue: null),
+      );
   }
 }

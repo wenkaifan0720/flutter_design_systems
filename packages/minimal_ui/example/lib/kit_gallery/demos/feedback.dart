@@ -31,7 +31,7 @@ Widget kitFeedbackDemo(Brightness brightness) => kitScreen(
       children: [
         // Under its thresholds a meter reads in the ink; past them it warns.
         const MinimalMeter(
-          label: 'Projects',
+          label: Text('Projects'),
           value: 3,
           max: 10,
           valueLabel: '3/10',
@@ -40,7 +40,7 @@ Widget kitFeedbackDemo(Brightness brightness) => kitScreen(
         ),
         kitSpecimenMeterStorage(),
         const MinimalMeter(
-          label: 'Seats',
+          label: Text('Seats'),
           value: 19,
           max: 20,
           valueLabel: '19/20',
@@ -60,7 +60,7 @@ Widget kitSpecimenSkeletonRow() => const Row(
   crossAxisAlignment: CrossAxisAlignment.start,
   children: [
     MinimalSkeleton.circle(size: 32),
-    MinimalGap(MinimalSpacing.s12),
+    SizedBox.square(dimension: MinimalSpacing.s12),
     Expanded(child: MinimalSkeleton.text(lines: 2)),
   ],
 );
@@ -73,7 +73,7 @@ Widget kitSpecimenCircularProgress() => Builder(
       mainAxisSize: MainAxisSize.min,
       children: [
         const MinimalCircularProgressIndicator(semanticLabel: 'Syncing'),
-        const MinimalGap(MinimalSpacing.s8),
+        const SizedBox.square(dimension: MinimalSpacing.s8),
         Text('Syncing…', style: t.bodySmall.c(t.mutedForeground)),
       ],
     );
@@ -82,7 +82,7 @@ Widget kitSpecimenCircularProgress() => Builder(
 
 /// Storage nearly full.
 Widget kitSpecimenMeterStorage() => const MinimalMeter(
-  label: 'Storage',
+  label: Text('Storage'),
   value: 8.4,
   max: 10,
   valueLabel: '8.4 of 10 GB',
@@ -109,7 +109,7 @@ Widget kitSpecimenBadgeCounts() => const Padding(
         mainAxisSize: MainAxisSize.min,
         children: [
           Text('Archived'),
-          MinimalGap(MinimalSpacing.s8),
+          SizedBox.square(dimension: MinimalSpacing.s8),
           MinimalBadge(count: 12, tone: MinimalTone.neutral),
         ],
       ),

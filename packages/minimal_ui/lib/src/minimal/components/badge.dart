@@ -3,11 +3,11 @@ library;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:ui_core/ui_core.dart' show RawCorner;
+import 'package:ui_core/ui_core.dart';
 
 import '../component_themes.dart';
-import '../internal/cap_label.dart';
-import '../internal/styled.dart';
+import '../helpers/cap_label.dart';
+import '../helpers/styled.dart';
 import '../theme.dart';
 import 'tag.dart';
 
@@ -57,6 +57,9 @@ class MinimalBadge extends StatelessWidget {
   final String? semanticLabel;
 
   /// This badge's style, over `components.badge`.
+  /// It reads `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize` and
+  /// `textStyle`.
   final MinimalStyle? style;
 
   static const double _height = 16;
@@ -65,11 +68,17 @@ class MinimalBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.minimalTheme;
-    final so = MinimalStyleOf([style, t.components.badge], const {});
+    final so = RawStyleOf([style, t.components.badge], const {});
     final n = count;
+    // A dot is a disc, a count a capsule; a style's `shape`,
+    // `borderRadius` or `corners` outline either.
     final shape =
-        so.shape ??
-        (n == null ? const CircleBorder() : so.outline(t, RawCorner.full));
+        n == null &&
+            so.shape == null &&
+            so.borderRadius == null &&
+            so.corners == null
+        ? const CircleBorder()
+        : so.outline(t, RawCorner.full);
     final colours = t.tone(tone);
     // A plain count is a neutral tag's: the muted fill in a hairline, the
     // figure in the ink. A mid-grey capsule reads as switched off.
@@ -79,24 +88,30 @@ class MinimalBadge extends StatelessWidget {
     // The ring is the ground's colour, drawn outside the edge.
     final ring =
         so.side ??
-        BorderSide(
-          color: so.edge ?? t.background,
-          width: t.focusWidth,
-          strokeAlign: BorderSide.strokeAlignOutside,
-        );
+        minimalLineSide(
+          so.edge ?? t.background,
+          t.focusWidth,
+        ).copyWith(strokeAlign: BorderSide.strokeAlignOutside);
     final least = so.minimumSize;
+    final dot = so.faceSize(Size(least?.width ?? _dot, least?.height ?? _dot));
     final mark = n == null
         ? Container(
-            width: least?.width ?? _dot,
-            height: least?.height ?? _dot,
+            width: dot.width,
+            height: dot.height,
             decoration: minimalFrame(shape, fill: fill, side: ring),
           )
         : Container(
-            constraints: BoxConstraints(
-              minWidth: least?.width ?? _height,
-              minHeight: least?.height ?? _height,
+            // A style's `fixedSize` and `maximumSize` hold the capsule as
+            // `minimumSize` grows it.
+            constraints: so.faceBox(
+              BoxConstraints(
+                minWidth: least?.width ?? _height,
+                minHeight: least?.height ?? _height,
+              ),
             ),
-            padding: const EdgeInsets.symmetric(horizontal: MinimalSpacing.s4),
+            padding:
+                so.paddingIn(context) ??
+                const EdgeInsets.symmetric(horizontal: MinimalSpacing.s4),
             decoration: minimalFrame(shape, fill: fill, side: ring),
             // The plain count's hairline, inside its edge, so it still reads
             // as a capsule where its fill is nearly the ground.

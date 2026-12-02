@@ -119,13 +119,13 @@ Widget kitPropertiesDemo(Brightness brightness) => kitScreen(
       'In the create card',
       children: [
         MinimalBottomSheet(
-          title: 'New habit',
-          subtitle: 'Habits',
+          title: Text('New habit'),
+          subtitle: Text('Habits'),
           floating: true,
           closable: false,
-          leading: const MinimalSheetAction.cancel('Cancel'),
+          leading: const MinimalSheetAction.cancel(Text('Cancel')),
           trailing: MinimalSheetAction(
-            'Create habit',
+            Text('Create habit'),
             isDefaultAction: true,
             onPressed: () {},
           ),
@@ -135,22 +135,22 @@ Widget kitPropertiesDemo(Brightness brightness) => kitScreen(
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  const MinimalGap(MinimalSpacing.s8),
+                  const SizedBox.square(dimension: MinimalSpacing.s8),
                   Text('Stretch before bed', style: t.h2),
-                  const MinimalGap(MinimalSpacing.s4),
+                  const SizedBox.square(dimension: MinimalSpacing.s4),
                   Text('Add a note…', style: t.body.c(t.mutedForeground)),
-                  const MinimalGap(MinimalSpacing.s16),
+                  const SizedBox.square(dimension: MinimalSpacing.s16),
                   MinimalPropertyBar(
                     pills: [
                       MinimalPropertyPill(
-                        icon: LucideIcons.repeat,
+                        icon: Icon(LucideIcons.repeat),
                         label: 'Every evening',
                         name: 'Repeats',
                         hasValue: true,
                         onPressed: () {},
                       ),
                       MinimalPropertyPill(
-                        icon: LucideIcons.bell,
+                        icon: Icon(LucideIcons.bell),
                         label: '21:30',
                         name: 'Reminder',
                         mono: true,
@@ -158,19 +158,19 @@ Widget kitPropertiesDemo(Brightness brightness) => kitScreen(
                         onPressed: () {},
                       ),
                       MinimalPropertyPill(
-                        icon: LucideIcons.folder,
+                        icon: Icon(LucideIcons.folder),
                         label: 'Evening',
                         name: 'Group',
                         hasValue: true,
                         onPressed: () {},
                       ),
                       MinimalPropertyPill(
-                        icon: LucideIcons.target,
+                        icon: Icon(LucideIcons.target),
                         label: 'Goal',
                         onPressed: () {},
                       ),
                       MinimalPropertyPill(
-                        icon: LucideIcons.calendar,
+                        icon: Icon(LucideIcons.calendar),
                         label: 'Start date',
                         onPressed: () {},
                       ),
@@ -210,7 +210,7 @@ class _MorningRunState extends State<_MorningRun> {
     return MinimalDescriptionList(
       properties: [
         MinimalProperty(
-          icon: LucideIcons.circleDot,
+          icon: Icon(LucideIcons.circleDot),
           label: 'Status',
           value: status,
           tone: tone,
@@ -218,7 +218,7 @@ class _MorningRunState extends State<_MorningRun> {
               setState(() => _status = (_status + 1) % _statuses.length),
         ),
         MinimalProperty(
-          icon: LucideIcons.repeat,
+          icon: Icon(LucideIcons.repeat),
           label: 'Repeats',
           value: _repeat,
           items: [
@@ -231,39 +231,39 @@ class _MorningRunState extends State<_MorningRun> {
           ],
         ),
         MinimalProperty(
-          icon: LucideIcons.bell,
+          icon: Icon(LucideIcons.bell),
           label: 'Reminder',
           value: '07:00',
           mono: true,
           onPressed: () {},
         ),
         const MinimalProperty(
-          icon: LucideIcons.flame,
+          icon: Icon(LucideIcons.flame),
           label: 'Streak',
           value: '12d',
           mono: true,
           detail: 'best 21d',
         ),
         MinimalProperty(
-          icon: LucideIcons.user,
+          icon: Icon(LucideIcons.user),
           label: 'Owner',
           semanticValue: 'Ana Berg',
           onPressed: () {},
           child: const Row(
             children: [
               MinimalAvatar('Ana Berg', size: 20),
-              MinimalGap(6),
+              SizedBox.square(dimension: 6),
               Flexible(child: Text('Ana Berg')),
             ],
           ),
         ),
         MinimalProperty(
-          icon: LucideIcons.target,
+          icon: Icon(LucideIcons.target),
           label: 'Goal',
           onPressed: () {},
         ),
         MinimalProperty(
-          icon: LucideIcons.calendar,
+          icon: Icon(LucideIcons.calendar),
           label: 'Started',
           value: MinimalFormat.isoDate(DateTime(2026, 6, 2)),
           mono: true,
@@ -296,7 +296,7 @@ class _PillsState extends State<_Pills> {
   }) {
     final set = _set.contains(name);
     return MinimalPropertyPill(
-      icon: icon,
+      icon: Icon(icon),
       label: set ? value : name,
       name: name,
       hasValue: set,
@@ -314,7 +314,7 @@ class _PillsState extends State<_Pills> {
       _pill('Reminder', LucideIcons.bell, '21:30', mono: true),
       // A pill that opens its own anchored menu of values.
       MinimalPropertyPill(
-        icon: LucideIcons.folder,
+        icon: Icon(LucideIcons.folder),
         label: _group,
         name: 'Group',
         hasValue: true,
@@ -330,7 +330,7 @@ class _PillsState extends State<_Pills> {
       _pill('Goal', LucideIcons.target, '20 min'),
       _pill('Start date', LucideIcons.calendar, '2026-08-28', mono: true),
       const MinimalPropertyPill(
-        icon: LucideIcons.lock,
+        icon: Icon(LucideIcons.lock),
         label: 'Area',
         name: 'Area',
       ),
@@ -384,14 +384,14 @@ Widget kitSpecimenPropertyListHabit() => _Body(
   child: MinimalDescriptionList(
     properties: [
       MinimalProperty(
-        icon: LucideIcons.circleDot,
+        icon: Icon(LucideIcons.circleDot),
         label: 'Status',
         value: 'Active',
         tone: MinimalTone.success,
         onPressed: () {},
       ),
       MinimalProperty(
-        icon: LucideIcons.repeat,
+        icon: Icon(LucideIcons.repeat),
         label: 'Repeats',
         value: 'Every day',
         items: [
@@ -400,34 +400,34 @@ Widget kitSpecimenPropertyListHabit() => _Body(
         ],
       ),
       MinimalProperty(
-        icon: LucideIcons.bell,
+        icon: Icon(LucideIcons.bell),
         label: 'Reminder',
         value: '07:00',
         mono: true,
         onPressed: () {},
       ),
       const MinimalProperty(
-        icon: LucideIcons.flame,
+        icon: Icon(LucideIcons.flame),
         label: 'Streak',
         value: '12d',
         mono: true,
         detail: 'best 21d',
       ),
       MinimalProperty(
-        icon: LucideIcons.user,
+        icon: Icon(LucideIcons.user),
         label: 'Owner',
         semanticValue: 'Ana Berg',
         onPressed: () {},
         child: const Row(
           children: [
             MinimalAvatar('Ana Berg', size: 20),
-            MinimalGap(6),
+            SizedBox.square(dimension: 6),
             Flexible(child: Text('Ana Berg')),
           ],
         ),
       ),
       MinimalProperty(
-        icon: LucideIcons.target,
+        icon: Icon(LucideIcons.target),
         label: 'Goal',
         onPressed: () {},
       ),
@@ -440,7 +440,7 @@ Widget kitSpecimenPropertyPillSet() => Row(
   mainAxisAlignment: MainAxisAlignment.center,
   children: [
     MinimalPropertyPill(
-      icon: LucideIcons.bell,
+      icon: Icon(LucideIcons.bell),
       label: '21:30',
       name: 'Reminder',
       mono: true,
@@ -455,7 +455,7 @@ Widget kitSpecimenPropertyPillUnset() => Row(
   mainAxisAlignment: MainAxisAlignment.center,
   children: [
     MinimalPropertyPill(
-      icon: LucideIcons.target,
+      icon: Icon(LucideIcons.target),
       label: 'Goal',
       onPressed: () {},
     ),
@@ -466,14 +466,14 @@ Widget kitSpecimenPropertyPillUnset() => Row(
 Widget kitSpecimenPropertyBarCreate() => MinimalPropertyBar(
   pills: [
     MinimalPropertyPill(
-      icon: LucideIcons.repeat,
+      icon: Icon(LucideIcons.repeat),
       label: 'Every evening',
       name: 'Repeats',
       hasValue: true,
       onPressed: () {},
     ),
     MinimalPropertyPill(
-      icon: LucideIcons.bell,
+      icon: Icon(LucideIcons.bell),
       label: '21:30',
       name: 'Reminder',
       mono: true,
@@ -481,19 +481,19 @@ Widget kitSpecimenPropertyBarCreate() => MinimalPropertyBar(
       onPressed: () {},
     ),
     MinimalPropertyPill(
-      icon: LucideIcons.folder,
+      icon: Icon(LucideIcons.folder),
       label: 'Evening',
       name: 'Group',
       hasValue: true,
       onPressed: () {},
     ),
     MinimalPropertyPill(
-      icon: LucideIcons.target,
+      icon: Icon(LucideIcons.target),
       label: 'Goal',
       onPressed: () {},
     ),
     MinimalPropertyPill(
-      icon: LucideIcons.calendar,
+      icon: Icon(LucideIcons.calendar),
       label: 'Start date',
       onPressed: () {},
     ),

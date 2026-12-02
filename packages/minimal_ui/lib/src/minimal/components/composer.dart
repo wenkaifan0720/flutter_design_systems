@@ -1,17 +1,22 @@
+import '../helpers/slots.dart';
+
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:ui_core/ui_core.dart';
 import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../chrome_metrics.dart';
-import '../internal/cap_label.dart';
-import '../internal/controls.dart';
-import '../internal/field.dart';
-import '../internal/styled.dart';
-import '../internal/tap_band.dart';
-import '../internal/text_entry.dart';
+import '../component_themes.dart';
+import '../glyphs.dart';
+import '../helpers/cap_label.dart';
+import '../helpers/controls.dart';
+import '../helpers/field.dart';
+import '../helpers/styled.dart';
+import '../helpers/tap_band.dart';
+import '../helpers/text_entry.dart';
 import '../localizations.dart';
 import '../shapes.dart';
 import '../theme.dart';
@@ -71,6 +76,7 @@ class MinimalComposer extends StatefulWidget {
     this.action,
     this.onChanged,
     this.focusNode,
+    this.style,
   });
 
   /// The draft; null keeps one of its own.
@@ -123,6 +129,20 @@ class MinimalComposer extends StatefulWidget {
 
   /// Its register: messages (a chat) or assistant.
   final MinimalComposerVariant variant;
+
+  /// The box's style, over `components.composer`, for its state (`focused`
+  /// while the draft or a seat has the focus, `disabled` when not
+  /// [enabled]): `fill` its face, `side` (or `edge`) its rim, `shape`,
+  /// `borderRadius` and `corners` its outline, `shadows` and `depth` a
+  /// lift, `minimumSize`, `maximumSize` and `fixedSize` its size,
+  /// `foreground` and `textStyle` the draft's ink and type (the hint takes
+  /// the type in the quiet ink), and `iconColor` and `iconSize` the voice
+  /// seat's glyph. The send seat is a [MinimalComposerAction]
+  /// (`components.composerAction`) and the attach and dictate buttons take
+  /// `components.iconButton`. The box's room is reckoned from its line, so
+  /// the seats and the draft keep one centre, and the box itself takes no
+  /// press: `padding`, `overlay` and `tapTargetSize` do not apply.
+  final MinimalStyle? style;
 
   /// A flow-owned action in the send seat (usually a
   /// [MinimalComposerAction]); it owns its own enabled state.
@@ -179,6 +199,9 @@ class MinimalComposer extends StatefulWidget {
           focusNode,
           defaultValue: null,
         ),
+      )
+      ..add(
+        DiagnosticsProperty<MinimalStyle>('style', style, defaultValue: null),
       );
   }
 }
@@ -261,6 +284,15 @@ class _MinimalComposerState extends State<MinimalComposer> {
     final t = context.minimalTheme;
     final assistant = widget.variant == MinimalComposerVariant.assistant;
     final enabled = widget.enabled;
+    final so = RawStyleOf([
+      widget.style,
+      t.components.composer,
+    ], minimalStates(enabled: enabled, focused: _focused && enabled));
+    final frame = so.outlineOr(
+      t,
+      assistant ? RawCorner.medium : RawCorner.small,
+      assistant ? t.shapes.medium : t.shapes.small,
+    );
 
     // One node whose reach is its outline, outermost: a tap past the line
     // lands on the line.
@@ -278,7 +310,7 @@ class _MinimalComposerState extends State<MinimalComposer> {
           autofocus: widget.autofocus,
           minLines: assistant ? 3 : 1,
           maxLines: assistant ? 10 : 6,
-          style: t.body.c(t.foreground),
+          style: so.text(t.body, so.foreground ?? t.foreground),
           textCapitalization: TextCapitalization.sentences,
           keyboardType: TextInputType.multiline,
           textInputAction: TextInputAction.newline,
@@ -286,7 +318,7 @@ class _MinimalComposerState extends State<MinimalComposer> {
               widget.hintText ??
               MinimalLocalizations.of(context)
                   .composerHint(assistant: assistant),
-          hintStyle: t.body.c(t.mutedForeground),
+          hintStyle: so.text(t.body, t.mutedForeground),
           // A chat's box starts one line tall, so its hint is one line, cut
           // with an ellipsis: a wrapped hint would hold the box at two.
           hintMaxLines: assistant ? null : 1,
@@ -317,7 +349,7 @@ class _MinimalComposerState extends State<MinimalComposer> {
         ? null
         : _quiet(
             MinimalIconButton(
-              LucideIcons.paperclip,
+              const Icon(LucideIcons.paperclip),
               semanticLabel: MinimalLocalizations.of(context).addAttachment,
               // The assistant's toolbar is a row of small controls; the
               // messages box seats standard ones.
@@ -357,7 +389,7 @@ class _MinimalComposerState extends State<MinimalComposer> {
           widget.action ??
               (widget.busy
                   ? MinimalComposerAction(
-                      icon: MinimalComposerAction.stop,
+                      icon: const Icon(MinimalComposerAction.stop),
                       semanticLabel: MinimalLocalizations.of(context)
                           .stopResponse,
                       variant: widget.variant,
@@ -365,9 +397,11 @@ class _MinimalComposerState extends State<MinimalComposer> {
                     )
                   : !ready && widget.onVoice != null
                   ? _Seat(
-                      icon: LucideIcons.mic,
+                      icon: const Icon(LucideIcons.mic),
                       label: MinimalLocalizations.of(context).voiceMessage,
                       onPressed: _wire(widget.onVoice),
+                      glyph: so.iconColor,
+                      glyphSize: so.iconSize,
                     )
                   : MinimalComposerAction(
                       variant: widget.variant,
@@ -474,7 +508,7 @@ class _MinimalComposerState extends State<MinimalComposer> {
                   if (widget.onDictate != null)
                     _quiet(
                       MinimalIconButton(
-                        LucideIcons.mic,
+                        const Icon(LucideIcons.mic),
                         semanticLabel: MinimalLocalizations.of(context)
                             .dictateMessage,
                         size: MinimalButtonSize.small,
@@ -482,7 +516,7 @@ class _MinimalComposerState extends State<MinimalComposer> {
                         onPressed: _wire(widget.onDictate),
                       ),
                     ),
-                  const MinimalGap(MinimalSpacing.s4),
+                  const SizedBox.square(dimension: MinimalSpacing.s4),
                   send,
                 ],
               ),
@@ -498,43 +532,50 @@ class _MinimalComposerState extends State<MinimalComposer> {
         canRequestFocus: false,
         skipTraversal: true,
         onFocusChange: (focused) => setState(() => _focused = focused),
-        child: AnimatedOpacity(
-          opacity: enabled ? 1 : 0.45,
-          duration: MinimalMotion.fast,
-          // Disabled, the box is the one dimmed thing: nothing inside it
-          // takes a tap or a focus, and its controls say nothing.
-          child: IgnorePointer(
-            ignoring: !enabled,
-            child: ExcludeFocus(
-              excluding: !enabled,
-              // At a finger the box stands in a band as tall as the floor:
-              // a tap in it, or on the box's rim, lands just inside, where
-              // a seat or the draft takes it.
-              child: MinimalTapBand(
-                // The messages box's room is reckoned from its last line, so
-                // a grown box keeps it too: a seat's and the draft's targets
-                // reach as far under the last line as at one line.
-                face: assistant ? null : band + 2 * rim,
-                // Past the rim and the toolbar's foot, onto a seat or the
-                // draft.
-                inset: MinimalSpacing.s8,
-                child: AnimatedContainer(
-                  duration: MinimalMotion.fast,
-                  constraints: BoxConstraints(minHeight: band + 2 * rim),
-                  decoration: minimalFrame(
-                    assistant ? t.shapes.medium : t.shapes.small,
-                    fill: t.card,
-                    side: BorderSide(
-                      color: _focused && enabled ? t.ring : t.border,
-                      width: t.hairline,
+        // Disabled, the box says so round all it holds.
+        child: Semantics(
+          enabled: enabled ? null : false,
+          child: AnimatedOpacity(
+            opacity: enabled ? 1 : t.disabledOpacity,
+            duration: MinimalMotion.of(context).fast,
+            // Disabled, the box is the one dimmed thing: nothing inside it
+            // takes a tap or a focus, and its controls say nothing.
+            child: IgnorePointer(
+              ignoring: !enabled,
+              child: ExcludeFocus(
+                excluding: !enabled,
+                // At a finger the box stands in a band as tall as the floor:
+                // a tap in it, or on the box's rim, lands just inside, where
+                // a seat or the draft takes it.
+                child: MinimalTapBand(
+                  // The messages box's room is reckoned from its last line, so
+                  // a grown box keeps it too: a seat's and the draft's targets
+                  // reach as far under the last line as at one line.
+                  face: assistant ? null : band + 2 * rim,
+                  // Past the rim and the toolbar's foot, onto a seat or the
+                  // draft.
+                  inset: MinimalSpacing.s8,
+                  child: AnimatedContainer(
+                    duration: MinimalMotion.of(context).fast,
+                    constraints: so.faceBox(
+                      BoxConstraints(minHeight: band + 2 * rim),
                     ),
+                    decoration: minimalFrame(
+                      frame,
+                      fill: so.fill ?? t.card,
+                      side: so.rim(
+                        _focused && enabled ? t.ring : t.border,
+                        t.hairline,
+                      ),
+                      shadows: so.lift(t, null),
+                    ),
+                    foregroundDecoration: minimalFocusEdge(
+                      t,
+                      shown: enabled && _draft.hasFocus,
+                      shape: frame,
+                    ),
+                    child: box,
                   ),
-                  foregroundDecoration: minimalFocusEdge(
-                    t,
-                    shown: enabled && _draft.hasFocus,
-                    shape: assistant ? t.shapes.medium : t.shapes.small,
-                  ),
-                  child: box,
                 ),
               ),
             ),
@@ -559,18 +600,19 @@ class MinimalComposerAction extends StatelessWidget {
   const MinimalComposerAction({
     super.key,
     this.onPressed,
-    this.icon = LucideIcons.arrowUp,
+    this.icon = const Icon(LucideIcons.arrowUp),
     this.semanticLabel,
     this.variant = MinimalComposerVariant.messages,
     this.focusNode,
     this.autofocus = false,
+    this.style,
   });
 
   /// Its press; null disables it.
   final VoidCallback? onPressed;
 
   /// Its glyph.
-  final IconData icon;
+  final Widget icon;
 
   /// What a screen reader announces.
   final String? semanticLabel;
@@ -589,12 +631,26 @@ class MinimalComposerAction extends StatelessWidget {
   /// {@macro minimal.autofocus}
   final bool autofocus;
 
+  /// The seat's style, over `components.composerAction`, for its state
+  /// (`disabled` without [onPressed]): `fill` its face, `iconColor` (or
+  /// `foreground`) and `iconSize` its glyph, `side` (or `edge`) a rim,
+  /// `shape`, `borderRadius` and `corners` its outline, `shadows` and
+  /// `depth` a lift, `minimumSize`, `maximumSize` and `fixedSize` its
+  /// size, and `overlay` and `tapTargetSize` its press. It holds a glyph,
+  /// no words, in its seat's set room: `textStyle` and `padding` do not
+  /// apply.
+  final MinimalStyle? style;
+
   @override
   Widget build(BuildContext context) {
     final t = context.minimalTheme;
     // Send is the act to take in either register, so it wears the accent
     // in both; only its side follows the controls beside it.
     return _Seat(
+      style: RawStyleOf([
+        style,
+        t.components.composerAction,
+      ], minimalStates(enabled: onPressed != null)),
       focusNode: focusNode,
       autofocus: autofocus,
       icon: icon,
@@ -611,13 +667,7 @@ class MinimalComposerAction extends StatelessWidget {
     super.debugFillProperties(properties);
     properties
       ..add(ObjectFlagProperty<VoidCallback>.has('onPressed', onPressed))
-      ..add(
-        DiagnosticsProperty<IconData>(
-          'icon',
-          icon,
-          defaultValue: LucideIcons.arrowUp,
-        ),
-      )
+      ..add(DiagnosticsProperty<Widget>('icon', icon))
       ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))
       ..add(
         EnumProperty<MinimalComposerVariant>(
@@ -633,7 +683,10 @@ class MinimalComposerAction extends StatelessWidget {
           defaultValue: null,
         ),
       )
-      ..add(FlagProperty('autofocus', value: autofocus, ifTrue: 'autofocus'));
+      ..add(FlagProperty('autofocus', value: autofocus, ifTrue: 'autofocus'))
+      ..add(
+        DiagnosticsProperty<MinimalStyle>('style', style, defaultValue: null),
+      );
   }
 }
 
@@ -647,63 +700,88 @@ class _Seat extends StatelessWidget {
     required this.onPressed,
     this.fill,
     this.glyph,
+    this.glyphSize,
     this.small = false,
     this.focusNode,
     this.autofocus = false,
+    this.style,
   });
 
   final FocusNode? focusNode;
   final bool autofocus;
-  final IconData icon;
+  final Widget icon;
   final String label;
   final VoidCallback? onPressed;
   final Color? fill;
   final Color? glyph;
+  final double? glyphSize;
   final bool small;
+
+  /// The send seat's style, resolved for its state; null for the other
+  /// seats.
+  final RawStyleOf? style;
 
   @override
   Widget build(BuildContext context) {
     final t = context.minimalTheme;
-    final side = t.density.height(
-      small ? MinimalChromeMetrics.controlSm : MinimalChromeMetrics.control,
+    final base = Size.square(
+      t.density.height(
+        small ? MinimalChromeMetrics.controlSm : MinimalChromeMetrics.control,
+      ),
     );
+    final size = style?.faceSize(base) ?? base;
     // Concentric inside the messages box's small step, 4 px in; the
     // toolbar's small seat keeps its own corners 2 px in.
-    final seat = MinimalShapes.inset(
+    final inset = MinimalShapes.inset(
       t.shapes.small,
       small ? 2 : MinimalSpacing.s4,
     );
+    final seat = style?.outlineOr(t, RawCorner.small, inset) ?? inset;
+    final face = style?.fill ?? fill;
+    final ink = style?.iconColor ?? style?.foreground ?? glyph;
     return MinimalPressable(
       focusNode: focusNode,
       autofocus: autofocus,
       onPressed: onPressed,
       enabled: onPressed != null,
       shape: seat,
+      style: style?.press,
       semanticLabel: label,
-      face: fill,
-      ink: fill == null ? null : glyph,
+      face: face,
+      ink: face == null ? null : ink,
       child: Container(
-        width: side,
-        height: side,
-        decoration: minimalFrame(seat, fill: fill),
+        width: size.width,
+        height: size.height,
+        decoration: minimalFrame(
+          seat,
+          fill: face,
+          side: style?.rim(null, t.hairline) ?? BorderSide.none,
+          shadows: style?.lift(t, null),
+        ),
         alignment: Alignment.center,
-        child: icon == MinimalComposerAction.stop
+        child: _stops
             ? Container(
                 width: _stop,
                 height: _stop,
                 decoration: BoxDecoration(
-                  color: glyph ?? t.mutedForeground,
+                  color: ink ?? t.mutedForeground,
                   borderRadius: BorderRadius.circular(t.smallRadius / 2),
                 ),
               )
-            : MinimalIcon(
+            : minimalGlyph(
                 icon,
-                size: MinimalIconSize.i16,
-                color: glyph ?? t.mutedForeground,
+                size: style?.iconSize ?? glyphSize ?? MinimalIconSize.i16,
+                color: ink ?? t.mutedForeground,
               ),
       ),
     );
   }
+
+  /// Whether [icon] is the stop glyph, drawn as a solid square.
+  bool get _stops => switch (icon) {
+    Icon(icon: MinimalComposerAction.stop) => true,
+    _ => false,
+  };
 
   /// The solid stop square's side inside the seat.
   static const double _stop = 10;
@@ -732,13 +810,13 @@ class _AttachmentChip extends StatelessWidget {
       decoration: minimalFrame(
         t.shapes.mark,
         fill: t.muted,
-        side: BorderSide(color: t.border, width: t.hairline),
+        side: minimalLineSide(t.border, t.hairline),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           const MinimalIcon(LucideIcons.fileText, size: MinimalIconSize.i14),
-          const MinimalGap(MinimalChromeMetrics.iconGap),
+          const SizedBox.square(dimension: MinimalChromeMetrics.iconGap),
           Flexible(
             // A file's name is a name, in the sans, as the upload list
             // prints it; only its size would be a figure.
@@ -752,7 +830,7 @@ class _AttachmentChip extends StatelessWidget {
           ExcludeSemantics(
             excluding: quiet,
             child: MinimalIconButton(
-              LucideIcons.x,
+              const MinimalGlyph(RawGlyph.close),
               semanticLabel: MinimalLocalizations.of(context).removeAttachment,
               size: MinimalButtonSize.small,
               variant: MinimalIconButtonVariant.ghost,
@@ -799,11 +877,8 @@ class _ModelPill extends StatelessWidget {
                   ),
                 ),
               ),
-              const MinimalGap(MinimalSpacing.s4),
-              const MinimalIcon(
-                LucideIcons.chevronDown,
-                size: MinimalIconSize.i14,
-              ),
+              const SizedBox.square(dimension: MinimalSpacing.s4),
+              const MinimalGlyph(RawGlyph.expand, size: MinimalIconSize.i14),
             ],
           ),
         ),

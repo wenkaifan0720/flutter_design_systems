@@ -24,12 +24,12 @@ void main() {
                 children: [
                   MinimalSwitch(
                     key: const ValueKey('bare'),
-                    label: 'Notify',
+                    label: const Text('Notify'),
                     value: false,
                     onChanged: (_) {},
                   ),
                   MinimalSwitch(
-                    label: 'Favourite',
+                    label: const Text('Favourite'),
                     showLabel: true,
                     value: false,
                     onChanged: (_) {},

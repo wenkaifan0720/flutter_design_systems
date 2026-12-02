@@ -15,8 +15,8 @@ import 'package:minimal_ui/minimal_ui.dart';
 Widget _app() => MaterialApp(
   debugShowCheckedModeBanner: false,
   builder: (context, navigator) => MinimalHost(
-    light: MinimalThemeData.preset('standard', Brightness.light),
-    dark: MinimalThemeData.preset('standard', Brightness.dark),
+    light: MinimalThemeData.standard(Brightness.light),
+    dark: MinimalThemeData.standard(Brightness.dark),
     brightness: Brightness.light,
     child: navigator!,
   ),
@@ -24,9 +24,9 @@ Widget _app() => MaterialApp(
     builder: (context) => Scaffold(
       body: Center(
         child: MinimalButton(
-          'Page one',
           onPressed: () => Navigator.of(context)
               .push(MaterialPageRoute<void>(builder: (_) => const _PageTwo())),
+          child: const Text('Page one'),
         ),
       ),
     ),
@@ -46,7 +46,7 @@ class _PageTwo extends StatelessWidget {
         children: [
           const Text('Page two'),
           MinimalMenu.button(
-            Icons.more_horiz,
+            const Icon(Icons.more_horiz),
             semanticLabel: 'Actions',
             items: [
               MinimalMenuItem('Rename', onPressed: () {}),
@@ -67,47 +67,50 @@ class _PageTwo extends StatelessWidget {
           ),
           Builder(
             builder: (context) => MinimalButton(
-              'Bottom sheet',
               onPressed: () => showMinimalBottomSheet<void>(
                 context,
-                title: 'New habit',
+                title: const Text('New habit'),
                 builder: (_) => const Text('In the bottom sheet'),
               ),
+              child: const Text('Bottom sheet'),
             ),
           ),
           Builder(
             builder: (context) => MinimalButton(
-              'Side sheet',
               onPressed: () => showMinimalSheet<void>(
                 context,
-                title: 'Order',
+                title: const Text('Order'),
                 builder: (_) => const Text('In the side sheet'),
               ),
+              child: const Text('Side sheet'),
             ),
           ),
           Builder(
             builder: (context) => MinimalButton(
-              'Dialog',
               onPressed: () => showMinimalDialog<bool>(
                 context,
                 builder: (_) => const MinimalDialog(
-                  title: 'Archive habit?',
-                  confirmLabel: 'Archive',
-                  cancelLabel: 'Keep',
+                  title: Text('Archive habit?'),
+                  confirmLabel: Text('Archive'),
+                  cancelLabel: Text('Keep'),
                 ),
               ),
+              child: const Text('Dialog'),
             ),
           ),
           Builder(
             builder: (context) => MinimalButton(
-              'Action sheet',
               onPressed: () => showMinimalActionSheet(
                 context,
-                title: 'Habit',
+                title: const Text('Habit'),
                 actions: [
-                  MinimalActionSheetAction('Duplicate', onPressed: () {}),
+                  MinimalActionSheetAction(
+                    const Text('Duplicate'),
+                    onPressed: () {},
+                  ),
                 ],
               ),
+              child: const Text('Action sheet'),
             ),
           ),
         ],
@@ -201,15 +204,14 @@ void main() {
         await tester.pumpWidget(
           MaterialApp(
             builder: (context, navigator) => MinimalHost(
-              light: MinimalThemeData.preset('standard', Brightness.light),
-              dark: MinimalThemeData.preset('standard', Brightness.dark),
+              light: MinimalThemeData.standard(Brightness.light),
+              dark: MinimalThemeData.standard(Brightness.dark),
               brightness: Brightness.light,
               child: navigator!,
             ),
             home: Builder(
               builder: (context) => Scaffold(
                 body: MinimalButton(
-                  'Page one',
                   onPressed: () => Navigator.of(context).push(
                     MaterialPageRoute<void>(
                       builder: (_) => Scaffold(
@@ -250,7 +252,10 @@ void main() {
                               ),
                               MinimalPopover(
                                 anchor: (context, toggle, open) =>
-                                    MinimalButton('Filters', onPressed: toggle),
+                                    MinimalButton(
+                                      onPressed: toggle,
+                                      child: const Text('Filters'),
+                                    ),
                                 content: (context, close) =>
                                     const Text('In the popover'),
                               ),
@@ -260,6 +265,7 @@ void main() {
                       ),
                     ),
                   ),
+                  child: const Text('Page one'),
                 ),
               ),
             ),

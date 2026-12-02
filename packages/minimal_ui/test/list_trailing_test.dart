@@ -25,12 +25,12 @@ Widget _page(Widget body, {TextDirection direction = TextDirection.ltr}) =>
     );
 
 MinimalListTile _row(String title, {Widget? trailing}) => MinimalListTile(
-  title: title,
+  title: Text(title),
   onTap: () {},
   trailing:
       trailing ??
       MinimalMenu.button(
-        LucideIcons.ellipsis,
+        const Icon(LucideIcons.ellipsis),
         semanticLabel: '$title actions',
         items: [MinimalMenuItem('Delete', onPressed: () {})],
       ),
@@ -92,7 +92,9 @@ void main() {
               _row(
                 'Dune',
                 trailing: const MinimalTag(
-                  'Wanted since the spring of last year, on a friend\'s word',
+                  Text(
+                    'Wanted since the spring of last year, on a friend\'s word',
+                  ),
                   tone: MinimalTone.primary,
                 ),
               ),

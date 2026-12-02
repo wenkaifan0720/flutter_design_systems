@@ -61,7 +61,13 @@ void main() {
     testWidgets('MinimalChoiceRow', (tester) async {
       await check(
         tester,
-        const MinimalChoiceRow(title: 'Every day', selected: false),
+        const MinimalSelectionGroup<String>(
+          value: null,
+          onChanged: null,
+          children: [
+            MinimalChoiceRow(value: 'daily', title: Text('Every day')),
+          ],
+        ),
         'Every day',
       );
     });

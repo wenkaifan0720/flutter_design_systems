@@ -4,10 +4,10 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../component_themes.dart';
-import '../internal/kit_paint.dart';
-import '../internal/press_feedback.dart';
-import '../internal/styled.dart';
-import '../internal/tap_band.dart';
+import '../helpers/kit_paint.dart';
+import '../helpers/press_feedback.dart';
+import '../helpers/styled.dart';
+import '../helpers/tap_band.dart';
 
 /// Adds keyboard, pointer and screen reader support to a custom control.
 ///
@@ -98,6 +98,9 @@ class MinimalPressable extends StatefulWidget {
   /// The part's style, of which this reads two slots for the control's
   /// states: `overlay` (the wash; the look's is the ink at 8% while
   /// pressed, nothing hovered) and `shape` (wins over [shape]).
+  /// It also reads `borderRadius`, `corners` and `tapTargetSize`.
+  /// `side` doesn't apply: a press draws no rim of its own (its ring is the
+  /// theme's focus ring); the part it wraps draws the rim.
   final MinimalStyle? style;
 
   /// What a screen reader announces, for a control whose child says nothing
@@ -374,6 +377,7 @@ class _MinimalPressableState extends State<MinimalPressable> {
     return minimalInlineNode(
       context,
       RawTapTargetPadding(
+        minSize: _target(context),
         alignment:
             widget.tapAlignment ??
             MinimalTapAlignment.maybeOf(context) ??
@@ -386,6 +390,11 @@ class _MinimalPressableState extends State<MinimalPressable> {
       ),
     );
   }
+
+  // A style's `tapTargetSize` raises the target past the floor, never
+  // under it; null keeps the floor.
+  Size? _target(BuildContext context) =>
+      minimalRaisedTarget(context, widget.style?.tapTargetSize);
 
   Widget _interactionScope(Widget child) => MouseRegion(
     // A pointer can hover even when touch was the last input. Keyboard

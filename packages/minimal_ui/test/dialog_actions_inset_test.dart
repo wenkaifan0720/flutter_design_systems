@@ -9,10 +9,10 @@ void main() {
     await tester.pumpWidget(
       scaledPage(
         const MinimalDialog(
-          title: 'Archive habit?',
-          message: 'It leaves Today; its history stays.',
-          confirmLabel: 'Archive',
-          cancelLabel: 'Keep',
+          title: Text('Archive habit?'),
+          message: Text('It leaves Today; its history stays.'),
+          confirmLabel: Text('Archive'),
+          cancelLabel: Text('Keep'),
         ),
         width: MinimalDialog.maxWidth,
       ),

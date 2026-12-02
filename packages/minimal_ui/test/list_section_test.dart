@@ -26,8 +26,8 @@ void main() {
         columnHost(
           const MinimalListSection(
             children: [
-              MinimalListTile(title: 'Meditate'),
-              MinimalListTile(title: 'Journal'),
+              MinimalListTile(title: Text('Meditate')),
+              MinimalListTile(title: Text('Journal')),
             ],
           ),
         ),
@@ -50,8 +50,8 @@ void main() {
           const MinimalListSection(
             inset: true,
             children: [
-              MinimalListTile(title: 'Meditate'),
-              MinimalListTile(title: 'Journal'),
+              MinimalListTile(title: Text('Meditate')),
+              MinimalListTile(title: Text('Journal')),
             ],
           ),
         ),
@@ -71,7 +71,7 @@ void main() {
         columnHost(
           const MinimalListSection(
             gutter: false,
-            children: [MinimalListTile(title: 'Meditate')],
+            children: [MinimalListTile(title: Text('Meditate'))],
           ),
         ),
       );
@@ -90,9 +90,9 @@ void main() {
             padding: EdgeInsets.zero,
             child: MinimalListSection(
               children: [
-                MinimalListTile(title: 'Meditate'),
-                MinimalListTile(title: 'Journal'),
-                MinimalListTile(title: 'Read 20 pages'),
+                MinimalListTile(title: Text('Meditate')),
+                MinimalListTile(title: Text('Journal')),
+                MinimalListTile(title: Text('Read 20 pages')),
               ],
             ),
           ),
@@ -108,11 +108,11 @@ void main() {
         MinimalListSection(
           inset: true,
           children: [
-            const MinimalListTile(title: 'Meditate'),
-            const MinimalListTile(title: 'Journal'),
+            const MinimalListTile(title: Text('Meditate')),
+            const MinimalListTile(title: Text('Journal')),
             MinimalReveal(
               visible: third,
-              child: const MinimalListTile(title: 'Read 20 pages'),
+              child: const MinimalListTile(title: Text('Read 20 pages')),
             ),
           ],
         ),
@@ -133,18 +133,84 @@ void main() {
         columnHost(
           const MinimalListSection(
             children: [
-              MinimalListTile(title: 'Meditate'),
+              MinimalListTile(title: Text('Meditate')),
               MinimalReveal(
                 visible: false,
-                child: MinimalListTile(title: 'Journal'),
+                child: MinimalListTile(title: Text('Journal')),
               ),
-              MinimalListTile(title: 'Read 20 pages'),
+              MinimalListTile(title: Text('Read 20 pages')),
             ],
           ),
         ),
       );
       // Only Meditate's: the folded row draws none, the last is bare.
       expect(tester.renderObject(_ruled), _rules(1));
+    });
+  });
+
+  group('MinimalDividers', () {
+    const rows = [
+      MinimalListTile(title: Text('Meditate')),
+      MinimalListTile(title: Text('Journal')),
+    ];
+
+    double ruleLeft(WidgetTester tester) {
+      double? left;
+      expect(
+        tester.renderObject(_ruled),
+        paints..something((name, args) {
+          if (name != #drawRect) return false;
+          left = (args[0] as Rect).left;
+          return true;
+        }),
+      );
+      return left!;
+    }
+
+    testWidgets("the theme's none draws no rule and stands the rows a gap "
+        'apart', (tester) async {
+      await tester.pumpWidget(
+        columnHost(
+          const MinimalListSection(children: rows),
+          theme: lightTheme.copyWith(
+            dividers: const MinimalDividers.none(gap: 8),
+          ),
+        ),
+      );
+      expect(
+        find.descendant(
+          of: find.byType(MinimalListSection),
+          matching: find.byWidgetPredicate(
+            (w) => w.runtimeType.toString() == '_RuledColumn',
+          ),
+        ),
+        findsNothing,
+      );
+      final tiles = find.byType(MinimalListTile);
+      expect(
+        tester.getRect(tiles.at(1)).top - tester.getRect(tiles.first).bottom,
+        8,
+      );
+    });
+
+    testWidgets("a section's indented rules start past the indent", (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        columnHost(const MinimalListSection(children: rows)),
+      );
+      final edge = ruleLeft(tester);
+      await tester.pumpWidget(
+        columnHost(
+          const MinimalListSection(
+            dividers: MinimalDividers.rules(
+              indent: EdgeInsetsDirectional.only(start: 52),
+            ),
+            children: rows,
+          ),
+        ),
+      );
+      expect(ruleLeft(tester), edge + 52);
     });
   });
 }

@@ -7,17 +7,18 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../chrome_metrics.dart';
 import '../component_themes.dart';
-import '../internal/button_paint.dart';
-import '../internal/cap_label.dart';
-import '../internal/controls.dart';
-import '../internal/kit_paint.dart';
-import '../internal/styled.dart';
-import '../internal/tap_band.dart';
+import '../glyphs.dart';
+import '../helpers/button_paint.dart';
+import '../helpers/cap_label.dart';
+import '../helpers/controls.dart';
+import '../helpers/kit_paint.dart';
+import '../helpers/styled.dart';
+import '../helpers/tap_band.dart';
 import '../localizations.dart';
+import '../helpers/slots.dart';
 import '../theme.dart';
 import 'button.dart';
 import 'code.dart';
@@ -78,12 +79,15 @@ class MinimalSplitButton extends StatelessWidget {
   final MinimalButtonSize size;
 
   /// A glyph before the main action's words.
-  final IconData? icon;
+  final Widget? icon;
 
   /// What a screen reader calls the chevron.
   final String? menuLabel;
 
   /// Both halves' style, over the variant's component theme.
+  /// It reads `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize`, `depth` and `shadows`.
   final MinimalStyle? style;
 
   @override
@@ -133,7 +137,7 @@ class MinimalSplitButton extends StatelessWidget {
     final menu = actions;
 
     Widget half(RawSplitPart part, Set<WidgetState> states, bool open) {
-      final so = MinimalStyleOf(layers, states);
+      final so = RawStyleOf(layers, states);
       final ink = so.foreground ?? fg;
       final whole = so.outline(t, RawCorner.small);
       final held = so.heldCorners(t, RawCorner.small);
@@ -142,12 +146,11 @@ class MinimalSplitButton extends StatelessWidget {
           ? minimalCell(whole, index: main ? 0 : 1, count: 2)
           : minimalHeldCell(t, held, index: main ? 0 : 1, count: 2);
       final glyph = icon;
+      final tall = _height(so, h);
       return Container(
-        height: so.minimumSize?.height ?? h,
+        height: tall,
         // The menu half is square, and a finger wide at a finger.
-        width: main
-            ? null
-            : math.max(so.minimumSize?.height ?? h, minimalTapFloor(context)),
+        width: main ? null : math.max(tall, minimalTapFloor(context)),
         padding: main
             ? (so.paddingIn(context) ?? EdgeInsets.symmetric(horizontal: pad))
             : null,
@@ -168,12 +171,14 @@ class MinimalSplitButton extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   if (glyph != null) ...[
-                    MinimalIcon(
+                    minimalGlyph(
                       glyph,
                       size: so.iconSize ?? iconSize,
                       color: ink,
                     ),
-                    const MinimalGap(MinimalChromeMetrics.iconGap),
+                    const SizedBox.square(
+                      dimension: MinimalChromeMetrics.iconGap,
+                    ),
                   ],
                   Flexible(
                     child: minimalCapLabel(
@@ -187,8 +192,8 @@ class MinimalSplitButton extends StatelessWidget {
                   ),
                 ],
               )
-            : MinimalIcon(
-                open ? LucideIcons.chevronUp : LucideIcons.chevronDown,
+            : MinimalGlyph(
+                open ? RawGlyph.collapse : RawGlyph.expand,
                 size: so.iconSize ?? iconSize,
                 color: ink,
               ),
@@ -205,7 +210,7 @@ class MinimalSplitButton extends StatelessWidget {
           RawSplitAction(label: a.label, onPressed: a.onPressed),
       ],
       layoutBuilder: (context, mainHalf, toggle) {
-        final so = MinimalStyleOf(layers, const {});
+        final so = RawStyleOf(layers, const {});
         final face = so.fill ?? bg;
         // The seam: the rim on the outlined register, a hairline of the
         // face's own ink on a filled one, laid on the face so no ground
@@ -219,20 +224,31 @@ class MinimalSplitButton extends StatelessWidget {
             : face == null
             ? seamInk
             : Color.alphaBlend(seamInk, face);
+        final lift = so.lift(t, null);
         return Container(
+          // Flat unless a style's `depth` or `shadows` lift the pair.
+          decoration: lift == null
+              ? null
+              : minimalFrame(so.outline(t, RawCorner.small), shadows: lift),
           // One rim round both halves, over their fills.
           foregroundDecoration: minimalFrame(
             so.outline(t, RawCorner.small),
             side: so.rim(edge, t.rim),
           ),
           child: _Halves(
-            main: Opacity(opacity: action == null ? 0.45 : 1, child: mainHalf),
+            main: Opacity(
+              opacity: action == null ? t.disabledOpacity : 1,
+              child: mainHalf,
+            ),
             seam: Container(
               width: t.hairline,
-              height: so.minimumSize?.height ?? h,
+              height: _height(so, h),
               color: seamColour,
             ),
-            toggle: Opacity(opacity: menu.isEmpty ? 0.45 : 1, child: toggle),
+            toggle: Opacity(
+              opacity: menu.isEmpty ? t.disabledOpacity : 1,
+              child: toggle,
+            ),
           ),
         );
       },
@@ -246,7 +262,7 @@ class MinimalSplitButton extends StatelessWidget {
         final keys = item.shortcut;
         return MinimalKitRow(
           states: states,
-          label: item.label,
+          label: Text(item.label),
           icon: item.icon,
           destructive: item.isDestructiveAction,
           trailing: keys == null ? null : MinimalKbd.shortcut(keys),
@@ -283,8 +299,16 @@ class MinimalSplitButton extends StatelessWidget {
     );
     // At a finger the pair stands in a band as tall as the floor, each half
     // a finger wide.
-    return minimalTapStrip(context, split);
+    return minimalTapStrip(
+      context,
+      RawStyleOf(layers, const {}).sizedAcross(split),
+    );
   }
+
+  // A half's height: a style's `minimumSize`, held by its `fixedSize` and
+  // `maximumSize`; else the button's own [own].
+  static double _height(RawStyleOf so, double own) =>
+      so.faceSize(Size(0, so.minimumSize?.height ?? own)).height;
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
@@ -307,7 +331,7 @@ class MinimalSplitButton extends StatelessWidget {
           defaultValue: MinimalButtonSize.medium,
         ),
       )
-      ..add(DiagnosticsProperty<IconData>('icon', icon, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('icon', icon, defaultValue: null))
       ..add(StringProperty('menuLabel', menuLabel, defaultValue: null))
       ..add(
         DiagnosticsProperty<MinimalStyle>('style', style, defaultValue: null),

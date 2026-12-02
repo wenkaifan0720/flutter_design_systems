@@ -6,7 +6,7 @@ import 'support/page_host.dart';
 void main() {
   group('MinimalTreeView', () {
     testWidgets('rows stand in the ink until one is selected', (tester) async {
-      final t = MinimalThemeData.preset('standard', Brightness.light);
+      final t = MinimalThemeData.standard(Brightness.light);
       await tester.pumpWidget(
         pageApp(
           MinimalTreeView<String>(

@@ -3,19 +3,20 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 
 import 'support/chart_host.dart';
+import 'support/palettes.dart';
 
-final MinimalThemeData _dark = MinimalThemeData.preset(
-  'standard',
-  Brightness.dark,
-);
+final MinimalThemeData _dark = minimalPaletteTheme('standard', Brightness.dark);
 
 void main() {
   group('by night', () {
     testWidgets("a skeleton and a spinner's track take the stronger "
         'hairline, clear of the ground', (tester) async {
       // Still, so the pulse and the turn let the host settle.
-      MinimalMotion.animate = false;
-      addTearDown(() => MinimalMotion.animate = true);
+      tester.platformDispatcher.accessibilityFeaturesTestValue =
+          const FakeAccessibilityFeatures(disableAnimations: true);
+      addTearDown(
+        tester.platformDispatcher.clearAccessibilityFeaturesTestValue,
+      );
       await tester.pumpWidget(
         chartHost(
           const SizedBox(

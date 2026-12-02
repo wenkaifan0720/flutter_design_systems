@@ -43,7 +43,7 @@ void main() {
           child: MaterialApp(
             debugShowCheckedModeBanner: false,
             builder: (context, navigator) => MinimalTheme(
-              data: MinimalThemeData.preset('standard', brightness),
+              data: MinimalThemeData.standard(brightness),
               child: navigator!,
             ),
             home: MinimalScaffold(
@@ -51,12 +51,12 @@ void main() {
               body: Column(
                 children: [
                   MinimalListTile(
-                    title: 'Proof the studio map',
-                    subtitle: 'Open studio · Nov 20',
+                    title: const Text('Proof the studio map'),
+                    subtitle: const Text('Open studio · Nov 20'),
                     selected: true,
                     onTap: () {},
                     trailing: MinimalMenu.button(
-                      LucideIcons.ellipsis,
+                      const Icon(LucideIcons.ellipsis),
                       semanticLabel: 'Task actions',
                       items: [MinimalMenuItem('Delete', onPressed: () {})],
                     ),

@@ -2,14 +2,17 @@
 /// glyphs (urgent, high, medium, low, none) and dot badges.
 library;
 
+import '../helpers/slots.dart';
+import '../component_themes.dart';
+
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import '../internal/styled.dart';
-import '../internal/tap_band.dart';
+import '../helpers/styled.dart';
+import '../helpers/tap_band.dart';
 import '../localizations.dart';
 import '../theme.dart';
 import 'pressable.dart';
@@ -82,19 +85,28 @@ class MinimalStatusIcon extends StatelessWidget {
   const MinimalStatusIcon(
     this.status, {
     super.key,
-    this.size = MinimalIconSize.i18,
+    this.size,
     this.onPressed,
     this.semanticLabel,
     this.checked,
     this.focusNode,
     this.autofocus = false,
+    this.style,
   });
 
   /// The status it shows.
   final MinimalTaskStatus status;
 
-  /// Its size.
-  final double size;
+  /// Its size; null takes the style's `iconSize`, else 18.
+  final double? size;
+
+  /// The glyph's style, over `components.statusIcon`: `iconColor` its colour
+  /// (the status's unless given), `iconSize` its size (`minimumSize`,
+  /// `maximumSize` and `fixedSize` hold its square where [size] is null),
+  /// and, with
+  /// [onPressed], `shape`, `borderRadius` and `corners` the press wash's
+  /// outline (a circle unless given) and `tapTargetSize` its press target.
+  final MinimalStyle? style;
 
   /// Makes the glyph a control; null leaves it a mark.
   final VoidCallback? onPressed;
@@ -132,14 +144,24 @@ class MinimalStatusIcon extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.minimalTheme;
+    final so = RawStyleOf([style, t.components.statusIcon], const {});
     final label = semanticLabel ?? status.labelIn(context);
     // A mark beside words grows with the reader's text, as they do.
     final glyph = SizedBox.square(
-      dimension: MediaQuery.textScalerOf(context).scale(size),
+      dimension: size != null
+          ? MediaQuery.textScalerOf(context).scale(size!)
+          : so
+                .faceSize(
+                  Size.square(
+                    MediaQuery.textScalerOf(context)
+                        .scale(so.iconSize ?? MinimalIconSize.i18),
+                  ),
+                )
+                .shortestSide,
       child: CustomPaint(
         painter: _StatusPainter(
           status,
-          color: colorOf(t, status),
+          color: so.iconColor ?? colorOf(t, status),
           stroke: t.iconStroke,
         ),
       ),
@@ -156,7 +178,8 @@ class MinimalStatusIcon extends StatelessWidget {
       tapAlignment:
           MinimalTapAlignment.maybeOf(context) ??
           AlignmentDirectional.centerStart,
-      shape: const CircleBorder(),
+      shape: so.outlineOr(t, RawCorner.full, const CircleBorder()),
+      style: so.press,
       semanticLabel: label,
       checked: checked ?? status == MinimalTaskStatus.done,
       child: ExcludeSemantics(child: glyph),
@@ -168,9 +191,12 @@ class MinimalStatusIcon extends StatelessWidget {
     super.debugFillProperties(properties);
     properties
       ..add(EnumProperty<MinimalTaskStatus>('status', status))
-      ..add(DoubleProperty('size', size, defaultValue: MinimalIconSize.i18))
+      ..add(DoubleProperty('size', size, defaultValue: null))
       ..add(ObjectFlagProperty<VoidCallback>.has('onPressed', onPressed))
       ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<MinimalStyle>('style', style, defaultValue: null),
+      )
       ..add(DiagnosticsProperty<bool>('checked', checked, defaultValue: null))
       ..add(
         DiagnosticsProperty<FocusNode>(
@@ -334,17 +360,27 @@ class MinimalPriorityIcon extends StatelessWidget {
   const MinimalPriorityIcon(
     this.priority, {
     super.key,
-    this.size = MinimalIconSize.i16,
+    this.size,
     this.onPressed,
     this.focusNode,
     this.autofocus = false,
+    this.style,
   });
 
   /// The priority it shows.
   final MinimalPriority priority;
 
-  /// Its size.
-  final double size;
+  /// Its size; null takes the style's `iconSize`, else 16.
+  final double? size;
+
+  /// The glyph's style, over `components.priorityIcon`: `iconColor` the
+  /// filled bars' ink (and urgent's square; the quiet ink and the
+  /// destructive colour unless given), `iconSize` its size (`minimumSize`,
+  /// `maximumSize` and `fixedSize` hold its square where [size] is null),
+  /// and, with
+  /// [onPressed], `shape`, `borderRadius` and `corners` the press wash's
+  /// outline and `tapTargetSize` its press target.
+  final MinimalStyle? style;
 
   /// Makes the glyph a control; null leaves it a mark.
   final VoidCallback? onPressed;
@@ -358,6 +394,7 @@ class MinimalPriorityIcon extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.minimalTheme;
+    final so = RawStyleOf([style, t.components.priorityIcon], const {});
     final label = priority == MinimalPriority.none
         ? priority.labelIn(context)
         : MinimalLocalizations.of(context)
@@ -367,13 +404,24 @@ class MinimalPriorityIcon extends StatelessWidget {
     final glyph = RawKeylineFace(
       child: SizedBox.square(
         // A mark beside words grows with the reader's text, as they do.
-        dimension: MediaQuery.textScalerOf(context).scale(size),
+        dimension: size != null
+            ? MediaQuery.textScalerOf(context).scale(size!)
+            : so
+                  .faceSize(
+                    Size.square(
+                      MediaQuery.textScalerOf(context)
+                          .scale(so.iconSize ?? MinimalIconSize.i16),
+                    ),
+                  )
+                  .shortestSide,
         child: CustomPaint(
           painter: _PriorityPainter(
             priority,
-            ink: priority == MinimalPriority.urgent
-                ? t.destructive
-                : t.mutedForeground,
+            ink:
+                so.iconColor ??
+                (priority == MinimalPriority.urgent
+                    ? t.destructive
+                    : t.mutedForeground),
             faint: t.borderStrong,
           ),
         ),
@@ -390,7 +438,8 @@ class MinimalPriorityIcon extends StatelessWidget {
       tapAlignment:
           MinimalTapAlignment.maybeOf(context) ??
           AlignmentDirectional.centerStart,
-      shape: t.shapes.mark,
+      shape: so.outlineOr(t, RawCorner.extraSmall, t.shapes.mark),
+      style: so.press,
       semanticLabel: label,
       child: ExcludeSemantics(child: glyph),
     );
@@ -401,7 +450,10 @@ class MinimalPriorityIcon extends StatelessWidget {
     super.debugFillProperties(properties);
     properties
       ..add(EnumProperty<MinimalPriority>('priority', priority))
-      ..add(DoubleProperty('size', size, defaultValue: MinimalIconSize.i16))
+      ..add(DoubleProperty('size', size, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<MinimalStyle>('style', style, defaultValue: null),
+      )
       ..add(ObjectFlagProperty<VoidCallback>.has('onPressed', onPressed))
       ..add(
         DiagnosticsProperty<FocusNode>(
@@ -498,26 +550,30 @@ class _PriorityPainter extends CustomPainter {
 /// of badges reads by exception.
 ///
 /// ```dart
-/// MinimalStatusBadge('Late', tone: MinimalTone.warning)
+/// MinimalStatusBadge(Text('Late'), tone: MinimalTone.warning)
 /// ```
 class MinimalStatusBadge extends StatelessWidget {
   /// A badge saying [label] in [tone].
   const MinimalStatusBadge(
-    this.label, {
+    Widget this.label, {
     super.key,
     this.tone = MinimalTone.neutral,
     this.dot = true,
+    this.style,
   }) : status = null;
 
   /// A badge for a [MinimalTaskStatus], in its tone, saying its name in
   /// the app's words ([MinimalTaskStatus.labelIn]).
-  MinimalStatusBadge.status(MinimalTaskStatus this.status, {super.key})
-    : label = '',
-      tone = status.tone,
-      dot = true;
+  MinimalStatusBadge.status(
+    MinimalTaskStatus this.status, {
+    super.key,
+    this.style,
+  }) : label = null,
+       tone = status.tone,
+       dot = true;
 
   /// What it says; a [MinimalStatusBadge.status] says its [status]'s name.
-  final String label;
+  final Widget? label;
 
   /// The status a [MinimalStatusBadge.status] stands for.
   final MinimalTaskStatus? status;
@@ -527,6 +583,16 @@ class MinimalStatusBadge extends StatelessWidget {
 
   /// Lead with the tone's dot.
   final bool dot;
+
+  /// The badge's style, over `components.statusBadge`: `fill` its face (none
+  /// unless given), `side` (or `edge`) its rim (the hairline, tinted for the
+  /// tones that need attention, unless given), `shape`, `borderRadius` and
+  /// `corners` its outline, `shadows` and `depth` a lift, `padding` its
+  /// room, `minimumSize`, `maximumSize` and `fixedSize` its size,
+  /// `foreground` and `textStyle` the label's ink and type, and
+  /// `iconColor` and `iconSize` the dot's colour and diameter. A table
+  /// measures its own badges by the look's.
+  final MinimalStyle? style;
 
   /// The badge's dot diameter.
   static const double dotSize = 6;
@@ -548,6 +614,7 @@ class MinimalStatusBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.minimalTheme;
+    final so = RawStyleOf([style, t.components.statusBadge], const {});
     final colors = t.tone(tone);
     final loud = switch (tone) {
       MinimalTone.success ||
@@ -555,36 +622,46 @@ class MinimalStatusBadge extends StatelessWidget {
       MinimalTone.destructive => true,
       MinimalTone.neutral || MinimalTone.primary => false,
     };
+    final dotSide = so.iconSize ?? dotSize;
     return Container(
-      padding: padding,
+      padding: so.paddingIn(context) ?? padding,
+      constraints: so.faceBox(),
       decoration: minimalFrame(
-        t.shapes.mark,
-        side: BorderSide(
-          color: loud ? colors.indicator.withValues(alpha: 0.35) : t.border,
-          width: t.hairline,
-        ),
+        so.outlineOr(t, RawCorner.extraSmall, t.shapes.mark),
+        fill: so.fill,
+        side:
+            so.side ??
+            minimalLineSide(
+              so.edge ??
+                  (loud ? colors.indicator.withValues(alpha: 0.35) : t.border),
+              t.hairline,
+            ),
+        shadows: so.lift(t, null),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           if (dot) ...[
             Container(
-              width: dotSize,
-              height: dotSize,
+              width: dotSide,
+              height: dotSide,
               decoration: BoxDecoration(
-                color: colors.indicator,
+                color: so.iconColor ?? colors.indicator,
                 shape: BoxShape.circle,
               ),
             ),
-            const MinimalGap(dotGap),
+            const SizedBox.square(dimension: dotGap),
           ],
           Flexible(
-            child: Text(
+            child: minimalWords(
               switch (status) {
-                final status? => status.labelIn(context),
-                null => label,
+                final status? => Text(status.labelIn(context)),
+                null => label!,
               },
-              style: labelStyleOf(t).c(loud ? colors.foreground : t.foreground),
+              style: so.text(
+                labelStyleOf(t),
+                so.foreground ?? (loud ? colors.foreground : t.foreground),
+              ),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),
@@ -598,7 +675,7 @@ class MinimalStatusBadge extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('label', label))
+      ..add(DiagnosticsProperty<Widget>('label', label, defaultValue: null))
       ..add(
         EnumProperty<MinimalTaskStatus>('status', status, defaultValue: null),
       )
@@ -609,6 +686,9 @@ class MinimalStatusBadge extends StatelessWidget {
           defaultValue: MinimalTone.neutral,
         ),
       )
-      ..add(FlagProperty('dot', value: dot, ifFalse: 'dot: false'));
+      ..add(FlagProperty('dot', value: dot, ifFalse: 'dot: false'))
+      ..add(
+        DiagnosticsProperty<MinimalStyle>('style', style, defaultValue: null),
+      );
   }
 }

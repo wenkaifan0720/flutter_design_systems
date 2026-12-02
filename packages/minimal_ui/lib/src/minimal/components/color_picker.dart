@@ -7,8 +7,9 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../chrome_metrics.dart';
-import '../internal/kit_paint.dart';
-import '../internal/styled.dart';
+import '../component_themes.dart';
+import '../helpers/kit_paint.dart';
+import '../helpers/styled.dart';
 import '../localizations.dart';
 import '../theme.dart';
 import 'input.dart';
@@ -42,7 +43,7 @@ const double _band = _track + _gap;
 /// control that fills its column does. The behaviour is ui_core's
 /// ([RawColorPicker]); Minimal paints it.
 ///
-/// With no [onChanged] it is disabled: every part dims to the kit's 0.45,
+/// With no [onChanged] it is disabled: every part dims to the theme's [MinimalThemeData.disabledOpacity],
 /// takes no press, drag, typing or focus, and the hex field and the
 /// swatches tell a screen reader they are disabled.
 ///
@@ -57,7 +58,8 @@ class MinimalColorPicker extends StatefulWidget {
     this.onChanged,
     this.showAlpha = false,
     this.swatches = const [],
-    this.areaHeight = 160,
+    this.areaHeight,
+    this.style,
   });
 
   /// The colour.
@@ -72,8 +74,20 @@ class MinimalColorPicker extends StatefulWidget {
   /// Colours to pick at a press, under the field.
   final List<Color> swatches;
 
-  /// The area's height.
-  final double areaHeight;
+  /// The area's height; null takes the style's size, else 160.
+  final double? areaHeight;
+
+  /// The picker's style, over `components.colorPicker` (`disabled` without
+  /// [onChanged]; a swatch `selected` while it is the colour): `shape`,
+  /// `borderRadius` and `corners` the area's and the hex swatch's outline,
+  /// `side` (or `edge`) their rims, `shadows` and `depth` the area's lift,
+  /// `minimumSize`, `maximumSize` and `fixedSize` the area's height (under
+  /// [areaHeight]), `padding` room round the picker, and `overlay` and
+  /// `tapTargetSize` the swatches' press. The colour is the picker's: it has
+  /// no ground, words or glyph of its own (the hex field takes
+  /// `components.textField`), so `fill`, `foreground`, `textStyle`,
+  /// `iconColor` and `iconSize` do not apply.
+  final MinimalStyle? style;
 
   @override
   State<MinimalColorPicker> createState() => _MinimalColorPickerState();
@@ -86,7 +100,10 @@ class MinimalColorPicker extends StatefulWidget {
       ..add(ObjectFlagProperty<ValueChanged<Color>>.has('onChanged', onChanged))
       ..add(FlagProperty('showAlpha', value: showAlpha, ifTrue: 'showAlpha'))
       ..add(IterableProperty<Color>('swatches', swatches))
-      ..add(DoubleProperty('areaHeight', areaHeight, defaultValue: 160));
+      ..add(DoubleProperty('areaHeight', areaHeight, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<MinimalStyle>('style', style, defaultValue: null),
+      );
   }
 }
 
@@ -137,8 +154,10 @@ class _MinimalColorPickerState extends State<MinimalColorPicker> {
   Widget build(BuildContext context) {
     final t = context.minimalTheme;
     final words = MinimalLocalizations.of(context);
-    final frame = t.shapes.small;
     final enabled = widget.onChanged != null;
+    final styles = [widget.style, t.components.colorPicker];
+    final so = RawStyleOf(styles, minimalStates(enabled: enabled));
+    final frame = so.outlineOr(t, RawCorner.small, t.shapes.small);
 
     // ui_core's area and sliders have no disabled state of their own: off,
     // they dim as the kit's disabled parts do and take no pointer, keys or
@@ -146,7 +165,7 @@ class _MinimalColorPickerState extends State<MinimalColorPicker> {
     Widget off(Widget part) => enabled
         ? part
         : Opacity(
-            opacity: 0.45,
+            opacity: t.disabledOpacity,
             child: IgnorePointer(child: ExcludeFocus(child: part)),
           );
 
@@ -179,10 +198,11 @@ class _MinimalColorPickerState extends State<MinimalColorPicker> {
               ),
               foregroundDecoration: BoxDecoration(
                 shape: BoxShape.circle,
-                border: Border.all(
-                  color: t.foreground,
-                  width: t.hairline,
-                  strokeAlign: BorderSide.strokeAlignOutside,
+                border: Border.fromBorderSide(
+                  minimalLineSide(
+                    t.foreground,
+                    t.hairline,
+                  ).copyWith(strokeAlign: BorderSide.strokeAlignOutside),
                 ),
               ),
             ),
@@ -194,11 +214,15 @@ class _MinimalColorPickerState extends State<MinimalColorPicker> {
     final picker = RawColorPicker(
       controller: _colour,
       showAlpha: widget.showAlpha,
-      areaHeight: widget.areaHeight,
+      areaHeight: widget.areaHeight ?? so.faceSize(const Size(0, 160)).height,
       areaBuilder: (context, area) => Container(
+        decoration: switch (so.lift(t, null)) {
+          final lift? => minimalFrame(frame, shadows: lift),
+          null => null,
+        },
         foregroundDecoration: minimalFrame(
           frame,
-          side: BorderSide(color: t.border, width: t.hairline),
+          side: so.rim(t.border, t.hairline),
         ),
         child: minimalClip(
           frame,
@@ -254,7 +278,7 @@ class _MinimalColorPickerState extends State<MinimalColorPicker> {
           for (final (i, part) in parts.indexed)
             if (i == 0) ...[
               part,
-              const MinimalGap(_gap / 2),
+              const SizedBox.square(dimension: _gap / 2),
             ] else
               _bleed(part as RawColorSlider),
         ],
@@ -270,7 +294,7 @@ class _MinimalColorPickerState extends State<MinimalColorPicker> {
       decoration: minimalFrame(
         frame,
         fill: _colour.color,
-        side: BorderSide(color: t.borderStrong, width: t.hairline),
+        side: so.rim(t.borderStrong, t.hairline),
       ),
     );
 
@@ -282,11 +306,11 @@ class _MinimalColorPickerState extends State<MinimalColorPicker> {
       children: [
         off(picker),
         // The last strip's band ends half a gap under its track.
-        const MinimalGap(_gap / 2),
+        const SizedBox.square(dimension: _gap / 2),
         Row(
           children: [
             ExcludeSemantics(child: off(swatch)),
-            const MinimalGap(MinimalSpacing.s8),
+            const SizedBox.square(dimension: MinimalSpacing.s8),
             Expanded(
               child: MinimalTextField(
                 controller: _hex,
@@ -312,7 +336,7 @@ class _MinimalColorPickerState extends State<MinimalColorPicker> {
           ],
         ),
         if (widget.swatches.isNotEmpty) ...[
-          const MinimalGap(_gap),
+          const SizedBox.square(dimension: _gap),
           Wrap(
             spacing: MinimalSpacing.s8,
             runSpacing: MinimalSpacing.s8,
@@ -322,6 +346,13 @@ class _MinimalColorPickerState extends State<MinimalColorPicker> {
                   onPressed: () => _colour.color = c,
                   enabled: enabled,
                   shape: t.shapes.mark,
+                  style: RawStyleOf(
+                    styles,
+                    minimalStates(
+                      enabled: enabled,
+                      selected: c == _colour.color,
+                    ),
+                  ).pressWash,
                   selected: c == _colour.color,
                   semanticLabel: _hexOf(c),
                   child: Container(
@@ -344,7 +375,11 @@ class _MinimalColorPickerState extends State<MinimalColorPicker> {
         ],
       ],
     );
-    return MinimalLayout.capControl(context, column);
+    final room = so.paddingIn(context);
+    return MinimalLayout.capControl(
+      context,
+      room == null ? column : Padding(padding: room, child: column),
+    );
   }
 
   static String _hexOf(Color c) {

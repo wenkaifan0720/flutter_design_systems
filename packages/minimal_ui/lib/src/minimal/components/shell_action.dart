@@ -9,7 +9,7 @@ import 'app_shell.dart';
 /// square.
 ///
 /// ```dart
-/// MinimalShellAction(icon: LucideIcons.plus, label: 'Add a book', onPressed: (context) => Navigator.of(context).push(MaterialPageRoute<void>(builder: (context) => const BookForm())))
+/// MinimalShellAction(icon: const Icon(LucideIcons.plus), label: 'Add a book', onPressed: (context) => Navigator.of(context).push(MaterialPageRoute<void>(builder: (context) => const BookForm())))
 /// ```
 @immutable
 class MinimalShellAction {
@@ -23,7 +23,7 @@ class MinimalShellAction {
   });
 
   /// The glyph it wears.
-  final IconData icon;
+  final Widget icon;
 
   /// What it does, given the context it was pressed in.
   final void Function(BuildContext context) onPressed;

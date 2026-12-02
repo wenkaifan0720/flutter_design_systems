@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:ui_core/ui_core.dart';
 
-import '../internal/centred_sheet_route.dart';
+import '../helpers/centred_sheet_route.dart';
 
 /// Which chrome a route position earns, read off the route itself: a nav
 /// root, a page pushed off one, or a page raised as a sheet. [MinimalAppBar]

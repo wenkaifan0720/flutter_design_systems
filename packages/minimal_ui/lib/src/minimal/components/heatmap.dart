@@ -6,8 +6,11 @@ import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart';
 
 import '../localizations.dart';
+import '../helpers/styled.dart';
+import '../component_themes.dart';
 import '../theme.dart';
 
 /// A habit's or a contributor's record as a grid of small squares — one
@@ -39,6 +42,7 @@ class MinimalHeatmap extends StatelessWidget {
     this.today,
     this.legend = false,
     this.semanticLabel,
+    this.style,
   });
 
   /// One level (0, 1 or 2) per day, oldest first, column by column.
@@ -58,6 +62,16 @@ class MinimalHeatmap extends StatelessWidget {
   /// over the days recorded (the future is not counted). Pass one built
   /// from the same figures when a header above prints the record.
   final String? semanticLabel;
+
+  /// The grid's style, over `components.heatmap`: `fill` the kept days'
+  /// ink (a full day in it, a partial day at the middle strength; the
+  /// success tone unless given), `edge` the empty days' grey, `side`
+  /// today's rim colour, `minimumSize`, `maximumSize` and `fixedSize` a
+  /// square's full size, and `foreground` and `textStyle` the key's words.
+  /// The grid is painted marks on nothing: `shape`, `borderRadius`,
+  /// `corners` (the squares keep the look's corner), `padding`,
+  /// `iconColor`, `iconSize`, `shadows` and `depth` do not apply.
+  final MinimalStyle? style;
 
   /// A square's side at full size, and the gap between two.
   static const double cell = 11;
@@ -93,6 +107,22 @@ class MinimalHeatmap extends StatelessWidget {
     );
     assert(weeks == null || weeks! > 0, 'weeks is at least 1');
     final t = context.minimalTheme;
+    final so = RawStyleOf([style, t.components.heatmap], const {});
+    final full = so.fill;
+    Color levelOf(int level) => switch (level) {
+      <= 0 => so.edge ?? levelColor(t, 0),
+      1 =>
+        full == null
+            ? levelColor(t, 1)
+            : full.withValues(
+                alpha: full.a * (t.isLightAppearance ? 0.45 : 0.6),
+              ),
+      _ => full ?? levelColor(t, 2),
+    };
+    final square = so.faceSize(const Size.square(cell)).shortestSide;
+    final words = so.textStyle == null && so.foreground == null
+        ? t.caption
+        : so.text(t.caption, so.foreground ?? t.caption.color ?? t.foreground);
     final columns = weeks ?? (levels.length / 7).ceil();
     final kept = levels.where((l) => l > 0).length;
     final grid = LayoutBuilder(
@@ -101,12 +131,13 @@ class MinimalHeatmap extends StatelessWidget {
         // size, scaled to share out the width (the last column's gap is
         // the slack that keeps the grid inside it).
         final fit = box.hasBoundedWidth
-            ? box.maxWidth / math.max(columns, 1) * cell / (cell + gap)
-            : cell;
-        final side = math.max(0.0, math.min(cell, fit));
-        final space = side < cell ? gap * side / cell : gap;
+            ? box.maxWidth / math.max(columns, 1) * square / (square + gap)
+            : square;
+        final side = math.max(0.0, math.min(square, fit));
+        final space = side < square ? gap * side / square : gap;
         return Align(
           alignment: AlignmentDirectional.centerStart,
+          heightFactor: 1,
           child: CustomPaint(
             size: Size(
               math.max(0.0, columns * (side + space) - space),
@@ -118,8 +149,8 @@ class MinimalHeatmap extends StatelessWidget {
               today: today,
               side: side,
               space: space,
-              colors: [for (var l = 0; l <= 2; l++) levelColor(t, l)],
-              ring: t.foreground,
+              colors: [for (var l = 0; l <= 2; l++) levelOf(l)],
+              ring: so.side?.color ?? t.foreground,
               rtl: Directionality.of(context) == TextDirection.rtl,
             ),
           ),
@@ -139,33 +170,27 @@ class MinimalHeatmap extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 grid,
-                const MinimalGap(MinimalSpacing.s8),
+                const SizedBox.square(dimension: MinimalSpacing.s8),
                 Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text(
-                      MinimalLocalizations.of(context).less,
-                      style: t.caption,
-                    ),
-                    const MinimalGap(6),
+                    Text(MinimalLocalizations.of(context).less, style: words),
+                    const SizedBox.square(dimension: 6),
                     for (var l = 0; l <= 2; l++) ...[
-                      if (l > 0) const MinimalGap(gap),
+                      if (l > 0) const SizedBox.square(dimension: gap),
                       Container(
-                        width: cell,
-                        height: cell,
+                        width: square,
+                        height: square,
                         decoration: BoxDecoration(
-                          color: levelColor(t, l),
+                          color: levelOf(l),
                           borderRadius: BorderRadius.circular(
                             t.smallRadius / 2,
                           ),
                         ),
                       ),
                     ],
-                    const MinimalGap(6),
-                    Text(
-                      MinimalLocalizations.of(context).more,
-                      style: t.caption,
-                    ),
+                    const SizedBox.square(dimension: 6),
+                    Text(MinimalLocalizations.of(context).more, style: words),
                   ],
                 ),
               ],
@@ -181,7 +206,10 @@ class MinimalHeatmap extends StatelessWidget {
       ..add(IntProperty('weeks', weeks, defaultValue: null))
       ..add(IntProperty('today', today, defaultValue: null))
       ..add(FlagProperty('legend', value: legend, ifTrue: 'legend'))
-      ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null));
+      ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<MinimalStyle>('style', style, defaultValue: null),
+      );
   }
 }
 

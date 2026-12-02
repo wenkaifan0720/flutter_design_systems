@@ -1,13 +1,16 @@
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
-import 'package:ui_core/ui_core.dart' show RawCorner;
+import 'package:ui_core/ui_core.dart';
 
 import '../component_themes.dart';
-import '../internal/cap_label.dart';
-import '../internal/styled.dart';
-import '../internal/tap_band.dart';
+import '../helpers/cap_label.dart';
+import '../helpers/styled.dart';
+import '../helpers/tap_band.dart';
 import '../shapes.dart';
+import '../helpers/slots.dart';
 import '../theme.dart';
 import 'pressable.dart';
 
@@ -36,7 +39,7 @@ import 'pressable.dart';
 /// whatever `shapes` says: a switch is round by meaning.
 ///
 /// ```dart
-/// MinimalSwitch(value: remind, label: 'Reminders', onChanged: (v) => setState(() => remind = v))
+/// MinimalSwitch(value: remind, label: const Text('Reminders'), onChanged: (v) => setState(() => remind = v))
 /// ```
 class MinimalSwitch extends StatefulWidget {
   /// A switch showing [value].
@@ -59,12 +62,15 @@ class MinimalSwitch extends StatefulWidget {
 
   /// What the switch turns on: announced, and printed beside the track
   /// with [showLabel].
-  final String? label;
+  final Widget? label;
 
   /// Print [label] after the track, the switch and the words one control.
   final bool showLabel;
 
   /// This switch's style, over `components.switchTheme`.
+  /// It reads `fill`, `foreground`, `shape`, `borderRadius`, `corners`,
+  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`,
+  /// `depth`, `shadows` and `tapTargetSize`.
   final MinimalStyle? style;
 
   /// {@macro minimal.focusNode}
@@ -82,7 +88,7 @@ class MinimalSwitch extends StatefulWidget {
     properties
       ..add(DiagnosticsProperty<bool>('value', value))
       ..add(ObjectFlagProperty<ValueChanged<bool>>.has('onChanged', onChanged))
-      ..add(StringProperty('label', label, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('label', label, defaultValue: null))
       ..add(FlagProperty('showLabel', value: showLabel, ifTrue: 'showLabel'))
       ..add(
         DiagnosticsProperty<MinimalStyle>('style', style, defaultValue: null),
@@ -99,12 +105,33 @@ class MinimalSwitch extends StatefulWidget {
 }
 
 // The track and thumb: a 32 × 18 track, 2 px of it showing around the
-// thumb.
-const double _trackWidth = 32;
-const double _trackHeight = 18;
+// thumb; a style's sizes and padding draw over them.
+const Size _trackSize = Size(32, 18);
 const double _inset = 2;
-const double _thumb = _trackHeight - 2 * _inset;
-const double _travel = _trackWidth - _thumb - 2 * _inset;
+
+/// A switch's track [box], the room [inset] round its thumb, the thumb's
+/// side and how far it travels.
+typedef _SwitchGeometry = ({
+  Size box,
+  EdgeInsets inset,
+  double thumb,
+  double travel,
+});
+
+/// The geometry [so] draws: its `fixedSize`, `minimumSize` and
+/// `maximumSize` over the 32 × 18 track, its `padding` the room round the
+/// thumb (2 px by default).
+_SwitchGeometry _geometry(RawStyleOf so, TextDirection direction) {
+  final box = so.faceSize(_trackSize);
+  final inset = so.padding(direction) ?? const EdgeInsets.all(_inset);
+  final thumb = math.max(0.0, box.height - inset.vertical);
+  return (
+    box: box,
+    inset: inset,
+    thumb: thumb,
+    travel: math.max(1.0, box.width - thumb - inset.horizontal),
+  );
+}
 
 class _MinimalSwitchState extends State<MinimalSwitch> {
   /// The thumb's position (0 off, 1 on) while a drag holds it.
@@ -124,8 +151,7 @@ class _MinimalSwitchState extends State<MinimalSwitch> {
     final t = context.minimalTheme;
     final enabled = widget.onChanged != null;
     final rtl = Directionality.of(context) == TextDirection.rtl;
-    final instant = context.minimalStill;
-    final duration = instant ? Duration.zero : MinimalMotion.fast;
+    final duration = MinimalMotion.of(context).fast;
     final fraction = _drag ?? (widget.value ? 1.0 : 0.0);
     final on = fraction >= 0.5;
     // In light the thumb is always the paper: a white knob, which holds 3:1
@@ -140,7 +166,9 @@ class _MinimalSwitchState extends State<MinimalSwitch> {
     final layers = <MinimalStyle?>[widget.style, t.components.switchTheme];
     // The track is a capsule by role (square under a square scale); the
     // thumb sits concentric inside it.
-    final track = MinimalStyleOf(layers, const {}).outline(t, RawCorner.full);
+    final rest = RawStyleOf(layers, const {});
+    final track = rest.outline(t, RawCorner.full);
+    final geo = _geometry(rest, Directionality.of(context));
 
     final alignment =
         MinimalTapAlignment.maybeOf(context) ??
@@ -161,13 +189,14 @@ class _MinimalSwitchState extends State<MinimalSwitch> {
         // toward the end (a list row's trailing slot says the end).
         tapAlignment: alignment,
 
-        style: MinimalStyleOf(layers, const {}).press,
-        semanticLabel: widget.label,
+        style: rest.press,
+        semanticLabel: minimalSlotText(widget.label),
         // On the pressable's own node: one control, a switch, that announces
         // its on/off state.
         toggled: widget.value,
         builder: (context, states) => _labelled(
           t,
+          rest,
           GestureDetector(
             // The pressable owns the tap and its semantics; this only throws
             // the thumb.
@@ -179,7 +208,7 @@ class _MinimalSwitchState extends State<MinimalSwitch> {
                 ? (d) => setState(
                     () => _drag =
                         ((_drag ?? fraction) +
-                                (rtl ? -1 : 1) * d.delta.dx / _travel)
+                                (rtl ? -1 : 1) * d.delta.dx / geo.travel)
                             .clamp(0.0, 1.0),
                   )
                 : null,
@@ -189,25 +218,27 @@ class _MinimalSwitchState extends State<MinimalSwitch> {
             onHorizontalDragCancel: () => setState(() => _drag = null),
             child: AnimatedContainer(
               duration: duration,
-              curve: MinimalMotion.out,
-              width: _trackWidth,
-              height: _trackHeight,
-              padding: const EdgeInsets.all(_inset),
+              curve: MinimalMotion.of(context).curve,
+              width: geo.box.width,
+              height: geo.box.height,
+              padding: geo.inset,
               decoration: _track(t, layers, states, fraction, track),
               child: AnimatedAlign(
                 // A dragged thumb follows the finger exactly.
                 duration: _drag == null ? duration : Duration.zero,
-                curve: MinimalMotion.out,
+                curve: MinimalMotion.of(context).curve,
                 alignment: Alignment((rtl ? -1 : 1) * (fraction * 2 - 1), 0),
                 child: AnimatedContainer(
                   duration: duration,
-                  curve: MinimalMotion.out,
-                  width: _thumb,
-                  height: _thumb,
+                  curve: MinimalMotion.of(context).curve,
+                  width: geo.thumb,
+                  height: geo.thumb,
                   decoration: _knob(
-                    MinimalStyleOf(layers, _at(states, on)),
+                    t,
+                    RawStyleOf(layers, _at(states, on)),
                     thumb,
                     track,
+                    geo.inset.top,
                   ),
                 ),
               ),
@@ -234,8 +265,8 @@ class _MinimalSwitchState extends State<MinimalSwitch> {
     double fraction,
     OutlinedBorder track,
   ) {
-    final off = MinimalStyleOf(layers, _at(states, false));
-    final on = MinimalStyleOf(layers, _at(states, true));
+    final off = RawStyleOf(layers, _at(states, false));
+    final on = RawStyleOf(layers, _at(states, true));
     final now = fraction >= 0.5 ? on : off;
     final fill = Color.lerp(
       off.fill ?? t.input,
@@ -262,33 +293,42 @@ class _MinimalSwitchState extends State<MinimalSwitch> {
     );
   }
 
-  /// The thumb: the track's outline [_inset] inside it, so the two stay
-  /// concentric (a disc in a capsule, a square in a square track).
-  static Decoration _knob(MinimalStyleOf so, Color own, OutlinedBorder track) {
-    final shape = MinimalShapes.inset(so.shape ?? track, _inset);
+  /// The thumb: the track's outline [inset] inside it, so the two stay
+  /// concentric (a disc in a capsule, a square in a square track). It lies
+  /// flat unless a style's `depth` or `shadows` lift it.
+  static Decoration _knob(
+    MinimalThemeData t,
+    RawStyleOf so,
+    Color own,
+    OutlinedBorder track,
+    double inset,
+  ) {
+    final shape = MinimalShapes.inset(so.shape ?? track, inset);
     return minimalFrame(
       shape is StadiumBorder ? const CircleBorder() : shape,
       fill: so.foreground ?? own,
+      shadows: so.lift(t, null),
     );
   }
 
   /// The track alone, or in the labelled register the words after it.
-  Widget _labelled(MinimalThemeData t, Widget track) {
+  Widget _labelled(MinimalThemeData t, RawStyleOf rest, Widget track) {
     final label = widget.label;
     if (!widget.showLabel || label == null) return track;
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
         track,
-        const MinimalGap(MinimalSpacing.s8),
+        const SizedBox.square(dimension: MinimalSpacing.s8),
         Flexible(
           // The words by their capitals, on the track's middle.
           child: ExcludeSemantics(
             child: minimalCapLabel(
-              Text(
+              minimalWords(
                 label,
                 // The ink on or off: the quiet ink would read as disabled.
-                style: t.bodySmall.c(
+                style: rest.text(
+                  t.bodySmall,
                   widget.onChanged != null ? t.foreground : t.mutedForeground,
                 ),
                 maxLines: 1,

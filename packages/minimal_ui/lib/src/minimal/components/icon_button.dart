@@ -1,12 +1,13 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:ui_core/ui_core.dart' show RawCorner;
+import 'package:ui_core/ui_core.dart';
 
 import '../chrome_metrics.dart';
 import '../component_themes.dart';
-import '../internal/bar_actions.dart';
-import '../internal/face.dart';
-import '../internal/styled.dart';
+import '../helpers/bar_actions.dart';
+import '../helpers/face.dart';
+import '../helpers/styled.dart';
+import '../helpers/slots.dart';
 import '../theme.dart';
 import 'button.dart';
 import 'pressable.dart';
@@ -50,7 +51,7 @@ enum MinimalIconButtonVariant {
 /// `t.rim` is the outline's rim.
 ///
 /// ```dart
-/// MinimalAppBar(title: 'Today', actions: [MinimalIconButton(LucideIcons.search, semanticLabel: 'Search', onPressed: search)])
+/// MinimalAppBar(title: 'Today', actions: [MinimalIconButton(Icon(LucideIcons.search), semanticLabel: 'Search', onPressed: search)])
 /// ```
 class MinimalIconButton extends StatelessWidget {
   /// A button showing [icon], called [semanticLabel].
@@ -68,7 +69,7 @@ class MinimalIconButton extends StatelessWidget {
   });
 
   /// Its glyph.
-  final IconData icon;
+  final Widget icon;
 
   /// What the control does, in words: announced, never printed.
   final String? semanticLabel;
@@ -88,6 +89,9 @@ class MinimalIconButton extends StatelessWidget {
   final bool? selected;
 
   /// This control's style, over `components.iconButton`.
+  /// It reads `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `minimumSize`, `maximumSize`, `fixedSize`, `iconSize`, `depth`,
+  /// `shadows` and `tapTargetSize`.
   final MinimalStyle? style;
 
   /// {@macro minimal.focusNode}
@@ -145,7 +149,7 @@ class MinimalIconButton extends StatelessWidget {
       MinimalButtonSize.large => MinimalChromeMetrics.controlLg,
     });
     final layers = <MinimalStyle?>[style, t.components.iconButton];
-    final rest = MinimalStyleOf(layers, const {});
+    final rest = RawStyleOf(layers, const {});
     return MinimalPressable(
       focusNode: focusNode,
       autofocus: autofocus,
@@ -159,19 +163,22 @@ class MinimalIconButton extends StatelessWidget {
       face: rest.fill ?? bg,
       ink: rest.foreground ?? fg,
       builder: (context, states) {
-        final so = MinimalStyleOf(layers, states);
-        final least = so.minimumSize;
+        final so = RawStyleOf(layers, states);
+        // A style's `minimumSize`, `fixedSize` and `maximumSize` size the
+        // square; the press round it keeps the tap floor.
+        final face = so.faceSize(Size.square(square));
         // The face lerps to each state: on, off, a style's own states.
         return MinimalFace(
-          width: least?.width ?? square,
-          height: least?.height ?? square,
+          width: face.width,
+          height: face.height,
           decoration: minimalFrame(
             so.outline(t, RawCorner.small),
             fill: so.fill ?? bg ?? const Color(0x00000000),
             side: so.rim(border, t.rim),
+            shadows: so.lift(t, null),
           ),
           ink: so.foreground ?? fg,
-          builder: (context, ink) => MinimalIcon(
+          builder: (context, ink) => minimalGlyph(
             icon,
             size:
                 so.iconSize ??
@@ -191,7 +198,7 @@ class MinimalIconButton extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(IconDataProperty('icon', icon))
+      ..add(DiagnosticsProperty<Widget>('icon', icon))
       ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))
       ..add(ObjectFlagProperty<VoidCallback>.has('onPressed', onPressed))
       ..add(

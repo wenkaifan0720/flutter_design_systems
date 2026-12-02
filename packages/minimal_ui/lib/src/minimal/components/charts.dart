@@ -5,9 +5,12 @@ import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart';
 
-import '../internal/chart_figures.dart';
-import '../internal/controls.dart';
+import '../helpers/chart_figures.dart';
+import '../helpers/styled.dart';
+import '../component_themes.dart';
+import '../helpers/controls.dart';
 import '../localizations.dart';
 import '../theme.dart';
 import 'pressable.dart';
@@ -31,11 +34,12 @@ class MinimalBarChart extends StatelessWidget {
     this.values, {
     super.key,
     this.labels,
-    this.height = 120,
+    this.height,
     this.highlight,
     this.onBarPressed,
     this.semanticLabel,
     this.format,
+    this.style,
   });
 
   /// The bars' values, in order.
@@ -44,8 +48,20 @@ class MinimalBarChart extends StatelessWidget {
   /// One short axis label per bar (`M`, `09`, `W34`), printed in mono.
   final List<String>? labels;
 
-  /// The plot's height, above the label strip.
-  final double height;
+  /// The plot's height, above the label strip; null takes the style's
+  /// size, else 120.
+  final double? height;
+
+  /// The chart's style, over `components.barChart` (`selected` for the bar
+  /// read out): `fill` the bars' ink (the full ink read out, the faint one
+  /// else, unless given), `shape`, `borderRadius` and `corners` a bar's
+  /// outline, `side` (or `edge`) the baseline, `foreground` and
+  /// `textStyle` the axis labels' ink and type, `minimumSize`,
+  /// `maximumSize` and `fixedSize` the plot's height, and `tapTargetSize`
+  /// a pressable bar's target. A bar is a mark, not a glyph or a card:
+  /// `padding`, `iconColor`, `iconSize`, `shadows` and `depth` do not
+  /// apply.
+  final MinimalStyle? style;
 
   /// The bar drawn in the full ink; null takes the highest.
   final int? highlight;
@@ -75,6 +91,8 @@ class MinimalBarChart extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.minimalTheme;
     final labelStyle = t.countFigure.c(t.mutedForeground);
+    final so = RawStyleOf([style, t.components.barChart], const {});
+    final height = this.height ?? so.faceSize(const Size(0, 120)).height;
     final max = values.isEmpty ? 0.0 : values.reduce(math.max);
     final scale = max <= 0 ? 1.0 : max;
     final lit = highlight ?? (max > 0 ? values.indexOf(max) : -1);
@@ -83,6 +101,11 @@ class MinimalBarChart extends StatelessWidget {
     Widget bar(int i) {
       final v = values[i];
       final on = i == lit;
+      final bs = RawStyleOf(
+        [style, t.components.barChart],
+        {if (on) WidgetState.selected},
+      );
+      final ink = bs.fill ?? (on ? t.foreground : t.textTertiary);
       final fraction = (v / scale).clamp(0.0, 1.0);
       final column = SizedBox(
         height: height,
@@ -93,14 +116,16 @@ class MinimalBarChart extends StatelessWidget {
               width: math.min(maxBarWidth, box.maxWidth * 0.6),
               // A zero draws nothing over the baseline: no bar, no stub.
               height: v > 0 ? math.max(fraction * height, 2) : 0,
-              decoration: BoxDecoration(
-                // The bar read out is said in the ink; a chart is no act
-                // to take, so it never wears the accent.
-                color: on ? t.foreground : t.textTertiary,
-                borderRadius: BorderRadius.vertical(
-                  top: Radius.circular(t.smallRadius / 2),
-                ),
-              ),
+              decoration: bs.shaped
+                  ? minimalFrame(bs.outline(t, RawCorner.none), fill: ink)
+                  : BoxDecoration(
+                      // The bar read out is said in the ink; a chart is no
+                      // act to take, so it never wears the accent.
+                      color: ink,
+                      borderRadius: BorderRadius.vertical(
+                        top: Radius.circular(t.smallRadius / 2),
+                      ),
+                    ),
             ),
           ),
         ),
@@ -113,16 +138,22 @@ class MinimalBarChart extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           DecoratedBox(
-            decoration: BoxDecoration(border: Border(bottom: t.rule)),
+            decoration: BoxDecoration(border: Border(bottom: so.rule(t.rule))),
             child: column,
           ),
           if (names != null) ...[
-            const MinimalGap(MinimalSpacing.s4),
+            const SizedBox.square(dimension: MinimalSpacing.s4),
             MediaQuery.withClampedTextScaling(
               maxScaleFactor: maxLabelScale,
               child: Text(
                 name ?? '',
-                style: on ? labelStyle.c(t.foreground).medium : labelStyle,
+                style: bs.textStyle == null && bs.foreground == null
+                    ? (on ? labelStyle.c(t.foreground).medium : labelStyle)
+                    : bs.text(
+                        on ? labelStyle.medium : labelStyle,
+                        bs.foreground ??
+                            (on ? t.foreground : t.mutedForeground),
+                      ),
                 maxLines: 1,
                 overflow: TextOverflow.clip,
                 softWrap: false,
@@ -142,6 +173,7 @@ class MinimalBarChart extends StatelessWidget {
       return MinimalPressable(
         onPressed: () => tap(i),
         shape: t.shapes.mark,
+        style: bs.press,
         semanticLabel: announced,
         selected: on,
         child: ExcludeSemantics(child: cell),
@@ -166,7 +198,7 @@ class MinimalBarChart extends StatelessWidget {
     properties
       ..add(IterableProperty<double>('values', values))
       ..add(IterableProperty<String>('labels', labels, defaultValue: null))
-      ..add(DoubleProperty('height', height, defaultValue: 120))
+      ..add(DoubleProperty('height', height, defaultValue: null))
       ..add(IntProperty('highlight', highlight, defaultValue: null))
       ..add(
         ObjectFlagProperty<ValueChanged<int>>.has('onBarPressed', onBarPressed),
@@ -174,6 +206,9 @@ class MinimalBarChart extends StatelessWidget {
       ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))
       ..add(
         ObjectFlagProperty<String Function(double value)>.has('format', format),
+      )
+      ..add(
+        DiagnosticsProperty<MinimalStyle>('style', style, defaultValue: null),
       );
   }
 }
@@ -195,21 +230,29 @@ class MinimalSparkline extends StatelessWidget {
   const MinimalSparkline(
     this.data, {
     super.key,
-    this.height = 40,
+    this.height,
     this.color,
     this.area = true,
     this.endDot = true,
     this.semanticLabel,
+    this.style,
   });
 
   /// The values, in order.
   final List<double> data;
 
-  /// Its height.
-  final double height;
+  /// Its height; null takes the style's size, else 40.
+  final double? height;
 
-  /// Null takes the accent.
+  /// Null takes the style's `foreground`, else the accent.
   final Color? color;
+
+  /// The line's style, over `components.sparkline`: `foreground` the line's
+  /// ink (under [color]) and `minimumSize`, `maximumSize` and `fixedSize`
+  /// its box's height. It draws only the line: `fill`, `edge`, `side`,
+  /// `shape`, `borderRadius`, `corners`, `padding`, `textStyle`,
+  /// `iconColor`, `iconSize`, `shadows` and `depth` do not apply.
+  final MinimalStyle? style;
 
   /// Fill the faint area under the line.
   final bool area;
@@ -227,13 +270,14 @@ class MinimalSparkline extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.minimalTheme;
+    final so = RawStyleOf([style, t.components.sparkline], const {});
     final paint = SizedBox(
-      height: height,
+      height: height ?? so.faceSize(const Size(0, 40)).height,
       width: double.infinity,
       child: CustomPaint(
         painter: _SparklinePainter(
           data,
-          color ?? t.primary,
+          color ?? so.foreground ?? t.primary,
           area: area,
           endDot: endDot,
           rtl: Directionality.of(context) == TextDirection.rtl,
@@ -250,11 +294,14 @@ class MinimalSparkline extends StatelessWidget {
     super.debugFillProperties(properties);
     properties
       ..add(IterableProperty<double>('data', data))
-      ..add(DoubleProperty('height', height, defaultValue: 40))
+      ..add(DoubleProperty('height', height, defaultValue: null))
       ..add(ColorProperty('color', color, defaultValue: null))
       ..add(FlagProperty('area', value: area, ifFalse: 'area: false'))
       ..add(FlagProperty('endDot', value: endDot, ifFalse: 'endDot: false'))
-      ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null));
+      ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<MinimalStyle>('style', style, defaultValue: null),
+      );
   }
 }
 

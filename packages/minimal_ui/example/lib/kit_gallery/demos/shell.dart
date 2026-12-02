@@ -13,7 +13,6 @@
 /// The package's own tests drive [MinimalShell] under a real router.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 import 'package:minimal_ui/minimal_host.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -66,9 +65,9 @@ class _MiniApp extends StatefulWidget {
 
 class _MiniAppState extends State<_MiniApp> {
   static const List<MinimalNavItem> _tabs = [
-    MinimalNavItem(LucideIcons.listChecks, 'Habits'),
-    MinimalNavItem(LucideIcons.activity, 'Trends'),
-    MinimalNavItem(LucideIcons.settings, 'Settings'),
+    MinimalNavItem(Icon(LucideIcons.listChecks), 'Habits'),
+    MinimalNavItem(Icon(LucideIcons.activity), 'Trends'),
+    MinimalNavItem(Icon(LucideIcons.settings), 'Settings'),
   ];
 
   int _tab = 0;
@@ -78,11 +77,14 @@ class _MiniAppState extends State<_MiniApp> {
     final bottom = MediaQuery.paddingOf(context).bottom;
     // The app's one create act: the accent, as Today's add wears it.
     final action = MinimalShellAction(
-      icon: LucideIcons.plus,
+      icon: Icon(LucideIcons.plus),
       label: 'New habit',
       primary: true,
-      onPressed: (context) =>
-          showMinimalSnackBar(context, 'New habit', icon: LucideIcons.plus),
+      onPressed: (context) => showMinimalSnackBar(
+        context,
+        'New habit',
+        icon: Icon(LucideIcons.plus),
+      ),
     );
     return Stack(
       fit: StackFit.expand,
@@ -169,7 +171,7 @@ class _HabitRow extends StatelessWidget {
     return MinimalPressable(
       radius: 0,
       onPressed: () => Navigator.of(context)
-          .push(MaterialPageRoute<void>(builder: (_) => _HabitDetail(habit))),
+          .push(MinimalPageRoute<void>(builder: (_) => _HabitDetail(habit))),
       child: Container(
         height: t.rowHeight,
         padding: MinimalInsets.gutter,
@@ -179,7 +181,7 @@ class _HabitRow extends StatelessWidget {
             MinimalStatusIcon(
               habit.done ? MinimalTaskStatus.done : MinimalTaskStatus.todo,
             ),
-            const MinimalGap(10),
+            const SizedBox.square(dimension: 10),
             Expanded(
               child: Text(
                 habit.name,
@@ -214,26 +216,26 @@ class _HabitDetail extends StatelessWidget {
         subtitle: habit.id,
         actions: [
           MinimalIconButton(
-            LucideIcons.star,
+            Icon(LucideIcons.star),
             semanticLabel: 'Favourite',
             onPressed: () {},
           ),
         ],
       ),
       footer: MinimalButton(
-        habit.done ? 'Undo today' : 'Mark done',
         variant: habit.done
             ? MinimalButtonVariant.secondary
             : MinimalButtonVariant.primary,
         size: MinimalButtonSize.large,
         expand: true,
         onPressed: () => Navigator.of(context).maybePop(),
+        child: Text(habit.done ? 'Undo today' : 'Mark done'),
       ),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(habit.name, style: t.h1),
-          const MinimalGap(MinimalSpacing.s4),
+          const SizedBox.square(dimension: MinimalSpacing.s4),
           Text.rich(
             TextSpan(
               children: [
@@ -264,12 +266,12 @@ class _HabitsRoot extends StatelessWidget {
       subtitle: '${_morning.length + _evening.length}',
       actions: [
         MinimalIconButton(
-          LucideIcons.search,
+          Icon(LucideIcons.search),
           semanticLabel: 'Search',
           onPressed: () {},
         ),
         MinimalIconButton(
-          LucideIcons.layoutGrid,
+          Icon(LucideIcons.layoutGrid),
           semanticLabel: 'Switch view',
           onPressed: () => Navigator.of(context)
               .push(MinimalFadeRoute<void>(builder: (_) => const _BoardView())),
@@ -296,10 +298,12 @@ class _BoardView extends StatelessWidget {
   Widget build(BuildContext context) => MinimalScaffold(
     topBar: const MinimalAppBar(parent: 'Habits', title: 'Board'),
     body: MinimalEmptyState(
-      icon: LucideIcons.layoutGrid,
-      title: 'Board view',
-      body: 'The board replaces the list in place, with a quick cross-fade.',
-      actionLabel: 'Back to list',
+      icon: Icon(LucideIcons.layoutGrid),
+      title: Text('Board view'),
+      body: Text(
+        'The board replaces the list in place, with a quick cross-fade.',
+      ),
+      actionLabel: Text('Back to list'),
       onAction: () => Navigator.of(context).maybePop(),
     ),
   );
@@ -313,9 +317,9 @@ class _TrendsRoot extends StatelessWidget {
     topBar: MinimalAppBar(title: 'Trends'),
     scroll: false,
     body: MinimalEmptyState(
-      icon: LucideIcons.activity,
-      title: 'Not enough data yet',
-      body: 'Trends appear after a week of check-ins.',
+      icon: Icon(LucideIcons.activity),
+      title: Text('Not enough data yet'),
+      body: Text('Trends appear after a week of check-ins.'),
     ),
   );
 }
@@ -340,11 +344,11 @@ class _SettingsRootState extends State<_SettingsRoot> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text('This root keeps its state across tabs.', style: t.bodySmall),
-          const MinimalGap(MinimalSpacing.s12),
+          const SizedBox.square(dimension: MinimalSpacing.s12),
           MinimalButton(
-            'Counted $_visits',
             variant: MinimalButtonVariant.secondary,
             onPressed: () => setState(() => _visits += 1),
+            child: Text('Counted $_visits'),
           ),
         ],
       ),
@@ -364,7 +368,7 @@ Widget kitSpecimenNavBarShell() => MinimalNavigationBar(
   items: _MiniAppState._tabs,
   selectedIndex: 0,
   onDestinationSelected: (_) {},
-  action: LucideIcons.plus,
+  action: Icon(LucideIcons.plus),
   actionLabel: 'New habit',
   onAction: () {},
 );
@@ -372,10 +376,10 @@ Widget kitSpecimenNavBarShell() => MinimalNavigationBar(
 /// Four tabs and no action square.
 Widget kitSpecimenNavBarOrders() => MinimalNavigationBar(
   items: const [
-    MinimalNavItem(LucideIcons.inbox, 'Orders'),
-    MinimalNavItem(LucideIcons.box, 'Stock'),
-    MinimalNavItem(LucideIcons.users, 'Customers'),
-    MinimalNavItem(LucideIcons.settings, 'Settings'),
+    MinimalNavItem(Icon(LucideIcons.inbox), 'Orders'),
+    MinimalNavItem(Icon(LucideIcons.box), 'Stock'),
+    MinimalNavItem(Icon(LucideIcons.users), 'Customers'),
+    MinimalNavItem(Icon(LucideIcons.settings), 'Settings'),
   ],
   selectedIndex: 0,
   onDestinationSelected: (_) {},
@@ -384,15 +388,24 @@ Widget kitSpecimenNavBarOrders() => MinimalNavigationBar(
 /// Five glyph-only tabs and the accent action square.
 Widget kitSpecimenNavBarIconsAccent() => MinimalNavigationBar(
   items: const [
-    MinimalNavItem.iconOnly(LucideIcons.listChecks, semanticLabel: 'Habits'),
-    MinimalNavItem.iconOnly(LucideIcons.activity, semanticLabel: 'Trends'),
-    MinimalNavItem.iconOnly(LucideIcons.users, semanticLabel: 'Friends'),
-    MinimalNavItem.iconOnly(LucideIcons.inbox, semanticLabel: 'Inbox'),
-    MinimalNavItem.iconOnly(LucideIcons.settings, semanticLabel: 'Settings'),
+    MinimalNavItem.iconOnly(
+      Icon(LucideIcons.listChecks),
+      semanticLabel: 'Habits',
+    ),
+    MinimalNavItem.iconOnly(
+      Icon(LucideIcons.activity),
+      semanticLabel: 'Trends',
+    ),
+    MinimalNavItem.iconOnly(Icon(LucideIcons.users), semanticLabel: 'Friends'),
+    MinimalNavItem.iconOnly(Icon(LucideIcons.inbox), semanticLabel: 'Inbox'),
+    MinimalNavItem.iconOnly(
+      Icon(LucideIcons.settings),
+      semanticLabel: 'Settings',
+    ),
   ],
   selectedIndex: 0,
   onDestinationSelected: (_) {},
-  action: LucideIcons.plus,
+  action: Icon(LucideIcons.plus),
   actionLabel: 'New habit',
   actionAccent: true,
   onAction: () {},

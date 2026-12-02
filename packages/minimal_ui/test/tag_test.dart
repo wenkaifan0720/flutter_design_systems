@@ -9,7 +9,7 @@ void main() {
       await tester.pumpWidget(
         columnHost(
           const Align(
-            child: MinimalTag('Overdue', tone: MinimalTone.destructive),
+            child: MinimalTag(Text('Overdue'), tone: MinimalTone.destructive),
           ),
         ),
       );

@@ -10,9 +10,9 @@ void main() {
     Widget group() => MinimalButtonGroup(
       expand: true,
       items: [
-        MinimalButtonGroupItem(label: 'Day', onPressed: () {}),
-        MinimalButtonGroupItem(label: 'Week', onPressed: () {}),
-        MinimalButtonGroupItem(label: 'Month', onPressed: () {}),
+        MinimalButtonGroupItem(label: const Text('Day'), onPressed: () {}),
+        MinimalButtonGroupItem(label: const Text('Week'), onPressed: () {}),
+        MinimalButtonGroupItem(label: const Text('Month'), onPressed: () {}),
       ],
     );
     // The bar: the frame the cells stand in.

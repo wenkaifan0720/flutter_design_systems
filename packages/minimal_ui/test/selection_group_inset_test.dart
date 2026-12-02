@@ -11,34 +11,28 @@ void main() {
       textScaleHost(
         SizedBox(
           width: 390,
-          child: MinimalSelectionGroup(
+          child: MinimalSelectionGroup<String>(
+            value: 'daily',
+            onChanged: (_) {},
             padding: const EdgeInsets.symmetric(horizontal: 18),
-            children: [
-              MinimalChoiceRow(
-                title: 'Every day',
-                selected: true,
-                onPressed: () {},
-              ),
-              MinimalChoiceRow(
-                title: 'Weekdays',
-                selected: false,
-                onPressed: () {},
-              ),
+            children: const [
+              MinimalChoiceRow(value: 'daily', title: Text('Every day')),
+              MinimalChoiceRow(value: 'weekdays', title: Text('Weekdays')),
             ],
           ),
         ),
       ),
     );
     await tester.pumpAndSettle();
-    final group = tester.getRect(find.byType(MinimalSelectionGroup));
+    final group = tester.getRect(find.byType(MinimalSelectionGroup<String>));
     expect(startOf(tester, 'Weekdays'), moreOrLessEquals(group.left + 18));
     final check = find.byWidgetPredicate(
       (w) => w is MinimalIcon && w.icon == LucideIcons.check,
     );
     expect(tester.getRect(check).right, moreOrLessEquals(group.right - 18));
     // Each row is the group's whole width, so its rule is too.
-    for (final row in tester.widgetList<MinimalChoiceRow>(
-      find.byType(MinimalChoiceRow),
+    for (final row in tester.widgetList<MinimalChoiceRow<String>>(
+      find.byType(MinimalChoiceRow<String>),
     )) {
       expect(tester.getRect(find.byWidget(row)).width, group.width);
     }

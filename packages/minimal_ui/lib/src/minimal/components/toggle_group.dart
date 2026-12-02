@@ -10,20 +10,21 @@ import 'package:ui_core/ui_core.dart';
 
 import '../chrome_metrics.dart';
 import '../component_themes.dart';
-import '../internal/cap_label.dart';
-import '../internal/controls.dart';
-import '../internal/face.dart';
-import '../internal/give_way_row.dart';
-import '../internal/kit_paint.dart';
-import '../internal/styled.dart';
-import '../internal/tap_band.dart';
+import '../helpers/cap_label.dart';
+import '../helpers/controls.dart';
+import '../helpers/face.dart';
+import '../helpers/give_way_row.dart';
+import '../helpers/kit_paint.dart';
+import '../helpers/styled.dart';
+import '../helpers/tap_band.dart';
+import '../helpers/slots.dart';
 import '../theme.dart';
 
 /// One toggle of a [MinimalToggleGroup]: the [value] it stands for, its
 /// [label], a 16 px [icon], or both. An icon alone needs a [semanticLabel].
 ///
 /// ```dart
-/// MinimalToggleItem('bold', icon: LucideIcons.bold, semanticLabel: 'Bold')
+/// MinimalToggleItem('bold', icon: Icon(LucideIcons.bold), semanticLabel: 'Bold')
 /// ```
 @immutable
 class MinimalToggleItem<T> {
@@ -40,10 +41,10 @@ class MinimalToggleItem<T> {
   final T value;
 
   /// The toggle's words.
-  final String? label;
+  final Widget? label;
 
   /// A glyph before the words, or alone.
-  final IconData? icon;
+  final Widget? icon;
 
   /// What a screen reader calls it; the [label] unstated.
   final String? semanticLabel;
@@ -72,7 +73,7 @@ class MinimalToggleItem<T> {
 /// minimumSize (its height).
 ///
 /// ```dart
-/// MinimalToggleGroup<String>(items: const [MinimalToggleItem('b', icon: LucideIcons.bold, semanticLabel: 'Bold'), MinimalToggleItem('i', icon: LucideIcons.italic, semanticLabel: 'Italic')], selected: formats, multiSelectionEnabled: true, onSelectionChanged: setFormats)
+/// MinimalToggleGroup<String>(items: const [MinimalToggleItem('b', icon: Icon(LucideIcons.bold), semanticLabel: 'Bold'), MinimalToggleItem('i', icon: Icon(LucideIcons.italic), semanticLabel: 'Italic')], selected: formats, multiSelectionEnabled: true, onSelectionChanged: setFormats)
 /// ```
 class MinimalToggleGroup<T> extends StatelessWidget {
   /// A group of [items], [selected] on.
@@ -117,6 +118,9 @@ class MinimalToggleGroup<T> extends StatelessWidget {
   final bool outlined;
 
   /// This group's style.
+  /// It reads `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize`, `depth` and `shadows`.
   final MinimalStyle? style;
 
   @override
@@ -124,19 +128,30 @@ class MinimalToggleGroup<T> extends StatelessWidget {
     final t = context.minimalTheme;
     final enabled = onSelectionChanged != null;
     final layers = <MinimalStyle?>[style];
-    final strip = MinimalStyleOf(layers, minimalStates(enabled: enabled));
-    final height =
-        strip.minimumSize?.height ??
-        minimalGrownHeight(
-          context,
-          t.density.height(
-            small
-                ? MinimalChromeMetrics.controlSm
-                : MinimalChromeMetrics.control,
+    final strip = RawStyleOf(layers, minimalStates(enabled: enabled));
+    // The strip's height: a style's `minimumSize`, held by its
+    // `fixedSize` and `maximumSize`; else the control's own.
+    final height = strip
+        .faceSize(
+          Size(
+            0,
+            strip.minimumSize?.height ??
+                minimalGrownHeight(
+                  context,
+                  t.density.height(
+                    small
+                        ? MinimalChromeMetrics.controlSm
+                        : MinimalChromeMetrics.control,
+                  ),
+                ),
           ),
-        );
+        )
+        .height;
     final outline = strip.outline(t, RawCorner.small);
     final held = strip.heldCorners(t, RawCorner.small);
+    // The width of the side the frame draws (a style's own, else the rim):
+    // the cells stand right inside it, their corners that much less.
+    final rim = strip.rim(t.border, t.rim).width;
     final byValue = {for (final item in items) item.value: item};
     final n = items.length;
     int indexOf(T value) => items.indexWhere((item) => item.value == value);
@@ -144,7 +159,7 @@ class MinimalToggleGroup<T> extends StatelessWidget {
     Widget face(T value, Set<WidgetState> states) {
       final item = byValue[value]!;
       final i = indexOf(value);
-      final so = MinimalStyleOf(layers, states);
+      final so = RawStyleOf(layers, states);
       final on = states.chosen;
       final inkTo =
           so.foreground ??
@@ -156,19 +171,19 @@ class MinimalToggleGroup<T> extends StatelessWidget {
       final cell = !outlined
           ? outline
           : held == null
-          ? minimalCell(outline, index: i, count: n, inset: t.rim)
-          : minimalHeldCell(t, held, index: i, count: n, inset: t.rim);
+          ? minimalCell(outline, index: i, count: n, inset: rim)
+          : minimalHeldCell(t, held, index: i, count: n, inset: rim);
       final glyph = item.icon;
       final words = item.label;
       // The cell's fill and ink lerp to each state (Minimal's short fade).
       return MinimalFace(
         ink: inkTo,
-        height: outlined ? height - 2 * t.rim : height,
+        height: outlined ? height - 2 * rim : height,
         // At a finger every cell of the joined strip stands a finger wide;
         // the band round the strip gives it the floor's height.
         constraints: BoxConstraints(
           minWidth: math.max(
-            outlined ? height - 2 * t.rim : height,
+            outlined ? height - 2 * rim : height,
             minimalTapFloor(context),
           ),
         ),
@@ -193,17 +208,17 @@ class MinimalToggleGroup<T> extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               if (glyph != null)
-                MinimalIcon(
+                minimalGlyph(
                   glyph,
                   size: so.iconSize ?? MinimalIconSize.i16,
                   color: ink,
                 ),
               if (glyph != null && words != null)
-                const MinimalGap(MinimalSpacing.s4),
+                const SizedBox.square(dimension: MinimalSpacing.s4),
               if (words != null)
                 Flexible(
                   child: minimalCapLabel(
-                    Text(
+                    minimalWords(
                       words,
                       style: so.text(
                         on
@@ -232,7 +247,10 @@ class MinimalToggleGroup<T> extends StatelessWidget {
       minimumSize: Size.zero,
       isEnabled: (v) => byValue[v]!.enabled,
       labelOf: items.any((i) => i.semanticLabel != null)
-          ? (v) => byValue[v]!.semanticLabel ?? byValue[v]!.label ?? ''
+          ? (v) =>
+                byValue[v]!.semanticLabel ??
+                minimalSlotText(byValue[v]!.label) ??
+                ''
           : null,
       itemBuilder: (context, value, states) => face(value, states),
       // Each toggle keeps its width where the words fit; where they do not
@@ -246,10 +264,10 @@ class MinimalToggleGroup<T> extends StatelessWidget {
               outlined
                   ? Container(
                       width: t.hairline,
-                      height: height - 2 * t.rim,
+                      height: height - 2 * rim,
                       color: strip.edge ?? t.border,
                     )
-                  : const MinimalGap(MinimalSpacing.s2),
+                  : const SizedBox.square(dimension: MinimalSpacing.s2),
             cell,
           ],
         ],
@@ -257,14 +275,20 @@ class MinimalToggleGroup<T> extends StatelessWidget {
     );
 
     Widget body = group;
-    if (outlined) {
+    final lift = strip.lift(t, null);
+    if (outlined || lift != null) {
       body = Container(
-        padding: EdgeInsets.all(t.rim),
-        decoration: minimalFrame(outline, side: strip.rim(t.border, t.rim)),
+        padding: outlined ? EdgeInsets.all(rim) : null,
+        decoration: minimalFrame(
+          outline,
+          side: outlined ? strip.rim(t.border, t.rim) : BorderSide.none,
+          shadows: lift,
+        ),
         child: group,
       );
     }
-    if (!enabled) body = Opacity(opacity: 0.45, child: body);
+    body = strip.sizedAcross(body);
+    if (!enabled) body = Opacity(opacity: t.disabledOpacity, child: body);
     // The frame hugs its toggles, also in a column that stretches it.
     return Align(
       alignment: AlignmentDirectional.centerStart,

@@ -4,10 +4,14 @@ library;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart';
 
 import '../chrome_metrics.dart';
-import '../internal/controls.dart';
-import '../internal/nav_faces.dart';
+import '../component_themes.dart';
+import '../helpers/controls.dart';
+import '../helpers/nav_faces.dart';
+import '../helpers/slots.dart';
+import '../helpers/styled.dart';
 import '../theme.dart';
 import 'nav_bar.dart';
 import 'pressable.dart';
@@ -36,7 +40,7 @@ Widget _walk(Widget child) => Shortcuts(
 /// wash and focus ring are the cell's shape.
 ///
 /// ```dart
-/// MinimalNavigationRail(destinations: const [MinimalNavItem(LucideIcons.inbox, 'Inbox'), MinimalNavItem(LucideIcons.folder, 'Projects')], selectedIndex: tab, onDestinationSelected: setTab)
+/// MinimalNavigationRail(destinations: const [MinimalNavItem(Icon(LucideIcons.inbox), 'Inbox'), MinimalNavItem(Icon(LucideIcons.folder), 'Projects')], selectedIndex: tab, onDestinationSelected: setTab)
 /// ```
 class MinimalNavigationRail extends StatelessWidget {
   /// A rail of [destinations].
@@ -47,6 +51,7 @@ class MinimalNavigationRail extends StatelessWidget {
     this.onDestinationSelected,
     this.leading,
     this.trailing,
+    this.style,
   });
 
   /// The destinations, top to bottom.
@@ -64,6 +69,17 @@ class MinimalNavigationRail extends StatelessWidget {
   /// At the rail's foot: the account, settings.
   final Widget? trailing;
 
+  /// The rail's style, over `components.navigationRail`: `fill` is its ground
+  /// (the card unless given), `side` (or `edge`) the rule down its end, `depth` and
+  /// `shadows` lift it, `padding` is its room, and `minimumSize`,
+  /// `maximumSize` and `fixedSize` hold its width. `shape`,
+  /// `borderRadius` and `corners` outline each cell (the small corner unless given) (the press wash and
+  /// the focus ring). For each place's state (`selected`), `foreground`
+  /// inks it, `iconColor` and `iconSize` set its glyph and `textStyle`
+  /// merges over its label; the current place says itself in ink, never on a
+  /// plate.
+  final MinimalStyle? style;
+
   /// The rail's width at the default text size.
   static const double width = 72;
 
@@ -74,21 +90,32 @@ class MinimalNavigationRail extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.minimalTheme;
     final cellWidth = minimalRailCellWidth(context, destinations);
-    final shape = t.shapes.small;
+    final styles = [style, t.components.navigationRail];
+    final so = RawStyleOf(styles, const {});
+    final shape = so.outline(t, RawCorner.small);
+    final rule = so.rule(t.rule);
     final select = onDestinationSelected;
     final rtl = Directionality.of(context) == TextDirection.rtl;
     final lead = leading;
     final trail = trailing;
     return Container(
-      width: cellWidth + width - cell,
-      decoration: BoxDecoration(
-        color: t.card,
-        border: rtl ? Border(left: t.rule) : Border(right: t.rule),
+      constraints: so.faceBox(
+        BoxConstraints.tightFor(width: cellWidth + width - cell),
       ),
-      padding: const EdgeInsets.symmetric(vertical: MinimalSpacing.s12),
+      decoration: BoxDecoration(
+        color: so.fill ?? t.card,
+        border: rtl ? Border(left: rule) : Border(right: rule),
+        boxShadow: so.lift(t, null),
+      ),
+      padding:
+          so.paddingIn(context) ??
+          const EdgeInsets.symmetric(vertical: MinimalSpacing.s12),
       child: Column(
         children: [
-          if (lead != null) ...[lead, const MinimalGap(MinimalSpacing.s12)],
+          if (lead != null) ...[
+            lead,
+            const SizedBox.square(dimension: MinimalSpacing.s12),
+          ],
           // The places stand at the top and the foot at the bottom; when
           // large text makes them taller than the rail, they scroll.
           Expanded(
@@ -115,6 +142,7 @@ class MinimalNavigationRail extends StatelessWidget {
                               item: destinations[i],
                               selected: i == selectedIndex,
                               shape: shape,
+                              styles: styles,
                               onPressed: select == null
                                   ? null
                                   : () => select(i),
@@ -144,6 +172,9 @@ class MinimalNavigationRail extends StatelessWidget {
           'onDestinationSelected',
           onDestinationSelected,
         ),
+      )
+      ..add(
+        DiagnosticsProperty<MinimalStyle>('style', style, defaultValue: null),
       );
   }
 }
@@ -156,6 +187,7 @@ class _RailCell extends StatelessWidget {
     required this.selected,
     required this.shape,
     required this.onPressed,
+    required this.styles,
   });
 
   final MinimalNavItem item;
@@ -163,6 +195,7 @@ class _RailCell extends StatelessWidget {
   final bool selected;
   final OutlinedBorder shape;
   final VoidCallback? onPressed;
+  final List<MinimalStyle?> styles;
 
   @override
   Widget build(BuildContext context) => MinimalPressable(
@@ -171,7 +204,12 @@ class _RailCell extends StatelessWidget {
     shape: shape,
     semanticLabel: item.label ?? item.semanticLabel,
     // The current place's ink fades in, the last one's out.
-    child: MinimalRailFace(item: item, selected: selected, width: width),
+    child: MinimalRailFace(
+      item: item,
+      selected: selected,
+      width: width,
+      styles: styles,
+    ),
   );
 }
 
@@ -183,7 +221,7 @@ class MinimalNavigationSection {
   const MinimalNavigationSection({this.title, required this.destinations});
 
   /// What the group is; null for an untitled group.
-  final String? title;
+  final Widget? title;
 
   /// Its destinations, top to bottom.
   final List<MinimalNavItem> destinations;
@@ -201,7 +239,7 @@ class MinimalNavigationSection {
 /// row's own shape.
 ///
 /// ```dart
-/// MinimalNavigationDrawer(sections: const [MinimalNavigationSection(destinations: [MinimalNavItem(LucideIcons.inbox, 'Inbox'), MinimalNavItem(LucideIcons.listTodo, 'My issues')])], selectedIndex: page, onDestinationSelected: setPage)
+/// MinimalNavigationDrawer(sections: const [MinimalNavigationSection(destinations: [MinimalNavItem(Icon(LucideIcons.inbox), 'Inbox'), MinimalNavItem(Icon(LucideIcons.listTodo), 'My issues')])], selectedIndex: page, onDestinationSelected: setPage)
 /// ```
 class MinimalNavigationDrawer extends StatelessWidget {
   /// A drawer of [sections].
@@ -213,6 +251,7 @@ class MinimalNavigationDrawer extends StatelessWidget {
     this.header,
     this.footer,
     this.width = 248,
+    this.style,
   });
 
   /// The groups, top to bottom.
@@ -233,6 +272,17 @@ class MinimalNavigationDrawer extends StatelessWidget {
   /// Its width.
   final double width;
 
+  /// The sidebar's style, over `components.navigationDrawer`: `fill` is its ground
+  /// (the card unless given), `side` (or `edge`) the rule down its end, `depth` and
+  /// `shadows` lift it, `padding` is its room, and `minimumSize`,
+  /// `maximumSize` and `fixedSize` hold its [width]. `shape`,
+  /// `borderRadius` and `corners` outline each row (the small corner unless given) (the press wash and
+  /// the focus ring). For each place's state (`selected`), `foreground`
+  /// inks it, `iconColor` and `iconSize` set its glyph and `textStyle`
+  /// merges over its label; the current place says itself in ink, never on a
+  /// plate.
+  final MinimalStyle? style;
+
   @override
   Widget build(BuildContext context) {
     final t = context.minimalTheme;
@@ -240,6 +290,10 @@ class MinimalNavigationDrawer extends StatelessWidget {
     final select = onDestinationSelected;
     final head = header;
     final foot = footer;
+    final styles = [style, t.components.navigationDrawer];
+    final so = RawStyleOf(styles, const {});
+    final shape = so.outline(t, RawCorner.small);
+    final rule = so.rule(t.rule);
     var index = 0;
     final rows = <Widget>[];
     for (final section in sections) {
@@ -256,7 +310,10 @@ class MinimalNavigationDrawer extends StatelessWidget {
             child: Semantics(
               container: true,
               header: true,
-              child: Text(title, style: t.caption.medium.c(t.textTertiary)),
+              child: minimalWords(
+                title,
+                style: t.caption.medium.c(t.textTertiary),
+              ),
             ),
           ),
         );
@@ -266,6 +323,8 @@ class MinimalNavigationDrawer extends StatelessWidget {
         rows.add(
           _DrawerRow(
             item: item,
+            styles: styles,
+            shape: shape,
             selected: i == selectedIndex,
             onPressed: select == null ? null : () => select(i),
           ),
@@ -273,17 +332,20 @@ class MinimalNavigationDrawer extends StatelessWidget {
       }
     }
     return Container(
-      width: width,
+      constraints: so.faceBox(BoxConstraints.tightFor(width: width)),
       decoration: BoxDecoration(
-        color: t.card,
-        border: rtl ? Border(left: t.rule) : Border(right: t.rule),
+        color: so.fill ?? t.card,
+        border: rtl ? Border(left: rule) : Border(right: rule),
+        boxShadow: so.lift(t, null),
       ),
-      padding: EdgeInsets.fromLTRB(
-        MinimalSpacing.s8,
-        head == null ? MinimalSpacing.s8 : 0,
-        MinimalSpacing.s8,
-        MinimalSpacing.s8,
-      ),
+      padding:
+          so.paddingIn(context) ??
+          EdgeInsets.fromLTRB(
+            MinimalSpacing.s8,
+            head == null ? MinimalSpacing.s8 : 0,
+            MinimalSpacing.s8,
+            MinimalSpacing.s8,
+          ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -328,7 +390,10 @@ class MinimalNavigationDrawer extends StatelessWidget {
           onDestinationSelected,
         ),
       )
-      ..add(DoubleProperty('width', width, defaultValue: 248));
+      ..add(DoubleProperty('width', width, defaultValue: 248))
+      ..add(
+        DiagnosticsProperty<MinimalStyle>('style', style, defaultValue: null),
+      );
   }
 }
 
@@ -337,11 +402,15 @@ class _DrawerRow extends StatelessWidget {
     required this.item,
     required this.selected,
     required this.onPressed,
+    required this.styles,
+    required this.shape,
   });
 
   final MinimalNavItem item;
   final bool selected;
   final VoidCallback? onPressed;
+  final List<MinimalStyle?> styles;
+  final OutlinedBorder shape;
 
   @override
   Widget build(BuildContext context) => Padding(
@@ -349,9 +418,9 @@ class _DrawerRow extends StatelessWidget {
     child: MinimalPressable(
       onPressed: onPressed,
       selected: selected,
-      shape: context.minimalTheme.shapes.small,
+      shape: shape,
       focusInside: true,
-      child: MinimalSidebarFace(item: item, selected: selected),
+      child: MinimalSidebarFace(item: item, selected: selected, styles: styles),
     ),
   );
 }

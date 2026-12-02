@@ -41,10 +41,10 @@ void main() {
         SizedBox(
           width: 360,
           child: MinimalListTile(
-            title: 'Stretch',
+            title: const Text('Stretch'),
             onTap: () {},
             trailing: MinimalMenu.button(
-              LucideIcons.ellipsis,
+              const Icon(LucideIcons.ellipsis),
               semanticLabel: 'Habit actions',
               items: _items(),
             ),
@@ -62,7 +62,7 @@ void main() {
       centredHost(
         Align(
           child: MinimalMenu.button(
-            LucideIcons.ellipsis,
+            const Icon(LucideIcons.ellipsis),
             semanticLabel: 'Habit actions',
             items: _items(),
           ),

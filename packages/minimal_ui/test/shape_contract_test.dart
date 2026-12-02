@@ -27,10 +27,7 @@ import 'package:minimal_ui/minimal_ui.dart';
 import 'package:minimal_ui/minimal_host.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-final MinimalThemeData _look = MinimalThemeData.preset(
-  'standard',
-  Brightness.light,
-);
+final MinimalThemeData _look = MinimalThemeData.standard(Brightness.light);
 
 /// The corner scales the example's Customize panel reaches: the look's own,
 /// a rounder radius, and square.
@@ -165,13 +162,13 @@ OutlinedBorder _round(MinimalShapes s) => const CircleBorder();
 
 final Map<String, _Framed> _framed = {
   'MinimalButton': _f(
-    () => const MinimalButton('Save', onPressed: _tap),
+    () => const MinimalButton(onPressed: _tap, child: Text('Save')),
     _small,
     highlight: true,
   ),
   'MinimalIconButton': _f(
     () => const MinimalIconButton(
-      LucideIcons.x,
+      Icon(LucideIcons.x),
       semanticLabel: 'Close',
       onPressed: _tap,
       variant: MinimalIconButtonVariant.outline,
@@ -180,19 +177,23 @@ final Map<String, _Framed> _framed = {
     highlight: true,
   ),
   'MinimalChip': _f(
-    () => const MinimalChip('Open', onPressed: _tap),
+    () => const MinimalChip(Text('Open'), onPressed: _tap),
     _pill,
     highlight: true,
   ),
   'MinimalFilter': _f(
-    () =>
-        const MinimalFilter('Open', count: 2, selected: true, onPressed: _tap),
+    () => const MinimalFilter(
+      Text('Open'),
+      count: 2,
+      selected: true,
+      onPressed: _tap,
+    ),
     _hairInside,
     highlight: true,
   ),
   'MinimalPropertyPill': _f(
     () => const MinimalPropertyPill(
-      icon: LucideIcons.calendar,
+      icon: Icon(LucideIcons.calendar),
       label: 'Today',
       onPressed: _tap,
     ),
@@ -215,7 +216,11 @@ final Map<String, _Framed> _framed = {
     highlight: true,
   ),
   'MinimalSwitch': _f(
-    () => MinimalSwitch(value: true, label: 'Alerts', onChanged: (_) {}),
+    () => MinimalSwitch(
+      value: true,
+      label: const Text('Alerts'),
+      onChanged: (_) {},
+    ),
     _pill,
     highlight: true,
   ),
@@ -238,9 +243,9 @@ final Map<String, _Framed> _framed = {
   ),
   'MinimalSegmentedButton': _f(
     () => MinimalSegmentedButton<int>(
-      segments: const [
-        MinimalButtonSegment(0, 'Day'),
-        MinimalButtonSegment(1, 'Week'),
+      segments: [
+        const MinimalButtonSegment(0, Text('Day')),
+        const MinimalButtonSegment(1, Text('Week')),
       ],
       value: 0,
       semanticLabel: 'Range',
@@ -270,8 +275,8 @@ final Map<String, _Framed> _framed = {
   'MinimalButtonGroup': _f(
     () => const MinimalButtonGroup(
       items: [
-        MinimalButtonGroupItem(label: 'Day', onPressed: _tap),
-        MinimalButtonGroupItem(label: 'Week', onPressed: _tap),
+        MinimalButtonGroupItem(label: Text('Day'), onPressed: _tap),
+        MinimalButtonGroupItem(label: Text('Week'), onPressed: _tap),
       ],
     ),
     _small,
@@ -289,13 +294,16 @@ final Map<String, _Framed> _framed = {
     () => const MinimalStepProgress(steps: ['Cart', 'Pay', 'Done'], current: 1),
     _round,
   ),
-  'MinimalTag': _f(() => const MinimalTag('Draft'), _mark),
-  'MinimalStatusBadge': _f(() => const MinimalStatusBadge('Done'), _mark),
+  'MinimalTag': _f(() => const MinimalTag(Text('Draft')), _mark),
+  'MinimalStatusBadge': _f(() => const MinimalStatusBadge(Text('Done')), _mark),
   'MinimalKbd': _f(() => const MinimalKbd('K'), _mark),
-  'MinimalIconTile': _f(() => const MinimalIconTile(LucideIcons.bell), _mark),
+  'MinimalIconTile': _f(
+    () => const MinimalIconTile(Icon(LucideIcons.bell)),
+    _mark,
+  ),
   'MinimalBadge': _f(() => const MinimalBadge(count: 3), _pill),
   'MinimalMeter': _f(
-    () => const MinimalMeter(label: 'Storage', value: 0.5),
+    () => const MinimalMeter(label: Text('Storage'), value: 0.5),
     _pill,
   ),
   'MinimalSkeleton': _f(() => const MinimalSkeleton(width: 120), _mark),
@@ -308,9 +316,15 @@ final Map<String, _Framed> _framed = {
     ),
     _small,
   ),
-  'MinimalSnackBar': _f(() => const MinimalSnackBar('Saved'), _medium),
-  'MinimalBanner': _f(() => const MinimalBanner(title: 'Heads up'), _medium),
-  'MinimalDialog': _f(() => const MinimalDialog(title: 'Delete?'), _large),
+  'MinimalSnackBar': _f(() => const MinimalSnackBar(Text('Saved')), _medium),
+  'MinimalBanner': _f(
+    () => const MinimalBanner(title: Text('Heads up')),
+    _medium,
+  ),
+  'MinimalDialog': _f(
+    () => const MinimalDialog(title: Text('Delete?')),
+    _large,
+  ),
   'MinimalStat': _f(
     () => const MinimalStat(label: 'Revenue', value: r'$4.2k'),
     _medium,
@@ -325,8 +339,11 @@ final Map<String, _Framed> _framed = {
     _medium,
   ),
   'MinimalActionBar': _f(
-    () =>
-        const MinimalActionBar(label: 'Save', onPressed: _tap, floating: true),
+    () => const MinimalActionBar(
+      label: Text('Save'),
+      onPressed: _tap,
+      floating: true,
+    ),
     _medium,
   ),
   'MinimalCodeBlock': _f(() => const MinimalCodeBlock('print(1);'), _small),
@@ -337,8 +354,8 @@ final Map<String, _Framed> _framed = {
       selected: const {'list'},
       onSelectionChanged: (_) {},
       items: const [
-        MinimalToggleItem('list', label: 'List'),
-        MinimalToggleItem('board', label: 'Board'),
+        MinimalToggleItem('list', label: Text('List')),
+        MinimalToggleItem('board', label: Text('Board')),
       ],
     ),
     _small,
@@ -440,11 +457,15 @@ final Map<String, _Framed> _framed = {
 
 /// Every exported widget that draws no frame of its own, and why.
 const Map<String, String> _frameless = {
-  'MinimalGap': 'space',
+  'MinimalPaletteSwatch':
+      "a palette's sample, its corner a quarter of its size: a mark, not a "
+      "control's frame",
   'MinimalIcon': 'a glyph',
+  'MinimalGlyph': 'a glyph',
   'MinimalTheme': 'installs the theme',
   'MinimalGroundScope': 'carries the ground',
   'MinimalHost': 'the app host',
+  'MinimalApp': 'the app: its pages draw their own frames',
   'MinimalPreview': 'a page preview host',
   'MinimalScaffold': 'page layout around its bar and body',
   'MinimalShell': 'the tab shell around pages',
@@ -483,6 +504,7 @@ const Map<String, String> _frameless = {
   'MinimalPriorityIcon': 'a glyph',
   'MinimalCounter': 'a figure',
   'MinimalDivider': 'a hairline',
+  'MinimalGap': 'a square gap, a SizedBox',
   'MinimalDisclosure': 'a full-bleed row and its body',
   'MinimalLinearProgressIndicator': 'clips to shapes.pill: its own test below',
   'MinimalCircularProgressIndicator': 'a ring, round by meaning',
@@ -509,7 +531,6 @@ const Map<String, String> _frameless = {
   'MinimalSheetFooter': 'the sheet footer band',
   'MinimalActionSheet': 'a floating sheet on shapes.large',
   'MinimalSelect': 'a full-bleed form row that opens a menu or a sheet',
-  'MinimalSelectionList': 'rows of a select sheet',
   'MinimalChoiceRow': 'a selectable row',
   'MinimalSelectionGroup': 'lays out choice rows',
   'MinimalRadioGroup': 'lays out radios',
@@ -553,7 +574,9 @@ Set<String> _declared() {
   final root = Directory('lib/src/minimal');
   // Internals, and the sections the host app composes beside the look
   // (patterns, kit parts), which the package does not export.
-  final skip = ['internal', 'patterns', 'kit_parts'];
+  // The look's parts, not the building blocks under them (helpers/, which
+  // the parts library carries for a copied part).
+  final skip = ['internal', 'helpers', 'patterns', 'kit_parts'];
   return {
     for (final file in root.listSync(recursive: true).whereType<File>())
       if (file.path.endsWith('.dart') &&
@@ -871,7 +894,7 @@ void main() {
               return const MinimalTooltip(
                 message: 'Archive',
                 child: MinimalIconButton(
-                  LucideIcons.archive,
+                  Icon(LucideIcons.archive),
                   semanticLabel: 'Archive',
                   onPressed: _tap,
                 ),
@@ -897,7 +920,7 @@ void main() {
       unawaited(
         showMinimalBottomSheet<void>(
           at,
-          title: 'Sheet',
+          title: const Text('Sheet'),
           builder: (_) => const Text('Body'),
         ),
       );
@@ -907,8 +930,10 @@ void main() {
       unawaited(
         showMinimalActionSheet(
           at,
-          title: 'Photo',
-          actions: [MinimalActionSheetAction('Share', onPressed: () {})],
+          title: const Text('Photo'),
+          actions: [
+            MinimalActionSheetAction(const Text('Share'), onPressed: () {}),
+          ],
         ),
       );
       await check('action sheet');
@@ -939,7 +964,7 @@ void main() {
         'MinimalMenuBar',
       ])
         name: _framed[name]!.build(),
-      'MinimalLink': const MinimalLink('Docs', onPressed: _tap),
+      'MinimalLink': const MinimalLink(Text('Docs'), onPressed: _tap),
       'MinimalPageDots': MinimalPageDots(
         pageCount: 3,
         page: 1,
@@ -947,9 +972,12 @@ void main() {
       ),
       'MinimalDisclosure': const SizedBox(
         width: 300,
-        child: MinimalDisclosure(title: 'Advanced', child: Text('More')),
+        child: MinimalDisclosure(title: Text('Advanced'), child: Text('More')),
       ),
-      'MinimalBanner': MinimalBanner(title: 'Heads up', onDismissed: () {}),
+      'MinimalBanner': MinimalBanner(
+        title: const Text('Heads up'),
+        onDismissed: () {},
+      ),
       'MinimalDataTable': SizedBox(
         width: 400,
         child: MinimalDataTable<String>(
@@ -1014,15 +1042,15 @@ void main() {
       for (final v in MinimalButtonVariant.values)
         'MinimalButton ${v.name}': _stated(
           ({enabled = true, error}) => MinimalButton(
-            'Save',
             variant: v,
             onPressed: enabled ? _tap : null,
+            child: const Text('Save'),
           ),
         ),
       for (final v in MinimalIconButtonVariant.values)
         'MinimalIconButton ${v.name}': _stated(
           ({enabled = true, error}) => MinimalIconButton(
-            LucideIcons.x,
+            const Icon(LucideIcons.x),
             semanticLabel: 'Close',
             variant: v,
             onPressed: enabled ? _tap : null,
@@ -1030,11 +1058,14 @@ void main() {
         ),
       'MinimalChip': _stated(
         ({enabled = true, error}) =>
-            MinimalChip('Open', onPressed: enabled ? _tap : null),
+            MinimalChip(const Text('Open'), onPressed: enabled ? _tap : null),
       ),
       'MinimalFilter': _stated(
-        ({enabled = true, error}) =>
-            MinimalFilter('Open', count: 2, onPressed: enabled ? _tap : null),
+        ({enabled = true, error}) => MinimalFilter(
+          const Text('Open'),
+          count: 2,
+          onPressed: enabled ? _tap : null,
+        ),
       ),
       'MinimalCheckbox': _stated(
         ({enabled = true, error}) => MinimalCheckbox(
@@ -1053,17 +1084,17 @@ void main() {
       'MinimalSwitch': _stated(
         ({enabled = true, error}) => MinimalSwitch(
           value: false,
-          label: 'Alerts',
+          label: const Text('Alerts'),
           onChanged: enabled ? (_) {} : null,
         ),
       ),
       'MinimalSegmentedButton': _stated(
         ({enabled = true, error}) => sized(
           MinimalSegmentedButton<int>(
-            segments: const [
-              MinimalButtonSegment(0, 'Day'),
-              MinimalButtonSegment(1, 'Wk'),
-              MinimalButtonSegment(2, 'Mo'),
+            segments: [
+              const MinimalButtonSegment(0, Text('Day')),
+              const MinimalButtonSegment(1, Text('Wk')),
+              const MinimalButtonSegment(2, Text('Mo')),
             ],
             value: 0,
             semanticLabel: 'Range',
@@ -1074,7 +1105,7 @@ void main() {
       'MinimalTabBar': _stated(
         ({enabled = true, error}) => sized(
           MinimalTabBar(
-            tabs: const ['Open', 'Done', 'All'],
+            tabs: const [Text('Open'), Text('Done'), Text('All')],
             selectedIndex: 0,
             onChanged: enabled ? (_) {} : null,
           ),
@@ -1123,7 +1154,7 @@ void main() {
       'MinimalSlider': _stated(
         ({enabled = true, error}) => sized(
           MinimalSlider(
-            label: 'Volume',
+            label: const Text('Volume'),
             value: 0.5,
             onChanged: enabled ? (_) {} : null,
           ),
@@ -1150,12 +1181,12 @@ void main() {
       ),
       'MinimalLink': _stated(
         ({enabled = true, error}) =>
-            MinimalLink('Terms', onPressed: enabled ? _tap : null),
+            MinimalLink(const Text('Terms'), onPressed: enabled ? _tap : null),
       ),
       'MinimalListTile': _stated(
         ({enabled = true, error}) => sized(
           MinimalListTile(
-            title: 'Inbox',
+            title: const Text('Inbox'),
             chevron: true,
             enabled: enabled,
             onTap: _tap,
@@ -1170,9 +1201,9 @@ void main() {
           selected: const {},
           onSelectionChanged: enabled ? (_) {} : null,
           items: const [
-            MinimalToggleItem('b', label: 'B'),
-            MinimalToggleItem('i', label: 'I'),
-            MinimalToggleItem('u', label: 'U'),
+            MinimalToggleItem('b', label: Text('B')),
+            MinimalToggleItem('i', label: Text('I')),
+            MinimalToggleItem('u', label: Text('U')),
           ],
         ),
       ),
@@ -1188,22 +1219,22 @@ void main() {
           selected: const {'b'},
           onSelectionChanged: enabled ? (_) {} : null,
           items: const [
-            MinimalToggleItem('b', label: 'B'),
-            MinimalToggleItem('i', label: 'I'),
+            MinimalToggleItem('b', label: Text('B')),
+            MinimalToggleItem('i', label: Text('I')),
           ],
         ),
         press: _onText('B'),
       ),
       'MinimalChip chosen': _stated(
         ({enabled = true, error}) => MinimalChip(
-          'Open',
+          const Text('Open'),
           selected: true,
           onPressed: enabled ? _tap : null,
         ),
       ),
       'MinimalFilter chosen': _stated(
         ({enabled = true, error}) => MinimalFilter(
-          'Open',
+          const Text('Open'),
           count: 2,
           selected: true,
           onPressed: enabled ? _tap : null,
@@ -1212,10 +1243,10 @@ void main() {
       'MinimalSegmentedButton chosen': _stated(
         ({enabled = true, error}) => sized(
           MinimalSegmentedButton<int>(
-            segments: const [
-              MinimalButtonSegment(0, 'Day'),
-              MinimalButtonSegment(1, 'Wk'),
-              MinimalButtonSegment(2, 'Mo'),
+            segments: [
+              const MinimalButtonSegment(0, Text('Day')),
+              const MinimalButtonSegment(1, Text('Wk')),
+              const MinimalButtonSegment(2, Text('Mo')),
             ],
             value: 0,
             semanticLabel: 'Range',
@@ -1227,7 +1258,7 @@ void main() {
       'MinimalTabBar chosen': _stated(
         ({enabled = true, error}) => sized(
           MinimalTabBar(
-            tabs: const ['Open', 'Done', 'All'],
+            tabs: const [Text('Open'), Text('Done'), Text('All')],
             selectedIndex: 0,
             onChanged: enabled ? (_) {} : null,
           ),
@@ -1251,14 +1282,14 @@ void main() {
       'MinimalSwitch on': _stated(
         ({enabled = true, error}) => MinimalSwitch(
           value: true,
-          label: 'Alerts',
+          label: const Text('Alerts'),
           onChanged: enabled ? (_) {} : null,
         ),
       ),
       'MinimalListTile selected': _stated(
         ({enabled = true, error}) => sized(
           MinimalListTile(
-            title: 'Inbox',
+            title: const Text('Inbox'),
             chevron: true,
             selected: true,
             enabled: enabled,
@@ -1324,7 +1355,7 @@ void main() {
       'MinimalRangeSlider': _stated(
         ({enabled = true, error}) => sized(
           MinimalRangeSlider(
-            label: 'Price',
+            label: const Text('Price'),
             showLabel: false,
             values: const RawRangeValues(0.2, 0.7),
             onChanged: enabled ? (_) {} : null,
@@ -1357,7 +1388,7 @@ void main() {
     // dark appearance's pale one.
     final looks = {
       'light': _look,
-      'dark': MinimalThemeData.preset('standard', Brightness.dark),
+      'dark': MinimalThemeData.standard(Brightness.dark),
     };
     for (final MapEntry(key: name, value: part) in parts.entries) {
       for (final MapEntry(key: appearance, value: look) in looks.entries) {
@@ -1454,12 +1485,12 @@ void main() {
             mainAxisSize: MainAxisSize.min,
             children: [
               MinimalButton(
-                'Cancel',
                 variant: MinimalButtonVariant.secondary,
                 onPressed: _tap,
+                child: Text('Cancel'),
               ),
-              MinimalGap(MinimalSpacing.s8),
-              MinimalButton('Save', onPressed: _tap),
+              SizedBox.square(dimension: MinimalSpacing.s8),
+              MinimalButton(onPressed: _tap, child: Text('Save')),
             ],
           ),
           _look,
@@ -1500,7 +1531,7 @@ void main() {
       await tester.pumpWidget(
         _host(
           MinimalTabBar(
-            tabs: const ['Open', 'Closed', 'All'],
+            tabs: const [Text('Open'), Text('Closed'), Text('All')],
             selectedIndex: 0,
             onChanged: (_) {},
           ),

@@ -15,14 +15,16 @@ void main() {
       var taps = 0;
       await tester.pumpWidget(
         scrollingHost(
-          MinimalSelectionGroup(
-            children: [
+          MinimalSelectionGroup<String>(
+            value: 'daily',
+            onChanged: (_) => taps += 1,
+            children: const [
+              MinimalChoiceRow(value: 'daily', title: Text('Every day')),
               MinimalChoiceRow(
-                title: 'Every day',
-                selected: true,
-                onPressed: () => taps += 1,
+                value: 'weekly',
+                title: Text('Weekly'),
+                enabled: false,
               ),
-              const MinimalChoiceRow(title: 'Weekly', selected: false),
             ],
           ),
         ),
@@ -58,11 +60,16 @@ void main() {
       final handle = tester.ensureSemantics();
       await tester.pumpWidget(
         scrollingHost(
-          MinimalChoiceRow(
-            title: 'Morning run, HAB-4',
-            selected: false,
-            onPressed: () {},
-            content: const Text('HAB-4'),
+          MinimalSelectionGroup<String>(
+            value: null,
+            onChanged: (_) {},
+            children: const [
+              MinimalChoiceRow(
+                value: 'HAB-4',
+                title: Text('Morning run, HAB-4'),
+                content: Text('HAB-4'),
+              ),
+            ],
           ),
         ),
       );
@@ -81,17 +88,15 @@ void main() {
       await tester.pumpWidget(
         scrollingHost(
           StatefulBuilder(
-            builder: (context, setState) => MinimalSelectionGroup(
+            builder: (context, setState) => MinimalSelectionGroup<String>(
+              value: choice,
+              onChanged: (label) => setState(() {
+                chosen.add(label);
+                choice = label;
+              }),
               children: [
                 for (final label in const ['Morning', 'Afternoon', 'Evening'])
-                  MinimalChoiceRow(
-                    title: label,
-                    selected: label == choice,
-                    onPressed: () => setState(() {
-                      chosen.add(label);
-                      choice = label;
-                    }),
-                  ),
+                  MinimalChoiceRow(value: label, title: Text(label)),
               ],
             ),
           ),
@@ -104,7 +109,7 @@ void main() {
       await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
       await tester.pump();
       expect(chosen, ['Afternoon', 'Evening']);
-      // Space on the choice presses it again, as its pressable did.
+      // Space on the checked row chooses it again.
       await tester.sendKeyEvent(LogicalKeyboardKey.space);
       await tester.pump();
       expect(chosen, ['Afternoon', 'Evening', 'Evening']);

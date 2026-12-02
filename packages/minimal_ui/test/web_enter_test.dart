@@ -18,8 +18,8 @@ Widget _page(Widget child) => MaterialApp(
   debugShowCheckedModeBanner: false,
   shortcuts: _webShortcuts,
   builder: (context, navigator) => MinimalHost(
-    light: MinimalThemeData.preset('standard', Brightness.light),
-    dark: MinimalThemeData.preset('standard', Brightness.dark),
+    light: MinimalThemeData.standard(Brightness.light),
+    dark: MinimalThemeData.standard(Brightness.dark),
     brightness: Brightness.light,
     child: navigator!,
   ),
@@ -37,7 +37,12 @@ void main() {
   ) async {
     final pressed = <String>[];
     await tester.pumpWidget(
-      _page(MinimalButton('Save', onPressed: () => pressed.add('save'))),
+      _page(
+        MinimalButton(
+          onPressed: () => pressed.add('save'),
+          child: const Text('Save'),
+        ),
+      ),
     );
     await _key(tester, LogicalKeyboardKey.tab);
     await _key(tester, LogicalKeyboardKey.enter);

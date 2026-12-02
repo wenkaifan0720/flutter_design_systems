@@ -6,7 +6,7 @@ import '../theme.dart';
 /// The arrival and departure of a row or a block inside a Column or a list:
 /// its extent grows from nothing while it fades in, and on the way out it
 /// fades while its neighbours close over it — [MinimalMotion.base] (120 ms)
-/// on [MinimalMotion.out], no bounce, no scale.
+/// on [MinimalMotion.curve], no bounce, no scale.
 ///
 /// A list that swaps its children in one frame makes the reader re-find
 /// their place; the extent has to MOVE. The leaving child is kept for the
@@ -17,12 +17,12 @@ import '../theme.dart';
 /// child keeps its element (and its state) through a reversal mid-move,
 /// and it is clipped only while it moves, so a settled child's focus ring
 /// still paints outside its edge. Under Reduce Motion (Android's, iOS's or
-/// the web's), or with [MinimalMotion.animate] off, it switches at once. Inside a
+/// the web's) it switches at once. Inside a
 /// [MinimalListSection] it is a row like any other: the group draws no rule for
 /// it while it is folded away.
 ///
 /// ```dart
-/// MinimalReveal(visible: showNote, child: MinimalListTile(title: 'Note'))
+/// MinimalReveal(visible: showNote, child: MinimalListTile(title: Text('Note')))
 /// ```
 class MinimalReveal extends StatefulWidget {
   /// Shows [child] while [visible], growing in and folding away.
@@ -59,15 +59,26 @@ class _MinimalRevealState extends State<MinimalReveal>
     with SingleTickerProviderStateMixin {
   late final AnimationController _controller = AnimationController(
     vsync: this,
-    duration: MinimalMotion.base,
+    duration: MinimalMotion.standard.base,
     value: widget.visible ? 1 : 0,
   )..addStatusListener(_onStatus);
 
   late final CurvedAnimation _curve = CurvedAnimation(
     parent: _controller,
-    curve: MinimalMotion.out,
-    reverseCurve: MinimalMotion.out.flipped,
+    curve: MinimalMotion.standard.curve,
+    reverseCurve: MinimalMotion.standard.curve.flipped,
   );
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // The theme's timing and curve, read where they can change.
+    final motion = MinimalMotion.of(context);
+    _controller.duration = motion.base;
+    _curve
+      ..curve = motion.curve
+      ..reverseCurve = motion.curve.flipped;
+  }
 
   @override
   void didUpdateWidget(MinimalReveal oldWidget) {

@@ -10,9 +10,9 @@ void main() {
     await tester.pumpWidget(
       centredHost(
         MinimalNavigationBar(
-          items: const [
-            MinimalNavItem(Icons.today, 'Today'),
-            MinimalNavItem(Icons.list, 'Habits'),
+          items: [
+            const MinimalNavItem(Icon(Icons.today), 'Today'),
+            const MinimalNavItem(Icon(Icons.list), 'Habits'),
           ],
           selectedIndex: 0,
           onDestinationSelected: (_) {},

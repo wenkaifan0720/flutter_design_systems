@@ -6,7 +6,6 @@
 /// never drawn by hand.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 import 'package:minimal_ui/minimal_host.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -27,12 +26,12 @@ Widget kitTopBarDemo(Brightness brightness) => kitScreen(
             subtitle: 'Fri 28 Aug',
             actions: [
               MinimalIconButton(
-                LucideIcons.search,
+                Icon(LucideIcons.search),
                 semanticLabel: 'Search',
                 onPressed: () {},
               ),
               MinimalIconButton(
-                LucideIcons.plus,
+                Icon(LucideIcons.plus),
                 semanticLabel: 'New habit',
                 variant: MinimalIconButtonVariant.primary,
                 onPressed: () {},
@@ -45,8 +44,8 @@ Widget kitTopBarDemo(Brightness brightness) => kitScreen(
           page: MinimalAppBar(
             title: 'Orders',
             titleTrailing: MinimalMenu.button(
-              LucideIcons.calendarDays,
-              text: 'Today',
+              Icon(LucideIcons.calendarDays),
+              text: Text('Today'),
               semanticLabel: 'Date range',
               items: [
                 MinimalMenuItem('Today', selected: true, onPressed: () {}),
@@ -56,12 +55,12 @@ Widget kitTopBarDemo(Brightness brightness) => kitScreen(
             ),
             actions: [
               MinimalIconButton(
-                LucideIcons.search,
+                Icon(LucideIcons.search),
                 semanticLabel: 'Search',
                 onPressed: () {},
               ),
               MinimalIconButton(
-                LucideIcons.slidersHorizontal,
+                Icon(LucideIcons.slidersHorizontal),
                 semanticLabel: 'Filters',
                 onPressed: () {},
               ),
@@ -81,12 +80,12 @@ Widget kitTopBarDemo(Brightness brightness) => kitScreen(
             subtitle: 'HAB-4',
             actions: [
               MinimalIconButton(
-                LucideIcons.star,
+                Icon(LucideIcons.star),
                 semanticLabel: 'Favourite',
                 onPressed: () {},
               ),
               MinimalIconButton(
-                LucideIcons.ellipsis,
+                Icon(LucideIcons.ellipsis),
                 semanticLabel: 'More',
                 onPressed: () {},
               ),
@@ -139,9 +138,9 @@ Widget kitTopBarDemo(Brightness brightness) => kitScreen(
             // The footer's act at its end, beside what it commits, as on
             // every footer the gallery docks.
             footer: MinimalActionBar(
-              summary: '12d',
-              detail: 'Streak · best 21d',
-              label: 'Mark done',
+              summary: Text('12d'),
+              detail: Text('Streak · best 21d'),
+              label: Text('Mark done'),
               onPressed: () {},
             ),
             body: Builder(
@@ -151,7 +150,7 @@ Widget kitTopBarDemo(Brightness brightness) => kitScreen(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text('Morning run', style: t.h1),
-                    const MinimalGap(MinimalSpacing.s4),
+                    const SizedBox.square(dimension: MinimalSpacing.s4),
                     Text(
                       'Morning run opens with Back already in place.',
                       style: t.bodySmall.c(t.mutedForeground),
@@ -184,12 +183,12 @@ Widget kitSpecimenTopBarRoot() => MinimalScaffold(
     subtitle: 'Fri 28 Aug',
     actions: [
       MinimalIconButton(
-        LucideIcons.search,
+        Icon(LucideIcons.search),
         semanticLabel: 'Search',
         onPressed: () {},
       ),
       MinimalIconButton(
-        LucideIcons.plus,
+        Icon(LucideIcons.plus),
         semanticLabel: 'New habit',
         variant: MinimalIconButtonVariant.primary,
         onPressed: () {},
@@ -210,7 +209,7 @@ Widget kitSpecimenTopBarPushed() => _SpecimenRoute(
       subtitle: 'HAB-4',
       actions: [
         MinimalMenu.button(
-          LucideIcons.ellipsis,
+          Icon(LucideIcons.ellipsis),
           semanticLabel: 'Habit actions',
           items: [
             MinimalMenuItem('Rename', onPressed: () {}),
@@ -246,7 +245,7 @@ Widget kitSpecimenTopBarSheet() => _SpecimenRoute(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text('Morning run', style: t.h1),
-            const MinimalGap(MinimalSpacing.s4),
+            const SizedBox.square(dimension: MinimalSpacing.s4),
             Text(
               'The new name shows everywhere the habit does.',
               style: t.bodySmall.c(t.mutedForeground),
@@ -265,10 +264,10 @@ Widget kitSpecimenScreenPushed() => _SpecimenRoute(
   page: MinimalScaffold(
     topBar: const MinimalAppBar(parent: 'Habits', subtitle: 'HAB-4'),
     footer: MinimalButton(
-      'Mark done',
       size: MinimalButtonSize.large,
       expand: true,
       onPressed: () {},
+      child: Text('Mark done'),
     ),
     body: Builder(
       builder: (context) {
@@ -277,33 +276,33 @@ Widget kitSpecimenScreenPushed() => _SpecimenRoute(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text('Morning run', style: t.h1),
-            const MinimalGap(MinimalSpacing.s4),
+            const SizedBox.square(dimension: MinimalSpacing.s4),
             Text(
               '5 km before 8, three times a week.',
               style: t.bodySmall.c(t.mutedForeground),
             ),
-            const MinimalGap(MinimalSpacing.s16),
+            const SizedBox.square(dimension: MinimalSpacing.s16),
             const MinimalDescriptionList(
               properties: [
                 MinimalProperty(
-                  icon: LucideIcons.circleDot,
+                  icon: Icon(LucideIcons.circleDot),
                   label: 'Status',
                   value: 'Active',
                   tone: MinimalTone.success,
                 ),
                 MinimalProperty(
-                  icon: LucideIcons.repeat,
+                  icon: Icon(LucideIcons.repeat),
                   label: 'Repeats',
                   value: 'Mon, Wed, Fri',
                 ),
                 MinimalProperty(
-                  icon: LucideIcons.bell,
+                  icon: Icon(LucideIcons.bell),
                   label: 'Reminder',
                   value: '07:00',
                   mono: true,
                 ),
                 MinimalProperty(
-                  icon: LucideIcons.flame,
+                  icon: Icon(LucideIcons.flame),
                   label: 'Streak',
                   value: '12d',
                   detail: 'best 21d',
@@ -339,12 +338,12 @@ Widget kitSpecimenScreenFullBleed() => MinimalScaffold(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text('Trail loop', style: t.h1),
-                const MinimalGap(MinimalSpacing.s4),
+                const SizedBox.square(dimension: MinimalSpacing.s4),
                 Text(
                   '8.4 km · 210 m climb · usually 52 min',
                   style: t.mono.c(t.mutedForeground),
                 ),
-                const MinimalGap(MinimalSpacing.s16),
+                const SizedBox.square(dimension: MinimalSpacing.s16),
                 Text(
                   'The Sunday long run: the ridge path out, the lake shore '
                   'back. Muddy after rain.',
@@ -385,9 +384,9 @@ Widget kitSpecimenScreenFloating() => MinimalScaffold(
         ('Meal prep', '1mo'),
       ])
         MinimalListTile(
-          icon: LucideIcons.fileText,
-          title: title,
-          meta: meta,
+          icon: Icon(LucideIcons.fileText),
+          title: Text(title),
+          meta: Text(meta),
           onTap: () {},
         ),
     ],
@@ -411,8 +410,8 @@ class _SpecimenRoute extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Navigator(
     onGenerateInitialRoutes: (navigator, _) => [
-      MaterialPageRoute<void>(builder: (_) => const SizedBox.expand()),
-      if (pushed) MaterialPageRoute<void>(builder: (_) => page),
+      MinimalPageRoute<void>(builder: (_) => const SizedBox.expand()),
+      if (pushed) MinimalPageRoute<void>(builder: (_) => page),
       if (sheet)
         MinimalBottomSheet.pageRoute<void>(
           context: context,

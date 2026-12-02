@@ -253,7 +253,7 @@ void main() {
           ),
         ),
       );
-      final t = MinimalThemeData.preset('standard', Brightness.light);
+      final t = MinimalThemeData.standard(Brightness.light);
       expect(tester.widget<Text>(find.text('21')).style!.color, t.foreground);
       expect(
         tester.getCenter(find.text('HOUR')).dx,

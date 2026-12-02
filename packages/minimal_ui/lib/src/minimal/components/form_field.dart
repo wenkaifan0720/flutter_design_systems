@@ -7,11 +7,13 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import '../component_themes.dart';
 import '../chrome_metrics.dart';
-import '../internal/field.dart';
+import '../helpers/field.dart';
+import '../helpers/slots.dart';
 import '../localizations.dart';
 import '../theme.dart';
-import '../internal/message_reveal.dart';
+import '../helpers/message_reveal.dart';
 import 'input.dart';
 import 'rating.dart' show MinimalRating;
 import 'segmented.dart' show MinimalSegmentedButton;
@@ -37,7 +39,7 @@ import 'toggle.dart' show MinimalSwitch;
 /// [MinimalTextField] carries its own label and needs none of this.
 ///
 /// ```dart
-/// MinimalFormField(labelText: 'Plan', helperText: 'You can change it later', group: true, child: MinimalRadioGroup<String>(value: plan, onChanged: setPlan, options: const [MinimalRadioOption(value: 'free', label: 'Free'), MinimalRadioOption(value: 'pro', label: 'Pro')]))
+/// MinimalFormField(labelText: 'Plan', helperText: 'You can change it later', group: true, child: MinimalRadioGroup<String>(value: plan, onChanged: setPlan, options: const [MinimalRadioOption(value: 'free', label: Text('Free')), MinimalRadioOption(value: 'pro', label: Text('Pro'))]))
 /// ```
 class MinimalFormField extends StatelessWidget {
   /// A field around [child].
@@ -82,8 +84,8 @@ class MinimalFormField extends StatelessWidget {
   // The name a control gives its own node, seen through the wrappers a form
   // puts round a control.
   static String? _ownName(Widget w) => switch (w) {
-    MinimalSlider(:final label) => label,
-    MinimalSwitch(:final label) => label,
+    MinimalSlider(:final label) ||
+    MinimalSwitch(:final label) => minimalSlotText(label),
     MinimalRating(:final semanticLabel) ||
     MinimalSegmentedButton(:final semanticLabel) => semanticLabel,
     Align(:final child?) ||
@@ -153,7 +155,7 @@ class MinimalFormField extends StatelessWidget {
                   ],
                 ),
               ),
-              const MinimalGap(MinimalChromeMetrics.iconGap),
+              const SizedBox.square(dimension: MinimalChromeMetrics.iconGap),
             ],
             MinimalFieldErrorScope(wrong: wrong != null, child: parts.control),
             // The line grows open and fades in (and out), never jumps.
@@ -177,7 +179,7 @@ class MinimalFormField extends StatelessWidget {
         );
       },
     );
-    return enabled ? field : Opacity(opacity: 0.45, child: field);
+    return enabled ? field : Opacity(opacity: t.disabledOpacity, child: field);
   }
 
   @override
@@ -209,6 +211,53 @@ class MinimalFormField extends StatelessWidget {
 /// its `errorText` passed to a [MinimalFormField] round the control);
 /// [MinimalForm.submit] runs the check from a button.
 ///
+/// [submit] and [reset] find the form from the context they are given, so
+/// that context must be below the [MinimalForm]: a page whose `build`
+/// returns the form hands them its own context, which is above it, and gets
+/// an error. Build the button that calls them in a `Builder` inside the form
+/// (or in a widget of its own under it):
+///
+/// ```dart
+/// MinimalForm(
+///   onSubmitted: save,
+///   child: Column(
+///     crossAxisAlignment: CrossAxisAlignment.stretch,
+///     spacing: MinimalSpacing.s16,
+///     children: [
+///       MinimalTextFormField(
+///         controller: titleController,
+///         labelText: 'Title',
+///         required: true,
+///       ),
+///       Builder(
+///         builder: (context) => MinimalButton(
+///           onPressed: () => MinimalForm.submit(context),
+///           child: const Text('Save'),
+///         ),
+///       ),
+///     ],
+///   ),
+/// )
+/// ```
+///
+/// To empty a form after a save (an "Add" tab that stays on screen), use
+/// [submit]'s answer in that same press: [onSubmitted] has saved by then, so
+/// reset the form and clear the controllers.
+///
+/// ```dart
+/// Builder(
+///   builder: (context) => MinimalButton(
+///     onPressed: () {
+///       if (MinimalForm.submit(context)) {
+///         MinimalForm.reset(context);
+///         titleController.clear();
+///       }
+///     },
+///     child: const Text('Add'),
+///   ),
+/// )
+/// ```
+///
 /// Lay the fields in one column, each at the column's width, 16 px apart:
 /// `Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing:
 /// MinimalSpacing.s16, children: fields)`, the rhythm every Minimal form
@@ -222,30 +271,34 @@ class MinimalFormField extends StatelessWidget {
 /// The behaviour is ui_core's ([RawForm]); it paints nothing.
 ///
 /// ```dart
-/// MinimalForm(onSubmit: save, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: MinimalSpacing.s16, children: [MinimalTextFormField(labelText: 'Title', required: true, validator: (value) => (value ?? '').trim().isEmpty ? 'Enter a title' : null)]))
+/// MinimalForm(onSubmitted: save, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: MinimalSpacing.s16, children: [MinimalTextFormField(labelText: 'Title', required: true, validator: (value) => (value ?? '').trim().isEmpty ? 'Enter a title' : null)]))
 /// ```
 class MinimalForm extends StatelessWidget {
   /// A form around [child].
-  const MinimalForm({super.key, required this.child, this.onSubmit});
+  const MinimalForm({super.key, required this.child, this.onSubmitted});
 
   /// The fields, laid out as the screen likes.
   final Widget child;
 
-  /// Called by [submit] when every field is fine.
-  final VoidCallback? onSubmit;
+  /// Called by [submit] when every field is fine, after each field's
+  /// `onSaved`.
+  final VoidCallback? onSubmitted;
 
-  /// Validates the form around [context]: true, and [onSubmit] called, when
-  /// every field is fine.
+  /// Validates the form around [context], which must be below this form:
+  /// true, and [onSubmitted] called, when every field is fine.
   static bool submit(BuildContext context) => RawForm.of(context).submit();
 
-  /// Clears the form around [context] back to its first values.
+  /// Puts the form around [context] (below this form) back to its first
+  /// values and takes its errors away; a field with a controller goes back to
+  /// the controller's text when it was built, so clear the controllers after
+  /// to empty the form.
   static void reset(BuildContext context) => RawForm.of(context).reset();
 
   @override
   Widget build(BuildContext context) {
     final words = MinimalLocalizations.of(context);
     return RawForm(
-      onSubmitted: onSubmit,
+      onSubmitted: onSubmitted,
       problemsMessage: words.fieldsNeedAttention,
       child: child,
     );
@@ -254,7 +307,9 @@ class MinimalForm extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
-    properties.add(ObjectFlagProperty<VoidCallback>.has('onSubmit', onSubmit));
+    properties.add(
+      ObjectFlagProperty<VoidCallback>.has('onSubmitted', onSubmitted),
+    );
   }
 }
 
@@ -305,6 +360,7 @@ class MinimalTextFormField extends StatefulWidget {
     this.mono = false,
     this.suffix,
     this.clearable = false,
+    this.style,
   }) : assert(
          initialValue == null || controller == null,
          'the text comes from initialValue or from controller, not both',
@@ -350,7 +406,7 @@ class MinimalTextFormField extends StatefulWidget {
   final bool required;
 
   /// A glyph at the field's start.
-  final IconData? icon;
+  final Widget? icon;
 
   /// Whether it takes input.
   final bool enabled;
@@ -389,10 +445,16 @@ class MinimalTextFormField extends StatefulWidget {
   final bool mono;
 
   /// A unit printed at the field's end.
-  final String? suffix;
+  final Widget? suffix;
 
   /// Show a clear glyph at the end while the field holds text.
   final bool clearable;
+
+  /// The box's style, handed to its [MinimalTextField] (over
+  /// `components.textField`): it reads `fill`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
+  final MinimalStyle? style;
 
   @override
   State<MinimalTextFormField> createState() => _MinimalTextFormFieldState();
@@ -443,7 +505,7 @@ class MinimalTextFormField extends StatefulWidget {
         ),
       )
       ..add(FlagProperty('required', value: required, ifTrue: 'required'))
-      ..add(IconDataProperty('icon', icon))
+      ..add(DiagnosticsProperty<Widget>('icon', icon))
       ..add(FlagProperty('enabled', value: enabled, ifFalse: 'enabled: false'))
       ..add(FlagProperty('readOnly', value: readOnly, ifTrue: 'readOnly'))
       ..add(FlagProperty('autofocus', value: autofocus, ifTrue: 'autofocus'))
@@ -486,8 +548,11 @@ class MinimalTextFormField extends StatefulWidget {
         ),
       )
       ..add(FlagProperty('mono', value: mono, ifTrue: 'mono'))
-      ..add(StringProperty('suffix', suffix, defaultValue: null))
-      ..add(FlagProperty('clearable', value: clearable, ifTrue: 'clearable'));
+      ..add(DiagnosticsProperty<Widget>('suffix', suffix, defaultValue: null))
+      ..add(FlagProperty('clearable', value: clearable, ifTrue: 'clearable'))
+      ..add(
+        DiagnosticsProperty<MinimalStyle>('style', style, defaultValue: null),
+      );
   }
 }
 
@@ -583,6 +648,7 @@ class _MinimalTextFormFieldState extends State<MinimalTextFormField> {
         mono: widget.mono,
         suffix: widget.suffix,
         clearable: widget.clearable,
+        style: widget.style,
         onChanged: widget.onChanged,
         onSubmitted: widget.onFieldSubmitted,
       );

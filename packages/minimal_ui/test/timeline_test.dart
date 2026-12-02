@@ -61,7 +61,7 @@ void main() {
           ),
         ),
       );
-      final t = MinimalThemeData.preset('standard', Brightness.light);
+      final t = MinimalThemeData.standard(Brightness.light);
       final event = tester.widget<RichText>(
         find.byWidgetPredicate(
           (widget) =>

@@ -35,6 +35,41 @@ class MinimalPage<T> extends Page<T> {
   Route<T> createRoute(BuildContext context) => _MinimalPageRoute<T>(this);
 }
 
+/// A page pushed with Minimal's page change, as `MaterialPageRoute` is
+/// Material's: the push [MinimalHost]'s theme installs
+/// ([minimalPageTransitions]: a fade from the trailing side, with iOS's swipe
+/// back), for [Navigator.push] in an app on [MinimalApp], which builds its
+/// named routes with it too.
+///
+/// ```dart
+/// Navigator.of(context).push(MinimalPageRoute<void>(builder: (context) => const BookPage()))
+/// ```
+class MinimalPageRoute<T> extends PageRoute<T>
+    with MaterialRouteTransitionMixin<T> {
+  /// A route showing what [builder] builds.
+  MinimalPageRoute({
+    required this.builder,
+    super.settings,
+    super.requestFocus,
+    this.maintainState = true,
+    super.fullscreenDialog,
+    super.allowSnapshotting,
+    super.barrierDismissible,
+  });
+
+  /// Builds the page.
+  final WidgetBuilder builder;
+
+  @override
+  final bool maintainState;
+
+  @override
+  Widget buildContent(BuildContext context) => builder(context);
+
+  @override
+  String get debugLabel => '${super.debugLabel}(${settings.name})';
+}
+
 /// [MinimalPage]'s route: built from the page it currently carries, so a
 /// page updated under the same key rebuilds in place.
 class _MinimalPageRoute<T> extends PageRoute<T>

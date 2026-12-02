@@ -2,8 +2,9 @@
 // over the navigator (light, dark or the platform's, and the toasts), the
 // shell with three places, a list with a pushed detail, a form with
 // validation and a date, a dialog popped with its answer, and settings with
-// the six palettes. Copy it, rename it, and grow it.
-import 'package:material_ui/material_ui.dart';
+// Minimal's palette and one of the app's own. It depends on minimal_ui alone:
+// MinimalApp is the app. Copy it, rename it, and grow it.
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -108,9 +109,21 @@ class Library extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// The palette, one of [MinimalThemeData.palettes]; an app would store
-  /// its id and find it again in the list.
-  RawNamedPalette palette = MinimalThemeData.palettes.first;
+  /// The palettes Shelf offers: Minimal's own and Shelf's green, every role
+  /// drawn from one accent and a warm grey ([MinimalThemeData.from]).
+  static final List<RawNamedPalette> palettes = [
+    _named('standard', 'Minimal', MinimalThemeData.standard),
+    _named('shelf', 'Shelf green', _shelfGreen),
+  ];
+
+  /// The palette, one of [palettes]; an app would store its id and find it
+  /// again in the list.
+  RawNamedPalette palette = palettes.first;
+
+  /// The chosen palette's theme in [brightness].
+  MinimalThemeData theme(Brightness brightness) => palette.id == 'shelf'
+      ? _shelfGreen(brightness)
+      : MinimalThemeData.standard(brightness);
 
   /// Light or dark; null follows the platform.
   Brightness? brightness;
@@ -137,6 +150,30 @@ class Library extends ChangeNotifier {
   }
 }
 
+/// Shelf's own palette: every role drawn from one green and a warm grey.
+MinimalThemeData _shelfGreen(Brightness brightness) => MinimalThemeData.from(
+  primary: const Color(0xFF2F7D5B),
+  neutral: const Color(0xFF8B8378),
+  brightness: brightness,
+);
+
+/// A palette as a palette choice names it: its theme's accent and ground by
+/// day and by night, for [MinimalPaletteSwatch].
+RawNamedPalette _named(
+  String id,
+  String label,
+  MinimalThemeData Function(Brightness brightness) theme,
+) {
+  final day = theme(Brightness.light);
+  final night = theme(Brightness.dark);
+  return RawNamedPalette(
+    id: id,
+    label: label,
+    swatches: [day.primary, day.background],
+    darkSwatches: [night.primary, night.background],
+  );
+}
+
 // ── The app ─────────────────────────────────────────────────────────────────
 
 class ShelfApp extends StatelessWidget {
@@ -147,29 +184,23 @@ class ShelfApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: library,
-    builder: (context, _) => MaterialApp(
+    // The app: Minimal over the navigator, its theme by day and by night
+    // (blending between them and between palettes), its push for the pages
+    // the app pushes, and the toasts.
+    builder: (context, _) => MinimalApp(
       title: 'Shelf',
       debugShowCheckedModeBanner: false,
-      // Minimal's push and pop for the pages the app pushes.
-      theme: ThemeData(
-        pageTransitionsTheme: const PageTransitionsTheme(
-          builders: minimalPageTransitions,
-        ),
-      ),
-      // The shared words (30 languages), Minimal's own and Material's.
+      light: library.theme(Brightness.light),
+      dark: library.theme(Brightness.dark),
+      brightness: library.brightness,
+      // Minimal's own words and Flutter's reading direction, in the 30
+      // languages ui_core speaks. MinimalApp adds ui_core's, and Minimal
+      // gives the text menu's words itself.
       localizationsDelegates: const [
-        RawWidgetsLocalizations.delegate,
         MinimalLocalizations.delegate,
-        ...GlobalMaterialLocalizations.delegates,
+        GlobalWidgetsLocalizations.delegate,
       ],
       supportedLocales: RawWidgetsLocalizations.supportedLocales,
-      // The one mount: the theme by day and by night (animating between
-      // them and between palettes), and the toasts.
-      builder: (context, child) => MinimalHost(
-        palette: library.palette,
-        brightness: library.brightness,
-        child: child!,
-      ),
       home: Shell(library: library),
     ),
   );
@@ -191,9 +222,9 @@ class _ShellState extends State<Shell> {
   Widget build(BuildContext context) => MinimalAppShell.branches(
     header: Text('Shelf', style: context.minimalTheme.h3),
     destinations: const [
-      MinimalNavItem(LucideIcons.libraryBig, 'Books'),
-      MinimalNavItem(LucideIcons.bookOpen, 'Reading'),
-      MinimalNavItem(LucideIcons.settings, 'Settings'),
+      MinimalNavItem(Icon(LucideIcons.libraryBig), 'Books'),
+      MinimalNavItem(Icon(LucideIcons.bookOpen), 'Reading'),
+      MinimalNavItem(Icon(LucideIcons.settings), 'Settings'),
     ],
     selectedIndex: _place,
     onDestinationSelected: (index) => setState(() => _place = index),
@@ -276,10 +307,10 @@ class BooksPage extends StatelessWidget {
       subtitle: '${books.length}',
       actions: [
         MinimalIconButton(
-          LucideIcons.plus,
+          Icon(LucideIcons.plus),
           semanticLabel: 'Add a book',
           onPressed: () => Navigator.of(context).push(
-            MaterialPageRoute<void>(
+            MinimalPageRoute<void>(
               builder: (context) => BookForm(library: library, parent: title),
             ),
           ),
@@ -288,18 +319,18 @@ class BooksPage extends StatelessWidget {
     ),
     body: books.isEmpty
         ? const MinimalEmptyState(
-            icon: LucideIcons.bookOpen,
-            title: 'Nothing here yet',
-            body: 'Books you add show up here.',
+            icon: Icon(LucideIcons.bookOpen),
+            title: Text('Nothing here yet'),
+            body: Text('Books you add show up here.'),
           )
         : MinimalListSection(
             children: [
               for (final book in books)
                 MinimalListTile(
-                  title: book.title,
-                  subtitle: book.author,
+                  title: Text(book.title),
+                  subtitle: Text(book.author),
                   trailing: MinimalTag(
-                    book.status.label,
+                    Text(book.status.label),
                     tone: book.status.tone,
                   ),
                   chevron: open == null,
@@ -307,7 +338,7 @@ class BooksPage extends StatelessWidget {
                   onTap: open != null
                       ? () => library.select(book)
                       : () => Navigator.of(context).push(
-                          MaterialPageRoute<void>(
+                          MinimalPageRoute<void>(
                             builder: (context) => BookPage(
                               library: library,
                               book: book,
@@ -336,10 +367,10 @@ Future<void> deleteBook(
     context,
     isAlert: true,
     builder: (context) => MinimalDialog(
-      title: 'Delete "${book.title}"?',
-      message: 'It leaves your shelf. This cannot be undone.',
-      confirmLabel: 'Delete',
-      cancelLabel: 'Keep',
+      title: Text('Delete "${book.title}"?'),
+      message: Text('It leaves your shelf. This cannot be undone.'),
+      confirmLabel: Text('Delete'),
+      cancelLabel: Text('Keep'),
       destructive: true,
     ),
   );
@@ -373,10 +404,10 @@ class BookPage extends StatelessWidget {
           parent: parent,
           actions: [
             MinimalIconButton(
-              LucideIcons.pencil,
+              Icon(LucideIcons.pencil),
               semanticLabel: 'Edit',
               onPressed: () => Navigator.of(context).push(
-                MaterialPageRoute<void>(
+                MinimalPageRoute<void>(
                   builder: (context) => BookForm(
                     library: library,
                     book: book,
@@ -391,18 +422,18 @@ class BookPage extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             MinimalProperty(
-              icon: LucideIcons.user,
+              icon: Icon(LucideIcons.user),
               label: 'Author',
               value: book.author,
             ),
             MinimalProperty(
-              icon: LucideIcons.circleDot,
+              icon: Icon(LucideIcons.circleDot),
               label: 'Status',
               value: book.status.label,
               tone: book.status.tone,
             ),
             MinimalProperty(
-              icon: LucideIcons.calendar,
+              icon: Icon(LucideIcons.calendar),
               label: 'Started',
               value: started == null
                   ? null
@@ -411,7 +442,7 @@ class BookPage extends StatelessWidget {
               placeholder: 'Not yet',
             ),
             MinimalProperty(
-              icon: LucideIcons.heart,
+              icon: Icon(LucideIcons.heart),
               label: 'Favourite',
               value: book.favourite ? 'Yes' : 'No',
             ),
@@ -421,9 +452,9 @@ class BookPage extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.end,
           children: [
             MinimalButton(
-              'Delete',
               variant: MinimalButtonVariant.destructive,
               onPressed: () => deleteBook(context, library, book, leave: true),
+              child: Text('Delete'),
             ),
           ],
         ),
@@ -503,7 +534,7 @@ class _BookFormState extends State<BookForm> {
   @override
   Widget build(BuildContext context) => MinimalForm(
     // Called once every field is fine, after each field's onSaved.
-    onSubmit: _save,
+    onSubmitted: _save,
     child: MinimalScaffold(
       maxWidth: MinimalLayout.contentWidth(context),
       topBar: MinimalAppBar(
@@ -518,7 +549,7 @@ class _BookFormState extends State<BookForm> {
         actions: [
           if (widget.beside)
             MinimalIconButton(
-              LucideIcons.trash2,
+              Icon(LucideIcons.trash2),
               semanticLabel: 'Delete',
               onPressed: () =>
                   deleteBook(context, widget.library, widget.book!),
@@ -571,7 +602,7 @@ class _BookFormState extends State<BookForm> {
             ],
           ),
           MinimalSwitch(
-            label: 'Favourite',
+            label: Text('Favourite'),
             showLabel: true,
             value: _draft.favourite,
             onChanged: (value) => setState(() => _draft.favourite = value),
@@ -586,17 +617,17 @@ class _BookFormState extends State<BookForm> {
           if (widget.beside)
             Builder(
               builder: (context) => MinimalButton(
-                'Cancel',
                 variant: MinimalButtonVariant.secondary,
                 onPressed: () => _revert(context),
+                child: Text('Cancel'),
               ),
             ),
           // Under the form: submit checks every field, shows what is wrong
           // and moves focus to the first, or saves.
           Builder(
             builder: (context) => MinimalButton(
-              'Save',
               onPressed: () => MinimalForm.submit(context),
+              child: Text('Save'),
             ),
           ),
         ],
@@ -624,11 +655,12 @@ class SettingsPage extends StatelessWidget {
         children: [
           MinimalFormField(
             labelText: 'Appearance',
+            group: true,
             child: MinimalSegmentedButton<String>(
               segments: const [
-                MinimalButtonSegment('system', 'System'),
-                MinimalButtonSegment('light', 'Light'),
-                MinimalButtonSegment('dark', 'Dark'),
+                MinimalButtonSegment('system', Text('System')),
+                MinimalButtonSegment('light', Text('Light')),
+                MinimalButtonSegment('dark', Text('Dark')),
               ],
               value: library.brightness?.name ?? 'system',
               onChanged: (value) => value == 'system'
@@ -645,11 +677,11 @@ class SettingsPage extends StatelessWidget {
               value: library.palette,
               onChanged: (value) => library.setAppearance(palette: value),
               options: [
-                for (final palette in MinimalThemeData.palettes)
+                for (final palette in Library.palettes)
                   MinimalRadioOption(
                     value: palette,
-                    label: palette.label,
-                    secondary: PaletteSwatches(palette),
+                    label: Text(palette.label),
+                    secondary: MinimalPaletteSwatch(palette),
                   ),
               ],
             ),
@@ -658,48 +690,4 @@ class SettingsPage extends StatelessWidget {
       ),
     ),
   );
-}
-
-/// [palette]'s colours in the brightness on screen, beside its name in the
-/// picker: its accent on a tile of its ground.
-class PaletteSwatches extends StatelessWidget {
-  /// [palette]'s swatches.
-  const PaletteSwatches(this.palette, {super.key});
-
-  /// The palette they show.
-  final RawNamedPalette palette;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = context.minimalTheme;
-    final swatches = palette.swatchesFor(theme.brightness);
-    // The last swatch is the palette's ground: a small tile of it, ringed in
-    // the hairline, with the others as dots on it, so a ground as pale as
-    // the page reads as a page and not as an empty ring.
-    final ground = swatches.length > 1 ? swatches.last : null;
-    final dots = ground == null
-        ? swatches
-        : swatches.sublist(0, swatches.length - 1);
-    return Container(
-      margin: const EdgeInsetsDirectional.only(start: 4),
-      padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 3),
-      decoration: BoxDecoration(
-        color: ground,
-        borderRadius: BorderRadius.circular(4),
-        border: Border.all(color: theme.border),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        spacing: 3,
-        children: [
-          for (final color in dots)
-            Container(
-              width: 10,
-              height: 10,
-              decoration: BoxDecoration(color: color, shape: BoxShape.circle),
-            ),
-        ],
-      ),
-    );
-  }
 }

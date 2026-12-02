@@ -2,15 +2,18 @@
 /// ui_core's range slider.
 library;
 
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../component_themes.dart';
-import '../internal/field.dart';
-import '../internal/kit_paint.dart';
-import '../internal/styled.dart';
+import '../helpers/field.dart';
+import '../helpers/kit_paint.dart';
+import '../helpers/styled.dart';
 import '../localizations.dart';
+import '../helpers/slots.dart';
 import '../theme.dart';
 
 // The two ends of a range are ui_core's, exported with the slider so a
@@ -38,7 +41,7 @@ const double _track = 4;
 /// and shape (the track's outline; a capsule unset).
 ///
 /// ```dart
-/// MinimalRangeSlider(label: 'Price', values: const RawRangeValues(20, 80), min: 0, max: 200, format: (v) => '\$${v.round()}', onChanged: setPrice)
+/// MinimalRangeSlider(label: const Text('Price'), values: const RawRangeValues(20, 80), min: 0, max: 200, format: (v) => '\$${v.round()}', onChanged: setPrice)
 /// ```
 class MinimalRangeSlider extends StatelessWidget {
   /// A range slider at [values].
@@ -62,7 +65,7 @@ class MinimalRangeSlider extends StatelessWidget {
 
   /// What the range sets: printed over the track unless [showLabel] is
   /// false, and the thumbs' names for a screen reader.
-  final String label;
+  final Widget label;
 
   /// The range: ui_core's [RawRangeValues], its two ends.
   final RawRangeValues values;
@@ -97,6 +100,8 @@ class MinimalRangeSlider extends StatelessWidget {
   final bool showLabel;
 
   /// This slider's style, over `components.slider`.
+  /// It reads `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
   final MinimalStyle? style;
 
   String _figure(double v) {
@@ -117,9 +122,17 @@ class MinimalRangeSlider extends StatelessWidget {
     final words = MinimalLocalizations.of(context);
     final enabled = onChanged != null;
     final layers = <MinimalStyle?>[style, t.components.slider];
-    final so = MinimalStyleOf(layers, minimalStates(enabled: enabled));
+    final so = RawStyleOf(layers, minimalStates(enabled: enabled));
     final fill = so.fill ?? t.primary;
+    // The thumbs: 16 px, or as a style's `minimumSize`, `fixedSize` and
+    // `maximumSize` hold them; the 4 px track keeps its thickness.
+    final knob = so.faceSize(const Size.square(_thumb)).shortestSide;
+    final floor = RawTapTargets.of(context).floorOn();
     final unitWords = unit;
+    final named = switch (minimalSlotText(label)) {
+      final words? => '$words, ',
+      null => '',
+    };
 
     final slider = RawRangeSlider(
       values: values,
@@ -127,10 +140,13 @@ class MinimalRangeSlider extends StatelessWidget {
       max: max,
       divisions: divisions,
       minGap: minGap,
-      // Each thumb stands in the tap floor in force.
-      thumbSize: RawTapTargets.of(context).floorOn(),
-      startLabel: '$label, ${words.minimum}',
-      endLabel: '$label, ${words.maximum}',
+      // Each thumb stands in the tap floor in force, or round its halo.
+      thumbSize: Size(
+        math.max(floor.width, knob + 8),
+        math.max(floor.height, knob + 8),
+      ),
+      startLabel: '$named${words.minimum}',
+      endLabel: '$named${words.maximum}',
       semanticFormatterCallback: (v) =>
           unitWords == null ? _figure(v) : '${_figure(v)} $unitWords',
       onChanged: onChanged,
@@ -148,21 +164,23 @@ class MinimalRangeSlider extends StatelessWidget {
           slot: so.outline(t, RawCorner.full),
           // The thumbs' travel stops half a thumb from the part's edges
           // (_bleed); the rail runs on to the edges, as a slider's does.
-          overhang: _thumb / 2,
+          overhang: knob / 2,
         ),
       ),
       thumbBuilder: (context, index, states) {
-        final ts = MinimalStyleOf(layers, states);
+        final ts = RawStyleOf(layers, states);
         final ring = t.focusWidth;
+        // The thumb's rim: a style's `side`, else 1.5 px of the fill.
+        final rim = ts.side ?? BorderSide(color: fill, width: 1.5);
         return SizedBox.square(
-          dimension: _thumb + 4 + 2 * ring,
+          dimension: knob + 4 + 2 * ring,
           child: Stack(
             alignment: Alignment.center,
             children: [
               if (states.down)
                 Container(
-                  width: _thumb + 8,
-                  height: _thumb + 8,
+                  width: knob + 8,
+                  height: knob + 8,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
                     color: ts.wash ?? fill.withValues(alpha: 0.16),
@@ -170,20 +188,20 @@ class MinimalRangeSlider extends StatelessWidget {
                 ),
               if (states.ring)
                 Container(
-                  width: _thumb + 4 + 2 * ring,
-                  height: _thumb + 4 + 2 * ring,
+                  width: knob + 4 + 2 * ring,
+                  height: knob + 4 + 2 * ring,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
                     border: Border.all(color: t.ring, width: ring),
                   ),
                 ),
               Container(
-                width: _thumb,
-                height: _thumb,
+                width: knob,
+                height: knob,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   color: ts.foreground ?? t.card,
-                  border: Border.all(color: fill, width: 1.5),
+                  border: rim.width <= 0 ? null : Border.fromBorderSide(rim),
                 ),
               ),
             ],
@@ -203,14 +221,16 @@ class MinimalRangeSlider extends StatelessWidget {
               textBaseline: TextBaseline.alphabetic,
               children: [
                 Expanded(
-                  child: Text(
+                  child: minimalWords(
                     label,
-                    style: t.body,
+                    style: so.textStyle == null
+                        ? t.body
+                        : t.body.merge(so.textStyle),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
                 ),
-                const MinimalGap(MinimalSpacing.s8),
+                const SizedBox.square(dimension: MinimalSpacing.s8),
                 Text.rich(
                   TextSpan(
                     children: [
@@ -234,17 +254,23 @@ class MinimalRangeSlider extends StatelessWidget {
               ],
             ),
           ),
-        _bleed(slider),
+        _bleed(slider, knob),
       ],
     );
-    return enabled ? body : Opacity(opacity: 0.45, child: body);
+    // Disabled, the slider says so round its value's words too.
+    return enabled
+        ? body
+        : Semantics(
+            enabled: false,
+            child: Opacity(opacity: t.disabledOpacity, child: body),
+          );
   }
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('label', label))
+      ..add(DiagnosticsProperty<Widget>('label', label))
       ..add(DiagnosticsProperty<RawRangeValues>('values', values))
       ..add(DoubleProperty('min', min, defaultValue: 0))
       ..add(DoubleProperty('max', max, defaultValue: 1))
@@ -285,9 +311,9 @@ class MinimalRangeSlider extends StatelessWidget {
 /// [MinimalSlider]'s does: the tracks and the thumbs of every slider in a
 /// column then line up. What stands past the column paints but takes no
 /// hits (the column's box ends where it ends).
-Widget _bleed(RawRangeSlider slider) {
+Widget _bleed(RawRangeSlider slider, double knob) {
   final target = slider.thumbSize;
-  final reach = target.width / 2 - _thumb / 2;
+  final reach = target.width / 2 - knob / 2;
   return SizedBox(
     height: target.height,
     child: Stack(

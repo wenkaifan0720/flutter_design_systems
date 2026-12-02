@@ -15,7 +15,6 @@ import '../example/lib/gallery.dart';
 /// Each page, the least number of checkables it shows and some of their
 /// names (a name starts with these words).
 const _pages = {
-  'inventory': (4, ['Agree to the guidelines', 'Free', 'Pro', 'Reminders']),
   'pickers': (4, ['Morning', 'Afternoon', 'Evening', 'Any time']),
   'selection': (
     26,

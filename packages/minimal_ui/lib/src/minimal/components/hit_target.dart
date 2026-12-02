@@ -2,7 +2,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-/// Drip's host layer: hands the tap floor's margin on through a parent that
+/// A host layer's tool: hands the tap floor's margin on through a parent that
 /// hugs small controls and stops a tap at its own edge (a 28 px strip of
 /// pills, an excluded face, a 20 px content line inside a padded row). A
 /// render box rejects every point outside its own size before any child

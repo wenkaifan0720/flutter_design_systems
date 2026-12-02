@@ -69,7 +69,10 @@ void main() {
             alignment: Alignment.topLeft,
             child: SizedBox(
               width: 354,
-              child: MinimalSectionHeader('آخر 12 أسبوعًا', count: '71 / 82'),
+              child: MinimalSectionHeader(
+                'آخر 12 أسبوعًا',
+                count: Text('71 / 82'),
+              ),
             ),
           ),
         ),

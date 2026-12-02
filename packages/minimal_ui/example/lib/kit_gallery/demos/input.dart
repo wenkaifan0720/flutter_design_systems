@@ -5,7 +5,6 @@
 /// control rows, validated live.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -44,7 +43,7 @@ Widget kitInputDemo(Brightness brightness) => kitScreen(
             labelText: 'Reminder',
             controller: c,
             mono: true,
-            icon: LucideIcons.bell,
+            icon: Icon(LucideIcons.bell),
             errorText: 'Pick a time after 06:00.',
           ),
         ),
@@ -74,7 +73,7 @@ Widget kitInputDemo(Brightness brightness) => kitScreen(
         const MinimalTextField(
           labelText: 'Email',
           hintText: 'you@ritual.app',
-          icon: LucideIcons.mail,
+          icon: Icon(LucideIcons.mail),
           keyboardType: TextInputType.emailAddress,
         ),
         _Filled(
@@ -83,7 +82,7 @@ Widget kitInputDemo(Brightness brightness) => kitScreen(
             labelText: 'Password',
             controller: c,
             obscureText: true,
-            icon: LucideIcons.lock,
+            icon: Icon(LucideIcons.lock),
           ),
         ),
         _Filled(
@@ -92,7 +91,7 @@ Widget kitInputDemo(Brightness brightness) => kitScreen(
             labelText: 'Daily goal',
             controller: c,
             mono: true,
-            suffix: 'pages',
+            suffix: const Text('pages'),
             keyboardType: TextInputType.number,
           ),
         ),
@@ -114,10 +113,13 @@ Widget kitInputDemo(Brightness brightness) => kitScreen(
               children: [
                 _Filled(
                   text: 'Stretch before bed',
-                  builder: (c) =>
-                      MinimalTextField(bare: true, controller: c, style: t.h1),
+                  builder: (c) => MinimalTextField(
+                    bare: true,
+                    controller: c,
+                    textStyle: t.h1,
+                  ),
                 ),
-                const MinimalGap(MinimalSpacing.s4),
+                const SizedBox.square(dimension: MinimalSpacing.s4),
                 const MinimalTextField(bare: true, hintText: 'Add a note…'),
               ],
             );
@@ -138,7 +140,7 @@ Widget kitInputDemo(Brightness brightness) => kitScreen(
         ),
         // The form's group label stands off the line as a section header
         // stands off what is above it, so the two are not read as one.
-        const MinimalGap(MinimalSpacing.s8),
+        const SizedBox.square(dimension: MinimalSpacing.s8),
         const _HabitForm(),
       ],
     ),
@@ -180,36 +182,36 @@ class _RemindersState extends State<_Reminders> {
 
   @override
   Widget build(BuildContext context) => MinimalFormSection(
-    footer: 'Reminders follow the device time zone.',
+    footer: Text('Reminders follow the device time zone.'),
     children: [
       MinimalDatePicker(
         labelText: 'Remind me at',
-        icon: LucideIcons.bell,
+        icon: Icon(LucideIcons.bell),
         value: _at,
         mode: MinimalDatePickerMode.time,
         onChanged: (v) => setState(() => _at = v),
       ),
       MinimalSelect(
         labelText: 'Sound',
-        icon: LucideIcons.volume2,
+        icon: Icon(LucideIcons.volume2),
         value: _sound,
         options: _sounds,
         onChanged: (v) => setState(() => _sound = v),
       ),
       // The row names what its button does: a reminder sent now, to try it.
       MinimalFormRow(
-        label: 'Test reminder',
-        icon: LucideIcons.bellRing,
+        label: Text('Test reminder'),
+        icon: Icon(LucideIcons.bellRing),
         trailing: MinimalButton(
-          'Send now',
           size: MinimalButtonSize.small,
           variant: MinimalButtonVariant.secondary,
           onPressed: () {},
+          child: Text('Send now'),
         ),
       ),
       MinimalFormRow(
-        label: 'Archive habit',
-        icon: LucideIcons.archive,
+        label: Text('Archive habit'),
+        icon: Icon(LucideIcons.archive),
         onPressed: () {},
       ),
     ],
@@ -282,7 +284,7 @@ class _HabitFormState extends State<_HabitForm> {
       showMinimalSnackBar(
         context,
         '${_name.text.trim()} created',
-        icon: LucideIcons.circleCheck,
+        icon: Icon(LucideIcons.circleCheck),
       );
     }
   }
@@ -294,11 +296,11 @@ class _HabitFormState extends State<_HabitForm> {
       children: [
         MinimalFormSection(
           title: 'New habit',
-          footer: 'Name and goal are required.',
+          footer: Text('Name and goal are required.'),
           children: [
             MinimalInputRow(
               labelText: 'Name',
-              icon: LucideIcons.type,
+              icon: Icon(LucideIcons.type),
               controller: _name,
               hintText: 'Stretch before bed',
               errorText: _submitted ? _nameError : null,
@@ -307,7 +309,7 @@ class _HabitFormState extends State<_HabitForm> {
             ),
             MinimalInputRow(
               labelText: 'Goal',
-              icon: LucideIcons.target,
+              icon: Icon(LucideIcons.target),
               controller: _goal,
               hintText: '10',
               mono: true,
@@ -317,23 +319,23 @@ class _HabitFormState extends State<_HabitForm> {
             ),
             MinimalInputRow(
               labelText: 'Note',
-              icon: LucideIcons.notebookPen,
+              icon: Icon(LucideIcons.notebookPen),
               controller: _note,
               hintText: 'Why it matters',
               maxLines: 2,
             ),
             const MinimalInputRow(
               labelText: 'Area',
-              icon: LucideIcons.folder,
+              icon: Icon(LucideIcons.folder),
               hintText: 'Evening',
               enabled: false,
             ),
           ],
         ),
-        const MinimalGap(MinimalSpacing.s12),
+        const SizedBox.square(dimension: MinimalSpacing.s12),
         Align(
           alignment: AlignmentDirectional.centerEnd,
-          child: MinimalButton('Create habit', onPressed: _create),
+          child: MinimalButton(onPressed: _create, child: Text('Create habit')),
         ),
       ],
     );
@@ -359,7 +361,7 @@ Widget kitSpecimenInputPassword() => _Filled(
     labelText: 'Password',
     controller: c,
     obscureText: true,
-    icon: LucideIcons.lock,
+    icon: Icon(LucideIcons.lock),
   ),
 );
 
@@ -370,7 +372,7 @@ Widget kitSpecimenInputError() => _Filled(
     labelText: 'Reminder',
     controller: c,
     mono: true,
-    icon: LucideIcons.bell,
+    icon: Icon(LucideIcons.bell),
     errorText: 'Pick a time after 06:00.',
   ),
 );
@@ -428,28 +430,28 @@ Widget kitSpecimenInputRowError() => _Body(
 Widget kitSpecimenFormSectionReminders() => _Body(
   child: MinimalFormSection(
     title: 'Reminders',
-    footer: 'Reminders follow the device time zone.',
+    footer: Text('Reminders follow the device time zone.'),
     children: [
       MinimalDatePicker(
         labelText: 'Remind me at',
-        icon: LucideIcons.bell,
+        icon: Icon(LucideIcons.bell),
         value: DateTime(2026, 8, 28, 21, 30),
         mode: MinimalDatePickerMode.time,
         onChanged: (_) {},
       ),
       MinimalSelect(
         labelText: 'Sound',
-        icon: LucideIcons.volume2,
+        icon: Icon(LucideIcons.volume2),
         value: 'chime',
         options: _sounds,
         onChanged: (_) {},
       ),
       MinimalFormRow(
-        label: 'Snooze',
-        icon: LucideIcons.alarmClock,
+        label: Text('Snooze'),
+        icon: Icon(LucideIcons.alarmClock),
         trailing: MinimalSwitch(
           value: true,
-          label: 'Snooze',
+          label: Text('Snooze'),
           onChanged: (_) {},
         ),
       ),
@@ -459,15 +461,19 @@ Widget kitSpecimenFormSectionReminders() => _Body(
 
 /// A row that names a switch, the switch at its end.
 Widget kitSpecimenFormRowControl() => MinimalFormRow(
-  label: 'Remind me',
-  icon: LucideIcons.bell,
-  trailing: MinimalSwitch(value: true, label: 'Remind me', onChanged: (_) {}),
+  label: Text('Remind me'),
+  icon: Icon(LucideIcons.bell),
+  trailing: MinimalSwitch(
+    value: true,
+    label: Text('Remind me'),
+    onChanged: (_) {},
+  ),
 );
 
 /// A row that is itself the act, with its forward chevron.
 Widget kitSpecimenFormRowChevron() => MinimalFormRow(
-  label: 'Archive habit',
-  icon: LucideIcons.archive,
+  label: Text('Archive habit'),
+  icon: Icon(LucideIcons.archive),
   onPressed: () {},
 );
 
@@ -488,7 +494,7 @@ class _Body extends StatelessWidget {
 class _LiveFormField extends StatelessWidget {
   @override
   Widget build(BuildContext context) => MinimalForm(
-    onSubmit: () {},
+    onSubmitted: () {},
     child: Builder(
       builder: (context) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -503,8 +509,8 @@ class _LiveFormField extends StatelessWidget {
           Align(
             alignment: AlignmentDirectional.centerStart,
             child: MinimalButton(
-              'Check',
               onPressed: () => MinimalForm.submit(context),
+              child: Text('Check'),
             ),
           ),
         ],

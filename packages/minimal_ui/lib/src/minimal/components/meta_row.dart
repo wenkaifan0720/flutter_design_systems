@@ -1,8 +1,11 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart';
 
 import '../chrome_metrics.dart';
-import '../internal/cap_label.dart';
+import '../helpers/styled.dart';
+import '../component_themes.dart';
+import '../helpers/cap_label.dart';
 import '../theme.dart';
 
 /// A dense single-line metadata row: small fixed [leading] and [trailing]
@@ -33,6 +36,7 @@ class MinimalMetaRow extends StatelessWidget {
     this.leadingWidth,
     this.trailing,
     this.spacing = MinimalSpacing.s8,
+    this.style,
     super.key,
   });
 
@@ -53,9 +57,28 @@ class MinimalMetaRow extends StatelessWidget {
   /// Air between the slots.
   final double spacing;
 
+  /// The row's style, over `components.metaRow`: `foreground` and
+  /// `textStyle` the middle's ink and type (the adornments keep the quiet
+  /// mono), `padding` the room round the row, and `minimumSize`,
+  /// `maximumSize` and `fixedSize` its size. It draws no surface and no
+  /// glyph of its own: `fill`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `shadows`, `depth`, `iconColor` and `iconSize` do not
+  /// apply.
+  final MinimalStyle? style;
+
   @override
   Widget build(BuildContext context) {
     final t = context.minimalTheme;
+    final so = RawStyleOf([style, t.components.metaRow], const {});
+    final room = so.paddingIn(context);
+    Widget framed(Widget row) =>
+        so.sized(room == null ? row : Padding(padding: room, child: row));
+    final middleType = so.textStyle == null && so.foreground == null
+        ? t.bodySmall
+        : so.text(
+            t.bodySmall,
+            so.foreground ?? t.bodySmall.color ?? t.foreground,
+          );
     final figure = t.mono.c(t.mutedForeground);
     final slot = leadingWidth;
     Widget? lead = leading == null
@@ -81,50 +104,54 @@ class MinimalMetaRow extends StatelessWidget {
     // still ellipsizes at the row's width) rather than run off the line.
     if (MediaQuery.textScalerOf(context).scale(10) / 10 >=
         MinimalChromeMetrics.rowStackScale) {
-      return DefaultTextStyle.merge(
-        style: t.bodySmall,
-        child: Wrap(
-          spacing: spacing,
-          runSpacing: MinimalSpacing.s2,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          children: [
-            ?lead,
-            DefaultTextStyle.merge(
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              softWrap: false,
-              child: minimalCapLabel(middle),
+      return framed(
+        DefaultTextStyle.merge(
+          style: middleType,
+          child: Wrap(
+            spacing: spacing,
+            runSpacing: MinimalSpacing.s2,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              ?lead,
+              DefaultTextStyle.merge(
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                softWrap: false,
+                child: minimalCapLabel(middle),
+              ),
+              if (trailing != null)
+                DefaultTextStyle.merge(
+                  style: figure,
+                  child: minimalCapLabel(trailing!),
+                ),
+            ],
+          ),
+        ),
+      );
+    }
+    return framed(
+      DefaultTextStyle.merge(
+        style: middleType,
+        child: Row(
+          children: <Widget>[
+            if (lead != null) ...<Widget>[lead, SizedBox(width: spacing)],
+            Expanded(
+              child: DefaultTextStyle.merge(
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                softWrap: false,
+                child: minimalCapLabel(middle),
+              ),
             ),
-            if (trailing != null)
+            if (trailing != null) ...<Widget>[
+              SizedBox(width: spacing),
               DefaultTextStyle.merge(
                 style: figure,
                 child: minimalCapLabel(trailing!),
               ),
+            ],
           ],
         ),
-      );
-    }
-    return DefaultTextStyle.merge(
-      style: t.bodySmall,
-      child: Row(
-        children: <Widget>[
-          if (lead != null) ...<Widget>[lead, SizedBox(width: spacing)],
-          Expanded(
-            child: DefaultTextStyle.merge(
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              softWrap: false,
-              child: minimalCapLabel(middle),
-            ),
-          ),
-          if (trailing != null) ...<Widget>[
-            SizedBox(width: spacing),
-            DefaultTextStyle.merge(
-              style: figure,
-              child: minimalCapLabel(trailing!),
-            ),
-          ],
-        ],
       ),
     );
   }
@@ -134,8 +161,9 @@ class MinimalMetaRow extends StatelessWidget {
     super.debugFillProperties(properties);
     properties
       ..add(DoubleProperty('leadingWidth', leadingWidth, defaultValue: null))
+      ..add(DoubleProperty('spacing', spacing, defaultValue: MinimalSpacing.s8))
       ..add(
-        DoubleProperty('spacing', spacing, defaultValue: MinimalSpacing.s8),
+        DiagnosticsProperty<MinimalStyle>('style', style, defaultValue: null),
       );
   }
 }

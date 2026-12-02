@@ -10,12 +10,12 @@ void main() {
       centredHost(
         Builder(
           builder: (context) => MinimalButton(
-            'Open',
             onPressed: () => showMinimalBottomSheet<void>(
               context,
-              title: 'New habit',
+              title: const Text('New habit'),
               builder: (_) => const Text('Sheet body'),
             ),
+            child: const Text('Open'),
           ),
         ),
       ),
@@ -44,12 +44,12 @@ void main() {
         centredHost(
           Builder(
             builder: (context) => MinimalButton(
-              'Open',
               onPressed: () => showMinimalBottomSheet<void>(
                 context,
-                title: 'New habit',
+                title: const Text('New habit'),
                 builder: (_) => const Text('Sheet body'),
               ),
+              child: const Text('Open'),
             ),
           ),
         ),

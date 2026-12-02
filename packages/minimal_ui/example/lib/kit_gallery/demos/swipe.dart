@@ -22,13 +22,13 @@ Widget kitSwipeDemo(Brightness brightness) => kitScreen(
               trailing: [
                 MinimalSwipeAction(
                   'Delete',
-                  icon: LucideIcons.trash2,
+                  icon: Icon(LucideIcons.trash2),
                   destructive: true,
                   onPressed: () {},
                 ),
                 MinimalSwipeAction(
                   'Snooze',
-                  icon: LucideIcons.alarmClock,
+                  icon: Icon(LucideIcons.alarmClock),
                   tone: MinimalTone.warning,
                   onPressed: () {},
                 ),
@@ -40,7 +40,7 @@ Widget kitSwipeDemo(Brightness brightness) => kitScreen(
               leading: [
                 MinimalSwipeAction(
                   'Done',
-                  icon: LucideIcons.check,
+                  icon: Icon(LucideIcons.check),
                   tone: MinimalTone.success,
                   onPressed: () {},
                 ),
@@ -123,7 +123,7 @@ List<MinimalSwipeAction> _actions(
   List<(String, IconData, MinimalTone)> specs,
 ) => [
   for (final (label, icon, tone) in specs)
-    MinimalSwipeAction(label, icon: icon, tone: tone, onPressed: () {}),
+    MinimalSwipeAction(label, icon: Icon(icon), tone: tone, onPressed: () {}),
 ];
 
 typedef _Habit = ({String id, String name, int streak, bool done});
@@ -182,7 +182,9 @@ class _LiveListState extends State<_LiveList> {
                 leading: [
                   MinimalSwipeAction(
                     habit.done ? 'Undo' : 'Done',
-                    icon: habit.done ? LucideIcons.undo2Dir : LucideIcons.check,
+                    icon: Icon(
+                      habit.done ? LucideIcons.undo2Dir : LucideIcons.check,
+                    ),
                     tone: MinimalTone.success,
                     onPressed: () => _say(
                       habit.done
@@ -194,13 +196,13 @@ class _LiveListState extends State<_LiveList> {
                 trailing: [
                   MinimalSwipeAction(
                     'Delete',
-                    icon: LucideIcons.trash2,
+                    icon: Icon(LucideIcons.trash2),
                     destructive: true,
                     onPressed: () => _say('${habit.name}: deleted'),
                   ),
                   MinimalSwipeAction(
                     'Snooze',
-                    icon: LucideIcons.alarmClock,
+                    icon: Icon(LucideIcons.alarmClock),
                     tone: MinimalTone.warning,
                     onPressed: () => _say('${habit.name}: snoozed to 21:30'),
                   ),
@@ -232,7 +234,7 @@ class _DismissListState extends State<_DismissList> {
     showMinimalSnackBar(
       context,
       '${habit.name} deleted',
-      icon: LucideIcons.trash2,
+      icon: Icon(LucideIcons.trash2),
       actionLabel: 'Undo',
       onAction: () => setState(() => _habits.insert(at, habit)),
     );
@@ -245,11 +247,10 @@ class _DismissListState extends State<_DismissList> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           kitNote('Every habit is gone.'),
-          const MinimalGap(MinimalSpacing.s8),
+          const SizedBox.square(dimension: MinimalSpacing.s8),
           Align(
             alignment: Alignment.centerLeft,
             child: MinimalButton(
-              'Restore',
               variant: MinimalButtonVariant.secondary,
               size: MinimalButtonSize.small,
               onPressed: () => setState(
@@ -260,6 +261,7 @@ class _DismissListState extends State<_DismissList> {
                   _journal,
                 ]),
               ),
+              child: Text('Restore'),
             ),
           ),
         ],
@@ -330,7 +332,7 @@ class _HabitRow extends StatelessWidget {
           MinimalStatusIcon(
             habit.done ? MinimalTaskStatus.done : MinimalTaskStatus.todo,
           ),
-          const MinimalGap(10),
+          const SizedBox.square(dimension: 10),
           Expanded(
             child: Text(
               habit.name,
@@ -342,7 +344,7 @@ class _HabitRow extends StatelessWidget {
             ),
           ),
           Text(habit.id, style: t.mono.c(t.mutedForeground)),
-          const MinimalGap(MinimalSpacing.s12),
+          const SizedBox.square(dimension: MinimalSpacing.s12),
           SizedBox(
             width: 30,
             child: Text(
@@ -373,13 +375,13 @@ Widget kitSpecimenSwipeActionsTrailing() => _Body(
         trailing: [
           MinimalSwipeAction(
             'Delete',
-            icon: LucideIcons.trash2,
+            icon: Icon(LucideIcons.trash2),
             destructive: true,
             onPressed: () {},
           ),
           MinimalSwipeAction(
             'Snooze',
-            icon: LucideIcons.alarmClock,
+            icon: Icon(LucideIcons.alarmClock),
             tone: MinimalTone.warning,
             onPressed: () {},
           ),
@@ -399,7 +401,7 @@ Widget kitSpecimenSwipeActionsLeading() => _Body(
         leading: [
           MinimalSwipeAction(
             'Done',
-            icon: LucideIcons.check,
+            icon: Icon(LucideIcons.check),
             tone: MinimalTone.success,
             onPressed: () {},
           ),

@@ -11,8 +11,8 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 Widget _host(TextDirection direction) => MaterialApp(
   debugShowCheckedModeBanner: false,
   builder: (context, navigator) => MinimalHost(
-    light: MinimalThemeData.preset('standard', Brightness.light),
-    dark: MinimalThemeData.preset('standard', Brightness.dark),
+    light: MinimalThemeData.standard(Brightness.light),
+    dark: MinimalThemeData.standard(Brightness.dark),
     brightness: Brightness.light,
     child: Directionality(textDirection: direction, child: navigator!),
   ),
@@ -20,7 +20,7 @@ Widget _host(TextDirection direction) => MaterialApp(
     padding: EdgeInsets.zero,
     body: Center(
       child: MinimalMenu.button(
-        LucideIcons.ellipsis,
+        const Icon(LucideIcons.ellipsis),
         semanticLabel: 'Task actions',
         items: [
           MinimalMenuItem('Rename', onPressed: () {}),

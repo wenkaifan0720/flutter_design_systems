@@ -177,7 +177,7 @@ void main() {
             .value,
         '20 pages',
       );
-      final t = MinimalThemeData.preset('standard', Brightness.light);
+      final t = MinimalThemeData.standard(Brightness.light);
       final shown = tester
           .widgetList<Text>(find.text('20 pages'))
           .where((w) => w.textSpan != null)

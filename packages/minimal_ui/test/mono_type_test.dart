@@ -21,16 +21,23 @@ double _width(String text, TextStyle style) {
 void main() {
   setUpAll(minimalLoadFonts);
 
-  final t = MinimalThemeData.preset('standard', Brightness.light);
+  final t = MinimalThemeData.standard(Brightness.light);
   final day = DateTime(2026, 9, 25, 17, 5);
 
-  test('MinimalFormat prints one space between a date\'s parts', () {
-    expect(MinimalFormat.dayMonth(day), '25 Sep');
+  testWidgets('MinimalFormat prints one space between a date\'s parts', (
+    tester,
+  ) async {
+    final context = await _contextIn(tester);
+    expect(MinimalFormat.dayMonth(context, day), '25 Sep');
     expect(
-      '${MinimalFormat.weekday(day)} ${MinimalFormat.dayMonth(day)}',
+      '${MinimalFormat.weekday(context, day)} '
+          '${MinimalFormat.dayMonth(context, day)}',
       'Fri 25 Sep',
     );
-    expect(MinimalFormat.stamp(DateTime(2026, 9, 24, 17, 5)), '24 Sep 17:05');
+    expect(
+      MinimalFormat.stamp(context, DateTime(2026, 9, 24, 17, 5)),
+      '24 Sep 17:05',
+    );
   });
 
   test('a mono word gap is Geist\'s space, not a full mono cell', () {
@@ -78,14 +85,17 @@ void main() {
     },
   );
 
-  test('a column of stamps still aligns: every stamp is one width', () {
+  testWidgets('a column of stamps still aligns: every stamp is one width', (
+    tester,
+  ) async {
+    final context = await _contextIn(tester);
     final widths = {
       for (final at in [
         DateTime(2026, 1, 1, 7, 0),
         DateTime(2026, 5, 31, 23, 59),
         DateTime(2026, 9, 24, 17, 5),
       ])
-        _width(MinimalFormat.stamp(at), t.mono),
+        _width(MinimalFormat.stamp(context, at), t.mono),
     };
     expect(widths, hasLength(1));
   });
@@ -98,7 +108,7 @@ void main() {
       MaterialApp(
         builder: (context, child) => MinimalHost(
           light: t,
-          dark: MinimalThemeData.preset('standard', Brightness.dark),
+          dark: MinimalThemeData.standard(Brightness.dark),
           brightness: Brightness.light,
           child: child!,
         ),
@@ -111,4 +121,31 @@ void main() {
     // Two spaces of indent are two cells, as wide as two characters.
     expect(_width('  go();', style), closeTo(_width('xxgo();', style), 0.01));
   });
+}
+
+/// A context in [locale] with ui_core's words, and [words] as Minimal's own
+/// when given.
+Future<BuildContext> _contextIn(
+  WidgetTester tester, {
+  Locale locale = const Locale('en'),
+  MinimalLocalizations? words,
+}) async {
+  late BuildContext at;
+  await tester.pumpWidget(
+    Localizations(
+      locale: locale,
+      delegates: [
+        RawWidgetsLocalizations.delegate,
+        if (words != null) MinimalLocalizations.delegateOf(words),
+        DefaultWidgetsLocalizations.delegate,
+      ],
+      child: Builder(
+        builder: (context) {
+          at = context;
+          return const SizedBox();
+        },
+      ),
+    ),
+  );
+  return at;
 }

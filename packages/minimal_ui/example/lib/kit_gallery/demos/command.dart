@@ -83,7 +83,7 @@ List<MinimalCommandItem> _actions(BuildContext context) {
   return [
     MinimalCommandItem(
       'New habit',
-      icon: LucideIcons.plus,
+      icon: Icon(LucideIcons.plus),
       group: 'Habits',
       shortcut: 'N',
       keywords: const ['create', 'add'],
@@ -91,7 +91,7 @@ List<MinimalCommandItem> _actions(BuildContext context) {
     ),
     MinimalCommandItem(
       'Mark Morning run done',
-      icon: LucideIcons.circleCheck,
+      icon: Icon(LucideIcons.circleCheck),
       group: 'Habits',
       // A detail or a shortcut, not both: at the largest text the three
       // overrun a phone's row and the detail ellipsizes.
@@ -101,40 +101,40 @@ List<MinimalCommandItem> _actions(BuildContext context) {
     ),
     MinimalCommandItem(
       'Mark all morning habits done',
-      icon: LucideIcons.listChecks,
+      icon: Icon(LucideIcons.listChecks),
       group: 'Habits',
       onSelected: () => say('3 habits marked done'),
     ),
     MinimalCommandItem(
       'Move reminder',
-      icon: LucideIcons.bell,
+      icon: Icon(LucideIcons.bell),
       group: 'Habits',
       detail: '07:00',
       onSelected: () => say('Reminder picker'),
     ),
     MinimalCommandItem(
       'Go to Today',
-      icon: LucideIcons.calendarCheck,
+      icon: Icon(LucideIcons.calendarCheck),
       group: 'Navigate',
       shortcut: 'G T',
       onSelected: () => say('Today'),
     ),
     MinimalCommandItem(
       'Go to Trends',
-      icon: LucideIcons.activity,
+      icon: Icon(LucideIcons.activity),
       group: 'Navigate',
       shortcut: 'G R',
       onSelected: () => say('Trends'),
     ),
     const MinimalCommandItem(
       'Export as CSV',
-      icon: LucideIcons.download,
+      icon: Icon(LucideIcons.download),
       group: 'Data',
       keywords: ['download', 'backup'],
     ),
     MinimalCommandItem(
       'Switch appearance',
-      icon: LucideIcons.sunMoon,
+      icon: Icon(LucideIcons.sunMoon),
       group: 'Data',
       shortcut: '⌘ ⇧ L',
       keywords: const ['dark', 'light', 'theme'],
@@ -166,10 +166,10 @@ class _LauncherState extends State<_Launcher> {
   @override
   Widget build(BuildContext context) => kitRow([
     MinimalButton(
-      'Command menu',
-      icon: LucideIcons.command,
+      icon: Icon(LucideIcons.command),
       variant: MinimalButtonVariant.secondary,
       onPressed: _open,
+      child: Text('Command menu'),
     ),
   ]);
 }

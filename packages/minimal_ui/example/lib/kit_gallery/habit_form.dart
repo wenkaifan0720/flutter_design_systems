@@ -3,7 +3,6 @@
 /// habit to Today with an undo.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -80,7 +79,7 @@ class _KitNewHabitPageState extends State<KitNewHabitPage> {
     void toast(BuildContext context) => showMinimalSnackBar(
       context,
       message,
-      icon: LucideIcons.check,
+      icon: Icon(LucideIcons.check),
       actionLabel: undo == null ? null : ar('Undo', 'تراجع'),
       onAction: undo,
     );
@@ -107,7 +106,7 @@ class _KitNewHabitPageState extends State<KitNewHabitPage> {
     required ValueChanged<String> pick,
     bool mono = false,
   }) => MinimalPropertyPill(
-    icon: icon,
+    icon: Icon(icon),
     label: value ?? name,
     name: name,
     hasValue: value != null,
@@ -137,13 +136,13 @@ class _KitNewHabitPageState extends State<KitNewHabitPage> {
       footer: MinimalSheetFooter(
         accessory: MinimalSwitch(
           value: _another,
-          label: ar('Create another', 'إنشاء أخرى'),
+          label: Text(ar('Create another', 'إنشاء أخرى')),
           showLabel: true,
           onChanged: (on) => setState(() => _another = on),
         ),
-        leading: MinimalSheetAction.cancel(ar('Cancel', 'إلغاء')),
+        leading: MinimalSheetAction.cancel(Text(ar('Cancel', 'إلغاء'))),
         trailing: MinimalSheetAction(
-          ar('Create habit', 'إنشاء العادة'),
+          Text(ar('Create habit', 'إنشاء العادة')),
           isDefaultAction: true,
           onPressed: named ? _create : null,
         ),
@@ -155,7 +154,7 @@ class _KitNewHabitPageState extends State<KitNewHabitPage> {
             bare: true,
             controller: _name,
             hintText: ar('Habit name', 'اسم العادة'),
-            style: t.h1,
+            textStyle: t.h1,
             autofocus: widget.name.isEmpty,
             textCapitalization: TextCapitalization.sentences,
             textInputAction: TextInputAction.next,
@@ -164,12 +163,12 @@ class _KitNewHabitPageState extends State<KitNewHabitPage> {
             bare: true,
             controller: _note,
             hintText: ar('Add a note…', 'أضف ملاحظة…'),
-            style: t.body,
+            textStyle: t.body,
             minLines: 1,
             maxLines: 4,
             textCapitalization: TextCapitalization.sentences,
           ),
-          const MinimalGap(MinimalSpacing.s12),
+          const SizedBox.square(dimension: MinimalSpacing.s12),
           MinimalPropertyBar(
             pills: [
               _pill(

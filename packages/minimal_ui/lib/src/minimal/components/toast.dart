@@ -10,12 +10,13 @@ import 'package:ui_core/ui_core.dart';
 
 import '../chrome_metrics.dart';
 import '../component_themes.dart';
-import '../internal/cap_label.dart';
-import '../internal/controls.dart';
-import '../internal/kit_paint.dart';
-import '../internal/styled.dart';
+import '../helpers/cap_label.dart';
+import '../helpers/controls.dart';
+import '../helpers/kit_paint.dart';
+import '../helpers/styled.dart';
 import '../localizations.dart';
 import '../shapes.dart';
+import '../helpers/slots.dart';
 import '../theme.dart';
 import 'pressable.dart';
 import 'shell_frame.dart' show MinimalShellInsets;
@@ -44,7 +45,7 @@ import 'shell_frame.dart' show MinimalShellInsets;
 void showMinimalSnackBar(
   BuildContext context,
   String message, {
-  IconData? icon,
+  Widget? icon,
   String? actionLabel,
   VoidCallback? onAction,
   MinimalStyle? style,
@@ -78,7 +79,7 @@ const Object _oneAtATime = #minimalToast;
 class _ToastLook {
   const _ToastLook(this.icon, this.style);
 
-  final IconData? icon;
+  final Widget? icon;
   final MinimalStyle? style;
 }
 
@@ -153,7 +154,7 @@ class _MinimalToasterState extends State<MinimalToaster> {
     final t = context.minimalTheme;
     final data = v.toast.data;
     final look = data is _ToastLook ? data : const _ToastLook(null, null);
-    final shape = MinimalStyleOf([
+    final shape = RawStyleOf([
       look.style,
       t.components.snackBar,
     ], const {}).outline(t, RawCorner.medium);
@@ -184,7 +185,7 @@ class _MinimalToasterState extends State<MinimalToaster> {
                 }, ground: minimalGround(context))
               : null,
           child: MinimalSnackBar(
-            v.toast.message,
+            Text(v.toast.message),
             icon: look.icon,
             actionLabel: v.toast.actionLabel,
             onAction: v.runAction,
@@ -237,7 +238,7 @@ class _MinimalToasterState extends State<MinimalToaster> {
 /// ink.
 ///
 /// ```dart
-/// MinimalSnackBar('Habit archived', icon: LucideIcons.archive, actionLabel: 'Undo', onAction: restore)
+/// MinimalSnackBar(Text('Habit archived'), icon: Icon(LucideIcons.archive), actionLabel: 'Undo', onAction: restore)
 /// ```
 class MinimalSnackBar extends StatelessWidget {
   /// A toast saying [message].
@@ -251,10 +252,10 @@ class MinimalSnackBar extends StatelessWidget {
   });
 
   /// What it says.
-  final String message;
+  final Widget message;
 
   /// A glyph before the message.
-  final IconData? icon;
+  final Widget? icon;
 
   /// The one inline action's label (`Undo`), or null for none.
   final String? actionLabel;
@@ -263,6 +264,9 @@ class MinimalSnackBar extends StatelessWidget {
   final VoidCallback? onAction;
 
   /// This card's style, over `components.snackBar`.
+  /// It reads `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize`, `depth` and `shadows`.
   final MinimalStyle? style;
 
   @override
@@ -270,7 +274,7 @@ class MinimalSnackBar extends StatelessWidget {
     final t = context.minimalTheme;
     final icon = this.icon;
     final actionLabel = this.actionLabel;
-    final so = MinimalStyleOf([style, t.components.snackBar], const {});
+    final so = RawStyleOf([style, t.components.snackBar], const {});
     final rim = so.rim(t.border, t.rim);
     final ink = so.foreground;
     final shape = so.outline(t, RawCorner.medium);
@@ -292,9 +296,13 @@ class MinimalSnackBar extends StatelessWidget {
           Center(
             widthFactor: 1,
             heightFactor: 1,
-            child: MinimalIcon(icon, size: MinimalIconSize.i16, color: ink),
+            child: minimalGlyph(
+              icon,
+              size: so.iconSize ?? MinimalIconSize.i16,
+              color: ink,
+            ),
           ),
-          const MinimalGap(MinimalSpacing.s8),
+          const SizedBox.square(dimension: MinimalSpacing.s8),
         ],
         Expanded(
           child: Align(
@@ -304,7 +312,7 @@ class MinimalSnackBar extends StatelessWidget {
               padding: const EdgeInsets.symmetric(
                 vertical: MinimalChromeMetrics.toastPad,
               ),
-              child: Text(
+              child: minimalWords(
                 message,
                 style: so.text(t.bodySmall, ink ?? t.bodySmall.color!),
               ),
@@ -348,19 +356,21 @@ class MinimalSnackBar extends StatelessWidget {
             ),
           )
         else
-          const MinimalGap(MinimalSpacing.s8),
+          const SizedBox.square(dimension: MinimalSpacing.s8),
       ],
     );
     return Container(
-      constraints: BoxConstraints(
-        minHeight: MinimalChromeMetrics.row + 2 * rim.width,
+      // A row tall, or as a style's `minimumSize`, `fixedSize` and
+      // `maximumSize` hold it.
+      constraints: so.faceBox(
+        BoxConstraints(minHeight: MinimalChromeMetrics.row + 2 * rim.width),
       ),
       padding: padding,
       decoration: minimalFrame(
         shape,
         fill: so.fill ?? t.card,
         side: rim,
-        shadows: t.shadowMd,
+        shadows: so.lift(t, t.shadowMd),
       ),
       child: actionLabel == null ? row : IntrinsicHeight(child: row),
     );
@@ -370,8 +380,8 @@ class MinimalSnackBar extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('message', message))
-      ..add(DiagnosticsProperty<IconData>('icon', icon, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('message', message))
+      ..add(DiagnosticsProperty<Widget>('icon', icon, defaultValue: null))
       ..add(StringProperty('actionLabel', actionLabel, defaultValue: null))
       ..add(ObjectFlagProperty<VoidCallback>.has('onAction', onAction))
       ..add(

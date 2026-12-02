@@ -1,15 +1,15 @@
 // A nav root may own the bottom edge's slots: a form
 // that is itself a place keeps its Save in the footer, docked above a
-// phone's tab bar and at the page's foot beside the sidebar, in both shell
-// forms; a floating control floats above the bar.
+// phone's tab bar and under the form's body beside the sidebar, in both
+// shell forms; a floating control floats above the bar.
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 const _places = [
-  MinimalNavItem(LucideIcons.libraryBig, 'Books'),
-  MinimalNavItem(LucideIcons.plus, 'Add'),
+  MinimalNavItem(Icon(LucideIcons.libraryBig), 'Books'),
+  MinimalNavItem(Icon(LucideIcons.plus), 'Add'),
 ];
 
 Widget _form(VoidCallback save) => MinimalScaffold(
@@ -17,7 +17,7 @@ Widget _form(VoidCallback save) => MinimalScaffold(
   body: const Text('Form body'),
   footer: Row(
     mainAxisAlignment: MainAxisAlignment.end,
-    children: [MinimalButton('Save', onPressed: save)],
+    children: [MinimalButton(onPressed: save, child: const Text('Save'))],
   ),
 );
 
@@ -61,8 +61,11 @@ void main() {
           final tab = tester.getRect(find.text('Books').last);
           expect(save.bottom, lessThan(tab.top - 8));
         } else {
-          // The page's foot, beside the sidebar.
-          expect(save.bottom, greaterThan(size.height - 48));
+          // Under the form's body, beside the sidebar: by the work, not a
+          // window's height down (adopter r7 F3).
+          final body = tester.getRect(find.text('Form body'));
+          expect(save.top, greaterThan(body.bottom));
+          expect(save.top - body.bottom, lessThan(96));
         }
         await tester.tap(find.text('Save'));
         expect(saved, 1);
@@ -85,7 +88,7 @@ void main() {
               topBar: const MinimalAppBar(title: 'Add'),
               body: const Text('Form body'),
               floating: MinimalIconButton(
-                LucideIcons.plus,
+                const Icon(LucideIcons.plus),
                 semanticLabel: 'New',
                 onPressed: () => added++,
               ),

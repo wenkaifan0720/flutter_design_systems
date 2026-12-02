@@ -1,10 +1,12 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-import '../fonts.dart';
-import '../internal/styled.dart';
+import '../helpers/fonts.dart';
+import '../component_themes.dart';
+import '../helpers/styled.dart';
 import '../localizations.dart';
 import '../theme.dart';
 import 'button.dart';
@@ -95,6 +97,7 @@ class MinimalSignInButton extends StatelessWidget {
     this.expand = true,
     this.focusNode,
     this.autofocus = false,
+    this.style,
   });
 
   /// `apple`, `google`, `github`, `email`, or another provider's slug.
@@ -104,7 +107,7 @@ class MinimalSignInButton extends StatelessWidget {
   final VoidCallback? onPressed;
 
   /// Unstated, `Continue with <Provider>`.
-  final String? label;
+  final Widget? label;
 
   /// The accent-filled register for the one provider a page leads with.
   final bool emphasis;
@@ -121,14 +124,25 @@ class MinimalSignInButton extends StatelessWidget {
   /// {@macro minimal.autofocus}
   final bool autofocus;
 
+  /// The button's style, handed to its [MinimalButton] (over
+  /// `components.secondaryButton`, or `primaryButton` in [emphasis]): every slot a button reads, with `iconColor` and
+  /// `iconSize` the provider's mark (a mono or disabled mark takes the
+  /// colour; a brand mark keeps its own).
+  final MinimalStyle? style;
+
   @override
   Widget build(BuildContext context) {
     final t = context.minimalTheme;
+    final so = RawStyleOf(
+      [
+        style,
+        emphasis ? t.components.primaryButton : t.components.secondaryButton,
+      ],
+      {if (onPressed == null) WidgetState.disabled},
+    );
     return MinimalButton(
-      label ??
-          MinimalLocalizations.of(context)
-              .continueWith(_providerName(provider)),
       onPressed: onPressed,
+      style: style,
       focusNode: focusNode,
       autofocus: autofocus,
       size: MinimalButtonSize.large,
@@ -136,12 +150,19 @@ class MinimalSignInButton extends StatelessWidget {
       variant: emphasis
           ? MinimalButtonVariant.primary
           : MinimalButtonVariant.secondary,
-      leading: _ProviderMark(
+      icon: _ProviderMark(
         provider,
         mono: emphasis,
         quiet: onPressed == null,
-        color: emphasis ? t.primaryForeground : t.foreground,
+        color: so.iconColor ?? (emphasis ? t.primaryForeground : t.foreground),
+        size: so.iconSize ?? markSize,
       ),
+      child:
+          label ??
+          Text(
+            MinimalLocalizations.of(context)
+                .continueWith(_providerName(provider)),
+          ),
     );
   }
 
@@ -151,7 +172,7 @@ class MinimalSignInButton extends StatelessWidget {
     properties
       ..add(StringProperty('provider', provider))
       ..add(ObjectFlagProperty<VoidCallback>.has('onPressed', onPressed))
-      ..add(StringProperty('label', label, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('label', label, defaultValue: null))
       ..add(FlagProperty('emphasis', value: emphasis, ifTrue: 'emphasis'))
       ..add(FlagProperty('expand', value: expand, ifFalse: 'expand: false'))
       ..add(
@@ -161,7 +182,10 @@ class MinimalSignInButton extends StatelessWidget {
           defaultValue: null,
         ),
       )
-      ..add(FlagProperty('autofocus', value: autofocus, ifTrue: 'autofocus'));
+      ..add(FlagProperty('autofocus', value: autofocus, ifTrue: 'autofocus'))
+      ..add(
+        DiagnosticsProperty<MinimalStyle>('style', style, defaultValue: null),
+      );
   }
 }
 
@@ -198,7 +222,7 @@ class MinimalSignInStack extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         for (final (i, provider) in providers.indexed) ...[
-          if (i > 0) const MinimalGap(MinimalSpacing.s8),
+          if (i > 0) const SizedBox.square(dimension: MinimalSpacing.s8),
           MinimalSignInButton(
             provider,
             emphasis: leadWithFirst && i == 0,
@@ -237,10 +261,12 @@ class _ProviderMark extends StatelessWidget {
     required this.mono,
     required this.quiet,
     required this.color,
+    required this.size,
   });
 
   final String slug;
   final bool mono;
+  final double size;
 
   /// A disabled button's mark: its mask tinted [color] like a mono one, or,
   /// where the vocabulary has no mask, the brand image in greys. Either way
@@ -274,11 +300,11 @@ class _ProviderMark extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.minimalTheme;
-    const size = MinimalSignInButton.markSize;
+    final size = this.size;
     if (slug == 'email') {
       return MinimalIcon(LucideIcons.mail, size: size, color: color);
     }
-    final monogram = _Monogram(slug, color: color);
+    final monogram = _Monogram(slug, color: color, size: size);
     return ExcludeSemantics(
       child: FutureBuilder<Map<String, String>>(
         future: _logoVocabulary(DefaultAssetBundle.of(context)),
@@ -311,22 +337,23 @@ class _ProviderMark extends StatelessWidget {
 
 /// The graceful miss: the slug's initial in mono inside a hairline square.
 class _Monogram extends StatelessWidget {
-  const _Monogram(this.slug, {required this.color});
+  const _Monogram(this.slug, {required this.color, required this.size});
 
   final String slug;
   final Color color;
+  final double size;
 
   @override
   Widget build(BuildContext context) {
     final t = context.minimalTheme;
-    const size = MinimalSignInButton.markSize;
+    final size = this.size;
     return Container(
       width: size,
       height: size,
       alignment: Alignment.center,
       decoration: minimalFrame(
         t.shapes.mark,
-        side: BorderSide(color: color, width: t.hairline),
+        side: minimalLineSide(color, t.hairline),
       ),
       child: Text(
         slug.isEmpty ? '' : slug[0].toUpperCase(),

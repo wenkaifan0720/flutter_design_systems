@@ -2,7 +2,6 @@
 import 'package:flutter/widgets.dart';
 
 import 'kit_gallery/demos/foundations.dart';
-import 'kit_gallery/demos/inventory.dart';
 import 'kit_gallery/demos/preview.dart';
 import 'kit_gallery/demos/shell.dart';
 import 'kit_gallery/demos/top_bar.dart';
@@ -70,7 +69,6 @@ typedef GalleryPage = ({
 /// Every page, in the gallery's order.
 const List<GalleryPage> galleryPages = [
   (id: 'foundations', title: 'Foundations', build: kitFoundationsDemo),
-  (id: 'inventory', title: 'Inventory', build: kitInventoryDemo),
   (id: 'preview', title: 'Host and preview', build: kitPreviewDemo),
   (id: 'shell', title: 'Shell & routes', build: kitShellDemo),
   (id: 'top-bar', title: 'Top bar & screen', build: kitTopBarDemo),

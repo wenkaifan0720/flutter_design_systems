@@ -1,22 +1,27 @@
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../chrome_metrics.dart';
-import '../internal/cap_label.dart';
-import '../internal/controls.dart';
-import '../internal/edge_fade.dart';
-import '../internal/face.dart';
-import '../internal/kit_paint.dart';
-import '../internal/styled.dart';
+import '../component_themes.dart';
+import '../helpers/cap_label.dart';
+import '../helpers/controls.dart';
+import '../helpers/edge_fade.dart';
+import '../helpers/face.dart';
+import '../helpers/kit_paint.dart';
+import '../helpers/styled.dart';
+import '../helpers/slots.dart';
 import '../theme.dart';
 
 /// In-page section tabs — Overview · Activity · Notes on a detail page: a
 /// 44 px strip over the page's hairline, 13 px medium labels (the current
 /// one in the ink, the rest quiet) with an optional mono count beside each,
 /// and a 2 px ink underline under the current tab. A strip wider than the
-/// screen scrolls sideways.
+/// screen scrolls sideways; a label longer than the strip ends in an
+/// ellipsis, its whole words in what a screen reader hears.
 ///
 /// The strip is ONE focus stop, on the current tab: focused, it wears the
 /// 2 px focus ring and the arrow keys move the choice to the neighbour
@@ -38,7 +43,7 @@ import '../theme.dart';
 /// [selectedIndex] and [onChanged] hold the choice.
 ///
 /// ```dart
-/// MinimalTabBar(tabs: ['Overview', 'Activity', 'Notes'], counts: [null, 12, 3], selectedIndex: tab, onChanged: go)
+/// MinimalTabBar(tabs: [Text('Overview'), Text('Activity'), Text('Notes')], counts: [null, 12, 3], selectedIndex: tab, onChanged: go)
 /// ```
 class MinimalTabBar extends StatefulWidget {
   /// A strip of [tabs].
@@ -50,14 +55,15 @@ class MinimalTabBar extends StatefulWidget {
     this.controller,
     this.icons,
     this.counts,
-    this.padding = EdgeInsets.zero,
+    this.padding,
+    this.style,
   }) : assert(
          controller != null || selectedIndex != null,
          'a tab bar takes a controller or a selectedIndex',
        );
 
   /// The tabs' names.
-  final List<String> tabs;
+  final List<Widget> tabs;
 
   /// The current tab, when no [controller] holds it.
   final int? selectedIndex;
@@ -70,19 +76,32 @@ class MinimalTabBar extends StatefulWidget {
   /// caller's, who disposes it.
   ///
   /// ```dart
-  /// MinimalTabBar(tabs: const ['Overview', 'Activity'], controller: tabs)
+  /// MinimalTabBar(tabs: const [Text('Overview'), Text('Activity')], controller: tabs)
   /// ```
   final RawTabController? controller;
 
   /// One glyph per tab (null for a tab without one), before its name.
-  final List<IconData?>? icons;
+  final List<Widget?>? icons;
 
   /// One count per tab (null for a tab without one), printed in mono after
   /// its label.
   final List<int?>? counts;
 
-  /// The strip's inset for its labels; the hairline under them ignores it.
-  final EdgeInsetsGeometry padding;
+  /// The strip's inset for its labels, a shortcut for the style's
+  /// `padding`; the hairline under them ignores it. Null takes the style's,
+  /// else none.
+  final EdgeInsetsGeometry? padding;
+
+  /// The strip's style, over `components.tabBar`. Across the strip, `fill`
+  /// is its ground (none unless given), `side` (or `edge`) the hairline
+  /// under it, `depth` and `shadows` lift it, `padding` insets its labels,
+  /// and `minimumSize`, `maximumSize` and `fixedSize` hold its 44 px
+  /// height. `shape`, `borderRadius` and `corners` outline each tab's
+  /// press wash and focus ring, and `tapTargetSize` raises each tab's
+  /// target. For each tab's state (`selected`, `disabled`), `foreground`
+  /// inks its label and, on the current tab, the underline, `iconColor` and
+  /// `iconSize` set its glyph and `textStyle` merges over its label.
+  final MinimalStyle? style;
 
   @override
   State<MinimalTabBar> createState() => _MinimalTabBarState();
@@ -91,7 +110,7 @@ class MinimalTabBar extends StatefulWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(IterableProperty<String>('tabs', tabs))
+      ..add(IterableProperty<Widget>('tabs', tabs))
       ..add(IntProperty('selectedIndex', selectedIndex, defaultValue: null))
       ..add(ObjectFlagProperty<ValueChanged<int>>.has('onChanged', onChanged))
       ..add(
@@ -101,14 +120,17 @@ class MinimalTabBar extends StatefulWidget {
           defaultValue: null,
         ),
       )
-      ..add(IterableProperty<IconData?>('icons', icons, defaultValue: null))
+      ..add(IterableProperty<Widget?>('icons', icons, defaultValue: null))
       ..add(IterableProperty<int?>('counts', counts, defaultValue: null))
       ..add(
         DiagnosticsProperty<EdgeInsetsGeometry>(
           'padding',
           padding,
-          defaultValue: EdgeInsets.zero,
+          defaultValue: null,
         ),
+      )
+      ..add(
+        DiagnosticsProperty<MinimalStyle>('style', style, defaultValue: null),
       );
   }
 }
@@ -174,11 +196,11 @@ class _MinimalTabBarState extends State<MinimalTabBar>
       if (!mounted || index >= _keys.length) return;
       final tab = _keys[index].currentContext;
       if (tab == null) return;
-      final instant = tab.minimalStill;
+      final motion = MinimalMotion.of(tab);
       Scrollable.ensureVisible(
         tab,
-        duration: instant ? Duration.zero : MinimalMotion.base,
-        curve: MinimalMotion.out,
+        duration: motion.base,
+        curve: motion.curve,
         alignmentPolicy: forward
             ? ScrollPositionAlignmentPolicy.keepVisibleAtEnd
             : ScrollPositionAlignmentPolicy.keepVisibleAtStart,
@@ -230,17 +252,39 @@ class _MinimalTabBarState extends State<MinimalTabBar>
     assert(index >= 0 && index < tabs.length, 'index out of range');
     final t = context.minimalTheme;
     final enabled = widget.controller != null || widget.onChanged != null;
-    final instant = context.minimalStill;
     final keys = _keysFor(tabs.length);
     final current = _controller.index;
+    final styles = [widget.style, t.components.tabBar];
+    final strip = RawStyleOf(styles, const {});
+    final mark =
+        strip.shape != null ||
+            strip.borderRadius != null ||
+            strip.corners != null
+        ? strip.outline(t, RawCorner.none)
+        : t.shapes.mark;
+    final inset = widget.padding ?? strip.paddingIn(context) ?? EdgeInsets.zero;
+    final height = strip
+        .faceSize(const Size(0, MinimalChromeMetrics.row))
+        .height;
+    // The most a tab's label takes: the strip's width less the tab's halo at
+    // either side, set below once the strip knows its width. A longer label
+    // ends in an ellipsis, its whole words in what a screen reader hears.
+    var labelMax = double.infinity;
 
     Widget tab(RawTab design, RawTabDetails details) {
       final i = details.index;
       final selected = i == current;
       final count = counts?[i];
       final states = details.states;
+      final so = RawStyleOf(styles, {
+        if (selected) WidgetState.selected,
+        if (!enabled) WidgetState.disabled,
+      });
+      final quiet = so.foreground ?? t.mutedForeground;
+      final inkTo =
+          so.foreground ?? (selected ? t.foreground : t.mutedForeground);
       Widget face = SizedBox(
-        height: MinimalChromeMetrics.row,
+        height: height,
         child: Stack(
           clipBehavior: Clip.none,
           children: [
@@ -252,7 +296,7 @@ class _MinimalTabBarState extends State<MinimalTabBar>
                   color: states.down
                       ? minimalPressInk(t).withValues(alpha: 0.08)
                       : null,
-                  shape: t.shapes.mark,
+                  shape: mark,
                 ),
               ),
             ),
@@ -267,13 +311,12 @@ class _MinimalTabBarState extends State<MinimalTabBar>
               child: IgnorePointer(
                 child: DecoratedBox(
                   decoration: minimalFrame(
-                    t.shapes.mark,
+                    mark,
                     side: states.ring
-                        ? BorderSide(
-                            color: t.ring,
-                            width: t.focusWidth,
-                            strokeAlign: BorderSide.strokeAlignOutside,
-                          )
+                        ? minimalLineSide(
+                            t.ring,
+                            t.focusWidth,
+                          ).copyWith(strokeAlign: BorderSide.strokeAlignOutside)
                         : BorderSide.none,
                   ),
                 ),
@@ -285,42 +328,53 @@ class _MinimalTabBarState extends State<MinimalTabBar>
               widthFactor: 1,
               // The label and its count each by their capitals, on the
               // tab's middle.
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  if (icons?[i] case final glyph?) ...[
-                    MinimalFace(
-                      ink: selected ? t.foreground : t.mutedForeground,
-                      builder: (context, ink) => Icon(
-                        glyph,
-                        size: MediaQuery.textScalerOf(context).scale(16),
-                        color: ink ?? t.mutedForeground,
+              child: ConstrainedBox(
+                constraints: BoxConstraints(maxWidth: labelMax),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (icons?[i] case final glyph?) ...[
+                      MinimalFace(
+                        ink: so.iconColor ?? inkTo,
+                        builder: (context, ink) => IconTheme.merge(
+                          data: IconThemeData(
+                            size: MediaQuery.textScalerOf(context)
+                                .scale(so.iconSize ?? 16),
+                            color: ink ?? so.iconColor ?? quiet,
+                          ),
+                          child: glyph,
+                        ),
+                      ),
+                      const SizedBox.square(dimension: MinimalSpacing.s8),
+                    ],
+                    // The label's ink lerps as the tab is chosen.
+                    Flexible(
+                      child: MinimalFace(
+                        ink: inkTo,
+                        builder: (context, ink) => minimalCapLabel(
+                          minimalWords(
+                            tabs[i],
+                            style: so.text(t.bodySmall.medium, ink ?? quiet),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
                       ),
                     ),
-                    const MinimalGap(MinimalSpacing.s8),
+                    if (count != null) ...[
+                      const SizedBox.square(
+                        dimension: MinimalControlMetrics.countGap,
+                      ),
+                      minimalCapLabel(
+                        Text(
+                          '$count',
+                          style: t.countFigure.c(t.mutedForeground),
+                          maxLines: 1,
+                        ),
+                      ),
+                    ],
                   ],
-                  // The label's ink lerps as the tab is chosen.
-                  MinimalFace(
-                    ink: selected ? t.foreground : t.mutedForeground,
-                    builder: (context, ink) => minimalCapLabel(
-                      Text(
-                        tabs[i],
-                        style: t.bodySmall.medium.c(ink ?? t.mutedForeground),
-                        maxLines: 1,
-                      ),
-                    ),
-                  ),
-                  if (count != null) ...[
-                    const MinimalGap(MinimalControlMetrics.countGap),
-                    minimalCapLabel(
-                      Text(
-                        '$count',
-                        style: t.countFigure.c(t.mutedForeground),
-                        maxLines: 1,
-                      ),
-                    ),
-                  ],
-                ],
+                ),
               ),
             ),
             Positioned(
@@ -328,13 +382,13 @@ class _MinimalTabBarState extends State<MinimalTabBar>
               right: 0,
               bottom: 0,
               child: AnimatedContainer(
-                duration: instant ? Duration.zero : MinimalMotion.fast,
-                curve: MinimalMotion.out,
+                duration: MinimalMotion.of(context).fast,
+                curve: MinimalMotion.of(context).curve,
                 height: _underline,
                 decoration: BoxDecoration(
                   color: selected
-                      ? t.foreground
-                      : t.foreground.withValues(alpha: 0),
+                      ? inkTo
+                      : (so.foreground ?? t.foreground).withValues(alpha: 0),
                   borderRadius: const BorderRadius.vertical(
                     top: Radius.circular(_underline / 2),
                   ),
@@ -350,6 +404,7 @@ class _MinimalTabBarState extends State<MinimalTabBar>
         alignment: i == 0
             ? AlignmentDirectional.centerStart
             : AlignmentDirectional.center,
+        minSize: minimalRaisedTarget(context, so.tapTargetSize),
         child: face,
       );
       // The gutter between two tabs, half on each.
@@ -361,52 +416,64 @@ class _MinimalTabBarState extends State<MinimalTabBar>
         child: KeyedSubtree(key: keys[i], child: face),
       );
       return AnimatedOpacity(
-        opacity: enabled ? 1 : 0.45,
-        duration: instant ? Duration.zero : MinimalMotion.fast,
+        opacity: enabled ? 1 : t.disabledOpacity,
+        duration: MinimalMotion.of(context).fast,
         child: face,
       );
     }
 
     // The page's rule paints first, so the current tab's underline lies
     // over it rather than under it.
-    return DecoratedBox(
-      decoration: BoxDecoration(border: Border(bottom: t.rule)),
-      // The strip, and so its hairline, takes the width it is given (its
-      // labels' alone where the width is unbounded).
-      child: Align(
-        alignment: AlignmentDirectional.centerStart,
-        heightFactor: 1,
-        // Scrolled labels stop at the strip's ends (the fade cuts a faded
-        // end); the halo and the focus ring, which stand past a tab's words,
-        // keep their room at an unfaded end and above and below.
-        child: ClipRect(
-          clipper: const _StripClip(),
-          child: MinimalEdgeFade(
-            reach: _reach,
-            child: SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              padding: widget.padding,
-              clipBehavior: Clip.none,
-              // The tabs keep their own widths: in the scroll's unbounded
-              // width, ui_core's bar shares none out.
-              child: RawTabBar(
-                controller: _controller,
-                tabs: [
-                  for (var i = 0; i < tabs.length; i++)
-                    RawTab(
-                      // A count is heard with its name, as it is seen.
-                      label: counts?[i] == null
-                          ? tabs[i]
-                          : '${tabs[i]}\n${counts![i]}',
-                      enabled: enabled,
-                    ),
-                ],
-                tabBuilder: (context, design, details) => tab(design, details),
+    return LayoutBuilder(
+      builder: (context, box) {
+        if (box.hasBoundedWidth) {
+          labelMax = math.max(0.0, box.maxWidth - inset.horizontal - 2 * _halo);
+        }
+        return DecoratedBox(
+          decoration: BoxDecoration(
+            color: strip.fill,
+            border: Border(bottom: strip.rule(t.rule)),
+            boxShadow: strip.lift(t, null),
+          ),
+          // The strip, and so its hairline, takes the width it is given (its
+          // labels' alone where the width is unbounded).
+          child: Align(
+            alignment: AlignmentDirectional.centerStart,
+            heightFactor: 1,
+            // Scrolled labels stop at the strip's ends (the fade cuts a faded
+            // end); the halo and the focus ring, which stand past a tab's words,
+            // keep their room at an unfaded end and above and below.
+            child: ClipRect(
+              clipper: const _StripClip(),
+              child: MinimalEdgeFade(
+                reach: _reach,
+                child: SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  padding: inset,
+                  clipBehavior: Clip.none,
+                  // The tabs keep their own widths: in the scroll's unbounded
+                  // width, ui_core's bar shares none out.
+                  child: RawTabBar(
+                    controller: _controller,
+                    tabs: [
+                      for (var i = 0; i < tabs.length; i++)
+                        RawTab(
+                          // A count is heard with its name, as it is seen.
+                          label: counts?[i] == null
+                              ? minimalSlotText(tabs[i]) ?? ''
+                              : '${minimalSlotText(tabs[i]) ?? ''}\n${counts![i]}',
+                          enabled: enabled,
+                        ),
+                    ],
+                    tabBuilder: (context, design, details) =>
+                        tab(design, details),
+                  ),
+                ),
               ),
             ),
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 }

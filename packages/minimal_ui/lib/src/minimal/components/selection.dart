@@ -4,54 +4,54 @@ library;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-import '../internal/cap_label.dart';
-import '../internal/field.dart';
-import '../internal/press_feedback.dart';
-import '../internal/styled.dart';
-import '../internal/tap_band.dart';
+import '../glyphs.dart';
+import '../helpers/cap_label.dart';
+import '../helpers/field.dart';
+import '../helpers/press_feedback.dart';
+import '../helpers/styled.dart';
+import '../helpers/tap_band.dart';
+import '../helpers/slots.dart';
 import '../theme.dart';
 import 'pressable.dart';
 
 /// One option of a single choice: a 44 px hairline row — an optional
-/// leading glyph or mark, the title (and a quiet subtitle), and the accent
-/// check at the end when it is the choice, its title then in the full ink at
-/// medium weight (in a [MinimalSelectionGroup] with a choice, the other
-/// titles stay muted). The row draws its own bottom
-/// rule, like every Minimal row; stack them in a [MinimalSelectionGroup].
-/// A null [onPressed] disables the option.
+/// leading glyph or mark, the title (and a quiet subtitle), and the check at
+/// the end when it is its group's value, its title then in the full ink at
+/// medium weight (once the group has a choice, the other titles stay muted).
+/// The row draws its own bottom rule, like every Minimal row: it stands in a
+/// [MinimalSelectionGroup] of the same type, never in a `MinimalListSection`.
 ///
-/// It announces itself as one of a mutually exclusive set, checked or not.
-/// In a [MinimalSelectionGroup] it is a radio of the group's [RadioGroup].
-/// It draws its own rule: stand it in a [MinimalSelectionGroup], never in a
-/// `MinimalListSection`.
+/// It is a radio of its group's [RadioGroup] and announces itself as one of
+/// a mutually exclusive set, checked or not. [enabled] false, or the group's
+/// null `onChanged`, disables it.
 ///
 /// ```dart
-/// MinimalChoiceRow(title: 'Every day', selected: repeat == 'daily', onPressed: () => setRepeat('daily'))
+/// MinimalSelectionGroup(value: repeat, onChanged: setRepeat, children: const [MinimalChoiceRow(value: 'daily', title: Text('Every day')), MinimalChoiceRow(value: 'weekly', title: Text('Once a week'))])
 /// ```
-class MinimalChoiceRow extends StatelessWidget {
+class MinimalChoiceRow<T> extends StatelessWidget {
   /// A row that can be chosen.
   const MinimalChoiceRow({
     super.key,
+    required this.value,
     required this.title,
-    required this.selected,
     this.subtitle,
     this.leading,
     this.content,
-    this.onPressed,
+    this.enabled = true,
     this.focusNode,
     this.autofocus = false,
   });
 
+  /// What choosing it hands the group's `onChanged`; the row is checked when
+  /// it equals the group's `value`.
+  final T value;
+
   /// What it is.
-  final String title;
+  final Widget title;
 
   /// A line under the title.
-  final String? subtitle;
-
-  /// Whether it is chosen.
-  final bool selected;
+  final Widget? subtitle;
 
   /// A glyph, a swatch or an avatar before the title.
   final Widget? leading;
@@ -61,8 +61,9 @@ class MinimalChoiceRow extends StatelessWidget {
   /// screen reader hears.
   final Widget? content;
 
-  /// Chooses it; null disables it.
-  final VoidCallback? onPressed;
+  /// Whether it can be chosen; the group's null `onChanged` disables every
+  /// row.
+  final bool enabled;
 
   /// {@macro minimal.focusNode}
   final FocusNode? focusNode;
@@ -76,7 +77,13 @@ class MinimalChoiceRow extends StatelessWidget {
     final subtitle = this.subtitle;
     final leading = this.leading;
     final content = this.content;
-    final group = context.dependOnInheritedWidgetOfExactType<_ChoiceInset>();
+    final group = context.dependOnInheritedWidgetOfExactType<_ChoiceScope<T>>();
+    assert(
+      group != null,
+      'A MinimalChoiceRow<$T> stands in a MinimalSelectionGroup<$T>.',
+    );
+    final selected = group != null && group.value == value;
+    final enabled = this.enabled && (group?.enabled ?? false);
     final inset = group?.padding ?? EdgeInsets.zero;
     // Minimal says a choice in ink and weight: the chosen row's words in the
     // full ink at medium weight, the rest of its group muted.
@@ -84,7 +91,7 @@ class MinimalChoiceRow extends StatelessWidget {
         ? t.mutedForeground
         : t.foreground;
     final face = Semantics(
-      label: content == null ? null : title,
+      label: content == null ? null : minimalSlotText(title),
       child: Container(
         constraints: BoxConstraints(minHeight: t.rowHeight),
         padding: inset.add(
@@ -94,7 +101,7 @@ class MinimalChoiceRow extends StatelessWidget {
           children: [
             if (leading != null) ...[
               leading,
-              const MinimalGap(MinimalFieldMetrics.rowIconGap),
+              const SizedBox.square(dimension: MinimalFieldMetrics.rowIconGap),
             ],
             Expanded(
               child:
@@ -104,7 +111,7 @@ class MinimalChoiceRow extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       minimalCapLabel(
-                        Text(
+                        minimalWords(
                           title,
                           style: (selected ? t.body.medium : t.body).c(ink),
                           maxLines: 2,
@@ -112,45 +119,40 @@ class MinimalChoiceRow extends StatelessWidget {
                         ),
                       ),
                       if (subtitle != null)
-                        Text(subtitle, style: t.caption, maxLines: 2),
+                        minimalWords(subtitle, style: t.caption, maxLines: 2),
                     ],
                   ),
             ),
-            const MinimalGap(MinimalSpacing.s12),
+            const SizedBox.square(dimension: MinimalSpacing.s12),
             SizedBox(
               width: MinimalIconSize.i18,
               // The chosen row's check is in its words' ink, not the accent's.
-              child: selected
-                  ? MinimalIcon(LucideIcons.check, color: ink)
-                  : null,
+              child: selected ? MinimalGlyph(RawGlyph.check, color: ink) : null,
             ),
           ],
         ),
       ),
     );
-    final slot = context.dependOnInheritedWidgetOfExactType<_ChoiceSlot>();
-    final registry = slot == null ? null : RadioGroup.maybeOf<int>(context);
+    final registry = group == null ? null : RadioGroup.maybeOf<T>(context);
     // Painted over the row's foot, so the row's words and check are centred
     // on the whole row. Outside the press, so a disabled row dims its words
     // and keeps its rule as strong as its neighbours'.
     return Container(
       foregroundDecoration: BoxDecoration(border: Border(bottom: t.rule)),
-      child: slot == null || registry == null
+      child: registry == null
           ? MinimalPressable(
-              focusNode: focusNode,
-              autofocus: autofocus,
-              onPressed: onPressed,
-              enabled: onPressed != null,
+              onPressed: null,
+              enabled: false,
               radius: 0,
               outset: MinimalFieldMetrics.rowReach,
-              checked: selected,
+              checked: false,
               inMutuallyExclusiveGroup: true,
               child: face,
             )
-          : _ChoiceRadio(
-              index: slot.index,
+          : _ChoiceRadio<T>(
+              value: value,
               registry: registry,
-              enabled: onPressed != null,
+              enabled: enabled,
               focusNode: focusNode,
               autofocus: autofocus,
               child: face,
@@ -162,10 +164,12 @@ class MinimalChoiceRow extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('title', title))
-      ..add(StringProperty('subtitle', subtitle, defaultValue: null))
-      ..add(DiagnosticsProperty<bool>('selected', selected))
-      ..add(ObjectFlagProperty<VoidCallback>.has('onPressed', onPressed))
+      ..add(DiagnosticsProperty<T>('value', value))
+      ..add(DiagnosticsProperty<Widget>('title', title))
+      ..add(
+        DiagnosticsProperty<Widget>('subtitle', subtitle, defaultValue: null),
+      )
+      ..add(FlagProperty('enabled', value: enabled, ifFalse: 'disabled'))
       ..add(
         DiagnosticsProperty<FocusNode>(
           'focusNode',
@@ -182,31 +186,39 @@ class MinimalChoiceRow extends StatelessWidget {
 /// its own (the page's gutter is the inset). Where the group runs edge to
 /// edge (a phone page's lists do), [padding] insets the rows' words and
 /// checks while the rules still span the screen. Once a row is chosen the
-/// others' titles stay muted, so the choice reads at a glance. Keep the
-/// chosen value in page state and wire every available option to update it.
+/// others' titles stay muted, so the choice reads at a glance.
 ///
-/// The group is Flutter's [RadioGroup], each [MinimalChoiceRow] among its
-/// [children] a `RawRadio`, with ui_core's [RawRadioGroupTraversal] round
-/// them: Tab lands on the chosen row (the first row Tab can reach while there
-/// is none) and leaves the group next; the arrow keys choose the next or the
-/// previous row, skipping disabled ones and wrapping at the ends, and Space
-/// chooses the focused row. Choosing a row calls its `onPressed`, and so
-/// does a tap, Enter or Space on the chosen row (a sheet that closes on a
-/// choice closes on the chosen one too).
+/// It is Flutter's [RadioGroup] over its rows, as a `RadioGroup` of
+/// `RadioListTile`s is: [value] checks the row whose value it is, and
+/// [onChanged] hears the value of the row chosen. ui_core's
+/// [RawRadioGroupTraversal] goes round the rows: Tab lands on the checked row
+/// (the first row Tab can reach while there is none) and leaves the group
+/// next; the arrow keys choose the next or the previous row, skipping
+/// disabled ones and wrapping at the ends, and Space chooses the focused row.
+/// A tap, Enter or Space on the checked row calls [onChanged] with its value
+/// again, so a sheet that closes on a choice closes on the checked row too.
 ///
 /// ```dart
-/// MinimalSelectionGroup(children: [MinimalChoiceRow(title: 'Morning', selected: part == 'am', onPressed: () => setPart('am'))])
+/// MinimalSelectionGroup(value: part, onChanged: setPart, children: [MinimalChoiceRow(value: 'am', title: Text('Morning')), MinimalChoiceRow(value: 'pm', title: Text('Evening'))])
 /// ```
-class MinimalSelectionGroup extends StatelessWidget {
+class MinimalSelectionGroup<T> extends StatelessWidget {
   /// A group of choice rows.
   const MinimalSelectionGroup({
     super.key,
+    required this.value,
+    required this.onChanged,
     required this.children,
     this.padding = EdgeInsets.zero,
   });
 
+  /// The checked row's value; null, or a value no row has, checks none.
+  final T? value;
+
+  /// Called with the value of the row chosen; null disables every row.
+  final ValueChanged<T>? onChanged;
+
   /// The rows.
-  final List<Widget> children;
+  final List<MinimalChoiceRow<T>> children;
 
   /// The side padding of every row's words and check; the rules run the
   /// group's whole width. None by default: pass the screen's gutter when the
@@ -216,31 +228,29 @@ class MinimalSelectionGroup extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.minimalTheme;
-    final chosen = children.indexWhere(
-      (c) => c is MinimalChoiceRow && c.selected,
-    );
-    return RadioGroup<int>(
-      groupValue: chosen < 0 ? null : chosen,
-      // Each row's radio toggles, so pressing the chosen row reaches the group
-      // as null: that row is pressed again, as its pressable was.
-      onChanged: (index) {
-        final at = index ?? chosen;
-        final row = at < 0 ? null : children[at];
-        if (row is MinimalChoiceRow) row.onPressed?.call();
+    final value = this.value;
+    final onChanged = this.onChanged;
+    final choosing = value != null && children.any((row) => row.value == value);
+    return RadioGroup<T>(
+      groupValue: value,
+      // Each row's radio toggles, so pressing the checked row reaches the
+      // group as null: that row is chosen again.
+      onChanged: (chosen) {
+        final pick = chosen ?? value;
+        if (pick != null) onChanged?.call(pick);
       },
-      child: RawRadioGroupTraversal<int>(
+      child: RawRadioGroupTraversal<T>(
         child: Container(
           decoration: BoxDecoration(border: Border(top: t.rule)),
-          child: _ChoiceInset(
+          child: _ChoiceScope<T>(
+            value: value,
+            enabled: onChanged != null,
             padding: padding,
-            choosing: chosen >= 0,
+            choosing: choosing,
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                for (final (index, child) in children.indexed)
-                  _ChoiceSlot(index: index, child: child),
-              ],
+              children: children,
             ),
           ),
         ),
@@ -251,24 +261,37 @@ class MinimalSelectionGroup extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
-    properties.add(
-      DiagnosticsProperty<EdgeInsetsGeometry>(
-        'padding',
-        padding,
-        defaultValue: EdgeInsets.zero,
-      ),
-    );
+    properties
+      ..add(DiagnosticsProperty<T>('value', value, defaultValue: null))
+      ..add(ObjectFlagProperty<ValueChanged<T>>.has('onChanged', onChanged))
+      ..add(
+        IterableProperty<T>('children', [
+          for (final row in children) row.value,
+        ]),
+      )
+      ..add(
+        DiagnosticsProperty<EdgeInsetsGeometry>(
+          'padding',
+          padding,
+          defaultValue: EdgeInsets.zero,
+        ),
+      );
   }
 }
 
-/// The side padding a [MinimalSelectionGroup] hands its rows.
-class _ChoiceInset extends InheritedWidget {
-  const _ChoiceInset({
+/// What a [MinimalSelectionGroup] hands its rows: its value, whether it takes
+/// a choice, and the rows' side padding.
+class _ChoiceScope<T> extends InheritedWidget {
+  const _ChoiceScope({
+    required this.value,
+    required this.enabled,
     required this.padding,
     required this.choosing,
     required super.child,
   });
 
+  final T? value;
+  final bool enabled;
   final EdgeInsetsGeometry padding;
 
   /// Whether one of the group's rows is chosen: the others' words then stay
@@ -276,25 +299,18 @@ class _ChoiceInset extends InheritedWidget {
   final bool choosing;
 
   @override
-  bool updateShouldNotify(_ChoiceInset old) =>
-      padding != old.padding || choosing != old.choosing;
+  bool updateShouldNotify(_ChoiceScope<T> old) =>
+      value != old.value ||
+      enabled != old.enabled ||
+      padding != old.padding ||
+      choosing != old.choosing;
 }
 
-/// A row's place among its group's children: its value in the group.
-class _ChoiceSlot extends InheritedWidget {
-  const _ChoiceSlot({required this.index, required super.child});
-
-  final int index;
-
-  @override
-  bool updateShouldNotify(_ChoiceSlot old) => index != old.index;
-}
-
-/// A [MinimalChoiceRow] in a [MinimalSelectionGroup]: a radio of the group,
+/// A [MinimalChoiceRow] in its [MinimalSelectionGroup]: a radio of the group,
 /// drawn as a row press draws, its wash and ring over the row's reach.
-class _ChoiceRadio extends StatefulWidget {
+class _ChoiceRadio<T> extends StatefulWidget {
   const _ChoiceRadio({
-    required this.index,
+    required this.value,
     required this.registry,
     required this.enabled,
     required this.focusNode,
@@ -302,18 +318,18 @@ class _ChoiceRadio extends StatefulWidget {
     required this.child,
   });
 
-  final int index;
-  final RadioGroupRegistry<int> registry;
+  final T value;
+  final RadioGroupRegistry<T> registry;
   final bool enabled;
   final FocusNode? focusNode;
   final bool autofocus;
   final Widget child;
 
   @override
-  State<_ChoiceRadio> createState() => _ChoiceRadioState();
+  State<_ChoiceRadio<T>> createState() => _ChoiceRadioState<T>();
 }
 
-class _ChoiceRadioState extends State<_ChoiceRadio> {
+class _ChoiceRadioState<T> extends State<_ChoiceRadio<T>> {
   FocusNode? _own;
   // A pointer can hover even when touch was the last input, as over a
   // pressable.
@@ -340,8 +356,8 @@ class _ChoiceRadioState extends State<_ChoiceRadio> {
         child: Semantics(
           enabled: enabled,
           child: MergeSemantics(
-            child: RawRadio<int>(
-              value: widget.index,
+            child: RawRadio<T>(
+              value: widget.value,
               mouseCursor: WidgetStateMouseCursor.clickable,
               toggleable: true,
               focusNode: _node,

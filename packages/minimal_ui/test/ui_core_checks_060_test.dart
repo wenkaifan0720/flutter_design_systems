@@ -9,6 +9,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 import 'package:ui_core_review/ui_core_review.dart';
 
+import 'support/palettes.dart';
+
 void main() {
   test('the README works as an adopter follows it', () async {
     const check = DesignReadmeCheck(look: 'Minimal');
@@ -45,14 +47,14 @@ void main() {
 
   test('the status tones stay apart in every palette, day and night', () {
     const DesignToneCheck(look: 'Minimal').check([
-      for (final palette in MinimalThemeData.palettes)
+      for (final palette in minimalPalettes)
         for (final brightness in Brightness.values)
           DesignToneSet(
             palette: palette.label,
             brightness: brightness,
             tones: {
               for (final tone in MinimalTone.values)
-                tone.name: MinimalThemeData.preset(
+                tone.name: minimalPaletteTheme(
                   palette.id,
                   brightness,
                 ).tone(tone).foreground,

@@ -7,12 +7,13 @@ import 'package:ui_core/ui_core.dart';
 
 import '../chrome_metrics.dart';
 import '../component_themes.dart';
-import '../internal/button_paint.dart';
-import '../internal/cap_label.dart';
-import '../internal/kit_paint.dart';
-import '../internal/styled.dart';
+import '../helpers/button_paint.dart';
+import '../helpers/cap_label.dart';
+import '../helpers/kit_paint.dart';
+import '../helpers/styled.dart';
 import '../localizations.dart';
 import '../shapes.dart';
+import '../helpers/slots.dart';
 import '../theme.dart';
 import 'button.dart';
 
@@ -44,7 +45,7 @@ export 'package:ui_core/ui_core.dart' show RawDialogAction;
 /// first and the main one last, laid out and stacked by the same rule.
 ///
 /// ```dart
-/// final sure = await showMinimalDialog<bool>(context, builder: (context) => const MinimalDialog(title: 'Delete habit?', message: 'Its history goes too.', confirmLabel: 'Delete', cancelLabel: 'Keep', destructive: true));
+/// final sure = await showMinimalDialog<bool>(context, builder: (context) => const MinimalDialog(title: Text('Delete habit?'), message: Text('Its history goes too.'), confirmLabel: Text('Delete'), cancelLabel: Text('Keep'), destructive: true));
 /// ```
 class MinimalDialog extends StatelessWidget {
   /// A dialog asking about [title].
@@ -72,18 +73,18 @@ class MinimalDialog extends StatelessWidget {
        );
 
   /// The question, which names a raised card's route for a screen reader.
-  final String title;
+  final Widget title;
 
   /// One or two sentences on what confirming does; null keeps the title
   /// alone.
-  final String? message;
+  final Widget? message;
 
   /// What the confirming button says; null: OK, in the app's language.
-  final String? confirmLabel;
+  final Widget? confirmLabel;
 
   /// The way out without acting; null offers the confirm alone (an
   /// acknowledgement).
-  final String? cancelLabel;
+  final Widget? cancelLabel;
 
   /// The destructive register: the confirm wears the destructive fill.
   final bool destructive;
@@ -115,6 +116,9 @@ class MinimalDialog extends StatelessWidget {
   final bool? elevated;
 
   /// This card's style, over `components.dialog`.
+  /// It reads `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
+  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`,
+  /// `depth`, `shadows` and `tapTargetSize`.
   final MinimalStyle? style;
 
   /// The card's widest measure from [MinimalLayout.compact] up; on a phone
@@ -140,7 +144,8 @@ class MinimalDialog extends StatelessWidget {
         : callback;
     final confirm = answer(onConfirm, true);
     final cancel = answer(onCancel, false);
-    final confirmWords = confirmLabel ?? MinimalLocalizations.of(context).ok;
+    final confirmWords =
+        confirmLabel ?? Text(MinimalLocalizations.of(context).ok);
     final screen = MediaQuery.sizeOf(context).width;
     final width = screen < MinimalLayout.compact
         ? screen - 2 * MinimalChromeMetrics.gutter
@@ -148,7 +153,17 @@ class MinimalDialog extends StatelessWidget {
 
     // The dialog floats over the scrim like a sheet card, so it takes the
     // theme's sheet corner.
-    final so = MinimalStyleOf([style, t.components.dialog], const {});
+    final so = RawStyleOf([style, t.components.dialog], const {});
+    // The card's width: its own, or a style's `minimumSize`, `fixedSize`
+    // and `maximumSize`, never past the page's gutters; its height as they
+    // hold it.
+    final across = math.min(
+      so.faceSize(Size(width, 0)).width,
+      screen - 2 * MinimalChromeMetrics.gutter,
+    );
+    final box = so
+        .faceBox(BoxConstraints.tightFor(width: across))
+        .copyWith(minWidth: across, maxWidth: across);
     final shape = so.outline(t, RawCorner.large);
     final rim = so.rim(t.border, t.rim);
     final fill = so.fill ?? t.card;
@@ -158,10 +173,14 @@ class MinimalDialog extends StatelessWidget {
     final pad = (so.paddingIn(context) ?? MinimalInsets.all16).resolve(
       Directionality.of(context),
     );
-    final heading = Text(title, style: t.h3);
+    final type = so.textStyle;
+    final heading = minimalWords(
+      title,
+      style: type == null ? t.h3 : t.h3.merge(type),
+    );
     final words = message == null
         ? null
-        : Text(message, style: t.bodySmall.c(t.mutedForeground));
+        : minimalWords(message, style: t.bodySmall.c(t.mutedForeground));
     // The floating action bar's band: small buttons on 10 px of air, their
     // outer edge on the question's own inset (one inner edge), on the
     // card's own ground under a rule: no second, grey ground.
@@ -182,12 +201,12 @@ class MinimalDialog extends StatelessWidget {
       child: MinimalGroundFill(fill: fill, child: actions),
     );
     Widget card(Widget body) => Container(
-      width: width,
+      constraints: box,
       decoration: minimalFrame(
         shape,
         fill: fill,
         side: rim,
-        shadows: elevated ? t.shadowLg : null,
+        shadows: so.lift(t, elevated ? t.shadowLg : null),
       ),
       // A rounded card rounds its band; any other outline clips it.
       child: MinimalGroundFill(
@@ -200,9 +219,14 @@ class MinimalDialog extends StatelessWidget {
         actions ??
         [
           if (cancelLabel != null)
-            RawDialogAction(label: cancelLabel, onPressed: cancel),
+            RawDialogAction(
+              label: minimalSlotText(cancelLabel) ?? '',
+              labelWidget: cancelLabel,
+              onPressed: cancel,
+            ),
           RawDialogAction(
-            label: confirmWords,
+            label: minimalSlotText(confirmWords) ?? '',
+            labelWidget: confirmWords,
             onPressed: confirm,
             isDefaultAction: !destructive,
             isDestructiveAction: destructive,
@@ -221,8 +245,9 @@ class MinimalDialog extends StatelessWidget {
           ? MinimalButtonTone.primary
           : MinimalButtonTone.secondary;
       return RawAlertDialog(
-        title: title,
-        titleBuilder: (context, title) => Padding(
+        // ui_core's title is its name; the look draws the widget.
+        title: minimalSlotText(title) ?? '',
+        titleBuilder: (context, _) => Padding(
           padding: EdgeInsets.fromLTRB(
             pad.left,
             pad.top,
@@ -256,8 +281,9 @@ class MinimalDialog extends StatelessWidget {
           // A button's face, its press wash and its ring as its pressable
           // lays them, in the target a finger reaches.
           return RawTapTargetPadding(
+            minSize: minimalRaisedTarget(context, so.tapTargetSize),
             child: Opacity(
-              opacity: action.enabled ? 1 : 0.45,
+              opacity: action.enabled ? 1 : t.disabledOpacity,
               child: paint.face(
                 context,
                 states,
@@ -273,8 +299,8 @@ class MinimalDialog extends StatelessWidget {
                   widthFactor: 1,
                   heightFactor: 1,
                   child: minimalCapLabel(
-                    Text(
-                      action.label,
+                    minimalWords(
+                      action.labelWidget ?? Text(action.label),
                       style: so.text(paint.type, ink),
                       maxLines: 2,
                       softWrap: true,
@@ -291,7 +317,7 @@ class MinimalDialog extends StatelessWidget {
         // showMinimalDialog stands it on the page's gutter, inside the
         // safe area.
         insetPadding: EdgeInsets.zero,
-        constraints: BoxConstraints.tightFor(width: width),
+        constraints: box,
         actionSpacing: MinimalSpacing.s8,
         stackedActionSpacing: MinimalSpacing.s8,
       );
@@ -308,7 +334,7 @@ class MinimalDialog extends StatelessWidget {
             children: [
               heading,
               if (words != null) ...[
-                const MinimalGap(MinimalSpacing.s4),
+                const SizedBox.square(dimension: MinimalSpacing.s4),
                 words,
               ],
             ],
@@ -324,7 +350,6 @@ class MinimalDialog extends StatelessWidget {
             children: [
               for (final action in answers)
                 MinimalButton(
-                  action.label,
                   size: MinimalButtonSize.small,
                   variant: action.isDestructiveAction
                       ? MinimalButtonVariant.destructive
@@ -332,6 +357,11 @@ class MinimalDialog extends StatelessWidget {
                       ? MinimalButtonVariant.primary
                       : MinimalButtonVariant.secondary,
                   onPressed: action.onPressed,
+                  // The card's `tapTargetSize` raises its answers' targets.
+                  style: so.tapTargetSize == null
+                      ? null
+                      : MinimalStyle(tapTargetSize: so.tapTargetSize),
+                  child: action.labelWidget ?? Text(action.label),
                 ),
             ],
           ),
@@ -372,10 +402,22 @@ class MinimalDialog extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('title', title))
-      ..add(StringProperty('message', message, defaultValue: null))
-      ..add(StringProperty('confirmLabel', confirmLabel, defaultValue: null))
-      ..add(StringProperty('cancelLabel', cancelLabel, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('title', title))
+      ..add(DiagnosticsProperty<Widget>('message', message, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<Widget>(
+          'confirmLabel',
+          confirmLabel,
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<Widget>(
+          'cancelLabel',
+          cancelLabel,
+          defaultValue: null,
+        ),
+      )
       ..add(
         IterableProperty<String>(
           'actions',
@@ -424,7 +466,7 @@ BorderRadiusGeometry _foot(BorderRadiusGeometry radius) {
 /// leaves an alert.
 ///
 /// ```dart
-/// final sure = await showMinimalDialog<bool>(context, isAlert: true, builder: (context) => const MinimalDialog(title: 'Archive habit?', confirmLabel: 'Archive', cancelLabel: 'Keep')) ?? false;
+/// final sure = await showMinimalDialog<bool>(context, isAlert: true, builder: (context) => const MinimalDialog(title: Text('Archive habit?'), confirmLabel: Text('Archive'), cancelLabel: Text('Keep'))) ?? false;
 /// ```
 Future<T?> showMinimalDialog<T>(
   BuildContext context, {

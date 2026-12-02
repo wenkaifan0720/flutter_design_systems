@@ -33,16 +33,20 @@ import 'package:ui_core/ui_core.dart';
 ///
 /// Each part's doc says which slots it reads.
 ///
+/// A field in error (a text field, a password field, an input group, a
+/// combobox, the code boxes, a date field or pill) keeps its danger colour
+/// on a `side` or `edge` the style gives alike in every state: the side's
+/// width and style hold, its colour gives way. A side or edge given for
+/// `WidgetState.error` itself is drawn as given.
+///
 /// ```dart
 /// MinimalButton(
-///   'Save',
 ///   onPressed: save,
 ///   style: MinimalStyle(
 ///     shape: const WidgetStatePropertyAll(StadiumBorder()),
-///     padding: const WidgetStatePropertyAll(
-///       EdgeInsets.symmetric(horizontal: 20),
-///     ),
+///     padding: const WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 20)),
 ///   ),
+///   child: Text('Save'),
 /// )
 /// ```
 typedef MinimalStyle = RawStyle;
@@ -78,6 +82,7 @@ class MinimalComponentThemes with Diagnosticable {
     this.listSection,
     this.dialog,
     this.bottomSheet,
+    this.sheet,
     this.menu,
     this.snackBar,
     this.command,
@@ -85,6 +90,75 @@ class MinimalComponentThemes with Diagnosticable {
     this.badge,
     this.tooltip,
     this.banner,
+    this.listTile,
+    this.appBar,
+    this.navigationBar,
+    this.navigationRail,
+    this.navigationDrawer,
+    this.tabBar,
+    this.select,
+    this.tag,
+    this.table,
+    this.divider,
+    this.breadcrumb,
+    this.progress,
+    this.spinner,
+    this.skeleton,
+    this.meter,
+    this.disclosure,
+    this.pagination,
+    this.pageDots,
+    this.stepProgress,
+    this.tree,
+    this.statusView,
+    this.statusIcon,
+    this.priorityIcon,
+    this.statusBadge,
+    this.link,
+    this.iconTile,
+    this.codeBlock,
+    this.kbd,
+    this.stat,
+    this.sectionHeader,
+    this.formSection,
+    this.formRow,
+    this.inputRow,
+    this.searchField,
+    this.numberField,
+    this.descriptionList,
+    this.property,
+    this.propertyPill,
+    this.metaRow,
+    this.actionBar,
+    this.filter,
+    this.filterBar,
+    this.counter,
+    this.rating,
+    this.actionSheet,
+    this.barChart,
+    this.sparkline,
+    this.lineChart,
+    this.areaChart,
+    this.pieChart,
+    this.heatmap,
+    this.segmentBar,
+    this.weekDots,
+    this.timeline,
+    this.activity,
+    this.avatarGroup,
+    this.paletteSwatch,
+    this.media,
+    this.datePicker,
+    this.calendar,
+    this.dateRangePicker,
+    this.carousel,
+    this.colorPicker,
+    this.composer,
+    this.composerAction,
+    this.fileUpload,
+    this.resizable,
+    this.swipeActions,
+    this.dismissible,
   });
 
   /// `MinimalButton(variant: MinimalButtonVariant.primary)`, the default.
@@ -138,6 +212,9 @@ class MinimalComponentThemes with Diagnosticable {
   /// `MinimalBottomSheet`.
   final MinimalStyle? bottomSheet;
 
+  /// `MinimalSheet`, the side sheet.
+  final MinimalStyle? sheet;
+
   /// `MinimalMenu`'s panel.
   final MinimalStyle? menu;
 
@@ -159,6 +236,285 @@ class MinimalComponentThemes with Diagnosticable {
   /// `MinimalBanner`.
   final MinimalStyle? banner;
 
+  /// `MinimalListTile`: a row's face (its fill, selected or not), its title's
+  /// ink and type, its glyph's ink and size, its padding and height.
+  final MinimalStyle? listTile;
+
+  /// `MinimalAppBar`: the band's fill, its rule (`side` or `edge`), shape and
+  /// lift, its padding and height, and the title's ink and type.
+  final MinimalStyle? appBar;
+
+  /// `MinimalNavigationBar` and the app shell's bottom bar: the bar's ground,
+  /// rule, lift, padding and height, and each place's ink, glyph and type.
+  final MinimalStyle? navigationBar;
+
+  /// `MinimalNavigationRail` and the app shell's rail: the rail's ground, rule,
+  /// lift, padding and width, its places' outline, and each place's ink, glyph
+  /// and type.
+  final MinimalStyle? navigationRail;
+
+  /// `MinimalNavigationDrawer` and the app shell's sidebar: the sidebar's
+  /// ground, rule, lift, padding and width, its rows' outline, and each row's
+  /// ink, glyph and type.
+  final MinimalStyle? navigationDrawer;
+
+  /// `MinimalTabBar`: the strip's ground, rule, lift, inset and height, the
+  /// tabs' outline, and each tab's ink, glyph and type.
+  final MinimalStyle? tabBar;
+
+  /// `MinimalSelect`'s row: its face, foot rule, room and height, the chosen
+  /// value's ink, and the words' type and glyphs.
+  final MinimalStyle? select;
+
+  /// `MinimalTag`: the pill's fill, edge, outline, lift, room and height, and
+  /// its words' and glyph's ink, type and size.
+  final MinimalStyle? tag;
+
+  /// `MinimalTable` and `MinimalDataTable`: the rows' fill (the selection
+  /// wash), rules, outline, room and height, and the cells' ink and type.
+  final MinimalStyle? table;
+
+  /// `MinimalDivider`: the rule's colour and thickness, its extent and room,
+  /// and a label's ink and type.
+  final MinimalStyle? divider;
+
+  /// `MinimalBreadcrumb`: each crumb's ink (`selected` is the current step)
+  /// and type, its press outline and room, and the band's height.
+  final MinimalStyle? breadcrumb;
+
+  /// `MinimalLinearProgressIndicator`: the track, the fill, the capsule, a
+  /// ring and the bar's height.
+  final MinimalStyle? progress;
+
+  /// `MinimalCircularProgressIndicator`: the track, the arc and the diameter.
+  final MinimalStyle? spinner;
+
+  /// `MinimalSkeleton`: the block's grey, outline, rim and size.
+  final MinimalStyle? skeleton;
+
+  /// `MinimalMeter`: the track, the fill while all is well, the bar's outline,
+  /// rim and height, and the words' type.
+  final MinimalStyle? meter;
+
+  /// `MinimalDisclosure`: the row's face, rule, outline, room and height, the
+  /// title's ink and type and the glyphs (`selected` while open).
+  final MinimalStyle? disclosure;
+
+  /// `MinimalPagination`: each page cell's face, rim, outline, room, size and
+  /// number (`selected` is the current page), and the arrows' glyphs.
+  final MinimalStyle? pagination;
+
+  /// `MinimalPageDots`: the dots' fill (`selected` is the current page),
+  /// outline, rim, size and air.
+  final MinimalStyle? pageDots;
+
+  /// `MinimalStepProgress`: each step's circle, number and name (`selected`
+  /// is the current step, `disabled` a step ahead).
+  final MinimalStyle? stepProgress;
+
+  /// `MinimalTreeView`: each row's face, outline, rim, room and height, its
+  /// ink and type and its glyph (`selected`, `hovered`, `focused` as the row
+  /// is).
+  final MinimalStyle? tree;
+
+  /// `MinimalStatusView`, `MinimalLoadingState`, `MinimalErrorState` and
+  /// `MinimalEmptyState`: the glyph, the title's ink and type, the room, and an
+  /// optional panel behind them (`error` for an error view).
+  final MinimalStyle? statusView;
+
+  /// `MinimalStatusIcon`: the glyph's colour and size, the press outline and
+  /// tap target.
+  final MinimalStyle? statusIcon;
+
+  /// `MinimalPriorityIcon`: the bars' ink and size, the press outline and tap
+  /// target.
+  final MinimalStyle? priorityIcon;
+
+  /// `MinimalStatusBadge`: the badge's face, rim, outline, room and size, the
+  /// label's ink and type and the dot.
+  final MinimalStyle? statusBadge;
+
+  /// `MinimalLink`: the words' ink and type, the arrow, the press outline and
+  /// tap target (`disabled` without an action).
+  final MinimalStyle? link;
+
+  /// `MinimalIconTile`: the square's fill, rim, outline, lift and size, and the
+  /// glyph.
+  final MinimalStyle? iconTile;
+
+  /// `MinimalCodeBlock`: the well's fill, rim, outline, lift, room and size, the
+  /// code's ink and type and the copy glyph.
+  final MinimalStyle? codeBlock;
+
+  /// `MinimalKbd`: the cap's fill, rim, outline, lift, room and size, and the
+  /// key's ink, type and glyph.
+  final MinimalStyle? kbd;
+
+  /// `MinimalStat`: a tile's face, rim, outline, lift, room and size, the
+  /// value's ink and type, the glyph and tap target (`selected` as a joined
+  /// cell's filter).
+  final MinimalStyle? stat;
+
+  /// `MinimalSectionHeader`: the band's room and height, the label's ink and
+  /// type, the chevron and tap target.
+  final MinimalStyle? sectionHeader;
+
+  /// `MinimalFormSection`: the title's ink and type, the rule over the rows and
+  /// the footer's room.
+  final MinimalStyle? formSection;
+
+  /// `MinimalFormRow`: the row's face, rule, outline, room and height, the
+  /// label's ink and type, the glyph and tap target.
+  final MinimalStyle? formRow;
+
+  /// `MinimalInputRow`: the row's face, rule (by `focused`, `error` and
+  /// `disabled`), room and height, the value's ink and type and the glyph.
+  final MinimalStyle? inputRow;
+
+  /// `MinimalSearchField`: the box's face, rim (by `focused` and `disabled`),
+  /// outline, lift, room and height, the query's ink and type and the glyphs.
+  final MinimalStyle? searchField;
+
+  /// `MinimalNumberField`: the box's face, rim, outline, lift and height, the
+  /// figure's ink, type and room and the minus and plus glyphs.
+  final MinimalStyle? numberField;
+
+  /// `MinimalDescriptionList`: the rule over its rows and their room, or a
+  /// frame round them as one group.
+  final MinimalStyle? descriptionList;
+
+  /// `MinimalProperty`: the row's face, rule, outline, room and height, the
+  /// value's ink and type, the glyph and tap target.
+  final MinimalStyle? property;
+
+  /// `MinimalPropertyPill`: the pill's face, rim (`selected` when set), outline,
+  /// room and height, the label's ink and type, the glyph and tap target.
+  final MinimalStyle? propertyPill;
+
+  /// `MinimalMetaRow`: the middle's ink and type, the row's room and height.
+  final MinimalStyle? metaRow;
+
+  /// `MinimalActionBar`: the bar's face, rim, outline, lift, room and height
+  /// (the floating card's, or a band of its own), the summary's ink and type.
+  final MinimalStyle? actionBar;
+
+  /// `MinimalFilter`: the filter's face, rim (by `selected`, `hovered` and
+  /// `disabled`), outline, room and height, the label's ink and type and the
+  /// glyph.
+  final MinimalStyle? filter;
+
+  /// `MinimalFilterBar`: the strip's band, the rule under it, its inset and
+  /// height.
+  final MinimalStyle? filterBar;
+
+  /// `MinimalCounter`: the figure's ink and type.
+  final MinimalStyle? counter;
+
+  /// `MinimalRating`: the stars' ink, outline and size and the focus outline.
+  final MinimalStyle? rating;
+
+  /// `MinimalActionSheet`: the card (over `bottomSheet`), the rows' rule, room,
+  /// height, ink, type, glyphs and tap targets.
+  final MinimalStyle? actionSheet;
+
+  /// `MinimalBarChart`: the bars' ink (`selected` the one read out), outline
+  /// and height, the baseline and the axis labels' ink and type.
+  final MinimalStyle? barChart;
+
+  /// `MinimalSparkline`: the line's ink and the box's height.
+  final MinimalStyle? sparkline;
+
+  /// `MinimalLineChart`: the rules, the labels' ink and type, the ground the
+  /// points stand on, the plot's height and the chart's room.
+  final MinimalStyle? lineChart;
+
+  /// `MinimalAreaChart`: the rules, the labels' ink and type, the ground the
+  /// points stand on, the plot's height and the chart's room.
+  final MinimalStyle? areaChart;
+
+  /// `MinimalPieChart`: the ring's track and gaps, the figure in the hole and
+  /// the diameter.
+  final MinimalStyle? pieChart;
+
+  /// `MinimalHeatmap`: the days' inks, today's rim, the square's size and the
+  /// key's words.
+  final MinimalStyle? heatmap;
+
+  /// `MinimalSegmentBar`: the segments' ink (`selected` the filled ones),
+  /// outline and thickness, the figure's ink and type.
+  final MinimalStyle? segmentBar;
+
+  /// `MinimalWeekDots`: the squares' ink (`selected` the kept days), outline
+  /// and size, today's ring.
+  final MinimalStyle? weekDots;
+
+  /// `MinimalTimeline`: the log's room, or a frame round it, and the empty
+  /// line's ink and type.
+  final MinimalStyle? timeline;
+
+  /// `MinimalActivity`: the entry's face, rule, outline, room and height, the
+  /// event's ink and type and tap target.
+  final MinimalStyle? activity;
+
+  /// `MinimalAvatarGroup`: the ring round each face, the overflow disc and its
+  /// figure, the circles' outline and size.
+  final MinimalStyle? avatarGroup;
+
+  /// `MinimalPaletteSwatch`: the tile's rim, outline, lift and size.
+  final MinimalStyle? paletteSwatch;
+
+  /// `MinimalMedia`: the frame's outline, hairline, ground, lift and size.
+  final MinimalStyle? media;
+
+  /// `MinimalDatePicker`: the value pills' (or boxes') face, rim (by `error` and
+  /// `disabled`), outline, room and size, the value's ink and type, the glyph
+  /// and tap target.
+  final MinimalStyle? datePicker;
+
+  /// `MinimalCalendar` and the date range picker's panel: each day's mark
+  /// (fill, rim, outline, lift, wash, size) and figure (ink, type) by its state
+  /// (`selected`, `disabled`, `hovered`, `pressed`, `focused`), and room round
+  /// the grid.
+  final MinimalStyle? calendar;
+
+  /// `MinimalDateRangePicker`: the field's face, rim (`focused` while open,
+  /// `disabled`), outline, lift, room and height, the range's ink and type, its
+  /// glyphs and its press.
+  final MinimalStyle? dateRangePicker;
+
+  /// `MinimalCarouselView`: the slides' frame (outline, rim, ground, lift,
+  /// focus wash), its height and each slide's inset.
+  final MinimalStyle? carousel;
+
+  /// `MinimalColorPicker`: the area's and the swatch's outline and rim, the
+  /// area's lift and height, room round the picker and the swatches' press.
+  final MinimalStyle? colorPicker;
+
+  /// `MinimalComposer`: the box's face, rim (`focused`, `disabled`), outline,
+  /// lift and size, the draft's ink and type, the voice seat's glyph.
+  final MinimalStyle? composer;
+
+  /// `MinimalComposerAction`: the send seat's face, glyph ink and size, rim,
+  /// outline, lift, size and press (`disabled` with nothing to send).
+  final MinimalStyle? composerAction;
+
+  /// `MinimalFileUpload`: the zone's dash (`dragged` while a drag hovers,
+  /// `disabled`), ground, outline, lift, room and size, the title's ink and
+  /// type, the upload glyph and the press.
+  final MinimalStyle? fileUpload;
+
+  /// `MinimalResizable`: the divider's line (colour and weight by `focused`,
+  /// `pressed`, `hovered`) and its grip's face, outline, lift, size and glyph.
+  final MinimalStyle? resizable;
+
+  /// `MinimalSwipeActions`: each revealed square's ground, rule, wash (by
+  /// `pressed`, `focused`), word's ink and type, glyph, room and least width.
+  final MinimalStyle? swipeActions;
+
+  /// `MinimalDismissible`: the ground's colour and wash, its word's ink and
+  /// type, the trash glyph, its room and held-open width.
+  final MinimalStyle? dismissible;
+
   List<MinimalStyle?> get _all => [
     primaryButton,
     secondaryButton,
@@ -176,6 +532,7 @@ class MinimalComponentThemes with Diagnosticable {
     listSection,
     dialog,
     bottomSheet,
+    sheet,
     menu,
     snackBar,
     command,
@@ -183,6 +540,75 @@ class MinimalComponentThemes with Diagnosticable {
     badge,
     tooltip,
     banner,
+    listTile,
+    appBar,
+    navigationBar,
+    navigationRail,
+    navigationDrawer,
+    tabBar,
+    select,
+    tag,
+    table,
+    divider,
+    breadcrumb,
+    progress,
+    spinner,
+    skeleton,
+    meter,
+    disclosure,
+    pagination,
+    pageDots,
+    stepProgress,
+    tree,
+    statusView,
+    statusIcon,
+    priorityIcon,
+    statusBadge,
+    link,
+    iconTile,
+    codeBlock,
+    kbd,
+    stat,
+    sectionHeader,
+    formSection,
+    formRow,
+    inputRow,
+    searchField,
+    numberField,
+    descriptionList,
+    property,
+    propertyPill,
+    metaRow,
+    actionBar,
+    filter,
+    filterBar,
+    counter,
+    rating,
+    actionSheet,
+    barChart,
+    sparkline,
+    lineChart,
+    areaChart,
+    pieChart,
+    heatmap,
+    segmentBar,
+    weekDots,
+    timeline,
+    activity,
+    avatarGroup,
+    paletteSwatch,
+    media,
+    datePicker,
+    calendar,
+    dateRangePicker,
+    carousel,
+    colorPicker,
+    composer,
+    composerAction,
+    fileUpload,
+    resizable,
+    swipeActions,
+    dismissible,
   ];
 
   static const List<String> _names = [
@@ -202,6 +628,7 @@ class MinimalComponentThemes with Diagnosticable {
     'listSection',
     'dialog',
     'bottomSheet',
+    'sheet',
     'menu',
     'snackBar',
     'command',
@@ -209,6 +636,75 @@ class MinimalComponentThemes with Diagnosticable {
     'badge',
     'tooltip',
     'banner',
+    'listTile',
+    'appBar',
+    'navigationBar',
+    'navigationRail',
+    'navigationDrawer',
+    'tabBar',
+    'select',
+    'tag',
+    'table',
+    'divider',
+    'breadcrumb',
+    'progress',
+    'spinner',
+    'skeleton',
+    'meter',
+    'disclosure',
+    'pagination',
+    'pageDots',
+    'stepProgress',
+    'tree',
+    'statusView',
+    'statusIcon',
+    'priorityIcon',
+    'statusBadge',
+    'link',
+    'iconTile',
+    'codeBlock',
+    'kbd',
+    'stat',
+    'sectionHeader',
+    'formSection',
+    'formRow',
+    'inputRow',
+    'searchField',
+    'numberField',
+    'descriptionList',
+    'property',
+    'propertyPill',
+    'metaRow',
+    'actionBar',
+    'filter',
+    'filterBar',
+    'counter',
+    'rating',
+    'actionSheet',
+    'barChart',
+    'sparkline',
+    'lineChart',
+    'areaChart',
+    'pieChart',
+    'heatmap',
+    'segmentBar',
+    'weekDots',
+    'timeline',
+    'activity',
+    'avatarGroup',
+    'paletteSwatch',
+    'media',
+    'datePicker',
+    'calendar',
+    'dateRangePicker',
+    'carousel',
+    'colorPicker',
+    'composer',
+    'composerAction',
+    'fileUpload',
+    'resizable',
+    'swipeActions',
+    'dismissible',
   ];
 
   /// True when no component theme is set.
@@ -232,6 +728,7 @@ class MinimalComponentThemes with Diagnosticable {
     MinimalStyle? listSection,
     MinimalStyle? dialog,
     MinimalStyle? bottomSheet,
+    MinimalStyle? sheet,
     MinimalStyle? menu,
     MinimalStyle? snackBar,
     MinimalStyle? command,
@@ -239,6 +736,75 @@ class MinimalComponentThemes with Diagnosticable {
     MinimalStyle? badge,
     MinimalStyle? tooltip,
     MinimalStyle? banner,
+    MinimalStyle? listTile,
+    MinimalStyle? appBar,
+    MinimalStyle? navigationBar,
+    MinimalStyle? navigationRail,
+    MinimalStyle? navigationDrawer,
+    MinimalStyle? tabBar,
+    MinimalStyle? select,
+    MinimalStyle? tag,
+    MinimalStyle? table,
+    MinimalStyle? divider,
+    MinimalStyle? breadcrumb,
+    MinimalStyle? progress,
+    MinimalStyle? spinner,
+    MinimalStyle? skeleton,
+    MinimalStyle? meter,
+    MinimalStyle? disclosure,
+    MinimalStyle? pagination,
+    MinimalStyle? pageDots,
+    MinimalStyle? stepProgress,
+    MinimalStyle? tree,
+    MinimalStyle? statusView,
+    MinimalStyle? statusIcon,
+    MinimalStyle? priorityIcon,
+    MinimalStyle? statusBadge,
+    MinimalStyle? link,
+    MinimalStyle? iconTile,
+    MinimalStyle? codeBlock,
+    MinimalStyle? kbd,
+    MinimalStyle? stat,
+    MinimalStyle? sectionHeader,
+    MinimalStyle? formSection,
+    MinimalStyle? formRow,
+    MinimalStyle? inputRow,
+    MinimalStyle? searchField,
+    MinimalStyle? numberField,
+    MinimalStyle? descriptionList,
+    MinimalStyle? property,
+    MinimalStyle? propertyPill,
+    MinimalStyle? metaRow,
+    MinimalStyle? actionBar,
+    MinimalStyle? filter,
+    MinimalStyle? filterBar,
+    MinimalStyle? counter,
+    MinimalStyle? rating,
+    MinimalStyle? actionSheet,
+    MinimalStyle? barChart,
+    MinimalStyle? sparkline,
+    MinimalStyle? lineChart,
+    MinimalStyle? areaChart,
+    MinimalStyle? pieChart,
+    MinimalStyle? heatmap,
+    MinimalStyle? segmentBar,
+    MinimalStyle? weekDots,
+    MinimalStyle? timeline,
+    MinimalStyle? activity,
+    MinimalStyle? avatarGroup,
+    MinimalStyle? paletteSwatch,
+    MinimalStyle? media,
+    MinimalStyle? datePicker,
+    MinimalStyle? calendar,
+    MinimalStyle? dateRangePicker,
+    MinimalStyle? carousel,
+    MinimalStyle? colorPicker,
+    MinimalStyle? composer,
+    MinimalStyle? composerAction,
+    MinimalStyle? fileUpload,
+    MinimalStyle? resizable,
+    MinimalStyle? swipeActions,
+    MinimalStyle? dismissible,
   }) => MinimalComponentThemes(
     primaryButton: primaryButton ?? this.primaryButton,
     secondaryButton: secondaryButton ?? this.secondaryButton,
@@ -256,6 +822,7 @@ class MinimalComponentThemes with Diagnosticable {
     listSection: listSection ?? this.listSection,
     dialog: dialog ?? this.dialog,
     bottomSheet: bottomSheet ?? this.bottomSheet,
+    sheet: sheet ?? this.sheet,
     menu: menu ?? this.menu,
     snackBar: snackBar ?? this.snackBar,
     command: command ?? this.command,
@@ -263,6 +830,75 @@ class MinimalComponentThemes with Diagnosticable {
     badge: badge ?? this.badge,
     tooltip: tooltip ?? this.tooltip,
     banner: banner ?? this.banner,
+    listTile: listTile ?? this.listTile,
+    appBar: appBar ?? this.appBar,
+    navigationBar: navigationBar ?? this.navigationBar,
+    navigationRail: navigationRail ?? this.navigationRail,
+    navigationDrawer: navigationDrawer ?? this.navigationDrawer,
+    tabBar: tabBar ?? this.tabBar,
+    select: select ?? this.select,
+    tag: tag ?? this.tag,
+    table: table ?? this.table,
+    divider: divider ?? this.divider,
+    breadcrumb: breadcrumb ?? this.breadcrumb,
+    progress: progress ?? this.progress,
+    spinner: spinner ?? this.spinner,
+    skeleton: skeleton ?? this.skeleton,
+    meter: meter ?? this.meter,
+    disclosure: disclosure ?? this.disclosure,
+    pagination: pagination ?? this.pagination,
+    pageDots: pageDots ?? this.pageDots,
+    stepProgress: stepProgress ?? this.stepProgress,
+    tree: tree ?? this.tree,
+    statusView: statusView ?? this.statusView,
+    statusIcon: statusIcon ?? this.statusIcon,
+    priorityIcon: priorityIcon ?? this.priorityIcon,
+    statusBadge: statusBadge ?? this.statusBadge,
+    link: link ?? this.link,
+    iconTile: iconTile ?? this.iconTile,
+    codeBlock: codeBlock ?? this.codeBlock,
+    kbd: kbd ?? this.kbd,
+    stat: stat ?? this.stat,
+    sectionHeader: sectionHeader ?? this.sectionHeader,
+    formSection: formSection ?? this.formSection,
+    formRow: formRow ?? this.formRow,
+    inputRow: inputRow ?? this.inputRow,
+    searchField: searchField ?? this.searchField,
+    numberField: numberField ?? this.numberField,
+    descriptionList: descriptionList ?? this.descriptionList,
+    property: property ?? this.property,
+    propertyPill: propertyPill ?? this.propertyPill,
+    metaRow: metaRow ?? this.metaRow,
+    actionBar: actionBar ?? this.actionBar,
+    filter: filter ?? this.filter,
+    filterBar: filterBar ?? this.filterBar,
+    counter: counter ?? this.counter,
+    rating: rating ?? this.rating,
+    actionSheet: actionSheet ?? this.actionSheet,
+    barChart: barChart ?? this.barChart,
+    sparkline: sparkline ?? this.sparkline,
+    lineChart: lineChart ?? this.lineChart,
+    areaChart: areaChart ?? this.areaChart,
+    pieChart: pieChart ?? this.pieChart,
+    heatmap: heatmap ?? this.heatmap,
+    segmentBar: segmentBar ?? this.segmentBar,
+    weekDots: weekDots ?? this.weekDots,
+    timeline: timeline ?? this.timeline,
+    activity: activity ?? this.activity,
+    avatarGroup: avatarGroup ?? this.avatarGroup,
+    paletteSwatch: paletteSwatch ?? this.paletteSwatch,
+    media: media ?? this.media,
+    datePicker: datePicker ?? this.datePicker,
+    calendar: calendar ?? this.calendar,
+    dateRangePicker: dateRangePicker ?? this.dateRangePicker,
+    carousel: carousel ?? this.carousel,
+    colorPicker: colorPicker ?? this.colorPicker,
+    composer: composer ?? this.composer,
+    composerAction: composerAction ?? this.composerAction,
+    fileUpload: fileUpload ?? this.fileUpload,
+    resizable: resizable ?? this.resizable,
+    swipeActions: swipeActions ?? this.swipeActions,
+    dismissible: dismissible ?? this.dismissible,
   );
 
   /// Between [a] and [b], theme by theme.
@@ -291,6 +927,7 @@ class MinimalComponentThemes with Diagnosticable {
       listSection: l(a.listSection, b.listSection),
       dialog: l(a.dialog, b.dialog),
       bottomSheet: l(a.bottomSheet, b.bottomSheet),
+      sheet: l(a.sheet, b.sheet),
       menu: l(a.menu, b.menu),
       snackBar: l(a.snackBar, b.snackBar),
       command: l(a.command, b.command),
@@ -298,6 +935,75 @@ class MinimalComponentThemes with Diagnosticable {
       badge: l(a.badge, b.badge),
       tooltip: l(a.tooltip, b.tooltip),
       banner: l(a.banner, b.banner),
+      listTile: l(a.listTile, b.listTile),
+      appBar: l(a.appBar, b.appBar),
+      navigationBar: l(a.navigationBar, b.navigationBar),
+      navigationRail: l(a.navigationRail, b.navigationRail),
+      navigationDrawer: l(a.navigationDrawer, b.navigationDrawer),
+      tabBar: l(a.tabBar, b.tabBar),
+      select: l(a.select, b.select),
+      tag: l(a.tag, b.tag),
+      table: l(a.table, b.table),
+      divider: l(a.divider, b.divider),
+      breadcrumb: l(a.breadcrumb, b.breadcrumb),
+      progress: l(a.progress, b.progress),
+      spinner: l(a.spinner, b.spinner),
+      skeleton: l(a.skeleton, b.skeleton),
+      meter: l(a.meter, b.meter),
+      disclosure: l(a.disclosure, b.disclosure),
+      pagination: l(a.pagination, b.pagination),
+      pageDots: l(a.pageDots, b.pageDots),
+      stepProgress: l(a.stepProgress, b.stepProgress),
+      tree: l(a.tree, b.tree),
+      statusView: l(a.statusView, b.statusView),
+      statusIcon: l(a.statusIcon, b.statusIcon),
+      priorityIcon: l(a.priorityIcon, b.priorityIcon),
+      statusBadge: l(a.statusBadge, b.statusBadge),
+      link: l(a.link, b.link),
+      iconTile: l(a.iconTile, b.iconTile),
+      codeBlock: l(a.codeBlock, b.codeBlock),
+      kbd: l(a.kbd, b.kbd),
+      stat: l(a.stat, b.stat),
+      sectionHeader: l(a.sectionHeader, b.sectionHeader),
+      formSection: l(a.formSection, b.formSection),
+      formRow: l(a.formRow, b.formRow),
+      inputRow: l(a.inputRow, b.inputRow),
+      searchField: l(a.searchField, b.searchField),
+      numberField: l(a.numberField, b.numberField),
+      descriptionList: l(a.descriptionList, b.descriptionList),
+      property: l(a.property, b.property),
+      propertyPill: l(a.propertyPill, b.propertyPill),
+      metaRow: l(a.metaRow, b.metaRow),
+      actionBar: l(a.actionBar, b.actionBar),
+      filter: l(a.filter, b.filter),
+      filterBar: l(a.filterBar, b.filterBar),
+      counter: l(a.counter, b.counter),
+      rating: l(a.rating, b.rating),
+      actionSheet: l(a.actionSheet, b.actionSheet),
+      barChart: l(a.barChart, b.barChart),
+      sparkline: l(a.sparkline, b.sparkline),
+      lineChart: l(a.lineChart, b.lineChart),
+      areaChart: l(a.areaChart, b.areaChart),
+      pieChart: l(a.pieChart, b.pieChart),
+      heatmap: l(a.heatmap, b.heatmap),
+      segmentBar: l(a.segmentBar, b.segmentBar),
+      weekDots: l(a.weekDots, b.weekDots),
+      timeline: l(a.timeline, b.timeline),
+      activity: l(a.activity, b.activity),
+      avatarGroup: l(a.avatarGroup, b.avatarGroup),
+      paletteSwatch: l(a.paletteSwatch, b.paletteSwatch),
+      media: l(a.media, b.media),
+      datePicker: l(a.datePicker, b.datePicker),
+      calendar: l(a.calendar, b.calendar),
+      dateRangePicker: l(a.dateRangePicker, b.dateRangePicker),
+      carousel: l(a.carousel, b.carousel),
+      colorPicker: l(a.colorPicker, b.colorPicker),
+      composer: l(a.composer, b.composer),
+      composerAction: l(a.composerAction, b.composerAction),
+      fileUpload: l(a.fileUpload, b.fileUpload),
+      resizable: l(a.resizable, b.resizable),
+      swipeActions: l(a.swipeActions, b.swipeActions),
+      dismissible: l(a.dismissible, b.dismissible),
     );
   }
 

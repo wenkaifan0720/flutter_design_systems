@@ -11,13 +11,13 @@ void main() {
       centredHost(
         Builder(
           builder: (context) => MinimalButton(
-            'Archive',
             onPressed: () => showMinimalSnackBar(
               context,
               'Habit archived',
               actionLabel: 'Undo',
               onAction: () => undone += 1,
             ),
+            child: const Text('Archive'),
           ),
         ),
       ),

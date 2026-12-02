@@ -3,9 +3,11 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../chrome_metrics.dart';
-import '../internal/nav_faces.dart';
-import '../internal/styled.dart';
+import '../component_themes.dart';
+import '../helpers/nav_faces.dart';
+import '../helpers/styled.dart';
 import '../localizations.dart';
+import '../helpers/slots.dart';
 import '../theme.dart';
 import 'pressable.dart';
 import 'nav_item.dart';
@@ -21,7 +23,7 @@ import 'nav_item.dart';
 /// them their tab semantics; this bar is for a frame of the app's own.
 ///
 /// ```dart
-/// MinimalNavigationBar(items: const [MinimalNavItem(LucideIcons.calendarCheck, 'Today'), MinimalNavItem(LucideIcons.listChecks, 'Habits')], selectedIndex: tab, onDestinationSelected: go)
+/// MinimalNavigationBar(items: const [MinimalNavItem(Icon(LucideIcons.calendarCheck), 'Today'), MinimalNavItem(Icon(LucideIcons.listChecks), 'Habits')], selectedIndex: tab, onDestinationSelected: go)
 /// ```
 class MinimalNavigationBar extends StatelessWidget {
   /// A tab bar of [items].
@@ -35,6 +37,7 @@ class MinimalNavigationBar extends StatelessWidget {
     this.actionLabel,
     this.actionAccent = false,
     this.actionKey,
+    this.style,
   });
 
   /// The tabs, start to end.
@@ -47,7 +50,7 @@ class MinimalNavigationBar extends StatelessWidget {
   final ValueChanged<int>? onDestinationSelected;
 
   /// The trailing square's glyph, or null for a bar of tabs alone.
-  final IconData? action;
+  final Widget? action;
 
   /// The create square's press; null hides it.
   final VoidCallback? onAction;
@@ -61,6 +64,17 @@ class MinimalNavigationBar extends StatelessWidget {
   /// A key for the create square, for tests to find it.
   final Key? actionKey;
 
+  /// The bar's style, over `components.navigationBar`: `fill` is its ground
+  /// (the ground unless given), `side` (or `edge`) the rule along its top, `depth` and
+  /// `shadows` lift it, `padding` is its room, and `minimumSize`,
+  /// `maximumSize` and `fixedSize` hold its 56 px band (the bottom safe area comes under it). `shape`,
+  /// `borderRadius` and `corners` outline each tab (the press wash and
+  /// the focus ring). For each place's state (`selected`), `foreground`
+  /// inks it, `iconColor` and `iconSize` set its glyph and `textStyle`
+  /// merges over its label; the current place says itself in ink, never on a
+  /// plate.
+  final MinimalStyle? style;
+
   /// The bar's whole height over a bottom safe area of [safeBottom]: the
   /// allowance a nav root reserves under its content.
   static double heightIn(double safeBottom) =>
@@ -71,15 +85,26 @@ class MinimalNavigationBar extends StatelessWidget {
     final t = context.minimalTheme;
     final safeBottom = MediaQuery.paddingOf(context).bottom;
     final action = this.action;
+    final styles = [style, t.components.navigationBar];
+    final so = RawStyleOf(styles, const {});
+    final OutlinedBorder? cell =
+        so.shape != null || so.borderRadius != null || so.corners != null
+        ? so.outline(t, RawCorner.none)
+        : null;
+    final room = so.paddingIn(context) ?? EdgeInsets.zero;
     // Toasts stand above the bar (ui_core's RawToasterKeepClear), and follow
     // it as it slides in or away.
     return RawToasterKeepClear(
       child: Container(
-        height: heightIn(safeBottom),
-        padding: EdgeInsets.only(bottom: safeBottom),
+        height:
+            so.faceSize(const Size(0, MinimalChromeMetrics.tabHeight)).height +
+            room.vertical +
+            safeBottom,
+        padding: room + EdgeInsets.only(bottom: safeBottom),
         decoration: BoxDecoration(
-          color: t.background,
-          border: Border(top: t.rule),
+          color: so.fill ?? t.background,
+          border: Border(top: so.rule(t.rule)),
+          boxShadow: so.lift(t, null),
         ),
         child: Row(
           children: [
@@ -88,6 +113,8 @@ class MinimalNavigationBar extends StatelessWidget {
                 child: _Tab(
                   key: item.key,
                   item: item,
+                  styles: styles,
+                  shape: cell,
                   active: i == selectedIndex,
                   onPressed: onDestinationSelected == null
                       ? null
@@ -111,7 +138,7 @@ class MinimalNavigationBar extends StatelessWidget {
                         t.shapes.small,
                         fill: actionAccent ? t.primary : t.foreground,
                       ),
-                      child: MinimalIcon(
+                      child: minimalGlyph(
                         action,
                         color: actionAccent
                             ? t.primaryForeground
@@ -139,7 +166,7 @@ class MinimalNavigationBar extends StatelessWidget {
           onDestinationSelected,
         ),
       )
-      ..add(DiagnosticsProperty<IconData>('action', action, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('action', action, defaultValue: null))
       ..add(ObjectFlagProperty<VoidCallback>.has('onAction', onAction))
       ..add(StringProperty('actionLabel', actionLabel, defaultValue: null))
       ..add(
@@ -151,6 +178,9 @@ class MinimalNavigationBar extends StatelessWidget {
       )
       ..add(
         DiagnosticsProperty<Key>('actionKey', actionKey, defaultValue: null),
+      )
+      ..add(
+        DiagnosticsProperty<MinimalStyle>('style', style, defaultValue: null),
       );
   }
 }
@@ -162,11 +192,15 @@ class _Tab extends StatelessWidget {
     required this.item,
     required this.active,
     required this.onPressed,
+    required this.styles,
+    required this.shape,
   });
 
   final MinimalNavItem item;
   final bool active;
   final VoidCallback? onPressed;
+  final List<MinimalStyle?> styles;
+  final OutlinedBorder? shape;
 
   @override
   Widget build(BuildContext context) {
@@ -176,8 +210,9 @@ class _Tab extends StatelessWidget {
       onPressed: onPressed,
       semanticLabel: item.semanticLabel ?? item.label,
       selected: active,
+      shape: shape,
       // The current tab's ink fades in, the last one's out.
-      child: MinimalTabFace(item: item, selected: active),
+      child: MinimalTabFace(item: item, selected: active, styles: styles),
     );
   }
 }

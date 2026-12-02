@@ -7,10 +7,11 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-import '../internal/kit_paint.dart';
-import '../internal/styled.dart';
+import '../glyphs.dart';
+import '../component_themes.dart';
+import '../helpers/kit_paint.dart';
+import '../helpers/styled.dart';
 import '../localizations.dart';
 import '../theme.dart';
 
@@ -139,7 +140,6 @@ class _MinimalScrollAreaState extends State<MinimalScrollArea> {
   @override
   Widget build(BuildContext context) {
     final t = context.minimalTheme;
-    final still = context.minimalStill;
     final shape = widget.shape ?? t.shapes.small;
     final vertical = widget.axis == Axis.vertical;
     final area = RawScrollArea(
@@ -156,7 +156,7 @@ class _MinimalScrollAreaState extends State<MinimalScrollArea> {
         final held = thumb.states.contains(WidgetState.pressed);
         return AnimatedOpacity(
           opacity: thumb.visible ? 1 : 0,
-          duration: still ? Duration.zero : MinimalMotion.base,
+          duration: MinimalMotion.of(context).base,
           child: Padding(
             padding: const EdgeInsets.all(_thumbInset),
             child: DecoratedBox(
@@ -234,6 +234,7 @@ class MinimalResizable extends StatelessWidget {
     this.semanticLabel,
     this.focusNode,
     this.autofocus = false,
+    this.style,
   });
 
   /// The divider's keyboard stop (the arrows move it).
@@ -272,6 +273,18 @@ class MinimalResizable extends StatelessWidget {
   /// What a screen reader calls the divider; Resize unstated.
   final String? semanticLabel;
 
+  /// The divider's style, over `components.resizable`, for its state
+  /// (`focused` while the keyboard is on it, `pressed` while it is dragged,
+  /// `hovered`): `side` (or `edge`) its line's colour and weight, and, with
+  /// [handle], `fill` the grip's face, `shape`, `borderRadius` and
+  /// `corners` its outline, `shadows` and `depth` a lift, `minimumSize`,
+  /// `maximumSize` and `fixedSize` its size (as it stands across a
+  /// side-by-side split; turned for a stacked one), and `iconColor` and
+  /// `iconSize` its glyph. The divider is a line with no room, words or wash,
+  /// and its 12 px target is ui_core's: `padding`, `foreground`,
+  /// `textStyle`, `overlay` and `tapTargetSize` do not apply.
+  final MinimalStyle? style;
+
   @override
   Widget build(BuildContext context) {
     final t = context.minimalTheme;
@@ -290,14 +303,22 @@ class MinimalResizable extends StatelessWidget {
       autofocus: autofocus,
       semanticLabel: semanticLabel ?? MinimalLocalizations.of(context).resize,
       dividerBuilder: (context, states, axis) {
+        final ds = RawStyleOf([style, t.components.resizable], states);
         final ring = states.ring;
         final held = states.contains(WidgetState.pressed);
-        final line = ring
-            ? t.ring
-            : held
-            ? t.borderStrong
-            : t.border;
-        final weight = ring ? t.focusWidth : t.hairline;
+        final own = ds.side;
+        final line =
+            own?.color ??
+            ds.edge ??
+            (ring
+                ? t.ring
+                : held
+                ? t.borderStrong
+                : t.border);
+        final weight = own?.width ?? (ring ? t.focusWidth : t.hairline);
+        final upright = ds.faceSize(const Size(12, 24));
+        final grip = across ? upright : upright.flipped;
+        final gripShape = ds.outlineOr(t, RawCorner.extraSmall, t.shapes.mark);
         // A share of the run lands the divider between pixels; it is drawn
         // on the nearest one, as crisp and as light as the frame's hairline.
         return _Snap(
@@ -315,23 +336,26 @@ class MinimalResizable extends StatelessWidget {
               ),
               if (handle)
                 OverflowBox(
-                  maxWidth: across ? 12 : 24,
-                  maxHeight: across ? 24 : 12,
+                  maxWidth: grip.width,
+                  maxHeight: grip.height,
                   child: Container(
-                    width: across ? 12 : 24,
-                    height: across ? 24 : 12,
+                    width: grip.width,
+                    height: grip.height,
                     decoration: minimalFrame(
-                      t.shapes.mark,
-                      fill: t.card,
-                      side: BorderSide(color: line, width: t.rim),
+                      gripShape,
+                      fill: ds.fill ?? t.card,
+                      side: minimalLineSide(line, t.rim),
+                      shadows: ds.lift(t, null),
                     ),
-                    child: MinimalIcon(
-                      across
-                          ? LucideIcons.gripVertical
-                          : LucideIcons.gripHorizontal,
-                      size: 10,
-                      // The grip names the divider as a control.
-                      color: t.mutedForeground,
+                    // The grip names the divider as a control: the theme's
+                    // drag handle, turned across a divider that runs across.
+                    child: RotatedBox(
+                      quarterTurns: across ? 0 : 1,
+                      child: MinimalGlyph(
+                        RawGlyph.dragHandle,
+                        size: ds.iconSize ?? 10,
+                        color: ds.iconColor ?? t.mutedForeground,
+                      ),
                     ),
                   ),
                 ),
@@ -365,7 +389,10 @@ class MinimalResizable extends StatelessWidget {
       ..add(DoubleProperty('minFirst', minFirst, defaultValue: 0))
       ..add(DoubleProperty('minSecond', minSecond, defaultValue: 0))
       ..add(FlagProperty('handle', value: handle, ifTrue: 'handle'))
-      ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null));
+      ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<MinimalStyle>('style', style, defaultValue: null),
+      );
   }
 }
 

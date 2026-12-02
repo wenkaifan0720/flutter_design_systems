@@ -6,9 +6,11 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../chrome_metrics.dart';
-import '../internal/cap_label.dart';
-import '../internal/styled.dart';
+import '../component_themes.dart';
+import '../helpers/cap_label.dart';
+import '../helpers/styled.dart';
 import '../localizations.dart';
+import '../helpers/slots.dart';
 import '../theme.dart';
 import 'pressable.dart';
 import 'sheet.dart';
@@ -25,10 +27,10 @@ class MinimalActionSheetAction {
   });
 
   /// What the action says.
-  final String label;
+  final Widget label;
 
   /// A glyph before the label.
-  final IconData? icon;
+  final Widget? icon;
 
   /// Null greys the action.
   final VoidCallback? onPressed;
@@ -50,7 +52,7 @@ class MinimalActionSheetAction {
 /// runs. On a wide window an anchored `MinimalMenu` is the better answer.
 ///
 /// ```dart
-/// showMinimalActionSheet(context, title: 'Photo', actions: [MinimalActionSheetAction('Share', onPressed: share), MinimalActionSheetAction('Delete', destructive: true, onPressed: delete)])
+/// showMinimalActionSheet(context, title: const Text('Photo'), actions: [MinimalActionSheetAction(const Text('Share'), onPressed: share), MinimalActionSheetAction(const Text('Delete'), destructive: true, onPressed: delete)])
 /// ```
 class MinimalActionSheet extends StatelessWidget {
   /// A sheet of [actions].
@@ -60,27 +62,42 @@ class MinimalActionSheet extends StatelessWidget {
     this.title,
     this.message,
     this.onCancel,
+    this.style,
   });
 
   /// The actions, top to bottom.
   final List<MinimalActionSheetAction> actions;
 
   /// What the actions act on.
-  final String? title;
+  final Widget? title;
 
   /// A line under the title.
-  final String? message;
+  final Widget? message;
 
   /// The Cancel row's action; null shows no Cancel.
   final VoidCallback? onCancel;
 
+  /// The sheet's style, over `components.actionSheet` (itself over
+  /// `components.bottomSheet` for the card): `fill`, `side` (or `edge`),
+  /// `shape`, `borderRadius`, `corners`, `shadows` and `depth` the card
+  /// (the rows' washes follow its corners), `side` (or `edge`) also the
+  /// rules between rows, and for each row (`disabled` when it has nothing
+  /// to run) `padding` its room, `minimumSize`, `maximumSize` and
+  /// `fixedSize` its height, `foreground` and `textStyle` the action's ink
+  /// and type (a destructive action keeps the danger ink, Cancel the quiet
+  /// one), `iconColor` and `iconSize` its glyph, and `tapTargetSize` its
+  /// press target.
+  final MinimalStyle? style;
+
   @override
   Widget build(BuildContext context) {
     final t = context.minimalTheme;
-    final shape = MinimalBottomSheet.shapeOf(t, floating: true);
+    final layered = minimalLayered([style, t.components.actionSheet]);
+    final so = RawStyleOf([style, t.components.actionSheet], const {});
+    final shape = MinimalBottomSheet.shapeOf(t, floating: true, style: layered);
     // The rows stand inside the card's rim, so a row's corners are the
     // card's moved in by it: concentric.
-    final rim = t.rim;
+    final rim = so.side?.width ?? t.rim;
     final title = this.title;
     final message = this.message;
     final header = title != null || message != null;
@@ -97,17 +114,17 @@ class MinimalActionSheet extends StatelessWidget {
             horizontal: MinimalSpacing.s16,
             vertical: MinimalSpacing.s12,
           ),
-          decoration: BoxDecoration(border: Border(bottom: t.rule)),
+          decoration: BoxDecoration(border: Border(bottom: so.rule(t.rule))),
           child: Column(
             children: [
               if (title != null)
-                Text(
+                minimalWords(
                   title,
                   textAlign: TextAlign.center,
                   style: t.bodySmall.medium.c(t.foreground),
                 ),
               if (message != null)
-                Text(
+                minimalWords(
                   message,
                   textAlign: TextAlign.center,
                   style: t.bodySmall.c(t.mutedForeground),
@@ -118,6 +135,7 @@ class MinimalActionSheet extends StatelessWidget {
       for (var i = 0; i < actions.length; i++)
         _Row(
           action: actions[i],
+          style: layered,
           autofocus: modal && firstEnabled == i,
           shape: minimalCell(
             shape,
@@ -131,9 +149,10 @@ class MinimalActionSheet extends StatelessWidget {
       if (cancel != null)
         _Row(
           action: MinimalActionSheetAction(
-            MinimalLocalizations.of(context).cancel,
+            Text(MinimalLocalizations.of(context).cancel),
             onPressed: cancel,
           ),
+          style: layered,
           shape: minimalCell(
             shape,
             index: count - 1,
@@ -149,6 +168,7 @@ class MinimalActionSheet extends StatelessWidget {
     return MinimalBottomSheet.frame(
       t,
       floating: true,
+      style: layered,
       child: Padding(
         padding: EdgeInsets.all(rim),
         child: Column(
@@ -165,9 +185,12 @@ class MinimalActionSheet extends StatelessWidget {
     super.debugFillProperties(properties);
     properties
       ..add(IterableProperty<MinimalActionSheetAction>('actions', actions))
-      ..add(StringProperty('title', title, defaultValue: null))
-      ..add(StringProperty('message', message, defaultValue: null))
-      ..add(ObjectFlagProperty<VoidCallback>.has('onCancel', onCancel));
+      ..add(DiagnosticsProperty<Widget>('title', title, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('message', message, defaultValue: null))
+      ..add(ObjectFlagProperty<VoidCallback>.has('onCancel', onCancel))
+      ..add(
+        DiagnosticsProperty<MinimalStyle>('style', style, defaultValue: null),
+      );
   }
 }
 
@@ -178,9 +201,11 @@ class _Row extends StatelessWidget {
     required this.last,
     this.quiet = false,
     required this.autofocus,
+    required this.style,
   });
 
   final MinimalActionSheetAction action;
+  final MinimalStyle? style;
   final OutlinedBorder shape;
   final bool last;
   final bool autofocus;
@@ -191,35 +216,52 @@ class _Row extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.minimalTheme;
+    final so = RawStyleOf(
+      [style],
+      {if (action.onPressed == null) WidgetState.disabled},
+    );
     final ink = action.destructive
         ? t.destructiveInk
-        : (quiet ? t.mutedForeground : t.foreground);
+        : (quiet ? t.mutedForeground : so.foreground ?? t.foreground);
     final icon = action.icon;
     return MinimalPressable(
       onPressed: action.onPressed,
       autofocus: autofocus,
       enabled: action.onPressed != null,
       shape: shape,
+      style: so.pressWash,
       focusInside: true,
       child: Container(
-        constraints: BoxConstraints(minHeight: t.density.height(48)),
-        padding: const EdgeInsets.symmetric(horizontal: MinimalSpacing.s16),
+        constraints: so.faceBox(
+          BoxConstraints(minHeight: t.density.height(48)),
+        ),
+        padding:
+            so.paddingIn(context) ??
+            const EdgeInsets.symmetric(horizontal: MinimalSpacing.s16),
         // Painted over the row's foot: the action is centred on the whole
         // row, the rule's pixel with it.
         foregroundDecoration: last
             ? null
-            : BoxDecoration(border: Border(bottom: t.rule)),
+            : BoxDecoration(border: Border(bottom: so.rule(t.rule))),
         child: Row(
           mainAxisAlignment: icon == null
               ? MainAxisAlignment.center
               : MainAxisAlignment.start,
           children: [
             if (icon != null) ...[
-              MinimalIcon(icon, size: MinimalIconSize.i18, color: ink),
-              const MinimalGap(MinimalChromeMetrics.rowIconGap + 2),
+              minimalGlyph(
+                icon,
+                size: so.iconSize ?? MinimalIconSize.i18,
+                color: so.iconColor ?? ink,
+              ),
+              const SizedBox.square(
+                dimension: MinimalChromeMetrics.rowIconGap + 2,
+              ),
             ],
             Flexible(
-              child: minimalCapLabel(Text(action.label, style: t.body.c(ink))),
+              child: minimalCapLabel(
+                minimalWords(action.label, style: so.text(t.body, ink)),
+              ),
             ),
           ],
         ),
@@ -235,12 +277,14 @@ class _Row extends StatelessWidget {
 /// rises on a spring with no overshoot; the route is ui_core's
 /// ([RawBottomSheetRoute]). On a wide window it stands centred at a
 /// bottom sheet's width ([MinimalBottomSheet.widthCap]); a phone sees it
-/// span the screen inside its margins.
+/// span the screen inside its margins. [style] dresses the sheet as
+/// [MinimalActionSheet.style] does.
 Future<void> showMinimalActionSheet(
   BuildContext context, {
   required List<MinimalActionSheetAction> actions,
-  String? title,
-  String? message,
+  Widget? title,
+  Widget? message,
+  MinimalStyle? style,
 }) {
   final t = context.minimalTheme;
   final navigator = Navigator.of(context, rootNavigator: true);
@@ -249,7 +293,7 @@ Future<void> showMinimalActionSheet(
     RawBottomSheetRoute<void>(
       barrierColor: t.overlay,
       barrierLabel: MinimalLocalizations.of(context).dismiss,
-      semanticLabel: title,
+      semanticLabel: minimalSlotText(title),
       dampingRatio: MinimalChromeMetrics.routeDamping,
       stiffness: MinimalChromeMetrics.sheetStiffness,
       builder: (sheet, details) {
@@ -271,6 +315,7 @@ Future<void> showMinimalActionSheet(
                   title: title,
                   message: message,
                   onCancel: close,
+                  style: style,
                   actions: [
                     for (final a in actions)
                       MinimalActionSheetAction(

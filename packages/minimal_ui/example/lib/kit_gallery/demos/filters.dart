@@ -21,7 +21,7 @@ Widget kitFiltersDemo(Brightness brightness) => kitScreen(
         _Strip(
           filters: const [('Open', 6), ('Ready', 9), ('Done', 23)],
           trailing: MinimalIconButton(
-            LucideIcons.slidersHorizontal,
+            Icon(LucideIcons.slidersHorizontal),
             semanticLabel: 'Display options',
             variant: MinimalIconButtonVariant.outline,
             size: MinimalButtonSize.small,
@@ -51,9 +51,13 @@ Widget kitFiltersDemo(Brightness brightness) => kitScreen(
             builder: (context) => MinimalFilterBar(
               padding: _inset(context),
               children: [
-                MinimalFilter('Everything', selected: true, onPressed: () {}),
-                MinimalFilter('Mine', onPressed: () {}),
-                const MinimalFilter('Archived', count: 0),
+                MinimalFilter(
+                  Text('Everything'),
+                  selected: true,
+                  onPressed: () {},
+                ),
+                MinimalFilter(Text('Mine'), onPressed: () {}),
+                const MinimalFilter(Text('Archived'), count: 0),
               ],
             ),
           ),
@@ -143,7 +147,7 @@ class _StripState extends State<_Strip> {
         children: [
           for (final (i, (label, count)) in widget.filters.indexed)
             MinimalFilter(
-              label,
+              Text(label),
               count: count,
               leading: switch (widget.statuses) {
                 final statuses? => MinimalStatusIcon(
@@ -210,7 +214,7 @@ class _TodayListState extends State<_TodayList> {
                 children: [
                   for (final (i, label) in _views.indexed)
                     MinimalFilter(
-                      label,
+                      Text(label),
                       count: _count(label),
                       selected: i == _view,
                       onPressed: () => setState(() => _view = i),
@@ -233,7 +237,7 @@ class _TodayListState extends State<_TodayList> {
                         'Paused' => MinimalTaskStatus.paused,
                         _ => MinimalTaskStatus.todo,
                       }),
-                      const MinimalGap(10),
+                      const SizedBox.square(dimension: 10),
                       Expanded(
                         child: Text(
                           habit.name,
@@ -294,10 +298,10 @@ Widget kitSpecimenFilterBarCounts() => _Body(
   bleed: true,
   child: MinimalFilterBar(
     children: [
-      MinimalFilter('All', count: 38, selected: true, onPressed: () {}),
-      MinimalFilter('Late', count: 2, onPressed: () {}),
-      MinimalFilter('Baking', count: 4, onPressed: () {}),
-      MinimalFilter('Ready', count: 9, onPressed: () {}),
+      MinimalFilter(Text('All'), count: 38, selected: true, onPressed: () {}),
+      MinimalFilter(Text('Late'), count: 2, onPressed: () {}),
+      MinimalFilter(Text('Baking'), count: 4, onPressed: () {}),
+      MinimalFilter(Text('Ready'), count: 9, onPressed: () {}),
     ],
   ),
 );
@@ -307,7 +311,7 @@ Widget kitSpecimenFilterBarTrailing() => _Body(
   bleed: true,
   child: MinimalFilterBar(
     trailing: MinimalIconButton(
-      LucideIcons.slidersHorizontal,
+      Icon(LucideIcons.slidersHorizontal),
       semanticLabel: 'Display options',
       variant: MinimalIconButtonVariant.outline,
       size: MinimalButtonSize.small,
@@ -315,20 +319,20 @@ Widget kitSpecimenFilterBarTrailing() => _Body(
     ),
     children: [
       MinimalFilter(
-        'Todo',
+        Text('Todo'),
         count: 4,
         leading: const MinimalStatusIcon(MinimalTaskStatus.todo, size: 14),
         selected: true,
         onPressed: () {},
       ),
       MinimalFilter(
-        'In progress',
+        Text('In progress'),
         count: 2,
         leading: const MinimalStatusIcon(MinimalTaskStatus.active, size: 14),
         onPressed: () {},
       ),
       MinimalFilter(
-        'Done',
+        Text('Done'),
         count: 11,
         leading: const MinimalStatusIcon(MinimalTaskStatus.done, size: 14),
         onPressed: () {},

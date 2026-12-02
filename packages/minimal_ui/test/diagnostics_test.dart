@@ -29,7 +29,11 @@ void main() {
     final missing = <String>[];
     var widgets = 0;
     for (final file in lib.listSync(recursive: true).whereType<File>()) {
-      if (!file.path.endsWith('.dart') || file.path.contains('/internal/')) {
+      // The look's parts, not the building blocks under them (helpers/, which
+      // the parts library carries for a copied part, and internal/).
+      if (!file.path.endsWith('.dart') ||
+          file.path.contains('/internal/') ||
+          file.path.contains('/helpers/')) {
         continue;
       }
       final source = file.readAsStringSync();
@@ -63,19 +67,21 @@ void main() {
   });
 
   test('a button says what it is built with, its defaults hidden', () {
-    expect(_description(const MinimalButton('Save')), ['label: "Save"']);
+    expect(_description(const MinimalButton(child: Text('Save'))), [
+      'child: Text',
+    ]);
     expect(
       _description(
         MinimalButton(
-          'Delete',
           onPressed: () {},
           variant: MinimalButtonVariant.destructive,
           size: MinimalButtonSize.small,
           busy: true,
+          child: const Text('Delete'),
         ),
       ),
       [
-        'label: "Delete"',
+        'child: Text',
         'has onPressed',
         'variant: destructive',
         'size: small',
@@ -88,7 +94,7 @@ void main() {
     expect(
       _description(
         MinimalSlider(
-          label: 'Volume',
+          label: const Text('Volume'),
           value: 4,
           max: 10,
           divisions: 10,
@@ -98,7 +104,7 @@ void main() {
         ),
       ),
       [
-        'label: "Volume"',
+        'label: Text',
         'showLabel: false',
         'value: 4.0',
         'has onChanged',

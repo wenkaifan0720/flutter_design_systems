@@ -113,7 +113,7 @@ class _AssigneeState extends State<_Assignee> {
   Widget build(BuildContext context) => MinimalCombobox<String>(
     labelText: 'Assignee',
     hintText: 'Search people',
-    icon: LucideIcons.user,
+    icon: Icon(LucideIcons.user),
     options: _people,
     displayStringForOption: (p) => p,
     value: _who,
@@ -134,7 +134,7 @@ class _ZoneState extends State<_Zone> {
   @override
   Widget build(BuildContext context) => MinimalCombobox<String>(
     labelText: 'Time zone',
-    icon: LucideIcons.globe,
+    icon: Icon(LucideIcons.globe),
     options: _zones,
     displayStringForOption: (z) => z,
     value: _zone,
@@ -172,7 +172,7 @@ Widget kitSpecimenCombobox() => Padding(
   padding: const EdgeInsets.all(MinimalSpacing.s16),
   child: MinimalCombobox<String>(
     labelText: 'Assignee',
-    icon: LucideIcons.user,
+    icon: Icon(LucideIcons.user),
     options: _people,
     displayStringForOption: (p) => p,
     value: _people[2],

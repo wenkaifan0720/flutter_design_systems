@@ -7,15 +7,9 @@ import 'package:minimal_ui/minimal_ui.dart';
 
 import 'readme_start.dart' as start;
 
-// The code alone: whitespace aside, and Material by either of its imports
-// (a package's tests may name material_ui where an app names Flutter's).
-String _code(String source) => source
-    .substring(source.indexOf('import '))
-    .replaceAll(
-      'package:material_ui/material_ui.dart',
-      'package:flutter/material.dart',
-    )
-    .replaceAll(RegExp(r'\s+'), '');
+// The code alone, whitespace aside.
+String _code(String source) =>
+    source.substring(source.indexOf('import ')).replaceAll(RegExp(r'\s+'), '');
 
 void main() {
   test('the README opens with readme_start.dart, in 12 lines or fewer', () {

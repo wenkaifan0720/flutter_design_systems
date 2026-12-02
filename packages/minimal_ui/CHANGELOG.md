@@ -1,3 +1,281 @@
+## 2.0.0
+
+- **2.0.** Minimal's API is stable: from 2.0.0 a change that breaks an app comes only in a major release. It
+  needs ui_core 2.0.0 (and ui_core_test 2.0.0 in tests).
+- **A style on every part.** Every part takes a `style` (a `MinimalStyle`, ui_core's `RawStyle`) over its own
+  part theme on `MinimalThemeData.components` (93 of them), and reads every slot that applies to what it draws:
+  the part's style first, then its part theme, then Minimal's own. That is the fill, the ink and the glyph's ink by
+  state, the edge and the overlay, the side, the shape (`shape`, `borderRadius` or `corners`), the padding, the
+  minimum, maximum and fixed size, the text style, the glyph's size, depth and shadows, the cursor and the tap target,
+  which raises the 40 px floor and never lowers it. A slot a part can't draw is named in its style's docs. A field in error keeps its danger colour on a
+  `side` or `edge` the style gives alike in every state (the side's width and style still hold); one given for
+  `WidgetState.error` is drawn as given. A fill
+  nested in a part (a segment's thumb, a group's end cells, a switch's thumb, a field's tags) takes the outer corner
+  less its inset, so the corners stay concentric. Minimal's own parts draw as before.
+- **The theme's knobs.** `MinimalThemeData` takes what the parts held fixed: `hairline`, `rim` and `focusWidth`
+  (1, 1 and 2; 0 draws no line), `disabledOpacity` (0.45, what every disabled part fades to), `elevation`
+  (`MinimalElevation`, the drops under what floats, or `MinimalElevation.none`), `cardTreatment`
+  (`MinimalCardTreatment`: outlined, flat, raised, tinted or inset; `MinimalCard(treatment:)` for one card),
+  `dividers` (`MinimalDividers.rules`, with an optional indent, or `MinimalDividers.none`, a gap;
+  `MinimalListSection(dividers:)` for one section), `motion` (`MinimalMotion`: fast, base, slow and a curve;
+  `MinimalMotion.of(context)` is `MinimalMotion.off` under Reduce Motion), `glyphs` (`MinimalGlyphs.lucide`, the
+  marks the parts draw for themselves by role: close, back, the chevrons, check, the sort and status marks and the
+  rest; `MinimalGlyph(role)` draws one) and `extensions` (ui_core's `RawThemeExtensions`, read with
+  `extension<T>()`). `iconStroke` takes any width above 0 and `MinimalDensity` any step. Their defaults draw
+  Minimal as before.
+- **Words and glyphs are widgets.** A part's words and glyphs take widgets, as Flutter's own widgets do: a row's
+  title, subtitle and meta, a dialog's title, message and answers, a chip's, tag's, filter's, tab's and segment's
+  label, a banner's, a state's and a sheet's words, and every `icon` (`Icon(LucideIcons.bell)`, an avatar, any
+  widget). A `Text` draws in the part's own type and ink and an `Icon` at the part's glyph size and ink, as the
+  strings and `IconData` did, and `MinimalIcon` still moves a Lucide glyph onto the cut nearest the theme's
+  `iconStroke`. A screen reader hears a slot's words. A field stays a `String` where the part measures, capitalises,
+  searches or speaks it, or where Flutter's own keeps one: a top bar's `title`, a navigation place's label, a
+  tooltip, a field's `labelText` and `hintText`, an option's `label`.
+- **A field's box is its `style`.** On `MinimalTextField`, `MinimalTextArea`, `MinimalPasswordField`,
+  `MinimalCombobox` and `MinimalMultiSelect` the box's `MinimalStyle` is `style` (it was `fieldStyle`; `dart fix`
+  renames it), and a text field's `TextStyle` for its value is `textStyle` (it was `style`). A text field, text
+  area and password field take `label`, `hint`, `helper` and `error` widgets beside the strings (a screen reader
+  hears the strings, else the widgets' words; an error widget is announced as it appears), and `suffix` is a widget.
+  `MinimalCounter` and `MinimalLink` take their `TextStyle` as `textStyle` too, and their `style` is a
+  `MinimalStyle`.
+- **Lists build widgets.** `MinimalMenuItem` and `MinimalSelectOption` take a `labelWidget`, drawn where the label
+  goes (the label stays the words heard and searched); `MinimalSelect` takes `label` and `hint` widgets;
+  `MinimalTreeView.iconBuilder` builds a node's glyph, told whether it is open (it was `iconOf`, an `IconData`);
+  `MinimalDataColumn.cell` is `cellBuilder` (`dart fix` renames it); `MinimalStepProgress.labelBuilder` builds the
+  names under its steps.
+- **The typeface is two `RawTypeface`s.** `MinimalTypeface(sans:, mono:)` takes ui_core's `RawTypeface` (family,
+  package, fallbacks, cap height). `MinimalTypeface.geist` and `.geistMono` are the look's;
+  `MinimalTypeface.app(sans: 'Inter', mono: 'JetBrains Mono')` names an app's own faces and is no longer `const`;
+  `withFallback` sets both faces' fallbacks. A label in an app's face centres its capitals by that face's cap height.
+- **Sizes a style can set.** A part's own size or room is null unless given, so its style's size or padding can set
+  it: `MinimalRating.size`, `MinimalFilterBar.padding`, `MinimalSectionHeader.padding`, `MinimalTabBar.padding`,
+  `MinimalDivider.space`, the `height` of the bar, line and area charts, the sparkline, the linear progress
+  indicator and the skeleton, the `size` of the pie chart, the circular progress indicator, the icon tile, the status
+  and priority icons, the avatar group and the palette swatch, `MinimalCarouselView.height` and
+  `MinimalColorPicker.areaHeight`. A value given draws as before.
+- **An app's colours are drawn as given.** `MinimalThemeData.from` draws its primary as given (opaque) and picks the
+  label on it by the accent rule: Minimal's white, or its ink on a pale accent. A disabled part fades to
+  `disabledOpacity`, and a focus ring keeps its colour; neither moves an app's colour to read. ui_core_test's palette
+  checks report how a palette reads.
+- **Presets to copy.** The example's `lib/presets/minimal_presets.dart` holds five presets: Console, Paper, Studio,
+  Print and Folio, each a style laid over any palette or its own colours, each inside Minimal's laws, and each its
+  own design beyond colour: corners from square to 12, controls from 28 to 44 high, checks, radios and switches
+  from 14 to 22, cards outlined, inset or flat, rows ruled or set apart by space. The README's
+  "Make it yours" shows the theme, a part theme and a part's style, and each preset's code.
+- **No limits on the corners.** A shape scheme is drawn as given, past Minimal's bands too, and a style's corners
+  are laid over the part's own as given. `MinimalThemeData.shapeRanges` (ui_core's `RawShapeRanges`) names the
+  bands Minimal's own design keeps each step in (8, 12, 14, 20 and 24 at most); nothing applies them.
+- **`MinimalApp`, on WidgetsApp, as CupertinoApp is.** `MinimalApp` (and `MinimalApp.router`) takes CupertinoApp's
+  parameters and Minimal's themes by day and by night (`light`, `dark`, `brightness`, `density`, `customize`), and
+  installs all an app needs from the look: `MinimalHost`, Minimal's page route, its scroll bar and text style, ui_core's
+  words, the reading direction of the app's language and the words a text field's menu needs. An app imports
+  minimal_ui alone; `MaterialApp`, `CupertinoApp` or `WidgetsApp` with `builder:` and `MinimalHost` keeps working. The
+  route it pushes, `MinimalPageRoute`, is public for an app's own pushes, and `MinimalPage`, `MinimalSheetPage` and
+  `MinimalPageRoute` come with the main library (they were in `minimal_host.dart`). The README, the example and the
+  gallery run on it and import no Material.
+- **One palette, and yours.** The package carries Minimal's own palette (`MinimalThemeData.standard`) and the ways
+  to build another (`MinimalThemeData.from` from an accent, `MinimalColors` role by role). The README's Colour section
+  shows both and how to check a palette with ui_core_test. The five other palettes move to the docs site, as code to
+  copy.
+- **One choice by value.** `MinimalSelectionGroup<T>(value:, onChanged:)` holds `MinimalChoiceRow<T>(value:)`s, as
+  Flutter's `RadioGroup` holds its radios: the group's value checks a row, choosing a row calls `onChanged` with its
+  value, and a null `onChanged` turns every row off (`enabled: false` turns off one). `MinimalSelectionList`, the
+  same rows built from options, is gone. `MinimalRadioGroup` stays for radio marks.
+- **The side sheet has its own style.** `MinimalComponentThemes.sheet` dresses `MinimalSheet`; `bottomSheet` dresses
+  only `MinimalBottomSheet`, as its name says.
+- **A smaller public API.** `MinimalGap` (a square `SizedBox`) and the deprecated `shapes:` are gone; the font
+  helpers `minimalFontPackage` and `minimalFontFamily` are internal (`minimalLoadFonts` loads the faces and the
+  theme's text styles name them); the host library leaves out the component inventory (`minimalInventory`,
+  `MinimalInventoryGallery`); the parts library leaves out the tap band's render objects and the generated glyph and
+  word tables.
+- **Docs.** The README's "What's inside" lists every public part. `MinimalSegmentBar` (a count of a small whole) and
+  `MinimalWeekDots` (a week of days) are documented as the general parts they are.
+- **A palette swatch.** `MinimalPaletteSwatch(palette)` draws an app's `RawNamedPalette` beside its name in a palette choice: a 16 px tile of the palette's ground with its accent as a
+  dot, as they show by day or by night, edged in a hairline of the quiet ink so it keeps its edge on every ground a
+  choice stands on (4:1 or more against the page, a card, the quiet fill, a well and a chosen row's wash, in each
+  palette by day and by night). It goes in a `MinimalRadioOption`'s `secondary` or a row's `leading`; a screen
+  reader hears the name beside it. The example's settings use it in place of their own swatches.
+- **The text input types come with the main library.** `minimal_ui.dart` exports `TextInputType`,
+  `TextInputAction`, `TextCapitalization`, `SmartDashesType` and `SmartQuotesType` from Flutter's services, the
+  types Minimal's text fields take, so a form page needs no other import for them.
+- **`MinimalForm(onSubmitted:)`**, as ui_core's `RawForm` names it (and Flutter's text fields): `onSubmit` is
+  renamed, the parameter and the field. `dart fix --apply` makes the change. `MinimalForm`'s docs say that
+  `submit` and `reset` find the form from a context below it (a button in a `Builder`; a context above the form
+  throws) and show an Add form emptied after a save.
+- **Save stands by the fields.** From the compact width up (a rail or a sidebar beside the page), a
+  `MinimalScaffold`'s `footer` follows the page's content: it stands under the body's last line, in the page's
+  column over its own hairline, and docks at the pane's foot only once the content outgrows the window. At 1440 a
+  short form's Save stood some 800 px under its fields. On a phone it docks above the tab bar as before.
+- **A segmented button in a form field keeps the control measure.** A `MinimalSegmentedButton` in a
+  `MinimalFormField` stops at `MinimalLayout.controlMax` (320) from the compact width up, as it does alone; since
+  0.9.0 it took the column's width, three short words 800 px across at 1440. `expand: false` still sets it to its
+  widest label.
+- **A boxed date field in the sans.** `MinimalDatePicker` with `MinimalDatePickerPresentation.field` prints its day
+  in the text field's sans, size and ink; the mono set "Nov 18 , 2026" with its comma in a cell of its own. The
+  compact row's pills keep the mono.
+- **One choice announces as `RawSegmentedButton`'s.** `MinimalSegmentedButton` said each segment was a selected
+  button, and `MinimalFilter` each filter, with no group round them. Each control is now a radio group (the segmented
+  button's named by its `semanticLabel` or its form field) and each segment or filter a radio of it, checked or not.
+  `MinimalToggleGroup`, `MinimalRadioGroup` and a `MinimalSelectionGroup` of `MinimalChoiceRow`s already announced
+  so, and `MinimalChip`s as toggles of many (a test covers each).
+- **`MinimalFormat` writes in the reader's language.** Each member takes the `BuildContext` it prints in, for
+  the `words` argument that defaulted to English: digits, month and weekday names and the day periods are
+  ui_core's shared words for the app's locale (`DesignLocalizations`, through `MinimalLocalizations.of`), the
+  relative days Minimal's own. `money` writes the reader's digits and separators ("€1.284,50" in German; it
+  printed "1,284.50" in every language) and takes the app's currency: `symbol` is required, with no assumed
+  dollar. The shapes stay Minimal's: day first, month as a word. `isoDate` is unchanged.
+- **An unset date picker chooses nothing.** `MinimalDatePicker` with no `value` opened its calendar with today
+  drawn as the chosen day, and Done in its sheet set today. It opens with no day chosen, as ui_core's
+  `RawCalendarDatePicker` does: today is marked as today, and Done with nothing picked leaves the value unset (a
+  test covers the popover and the sheet).
+- **Every part's words in the app's language.** A date picker's pill or box says "Due, date" and "Due, time"
+  with `MinimalLocalizations.date` and `time`; a `MinimalTable` header says its sort with `sort`,
+  `sortedAscending` and `sortedDescending`; a `MinimalStat`'s change is spoken with `trend` ("up 12%"). The
+  words were English in every language. The new words are English built in and concrete, so a subclass keeps
+  compiling (a test reads an app's own).
+- Focus shows for the keys alone: a row dragged open and shut, an act pressed in it, and a dialog answered or
+  dismissed with a mouse or a touch leave the page as it stood; Tab brings a ring (a test covers each).
+- **Docs.** The README's install line adds lucide_icons_flutter; its start names what it leaves out (the fonts and
+  the localization delegates); a "Which choice control" note says which control holds which choice; its Forms
+  section keeps one field style to a run of fields, as the example's book form does. The example's Appearance
+  control takes its name from `MinimalFormField(group: true)`, as the README says.
+- **Reduce motion is the one switch.** `MinimalMotion.animate`, a global that any code could write, is gone:
+  Minimal stills its routes, sheets, indicators and reveals under the platform's reduce-motion setting
+  (`MediaQuery.disableAnimations`, and iOS's Reduce Motion), read where each part is built (`context.minimalStill`).
+  The routes keep their timings and stand at once when still; `MinimalBottomSheet.motion` is a constant and
+  `motionOf(context)` stills it.
+- **A button with any face.** `MinimalButton(child:)` is what the button says: its words (`Text('Save')`) or any
+  widget (an avatar and a name), drawn in the words' type and ink. `icon` is a widget before it, where `leading` was.
+- **The faint ink is a mark.** `MinimalThemeData.from` holds `textTertiary` (a row's chevron, a meta glyph) to 3:1
+  on the ground and on a card: a mauve neutral had left the chevrons at 2.55:1 by day and 2.91:1 by night. The
+  standard palette holds it the same way, on its sunken well too.
+- **The shadows are the look's.** `MinimalThemeData` and its `copyWith` no longer take `shadowSm`, `shadowMd` and
+  `shadowLg`: Minimal draws no depth but a soft neutral drop under what floats, cast for the colours' appearance.
+  The three stay readable.
+- **A toast stays long enough.** A toast stands 4 s (it stood 2.4 s), and one with an action 10 s (it stood 4.2 s),
+  long enough to read it and to reach its action, in `MinimalApp` and under another host alike (a test times both).
+- **A long tab label ends in an ellipsis.** At large text a `MinimalTabBar` label longer than the strip ran past
+  its edge, cut mid-word; it now ends in an ellipsis at the strip's width, its whole words in what a screen reader
+  hears. A tree row, a list row, a menu item and a select's option already ellipsize or
+  wrap (a test covers all five at 200% text, left to right and right to left).
+- **Parts take their own height.** In a loose box (a dialog, a centred column, a card), `MinimalSelect`,
+  `MinimalProperty`, `MinimalDescriptionList`, `MinimalPagination`, `MinimalListSection`, `MinimalTimeline`,
+  `MinimalSection`, `MinimalCodeBlock` and `MinimalHeatmap` stood as tall as the box, their words on its middle; a
+  select's menu opened from the screen's foot. Each takes its own height now (a test covers them). A
+  `MinimalTable` given a bounded height still scrolls its rows in it under a pinned header.
+- **A faded table row still reads.** `MinimalTableRow(faded: true)` draws at 70% (it drew at 50%, where its
+  quietest words read under 2:1); its quietest words stay at 2.6:1.
+- **A disabled field is disabled whole.** A disabled `MinimalTextField`, `MinimalCombobox`, `MinimalMultiSelect`,
+  `MinimalSearchField`, `MinimalComposer`, `MinimalRangeSlider` or `MinimalInputRow` holds its dimmed glyphs and
+  words (a chevron, a search glyph, a label) under one disabled semantics node, so a contrast check exempts them
+  as WCAG exempts a disabled control; the siblings around it are untouched.
+- **The parts library carries what its parts are built on.** The building blocks a copied part imports (the press,
+  the faces, the cap-height label, the edge fade and the rest) are public in `minimal_parts.dart` with the parts,
+  so a part copied into an app compiles with the look's library alone.
+- **Breaking:** `MinimalMotion.animate` is gone, and `MinimalMotion.fast`, `base` and `slow` are the theme's
+  (`MinimalMotion.of(context)`; `out` and `spring` are its `curve`). `MinimalThemeData(shadowSm:, shadowMd:,
+  shadowLg:)` and their `copyWith` are gone. A part's words and glyphs are widgets; `MinimalButton` takes `child`,
+  and its positional label and `leading` are gone. `fieldStyle` is `style` (`dart fix`), and a text field's,
+  counter's and link's `TextStyle` is `textStyle`. `MinimalTypeface` holds `RawTypeface`s. `MinimalTreeView.iconOf`
+  is `iconBuilder`, `MinimalDataColumn.cell` is `cellBuilder` (`dart fix`), `MinimalCard.flat` is `treatment` and
+  `MinimalListSection.divided` is `dividers`. The sizes listed under "Sizes a style can set" are nullable. The parts
+  library's `minimalDisabledOpacity` is gone (a disabled part fades to the theme's `disabledOpacity`).
+  `MinimalForm.onSubmit` is `onSubmitted` (`dart fix`). Every `MinimalFormat` member but `isoDate` takes a
+  `BuildContext` first, for `words`; `MinimalFormat.money`'s `symbol` is required. The five named palettes,
+  `MinimalThemeData.palettes`, `MinimalThemeData.preset` and `MinimalHost.palette` are gone. `MinimalChoiceRow` and
+  `MinimalSelectionGroup` take values, and `MinimalSelectionList` is gone. `MinimalGap` and
+  `MinimalThemeData(shapes:)` are gone; `minimalFontPackage`, `minimalFontFamily`, the inventory and the tap band's
+  render objects leave the public libraries named above.
+
+### Moving from 0.10.0
+
+An app on 0.9 or older moves to 0.10 first: ui_core 2.0's `dart fix` no longer carries ui_core 0.9.0's renames (see
+"Moving from 0.9.1").
+
+1. Raise the constraint to `minimal_ui: ^2.0.0` (and `ui_core: ^2.0.0` where the app names ui_core itself). Where
+   a `MinimalTextField` sets a `TextStyle` as `style:`, rename it `textStyle:` first. Then run
+   `dart fix --apply`: `MinimalForm(onSubmit:)` and `form.onSubmit` become `onSubmitted`, `fieldStyle` becomes
+   `style` on the text field, text area, password field, combobox and multi-select, `MinimalDataColumn(cell:)`
+   becomes `cellBuilder:` and `MinimalThemeData.shapeLimits` becomes `shapeRanges`.
+2. A page whose footer should stay at the window's foot on a desktop (a toolbar of its own, say) puts that bar in
+   its body or its `topBar`: the `footer` now follows a short page's content from the compact width up.
+3. Remove an `import 'package:flutter/services.dart' show ...` of the text input types beside `minimal_ui.dart`,
+   and a Material import kept only for them: the analyzer calls them unnecessary now.
+4. Pass the context to `MinimalFormat`: `MinimalFormat.date(day)` is `MinimalFormat.date(context, day)`, and
+   `MinimalFormat.stamp(at, words: MinimalLocalizations.of(context))` is `MinimalFormat.stamp(context, at)`.
+   `MinimalFormat.money(cents)` names its currency: `MinimalFormat.money(context, cents, symbol: r'$')`. A
+   value kept as data (a CSV's column, a sort key) uses `isoDate` or the app's own format, not the reader's.
+5. A test that opened an unset date picker and pressed Done to get today picks the day first.
+6. Run the app on `MinimalApp` (or keep MaterialApp, which still works):
+   `MaterialApp(builder: (context, child) => MinimalHost(light: day, dark: night, child: child!), home: home)` is
+   `MinimalApp(light: day, dark: night, home: home)`, and a `MaterialPageRoute` is a `MinimalPageRoute`. Drop the
+   material_ui import and `GlobalMaterialLocalizations.delegates`: MinimalApp gives the menu's words and the reading
+   direction.
+7. A named palette is your own theme now. `MinimalThemeData.preset('standard', b)` is `MinimalThemeData.standard(b)`.
+   For `MinimalThemeData.graphite()`, `.ember()`, `.iris()`, `.lagoon()` or `.berry()`, copy that palette's code from
+   the [docs site](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/minimal/) and hand its day and
+   night themes to `MinimalApp(light:, dark:)` (or `MinimalHost(light:, dark:)`, in place of `palette:`). Iris, for
+   one:
+
+   ```dart
+   final irisDay = MinimalThemeData.from(
+     primary: const Color(0xFF9417CF),
+     neutral: const Color(0xFF8E8C99),
+   );
+   final irisNight = MinimalThemeData.from(
+     primary: const Color(0xFFC05EED),
+     neutral: const Color(0xFF8E8C99),
+     brightness: Brightness.dark,
+   );
+   ```
+
+   A list of palettes in a picker is the app's own `List<RawNamedPalette>`, as the example's settings keep.
+8. A single choice takes values:
+   `MinimalSelectionGroup(children: [MinimalChoiceRow(title: 'Morning', selected: part == 'am', onPressed: () => setPart('am'))])`
+   is `MinimalSelectionGroup(value: part, onChanged: setPart, children: [MinimalChoiceRow(value: 'am', title: 'Morning')])`;
+   a row that had no `onPressed` takes `enabled: false`. `MinimalSelectionList(value: v, options: o, onChanged: f)`
+   is that group with a row per option:
+   `MinimalChoiceRow(value: option.value, title: option.label, subtitle: option.subtitle, enabled: option.enabled)`.
+9. `MinimalGap(16)` is `SizedBox.square(dimension: 16)`, or `spacing: 16` on the `Row` or `Column`.
+   `MinimalThemeData(shapes: s)` and `copyWith(shapes: s)` are `shapeScheme: s.scheme`. A style set in a
+   bundled face through `minimalFontFamily('Geist')` starts from the theme's: `MinimalTheme.of(context).body` (or
+   `.mono`) and `copyWith`. A theme that dressed the side sheet through
+   `components.bottomSheet` sets `components.sheet`. An app that listed the inventory builds its own list on
+   ui_core's `inventory.dart`.
+10. Remove `MinimalMotion.animate = false`. An app that wants Minimal still follows the platform's setting; a test sets
+   `tester.platformDispatcher.accessibilityFeaturesTestValue = const FakeAccessibilityFeatures(disableAnimations: true)`
+   and clears it with `addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue)`.
+11. Drop `shadowSm:`, `shadowMd:` and `shadowLg:` from `MinimalThemeData(...)` and `copyWith(...)`: the theme casts
+   the look's shadows for its colours.
+12. `MinimalThemeData.shapeLimits` is `shapeRanges` (`dart fix --apply` renames it). Corners outside its bands are
+   now drawn as given: keep a scheme and a style's corners inside `MinimalThemeData.shapeRanges` to draw what 0.10
+   drew.
+13. Hand a part its words and glyphs as widgets: `MinimalListTile(title: 'Inbox', icon: LucideIcons.inbox)` is
+   `MinimalListTile(title: Text('Inbox'), icon: Icon(LucideIcons.inbox))`,
+   `MinimalNavItem(LucideIcons.bell, 'Alerts')` is `MinimalNavItem(Icon(LucideIcons.bell), 'Alerts')` and
+   `MinimalTabBar(tabs: ['Day', 'Week'])` is `MinimalTabBar(tabs: [Text('Day'), Text('Week')])`. A string that may be
+   null passes as `note == null ? null : Text(note)`. Code that read a part's words back as a `String` reads its
+   `Text`'s `data`. The analyzer names each site; a test's `find.text` still finds the words.
+14. `MinimalButton('Save', icon: LucideIcons.check, onPressed: save)` is
+   `MinimalButton(icon: Icon(LucideIcons.check), onPressed: save, child: Text('Save'))`, and `leading: avatar` is
+   `icon: avatar`.
+15. `MinimalCounter(style: TextStyle(...))` and `MinimalLink(style: TextStyle(...))` take `textStyle:`. A field's
+   `suffix: 'kg'` is `suffix: Text('kg')`.
+16. `MinimalTreeView(iconOf: (node, open) => glyph)` is `MinimalTreeView(iconBuilder: (context, node, open) => Icon(glyph))`.
+17. `MinimalCard(flat: true)` is `MinimalCard(treatment: MinimalCardTreatment.flat)`, and
+   `MinimalListSection(divided: false)` is `MinimalListSection(dividers: MinimalDividers.none())`. For every card or
+   section at once, set `cardTreatment:` or `dividers:` on the theme.
+18. `MinimalTypeface(sans: 'Inter', sansPackage: 'brand_fonts')` is
+   `MinimalTypeface(sans: RawTypeface(family: 'Inter', package: 'brand_fonts'))`, and `fallback:` is
+   `.withFallback([...])`. A `const MinimalTypeface.app(...)` drops its `const`. `typeface.sans` is a `RawTypeface`;
+   its `family` is the name.
+19. `MinimalMotion.fast` (and `base`, `slow`) is `MinimalMotion.of(context).fast`, or `MinimalMotion.standard.fast`
+   where there is no context; `MinimalMotion.out` and `spring` are `MinimalMotion.of(context).curve`.
+20. Code that reads one of the sizes under "Sizes a style can set" from a part handles null: the part draws its
+   style's size, else Minimal's own.
+21. A palette built with `MinimalThemeData.from` draws its accent as given now: check it with ui_core_test's palette
+   checks, as the README's Colour section shows.
+
 ## 0.10.0
 
 - Needs ui_core 0.9.0, the API ui_core keeps for 1.0. minimal_ui's libraries pass ui_core's on, so its renames reach

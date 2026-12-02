@@ -25,12 +25,12 @@ Widget kitNoticesDemo(Brightness brightness) => kitScreen(
         _LiveBanner(),
         const MinimalBanner(
           tone: MinimalTone.destructive,
-          title: 'Sync failed',
-          message: 'Changes stay on this device until it works again.',
+          title: Text('Sync failed'),
+          message: Text('Changes stay on this device until it works again.'),
         ),
         const MinimalBanner(
           tone: MinimalTone.success,
-          title: 'Domain verified',
+          title: Text('Domain verified'),
         ),
       ],
     ),
@@ -41,30 +41,30 @@ Widget kitNoticesDemo(Brightness brightness) => kitScreen(
         Builder(
           builder: (context) => kitRow([
             MinimalButton(
-              'Photo actions',
               variant: MinimalButtonVariant.secondary,
               onPressed: () => showMinimalActionSheet(
                 context,
-                title: 'IMG_2041.jpg',
+                title: Text('IMG_2041.jpg'),
                 actions: [
                   MinimalActionSheetAction(
-                    'Share',
-                    icon: LucideIcons.share,
+                    Text('Share'),
+                    icon: Icon(LucideIcons.share),
                     onPressed: () {},
                   ),
                   MinimalActionSheetAction(
-                    'Save to files',
-                    icon: LucideIcons.download,
+                    Text('Save to files'),
+                    icon: Icon(LucideIcons.download),
                     onPressed: () {},
                   ),
                   MinimalActionSheetAction(
-                    'Delete',
-                    icon: LucideIcons.trash2,
+                    Text('Delete'),
+                    icon: Icon(LucideIcons.trash2),
                     destructive: true,
                     onPressed: () {},
                   ),
                 ],
               ),
+              child: Text('Photo actions'),
             ),
           ]),
         ),
@@ -105,14 +105,14 @@ class _LiveBannerState extends State<_LiveBanner> {
   Widget build(BuildContext context) => _shown
       ? MinimalBanner(
           tone: MinimalTone.primary,
-          title: 'New: saved views',
-          message: 'Keep a filter and a sort under a name.',
+          title: Text('New: saved views'),
+          message: Text('Keep a filter and a sort under a name.'),
           onDismissed: () => setState(() => _shown = false),
         )
       : MinimalButton(
-          'Show the banner again',
           variant: MinimalButtonVariant.ghost,
           onPressed: () => setState(() => _shown = true),
+          child: Text('Show the banner again'),
         );
 }
 
@@ -123,7 +123,7 @@ Widget kitSpecimenTooltipIcons() => kitRow([
   MinimalTooltip(
     message: 'Archive',
     child: MinimalIconButton(
-      LucideIcons.archive,
+      Icon(LucideIcons.archive),
       semanticLabel: 'Archive',
       onPressed: () {},
     ),
@@ -131,7 +131,7 @@ Widget kitSpecimenTooltipIcons() => kitRow([
   MinimalTooltip(
     message: 'Copy link',
     child: MinimalIconButton(
-      LucideIcons.link,
+      Icon(LucideIcons.link),
       semanticLabel: 'Copy link',
       onPressed: () {},
     ),
@@ -141,32 +141,36 @@ Widget kitSpecimenTooltipIcons() => kitRow([
 /// A trial ending, with its one action.
 Widget kitSpecimenBannerTrial() => MinimalBanner(
   tone: MinimalTone.warning,
-  title: 'Your trial ends Friday',
-  message: 'Add a card to keep your projects.',
+  title: Text('Your trial ends Friday'),
+  message: Text('Add a card to keep your projects.'),
   actions: [
-    MinimalButton('Add card', size: MinimalButtonSize.small, onPressed: () {}),
+    MinimalButton(
+      size: MinimalButtonSize.small,
+      onPressed: () {},
+      child: Text('Add card'),
+    ),
   ],
   onDismissed: () {},
 );
 
 /// A photo's actions, Delete last.
 Widget kitSpecimenActionSheet() => MinimalActionSheet(
-  title: 'IMG_2041.jpg',
+  title: Text('IMG_2041.jpg'),
   onCancel: () {},
   actions: [
     MinimalActionSheetAction(
-      'Share',
-      icon: LucideIcons.share,
+      Text('Share'),
+      icon: Icon(LucideIcons.share),
       onPressed: () {},
     ),
     MinimalActionSheetAction(
-      'Save to files',
-      icon: LucideIcons.download,
+      Text('Save to files'),
+      icon: Icon(LucideIcons.download),
       onPressed: () {},
     ),
     MinimalActionSheetAction(
-      'Delete',
-      icon: LucideIcons.trash2,
+      Text('Delete'),
+      icon: Icon(LucideIcons.trash2),
       destructive: true,
       onPressed: () {},
     ),

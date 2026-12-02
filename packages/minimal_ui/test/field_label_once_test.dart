@@ -65,7 +65,7 @@ void main() {
       MinimalFormField(
         labelText: 'Depth',
         child: MinimalSlider(
-          label: 'Depth',
+          label: const Text('Depth'),
           showLabel: false,
           value: .5,
           onChanged: (_) {},
@@ -83,7 +83,11 @@ void main() {
       t,
       MinimalFormField(
         labelText: 'Alerts',
-        child: MinimalSwitch(label: 'Alerts', value: true, onChanged: (_) {}),
+        child: MinimalSwitch(
+          label: const Text('Alerts'),
+          value: true,
+          onChanged: (_) {},
+        ),
       ),
     );
     final heard = _heard(t);
@@ -116,9 +120,9 @@ void main() {
       MinimalFormField(
         labelText: 'Layout',
         child: MinimalSegmentedButton<String>(
-          segments: const [
-            MinimalButtonSegment('grid', 'Grid'),
-            MinimalButtonSegment('list', 'List'),
+          segments: [
+            const MinimalButtonSegment('grid', Text('Grid')),
+            const MinimalButtonSegment('list', Text('List')),
           ],
           value: 'grid',
           onChanged: (_) {},
@@ -139,7 +143,7 @@ void main() {
         labelText: 'Depth',
         required: true,
         child: MinimalSlider(
-          label: 'Depth',
+          label: const Text('Depth'),
           showLabel: false,
           value: .5,
           onChanged: (_) {},

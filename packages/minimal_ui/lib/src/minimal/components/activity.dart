@@ -1,10 +1,14 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart';
 
 import '../chrome_metrics.dart';
+import '../helpers/styled.dart';
+import '../component_themes.dart';
 import '../format.dart';
-import '../internal/controls.dart';
-import '../internal/field.dart';
+import '../helpers/controls.dart';
+import '../helpers/field.dart';
+import '../helpers/slots.dart';
 import '../localizations.dart';
 import '../theme.dart';
 import 'pressable.dart';
@@ -32,35 +36,61 @@ abstract final class _ActivityMetrics {
 /// ```
 class MinimalTimeline extends StatelessWidget {
   /// A log of [entries], newest first as given.
-  const MinimalTimeline({super.key, required this.entries, this.emptyLabel});
+  const MinimalTimeline({
+    super.key,
+    required this.entries,
+    this.emptyLabel,
+    this.style,
+  });
 
   /// The entries, in the order they print.
   final List<MinimalActivity> entries;
 
   /// What an empty log says, in the faint ink.
-  final String? emptyLabel;
+  final Widget? emptyLabel;
+
+  /// The log's style, over `components.timeline`: `padding` the room round
+  /// the entries (none unless given), and `fill`, `shape`, `borderRadius`
+  /// or `corners` a frame round them as one group, clipped to its outline,
+  /// with `side` (or `edge`) its rim and `shadows` and `depth` its lift;
+  /// `foreground` and `textStyle` the empty line's ink and type. Each
+  /// entry rules itself and reads its own style: `minimumSize`,
+  /// `maximumSize`, `fixedSize`, `iconColor` and `iconSize` do not apply.
+  final MinimalStyle? style;
 
   @override
   Widget build(BuildContext context) {
     final t = context.minimalTheme;
+    final so = RawStyleOf([style, t.components.timeline], const {});
     if (entries.isEmpty) {
-      return Padding(
-        padding: const EdgeInsets.symmetric(vertical: _ActivityMetrics.pad),
-        child: Text(
-          emptyLabel ?? MinimalLocalizations.of(context).noActivity,
-          style: t.bodySmall.c(t.mutedForeground),
+      return so.group(
+        context,
+        t,
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: _ActivityMetrics.pad),
+          child: minimalWords(
+            emptyLabel ?? Text(MinimalLocalizations.of(context).noActivity),
+            style: so.text(t.bodySmall, so.foreground ?? t.mutedForeground),
+          ),
         ),
+        own: null,
       );
     }
-    return _DotSlot(
-      kept: entries.any((entry) => entry.tone != null),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          ...entries.take(entries.length - 1),
-          _LastEntry(child: entries.last),
-        ],
+    return so.group(
+      context,
+      t,
+      _DotSlot(
+        kept: entries.any((entry) => entry.tone != null),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            ...entries.take(entries.length - 1),
+            _LastEntry(child: entries.last),
+          ],
+        ),
       ),
+      own: null,
     );
   }
 
@@ -69,7 +99,16 @@ class MinimalTimeline extends StatelessWidget {
     super.debugFillProperties(properties);
     properties
       ..add(IterableProperty<MinimalActivity>('entries', entries))
-      ..add(StringProperty('emptyLabel', emptyLabel, defaultValue: null));
+      ..add(
+        DiagnosticsProperty<Widget>(
+          'emptyLabel',
+          emptyLabel,
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<MinimalStyle>('style', style, defaultValue: null),
+      );
   }
 }
 
@@ -127,6 +166,7 @@ class MinimalActivity extends StatelessWidget {
     this.onPressed,
     this.focusNode,
     this.autofocus = false,
+    this.style,
   });
 
   /// When it happened.
@@ -161,17 +201,37 @@ class MinimalActivity extends StatelessWidget {
   /// {@macro minimal.autofocus}
   final bool autofocus;
 
+  /// The entry's style, over `components.activity`: `fill` its face (none
+  /// unless given), `side` (or `edge`) the rule under it, `shape`,
+  /// `borderRadius` and `corners` the face's and the press wash's outline,
+  /// `shadows` and `depth` a lift, `padding` its room, `minimumSize`,
+  /// `maximumSize` and `fixedSize` its height, `foreground` and
+  /// `textStyle` the event's ink and type, and `tapTargetSize` the press
+  /// target. Its status mark is a dot, not a glyph: `iconColor` and
+  /// `iconSize` do not apply.
+  final MinimalStyle? style;
+
   @override
   Widget build(BuildContext context) {
     final t = context.minimalTheme;
+    final so = RawStyleOf([style, t.components.activity], const {});
+    final OutlinedBorder? face = so.shaped
+        ? so.outline(t, RawCorner.small)
+        : null;
+    final lift = so.lift(t, null);
     final scaler = MediaQuery.textScalerOf(context);
-    final when = stamp ?? MinimalFormat.stamp(at);
+    final when = stamp ?? MinimalFormat.stamp(context, at);
     final actor = this.actor;
     final detail = this.detail;
     final figure = this.figure;
     final tone = this.tone;
     final slot = tone != null || _DotSlot.keptIn(context);
-    final event = t.bodySmall;
+    final event = so.textStyle == null && so.foreground == null
+        ? t.bodySmall
+        : so.text(
+            t.bodySmall,
+            so.foreground ?? t.bodySmall.color ?? t.foreground,
+          );
     // Data, written left to right whatever the line's direction
     // (`28 Aug 09:06` keeps its order in Arabic), at its column's start.
     final stampText = Text(
@@ -209,8 +269,7 @@ class MinimalActivity extends StatelessWidget {
                       ),
               ),
             ),
-          if (actor != null)
-            TextSpan(text: '$actor ', style: t.bodySmall.medium),
+          if (actor != null) TextSpan(text: '$actor ', style: event.medium),
           TextSpan(text: text, style: event),
           if (figure != null) ...[
             TextSpan(text: ' ', style: event),
@@ -236,17 +295,32 @@ class MinimalActivity extends StatelessWidget {
     // From 160% text the stamp stands over its event rather than
     // squeeze it into what the grown time column leaves.
     final stacked = scaler.scale(10) / 10 >= MinimalChromeMetrics.rowStackScale;
-    final row = Container(
-      // An entry that opens stands at least the tap floor (40 at a finger),
-      // its lines centred in it.
-      constraints: onPressed == null
+    final last = _LastEntry.marks(context);
+    final ruled = last
+        ? null
+        : BoxDecoration(border: Border(bottom: so.rule(t.rule)));
+    final faced = so.fill != null || face != null || lift != null;
+    // An entry that opens stands at least the tap floor (40 at a finger),
+    // its lines centred in it.
+    final box = so.faceBox(
+      onPressed == null
           ? null
           : BoxConstraints(minHeight: minimalTapFloor(context)),
+    );
+    final row = Container(
+      constraints: box == const BoxConstraints() ? null : box,
       alignment: onPressed == null ? null : AlignmentDirectional.centerStart,
-      padding: const EdgeInsets.symmetric(vertical: _ActivityMetrics.pad),
-      decoration: _LastEntry.marks(context)
-          ? null
-          : BoxDecoration(border: Border(bottom: t.rule)),
+      padding:
+          so.paddingIn(context) ??
+          const EdgeInsets.symmetric(vertical: _ActivityMetrics.pad),
+      decoration: faced
+          ? minimalFrame(
+              face ?? const RoundedRectangleBorder(),
+              fill: so.fill,
+              shadows: lift,
+            )
+          : ruled,
+      foregroundDecoration: faced ? ruled : null,
       // The 12 px stamp and the 13 px event share the first line's
       // baseline, whatever the type scale.
       child: stacked
@@ -263,7 +337,7 @@ class MinimalActivity extends StatelessWidget {
                   width: scaler.scale(_ActivityMetrics.timeColumn),
                   child: stampText,
                 ),
-                const MinimalGap(_ActivityMetrics.gap),
+                const SizedBox.square(dimension: _ActivityMetrics.gap),
                 Expanded(child: eventText),
               ],
             ),
@@ -281,7 +355,8 @@ class MinimalActivity extends StatelessWidget {
       focusNode: focusNode,
       autofocus: autofocus,
       onPressed: onPressed,
-      shape: t.shapes.mark,
+      shape: face ?? t.shapes.mark,
+      style: so.press,
       // Reaching past the words, the ring stays inside the reach, clear of
       // a card's edge.
       outset: MinimalFieldMetrics.rowReach,
@@ -310,6 +385,9 @@ class MinimalActivity extends StatelessWidget {
           defaultValue: null,
         ),
       )
-      ..add(FlagProperty('autofocus', value: autofocus, ifTrue: 'autofocus'));
+      ..add(FlagProperty('autofocus', value: autofocus, ifTrue: 'autofocus'))
+      ..add(
+        DiagnosticsProperty<MinimalStyle>('style', style, defaultValue: null),
+      );
   }
 }

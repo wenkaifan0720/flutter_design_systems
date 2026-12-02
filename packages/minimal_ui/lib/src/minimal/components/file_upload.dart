@@ -3,11 +3,16 @@ library;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../chrome_metrics.dart';
+import '../helpers/styled.dart';
+import '../component_themes.dart';
 import '../localizations.dart';
 import '../shapes.dart';
+import '../glyphs.dart';
+import '../helpers/slots.dart';
 import '../theme.dart';
 import 'button.dart';
 import 'icon_button.dart';
@@ -37,7 +42,7 @@ class MinimalUploadFile {
   final double? progress;
 
   /// Why it failed, printed in the destructive ink.
-  final String? error;
+  final Widget? error;
 }
 
 /// A drop zone for files — an attachment, an import, a profile picture: a
@@ -69,6 +74,7 @@ class MinimalFileUpload extends StatelessWidget {
     this.dragOver = false,
     this.files = const [],
     this.onRemove,
+    this.style,
   });
 
   /// What to drop or choose.
@@ -93,6 +99,17 @@ class MinimalFileUpload extends StatelessWidget {
 
   /// Removes a file from the list; null shows no remove buttons.
   final ValueChanged<MinimalUploadFile>? onRemove;
+
+  /// The zone's style, over `components.fileUpload`, for its state
+  /// (`dragged` while [dragOver], `disabled` without [onBrowse]): `side`
+  /// (or `edge`) its dash's colour and width, `fill` its ground, `shape`,
+  /// `borderRadius` and `corners` its outline, `shadows` and `depth` a
+  /// lift, `padding` its room, `minimumSize`, `maximumSize` and
+  /// `fixedSize` its size, `foreground` and `textStyle` the title's ink and
+  /// type (the hint keeps the quiet ink), `iconColor` and `iconSize` the
+  /// upload glyph, and `overlay` and `tapTargetSize` its press. The file
+  /// rows under it keep the look's list rows.
+  final MinimalStyle? style;
 
   /// [title], its [link] words in a link's ink and underline (as
   /// [MinimalLink] draws them) while the zone can browse. Words only: the
@@ -124,54 +141,79 @@ class MinimalFileUpload extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.minimalTheme;
-    final shape = t.shapes.medium;
+    final so = RawStyleOf(
+      [style, t.components.fileUpload],
+      {
+        if (onBrowse == null) WidgetState.disabled,
+        if (dragOver) WidgetState.dragged,
+      },
+    );
+    final shape = so.outlineOr(t, RawCorner.medium, t.shapes.medium);
+    final dash = so.side;
+    final lift = so.lift(t, null);
+    final box = so.faceBox();
     final hint = this.hint;
+    Widget face = CustomPaint(
+      painter: _DashPainter(
+        shape: shape,
+        color: dash?.color ?? so.edge ?? (dragOver ? t.foreground : t.input),
+        fill: so.fill ?? t.card,
+        width: dash?.width ?? t.rim,
+        textDirection: Directionality.of(context),
+      ),
+      child: Padding(
+        padding:
+            so.paddingIn(context) ??
+            const EdgeInsets.symmetric(
+              horizontal: MinimalSpacing.s20,
+              vertical: MinimalSpacing.s24,
+            ),
+        child: ExcludeSemantics(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              MinimalGlyph(
+                RawGlyph.upload,
+                size: so.iconSize ?? MinimalIconSize.i24,
+                color:
+                    so.iconColor ??
+                    (dragOver ? t.foreground : t.mutedForeground),
+              ),
+              const SizedBox.square(dimension: MinimalSpacing.s12),
+              Text.rich(
+                _title(t),
+                textAlign: TextAlign.center,
+                style: so.text(t.body.medium, so.foreground ?? t.foreground),
+              ),
+              if (hint != null) ...[
+                const SizedBox.square(dimension: MinimalSpacing.s4),
+                Text(
+                  hint,
+                  textAlign: TextAlign.center,
+                  style: t.bodySmall.c(t.mutedForeground),
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+    if (lift != null) {
+      face = DecoratedBox(
+        decoration: minimalFrame(shape, shadows: lift),
+        child: face,
+      );
+    }
+    if (box != const BoxConstraints()) {
+      face = ConstrainedBox(constraints: box, child: face);
+    }
     final zone = MinimalPressable(
       onPressed: onBrowse,
       enabled: onBrowse != null,
       shape: shape,
+      style: so.press,
       semanticLabel: hint == null ? title : '$title. $hint',
-      child: CustomPaint(
-        painter: _DashPainter(
-          shape: shape,
-          color: dragOver ? t.foreground : t.input,
-          fill: t.card,
-          width: t.rim,
-          textDirection: Directionality.of(context),
-        ),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: MinimalSpacing.s20,
-            vertical: MinimalSpacing.s24,
-          ),
-          child: ExcludeSemantics(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                MinimalIcon(
-                  LucideIcons.upload,
-                  size: MinimalIconSize.i24,
-                  color: dragOver ? t.foreground : t.mutedForeground,
-                ),
-                const MinimalGap(MinimalSpacing.s12),
-                Text.rich(
-                  _title(t),
-                  textAlign: TextAlign.center,
-                  style: t.body.medium.c(t.foreground),
-                ),
-                if (hint != null) ...[
-                  const MinimalGap(MinimalSpacing.s4),
-                  Text(
-                    hint,
-                    textAlign: TextAlign.center,
-                    style: t.bodySmall.c(t.mutedForeground),
-                  ),
-                ],
-              ],
-            ),
-          ),
-        ),
-      ),
+      child: face,
     );
     if (files.isEmpty) return zone;
     return Column(
@@ -179,7 +221,7 @@ class MinimalFileUpload extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         zone,
-        const MinimalGap(MinimalSpacing.s8),
+        const SizedBox.square(dimension: MinimalSpacing.s8),
         for (final file in files) _FileRow(file: file, onRemove: onRemove),
       ],
     );
@@ -200,6 +242,9 @@ class MinimalFileUpload extends StatelessWidget {
           'onRemove',
           onRemove,
         ),
+      )
+      ..add(
+        DiagnosticsProperty<MinimalStyle>('style', style, defaultValue: null),
       );
   }
 }
@@ -242,7 +287,7 @@ class _FileRow extends StatelessWidget {
                 size: MinimalIconSize.i16,
                 color: error == null ? t.mutedForeground : t.destructiveInk,
               ),
-              const MinimalGap(MinimalChromeMetrics.rowIconGap),
+              const SizedBox.square(dimension: MinimalChromeMetrics.rowIconGap),
               Expanded(
                 child: Text(
                   file.name,
@@ -252,13 +297,13 @@ class _FileRow extends StatelessWidget {
                 ),
               ),
               if (bytes != null) ...[
-                const MinimalGap(MinimalSpacing.s8),
+                const SizedBox.square(dimension: MinimalSpacing.s8),
                 Text(size(bytes), style: t.mono.c(t.mutedForeground)),
               ],
               if (remove != null) ...[
-                const MinimalGap(MinimalSpacing.s8),
+                const SizedBox.square(dimension: MinimalSpacing.s8),
                 MinimalIconButton(
-                  LucideIcons.x,
+                  const MinimalGlyph(RawGlyph.close),
                   size: MinimalButtonSize.small,
                   variant: MinimalIconButtonVariant.ghost,
                   semanticLabel: MinimalLocalizations.of(context)
@@ -281,7 +326,7 @@ class _FileRow extends StatelessWidget {
                 top: error == null && remove == null ? MinimalSpacing.s4 : 0,
               ),
               child: error != null
-                  ? Text(error, style: t.bodySmall.c(t.destructiveInk))
+                  ? minimalWords(error, style: t.bodySmall.c(t.destructiveInk))
                   : MinimalLinearProgressIndicator(
                       value: progress,
                       semanticLabel: file.name,
@@ -329,6 +374,8 @@ class _DashPainter extends CustomPainter {
       ..style = PaintingStyle.stroke
       ..strokeWidth = width
       ..color = color;
+    // A rim of 0 draws no dashes.
+    if (width <= 0) return;
     for (final metric in outline.computeMetrics()) {
       var d = 0.0;
       while (d < metric.length) {

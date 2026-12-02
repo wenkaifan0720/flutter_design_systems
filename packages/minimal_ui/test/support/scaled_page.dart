@@ -2,14 +2,16 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 
+import 'palettes.dart';
+
 /// Minimal's standard preset by day.
-final MinimalThemeData dayTheme = MinimalThemeData.preset(
+final MinimalThemeData dayTheme = minimalPaletteTheme(
   'standard',
   Brightness.light,
 );
 
 /// Minimal's standard preset by night.
-final MinimalThemeData nightTheme = MinimalThemeData.preset(
+final MinimalThemeData nightTheme = minimalPaletteTheme(
   'standard',
   Brightness.dark,
 );

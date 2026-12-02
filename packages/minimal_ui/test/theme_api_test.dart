@@ -3,6 +3,8 @@ import 'package:flutter/foundation.dart'
 import 'package:flutter_test/flutter_test.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 
+import 'support/palettes.dart';
+
 /// The theme as an API: Material's `ThemeData` contract (copyWith, lerp,
 /// equality, diagnostics), the install widget, the knobs and the style
 /// layers.
@@ -13,20 +15,20 @@ void main() {
   group('MinimalThemeData', () {
     test('the named presets are the presets', () {
       expect(
-        identical(light, MinimalThemeData.preset('standard', Brightness.light)),
+        identical(light, MinimalThemeData.standard(Brightness.light)),
         isTrue,
       );
       expect(
         identical(
-          MinimalThemeData.graphite(Brightness.dark),
-          MinimalThemeData.preset('graphite', Brightness.dark),
+          minimalPaletteTheme('graphite', Brightness.dark),
+          minimalPaletteTheme('graphite', Brightness.dark),
         ),
         isTrue,
       );
       expect(
         identical(
-          MinimalThemeData.ember(),
-          MinimalThemeData.preset('ember', Brightness.light),
+          minimalPaletteTheme('ember', Brightness.light),
+          minimalPaletteTheme('ember', Brightness.light),
         ),
         isTrue,
       );
@@ -80,7 +82,7 @@ void main() {
 
     test('a new typeface sets the type anew in it', () {
       final own = light.copyWith(
-        typeface: const MinimalTypeface.app(sans: 'Inter', mono: 'JetBrains'),
+        typeface: MinimalTypeface.app(sans: 'Inter', mono: 'JetBrains'),
       );
       expect(own.body.fontFamily, 'Inter');
       expect(own.figure.fontFamily, 'JetBrains');
@@ -132,7 +134,7 @@ void main() {
       );
     });
 
-    test('from keeps an accent that holds, and caches', () {
+    test('from keeps the accent as given, and caches', () {
       final blue = MinimalThemeData.from(primary: const Color(0xFF3E63DD));
       expect(blue.primary, const Color(0xFF3E63DD));
       expect(blue.primaryForeground, const Color(0xFFFFFFFF));
@@ -144,9 +146,10 @@ void main() {
         ),
         isTrue,
       );
-      // A pale accent no label reads on is moved until one does.
+      // A pale accent stays as given; its label takes the ink.
       final pale = MinimalThemeData.from(primary: const Color(0xFFFFE066));
-      expect(pale.primary, isNot(const Color(0xFFFFE066)));
+      expect(pale.primary, const Color(0xFFFFE066));
+      expect(pale.primaryForeground, isNot(const Color(0xFFFFFFFF)));
     });
   });
 
@@ -263,10 +266,16 @@ void main() {
     });
 
     test('typeface flips its faces at the middle', () {
-      const app = MinimalTypeface.app(sans: 'Inter', mono: 'JetBrains');
-      expect(MinimalTypeface.lerp(MinimalTypeface.look, app, .5).sans, 'Inter');
-      expect(MinimalTypeface.lerp(MinimalTypeface.look, app, .4).sans, 'Geist');
-      expect(app.sansPackage, isNull);
+      final app = MinimalTypeface.app(sans: 'Inter', mono: 'JetBrains');
+      expect(
+        MinimalTypeface.lerp(MinimalTypeface.look, app, .5).sans.family,
+        'Inter',
+      );
+      expect(
+        MinimalTypeface.lerp(MinimalTypeface.look, app, .4).sans.family,
+        'Geist',
+      );
+      expect(app.sans.package, isNull);
     });
   });
 
@@ -443,7 +452,7 @@ void main() {
             data: light,
             darkData: dark,
             child: MinimalTheme(
-              data: MinimalThemeData.ember(),
+              data: minimalPaletteTheme('ember', Brightness.light),
               child: Builder(
                 builder: (context) {
                   inner = context.minimalTheme;
@@ -454,9 +463,9 @@ void main() {
             ),
           ),
         );
-        expect(inner, MinimalThemeData.ember());
+        expect(inner, minimalPaletteTheme('ember', Brightness.light));
         // The nested scope names no dark: its own data.
-        expect(media, MinimalThemeData.ember());
+        expect(media, minimalPaletteTheme('ember', Brightness.light));
       },
     );
 

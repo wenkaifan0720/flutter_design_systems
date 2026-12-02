@@ -1,8 +1,10 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-import '../internal/styled.dart';
+import '../helpers/styled.dart';
+import '../component_themes.dart';
 import '../theme.dart';
 import 'media_slots.dart';
 
@@ -89,6 +91,7 @@ class MinimalMedia extends StatelessWidget {
     this.shape,
     this.fit = BoxFit.cover,
     this.semanticLabel,
+    this.style,
   }) : media = null;
 
   /// The photograph resolved for the declared plan media slot [media].
@@ -101,6 +104,7 @@ class MinimalMedia extends StatelessWidget {
     this.shape,
     this.fit = BoxFit.cover,
     this.semanticLabel,
+    this.style,
   }) : src = null;
 
   /// The placeholder it draws; null for a slot's photograph.
@@ -129,6 +133,16 @@ class MinimalMedia extends StatelessWidget {
   /// What the image shows, for a screen reader. Null leaves the image
   /// decorative (silent).
   final String? semanticLabel;
+
+  /// The frame's style, over `components.media`: `shape`, `borderRadius`
+  /// and `corners` its outline (under [shape] and [radius]), `side` (or
+  /// `edge`) the hairline over the picture, `fill` the ground under it (a
+  /// photo with clear parts), `shadows` and `depth` a lift, and
+  /// `minimumSize`, `maximumSize` and `fixedSize` its size (under [width]
+  /// and [height]). A picture has no room, words or glyph of the look's:
+  /// `padding`, `foreground`, `textStyle`, `iconColor` and `iconSize` do
+  /// not apply.
+  final MinimalStyle? style;
 
   /// The deterministic seed a slot id paints with when its slot resolved to
   /// nothing. String.hashCode is not stable across runs, so the seed is its
@@ -161,12 +175,14 @@ class MinimalMedia extends StatelessWidget {
     } else {
       content = _Placeholder(src: src!, tokens: t);
     }
+    final so = RawStyleOf([style, t.components.media], const {});
     final r = radius;
     final frame =
         shape ??
         (r == null
-            ? t.shapes.small
+            ? so.outlineOr(t, RawCorner.small, t.shapes.small)
             : RoundedRectangleBorder(borderRadius: BorderRadius.circular(r)));
+    final box = so.faceBox();
     final image = Container(
       // Under LOOSE horizontal constraints — what a Stack hands its
       // non-positioned children, and what a CrossAxisAlignment.start column
@@ -174,13 +190,18 @@ class MinimalMedia extends StatelessWidget {
       // which is what every full-bleed register asks for.
       width: width ?? double.infinity,
       height: height,
+      constraints: box == const BoxConstraints() ? null : box,
       clipBehavior: Clip.antiAlias,
-      decoration: minimalFrame(frame.copyWith(side: BorderSide.none)),
+      decoration: minimalFrame(
+        frame.copyWith(side: BorderSide.none),
+        fill: so.fill,
+        shadows: so.lift(t, null),
+      ),
       // The hairline sits over the picture, so a photograph and a
       // placeholder share one edge with the page's other objects.
       foregroundDecoration: minimalFrame(
         frame,
-        side: BorderSide(color: t.border, width: t.hairline),
+        side: so.side ?? minimalLineSide(so.edge ?? t.border, t.hairline),
       ),
       child: content,
     );
@@ -212,7 +233,10 @@ class MinimalMedia extends StatelessWidget {
         DiagnosticsProperty<OutlinedBorder>('shape', shape, defaultValue: null),
       )
       ..add(EnumProperty<BoxFit>('fit', fit, defaultValue: BoxFit.cover))
-      ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null));
+      ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<MinimalStyle>('style', style, defaultValue: null),
+      );
   }
 }
 

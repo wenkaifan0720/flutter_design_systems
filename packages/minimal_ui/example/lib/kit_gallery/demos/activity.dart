@@ -151,14 +151,14 @@ Widget kitActivityDemo(Brightness brightness) => kitScreen(
         Builder(
           builder: (context) => kitRow([
             MinimalButton(
-              'Search habits',
               variant: MinimalButtonVariant.secondary,
-              leading: const MinimalKbd('/'),
+              icon: const MinimalKbd('/'),
               onPressed: () => showMinimalSnackBar(
                 context,
                 'Search opens with /',
-                icon: LucideIcons.search,
+                icon: Icon(LucideIcons.search),
               ),
+              child: Text('Search habits'),
             ),
           ]),
         ),
@@ -273,11 +273,11 @@ Widget kitSpecimenKbdKeys() => const Row(
   mainAxisAlignment: MainAxisAlignment.center,
   children: [
     MinimalKbd('Esc'),
-    MinimalGap(MinimalSpacing.s8),
+    SizedBox.square(dimension: MinimalSpacing.s8),
     MinimalKbd('↑'),
-    MinimalGap(MinimalSpacing.s4),
+    SizedBox.square(dimension: MinimalSpacing.s4),
     MinimalKbd('↓'),
-    MinimalGap(MinimalSpacing.s8),
+    SizedBox.square(dimension: MinimalSpacing.s8),
     MinimalKbd('↵'),
   ],
 );

@@ -1,4 +1,3 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:minimal_ui/minimal_ui.dart';
@@ -9,7 +8,7 @@ void main() {
   group('MinimalCombobox', () {
     testWidgets('words no option fits say so in the panel, in a row\'s '
         'place; Enter takes nothing and Escape hides it', (tester) async {
-      final t = MinimalThemeData.preset('standard', Brightness.light);
+      final t = MinimalThemeData.standard(Brightness.light);
       final taken = <String>[];
       await tester.pumpWidget(
         centredHost(

@@ -9,8 +9,8 @@ import 'package:minimal_ui/minimal_ui.dart';
 Widget _host(Brightness brightness) => MaterialApp(
   debugShowCheckedModeBanner: false,
   builder: (context, navigator) => MinimalHost(
-    light: MinimalThemeData.preset('standard', Brightness.light),
-    dark: MinimalThemeData.preset('standard', Brightness.dark),
+    light: MinimalThemeData.standard(Brightness.light),
+    dark: MinimalThemeData.standard(Brightness.dark),
     brightness: brightness,
     child: navigator!,
   ),
@@ -46,7 +46,7 @@ void main() {
       await tester.pumpWidget(_host(brightness));
       await tester.tap(find.text('Edit'));
       await tester.pumpAndSettle();
-      final t = MinimalThemeData.preset('standard', brightness);
+      final t = MinimalThemeData.standard(brightness);
       expect(_ink(tester, 'Delete'), t.destructiveInk);
       expect(_ink(tester, 'Rename'), isNot(t.destructiveInk));
     });

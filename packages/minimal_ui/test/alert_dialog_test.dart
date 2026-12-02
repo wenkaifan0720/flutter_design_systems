@@ -20,18 +20,18 @@ Future<Future<bool?>> _raise(
       home: Builder(
         builder: (context) => Center(
           child: MinimalButton(
-            'Ask',
             onPressed: () => answer = showMinimalDialog<bool>(
               context,
               isAlert: isAlert,
               barrierDismissible: barrierDismissible,
               builder: (context) => const MinimalDialog(
-                title: 'Delete "Stoner"?',
-                confirmLabel: 'Delete',
-                cancelLabel: 'Keep',
+                title: Text('Delete "Stoner"?'),
+                confirmLabel: Text('Delete'),
+                cancelLabel: Text('Keep'),
                 destructive: true,
               ),
             ),
+            child: const Text('Ask'),
           ),
         ),
       ),

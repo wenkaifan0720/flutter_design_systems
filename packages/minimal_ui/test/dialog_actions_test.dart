@@ -8,15 +8,19 @@ import 'package:minimal_ui/minimal_ui.dart';
 
 Widget _app(void Function(BuildContext context) open) => MaterialApp(
   builder: (context, app) => MinimalHost(
-    light: MinimalThemeData.preset('standard', Brightness.light),
-    dark: MinimalThemeData.preset('standard', Brightness.dark),
+    light: MinimalThemeData.standard(Brightness.light),
+    dark: MinimalThemeData.standard(Brightness.dark),
     brightness: Brightness.light,
     child: app!,
   ),
   home: Scaffold(
     body: Builder(
-      builder: (context) =>
-          Center(child: MinimalButton('Open', onPressed: () => open(context))),
+      builder: (context) => Center(
+        child: MinimalButton(
+          onPressed: () => open(context),
+          child: const Text('Open'),
+        ),
+      ),
     ),
   ),
 );
@@ -45,8 +49,8 @@ void main() {
               (context) => showMinimalDialog<void>(
                 context,
                 builder: (context) => MinimalDialog(
-                  title: 'Leave without saving?',
-                  message: 'Your changes to this habit go.',
+                  title: const Text('Leave without saving?'),
+                  message: const Text('Your changes to this habit go.'),
                   actions: [
                     for (final (i, a) in actions.indexed)
                       RawDialogAction(
@@ -76,8 +80,8 @@ void main() {
           await tester.pumpWidget(
             MaterialApp(
               builder: (context, app) => MinimalHost(
-                light: MinimalThemeData.preset('standard', Brightness.light),
-                dark: MinimalThemeData.preset('standard', Brightness.dark),
+                light: MinimalThemeData.standard(Brightness.light),
+                dark: MinimalThemeData.standard(Brightness.dark),
                 brightness: Brightness.light,
                 child: app!,
               ),
@@ -86,8 +90,8 @@ void main() {
                   child: Padding(
                     padding: const EdgeInsets.all(16),
                     child: MinimalDialog(
-                      title: 'Leave without saving?',
-                      message: 'Your changes to this habit go.',
+                      title: const Text('Leave without saving?'),
+                      message: const Text('Your changes to this habit go.'),
                       actions: [
                         for (final (i, a) in actions.indexed)
                           RawDialogAction(
@@ -124,10 +128,10 @@ void main() {
           _app(
             (context) => showMinimalBottomSheet<void>(
               context,
-              title: 'Rename habit',
-              leading: const MinimalSheetAction.cancel('Cancel'),
+              title: const Text('Rename habit'),
+              leading: const MinimalSheetAction.cancel(Text('Cancel')),
               trailing: MinimalSheetAction(
-                'Save changes',
+                const Text('Save changes'),
                 isDefaultAction: true,
                 onPressed: () {},
               ),

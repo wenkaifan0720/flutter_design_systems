@@ -12,7 +12,7 @@ void main() {
       await tester.pumpWidget(
         directionalPage(
           const MinimalBanner(
-            title: 'Domain verified',
+            title: Text('Domain verified'),
             tone: MinimalTone.success,
           ),
           scale: scale,

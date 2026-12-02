@@ -18,7 +18,7 @@ Widget kitSliderStepperDemo(Brightness brightness) => kitScreen(
       'Slider · disabled',
       children: const [
         MinimalSlider(
-          label: 'Snooze length',
+          label: Text('Snooze length'),
           value: 0.3,
           valueLabel: '10',
           unit: 'min',
@@ -81,14 +81,14 @@ class _SlidersState extends State<_Sliders> {
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
       MinimalSlider(
-        label: 'Reminder volume',
+        label: Text('Reminder volume'),
         value: _volume,
         format: (v) => '${(v * 100).round()}%',
         onChanged: (v) => setState(() => _volume = v),
       ),
-      const MinimalGap(MinimalSpacing.s12),
+      const SizedBox.square(dimension: MinimalSpacing.s12),
       MinimalSlider(
-        label: 'Daily reading goal',
+        label: Text('Daily reading goal'),
         value: _pages,
         min: 10,
         max: 50,
@@ -96,13 +96,13 @@ class _SlidersState extends State<_Sliders> {
         unit: 'pages',
         onChanged: (v) => setState(() => _pages = v),
       ),
-      const MinimalGap(MinimalSpacing.s12),
+      const SizedBox.square(dimension: MinimalSpacing.s12),
       MinimalSlider(
-        label: 'Chime loudness',
+        label: Text('Chime loudness'),
         showLabel: false,
         value: _brightness,
-        leadingIcon: LucideIcons.volume1,
-        trailingIcon: LucideIcons.volume2,
+        leadingIcon: Icon(LucideIcons.volume1),
+        trailingIcon: Icon(LucideIcons.volume2),
         onChanged: (v) => setState(() => _brightness = v),
       ),
     ],
@@ -141,7 +141,7 @@ class _SteppersState extends State<_Steppers> {
                 overflow: TextOverflow.ellipsis,
               ),
             ),
-            const MinimalGap(MinimalSpacing.s12),
+            const SizedBox.square(dimension: MinimalSpacing.s12),
             stepper,
           ],
         ),
@@ -223,8 +223,12 @@ class _StreakState extends State<_Streak> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text('MORNING RUN · STREAK', style: t.label),
-                const MinimalGap(MinimalSpacing.s4),
-                MinimalCounter(_streak, style: t.giant, format: (v) => '${v}d'),
+                const SizedBox.square(dimension: MinimalSpacing.s4),
+                MinimalCounter(
+                  _streak,
+                  textStyle: t.giant,
+                  format: (v) => '${v}d',
+                ),
                 // The figure in the mono face, as the streak over it and
                 // the takings' count below; the word in the body face.
                 Text.rich(
@@ -239,14 +243,14 @@ class _StreakState extends State<_Streak> {
             ),
           ),
           MinimalIconButton(
-            LucideIcons.minus,
+            Icon(LucideIcons.minus),
             semanticLabel: 'Shorter streak',
             variant: MinimalIconButtonVariant.outline,
             onPressed: _streak > 0 ? () => setState(() => _streak -= 1) : null,
           ),
-          const MinimalGap(6),
+          const SizedBox.square(dimension: 6),
           MinimalIconButton(
-            LucideIcons.plus,
+            Icon(LucideIcons.plus),
             semanticLabel: 'Longer streak',
             variant: MinimalIconButtonVariant.outline,
             onPressed: () => setState(() => _streak += 1),
@@ -287,9 +291,9 @@ class _TakingsState extends State<_Takings> {
             // The default style: the theme's figure.
             MinimalCounter(
               _takings,
-              format: (v) => MinimalFormat.money(v, symbol: '€'),
+              format: (v) => MinimalFormat.money(context, v, symbol: '€'),
             ),
-            const MinimalGap(MinimalSpacing.s2),
+            const SizedBox.square(dimension: MinimalSpacing.s2),
             // The count is a figure (mono); the words stay in the body
             // face.
             Row(
@@ -298,9 +302,12 @@ class _TakingsState extends State<_Takings> {
               textBaseline: TextBaseline.alphabetic,
               children: [
                 Text('from', style: words),
-                const MinimalGap(MinimalSpacing.s4),
-                MinimalCounter(_sales, style: t.mono.copyWith(fontSize: 13)),
-                const MinimalGap(MinimalSpacing.s4),
+                const SizedBox.square(dimension: MinimalSpacing.s4),
+                MinimalCounter(
+                  _sales,
+                  textStyle: t.mono.copyWith(fontSize: 13),
+                ),
+                const SizedBox.square(dimension: MinimalSpacing.s4),
                 Flexible(
                   child: Text(
                     'sales today',
@@ -314,14 +321,14 @@ class _TakingsState extends State<_Takings> {
           ],
         ),
         MinimalButton(
-          'Add sale',
           size: MinimalButtonSize.small,
           variant: MinimalButtonVariant.secondary,
-          icon: LucideIcons.plus,
+          icon: Icon(LucideIcons.plus),
           onPressed: () => setState(() {
             _takings += 1250;
             _sales += 1;
           }),
+          child: Text('Add sale'),
         ),
       ],
     );
@@ -335,7 +342,7 @@ class _TakingsState extends State<_Takings> {
 
 /// A continuous value under its label, the value printed in mono.
 Widget kitSpecimenSliderContinuous() => MinimalSlider(
-  label: 'Reminder volume',
+  label: Text('Reminder volume'),
   value: 0.7,
   format: (v) => '${(v * 100).round()}%',
   onChanged: (_) {},
@@ -343,7 +350,7 @@ Widget kitSpecimenSliderContinuous() => MinimalSlider(
 
 /// A stepped value on a ticked track, with its unit.
 Widget kitSpecimenSliderStepped() => MinimalSlider(
-  label: 'Daily reading goal',
+  label: Text('Daily reading goal'),
   value: 20,
   min: 10,
   max: 50,
@@ -354,8 +361,8 @@ Widget kitSpecimenSliderStepped() => MinimalSlider(
 
 /// A bounded count in steps of five, in the row that names it.
 Widget kitSpecimenStepperRow() => MinimalFormRow(
-  label: 'Pages a day',
-  icon: LucideIcons.bookOpen,
+  label: Text('Pages a day'),
+  icon: Icon(LucideIcons.bookOpen),
   trailing: MinimalNumberField(
     value: 20,
     min: 5,
@@ -376,8 +383,8 @@ Widget kitSpecimenCounterStreak() => Builder(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text('MORNING RUN · STREAK', style: t.label),
-        const MinimalGap(MinimalSpacing.s4),
-        MinimalCounter(12, style: t.giant, format: (v) => '${v}d'),
+        const SizedBox.square(dimension: MinimalSpacing.s4),
+        MinimalCounter(12, textStyle: t.giant, format: (v) => '${v}d'),
       ],
     );
   },

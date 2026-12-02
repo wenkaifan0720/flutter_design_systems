@@ -46,7 +46,7 @@ Widget kitSignInDemo(Brightness brightness) => kitScreen(
           ])
             MinimalSignInButton(
               provider,
-              label: name,
+              label: Text(name),
               emphasis: true,
               expand: false,
               onPressed: () {},
@@ -65,7 +65,7 @@ Widget kitSignInDemo(Brightness brightness) => kitScreen(
         // its real mark or not shown.
         MinimalSignInButton(
           'sso',
-          label: 'Continue with SAML SSO',
+          label: Text('Continue with SAML SSO'),
           onPressed: () {},
         ),
         kitNote(
@@ -80,19 +80,19 @@ Widget kitSignInDemo(Brightness brightness) => kitScreen(
         kitRow([
           MinimalSignInButton(
             'apple',
-            label: 'Apple',
+            label: Text('Apple'),
             expand: false,
             onPressed: () {},
           ),
           MinimalSignInButton(
             'google',
-            label: 'Google',
+            label: Text('Google'),
             expand: false,
             onPressed: () {},
           ),
           MinimalSignInButton(
             'github',
-            label: 'GitHub',
+            label: Text('GitHub'),
             expand: false,
             onPressed: () {},
           ),
@@ -153,12 +153,12 @@ class _SignInCardState extends State<_SignInCard> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text('Sign in to Ritual', style: t.h2),
-          const MinimalGap(MinimalSpacing.s4),
+          const SizedBox.square(dimension: MinimalSpacing.s4),
           Text(
             'Keep your habits and streaks on every device.',
             style: t.bodySmall.c(t.mutedForeground),
           ),
-          const MinimalGap(MinimalSpacing.s20),
+          const SizedBox.square(dimension: MinimalSpacing.s20),
           // The line under the stack keeps the stack's measure, so it is
           // centred under the buttons, not across the card.
           MinimalLayout.capControl(
@@ -171,7 +171,7 @@ class _SignInCardState extends State<_SignInCard> {
                   'google',
                   'email',
                 ], onPressed: (provider) => setState(() => _chosen = provider)),
-                const MinimalGap(MinimalSpacing.s16),
+                const SizedBox.square(dimension: MinimalSpacing.s16),
                 Text(
                   chosen == null
                       ? 'By continuing you accept the terms and privacy '

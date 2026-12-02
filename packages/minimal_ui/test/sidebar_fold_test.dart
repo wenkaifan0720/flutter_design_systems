@@ -21,8 +21,8 @@ class _CounterState extends State<_Counter> {
   @override
   Widget build(BuildContext context) => Center(
     child: MinimalButton(
-      'Tapped $taps',
       onPressed: () => setState(() => taps++),
+      child: Text('Tapped $taps'),
     ),
   );
 }
@@ -43,9 +43,9 @@ class _AppState extends State<_App> {
 
   @override
   Widget build(BuildContext context) => MinimalAppShell(
-    destinations: const [
-      MinimalNavItem(LucideIcons.bookOpen, 'Books'),
-      MinimalNavItem(LucideIcons.settings, 'Settings'),
+    destinations: [
+      const MinimalNavItem(Icon(LucideIcons.bookOpen), 'Books'),
+      const MinimalNavItem(Icon(LucideIcons.settings), 'Settings'),
     ],
     selectedIndex: 0,
     onDestinationSelected: (_) {},

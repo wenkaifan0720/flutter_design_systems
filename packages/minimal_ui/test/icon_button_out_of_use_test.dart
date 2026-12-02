@@ -20,8 +20,8 @@ void main() {
         MaterialApp(
           debugShowCheckedModeBanner: false,
           builder: (context, navigator) => MinimalHost(
-            light: MinimalThemeData.preset('standard', Brightness.light),
-            dark: MinimalThemeData.preset('standard', Brightness.dark),
+            light: MinimalThemeData.standard(Brightness.light),
+            dark: MinimalThemeData.standard(Brightness.dark),
             brightness: brightness,
             child: navigator!,
           ),
@@ -29,10 +29,10 @@ void main() {
             padding: EdgeInsets.zero,
             body: Wrap(
               children: [
-                const MinimalButton('Start'),
+                const MinimalButton(child: Text('Start')),
                 for (final variant in MinimalIconButtonVariant.values)
                   MinimalIconButton(
-                    LucideIcons.play,
+                    const Icon(LucideIcons.play),
                     semanticLabel: variant.name,
                     variant: variant,
                   ),

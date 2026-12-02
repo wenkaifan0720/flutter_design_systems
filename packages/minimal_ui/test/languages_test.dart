@@ -81,8 +81,9 @@ void _onAPhone(WidgetTester tester) {
   addTearDown(tester.view.reset);
   kitEmbedded = true;
   // Spinners and skeletons hold still, so every page settles.
-  MinimalMotion.animate = false;
-  addTearDown(() => MinimalMotion.animate = true);
+  tester.platformDispatcher.accessibilityFeaturesTestValue =
+      const FakeAccessibilityFeatures(disableAnimations: true);
+  addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
 }
 
 /// The pages a person meets first, whose every part must clear the floors.

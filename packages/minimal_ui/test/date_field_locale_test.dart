@@ -66,8 +66,8 @@ void main() {
           expect(find.text(day), findsOneWidget);
           // The day's figure as the calendar writes it, in the app's digits.
           expect(day, contains(MinimalLocalizations.of(context).digits(9)));
-          if (MinimalFormat.date(_day) != day) {
-            expect(find.text(MinimalFormat.date(_day)), findsNothing);
+          if (MinimalFormat.date(context, _day) != day) {
+            expect(find.text(MinimalFormat.date(context, _day)), findsNothing);
           }
           await tester.tap(find.text(day));
           await tester.pumpAndSettle();

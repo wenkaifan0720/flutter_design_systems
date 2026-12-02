@@ -38,23 +38,23 @@ class _LivePlanState extends State<_LivePlan> {
     options: const [
       MinimalRadioOption(
         value: 'free',
-        label: 'Free',
-        subtitle: 'Up to 3 projects',
+        label: Text('Free'),
+        subtitle: Text('Up to 3 projects'),
       ),
       MinimalRadioOption(
         value: 'pro',
-        label: 'Pro',
-        subtitle: 'Unlimited projects, \$12 a month',
+        label: Text('Pro'),
+        subtitle: Text('Unlimited projects, \$12 a month'),
       ),
       MinimalRadioOption(
         value: 'team',
-        label: 'Team',
-        subtitle: 'Shared billing and roles',
+        label: Text('Team'),
+        subtitle: Text('Shared billing and roles'),
       ),
       MinimalRadioOption(
         value: 'ent',
-        label: 'Enterprise',
-        subtitle: 'Talk to sales',
+        label: Text('Enterprise'),
+        subtitle: Text('Talk to sales'),
         enabled: false,
       ),
     ],
@@ -76,8 +76,8 @@ class _LiveSpeedState extends State<_LiveSpeed> {
     value: _speed,
     onChanged: (v) => setState(() => _speed = v),
     options: const [
-      MinimalRadioOption(value: 'standard', label: 'Standard'),
-      MinimalRadioOption(value: 'express', label: 'Express'),
+      MinimalRadioOption(value: 'standard', label: Text('Standard')),
+      MinimalRadioOption(value: 'express', label: Text('Express')),
     ],
   );
 }
@@ -108,18 +108,18 @@ Widget kitSpecimenRadioGroupPlans() => MinimalRadioGroup<String>(
   options: const [
     MinimalRadioOption(
       value: 'free',
-      label: 'Free',
-      subtitle: 'Up to 3 projects',
+      label: Text('Free'),
+      subtitle: Text('Up to 3 projects'),
     ),
     MinimalRadioOption(
       value: 'pro',
-      label: 'Pro',
-      subtitle: 'Unlimited projects',
+      label: Text('Pro'),
+      subtitle: Text('Unlimited projects'),
     ),
     MinimalRadioOption(
       value: 'team',
-      label: 'Team',
-      subtitle: 'Shared billing and roles',
+      label: Text('Team'),
+      subtitle: Text('Shared billing and roles'),
     ),
   ],
 );

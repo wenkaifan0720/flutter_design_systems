@@ -13,20 +13,23 @@ void main() {
           MinimalDescriptionList(
             properties: [
               MinimalProperty(
-                icon: LucideIcons.circleDot,
+                icon: const Icon(LucideIcons.circleDot),
                 label: 'Status',
                 value: 'Active',
                 tone: MinimalTone.success,
                 onPressed: () => taps++,
               ),
               const MinimalProperty(
-                icon: LucideIcons.flame,
+                icon: Icon(LucideIcons.flame),
                 label: 'Streak',
                 value: '12d',
                 mono: true,
                 detail: 'best 21d',
               ),
-              const MinimalProperty(icon: LucideIcons.target, label: 'Goal'),
+              const MinimalProperty(
+                icon: Icon(LucideIcons.target),
+                label: 'Goal',
+              ),
             ],
           ),
         ),
@@ -57,20 +60,20 @@ void main() {
           MinimalDescriptionList(
             properties: [
               MinimalProperty(
-                icon: LucideIcons.user,
+                icon: const Icon(LucideIcons.user),
                 label: 'Owner',
                 onPressed: () {},
                 child: const Text('Ana Berg'),
               ),
               MinimalProperty(
-                icon: LucideIcons.user,
+                icon: const Icon(LucideIcons.user),
                 label: 'Reviewer',
                 semanticValue: 'Ines Duarte',
                 onPressed: () {},
                 child: const Text('ID'),
               ),
               const MinimalProperty(
-                icon: LucideIcons.flame,
+                icon: Icon(LucideIcons.flame),
                 label: 'Streak',
                 value: '12d',
                 mono: true,
@@ -101,7 +104,7 @@ void main() {
           MinimalPropertyBar(
             pills: [
               MinimalPropertyPill(
-                icon: LucideIcons.bell,
+                icon: const Icon(LucideIcons.bell),
                 label: '21:30',
                 name: 'Reminder',
                 mono: true,
@@ -109,11 +112,14 @@ void main() {
                 onPressed: () => taps++,
               ),
               MinimalPropertyPill(
-                icon: LucideIcons.target,
+                icon: const Icon(LucideIcons.target),
                 label: 'Goal',
                 onPressed: () => taps++,
               ),
-              const MinimalPropertyPill(icon: LucideIcons.lock, label: 'Area'),
+              const MinimalPropertyPill(
+                icon: Icon(LucideIcons.lock),
+                label: 'Area',
+              ),
             ],
           ),
         ),

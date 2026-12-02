@@ -21,14 +21,14 @@ Widget _list(double scale) => Directionality(
           child: MinimalDescriptionList(
             properties: [
               MinimalProperty(
-                icon: LucideIcons.flame,
+                icon: Icon(LucideIcons.flame),
                 label: 'Streak',
                 value: '12d',
                 detail: 'best 21d',
                 mono: true,
               ),
               MinimalProperty(
-                icon: LucideIcons.calendar,
+                icon: Icon(LucideIcons.calendar),
                 label: 'Started',
                 value: '2026-06-02',
                 mono: true,
@@ -73,15 +73,15 @@ void main() {
           child: SizedBox(
             width: 354,
             child: MinimalFormRow(
-              label: 'Starts on',
-              icon: LucideIcons.calendar,
+              label: const Text('Starts on'),
+              icon: const Icon(LucideIcons.calendar),
               trailing: ConstrainedBox(
                 constraints: const BoxConstraints(minWidth: 176),
                 child: MinimalSegmentedButton<String>(
                   expand: false,
-                  segments: const [
-                    MinimalButtonSegment('Mon', 'Mon'),
-                    MinimalButtonSegment('Sun', 'Sun'),
+                  segments: [
+                    const MinimalButtonSegment('Mon', Text('Mon')),
+                    const MinimalButtonSegment('Sun', Text('Sun')),
                   ],
                   value: 'Mon',
                   semanticLabel: 'Week starts on',

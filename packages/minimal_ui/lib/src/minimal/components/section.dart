@@ -3,7 +3,10 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../chrome_metrics.dart';
-import '../internal/cap_label.dart';
+import '../helpers/styled.dart';
+import '../component_themes.dart';
+import '../helpers/cap_label.dart';
+import '../helpers/slots.dart';
 import '../theme.dart';
 import 'card.dart';
 import 'group_header.dart';
@@ -24,7 +27,7 @@ import 'pressable.dart';
 /// content is never padded.
 ///
 /// ```dart
-/// MinimalSection(title: 'Last 12 weeks', count: '71 / 84', child: heatmap)
+/// MinimalSection(title: 'Last 12 weeks', count: Text('71 / 84'), child: heatmap)
 /// ```
 class MinimalSection extends StatelessWidget {
   /// A titled band around [child].
@@ -36,6 +39,7 @@ class MinimalSection extends StatelessWidget {
     this.actionLabel,
     this.onAction,
     this.gutter = false,
+    this.style,
   });
 
   /// The heading, in sentence case: the section prints it upper-cased.
@@ -45,11 +49,11 @@ class MinimalSection extends StatelessWidget {
   final Widget child;
 
   /// A figure beside the heading's end, in mono: `2/3`, `71 / 84`, `6`.
-  final String? count;
+  final Widget? count;
 
   /// Trailing text action, e.g. "View all". With no [onAction] it is shown
   /// disabled.
-  final String? actionLabel;
+  final Widget? actionLabel;
 
   /// The header's text action's press.
   final VoidCallback? onAction;
@@ -59,9 +63,19 @@ class MinimalSection extends StatelessWidget {
   /// card.
   final bool gutter;
 
+  /// The header's style, handed to its [MinimalSectionHeader] (over
+  /// `components.sectionHeader`): `padding` the band's room (in place of
+  /// the gutter's), `minimumSize`, `maximumSize` and `fixedSize` its
+  /// height, `foreground` and `textStyle` the heading's ink and type,
+  /// `iconColor` and `iconSize` the chevron, and `tapTargetSize` the
+  /// press target. The content is the caller's: the section draws no
+  /// surface round it.
+  final MinimalStyle? style;
+
   @override
   Widget build(BuildContext context) {
     final t = context.minimalTheme;
+    final so = RawStyleOf([style, t.components.sectionHeader], const {});
     final label = actionLabel;
     final figure = count;
     final side = !gutter
@@ -77,7 +91,7 @@ class MinimalSection extends StatelessWidget {
             enabled: onAction != null,
             shape: t.shapes.mark,
             child: minimalCapLabel(
-              Text(
+              minimalWords(
                 label,
                 style: t.caption.medium.c(
                   onAction == null ? t.foreground : t.primaryInk,
@@ -98,22 +112,29 @@ class MinimalSection extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 minimalCapLabel(
-                  Text(figure, style: t.mono.medium.c(t.mutedForeground)),
+                  minimalWords(
+                    figure,
+                    style: t.mono.medium.c(t.mutedForeground),
+                  ),
                 ),
-                const MinimalGap(MinimalSpacing.s12),
+                const SizedBox.square(dimension: MinimalSpacing.s12),
                 action,
               ],
             ),
-      padding: EdgeInsets.fromLTRB(
-        side.left,
-        MinimalSectionHeader.inset.top,
-        side.right,
-        MinimalSectionHeader.inset.bottom,
-      ),
+      padding:
+          so.paddingIn(context) ??
+          EdgeInsets.fromLTRB(
+            side.left,
+            MinimalSectionHeader.inset.top,
+            side.right,
+            MinimalSectionHeader.inset.bottom,
+          ),
+      style: style,
     );
     return RawKeylineRegion(
       label: 'MinimalSection',
       child: Column(
+        mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [header, child],
       ),
@@ -125,9 +146,18 @@ class MinimalSection extends StatelessWidget {
     super.debugFillProperties(properties);
     properties
       ..add(StringProperty('title', title))
-      ..add(StringProperty('count', count, defaultValue: null))
-      ..add(StringProperty('actionLabel', actionLabel, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('count', count, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<Widget>(
+          'actionLabel',
+          actionLabel,
+          defaultValue: null,
+        ),
+      )
       ..add(ObjectFlagProperty<VoidCallback>.has('onAction', onAction))
-      ..add(FlagProperty('gutter', value: gutter, ifTrue: 'gutter'));
+      ..add(FlagProperty('gutter', value: gutter, ifTrue: 'gutter'))
+      ..add(
+        DiagnosticsProperty<MinimalStyle>('style', style, defaultValue: null),
+      );
   }
 }

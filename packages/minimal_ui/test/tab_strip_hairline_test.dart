@@ -13,7 +13,7 @@ void main() {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             MinimalTabBar(
-              tabs: const ['Overview', 'Activity'],
+              tabs: const [Text('Overview'), Text('Activity')],
               selectedIndex: 0,
               onChanged: (_) {},
             ),

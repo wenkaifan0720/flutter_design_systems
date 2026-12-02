@@ -98,7 +98,7 @@ void main() {
       );
       // Its value drops to the quiet ink, so dimmed it never reads
       // stronger than an enabled row's.
-      final t = MinimalThemeData.preset('standard', Brightness.light);
+      final t = MinimalThemeData.standard(Brightness.light);
       expect(
         tester.widget<Text>(find.text('Every day')).style?.color,
         t.mutedForeground,

@@ -7,9 +7,11 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-import '../internal/edge_fade.dart';
-import '../internal/kit_paint.dart';
-import '../internal/styled.dart';
+import '../glyphs.dart';
+import '../component_themes.dart';
+import '../helpers/edge_fade.dart';
+import '../helpers/kit_paint.dart';
+import '../helpers/styled.dart';
 import '../localizations.dart';
 import '../theme.dart';
 import 'button.dart';
@@ -38,7 +40,7 @@ class MinimalCarouselView extends StatelessWidget {
   const MinimalCarouselView({
     super.key,
     required this.children,
-    this.height = 200,
+    this.height,
     this.viewportFraction = 1,
     this.loop = false,
     this.autoplay,
@@ -48,6 +50,7 @@ class MinimalCarouselView extends StatelessWidget {
     this.showControls = true,
     this.focusNode,
     this.autofocus = false,
+    this.style,
   });
 
   /// The carousel's keyboard stop (the arrow keys turn the slides).
@@ -59,8 +62,8 @@ class MinimalCarouselView extends StatelessWidget {
   /// The slides, in order.
   final List<Widget> children;
 
-  /// The slides' height.
-  final double height;
+  /// The slides' height; null takes the style's size, else 200.
+  final double? height;
 
   /// Each slide's share of the width.
   final double viewportFraction;
@@ -83,12 +86,28 @@ class MinimalCarouselView extends StatelessWidget {
   /// Whether the arrows, dots and pause stand under the slides.
   final bool showControls;
 
+  /// The slides' frame, over `components.carousel` (`focused` while the
+  /// keyboard is on the slides): `shape`, `borderRadius` and `corners` its
+  /// outline, `side` (or `edge`) a rim over the slides, `fill` the ground
+  /// under them, `shadows` and `depth` a lift, `overlay` its focus wash,
+  /// `minimumSize`, `maximumSize` and `fixedSize` its height (under
+  /// [height]), and `padding` each slide's inset (the gap between peeking
+  /// slides). The arrows and the dots are a `MinimalIconButton`'s and
+  /// `MinimalPageDots`' and take their themes; the frame carries no words,
+  /// glyph or press of its own: `foreground`, `textStyle`, `iconColor`,
+  /// `iconSize` and `tapTargetSize` do not apply.
+  final MinimalStyle? style;
+
   @override
   Widget build(BuildContext context) {
     final t = context.minimalTheme;
     final words = MinimalLocalizations.of(context);
-    final shape = t.shapes.medium;
-    final rtl = Directionality.of(context) == TextDirection.rtl;
+    final so = RawStyleOf([style, t.components.carousel], const {});
+    final shape = so.outlineOr(t, RawCorner.medium, t.shapes.medium);
+    final slides = height ?? so.faceSize(const Size(0, 200)).height;
+    final ground = so.fill;
+    final lift = so.lift(t, null);
+    final rim = so.rim(null, t.hairline);
     return RawCarousel(
       itemCount: children.length,
       initialPage: initialPage,
@@ -100,11 +119,18 @@ class MinimalCarouselView extends StatelessWidget {
       autofocus: autofocus,
       semanticLabel: semanticLabel ?? words.carousel,
       slideLabel: words.slideOf,
-      duration: context.minimalStill ? Duration.zero : MinimalMotion.slow,
+      motion: context.minimalStill
+          ? RawMotion.none
+          : RawTimedMotion(
+              duration: MinimalMotion.of(context).slow,
+              curve: Curves.easeInOutCubic,
+            ),
       itemBuilder: (context, i) => Padding(
-        padding: EdgeInsets.symmetric(
-          horizontal: viewportFraction < 1 ? MinimalSpacing.s4 : 0,
-        ),
+        padding:
+            so.paddingIn(context) ??
+            EdgeInsets.symmetric(
+              horizontal: viewportFraction < 1 ? MinimalSpacing.s4 : 0,
+            ),
         child: minimalClip(shape, child: children[i]),
       ),
       layoutBuilder: (context, viewport, c) => Column(
@@ -112,21 +138,26 @@ class MinimalCarouselView extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Container(
-            height: height,
-            foregroundDecoration: minimalStateLayer(t, shape, {
-              if (c.focused) WidgetState.focused,
-            }, ground: minimalGround(context)),
+            height: slides,
+            decoration: ground == null && lift == null
+                ? null
+                : minimalFrame(shape, fill: ground, shadows: lift),
+            foregroundDecoration: _wash(t, shape, c.focused, context),
             // The frame holds the shape, not only each slide: mid-swipe the
             // viewport's edge cuts the moving slide, and that cut keeps the
             // corners a slide at rest has. Peeking, the frame is no slide's:
             // it cuts the neighbours square and fades them at the cut (a
             // rounded cut ended their rims before their words).
-            child: viewportFraction < 1
-                ? ClipRect(child: MinimalEdgeFade(child: viewport))
-                : minimalClip(shape, child: viewport),
+            child: _rimmed(
+              shape,
+              rim,
+              viewportFraction < 1
+                  ? ClipRect(child: MinimalEdgeFade(child: viewport))
+                  : minimalClip(shape, child: viewport),
+            ),
           ),
           if (showControls && c.count > 1) ...[
-            const MinimalGap(MinimalSpacing.s8),
+            const SizedBox.square(dimension: MinimalSpacing.s8),
             // The dots stand between two equal sides, so they are centred on
             // the slides whatever controls stand at either end: a carousel
             // that plays lines its dots up with one that does not.
@@ -136,7 +167,7 @@ class MinimalCarouselView extends StatelessWidget {
                   child: Align(
                     alignment: AlignmentDirectional.centerStart,
                     child: MinimalIconButton(
-                      rtl ? LucideIcons.chevronRight : LucideIcons.chevronLeft,
+                      const MinimalGlyph(RawGlyph.chevronStart),
                       semanticLabel: words.previousSlide,
                       variant: MinimalIconButtonVariant.outline,
                       size: MinimalButtonSize.small,
@@ -162,7 +193,9 @@ class MinimalCarouselView extends StatelessWidget {
                       children: [
                         if (c.togglePlay != null) ...[
                           MinimalIconButton(
-                            c.playing ? LucideIcons.pause : LucideIcons.play,
+                            Icon(
+                              c.playing ? LucideIcons.pause : LucideIcons.play,
+                            ),
                             semanticLabel: c.playing ? words.pause : words.play,
                             // One row of controls, one register: the
                             // arrows'.
@@ -170,12 +203,10 @@ class MinimalCarouselView extends StatelessWidget {
                             size: MinimalButtonSize.small,
                             onPressed: c.togglePlay,
                           ),
-                          const MinimalGap(MinimalSpacing.s8),
+                          const SizedBox.square(dimension: MinimalSpacing.s8),
                         ],
                         MinimalIconButton(
-                          rtl
-                              ? LucideIcons.chevronLeft
-                              : LucideIcons.chevronRight,
+                          const MinimalGlyph(RawGlyph.chevronEnd),
                           semanticLabel: words.nextSlide,
                           variant: MinimalIconButtonVariant.outline,
                           size: MinimalButtonSize.small,
@@ -193,6 +224,30 @@ class MinimalCarouselView extends StatelessWidget {
     );
   }
 
+  // The focus wash: the style's overlay for the state, else the look's
+  // state layer.
+  Decoration? _wash(
+    MinimalThemeData t,
+    OutlinedBorder shape,
+    bool focused,
+    BuildContext context,
+  ) {
+    final states = {if (focused) WidgetState.focused};
+    final wash = RawStyleOf([style, t.components.carousel], states).wash;
+    if (wash != null) return minimalFrame(shape, fill: wash);
+    return minimalStateLayer(t, shape, states, ground: minimalGround(context));
+  }
+
+  // A rim over the slides, so a photograph and the frame share one edge.
+  static Widget _rimmed(OutlinedBorder shape, BorderSide rim, Widget child) {
+    if (rim == BorderSide.none) return child;
+    return DecoratedBox(
+      position: DecorationPosition.foreground,
+      decoration: minimalFrame(shape, side: rim),
+      child: child,
+    );
+  }
+
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
@@ -205,7 +260,7 @@ class MinimalCarouselView extends StatelessWidget {
         ),
       )
       ..add(FlagProperty('autofocus', value: autofocus, ifTrue: 'autofocus'))
-      ..add(DoubleProperty('height', height, defaultValue: 200))
+      ..add(DoubleProperty('height', height, defaultValue: null))
       ..add(
         DoubleProperty('viewportFraction', viewportFraction, defaultValue: 1),
       )
@@ -227,6 +282,9 @@ class MinimalCarouselView extends StatelessWidget {
           value: showControls,
           ifFalse: 'showControls: false',
         ),
+      )
+      ..add(
+        DiagnosticsProperty<MinimalStyle>('style', style, defaultValue: null),
       );
   }
 }

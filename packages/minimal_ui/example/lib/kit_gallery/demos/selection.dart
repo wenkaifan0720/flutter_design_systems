@@ -18,7 +18,9 @@ Widget kitSelectionDemo(Brightness brightness) => kitScreen(
       children: [
         _Choice(
           initial: 'evening',
-          builder: (value, choose, inset) => MinimalSelectionGroup(
+          builder: (value, choose, inset) => MinimalSelectionGroup<String>(
+            value: value,
+            onChanged: choose,
             padding: inset,
             children: [
               for (final (id, label) in const [
@@ -27,11 +29,7 @@ Widget kitSelectionDemo(Brightness brightness) => kitScreen(
                 ('evening', 'Every evening'),
                 ('weekly', 'Once a week'),
               ])
-                MinimalChoiceRow(
-                  title: label,
-                  selected: value == id,
-                  onPressed: () => choose(id),
-                ),
+                MinimalChoiceRow(title: Text(label), value: id),
             ],
           ),
         ),
@@ -43,31 +41,31 @@ Widget kitSelectionDemo(Brightness brightness) => kitScreen(
       children: [
         _Choice(
           initial: 'streak',
-          builder: (value, choose, inset) => MinimalSelectionGroup(
+          builder: (value, choose, inset) => MinimalSelectionGroup<String>(
+            value: value,
+            onChanged: choose,
             padding: inset,
             children: [
               MinimalChoiceRow(
-                title: 'Keep the streak',
-                subtitle: 'A missed day ends it. Best 21\u00a0days.',
-                selected: value == 'streak',
-                onPressed: () => choose('streak'),
+                title: Text('Keep the streak'),
+                subtitle: Text('A missed day ends it. Best 21\u00a0days.'),
+                value: 'streak',
               ),
               MinimalChoiceRow(
-                title: 'Allow a rest day',
-                subtitle: 'One skipped day a week keeps it going.',
-                selected: value == 'rest',
-                onPressed: () => choose('rest'),
+                title: Text('Allow a rest day'),
+                subtitle: Text('One skipped day a week keeps it going.'),
+                value: 'rest',
               ),
               MinimalChoiceRow(
-                title: 'Count total days',
-                subtitle: 'No streak: 23 of 28\u00a0days in August.',
-                selected: value == 'total',
-                onPressed: () => choose('total'),
+                title: Text('Count total days'),
+                subtitle: Text('No streak: 23 of 28\u00a0days in August.'),
+                value: 'total',
               ),
               MinimalChoiceRow(
-                title: 'Weekly target',
-                subtitle: 'Available on a team plan.',
-                selected: value == 'weekly',
+                value: 'weekly',
+                title: Text('Weekly target'),
+                subtitle: Text('Available on a team plan.'),
+                enabled: false,
               ),
             ],
           ),
@@ -83,7 +81,9 @@ Widget kitSelectionDemo(Brightness brightness) => kitScreen(
       children: [
         _Choice(
           initial: 'evening',
-          builder: (value, choose, inset) => MinimalSelectionGroup(
+          builder: (value, choose, inset) => MinimalSelectionGroup<String>(
+            value: value,
+            onChanged: choose,
             padding: inset,
             children: [
               for (final (id, label, icon) in const [
@@ -92,10 +92,9 @@ Widget kitSelectionDemo(Brightness brightness) => kitScreen(
                 ('evening', 'Evening', LucideIcons.moon),
               ])
                 MinimalChoiceRow(
-                  title: label,
+                  title: Text(label),
                   leading: MinimalIcon(icon),
-                  selected: value == id,
-                  onPressed: () => choose(id),
+                  value: id,
                 ),
             ],
           ),
@@ -110,7 +109,9 @@ Widget kitSelectionDemo(Brightness brightness) => kitScreen(
           builder: (value, choose, inset) => Builder(
             builder: (context) {
               final t = context.minimalTheme;
-              return MinimalSelectionGroup(
+              return MinimalSelectionGroup<String>(
+                value: value,
+                onChanged: choose,
                 padding: inset,
                 children: [
                   for (final (id, label, tone) in [
@@ -120,7 +121,7 @@ Widget kitSelectionDemo(Brightness brightness) => kitScreen(
                     ('red', 'Focus', t.destructive),
                   ])
                     MinimalChoiceRow(
-                      title: label,
+                      title: Text(label),
                       // The mark centred in a glyph's 18 px slot, so these
                       // titles share the leading glyphs' keyline above.
                       leading: SizedBox(
@@ -136,8 +137,7 @@ Widget kitSelectionDemo(Brightness brightness) => kitScreen(
                           ),
                         ),
                       ),
-                      selected: value == id,
-                      onPressed: () => choose(id),
+                      value: id,
                     ),
                 ],
               );
@@ -154,7 +154,9 @@ Widget kitSelectionDemo(Brightness brightness) => kitScreen(
           builder: (value, choose, inset) => Builder(
             builder: (context) {
               final t = context.minimalTheme;
-              return MinimalSelectionGroup(
+              return MinimalSelectionGroup<String>(
+                value: value,
+                onChanged: choose,
                 padding: inset,
                 children: [
                   for (final (id, name, streak) in const [
@@ -163,9 +165,8 @@ Widget kitSelectionDemo(Brightness brightness) => kitScreen(
                     ('HAB-2', 'Drink water', 10),
                   ])
                     MinimalChoiceRow(
-                      title: '$name, $id',
-                      selected: value == id,
-                      onPressed: () => choose(id),
+                      title: Text('$name, $id'),
+                      value: id,
                       content: MinimalMetaRow(
                         leading: Text(id),
                         middle: Text(name, style: t.body),
@@ -231,9 +232,11 @@ class _SheetChoiceState extends State<_SheetChoice> {
   Future<void> _open() async {
     final chosen = await showMinimalBottomSheet<String>(
       context,
-      title: 'Goal type',
-      subtitle: 'HAB-4',
-      builder: (sheetContext) => MinimalSelectionGroup(
+      title: Text('Goal type'),
+      subtitle: Text('HAB-4'),
+      builder: (sheetContext) => MinimalSelectionGroup<String>(
+        value: _goal,
+        onChanged: (goal) => Navigator.of(sheetContext).pop(goal),
         children: [
           for (final (label, detail) in const [
             ('Minutes', 'Run for 30\u00a0minutes'),
@@ -241,10 +244,9 @@ class _SheetChoiceState extends State<_SheetChoice> {
             ('Just show up', 'Any distance counts'),
           ])
             MinimalChoiceRow(
-              title: label,
-              subtitle: detail,
-              selected: label == _goal,
-              onPressed: () => Navigator.of(sheetContext).pop(label),
+              title: Text(label),
+              subtitle: Text(detail),
+              value: label,
             ),
         ],
       ),
@@ -266,9 +268,9 @@ class _SheetChoiceState extends State<_SheetChoice> {
           ),
         ),
         MinimalButton(
-          'Change',
           variant: MinimalButtonVariant.secondary,
           onPressed: _open,
+          child: Text('Change'),
         ),
       ],
     );
@@ -282,7 +284,9 @@ class _SheetChoiceState extends State<_SheetChoice> {
 
 /// A single choice as hairline rows, the chosen one checked.
 Widget kitSpecimenSelectionGroupRepeats() => _Body(
-  child: MinimalSelectionGroup(
+  child: MinimalSelectionGroup<String>(
+    value: 'evening',
+    onChanged: (_) {},
     children: [
       for (final (id, label) in const [
         ('daily', 'Every day'),
@@ -290,35 +294,32 @@ Widget kitSpecimenSelectionGroupRepeats() => _Body(
         ('evening', 'Every evening'),
         ('weekly', 'Once a week'),
       ])
-        MinimalChoiceRow(
-          title: label,
-          selected: id == 'evening',
-          onPressed: () {},
-        ),
+        MinimalChoiceRow(title: Text(label), value: id),
     ],
   ),
 );
 
 /// Options that explain themselves, one of them unavailable.
 Widget kitSpecimenSelectionGroupExplained() => _Body(
-  child: MinimalSelectionGroup(
+  child: MinimalSelectionGroup<String>(
+    value: 'streak',
+    onChanged: (_) {},
     children: [
       MinimalChoiceRow(
-        title: 'Keep the streak',
-        subtitle: 'A missed day ends it. Best 21 days.',
-        selected: true,
-        onPressed: () {},
+        value: 'streak',
+        title: Text('Keep the streak'),
+        subtitle: Text('A missed day ends it. Best 21 days.'),
       ),
       MinimalChoiceRow(
-        title: 'Allow a rest day',
-        subtitle: 'One skipped day a week keeps it going.',
-        selected: false,
-        onPressed: () {},
+        value: 'rest',
+        title: Text('Allow a rest day'),
+        subtitle: Text('One skipped day a week keeps it going.'),
       ),
       const MinimalChoiceRow(
-        title: 'Count weekly',
-        subtitle: 'Needs a weekly goal first.',
-        selected: false,
+        value: 'weekly',
+        title: Text('Count weekly'),
+        subtitle: Text('Needs a weekly goal first.'),
+        enabled: false,
       ),
     ],
   ),
@@ -326,6 +327,40 @@ Widget kitSpecimenSelectionGroupExplained() => _Body(
 
 /// Lays a specimen out as a scrolling page body does: its own height,
 /// however tall the stage.
+/// Options with their explanations, the chosen one checked.
+Widget kitSpecimenSelectionGroupParts() => _Body(
+  child: MinimalSelectionGroup<String>(
+    value: 'morning',
+    onChanged: (_) {},
+    children: const [
+      MinimalChoiceRow(
+        value: 'morning',
+        title: Text('Morning'),
+        subtitle: Text('Before 12:00 · Meditate, Morning run'),
+        leading: MinimalIcon(LucideIcons.sunrise),
+      ),
+      MinimalChoiceRow(
+        value: 'afternoon',
+        title: Text('Afternoon'),
+        subtitle: Text('12:00–18:00 · Drink water'),
+        leading: MinimalIcon(LucideIcons.sun),
+      ),
+      MinimalChoiceRow(
+        value: 'evening',
+        title: Text('Evening'),
+        subtitle: Text('After 18:00 · Journal, Read 20 pages'),
+        leading: MinimalIcon(LucideIcons.moon),
+      ),
+      MinimalChoiceRow(
+        value: 'anytime',
+        title: Text('Any time'),
+        subtitle: Text('Shows until it is done'),
+        leading: MinimalIcon(LucideIcons.infinity),
+      ),
+    ],
+  ),
+);
+
 class _Body extends StatelessWidget {
   const _Body({required this.child});
 

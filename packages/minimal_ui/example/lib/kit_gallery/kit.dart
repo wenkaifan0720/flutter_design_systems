@@ -10,7 +10,6 @@
 /// to author with.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 import 'package:minimal_ui/minimal_host.dart';
@@ -65,7 +64,8 @@ Widget kitScreen({
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 for (final (i, section) in sections.indexed) ...[
-                  if (i > 0) const MinimalGap(MinimalSpacing.s32),
+                  if (i > 0)
+                    const SizedBox.square(dimension: MinimalSpacing.s32),
                   section,
                 ],
               ],
@@ -121,9 +121,9 @@ class KitEmbeddedScreen extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Semantics(header: true, child: Text(title, style: t.h3)),
-        const MinimalGap(MinimalSpacing.s16),
+        const SizedBox.square(dimension: MinimalSpacing.s16),
         for (final (i, section) in sections.indexed) ...[
-          if (i > 0) const MinimalGap(MinimalSpacing.s24),
+          if (i > 0) const SizedBox.square(dimension: MinimalSpacing.s24),
           section,
         ],
       ],
@@ -186,7 +186,7 @@ class KitWindow extends StatelessWidget {
           header: true,
           child: Text(title, style: context.minimalTheme.h3),
         ),
-        const MinimalGap(MinimalSpacing.s16),
+        const SizedBox.square(dimension: MinimalSpacing.s16),
         window,
       ],
     );
@@ -308,8 +308,8 @@ class KitRouteFrame extends StatelessWidget {
             container: true,
             child: Navigator(
               pages: [
-                if (pushed) const MaterialPage<void>(child: SizedBox.expand()),
-                MaterialPage<void>(child: page),
+                if (pushed) const MinimalPage<void>(child: SizedBox.expand()),
+                MinimalPage<void>(child: page),
               ],
               onDidRemovePage: (_) {},
             ),
@@ -336,6 +336,21 @@ class KitDesk extends InheritedWidget {
   bool updateShouldNotify(KitDesk oldWidget) => false;
 }
 
+/// Minimal's own palette as a palette choice names it: the standard theme's
+/// accent and ground by day and by night, for [MinimalPaletteSwatch].
+final RawNamedPalette kitStandardPalette = RawNamedPalette(
+  id: 'standard',
+  label: 'Standard',
+  swatches: [
+    MinimalThemeData.standard().primary,
+    MinimalThemeData.standard().background,
+  ],
+  darkSwatches: [
+    MinimalThemeData.standard(Brightness.dark).primary,
+    MinimalThemeData.standard(Brightness.dark).background,
+  ],
+);
+
 /// The demo bar's meta: the system and the applied preset
 /// (`minimal · ember`), for a demo that draws its own bar.
 String get kitMeta => 'minimal · $kitPreset';
@@ -348,20 +363,7 @@ MinimalThemeData Function(Brightness brightness)? kitShownTheme;
 /// The applied preset's theme in [brightness], for a demo that mounts its
 /// own host or preview: [kitShownTheme]'s when set.
 MinimalThemeData kitTheme(Brightness brightness) =>
-    kitShownTheme?.call(brightness) ??
-    MinimalThemeData.preset(kitPreset, brightness);
-
-/// The theme of the gallery's own apps, as an app on Flutter's Material
-/// gives it: Minimal's page motion on every platform. [MinimalTheme] puts it
-/// on the Material Minimal is built on; a page route from Flutter's own
-/// Material reads the app's theme, so the app names [minimalPageTransitions]
-/// there (the README's setup). Without it a pushed page takes the platform's
-/// slide or zoom.
-final ThemeData kitAppTheme = ThemeData(
-  pageTransitionsTheme: const PageTransitionsTheme(
-    builders: minimalPageTransitions,
-  ),
-);
+    kitShownTheme?.call(brightness) ?? MinimalThemeData.standard(brightness);
 
 /// A demo's own app. Its locale would set the direction again under it
 /// (English reads left to right), so it reads the way the page around it
@@ -373,24 +375,21 @@ Widget _kitApp({required Brightness brightness, required Widget home}) =>
         // A demo's own app stands in a semantics container of its own (as
         // KitRouteFrame's navigator does): the route under it stands a modal
         // barrier, which hides from a screen reader whatever painted before
-        // it in its container. Without one, on material_ui's MaterialApp,
+        // it in its container. Without one, on material_ui's MaterialApp then,
         // the Navigation page's shell window took the top bars and the menu
         // bar above it out of the page's semantics.
         return Semantics(
           container: true,
-          child: MaterialApp(
+          child: MinimalApp(
             debugShowCheckedModeBanner: false,
-            theme: kitAppTheme,
+            light: kitTheme(Brightness.light),
+            dark: kitTheme(Brightness.dark),
+            brightness: brightness,
             builder: (context, child) {
-              final host = MinimalHost(
-                light: kitTheme(Brightness.light),
-                dark: kitTheme(Brightness.dark),
-                brightness: brightness,
-                child: child ?? const SizedBox.shrink(),
-              );
+              final app = child ?? const SizedBox.shrink();
               return direction == null
-                  ? host
-                  : Directionality(textDirection: direction, child: host);
+                  ? app
+                  : Directionality(textDirection: direction, child: app);
             },
             home: home,
           ),
@@ -407,9 +406,9 @@ Widget kitSection(String label, {required List<Widget> children}) => Builder(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text(label.toUpperCase(), style: t.label),
-        const MinimalGap(MinimalSpacing.s12),
+        const SizedBox.square(dimension: MinimalSpacing.s12),
         for (final (i, child) in children.indexed) ...[
-          if (i > 0) const MinimalGap(MinimalSpacing.s12),
+          if (i > 0) const SizedBox.square(dimension: MinimalSpacing.s12),
           child,
         ],
       ],
@@ -584,15 +583,9 @@ Widget kitSpecimenStage({
   required Brightness brightness,
   required KitFrame frame,
   required Widget child,
-}) => MaterialApp(
+}) => MinimalApp(
   debugShowCheckedModeBanner: false,
-  theme: kitAppTheme,
-  builder: (context, home) => MinimalHost(
-    light: MinimalThemeData.preset(style, Brightness.light),
-    dark: MinimalThemeData.preset(style, Brightness.dark),
-    brightness: brightness,
-    child: home ?? const SizedBox.shrink(),
-  ),
+  brightness: brightness,
   home: _KitStage(frame: frame, child: child),
 );
 

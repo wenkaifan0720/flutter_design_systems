@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 
 import 'support/chart_host.dart';
+import 'support/palettes.dart';
 
 void main() {
   group('badges', () {
@@ -30,10 +31,10 @@ void main() {
     testWidgets("every count's numerals clear 4.5:1 on its fill, in every "
         'preset and either mode', (tester) async {
       for (final preset in [
-        for (final palette in MinimalThemeData.palettes) palette.id,
+        for (final palette in minimalPalettes) palette.id,
       ]) {
         for (final brightness in Brightness.values) {
-          final t = MinimalThemeData.preset(preset, brightness);
+          final t = minimalPaletteTheme(preset, brightness);
           await tester.pumpWidget(
             chartHost(
               Row(

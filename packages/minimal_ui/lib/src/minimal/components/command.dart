@@ -12,9 +12,10 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../chrome_metrics.dart';
 import '../component_themes.dart';
-import '../internal/controls.dart';
-import '../internal/styled.dart';
+import '../helpers/controls.dart';
+import '../helpers/styled.dart';
 import '../localizations.dart';
+import '../helpers/slots.dart';
 import '../theme.dart';
 import 'code.dart';
 import 'search.dart';
@@ -38,7 +39,7 @@ abstract final class _CommandMetrics {
 /// listed but disabled.
 ///
 /// ```dart
-/// MinimalCommandItem('New habit', icon: LucideIcons.plus, group: 'Habits', shortcut: 'N', onSelected: create)
+/// MinimalCommandItem('New habit', icon: Icon(LucideIcons.plus), group: 'Habits', shortcut: 'N', onSelected: create)
 /// ```
 @immutable
 class MinimalCommandItem {
@@ -57,7 +58,7 @@ class MinimalCommandItem {
   final String label;
 
   /// A glyph before the label.
-  final IconData? icon;
+  final Widget? icon;
 
   /// The heading the action is listed under; actions keep the order their
   /// groups first appear in.
@@ -122,7 +123,7 @@ class MinimalCommandItem {
 /// `shapes.small`) and padding.
 ///
 /// ```dart
-/// MinimalCommand.show(context, actions: [MinimalCommandItem('New habit', icon: LucideIcons.plus, shortcut: 'N', onSelected: create)])
+/// MinimalCommand.show(context, actions: [MinimalCommandItem('New habit', icon: const Icon(LucideIcons.plus), shortcut: 'N', onSelected: create)])
 /// ```
 class MinimalCommand extends StatefulWidget {
   /// A palette of [actions].
@@ -159,9 +160,12 @@ class MinimalCommand extends StatefulWidget {
   final bool autofocus;
 
   /// The empty state's title when nothing matches.
-  final String? emptyTitle;
+  final Widget? emptyTitle;
 
   /// This palette's result rows, over `components.command`.
+  /// It reads `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle` and `iconSize`.
   final MinimalStyle? style;
 
   /// Present the palette in a card over the whole app, a third of the way
@@ -175,7 +179,7 @@ class MinimalCommand extends StatefulWidget {
     String? title,
     String? subtitle,
     String? hintText,
-    String? emptyTitle,
+    Widget? emptyTitle,
     MinimalStyle? style,
   }) async {
     final t = context.minimalTheme;
@@ -234,7 +238,13 @@ class MinimalCommand extends StatefulWidget {
           ifFalse: 'autofocus: false',
         ),
       )
-      ..add(StringProperty('emptyTitle', emptyTitle, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<Widget>(
+          'emptyTitle',
+          emptyTitle,
+          defaultValue: null,
+        ),
+      )
       ..add(
         DiagnosticsProperty<MinimalStyle>('style', style, defaultValue: null),
       );
@@ -247,7 +257,7 @@ RawCommandPalette _palette(
   required List<MinimalCommandItem> actions,
   required String label,
   String? hint,
-  String? emptyTitle,
+  Widget? emptyTitle,
   MinimalStyle? style,
   TextEditingController? controller,
   ValueChanged<RawCommand>? onSelected,
@@ -283,11 +293,11 @@ RawCommandPalette _palette(
     ),
     groupBuilder: (context, group) => _GroupHeader(label: group),
     emptyBuilder: (context) => MinimalEmptyState(
-      icon: LucideIcons.searchX,
-      title: emptyTitle ?? words.noMatchingCommands,
+      icon: const Icon(LucideIcons.searchX),
+      title: emptyTitle ?? Text(words.noMatchingCommands),
       body: controller == null
           ? null
-          : words.nothingMatches(controller.text.trim()),
+          : Text(words.nothingMatches(controller.text.trim())),
     ),
     itemBuilder: (context, command, states) => _ResultRow(
       action: command.data! as MinimalCommandItem,
@@ -381,7 +391,7 @@ class _Card extends StatelessWidget {
             decoration: minimalFrame(
               shape,
               fill: t.card,
-              side: BorderSide(color: t.border, width: t.rim),
+              side: minimalLineSide(t.border, t.rim),
               shadows: t.shadowLg,
             ),
             child: minimalClip(
@@ -483,7 +493,7 @@ class _ResultRow extends StatelessWidget {
     final icon = action.icon;
     final detail = action.detail;
     final keys = action._keys;
-    final so = MinimalStyleOf(
+    final so = RawStyleOf(
       [style, t.components.command],
       {
         ...states.where(
@@ -500,22 +510,26 @@ class _ResultRow extends StatelessWidget {
           : '${action.label}, ${keys.map(MinimalKbd.spokenName).join(' ')}',
       child: ExcludeSemantics(
         child: Opacity(
-          opacity: action.enabled ? 1 : 0.45,
+          opacity: action.enabled ? 1 : t.disabledOpacity,
           child: Container(
             // Larger text grows the row, so its words keep their air; at a
             // finger it stands at least the tap floor.
-            constraints: BoxConstraints(
-              minHeight: math.max(
-                minimalGrownHeight(context, t.rowHeightCompact),
-                minimalTapFloor(context),
-              ),
-            ),
+            // A style's `minimumSize`, `fixedSize` and `maximumSize` hold
+            // the row (the tap floor still holds under a finger).
+            constraints: so
+                .faceBox(
+                  BoxConstraints(
+                    minHeight: minimalGrownHeight(context, t.rowHeightCompact),
+                  ),
+                )
+                .enforce(BoxConstraints(minHeight: minimalTapFloor(context))),
             padding:
                 so.paddingIn(context) ??
                 const EdgeInsets.symmetric(horizontal: _CommandMetrics.rowPad),
             decoration: minimalFrame(
               shape,
               fill: so.fill ?? (highlighted ? t.selection : null),
+              side: so.rim(null, t.rim),
             ),
             foregroundDecoration: pressed
                 ? minimalFrame(
@@ -526,20 +540,27 @@ class _ResultRow extends StatelessWidget {
             child: Row(
               children: [
                 if (icon != null) ...[
-                  MinimalIcon(
+                  minimalGlyph(
                     icon,
-                    size: MinimalIconSize.i16,
+                    size: so.iconSize ?? MinimalIconSize.i16,
                     color:
                         so.foreground ??
                         (highlighted ? t.foreground : t.mutedForeground),
                   ),
-                  const MinimalGap(MinimalSpacing.s8 + MinimalSpacing.s2),
+                  const SizedBox.square(
+                    dimension: MinimalSpacing.s8 + MinimalSpacing.s2,
+                  ),
                 ],
                 Expanded(
                   child: Text.rich(
                     TextSpan(
                       children: [
-                        TextSpan(text: action.label, style: t.body),
+                        TextSpan(
+                          text: action.label,
+                          style: so.textStyle == null
+                              ? t.body
+                              : t.body.merge(so.textStyle),
+                        ),
                         if (detail != null)
                           TextSpan(
                             text: '  $detail',
@@ -552,7 +573,7 @@ class _ResultRow extends StatelessWidget {
                   ),
                 ),
                 if (keys.isNotEmpty) ...[
-                  const MinimalGap(MinimalSpacing.s8),
+                  const SizedBox.square(dimension: MinimalSpacing.s8),
                   MinimalKbd.chord(action.shortcut!),
                 ],
               ],

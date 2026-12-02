@@ -51,7 +51,7 @@ void main() {
       await tester.pumpWidget(
         _host(
           MinimalIconButton(
-            LucideIcons.pin,
+            const Icon(LucideIcons.pin),
             semanticLabel: 'Pin',
             selected: on,
             onPressed: () {},
@@ -70,7 +70,7 @@ void main() {
     await tester.pumpWidget(
       _host(
         MinimalIconButton(
-          LucideIcons.info,
+          const Icon(LucideIcons.info),
           semanticLabel: 'Help',
           onPressed: () {},
         ),

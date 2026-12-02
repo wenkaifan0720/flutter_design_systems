@@ -11,8 +11,8 @@ const _error = 'Name the habit';
 
 Widget _app(Widget field) => MaterialApp(
   builder: (context, app) => MinimalHost(
-    light: MinimalThemeData.preset('standard', Brightness.light),
-    dark: MinimalThemeData.preset('standard', Brightness.dark),
+    light: MinimalThemeData.standard(Brightness.light),
+    dark: MinimalThemeData.standard(Brightness.dark),
     brightness: Brightness.light,
     child: app!,
   ),

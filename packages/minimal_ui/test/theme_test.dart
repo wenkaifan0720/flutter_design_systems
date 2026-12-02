@@ -4,7 +4,11 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 import 'package:minimal_ui/minimal_host.dart';
+// ignore: unnecessary_import
+import 'package:minimal_ui/src/minimal/helpers/fonts.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+
+import 'support/palettes.dart';
 
 /// WCAG contrast ratio between two opaque colours.
 double _contrast(Color a, Color b) {
@@ -50,13 +54,13 @@ const Map<String, (Color, Color?)> _fromColors = {
 
 /// Every theme the bars are held for: the presets, then [_fromColors].
 final List<String> _ids = [
-  ...[for (final palette in MinimalThemeData.palettes) palette.id],
+  ...[for (final palette in minimalPalettes) palette.id],
   ..._fromColors.keys,
 ];
 
 MinimalThemeData _theme(String id, Brightness brightness) {
   final from = _fromColors[id];
-  if (from == null) return MinimalThemeData.preset(id, brightness);
+  if (from == null) return minimalPaletteTheme(id, brightness);
   final (accent, neutral) = from;
   return MinimalThemeData.from(
     primary: accent,
@@ -164,7 +168,8 @@ void main() {
             (t.success, 'success'),
             (t.warning, 'warning'),
             (t.destructive, 'danger'),
-            (t.primary, 'accent'),
+            // An app's accent through `from` is drawn as given.
+            if (!id.startsWith('from ')) (t.primary, 'accent'),
             (
               MinimalStatusIcon.colorOf(t, MinimalTaskStatus.active),
               'in progress',
@@ -234,7 +239,7 @@ void main() {
 
     test('an unknown preset throws', () {
       expect(
-        () => MinimalThemeData.preset('neon', Brightness.light),
+        () => minimalPaletteTheme('neon', Brightness.light),
         throwsArgumentError,
       );
     });
@@ -242,16 +247,16 @@ void main() {
     test('asking twice returns the same theme', () {
       expect(
         identical(
-          MinimalThemeData.preset('ember', Brightness.dark),
-          MinimalThemeData.preset('ember', Brightness.dark),
+          minimalPaletteTheme('ember', Brightness.dark),
+          minimalPaletteTheme('ember', Brightness.dark),
         ),
         isTrue,
       );
     });
 
     test('carries the specified roles', () {
-      final light = MinimalThemeData.preset('standard', Brightness.light);
-      final dark = MinimalThemeData.preset('standard', Brightness.dark);
+      final light = MinimalThemeData.standard(Brightness.light);
+      final dark = MinimalThemeData.standard(Brightness.dark);
       expect(light.primary, const Color(0xFF3E63DD));
       expect(light.border, const Color(0xFFE8E8EB));
       expect(dark.background, const Color(0xFF0E0E11));
@@ -267,15 +272,15 @@ void main() {
       expect(dark.destructiveForeground, const Color(0xFFFFFFFF));
       expect(dark.destructiveInk, const Color(0xFFF06B6B));
       // Ember's night pink takes the dark ink, as its accent does.
-      final emberDark = MinimalThemeData.preset('ember', Brightness.dark);
+      final emberDark = minimalPaletteTheme('ember', Brightness.dark);
       expect(emberDark.destructiveForeground, emberDark.textInverse);
       // Graphite spends the ink as its accent; ember runs warm.
       expect(
-        MinimalThemeData.preset('graphite', Brightness.light).primary,
+        minimalPaletteTheme('graphite', Brightness.light).primary,
         const Color(0xFF17171A),
       );
       expect(
-        MinimalThemeData.preset('ember', Brightness.dark).primary,
+        minimalPaletteTheme('ember', Brightness.dark).primary,
         const Color(0xFFFF8A5C),
       );
       expect(light.info, light.primaryInk);
@@ -287,8 +292,8 @@ void main() {
     Widget host({Brightness? brightness, required WidgetBuilder builder}) =>
         MaterialApp(
           home: MinimalHost(
-            light: MinimalThemeData.preset('standard', Brightness.light),
-            dark: MinimalThemeData.preset('standard', Brightness.dark),
+            light: MinimalThemeData.standard(Brightness.light),
+            dark: MinimalThemeData.standard(Brightness.dark),
             brightness: brightness,
             child: Builder(builder: builder),
           ),
@@ -308,7 +313,7 @@ void main() {
         ),
       );
       expect(
-        identical(seen, MinimalThemeData.preset('standard', Brightness.dark)),
+        identical(seen, MinimalThemeData.standard(Brightness.dark)),
         isTrue,
       );
       expect(MinimalTheme.of(tester.element(find.byType(SizedBox))), seen);
@@ -350,35 +355,63 @@ void main() {
   group('MinimalFormat', () {
     final at = DateTime(2026, 8, 28, 7, 12);
 
-    test('prints the mono stamps', () {
-      expect(MinimalFormat.clock(DateTime(2026, 8, 28, 21, 30)), '21:30');
+    testWidgets('prints the mono stamps', (tester) async {
+      final context = await _contextIn(tester);
+      expect(
+        MinimalFormat.clock(context, DateTime(2026, 8, 28, 21, 30)),
+        '21:30',
+      );
       expect(MinimalFormat.isoDate(DateTime(2026, 6, 2)), '2026-06-02');
-      expect(MinimalFormat.stamp(DateTime(2026, 8, 3, 7, 5)), '03 Aug 07:05');
+      expect(
+        MinimalFormat.stamp(context, DateTime(2026, 8, 3, 7, 5)),
+        '03 Aug 07:05',
+      );
     });
 
-    test('keeps the shared shapes', () {
-      expect(MinimalFormat.money(128400, symbol: '€', cents: false), '€1,284');
-      expect(MinimalFormat.money(-1250), r'-$12.50');
-      expect(MinimalFormat.date(at), '28 Aug 2026');
-      expect(MinimalFormat.weekday(at), 'Fri');
-      expect(MinimalFormat.time(at), '07:12');
-      expect(MinimalFormat.time12(at), '7:12 AM');
-      expect(MinimalFormat.time12(DateTime(2026, 8, 28, 21, 30)), '9:30 PM');
+    testWidgets('keeps the shared shapes', (tester) async {
+      final context = await _contextIn(tester);
       expect(
-        MinimalFormat.relative(DateTime(2026, 8, 27), now: at),
+        MinimalFormat.money(context, 128400, symbol: '€', cents: false),
+        '€1,284',
+      );
+      expect(MinimalFormat.money(context, -1250, symbol: r'$'), r'-$12.50');
+      expect(MinimalFormat.date(context, at), '28 Aug 2026');
+      expect(MinimalFormat.weekday(context, at), 'Fri');
+      expect(MinimalFormat.time(context, at), '07:12');
+      expect(MinimalFormat.time12(context, at), '7:12 AM');
+      expect(
+        MinimalFormat.time12(context, DateTime(2026, 8, 28, 21, 30)),
+        '9:30 PM',
+      );
+      expect(
+        MinimalFormat.relative(context, DateTime(2026, 8, 27), now: at),
         'Yesterday',
       );
     });
 
-    test('relative counts calendar days, whatever the clock change', () {
+    testWidgets("money takes the reader's digits and separators", (
+      tester,
+    ) async {
+      final context = await _contextIn(tester, locale: const Locale('de'));
+      expect(MinimalFormat.money(context, 128450, symbol: '€'), '€1.284,50');
+      expect(
+        MinimalFormat.money(context, 128450, symbol: '€', cents: false),
+        '€1.285',
+      );
+    });
+
+    testWidgets('relative counts calendar days, whatever the clock change', (
+      tester,
+    ) async {
+      final context = await _contextIn(tester);
       // The spring-forward night in Europe and the US: whatever zone the
       // test runs in, the next calendar day is tomorrow.
       for (final now in [DateTime(2026, 3, 28, 22), DateTime(2026, 3, 7, 22)]) {
         final next = DateTime(now.year, now.month, now.day + 1, 9);
         final after = DateTime(now.year, now.month, now.day + 2, 9);
-        expect(MinimalFormat.relative(next, now: now), 'Tomorrow');
-        expect(MinimalFormat.relative(after, now: now), 'In 2 days');
-        expect(MinimalFormat.relative(now, now: next), 'Yesterday');
+        expect(MinimalFormat.relative(context, next, now: now), 'Tomorrow');
+        expect(MinimalFormat.relative(context, after, now: now), 'In 2 days');
+        expect(MinimalFormat.relative(context, now, now: next), 'Yesterday');
       }
     });
   });
@@ -423,12 +456,38 @@ void main() {
     );
   });
 
-  test('the icons\' stroke stays thin: 1.5 to 2, and past it a debug '
-      'build says so', () {
+  test('any icon stroke above nothing is taken as given', () {
     final t = MinimalThemeData.standard();
-    expect(t.copyWith(iconStroke: 1.5).iconStroke, 1.5);
-    expect(t.copyWith(iconStroke: 2).iconStroke, 2);
-    expect(() => t.copyWith(iconStroke: 3), throwsAssertionError);
-    expect(() => t.copyWith(iconStroke: 1), throwsAssertionError);
+    for (final stroke in [.5, 1.5, 2.0, 3.0]) {
+      expect(t.copyWith(iconStroke: stroke).iconStroke, stroke);
+    }
+    expect(() => t.copyWith(iconStroke: 0), throwsAssertionError);
   });
+}
+
+/// A context in [locale] with ui_core's words, and [words] as Minimal's own
+/// when given.
+Future<BuildContext> _contextIn(
+  WidgetTester tester, {
+  Locale locale = const Locale('en'),
+  MinimalLocalizations? words,
+}) async {
+  late BuildContext at;
+  await tester.pumpWidget(
+    Localizations(
+      locale: locale,
+      delegates: [
+        RawWidgetsLocalizations.delegate,
+        if (words != null) MinimalLocalizations.delegateOf(words),
+        DefaultWidgetsLocalizations.delegate,
+      ],
+      child: Builder(
+        builder: (context) {
+          at = context;
+          return const SizedBox();
+        },
+      ),
+    ),
+  );
+  return at;
 }

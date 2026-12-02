@@ -7,13 +7,14 @@ import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart' show Material, MaterialType;
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../chrome_metrics.dart';
 import '../component_themes.dart';
-import '../internal/kit_paint.dart';
-import '../internal/sheet_header.dart';
-import '../internal/styled.dart';
+import '../glyphs.dart';
+import '../helpers/kit_paint.dart';
+import '../helpers/sheet_header.dart';
+import '../helpers/slots.dart';
+import '../helpers/styled.dart';
 import '../localizations.dart';
 import '../theme.dart';
 import 'icon_button.dart';
@@ -29,10 +30,10 @@ import 'sheet.dart';
 /// footer holds [leading] and [trailing] over a hairline.
 ///
 /// Shown by [showMinimalSheet]; composed in a page it is a static panel.
-/// [style] dresses it, over `components.bottomSheet`.
+/// [style] dresses it, over `components.sheet`.
 ///
 /// ```dart
-/// showMinimalSheet<void>(context, title: 'Filters', builder: (context) => filters)
+/// showMinimalSheet<void>(context, title: Text('Filters'), builder: (context) => filters)
 /// ```
 class MinimalSheet extends StatelessWidget {
   /// A side panel holding [child].
@@ -55,10 +56,10 @@ class MinimalSheet extends StatelessWidget {
   final Widget child;
 
   /// What the sheet is.
-  final String? title;
+  final Widget? title;
 
   /// What it acts in (a project, a team), the header's pill.
-  final String? subtitle;
+  final Widget? subtitle;
 
   /// The edge it stands on: [MinimalSide.start] or [MinimalSide.end].
   final MinimalSide side;
@@ -72,7 +73,10 @@ class MinimalSheet extends StatelessWidget {
   /// The close button's press; null pops the route it stands in.
   final VoidCallback? onClose;
 
-  /// Its style, over `components.bottomSheet`.
+  /// Its style, over `components.sheet`.
+  /// It reads `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
+  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `depth` and
+  /// `shadows`.
   final MinimalStyle? style;
 
   /// [shape] with only the corners on the [onLeft] panel's inner edge.
@@ -104,12 +108,13 @@ class MinimalSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.minimalTheme;
-    final so = MinimalStyleOf([style, t.components.bottomSheet], const {});
+    final so = RawStyleOf([style, t.components.sheet], const {});
     final rtl = Directionality.of(context) == TextDirection.rtl;
     final onLeft = (side == MinimalSide.start) != rtl;
-    final own = so.shape;
-    // A style's own corners round the inner edge alone; the outer edge
-    // stands square on the screen's.
+    final own = so.shape ?? so.radiusOutline(t);
+    // A style's own corners (its `shape`, `borderRadius` or `corners`)
+    // round the inner edge alone; the outer edge stands square on the
+    // screen's.
     final held = so.heldCorners(t, RawCorner.none);
     final OutlinedBorder shape = own != null
         ? _inner(own, onLeft: onLeft)
@@ -125,61 +130,69 @@ class MinimalSheet extends StatelessWidget {
           );
     final leading = this.leading;
     final trailing = this.trailing;
-    return Material(
-      type: MaterialType.transparency,
-      child: DecoratedBox(
-        decoration: minimalFrame(
-          shape,
-          fill: so.fill ?? t.card,
-          side: so.rim(t.border, t.rim),
-          shadows: t.shadowLg,
-        ),
-        child: minimalClip(
-          shape,
-          child: SafeArea(
-            left: onLeft,
-            right: !onLeft,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                const MinimalGap(MinimalSpacing.s4),
-                MinimalSheetHeader(
-                  title: title,
-                  scope: subtitle,
-                  close: MinimalIconButton(
-                    LucideIcons.x,
-                    semanticLabel: MinimalLocalizations.of(context).close,
-                    variant: MinimalIconButtonVariant.ghost,
-                    onPressed:
-                        onClose ?? () => Navigator.of(context).maybePop(),
+    // A style's `minimumSize`, `fixedSize` and `maximumSize` hold the
+    // panel composed in a page (the route's width already holds them).
+    return so.sized(
+      Material(
+        type: MaterialType.transparency,
+        child: DecoratedBox(
+          decoration: minimalFrame(
+            shape,
+            fill: so.fill ?? t.card,
+            side: so.rim(t.border, t.rim),
+            shadows: so.lift(t, t.shadowLg),
+          ),
+          child: minimalClip(
+            shape,
+            child: SafeArea(
+              left: onLeft,
+              right: !onLeft,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  const SizedBox.square(dimension: MinimalSpacing.s4),
+                  MinimalSheetHeader(
+                    title: title,
+                    scope: subtitle,
+                    close: MinimalIconButton(
+                      const MinimalGlyph(RawGlyph.close),
+                      semanticLabel: MinimalLocalizations.of(context).close,
+                      variant: MinimalIconButtonVariant.ghost,
+                      onPressed:
+                          onClose ?? () => Navigator.of(context).maybePop(),
+                    ),
                   ),
-                ),
-                Expanded(
-                  child: SingleChildScrollView(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: MinimalChromeMetrics.sheetPad,
+                  Expanded(
+                    child: SingleChildScrollView(
+                      padding:
+                          so.paddingIn(context) ??
+                          const EdgeInsets.symmetric(
+                            horizontal: MinimalChromeMetrics.sheetPad,
+                          ),
+                      child: child,
                     ),
-                    child: child,
                   ),
-                ),
-                if (leading != null || trailing != null)
-                  Container(
-                    margin: const EdgeInsets.fromLTRB(
-                      MinimalChromeMetrics.sheetPad,
-                      MinimalSpacing.s12,
-                      MinimalChromeMetrics.sheetPad,
-                      MinimalSpacing.s12,
+                  if (leading != null || trailing != null)
+                    Container(
+                      margin: const EdgeInsets.fromLTRB(
+                        MinimalChromeMetrics.sheetPad,
+                        MinimalSpacing.s12,
+                        MinimalChromeMetrics.sheetPad,
+                        MinimalSpacing.s12,
+                      ),
+                      padding: const EdgeInsets.only(top: MinimalSpacing.s12),
+                      decoration: BoxDecoration(border: Border(top: t.rule)),
+                      child: MinimalSheetFooter(
+                        leading: leading,
+                        trailing: trailing,
+                      ),
+                    )
+                  else
+                    const SizedBox.square(
+                      dimension: MinimalChromeMetrics.sheetPad,
                     ),
-                    padding: const EdgeInsets.only(top: MinimalSpacing.s12),
-                    decoration: BoxDecoration(border: Border(top: t.rule)),
-                    child: MinimalSheetFooter(
-                      leading: leading,
-                      trailing: trailing,
-                    ),
-                  )
-                else
-                  const MinimalGap(MinimalChromeMetrics.sheetPad),
-              ],
+                ],
+              ),
             ),
           ),
         ),
@@ -191,8 +204,10 @@ class MinimalSheet extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('title', title, defaultValue: null))
-      ..add(StringProperty('subtitle', subtitle, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('title', title, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<Widget>('subtitle', subtitle, defaultValue: null),
+      )
       ..add(
         EnumProperty<MinimalSide>('side', side, defaultValue: MinimalSide.end),
       )
@@ -224,15 +239,17 @@ class MinimalSheet extends StatelessWidget {
 /// its edge or its close button closes it. [width] is its width, at most
 /// the screen less 56 px. The behaviour is ui_core's
 /// ([RawSideSheetRoute]); Minimal paints it.
+/// Its style reads `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
+/// `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `depth` and `shadows`.
 ///
 /// ```dart
-/// await showMinimalSheet<void>(context, title: 'Order #1042', builder: (context) => details, trailing: MinimalSheetAction('Refund', onPressed: refund));
+/// await showMinimalSheet<void>(context, title: Text('Order #1042'), builder: (context) => details, trailing: MinimalSheetAction(Text('Refund'), onPressed: refund));
 /// ```
 Future<T?> showMinimalSheet<T>(
   BuildContext context, {
   required WidgetBuilder builder,
-  String? title,
-  String? subtitle,
+  Widget? title,
+  Widget? subtitle,
   MinimalSide side = MinimalSide.end,
   double width = 380,
   MinimalSheetAction? leading,
@@ -248,10 +265,15 @@ Future<T?> showMinimalSheet<T>(
   return Navigator.of(context, rootNavigator: true).push<T>(
     RawSideSheetRoute<T>(
       edge: side == MinimalSide.start ? RawSheetEdge.start : RawSheetEdge.end,
-      width: width,
+      // A style's `minimumSize`, `fixedSize` and `maximumSize` hold
+      // [width].
+      width: RawStyleOf([
+        style,
+        t.components.sheet,
+      ], const {}).faceSize(Size(width, 0)).width,
       barrierColor: t.overlay,
       barrierLabel: words.close,
-      semanticLabel: title,
+      semanticLabel: minimalSlotText(title),
       dampingRatio: MinimalChromeMetrics.routeDamping,
       stiffness: MinimalChromeMetrics.sheetStiffness,
       builder: (context, sheet) => MinimalSheet(
@@ -304,7 +326,7 @@ RawPopoverSide _side(MinimalSide side) => switch (side) {
 /// ui_core's ([RawPopover]); Minimal paints it.
 ///
 /// ```dart
-/// MinimalPopover(anchor: (context, toggle, open) => MinimalButton('Filters', variant: MinimalButtonVariant.secondary, onPressed: toggle), content: (context, close) => filters)
+/// MinimalPopover(anchor: (context, toggle, open) => MinimalButton(variant: MinimalButtonVariant.secondary, onPressed: toggle, child: const Text('Filters')), content: (context, close) => filters)
 /// ```
 class MinimalPopover extends StatelessWidget {
   /// A popover opened from [anchor].
@@ -335,6 +357,9 @@ class MinimalPopover extends StatelessWidget {
   final String? semanticLabel;
 
   /// The card's style, over `components.menu`.
+  /// It reads `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
+  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`, `depth`
+  /// and `shadows`.
   final MinimalStyle? style;
 
   @override
@@ -395,7 +420,7 @@ class MinimalPopover extends StatelessWidget {
 /// ([RawPopover], hover); Minimal paints it.
 ///
 /// ```dart
-/// MinimalHoverCard(card: personCard, child: MinimalLink('@ana', onPressed: openProfile))
+/// MinimalHoverCard(card: personCard, child: MinimalLink(Text('@ana'), onPressed: openProfile))
 /// ```
 class MinimalHoverCard extends StatelessWidget {
   /// A hover card over [child].
@@ -421,6 +446,9 @@ class MinimalHoverCard extends StatelessWidget {
   final double width;
 
   /// Its style, over `components.menu`.
+  /// It reads `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
+  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`, `depth`
+  /// and `shadows`.
   final MinimalStyle? style;
 
   @override

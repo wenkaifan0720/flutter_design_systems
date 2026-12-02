@@ -30,12 +30,15 @@ void main() {
     'MinimalIconButton': (
       'Copy link',
       MinimalIconButton(
-        LucideIcons.link,
+        const Icon(LucideIcons.link),
         semanticLabel: 'Copy link',
         onPressed: () {},
       ),
     ),
-    'MinimalButton': ('Archive', MinimalButton('Archive', onPressed: () {})),
+    'MinimalButton': (
+      'Archive',
+      MinimalButton(onPressed: () {}, child: const Text('Archive')),
+    ),
   };
   for (final MapEntry(key: name, value: (label, key)) in keys.entries) {
     testWidgets("a tipped $name's own node carries its label, its tip and "

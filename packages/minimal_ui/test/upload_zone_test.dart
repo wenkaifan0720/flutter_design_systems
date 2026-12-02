@@ -19,7 +19,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    final t = MinimalThemeData.preset('standard', Brightness.light);
+    final t = MinimalThemeData.standard(Brightness.light);
     final words = find.text(title, findRichText: true);
     final spans = <TextSpan>[];
     tester.widget<RichText>(words).text.visitChildren((span) {

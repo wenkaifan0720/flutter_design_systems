@@ -33,8 +33,8 @@ void main() {
         const Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            MinimalTag('Want to read'),
-            MinimalTag('Want to read', tone: MinimalTone.primary),
+            MinimalTag(Text('Want to read')),
+            MinimalTag(Text('Want to read'), tone: MinimalTone.primary),
           ],
         ),
       ),
@@ -47,7 +47,8 @@ void main() {
   for (final direction in TextDirection.values) {
     for (final (presentation, icon, bearing) in [
       (MinimalSelectPresentation.menu, LucideIcons.chevronsUpDown, 6 / 24),
-      (MinimalSelectPresentation.sheet, LucideIcons.chevronRightDir, 8 / 24),
+      // The theme's chevronEnd, mirrored by the glyph set right to left.
+      (MinimalSelectPresentation.sheet, LucideIcons.chevronRight, 8 / 24),
     ]) {
       testWidgets(
         "a ${presentation.name} select row's glyph ends its ink on the "

@@ -2,15 +2,18 @@ import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:ui_core/ui_core.dart';
 
 import '../chrome_metrics.dart';
-import '../internal/bar_actions.dart';
-import '../internal/cap_label.dart';
-import '../internal/controls.dart';
-import '../internal/page_measure.dart';
-import '../internal/sheet_header.dart';
-import '../internal/tap_band.dart';
+import '../component_themes.dart';
+import '../glyphs.dart';
+import '../helpers/bar_actions.dart';
+import '../helpers/cap_label.dart';
+import '../helpers/controls.dart';
+import '../helpers/page_measure.dart';
+import '../helpers/sheet_header.dart';
+import '../helpers/styled.dart';
+import '../helpers/tap_band.dart';
 import '../localizations.dart';
 import '../theme.dart';
 import 'icon_button.dart';
@@ -43,7 +46,7 @@ import 'route_chrome.dart';
 /// close control.
 ///
 /// ```dart
-/// MinimalAppBar(title: 'Today', subtitle: 'Fri 28 Aug', actions: [MinimalIconButton(LucideIcons.search, semanticLabel: 'Search', onPressed: search), MinimalIconButton(LucideIcons.plus, semanticLabel: 'New habit', variant: MinimalIconButtonVariant.primary, onPressed: add)])
+/// MinimalAppBar(title: 'Today', subtitle: 'Fri 28 Aug', actions: [MinimalIconButton(Icon(LucideIcons.search), semanticLabel: 'Search', onPressed: search), MinimalIconButton(Icon(LucideIcons.plus), semanticLabel: 'New habit', variant: MinimalIconButtonVariant.primary, onPressed: add)])
 /// ```
 class MinimalAppBar extends StatelessWidget {
   /// A page's top bar.
@@ -56,6 +59,7 @@ class MinimalAppBar extends StatelessWidget {
     this.actions = const <Widget>[],
     this.large,
     this.titleTrailing,
+    this.style,
   });
 
   /// The page's own name.
@@ -84,6 +88,16 @@ class MinimalAppBar extends StatelessWidget {
   /// meta; ignored by the compact and sheet registers.
   final Widget? titleTrailing;
 
+  /// The band's style, over `components.appBar`: `fill` is the band
+  /// (the ground unless given), `side` (or `edge`) its bottom rule,
+  /// `shape`, `borderRadius` and `corners` outline it (the rule then runs
+  /// round it), `depth` and `shadows` lift it, `padding` is its room at the
+  /// sides, `minimumSize`, `maximumSize` and `fixedSize` hold its 52 px
+  /// height, and `foreground` and `textStyle` set the title's ink and type
+  /// (the crumb and the meta keep their quiet inks). In a sheet the band is
+  /// the sheet's header, and the style doesn't apply there.
+  final MinimalStyle? style;
+
   /// The route's exit control: the bordered back button on a pushed page,
   /// the bare close on a sheet, nothing on a root. It pops the route, as
   /// Material's `BackButton` does. A page authors no back or close control
@@ -93,14 +107,14 @@ class MinimalAppBar extends StatelessWidget {
     return switch (MinimalRouteChrome.of(context)) {
       MinimalRouteChrome.root => null,
       MinimalRouteChrome.pushed => MinimalIconButton(
-        LucideIcons.chevronLeftDir,
+        const MinimalGlyph(RawGlyph.back),
         key: key,
         semanticLabel: MinimalLocalizations.of(context).back,
         variant: MinimalIconButtonVariant.outline,
         onPressed: onPressed,
       ),
       MinimalRouteChrome.sheet => MinimalIconButton(
-        LucideIcons.x,
+        const MinimalGlyph(RawGlyph.close),
         key: key,
         semanticLabel: MinimalLocalizations.of(context).close,
         variant: MinimalIconButtonVariant.ghost,
@@ -122,8 +136,14 @@ class MinimalAppBar extends StatelessWidget {
 
     if (register == MinimalRouteChrome.sheet) {
       return MinimalSheetHeader(
-        title: title,
-        scope: subtitle,
+        title: switch (title) {
+          final words? => Text(words),
+          null => null,
+        },
+        scope: switch (subtitle) {
+          final words? => Text(words),
+          null => null,
+        },
         actions: barActions,
         close: leading ?? exit,
       );
@@ -131,6 +151,7 @@ class MinimalAppBar extends StatelessWidget {
 
     final lead = leading ?? exit;
     final isLarge = large ?? register == MinimalRouteChrome.root;
+    final so = RawStyleOf([style, t.components.appBar], const {});
     // A bar icon button's target is the tap floor round its face; on the
     // keylines the target grows inward (as the calendar's chevrons do), so
     // the faces stand on the gutter as the page's words do, and the air to
@@ -160,11 +181,13 @@ class MinimalAppBar extends StatelessWidget {
                   title: title,
                   meta: subtitle,
                   trailing: titleTrailing,
+                  so: so,
                 )
               : _CompactTitle(
                   parent: register == MinimalRouteChrome.root ? null : parent,
                   title: title,
                   meta: subtitle,
+                  so: so,
                 ),
         ),
         for (final (i, action) in barActions.indexed) ...[
@@ -180,22 +203,37 @@ class MinimalAppBar extends StatelessWidget {
         ],
       ],
     );
+    final room =
+        so.paddingIn(context) ??
+        const EdgeInsetsDirectional.only(
+          start: MinimalChromeMetrics.barInsetStart,
+          end: MinimalChromeMetrics.barInsetEnd,
+        ).resolve(Directionality.of(context));
+    final fill = so.fill ?? t.background;
+    final rule = so.rule(t.rule);
+    final shaped =
+        so.shape != null || so.borderRadius != null || so.corners != null;
     return Container(
-      height: MinimalChromeMetrics.barHeight,
-      padding: const EdgeInsetsDirectional.only(
-        start: MinimalChromeMetrics.barInsetStart,
-        end: MinimalChromeMetrics.barInsetEnd,
+      constraints: so.faceBox(
+        const BoxConstraints.tightFor(height: MinimalChromeMetrics.barHeight),
       ),
-      decoration: BoxDecoration(
-        color: t.background,
-        border: Border(bottom: t.rule),
-      ),
+      padding: room,
+      decoration: shaped
+          ? minimalFrame(
+              so.outline(t, RawCorner.none),
+              fill: fill,
+              side: so.side ?? so.rim(null, t.hairline),
+              shadows: so.lift(t, null),
+            )
+          : BoxDecoration(
+              color: fill,
+              border: Border(bottom: rule),
+              boxShadow: so.lift(t, null),
+            ),
       child: MinimalPageMeasure.hold(
         row,
         maxWidth: MinimalPageMeasure.maybeOf(context),
-        inset:
-            MinimalChromeMetrics.barInsetStart +
-            MinimalChromeMetrics.barInsetEnd,
+        inset: room.horizontal,
       ),
     );
   }
@@ -207,19 +245,33 @@ class MinimalAppBar extends StatelessWidget {
       ..add(StringProperty('title', title, defaultValue: null))
       ..add(StringProperty('subtitle', subtitle, defaultValue: null))
       ..add(StringProperty('parent', parent, defaultValue: null))
-      ..add(DiagnosticsProperty<bool>('large', large, defaultValue: null));
+      ..add(DiagnosticsProperty<bool>('large', large, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<MinimalStyle>('style', style, defaultValue: null),
+      );
   }
 }
+
+/// [own] with a bar style's type merged over it and its `foreground` (else
+/// [own]'s ink).
+TextStyle _barWords(RawStyleOf so, TextStyle own, Color ink) =>
+    so.text(own, so.foreground ?? own.color ?? ink);
 
 /// The root register's title: 17 px semibold, the mono meta on its
 /// baseline. The title is primary: it takes the width it needs before the
 /// meta gets any, and the meta is what yields to an ellipsis.
 class _RootTitle extends StatelessWidget {
-  const _RootTitle({required this.title, required this.meta, this.trailing});
+  const _RootTitle({
+    required this.title,
+    required this.meta,
+    required this.so,
+    this.trailing,
+  });
 
   final String? title;
   final String? meta;
   final Widget? trailing;
+  final RawStyleOf so;
 
   @override
   Widget build(BuildContext context) {
@@ -228,7 +280,11 @@ class _RootTitle extends StatelessWidget {
     final trailing = this.trailing;
     final titleText = Text(
       title ?? '',
-      style: t.h2.copyWith(fontSize: MinimalChromeMetrics.barTitle),
+      style: _barWords(
+        so,
+        t.h2.copyWith(fontSize: MinimalChromeMetrics.barTitle),
+        t.foreground,
+      ),
       maxLines: 1,
       overflow: TextOverflow.ellipsis,
     );
@@ -298,11 +354,13 @@ class _CompactTitle extends StatelessWidget {
     required this.parent,
     required this.title,
     required this.meta,
+    required this.so,
   });
 
   final String? parent;
   final String? title;
   final String? meta;
+  final RawStyleOf so;
 
   /// A letter of a right to left script (Hebrew, Arabic, Syriac, Thaana,
   /// N'Ko and their presentation forms).
@@ -337,7 +395,11 @@ class _CompactTitle extends StatelessWidget {
             if (title != null || meta != null)
               TextSpan(text: '  /  ', style: t.bodySmall.c(t.textTertiary)),
           ],
-          if (title != null) TextSpan(text: piece(title), style: t.body.medium),
+          if (title != null)
+            TextSpan(
+              text: piece(title),
+              style: _barWords(so, t.body.medium, t.foreground),
+            ),
           if (meta != null) ...[
             if (title != null) TextSpan(text: '  ', style: t.body),
             TextSpan(text: piece(meta), style: t.mono.c(t.mutedForeground)),

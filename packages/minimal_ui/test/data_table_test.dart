@@ -30,9 +30,9 @@ void main() {
               MinimalDataColumn<List<String>>(
                 'Status',
                 value: (r) => r[2],
-                cell: (context, r) => Align(
+                cellBuilder: (context, r) => Align(
                   alignment: AlignmentDirectional.centerStart,
-                  child: MinimalStatusBadge(r[2]),
+                  child: MinimalStatusBadge(Text(r[2])),
                 ),
               ),
             ],

@@ -22,7 +22,7 @@ void main() {
     final sizes = <double, ({double pill, double glyph, double words})>{};
     for (final scale in const [1.0, 2.0]) {
       await tester.pumpWidget(
-        _at(scale, const MinimalTag('Bug', icon: LucideIcons.bug)),
+        _at(scale, const MinimalTag(Text('Bug'), icon: Icon(LucideIcons.bug))),
       );
       final pill = tester.getSize(find.byType(MinimalTag)).height;
       final glyph = tester.getSize(find.byType(Icon)).height;
@@ -68,7 +68,7 @@ void main() {
         _at(
           scale,
           MinimalListTile(
-            title: 'Fix the login',
+            title: const Text('Fix the login'),
             leading: MinimalStatusIcon(MinimalTaskStatus.values[1]),
           ),
         ),

@@ -35,14 +35,14 @@ class MinimalNavItem {
   /// `MinimalPage(ground: MinimalGround.media)`.
   ///
   /// ```dart
-  /// MinimalNavItem.media(LucideIcons.play, 'Watch')
+  /// MinimalNavItem.media(Icon(LucideIcons.play), 'Watch')
   /// ```
   const MinimalNavItem.media(this.icon, String this.label, [this.key])
     : semanticLabel = null,
       ground = MinimalGround.media;
 
   /// Its glyph.
-  final IconData icon;
+  final Widget icon;
 
   /// The words printed under the glyph; null only for
   /// [MinimalNavItem.iconOnly].

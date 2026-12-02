@@ -4,6 +4,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 
+import 'support/palettes.dart';
+
 Future<MinimalThemeData> _theme(
   WidgetTester tester, {
   required double width,
@@ -20,7 +22,12 @@ Future<MinimalThemeData> _theme(
   await tester.pumpWidget(
     MaterialApp(
       builder: (context, child) => MinimalHost(
-        palette: palette,
+        light: palette == null
+            ? null
+            : minimalPaletteTheme(palette.id, Brightness.light),
+        dark: palette == null
+            ? null
+            : minimalPaletteTheme(palette.id, Brightness.dark),
         brightness: brightness,
         density: density,
         customize: customize,
@@ -58,7 +65,7 @@ void main() {
     final other = await _theme(
       tester,
       width: 1440,
-      palette: MinimalThemeData.palettes[2],
+      palette: minimalPalettes[2],
       density: MinimalDensity.compact,
     );
     expect(other.density, MinimalDensity.compact);

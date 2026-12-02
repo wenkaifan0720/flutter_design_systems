@@ -8,10 +8,13 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../chrome_metrics.dart';
-import '../internal/cap_label.dart';
-import '../internal/field.dart';
-import '../internal/tap_band.dart';
-import '../internal/trailing_glyph.dart';
+import '../component_themes.dart';
+import '../helpers/cap_label.dart';
+import '../helpers/field.dart';
+import '../helpers/styled.dart';
+import '../helpers/tap_band.dart';
+import '../helpers/trailing_glyph.dart';
+import '../helpers/slots.dart';
 import '../theme.dart';
 import 'date_picker.dart';
 import 'input.dart';
@@ -26,7 +29,7 @@ import 'pressable.dart';
 /// edge with the text fields beside them.
 ///
 /// ```dart
-/// MinimalFormSection(title: 'Schedule', footer: 'Reminders follow your device time zone.', children: rows)
+/// MinimalFormSection(title: 'Schedule', footer: Text('Reminders follow your device time zone.'), children: rows)
 /// ```
 class MinimalFormSection extends StatelessWidget {
   /// A band of form rows.
@@ -35,29 +38,51 @@ class MinimalFormSection extends StatelessWidget {
     this.title,
     this.footer,
     required this.children,
+    this.style,
   });
 
   /// The group label, printed upper-cased in [MinimalThemeData.label].
   final String? title;
 
   /// An explanatory line under the rows.
-  final String? footer;
+  final Widget? footer;
 
   /// Its rows.
   final List<Widget> children;
+
+  /// The section's style, over `components.formSection`: `foreground` and
+  /// `textStyle` the title's ink and type, `side` (or `edge`) the rule over
+  /// the rows, and `padding` the room round the rows (none unless given).
+  /// `fill`, `shape`, `borderRadius` or `corners` frame the rows as one
+  /// group instead (none unless given): a face clipped to the outline, so
+  /// the rows' washes keep inside its corners, with `side` (or `edge`) its
+  /// rim and `shadows` and `depth` its lift.
+  final MinimalStyle? style;
 
   @override
   Widget build(BuildContext context) {
     final t = context.minimalTheme;
     final title = this.title;
     final footer = this.footer;
+    final so = RawStyleOf([style, t.components.formSection], const {});
     return RawKeylineRegion(
       label: 'MinimalFormSection',
-      child: _section(t, title, footer),
+      child: _section(context, t, title, footer, so),
     );
   }
 
-  Widget _section(MinimalThemeData t, String? title, String? footer) {
+  Widget _section(
+    BuildContext context,
+    MinimalThemeData t,
+    String? title,
+    Widget? footer,
+    RawStyleOf so,
+  ) {
+    final rows = Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: children,
+    );
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -69,21 +94,19 @@ class MinimalFormSection extends StatelessWidget {
             ),
             child: Semantics(
               header: true,
-              child: Text(title.toUpperCase(), style: t.label),
+              child: Text(
+                title.toUpperCase(),
+                style: so.textStyle == null && so.foreground == null
+                    ? t.label
+                    : so.text(t.label, so.foreground ?? t.label.color!),
+              ),
             ),
           ),
-        Container(
-          decoration: BoxDecoration(border: Border(top: t.rule)),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: children,
-          ),
-        ),
+        so.group(context, t, rows, own: t.rule, ruleTakesRoom: true),
         if (footer != null)
           Padding(
             padding: const EdgeInsets.only(top: MinimalSpacing.s8),
-            child: Text(footer, style: t.caption),
+            child: minimalWords(footer, style: t.caption),
           ),
       ],
     );
@@ -94,7 +117,10 @@ class MinimalFormSection extends StatelessWidget {
     super.debugFillProperties(properties);
     properties
       ..add(StringProperty('title', title, defaultValue: null))
-      ..add(StringProperty('footer', footer, defaultValue: null));
+      ..add(DiagnosticsProperty<Widget>('footer', footer, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<MinimalStyle>('style', style, defaultValue: null),
+      );
   }
 }
 
@@ -112,7 +138,7 @@ class MinimalFormSection extends StatelessWidget {
 /// never in a `MinimalListSection` (which would rule it twice).
 ///
 /// ```dart
-/// MinimalFormRow(label: 'Remind me', icon: LucideIcons.bell, trailing: MinimalSwitch(value: on, onChanged: setOn))
+/// MinimalFormRow(label: Text('Remind me'), icon: Icon(LucideIcons.bell), trailing: MinimalSwitch(value: on, onChanged: setOn))
 /// ```
 class MinimalFormRow extends StatelessWidget {
   /// A form row saying [label].
@@ -124,10 +150,11 @@ class MinimalFormRow extends StatelessWidget {
     this.icon,
     this.focusNode,
     this.autofocus = false,
+    this.style,
   });
 
   /// What the row sets.
-  final String label;
+  final Widget label;
 
   /// What it shows at its end: a value, a switch, a chevron.
   final Widget? trailing;
@@ -136,7 +163,7 @@ class MinimalFormRow extends StatelessWidget {
   final VoidCallback? onPressed;
 
   /// A glyph before the label, in the quiet ink.
-  final IconData? icon;
+  final Widget? icon;
 
   /// {@macro minimal.focusNode}
   final FocusNode? focusNode;
@@ -144,9 +171,28 @@ class MinimalFormRow extends StatelessWidget {
   /// {@macro minimal.autofocus}
   final bool autofocus;
 
+  /// The row's style, over `components.formRow` (`disabled` without an
+  /// action and a control): `fill` its face (none unless given), `side` (or
+  /// `edge`) the rule under it, `shape`, `borderRadius` and `corners` the
+  /// face's and the press wash's outline, `shadows` and `depth` a lift,
+  /// `padding` its room (4 above and below unless given), `minimumSize`,
+  /// `maximumSize` and `fixedSize` its height (the row height at least
+  /// unless given), `foreground` and `textStyle` the label's ink and type,
+  /// `iconColor` and `iconSize` the glyph, and `tapTargetSize` the press
+  /// target.
+  final MinimalStyle? style;
+
   @override
   Widget build(BuildContext context) {
     final t = context.minimalTheme;
+    final so = RawStyleOf(
+      [style, t.components.formRow],
+      {if (onPressed == null && this.trailing == null) WidgetState.disabled},
+    );
+    final OutlinedBorder? face = so.shaped
+        ? so.outline(t, RawCorner.none)
+        : null;
+    final lift = so.lift(t, null);
     final icon = this.icon;
     final trailing =
         this.trailing ??
@@ -156,10 +202,23 @@ class MinimalFormRow extends StatelessWidget {
     final head = Row(
       children: [
         if (icon != null) ...[
-          MinimalIcon(icon),
-          const MinimalGap(MinimalFieldMetrics.rowIconGap),
+          minimalGlyph(
+            icon,
+            size: so.iconSize ?? MinimalIconSize.i18,
+            color: so.iconColor,
+          ),
+          const SizedBox.square(dimension: MinimalFieldMetrics.rowIconGap),
         ],
-        Expanded(child: minimalCapLabel(Text(label, style: t.body))),
+        Expanded(
+          child: minimalCapLabel(
+            minimalWords(
+              label,
+              style: so.textStyle == null && so.foreground == null
+                  ? t.body
+                  : so.text(t.body, so.foreground ?? t.body.color!),
+            ),
+          ),
+        ),
       ],
     );
     // From 160% text a control of the caller's stands under the label, at
@@ -170,18 +229,29 @@ class MinimalFormRow extends StatelessWidget {
         MediaQuery.textScalerOf(context).scale(10) / 10 >=
             MinimalChromeMetrics.rowStackScale;
     final row = Container(
-      constraints: BoxConstraints(minHeight: t.rowHeight),
-      padding: const EdgeInsets.symmetric(vertical: MinimalSpacing.s4),
+      constraints: so.faceBox(BoxConstraints(minHeight: t.rowHeight)),
+      padding:
+          so.paddingIn(context) ??
+          const EdgeInsets.symmetric(vertical: MinimalSpacing.s4),
+      decoration: so.fill == null && lift == null && face == null
+          ? null
+          : minimalFrame(
+              face ?? const RoundedRectangleBorder(),
+              fill: so.fill,
+              shadows: lift,
+            ),
       // Painted over the row's foot: what the row holds is centred on the
       // whole row, the rule's pixel with it.
-      foregroundDecoration: BoxDecoration(border: Border(bottom: t.rule)),
+      foregroundDecoration: BoxDecoration(
+        border: Border(bottom: so.rule(t.rule)),
+      ),
       child: stacked && trailing != null
           ? Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 head,
-                const MinimalGap(MinimalSpacing.s4),
+                const SizedBox.square(dimension: MinimalSpacing.s4),
                 Padding(
                   padding: EdgeInsetsDirectional.only(
                     start: icon == null
@@ -201,7 +271,7 @@ class MinimalFormRow extends StatelessWidget {
               children: [
                 Expanded(child: head),
                 if (trailing != null) ...[
-                  const MinimalGap(MinimalSpacing.s12),
+                  const SizedBox.square(dimension: MinimalSpacing.s12),
                   // Its face on the end keyline, its target reaching in.
                   MinimalTapAlignment(
                     alignment: AlignmentDirectional.centerEnd,
@@ -215,7 +285,9 @@ class MinimalFormRow extends StatelessWidget {
       focusNode: focusNode,
       autofocus: autofocus,
       onPressed: onPressed,
-      radius: 0,
+      radius: face == null ? 0 : null,
+      shape: face,
+      style: so.press,
       outset: MinimalFieldMetrics.rowReach,
       child: row,
     );
@@ -225,9 +297,9 @@ class MinimalFormRow extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('label', label))
+      ..add(DiagnosticsProperty<Widget>('label', label))
       ..add(ObjectFlagProperty<VoidCallback>.has('onPressed', onPressed))
-      ..add(DiagnosticsProperty<IconData>('icon', icon, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('icon', icon, defaultValue: null))
       ..add(
         DiagnosticsProperty<FocusNode>(
           'focusNode',
@@ -235,7 +307,10 @@ class MinimalFormRow extends StatelessWidget {
           defaultValue: null,
         ),
       )
-      ..add(FlagProperty('autofocus', value: autofocus, ifTrue: 'autofocus'));
+      ..add(FlagProperty('autofocus', value: autofocus, ifTrue: 'autofocus'))
+      ..add(
+        DiagnosticsProperty<MinimalStyle>('style', style, defaultValue: null),
+      );
   }
 }
 
@@ -273,10 +348,22 @@ class MinimalInputRow extends StatefulWidget {
     this.mono = false,
     this.icon,
     this.autofocus = false,
+    this.style,
   });
 
   /// What it edits.
   final String labelText;
+
+  /// The row's style, over `components.inputRow`, for its state
+  /// (`focused`, `error`, `disabled`): `side` (or `edge`) the rule under it
+  /// (the accent's ring while focused, the danger with an error, the
+  /// hairline otherwise, unless given), `fill` its face (none unless given),
+  /// `shape`, `borderRadius` and `corners` the face's outline, `shadows`
+  /// and `depth` a lift, `padding` its room (12 above and below unless
+  /// given), `minimumSize`, `maximumSize` and `fixedSize` its height (the
+  /// row height at least unless given), `foreground` and `textStyle` the
+  /// value's ink and type, and `iconColor` and `iconSize` the glyph.
+  final MinimalStyle? style;
 
   /// The text; null keeps its own.
   final TextEditingController? controller;
@@ -322,7 +409,7 @@ class MinimalInputRow extends StatefulWidget {
   final bool mono;
 
   /// A glyph before the label, the property-row register.
-  final IconData? icon;
+  final Widget? icon;
 
   /// {@macro minimal.autofocus}
   final bool autofocus;
@@ -381,8 +468,11 @@ class MinimalInputRow extends StatefulWidget {
       )
       ..add(IntProperty('maxLines', maxLines, defaultValue: 1))
       ..add(FlagProperty('mono', value: mono, ifTrue: 'mono'))
-      ..add(DiagnosticsProperty<IconData>('icon', icon, defaultValue: null))
-      ..add(FlagProperty('autofocus', value: autofocus, ifTrue: 'autofocus'));
+      ..add(DiagnosticsProperty<Widget>('icon', icon, defaultValue: null))
+      ..add(FlagProperty('autofocus', value: autofocus, ifTrue: 'autofocus'))
+      ..add(
+        DiagnosticsProperty<MinimalStyle>('style', style, defaultValue: null),
+      );
   }
 }
 
@@ -417,16 +507,32 @@ class _MinimalInputRowState extends State<MinimalInputRow> {
     final t = context.minimalTheme;
     final error = widget.errorText;
     final icon = widget.icon;
-    final ruleColor = error != null
-        ? t.destructive
-        : _focused
-        ? t.ring
-        : t.border;
+    final so = RawStyleOf(
+      [widget.style, t.components.inputRow],
+      {
+        if (_focused) WidgetState.focused,
+        if (error != null) WidgetState.error,
+        if (!widget.enabled) WidgetState.disabled,
+      },
+    );
+    final ruleColor =
+        so.edge ??
+        (error != null
+            ? t.destructive
+            : _focused
+            ? t.ring
+            : t.border);
+    final own = widget.mono ? t.monoValue : t.body;
+    final valueType = so.textStyle == null && so.foreground == null
+        ? own
+        : so.text(own, so.foreground ?? own.color ?? t.foreground);
+    final fill = so.fill;
+    final lift = so.lift(t, null);
     final field = Semantics(
       label: widget.labelText,
       child: MinimalTextField(
         bare: true,
-        style: widget.mono ? t.monoValue : t.body,
+        textStyle: valueType,
         controller: widget.controller,
         hintText: widget.hintText,
         focusNode: _focus,
@@ -446,8 +552,12 @@ class _MinimalInputRowState extends State<MinimalInputRow> {
       child: Row(
         children: [
           if (icon != null) ...[
-            MinimalIcon(icon),
-            const MinimalGap(MinimalFieldMetrics.rowIconGap),
+            minimalGlyph(
+              icon,
+              size: so.iconSize ?? MinimalIconSize.i18,
+              color: so.iconColor,
+            ),
+            const SizedBox.square(dimension: MinimalFieldMetrics.rowIconGap),
           ],
           Flexible(
             child: Text(widget.labelText, style: t.body.c(t.mutedForeground)),
@@ -472,65 +582,76 @@ class _MinimalInputRowState extends State<MinimalInputRow> {
         cursor: widget.enabled ? SystemMouseCursors.text : MouseCursor.defer,
         // Disabled, the words dim; the rule keeps its neighbours' strength.
         child: Container(
-          constraints: BoxConstraints(minHeight: t.rowHeight),
-          padding: const EdgeInsets.symmetric(vertical: MinimalSpacing.s12),
+          constraints: so.faceBox(BoxConstraints(minHeight: t.rowHeight)),
+          padding:
+              so.paddingIn(context) ??
+              const EdgeInsets.symmetric(vertical: MinimalSpacing.s12),
+          decoration: fill == null && lift == null && !so.shaped
+              ? null
+              : minimalFrame(
+                  so.outline(t, RawCorner.none),
+                  fill: fill,
+                  shadows: lift,
+                ),
           // Painted over the row's foot, as every ruled row's: the label
           // and the field are centred on the whole row.
           foregroundDecoration: BoxDecoration(
             border: Border(
-              bottom: BorderSide(color: ruleColor, width: t.hairline),
+              bottom: so.side ?? minimalLineSide(ruleColor, t.hairline),
             ),
           ),
-          child: Opacity(
-            opacity: widget.enabled ? 1 : 0.45,
-            child: LayoutBuilder(
-              builder: (context, c) {
-                if (c.maxWidth < _RowMetrics.stackBelow) {
+          // Disabled, the row says so round its label and its field alike.
+          child: Semantics(
+            enabled: widget.enabled ? null : false,
+            child: Opacity(
+              opacity: widget.enabled ? 1 : t.disabledOpacity,
+              child: LayoutBuilder(
+                builder: (context, c) {
+                  if (c.maxWidth < _RowMetrics.stackBelow) {
+                    return Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        label,
+                        const SizedBox.square(dimension: MinimalSpacing.s4),
+                        field,
+                        if (message != null) ...[
+                          const SizedBox.square(dimension: MinimalSpacing.s4),
+                          message,
+                        ],
+                      ],
+                    );
+                  }
+                  final labelWidth = (c.maxWidth * _RowMetrics.labelShare)
+                      .clamp(_RowMetrics.labelMin, _RowMetrics.labelMax);
+                  // The message starts under the field it describes, not under
+                  // the label.
                   return Column(
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      label,
-                      const MinimalGap(MinimalSpacing.s4),
-                      field,
-                      if (message != null) ...[
-                        const MinimalGap(MinimalSpacing.s4),
-                        message,
-                      ],
+                      Row(
+                        crossAxisAlignment: widget.maxLines > 1
+                            ? CrossAxisAlignment.start
+                            : CrossAxisAlignment.center,
+                        children: [
+                          SizedBox(width: labelWidth, child: label),
+                          const SizedBox.square(dimension: MinimalSpacing.s8),
+                          Expanded(child: field),
+                        ],
+                      ),
+                      if (message != null)
+                        Padding(
+                          padding: EdgeInsetsDirectional.only(
+                            top: MinimalSpacing.s4,
+                            start: labelWidth + MinimalSpacing.s8,
+                          ),
+                          child: message,
+                        ),
                     ],
                   );
-                }
-                final labelWidth = (c.maxWidth * _RowMetrics.labelShare).clamp(
-                  _RowMetrics.labelMin,
-                  _RowMetrics.labelMax,
-                );
-                // The message starts under the field it describes, not under
-                // the label.
-                return Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Row(
-                      crossAxisAlignment: widget.maxLines > 1
-                          ? CrossAxisAlignment.start
-                          : CrossAxisAlignment.center,
-                      children: [
-                        SizedBox(width: labelWidth, child: label),
-                        const MinimalGap(MinimalSpacing.s8),
-                        Expanded(child: field),
-                      ],
-                    ),
-                    if (message != null)
-                      Padding(
-                        padding: EdgeInsetsDirectional.only(
-                          top: MinimalSpacing.s4,
-                          start: labelWidth + MinimalSpacing.s8,
-                        ),
-                        child: message,
-                      ),
-                  ],
-                );
-              },
+                },
+              ),
             ),
           ),
         ),

@@ -41,7 +41,7 @@ Future<void> _pushed(WidgetTester tester, TextDirection direction) async {
           parent: 'Books',
           actions: [
             MinimalIconButton(
-              LucideIcons.pencil,
+              const Icon(LucideIcons.pencil),
               semanticLabel: 'Edit',
               onPressed: () {},
             ),

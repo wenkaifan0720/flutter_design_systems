@@ -17,12 +17,17 @@ void main() {
         centredHost(
           Builder(
             builder: (context) => MinimalButton(
-              'Open',
               onPressed: () => showMinimalActionSheet(
                 context,
-                title: 'IMG_2041.jpg',
-                actions: [MinimalActionSheetAction('Share', onPressed: () {})],
+                title: const Text('IMG_2041.jpg'),
+                actions: [
+                  MinimalActionSheetAction(
+                    const Text('Share'),
+                    onPressed: () {},
+                  ),
+                ],
               ),
+              child: const Text('Open'),
             ),
           ),
         ),

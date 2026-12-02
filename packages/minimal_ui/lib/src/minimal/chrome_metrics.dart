@@ -219,9 +219,9 @@ abstract final class MinimalChromeMetrics {
   /// A held stepper's repeat, once it starts repeating.
   static const Duration holdRepeat = Duration(milliseconds: 90);
 
-  /// How long a toast stands, without and with its one action.
-  static const Duration toast = Duration(milliseconds: 2400);
+  /// How long a toast without an action stands: long enough to read.
+  static const Duration toast = Duration(milliseconds: 4000);
 
   /// How long a toast with an action stands: long enough to reach it.
-  static const Duration toastWithAction = Duration(milliseconds: 4200);
+  static const Duration toastWithAction = Duration(milliseconds: 10000);
 }

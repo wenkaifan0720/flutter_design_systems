@@ -38,7 +38,7 @@ Widget kitMediaDemo(Brightness brightness) => kitScreen(
               MinimalMediaKind.product,
               MinimalMediaKind.interior,
             ].indexed) ...[
-              if (i > 0) const MinimalGap(MinimalSpacing.s8),
+              if (i > 0) const SizedBox.square(dimension: MinimalSpacing.s8),
               Expanded(
                 child: AspectRatio(
                   aspectRatio: 1,
@@ -94,9 +94,9 @@ Widget kitMediaDemo(Brightness brightness) => kitScreen(
                   width: 32,
                   height: 32,
                 ),
-                title: name,
-                subtitle: detail,
-                meta: price,
+                title: Text(name),
+                subtitle: Text(detail),
+                meta: Text(price),
                 chevron: true,
                 onTap: () {},
               ),
@@ -156,7 +156,7 @@ class _Delivery extends StatelessWidget {
               ),
             ),
           ),
-          const MinimalGap(MinimalSpacing.s12),
+          const SizedBox.square(dimension: MinimalSpacing.s12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -207,14 +207,14 @@ class _RevealNoteState extends State<_RevealNote> {
             child: Semantics(
               expanded: _note,
               child: MinimalListTile(
-                icon: LucideIcons.flame,
-                title: 'Morning run',
-                subtitle: 'Note from Thursday',
+                icon: Icon(LucideIcons.flame),
+                title: Text('Morning run'),
+                subtitle: Text('Note from Thursday'),
                 // The disclosure's chevron: down while shut, up while open.
                 trailing: AnimatedRotation(
                   turns: _note ? 0.5 : 0,
-                  duration: MinimalMotion.fast,
-                  curve: MinimalMotion.out,
+                  duration: MinimalMotion.of(context).fast,
+                  curve: MinimalMotion.of(context).curve,
                   child: MinimalIcon(
                     LucideIcons.chevronDown,
                     size: MinimalIconSize.i16,
@@ -287,8 +287,8 @@ class _RevealListState extends State<_RevealList> {
           MinimalReveal(
             visible: _shown.contains(i),
             child: MinimalListTile(
-              title: name,
-              subtitle: '$streak streak',
+              title: Text(name),
+              subtitle: Text('$streak streak'),
               padding: const EdgeInsetsDirectional.fromSTEB(
                 MinimalCard.inset,
                 0,
@@ -296,7 +296,7 @@ class _RevealListState extends State<_RevealList> {
                 0,
               ),
               trailing: MinimalIconButton(
-                LucideIcons.x,
+                Icon(LucideIcons.x),
                 semanticLabel: 'Remove $name',
                 size: MinimalButtonSize.small,
                 onPressed: () => setState(() => _shown.remove(i)),
@@ -308,8 +308,7 @@ class _RevealListState extends State<_RevealList> {
           child: Align(
             alignment: AlignmentDirectional.centerStart,
             child: MinimalButton(
-              'Add habit',
-              icon: LucideIcons.plus,
+              icon: Icon(LucideIcons.plus),
               variant: MinimalButtonVariant.ghost,
               size: MinimalButtonSize.small,
               onPressed: _shown.length < _all.length
@@ -319,6 +318,7 @@ class _RevealListState extends State<_RevealList> {
                       }
                     })
                   : null,
+              child: Text('Add habit'),
             ),
           ),
         ),
@@ -353,7 +353,7 @@ class _RevealTagsState extends State<_RevealTags> {
             child: Row(
               children: [
                 Text('1047', style: t.mono.c(t.mutedForeground)),
-                const MinimalGap(MinimalSpacing.s12),
+                const SizedBox.square(dimension: MinimalSpacing.s12),
                 // The name and its tag share what the switch leaves, so
                 // the name keeps its whole width on a phone and at the
                 // largest text.
@@ -368,29 +368,29 @@ class _RevealTagsState extends State<_RevealTags> {
                           overflow: TextOverflow.ellipsis,
                         ),
                       ),
-                      const MinimalGap(MinimalSpacing.s8),
+                      const SizedBox.square(dimension: MinimalSpacing.s8),
                       MinimalReveal(
                         visible: _late,
                         axis: Axis.horizontal,
                         child: const MinimalTag(
-                          'Late',
+                          Text('Late'),
                           tone: MinimalTone.warning,
                         ),
                       ),
                     ],
                   ),
                 ),
-                const MinimalGap(MinimalSpacing.s12),
+                const SizedBox.square(dimension: MinimalSpacing.s12),
                 MinimalSwitch(
                   value: _late,
-                  label: 'Late',
+                  label: Text('Late'),
                   onChanged: (late) => setState(() => _late = late),
                 ),
               ],
             ),
           ),
         ),
-        const MinimalGap(MinimalSpacing.s8),
+        const SizedBox.square(dimension: MinimalSpacing.s8),
         kitNote(
           'The switch folds the Late tag in beside the name and out again: '
           'its width eases, nothing jumps.',
@@ -421,7 +421,7 @@ Widget kitSpecimenImgGrid() => Row(
       MinimalMediaKind.product,
       MinimalMediaKind.interior,
     ].indexed) ...[
-      if (i > 0) const MinimalGap(MinimalSpacing.s8),
+      if (i > 0) const SizedBox.square(dimension: MinimalSpacing.s8),
       Expanded(
         child: AspectRatio(
           aspectRatio: 1,

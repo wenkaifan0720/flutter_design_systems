@@ -47,13 +47,13 @@ List<MinimalMenuEntry> _menus({
     children: [
       MinimalMenuEntry(
         'New issue',
-        icon: LucideIcons.plus,
+        icon: Icon(LucideIcons.plus),
         shortcut: _command(LogicalKeyboardKey.keyN),
         onPressed: () => say('New issue'),
       ),
       MinimalMenuEntry(
         'Open…',
-        icon: LucideIcons.folderOpen,
+        icon: Icon(LucideIcons.folderOpen),
         shortcut: _command(LogicalKeyboardKey.keyO),
         onPressed: () => say('Open'),
       ),
@@ -84,14 +84,14 @@ List<MinimalMenuEntry> _menus({
       const MinimalMenuEntry.divider(),
       MinimalMenuEntry(
         'Find',
-        icon: LucideIcons.search,
+        icon: Icon(LucideIcons.search),
         shortcut: _command(LogicalKeyboardKey.keyF),
         onPressed: () => say('Find'),
       ),
       const MinimalMenuEntry.divider(),
       MinimalMenuEntry(
         'Delete issue',
-        icon: LucideIcons.trash2,
+        icon: Icon(LucideIcons.trash2),
         isDestructiveAction: true,
         onPressed: () => say('Delete issue'),
       ),

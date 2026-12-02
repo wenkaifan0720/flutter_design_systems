@@ -1,7 +1,7 @@
 name: minimal_ui
 description: >-
-  A precise, quiet design system for Flutter: hairlines, dense rows, mono tabular figures and one primary colour, in six presets by day and by night.
-version: 0.10.0
+  A precise, quiet design system for Flutter: hairlines, dense rows, mono tabular figures and one primary colour, by day and by night, in its own palette or yours.
+version: 2.0.0
 homepage: https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/minimal/
 repository: https://github.com/wenkaifan0720/flutter_design_systems/tree/main/packages/minimal_ui
 issue_tracker: https://github.com/wenkaifan0720/flutter_design_systems/issues
@@ -10,6 +10,7 @@ topics:
   - widgets
   - ui
   - theme
+  - minimalism
 screenshots:
   - description: "Minimal on a 1024 × 768 desktop by day: the book list on hairlines beside the open book's form, and the sidebar with its destinations."
     path: screenshots/desktop_light.webp
@@ -29,7 +30,7 @@ resolution: workspace
 dependencies:
   flutter:
     sdk: flutter
-  ui_core: ^0.9.0
+  ui_core: ^2.0.0
   material_ui: ^1.9.0
   cupertino_ui: ^1.0.0
   lucide_icons_flutter: ">=3.1.25 <5.0.0"
@@ -39,7 +40,7 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
   leak_tracker_flutter_testing: any
-  ui_core_test: ^0.7.0
+  ui_core_test: ^2.0.0
   # The layout review, in the repository alone (publish_to: none).
   ui_core_review: ^0.3.0
 

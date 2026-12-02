@@ -59,7 +59,7 @@ Widget kitSpecimenDisclosureFaq() => Builder(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         MinimalDisclosure(
-          title: 'Can I change plans later?',
+          title: Text('Can I change plans later?'),
           initiallyExpanded: true,
           child: answer(
             'Yes. A change takes effect at the next billing date, and unused '
@@ -67,11 +67,11 @@ Widget kitSpecimenDisclosureFaq() => Builder(
           ),
         ),
         MinimalDisclosure(
-          title: 'Who can see my projects?',
+          title: Text('Who can see my projects?'),
           child: answer('Members of the workspace, and guests you invite.'),
         ),
         MinimalDisclosure(
-          title: 'Can I export my history?',
+          title: Text('Can I export my history?'),
           child: answer('Yes, as a CSV file from Settings, at any time.'),
         ),
       ],
@@ -90,15 +90,15 @@ Widget _disclosureSettings() => Builder(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         MinimalDisclosure(
-          title: 'Reminders',
-          subtitle: 'Times, sounds, quiet hours',
-          icon: LucideIcons.bell,
+          title: Text('Reminders'),
+          subtitle: Text('Times, sounds, quiet hours'),
+          icon: Icon(LucideIcons.bell),
           child: answer('Each habit keeps its own reminder time.'),
         ),
         MinimalDisclosure(
-          title: 'Advanced',
-          subtitle: 'Webhooks, API keys, audit log',
-          icon: LucideIcons.settings2,
+          title: Text('Advanced'),
+          subtitle: Text('Webhooks, API keys, audit log'),
+          icon: Icon(LucideIcons.settings2),
           child: answer('Developer settings live here.'),
         ),
       ],
@@ -107,4 +107,4 @@ Widget _disclosureSettings() => Builder(
 );
 
 /// A form's "or" between two ways in.
-Widget kitSpecimenDividerOr() => const MinimalDivider(label: 'or');
+Widget kitSpecimenDividerOr() => const MinimalDivider(label: Text('or'));

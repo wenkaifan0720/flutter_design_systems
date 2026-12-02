@@ -7,13 +7,15 @@ import 'package:ui_core/ui_core.dart';
 
 import '../chrome_metrics.dart';
 import '../component_themes.dart';
-import '../internal/cap_label.dart';
-import '../internal/controls.dart';
-import '../internal/face.dart';
-import '../internal/styled.dart';
-import '../internal/tap_band.dart';
-import '../internal/row_trailing.dart';
-import '../internal/trailing_glyph.dart';
+import '../helpers/cap_label.dart';
+import '../helpers/controls.dart';
+import '../helpers/face.dart';
+import '../helpers/styled.dart';
+import '../helpers/tap_band.dart';
+import '../helpers/row_trailing.dart';
+import '../knobs.dart';
+import '../helpers/trailing_glyph.dart';
+import '../helpers/slots.dart';
 import '../theme.dart';
 import 'card.dart';
 import 'pressable.dart';
@@ -54,7 +56,7 @@ import 'pressable.dart';
 /// row's detail at its accessibility sizes.
 ///
 /// ```dart
-/// MinimalListTile(icon: LucideIcons.circleDashed, title: 'Drink water', meta: '10d', onTap: open)
+/// MinimalListTile(icon: Icon(LucideIcons.circleDashed), title: Text('Drink water'), meta: Text('10d'), onTap: open)
 /// ```
 class MinimalListTile extends StatelessWidget {
   /// A list row titled [title].
@@ -79,6 +81,7 @@ class MinimalListTile extends StatelessWidget {
     this.dense = false,
     this.enabled = true,
     this.padding,
+    this.style,
     this.focusNode,
     this.autofocus = false,
   }) : assert(
@@ -87,10 +90,10 @@ class MinimalListTile extends StatelessWidget {
        );
 
   /// What the row is.
-  final String title;
+  final Widget title;
 
   /// One caption line under the title.
-  final String? subtitle;
+  final Widget? subtitle;
 
   /// A line of widgets under the title (and under [subtitle], when both are
   /// given): a mono id beside label tags. Text in it takes the caption
@@ -99,9 +102,10 @@ class MinimalListTile extends StatelessWidget {
 
   /// The row's 18 px glyph, in the quiet ink unless [iconColor] says
   /// otherwise.
-  final IconData? icon;
+  final Widget? icon;
 
-  /// Its glyph's ink; null takes the quiet ink.
+  /// Its glyph's ink, a shortcut for the style's `iconColor`; null takes
+  /// the style's, else the quiet ink.
   final Color? iconColor;
 
   /// A leading widget in place of [icon]: a [MinimalIconTile], a
@@ -122,7 +126,7 @@ class MinimalListTile extends StatelessWidget {
 
   /// The trailing figure, printed in mono in the quiet ink: `12d`, `09:30`,
   /// `€1,284`.
-  final String? meta;
+  final Widget? meta;
 
   /// A fixed width for [meta]'s column, end-aligned (a longer figure scales
   /// down to fit it), so what stands before it lines up from row to row;
@@ -158,10 +162,22 @@ class MinimalListTile extends StatelessWidget {
   /// right now); announced as disabled.
   final bool enabled;
 
-  /// The row's side padding. Null takes the group's, or on its own the
-  /// card's row inset ([MinimalCard.rowInsetOf]) in a card and the screen
-  /// gutter on the page.
+  /// The row's side padding, a shortcut for the style's `padding`. Null
+  /// takes the style's, then the group's, or on its own the card's row inset
+  /// ([MinimalCard.rowInsetOf]) in a card and the screen gutter on the page.
   final EdgeInsetsGeometry? padding;
+
+  /// The row's style, over `components.listTile`, for its states
+  /// (`selected`, `disabled`): `fill` is the row's face (the selection
+  /// wash when selected), `foreground` the title's ink (a destructive or
+  /// muted row keeps its own), `iconColor` and `iconSize` its glyph,
+  /// `textStyle` merges over the title's type, `padding` gives the sides and
+  /// the words' room above and below, `minimumSize`, `maximumSize` and
+  /// `fixedSize` hold its height, `tapTargetSize` raises a pressable row's
+  /// floor, and `shape`, `borderRadius`, `corners`, `side` (or `edge`),
+  /// `depth` and `shadows` draw its face (square, unruled and flat unless
+  /// given).
+  final MinimalStyle? style;
 
   /// {@macro minimal.focusNode}
   final FocusNode? focusNode;
@@ -179,17 +195,15 @@ class MinimalListTile extends StatelessWidget {
     final meta = this.meta;
     final metaWidth = this.metaWidth;
     final chosen = selected ?? false;
-    // On the selection wash the caption keeps its 4.5:1.
-    final caption = chosen
-        ? t.caption.c(
-            RawPalette.readableTone(
-              t.caption.color ?? t.mutedForeground,
-              on: [t.selection],
-            ),
-          )
-        : t.caption;
+    final so = RawStyleOf([
+      style,
+      t.components.listTile,
+    ], minimalStates(enabled: enabled, selected: chosen));
+    final room = so.paddingIn(context);
+    final caption = t.caption;
     final side =
         (padding ??
+                room ??
                 _MinimalRowScope.maybeOf(context) ??
                 MinimalCard.rowInsetOf(context) ??
                 MinimalInsets.gutter)
@@ -203,7 +217,9 @@ class MinimalListTile extends StatelessWidget {
         ? t.destructiveInk
         : muted
         ? t.mutedForeground
-        : t.foreground;
+        : so.foreground ?? t.foreground;
+    final titleStyle = so.text(t.body.medium, titleColor);
+    final glyphSize = so.iconSize ?? MinimalIconSize.i18;
     // At large text what follows the title (its trailing part and meta)
     // drops under it.
     final part = trailing;
@@ -218,9 +234,7 @@ class MinimalListTile extends StatelessWidget {
     // The leading mark centred in a slot of one width, so the title's
     // keyline does not move with the mark's size.
     Widget slot(Widget mark) => ConstrainedBox(
-      constraints: BoxConstraints(
-        minWidth: leadingWidth ?? MinimalIconSize.i18,
-      ),
+      constraints: BoxConstraints(minWidth: leadingWidth ?? glyphSize),
       child: Center(widthFactor: 1, heightFactor: 1, child: mark),
     );
 
@@ -228,7 +242,7 @@ class MinimalListTile extends StatelessWidget {
     final Widget? metaText = meta == null
         ? null
         : minimalCapLabel(
-            Text(
+            minimalWords(
               meta,
               style: t.mono.c(t.mutedForeground),
               maxLines: 1,
@@ -238,9 +252,11 @@ class MinimalListTile extends StatelessWidget {
 
     // The title and what stands under it.
     final Widget words = Padding(
-      padding: EdgeInsets.symmetric(
-        vertical: twoLines ? MinimalSpacing.s8 : MinimalSpacing.s4,
-      ),
+      padding: room == null
+          ? EdgeInsets.symmetric(
+              vertical: twoLines ? MinimalSpacing.s8 : MinimalSpacing.s4,
+            )
+          : EdgeInsets.only(top: room.top, bottom: room.bottom),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -249,23 +265,23 @@ class MinimalListTile extends StatelessWidget {
           // its capitals; over a subtitle it keeps its line.
           if (sub == null && below == null)
             minimalCapLabel(
-              Text(
+              minimalWords(
                 title,
-                style: t.body.medium.c(titleColor),
+                style: titleStyle,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
               ),
             )
           else
-            Text(
+            minimalWords(
               title,
-              style: t.body.medium.c(titleColor),
+              style: titleStyle,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),
           if (sub != null) ...[
-            const MinimalGap(MinimalSpacing.s2),
-            Text(
+            const SizedBox.square(dimension: MinimalSpacing.s2),
+            minimalWords(
               sub,
               style: caption,
               maxLines: 1,
@@ -273,7 +289,7 @@ class MinimalListTile extends StatelessWidget {
             ),
           ],
           if (below != null) ...[
-            const MinimalGap(MinimalSpacing.s4),
+            const SizedBox.square(dimension: MinimalSpacing.s4),
             DefaultTextStyle.merge(
               style: caption,
               maxLines: 1,
@@ -282,7 +298,7 @@ class MinimalListTile extends StatelessWidget {
             ),
           ],
           if (stacked) ...[
-            const MinimalGap(MinimalSpacing.s4),
+            const SizedBox.square(dimension: MinimalSpacing.s4),
             Wrap(
               spacing: _gap,
               runSpacing: MinimalSpacing.s4,
@@ -312,17 +328,42 @@ class MinimalListTile extends StatelessWidget {
     // padding is therefore laid out as the line's own first and last gaps,
     // and the vertical breath belongs to the words alone.
     // The selection wash fades in and out (Minimal's short fade).
+    final fill =
+        so.fill ?? (chosen ? t.selection : t.selection.withValues(alpha: 0));
+    // A face the style shapes, rules or lifts; else the square wash.
+    final OutlinedBorder? face =
+        so.shape != null ||
+            so.borderRadius != null ||
+            so.corners != null ||
+            so.side != null ||
+            so.edge != null ||
+            so.shadows != null ||
+            so.depth != null
+        ? so.outline(t, RawCorner.none)
+        : null;
     final row = MinimalFace(
-      decoration: BoxDecoration(
-        color: chosen ? t.selection : t.selection.withValues(alpha: 0),
-      ),
+      decoration: face == null
+          ? BoxDecoration(color: fill)
+          : minimalFrame(
+              face,
+              fill: fill,
+              side: so.rim(null, t.rim),
+              shadows: so.lift(t, null),
+            ),
       builder: (context, _) => Container(
-        constraints: BoxConstraints(
-          // A row that presses stands at least the tap floor: a finger's
-          // 40 whatever the density; the dense 36 holds for a pointer.
-          minHeight: math.max(
-            dense ? t.rowHeightCompact : t.rowHeight,
-            onTap == null ? 0 : minimalTapFloor(context),
+        constraints: so.faceBox(
+          BoxConstraints(
+            // A row that presses stands at least the tap floor: a finger's
+            // 40 whatever the density; the dense 36 holds for a pointer.
+            minHeight: math.max(
+              dense ? t.rowHeightCompact : t.rowHeight,
+              onTap == null
+                  ? 0
+                  : math.max(
+                      minimalTapFloor(context),
+                      so.tapTargetSize?.height ?? 0,
+                    ),
+            ),
           ),
         ),
         child: Row(
@@ -330,15 +371,18 @@ class MinimalListTile extends StatelessWidget {
             SizedBox(width: start),
             if (glyph != null) ...[
               slot(
-                MinimalIcon(
+                minimalGlyph(
                   glyph,
-                  color: destructive ? t.destructiveInk : iconColor,
+                  size: glyphSize,
+                  color: destructive
+                      ? t.destructiveInk
+                      : iconColor ?? so.iconColor,
                 ),
               ),
-              const MinimalGap(_gap),
+              const SizedBox.square(dimension: _gap),
             ] else if (lead != null) ...[
               slot(MinimalRowLeading(title: title, child: lead)),
-              const MinimalGap(_gap),
+              const SizedBox.square(dimension: _gap),
             ],
             Expanded(
               child: endPart == null
@@ -346,7 +390,7 @@ class MinimalListTile extends StatelessWidget {
                   : MinimalRowLine(title: words, end: endPart, gap: _gap),
             ),
             if (metaText != null && !stacked) ...[
-              const MinimalGap(_gap),
+              const SizedBox.square(dimension: _gap),
               if (metaWidth == null)
                 metaText
               else
@@ -359,7 +403,7 @@ class MinimalListTile extends StatelessWidget {
                 ),
             ],
             if (chevron) ...[
-              const MinimalGap(MinimalSpacing.s4),
+              const SizedBox.square(dimension: MinimalSpacing.s4),
               MinimalTrailingChevron(color: t.textTertiary),
             ],
             SizedBox(width: end),
@@ -385,7 +429,9 @@ class MinimalListTile extends StatelessWidget {
       // Full-bleed: the wash runs square to the edges (a card clips it to
       // its own corners), and the keyboard's ring stands inside the edge,
       // where neither the neighbouring rows nor a card can cover it.
-      radius: 0,
+      radius: face == null ? 0 : null,
+      shape: face,
+      style: so.press,
       focusInside: true,
       selected: selected,
       child: row,
@@ -399,12 +445,14 @@ class MinimalListTile extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('title', title))
-      ..add(StringProperty('subtitle', subtitle, defaultValue: null))
-      ..add(DiagnosticsProperty<IconData>('icon', icon, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('title', title))
+      ..add(
+        DiagnosticsProperty<Widget>('subtitle', subtitle, defaultValue: null),
+      )
+      ..add(DiagnosticsProperty<Widget>('icon', icon, defaultValue: null))
       ..add(ColorProperty('iconColor', iconColor, defaultValue: null))
       ..add(DoubleProperty('leadingWidth', leadingWidth, defaultValue: null))
-      ..add(StringProperty('meta', meta, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('meta', meta, defaultValue: null))
       ..add(DoubleProperty('metaWidth', metaWidth, defaultValue: null))
       ..add(StringProperty('metaLabel', metaLabel, defaultValue: null))
       ..add(ObjectFlagProperty<VoidCallback>.has('onTap', onTap))
@@ -422,6 +470,9 @@ class MinimalListTile extends StatelessWidget {
           padding,
           defaultValue: null,
         ),
+      )
+      ..add(
+        DiagnosticsProperty<MinimalStyle>('style', style, defaultValue: null),
       )
       ..add(
         DiagnosticsProperty<FocusNode>(
@@ -461,14 +512,14 @@ class MinimalListTile extends StatelessWidget {
 /// hairline.
 ///
 /// ```dart
-/// MinimalListSection(children: [for (final h in habits) MinimalListTile(title: h.name, meta: '${h.streak}d')])
+/// MinimalListSection(children: [for (final h in habits) MinimalListTile(title: Text(h.name), meta: Text('${h.streak}d'))])
 /// ```
 class MinimalListSection extends StatelessWidget {
   /// A group of rows.
   const MinimalListSection({
     super.key,
     required this.children,
-    this.divided = true,
+    this.dividers,
     this.gutter = true,
     this.inset = false,
     this.style,
@@ -480,10 +531,13 @@ class MinimalListSection extends StatelessWidget {
   /// The card's style when [inset], over `components.listSection` (and
   /// then `components.card`): fill, edge or side, shape (else
   /// `shapes.medium`). Full bleed, the group has no frame to dress.
+  /// It reads `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
+  /// `padding`, `depth`, `shadows` and `tapTargetSize`.
   final MinimalStyle? style;
 
-  /// Hairlines between the rows.
-  final bool divided;
+  /// How the rows are divided: hairlines (indented or edge to edge), or a
+  /// gap and no line; null takes the theme's [MinimalThemeData.dividers].
+  final MinimalDividers? dividers;
 
   /// Pad the rows to the group's register (the screen gutter, or the
   /// card's inset); false leaves them at the edge of what holds them.
@@ -514,6 +568,7 @@ class MinimalListSection extends StatelessWidget {
 
   Widget _rows(BuildContext context, {required bool inCard}) {
     final t = context.minimalTheme;
+    final divide = dividers ?? t.dividers;
     return _MinimalRowScope(
       padding: !gutter
           ? EdgeInsets.zero
@@ -521,9 +576,10 @@ class MinimalListSection extends StatelessWidget {
           ? MinimalCard.rowInsetOf(context) ??
                 const EdgeInsets.symmetric(horizontal: MinimalCard.inset)
           : MinimalInsets.gutter,
-      child: divided
+      child: divide.ruled
           ? _RuledColumn(
               rule: t.rule,
+              indent: divide.indent.resolve(Directionality.of(context)),
               // Full bleed, the rules run edge to edge only where the group
               // spans the window (a phone's page); in a narrower column (a
               // laptop's measure) they stop on the rows' keylines, with
@@ -533,7 +589,9 @@ class MinimalListSection extends StatelessWidget {
               children: children,
             )
           : Column(
+              mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: divide.gap,
               children: children,
             ),
     );
@@ -546,7 +604,13 @@ class MinimalListSection extends StatelessWidget {
       ..add(
         DiagnosticsProperty<MinimalStyle>('style', style, defaultValue: null),
       )
-      ..add(FlagProperty('divided', value: divided, ifFalse: 'divided: false'))
+      ..add(
+        DiagnosticsProperty<MinimalDividers>(
+          'dividers',
+          dividers,
+          defaultValue: null,
+        ),
+      )
       ..add(FlagProperty('gutter', value: gutter, ifFalse: 'gutter: false'))
       ..add(FlagProperty('inset', value: inset, ifTrue: 'inset'));
   }
@@ -560,21 +624,27 @@ class MinimalListSection extends StatelessWidget {
 class _RuledColumn extends Flex {
   const _RuledColumn({
     required this.rule,
+    required this.indent,
     required this.inset,
     required this.window,
     required super.children,
   }) : super(
          direction: Axis.vertical,
+         mainAxisSize: MainAxisSize.min,
          crossAxisAlignment: CrossAxisAlignment.stretch,
        );
 
   final BorderSide rule;
+
+  /// The rules' indent from the rows' sides.
+  final EdgeInsets indent;
   final double inset;
   final double window;
 
   @override
   RenderFlex createRenderObject(BuildContext context) => _RenderRuledColumn(
     rule: rule,
+    indent: indent,
     inset: inset,
     window: window,
     direction: direction,
@@ -590,6 +660,7 @@ class _RuledColumn extends Flex {
     super.updateRenderObject(context, renderObject);
     (renderObject as _RenderRuledColumn)
       ..rule = rule
+      ..indent = indent
       ..inset = inset
       ..window = window;
   }
@@ -598,6 +669,7 @@ class _RuledColumn extends Flex {
 class _RenderRuledColumn extends RenderFlex {
   _RenderRuledColumn({
     required this._rule,
+    required this._indent,
     required this._inset,
     required this._window,
     super.direction,
@@ -612,6 +684,13 @@ class _RenderRuledColumn extends RenderFlex {
   set rule(BorderSide value) {
     if (value == _rule) return;
     _rule = value;
+    markNeedsPaint();
+  }
+
+  EdgeInsets _indent;
+  set indent(EdgeInsets value) {
+    if (value == _indent) return;
+    _indent = value;
     markNeedsPaint();
   }
 
@@ -648,9 +727,9 @@ class _RenderRuledColumn extends RenderFlex {
       final at = offset + (c.parentData! as FlexParentData).offset;
       context.canvas.drawRect(
         Rect.fromLTWH(
-          at.dx + side,
+          at.dx + side + _indent.left,
           at.dy + c.size.height - width,
-          c.size.width - 2 * side,
+          c.size.width - 2 * side - _indent.horizontal,
           width,
         ),
         paint,

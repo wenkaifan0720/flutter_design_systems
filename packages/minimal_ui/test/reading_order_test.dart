@@ -10,17 +10,14 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 
-final MinimalThemeData _light = MinimalThemeData.preset(
-  'standard',
-  Brightness.light,
-);
+final MinimalThemeData _light = MinimalThemeData.standard(Brightness.light);
 
 Widget _app(TextDirection direction, Widget part) => MaterialApp(
   builder: (context, navigator) => Directionality(
     textDirection: direction,
     child: MinimalHost(
       light: _light,
-      dark: MinimalThemeData.preset('standard', Brightness.dark),
+      dark: MinimalThemeData.standard(Brightness.dark),
       brightness: Brightness.light,
       child: navigator!,
     ),

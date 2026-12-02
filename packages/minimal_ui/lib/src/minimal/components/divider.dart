@@ -6,6 +6,11 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
+import 'package:ui_core/ui_core.dart';
+
+import '../component_themes.dart';
+import '../helpers/slots.dart';
+import '../helpers/styled.dart';
 import '../theme.dart';
 
 /// A hairline that separates — two groups of fields, a toolbar's halves, a
@@ -17,7 +22,7 @@ import '../theme.dart';
 /// things that are not rows.
 ///
 /// ```dart
-/// MinimalDivider(label: 'or')
+/// MinimalDivider(label: Text('or'))
 /// ```
 class MinimalDivider extends StatelessWidget {
   /// A hairline.
@@ -26,7 +31,8 @@ class MinimalDivider extends StatelessWidget {
     this.label,
     this.indent = 0,
     this.endIndent = 0,
-    this.space = MinimalSpacing.s16,
+    this.space,
+    this.style,
   }) : vertical = false;
 
   /// A rule down the available height, for a row of controls.
@@ -34,12 +40,13 @@ class MinimalDivider extends StatelessWidget {
     super.key,
     this.indent = 0,
     this.endIndent = 0,
-    this.space = MinimalSpacing.s16,
+    this.space,
+    this.style,
   }) : vertical = true,
        label = null;
 
   /// Words the rule breaks for, in the middle.
-  final String? label;
+  final Widget? label;
 
   /// Space before it.
   final double indent;
@@ -47,8 +54,17 @@ class MinimalDivider extends StatelessWidget {
   /// Space after it.
   final double endIndent;
 
-  /// The extent it takes across its line, the rule in the middle.
-  final double space;
+  /// The extent it takes across its line, the rule in the middle; null
+  /// takes the style's size across, else 16.
+  final double? space;
+
+  /// The rule's style, over `components.divider`: `side` is the rule (its
+  /// colour and thickness; the border colour at the theme's hairline unless
+  /// given), `edge` its colour alone, `minimumSize`, `maximumSize` and
+  /// `fixedSize` its extent across its line, `padding` room added to
+  /// [indent] and [endIndent], and `foreground` and `textStyle` a label's
+  /// ink and type.
+  final MinimalStyle? style;
 
   /// Whether it runs top to bottom.
   final bool vertical;
@@ -56,21 +72,30 @@ class MinimalDivider extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.minimalTheme;
-    final rule = ColoredBox(color: t.border);
+    final so = RawStyleOf([style, t.components.divider], const {});
+    final line0 = so.side;
+    final ink = line0?.color ?? so.edge ?? t.border;
+    final thick = line0?.width ?? t.hairline;
+    final rule = ColoredBox(color: ink);
+    final room = so.paddingIn(context) ?? EdgeInsets.zero;
+    final across = so.faceSize(Size.square(space ?? MinimalSpacing.s16));
     if (vertical) {
       return Semantics(
         // A rule says nothing to a screen reader.
         excludeSemantics: true,
         child: SizedBox(
-          width: space,
+          width: across.width,
           child: Center(
             child: Padding(
-              padding: EdgeInsets.only(top: indent, bottom: endIndent),
+              padding: EdgeInsets.only(
+                top: indent + room.top,
+                bottom: endIndent + room.bottom,
+              ),
               // The height it stands in; none where that is unbounded.
               child: LimitedBox(
                 maxHeight: 0,
                 child: SizedBox(
-                  width: t.hairline,
+                  width: thick,
                   height: double.infinity,
                   child: rule,
                 ),
@@ -81,13 +106,16 @@ class MinimalDivider extends StatelessWidget {
       );
     }
     final words = label;
-    final line = SizedBox(height: t.hairline, child: rule);
+    final line = SizedBox(height: thick, child: rule);
+    final ends = EdgeInsetsDirectional.only(start: indent, end: endIndent)
+        .resolve(Directionality.of(context))
+        .add(EdgeInsets.only(left: room.left, right: room.right));
     if (words == null) {
       return ExcludeSemantics(
         child: SizedBox(
-          height: space,
+          height: across.height,
           child: Padding(
-            padding: EdgeInsetsDirectional.only(start: indent, end: endIndent),
+            padding: ends,
             child: Row(children: [Expanded(child: line)]),
           ),
         ),
@@ -97,9 +125,9 @@ class MinimalDivider extends StatelessWidget {
     // text, a narrow column) they wrap, and the divider grows to hold them.
     return ExcludeSemantics(
       child: ConstrainedBox(
-        constraints: BoxConstraints(minHeight: space),
+        constraints: BoxConstraints(minHeight: across.height),
         child: Padding(
-          padding: EdgeInsetsDirectional.only(start: indent, end: endIndent),
+          padding: ends,
           child: LayoutBuilder(
             builder: (context, box) => Row(
               children: [
@@ -113,10 +141,13 @@ class MinimalDivider extends StatelessWidget {
                   ),
                   child: Padding(
                     padding: MinimalInsets.horizontal12,
-                    child: Text(
+                    child: minimalWords(
                       words,
                       textAlign: TextAlign.center,
-                      style: t.caption.c(t.textTertiary),
+                      style: so.text(
+                        t.caption,
+                        so.foreground ?? t.textTertiary,
+                      ),
                     ),
                   ),
                 ),
@@ -133,10 +164,13 @@ class MinimalDivider extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('label', label, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('label', label, defaultValue: null))
       ..add(DoubleProperty('indent', indent, defaultValue: 0))
       ..add(DoubleProperty('endIndent', endIndent, defaultValue: 0))
-      ..add(DoubleProperty('space', space, defaultValue: MinimalSpacing.s16))
-      ..add(DiagnosticsProperty<bool>('vertical', vertical));
+      ..add(DoubleProperty('space', space, defaultValue: null))
+      ..add(DiagnosticsProperty<bool>('vertical', vertical))
+      ..add(
+        DiagnosticsProperty<MinimalStyle>('style', style, defaultValue: null),
+      );
   }
 }

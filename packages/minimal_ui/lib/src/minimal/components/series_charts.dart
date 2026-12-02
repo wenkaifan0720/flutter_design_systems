@@ -10,10 +10,11 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import '../internal/cap_label.dart';
-import '../internal/chart_figures.dart';
-import '../internal/controls.dart';
-import '../internal/styled.dart';
+import '../helpers/cap_label.dart';
+import '../component_themes.dart';
+import '../helpers/chart_figures.dart';
+import '../helpers/controls.dart';
+import '../helpers/styled.dart';
 import '../localizations.dart';
 import '../theme.dart';
 import 'feedback.dart';
@@ -128,11 +129,12 @@ class MinimalLineChart extends StatelessWidget {
     super.key,
     required this.series,
     this.labels,
-    this.height = 180,
+    this.height,
     this.loading = false,
     this.emptyLabel,
     this.semanticLabel,
     this.format,
+    this.style,
   });
 
   /// The lines.
@@ -144,7 +146,19 @@ class MinimalLineChart extends StatelessWidget {
   final List<String>? labels;
 
   /// The plot's height.
-  final double height;
+  /// Null takes the style's size, else 180.
+  final double? height;
+
+  /// The chart's style, over `components.lineChart`: `side` (or `edge`) the
+  /// rules (colour and width), `foreground` and `textStyle` the scale's and
+  /// the labels' ink and type, `fill` the ground the points stand on (the
+  /// surface unless given: set it on a tinted card), `shape`,
+  /// `borderRadius` and `corners` the focus ring's and the skeleton's
+  /// outline, `minimumSize`, `maximumSize` and `fixedSize` the plot's
+  /// height, and `padding` the room round the chart (none unless given).
+  /// Each series keeps its own colour: `iconColor`, `iconSize`, `shadows`
+  /// and `depth` do not apply.
+  final MinimalStyle? style;
 
   /// {@template minimal.loading}
   /// Whether the data is still coming: a skeleton.
@@ -170,6 +184,7 @@ class MinimalLineChart extends StatelessWidget {
     emptyLabel: emptyLabel,
     semanticLabel: semanticLabel,
     format: format,
+    styles: [style, context.minimalTheme.components.lineChart],
     area: false,
   );
 
@@ -179,12 +194,15 @@ class MinimalLineChart extends StatelessWidget {
     properties
       ..add(IterableProperty<MinimalChartSeries>('series', series))
       ..add(IterableProperty<String>('labels', labels, defaultValue: null))
-      ..add(DoubleProperty('height', height, defaultValue: 180))
+      ..add(DoubleProperty('height', height, defaultValue: null))
       ..add(FlagProperty('loading', value: loading, ifTrue: 'loading'))
       ..add(StringProperty('emptyLabel', emptyLabel, defaultValue: null))
       ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))
       ..add(
         ObjectFlagProperty<String Function(double value)>.has('format', format),
+      )
+      ..add(
+        DiagnosticsProperty<MinimalStyle>('style', style, defaultValue: null),
       );
   }
 }
@@ -204,11 +222,12 @@ class MinimalAreaChart extends StatelessWidget {
     super.key,
     required this.series,
     this.labels,
-    this.height = 180,
+    this.height,
     this.loading = false,
     this.emptyLabel,
     this.semanticLabel,
     this.format,
+    this.style,
   });
 
   /// The areas.
@@ -218,7 +237,19 @@ class MinimalAreaChart extends StatelessWidget {
   final List<String>? labels;
 
   /// Its plot's height.
-  final double height;
+  /// Null takes the style's size, else 180.
+  final double? height;
+
+  /// The chart's style, over `components.areaChart`: `side` (or `edge`) the
+  /// rules (colour and width), `foreground` and `textStyle` the scale's and
+  /// the labels' ink and type, `fill` the ground the points stand on (the
+  /// surface unless given: set it on a tinted card), `shape`,
+  /// `borderRadius` and `corners` the focus ring's and the skeleton's
+  /// outline, `minimumSize`, `maximumSize` and `fixedSize` the plot's
+  /// height, and `padding` the room round the chart (none unless given).
+  /// Each series keeps its own colour: `iconColor`, `iconSize`, `shadows`
+  /// and `depth` do not apply.
+  final MinimalStyle? style;
 
   /// {@macro minimal.loading}
   final bool loading;
@@ -241,6 +272,7 @@ class MinimalAreaChart extends StatelessWidget {
     emptyLabel: emptyLabel,
     semanticLabel: semanticLabel,
     format: format,
+    styles: [style, context.minimalTheme.components.areaChart],
     area: true,
   );
 
@@ -250,12 +282,15 @@ class MinimalAreaChart extends StatelessWidget {
     properties
       ..add(IterableProperty<MinimalChartSeries>('series', series))
       ..add(IterableProperty<String>('labels', labels, defaultValue: null))
-      ..add(DoubleProperty('height', height, defaultValue: 180))
+      ..add(DoubleProperty('height', height, defaultValue: null))
       ..add(FlagProperty('loading', value: loading, ifTrue: 'loading'))
       ..add(StringProperty('emptyLabel', emptyLabel, defaultValue: null))
       ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))
       ..add(
         ObjectFlagProperty<String Function(double value)>.has('format', format),
+      )
+      ..add(
+        DiagnosticsProperty<MinimalStyle>('style', style, defaultValue: null),
       );
   }
 }
@@ -269,12 +304,16 @@ class _SeriesChart extends StatefulWidget {
     required this.emptyLabel,
     required this.semanticLabel,
     this.format,
+    required this.styles,
     required this.area,
   });
 
   final List<MinimalChartSeries> series;
   final List<String>? labels;
-  final double height;
+  final double? height;
+
+  /// The chart's style over its part theme.
+  final List<MinimalStyle?> styles;
   final bool loading;
   final String? emptyLabel;
   final String? semanticLabel;
@@ -371,6 +410,10 @@ class _SeriesChartState extends State<_SeriesChart> {
   @override
   Widget build(BuildContext context) {
     final t = context.minimalTheme;
+    final so = RawStyleOf(widget.styles, const {});
+    final ruleColour = so.side?.color ?? so.edge ?? t.border;
+    final ruleWidth = so.side?.width ?? t.hairline;
+    final frame = so.outlineOr(t, RawCorner.small, t.shapes.small);
     final palette = minimalChartPalette(t);
     final colours = [
       for (var i = 0; i < widget.series.length; i++)
@@ -386,13 +429,16 @@ class _SeriesChartState extends State<_SeriesChart> {
           )
         : null;
     final n = _count;
-    final figure = t.countFigure.c(t.mutedForeground);
+    final figure = so.textStyle == null && so.foreground == null
+        ? t.countFigure.c(t.mutedForeground)
+        : so.text(t.countFigure, so.foreground ?? t.mutedForeground);
     final scaler = MediaQuery.textScalerOf(context);
     final (:head, :strip) = _bands(figure, scaler);
+    final height = widget.height ?? so.faceSize(const Size(0, 180)).height;
     // The box a loaded chart takes under its legend: the plot, half a
     // figure's line over it and the labels under it. Loading and empty
     // charts fill the same box, so nothing blank hangs below them.
-    final whole = head + widget.height + strip;
+    final whole = head + height + strip;
     final Widget plot;
     if (widget.loading) {
       // The chart's whole width, as the empty state: with no axis labels
@@ -403,10 +449,7 @@ class _SeriesChartState extends State<_SeriesChart> {
         height: whole,
         child: Semantics(
           label: MinimalLocalizations.of(context).loading,
-          child: MinimalSkeleton(
-            height: double.infinity,
-            shape: t.shapes.small,
-          ),
+          child: MinimalSkeleton(height: double.infinity, shape: frame),
         ),
       );
     } else if (n == 0) {
@@ -415,7 +458,7 @@ class _SeriesChartState extends State<_SeriesChart> {
       plot = SizedBox(
         height: whole,
         child: CustomPaint(
-          painter: _EmptyPlotPainter(rule: t.border, stroke: t.hairline),
+          painter: _EmptyPlotPainter(rule: ruleColour, stroke: ruleWidth),
           child: Center(
             child: Text(
               widget.emptyLabel ?? MinimalLocalizations.of(context).noData,
@@ -471,13 +514,12 @@ class _SeriesChartState extends State<_SeriesChart> {
             return DecoratedBox(
               position: DecorationPosition.foreground,
               decoration: minimalFrame(
-                t.shapes.small,
+                frame,
                 side: ring
-                    ? BorderSide(
-                        color: t.ring,
-                        width: t.focusWidth,
-                        strokeAlign: BorderSide.strokeAlignOutside,
-                      )
+                    ? minimalLineSide(
+                        t.ring,
+                        t.focusWidth,
+                      ).copyWith(strokeAlign: BorderSide.strokeAlignOutside)
                     : BorderSide.none,
               ),
               // Reading a line is aiming at a point: the crosshair.
@@ -495,11 +537,11 @@ class _SeriesChartState extends State<_SeriesChart> {
                         area: widget.area,
                         at: at,
                         format: _say,
-                        rule: t.border,
+                        rule: ruleColour,
                         guide: t.textTertiary,
-                        ground: t.card,
+                        ground: so.fill ?? t.card,
                         figure: figure,
-                        stroke: t.hairline,
+                        stroke: ruleWidth,
                         axis: axis,
                         end: end,
                         figureGap: _figureGap,
@@ -542,12 +584,15 @@ class _SeriesChartState extends State<_SeriesChart> {
     final node = widget.loading || n == 0
         ? Semantics(container: true, label: widget.semanticLabel, child: plot)
         : plot;
-    if (legend == null) return node;
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [legend, node],
-    );
+    final room = so.paddingIn(context);
+    final whole2 = legend == null
+        ? node
+        : Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [legend, node],
+          );
+    return room == null ? whole2 : Padding(padding: room, child: whole2);
   }
 }
 
@@ -577,7 +622,7 @@ class _Legend extends StatelessWidget {
                     shape: const CircleBorder(),
                   ),
                 ),
-                const MinimalGap(MinimalSpacing.s4 + 2),
+                const SizedBox.square(dimension: MinimalSpacing.s4 + 2),
                 minimalCapLabel(
                   Text(names[i], style: t.caption.c(t.mutedForeground)),
                 ),
@@ -658,7 +703,7 @@ class _ReadoutCard extends StatelessWidget {
             decoration: minimalFrame(
               t.shapes.small,
               fill: t.card,
-              side: BorderSide(color: t.border, width: t.hairline),
+              side: minimalLineSide(t.border, t.hairline),
               shadows: t.shadowSm,
             ),
             child: Column(
@@ -678,7 +723,7 @@ class _ReadoutCard extends StatelessWidget {
                           shape: const CircleBorder(),
                         ),
                       ),
-                      const MinimalGap(MinimalSpacing.s4 + 2),
+                      const SizedBox.square(dimension: MinimalSpacing.s4 + 2),
                       if (stackRows)
                         Expanded(
                           child: Column(
@@ -696,7 +741,7 @@ class _ReadoutCard extends StatelessWidget {
                             style: t.caption.c(t.mutedForeground),
                           ),
                         ),
-                        const MinimalGap(MinimalSpacing.s4),
+                        const SizedBox.square(dimension: MinimalSpacing.s4),
                         Text(value, style: t.countFigure.c(t.foreground)),
                       ],
                     ],
@@ -721,7 +766,7 @@ class _EmptyPlotPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    if (size.height < stroke) return;
+    if (stroke <= 0 || size.height < stroke) return;
     final line = Paint()
       ..color = rule
       ..strokeWidth = stroke;
@@ -859,8 +904,9 @@ class _SeriesPainter extends CustomPainter {
     // on its rule (as far as the figure over it leaves room), so the scale
     // stops above the labels and the corner where the two meet keeps its
     // air.
+    // A hairline of 0 draws no rules; the figures stay.
     final line = Paint()
-      ..color = rule
+      ..color = stroke > 0 ? rule : const Color(0x00000000)
       ..strokeWidth = stroke;
     final from = rtl ? end : axis;
     final to = rtl ? size.width - axis : size.width - end;
@@ -908,7 +954,7 @@ class _SeriesPainter extends CustomPainter {
         Offset(x(a), head),
         Offset(x(a), foot),
         Paint()
-          ..color = guide
+          ..color = stroke > 0 ? guide : const Color(0x00000000)
           ..strokeWidth = stroke,
       );
     }
@@ -1020,13 +1066,14 @@ class MinimalPieChart extends StatefulWidget {
     required this.slices,
     this.centerLabel,
     this.centerValue,
-    this.size = 168,
+    this.size,
     this.thickness = 22,
     this.legend = true,
     this.loading = false,
     this.emptyLabel,
     this.semanticLabel,
     this.format,
+    this.style,
   });
 
   /// The parts.
@@ -1038,8 +1085,8 @@ class MinimalPieChart extends StatefulWidget {
   /// The figure in the hole; null prints the total.
   final String? centerValue;
 
-  /// The donut's diameter.
-  final double size;
+  /// The donut's diameter; null takes the style's size, else 168.
+  final double? size;
 
   /// The ring's width.
   final double thickness;
@@ -1059,6 +1106,16 @@ class MinimalPieChart extends StatefulWidget {
   /// Prints a value in the legend and to a screen reader.
   final String Function(double value)? format;
 
+  /// The chart's style, over `components.pieChart`: `edge` the ring's
+  /// track, `fill` the gaps between parts (the surface unless given: set it
+  /// on a tinted card), `foreground` and `textStyle` the figure in the
+  /// hole, `minimumSize`, `maximumSize` and `fixedSize` the diameter, and
+  /// `padding` the room round the chart (none unless given). Each part
+  /// keeps its own colour and the ring stays round: `side`, `shape`,
+  /// `borderRadius`, `corners`, `iconColor`, `iconSize`, `shadows` and
+  /// `depth` do not apply.
+  final MinimalStyle? style;
+
   @override
   State<MinimalPieChart> createState() => _MinimalPieChartState();
 
@@ -1069,7 +1126,7 @@ class MinimalPieChart extends StatefulWidget {
       ..add(IterableProperty<MinimalChartSlice>('slices', slices))
       ..add(StringProperty('centerLabel', centerLabel, defaultValue: null))
       ..add(StringProperty('centerValue', centerValue, defaultValue: null))
-      ..add(DoubleProperty('size', size, defaultValue: 168))
+      ..add(DoubleProperty('size', size, defaultValue: null))
       ..add(DoubleProperty('thickness', thickness, defaultValue: 22))
       ..add(FlagProperty('legend', value: legend, ifFalse: 'legend: false'))
       ..add(FlagProperty('loading', value: loading, ifTrue: 'loading'))
@@ -1077,6 +1134,9 @@ class MinimalPieChart extends StatefulWidget {
       ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))
       ..add(
         ObjectFlagProperty<String Function(double value)>.has('format', format),
+      )
+      ..add(
+        DiagnosticsProperty<MinimalStyle>('style', style, defaultValue: null),
       );
   }
 }
@@ -1109,6 +1169,10 @@ class _MinimalPieChartState extends State<MinimalPieChart> {
   @override
   Widget build(BuildContext context) {
     final t = context.minimalTheme;
+    final so = RawStyleOf([widget.style, t.components.pieChart], const {});
+    final size =
+        widget.size ?? so.faceSize(const Size.square(168)).shortestSide;
+    final gap = so.fill ?? t.card;
     final l = MinimalLocalizations.of(context);
     final format = widget.format ?? (v) => minimalChartFigure(context, v);
     final palette = minimalChartPalette(t);
@@ -1128,11 +1192,11 @@ class _MinimalPieChartState extends State<MinimalPieChart> {
     if (widget.loading) {
       donut = Semantics(
         label: l.loading,
-        child: MinimalSkeleton.circle(size: widget.size),
+        child: MinimalSkeleton.circle(size: size),
       );
     } else if (total <= 0) {
       donut = SizedBox.square(
-        dimension: widget.size,
+        dimension: size,
         child: CustomPaint(
           painter: _DonutPainter(
             values: const [],
@@ -1140,8 +1204,8 @@ class _MinimalPieChartState extends State<MinimalPieChart> {
             thickness: widget.thickness,
             // The empty ring is a placeholder's grey: by night the strong
             // hairline's, as the skeleton and a progress track take.
-            track: t.isLightAppearance ? t.border : t.borderStrong,
-            gap: t.card,
+            track: so.edge ?? (t.isLightAppearance ? t.border : t.borderStrong),
+            gap: gap,
             at: null,
           ),
           child: Center(
@@ -1156,9 +1220,9 @@ class _MinimalPieChartState extends State<MinimalPieChart> {
       // ui_core picks the slice (a pointer or a finger by angle on the
       // ring, the keys), says it and holds the focus; Minimal paints the
       // ring, its gaps and the words in the hole.
-      final radius = widget.size / 2;
+      final radius = size / 2;
       donut = SizedBox.square(
-        dimension: widget.size,
+        dimension: size,
         child: RawPieChart(
           semanticLabel:
               widget.semanticLabel ??
@@ -1185,11 +1249,10 @@ class _MinimalPieChartState extends State<MinimalPieChart> {
               decoration: minimalFrame(
                 const CircleBorder(),
                 side: ring
-                    ? BorderSide(
-                        color: t.ring,
-                        width: t.focusWidth,
-                        strokeAlign: BorderSide.strokeAlignOutside,
-                      )
+                    ? minimalLineSide(
+                        t.ring,
+                        t.focusWidth,
+                      ).copyWith(strokeAlign: BorderSide.strokeAlignOutside)
                     : BorderSide.none,
               ),
               // A slice is picked by a tap, as a control is.
@@ -1203,8 +1266,8 @@ class _MinimalPieChartState extends State<MinimalPieChart> {
                     ],
                     colours: colours,
                     thickness: widget.thickness,
-                    track: t.border,
-                    gap: t.card,
+                    track: so.edge ?? t.border,
+                    gap: gap,
                     at: active,
                     rtl: rtl,
                   ),
@@ -1217,7 +1280,10 @@ class _MinimalPieChartState extends State<MinimalPieChart> {
                             picked == null
                                 ? widget.centerValue ?? format(total)
                                 : share(picked.value),
-                            style: t.figure.c(t.foreground),
+                            style: so.text(
+                              t.figure,
+                              so.foreground ?? t.foreground,
+                            ),
                           ),
                           if (picked != null || widget.centerLabel != null)
                             Text(
@@ -1256,7 +1322,7 @@ class _MinimalPieChartState extends State<MinimalPieChart> {
                             shape: const CircleBorder(),
                           ),
                         ),
-                        const MinimalGap(MinimalSpacing.s8),
+                        const SizedBox.square(dimension: MinimalSpacing.s8),
                         // Words and figures by their capitals, so the dot
                         // stands on their middle at any text size.
                         Expanded(
@@ -1271,7 +1337,7 @@ class _MinimalPieChartState extends State<MinimalPieChart> {
                             ),
                           ),
                         ),
-                        const MinimalGap(MinimalSpacing.s16),
+                        const SizedBox.square(dimension: MinimalSpacing.s16),
                         minimalCapLabel(
                           Text(
                             format(widget.slices[i].value),
@@ -1307,10 +1373,11 @@ class _MinimalPieChartState extends State<MinimalPieChart> {
             child: donut,
           )
         : donut;
-    return LayoutBuilder(
+    final room = so.paddingIn(context);
+    final chart = LayoutBuilder(
       builder: (context, box) {
         if (legend == null) return Center(child: ringed);
-        final wide = box.maxWidth >= widget.size + 200;
+        final wide = box.maxWidth >= size + 200;
         // A legend no wider than it reads: as wide as its longest label
         // and its figures (at most [_legendWidth]), so each figure
         // stands just past the labels instead of out at the far edge.
@@ -1322,7 +1389,7 @@ class _MinimalPieChartState extends State<MinimalPieChart> {
             ? Row(
                 children: [
                   ringed,
-                  const MinimalGap(MinimalSpacing.s24),
+                  const SizedBox.square(dimension: MinimalSpacing.s24),
                   Flexible(child: held),
                 ],
               )
@@ -1331,12 +1398,13 @@ class _MinimalPieChartState extends State<MinimalPieChart> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Center(child: ringed),
-                  const MinimalGap(MinimalSpacing.s16),
+                  const SizedBox.square(dimension: MinimalSpacing.s16),
                   Center(child: held),
                 ],
               );
       },
     );
+    return room == null ? chart : Padding(padding: room, child: chart);
   }
 }
 

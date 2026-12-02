@@ -92,7 +92,7 @@ void main() {
       BorderSide edge() =>
           ((box().foregroundDecoration! as BoxDecoration).border! as Border)
               .top;
-      final t = MinimalThemeData.preset('standard', Brightness.light);
+      final t = MinimalThemeData.standard(Brightness.light);
       expect(
         (box().decoration! as BoxDecoration).border,
         Border.all(color: t.ring, width: t.hairline),
@@ -134,7 +134,7 @@ void main() {
         ),
       );
       expect(tester.getSize(boxes.first).height, MinimalChromeMetrics.control);
-      final t = MinimalThemeData.preset('standard', Brightness.light);
+      final t = MinimalThemeData.standard(Brightness.light);
       final colors = [
         for (final e in boxes.evaluate())
           ((e.widget as Container).decoration! as BoxDecoration).color,
@@ -186,7 +186,11 @@ void main() {
         scrollingHost(
           const Column(
             children: [
-              MinimalTextField(labelText: 'Goal', mono: true, suffix: 'pages'),
+              MinimalTextField(
+                labelText: 'Goal',
+                mono: true,
+                suffix: Text('pages'),
+              ),
               MinimalTextField(bare: true, hintText: 'Add a note…'),
             ],
           ),
@@ -272,7 +276,7 @@ void main() {
               focusNode: focus,
               obscureText: !shown,
               trailing: MinimalIconButton(
-                LucideIcons.eye,
+                const Icon(LucideIcons.eye),
                 semanticLabel: 'Show',
                 size: MinimalButtonSize.small,
                 onPressed: () => setState(() => shown = !shown),
@@ -335,7 +339,7 @@ void main() {
       await tester.pumpWidget(
         scrollingHost(const MinimalTextField(invalid: true)),
       );
-      final t = MinimalThemeData.preset('standard', Brightness.light);
+      final t = MinimalThemeData.standard(Brightness.light);
       final box = tester.widget<Container>(
         find
             .ancestor(
@@ -356,7 +360,7 @@ void main() {
     testWidgets('a form field in error turns the field it holds danger', (
       tester,
     ) async {
-      final t = MinimalThemeData.preset('standard', Brightness.light);
+      final t = MinimalThemeData.standard(Brightness.light);
       Border rule() =>
           (tester
                           .widget<Container>(
@@ -412,7 +416,7 @@ void main() {
               child: field,
             ),
             trailing: MinimalIconButton(
-              LucideIcons.x,
+              const Icon(LucideIcons.x),
               semanticLabel: 'Clear',
               size: MinimalButtonSize.small,
               onPressed: () {},

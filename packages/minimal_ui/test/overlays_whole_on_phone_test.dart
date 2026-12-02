@@ -20,8 +20,8 @@ const _habits = [
 
 Widget _app(double above, Widget field) => MaterialApp(
   builder: (context, app) => MinimalHost(
-    light: MinimalThemeData.preset('standard', Brightness.light),
-    dark: MinimalThemeData.preset('standard', Brightness.dark),
+    light: MinimalThemeData.standard(Brightness.light),
+    dark: MinimalThemeData.standard(Brightness.dark),
     brightness: Brightness.light,
     child: app!,
   ),
@@ -70,7 +70,7 @@ void main() {
     'menu': () => Align(
       alignment: AlignmentDirectional.centerStart,
       child: MinimalMenu.button(
-        Icons.more_horiz,
+        const Icon(Icons.more_horiz),
         semanticLabel: 'Habit actions',
         items: [
           for (final h in _habits.take(5)) MinimalMenuItem(h, onPressed: () {}),

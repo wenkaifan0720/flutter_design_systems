@@ -6,7 +6,7 @@ import 'support/centred_host.dart';
 
 void main() {
   group('MinimalSplitButton', () {
-    final t = MinimalThemeData.preset('standard', Brightness.light);
+    final t = MinimalThemeData.standard(Brightness.light);
 
     Widget split() => MinimalSplitButton(
       'Save',

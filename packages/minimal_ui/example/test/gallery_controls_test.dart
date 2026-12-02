@@ -14,7 +14,7 @@ Future<void> _show(WidgetTester t, Widget child) async {
   await t.pumpWidget(
     MaterialApp(
       home: MinimalTheme(
-        data: MinimalThemeData.preset('standard', Brightness.light),
+        data: MinimalThemeData.standard(Brightness.light),
         child: Builder(
           builder: (context) => MediaQuery(
             data: MediaQuery.of(context)
@@ -63,7 +63,10 @@ void main() {
       );
       expect(setting.didExceedMaxLines, isFalse);
       final toggle = find.byWidgetPredicate(
-        (w) => w is MinimalSwitch && w.label == 'Off',
+        (w) => switch (w) {
+          MinimalSwitch(label: Text(data: 'Off')) => true,
+          _ => false,
+        },
       );
       final box = find.byWidgetPredicate(
         (w) => w is MinimalCheckbox && w.semanticLabel == 'Off',

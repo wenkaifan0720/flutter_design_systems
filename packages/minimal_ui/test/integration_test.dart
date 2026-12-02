@@ -8,8 +8,8 @@ import 'package:minimal_ui/minimal_ui.dart';
 import 'package:minimal_ui/minimal_host.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-final _light = MinimalThemeData.preset('standard', Brightness.light);
-final _dark = MinimalThemeData.preset('standard', Brightness.dark);
+final _light = MinimalThemeData.standard(Brightness.light);
+final _dark = MinimalThemeData.standard(Brightness.dark);
 
 Widget _app(Widget child, {double width = 390}) => MaterialApp(
   builder: (context, child) => MinimalHost(
@@ -107,13 +107,13 @@ void main() {
           MinimalListSection(
             children: [
               MinimalListTile(
-                title: 'Drink water',
+                title: const Text('Drink water'),
                 leading: MinimalStatusIcon(
                   MinimalTaskStatus.todo,
                   semanticLabel: 'Drink water status',
                   onPressed: () => taps++,
                 ),
-                meta: '10d',
+                meta: const Text('10d'),
               ),
             ],
           ),
@@ -142,10 +142,10 @@ void main() {
               for (final meta in ['4d', '12d'])
                 MinimalListTile(
                   key: ValueKey(meta),
-                  title: 'Row $meta',
+                  title: Text('Row $meta'),
                   below: const Text('HAB-12'),
                   trailing: const SizedBox(key: Key('dots'), width: 40),
-                  meta: meta,
+                  meta: Text(meta),
                   metaWidth: 30,
                   metaLabel: '$meta streak',
                 ),
@@ -165,7 +165,9 @@ void main() {
       await tester.pumpWidget(
         _app(
           MinimalListSection(
-            children: [MinimalListTile(title: 'Meditate', onTap: () {})],
+            children: [
+              MinimalListTile(title: const Text('Meditate'), onTap: () {}),
+            ],
           ),
         ),
       );
@@ -186,7 +188,7 @@ void main() {
           Row(
             children: [
               MinimalIconButton(
-                LucideIcons.star,
+                const Icon(LucideIcons.star),
                 semanticLabel: 'Favourite',
                 selected: true,
                 onPressed: () {},
@@ -241,7 +243,7 @@ void main() {
           children: [
             for (final on in const [true, false]) ...[
               MinimalIconButton(
-                LucideIcons.star,
+                const Icon(LucideIcons.star),
                 semanticLabel: 'Minimal $on',
                 selected: on,
                 onPressed: () {},
@@ -292,7 +294,7 @@ void main() {
               alignment: Alignment.centerLeft,
               child: MinimalSwitch(
                 value: on,
-                label: 'Create another',
+                label: const Text('Create another'),
                 showLabel: true,
                 onChanged: (v) => setState(() => on = v),
               ),
@@ -315,7 +317,7 @@ void main() {
             builder: (context, setState) => MinimalPropertyBar(
               pills: [
                 MinimalPropertyPill(
-                  icon: LucideIcons.folder,
+                  icon: const Icon(LucideIcons.folder),
                   label: group,
                   name: 'Group',
                   hasValue: true,
@@ -387,8 +389,8 @@ void main() {
       await tester.pumpWidget(
         _app(
           MinimalMenu.button(
-            LucideIcons.calendarDays,
-            text: 'Today',
+            const Icon(LucideIcons.calendarDays),
+            text: const Text('Today'),
             semanticLabel: 'Date range',
             items: [MinimalMenuItem('Today', onPressed: () {})],
           ),
@@ -494,16 +496,16 @@ void main() {
       await tester.pumpWidget(
         _app(
           const MinimalBottomSheet(
-            title: 'New habit',
-            leading: MinimalSheetAction.cancel('Cancel'),
+            title: Text('New habit'),
+            leading: MinimalSheetAction.cancel(Text('Cancel')),
             trailing: MinimalSheetAction(
-              'Create habit',
+              Text('Create habit'),
               isDefaultAction: true,
               onPressed: _confirm,
             ),
             accessory: MinimalSwitch(
               value: false,
-              label: 'Create another habit after this one',
+              label: Text('Create another habit after this one'),
               showLabel: true,
             ),
             child: SizedBox(height: 40),
@@ -528,10 +530,13 @@ void main() {
         _app(
           const Column(
             children: [
-              MinimalBottomSheet(title: 'Filters', child: SizedBox(height: 8)),
               MinimalBottomSheet(
-                title: 'New habit',
-                subtitle: 'Habits',
+                title: Text('Filters'),
+                child: SizedBox(height: 8),
+              ),
+              MinimalBottomSheet(
+                title: Text('New habit'),
+                subtitle: Text('Habits'),
                 child: SizedBox(height: 8),
               ),
             ],
@@ -560,8 +565,8 @@ void main() {
           brightness: Brightness.light,
           presentation: MinimalPresentation.sheet,
           tabs: const [
-            MinimalNavItem(LucideIcons.calendarCheck, 'Today'),
-            MinimalNavItem(LucideIcons.settings, 'Settings'),
+            MinimalNavItem(Icon(LucideIcons.calendarCheck), 'Today'),
+            MinimalNavItem(Icon(LucideIcons.settings), 'Settings'),
           ],
           under: const MinimalScaffold(
             topBar: MinimalAppBar(title: 'Habit list'),
@@ -623,8 +628,8 @@ void main() {
           MinimalAppBar(
             title: 'Orders',
             titleTrailing: MinimalMenu.button(
-              LucideIcons.calendarDays,
-              text: 'Today',
+              const Icon(LucideIcons.calendarDays),
+              text: const Text('Today'),
               semanticLabel: 'Date range',
               items: [MinimalMenuItem('Today', onPressed: () {})],
             ),

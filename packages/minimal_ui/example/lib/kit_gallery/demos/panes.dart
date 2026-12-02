@@ -56,7 +56,7 @@ Widget _pane(BuildContext context, String title, String body) =>
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(title, style: context.minimalTheme.label),
-          const MinimalGap(MinimalSpacing.s8),
+          const SizedBox.square(dimension: MinimalSpacing.s8),
           Text(
             body,
             style: context.minimalTheme.bodySmall.c(

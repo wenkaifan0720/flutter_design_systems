@@ -10,13 +10,15 @@ import 'package:ui_core/ui_core.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../chrome_metrics.dart';
-import '../internal/cap_label.dart';
-import '../internal/controls.dart';
-import '../internal/field.dart';
-import '../internal/kit_paint.dart';
-import '../internal/styled.dart';
-import '../internal/tap_band.dart';
-import '../internal/today_mark.dart';
+import '../component_themes.dart';
+import '../glyphs.dart';
+import '../helpers/cap_label.dart';
+import '../helpers/controls.dart';
+import '../helpers/field.dart';
+import '../helpers/kit_paint.dart';
+import '../helpers/styled.dart';
+import '../helpers/tap_band.dart';
+import '../helpers/today_mark.dart';
 import '../localizations.dart';
 import '../shapes.dart';
 import '../theme.dart';
@@ -55,6 +57,7 @@ class _Grid extends StatelessWidget {
     required this.firstWeekday,
     required this.onChanged,
     this.autofocus = false,
+    this.styles = const <MinimalStyle?>[],
   });
 
   final RawCalendarController controller;
@@ -66,6 +69,10 @@ class _Grid extends StatelessWidget {
   /// The day a press or Enter chose; [controller] holds what it made of it.
   final ValueChanged<DateTime> onChanged;
   final bool autofocus;
+
+  /// The days' styles, the first set slot winning: the part's, then its
+  /// theme's.
+  final List<MinimalStyle?> styles;
 
   @override
   Widget build(BuildContext context) {
@@ -82,14 +89,25 @@ class _Grid extends StatelessWidget {
       // keyboard's): the band ends on the shape a finished range's end has,
       // in the band's colour, its edge in the accent.
       final previewEnd = !marked && d.isPreviewEnd && d.enabled;
-      final ink = marked
-          ? t.primaryForeground
-          : !d.enabled
-          ? t.textTertiary
-          : d.inMonth
-          ? t.foreground
-          : t.textTertiary;
-      final shape = MinimalShapes.inset(t.shapes.small, 1);
+      final ds = RawStyleOf(styles, {
+        ...states,
+        if (marked) WidgetState.selected,
+        if (!d.enabled) WidgetState.disabled,
+      });
+      final ink =
+          ds.foreground ??
+          (marked
+              ? t.primaryForeground
+              : !d.enabled || !d.inMonth
+              ? t.textTertiary
+              : t.foreground);
+      final shape = ds.outlineOr(
+        t,
+        RawCorner.small,
+        MinimalShapes.inset(t.shapes.small, 1),
+      );
+      final mark = ds.faceSize(const Size.square(_mark));
+      final wash = ds.wash;
       // The band's two halves, so a range's start and end hold it on one
       // side only, mirrored right to left.
       final towardStart = banded && !d.isRangeStart;
@@ -104,8 +122,8 @@ class _Grid extends StatelessWidget {
           children: [
             if (banded)
               Positioned.fill(
-                top: (_slotOf(context) - _mark) / 2,
-                bottom: (_slotOf(context) - _mark) / 2,
+                top: (_slotOf(context) - mark.height) / 2,
+                bottom: (_slotOf(context) - mark.height) / 2,
                 // Stretched: a childless box is only as tall as it must be.
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -124,26 +142,27 @@ class _Grid extends StatelessWidget {
                 ),
               ),
             Container(
-              width: _mark,
-              height: _mark,
+              width: mark.width,
+              height: mark.height,
               alignment: Alignment.center,
               decoration: minimalFrame(
                 shape,
-                fill: marked
-                    ? t.primary
-                    : previewEnd
+                fill: previewEnd
                     ? band
-                    : null,
+                    : ds.fill ?? (marked ? t.primary : null),
                 side: previewEnd
-                    ? BorderSide(color: t.primary, width: t.hairline)
-                    : BorderSide.none,
+                    ? minimalLineSide(t.primary, t.hairline)
+                    : ds.rim(null, t.hairline),
+                shadows: ds.lift(t, null),
               ),
-              foregroundDecoration: minimalStateLayer(
-                t,
-                shape,
-                states,
-                ground: minimalGround(context),
-              ),
+              foregroundDecoration: wash == null
+                  ? minimalStateLayer(
+                      t,
+                      shape,
+                      states,
+                      ground: minimalGround(context),
+                    )
+                  : minimalFrame(shape, fill: wash),
               // The figure by its capitals, on the day's middle and level
               // along the week; today a short bar under it.
               child: minimalTodayMark(
@@ -152,7 +171,10 @@ class _Grid extends StatelessWidget {
                 figure: minimalCapLabel(
                   Text(
                     d.label,
-                    style: (marked ? t.monoValue.medium : t.monoValue).c(ink),
+                    style: ds.text(
+                      marked ? t.monoValue.medium : t.monoValue,
+                      ink,
+                    ),
                   ),
                 ),
               ),
@@ -237,7 +259,7 @@ class _Grid extends StatelessWidget {
                   // On the end keyline: the target grows toward the start.
                   alignment: AlignmentDirectional.centerEnd,
                   child: MinimalIconButton(
-                    LucideIcons.chevronLeftDir,
+                    const MinimalGlyph(RawGlyph.chevronStart),
                     semanticLabel: words.previousMonth,
                     size: MinimalButtonSize.small,
                     onPressed:
@@ -247,12 +269,12 @@ class _Grid extends StatelessWidget {
                             : null),
                   ),
                 ),
-                MinimalGap(minimalArrowGap(context)),
+                SizedBox.square(dimension: minimalArrowGap(context)),
                 MinimalTapAlignment(
                   // On the end keyline: the target grows toward the start.
                   alignment: AlignmentDirectional.centerEnd,
                   child: MinimalIconButton(
-                    LucideIcons.chevronRightDir,
+                    const MinimalGlyph(RawGlyph.chevronEnd),
                     semanticLabel: words.nextMonth,
                     size: MinimalButtonSize.small,
                     onPressed:
@@ -311,6 +333,7 @@ class MinimalCalendar extends StatefulWidget {
     this.months = 1,
     this.firstWeekday,
     this.selectable,
+    this.style,
   });
 
   /// The earliest day it offers.
@@ -340,6 +363,19 @@ class MinimalCalendar extends StatefulWidget {
   /// Which days can be chosen, beside the bounds; null for all.
   final bool Function(DateTime day)? selectable;
 
+  /// The days' style, over `components.calendar`, for each day's state
+  /// (`selected` for the chosen day and a range's ends, `disabled` outside
+  /// the bounds, `hovered`, `pressed` and `focused` as the pointer and the
+  /// keyboard reach it): `fill` a day's mark, `foreground` and `textStyle`
+  /// its figure, `side` (or `edge`) its rim, `shape`, `borderRadius` and
+  /// `corners` its outline, `shadows` and `depth` a lift, `overlay` its
+  /// wash, `minimumSize`, `maximumSize` and `fixedSize` the mark's size,
+  /// and `padding` room round the grid. The month's name, the weekdays and a
+  /// range's band keep the look's own. The days take their taps from
+  /// ui_core's calendar and carry no glyph: `tapTargetSize`, `iconColor` and
+  /// `iconSize` do not apply.
+  final MinimalStyle? style;
+
   @override
   State<MinimalCalendar> createState() => _MinimalCalendarState();
 
@@ -367,6 +403,9 @@ class MinimalCalendar extends StatefulWidget {
           'selectable',
           selectable,
         ),
+      )
+      ..add(
+        DiagnosticsProperty<MinimalStyle>('style', style, defaultValue: null),
       );
   }
 }
@@ -410,15 +449,21 @@ class _MinimalCalendarState extends State<MinimalCalendar> {
   }
 
   @override
-  Widget build(BuildContext context) => _Grid(
-    controller: _controller,
-    months: widget.months,
-    firstWeekday: widget.firstWeekday,
-    onChanged: (_) {
-      final day = _controller.selectedDate;
-      if (day != null) widget.onChanged?.call(day);
-    },
-  );
+  Widget build(BuildContext context) {
+    final styles = [widget.style, context.minimalTheme.components.calendar];
+    final room = RawStyleOf(styles, const {}).paddingIn(context);
+    final grid = _Grid(
+      controller: _controller,
+      months: widget.months,
+      firstWeekday: widget.firstWeekday,
+      styles: styles,
+      onChanged: (_) {
+        final day = _controller.selectedDate;
+        if (day != null) widget.onChanged?.call(day);
+      },
+    );
+    return room == null ? grid : Padding(padding: room, child: grid);
+  }
 }
 
 /// A range of days from a form row: a stay, a report's period, a leave. A
@@ -449,6 +494,7 @@ class MinimalDateRangePicker extends StatefulWidget {
     this.currentDate,
     this.firstWeekday,
     this.selectable,
+    this.style,
   });
 
   /// The earliest day it offers.
@@ -478,6 +524,16 @@ class MinimalDateRangePicker extends StatefulWidget {
 
   /// Which days can be chosen, beside the bounds; null for all.
   final bool Function(DateTime day)? selectable;
+
+  /// The field's style, over `components.dateRangePicker`, for its state
+  /// (`focused` while its panel is open, `disabled` without [onChanged]):
+  /// `fill` its face, `side` (or `edge`) its rim, `shape`, `borderRadius`
+  /// and `corners` its outline, `shadows` and `depth` a lift, `padding` its
+  /// room, `minimumSize`, `maximumSize` and `fixedSize` its height,
+  /// `foreground` and `textStyle` the range's ink and type, `iconColor` and
+  /// `iconSize` its glyphs, and `overlay` and `tapTargetSize` its press. The
+  /// panel's days take `components.calendar`.
+  final MinimalStyle? style;
 
   @override
   State<MinimalDateRangePicker> createState() => _MinimalDateRangePickerState();
@@ -512,6 +568,9 @@ class MinimalDateRangePicker extends StatefulWidget {
           'selectable',
           selectable,
         ),
+      )
+      ..add(
+        DiagnosticsProperty<MinimalStyle>('style', style, defaultValue: null),
       );
   }
 }
@@ -575,55 +634,69 @@ class _MinimalDateRangePickerState extends State<MinimalDateRangePicker> {
         }
       },
       anchorBuilder: (context, anchor) {
-        final shape = t.shapes.small;
+        final so = RawStyleOf([
+          widget.style,
+          t.components.dateRangePicker,
+        ], minimalStates(enabled: enabled, focused: anchor.isOpen));
+        final shape = so.outlineOr(t, RawCorner.small, t.shapes.small);
         return MinimalPressable(
           onPressed: enabled ? anchor.toggle : null,
           enabled: enabled,
           shape: shape,
+          style: so.press,
           semanticLabel: label == null ? text : '$label, $text',
           child: Container(
             // As tall as every field, grown with its words.
-            height: minimalGrownHeight(
-              context,
-              t.density.height(MinimalChromeMetrics.control),
-            ),
-            padding: const EdgeInsets.symmetric(
-              horizontal: MinimalFieldMetrics.inset,
-            ),
+            height: so
+                .faceSize(
+                  Size(
+                    0,
+                    minimalGrownHeight(
+                      context,
+                      t.density.height(MinimalChromeMetrics.control),
+                    ),
+                  ),
+                )
+                .height,
+            padding:
+                so.paddingIn(context) ??
+                const EdgeInsets.symmetric(
+                  horizontal: MinimalFieldMetrics.inset,
+                ),
             decoration: minimalFrame(
               shape,
-              fill: enabled ? t.card : t.sunken,
-              side: BorderSide(
-                color: anchor.isOpen ? t.ring : t.border,
-                width: t.rim,
-              ),
+              fill: so.fill ?? (enabled ? t.card : t.sunken),
+              side: so.rim(anchor.isOpen ? t.ring : t.border, t.rim),
+              shadows: so.lift(t, null),
             ),
             child: Row(
               children: [
                 MinimalIcon(
                   LucideIcons.calendarRange,
-                  size: MinimalIconSize.i16,
-                  color: t.textTertiary,
+                  size: so.iconSize ?? MinimalIconSize.i16,
+                  color: so.iconColor ?? t.textTertiary,
                 ),
-                const MinimalGap(MinimalSpacing.s8),
+                const SizedBox.square(dimension: MinimalSpacing.s8),
                 Expanded(
                   child: ExcludeSemantics(
                     child: Text(
                       text,
                       // The dates are figures, in mono; the prompt is words,
                       // in every field's placeholder face.
-                      style: value == null
-                          ? t.body.c(t.mutedForeground)
-                          : t.monoValue.c(t.foreground),
+                      style: so.text(
+                        value == null ? t.body : t.monoValue,
+                        so.foreground ??
+                            (value == null ? t.mutedForeground : t.foreground),
+                      ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
                   ),
                 ),
-                MinimalIcon(
-                  LucideIcons.chevronsUpDown,
-                  size: MinimalIconSize.i16,
-                  color: t.textTertiary,
+                MinimalGlyph(
+                  RawGlyph.dropdown,
+                  size: so.iconSize ?? MinimalIconSize.i16,
+                  color: so.iconColor ?? t.textTertiary,
                 ),
               ],
             ),
@@ -650,6 +723,7 @@ class _MinimalDateRangePickerState extends State<MinimalDateRangePicker> {
                 months: months,
                 firstWeekday: widget.firstWeekday,
                 autofocus: true,
+                styles: [t.components.calendar],
                 onChanged: (_) {
                   final r = controller.selectedRange;
                   if (r != null && r.isComplete) {
@@ -672,7 +746,7 @@ class _MinimalDateRangePickerState extends State<MinimalDateRangePicker> {
           ExcludeSemantics(
             child: Text(label, style: t.caption.medium.c(t.foreground)),
           ),
-          const MinimalGap(MinimalChromeMetrics.iconGap),
+          const SizedBox.square(dimension: MinimalChromeMetrics.iconGap),
         ],
         // At a finger the field stands in a band as tall as the floor.
         MinimalTapBand(child: overlay),

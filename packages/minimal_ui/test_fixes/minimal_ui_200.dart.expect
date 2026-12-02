@@ -1,0 +1,36 @@
+// Each name 2.0.0 renamed, used once; dart fix renames it
+// (minimal_ui_200.dart.expect).
+import 'package:minimal_ui/minimal_ui.dart';
+
+Object ranges() => MinimalThemeData.shapeRanges;
+
+const MinimalStyle box = MinimalStyle();
+
+Widget field() => const MinimalTextField(style: box);
+
+Object? fieldBox(MinimalTextField field) => field.style;
+
+Widget area() => const MinimalTextArea(style: box);
+
+Object? areaBox(MinimalTextArea area) => area.style;
+
+Widget password() => const MinimalPasswordField(style: box);
+
+Object? passwordBox(MinimalPasswordField field) => field.style;
+
+Widget combobox() => const MinimalCombobox<String>(style: box);
+
+Object? comboboxBox(MinimalCombobox<String> box) => box.style;
+
+Widget multiSelect() =>
+    const MinimalMultiSelect<String>(values: [], style: box);
+
+Object? multiSelectBox(MinimalMultiSelect<String> select) => select.style;
+
+MinimalDataColumn<String> column() => MinimalDataColumn<String>(
+  'Name',
+  value: (row) => row,
+  cellBuilder: (context, row) => Text(row),
+);
+
+Object? cellOf(MinimalDataColumn<String> column) => column.cellBuilder;

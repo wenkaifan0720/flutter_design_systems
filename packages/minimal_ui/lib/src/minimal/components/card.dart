@@ -6,9 +6,10 @@ import 'package:ui_core/ui_core.dart';
 
 import '../chrome_metrics.dart';
 import '../component_themes.dart';
-import '../internal/face.dart';
-import '../internal/kit_paint.dart';
-import '../internal/styled.dart';
+import '../helpers/face.dart';
+import '../helpers/kit_paint.dart';
+import '../helpers/styled.dart';
+import '../knobs.dart';
 import '../theme.dart';
 import 'pressable.dart';
 
@@ -16,9 +17,12 @@ import 'pressable.dart';
 /// the theme's card radius, and never a shadow — Minimal separates what
 /// sits on the page with rules, not elevation.
 ///
-/// `flat: true` is the quiet panel: the same hairline around the
-/// [MinimalThemeData.muted] fill, for a strip of figures or an aside that
-/// should read as a well rather than a sheet of paper. `selected: true`
+/// [treatment] sets it off the page, the theme's
+/// [MinimalThemeData.cardTreatment] unless given: [MinimalCardTreatment.flat]
+/// is the quiet panel, the same hairline around the [MinimalThemeData.muted]
+/// fill, for a strip of figures or an aside that should read as a well
+/// rather than a sheet of paper; `raised` lifts it on the small shadow,
+/// `tinted` and `inset` fill it. `selected: true`
 /// draws the hairline in the ink, [MinimalThemeData.foreground], on the same
 /// face, no tint (the picked plan, the current workspace). With [onPressed]
 /// the whole card is one
@@ -46,7 +50,7 @@ class MinimalCard extends StatelessWidget {
     required this.child,
     this.padding,
     this.onPressed,
-    this.flat = false,
+    this.treatment,
     this.selected,
     this.semanticLabel,
     this.style,
@@ -66,13 +70,16 @@ class MinimalCard extends StatelessWidget {
   final EdgeInsetsGeometry? padding;
 
   /// This card's style, over `components.card`.
+  /// It reads `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
+  /// `padding`, `depth`, `shadows` and `tapTargetSize`.
   final MinimalStyle? style;
 
   /// Makes the whole card one control. Null is a static card.
   final VoidCallback? onPressed;
 
-  /// The quiet panel: [MinimalThemeData.muted] inside the hairline.
-  final bool flat;
+  /// How this card sets itself off the page; null takes the theme's
+  /// [MinimalThemeData.cardTreatment].
+  final MinimalCardTreatment? treatment;
 
   /// Whether this card is the chosen option of a set: true draws its
   /// hairline in the ink and announces selected, false announces
@@ -119,19 +126,28 @@ class MinimalCard extends StatelessWidget {
     final t = context.minimalTheme;
     final chosen = selected ?? false;
     final layers = <MinimalStyle?>[style, t.components.card];
-    final so = MinimalStyleOf(layers, minimalStates(selected: chosen));
+    final so = RawStyleOf(layers, minimalStates(selected: chosen));
     final shape = so.outline(t, RawCorner.medium);
     final padding =
         (this.padding ?? so.paddingIn(context))?.resolve(
           Directionality.maybeOf(context),
         ) ??
         const EdgeInsets.all(inset);
-    final fill = so.fill ?? (flat ? t.muted : t.card);
+    final treatment = this.treatment ?? t.cardTreatment;
+    final fill =
+        so.fill ??
+        switch (treatment) {
+          MinimalCardTreatment.outlined ||
+          MinimalCardTreatment.raised => t.card,
+          MinimalCardTreatment.flat => t.muted,
+          MinimalCardTreatment.tinted => t.primarySubtle,
+          MinimalCardTreatment.inset => t.sunken,
+        };
     // One keyline region: what stands in the card starts and ends on its
     // padding's lines (ui_core's keyline check reads it).
     final box = RawKeylineRegion(
       label: 'MinimalCard',
-      child: _box(padding, shape, fill, so, chosen, t),
+      child: _box(padding, shape, fill, so, chosen, t, treatment),
     );
     if (onPressed == null) {
       return selected == null
@@ -154,17 +170,33 @@ class MinimalCard extends StatelessWidget {
     EdgeInsets padding,
     OutlinedBorder shape,
     Color fill,
-    MinimalStyleOf so,
+    RawStyleOf so,
     bool chosen,
     MinimalThemeData t,
+    MinimalCardTreatment treatment,
   ) {
-    // The rim lerps to ink as the card is chosen (Minimal's short fade).
-    final side = so.rim(chosen ? t.foreground : t.border, t.rim);
+    // A raised or tinted card draws no rim until it is chosen; the rim lerps
+    // to ink as the card is chosen (Minimal's short fade).
+    final rimless =
+        treatment == MinimalCardTreatment.raised ||
+        treatment == MinimalCardTreatment.tinted;
+    final side = rimless && !chosen && so.side == null && so.edge == null
+        ? BorderSide.none
+        : so.rim(chosen ? t.foreground : t.border, t.rim);
     return MinimalFace(
       // The rim's width is kept clear inside, as a border under the content
       // would keep it.
       padding: padding + EdgeInsets.all(side.strokeInset),
-      decoration: minimalFrame(shape, fill: fill),
+      decoration: minimalFrame(
+        shape,
+        fill: fill,
+        // A raised card's own lift, at a style's `depth` or as its
+        // `shadows` give.
+        shadows: so.lift(
+          t,
+          treatment == MinimalCardTreatment.raised ? t.shadowSm : null,
+        ),
+      ),
       // The rim is drawn over what stands inside: a row's opaque fill at a
       // corner would otherwise cover the inner half of the rim's arc, and
       // the corner read notched.
@@ -195,7 +227,13 @@ class MinimalCard extends StatelessWidget {
         DiagnosticsProperty<MinimalStyle>('style', style, defaultValue: null),
       )
       ..add(ObjectFlagProperty<VoidCallback>.has('onPressed', onPressed))
-      ..add(FlagProperty('flat', value: flat, ifTrue: 'flat'))
+      ..add(
+        EnumProperty<MinimalCardTreatment>(
+          'treatment',
+          treatment,
+          defaultValue: null,
+        ),
+      )
       ..add(DiagnosticsProperty<bool>('selected', selected, defaultValue: null))
       ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))
       ..add(

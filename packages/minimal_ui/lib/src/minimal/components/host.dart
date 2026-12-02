@@ -1,7 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
-import 'package:ui_core/ui_core.dart';
 
 import '../chrome_metrics.dart';
 import '../knobs.dart';
@@ -11,10 +10,10 @@ import 'toast.dart';
 /// Minimal's one mount in an app, over its navigator: the theme for the
 /// appearance in force, the ground, the toasts and the status bar's ink.
 ///
-/// It builds the theme of [palette] by day and by night. A [light] or a
-/// [dark] given stands in for that appearance's palette theme, and [palette]
-/// builds the other. It sets both themes' [density] when given, then changes
-/// both as [customize] says (a palette with the app's own corners or type).
+/// It installs [light] by day and [dark] by night, Minimal's own palette
+/// ([MinimalThemeData.standard]) for either not given. It sets both themes'
+/// [density] when given, then changes both as [customize] says (the app's
+/// own corners or type).
 /// The window's width changes neither; unset, the density follows the
 /// platform (standard on a phone, compact on a desktop). It follows the
 /// platform's appearance unless
@@ -24,16 +23,17 @@ import 'toast.dart';
 /// paints the ground, hosts the toasts ([MinimalToaster]), sets the status
 /// bar's ink, and holds text scaling at [MinimalChromeMetrics.maxTextScale]
 /// (200%), the largest size its parts are laid out for.
+/// [MinimalApp] mounts one; an app on `MaterialApp`, `CupertinoApp` or
+/// `WidgetsApp` puts one in its `builder:`.
 ///
 /// ```dart
-/// MaterialApp(builder: (context, child) => MinimalHost(palette: MinimalThemeData.palettes[2], density: MinimalDensity.compact, child: child!), home: const HomePage())
+/// MaterialApp(builder: (context, child) => MinimalHost(density: MinimalDensity.compact, child: child!), home: const HomePage())
 /// ```
 class MinimalHost extends StatelessWidget {
   /// Installs the theme for [brightness] (the platform's when null) above
   /// [child].
   const MinimalHost({
     required this.child,
-    this.palette,
     this.light,
     this.dark,
     this.brightness,
@@ -42,14 +42,10 @@ class MinimalHost extends StatelessWidget {
     super.key,
   });
 
-  /// The palette both appearances are built from, one of
-  /// [MinimalThemeData.palettes]; null takes the first, `standard`.
-  final RawNamedPalette? palette;
-
-  /// The theme by day; null builds [palette]'s.
+  /// The theme by day; null is Minimal's own, [MinimalThemeData.standard].
   final MinimalThemeData? light;
 
-  /// The theme by night; null builds [palette]'s.
+  /// The theme by night; null is Minimal's own, [MinimalThemeData.standard].
   final MinimalThemeData? dark;
 
   /// Pins the appearance; null follows the platform.
@@ -63,10 +59,9 @@ class MinimalHost extends StatelessWidget {
   /// ```
   final MinimalDensity? density;
 
-  /// What the app changes in both appearances' themes, after they are built
-  /// from [palette] (or taken from [light] and [dark]) and given [density]:
-  /// its own corners, its type. A change of palette or appearance still
-  /// blends.
+  /// What the app changes in both appearances' themes, after they are taken
+  /// from [light] and [dark] and given [density]: its own corners, its type.
+  /// A change of theme or appearance still blends.
   final MinimalThemeData Function(MinimalThemeData theme)? customize;
 
   /// The app: its navigator, as `MaterialApp.builder` hands it.
@@ -76,24 +71,21 @@ class MinimalHost extends StatelessWidget {
   Widget build(BuildContext context) {
     final brightness =
         this.brightness ?? MediaQuery.platformBrightnessOf(context);
-    final id = (palette ?? MinimalThemeData.palettes.first).id;
     final changes = this.customize ?? (MinimalThemeData t) => t;
     final density = this.density;
     MinimalThemeData customize(MinimalThemeData t) =>
         changes(density == null ? t : t.copyWith(density: density));
-    final dark = customize(
-      this.dark ?? MinimalThemeData.preset(id, Brightness.dark),
-    );
+    final dark = customize(this.dark ?? _base(Brightness.dark));
     final t = brightness == Brightness.dark
         ? dark
-        : customize(light ?? MinimalThemeData.preset(id, Brightness.light));
-    // Day to night (and a preset's change) blends, in Minimal's slow fade;
+        : customize(light ?? _base(Brightness.light));
+    // Day to night (and a change of theme) blends, in Minimal's slow fade;
     // with reduced motion it switches at once.
     return AnimatedMinimalTheme(
       data: t,
       darkData: dark,
-      curve: MinimalMotion.out,
-      duration: context.minimalStill ? Duration.zero : MinimalMotion.slow,
+      curve: MinimalMotion.of(context).curve,
+      duration: MinimalMotion.of(context).slow,
       // Status-bar discipline rides the host (it spans the full screen, so
       // the annotated region always covers the bar).
       child: AnnotatedRegion<SystemUiOverlayStyle>(
@@ -114,17 +106,15 @@ class MinimalHost extends StatelessWidget {
     );
   }
 
+  /// The theme in [brightness] when the app gives none: Minimal's own.
+  MinimalThemeData _base(Brightness brightness) {
+    return MinimalThemeData.standard(brightness);
+  }
+
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(
-        DiagnosticsProperty<RawNamedPalette>(
-          'palette',
-          palette,
-          defaultValue: null,
-        ),
-      )
       ..add(
         DiagnosticsProperty<MinimalThemeData>(
           'light',

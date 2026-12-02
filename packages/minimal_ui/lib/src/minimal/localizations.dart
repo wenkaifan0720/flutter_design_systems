@@ -224,6 +224,22 @@ abstract class MinimalLocalizations {
   /// A time picker's minutes column.
   String get minute;
 
+  /// The date part of a date picker, after its name ("Due, date"), as a
+  /// screen reader says it. Concrete, so a subclass written before it still
+  /// builds.
+  String get date => 'date';
+
+  /// The time part of a date picker, after its name ("Due, time").
+  String get time => 'time';
+
+  /// A table column's sort action, after its name ("Due, sort"), while the
+  /// table is sorted by another column.
+  String get sort => 'sort';
+
+  /// A stat's change as a screen reader says it: "up 12%", "down 3".
+  String trend(String change, {required bool up}) =>
+      '${up ? 'up' : 'down'} $change';
+
   /// A 12-hour clock's mark before noon ("AM").
   String get anteMeridiem => 'AM';
 

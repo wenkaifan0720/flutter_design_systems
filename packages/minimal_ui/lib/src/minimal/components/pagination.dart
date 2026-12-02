@@ -10,11 +10,14 @@ import 'package:ui_core/ui_core.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../chrome_metrics.dart';
-import '../internal/cap_label.dart';
-import '../internal/controls.dart';
-import '../internal/kit_paint.dart';
-import '../internal/styled.dart';
-import '../internal/tap_band.dart';
+import '../component_themes.dart';
+import '../glyphs.dart';
+import '../helpers/cap_label.dart';
+import '../helpers/controls.dart';
+import '../helpers/kit_paint.dart';
+import '../helpers/styled.dart';
+import '../helpers/slots.dart';
+import '../helpers/tap_band.dart';
 import '../localizations.dart';
 import '../theme.dart';
 import 'icon_button.dart';
@@ -65,6 +68,7 @@ class MinimalPagination extends StatelessWidget {
     required this.pageCount,
     this.onPageChanged,
     this.siblings = 1,
+    this.style,
   }) : assert(pageCount > 0, 'a pager holds at least one page'),
        assert(
          page >= 0 && page < pageCount,
@@ -84,15 +88,32 @@ class MinimalPagination extends StatelessWidget {
   /// The pages shown either side of the current one.
   final int siblings;
 
+  /// The pager's style, over `components.pagination`. For each page
+  /// cell's state (`selected` is the current page, `disabled` a pager that
+  /// doesn't move), `fill` is its face (the surface under the current page
+  /// unless given), `side` (or `edge`) its rim, `shape`, `borderRadius`
+  /// and `corners` its outline, `shadows` and `depth` a lift, `padding`
+  /// its room, `minimumSize`, `maximumSize` and `fixedSize` its size (the
+  /// control height square unless given), `foreground` and `textStyle`
+  /// the number's ink and type (and the narrow form's words), and
+  /// `tapTargetSize` raises its press target; `iconColor` and `iconSize`
+  /// set the arrows' and the gap's glyphs.
+  final MinimalStyle? style;
+
   @override
   Widget build(BuildContext context) {
     final t = context.minimalTheme;
     final l = MinimalLocalizations.of(context);
     final change = onPageChanged;
     final current = page.clamp(0, pageCount - 1);
-    final rtl = Directionality.of(context) == TextDirection.rtl;
+    final styles = [style, t.components.pagination];
+    final so = RawStyleOf(styles, const {});
     final back = MinimalIconButton(
-      rtl ? LucideIcons.chevronRight : LucideIcons.chevronLeft,
+      MinimalGlyph(
+        RawGlyph.chevronStart,
+        size: so.iconSize,
+        color: so.iconColor,
+      ),
       variant: MinimalIconButtonVariant.ghost,
       semanticLabel: l.previousPage,
       onPressed: change == null || current == 0
@@ -100,7 +121,7 @@ class MinimalPagination extends StatelessWidget {
           : () => change(current - 1),
     );
     final on = MinimalIconButton(
-      rtl ? LucideIcons.chevronLeft : LucideIcons.chevronRight,
+      MinimalGlyph(RawGlyph.chevronEnd, size: so.iconSize, color: so.iconColor),
       variant: MinimalIconButtonVariant.ghost,
       semanticLabel: l.nextPage,
       onPressed: change == null || current == pageCount - 1
@@ -125,7 +146,10 @@ class MinimalPagination extends StatelessWidget {
                       Text(
                         l.pageOf(current + 1, pageCount),
                         textAlign: TextAlign.center,
-                        style: t.bodySmall.c(t.mutedForeground),
+                        style: so.text(
+                          t.bodySmall,
+                          so.foreground ?? t.mutedForeground,
+                        ),
                       ),
                     ),
                   ),
@@ -138,18 +162,20 @@ class MinimalPagination extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               back,
-              const MinimalGap(MinimalSpacing.s4),
+              const SizedBox.square(dimension: MinimalSpacing.s4),
               for (final p in _pages(current, pageCount, siblings)) ...[
                 if (p == null)
                   // Three dots on the figures' middle, not a full stop's
                   // baseline: the gap reads on the numbers' line.
-                  const SizedBox(
+                  SizedBox(
                     width: MinimalChromeMetrics.control,
                     child: ExcludeSemantics(
                       child: Center(
-                        child: MinimalIcon(
-                          LucideIcons.ellipsis,
-                          size: MinimalIconSize.i16,
+                        heightFactor: 1,
+                        child: MinimalGlyph(
+                          RawGlyph.more,
+                          size: so.iconSize ?? MinimalIconSize.i16,
+                          color: so.iconColor,
                         ),
                       ),
                     ),
@@ -160,10 +186,11 @@ class MinimalPagination extends StatelessWidget {
                     current: p == current,
                     label: l.pageOf(p + 1, pageCount),
                     onPressed: change == null ? null : () => change(p),
+                    styles: styles,
                   ),
-                const MinimalGap(MinimalSpacing.s2),
+                const SizedBox.square(dimension: MinimalSpacing.s2),
               ],
-              const MinimalGap(MinimalSpacing.s2),
+              const SizedBox.square(dimension: MinimalSpacing.s2),
               on,
             ],
           );
@@ -184,7 +211,10 @@ class MinimalPagination extends StatelessWidget {
           onPageChanged,
         ),
       )
-      ..add(IntProperty('siblings', siblings, defaultValue: 1));
+      ..add(IntProperty('siblings', siblings, defaultValue: 1))
+      ..add(
+        DiagnosticsProperty<MinimalStyle>('style', style, defaultValue: null),
+      );
   }
 }
 
@@ -194,18 +224,25 @@ class _PageCell extends StatelessWidget {
     required this.current,
     required this.label,
     required this.onPressed,
+    required this.styles,
   });
 
   final int number;
   final bool current;
   final String label;
   final VoidCallback? onPressed;
+  final List<MinimalStyle?> styles;
 
   @override
   Widget build(BuildContext context) {
     final t = context.minimalTheme;
-    final shape = t.shapes.small;
+    final so = RawStyleOf(styles, {
+      if (current) WidgetState.selected,
+      if (onPressed == null && !current) WidgetState.disabled,
+    });
+    final shape = so.outlineOr(t, RawCorner.small, t.shapes.small);
     final size = t.density.height(MinimalChromeMetrics.control);
+    final edge = so.edge;
     // The current page is no control (pressing it would go nowhere), so the
     // pressable hands back its bare face; its own node still says which page
     // this is and that it is the current one.
@@ -213,24 +250,38 @@ class _PageCell extends StatelessWidget {
       onPressed: current ? null : onPressed,
       selected: current,
       shape: shape,
+      style: so.press,
       semanticLabel: label,
       child: Container(
-        constraints: BoxConstraints(minWidth: size, minHeight: size),
-        padding: const EdgeInsets.symmetric(horizontal: MinimalSpacing.s4),
-        alignment: Alignment.center,
+        constraints: so.faceBox(
+          BoxConstraints(minWidth: size, minHeight: size),
+        ),
+        padding:
+            so.paddingIn(context) ??
+            const EdgeInsets.symmetric(horizontal: MinimalSpacing.s4),
         decoration: minimalFrame(
           shape,
-          fill: current ? t.card : null,
-          side: current
-              ? BorderSide(color: t.input, width: t.rim)
-              : BorderSide.none,
+          fill: so.fill ?? (current ? t.card : null),
+          side:
+              so.side ??
+              (current || edge != null
+                  ? minimalLineSide(edge ?? t.input, t.rim)
+                  : BorderSide.none),
+          shadows: so.lift(t, null),
         ),
-        child: ExcludeSemantics(
-          child: minimalCapLabel(
-            Text(
-              '$number',
-              style: (current ? t.mono.semibold : t.mono).c(
-                current ? t.foreground : t.mutedForeground,
+        // The number on the cell's middle, the cell its own size in a
+        // loose box.
+        child: Center(
+          widthFactor: 1,
+          heightFactor: 1,
+          child: ExcludeSemantics(
+            child: minimalCapLabel(
+              Text(
+                '$number',
+                style: so.text(
+                  current ? t.mono.semibold : t.mono,
+                  so.foreground ?? (current ? t.foreground : t.mutedForeground),
+                ),
               ),
             ),
           ),
@@ -271,6 +322,7 @@ class MinimalPageDots extends StatefulWidget {
     required this.page,
     this.onPageChanged,
     this.position,
+    this.style,
   }) : assert(pageCount > 0, 'dots for at least one page'),
        assert(
          page >= 0 && page < pageCount,
@@ -291,6 +343,15 @@ class MinimalPageDots extends StatefulWidget {
   /// long dot travels with a swipe instead of jumping when it ends. Null: the
   /// dots ease to [page] when it changes.
   final double? position;
+
+  /// The dots' style, over `components.pageDots`. For each dot's state
+  /// (`selected` is the current page's), `fill` is its colour (the ink
+  /// for the current page, the control edge's for the rest, unless given),
+  /// `shape`, `borderRadius` and `corners` its outline (and the focus
+  /// ring's), `side` (or `edge`) a rim round it, `minimumSize`,
+  /// `maximumSize` and `fixedSize` a dot's size (the current one 12 longer)
+  /// and `padding` the air either side of it.
+  final MinimalStyle? style;
 
   static const double _dot = 6;
   static const double _long = 18;
@@ -314,7 +375,10 @@ class MinimalPageDots extends StatefulWidget {
           onPageChanged,
         ),
       )
-      ..add(DoubleProperty('position', position, defaultValue: null));
+      ..add(DoubleProperty('position', position, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<MinimalStyle>('style', style, defaultValue: null),
+      );
   }
 }
 
@@ -339,11 +403,16 @@ class _MinimalPageDotsState extends State<MinimalPageDots> {
     widget.onPageChanged?.call(next);
   }
 
+  // The run's measure as last laid out: a dot's cell across, and the
+  // current dot's with its air.
+  double _pitch = MinimalPageDots._pitch;
+  double _longCell = MinimalPageDots._long + 2 * MinimalSpacing.s4;
+
   // A tap before the current dot steps back, after it on.
   void _tapAt(Offset at, bool rtl) {
-    const pitch = MinimalPageDots._pitch;
+    final pitch = _pitch;
     final start = widget.page * pitch;
-    final end = start + MinimalPageDots._long + 2 * MinimalSpacing.s4;
+    final end = start + _longCell;
     final x = rtl ? context.size!.width - at.dx : at.dx;
     if (x < start) _step(-1);
     if (x > end) _step(1);
@@ -368,8 +437,22 @@ class _MinimalPageDotsState extends State<MinimalPageDots> {
     // Followed frame by frame, the dots must not ease after it as well.
     final duration = context.minimalStill || at != null
         ? Duration.zero
-        : MinimalMotion.base;
-    final shape = t.shapes.pill;
+        : MinimalMotion.of(context).base;
+    final styles = [widget.style, t.components.pageDots];
+    final so = RawStyleOf(styles, const {});
+    final on = RawStyleOf(styles, {WidgetState.selected});
+    final shape = so.outlineOr(t, RawCorner.full, t.shapes.pill);
+    final rim = so.rim(null, t.hairline);
+    final dot = so.faceSize(const Size.square(MinimalPageDots._dot));
+    const grow = MinimalPageDots._long - MinimalPageDots._dot;
+    final air =
+        so.paddingIn(context) ??
+        const EdgeInsets.symmetric(horizontal: MinimalSpacing.s4);
+    _pitch = dot.width + air.horizontal;
+    _longCell = dot.width + grow + air.horizontal;
+    final cell = math.max(MinimalPageDots._cell, dot.height + air.vertical);
+    final idle = so.fill ?? t.input;
+    final lit = on.fill ?? t.foreground;
     final press = widget.onPageChanged;
     final rtl = Directionality.of(context) == TextDirection.rtl;
     // How much of the current page's long dot dot [i] wears: whole on the
@@ -386,24 +469,21 @@ class _MinimalPageDotsState extends State<MinimalPageDots> {
       children: [
         for (var i = 0; i < count; i++)
           SizedBox(
-            height: MinimalPageDots._cell,
+            height: cell,
             child: Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: MinimalSpacing.s4,
-              ),
+              padding: air,
               child: Center(
                 child: AnimatedContainer(
                   duration: duration,
-                  curve: MinimalMotion.out,
-                  width:
-                      MinimalPageDots._dot +
-                      (MinimalPageDots._long - MinimalPageDots._dot) * share(i),
-                  height: MinimalPageDots._dot,
+                  curve: MinimalMotion.of(context).curve,
+                  width: dot.width + grow * share(i),
+                  height: dot.height,
                   decoration: minimalFrame(
                     shape,
                     // The other pages on the control edge's ink, 3:1 on
                     // the ground: a hairline's grey would all but vanish.
-                    fill: Color.lerp(t.input, t.foreground, share(i)),
+                    fill: Color.lerp(idle, lit, share(i)),
+                    side: rim,
                   ),
                 ),
               ),
@@ -449,7 +529,7 @@ class _MinimalPageDotsState extends State<MinimalPageDots> {
           // Laid out at the floor round the dots, a tap in the room landing
           // on the nearest dot's side of the current one.
           child: MinimalTapBand(
-            across: count * MinimalPageDots._pitch,
+            across: count * _pitch,
             child: Builder(
               builder: (context) => GestureDetector(
                 behavior: HitTestBehavior.opaque,
@@ -495,16 +575,36 @@ class MinimalStepProgress extends StatelessWidget {
     required this.steps,
     required this.current,
     this.onStepPressed,
+    this.labelBuilder,
+    this.style,
   });
 
-  /// The steps' names, in order.
+  /// The steps' names, in order: what a screen reader hears, and the
+  /// narrow form's words.
   final List<String> steps;
+
+  /// Draws step `index`'s name under its circle in place of its words (a
+  /// `Text` takes the step's type and ink; any widget sits under them);
+  /// null prints [steps].
+  final Widget Function(BuildContext context, int index)? labelBuilder;
 
   /// The step being worked on, from 0; `steps.length` once all are done.
   final int current;
 
   /// Reports the step pressed; null leaves the steps still.
   final ValueChanged<int>? onStepPressed;
+
+  /// The run's style, over `components.stepProgress`. For each step's state
+  /// (`selected` is the current step, `disabled` a step ahead, neither a
+  /// finished one), `fill` is its circle's face, `side` (or `edge`) the
+  /// circle's rim, `shape`, `borderRadius` and `corners` an outline in
+  /// place of the circle, `shadows` and `depth` a lift, `minimumSize`,
+  /// `maximumSize` and `fixedSize` the mark's size (22 square unless
+  /// given), `padding` the air between a circle and its lines,
+  /// `foreground` and `textStyle` the number's and the name's ink
+  /// and type, `iconColor` and `iconSize` a finished step's tick, and
+  /// `tapTargetSize` raises a finished step's press target.
+  final MinimalStyle? style;
 
   static const double _mark = 22;
 
@@ -517,6 +617,16 @@ class MinimalStepProgress extends StatelessWidget {
     );
     final t = context.minimalTheme;
     final l = MinimalLocalizations.of(context);
+    final styles = [style, t.components.stepProgress];
+    Set<WidgetState> stateOf(int i) => {
+      if (i == current) WidgetState.selected,
+      if (i > current) WidgetState.disabled,
+    };
+    final so = RawStyleOf(styles, const {});
+    final mark = so.faceSize(const Size.square(_mark)).shortestSide;
+    final air =
+        so.paddingIn(context) ??
+        const EdgeInsets.symmetric(horizontal: MinimalSpacing.s4);
     return LayoutBuilder(
       builder: (context, box) {
         final roomy = box.maxWidth >= steps.length * 96;
@@ -530,15 +640,15 @@ class MinimalStepProgress extends StatelessWidget {
               if (i > 0)
                 Expanded(
                   child: SizedBox(
-                    height: _mark,
+                    height: mark,
                     child: Align(
                       alignment: Alignment.topCenter,
                       child: Container(
                         height: t.hairline,
                         margin: EdgeInsets.fromLTRB(
-                          MinimalSpacing.s4,
-                          ((_mark - t.hairline) / 2).floorToDouble(),
-                          MinimalSpacing.s4,
+                          air.left,
+                          ((mark - t.hairline) / 2).floorToDouble(),
+                          air.right,
                           0,
                         ),
                         color: i <= current ? t.foreground : t.border,
@@ -550,7 +660,9 @@ class MinimalStepProgress extends StatelessWidget {
                 number: i + 1,
                 done: i < current,
                 current: i == current,
-                size: _mark,
+                size: mark,
+                styles: styles,
+                states: stateOf(i),
                 label:
                     '${l.stepOf(i + 1, steps.length)}, ${steps[i]}'
                     '${i < current
@@ -570,29 +682,35 @@ class MinimalStepProgress extends StatelessWidget {
         // the last ends with it. The circles sit at the run's ends and
         // evenly between (the hairlines share the rest).
         final n = steps.length;
-        final pitch = n < 2 ? 0.0 : (box.maxWidth - _mark) / (n - 1);
-        Widget name(int i) => ExcludeSemantics(
-          child: Text(
-            steps[i],
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            textAlign: i == 0
-                ? TextAlign.start
-                : i == n - 1
-                ? TextAlign.end
-                : TextAlign.center,
-            style: i == current
-                ? t.caption.medium.c(t.foreground)
-                : t.caption.c(t.mutedForeground),
-          ),
-        );
+        final pitch = n < 2 ? 0.0 : (box.maxWidth - mark) / (n - 1);
+        Widget name(int i) {
+          final named = RawStyleOf(styles, stateOf(i));
+          return ExcludeSemantics(
+            child: minimalWords(
+              labelBuilder?.call(context, i) ?? Text(steps[i]),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              textAlign: i == 0
+                  ? TextAlign.start
+                  : i == n - 1
+                  ? TextAlign.end
+                  : TextAlign.center,
+              style: named.text(
+                i == current ? t.caption.medium : t.caption,
+                named.foreground ??
+                    (i == current ? t.foreground : t.mutedForeground),
+              ),
+            ),
+          );
+        }
+
         final names = roomy
             ? Stack(
                 clipBehavior: Clip.none,
                 children: [
                   // The first name, in flow, gives the line its height.
                   SizedBox(
-                    width: n < 2 ? box.maxWidth : pitch / 2 + _mark / 2,
+                    width: n < 2 ? box.maxWidth : pitch / 2 + mark / 2,
                     child: name(0),
                   ),
                   for (var i = 1; i < n; i++)
@@ -600,11 +718,11 @@ class MinimalStepProgress extends StatelessWidget {
                         ? PositionedDirectional(
                             end: 0,
                             top: 0,
-                            width: pitch / 2 + _mark / 2,
+                            width: pitch / 2 + mark / 2,
                             child: name(i),
                           )
                         : PositionedDirectional(
-                            start: _mark / 2 + i * pitch - pitch / 2,
+                            start: mark / 2 + i * pitch - pitch / 2,
                             top: 0,
                             width: pitch,
                             child: name(i),
@@ -615,13 +733,21 @@ class MinimalStepProgress extends StatelessWidget {
                 child: Text(
                   '${l.stepOf((current + 1).clamp(1, steps.length), steps.length)}'
                   ' · ${steps[current.clamp(0, steps.length - 1)]}',
-                  style: t.caption.medium.c(t.foreground),
+                  style: RawStyleOf(styles, {WidgetState.selected}).text(
+                    t.caption.medium,
+                    RawStyleOf(styles, {WidgetState.selected}).foreground ??
+                        t.foreground,
+                  ),
                 ),
               );
         return Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [row, const MinimalGap(MinimalSpacing.s8), names],
+          children: [
+            row,
+            const SizedBox.square(dimension: MinimalSpacing.s8),
+            names,
+          ],
         );
       },
     );
@@ -634,10 +760,18 @@ class MinimalStepProgress extends StatelessWidget {
       ..add(IterableProperty<String>('steps', steps))
       ..add(IntProperty('current', current))
       ..add(
+        ObjectFlagProperty<
+          Widget Function(BuildContext context, int index)
+        >.has('labelBuilder', labelBuilder),
+      )
+      ..add(
         ObjectFlagProperty<ValueChanged<int>>.has(
           'onStepPressed',
           onStepPressed,
         ),
+      )
+      ..add(
+        DiagnosticsProperty<MinimalStyle>('style', style, defaultValue: null),
       );
   }
 }
@@ -650,51 +784,67 @@ class _StepMark extends StatelessWidget {
     required this.size,
     required this.label,
     required this.onPressed,
+    required this.styles,
+    required this.states,
   });
 
   final int number;
   final bool done;
   final bool current;
   final double size;
+  final List<MinimalStyle?> styles;
+  final Set<WidgetState> states;
   final String label;
   final VoidCallback? onPressed;
 
   @override
   Widget build(BuildContext context) {
     final t = context.minimalTheme;
-    const shape = CircleBorder();
+    final so = RawStyleOf(styles, states);
+    final shape = so.outlineOr(t, RawCorner.full, const CircleBorder());
     final mark = Container(
       width: size,
       height: size,
       alignment: Alignment.center,
       decoration: minimalFrame(
         shape,
-        fill: done ? t.foreground : t.card,
-        side: BorderSide(
-          color: done
-              ? t.foreground
-              : current
-              ? t.foreground
-              : t.input,
-          width: current ? t.focusWidth * 0.75 : t.rim,
-        ),
+        fill: so.fill ?? (done ? t.foreground : t.card),
+        side:
+            so.side ??
+            BorderSide(
+              color:
+                  so.edge ??
+                  (done
+                      ? t.foreground
+                      : current
+                      ? t.foreground
+                      : t.input),
+              width: current ? t.focusWidth * 0.75 : t.rim,
+            ),
+        shadows: so.lift(t, null),
       ),
       child: done
           // The tick on Lucide's own full stroke, not the look's lighter
           // cut: a hair of dark on the light disc of a dark theme thins to
           // grey, so the tick is drawn heavier than a row's glyph.
-          ? Icon(LucideIcons.check, size: MinimalIconSize.i14, color: t.card)
+          ? Icon(
+              LucideIcons.check,
+              size: so.iconSize ?? MinimalIconSize.i14,
+              color: so.iconColor ?? t.card,
+            )
           : Text(
               '$number',
-              style: t.mono
-                  .copyWith(fontSize: 11)
-                  // An upcoming step's number is read: the secondary ink.
-                  .c(current ? t.foreground : t.mutedForeground),
+              style: so.text(
+                t.mono.copyWith(fontSize: 11),
+                // An upcoming step's number is read: the secondary ink.
+                so.foreground ?? (current ? t.foreground : t.mutedForeground),
+              ),
             ),
     );
     return MinimalPressable(
       onPressed: onPressed,
       shape: shape,
+      style: so.press,
       semanticLabel: label,
       child: onPressed == null
           // A step of its own for a screen reader, not merged into the

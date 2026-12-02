@@ -7,6 +7,7 @@ import 'package:minimal_ui/minimal_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'support/scrolling_host.dart';
+import 'support/palettes.dart';
 
 void main() {
   group('MinimalMenu', () {
@@ -152,8 +153,8 @@ void main() {
   group('menu placement and triggers', () {
     Widget bottomHost(Widget child) => MaterialApp(
       builder: (context, navigator) => MinimalHost(
-        light: MinimalThemeData.preset('standard', Brightness.light),
-        dark: MinimalThemeData.preset('standard', Brightness.dark),
+        light: MinimalThemeData.standard(Brightness.light),
+        dark: MinimalThemeData.standard(Brightness.dark),
         brightness: Brightness.light,
         child: navigator!,
       ),
@@ -168,7 +169,7 @@ void main() {
       await tester.pumpWidget(
         bottomHost(
           MinimalMenu.button(
-            LucideIcons.ellipsis,
+            const Icon(LucideIcons.ellipsis),
             semanticLabel: 'Habit actions',
             items: [
               for (final label in const ['Edit', 'Duplicate', 'Archive'])
@@ -194,8 +195,8 @@ void main() {
       await tester.pumpWidget(
         scrollingHost(
           MinimalMenu.button(
-            LucideIcons.arrowDownUp,
-            text: 'Sort: Streak',
+            const Icon(LucideIcons.arrowDownUp),
+            text: const Text('Sort: Streak'),
             semanticLabel: 'Sort habits',
             items: [MinimalMenuItem('Name', onPressed: () {})],
           ),
@@ -231,11 +232,11 @@ void main() {
     testWidgets(
       'the card reads the theme of its caller under a bare navigator',
       (tester) async {
-        final t = MinimalThemeData.preset('ember', Brightness.dark);
+        final t = minimalPaletteTheme('ember', Brightness.dark);
         await tester.pumpWidget(
           MaterialApp(
             home: MinimalHost(
-              light: MinimalThemeData.preset('ember', Brightness.light),
+              light: minimalPaletteTheme('ember', Brightness.light),
               dark: t,
               brightness: Brightness.dark,
               child: Center(

@@ -11,8 +11,8 @@ import 'package:minimal_ui/minimal_ui.dart';
 Widget _page(Widget child) => MaterialApp(
   debugShowCheckedModeBanner: false,
   builder: (context, navigator) => MinimalHost(
-    light: MinimalThemeData.preset('standard', Brightness.light),
-    dark: MinimalThemeData.preset('standard', Brightness.dark),
+    light: MinimalThemeData.standard(Brightness.light),
+    dark: MinimalThemeData.standard(Brightness.dark),
     brightness: Brightness.light,
     child: navigator!,
   ),
@@ -34,9 +34,6 @@ Future<bool> _moving(WidgetTester tester) async {
 }
 
 void main() {
-  setUp(() => MinimalMotion.animate = true);
-  tearDown(() => MinimalMotion.animate = true);
-
   testWidgets("with only iOS's flag Minimal is still, and its readers build "
       'again as the flag changes', (tester) async {
     addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
@@ -61,7 +58,11 @@ void main() {
   });
 
   final loops = <String, Widget>{
-    'a busy button': MinimalButton('Saving', onPressed: () {}, busy: true),
+    'a busy button': MinimalButton(
+      onPressed: () {},
+      busy: true,
+      child: const Text('Saving'),
+    ),
     'a spinner': const MinimalCircularProgressIndicator(),
     'a progress bar of no known total': const MinimalLinearProgressIndicator(
       semanticLabel: 'Uploading',
@@ -102,7 +103,7 @@ void main() {
         StatefulBuilder(
           builder: (context, setState) => MinimalSwitch(
             value: on,
-            label: 'Reminders',
+            label: const Text('Reminders'),
             onChanged: (v) => setState(() => on = v),
           ),
         ),

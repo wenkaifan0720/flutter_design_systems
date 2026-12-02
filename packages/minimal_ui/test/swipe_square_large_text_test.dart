@@ -21,7 +21,7 @@ void main() {
               onPressed: doNothing,
             ),
           ],
-          child: MinimalListTile(title: 'Morning run', meta: '12d'),
+          child: MinimalListTile(title: Text('Morning run'), meta: Text('12d')),
         ),
         scale: 1.3,
       ),

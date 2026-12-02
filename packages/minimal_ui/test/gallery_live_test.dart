@@ -21,8 +21,9 @@ import 'flutter_test_config.dart' show longWalkLeakTesting;
 /// floor's margin through a box that stops taps; no gallery page needs it.
 const _hostOnly = {'MinimalHitTarget'};
 
-/// Every public widget class the package's library declares, outside its
-/// internal helpers.
+/// Every public widget class the package's library declares, outside the
+/// building blocks under its parts (helpers/, which the parts library
+/// carries for a copied part, as the shape contract reads them).
 Set<String> _exportedWidgets() {
   final declared = RegExp(
     r'^class (Minimal\w+)(?:<[^>]*>)? extends '
@@ -34,7 +35,10 @@ Set<String> _exportedWidgets() {
       'lib',
     ).listSync(recursive: true).whereType<File>())
       if (file.path.endsWith('.dart') &&
-          !file.path.contains('${Platform.pathSeparator}internal'))
+          !file.path.contains('${Platform.pathSeparator}internal') &&
+          !file.path.contains(
+            '${Platform.pathSeparator}helpers${Platform.pathSeparator}',
+          ))
         for (final m in declared.allMatches(file.readAsStringSync()))
           m.group(1)!,
   };
@@ -112,68 +116,6 @@ void main() {
     }
   }
 
-  // A page builds its rows as they scroll into view, so the build above
-  // meets only the first screen of a long one. The inventory, scrolled to its
-  // end at a phone's width, builds every row without an error: an overflow
-  // fails it at the offset it shows at.
-  testWidgets('Inventory scrolled to its end builds every row at 390', (
-    tester,
-  ) async {
-    tester.view
-      ..physicalSize = const Size(390, 844)
-      ..devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
-    kitEmbedded = true;
-    await tester.pumpWidget(
-      MaterialApp(
-        builder: (context, child) => MinimalHost(
-          light: kitTheme(Brightness.light),
-          dark: kitTheme(Brightness.dark),
-          brightness: Brightness.light,
-          child: child!,
-        ),
-        home: ExamplePageView(
-          page: inventoryPage,
-          brightness: Brightness.light,
-          onOpen: (_) {},
-          bar: MinimalAppBar(title: inventoryPage.name),
-        ),
-      ),
-    );
-    for (var i = 0; i < 4; i++) {
-      await tester.pump(const Duration(milliseconds: 100));
-    }
-    // The page's own list: the vertical scrollable that runs longest.
-    final position = tester
-        .stateList<ScrollableState>(find.byType(Scrollable))
-        .map((s) => s.position)
-        .where((p) => p.axis == Axis.vertical)
-        .reduce((a, b) => a.maxScrollExtent >= b.maxScrollExtent ? a : b);
-    expect(position.maxScrollExtent, greaterThan(position.viewportDimension));
-    var steps = 0;
-    while (position.pixels < position.maxScrollExtent) {
-      position.jumpTo(
-        (position.pixels + position.viewportDimension * 0.75).clamp(
-          0,
-          position.maxScrollExtent,
-        ),
-      );
-      await tester.pump(const Duration(milliseconds: 100));
-      await tester.pump(const Duration(milliseconds: 100));
-      expect(
-        tester.takeException(),
-        isNull,
-        reason: 'at ${position.pixels.round()} px down the inventory',
-      );
-      for (final element in tester.allElements) {
-        built.add('${element.widget.runtimeType}'.split('<').first);
-      }
-      steps += 1;
-    }
-    expect(steps, greaterThan(1));
-    await tester.pumpWidget(const SizedBox());
-  }, experimentalLeakTesting: longWalkLeakTesting);
-
   // The apps build what no page does (the shell's parts, the tables, the
   // records): pumped at both widths, they count toward the last test. Their
   // own checks are apps_test.dart's.
@@ -223,10 +165,6 @@ void main() {
       Uri.parse('http://localhost/?app=habits&screen=habit'),
     );
     expect(habit.initialScreen, 'habit');
-    final inventory = GalleryApp.at(
-      Uri.parse('http://localhost/?page=inventory'),
-    );
-    expect(galleryPagesAll[inventory.initialPage].name, 'Inventory');
     final plain = GalleryApp.at(Uri.parse('http://localhost/?page=nowhere'));
     expect(plain.initialPage, 0);
     expect(plain.initialApp, isNull);

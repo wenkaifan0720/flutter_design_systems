@@ -11,17 +11,18 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../chrome_metrics.dart';
 import '../component_themes.dart';
-import '../internal/cap_label.dart';
-import '../internal/controls.dart';
-import '../internal/field.dart';
-import '../internal/kit_paint.dart';
-import '../internal/styled.dart';
-import '../internal/tap_band.dart';
-import '../internal/text_entry.dart';
+import '../glyphs.dart';
+import '../helpers/cap_label.dart';
+import '../helpers/controls.dart';
+import '../helpers/field.dart';
+import '../helpers/kit_paint.dart';
+import '../helpers/styled.dart';
+import '../helpers/tap_band.dart';
+import '../helpers/text_entry.dart';
 import '../localizations.dart';
 import '../shapes.dart';
 import '../theme.dart';
-import '../internal/message_reveal.dart';
+import '../helpers/message_reveal.dart';
 import 'feedback.dart';
 import 'input.dart';
 import 'pressable.dart';
@@ -53,7 +54,7 @@ double _startOf(EdgeInsetsGeometry padding, TextDirection direction) {
 /// The card's leading inset before its rows, in [style] over the menu's.
 double _cardStart(BuildContext context, MinimalStyle? style) {
   final t = context.minimalTheme;
-  final card = MinimalStyleOf([
+  final card = RawStyleOf([
     style,
     t.components.menu,
   ], const {}).paddingIn(context);
@@ -86,7 +87,7 @@ double _rowStart(BuildContext context, double value, MinimalStyle? style) =>
 /// latest words' result shows. The behaviour is ui_core's
 /// ([RawCombobox]); Minimal paints it.
 ///
-/// [fieldStyle] dresses the box over `components.textField`; [listStyle]
+/// [style] dresses the box over `components.textField`; [listStyle]
 /// the panel over `components.menu`.
 ///
 /// ```dart
@@ -111,7 +112,7 @@ class MinimalCombobox<T extends Object> extends StatelessWidget {
     this.enabled = true,
     this.controller,
     this.focusNode,
-    this.fieldStyle,
+    this.style,
     this.listStyle,
     this.autofocus = false,
   });
@@ -154,7 +155,7 @@ class MinimalCombobox<T extends Object> extends StatelessWidget {
   final String? errorText;
 
   /// A glyph at the box's start (a search glass).
-  final IconData? icon;
+  final Widget? icon;
 
   /// Whether it takes input.
   final bool enabled;
@@ -166,7 +167,10 @@ class MinimalCombobox<T extends Object> extends StatelessWidget {
   final FocusNode? focusNode;
 
   /// The box's style, over `components.textField`.
-  final MinimalStyle? fieldStyle;
+  /// It reads `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
+  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`,
+  /// `iconSize`, `depth` and `shadows`.
+  final MinimalStyle? style;
 
   /// The list's panel style, over `components.menu`.
   final MinimalStyle? listStyle;
@@ -180,7 +184,7 @@ class MinimalCombobox<T extends Object> extends StatelessWidget {
     // The options' words start on the field's value.
     final start = _rowStart(
       context,
-      minimalFieldWordsStart(context, fieldStyle, icon: icon != null),
+      minimalFieldWordsStart(context, style, icon: icon != null),
       listStyle,
     );
     // A loading or failed search's line, where the rows would stand.
@@ -195,7 +199,7 @@ class MinimalCombobox<T extends Object> extends StatelessWidget {
       child: Row(
         children: [
           lead,
-          const MinimalGap(MinimalSpacing.s8),
+          const SizedBox.square(dimension: MinimalSpacing.s8),
           Expanded(child: Text(words, style: t.bodySmall.c(t.mutedForeground))),
         ],
       ),
@@ -230,11 +234,11 @@ class MinimalCombobox<T extends Object> extends StatelessWidget {
           // focus, and Flutter restarts the text input of a field told of a submit
           // that still holds it, which in a browser then takes no typing.
           onEditingComplete: field.submit,
-          fieldStyle: fieldStyle,
+          style: style,
           trailing: Padding(
             padding: const EdgeInsetsDirectional.only(end: MinimalSpacing.s8),
-            child: MinimalIcon(
-              LucideIcons.chevronsUpDown,
+            child: MinimalGlyph(
+              RawGlyph.dropdown,
               size: MinimalIconSize.i16,
               color: t.textTertiary,
             ),
@@ -243,7 +247,7 @@ class MinimalCombobox<T extends Object> extends StatelessWidget {
       ),
       optionBuilder: (context, option, states) => MinimalKitRow(
         states: states,
-        label: displayStringForOption(option),
+        label: Text(displayStringForOption(option)),
         checked: states.chosen,
         choosing: value != null,
         start: start,
@@ -280,8 +284,8 @@ class MinimalCombobox<T extends Object> extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           line(
-            MinimalIcon(
-              LucideIcons.circleAlert,
+            MinimalGlyph(
+              RawGlyph.error,
               size: MinimalIconSize.i14,
               color: t.mutedForeground,
             ),
@@ -294,8 +298,8 @@ class MinimalCombobox<T extends Object> extends StatelessWidget {
               onTap: failed.retry,
               child: MinimalKitRow(
                 states: {if (failed.focused) WidgetState.focused},
-                label: MinimalLocalizations.of(context).tryAgain,
-                icon: LucideIcons.rotateCw,
+                label: Text(MinimalLocalizations.of(context).tryAgain),
+                icon: const Icon(LucideIcons.rotateCw),
                 start: start,
                 style: listStyle,
               ),
@@ -338,7 +342,7 @@ class MinimalCombobox<T extends Object> extends StatelessWidget {
       ..add(StringProperty('hintText', hintText, defaultValue: null))
       ..add(StringProperty('helperText', helperText, defaultValue: null))
       ..add(StringProperty('errorText', errorText, defaultValue: null))
-      ..add(DiagnosticsProperty<IconData>('icon', icon, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('icon', icon, defaultValue: null))
       ..add(FlagProperty('enabled', value: enabled, ifFalse: 'enabled: false'))
       ..add(
         DiagnosticsProperty<TextEditingController>(
@@ -355,11 +359,7 @@ class MinimalCombobox<T extends Object> extends StatelessWidget {
         ),
       )
       ..add(
-        DiagnosticsProperty<MinimalStyle>(
-          'fieldStyle',
-          fieldStyle,
-          defaultValue: null,
-        ),
+        DiagnosticsProperty<MinimalStyle>('style', style, defaultValue: null),
       )
       ..add(
         DiagnosticsProperty<MinimalStyle>(
@@ -381,7 +381,7 @@ class MinimalCombobox<T extends Object> extends StatelessWidget {
 /// Backspace on the empty field (or Left at its start) steps onto the tags;
 /// Backspace or Delete on a tag removes it, and a screen reader offers the
 /// same as an action. The behaviour is ui_core's ([RawTagInput]);
-/// Minimal paints it. [fieldStyle] dresses the box over
+/// Minimal paints it. [style] dresses the box over
 /// `components.textField`; [listStyle] the panel over `components.menu`.
 /// With no [onChanged] it is disabled: it dims, its tags lose their remove
 /// keys and the field takes no typing.
@@ -403,7 +403,7 @@ class MinimalMultiSelect<T extends Object> extends StatefulWidget {
     this.hintText,
     this.helperText,
     this.errorText,
-    this.fieldStyle,
+    this.style,
     this.listStyle,
     this.focusNode,
     this.autofocus = false,
@@ -443,7 +443,10 @@ class MinimalMultiSelect<T extends Object> extends StatefulWidget {
   final String? errorText;
 
   /// The box's style, over `components.textField`.
-  final MinimalStyle? fieldStyle;
+  /// It reads `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
+  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`,
+  /// `iconSize`, `depth` and `shadows`.
+  final MinimalStyle? style;
 
   /// The list's panel style, over `components.menu`.
   final MinimalStyle? listStyle;
@@ -481,11 +484,7 @@ class MinimalMultiSelect<T extends Object> extends StatefulWidget {
       ..add(StringProperty('helperText', helperText, defaultValue: null))
       ..add(StringProperty('errorText', errorText, defaultValue: null))
       ..add(
-        DiagnosticsProperty<MinimalStyle>(
-          'fieldStyle',
-          fieldStyle,
-          defaultValue: null,
-        ),
+        DiagnosticsProperty<MinimalStyle>('style', style, defaultValue: null),
       )
       ..add(
         DiagnosticsProperty<MinimalStyle>(
@@ -536,10 +535,7 @@ class _MinimalMultiSelectState<T extends Object>
     // The suggestions open on the box's edges (ui_core opens them from the
     // layout, which draws the box); their words start on the tags' words:
     // the box's rim and inset, a tag's hairline and its leading air.
-    final tagBox = MinimalStyleOf([
-      widget.fieldStyle,
-      t.components.textField,
-    ], const {});
+    final tagBox = RawStyleOf([widget.style, t.components.textField], const {});
     final inset =
         tagBox.rim(t.border, t.rim).width +
         (tagBox.paddingIn(context) ?? _tagBoxInset)
@@ -575,7 +571,12 @@ class _MinimalMultiSelectState<T extends Object>
 
     Widget tag(T value, RawTagDetails tag) {
       final name = widget.displayStringForOption(value);
-      final shape = MinimalShapes.inset(tagBox.shape ?? t.shapes.small, inset);
+      // Concentric inside the field's own outline, whatever radius a style
+      // gives it.
+      final shape = MinimalShapes.inset(
+        tagBox.outline(t, RawCorner.small),
+        inset,
+      );
       return Container(
         height: tagHeight,
         padding: const EdgeInsetsDirectional.only(
@@ -585,7 +586,7 @@ class _MinimalMultiSelectState<T extends Object>
         decoration: minimalFrame(
           shape,
           fill: t.muted,
-          side: BorderSide(color: t.border, width: t.hairline),
+          side: minimalLineSide(t.border, t.hairline),
         ),
         foregroundDecoration: minimalStateLayer(t, shape, {
           if (tag.focused) WidgetState.focused,
@@ -597,7 +598,7 @@ class _MinimalMultiSelectState<T extends Object>
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(name, style: t.caption.medium.c(t.foreground)),
-              const MinimalGap(MinimalSpacing.s2),
+              const SizedBox.square(dimension: MinimalSpacing.s2),
               // The remove key stands the tag's whole height, so the box's
               // air above and below the tag reaches it.
               if (_enabled)
@@ -610,8 +611,8 @@ class _MinimalMultiSelectState<T extends Object>
                     shape: MinimalShapes.inset(shape, MinimalSpacing.s2),
                     child: SizedBox.square(
                       dimension: MinimalIconSize.i16,
-                      child: MinimalIcon(
-                        LucideIcons.x,
+                      child: MinimalGlyph(
+                        RawGlyph.close,
                         size: MinimalIconSize.i14,
                         color: t.mutedForeground,
                       ),
@@ -630,10 +631,7 @@ class _MinimalMultiSelectState<T extends Object>
       isError: widget.errorText != null,
       child: child,
       builder: (context, states, child) {
-        final so = MinimalStyleOf([
-          widget.fieldStyle,
-          t.components.textField,
-        ], states);
+        final so = RawStyleOf([widget.style, t.components.textField], states);
         final shape = so.outline(t, RawCorner.small);
         final within = states.contains(WidgetState.focused);
         return Container(
@@ -723,7 +721,7 @@ class _MinimalMultiSelectState<T extends Object>
       },
       optionBuilder: (context, option, states) => MinimalKitRow(
         states: states,
-        label: widget.displayStringForOption(option),
+        label: Text(widget.displayStringForOption(option)),
         start: start,
         style: widget.listStyle,
       ),
@@ -783,7 +781,7 @@ class _MinimalMultiSelectState<T extends Object>
                 style: t.caption.medium.c(t.foreground),
                 child: name,
               ),
-              const MinimalGap(MinimalChromeMetrics.iconGap),
+              const SizedBox.square(dimension: MinimalChromeMetrics.iconGap),
             ],
             parts.control,
             // The line grows open and fades in (and out), never jumps.
@@ -809,6 +807,12 @@ class _MinimalMultiSelectState<T extends Object>
         );
       },
     );
-    return _enabled ? column : Opacity(opacity: 0.45, child: column);
+    // Disabled, the field says so round its glyphs and words alike.
+    return _enabled
+        ? column
+        : Semantics(
+            enabled: false,
+            child: Opacity(opacity: t.disabledOpacity, child: column),
+          );
   }
 }

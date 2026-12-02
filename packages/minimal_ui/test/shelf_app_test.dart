@@ -136,8 +136,11 @@ void main() {
           tester.element(find.byType(SettingsPage)).minimalTheme;
       await _tap(tester, find.text('Dark'));
       expect(theme().brightness, Brightness.dark);
-      await _tap(tester, find.text('Berry'));
-      expect(theme().id, 'berry');
+      await _tap(tester, find.text('Shelf green'));
+      expect(
+        theme().primary,
+        Library.palettes.last.swatchesFor(Brightness.dark).first,
+      );
       expect(theme().brightness, Brightness.dark);
       await _tap(tester, find.text('Light'));
       expect(theme().brightness, Brightness.light);
@@ -151,19 +154,19 @@ void main() {
       for (final dark in [false, true]) {
         if (dark) await _tap(tester, find.text('Dark'));
         final brightness = dark ? Brightness.dark : Brightness.light;
-        for (final palette in MinimalThemeData.palettes) {
+        for (final palette in Library.palettes) {
           final swatches = find.byWidgetPredicate(
-            (w) => w is PaletteSwatches && w.palette == palette,
+            (w) => w is MinimalPaletteSwatch && w.palette == palette,
           );
           expect(swatches, findsOneWidget, reason: palette.label);
           final dots = find.descendant(
             of: swatches,
-            matching: find.byType(Container),
+            matching: find.byType(DecoratedBox),
           );
           expect(
             [
-              for (final dot in tester.widgetList<Container>(dots))
-                (dot.decoration! as BoxDecoration).color,
+              for (final dot in tester.widgetList<DecoratedBox>(dots))
+                (dot.decoration as BoxDecoration).color,
             ],
             // The ground's tile, then the colours on it.
             [

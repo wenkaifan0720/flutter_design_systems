@@ -20,12 +20,13 @@ Widget kitDialogDemo(Brightness brightness) => kitScreen(
     _standing(
       'Confirm',
       MinimalDialog(
-        title: 'Archive Morning run?',
-        message:
-            'It leaves Today and stops reminding you. Its 12-day streak '
-            'and history stay in Habits.',
-        confirmLabel: 'Archive',
-        cancelLabel: 'Cancel',
+        title: Text('Archive Morning run?'),
+        message: Text(
+          'It leaves Today and stops reminding you. Its 12-day streak '
+          'and history stay in Habits.',
+        ),
+        confirmLabel: Text('Archive'),
+        cancelLabel: Text('Cancel'),
         elevated: true,
         onConfirm: () {},
         onCancel: () {},
@@ -34,12 +35,13 @@ Widget kitDialogDemo(Brightness brightness) => kitScreen(
     _standing(
       'Destructive',
       MinimalDialog(
-        title: 'Delete HAB-4?',
-        message:
-            'Morning run and 71 check-ins are deleted. This cannot be '
-            'undone.',
-        confirmLabel: 'Delete habit',
-        cancelLabel: 'Keep',
+        title: Text('Delete HAB-4?'),
+        message: Text(
+          'Morning run and 71 check-ins are deleted. This cannot be '
+          'undone.',
+        ),
+        confirmLabel: Text('Delete habit'),
+        cancelLabel: Text('Keep'),
         destructive: true,
         elevated: true,
         onConfirm: () {},
@@ -49,9 +51,9 @@ Widget kitDialogDemo(Brightness brightness) => kitScreen(
     _standing(
       'Acknowledge',
       MinimalDialog(
-        title: 'Reminder moved',
-        message: 'Morning run now reminds you at 07:00 every day.',
-        confirmLabel: 'Got it',
+        title: Text('Reminder moved'),
+        message: Text('Morning run now reminds you at 07:00 every day.'),
+        confirmLabel: Text('Got it'),
         elevated: true,
         onConfirm: () {},
       ),
@@ -59,9 +61,9 @@ Widget kitDialogDemo(Brightness brightness) => kitScreen(
     _standing(
       'Title only',
       MinimalDialog(
-        title: 'Discard this draft?',
-        confirmLabel: 'Discard',
-        cancelLabel: 'Keep editing',
+        title: Text('Discard this draft?'),
+        confirmLabel: Text('Discard'),
+        cancelLabel: Text('Keep editing'),
         // Discarding loses the work, so the act is destructive.
         destructive: true,
         elevated: true,
@@ -100,10 +102,16 @@ class _LiveState extends State<_Live> {
         await showMinimalDialog<bool>(
           context,
           builder: (_) => MinimalDialog(
-            title: title,
-            message: body,
-            confirmLabel: confirmLabel,
-            cancelLabel: cancelLabel,
+            title: Text(title),
+            message: switch (body) {
+              final body? => Text(body),
+              null => null,
+            },
+            confirmLabel: Text(confirmLabel),
+            cancelLabel: switch (cancelLabel) {
+              final cancel? => Text(cancel),
+              null => null,
+            },
             destructive: destructive,
           ),
         ) ??
@@ -123,7 +131,6 @@ class _LiveState extends State<_Live> {
     children: [
       kitRow([
         MinimalButton(
-          'Archive',
           variant: MinimalButtonVariant.secondary,
           onPressed: () => _ask(
             'Archive',
@@ -132,11 +139,11 @@ class _LiveState extends State<_Live> {
             confirmLabel: 'Archive',
             cancelLabel: 'Cancel',
           ),
+          child: Text('Archive'),
         ),
         // Three triggers, one treatment: each only raises its dialog, and the
         // red belongs to the act inside it, Delete habit.
         MinimalButton(
-          'Delete',
           variant: MinimalButtonVariant.secondary,
           onPressed: () => _ask(
             'Delete',
@@ -146,9 +153,9 @@ class _LiveState extends State<_Live> {
             cancelLabel: 'Keep',
             destructive: true,
           ),
+          child: Text('Delete'),
         ),
         MinimalButton(
-          'Acknowledge',
           variant: MinimalButtonVariant.secondary,
           onPressed: () => _ask(
             'Acknowledge',
@@ -156,6 +163,7 @@ class _LiveState extends State<_Live> {
             body: 'Morning run now reminds you at 07:00.',
             confirmLabel: 'Got it',
           ),
+          child: Text('Acknowledge'),
         ),
       ]),
     ],
@@ -242,10 +250,10 @@ class _OverPage extends StatelessWidget {
               vertical: MinimalSpacing.s16,
             ),
             child: MinimalDialog(
-              title: 'Delete Morning run?',
-              message: 'Its 71 check-ins go with it.',
-              confirmLabel: 'Delete',
-              cancelLabel: 'Cancel',
+              title: Text('Delete Morning run?'),
+              message: Text('Its 71 check-ins go with it.'),
+              confirmLabel: Text('Delete'),
+              cancelLabel: Text('Cancel'),
               destructive: true,
               // It stands for the raised card, so it floats like one.
               elevated: true,
@@ -268,10 +276,12 @@ class _OverPage extends StatelessWidget {
 /// The destructive question: the confirm in the danger fill.
 Widget kitSpecimenDialogDestructive() => _Raised(
   MinimalDialog(
-    title: 'Delete HAB-4?',
-    message: 'Morning run and 71 check-ins are deleted. This cannot be undone.',
-    confirmLabel: 'Delete habit',
-    cancelLabel: 'Keep',
+    title: Text('Delete HAB-4?'),
+    message: Text(
+      'Morning run and 71 check-ins are deleted. This cannot be undone.',
+    ),
+    confirmLabel: Text('Delete habit'),
+    cancelLabel: Text('Keep'),
     destructive: true,
     elevated: true,
     onConfirm: () {},
@@ -282,12 +292,13 @@ Widget kitSpecimenDialogDestructive() => _Raised(
 /// A question with its cancel and its confirm.
 Widget kitSpecimenDialogConfirm() => _Raised(
   MinimalDialog(
-    title: 'Archive Morning run?',
-    message:
-        'It leaves Today and stops reminding you. Its 12-day streak and '
-        'history stay in Habits.',
-    confirmLabel: 'Archive',
-    cancelLabel: 'Cancel',
+    title: Text('Archive Morning run?'),
+    message: Text(
+      'It leaves Today and stops reminding you. Its 12-day streak and '
+      'history stay in Habits.',
+    ),
+    confirmLabel: Text('Archive'),
+    cancelLabel: Text('Cancel'),
     elevated: true,
     onConfirm: () {},
     onCancel: () {},
@@ -297,9 +308,9 @@ Widget kitSpecimenDialogConfirm() => _Raised(
 /// An acknowledgement: one button, nothing to decide.
 Widget kitSpecimenDialogAcknowledge() => _Raised(
   MinimalDialog(
-    title: 'Reminder moved',
-    message: 'Morning run now reminds you at 07:00 every day.',
-    confirmLabel: 'Got it',
+    title: Text('Reminder moved'),
+    message: Text('Morning run now reminds you at 07:00 every day.'),
+    confirmLabel: Text('Got it'),
     elevated: true,
     onConfirm: () {},
   ),

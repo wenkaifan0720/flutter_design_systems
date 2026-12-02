@@ -7,16 +7,17 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import '../component_themes.dart';
 import '../chrome_metrics.dart';
-import '../internal/cap_label.dart';
-import '../internal/column_plan.dart';
-import '../internal/controls.dart';
-import '../internal/edge_fade.dart';
-import '../internal/field.dart';
-import '../internal/kit_paint.dart';
-import '../internal/styled.dart';
+import '../glyphs.dart';
+import '../helpers/cap_label.dart';
+import '../helpers/column_plan.dart';
+import '../helpers/controls.dart';
+import '../helpers/edge_fade.dart';
+import '../helpers/field.dart';
+import '../helpers/kit_paint.dart';
+import '../helpers/styled.dart';
 import '../localizations.dart';
 import '../theme.dart';
 import 'button.dart';
@@ -50,7 +51,7 @@ class MinimalDataColumn<R> {
     this.numeric = false,
     this.mono = false,
     this.flex = 1,
-    this.cell,
+    this.cellBuilder,
   });
 
   /// Its heading, printed in capitals.
@@ -81,7 +82,7 @@ class MinimalDataColumn<R> {
   /// Paints a row's cell in place of [value]'s words (a status badge). The
   /// column is measured as a status badge of [value], and is never cut
   /// narrower than that.
-  final Widget Function(BuildContext context, R row)? cell;
+  final Widget Function(BuildContext context, R row)? cellBuilder;
 }
 
 /// The back-office table that does its own work: the rows of [rows] under
@@ -126,6 +127,7 @@ class MinimalDataTable<R> extends StatefulWidget {
     this.selectable = true,
     this.onSelectionChanged,
     this.onRowActivated,
+    this.style,
   });
 
   /// Every row, unsorted.
@@ -155,6 +157,18 @@ class MinimalDataTable<R> extends StatefulWidget {
 
   /// A row's Enter, or its press when the table does not select.
   final ValueChanged<R>? onRowActivated;
+
+  /// The table's style, over `components.table`. For each row's state
+  /// (`selected`, `hovered`, `focused`, `pressed`), `fill` is the row's
+  /// face (the selection wash when selected, none otherwise); `side` (or
+  /// `edge`) is the rules under the rows and the header band; `shape`,
+  /// `borderRadius` and `corners` outline a row's face and wash;
+  /// `padding`'s start and end are the room at a row's ends (where no check
+  /// column leads); `minimumSize`, `maximumSize` and `fixedSize` hold a
+  /// row's height; `foreground` and `textStyle` the text cells' ink and
+  /// type, measured as drawn; `iconSize` the sort arrow. The header keeps
+  /// its register.
+  final MinimalStyle? style;
 
   @override
   State<MinimalDataTable<R>> createState() => _MinimalDataTableState<R>();
@@ -192,6 +206,9 @@ class MinimalDataTable<R> extends StatefulWidget {
           'onRowActivated',
           onRowActivated,
         ),
+      )
+      ..add(
+        DiagnosticsProperty<MinimalStyle>('style', style, defaultValue: null),
       );
   }
 }
@@ -266,7 +283,11 @@ class _MinimalDataTableState<R> extends State<MinimalDataTable<R>> {
   /// its header or its widest value. A column with a cell wants a status
   /// badge of its widest value, and keeps it whole. Any other column shares
   /// the rest, wanting its widest words and cut to no less than 72 px.
-  List<MinimalPlanColumn> _measure(BuildContext context, TextStyle headerType) {
+  List<MinimalPlanColumn> _measure(
+    BuildContext context,
+    TextStyle headerType,
+    RawStyleOf so,
+  ) {
     final t = context.minimalTheme;
     final scaler = MediaQuery.textScalerOf(context);
     final direction = Directionality.of(context);
@@ -279,6 +300,8 @@ class _MinimalDataTableState<R> extends State<MinimalDataTable<R>> {
       t,
       scaler,
       direction,
+      so.textStyle,
+      so.iconSize,
     );
     final cached = _plan;
     if (cached != null && _measuredFor == key) return cached;
@@ -296,7 +319,9 @@ class _MinimalDataTableState<R> extends State<MinimalDataTable<R>> {
 
     double widest(MinimalDataColumn<R> c, double Function(String) of) => [
       measure(c.label.toUpperCase(), headerType) +
-          (c.sortKey != null || c.sortable ? _sortGap + _sortGlyph : 0),
+          (c.sortKey != null || c.sortable
+              ? _sortGap + (so.iconSize ?? _sortGlyph)
+              : 0),
       for (final row in widget.rows) of(c.value(row)),
     ].reduce(math.max);
     double badge(String label) =>
@@ -310,7 +335,7 @@ class _MinimalDataTableState<R> extends State<MinimalDataTable<R>> {
     final cut = scaler.scale(MinimalColumnMetrics.minShared);
 
     MinimalPlanColumn plan(MinimalDataColumn<R> c) {
-      if (c.cell != null) {
+      if (c.cellBuilder != null) {
         final badges = [
           0.0,
           for (final row in widget.rows) badge(c.value(row)),
@@ -324,11 +349,14 @@ class _MinimalDataTableState<R> extends State<MinimalDataTable<R>> {
       }
       if (c.numeric || c.mono) {
         return MinimalPlanColumn.fixed(
-          widest(c, (v) => measure(v, t.monoValue)),
+          widest(c, (v) => measure(v, so.text(t.monoValue, t.foreground))),
           figures: true,
         );
       }
-      final words = widest(c, (v) => measure(v, t.bodySmall));
+      final words = widest(
+        c,
+        (v) => measure(v, so.text(t.bodySmall, t.foreground)),
+      );
       return MinimalPlanColumn.shared(
         flex: c.flex,
         want: words,
@@ -348,16 +376,26 @@ class _MinimalDataTableState<R> extends State<MinimalDataTable<R>> {
     final words = MinimalLocalizations.of(context);
     // The table's header type (MinimalTable): the label at 11 px.
     final headerType = t.label.copyWith(fontSize: 11);
-    const inset = MinimalChromeMetrics.gutter;
+    final styles = [widget.style, t.components.table];
+    final so = RawStyleOf(styles, const {});
+    final rtl = Directionality.of(context) == TextDirection.rtl;
+    final room = so.paddingIn(context);
+    final inset = room == null
+        ? MinimalChromeMetrics.gutter
+        : (rtl ? room.right : room.left);
+    final inEnd = room == null
+        ? MinimalChromeMetrics.gutter
+        : (rtl ? room.left : room.right);
+    final rule = so.rule(t.rule);
     final byId = {for (final (i, c) in widget.columns.indexed) '$i': c};
-    final plan = _measure(context, headerType);
+    final plan = _measure(context, headerType, so);
     // The check column: a finger wide at a finger, so the boxes' target
     // (the header's select-all) stands whole.
     final check = math.max(_check, minimalTapFloor(context));
     final lead = widget.selectable ? check : inset;
     // The air after the last column: the gutter, or, past a check column,
     // the air before its boxes, so the two sides match.
-    final trail = widget.selectable ? (check - _box) / 2 : inset;
+    final trail = widget.selectable ? (check - _box) / 2 : inEnd;
     // The width it scrolls at: the least that cuts nothing that must stay
     // whole.
     final need = lead + trail + minimalLeastExtent(plan);
@@ -371,7 +409,7 @@ class _MinimalDataTableState<R> extends State<MinimalDataTable<R>> {
     // On a sideways table's ground (it scrolls) the ground draws the band,
     // a picked row's wash and the rules across the frame; a row keeps the
     // rule's room, unpainted.
-    final clear = t.rule.copyWith(color: const Color(0x00000000));
+    final clear = rule.copyWith(color: const Color(0x00000000));
 
     Widget box(bool? on, Set<WidgetState> states) {
       final shape = t.shapes.mark;
@@ -382,7 +420,7 @@ class _MinimalDataTableState<R> extends State<MinimalDataTable<R>> {
         decoration: minimalFrame(
           shape,
           fill: filled ? t.primary : t.card,
-          side: BorderSide(color: filled ? t.primary : t.input, width: t.rim),
+          side: minimalLineSide(filled ? t.primary : t.input, t.rim),
         ),
         foregroundDecoration: minimalStateLayer(
           t,
@@ -392,8 +430,8 @@ class _MinimalDataTableState<R> extends State<MinimalDataTable<R>> {
         ),
         child: on == false
             ? null
-            : MinimalIcon(
-                on == true ? LucideIcons.check : LucideIcons.minus,
+            : MinimalGlyph(
+                on == true ? RawGlyph.check : RawGlyph.indeterminate,
                 size: MinimalIconSize.i14,
                 color: t.primaryForeground,
               ),
@@ -458,12 +496,12 @@ class _MinimalDataTableState<R> extends State<MinimalDataTable<R>> {
                 ),
               ),
               if (sort != null) ...[
-                const MinimalGap(2),
-                MinimalIcon(
+                const SizedBox.square(dimension: 2),
+                MinimalGlyph(
                   sort == RawSortDirection.ascending
-                      ? LucideIcons.arrowUp
-                      : LucideIcons.arrowDown,
-                  size: 12,
+                      ? RawGlyph.sortAscending
+                      : RawGlyph.sortDescending,
+                  size: so.iconSize ?? 12,
                   color: t.foreground,
                 ),
               ],
@@ -478,7 +516,7 @@ class _MinimalDataTableState<R> extends State<MinimalDataTable<R>> {
           padding: EdgeInsetsDirectional.only(end: trail),
           decoration: BoxDecoration(
             color: grounded ? null : t.muted,
-            border: Border(bottom: grounded ? clear : t.rule),
+            border: Border(bottom: grounded ? clear : rule),
           ),
           child: Row(
             children: [
@@ -502,7 +540,7 @@ class _MinimalDataTableState<R> extends State<MinimalDataTable<R>> {
                   ),
                 )
               else
-                const MinimalGap(inset),
+                SizedBox.square(dimension: inset),
               Expanded(child: cells(layout, header)),
             ],
           ),
@@ -511,21 +549,22 @@ class _MinimalDataTableState<R> extends State<MinimalDataTable<R>> {
         return MinimalTableGroundRow(
           header: true,
           fill: t.muted,
-          bottom: t.rule,
+          bottom: rule,
           child: band,
         );
       },
       cellBuilder: (context, row, column) {
         final c = byId[column.id]!;
-        final custom = c.cell;
+        final custom = c.cellBuilder;
         if (custom != null) return custom(context, row);
         // The words by their capitals, on the row's middle.
         return minimalCapLabel(
           Text(
             c.value(row),
             textAlign: c.numeric ? TextAlign.end : TextAlign.start,
-            style: (c.numeric || c.mono ? t.monoValue : t.bodySmall).c(
-              t.foreground,
+            style: so.text(
+              c.numeric || c.mono ? t.monoValue : t.bodySmall,
+              so.foreground ?? t.foreground,
             ),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
@@ -533,15 +572,26 @@ class _MinimalDataTableState<R> extends State<MinimalDataTable<R>> {
         );
       },
       rowBuilder: (context, row, cellsOf) {
-        const shape = RoundedRectangleBorder();
+        final at = RawStyleOf(styles, row.states);
+        final shape = at.outlineOr(
+          t,
+          RawCorner.none,
+          const RoundedRectangleBorder(),
+        );
+        final fill = at.fill ?? (row.selected ? t.selection : null);
+        final foot = at.rule(t.rule);
         final grounded = MinimalTableGround.of(context);
-        final line = Container(
-          constraints: BoxConstraints(minHeight: math.max(_row, rowFloor)),
-          padding: EdgeInsetsDirectional.only(end: trail),
-          decoration: BoxDecoration(
-            color: row.selected && !grounded ? t.selection : null,
-            border: Border(bottom: grounded ? clear : t.rule),
+        Widget line = Container(
+          constraints: at.faceBox(
+            BoxConstraints(minHeight: math.max(_row, rowFloor)),
           ),
+          padding: EdgeInsetsDirectional.only(end: trail),
+          decoration: !at.shaped
+              ? BoxDecoration(
+                  color: grounded ? null : fill,
+                  border: Border(bottom: grounded ? clear : foot),
+                )
+              : minimalFrame(shape, fill: grounded ? null : fill),
           foregroundDecoration: minimalStateLayer(
             t,
             shape,
@@ -559,17 +609,22 @@ class _MinimalDataTableState<R> extends State<MinimalDataTable<R>> {
                   ),
                 )
               else
-                const MinimalGap(inset),
+                SizedBox.square(dimension: inset),
               Expanded(child: cells(layout, cellsOf)),
             ],
           ),
         );
+        // A shaped row's rule runs under its face.
+        if (at.shaped) {
+          line = DecoratedBox(
+            decoration: BoxDecoration(
+              border: Border(bottom: grounded ? clear : foot),
+            ),
+            child: line,
+          );
+        }
         if (!grounded) return line;
-        return MinimalTableGroundRow(
-          fill: row.selected ? t.selection : null,
-          bottom: t.rule,
-          child: line,
-        );
+        return MinimalTableGroundRow(fill: fill, bottom: foot, child: line);
       },
     );
 
@@ -596,20 +651,16 @@ class _MinimalDataTableState<R> extends State<MinimalDataTable<R>> {
               ),
             ),
             MinimalIconButton(
-              Directionality.of(context) == TextDirection.rtl
-                  ? LucideIcons.chevronRight
-                  : LucideIcons.chevronLeft,
+              const MinimalGlyph(RawGlyph.chevronStart),
               semanticLabel: words.previousPage,
               size: MinimalButtonSize.small,
               onPressed: _table.page > 0
                   ? () => _table.goToPage(_table.page - 1)
                   : null,
             ),
-            const MinimalGap(MinimalSpacing.s8),
+            const SizedBox.square(dimension: MinimalSpacing.s8),
             MinimalIconButton(
-              Directionality.of(context) == TextDirection.rtl
-                  ? LucideIcons.chevronLeft
-                  : LucideIcons.chevronRight,
+              const MinimalGlyph(RawGlyph.chevronEnd),
               semanticLabel: words.nextPage,
               size: MinimalButtonSize.small,
               onPressed: _table.page < _table.pageCount - 1

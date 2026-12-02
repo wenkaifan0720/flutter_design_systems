@@ -169,7 +169,7 @@ void main() {
           MaterialApp(
             home: MinimalHost(
               light: lightTheme,
-              dark: MinimalThemeData.preset('standard', Brightness.dark),
+              dark: MinimalThemeData.standard(Brightness.dark),
               brightness: brightness,
               child: Row(
                 children: [
@@ -190,9 +190,12 @@ void main() {
         displayHost(
           Wrap(
             children: [
-              const MinimalStatusBadge('Late', tone: MinimalTone.warning),
-              const MinimalStatusBadge('Baking', tone: MinimalTone.primary),
-              const MinimalStatusBadge('Queued'),
+              const MinimalStatusBadge(Text('Late'), tone: MinimalTone.warning),
+              const MinimalStatusBadge(
+                Text('Baking'),
+                tone: MinimalTone.primary,
+              ),
+              const MinimalStatusBadge(Text('Queued')),
               MinimalStatusBadge.status(MinimalTaskStatus.done),
             ],
           ),
@@ -207,7 +210,7 @@ void main() {
     testWidgets('a group header is a header, with its count', (tester) async {
       final handle = tester.ensureSemantics();
       await tester.pumpWidget(
-        displayHost(const MinimalSectionHeader('Morning', count: '2/3')),
+        displayHost(const MinimalSectionHeader('Morning', count: Text('2/3'))),
       );
       expect(find.text('MORNING'), findsOneWidget);
       expect(find.text('2/3'), findsOneWidget);
@@ -229,7 +232,7 @@ void main() {
           StatefulBuilder(
             builder: (context, setState) => MinimalSectionHeader(
               'Evening',
-              count: '1/2',
+              count: const Text('1/2'),
               expanded: open,
               onExpansionChanged: (_) => setState(() => open = !open),
             ),
@@ -269,7 +272,7 @@ void main() {
           MinimalSectionHeader(
             'Evening',
             trailing: MinimalIconButton(
-              Icons.add,
+              const Icon(Icons.add),
               semanticLabel: 'Add habit',
               size: MinimalButtonSize.small,
               onPressed: () => adds += 1,
@@ -344,7 +347,7 @@ void main() {
     testWidgets('today is ringed in the week dots, its own day inside', (
       tester,
     ) async {
-      final t = MinimalThemeData.preset('standard', Brightness.light);
+      final t = MinimalThemeData.standard(Brightness.light);
       for (final keptToday in [true, false]) {
         await tester.pumpWidget(
           displayHost(

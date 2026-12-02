@@ -14,7 +14,7 @@ void main() {
     await tester.pumpWidget(
       centredHost(
         MinimalIconButton(
-          Icons.add,
+          const Icon(Icons.add),
           semanticLabel: 'Add',
           onPressed: () => taps += 1,
         ),
@@ -34,7 +34,7 @@ void main() {
     await tester.pumpWidget(
       centredHost(
         MinimalIconButton(
-          Icons.search,
+          const Icon(Icons.search),
           semanticLabel: 'Search',
           onPressed: () {},
         ),
@@ -51,11 +51,13 @@ void main() {
       centredHost(
         Column(
           children: [
-            MinimalIconButton(Icons.add, onPressed: () {}),
+            MinimalIconButton(const Icon(Icons.add), onPressed: () {}),
             MinimalAppBar(
               title: 'Today',
               large: true,
-              actions: [MinimalIconButton(Icons.search, onPressed: () {})],
+              actions: [
+                MinimalIconButton(const Icon(Icons.search), onPressed: () {}),
+              ],
             ),
           ],
         ),

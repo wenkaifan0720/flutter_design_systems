@@ -3,7 +3,10 @@ library;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart';
 
+import '../component_themes.dart';
+import '../helpers/styled.dart';
 import '../theme.dart';
 import 'tag.dart';
 
@@ -24,8 +27,9 @@ class MinimalLinearProgressIndicator extends StatefulWidget {
     this.value,
     required this.semanticLabel,
     this.tone = MinimalTone.primary,
-    this.height = MinimalLinearProgressIndicator.thickness,
-  }) : assert(height > 0, 'a bar has a height');
+    this.height,
+    this.style,
+  }) : assert(height == null || height > 0, 'a bar has a height');
 
   /// The fraction done, clamped to 0..1; null while the total is unknown.
   final double? value;
@@ -37,8 +41,16 @@ class MinimalLinearProgressIndicator extends StatefulWidget {
   /// goal met, warn or danger for a quota running out.
   final MinimalTone tone;
 
-  /// Its track's height.
-  final double height;
+  /// Its track's height; null takes the style's, else [thickness].
+  final double? height;
+
+  /// The bar's style, over `components.progress`: `fill` is the track (the
+  /// hairline's grey unless given), `foreground` the fill (the tone's unless
+  /// given), `shape`, `borderRadius` and `corners` the capsule both clip
+  /// to, `side` (or `edge`) a ring round the track, and `minimumSize`,
+  /// `maximumSize` and `fixedSize` the track's height (and its width,
+  /// where finite).
+  final MinimalStyle? style;
 
   /// The bar's default thickness.
   static const double thickness = 4;
@@ -63,12 +75,9 @@ class MinimalLinearProgressIndicator extends StatefulWidget {
           defaultValue: MinimalTone.primary,
         ),
       )
+      ..add(DoubleProperty('height', height, defaultValue: null))
       ..add(
-        DoubleProperty(
-          'height',
-          height,
-          defaultValue: MinimalLinearProgressIndicator.thickness,
-        ),
+        DiagnosticsProperty<MinimalStyle>('style', style, defaultValue: null),
       );
   }
 }
@@ -106,58 +115,79 @@ class _MinimalLinearProgressIndicatorState
   Widget build(BuildContext context) {
     _run();
     final t = context.minimalTheme;
-    final height = widget.height;
-    final fill = t.tone(widget.tone).indicator;
+    final so = RawStyleOf([widget.style, t.components.progress], const {});
+    final size = so.faceSize(
+      Size(
+        double.infinity,
+        widget.height ?? MinimalLinearProgressIndicator.thickness,
+      ),
+    );
+    final height = size.height;
+    final fill = so.foreground ?? t.tone(widget.tone).indicator;
+    final track = so.fill ?? t.border;
+    final shape = so.outlineOr(t, RawCorner.full, t.shapes.pill);
+    final ring = so.rim(null, t.hairline);
+    Widget ringed(Widget bar) => ring == BorderSide.none
+        ? bar
+        : DecoratedBox(
+            position: DecorationPosition.foreground,
+            decoration: ShapeDecoration(shape: shape.copyWith(side: ring)),
+            child: bar,
+          );
     final value = widget.value;
     if (value == null) {
       final rtl = Directionality.of(context) == TextDirection.rtl;
       return Semantics(
         label: widget.semanticLabel,
-        child: SizedBox(
-          height: height,
-          width: double.infinity,
-          child: AnimatedBuilder(
-            animation: _sweep,
-            builder: (context, _) {
-              final head = _sweep.value * 4 / 3;
-              return CustomPaint(
-                painter: _SweepPainter(
-                  from: head - 1 / 3,
-                  to: head,
-                  track: t.border,
-                  fill: fill,
-                  rtl: rtl,
-                  shape: t.shapes.pill,
-                ),
-              );
-            },
+        child: ringed(
+          SizedBox(
+            height: height,
+            width: size.width,
+            child: AnimatedBuilder(
+              animation: _sweep,
+              builder: (context, _) {
+                final head = _sweep.value * 4 / 3;
+                return CustomPaint(
+                  painter: _SweepPainter(
+                    from: head - 1 / 3,
+                    to: head,
+                    track: track,
+                    fill: fill,
+                    rtl: rtl,
+                    shape: shape,
+                  ),
+                );
+              },
+            ),
           ),
         ),
       );
     }
     final v = value.clamp(0.0, 1.0);
-    final duration = context.minimalStill ? Duration.zero : MinimalMotion.base;
+    final duration = MinimalMotion.of(context).base;
     return Semantics(
       label: widget.semanticLabel,
       value: '${(v * 100).round()}%',
       // A capsule by role, in the scale's own family; the fill clips to it.
-      child: ClipPath(
-        clipper: ShapeBorderClipper(
-          shape: t.shapes.pill,
-          textDirection: Directionality.of(context),
-        ),
-        child: Container(
-          height: height,
-          // The track states its width: under a loose width (a start-aligned
-          // column) the fractional fill would otherwise shrink-wrap it.
-          width: double.infinity,
-          color: t.border,
-          child: AnimatedFractionallySizedBox(
-            duration: duration,
-            curve: MinimalMotion.out,
-            alignment: AlignmentDirectional.centerStart,
-            widthFactor: v,
-            child: ColoredBox(color: fill),
+      child: ringed(
+        ClipPath(
+          clipper: ShapeBorderClipper(
+            shape: shape,
+            textDirection: Directionality.of(context),
+          ),
+          child: Container(
+            height: height,
+            // The track states its width: under a loose width (a start-aligned
+            // column) the fractional fill would otherwise shrink-wrap it.
+            width: size.width,
+            color: track,
+            child: AnimatedFractionallySizedBox(
+              duration: duration,
+              curve: MinimalMotion.of(context).curve,
+              alignment: AlignmentDirectional.centerStart,
+              widthFactor: v,
+              child: ColoredBox(color: fill),
+            ),
           ),
         ),
       ),

@@ -6,6 +6,7 @@ import 'package:minimal_ui/minimal_ui.dart';
 import 'faces.dart';
 import 'support/padded_host.dart';
 import 'support/value_owner.dart';
+import 'support/palettes.dart';
 
 void main() {
   group('MinimalSwitch', () {
@@ -20,7 +21,7 @@ void main() {
             initial: false,
             builder: (v, set) => MinimalSwitch(
               value: v,
-              label: 'Reminders',
+              label: const Text('Reminders'),
               onChanged: (next) {
                 seen.add(next);
                 set(next);
@@ -73,7 +74,7 @@ void main() {
             initial: false,
             builder: (v, set) => MinimalSwitch(
               value: v,
-              label: 'Digest',
+              label: const Text('Digest'),
               onChanged: (next) {
                 seen.add(next);
                 set(next);
@@ -98,7 +99,7 @@ void main() {
     ) async {
       final handle = tester.ensureSemantics();
       await tester.pumpWidget(
-        paddedHost(const MinimalSwitch(value: true, label: 'Sync')),
+        paddedHost(const MinimalSwitch(value: true, label: Text('Sync'))),
       );
       await tester.tap(find.byType(MinimalSwitch), warnIfMissed: false);
       await tester.pumpAndSettle();
@@ -130,24 +131,24 @@ void main() {
           .color!;
       Widget host(String preset, Brightness b) => MaterialApp(
         builder: (context, navigator) => MinimalHost(
-          light: MinimalThemeData.preset(preset, Brightness.light),
-          dark: MinimalThemeData.preset(preset, Brightness.dark),
+          light: minimalPaletteTheme(preset, Brightness.light),
+          dark: minimalPaletteTheme(preset, Brightness.dark),
           brightness: b,
           child: navigator!,
         ),
         home: Center(child: MinimalSwitch(value: true, onChanged: (_) {})),
       );
       for (final preset in [
-        for (final palette in MinimalThemeData.palettes) palette.id,
+        for (final palette in minimalPalettes) palette.id,
       ]) {
         await tester.pumpWidget(host(preset, Brightness.light));
         await tester.pumpAndSettle();
-        expect(thumb(), MinimalThemeData.preset(preset, Brightness.light).card);
+        expect(thumb(), minimalPaletteTheme(preset, Brightness.light).card);
         await tester.pumpWidget(host(preset, Brightness.dark));
         await tester.pumpAndSettle();
         expect(
           thumb(),
-          MinimalThemeData.preset(preset, Brightness.dark).primaryForeground,
+          minimalPaletteTheme(preset, Brightness.dark).primaryForeground,
         );
       }
     });

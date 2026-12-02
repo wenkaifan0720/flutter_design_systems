@@ -32,9 +32,13 @@ Widget kitToggleSplitDemo(Brightness brightness) => kitScreen(
             selected: {value},
             onSelectionChanged: (s) => set(s.single),
             items: const [
-              MinimalToggleItem('compact', label: 'Compact'),
-              MinimalToggleItem('comfortable', label: 'Comfortable'),
-              MinimalToggleItem('spacious', label: 'Spacious', enabled: false),
+              MinimalToggleItem('compact', label: Text('Compact')),
+              MinimalToggleItem('comfortable', label: Text('Comfortable')),
+              MinimalToggleItem(
+                'spacious',
+                label: Text('Spacious'),
+                enabled: false,
+              ),
             ],
           ),
           initial: 'compact',
@@ -49,7 +53,7 @@ Widget kitToggleSplitDemo(Brightness brightness) => kitScreen(
           builder: (context) => kitRow([
             MinimalSplitButton(
               'Publish',
-              icon: LucideIcons.sendDir,
+              icon: Icon(LucideIcons.sendDir),
               onPressed: () => showMinimalSnackBar(context, 'Published'),
               actions: _publish(context),
             ),
@@ -80,18 +84,18 @@ Widget kitToggleSplitDemo(Brightness brightness) => kitScreen(
 List<MinimalMenuItem> _publish(BuildContext context) => [
   MinimalMenuItem(
     'Schedule…',
-    icon: LucideIcons.calendarClock,
+    icon: Icon(LucideIcons.calendarClock),
     onPressed: () => showMinimalSnackBar(context, 'Scheduled'),
   ),
   MinimalMenuItem(
     'Save as draft',
-    icon: LucideIcons.fileText,
+    icon: Icon(LucideIcons.fileText),
     shortcut: _command(LogicalKeyboardKey.keyS),
     onPressed: () => showMinimalSnackBar(context, 'Saved'),
   ),
   MinimalMenuItem(
     'Discard',
-    icon: LucideIcons.trash2,
+    icon: Icon(LucideIcons.trash2),
     isDestructiveAction: true,
     startsGroup: true,
     onPressed: () {},
@@ -99,9 +103,17 @@ List<MinimalMenuItem> _publish(BuildContext context) => [
 ];
 
 const List<MinimalToggleItem<String>> _views = [
-  MinimalToggleItem('list', label: 'List', icon: LucideIcons.list),
-  MinimalToggleItem('board', label: 'Board', icon: LucideIcons.columns3),
-  MinimalToggleItem('calendar', label: 'Calendar', icon: LucideIcons.calendar),
+  MinimalToggleItem('list', label: Text('List'), icon: Icon(LucideIcons.list)),
+  MinimalToggleItem(
+    'board',
+    label: Text('Board'),
+    icon: Icon(LucideIcons.columns3),
+  ),
+  MinimalToggleItem(
+    'calendar',
+    label: Text('Calendar'),
+    icon: Icon(LucideIcons.calendar),
+  ),
 ];
 
 class _View extends StatefulWidget {
@@ -141,15 +153,19 @@ class _MarksState extends State<_Marks> {
     selected: _on,
     onSelectionChanged: (s) => setState(() => _on = s),
     items: const [
-      MinimalToggleItem('bold', icon: LucideIcons.bold, semanticLabel: 'Bold'),
+      MinimalToggleItem(
+        'bold',
+        icon: Icon(LucideIcons.bold),
+        semanticLabel: 'Bold',
+      ),
       MinimalToggleItem(
         'italic',
-        icon: LucideIcons.italic,
+        icon: Icon(LucideIcons.italic),
         semanticLabel: 'Italic',
       ),
       MinimalToggleItem(
         'underline',
-        icon: LucideIcons.underline,
+        icon: Icon(LucideIcons.underline),
         semanticLabel: 'Underline',
       ),
     ],
@@ -191,7 +207,7 @@ Widget kitSpecimenSplitButton() => Builder(
   builder: (context) => Center(
     child: MinimalSplitButton(
       'Publish',
-      icon: LucideIcons.sendDir,
+      icon: Icon(LucideIcons.sendDir),
       onPressed: () {},
       actions: _publish(context),
     ),

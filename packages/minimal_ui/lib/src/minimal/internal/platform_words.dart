@@ -30,6 +30,13 @@ const LocalizationsDelegate<CupertinoLocalizations> minimalCupertinoWords =
       DefaultCupertinoLocalizations.load,
     );
 
+/// Flutter's widgets words for the app's locale, its reading direction among
+/// them, as material_ui's delegates carry them.
+final LocalizationsDelegate<WidgetsLocalizations> minimalWidgetsWords =
+    GlobalMaterialLocalizations.delegates
+        .whereType<LocalizationsDelegate<WidgetsLocalizations>>()
+        .first;
+
 /// Words of type [T]: [_translated]'s for a locale it supports, English for
 /// any other.
 class _Words<T> extends LocalizationsDelegate<T> {

@@ -24,7 +24,10 @@ void main() {
                   onPressed: _none,
                 ),
               ],
-              child: MinimalListTile(title: 'Morning run', meta: '12d'),
+              child: MinimalListTile(
+                title: Text('Morning run'),
+                meta: Text('12d'),
+              ),
             ),
           ),
         ),

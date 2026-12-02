@@ -40,9 +40,9 @@ void main() {
   final controls = <String, Widget Function(String label)>{
     'a switch': (label) => MinimalSwitch(value: true, onChanged: (_) {}),
     'a segmented control': (label) => MinimalSegmentedButton<int>(
-      segments: const [
-        MinimalButtonSegment(0, 'System'),
-        MinimalButtonSegment(1, 'Light'),
+      segments: [
+        const MinimalButtonSegment(0, Text('System')),
+        const MinimalButtonSegment(1, Text('Light')),
       ],
       value: 0,
       onChanged: (_) {},
@@ -51,8 +51,8 @@ void main() {
       value: 0,
       onChanged: (_) {},
       options: const [
-        MinimalRadioOption(value: 0, label: 'Standard'),
-        MinimalRadioOption(value: 1, label: 'Ember'),
+        MinimalRadioOption(value: 0, label: Text('Standard')),
+        MinimalRadioOption(value: 1, label: Text('Ember')),
       ],
     ),
     // The wrapper's label names it; the field draws none of its own.
@@ -74,7 +74,7 @@ void main() {
     await tester.pumpWidget(
       _app(
         MinimalListTile(
-          title: 'Piranesi',
+          title: const Text('Piranesi'),
           leading: const MinimalAvatar('Piranesi'),
           onTap: () {},
         ),
@@ -88,8 +88,11 @@ void main() {
     await tester.pumpWidget(
       _app(
         MinimalListTile(
-          title: 'Piranesi',
-          trailing: const MinimalTag('Reading', tone: MinimalTone.primary),
+          title: const Text('Piranesi'),
+          trailing: const MinimalTag(
+            Text('Reading'),
+            tone: MinimalTone.primary,
+          ),
           onTap: () {},
         ),
       ),

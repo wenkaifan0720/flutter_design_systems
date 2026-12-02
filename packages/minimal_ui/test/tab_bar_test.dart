@@ -23,7 +23,7 @@ void main() {
             child: ValueOwner<int>(
               initial: 0,
               builder: (v, set) => MinimalTabBar(
-                tabs: const ['Overview', 'Activity', 'Notes'],
+                tabs: const [Text('Overview'), Text('Activity'), Text('Notes')],
                 counts: const [null, 12, 3],
                 selectedIndex: v,
                 onChanged: (next) {
@@ -74,7 +74,7 @@ void main() {
           SizedBox(
             width: 340,
             child: MinimalTabBar(
-              tabs: const ['Overview', 'Activity'],
+              tabs: const [Text('Overview'), Text('Activity')],
               selectedIndex: 0,
               padding: MinimalInsets.gutter,
               onChanged: (_) {},
@@ -93,7 +93,7 @@ void main() {
           const SizedBox(
             width: 340,
             child: MinimalTabBar(
-              tabs: ['Overview', 'History'],
+              tabs: [Text('Overview'), Text('History')],
               selectedIndex: 0,
             ),
           ),

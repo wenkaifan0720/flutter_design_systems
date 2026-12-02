@@ -271,7 +271,7 @@ void main() {
               onDictate: () => dictate += 1,
               onSend: (_) {},
               action: MinimalComposerAction(
-                icon: LucideIcons.cornerDownLeft,
+                icon: const Icon(LucideIcons.cornerDownLeft),
                 semanticLabel: 'Reply',
                 onPressed: () => replied += 1,
               ),

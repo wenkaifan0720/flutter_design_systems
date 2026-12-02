@@ -6,11 +6,21 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 
+import 'support/palettes.dart';
+
 const _probe = Key('probe');
 
 Widget _host({RawNamedPalette? palette, Brightness? brightness}) => MaterialApp(
-  builder: (context, app) =>
-      MinimalHost(palette: palette, brightness: brightness, child: app!),
+  builder: (context, app) => MinimalHost(
+    light: palette == null
+        ? null
+        : minimalPaletteTheme(palette.id, Brightness.light),
+    dark: palette == null
+        ? null
+        : minimalPaletteTheme(palette.id, Brightness.dark),
+    brightness: brightness,
+    child: app!,
+  ),
   home: const SizedBox(key: _probe),
 );
 
@@ -20,18 +30,18 @@ MinimalThemeData _theme(WidgetTester tester) =>
 void main() {
   test('six palettes, the ids the presets had, standard first', () {
     expect(
-      [for (final palette in MinimalThemeData.palettes) palette.id],
+      [for (final palette in minimalPalettes) palette.id],
       ['standard', 'graphite', 'ember', 'iris', 'lagoon', 'berry'],
     );
     expect({
-      for (final palette in MinimalThemeData.palettes) palette.label,
+      for (final palette in minimalPalettes) palette.label,
     }, hasLength(6));
   });
 
   test("each palette's swatches are its accent and its ground", () {
-    for (final palette in MinimalThemeData.palettes) {
+    for (final palette in minimalPalettes) {
       for (final brightness in Brightness.values) {
-        final t = MinimalThemeData.preset(palette.id, brightness);
+        final t = minimalPaletteTheme(palette.id, brightness);
         expect(palette.swatchesFor(brightness), [
           t.primary,
           t.background,
@@ -46,20 +56,20 @@ void main() {
     await tester.pumpWidget(_host(brightness: Brightness.light));
     expect(_theme(tester).id, 'standard');
     await tester.pumpWidget(
-      _host(palette: MinimalThemeData.palettes[2], brightness: Brightness.dark),
+      _host(palette: minimalPalettes[2], brightness: Brightness.dark),
     );
     await tester.pumpAndSettle();
     expect(
       _theme(tester).primary,
-      MinimalThemeData.preset('ember', Brightness.dark).primary,
+      minimalPaletteTheme('ember', Brightness.dark).primary,
     );
   });
 
   testWidgets('a change of palette or of appearance blends', (tester) async {
-    final iris = MinimalThemeData.palettes[3];
+    final iris = minimalPalettes[3];
     await tester.pumpWidget(_host(brightness: Brightness.light));
     final from = _theme(tester).primary;
-    final to = MinimalThemeData.preset(iris.id, Brightness.light).primary;
+    final to = minimalPaletteTheme(iris.id, Brightness.light).primary;
     await tester.pumpWidget(_host(palette: iris, brightness: Brightness.light));
     await tester.pump(const Duration(milliseconds: 60));
     final mid = _theme(tester).primary;
@@ -74,7 +84,7 @@ void main() {
     expect(_theme(tester).background, isNot(day));
     expect(
       _theme(tester).background,
-      isNot(MinimalThemeData.preset(iris.id, Brightness.dark).background),
+      isNot(minimalPaletteTheme(iris.id, Brightness.dark).background),
     );
   });
 }

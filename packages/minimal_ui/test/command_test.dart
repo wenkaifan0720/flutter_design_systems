@@ -10,7 +10,7 @@ import 'support/page_host.dart';
 List<MinimalCommandItem> _actions(List<String> ran) => [
   MinimalCommandItem(
     'New habit',
-    icon: LucideIcons.plus,
+    icon: const Icon(LucideIcons.plus),
     group: 'Habits',
     shortcut: 'N',
     keywords: const ['create'],
@@ -62,7 +62,7 @@ void main() {
       );
       await tester.pump();
       await tester.pump();
-      final t = MinimalThemeData.preset('standard', Brightness.light);
+      final t = MinimalThemeData.standard(Brightness.light);
       Rect row(Finder words) => tester.getRect(
         find.ancestor(of: words, matching: find.byType(Container)).first,
       );
@@ -125,12 +125,12 @@ void main() {
         pageApp(
           Builder(
             builder: (context) => MinimalButton(
-              'Open',
               onPressed: () async => result = await MinimalCommand.show(
                 context,
                 subtitle: 'Habits',
                 actions: _actions(ran),
               ),
+              child: const Text('Open'),
             ),
           ),
         ),
@@ -154,9 +154,9 @@ void main() {
         pageApp(
           Builder(
             builder: (context) => MinimalButton(
-              'Open',
               onPressed: () =>
                   MinimalCommand.show(context, actions: _actions(<String>[])),
+              child: const Text('Open'),
             ),
           ),
         ),

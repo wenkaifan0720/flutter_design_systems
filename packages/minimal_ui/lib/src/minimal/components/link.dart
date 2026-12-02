@@ -6,6 +6,9 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import '../helpers/slots.dart';
+import '../helpers/styled.dart';
+import '../component_themes.dart';
 import '../theme.dart';
 import 'pressable.dart';
 
@@ -22,7 +25,7 @@ import 'pressable.dart';
 /// A null [onPressed] prints the words in the quiet ink with no underline.
 ///
 /// ```dart
-/// MinimalLink('Forgot password?', onPressed: reset)
+/// MinimalLink(Text('Forgot password?'), onPressed: reset)
 /// ```
 class MinimalLink extends StatelessWidget {
   /// A link saying [label].
@@ -31,13 +34,14 @@ class MinimalLink extends StatelessWidget {
     super.key,
     this.onPressed,
     this.external = false,
+    this.textStyle,
     this.style,
     this.focusNode,
     this.autofocus = false,
   });
 
   /// What it says.
-  final String label;
+  final Widget label;
 
   /// Follows it; null disables it.
   final VoidCallback? onPressed;
@@ -46,9 +50,19 @@ class MinimalLink extends StatelessWidget {
   /// it.
   final bool external;
 
-  /// The words' style before the link's colour and underline; null takes
+  /// The words' type before the link's colour and underline; null takes
   /// the theme's body.
-  final TextStyle? style;
+  final TextStyle? textStyle;
+
+  /// The link's style, over `components.link` (`disabled` without an
+  /// action): `foreground` the words' and the underline's ink (the accent's
+  /// ink, the quiet ink when disabled, unless given), `textStyle` merged
+  /// over the words' type, `iconColor` and `iconSize` the arrow out,
+  /// `shape`, `borderRadius` and `corners` the press wash's outline,
+  /// `padding` the wash's reach past the words (2 either side unless given),
+  /// `minimumSize`, `maximumSize` and `fixedSize` the words' box, and
+  /// `tapTargetSize` its press target.
+  final MinimalStyle? style;
 
   /// {@macro minimal.focusNode}
   final FocusNode? focusNode;
@@ -60,8 +74,14 @@ class MinimalLink extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.minimalTheme;
     final live = onPressed != null;
-    final ink = live ? t.primaryInk : t.mutedForeground;
-    final base = (style ?? t.body).copyWith(
+    final so = RawStyleOf(
+      [style, t.components.link],
+      {if (!live) WidgetState.disabled},
+    );
+    final ink = so.foreground ?? (live ? t.primaryInk : t.mutedForeground);
+    final layered = so.textStyle;
+    final own = textStyle ?? t.body;
+    final base = (layered == null ? own : own.merge(layered)).copyWith(
       color: ink,
       decoration: live ? TextDecoration.underline : TextDecoration.none,
       decorationColor: ink.withValues(alpha: 0.5),
@@ -70,15 +90,15 @@ class MinimalLink extends StatelessWidget {
     final words = Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Flexible(child: Text(label, style: base)),
+        Flexible(child: minimalWords(label, style: base)),
         if (external) ...[
-          const MinimalGap(MinimalSpacing.s2),
+          const SizedBox.square(dimension: MinimalSpacing.s2),
           // Out and onward: it points up and to the line's end, so right
           // to left it mirrors.
           MinimalIcon(
             LucideIcons.arrowUpRightDir,
-            size: (base.fontSize ?? 14) * 0.95,
-            color: ink,
+            size: so.iconSize ?? (base.fontSize ?? 14) * 0.95,
+            color: so.iconColor ?? ink,
           ),
         ],
       ],
@@ -92,12 +112,15 @@ class MinimalLink extends StatelessWidget {
       // No action: plain words, not a dimmed control.
       onPressed: onPressed,
       link: true,
-      shape: t.shapes.mark,
+      shape: so.outlineOr(t, RawCorner.extraSmall, t.shapes.mark),
+      style: so.press,
       // A hair of air so the ring and the wash clear the words, reaching
       // past the words' box: the words themselves start where the line
       // does, flush with the text above and beside them.
-      outset: const EdgeInsets.symmetric(horizontal: MinimalSpacing.s2),
-      child: words,
+      outset:
+          so.paddingIn(context) ??
+          const EdgeInsets.symmetric(horizontal: MinimalSpacing.s2),
+      child: so.sized(words),
     );
     return live ? link : RawTapTargetPadding(child: link);
   }
@@ -106,10 +129,19 @@ class MinimalLink extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('label', label))
+      ..add(DiagnosticsProperty<Widget>('label', label))
       ..add(ObjectFlagProperty<VoidCallback>.has('onPressed', onPressed))
       ..add(FlagProperty('external', value: external, ifTrue: 'external'))
-      ..add(DiagnosticsProperty<TextStyle>('style', style, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<TextStyle>(
+          'textStyle',
+          textStyle,
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<MinimalStyle>('style', style, defaultValue: null),
+      )
       ..add(
         DiagnosticsProperty<FocusNode>(
           'focusNode',

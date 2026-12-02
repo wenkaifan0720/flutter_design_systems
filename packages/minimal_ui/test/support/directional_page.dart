@@ -9,8 +9,8 @@ Widget directionalPage(
   TextDirection direction = TextDirection.ltr,
 }) => MaterialApp(
   builder: (context, navigator) => MinimalHost(
-    light: MinimalThemeData.preset('standard', Brightness.light),
-    dark: MinimalThemeData.preset('standard', Brightness.dark),
+    light: MinimalThemeData.standard(Brightness.light),
+    dark: MinimalThemeData.standard(Brightness.dark),
     brightness: Brightness.light,
     child: MediaQuery(
       data: MediaQuery.of(context)

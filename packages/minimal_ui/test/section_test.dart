@@ -14,7 +14,7 @@ void main() {
         columnHost(
           const MinimalSection(
             title: 'Last 12 weeks',
-            count: '71 / 84',
+            count: Text('71 / 84'),
             child: SizedBox(height: 20),
           ),
         ),
@@ -40,13 +40,13 @@ void main() {
             children: [
               MinimalSection(
                 title: 'Activity',
-                actionLabel: 'View all',
+                actionLabel: const Text('View all'),
                 onAction: () => taps += 1,
                 child: const SizedBox(),
               ),
               const MinimalSection(
                 title: 'Notes',
-                actionLabel: 'Export',
+                actionLabel: Text('Export'),
                 child: SizedBox(),
               ),
             ],
@@ -94,7 +94,7 @@ void main() {
               (w) => w is MinimalSectionHeader && w.label == label,
             ),
           )
-          .padding
+          .padding!
           .resolve(TextDirection.ltr);
       expect(band('Morning'), const EdgeInsets.fromLTRB(0, 14, 0, 6));
       expect(

@@ -60,14 +60,9 @@ Widget _host(
 }) => MaterialApp(
   debugShowCheckedModeBanner: false,
   builder: (context, navigator) => MinimalHost(
-    light: MinimalThemeData.preset(
-      'standard',
-      Brightness.light,
-    ).copyWith(density: density),
-    dark: MinimalThemeData.preset(
-      'standard',
-      Brightness.dark,
-    ).copyWith(density: density),
+    light: MinimalThemeData.standard(Brightness.light)
+        .copyWith(density: density),
+    dark: MinimalThemeData.standard(Brightness.dark).copyWith(density: density),
     brightness: brightness,
     child: RepaintBoundary(key: _frame, child: navigator!),
   ),
@@ -229,26 +224,38 @@ void main() {
     // over the control's face; the wash beside its mark is the fill.
     final controls = <String, Widget Function(ValueChanged<int>)>{
       'segmented': (on) => MinimalSegmentedButton<int>(
-        segments: const [
-          MinimalButtonSegment(0, 'Day'),
-          MinimalButtonSegment(1, 'Week'),
-          MinimalButtonSegment(2, 'Month'),
+        segments: [
+          const MinimalButtonSegment(0, Text('Day')),
+          const MinimalButtonSegment(1, Text('Week')),
+          const MinimalButtonSegment(2, Text('Month')),
         ],
         value: 0,
         onChanged: on,
       ),
       'tabs': (on) => MinimalTabBar(
-        tabs: const ['Open', 'Done', 'All'],
+        tabs: const [Text('Open'), Text('Done'), Text('All')],
         selectedIndex: 0,
         onChanged: on,
       ),
       'toggle group': (on) => MinimalToggleGroup<int>(
-        items: const [
-          MinimalToggleItem(0, icon: LucideIcons.bold, semanticLabel: 'Bold'),
-          MinimalToggleItem(1, icon: LucideIcons.italic, semanticLabel: 'It'),
-          MinimalToggleItem(2, icon: LucideIcons.underline, semanticLabel: 'U'),
+        items: [
+          const MinimalToggleItem(
+            0,
+            icon: Icon(LucideIcons.bold),
+            semanticLabel: 'Bold',
+          ),
+          const MinimalToggleItem(
+            1,
+            icon: Icon(LucideIcons.italic),
+            semanticLabel: 'It',
+          ),
+          const MinimalToggleItem(
+            2,
+            icon: Icon(LucideIcons.underline),
+            semanticLabel: 'U',
+          ),
         ],
-        selected: const {0},
+        selected: {0},
         onSelectionChanged: (_) {},
       ),
     };
@@ -322,18 +329,18 @@ void main() {
   group('(c) a glyph beside a title shares its middle', () {
     final rows = <String, Widget>{
       'list tile': const MinimalListTile(
-        icon: LucideIcons.bell,
-        title: 'HABIT',
+        icon: Icon(LucideIcons.bell),
+        title: Text('HABIT'),
       ),
       'form row': MinimalFormRow(
-        label: 'HABIT',
-        icon: LucideIcons.bell,
+        label: const Text('HABIT'),
+        icon: const Icon(LucideIcons.bell),
         onPressed: () {},
       ),
       'button': MinimalButton(
-        'SAVE',
-        icon: LucideIcons.check,
+        icon: const Icon(LucideIcons.check),
         onPressed: () {},
+        child: const Text('SAVE'),
       ),
     };
     for (final MapEntry(key: name, value: row) in rows.entries) {
@@ -484,7 +491,7 @@ void main() {
               ..physicalSize = const Size(1200, 400)
               ..devicePixelRatio = 2;
             addTearDown(tester.view.reset);
-            final theme = MinimalThemeData.preset('standard', brightness);
+            final theme = MinimalThemeData.standard(brightness);
             final paint = ground == 'page' ? theme.background : theme.card;
             await tester.pumpWidget(
               _host(
@@ -498,12 +505,14 @@ void main() {
                     children: [
                       for (final v in variants) ...[
                         MinimalButton(
-                          v == MinimalButtonVariant.secondary
-                              ? 'Cancel'
-                              : 'Sign out',
                           variant: v,
                           size: size,
                           onPressed: () {},
+                          child: Text(
+                            v == MinimalButtonVariant.secondary
+                                ? 'Cancel'
+                                : 'Sign out',
+                          ),
                         ),
                         const SizedBox(width: 8),
                       ],

@@ -4,7 +4,6 @@
 /// chrome metrics every bar is drawn from.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 import 'package:minimal_ui/minimal_host.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -154,7 +153,10 @@ class _Swatches extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         Expanded(child: _Swatch(a)),
-                        VerticalDivider(width: t.hairline, color: t.border),
+                        SizedBox(
+                          width: t.hairline,
+                          child: ColoredBox(color: t.border),
+                        ),
                         Expanded(
                           child: b != null
                               ? _Swatch(b)
@@ -194,7 +196,7 @@ class _Swatch extends StatelessWidget {
               ),
             ),
           ),
-          const MinimalGap(MinimalSpacing.s8),
+          const SizedBox.square(dimension: MinimalSpacing.s8),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -222,47 +224,48 @@ class _Swatch extends StatelessWidget {
   }
 }
 
-/// The look's named presets, each by day and by night: its ground, its ink
-/// (the "Aa") and its accent (the dot). An app picks one with
-/// `MinimalThemeData.preset(id, brightness)` or its named constructor.
+/// The look's palettes, each by day and by night: its swatch as a palette
+/// choice shows it, its ground, its ink (the "Aa") and its accent (the dot).
+/// The package ships Minimal's own (`MinimalThemeData.standard`) and the
+/// public API an app draws its own with; the docs site has five more.
 class _Presets extends StatelessWidget {
   const _Presets();
 
   /// Each preset in a line.
   static const Map<String, String> _about = {
     'standard': 'Neutral greys under a blue accent',
-    'graphite': 'The ink itself is the accent',
-    'ember': 'Warm neutrals under an orange accent',
-    'iris': 'Cool greys under a purple accent',
-    'lagoon': 'Slate greys under a cyan accent',
-    'berry': 'Zinc greys under a magenta accent',
   };
+
+  /// The palette's theme in [brightness].
+  static MinimalThemeData _theme(String id, Brightness brightness) {
+    return MinimalThemeData.standard(brightness);
+  }
 
   @override
   Widget build(BuildContext context) {
     final t = context.minimalTheme;
     return _Panel(
       rows: [
-        for (final id in [
-          for (final palette in MinimalThemeData.palettes) palette.id,
-        ])
+        for (final palette in [kitStandardPalette])
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
             child: Row(
               children: [
+                MinimalPaletteSwatch(palette),
+                const SizedBox.square(dimension: MinimalSpacing.s8),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(id, style: t.bodySmall.medium),
-                      Text(_about[id] ?? '', style: t.caption),
+                      Text(palette.id, style: t.bodySmall.medium),
+                      Text(_about[palette.id] ?? '', style: t.caption),
                     ],
                   ),
                 ),
-                const MinimalGap(MinimalSpacing.s8),
-                _PresetTile(id, MinimalThemeData.preset(id, Brightness.light)),
-                const MinimalGap(MinimalSpacing.s4),
-                _PresetTile(id, MinimalThemeData.preset(id, Brightness.dark)),
+                const SizedBox.square(dimension: MinimalSpacing.s8),
+                _PresetTile(palette.id, _theme(palette.id, Brightness.light)),
+                const SizedBox.square(dimension: MinimalSpacing.s4),
+                _PresetTile(palette.id, _theme(palette.id, Brightness.dark)),
               ],
             ),
           ),
@@ -352,7 +355,7 @@ class _TypeScale extends StatelessWidget {
                   '${style.fontWeight!.value}',
                   style: t.mono.c(t.mutedForeground),
                 ),
-                const MinimalGap(MinimalSpacing.s4),
+                const SizedBox.square(dimension: MinimalSpacing.s4),
                 Text(
                   sample,
                   style: style,
@@ -406,7 +409,7 @@ class _Spacing extends StatelessWidget {
                     borderRadius: BorderRadius.circular(2),
                   ),
                 ),
-                const MinimalGap(MinimalSpacing.s8),
+                const SizedBox.square(dimension: MinimalSpacing.s8),
                 Text(
                   size.toStringAsFixed(0),
                   style: t.mono.c(t.mutedForeground),
@@ -451,7 +454,7 @@ class _Corners extends StatelessWidget {
                     borderRadius: BorderRadius.circular(radius),
                   ),
                 ),
-                const MinimalGap(MinimalSpacing.s12),
+                const SizedBox.square(dimension: MinimalSpacing.s12),
                 Expanded(
                   child: Text(
                     name,
@@ -460,7 +463,7 @@ class _Corners extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                   ),
                 ),
-                const MinimalGap(MinimalSpacing.s8),
+                const SizedBox.square(dimension: MinimalSpacing.s8),
                 // A value, in the ink as the Format and Chrome metrics
                 // tables print theirs.
                 Text(radius.toStringAsFixed(0), style: t.mono),
@@ -498,11 +501,11 @@ class _OwnCorners extends StatelessWidget {
         ),
       ),
       MinimalButton(
-        'Next',
         style: const MinimalStyle(
           corners: WidgetStatePropertyAll(RawCorners.all(RawCorner.full)),
         ),
         onPressed: () {},
+        child: Text('Next'),
       ),
     ]);
   }
@@ -526,7 +529,7 @@ class _Density extends StatelessWidget {
           children: [
             MinimalSectionHeader(
               'Morning',
-              count: '2/4',
+              count: Text('2/4'),
               padding: MinimalSectionHeader.inset.copyWith(left: 0, right: 0),
             ),
             MinimalListSection(
@@ -534,43 +537,43 @@ class _Density extends StatelessWidget {
               children: [
                 MinimalListTile(
                   leading: const MinimalStatusIcon(MinimalTaskStatus.done),
-                  title: 'Row · ${t.rowHeight.round()}',
+                  title: Text('Row · ${t.rowHeight.round()}'),
                   muted: true,
-                  meta: '12d',
+                  meta: Text('12d'),
                 ),
                 const MinimalListTile(
                   leading: MinimalStatusIcon(MinimalTaskStatus.todo),
-                  title: 'Drink water',
-                  meta: '10d',
+                  title: Text('Drink water'),
+                  meta: Text('10d'),
                 ),
                 MinimalListTile(
                   leading: const MinimalStatusIcon(MinimalTaskStatus.done),
-                  title: 'Dense · ${t.rowHeightCompact.round()}',
+                  title: Text('Dense · ${t.rowHeightCompact.round()}'),
                   muted: true,
                   dense: true,
-                  meta: '4d',
+                  meta: Text('4d'),
                 ),
                 const MinimalListTile(
                   leading: MinimalStatusIcon(MinimalTaskStatus.todo),
-                  title: 'Journal',
+                  title: Text('Journal'),
                   dense: true,
-                  meta: '3d',
+                  meta: Text('3d'),
                 ),
               ],
             ),
           ],
         ),
-        const MinimalGap(MinimalSpacing.s12),
+        const SizedBox.square(dimension: MinimalSpacing.s12),
         kitRow([
           for (final size in MinimalButtonSize.values)
             MinimalButton(
-              'Control ${size.name}',
               size: size,
               variant: MinimalButtonVariant.secondary,
               onPressed: () {},
+              child: Text('Control ${size.name}'),
             ),
         ]),
-        const MinimalGap(MinimalSpacing.s12),
+        const SizedBox.square(dimension: MinimalSpacing.s12),
         Row(
           children: [
             for (final icon in const [
@@ -582,19 +585,39 @@ class _Density extends StatelessWidget {
               LucideIcons.flame,
             ]) ...[
               MinimalIcon(icon, color: t.foreground),
-              const MinimalGap(MinimalSpacing.s16),
+              const SizedBox.square(dimension: MinimalSpacing.s16),
+            ],
+          ],
+        ),
+        const SizedBox.square(dimension: MinimalSpacing.s12),
+        // The marks the parts draw for themselves, from the theme's glyph
+        // set: an app's set reaches every part.
+        Row(
+          children: [
+            for (final role in const [
+              RawGlyph.close,
+              RawGlyph.chevronEnd,
+              RawGlyph.check,
+              RawGlyph.search,
+              RawGlyph.info,
+              RawGlyph.warning,
+              RawGlyph.error,
+            ]) ...[
+              MinimalGlyph(role, color: t.foreground),
+              const SizedBox.square(dimension: MinimalSpacing.s16),
             ],
           ],
         ),
         // The caption stands as far under the glyphs as a section's
         // caption under its demo.
-        const MinimalGap(MinimalSpacing.s12),
+        const SizedBox.square(dimension: MinimalSpacing.s12),
         kitNote(
           'Rows and controls at ${_densityName(t.density)} density, the '
           "platform's own unless Customize sets one; a row stays "
           '${MinimalChromeMetrics.row.round()}, its own tap target, at every '
           'denser step. Icons 18 on the Lucide cut nearest a '
-          '${t.iconStroke} stroke.',
+          '${t.iconStroke} stroke; under them the marks the parts draw for '
+          "themselves, from the theme's glyph set.",
         ),
       ],
     );
@@ -622,17 +645,20 @@ class _Formats extends StatelessWidget {
     // before its value at the largest size.
     final keys = MediaQuery.textScalerOf(context).scale(92);
     final samples = <(String, String)>[
-      ('money', MinimalFormat.money(128400, symbol: '€', cents: false)),
-      ('date', MinimalFormat.date(at)),
-      ('dayMonth', MinimalFormat.dayMonth(at)),
-      ('weekday', MinimalFormat.weekday(at, short: false)),
-      ('clock', MinimalFormat.clock(at)),
-      ('time12', MinimalFormat.time12(at)),
+      (
+        'money',
+        MinimalFormat.money(context, 128400, symbol: '€', cents: false),
+      ),
+      ('date', MinimalFormat.date(context, at)),
+      ('dayMonth', MinimalFormat.dayMonth(context, at)),
+      ('weekday', MinimalFormat.weekday(context, at, short: false)),
+      ('clock', MinimalFormat.clock(context, at)),
+      ('time12', MinimalFormat.time12(context, at)),
       ('isoDate', MinimalFormat.isoDate(at)),
-      ('stamp', MinimalFormat.stamp(at)),
+      ('stamp', MinimalFormat.stamp(context, at)),
       (
         'relative',
-        MinimalFormat.relative(at, now: DateTime(2026, 8, 30, 7, 12)),
+        MinimalFormat.relative(context, at, now: DateTime(2026, 8, 30, 7, 12)),
       ),
     ];
     return _Panel(

@@ -11,7 +11,6 @@
 /// undo. The range menu beside the title picks the day.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 import 'package:minimal_ui/minimal_host.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -31,10 +30,13 @@ Widget kitScreenOrdersDemo(Brightness brightness) => kitSurface(
 );
 
 List<MinimalNavItem> get _tabs => [
-  MinimalNavItem(LucideIcons.receiptText, ar('Orders', 'الطلبات')),
-  MinimalNavItem(LucideIcons.croissant, ar('Products', 'المنتجات')),
-  MinimalNavItem(LucideIcons.users, ar('Customers', 'العملاء')),
-  MinimalNavItem(LucideIcons.chartNoAxesColumn, ar('Reports', 'التقارير')),
+  MinimalNavItem(Icon(LucideIcons.receiptText), ar('Orders', 'الطلبات')),
+  MinimalNavItem(Icon(LucideIcons.croissant), ar('Products', 'المنتجات')),
+  MinimalNavItem(Icon(LucideIcons.users), ar('Customers', 'العملاء')),
+  MinimalNavItem(
+    Icon(LucideIcons.chartNoAxesColumn),
+    ar('Reports', 'التقارير'),
+  ),
 ];
 
 /// Where an order stands: waiting for the oven, in it, on the shelf,
@@ -140,7 +142,7 @@ List<_Order> get _done => [
       1037 - i,
       _regulars[i % _regulars.length],
       const [2, 1, 4, 6, 1, 3, 12, 2, 1, 5][i % 10],
-      _clock(9 * 60 + 25 - i * 6 - i % 3),
+      _hhmm(9 * 60 + 25 - i * 6 - i % 3),
       _Stage.pickedUp,
     ),
 ];
@@ -159,9 +161,16 @@ List<String> get _regulars => [
   ar('Maja Holm', 'مايا حلمي'),
 ];
 
-/// Minutes past midnight as the day's mono clock (`07:04`).
-String _clock(int minutes) =>
-    MinimalFormat.clock(DateTime(2026, 8, 28, minutes ~/ 60, minutes % 60));
+/// Minutes past midnight as order data keeps them (`07:04`), whatever the
+/// reader's language.
+String _hhmm(int minutes) =>
+    '${(minutes ~/ 60).toString().padLeft(2, '0')}:${(minutes % 60).toString().padLeft(2, '0')}';
+
+/// Minutes past midnight as the day's mono clock, in the reader's digits.
+String _clock(BuildContext context, int minutes) => MinimalFormat.clock(
+  context,
+  DateTime(2026, 8, 28, minutes ~/ 60, minutes % 60),
+);
 
 final DateTime _friday = DateTime(2026, 8, 28);
 
@@ -183,7 +192,7 @@ List<_Order> _pastOrders() {
           id--,
           customers[(row + day + 2) % customers.length],
           const [2, 4, 1, 6, 3, 12, 2, 5][(row + day) % 8],
-          _clock(16 * 60 - row * 14 - day % 4),
+          _hhmm(16 * 60 - row * 14 - day % 4),
           stage,
           overdue: stage == _Stage.late,
           daysAgo: day + 1,
@@ -220,7 +229,7 @@ enum _Range {
 
 String _orderDay(BuildContext context, _Order order) {
   final date = _friday.subtract(Duration(days: order.daysAgo));
-  return MinimalFormat.dayMonth(date, words: MinimalLocalizations.of(context));
+  return MinimalFormat.dayMonth(context, date);
 }
 
 /// From this wide the orders stand in a table rather than a list.
@@ -239,19 +248,20 @@ String _channel(_Order o) => [
 
 /// When it was placed: most of an hour before its slot, earlier for the
 /// bigger ones, and never later than this morning (it is 09:48).
-String _placed(_Order o) {
+String _placed(BuildContext context, _Order o) {
   final due =
       int.parse(o.due.substring(0, 2)) * 60 + int.parse(o.due.substring(3));
   final placed = due - 40 - (o.id % 4) * 10 - (o.qty > 10 ? 60 : 0);
   final latest = 9 * 60 + 40 - (o.id % 4) * 5;
-  return _clock(o.daysAgo > 0 || placed < latest ? placed : latest);
+  return _clock(context, o.daysAgo > 0 || placed < latest ? placed : latest);
 }
 
 /// An item's price, in cents: everything on the counter is €3.40.
 const int _each = 340;
 
 /// What it comes to.
-String _total(_Order o) => MinimalFormat.money(o.qty * _each, symbol: '€');
+String _total(BuildContext context, _Order o) =>
+    MinimalFormat.money(context, o.qty * _each, symbol: '€');
 
 /// What is in it: its items over at most three of the counter's goods.
 List<({String name, int count})> _lines(_Order o) {
@@ -357,7 +367,7 @@ class _KitOrdersPageState extends State<KitOrdersPage> {
       kitArabic
           ? '#${o.id} ${moved.stage == _Stage.ready ? 'جاهز' : 'استُلم'}'
           : '#${o.id} ${moved.stage == _Stage.ready ? 'ready' : 'picked up'}',
-      icon: LucideIcons.check,
+      icon: Icon(LucideIcons.check),
       actionLabel: ar('Undo', 'تراجع'),
       onAction: () {
         if (!mounted) return;
@@ -373,13 +383,13 @@ class _KitOrdersPageState extends State<KitOrdersPage> {
       setState(() => _selected = o.id);
       showMinimalSheet<void>(
         context,
-        title: ar('Order #${o.id}', 'الطلب #${o.id}'),
-        subtitle: o.customer,
+        title: Text(ar('Order #${o.id}', 'الطلب #${o.id}')),
+        subtitle: Text(o.customer),
         builder: (_) => _OrderDetails(o),
         trailing: next == null
             ? null
             : MinimalSheetAction(
-                next,
+                Text(next),
                 isDefaultAction: true,
                 onPressed: () {
                   Navigator.of(context, rootNavigator: true).pop();
@@ -392,7 +402,7 @@ class _KitOrdersPageState extends State<KitOrdersPage> {
       return;
     }
     Navigator.of(context).push(
-      MaterialPageRoute<void>(
+      MinimalPageRoute<void>(
         builder: (page) => MinimalScaffold(
           topBar: MinimalAppBar(
             parent: ar('Orders', 'الطلبات'),
@@ -401,9 +411,9 @@ class _KitOrdersPageState extends State<KitOrdersPage> {
           footer: next == null
               ? null
               : MinimalActionBar(
-                  summary: _total(o),
-                  detail: _items(o.qty),
-                  label: next,
+                  summary: Text(_total(context, o)),
+                  detail: Text(_items(o.qty)),
+                  label: Text(next),
                   onPressed: () {
                     Navigator.of(page).pop();
                     _advance(o);
@@ -462,8 +472,8 @@ class _KitOrdersPageState extends State<KitOrdersPage> {
         title: ar('Orders', 'الطلبات'),
         // The range menu stands beside the title it scopes.
         titleTrailing: MinimalMenu.button(
-          LucideIcons.calendarDays,
-          text: _range.label,
+          Icon(LucideIcons.calendarDays),
+          text: Text(_range.label),
           semanticLabel: ar('Date range', 'النطاق الزمني'),
           items: [
             for (final range in _Range.values)
@@ -492,6 +502,7 @@ class _KitOrdersPageState extends State<KitOrdersPage> {
                   MinimalStat(
                     label: ar('Revenue', 'الإيرادات'),
                     value: MinimalFormat.money(
+                      context,
                       revenue,
                       symbol: '€',
                       cents: false,
@@ -529,7 +540,7 @@ class _KitOrdersPageState extends State<KitOrdersPage> {
               children: [
                 for (final (i, (label, count)) in views.indexed)
                   MinimalFilter(
-                    label,
+                    Text(label),
                     count: count,
                     selected: i == _view,
                     onPressed: () => setState(() {
@@ -548,11 +559,13 @@ class _KitOrdersPageState extends State<KitOrdersPage> {
                 children: [
                   for (final o in rows)
                     MinimalListTile(
-                      title: o.customer,
-                      subtitle: '#${o.id} · ${_items(o.qty)} · ${_due(o)}',
+                      title: Text(o.customer),
+                      subtitle: Text(
+                        '#${o.id} · ${_items(o.qty)} · ${_due(o)}',
+                      ),
                       muted: o.stage == _Stage.pickedUp,
                       trailing: MinimalStatusBadge(
-                        o.stage.label,
+                        Text(o.stage.label),
                         tone: o.stage.tone,
                       ),
                       onTap: () => _openOrder(o, table: false),
@@ -562,7 +575,9 @@ class _KitOrdersPageState extends State<KitOrdersPage> {
             ),
           const SliverSafeArea(
             top: false,
-            sliver: SliverToBoxAdapter(child: MinimalGap(MinimalSpacing.s24)),
+            sliver: SliverToBoxAdapter(
+              child: SizedBox.square(dimension: MinimalSpacing.s24),
+            ),
           ),
         ],
       ),
@@ -639,13 +654,13 @@ class _KitOrdersPageState extends State<KitOrdersPage> {
                   _Col.id => MinimalCell('${o.id}'),
                   _Col.customer => MinimalCell(o.customer, strong: true),
                   _Col.channel => MinimalCell(_channel(o)),
-                  _Col.placed => MinimalCell(_placed(o)),
+                  _Col.placed => MinimalCell(_placed(context, o)),
                   _Col.qty => MinimalCell('${o.qty}'),
                   _Col.due => MinimalCell(
                     _due(o),
                     tone: o.overdue ? MinimalTone.warning : null,
                   ),
-                  _Col.total => MinimalCell(_total(o)),
+                  _Col.total => MinimalCell(_total(context, o)),
                   _Col.status => MinimalCell.badge(
                     o.stage.label,
                     tone: o.stage.tone,
@@ -685,18 +700,18 @@ class _OrderDetails extends StatelessWidget {
             header: true,
             child: Text(o.customer, style: context.minimalTheme.h1),
           ),
-          const MinimalGap(MinimalSpacing.s16),
+          const SizedBox.square(dimension: MinimalSpacing.s16),
         ],
         MinimalDescriptionList(
           properties: [
             MinimalProperty(
-              icon: LucideIcons.circleDot,
+              icon: Icon(LucideIcons.circleDot),
               label: ar('Status', 'الحالة'),
               value: o.stage.label,
               tone: o.stage.tone,
             ),
             MinimalProperty(
-              icon: LucideIcons.clock,
+              icon: Icon(LucideIcons.clock),
               label: ar('Due', 'الموعد'),
               value: o.daysAgo == 0
                   ? o.due
@@ -705,21 +720,21 @@ class _OrderDetails extends StatelessWidget {
               mono: true,
             ),
             MinimalProperty(
-              icon: LucideIcons.store,
+              icon: Icon(LucideIcons.store),
               label: ar('Channel', 'القناة'),
               value: _channel(o),
             ),
             MinimalProperty(
-              icon: LucideIcons.receiptText,
+              icon: Icon(LucideIcons.receiptText),
               label: ar('Placed', 'وقت الطلب'),
-              value: _placed(o),
+              value: _placed(context, o),
               mono: true,
             ),
           ],
         ),
         MinimalSectionHeader(
           ar('Items', 'القطع'),
-          count: '${o.qty}',
+          count: Text('${o.qty}'),
           padding: const EdgeInsets.fromLTRB(
             0,
             MinimalSpacing.s24,
@@ -731,12 +746,18 @@ class _OrderDetails extends StatelessWidget {
           children: [
             for (final line in _lines(o))
               MinimalListTile(
-                title: line.name,
-                subtitle:
-                    '${line.count} × ${MinimalFormat.money(_each, symbol: '€')}',
-                meta: MinimalFormat.money(line.count * _each, symbol: '€'),
+                title: Text(line.name),
+                subtitle: Text(
+                  '${line.count} × ${MinimalFormat.money(context, _each, symbol: '€')}',
+                ),
+                meta: Text(
+                  MinimalFormat.money(context, line.count * _each, symbol: '€'),
+                ),
               ),
-            MinimalListTile(title: ar('Total', 'المجموع'), meta: _total(o)),
+            MinimalListTile(
+              title: Text(ar('Total', 'المجموع')),
+              meta: Text(_total(context, o)),
+            ),
           ],
         ),
       ],

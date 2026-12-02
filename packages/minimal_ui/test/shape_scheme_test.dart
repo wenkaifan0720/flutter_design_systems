@@ -1,10 +1,12 @@
-// Minimal's corners are the theme's (F15): its own scale by default, held to
-// bands that still read as Minimal, read by every part, eased with the
-// theme. MinimalShapes(radius:) is the one-knob way to a scheme.
+// Minimal's corners are the theme's (F15): its own scale by default, drawn as
+// given (the bands are advice), read by every part, eased with the theme.
+// MinimalShapes(radius:) is the one-knob way to a scheme.
 // ignore_for_file: deprecated_member_use, deprecated_member_use_from_same_package
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:minimal_ui/minimal_ui.dart';
+
+import 'support/palettes.dart';
 
 List<double> _steps(RawShapeScheme s) => [
   s.corners.extraSmall,
@@ -23,9 +25,9 @@ List<double> _radii(MinimalThemeData t) => [
 
 void main() {
   test("the default corners are Minimal's own, in every palette", () {
-    for (final p in MinimalThemeData.palettes) {
+    for (final p in minimalPalettes) {
       for (final b in Brightness.values) {
-        final t = MinimalThemeData.preset(p.id, b);
+        final t = minimalPaletteTheme(p.id, b);
         expect(t.shapeScheme, MinimalThemeData.defaultShapeScheme);
         expect(_steps(t.shapeScheme), [4, 8, 10, 14, 18]);
         expect(_radii(t), [4, 8, 10, 14]);
@@ -36,7 +38,7 @@ void main() {
     expect(own.shapeScheme, MinimalThemeData.defaultShapeScheme);
   });
 
-  test("an app's corners are held to Minimal's bands, round only", () {
+  test("an app's corners are drawn as given, past Minimal's ranges too", () {
     const wild = RawShapeScheme(
       corners: RawCornerScale(
         style: RawCornerStyle.bevel,
@@ -50,15 +52,13 @@ void main() {
       depth: 2,
     );
     final t = MinimalThemeData.standard().copyWith(shapeScheme: wild);
-    expect(_steps(t.shapeScheme), [8, 12, 14, 20, 24]);
-    expect(t.shapeScheme.corners.style, RawCornerStyle.round);
-    expect(t.shapeScheme.stroke, isNull);
-    expect(t.shapeScheme.depth, isNull);
+    expect(t.shapeScheme, wild);
+    expect(MinimalThemeData.shapeRanges.contains(wild), isFalse);
     final made = MinimalThemeData(
       colors: MinimalThemeData.standard().colors,
       shapeScheme: wild,
     );
-    expect(made.shapeScheme, t.shapeScheme);
+    expect(made.shapeScheme, wild);
   });
 
   test('square is a step Minimal takes, the capsules square with it', () {
@@ -70,13 +70,20 @@ void main() {
     expect(MinimalShapes.radiusOf(t.shapes.pill), 0);
   });
 
-  test("three times Minimal's corners end at each band's most", () {
+  test("three times Minimal's corners are three times, as given", () {
     final t = MinimalThemeData.standard().copyWith(
       shapeScheme: RawShapeScheme(
         corners: MinimalThemeData.defaultShapeScheme.corners.scaled(3),
       ),
     );
-    expect(_steps(t.shapeScheme), [8, 12, 14, 20, 24]);
+    expect(_steps(t.shapeScheme), [12, 24, 30, 42, 54]);
+    expect(MinimalThemeData.shapeRanges.contains(t.shapeScheme), isFalse);
+    expect(
+      MinimalThemeData.shapeRanges.contains(
+        MinimalThemeData.defaultShapeScheme,
+      ),
+      isTrue,
+    );
   });
 
   test('one radius sets every step, as Minimal draws them', () {
@@ -86,28 +93,8 @@ void main() {
     final t = MinimalThemeData.standard().copyWith(
       shapeScheme: const MinimalShapes(radius: 16).scheme,
     );
-    expect(_steps(t.shapeScheme), [8, 12, 14, 20, 24]);
-    expect(t.shapes.radius, 12);
-  });
-
-  test('the deprecated shapes still set the scheme, until 0.10.0', () {
-    final t = MinimalThemeData.standard().copyWith(
-      shapes: const MinimalShapes(radius: 12),
-    );
-    expect(
-      t.shapeScheme,
-      MinimalThemeData.standard()
-          .copyWith(shapeScheme: const MinimalShapes(radius: 12).scheme)
-          .shapeScheme,
-    );
-    expect(
-      () => MinimalThemeData(
-        colors: MinimalThemeData.standard().colors,
-        shapeScheme: MinimalThemeData.defaultShapeScheme,
-        shapes: MinimalShapes.look,
-      ),
-      throwsAssertionError,
-    );
+    expect(t.shapeScheme, const MinimalShapes(radius: 16).scheme);
+    expect(t.shapes.radius, 16);
   });
 
   test('copyWith, lerp, == and hashCode see the corners', () {
@@ -136,7 +123,7 @@ void main() {
         home: Scaffold(
           body: Column(
             children: [
-              MinimalButton('Save', onPressed: () {}),
+              MinimalButton(onPressed: () {}, child: const Text('Save')),
               const MinimalCard(child: Text('Plan')),
             ],
           ),

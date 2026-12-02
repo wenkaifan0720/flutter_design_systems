@@ -39,7 +39,13 @@ Future<void> _at(
         ),
         footer: Row(
           mainAxisAlignment: MainAxisAlignment.end,
-          children: [MinimalButton('Save', key: _save, onPressed: () {})],
+          children: [
+            MinimalButton(
+              key: _save,
+              onPressed: () {},
+              child: const Text('Save'),
+            ),
+          ],
         ),
       ),
     ),

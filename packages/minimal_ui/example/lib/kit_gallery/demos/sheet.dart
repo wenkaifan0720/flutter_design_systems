@@ -23,16 +23,15 @@ Widget kitSheetDemo(Brightness brightness) => kitScreen(
         Builder(
           builder: (context) => kitRow([
             MinimalButton(
-              'New habit',
-              icon: LucideIcons.plus,
+              icon: Icon(LucideIcons.plus),
               onPressed: () => showMinimalBottomSheet<void>(
                 context,
-                title: 'New habit',
-                subtitle: 'Habits',
+                title: Text('New habit'),
+                subtitle: Text('Habits'),
                 accessory: const _CreateAnother(),
-                leading: const MinimalSheetAction.cancel('Cancel'),
+                leading: const MinimalSheetAction.cancel(Text('Cancel')),
                 trailing: MinimalSheetAction(
-                  'Create habit',
+                  Text('Create habit'),
                   isDefaultAction: true,
                   onPressed: () => Navigator.of(context).pop(),
                 ),
@@ -45,9 +44,9 @@ Widget kitSheetDemo(Brightness brightness) => kitScreen(
                   group: 'Morning',
                 ),
               ),
+              child: Text('New habit'),
             ),
             MinimalButton(
-              'Sheet page',
               variant: MinimalButtonVariant.secondary,
               onPressed: () => Navigator.of(context).push(
                 MinimalBottomSheet.pageRoute<void>(
@@ -55,6 +54,7 @@ Widget kitSheetDemo(Brightness brightness) => kitScreen(
                   builder: (_) => const _RenamePage(),
                 ),
               ),
+              child: Text('Sheet page'),
             ),
           ]),
         ),
@@ -69,13 +69,13 @@ Widget kitSheetDemo(Brightness brightness) => kitScreen(
       children: const [
         _Afloat(
           MinimalBottomSheet(
-            title: 'New habit',
-            subtitle: 'Habits',
+            title: Text('New habit'),
+            subtitle: Text('Habits'),
             floating: true,
             accessory: _CreateAnother(),
-            leading: MinimalSheetAction.cancel('Cancel'),
+            leading: MinimalSheetAction.cancel(Text('Cancel')),
             trailing: MinimalSheetAction(
-              'Create habit',
+              Text('Create habit'),
               isDefaultAction: true,
               onPressed: _confirm,
             ),
@@ -89,9 +89,9 @@ Widget kitSheetDemo(Brightness brightness) => kitScreen(
       children: const [
         _Afloat(
           MinimalBottomSheet(
-            title: 'Filters',
+            title: Text('Filters'),
             trailing: MinimalSheetAction(
-              'Apply',
+              Text('Apply'),
               isDefaultAction: true,
               onPressed: _confirm,
             ),
@@ -151,7 +151,7 @@ class _NewHabitForm extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const MinimalGap(MinimalSpacing.s8),
+        const SizedBox.square(dimension: MinimalSpacing.s8),
         Row(
           children: [
             Flexible(
@@ -170,22 +170,22 @@ class _NewHabitForm extends StatelessWidget {
             ),
           ],
         ),
-        const MinimalGap(MinimalSpacing.s4),
+        const SizedBox.square(dimension: MinimalSpacing.s4),
         Text('Add a note…', style: t.body.c(t.mutedForeground)),
-        const MinimalGap(MinimalSpacing.s16),
+        const SizedBox.square(dimension: MinimalSpacing.s16),
         Wrap(
           spacing: MinimalChromeMetrics.iconGap,
           runSpacing: MinimalChromeMetrics.iconGap,
           children: [
             MinimalPropertyPill(
-              icon: LucideIcons.repeat,
+              icon: Icon(LucideIcons.repeat),
               label: repeats,
               name: 'Repeat',
               hasValue: true,
               onPressed: _pick,
             ),
             MinimalPropertyPill(
-              icon: LucideIcons.bell,
+              icon: Icon(LucideIcons.bell),
               label: time,
               name: 'Reminder',
               mono: true,
@@ -193,19 +193,19 @@ class _NewHabitForm extends StatelessWidget {
               onPressed: _pick,
             ),
             MinimalPropertyPill(
-              icon: LucideIcons.folder,
+              icon: Icon(LucideIcons.folder),
               label: group,
               name: 'Group',
               hasValue: true,
               onPressed: _pick,
             ),
             const MinimalPropertyPill(
-              icon: LucideIcons.target,
+              icon: Icon(LucideIcons.target),
               label: 'Goal',
               onPressed: _pick,
             ),
             const MinimalPropertyPill(
-              icon: LucideIcons.calendar,
+              icon: Icon(LucideIcons.calendar),
               label: 'Start date',
               onPressed: _pick,
             ),
@@ -234,7 +234,7 @@ class _CreateAnotherState extends State<_CreateAnother> {
   @override
   Widget build(BuildContext context) => MinimalSwitch(
     value: _on,
-    label: 'Create another',
+    label: Text('Create another'),
     showLabel: true,
     onChanged: (on) => setState(() => _on = on),
   );
@@ -279,7 +279,7 @@ class _FiltersState extends State<_Filters> {
                   onChanged: (v) =>
                       setState(() => v ? _on.add(label) : _on.remove(label)),
                 ),
-                const MinimalGap(10),
+                const SizedBox.square(dimension: 10),
                 Expanded(child: Text(label, style: t.body)),
                 Text('$count', style: t.mono.c(t.mutedForeground)),
               ],
@@ -304,8 +304,8 @@ class _RenamePage extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.end,
         children: [
           MinimalButton(
-            'Save',
             onPressed: () => Navigator.of(context).maybePop(),
+            child: Text('Save'),
           ),
         ],
       ),
@@ -313,7 +313,7 @@ class _RenamePage extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text('Morning run', style: t.h1),
-          const MinimalGap(MinimalSpacing.s4),
+          const SizedBox.square(dimension: MinimalSpacing.s4),
           Text(
             'A sheet page is a plain screen: its header and its close come '
             'from the route it stands on.',
@@ -335,13 +335,13 @@ class _RenamePage extends StatelessWidget {
 /// its footer's accessory and actions.
 Widget kitSpecimenSheetFloating() => const _Raised(
   child: MinimalBottomSheet(
-    title: 'New habit',
-    subtitle: 'Habits',
+    title: Text('New habit'),
+    subtitle: Text('Habits'),
     floating: true,
     accessory: _CreateAnother(),
-    leading: MinimalSheetAction.cancel('Cancel'),
+    leading: MinimalSheetAction.cancel(Text('Cancel')),
     trailing: MinimalSheetAction(
-      'Create habit',
+      Text('Create habit'),
       isDefaultAction: true,
       onPressed: _confirm,
     ),
@@ -353,10 +353,10 @@ Widget kitSpecimenSheetFloating() => const _Raised(
 Widget kitSpecimenSheetDrawer() => const _Raised(
   floating: false,
   child: MinimalBottomSheet(
-    title: 'Filters',
+    title: Text('Filters'),
     safe: true,
     trailing: MinimalSheetAction(
-      'Apply',
+      Text('Apply'),
       isDefaultAction: true,
       onPressed: _confirm,
     ),

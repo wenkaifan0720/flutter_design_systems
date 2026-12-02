@@ -5,15 +5,17 @@ import 'package:minimal_ui/minimal_host.dart';
 
 Widget _app(void Function(BuildContext context) onPress) => MaterialApp(
   builder: (context, child) => MinimalHost(
-    light: MinimalThemeData.preset('standard', Brightness.light),
-    dark: MinimalThemeData.preset('standard', Brightness.dark),
+    light: MinimalThemeData.standard(Brightness.light),
+    dark: MinimalThemeData.standard(Brightness.dark),
     brightness: Brightness.light,
     child: child!,
   ),
   home: MinimalScaffold(
     body: Builder(
-      builder: (context) =>
-          MinimalButton('Go', onPressed: () => onPress(context)),
+      builder: (context) => MinimalButton(
+        onPressed: () => onPress(context),
+        child: const Text('Go'),
+      ),
     ),
   ),
 );
