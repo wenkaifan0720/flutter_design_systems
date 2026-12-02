@@ -1415,7 +1415,8 @@ class ApplianceTimePicker extends StatelessWidget {
   }
 }
 
-/// Two latching keys, morning and afternoon.
+/// Two latching keys, morning and afternoon: one choice of two, each read as
+/// a radio of the pair, checked when chosen.
 class _Meridiem extends StatelessWidget {
   const _Meridiem({
     required this.look,
@@ -1439,6 +1440,10 @@ class _Meridiem extends StatelessWidget {
       return RawButton(
         onPressed: change == null ? null : () => change(afternoon),
         selected: on,
+        // One choice of two: a radio in a group, checked when chosen, as a
+        // toggle group's one choice reads.
+        checked: on,
+        inMutuallyExclusiveGroup: true,
         semanticLabel: label,
         excludeSemantics: true,
         builder: (context, states, _) {

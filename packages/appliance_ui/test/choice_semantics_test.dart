@@ -2,8 +2,10 @@
 // RawSegmentedButton does: one choice reads as radios in a group (checked,
 // one of a mutually exclusive group), many as toggle buttons (a button that
 // is selected or not). The census: ApplianceSegmentedButton (one choice),
-// ApplianceToggleGroup's one choice, its one-or-none and its many, and
-// ApplianceChip (a latching key of its own, as one of many).
+// ApplianceToggleGroup's one choice, its one-or-none and its many,
+// ApplianceChip (a latching key of its own, as one of many), and the time
+// picker's morning and afternoon keys (one choice of two, by day and by
+// night, in either reading direction).
 import 'package:appliance_ui/appliance_ui.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter_test/flutter_test.dart';
@@ -130,5 +132,44 @@ void main() {
       expect(_said(t, 'In stock'), want['In stock']);
       semantics.dispose();
     });
+  }
+
+  for (final (hour, chosen, other) in const [
+    (9, 'AM', 'PM'),
+    (18, 'PM', 'AM'),
+  ]) {
+    for (final direction in TextDirection.values) {
+      testWidgets(
+        'ApplianceTimePicker at $hour:30 (${direction.name}): $chosen '
+        'reads chosen and $other not, as one choice in a RawSegmentedButton',
+        (t) async {
+          final semantics = t.ensureSemantics();
+          final want = await _raw(
+            t,
+            multi: false,
+            empty: false,
+            options: [chosen, other],
+            selected: {chosen},
+          );
+          await t.pumpWidget(
+            _host(
+              Directionality(
+                textDirection: direction,
+                child: ApplianceTimePicker(
+                  value: RawTimeOfDay(hour: hour, minute: 30),
+                  twentyFourHour: false,
+                  onChanged: (_) {},
+                ),
+              ),
+            ),
+          );
+          expect(_said(t, chosen), want[chosen], reason: chosen);
+          expect(_said(t, other), want[other], reason: other);
+          expect(_said(t, chosen), contains('checked=CheckedState.isTrue'));
+          expect(_said(t, other), contains('checked=CheckedState.isFalse'));
+          semantics.dispose();
+        },
+      );
+    }
   }
 }

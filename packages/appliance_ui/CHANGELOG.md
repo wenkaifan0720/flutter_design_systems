@@ -1,3 +1,9 @@
+## 2.0.2
+
+- **Choices a screen reader hears.** The time picker's AM and PM keys read as one choice of two, each a radio of
+  the pair checked when chosen, as a toggle group's one choice reads; a pagination's current page and page dots'
+  shown page read selected, as a navigation key's destination does. Nothing draws differently.
+
 ## 2.0.1
 
 - A plain app side draws the danger colour on invalid fields and the native moulded rim or seam on disabled controls, at the app’s width. A side or edge that supplies a colour for that state takes precedence.

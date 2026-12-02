@@ -205,7 +205,7 @@ class _PageKey extends StatelessWidget {
     required this.semanticLabel,
     required this.onPressed,
     required this.child,
-    this.current = false,
+    this.current,
   });
 
   // The pagination's style, over its theme slot and the navigation style.
@@ -213,7 +213,9 @@ class _PageKey extends StatelessWidget {
   final String semanticLabel;
   final VoidCallback? onPressed;
   final Widget Function(Color ink) child;
-  final bool current;
+  // Whether a page's key is the current page; null for the steps back and on,
+  // which are not pages.
+  final bool? current;
 
   @override
   Widget build(BuildContext context) {
@@ -222,9 +224,13 @@ class _PageKey extends StatelessWidget {
     // A round or square lamp stands in the key's top start corner. A pill
     // or a bar is too long for it and lies centred over the number.
     final long = applianceLampBox(theme.lamp.form, 4).width > 4;
+    final current = this.current ?? false;
     return RawButton(
       onPressed: onPressed,
       selected: current,
+      // The current page reads selected and the other pages not, as a
+      // navigation key's destinations do; the steps say nothing of it.
+      semanticSelected: this.current,
       semanticLabel: semanticLabel,
       excludeSemantics: true,
       builder: (context, states, _) {
@@ -702,6 +708,8 @@ class AppliancePageDots extends StatelessWidget {
             RawButton(
               onPressed: () => change(i),
               selected: i == index,
+              // The page shown reads selected, the others not.
+              semanticSelected: i == index,
               semanticLabel: RawWidgetsLocalizations.of(context)
                   .positionLabel(i + 1, count),
               excludeSemantics: true,
