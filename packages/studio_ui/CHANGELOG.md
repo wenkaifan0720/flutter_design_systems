@@ -1,3 +1,7 @@
+## 2.1.1
+
+- The tab strip reveals the selected legend when it scrolls and shortens long legends with an ellipsis.
+
 ## 2.1.0
 
 - **2.1: every style slot, and presets with range.** Additive: untouched, every part draws exactly as in 2.0 (the

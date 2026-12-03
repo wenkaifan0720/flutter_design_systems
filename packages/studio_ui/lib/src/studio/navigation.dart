@@ -13,7 +13,6 @@ import 'package:ui_core/ui_core.dart';
 
 import 'component_themes.dart';
 import 'button.dart';
-import 'parts/strip.dart';
 import 'parts/control_light.dart';
 import 'parts/page_measure.dart';
 import 'surface.dart';
@@ -1028,6 +1027,7 @@ class _StudioTabBarState extends State<StudioTabBar>
   late RawTabController _controller = _make();
   final List<GlobalKey> _keys = [];
   final GlobalKey _row = GlobalKey();
+  final ValueNotifier<double> _scrollOffset = ValueNotifier(0);
 
   RawTabController _make() => RawTabController(
     length: widget.tabs.length,
@@ -1053,6 +1053,7 @@ class _StudioTabBarState extends State<StudioTabBar>
 
   @override
   void dispose() {
+    _scrollOffset.dispose();
     _controller
       ..removeListener(_chosen)
       ..dispose();
@@ -1089,9 +1090,15 @@ class _StudioTabBarState extends State<StudioTabBar>
     final bar = layered.fill ?? c.indicator;
     return SizedBox(
       height: height + 2,
-      child: StudioStrip(
-        fill: true,
+      child: NotificationListener<ScrollNotification>(
+        onNotification: (notice) {
+          if (notice.depth == 0 && notice.metrics.axis == Axis.horizontal) {
+            _scrollOffset.value = notice.metrics.pixels;
+          }
+          return false;
+        },
         child: Stack(
+          key: _row,
           clipBehavior: Clip.none,
           children: [
             const Positioned(
@@ -1106,6 +1113,7 @@ class _StudioTabBarState extends State<StudioTabBar>
                 child: CustomPaint(
                   painter: _TabLightPainter(
                     at: _controller.animation,
+                    scrollOffset: _scrollOffset,
                     tabs: _keys.take(widget.tabs.length).toList(),
                     row: _row,
                     color: bar,
@@ -1115,96 +1123,114 @@ class _StudioTabBarState extends State<StudioTabBar>
             ),
             // The tabs stand in the content column: the first legend's words
             // start on its edge, with room for the indicator beneath them.
-            RawTabBar(
-              key: _row,
-              controller: _controller,
-              tabs: [
-                for (final tab in widget.tabs)
-                  RawTab(label: studioPlainText(tab) ?? ''),
-              ],
-              tabBuilder: (context, tab, details) {
-                final i = details.index;
-                final chosen = i == widget.selectedIndex;
-                final states = details.states;
-                final pressed = states.contains(WidgetState.pressed);
-                // A press brings an unlit legend up to full ink and dims
-                // a lit one a little, as a backlit legend under a thumb.
-                final Color ink;
-                if (chosen) {
-                  ink = pressed
-                      ? Color.lerp(c.litLegend, c.legend, 0.4)!
-                      : c.litLegend;
-                } else {
-                  ink = pressed
-                      ? c.legend
-                      : layered.foreground ?? c.legendMuted;
-                }
-                return RawTapTargetPadding(
-                  minSize: studioTapFloor(
-                    context,
-                    RawStyleOf([
-                      widget.style,
-                      theme.components.tabBar,
-                    ], states).tapTargetSize,
-                  ),
-                  child: SizedBox(
-                    height: height,
-                    child: Padding(
-                      padding:
-                          layered.padding(Directionality.of(context)) ??
-                          EdgeInsetsDirectional.only(
-                            start: i == 0 ? 0 : half,
-                            end: half,
-                          ),
-                      child: Center(
-                        widthFactor: 1,
-                        child: CustomPaint(
-                          key: _keys[i],
-                          foregroundPainter: _TabLegendLight(
-                            color: Color.lerp(
-                              bar,
-                              const Color(0xFFFFFFFF),
-                              0.5,
-                            )!,
-                            amount: studioControlLight(states),
-                            height: height,
-                          ),
-                          child: TweenAnimationBuilder<Color?>(
-                            tween: ColorTween(end: ink),
-                            duration:
-                                MediaQuery.maybeDisableAnimationsOf(context) ??
-                                    false
-                                ? Duration.zero
-                                : const Duration(milliseconds: 140),
-                            builder: (context, color, _) {
-                              return IconTheme.merge(
-                                data: IconThemeData(
-                                  color: color,
-                                  size:
-                                      layered.iconSize ?? StudioIconSizes.small,
-                                ),
-                                child: StudioWords(
-                                  widget.tabs[i],
-                                  maxLines: 1,
-                                  style: layered
-                                      .text(
-                                        theme.textTheme.label.copyWith(
-                                          // One weight chosen or not: choosing
-                                          // never moves the legends beside it.
-                                          fontWeight: FontWeight.w600,
-                                        ),
-                                      )
-                                      .copyWith(color: color),
-                                ),
-                              );
-                            },
+            LayoutBuilder(
+              builder: (context, constraints) => SizedBox(
+                width: constraints.hasBoundedWidth
+                    ? constraints.maxWidth
+                    : null,
+                child: RawTabBar(
+                  isScrollable: true,
+                  scrollInsets: EdgeInsets.zero,
+                  controller: _controller,
+                  tabs: [
+                    for (final tab in widget.tabs)
+                      RawTab(label: studioPlainText(tab) ?? ''),
+                  ],
+                  tabBuilder: (context, tab, details) {
+                    final i = details.index;
+                    final chosen = i == widget.selectedIndex;
+                    final states = details.states;
+                    final pressed = states.contains(WidgetState.pressed);
+                    // A press brings an unlit legend up to full ink and dims
+                    // a lit one a little, as a backlit legend under a thumb.
+                    final Color ink;
+                    if (chosen) {
+                      ink = pressed
+                          ? Color.lerp(c.litLegend, c.legend, 0.4)!
+                          : c.litLegend;
+                    } else {
+                      ink = pressed
+                          ? c.legend
+                          : layered.foreground ?? c.legendMuted;
+                    }
+                    return RawTapTargetPadding(
+                      minSize: studioTapFloor(
+                        context,
+                        RawStyleOf([
+                          widget.style,
+                          theme.components.tabBar,
+                        ], states).tapTargetSize,
+                      ),
+                      child: SizedBox(
+                        height: height,
+                        child: Padding(
+                          padding:
+                              layered.padding(Directionality.of(context)) ??
+                              EdgeInsetsDirectional.only(
+                                start: i == 0 ? 0 : half,
+                                end: half,
+                              ),
+                          child: Center(
+                            widthFactor: 1,
+                            child: CustomPaint(
+                              key: _keys[i],
+                              foregroundPainter: _TabLegendLight(
+                                color: Color.lerp(
+                                  bar,
+                                  const Color(0xFFFFFFFF),
+                                  0.5,
+                                )!,
+                                amount: studioControlLight(states),
+                                height: height,
+                              ),
+                              child: TweenAnimationBuilder<Color?>(
+                                tween: ColorTween(end: ink),
+                                duration:
+                                    MediaQuery.maybeDisableAnimationsOf(
+                                          context,
+                                        ) ??
+                                        false
+                                    ? Duration.zero
+                                    : const Duration(milliseconds: 140),
+                                builder: (context, color, _) {
+                                  return IconTheme.merge(
+                                    data: IconThemeData(
+                                      color: color,
+                                      size:
+                                          layered.iconSize ??
+                                          StudioIconSizes.small,
+                                    ),
+                                    child: Directionality(
+                                      textDirection: RawTabBar.labelDirectionOf(
+                                        context,
+                                        tab.label,
+                                      ),
+                                      child: StudioWords(
+                                        widget.tabs[i],
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: layered
+                                            .text(
+                                              theme.textTheme.label.copyWith(
+                                                // One weight chosen or not: choosing
+                                                // never moves the legends beside it.
+                                                fontWeight: FontWeight.w600,
+                                              ),
+                                            )
+                                            .copyWith(color: color),
+                                      ),
+                                    ),
+                                  );
+                                },
+                              ),
+                            ),
                           ),
                         ),
                       ),
-                    ),
-                  ),
-                );
-              },
+                    );
+                  },
+                ),
+              ),
             ),
           ],
         ),
@@ -1245,10 +1271,11 @@ class _TabLegendLight extends CustomPainter {
 class _TabLightPainter extends CustomPainter {
   _TabLightPainter({
     required this.at,
+    required Listenable scrollOffset,
     required this.tabs,
     required this.row,
     required this.color,
-  }) : super(repaint: at);
+  }) : super(repaint: Listenable.merge([at, scrollOffset]));
 
   // Where the selection stands: a tab's index at rest, between two as the
   // spring runs.
@@ -1260,9 +1287,8 @@ class _TabLightPainter extends CustomPainter {
   // The tabs' boxes in the painter's frame, read at paint time, after
   // layout: the bar stands under the legends as they are laid out now.
   List<Rect> _rects() {
-    final origin = row.currentContext?.findRenderObject() as RenderBox?;
-    final stack = origin?.parent;
-    if (origin == null || stack is! RenderBox || !origin.hasSize) {
+    final stack = row.currentContext?.findRenderObject() as RenderBox?;
+    if (stack == null || !stack.hasSize) {
       return const [];
     }
     final rects = <Rect>[];
@@ -1278,6 +1304,13 @@ class _TabLightPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final rects = _rects();
     if (rects.isEmpty) return;
+    // Keep a scrolled-away legend's glow inside the same focus margin as
+    // StudioStrip. A strip that fits can still paint its light past the edge.
+    if (rects.any((r) => r.left < 0 || r.right > size.width)) {
+      canvas.clipRect(
+        (Offset.zero & size).inflate(2 + StudioMetrics.focusWidth),
+      );
+    }
     final at = this.at.value;
     final i = at.floor().clamp(0, rects.length - 1);
     final j = (i + 1).clamp(0, rects.length - 1);
