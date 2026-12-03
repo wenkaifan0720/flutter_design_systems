@@ -43,6 +43,7 @@ class CivicCarousel extends StatelessWidget {
     this.height = 240,
     this.viewportFraction = 1,
     this.initialPage = 0,
+    this.controller,
     this.onPageChanged,
     this.previousLabel,
     this.nextLabel,
@@ -66,6 +67,24 @@ class CivicCarousel extends StatelessWidget {
 
   /// The slide it starts on.
   final int initialPage;
+
+  /// Drives the carousel from outside, as a [PageController] drives a
+  /// [PageView]: an app's own pager turns it ([RawCarouselController.nextPage],
+  /// [RawCarouselController.animateToPage]) and reads the slide in view from
+  /// [RawCarouselController.page], which a swipe moves too. The carousel starts
+  /// on the controller's page, so leave [initialPage] at 0 with one. The caller
+  /// disposes it, as a [PageController]. ui_core's [RawCarouselController]
+  /// shows a carousel with a pager of an app's own.
+  ///
+  /// ```dart
+  /// CivicCarousel(
+  ///   controller: pager,
+  ///   semanticLabel: 'Photos',
+  ///   itemCount: 3,
+  ///   itemBuilder: (context, index) => Text('Photo $index'),
+  /// )
+  /// ```
+  final RawCarouselController? controller;
 
   /// Called with the slide shown as it changes.
   final ValueChanged<int>? onPageChanged;
@@ -106,6 +125,7 @@ class CivicCarousel extends StatelessWidget {
         initialPage: initialPage,
         viewportFraction: viewportFraction,
         onPageChanged: onPageChanged,
+        controller: controller,
         semanticLabel: semanticLabel,
         motion: const RawMotion.timed(
           duration: Duration(milliseconds: 300),
@@ -225,6 +245,13 @@ class CivicCarousel extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<RawCarouselController>(
+        'controller',
+        controller,
+        defaultValue: null,
+      ),
+    );
     properties
       ..add(IntProperty('itemCount', itemCount))
       ..add(StringProperty('semanticLabel', semanticLabel))

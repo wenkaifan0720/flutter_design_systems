@@ -220,6 +220,7 @@ class _Caller {
   List<String> spoken = ['English'];
   final router = _Router();
   late final terms = _own(ScrollController());
+  late final pager = _own(RawCarouselController());
   final documents = ['Proof of address', 'Vehicle logbook'];
   late final services = _own(
     RawTreeController<String>(
@@ -1139,6 +1140,12 @@ class _Caller {
       semanticLabel: 'Photos of Zone B',
       itemCount: 3,
       itemBuilder: (context, index) => Center(child: Text('Photo $index')),
+    ),
+    'CivicCarousel.controller': (context) => CivicCarousel(
+      controller: pager,
+      semanticLabel: 'Photos',
+      itemCount: 3,
+      itemBuilder: (context, index) => Text('Photo $index'),
     ),
     // scroll-area/scroll_area.dart
     'CivicScrollArea': (context) => CivicScrollArea(
