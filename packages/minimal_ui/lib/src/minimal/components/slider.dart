@@ -62,6 +62,7 @@ class MinimalSlider extends StatefulWidget {
     this.style,
     this.focusNode,
     this.autofocus = false,
+    this.mouseCursor,
   }) : assert(min < max),
        assert(divisions == null || divisions > 0),
        assert(value >= min && value <= max);
@@ -124,6 +125,13 @@ class MinimalSlider extends StatefulWidget {
   /// {@macro minimal.autofocus}
   final bool autofocus;
 
+  /// The cursor over the track and the thumb; a [WidgetStateMouseCursor]
+  /// resolves per state (disabled, dragged), as material_ui's `Slider`
+  /// resolves its own. Null: a click over the track, a grab over the
+  /// thumb, grabbing over both while it is dragged and the basic arrow
+  /// while it is off, as ui_core's `RawRangeSlider`.
+  final MouseCursor? mouseCursor;
+
   @override
   State<MinimalSlider> createState() => _MinimalSliderState();
 
@@ -182,6 +190,13 @@ class MinimalSlider extends StatefulWidget {
         ),
       )
       ..add(FlagProperty('autofocus', value: autofocus, ifTrue: 'autofocus'));
+    properties.add(
+      DiagnosticsProperty<MouseCursor>(
+        'mouseCursor',
+        mouseCursor,
+        defaultValue: null,
+      ),
+    );
   }
 }
 
@@ -253,6 +268,24 @@ class _MinimalSliderState extends State<MinimalSlider> {
 
   String _percent(double v) => '${((v - widget.min) / _span * 100).round()}%';
 
+  // One cursor from the slider's state, as ui_core's RawRangeSlider: the
+  // given one at the state; else the arrow while off, grabbing while dragged
+  // (over the thumb and the track alike: a quick hand is past the thumb
+  // before a frame brings it), a grab over the thumb, a click elsewhere.
+  MouseCursor _cursor({required bool thumb}) {
+    final enabled = widget.onChanged != null;
+    final given = widget.mouseCursor;
+    if (given != null) {
+      return WidgetStateProperty.resolveAs<MouseCursor>(given, {
+        if (!enabled) WidgetState.disabled,
+        if (enabled && _down) WidgetState.dragged,
+      });
+    }
+    if (!enabled) return SystemMouseCursors.basic;
+    if (_down) return SystemMouseCursors.grabbing;
+    return thumb ? SystemMouseCursors.grab : SystemMouseCursors.click;
+  }
+
   @override
   Widget build(BuildContext context) {
     final t = context.minimalTheme;
@@ -297,44 +330,68 @@ class _MinimalSliderState extends State<MinimalSlider> {
           return widget.min + (rtl ? 1 - along : along) * _span;
         }
 
-        return GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTapDown: enabled
-              ? (d) {
-                  setState(() => _down = true);
-                  _change(at(d.localPosition.dx));
-                }
-              : null,
-          onTapUp: enabled ? (_) => _end() : null,
-          // Off, it holds no recognizer at all: nothing there acts.
-          onTapCancel: enabled ? _cancel : null,
-          onHorizontalDragStart: enabled
-              ? (d) {
-                  setState(() => _down = true);
-                  _change(at(d.localPosition.dx));
-                }
-              : null,
-          onHorizontalDragUpdate: enabled
-              ? (d) => _change(at(d.localPosition.dx))
-              : null,
-          onHorizontalDragEnd: enabled ? (_) => _end() : null,
-          onHorizontalDragCancel: enabled ? _cancel : null,
-          child: CustomPaint(
-            size: Size(c.maxWidth, strip),
-            painter: _TrackPainter(
-              fraction: f,
-              rtl: rtl,
-              divisions: widget.divisions,
-              track: so.edge ?? t.border,
-              fill: so.fill ?? t.primary,
-              tick: t.textTertiary,
-              thumb: so.foreground ?? t.card,
-              halo: _down ? so.wash ?? t.primary.withValues(alpha: 0.16) : null,
-              ring: _focus ? t.ring : null,
-              ringWidth: t.focusWidth,
-              slot: so.outline(t, RawCorner.full),
-              knob: knob,
-              knobRim: so.side,
+        final cx = knob / 2 + (rtl ? 1 - f : f) * (c.maxWidth - knob);
+        return MouseRegion(
+          cursor: _cursor(thumb: false),
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTapDown: enabled
+                ? (d) {
+                    setState(() => _down = true);
+                    _change(at(d.localPosition.dx));
+                  }
+                : null,
+            onTapUp: enabled ? (_) => _end() : null,
+            // Off, it holds no recognizer at all: nothing there acts.
+            onTapCancel: enabled ? _cancel : null,
+            onHorizontalDragStart: enabled
+                ? (d) {
+                    setState(() => _down = true);
+                    _change(at(d.localPosition.dx));
+                  }
+                : null,
+            onHorizontalDragUpdate: enabled
+                ? (d) => _change(at(d.localPosition.dx))
+                : null,
+            onHorizontalDragEnd: enabled ? (_) => _end() : null,
+            onHorizontalDragCancel: enabled ? _cancel : null,
+            child: SizedBox(
+              width: c.maxWidth,
+              height: strip,
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  CustomPaint(
+                    size: Size(c.maxWidth, strip),
+                    painter: _TrackPainter(
+                      fraction: f,
+                      rtl: rtl,
+                      divisions: widget.divisions,
+                      track: so.edge ?? t.border,
+                      fill: so.fill ?? t.primary,
+                      tick: t.textTertiary,
+                      thumb: so.foreground ?? t.card,
+                      halo: _down
+                          ? so.wash ?? t.primary.withValues(alpha: 0.16)
+                          : null,
+                      ring: _focus ? t.ring : null,
+                      ringWidth: t.focusWidth,
+                      slot: so.outline(t, RawCorner.full),
+                      knob: knob,
+                      knobRim: so.side,
+                    ),
+                  ),
+                  // The thumb grabs: a region over it, where the painter puts
+                  // it.
+                  Positioned(
+                    left: cx - knob / 2,
+                    width: knob,
+                    top: 0,
+                    bottom: 0,
+                    child: MouseRegion(cursor: _cursor(thumb: true)),
+                  ),
+                ],
+              ),
             ),
           ),
         );
@@ -411,12 +468,6 @@ class _MinimalSliderState extends State<MinimalSlider> {
       autofocus: widget.autofocus,
       enabled: enabled,
       onFocusChange: _shown.onFocusChange,
-      // A slider drags: the open hand, closed while it holds the thumb.
-      mouseCursor: !enabled
-          ? SystemMouseCursors.basic
-          : _down
-          ? SystemMouseCursors.grabbing
-          : SystemMouseCursors.grab,
       shortcuts: const <ShortcutActivator, Intent>{
         SingleActivator(LogicalKeyboardKey.arrowRight): _Step(_Key.right),
         SingleActivator(LogicalKeyboardKey.arrowLeft): _Step(_Key.left),
