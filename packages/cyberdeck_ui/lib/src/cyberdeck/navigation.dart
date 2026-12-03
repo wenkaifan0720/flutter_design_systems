@@ -1705,6 +1705,7 @@ class CyberdeckTabBar extends StatefulWidget {
 class _CyberdeckTabBarState extends State<CyberdeckTabBar>
     with SingleTickerProviderStateMixin {
   late RawTabController _controller = _make();
+  static const double _cueWidth = 44;
   bool _canScrollStart = false;
   bool _canScrollEnd = false;
 
@@ -1782,7 +1783,7 @@ class _CyberdeckTabBarState extends State<CyberdeckTabBar>
       child: IgnorePointer(
         child: Container(
           key: end ? const ValueKey('deck_tab_scroll_end_cue') : null,
-          width: 44,
+          width: _cueWidth,
           padding: EdgeInsetsDirectional.only(
             start: end ? 0 : CyberdeckSpacing.tight,
             end: end ? CyberdeckSpacing.tight : 0,
@@ -1847,6 +1848,9 @@ class _CyberdeckTabBarState extends State<CyberdeckTabBar>
                     controller: _controller,
                     semanticLabel: widget.semanticLabel,
                     isScrollable: true,
+                    scrollInsets: const EdgeInsets.symmetric(
+                      horizontal: _cueWidth,
+                    ),
                     tabs: [
                       for (final t in widget.tabs)
                         RawTab(
@@ -2019,6 +2023,7 @@ class CyberdeckTabFace extends StatelessWidget {
                 widthFactor: 1,
                 heightFactor: 1,
                 child: CyberdeckLabel(
+                  caps: false,
                   iconColor: layered.iconColor,
                   color: fg,
                   style: cyberdeckTextOf(
@@ -2035,7 +2040,13 @@ class CyberdeckTabFace extends StatelessWidget {
                     ),
                   ),
                   gap: 6,
-                  child: label,
+                  child: Directionality(
+                    textDirection: RawTabBar.labelDirectionOf(
+                      context,
+                      cyberdeckWordsOf(label),
+                    ),
+                    child: cyberdeckCaps(context, label),
+                  ),
                 ),
               ),
             ),

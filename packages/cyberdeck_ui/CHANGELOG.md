@@ -1,3 +1,7 @@
+## 2.1.2
+
+- Scrolling tabs keep their labels clear of the edge chevrons and show an ellipsis when a label exceeds the remaining width.
+
 ## 2.1.1
 
 - A plain app side keeps the error colour and fades the app ink on disabled controls at the requested width. A state-specific side or edge can supply its own colour.
