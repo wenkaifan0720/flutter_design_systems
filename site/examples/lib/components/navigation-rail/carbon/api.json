@@ -1,0 +1,10 @@
+{
+  "widget": "CarbonNavigationRail",
+  "parameters": {
+    "destinations": "The places.",
+    "selectedIndex": "The current place.",
+    "onDestinationSelected": "Called with the place chosen.",
+    "action": "A key over the places (a screen's main action).",
+    "style": "Overrides, over `CarbonThemeData.navigationStyle`: the rail's fill (`RawStyle.fill`), the rule along it (`RawStyle.side`, else `RawStyle.edge`), its width (`RawStyle.fixedSize`, at most `RawStyle.maximumSize`; `width` of its own) and the room round its places (`RawStyle.padding`, over the safe area); each place, for its state (selected for the current one, hovered, pressed, focused): its wash (`RawStyle.overlay`), its glyph (`RawStyle.iconColor`, `RawStyle.iconSize`), its name (`RawStyle.foreground`, `RawStyle.textStyle`), its height (`RawStyle.minimumSize`), its pointer (`RawStyle.mouseCursor`) and the mark round the current place: its line (`RawStyle.side`, else `RawStyle.edge`, for the selected state), its outline (`RawStyle.shape`, `RawStyle.borderRadius` or `RawStyle.corners`) and `RawStyle.shadows`."
+  }
+}

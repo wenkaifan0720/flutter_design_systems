@@ -1,0 +1,19 @@
+{
+  "widget": "CarbonSelect",
+  "parameters": {
+    "items": "Its choices.",
+    "value": "The chosen value; null shows `hintText`.",
+    "onChanged": "Called with the value chosen; null turns it off.",
+    "labelText": "The words over it.",
+    "label": "What the field is, drawn over it in place of `labelText`.",
+    "hintText": "Words shown while nothing is chosen.",
+    "hint": "Shown while it is empty, in place of `hintText`.",
+    "helperText": "Help under it.",
+    "helper": "Help under it, in place of `helperText`.",
+    "errorText": "What is wrong, under it.",
+    "error": "What is wrong, under it, in place of `errorText`; given, the field is wrong.",
+    "semanticLabel": "Its name for a screen reader when there is no `labelText`.",
+    "style": "Overrides for the field, over `CarbonThemeData.selectStyle` (then `CarbonThemeData.textFieldStyle`), for its state: its fill, wash, line, outline, shadows, room and size, as `CarbonTextField.style` reads them; its words (`RawStyle.foreground`, `RawStyle.textStyle`), its chevron (`RawStyle.iconColor`, `RawStyle.iconSize`), its cursor and its target (`RawStyle.tapTargetSize`).",
+    "menuStyle": "Overrides for the list it opens, over `CarbonThemeData.menuStyle`: the panel's fill, line, outline, shadows and size (a `RawStyle.maximumSize` height its tallest, 360 of its own); each row's wash, words, glyphs, room and height, for the row's state."
+  }
+}

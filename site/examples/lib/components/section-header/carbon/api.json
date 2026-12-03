@@ -1,0 +1,8 @@
+{
+  "widget": "CarbonSectionHeader",
+  "parameters": {
+    "title": "The section's name (a `Text` takes the section hand).",
+    "trailing": "A key at its end (\"See all\").",
+    "style": "Overrides, over `CarbonThemeData.sectionHeaderStyle`: the name's words (`RawStyle.foreground`, `RawStyle.textStyle`), the rule's ink and weight (`RawStyle.side`, else `RawStyle.edge`), the room under it (`RawStyle.padding`), its box's size and where the name stands in it (`RawStyle.alignment`)."
+  }
+}

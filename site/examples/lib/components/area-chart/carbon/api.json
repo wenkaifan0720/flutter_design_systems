@@ -1,0 +1,15 @@
+{
+  "widget": "CarbonAreaChart",
+  "parameters": {
+    "series": "The series.",
+    "semanticLabel": "The chart's name, for a screen reader.",
+    "xAxis": "How x reads.",
+    "categories": "The categories' names, with `RawChartXAxis.band`.",
+    "formatX": "An x value in words.",
+    "formatY": "A y value in words.",
+    "height": "Its height.",
+    "semanticSummary": "What it shows, in a sentence, for a screen reader.",
+    "onActivePointChanged": "Called as a point is picked (null when none is).",
+    "style": "Overrides, over `CarbonThemeData.chartStyle`: the plane behind it (`RawStyle.fill`), the axis line (`RawStyle.side`, else `RawStyle.edge`), the words on the axes and in the legend (`RawStyle.foreground`, `RawStyle.textStyle`), the first series' ink (`RawStyle.iconColor`; the others the theme's tones), the wash behind a bar chart's picked category (`RawStyle.overlay`, hovered), the room round the plot (`RawStyle.padding`), its size and the spring a pick moves on (`RawStyle.motion`)."
+  }
+}

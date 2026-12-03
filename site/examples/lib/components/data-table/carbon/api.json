@@ -1,0 +1,12 @@
+{
+  "widget": "CarbonDataTable",
+  "parameters": {
+    "controller": "Its rows and columns.",
+    "cell": "A cell's words for a row and a column's id.",
+    "selectable": "Whether rows can be chosen.",
+    "onActivate": "Called when a row is opened (Enter, a double press).",
+    "emptyText": "What it says with no rows; null: the app's \"No results\".",
+    "cellBuilder": "What a cell shows, in place of `cell`'s words, for a row and a column's id.",
+    "style": "Overrides, over `CarbonThemeData.dataTableStyle`: the wash on a heading or a row under a pointer, a press or a choice (`RawStyle.overlay`), the cells' words (`RawStyle.foreground`, `RawStyle.textStyle`), the sort arrow (`RawStyle.iconColor`, `RawStyle.iconSize`), the lines (`RawStyle.side`, else `RawStyle.edge`), each cell's room (`RawStyle.padding`) and its size."
+  }
+}

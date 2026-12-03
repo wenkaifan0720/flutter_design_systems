@@ -1,0 +1,10 @@
+{
+  "widget": "CarbonTabBar",
+  "parameters": {
+    "tabs": "The tabs, in order.",
+    "value": "The chosen tab's value.",
+    "onChanged": "Called with a newly chosen tab's value; null turns the row off.",
+    "semanticLabel": "What a screen reader calls the row.",
+    "style": "Overrides, over `CarbonThemeData.tabStyle`, for each tab's state (selected for the chosen one): its words (`RawStyle.foreground`, `RawStyle.textStyle`) and glyph (`RawStyle.iconColor`, `RawStyle.iconSize`), the rule under the chosen one (`RawStyle.side`, else `RawStyle.edge`; the side's width its weight), its wash (`RawStyle.overlay`), its room (`RawStyle.padding`), its size (`RawStyle.minimumSize`, `RawStyle.maximumSize`, `RawStyle.fixedSize`) and the spring the rule comes on with (`RawStyle.motion`)."
+  }
+}

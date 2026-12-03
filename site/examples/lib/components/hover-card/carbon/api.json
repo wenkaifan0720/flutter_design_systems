@@ -1,0 +1,10 @@
+{
+  "widget": "CarbonHoverCard",
+  "parameters": {
+    "child": "What it is the card of.",
+    "content": "What it holds.",
+    "width": "Its width; null: the style's `RawStyle.fixedSize` width, else as wide as what it holds, up to Carbon's 368.",
+    "semanticLabel": "What a screen reader calls it.",
+    "style": "Overrides, over `CarbonThemeData.popoverStyle`: the sheet's fill (`RawStyle.fill`), its line (`RawStyle.side`, else `RawStyle.edge`), its outline (`RawStyle.shape`, `RawStyle.borderRadius` or `RawStyle.corners`), `RawStyle.shadows`, its room (`RawStyle.padding`), its size, the words in it (`RawStyle.foreground`, `RawStyle.textStyle`) and the spring it floats in on (`RawStyle.motion`)."
+  }
+}

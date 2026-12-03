@@ -212,6 +212,136 @@
       "sticker": "brutal_presets.dart#stickerStyle"
     }
   },
+  "carbon": {
+    "name": "Carbon",
+    "package": "carbon_ui",
+    "swatch": "#0f62fe",
+    "fontLoader": "carbonLoadFonts",
+    "theme": "CarbonThemeData",
+    "sheetOnBar": true,
+    "sheetNote": "Carbon’s sheet stands on the bottom bar on a phone; from 1024 px wide it opens as the dialog.",
+    "note": "An independent Flutter implementation of IBM's Carbon Design System, not affiliated with or endorsed by IBM.",
+    "version": "0.1.0",
+    "styles": {
+      "default": "White",
+      "g10": "Gray 10",
+      "g90": "Gray 90",
+      "g100": "Gray 100"
+    },
+    "stylePairs": {
+      "default": [
+        "day",
+        "g100"
+      ],
+      "g10": [
+        "day",
+        "g90"
+      ],
+      "g90": [
+        "night",
+        "g10"
+      ],
+      "g100": [
+        "night",
+        "default"
+      ]
+    },
+    "paletteOptions": [
+      {
+        "id": "blue",
+        "name": "Blue",
+        "day": [
+          "#0f62fe",
+          "#f4f4f4",
+          "#ffffff"
+        ],
+        "night": [
+          "#4589ff",
+          "#262626",
+          "#161616"
+        ]
+      },
+      {
+        "id": "purple",
+        "name": "Purple",
+        "day": [
+          "#8a3ffc",
+          "#f4f4f4",
+          "#ffffff"
+        ],
+        "night": [
+          "#a76ffd",
+          "#262626",
+          "#161616"
+        ]
+      },
+      {
+        "id": "cyan",
+        "name": "Cyan",
+        "day": [
+          "#0072c3",
+          "#f4f4f4",
+          "#ffffff"
+        ],
+        "night": [
+          "#4095d2",
+          "#262626",
+          "#161616"
+        ]
+      },
+      {
+        "id": "teal",
+        "name": "Teal",
+        "day": [
+          "#007d79",
+          "#f4f4f4",
+          "#ffffff"
+        ],
+        "night": [
+          "#409e9b",
+          "#262626",
+          "#161616"
+        ]
+      },
+      {
+        "id": "magenta",
+        "name": "Magenta",
+        "day": [
+          "#d02670",
+          "#f4f4f4",
+          "#ffffff"
+        ],
+        "night": [
+          "#dc5c94",
+          "#262626",
+          "#161616"
+        ]
+      },
+      {
+        "id": "cool_gray",
+        "name": "Cool gray",
+        "day": [
+          "#4d5358",
+          "#f4f4f4",
+          "#ffffff"
+        ],
+        "night": [
+          "#7a7e82",
+          "#262626",
+          "#161616"
+        ]
+      }
+    ],
+    "parts": {
+      "CarbonLayer": "carbon_ui/CarbonLayer-class.html",
+      "CarbonFocusBorder": "carbon_ui/CarbonFocusBorder-class.html"
+    },
+    "recipeSources": {
+      "g10": "carbon_presets.dart#g10Palette",
+      "g90": "carbon_presets.dart#g10Palette",
+      "g100": "carbon_presets.dart#whitePalette"
+    }
+  },
   "civic": {
     "name": "Civic",
     "package": "civic_ui",
@@ -220,7 +350,7 @@
     "stintDensity": false,
     "theme": "CivicThemeData",
     "sheetOnBar": true,
-    "version": "2.1.1",
+    "version": "2.1.2",
     "styles": {
       "default": "Default",
       "quayside": "Quayside",
@@ -539,7 +669,7 @@
     "theme": "CyberdeckThemeData",
     "sheetOnBar": true,
     "sheetNote": "Cyberdeck’s sheet stands on the bar on phones; from 600 px wide it opens as a dialog in the middle of the window.",
-    "version": "2.1.1",
+    "version": "2.1.2",
     "styles": {
       "default": "Default",
       "quiet_ops": "Quiet ops",
@@ -1702,7 +1832,7 @@
     "theme": "SketchThemeData",
     "sheetOnBar": true,
     "sheetNote": "Sketch’s sheet stands on the bottom bar on a phone; from 1024 px wide it opens as the dialog.",
-    "version": "2.0.0",
+    "version": "2.0.1",
     "styles": {
       "default": "Default",
       "marker": "Marker",
@@ -1816,7 +1946,7 @@
     "fontLoader": "studioLoadFonts",
     "theme": "StudioThemeData",
     "sheetOnBar": true,
-    "version": "2.1.0",
+    "version": "2.1.1",
     "styles": {
       "default": "Default",
       "broadcast-desk": "Broadcast desk",
@@ -1922,7 +2052,7 @@
     "fontLoader": "termLoadFonts",
     "theme": "TermThemeData",
     "sheetOnBar": true,
-    "version": "2.0.2",
+    "version": "2.0.3",
     "styles": {
       "default": "Default",
       "soft_shell": "Soft shell",

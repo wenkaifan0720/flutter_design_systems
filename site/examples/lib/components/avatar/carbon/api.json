@@ -1,0 +1,9 @@
+{
+  "widget": "CarbonAvatar",
+  "parameters": {
+    "name": "Whose it is.",
+    "image": "Their picture; null shows their initials.",
+    "size": "Its side; null: the style's size, else 32.",
+    "style": "Overrides, over `CarbonThemeData.avatarStyle`: its plane (`RawStyle.fill`), a frame (`RawStyle.side`, else `RawStyle.edge`), its outline (square unless `RawStyle.shape`, `RawStyle.borderRadius` or `RawStyle.corners` give another; the picture is cut to it), `RawStyle.shadows`, the initials' words (`RawStyle.foreground`, `RawStyle.textStyle`), the room round the picture (`RawStyle.padding`) and its size."
+  }
+}

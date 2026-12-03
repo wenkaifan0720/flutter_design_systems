@@ -1,7 +1,7 @@
 {
   "widget": "showSketchToast",
   "parameters": {
-    "context": "A context under the app’s `CyberdeckToaster`.",
+    "context": "A context under the app’s `SketchToaster`.",
     "message": "What the notice says.",
     "title": "A heading over the message, in capitals.",
     "actionLabel": "Words on the notice’s one key.",

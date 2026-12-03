@@ -1,0 +1,10 @@
+{
+  "widget": "CarbonSpinner",
+  "parameters": {
+    "value": "The share done, 0 to 1; null while it is not known.",
+    "size": "Its side; null: the style's size, else 28.",
+    "color": "Its ink; null: `RawStyle.foreground`, else the theme's accent.",
+    "semanticLabel": "What a screen reader hears; null: the app's \"Loading\".",
+    "style": "Overrides, over `CarbonThemeData.spinnerStyle`: its ink (`RawStyle.foreground`), its track (`RawStyle.side`, else `RawStyle.edge`; the side's width the pen's) and its side (its size). `fill`, `shape`, `borderRadius`, `corners`, `depth` and `shadows` don't apply: a spinner is a ring and no face."
+  }
+}

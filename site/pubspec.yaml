@@ -12,6 +12,12 @@ workspace:
   - examples
   - study/*
 
+# carbon_ui 0.1.0 is not on pub.dev yet: until it is, the site builds on the package exported from drip branch
+# wenkaifan0720/carbon-010 at 5809a8a5c6. Delete this override once 0.1.0 is published.
+dependency_overrides:
+  carbon_ui:
+    path: /Volumes/Extreme Pro/web_scrape/w2f_local/scratch/looks/packs/_v200/_lane_D2/deps/carbon_ui-5809a8a5c6
+
 dev_dependencies:
   analyzer: ^14.7.0
   flutter_lints: ^6.0.0

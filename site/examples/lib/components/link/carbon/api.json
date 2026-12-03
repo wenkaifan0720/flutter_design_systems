@@ -1,0 +1,10 @@
+{
+  "widget": "CarbonLink",
+  "parameters": {
+    "label": "The words (a `Text` takes the body hand in the link's ink).",
+    "onPressed": "What a press does; null turns it off.",
+    "focusNode": "Its focus node.",
+    "autofocus": "Whether it takes the focus when it first appears.",
+    "style": "Overrides, over `CarbonThemeData.linkStyle`, for its state: its words (`RawStyle.foreground`, `RawStyle.textStyle`), the line under them (`RawStyle.side`, else `RawStyle.edge`; the words' ink of its own), its wash (`RawStyle.overlay`), its room (`RawStyle.padding`), its target (`RawStyle.tapTargetSize`) and its pointer (`RawStyle.mouseCursor`)."
+  }
+}

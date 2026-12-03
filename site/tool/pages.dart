@@ -24,7 +24,7 @@ String lookOptions({String? selected}) {
     // Stint edition's.
     final appearance = isReference(entry.key)
         ? drawn('data-palettes', colours?['palettes'])
-        : '${drawn('data-styles', look['styles'])}${drawn('data-palettes', look['paletteOptions'])}${drawn('data-style-colours', colours?['styles'])}';
+        : '${drawn('data-styles', look['styles'])}${drawn('data-palettes', look['paletteOptions'])}${drawn('data-style-colours', colours?['styles'])}${drawn('data-style-pairs', look['stylePairs'])}';
     return '<option value="${entry.key}"${entry.key == selected ? ' selected' : ''}$appearance data-name="$name" data-swatch="${look['swatch']}" data-package="${look['package']}" data-study="${studyPackages.containsKey(entry.key)}"${look['stintDensity'] == false ? ' data-density="false"' : ''}>$name</option>';
   }
 
@@ -231,7 +231,7 @@ void renderDirectories() {
           '''
       <div class="breadcrumb"><a href="../">Design systems</a></div>
       <h1>$name</h1>
-      <p class="lead">$lead</p>
+      <p class="lead">$lead</p>${e.value['note'] == null ? '' : '\n      <p class="look-note">${escape(e.value['note'])}</p>'}
       <div class="look-bar">${lookPicker('look-directory', selected: id)}</div>
       ${actions(['<a class="primary-link" data-follow-look href="../../stint/?look=$id">${studyPackages.containsKey(id) ? 'Try Stint' : 'Explore Stint editions'} <span aria-hidden="true">→</span></a>', external('https://pub.dev/packages/$package', 'Package on pub.dev'), if (reference == null) external('$repository/tree/main/packages/$package', 'Source on GitHub')])}
       ${reference == null ? lookFacts(id, e.value) : ''}

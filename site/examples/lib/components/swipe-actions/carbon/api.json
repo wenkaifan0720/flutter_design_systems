@@ -1,0 +1,9 @@
+{
+  "widget": "CarbonSwipeRow",
+  "parameters": {
+    "child": "The row.",
+    "startActions": "The actions a swipe from the start shows.",
+    "endActions": "The actions a swipe from the end shows.",
+    "style": "Overrides, over `CarbonThemeData.swipeActionsStyle`: each action's fill (`RawStyle.fill`; a destructive one keeps the danger ink) and its wash when pressed (`RawStyle.overlay`), its words (`RawStyle.foreground`, `RawStyle.textStyle`), its glyph (`RawStyle.iconColor`, `RawStyle.iconSize`), its width (`RawStyle.fixedSize`), the room inside it (`RawStyle.padding`), the spring the row slides on (`RawStyle.motion`) and the row's size."
+  }
+}

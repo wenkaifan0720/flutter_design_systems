@@ -6,6 +6,31 @@ import 'dart:io';
 /// looks.json fails this check instead of quietly leaving the site.
 const references = {'material': 'Material', 'cupertino': 'Cupertino'};
 
+/// The design systems the site shows, named here as well as in looks.json,
+/// so that dropping one from looks.json fails this check too.
+const designSystems = [
+  'appliance',
+  'brutal',
+  'carbon',
+  'civic',
+  'clay',
+  'comic',
+  'cyberdeck',
+  'fluent2',
+  'frosted',
+  'gloss',
+  'keycap',
+  'lacquer',
+  'ledger',
+  'material_expressive',
+  'minimal',
+  'neumorphism',
+  'retro_desktop',
+  'sketch',
+  'studio',
+  'terminal',
+];
+
 /// Fails when a look the site should show is missing: every design system in
 /// looks.json and Flutter's Material and Cupertino, each with its Stint
 /// edition, preview theme and an entry in every component. Given a built site
@@ -28,6 +53,9 @@ void main(List<String> args) {
     for (final MapEntry(key: id, value: look) in looks.entries)
       if (look['reference'] == null) id,
   ];
+  for (final id in designSystems) {
+    if (!ours.contains(id)) problems.add('looks.json does not list $id');
+  }
   final expected = [...ours, ...references.keys];
   final components =
       Directory.fromUri(site.uri.resolve('examples/lib/components/'))

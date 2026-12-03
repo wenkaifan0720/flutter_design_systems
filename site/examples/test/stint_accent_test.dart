@@ -6,6 +6,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:stint_appliance/design/theme.dart' as appliance;
 import 'package:stint_brutal/design/theme.dart' as brutal;
+import 'package:stint_carbon/design/theme.dart' as carbon;
 import 'package:stint_civic/design/theme.dart' as civic;
 import 'package:stint_clay/design/theme.dart' as clay;
 import 'package:stint_comic/design/theme.dart' as comic;
@@ -34,6 +35,7 @@ final editionDesigns =
         styles: appliance.siteStyles,
       ),
       'brutal': (palettes: brutal.sitePalettes, styles: brutal.siteStyles),
+      'carbon': (palettes: carbon.sitePalettes, styles: carbon.siteStyles),
       'civic': (palettes: civic.sitePalettes, styles: civic.siteStyles),
       'clay': (palettes: clay.sitePalettes, styles: clay.siteStyles),
       'comic': (palettes: comic.sitePalettes, styles: comic.siteStyles),

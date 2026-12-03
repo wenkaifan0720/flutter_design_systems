@@ -11,6 +11,7 @@ const chosen = {
   palette: params.get('palette'),
   theme: (params.get('brightness') || params.get('theme')) === 'night' ? 'night' : 'day',
 };
+chosen.preset = pairedStyle(catalog, chosen.preset, chosen.theme);
 
 function showGallery() {
   chosen.palette = fillChoices(paletteGroup, paletteChoices(catalog, chosen.theme, chosen.preset), chosen.palette);
@@ -72,6 +73,8 @@ addEventListener('message', event => {
 for (const [group, key] of [[styleGroup, 'preset'], [paletteGroup, 'palette'], [modeGroup, 'theme']]) {
   onChoice(group, value => {
     chosen[key] = value;
+    if (key === 'preset') chosen.theme = pairedTheme(catalog, value, chosen.theme);
+    if (key === 'theme') chosen.preset = pairedStyle(catalog, chosen.preset, value);
     showGallery();
   });
 }

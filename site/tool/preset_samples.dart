@@ -3,6 +3,7 @@ part of 'generate.dart';
 // Each sample imports the same public recipe as the live preview. A recipe
 // may take a colour set, a complete theme, or just a brightness.
 String presetSample(String id, Json look, String style, String palette) {
+  if (id == 'carbon') return carbonSample(look, style, palette);
   final theme = look['theme'] as String;
   final app = theme.replaceAll('ThemeData', 'App');
   final package = look['package'] as String;
@@ -140,4 +141,36 @@ String styleSample(String id, String style, String symbol, String? base) {
       ? '$base.colors'
       : base;
   return id == 'keycap' ? '$recipe($arg, brightness)' : '$recipe($arg)';
+}
+
+// Carbon's styles are its four themes, each with its pair in the other
+// brightness; a palette gives the theme its primary key.
+String carbonSample(Json look, String style, String palette) {
+  final pair = ((look['recipeSources'] as Map)[style] as String?)
+      ?.split('#')
+      .last;
+  final first = ((look['paletteOptions'] as List).first as Map)['id'];
+  final named = palette != 'preset' && palette != first;
+  final colors = pair == null
+      ? 'CarbonColors.of(brightness)'
+      : 'preset.$pair(brightness)';
+  final dark =
+      ((look['stylePairs'] as Map?)?[style] as List?)?.first == 'night';
+  final imports = [
+    "import 'package:carbon_ui/carbon_ui.dart';",
+    if (named) "import 'palettes.dart' as palettes;",
+    if (pair != null) "import 'presets/carbon_presets.dart' as preset;",
+  ].join('\n');
+  return '''$imports
+
+CarbonThemeData themeFor(Brightness brightness) =>
+    CarbonThemeData(colors: ${named ? 'palettes.$palette.colors($colors)' : colors});
+
+void main() => runApp(
+  CarbonApp(
+    theme: themeFor(Brightness.light),
+    darkTheme: themeFor(Brightness.dark),
+${dark ? '    brightness: Brightness.dark,\n' : ''}    home: const Center(child: Text('Hello')),
+  ),
+);''';
 }

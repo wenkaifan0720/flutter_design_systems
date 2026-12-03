@@ -140,8 +140,18 @@ function send(changes) {
 }
 
 function choose(key, value) {
-  remember({[key]: value});
-  send({[key]: value});
+  const changes = {[key]: value};
+  const catalog = appearanceOptions(selector.selectedOptions[0]);
+  const state = {...chosen, ...effective};
+  if (key === 'preset') {
+    const theme = pairedTheme(catalog, value, state.theme);
+    if (theme && theme !== state.theme) changes.theme = theme;
+  } else if (key === 'theme') {
+    const preset = pairedStyle(catalog, state.preset || 'default', value);
+    if (preset !== (state.preset || 'default')) changes.preset = preset;
+  }
+  remember(changes);
+  send(changes);
   showChoices();
 }
 
@@ -207,8 +217,13 @@ function showStudy() {
   off.textContent = density ? '' : 'One density in ' + name;
   off.hidden = density;
   // Flutter's own libraries have no style presets of ours.
-  const styles = appearanceOptions(option).styles;
+  const catalog = appearanceOptions(option);
+  const styles = catalog.styles;
   if (!styles.length && 'preset' in chosen) forget('preset');
+  if (chosen.theme) {
+    const preset = pairedStyle(catalog, chosen.preset || 'default', chosen.theme);
+    if (preset !== (chosen.preset || 'default')) remember({preset});
+  }
   const url = frameUrl(id);
   study.querySelector('.open-preview').href = url;
   studyFrame.title = 'Stint team planner in ' + name;

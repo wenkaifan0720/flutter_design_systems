@@ -1,0 +1,22 @@
+{
+  "widget": "CarbonInputGroup",
+  "parameters": {
+    "controller": "The words; the field keeps its own when null.",
+    "focusNode": "Its focus node.",
+    "labelText": "The words over the field.",
+    "label": "What the field is, drawn over it in place of `labelText`.",
+    "hintText": "The words in an empty field.",
+    "hint": "Shown while it is empty, in place of `hintText`.",
+    "helperText": "Help under it.",
+    "helper": "Help under it, in place of `helperText`.",
+    "errorText": "What is wrong, under it.",
+    "error": "What is wrong, under it, in place of `errorText`; given, the field is wrong.",
+    "prefixText": "The add-on before the words.",
+    "suffixText": "The add-on after the words.",
+    "keyboardType": "The keyboard to show.",
+    "inputFormatters": "Rules for what may be entered.",
+    "onChanged": "Called as the words change.",
+    "enabled": "Whether it takes input.",
+    "style": "Overrides, over `CarbonThemeData.inputGroupStyle` (then `CarbonThemeData.textFieldStyle`), for its state: the box's fill, wash, line (and the rules beside the add-ons: `RawStyle.side`, else `RawStyle.edge`), outline, shadows, room and size, as `CarbonTextField.style` reads them; the words (`RawStyle.foreground`, `RawStyle.textStyle`; the add-ons take the style, in the muted ink) and the layers under and over it."
+  }
+}

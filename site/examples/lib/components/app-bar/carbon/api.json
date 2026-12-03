@@ -1,0 +1,11 @@
+{
+  "widget": "CarbonAppBar",
+  "parameters": {
+    "title": "The page's name on one line (a `Text` takes the strong 16).",
+    "onBack": "Called by the back key; shows one when given.",
+    "leading": "A key at the bar's start, when there is no back key.",
+    "actions": "Keys at the bar's end.",
+    "bottom": "A row under the bar (tabs, a search field).",
+    "style": "Overrides, over `CarbonThemeData.appBarStyle`: its plane (`RawStyle.fill`), the hairline along its foot (`RawStyle.side`, else `RawStyle.edge`), the title's words (`RawStyle.foreground`, `RawStyle.textStyle`), the bar's room (`RawStyle.padding`), its size (`RawStyle.minimumSize`, `RawStyle.maximumSize`, `RawStyle.fixedSize`; `height` high at least of its own) and what stands under and over it (`RawStyle.backgroundBuilder`, `RawStyle.foregroundBuilder`)."
+  }
+}

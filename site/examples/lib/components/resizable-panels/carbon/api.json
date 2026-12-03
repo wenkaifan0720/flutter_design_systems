@@ -1,0 +1,14 @@
+{
+  "widget": "CarbonSplitView",
+  "parameters": {
+    "first": "The start (or top) pane.",
+    "second": "The other pane.",
+    "axis": "Which way the panes stand.",
+    "initialFraction": "Where the line starts, 0 to 1.",
+    "minFirst": "The first pane's least size.",
+    "minSecond": "The second pane's least size.",
+    "onChanged": "Called as the line moves.",
+    "semanticLabel": "What a screen reader calls the line; null: the app's words.",
+    "style": "Overrides, over `CarbonThemeData.splitViewStyle`: the line's ink and weight (`RawStyle.side`, else `RawStyle.edge`, for its state: hovered, dragged, focused), its grip (`RawStyle.iconColor`), its cursor and the split view's size."
+  }
+}

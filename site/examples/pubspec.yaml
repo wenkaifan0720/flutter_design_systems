@@ -15,14 +15,14 @@ dependencies:
   material_ui: ^1.12.0
   cupertino_ui: ^1.1.7
   cupertino_icons: ^1.0.8
-  ui_core: 2.0.1
+  ui_core: 2.0.2
   web: ^1.1.0
   appliance_ui: 2.0.2
   brutal_ui: 2.1.2
-  civic_ui: 2.1.1
+  civic_ui: 2.1.2
   clay_ui: 2.1.2
   comic_ui: 2.1.2
-  cyberdeck_ui: 2.1.1
+  cyberdeck_ui: 2.1.2
   fluent2_design_ui: 2.0.0
   frosted_ui: 2.0.1
   gloss_ui: 2.0.0
@@ -33,9 +33,10 @@ dependencies:
   minimal_ui: 2.0.0
   neumorphism_ui: 2.0.0
   retro_desktop_ui: 2.1.0
-  sketch_ui: 2.0.0
-  studio_ui: 2.1.0
-  terminal_ui: 2.0.2
+  sketch_ui: 2.0.1
+  studio_ui: 2.1.1
+  terminal_ui: 2.0.3
+  carbon_ui: 0.1.0
   stint_material:
     path: ../study/material_ui
   stint_cupertino:
@@ -80,6 +81,8 @@ dependencies:
     path: ../study/studio_ui
   stint_terminal:
     path: ../study/terminal_ui
+  stint_carbon:
+    path: ../study/carbon_ui
 
 dev_dependencies:
   flutter_test:
