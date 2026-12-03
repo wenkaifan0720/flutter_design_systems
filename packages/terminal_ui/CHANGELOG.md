@@ -1,3 +1,10 @@
+## 2.0.4
+
+- **A slider's cursor follows its state.** `TermSlider` shows the click cursor over its track and the grab cursor over its thumb, holds grabbing from a drag's first move to its drop wherever the pointer goes, and shows the arrow while off, as ui_core's `RawRangeSlider` does. Its block showed the click cursor. A style's `mouseCursor` is read at `disabled` and `dragged`, and shows over the rule and the block alike.
+- **The split view's divider holds one cursor.** `TermSplitView`'s divider shows ui_core's resize cursor (it showed the column-resize cursor, and a drag flickered between the two) and holds it for the whole drag. A style's `mouseCursor` still shows at rest.
+- **Reorderable rows grow with their content.** A `TermReorderableList` row is at least a line (two under a finger) and grows with its words (a subtitle, large text) instead of running into the next row. Its handles show ui_core's grab cursor and grabbing for the whole drag, or a style's `mouseCursor` at each state.
+- **Drags hold their cursor (ui_core 2.0.3).** A reorderable list shows grabbing for the whole drag, over the rows the pointer crosses too, and a split view's divider holds its resize cursor until the pointer lets go. Needs ui_core 2.0.3.
+
 ## 2.0.3
 
 - Long tab labels end with an ellipsis before the scroll chevrons and keep their number in view.

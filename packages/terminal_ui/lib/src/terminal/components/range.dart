@@ -115,6 +115,29 @@ class _TermSliderState extends State<TermSlider> {
     return v;
   }
 
+  // One cursor from the slider's states, as ui_core's RawRangeSlider: a
+  // style's own, read at them; else the arrow while off, grabbing while
+  // dragged (over the block and the rule alike: a quick hand is past the
+  // block before a frame brings it), a grab over the block and a click over
+  // the rule.
+  MouseCursor _cursor({required bool thumb}) {
+    final enabled = widget.onChanged != null;
+    final states = {
+      if (!enabled) WidgetState.disabled,
+      if (enabled && _dragging) WidgetState.dragged,
+    };
+    final own = RawStyleOf([
+      widget.style,
+      TermTheme.of(context).components.slider,
+    ], states).mouseCursor;
+    if (own != null) {
+      return own is WidgetStateMouseCursor ? own.resolve(states) : own;
+    }
+    if (!enabled) return SystemMouseCursors.basic;
+    if (_dragging) return SystemMouseCursors.grabbing;
+    return thumb ? SystemMouseCursors.grab : SystemMouseCursors.click;
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = TermTheme.of(context);
@@ -182,53 +205,72 @@ class _TermSliderState extends State<TermSlider> {
             semanticFormatterCallback: widget.semanticFormatterCallback,
             focusNode: widget.focusNode,
             autofocus: widget.autofocus,
-            mouseCursor: termMouseCursor([
-              widget.style,
-              TermTheme.of(context).components.slider,
-            ], enabled: change != null),
+            mouseCursor: _cursor(thumb: false),
             minimumSize: Size(width, floor.height),
             builder: (context, states) {
               final own = RawStyleOf([
                 widget.style,
                 theme.components.slider,
               ], states);
+              final face = termFaceSize(own, Size(width, grid.lineHeight));
+              // The block grabs: a region over its cell, where the painter
+              // puts it.
+              final block = _RailPainter.cellOf(
+                f.clamp(0.0, 1.0),
+                face,
+                grid.cellWidth,
+                Directionality.of(context),
+              );
               return TermStateSprings(
                 pressed: states.contains(WidgetState.pressed),
                 focused: states.contains(WidgetState.focused),
                 builder: (context, press, focus) => SizedBox(
-                  width: termFaceSize(own, Size(width, grid.lineHeight)).width,
-                  height: termFaceSize(
-                    own,
-                    Size(width, grid.lineHeight),
-                  ).height,
-                  child: CustomPaint(
-                    painter: _RailPainter(
-                      grid: grid,
-                      start: 0,
-                      end: f.clamp(0.0, 1.0),
-                      thumbs: [f.clamp(0.0, 1.0)],
-                      focused: [focus],
-                      pressed: [press],
-                      thumbShape: termOutlineOf(own),
-                      rule: termSideGiven(own)?.color ?? own.edge ?? theme.rule,
-                      fill: change == null
-                          ? theme.rule
-                          : own.fill ?? theme.accent,
-                      // Under the pointer the block takes the accent.
-                      thumb: change == null
-                          ? theme.rule
-                          : own.foreground ??
-                                termHoverInk(theme, theme.foreground, states),
-                      cursor: theme.accent,
-                      knockout: theme.onAccent,
-                      stroke: termSideOf(
-                        own,
-                        theme.rule,
-                        termStrokeWidth(theme, grid),
-                      ).width,
-                      textDirection: Directionality.of(context),
-                      inset: 0,
-                    ),
+                  width: face.width,
+                  height: face.height,
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      CustomPaint(
+                        painter: _RailPainter(
+                          grid: grid,
+                          start: 0,
+                          end: f.clamp(0.0, 1.0),
+                          thumbs: [f.clamp(0.0, 1.0)],
+                          focused: [focus],
+                          pressed: [press],
+                          thumbShape: termOutlineOf(own),
+                          rule:
+                              termSideGiven(own)?.color ??
+                              own.edge ??
+                              theme.rule,
+                          fill: change == null
+                              ? theme.rule
+                              : own.fill ?? theme.accent,
+                          // Under the pointer the block takes the accent.
+                          thumb: change == null
+                              ? theme.rule
+                              : own.foreground ??
+                                    termHoverInk(
+                                      theme,
+                                      theme.foreground,
+                                      states,
+                                    ),
+                          cursor: theme.accent,
+                          knockout: theme.onAccent,
+                          stroke: termSideOf(
+                            own,
+                            theme.rule,
+                            termStrokeWidth(theme, grid),
+                          ).width,
+                          textDirection: Directionality.of(context),
+                          inset: 0,
+                        ),
+                      ),
+                      Positioned.fromRect(
+                        rect: block,
+                        child: MouseRegion(cursor: _cursor(thumb: true)),
+                      ),
+                    ],
                   ),
                 ),
               );
@@ -811,6 +853,22 @@ class _RailPainter extends CustomPainter {
   final TextDirection textDirection;
   final double inset;
 
+  /// The cell a block at [t] (0 to 1) sits on, in a rail of [size] whose
+  /// cells are [cellWidth] wide.
+  static Rect cellOf(
+    double t,
+    Size size,
+    double cellWidth,
+    TextDirection textDirection,
+  ) {
+    final cells = math.max(1, (size.width / cellWidth).floor());
+    final cell = (t * (cells - 1)).round();
+    final left = textDirection == TextDirection.rtl
+        ? size.width - (cell + 1) * cellWidth
+        : cell * cellWidth;
+    return Rect.fromLTWH(left, 0, cellWidth, size.height);
+  }
+
   @override
   void paint(Canvas canvas, Size size) {
     final cw = grid.cellWidth;
@@ -841,14 +899,7 @@ class _RailPainter extends CustomPainter {
         ..strokeWidth = stroke,
     );
     // A thumb on the nearest cell: the block steps, as a terminal's would.
-    final cells = math.max(1, (size.width / cw).floor());
-    Rect cellOf(double t) {
-      final cell = (t * (cells - 1)).round();
-      final left = textDirection == TextDirection.rtl
-          ? size.width - (cell + 1) * cw
-          : cell * cw;
-      return Rect.fromLTWH(left, 0, cw, size.height);
-    }
+    Rect cellOf(double t) => _RailPainter.cellOf(t, size, cw, textDirection);
 
     final a = at(start);
     // One thumb: the heavy part runs to its block's middle.

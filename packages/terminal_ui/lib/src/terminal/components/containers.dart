@@ -1004,25 +1004,24 @@ class TermSplitView extends StatelessWidget {
           // accent with its rule cut out of them; a drag doubles the rule.
           final focused = !held && states.contains(WidgetState.focused);
           final stroke = termStrokeWidth(theme, grid);
-          return MouseRegion(
-            cursor:
-                own.mouseCursor ??
-                (axis == Axis.horizontal
-                    ? SystemMouseCursors.resizeColumn
-                    : SystemMouseCursors.resizeRow),
-            child: ColoredBox(
-              color: focused ? own.fill ?? theme.accent : _clear,
-              child: _Rule(
-                color: focused
-                    ? theme.onAccent
-                    : held
-                    ? own.fill ?? theme.accent
-                    : own.edge ?? theme.rule,
-                stroke: held ? stroke * 2 : stroke,
-                axis: axis == Axis.horizontal ? Axis.vertical : Axis.horizontal,
-              ),
+          // ui_core's split view shows the resize cursor over the divider and
+          // holds it for the whole drag; a style's own shows at rest.
+          final cursor = own.mouseCursor;
+          final rule = ColoredBox(
+            color: focused ? own.fill ?? theme.accent : _clear,
+            child: _Rule(
+              color: focused
+                  ? theme.onAccent
+                  : held
+                  ? own.fill ?? theme.accent
+                  : own.edge ?? theme.rule,
+              stroke: held ? stroke * 2 : stroke,
+              axis: axis == Axis.horizontal ? Axis.vertical : Axis.horizontal,
             ),
           );
+          return cursor == null
+              ? rule
+              : MouseRegion(cursor: cursor, child: rule);
         },
       ),
     );
@@ -1086,35 +1085,42 @@ class TermReorderableList<T extends Object> extends StatelessWidget {
     final grid = context.termGrid;
     final own = RawStyleOf([style, theme.components.listTile], const {});
     return RawReorderableList<T>(
-      mouseCursor: termStateCursor([
-        style,
-        TermTheme.of(context).components.listTile,
-      ]),
+      // A grab over the handles, grabbing for the whole drag (ui_core's), or
+      // the app's cursor at each state.
+      mouseCursor: termStateCursor(
+        [style, TermTheme.of(context).components.listTile],
+        standard: const WidgetStateMouseCursor.fromMap(
+          <WidgetStatesConstraint, MouseCursor>{
+            WidgetState.dragged: SystemMouseCursors.grabbing,
+            WidgetState.any: SystemMouseCursors.grab,
+          },
+        ),
+      ),
       items: items,
       onReorder: onReorder,
       labelOf: labelOf,
       keyOf: keyOf,
       shrinkWrap: shrinkWrap,
-      // Each row a line (two under a finger), or the app's size.
-      itemBuilder: (context, item, reorder) => SizedBox(
-        height: termFaceSize(
-          own,
-          Size(0, _touch(context) ? grid.lines(2) : grid.lineHeight),
-        ).height,
+      // Each row at least a line (two under a finger), or the app's size;
+      // taller words (a subtitle, large text) grow it.
+      itemBuilder: (context, item, reorder) => ConstrainedBox(
+        constraints: BoxConstraints(
+          minHeight: termFaceSize(
+            own,
+            Size(0, _touch(context) ? grid.lines(2) : grid.lineHeight),
+          ).height,
+        ),
         child: Row(
           children: [
             reorder.handle(
-              MouseRegion(
-                cursor: SystemMouseCursors.grab,
-                child: SizedBox(
-                  width: grid.cols(3),
-                  child: Center(
-                    child: Text(
-                      '≡',
-                      style: theme.textStyle
-                          .merge(own.textStyle)
-                          .copyWith(color: theme.dim),
-                    ),
+              SizedBox(
+                width: grid.cols(3),
+                child: Center(
+                  child: Text(
+                    '≡',
+                    style: theme.textStyle
+                        .merge(own.textStyle)
+                        .copyWith(color: theme.dim),
                   ),
                 ),
               ),
