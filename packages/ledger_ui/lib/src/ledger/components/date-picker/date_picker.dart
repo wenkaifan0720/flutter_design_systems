@@ -315,7 +315,7 @@ class _LedgerDatePickerState extends State<LedgerDatePicker> {
                 first: widget.firstDate,
                 last: widget.lastDate,
                 year: !_hasTime,
-                onChanged: _set,
+                onChanged: widget.onChanged == null ? null : _set,
               ),
             ),
           if (_hasTime)
@@ -323,14 +323,14 @@ class _LedgerDatePickerState extends State<LedgerDatePicker> {
                 ? _Clock(
                     value: _shown,
                     use24h: widget.use24hFormat,
-                    onChanged: _set,
+                    onChanged: widget.onChanged == null ? null : _set,
                     shrink: true,
                   )
                 : Expanded(
                     child: _Clock(
                       value: _shown,
                       use24h: widget.use24hFormat,
-                      onChanged: _set,
+                      onChanged: widget.onChanged == null ? null : _set,
                     ),
                   ),
         ],
@@ -842,7 +842,9 @@ class _Clock extends StatelessWidget {
 
   final DateTime value;
   final bool use24h;
-  final ValueChanged<DateTime> onChanged;
+
+  /// Null: the wheels are off, as their picker is.
+  final ValueChanged<DateTime>? onChanged;
 
   /// Whether it takes only the room its wheels need (beside a day wheel).
   final bool shrink;
@@ -857,6 +859,7 @@ class _Clock extends StatelessWidget {
     // On the twenty-four-hour face when asked, or where the reader's clock
     // is one (German's 21:05), as the pill prints it.
     final h24 = dates.twentyFour(use24h: use24h);
+    final change = onChanged;
     final pm = value.hour >= 12;
     final twelve = value.hour % 12 == 0 ? 12 : value.hour % 12;
     final gap = shrink ? 0.0 : _gap;
@@ -869,11 +872,13 @@ class _Clock extends StatelessWidget {
         index: h24 ? value.hour : twelve - 1,
         text: (i) => h24 ? dates.twoFigures(i) : dates.figure(i + 1),
         width: _digits,
-        onIndex: (i) => onChanged(
-          h24
-              ? _at(i, value.minute)
-              : _at((i + 1) % 12 + (pm ? 12 : 0), value.minute),
-        ),
+        onIndex: change == null
+            ? null
+            : (i) => change(
+                h24
+                    ? _at(i, value.minute)
+                    : _at((i + 1) % 12 + (pm ? 12 : 0), value.minute),
+              ),
       ),
       Padding(
         padding: const EdgeInsets.symmetric(horizontal: LedgerSpacing.s2),
@@ -891,7 +896,7 @@ class _Clock extends StatelessWidget {
         index: value.minute,
         text: dates.twoFigures,
         width: _digits,
-        onIndex: (i) => onChanged(_at(value.hour, i)),
+        onIndex: change == null ? null : (i) => change(_at(value.hour, i)),
       ),
     ];
     final wheels = <Widget>[
@@ -908,8 +913,11 @@ class _Clock extends StatelessWidget {
           index: pm ? 1 : 0,
           text: (i) => dates.period(pm: i == 1),
           width: _meridiem,
-          onIndex: (i) =>
-              onChanged(_at(value.hour % 12 + (i == 1 ? 12 : 0), value.minute)),
+          onIndex: change == null
+              ? null
+              : (i) => change(
+                  _at(value.hour % 12 + (i == 1 ? 12 : 0), value.minute),
+                ),
         ),
     ];
     return Row(
@@ -944,7 +952,9 @@ class _DayWheel extends StatelessWidget {
 
   /// Whether each day is named with its year (a wheel with no time beside it).
   final bool year;
-  final ValueChanged<DateTime> onChanged;
+
+  /// Null: the wheel is off, as its picker is.
+  final ValueChanged<DateTime>? onChanged;
 
   @override
   Widget build(BuildContext context) {
@@ -963,9 +973,12 @@ class _DayWheel extends StatelessWidget {
       count: count,
       index: at,
       text: (i) => dates.wheelDay(dayAt(i), year: year),
-      onIndex: (i) {
-        final d = dayAt(i);
-        onChanged(DateTime(d.year, d.month, d.day, value.hour, value.minute));
+      onIndex: switch (onChanged) {
+        final change? => (i) {
+          final d = dayAt(i);
+          change(DateTime(d.year, d.month, d.day, value.hour, value.minute));
+        },
+        null => null,
       },
     );
   }
@@ -993,7 +1006,9 @@ class _Wheel extends StatelessWidget {
   final int count;
   final int index;
   final String Function(int index) text;
-  final ValueChanged<int> onIndex;
+
+  /// Null: the wheel is off, as its picker is.
+  final ValueChanged<int>? onIndex;
 
   /// Null takes the room the wheel is given.
   final double? width;
@@ -1012,7 +1027,10 @@ class _Wheel extends StatelessWidget {
           ),
         ],
         selection: [index.clamp(0, count - 1)],
-        onChanged: (selection) => onIndex(selection.first),
+        onChanged: switch (onIndex) {
+          final pick? => (selection) => pick(selection.first),
+          null => null,
+        },
         itemExtent: _item,
         visibleItemCount: _shown,
         diameterRatio: _flat,

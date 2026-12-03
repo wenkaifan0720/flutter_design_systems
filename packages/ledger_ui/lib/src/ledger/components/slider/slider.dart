@@ -41,6 +41,7 @@ class LedgerSlider extends StatefulWidget {
     this.autofocus = false,
     this.style,
     super.key,
+    this.mouseCursor,
   }) : assert(max > min, 'a slider has a range'),
        assert(divisions == null || divisions > 0, 'divisions are at least one');
 
@@ -120,7 +121,21 @@ class LedgerSlider extends StatefulWidget {
     properties.add(
       DiagnosticsProperty<LedgerStyle>('style', style, defaultValue: null),
     );
+    properties.add(
+      DiagnosticsProperty<MouseCursor>(
+        'mouseCursor',
+        mouseCursor,
+        defaultValue: null,
+      ),
+    );
   }
+
+  /// The cursor over the track and the knob; a [WidgetStateMouseCursor]
+  /// resolves per state (disabled, dragged), as material_ui's `Slider`
+  /// resolves its own. Null: a click over the track, a grab over the
+  /// knob, grabbing over both while it is dragged and the basic arrow
+  /// while it is off, as ui_core's `RawRangeSlider`.
+  final MouseCursor? mouseCursor;
 
   @override
   State<LedgerSlider> createState() => _LedgerSliderState();
@@ -226,6 +241,24 @@ class _LedgerSliderState extends State<LedgerSlider> {
   String _spoken(double v) =>
       widget.unit == null ? _figure(v) : '${_figure(v)} ${widget.unit}';
 
+  // One cursor from the slider's state, as ui_core's RawRangeSlider: the
+  // given one at the state; else the arrow while off, grabbing while dragged
+  // (over the knob and the track alike: a quick hand is past the knob
+  // before a frame brings it), a grab over the knob, a click elsewhere.
+  MouseCursor _cursor({required bool thumb}) {
+    final enabled = widget.onChanged != null;
+    final given = widget.mouseCursor;
+    if (given != null) {
+      return WidgetStateProperty.resolveAs<MouseCursor>(given, {
+        if (!enabled) WidgetState.disabled,
+        if (enabled && _held != null) WidgetState.dragged,
+      });
+    }
+    if (!enabled) return SystemMouseCursors.basic;
+    if (_held != null) return SystemMouseCursors.grabbing;
+    return thumb ? SystemMouseCursors.grab : SystemMouseCursors.click;
+  }
+
   @override
   Widget build(BuildContext context) {
     final t = context.ledgerTheme;
@@ -236,11 +269,9 @@ class _LedgerSliderState extends State<LedgerSlider> {
       [widget.style, t.components.slider],
       {if (!_live) WidgetState.disabled, if (_keyboard) WidgetState.focused},
     );
-    // A pointer over the track or the knob shows the click cursor while the
-    // slider is live; an off one defers to what it stands on.
     final strip = LayoutBuilder(
       builder: (context, box) => MouseRegion(
-        cursor: _live ? SystemMouseCursors.click : MouseCursor.defer,
+        cursor: _cursor(thumb: false),
         child: GestureDetector(
           behavior: HitTestBehavior.opaque,
           onTapDown: _live
@@ -267,17 +298,38 @@ class _LedgerSliderState extends State<LedgerSlider> {
                 width: double.infinity,
               ),
             ),
-            child: CustomPaint(
-              painter: _Track(
-                fraction: fraction,
-                rtl: rtl,
-                divisions: widget.divisions,
-                rule: so.foreground ?? t.textPrimary,
-                dots: so.edge ?? t.textTertiary,
-                tick: so.side?.color ?? t.borderStrong,
-                paper: so.fill ?? t.surface,
-                focus: _keyboard ? t.textPrimary : null,
-              ),
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                CustomPaint(
+                  painter: _Track(
+                    fraction: fraction,
+                    rtl: rtl,
+                    divisions: widget.divisions,
+                    rule: so.foreground ?? t.textPrimary,
+                    dots: so.edge ?? t.textTertiary,
+                    tick: so.side?.color ?? t.borderStrong,
+                    paper: so.fill ?? t.surface,
+                    focus: _keyboard ? t.textPrimary : null,
+                  ),
+                ),
+                // The knob grabs: a region over it, where _Track puts it.
+                LayoutBuilder(
+                  builder: (context, track) => Stack(
+                    children: [
+                      Positioned(
+                        left:
+                            (rtl ? 1 - fraction : fraction) *
+                            (track.maxWidth - 2 * _Track.knob),
+                        width: 2 * _Track.knob,
+                        top: 0,
+                        bottom: 0,
+                        child: MouseRegion(cursor: _cursor(thumb: true)),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
             ),
           ),
         ),

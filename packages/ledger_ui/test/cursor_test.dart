@@ -1,7 +1,8 @@
-// The pointer's cursor over what takes a tap or a drag: the click cursor over
-// a live slider (its track and its knob), a select's label and a tab of the
-// phone's tab bar, the caret cursor over a text field's label; an off slider
-// or field defers to what it stands on.
+// The pointer's cursor over what takes a tap or a drag: a live slider takes a
+// click over its track and grabs over its knob (the family's drag-cursor rule,
+// as ui_core's RawRangeSlider) and an off one shows the arrow; the click cursor
+// over a select's label and a tab of the phone's tab bar, the caret cursor over
+// a text field's label; an off field defers to what it stands on.
 import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
@@ -53,11 +54,6 @@ Finder get _track => find
 
 Rect _strip(WidgetTester t) => t.getRect(_track);
 
-/// The mouse region nearest over the slider's track.
-MouseRegion _region(WidgetTester t) => t.widget<MouseRegion>(
-  find.ancestor(of: _track, matching: find.byType(MouseRegion)).first,
-);
-
 void main() {
   group('slider', () {
     Widget slider(ValueChanged<double>? set) => LedgerSlider(
@@ -68,33 +64,38 @@ void main() {
       onChanged: set,
     );
 
-    testWidgets('a live one shows the click cursor over its track and knob', (
-      t,
-    ) async {
+    testWidgets('a live one takes a click over its track and grabs over its '
+        'knob', (t) async {
       final mouse = await _pump(t, SizedBox(width: 400, child: slider((_) {})));
       final strip = _strip(t);
       // The knob stands at a third of the way (120 of 80 to 200), the track
       // runs on to its ends.
+      for (final (at, want) in [
+        (strip.centerLeft + const Offset(4, 0), SystemMouseCursors.click),
+        (
+          Offset(strip.left + 11 + (strip.width - 22) / 3, strip.center.dy),
+          SystemMouseCursors.grab,
+        ),
+        (strip.centerRight - const Offset(4, 0), SystemMouseCursors.click),
+      ]) {
+        expect(await _over(t, mouse, at), want, reason: '$at');
+      }
+    });
+
+    testWidgets('an off one shows the arrow', (t) async {
+      final mouse = await _pump(t, SizedBox(width: 400, child: slider(null)));
+      final strip = _strip(t);
       for (final at in [
         strip.centerLeft + const Offset(4, 0),
         Offset(strip.left + 11 + (strip.width - 22) / 3, strip.center.dy),
-        strip.centerRight - const Offset(4, 0),
+        strip.center,
       ]) {
         expect(
           await _over(t, mouse, at),
-          SystemMouseCursors.click,
+          SystemMouseCursors.basic,
           reason: '$at',
         );
       }
-      final region = _region(t);
-      expect(region.cursor, SystemMouseCursors.click);
-    });
-
-    testWidgets('an off one defers its cursor to what it stands on', (t) async {
-      final mouse = await _pump(t, SizedBox(width: 400, child: slider(null)));
-      final region = _region(t);
-      expect(region.cursor, MouseCursor.defer);
-      expect(await _over(t, mouse, _strip(t).center), SystemMouseCursors.basic);
     });
   });
 
