@@ -2698,6 +2698,7 @@ class RetroDesktopSlider extends StatefulWidget {
     this.style,
     this.showLabel = true,
     this.rowWidth = 240,
+    this.mouseCursor,
   }) : assert(max > min),
        assert(value >= min && value <= max),
        assert(divisions == null || divisions > 0);
@@ -2743,6 +2744,14 @@ class RetroDesktopSlider extends StatefulWidget {
   /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
   /// `corners`, `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
   final RetroDesktopStyle? style;
+
+  /// The cursor over the track and the thumb; a [WidgetStateMouseCursor]
+  /// resolves per state (disabled, dragged), as material_ui's `Slider`
+  /// resolves its own. Null: a click over the track, a grab over the
+  /// thumb, grabbing over both while it is dragged and the basic arrow
+  /// while it is off, as ui_core's `RawRangeSlider`.
+  final MouseCursor? mouseCursor;
+
   @override
   State<RetroDesktopSlider> createState() => _SliderState();
 
@@ -2793,6 +2802,13 @@ class RetroDesktopSlider extends StatefulWidget {
           defaultValue: null,
         ),
       );
+    properties.add(
+      DiagnosticsProperty<MouseCursor>(
+        'mouseCursor',
+        mouseCursor,
+        defaultValue: null,
+      ),
+    );
   }
 }
 
@@ -2875,6 +2891,31 @@ class _SliderState extends State<RetroDesktopSlider> {
     _ownFocus?.dispose();
     _states.dispose();
     super.dispose();
+  }
+
+  // Where _SliderPainter puts the thumb's box on a slider [width] wide.
+  double _thumbLeft(double width, double thumb) {
+    final ratio = ((widget.value - widget.min) / _span).clamp(0.0, 1.0);
+    final rtl = Directionality.of(context) == TextDirection.rtl;
+    return 1 + math.max(0, width - thumb - 2) * (rtl ? 1 - ratio : ratio);
+  }
+
+  // One cursor from the slider's state, as ui_core's RawRangeSlider: the
+  // given one at the state; else the arrow while off, grabbing while dragged
+  // (over the thumb and the track alike: a quick hand is past the thumb
+  // before a frame brings it), a grab over the thumb, a click elsewhere.
+  MouseCursor _cursor({required bool thumb}) {
+    final enabled = _enabled;
+    final given = widget.mouseCursor;
+    if (given != null) {
+      return WidgetStateProperty.resolveAs<MouseCursor>(given, {
+        if (!enabled) WidgetState.disabled,
+        if (enabled && _dragging) WidgetState.dragged,
+      });
+    }
+    if (!enabled) return SystemMouseCursors.basic;
+    if (_dragging) return SystemMouseCursors.grabbing;
+    return thumb ? SystemMouseCursors.grab : SystemMouseCursors.click;
   }
 
   @override
@@ -2967,9 +3008,7 @@ class _SliderState extends State<RetroDesktopSlider> {
                           focusNode: _focus,
                           autofocus: widget.autofocus,
                           statesController: _states,
-                          cursor: _dragging
-                              ? SystemMouseCursors.grabbing
-                              : SystemMouseCursors.grab,
+                          cursor: _cursor(thumb: false),
                           onPressed: !_enabled
                               ? null
                               : () {
@@ -2997,27 +3036,45 @@ class _SliderState extends State<RetroDesktopSlider> {
                               return retroDesktopOwnSize(
                                 width: width,
                                 height: thumb.height + 6,
-                                child: CustomPaint(
-                                  painter: _SliderPainter(
-                                    thumb: thumb,
-                                    ring: states.contains(WidgetState.focused)
-                                        ? t.focus
-                                        : null,
-                                    hover: null,
-                                    chisel: t.chisel,
-                                    hairline: t.strokes.hairline,
-                                    ratio: (widget.value - widget.min) / _span,
-                                    rtl:
-                                        Directionality.of(context) ==
-                                        TextDirection.rtl,
-                                    colors: t.colors,
-                                    shapes: t.shapes,
-                                    trackShape: t.shapes.full,
-                                    stroke: t.strokes.regular,
-                                    states: states,
-                                    style: widget.style,
-                                    theme: t.sliderTheme,
-                                  ),
+                                child: Stack(
+                                  fit: StackFit.expand,
+                                  children: [
+                                    CustomPaint(
+                                      painter: _SliderPainter(
+                                        thumb: thumb,
+                                        ring:
+                                            states.contains(WidgetState.focused)
+                                            ? t.focus
+                                            : null,
+                                        hover: null,
+                                        chisel: t.chisel,
+                                        hairline: t.strokes.hairline,
+                                        ratio:
+                                            (widget.value - widget.min) / _span,
+                                        rtl:
+                                            Directionality.of(context) ==
+                                            TextDirection.rtl,
+                                        colors: t.colors,
+                                        shapes: t.shapes,
+                                        trackShape: t.shapes.full,
+                                        stroke: t.strokes.regular,
+                                        states: states,
+                                        style: widget.style,
+                                        theme: t.sliderTheme,
+                                      ),
+                                    ),
+                                    // The thumb grabs: a region over it,
+                                    // where _SliderPainter puts it.
+                                    Positioned(
+                                      left: _thumbLeft(width, thumb.width),
+                                      width: thumb.width,
+                                      top: 0,
+                                      bottom: 0,
+                                      child: MouseRegion(
+                                        cursor: _cursor(thumb: true),
+                                      ),
+                                    ),
+                                  ],
                                 ),
                               );
                             },

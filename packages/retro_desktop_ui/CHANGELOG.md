@@ -1,3 +1,9 @@
+## 2.1.1
+
+- **A slider's cursor follows its state.** `RetroDesktopSlider` shows the click cursor over its track and the grab cursor over its thumb, holds grabbing from a drag's first move to its drop wherever the pointer goes, and shows the arrow while off, as ui_core's `RawRangeSlider` does. Its track showed the grab cursor. A new `mouseCursor` sets your own; a `WidgetStateMouseCursor` resolves at `disabled` and `dragged`.
+- **The reorderable list grabs.** `RetroDesktopReorderableListView` shows the grab cursor over a grip and grabbing over the whole list while a row is dragged, as ui_core's list does. A new `mouseCursor` sets your own; a `WidgetStateMouseCursor` resolves at `hovered` and `dragged`.
+- **Drags hold their cursor (ui_core 2.0.3).** A reorderable list shows grabbing for the whole drag, over the rows the pointer crosses too, and a split view's divider holds its resize cursor until the pointer lets go. Needs ui_core 2.0.3.
+
 ## 2.1.0
 
 - **2.1: every style slot, and presets with range.** Additive: untouched, every part draws exactly as in 2.0 (the

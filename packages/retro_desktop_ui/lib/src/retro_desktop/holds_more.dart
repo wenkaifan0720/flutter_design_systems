@@ -832,6 +832,7 @@ class RetroDesktopReorderableListView<T extends Object> extends StatefulWidget {
     this.keyOf,
     this.shrinkWrap = true,
     this.gripLabel,
+    this.mouseCursor,
   });
 
   /// The rows' values, in order.
@@ -855,6 +856,12 @@ class RetroDesktopReorderableListView<T extends Object> extends StatefulWidget {
 
   /// The grip's name for a screen reader.
   final String? gripLabel;
+
+  /// The cursor over a grip (hovered) and, while a row is dragged, over the
+  /// grips and the whole list (dragged); a [WidgetStateMouseCursor] resolves
+  /// per state. Null: a grab cursor, and grabbing for the whole drag, as
+  /// ui_core's `RawReorderableList` and material_ui's `ReorderableListView`.
+  final MouseCursor? mouseCursor;
 
   /// {@macro retro_desktop.style}
   ///
@@ -902,6 +909,13 @@ class RetroDesktopReorderableListView<T extends Object> extends StatefulWidget {
         ),
       )
       ..add(StringProperty('gripLabel', gripLabel, defaultValue: null));
+    properties.add(
+      DiagnosticsProperty<MouseCursor>(
+        'mouseCursor',
+        mouseCursor,
+        defaultValue: null,
+      ),
+    );
   }
 }
 
@@ -922,6 +936,19 @@ class _ReorderableListState<T extends Object>
   double? _line;
 
   Object _keyOf(T item) => widget.keyOf?.call(item) ?? item;
+
+  // The list's cursor, as ui_core's RawReorderableList resolves its own
+  // (material_ui's ReorderableListView: grabbing while dragged, else grab).
+  MouseCursor get _cursor => WidgetStateProperty.resolveAs<MouseCursor>(
+    widget.mouseCursor ??
+        const WidgetStateMouseCursor.fromMap(
+          <WidgetStatesConstraint, MouseCursor>{
+            WidgetState.dragged: SystemMouseCursors.grabbing,
+            WidgetState.any: SystemMouseCursors.grab,
+          },
+        ),
+    {WidgetState.hovered, if (_dragged != null) WidgetState.dragged},
+  );
 
   RenderBox? _box(GlobalKey key) {
     final box = key.currentContext?.findRenderObject();
@@ -1074,12 +1101,15 @@ class _ReorderableListState<T extends Object>
                             label:
                                 widget.gripLabel ??
                                 RetroDesktopLocalizations.of(context).reorder,
-                            child: SizedBox.square(
-                              dimension: RetroDesktopReach.least(context),
-                              child: RetroDesktopGlyph(
-                                RawGlyph.dragHandle,
-                                size: 16,
-                                color: c.textSecondary,
+                            child: MouseRegion(
+                              cursor: _cursor,
+                              child: SizedBox.square(
+                                dimension: RetroDesktopReach.least(context),
+                                child: RetroDesktopGlyph(
+                                  RawGlyph.dragHandle,
+                                  size: 16,
+                                  color: c.textSecondary,
+                                ),
                               ),
                             ),
                           ),
@@ -1101,6 +1131,15 @@ class _ReorderableListState<T extends Object>
                 child: RetroDesktopPixelPaint(painter: _Solid(c.text)),
               ),
             ),
+          // While a row is dragged, the list's cursor over all of it: the
+          // pointer leaves the grip at once. Letting the pointer through;
+          // deferring at rest.
+          Positioned.fill(
+            child: MouseRegion(
+              opaque: false,
+              cursor: _dragged != null ? _cursor : MouseCursor.defer,
+            ),
+          ),
         ],
       ),
     );
