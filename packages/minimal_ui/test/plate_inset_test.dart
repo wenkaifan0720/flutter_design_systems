@@ -358,7 +358,18 @@ void main() {
           final image = await _pixels(t);
           final bounds = image.bounds(theme.ring);
           final handle = t
-              .getRect(find.byType(ReorderableDragStartListener).first)
+              .getRect(
+                // ui_core's grip is a ReorderableDragStartListener of its own (it
+                // holds the grabbing cursor for the whole drag); the row around it
+                // is the delayed one a long press starts.
+                find
+                    .byWidgetPredicate(
+                      (w) =>
+                          w is ReorderableDragStartListener &&
+                          w is! ReorderableDelayedDragStartListener,
+                    )
+                    .first,
+              )
               .shift(-t.getTopLeft(find.byKey(_shot)));
           expect(bounds.center, handle.center);
           expect(bounds.size, const Size(28, 28));
