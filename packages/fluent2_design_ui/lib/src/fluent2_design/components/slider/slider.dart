@@ -55,6 +55,7 @@ class Fluent2Slider extends StatefulWidget {
     this.autofocus = false,
     this.style,
     super.key,
+    this.mouseCursor,
   }) : assert(step == null || step > 0, 'a positive step'),
        assert(max > min, 'a slider spans a range');
 
@@ -98,6 +99,13 @@ class Fluent2Slider extends StatefulWidget {
 
   /// The spoken value; null says the number.
   final String Function(double value)? valueLabel;
+
+  /// The cursor over the rail and the thumb; a [WidgetStateMouseCursor]
+  /// resolves per state (disabled, dragged), as material_ui's `Slider`
+  /// resolves its own. Null: a click over the rail, a grab over the
+  /// thumb, grabbing over both while it is dragged and the basic arrow
+  /// while it is off, as ui_core's `RawRangeSlider`.
+  final MouseCursor? mouseCursor;
 
   @override
   State<Fluent2Slider> createState() => _Fluent2SliderState();
@@ -144,12 +152,37 @@ class Fluent2Slider extends StatefulWidget {
           valueLabel,
         ),
       );
+    properties.add(
+      DiagnosticsProperty<MouseCursor>(
+        'mouseCursor',
+        mouseCursor,
+        defaultValue: null,
+      ),
+    );
   }
 }
 
 class _Fluent2SliderState extends State<Fluent2Slider> {
   bool _over = false;
   bool _down = false;
+
+  // One cursor from the slider's state, as ui_core's RawRangeSlider: the
+  // given one at the state; else the arrow while off, grabbing while dragged
+  // (over the thumb and the track alike: a quick hand is past the thumb
+  // before a frame brings it), a grab over the thumb, a click elsewhere.
+  MouseCursor _cursor({required bool thumb}) {
+    final enabled = widget.onChanged != null;
+    final given = widget.mouseCursor;
+    if (given != null) {
+      return WidgetStateProperty.resolveAs<MouseCursor>(given, {
+        if (!enabled) WidgetState.disabled,
+        if (enabled && _down) WidgetState.dragged,
+      });
+    }
+    if (!enabled) return SystemMouseCursors.basic;
+    if (_down) return SystemMouseCursors.grabbing;
+    return thumb ? SystemMouseCursors.grab : SystemMouseCursors.click;
+  }
 
   bool get _live => widget.onChanged != null;
 
@@ -160,6 +193,18 @@ class _Fluent2SliderState extends State<Fluent2Slider> {
       : 20;
 
   double get _inner => widget.size == Fluent2SliderSize.small ? 5 : 6;
+
+  // Where the painters put the thumb's box along a rail [width] wide at
+  // [progress]: the rail spans the width less the thumb, and Fluent's thumb
+  // (not WinUI's) keeps its inner radius inside the rail's ends.
+  double _thumbLeft(double width, double progress) {
+    final run = math.max(0.0, width - _thumb);
+    var at = progress * run;
+    if (!fluent2OnWindows(context.fluent2Theme)) {
+      at = at.clamp(_inner, math.max(_inner, run - _inner));
+    }
+    return Directionality.of(context) == TextDirection.rtl ? run - at : at;
+  }
 
   double _snap(double v) {
     final step = widget.step;
@@ -326,7 +371,7 @@ class _Fluent2SliderState extends State<Fluent2Slider> {
             vertical: t.spacing.xxs,
           ),
           child: MouseRegion(
-            cursor: live ? SystemMouseCursors.click : MouseCursor.defer,
+            cursor: _cursor(thumb: false),
             onEnter: live ? (_) => setState(() => _over = true) : null,
             onExit: live ? (_) => setState(() => _over = false) : null,
             child: LayoutBuilder(
@@ -384,6 +429,21 @@ class _Fluent2SliderState extends State<Fluent2Slider> {
                                   : t.colors.neutralForegroundDisabled),
                         ),
                       );
+                // The thumb grabs: a region over it, where the painter puts
+                // it.
+                Widget withThumb(Widget rail) => Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    rail,
+                    Positioned(
+                      left: _thumbLeft(inner, p),
+                      width: _thumb,
+                      top: 0,
+                      bottom: 0,
+                      child: MouseRegion(cursor: _cursor(thumb: true)),
+                    ),
+                  ],
+                );
                 return GestureDetector(
                   behavior: HitTestBehavior.opaque,
                   onTapDown: live
@@ -413,8 +473,8 @@ class _Fluent2SliderState extends State<Fluent2Slider> {
                     width: width,
                     height: face.height,
                     child: room == null
-                        ? rail
-                        : Padding(padding: room, child: rail),
+                        ? withThumb(rail)
+                        : Padding(padding: room, child: withThumb(rail)),
                   ),
                 );
               },

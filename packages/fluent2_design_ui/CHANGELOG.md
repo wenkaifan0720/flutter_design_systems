@@ -1,3 +1,8 @@
+## 2.0.1
+
+- **A slider's cursor follows its state.** `Fluent2Slider` shows the click cursor over its track and the grab cursor over its thumb, holds grabbing from a drag's first move to its drop wherever the pointer goes, and shows the arrow while off, as ui_core's `RawRangeSlider` does. Its thumb showed the click cursor. A new `mouseCursor` sets your own; a `WidgetStateMouseCursor` resolves at `disabled` and `dragged`.
+- **Drags hold their cursor (ui_core 2.0.3).** A reorderable list shows grabbing for the whole drag, over the rows the pointer crosses too, and a split view's divider holds its resize cursor until the pointer lets go. Needs ui_core 2.0.3.
+
 ## 2.0.0
 
 - **2.0: make Fluent 2 yours.** Every value Fluent 2 draws is open, and a widget goes wherever words and glyphs did.
