@@ -736,6 +736,7 @@ class GlossCarousel extends StatelessWidget {
     required this.itemBuilder,
     this.aspectRatio = 16 / 9,
     this.semanticLabel,
+    this.controller,
     this.onPageChanged,
   });
 
@@ -750,6 +751,23 @@ class GlossCarousel extends StatelessWidget {
 
   /// What a screen reader calls it.
   final String? semanticLabel;
+
+  /// Drives the carousel from outside, as a [PageController] drives a
+  /// [PageView]: an app's own pager turns it ([RawCarouselController.nextPage],
+  /// [RawCarouselController.animateToPage]) and reads the slide in view from
+  /// [RawCarouselController.page], which a swipe moves too. The carousel starts
+  /// on the controller's page. The caller disposes it, as a [PageController].
+  /// ui_core's [RawCarouselController] shows a carousel with a pager of an
+  /// app's own.
+  ///
+  /// ```dart
+  /// GlossCarousel(
+  ///   controller: pager,
+  ///   itemCount: 3,
+  ///   itemBuilder: (context, index) => Text('Photo $index'),
+  /// )
+  /// ```
+  final RawCarouselController? controller;
 
   /// The slide now showing.
   final ValueChanged<int>? onPageChanged;
@@ -771,6 +789,7 @@ class GlossCarousel extends StatelessWidget {
       itemBuilder: itemBuilder,
       semanticLabel: semanticLabel,
       onPageChanged: onPageChanged,
+      controller: controller,
       layoutBuilder: (context, viewport, controls) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
@@ -830,6 +849,13 @@ class GlossCarousel extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<RawCarouselController>(
+        'controller',
+        controller,
+        defaultValue: null,
+      ),
+    );
     properties
       ..add(IntProperty('itemCount', itemCount))
       ..add(DoubleProperty('aspectRatio', aspectRatio));
