@@ -1,7 +1,7 @@
 name: keycap_ui
 description: >-
   Flutter controls drawn as mechanical keyboard keycaps: sculpted keys that travel when pressed, latching choices and wells, in Keycap's classic colours or your own.
-version: 2.1.2
+version: 2.1.3
 homepage: https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/keycap/
 repository: https://github.com/wenkaifan0720/flutter_design_systems/tree/main/packages/keycap_ui
 issue_tracker: https://github.com/wenkaifan0720/flutter_design_systems/issues
@@ -30,7 +30,7 @@ resolution: workspace
 dependencies:
   flutter:
     sdk: flutter
-  ui_core: ^2.0.0
+  ui_core: ^2.0.3
   material_ui: ^1.9.0
   cupertino_ui: ^1.0.0
   lucide_icons_flutter: ">=3.1.25 <5.0.0"
@@ -40,7 +40,7 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
   leak_tracker_flutter_testing: any
-  ui_core_test: ^2.0.0
+  ui_core_test: ^2.1.0
   # The layout review, in the repository alone (publish_to: none).
   ui_core_review: ^0.3.0
 

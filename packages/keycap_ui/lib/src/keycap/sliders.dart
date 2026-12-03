@@ -192,6 +192,7 @@ class KeycapSlider extends StatefulWidget {
     this.focusNode,
     this.autofocus = false,
     this.style,
+    this.mouseCursor,
   }) : assert(min < max, 'min is less than max');
 
   /// Where the key is.
@@ -235,6 +236,13 @@ class KeycapSlider extends StatefulWidget {
   /// `depth` and `shadows`.
   final KeycapStyle? style;
 
+  /// The cursor over the track and the cap; a [WidgetStateMouseCursor]
+  /// resolves per state (disabled, dragged), as material_ui's `Slider`
+  /// resolves its own. Null: a click over the track, a grab over the
+  /// cap, grabbing over both while it is dragged and the basic arrow
+  /// while it is off, as ui_core's `RawRangeSlider`.
+  final MouseCursor? mouseCursor;
+
   @override
   State<KeycapSlider> createState() => _KeycapSliderState();
 
@@ -249,11 +257,36 @@ class KeycapSlider extends StatefulWidget {
       ..add(
         FlagProperty('enabled', value: onChanged != null, ifFalse: 'disabled'),
       );
+    properties.add(
+      DiagnosticsProperty<MouseCursor>(
+        'mouseCursor',
+        mouseCursor,
+        defaultValue: null,
+      ),
+    );
   }
 }
 
 class _KeycapSliderState extends State<KeycapSlider> {
   bool _dragging = false;
+
+  // One cursor from the slider's state, as ui_core's RawRangeSlider: the
+  // given one at the state; else the arrow while off, grabbing while dragged
+  // (over the cap and the track alike: a quick hand is past the cap
+  // before a frame brings it), a grab over the cap, a click elsewhere.
+  MouseCursor _cursor({required bool thumb}) {
+    final enabled = widget.onChanged != null;
+    final given = widget.mouseCursor;
+    if (given != null) {
+      return WidgetStateProperty.resolveAs<MouseCursor>(given, {
+        if (!enabled) WidgetState.disabled,
+        if (enabled && _dragging) WidgetState.dragged,
+      });
+    }
+    if (!enabled) return SystemMouseCursors.basic;
+    if (_dragging) return SystemMouseCursors.grabbing;
+    return thumb ? SystemMouseCursors.grab : SystemMouseCursors.click;
+  }
 
   double _snap(double v) {
     final d = widget.divisions;
@@ -286,7 +319,7 @@ class _KeycapSliderState extends State<KeycapSlider> {
         final width = box.maxWidth.isFinite ? box.maxWidth : 240.0;
         void drag(double dx) => widget.onChanged?.call(_at(dx, width, rtl));
         return MouseRegion(
-          cursor: enabled ? SystemMouseCursors.click : MouseCursor.defer,
+          cursor: _cursor(thumb: false),
           child: GestureDetector(
             behavior: HitTestBehavior.opaque,
             // The key's handle is the slider to a screen reader.
@@ -362,6 +395,7 @@ class _KeycapSliderState extends State<KeycapSlider> {
                           divisions: widget.divisions,
                           step: widget.divisions == null ? span / 100 : null,
                           dragging: _dragging,
+                          mouseCursor: _cursor(thumb: true),
                           semanticLabel: widget.semanticLabel,
                           semanticFormatterCallback: widget.valueText ?? _plain,
                           focusNode: widget.focusNode,
