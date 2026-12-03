@@ -963,6 +963,7 @@ class ApplianceCarousel extends StatelessWidget {
     required this.itemBuilder,
     this.height = 200,
     this.loop = false,
+    this.controller,
     this.onPageChanged,
     this.semanticLabel,
     this.style,
@@ -979,6 +980,23 @@ class ApplianceCarousel extends StatelessWidget {
 
   /// Whether the last slide turns to the first.
   final bool loop;
+
+  /// Drives the carousel from outside, as a [PageController] drives a
+  /// [PageView]: an app's own pager turns it ([RawCarouselController.nextPage],
+  /// [RawCarouselController.animateToPage]) and reads the slide in view from
+  /// [RawCarouselController.page], which a swipe moves too. The carousel starts
+  /// on the controller's page. The caller disposes it, as a [PageController].
+  /// ui_core's [RawCarouselController] shows a carousel with a pager of an
+  /// app's own.
+  ///
+  /// ```dart
+  /// ApplianceCarousel(
+  ///   controller: pager,
+  ///   itemCount: 3,
+  ///   itemBuilder: (context, index) => Text('Photo $index'),
+  /// )
+  /// ```
+  final RawCarouselController? controller;
 
   /// Called with the slide turned to.
   final ValueChanged<int>? onPageChanged;
@@ -1018,6 +1036,7 @@ class ApplianceCarousel extends StatelessWidget {
       itemBuilder: itemBuilder,
       loop: loop,
       onPageChanged: onPageChanged,
+      controller: controller,
       semanticLabel: semanticLabel,
       layoutBuilder: (context, viewport, controls) => Column(
         mainAxisSize: MainAxisSize.min,
@@ -1090,6 +1109,13 @@ class ApplianceCarousel extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<RawCarouselController>(
+        'controller',
+        controller,
+        defaultValue: null,
+      ),
+    );
     properties.add(IntProperty('itemCount', itemCount));
   }
 }
