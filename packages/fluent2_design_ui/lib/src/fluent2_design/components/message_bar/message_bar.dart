@@ -304,9 +304,7 @@ class Fluent2MessageBar extends StatelessWidget {
             probe.dispose();
             final face = dismiss == null
                 ? 0.0
-                : Fluent2Layout.padded(context)
-                ? Fluent2Layout.hitTargetOf(context)
-                : 32.0;
+                : Fluent2Layout.touchFace(context, 32);
             final band = math.max(line + 2 * nudge, face);
             final wordsTop = (band - line) / 2;
             final glyphTop = (band - 20) / 2;
@@ -363,11 +361,13 @@ class Fluent2MessageBar extends StatelessWidget {
               ),
             );
           } else {
-            // Under a pointer the acts stand in Fluent's 36 band (a small
-            // button 6 from its top and foot). Under a finger an act's face
-            // is its whole target (the floor, 40), taller than the band: the bar holds
-            // it as far from its top and foot as from its end.
-            final hold = Fluent2Layout.padded(context) && actions.isNotEmpty
+            // The acts stand in Fluent's 36 band (a small button 6 from its
+            // top and foot). Where an app raises the touch floor past a small
+            // button, an act's face under a finger is the floor, taller than
+            // the band: the bar holds it as far from its top and foot as
+            // from its end.
+            final hold =
+                actions.isNotEmpty && Fluent2Layout.touchFace(context, 24) > 24
                 ? t.spacing.m
                 : 0.0;
             content = Padding(

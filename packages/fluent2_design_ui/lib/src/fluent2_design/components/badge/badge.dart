@@ -167,14 +167,15 @@ final class Fluent2BadgeFace with Diagnosticable {
             c.neutralForeground1,
             c.neutralBackground1,
           ),
-          // By day Fluent's neutralBackground5 step under the page's ground,
-          // so the badge shows on the tinted page as on a card (solid: a
-          // badge is worn over other parts), its words a step darker than
-          // Fluent's third ink to read there. By night a step over
-          // the ground and a card, in the third ink: Fluent's black step
-          // and its first ink made the quiet neutral the loudest badge.
+          // Fluent's neutralBackground5 in its third ink. On a tinted ground
+          // by day the well's step under the page's ground, so the badge
+          // shows there as on a card (solid: a badge is worn over other
+          // parts), its words a step darker than the third ink to read
+          // there; by night a step over the ground and a card.
           Fluent2BadgeColor.informative =>
-            t.brightness == Brightness.dark
+            !fluent2OnTintedGround(t)
+                ? (c.neutralBackground5, c.neutralForeground3)
+                : t.brightness == Brightness.dark
                 ? (c.neutralBackground1Hover, c.neutralForeground3)
                 : (
                     Color.alphaBlend(fluent2Well(t), fluent2SolidGround(t)),

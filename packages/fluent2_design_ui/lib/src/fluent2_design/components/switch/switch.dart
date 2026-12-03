@@ -4,8 +4,8 @@ import 'package:ui_core/ui_core.dart';
 
 import '../../parts/signal.dart';
 import '../../parts/cap_label.dart';
+import '../../parts/choice_face.dart';
 import '../../parts/corners.dart';
-import '../../parts/hit_slop.dart';
 import '../../parts/in_row.dart';
 import '../../parts/sizes.dart';
 import '../../parts/well.dart';
@@ -147,9 +147,9 @@ class Fluent2Switch extends StatelessWidget {
             }
             switch (labelPosition) {
               case Fluent2LabelPosition.above:
-                // The label's words and the track on the keyline, the room
-                // round them hanging outside.
-                return Fluent2HangRoom(
+                // Fluent React's label above: 4 over and under, 8 at the
+                // sides; the track 8 in, none over it.
+                return Fluent2ChoiceFace(
                   focused: states.focused,
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
@@ -178,12 +178,12 @@ class Fluent2Switch extends StatelessWidget {
               case Fluent2LabelPosition.after:
               case Fluent2LabelPosition.below:
                 final before = labelPosition == Fluent2LabelPosition.before;
-                // The words lead on the keyline when they come first; the
-                // track leads on it when it does, its room hanging outside.
+                // Fluent React's label: 8 round, 4 on the track's side; the
+                // track 8 in from the start when it comes first.
                 final text = Flexible(
                   child: Padding(
                     padding: EdgeInsetsDirectional.fromSTEB(
-                      before ? 0 : t.spacing.xs,
+                      before ? t.spacing.s : t.spacing.xs,
                       t.spacing.s,
                       before ? t.spacing.xs : t.spacing.s,
                       t.spacing.s,
@@ -196,15 +196,15 @@ class Fluent2Switch extends StatelessWidget {
                   type,
                   Padding(padding: EdgeInsets.all(t.spacing.s), child: track),
                 );
-                final row = Row(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: before ? [text, box] : [box, text],
-                );
-                return Fluent2HangRoom(
+                // The focus ring round the whole control, as Fluent React's
+                // outline wraps its root.
+                return Fluent2ChoiceFace(
                   focused: states.focused,
-                  labelFirst: before,
-                  child: row,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: before ? [text, box] : [box, text],
+                  ),
                 );
             }
           },

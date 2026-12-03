@@ -1,3 +1,25 @@
+## 2.1.0
+
+- **Fluent's own ground by default.** The web page stands on Fluent's untinted neutral layer, `neutralBackground3` by day and `neutralBackground2` by night, as Fluent React's apps do, and every part draws Fluent's own tokens on it: a well `neutralBackground3` and its hover and pressed steps, a filled-darker field `neutralBackground3`, a disabled fill `neutralBackgroundDisabled`, a rail (a slider's, a progress bar's, a rating's empty stars) `neutralBackground6`, a brand tint `brandBackground2` and its steps, an informative badge `neutralBackground5`. 2.0 tinted the ground with the brand's palest shade and drew those parts as steps of ink over it. That tint is now an option, off by default: `tintedGround: true` on `Fluent2ThemeData`, `Fluent2ThemeData.from` and `copyWith` brings back 2.0's ground and its steps. The Windows flavour keeps Mica's ground either way.
+- **Fluent's danger ink by night.** `statusDangerForeground1` in the dark themes is cranberry tint30, #DC626D, in every preset and every theme `Fluent2ThemeData.from` builds, as `@fluentui/tokens` sets it. 2.0 drew tint40, #EEACB2, the token Fluent sets for `statusDangerForeground3` alone.
+- **A check box, a radio and a switch lay out as Fluent React's.** The indicator stands 8 in from the control's start (its margin), the words 4 past it, and with the label first the words start 8 in. The keyboard's focus ring wraps the whole control, indicator and words. 2.0 hung the indicator into its margin so it stood on the keyline.
+- **A row of tabs keeps its first tab's inset.** The first tab's words stand its padding in from the row's start (6 small, 10 otherwise, and the words' 2), its indicator under them, as Fluent React lays them out. 2.0 hung the first tab into the margin so its words started on the keyline.
+- **A chosen option and a checked menu item wear Fluent's check alone.** On the web flavour a selected option in a select, combobox, dropdown or multi-select list keeps its row clear and draws its check in `neutralForeground1`; a checked menu item draws its check in `neutralForeground2` and its steps, as Fluent React does. 2.0 laid a brand pill under the chosen row. The Windows flavour keeps WinUI's accent pill.
+- **Fluent's sizes under a finger; the floor is yours.** Under a finger every control keeps Fluent's own size, a medium button 32 tall, a menu row 32, a check box's box 16 in its 8 of room, as Fluent React does on a phone. 2.0 grew each face and row a finger reaches to 40. `Fluent2Host` declares Fluent's floor, 24 by 24 for a finger and a pointer (`Fluent2Layout.tapTargets`, WCAG 2.2's target size minimum), and every target is at least that. Raise it for the whole app with the theme's `tapTargets` or for one subtree with a `RawTapTargetScope`: the faces, rows and targets a finger reaches grow to it (`Fluent2Layout.touchFace` and `Fluent2Layout.rowOf` give your own parts the same rule). `Fluent2ButtonLook.touchFloor` now defaults to 24. The README's Tap targets shows both.
+- **An accordion's header is Fluent's 44 tall** (32 small), as Fluent React's; 2.0 drew 40.
+- The notices name `@fluentui/tokens` 1.0.0-alpha.25 and the `@fluentui/react-*` packages `@fluentui/react-components` 9.75.3 takes. No value Fluent 2 draws changed between them.
+
+### Moving from 2.0
+
+Every change above is a default; nothing was removed. To keep 2.0's brand-tinted ground, set `tintedGround: true` on your theme. To keep 2.0's 40 by 40 floor under a finger, raise it on your theme:
+
+```dart
+Fluent2ThemeData.lapis().copyWith(
+  tintedGround: true,
+  tapTargets: Fluent2Layout.tapTargets.copyWith(touch: const Size.square(40)),
+)
+```
+
 ## 2.0.1
 
 - **A slider's cursor follows its state.** `Fluent2Slider` shows the click cursor over its track and the grab cursor over its thumb, holds grabbing from a drag's first move to its drop wherever the pointer goes, and shows the arrow while off, as ui_core's `RawRangeSlider` does. Its thumb showed the click cursor. A new `mouseCursor` sets your own; a `WidgetStateMouseCursor` resolves at `disabled` and `dragged`.

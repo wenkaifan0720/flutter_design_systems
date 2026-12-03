@@ -685,8 +685,8 @@ IconData _dismissGlyph(Fluent2TagSize size) => switch (size) {
 /// opens what it names, or, with [selected] set, toggles the tag in and
 /// out of a choice (the brand fill while chosen: a filter, a topic, a
 /// day); an [onDeleted] adds its secondary part past a hairline, the
-/// dismiss mark as its own button. Both parts take the tap floor (40
-/// under a finger, 24 under a pointer). Null [onPressed] and [onDeleted] draw it disabled.
+/// dismiss mark as its own button. Both parts take the tap floor (Fluent's
+/// 24 under a finger and a pointer, unless an app raises it). Null [onPressed] and [onDeleted] draw it disabled.
 /// Read as a button named [label], selected or not, and "Remove [label]".
 ///
 /// ```dart

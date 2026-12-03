@@ -28,11 +28,11 @@ void releaseImages() {
     ..clearLiveImages();
 }
 
-/// The family's finger floor as Flutter's guideline reads it: every target at least ui_core's 40 by 40
-/// (`RawTapTargets.fallback`'s touch, WCAG 2.2's target size minimum). Flutter's Android 48 and iOS 44 guidelines ask
-/// more than the floor.
+/// Fluent 2's finger floor as Flutter's guideline reads it: every target at least Fluent's own 24 by 24
+/// (`Fluent2Layout.tapTargets`, WCAG 2.2's target size minimum), the floor `Fluent2Host` declares. An app raises it
+/// with the theme's `tapTargets`; Flutter's Android 48 and iOS 44 guidelines ask more than the floor.
 final touchFloorGuideline = MinimumTapTargetGuideline(
-  size: RawTapTargets.fallback.touch,
+  size: Fluent2Layout.tapTargets.touch,
   link: 'https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum',
 );
 

@@ -51,9 +51,9 @@ double fluent2TouchWordsLine(BuildContext context, TextStyle? style) =>
 /// [underline] the bottom stroke alone, [filledDarker] the darker neutral
 /// fill (Fluent's grey, for a field on the surface), [filledLighter]
 /// the surface fill (for a field on the page's grey ground). Every one
-/// grows the 2 brand underline while it holds focus. The filled-darker
-/// grey is laid over whatever the field stands on, so it shows on the
-/// page's tinted ground too.
+/// grows the 2 brand underline while it holds focus. On a tinted ground
+/// ([Fluent2ThemeData.tintedGround]) the filled-darker grey is laid over
+/// whatever the field stands on, so it shows on the page too.
 enum Fluent2InputAppearance {
   /// An outlined field with a stronger bottom edge.
   outline,
@@ -1851,9 +1851,6 @@ class Fluent2OptionFace extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.fluent2Theme;
     final c = t.colors;
-    // A finger's row under a finger (a phone's sheet, a tablet's popover),
-    // a pointer's under a pointer.
-    final touch = Fluent2Layout.padded(context);
     final press = states.press;
     final ink = press.pick(
       c.neutralForeground1,
@@ -1898,16 +1895,19 @@ class Fluent2OptionFace extends StatelessWidget {
             ? Icon(
                 Fluent2Icons.checkmark16Filled,
                 size: 16,
-                color: fluent2ChosenInk(c, press),
+                // Fluent React's Option: the check in the row's own ink
+                // (Windows keeps its accent).
+                color: fluent2OnWindows(t) ? fluent2ChosenInk(c, press) : ink,
               )
             : null,
       );
     }
     final row = Container(
       constraints: BoxConstraints(
-        minHeight: touch
-            ? Fluent2Layout.hitTargetOf(context)
-            : Fluent2ChromeMetrics.menuItem,
+        minHeight: Fluent2Layout.touchFace(
+          context,
+          Fluent2ChromeMetrics.menuItem,
+        ),
       ),
       // The check stands 2 into the start room and 2 + 4 before the
       // words (Fluent's negative margin and column gap).
@@ -1918,12 +1918,15 @@ class Fluent2OptionFace extends StatelessWidget {
         t.spacing.sNudge,
       ),
       decoration: BoxDecoration(
+        // Fluent React's Option marks the chosen option with its check
+        // alone: the row steps the neutral fill as any other. Windows'
+        // ComboBox item keeps its selection fill and pill.
         color:
             fluent2WinRowFill(t, press, chosen: selected) ??
             fluent2RowFill(
               c,
               press,
-              chosen: selected,
+              chosen: selected && fluent2OnWindows(t),
               resting: c.transparentBackground,
             ),
         borderRadius: BorderRadius.circular(t.radiusMedium),
@@ -1976,7 +1979,7 @@ class Fluent2OptionFace extends StatelessWidget {
     );
     final chosen = fluent2ChosenRow(
       row: row,
-      chosen: selected,
+      chosen: selected && fluent2OnWindows(t),
       colors: c,
       press: press,
     );

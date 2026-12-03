@@ -1,4 +1,4 @@
-@fluentui/tokens 1.0.0-alpha.24 (npm): the colour, type, spacing, radius, stroke, shadow,
+@fluentui/tokens 1.0.0-alpha.25 (npm): the colour, type, spacing, radius, stroke, shadow,
 duration and curve values in the library's colors.dart, internal/presets.g.dart and theme.dart
 are read from it; the brand ramps of the generated presets follow the Fluent theme
 designer's palette code (microsoft/fluentui packages/react-components/theme-designer, MIT).

@@ -80,7 +80,8 @@ void main() {
           ? row.top - surface.top
           : surface.bottom - row.bottom;
       expect(end, closeTo(side, .5), reason: 'the row at the list\'s $edge');
-      expect(row.height, RawTapTargets.fallback.touch.height);
+      // Fluent's 32 row, under a finger too.
+      expect(row.height, 32);
     });
   }
 
@@ -98,9 +99,28 @@ void main() {
     ),
   );
 
-  testWidgets("a one-line message bar's act under a finger stands as far "
-      'from its top and foot as from its end', (t) async {
+  testWidgets("a one-line message bar's act under a finger keeps Fluent's 36 "
+      'band, 6 from its top and foot', (t) async {
     await _stage(t, bar());
+    final b = _rect(t, find.byType(Fluent2MessageBar));
+    final act = _rect(t, find.byType(Fluent2Button));
+    expect(b.height, 36);
+    expect(act.top - b.top, closeTo(6, 1));
+    expect(b.bottom - act.bottom, closeTo(6, 1));
+  });
+
+  testWidgets("under a raised floor a one-line message bar's act stands as far "
+      'from its top and foot as from its end', (t) async {
+    await _stage(
+      t,
+      Builder(
+        builder: (context) => RawTapTargetScope(
+          targets: RawTapTargets.of(context)
+              .copyWith(touch: const Size.square(40)),
+          child: bar(),
+        ),
+      ),
+    );
     final b = _rect(t, find.byType(Fluent2MessageBar));
     final act = _rect(t, find.byType(Fluent2Button));
     final end = b.right - act.right;

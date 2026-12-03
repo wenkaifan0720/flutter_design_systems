@@ -83,8 +83,8 @@ class Fluent2MenuItem<T> {
 /// Fluent 2's Menu, its popover drawn in place: the surface in
 /// `shadow16`, its corners 4, 4 round its items, at least 138 and at most
 /// 300 wide; an optional [title] (Fluent's `MenuGroupHeader`, caption1
-/// strong in the third ink); one row per item, 32 tall under a pointer and
-/// the floor (40) under a finger, 6 round its parts, the glyph 20 in the second ink, the
+/// strong in the third ink); one row per item, 32 tall (under a finger the
+/// floor where an app raises it past that), 6 round its parts, the glyph 20 in the second ink, the
 /// words in body1, a subtle fill under the pointer. A choice calls
 /// [onSelected] with its value. Open one from a control with [show]: the
 /// focus goes to its checked item, else its first; Down and Up move round
@@ -477,8 +477,6 @@ class Fluent2MenuRowFace extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.fluent2Theme;
-    // A finger's row under a finger, a pointer's under a pointer.
-    final touch = Fluent2Layout.padded(context);
     final lead = Fluent2MenuLead.of(context);
     final states = lead?.shown(this.states) ?? this.states;
     final press = states.press;
@@ -503,11 +501,14 @@ class Fluent2MenuRowFace extends StatelessWidget {
       [
         ink,
         glyph,
+        // Fluent React's checked menu item: the checkmark alone, the row
+        // stepping the neutral fill as any other. Windows keeps its
+        // selection fill and pill.
         fluent2WinRowFill(t, press, chosen: chosen) ??
             fluent2RowFill(
               t.colors,
               press,
-              chosen: chosen,
+              chosen: chosen && fluent2OnWindows(t),
               resting: t.colors.neutralBackground1,
             ),
       ],
@@ -515,9 +516,10 @@ class Fluent2MenuRowFace extends StatelessWidget {
         final [ink, glyph, rowFill] = inks;
         final face = Container(
           constraints: BoxConstraints(
-            minHeight: touch
-                ? Fluent2Layout.hitTargetOf(context)
-                : Fluent2ChromeMetrics.menuItem,
+            minHeight: Fluent2Layout.touchFace(
+              context,
+              Fluent2ChromeMetrics.menuItem,
+            ),
           ),
           padding: const EdgeInsets.symmetric(
             horizontal: Fluent2ChromeMetrics.menuItemPadding,
@@ -536,7 +538,16 @@ class Fluent2MenuRowFace extends StatelessWidget {
                       ? Icon(
                           Fluent2Icons.checkmark16,
                           size: 16,
-                          color: fluent2ChosenInk(t.colors, press),
+                          // In the item's own ink, as Fluent's checkmark
+                          // (Windows keeps its accent).
+                          color: fluent2OnWindows(t)
+                              ? fluent2ChosenInk(t.colors, press)
+                              : press.pick(
+                                  t.colors.neutralForeground2,
+                                  t.colors.neutralForeground2Hover,
+                                  t.colors.neutralForeground2Pressed,
+                                  t.colors.neutralForegroundDisabled,
+                                ),
                         )
                       : null,
                 ),
@@ -598,7 +609,7 @@ class Fluent2MenuRowFace extends StatelessWidget {
         );
         final row = fluent2ChosenRow(
           row: face,
-          chosen: chosen,
+          chosen: chosen && fluent2OnWindows(t),
           colors: t.colors,
           press: press,
         );

@@ -278,7 +278,7 @@ void main() {
   }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
 
   testWidgets('a tablet: a select opens its list as a popover on the field, '
-      "its rows a finger's height", (t) async {
+      "its rows Fluent's height", (t) async {
     final navigator = await _app(t, const Size(768, 1024));
     await _detail(
       t,
@@ -301,8 +301,8 @@ void main() {
     expect(row.left, greaterThan(field.left), reason: 'on the field');
     expect(row.left, lessThan(field.left + 48), reason: 'on the field');
     expect(row.top, greaterThan(field.bottom - 1), reason: 'under the field');
-    // One row to the next: a finger's row (the floor, 40) and the list's 2
-    // between.
+    // One row to the next: Fluent's 32 row, under a finger too, and the
+    // list's 2 between.
     final first = t.getRect(
       find.descendant(
         of: find.byType(Scrollable),
@@ -311,8 +311,8 @@ void main() {
     );
     expect(
       row.center.dy - first.center.dy,
-      greaterThanOrEqualTo(RawTapTargets.fallback.touch.height),
-      reason: "a finger's row",
+      greaterThanOrEqualTo(34),
+      reason: "Fluent's row",
     );
   }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
 

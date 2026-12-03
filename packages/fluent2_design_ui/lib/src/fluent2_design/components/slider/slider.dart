@@ -342,11 +342,7 @@ class _Fluent2SliderState extends State<Fluent2Slider> {
     // The target stands outside the slider's node, so the node is the
     // target's size and the rail's taps and drags are the slider's own.
     final room = look.padding(Directionality.of(context));
-    final ownHeight = Fluent2Layout.padded(context)
-        ? Fluent2Layout.hitTargetOf(context)
-        : small
-        ? 24.0
-        : 32.0;
+    final ownHeight = Fluent2Layout.touchFace(context, small ? 24 : 32);
     return RawTapTargetPadding(
       minSize: fluent2TapArea(Fluent2Layout.tapFloorOf(context), look),
       child: Semantics(
@@ -467,8 +463,8 @@ class _Fluent2SliderState extends State<Fluent2Slider> {
                       : null,
                   onHorizontalDragEnd: live ? (_) => _end() : null,
                   dragStartBehavior: DragStartBehavior.down,
-                  // Under a finger the rail stands in a whole target (the
-                  // floor, 40).
+                  // The rail stands in its whole target (the floor where an
+                  // app raises it past the slider).
                   child: SizedBox(
                     width: width,
                     height: face.height,

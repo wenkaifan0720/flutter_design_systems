@@ -70,7 +70,7 @@ void main() {
               await pumpGalleryPage(tester, page, 'lapis', b);
               final failed = <String>[];
               for (final (what, guideline) in [
-                ('40 px targets (the floor)', touchFloorGuideline),
+                ('24 px targets (the floor)', touchFloorGuideline),
                 ('labelled targets', labeledTapTargetGuideline),
               ]) {
                 final result = await guideline.evaluate(tester);

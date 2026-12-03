@@ -94,10 +94,9 @@ class Fluent2Tab {
 /// from the tab chosen before on a spring that settles in `durationSlow`
 /// (critically damped under Reduce Motion), or in the circular appearances
 /// its pill. A row longer than its room scrolls, keeping the selected and
-/// the focused tab in view. A row of transparent or subtle tabs hangs its
-/// first tab's inset (its padding round the words) toward the start, so the
-/// first word and its indicator start where a title and a field in the same
-/// column start; a pill's edge stays on the column's. A tab press, or the
+/// the focused tab in view. The first tab keeps its inset (its padding round
+/// the words), as Fluent React lays out a tab list, so its indicator stands
+/// that far in from the row's start. A tab press, or the
 /// arrows along the row (one tab stop; mirrored right to left, Home and End
 /// to the ends, tabs out of use skipped), asks [onChanged] for its index;
 /// null draws the list disabled. [Fluent2TabList.items] takes tabs with
@@ -396,16 +395,12 @@ class _Fluent2TabListState extends State<Fluent2TabList>
     // The first tab's inset: its padding at the side, and the words' 2 when
     // it shows no glyph (a glyph's box starts at the padding).
     final side = widget.size == Fluent2TabSize.small ? 6.0 : 10.0;
-    final hang = circular || widget._count == 0
-        ? 0.0
-        : side + (all.first.icon == null ? 2 : 0);
     // A row of tabs keeps every name whole: as the reader's text grows the
     // names grow only while the row fits its room (never under their own
     // size); a row too long for its room at its own size scrolls, at the
     // reader's size, the chosen and the focused tab kept in view.
     final strip = LayoutBuilder(
       builder: (context, box) {
-        // The room the hang already widened.
         final fit = _fitScale(context, box.maxWidth, gap, side);
         final size =
             (widget.size == Fluent2TabSize.large ? t.subtitle2 : t.body1Strong)
@@ -418,28 +413,24 @@ class _Fluent2TabListState extends State<Fluent2TabList>
           child: SingleChildScrollView(
             scrollDirection: Axis.horizontal,
             clipBehavior: Clip.hardEdge,
-            child: _OutlineFromKeyline(
-              by: hang,
-              // Capped to fit, the row stands in its room: a face's own
-              // rounding past the measure is drawn smaller whole, never cut
-              // at the edge.
-              child: capped
-                  ? SizedBox(
-                      width: box.maxWidth,
-                      child: FittedBox(
-                        fit: BoxFit.scaleDown,
-                        alignment: AlignmentDirectional.centerStart,
-                        child: bar,
-                      ),
-                    )
-                  : bar,
-            ),
+            // Capped to fit, the row stands in its room: a face's own
+            // rounding past the measure is drawn smaller whole, never cut at
+            // the edge.
+            child: capped
+                ? SizedBox(
+                    width: box.maxWidth,
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: AlignmentDirectional.centerStart,
+                      child: bar,
+                    ),
+                  )
+                : bar,
           ),
         );
       },
     );
-    if (hang == 0) return strip;
-    return _HangStart(by: hang, child: strip);
+    return strip;
   }
 
   /// The largest text scale, at most the reader's and at least 1, at which
@@ -543,152 +534,6 @@ class _RevealState extends State<_Reveal> {
 
   @override
   Widget build(BuildContext context) => widget.child;
-}
-
-/// Lays [child] out [by] wider than the room it is given and moves it [by]
-/// toward the start, so its first words start on the room's start while its
-/// end keeps the room's end. Paint and hits move together (the hung part
-/// answers as far as the room round the strip reaches).
-/// Clips what a screen reader outlines to start [by] in from the row's
-/// start: the first tab's inset hangs over the page's margin, where a tap
-/// may not reach, so its node starts on the keyline with the words, as far
-/// as a tap always reaches. Paint and hits are untouched.
-class _OutlineFromKeyline extends SingleChildRenderObjectWidget {
-  const _OutlineFromKeyline({required this.by, required super.child});
-
-  final double by;
-
-  @override
-  RenderObject createRenderObject(BuildContext context) =>
-      _RenderOutlineFromKeyline(by, Directionality.of(context));
-
-  @override
-  void updateRenderObject(
-    BuildContext context,
-    _RenderOutlineFromKeyline renderObject,
-  ) {
-    renderObject
-      ..by = by
-      ..direction = Directionality.of(context);
-  }
-}
-
-class _RenderOutlineFromKeyline extends RenderProxyBox {
-  _RenderOutlineFromKeyline(this._by, this._direction);
-
-  double _by;
-  set by(double value) {
-    if (value == _by) return;
-    _by = value;
-    markNeedsSemanticsUpdate();
-  }
-
-  TextDirection _direction;
-  set direction(TextDirection value) {
-    if (value == _direction) return;
-    _direction = value;
-    markNeedsSemanticsUpdate();
-  }
-
-  @override
-  Rect? describeSemanticsClip(RenderObject? child) => _by == 0
-      ? null
-      : _direction == TextDirection.rtl
-      ? Rect.fromLTRB(0, 0, math.max(0, size.width - _by), size.height)
-      : Rect.fromLTRB(math.min(_by, size.width), 0, size.width, size.height);
-}
-
-class _HangStart extends SingleChildRenderObjectWidget {
-  const _HangStart({required this.by, required super.child});
-
-  final double by;
-
-  @override
-  RenderObject createRenderObject(BuildContext context) =>
-      _RenderHangStart(by, Directionality.of(context));
-
-  @override
-  void updateRenderObject(BuildContext context, _RenderHangStart renderObject) {
-    renderObject
-      ..by = by
-      ..direction = Directionality.of(context);
-  }
-}
-
-class _RenderHangStart extends RenderProxyBox {
-  _RenderHangStart(this._by, this._direction);
-
-  double _by;
-  set by(double value) {
-    if (value == _by) return;
-    _by = value;
-    markNeedsLayout();
-  }
-
-  TextDirection _direction;
-  set direction(TextDirection value) {
-    if (value == _direction) return;
-    _direction = value;
-    markNeedsPaint();
-  }
-
-  /// Where the child is painted: [_by] left of the box from the left, at
-  /// the box's left (reaching [_by] past its right) from the right.
-  Offset get _shift => Offset(_direction == TextDirection.rtl ? 0 : -_by, 0);
-
-  BoxConstraints _inner(BoxConstraints c) => c.hasBoundedWidth
-      ? c.copyWith(minWidth: c.minWidth + _by, maxWidth: c.maxWidth + _by)
-      : c;
-
-  Size _outer(BoxConstraints c, Size inner) =>
-      c.constrain(Size(math.max(0, inner.width - _by), inner.height));
-
-  @override
-  double computeMinIntrinsicWidth(double height) =>
-      math.max(0, super.computeMinIntrinsicWidth(height) - _by);
-
-  @override
-  double computeMaxIntrinsicWidth(double height) =>
-      math.max(0, super.computeMaxIntrinsicWidth(height) - _by);
-
-  @override
-  double computeMinIntrinsicHeight(double width) =>
-      super.computeMinIntrinsicHeight(width + _by);
-
-  @override
-  double computeMaxIntrinsicHeight(double width) =>
-      super.computeMaxIntrinsicHeight(width + _by);
-
-  @override
-  Size computeDryLayout(BoxConstraints constraints) =>
-      _outer(constraints, child!.getDryLayout(_inner(constraints)));
-
-  @override
-  void performLayout() {
-    child!.layout(_inner(constraints), parentUsesSize: true);
-    size = _outer(constraints, child!.size);
-  }
-
-  @override
-  void paint(PaintingContext context, Offset offset) =>
-      context.paintChild(child!, offset + _shift);
-
-  @override
-  void applyPaintTransform(RenderBox child, Matrix4 transform) =>
-      transform.translateByDouble(_shift.dx, 0, 0, 1);
-
-  // The hung part answers too, as far as the room round the strip reaches.
-  @override
-  bool hitTest(BoxHitTestResult result, {required Offset position}) =>
-      hitTestChildren(result, position: position);
-
-  @override
-  bool hitTestChildren(BoxHitTestResult result, {required Offset position}) =>
-      result.addWithPaintOffset(
-        offset: _shift,
-        position: position,
-        hitTest: (result, at) => child!.hitTest(result, position: at),
-      );
 }
 
 class _Tab extends StatelessWidget {

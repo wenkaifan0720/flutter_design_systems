@@ -95,10 +95,11 @@ class Fluent2DataGrid<R> extends StatelessWidget {
         child: child,
       ),
     );
-    // Rows, headings and the tick column are targets: the floor (40) under
-    // a finger.
-    final target = Fluent2Layout.hitTargetOf(context);
-    final heading = Fluent2Layout.padded(context) ? target : 32.0;
+    // Rows and the tick column are targets, 40 tall (or the floor, raised
+    // past it); a heading is Fluent's 32 (under a finger the floor, raised
+    // past it).
+    final target = Fluent2Layout.rowOf(context);
+    final heading = Fluent2Layout.touchFace(context, 32);
     // Keep headers and their sort indicators together. On a narrow screen
     // the grid scrolls as a whole, keeping the headers aligned with the rows.
     var unit = 0.0;
@@ -889,7 +890,7 @@ class _Grip extends StatelessWidget {
       height: _gripDot,
       decoration: BoxDecoration(shape: BoxShape.circle, color: ink),
     );
-    final side = Fluent2Layout.hitTargetOf(context);
+    final side = Fluent2Layout.rowOf(context);
     return SizedBox(
       width: side,
       height: side,

@@ -279,15 +279,16 @@ class Fluent2Pagination extends StatelessWidget {
       child: LayoutBuilder(
         builder: (context, box) {
           final shown = _shown(page, pages);
-          // Under a finger each press is a whole target (the floor, 40) wide
-          // and each gap 32, with the row's spacing between; under a pointer
-          // each press and gap the floor's width.
+          // Under a finger each press is 40 wide (or the floor, raised past
+          // it) and each gap 32, with the row's spacing between; under a
+          // pointer each press and gap 40 wide.
           final gaps = shown.where((p) => p == null).length;
+          final press = Fluent2Layout.rowOf(context);
           final need = Fluent2Layout.padded(context)
-              ? (shown.length - gaps + 2) * Fluent2Layout.hitTargetOf(context) +
+              ? (shown.length - gaps + 2) * press +
                     gaps * 32.0 +
                     (shown.length + 1) * t.spacing.xxs
-              : (shown.length + 2) * Fluent2Layout.hitTargetOf(context);
+              : (shown.length + 2) * press;
           final fits = !box.hasBoundedWidth || box.maxWidth >= need;
           return Row(
             mainAxisSize: MainAxisSize.min,
@@ -451,8 +452,9 @@ class Fluent2StepProgress extends StatelessWidget {
 }
 
 /// Fluent's carousel nav: a dot for each page, 8 round in the accessible
-/// stroke, the current a 16 pill in the brand. Each is a target the floor
-/// (40) tall when [onChanged] is set; otherwise the row only tells.
+/// stroke, the current a 16 pill in the brand. Each is a target 40 tall
+/// (or the touch floor, raised past it) when [onChanged] is set; otherwise
+/// the row only tells.
 ///
 /// ```dart
 /// Fluent2PageDots(count: 4, selectedIndex: 1, semanticLabel: 'Photos', onChanged: go)
@@ -579,15 +581,13 @@ class Fluent2PageDots extends StatelessWidget {
               onPressed: () => go(i),
               semanticLabel: words.pageOf(i + 1, count),
               selected: i == selectedIndex,
-              // Under a finger each dot is a whole target (the floor, 40)
-              // wide; under a pointer half that. The current one's cell is wider by what
-              // its pill is wider, so every gap between dots is the same.
+              // Each dot's cell is 20 wide (under a finger the floor where
+              // an app raises it past that) and 40 tall. The current one's
+              // cell is wider by what its pill is wider, so every gap
+              // between dots is the same.
               builder: (context, states) => SizedBox(
-                width:
-                    Fluent2Layout.hitTargetOf(context) *
-                        (Fluent2Layout.padded(context) ? 1 : .5) +
-                    8 * _current(i),
-                height: Fluent2Layout.hitTargetOf(context),
+                width: Fluent2Layout.touchFace(context, 20) + 8 * _current(i),
+                height: Fluent2Layout.rowOf(context),
                 child: Center(child: dot(i, states)),
               ),
             ),

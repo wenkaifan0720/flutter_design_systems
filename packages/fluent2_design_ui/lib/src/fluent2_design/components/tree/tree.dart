@@ -268,13 +268,10 @@ class _TreeRow<T> extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.fluent2Theme;
-    final wide = Fluent2Layout.isWide(context);
     final small = size == Fluent2TreeSize.small;
-    final height = !wide || Fluent2Layout.padded(context)
-        ? Fluent2Layout.hitTargetOf(context)
-        : small
-        ? 24.0
-        : 32.0;
+    // Fluent's 24 or 32 rows, under a finger too (the floor where an app
+    // raises it past them).
+    final height = Fluent2Layout.touchFace(context, small ? 24 : 32);
     final type = small ? t.caption1 : t.body1;
     final duration = Fluent2Motion.on(context)
         ? t.motion.normal

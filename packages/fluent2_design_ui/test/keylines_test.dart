@@ -223,8 +223,9 @@ void main() {
     }
 
     // The look's own measure, beside ui_core's check:
-    // the form's head, its field, every choice control's indicator and the
-    // list section and the card stand on one leading keyline.
+    // the form's head, its field, the list section and the card stand on one
+    // leading keyline; every choice control's indicator (and a label before
+    // or above it) stands 8 in from it, as Fluent React lays them out.
     testWidgets(
       '${direction.name}, 390 wide: the screen\'s parts start on one keyline',
       (t) async {
@@ -239,11 +240,6 @@ void main() {
         final parts = <String, Finder>{
           'the field\'s label': find.text('Email'),
           'the field': find.byType(Fluent2TextField),
-          'a checkbox': _named('_Indicator').first,
-          'a label before its checkbox': find.text('Mentions only'),
-          'a switch': _named('_Track').first,
-          'a label above its switch': find.text('Sounds'),
-          'a radio': radio,
           'the list\'s head': find.text('Account'),
           'the list\'s card': find.byType(Fluent2ListGroup),
           'the card': find.byType(Fluent2Card),
@@ -251,11 +247,25 @@ void main() {
         for (final MapEntry(key: name, value: part) in parts.entries) {
           expect(edge(t.getRect(part)), closeTo(line, 0.5), reason: name);
         }
+        final choices = <String, Finder>{
+          'a checkbox': _named('_Indicator').first,
+          'a label before its checkbox': find.text('Mentions only'),
+          'a switch': _named('_Track').first,
+          'a label above its switch': find.text('Sounds'),
+          'a radio': radio,
+        };
+        for (final MapEntry(key: name, value: part) in choices.entries) {
+          expect(
+            (edge(t.getRect(part)) - line).abs(),
+            closeTo(8, 0.5),
+            reason: name,
+          );
+        }
       },
     );
 
     testWidgets(
-      '${direction.name}: a choice control\'s room outside the keyline still answers a tap',
+      '${direction.name}: a choice control stands its box 8 in from the keyline and answers a tap',
       (t) async {
         var taps = 0;
         await _pump(
@@ -277,8 +287,8 @@ void main() {
         );
         final box = t.getRect(_named('_Indicator'));
         final line = t.getRect(find.text('Notifications'));
-        // The indicator's ink stands on the title's keyline; its room hangs past it.
-        expect(edge(box), closeTo(edge(line), 0.5));
+        // As Fluent React lays it out: the box 8 in from the title's keyline.
+        expect((edge(box) - edge(line)).abs(), closeTo(8, 0.5));
         await t.tapAt(box.center);
         await t.tapAt(t.getCenter(find.text('Email me a digest')));
         expect(taps, 2);

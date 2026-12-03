@@ -52,7 +52,7 @@ Widget _screen(RawRoutePresentation presentation, TextDirection direction) {
 }
 
 /// The finger floor, ui_core's 40.
-final _floor = RawTapTargets.fallback.touch.height;
+final _floor = Fluent2Layout.tapTargets.touch.height;
 
 void main() {
   // On the desktop the head ends on the layer's gutter and the column stops

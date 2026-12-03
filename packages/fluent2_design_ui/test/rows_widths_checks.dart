@@ -99,6 +99,34 @@ final _rowMisreads = <(RegExp, String)>[
     'a joined strip (the segmented control): its edge on a part pixel, its '
         'partial cover read whole',
   ),
+  (
+    RegExp(
+      r'a button "(Small|Medium|Large)" beside a button "(Small|Medium|Large)": '
+      r'its (top|bottom) is \d+ px (above|below) theirs as laid out',
+    ),
+    "the buttons page's sizes row shows Fluent's three heights (24, 32 and "
+        '40) side by side on one middle, under a finger as under a pointer',
+  ),
+  (
+    RegExp(
+      r'a checkbox "\w+" beside a checkbox "\w+": its (top|bottom) is level '
+      r'with theirs as laid out, 0\.\d device px (above|below) as drawn',
+    ),
+    "a compact segmented control's chosen plate and the track share one box "
+        'as laid out; their drawn edges part by under a device pixel (the '
+        "plate's stroke against the track's edge, antialiased)",
+  ),
+  (
+    RegExp(
+      r'a row of a checkbox "Day", a checkbox "Week" and a checkbox "Month": '
+      r'its sides are 0 px in as laid out, 0 px on the left and 0\.\d px on '
+      r'the right as drawn',
+    ),
+    "by day a segmented control's track is Fluent's well, "
+        "neutralBackground3, the page's own ground: the row's end is read "
+        "from the antialiased corner of the track's stroke-less edge, under "
+        'a device pixel',
+  ),
 ];
 
 /// What the width check names that is not the look's.

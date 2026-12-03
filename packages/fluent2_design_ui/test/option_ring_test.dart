@@ -8,7 +8,7 @@ import 'package:fluent2_design_ui/src/fluent2_design/components/input/field_core
     show Fluent2OptionFace;
 
 void main() {
-  testWidgets("a chosen option's keyboard ring is drawn over its pill", (
+  testWidgets("a chosen option's keyboard ring is drawn round its row", (
     t,
   ) async {
     await t.pumpWidget(
@@ -41,11 +41,6 @@ void main() {
     final border =
         (t.widget<DecoratedBox>(ring).decoration as BoxDecoration).border!;
     expect(border.top.width, Fluent2Stroke.thick);
-    // The pill's stack is inside the ring's box, so the ring paints after it.
-    expect(
-      find.descendant(of: ring, matching: find.byType(Stack)),
-      findsWidgets,
-    );
     expect(
       find.descendant(of: ring, matching: find.text('Kai Chen')),
       findsOneWidget,

@@ -1,4 +1,5 @@
-// Under a finger a calendar's day is as tall as the floor (ui_core's 40); its number is in the app's digits.
+// Under a finger a calendar's day keeps Fluent's 32, or the floor an app raises past it; its number is in the app's
+// digits.
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -40,25 +41,40 @@ double _dayHeight(WidgetTester tester, String label) => tester
     .reduce((a, b) => a > b ? a : b);
 
 void main() {
-  testWidgets('a calendar\'s day under a finger is as tall as the floor', (
-    tester,
-  ) async {
+  testWidgets('a calendar\'s day under a finger keeps its own size, at least '
+      'the floor', (tester) async {
     await _show(tester, Fluent2Calendar(value: DateTime(2026, 11, 20)));
-    expect(_dayHeight(tester, '12'), RawTapTargets.fallback.touch.height);
+    expect(
+      _dayHeight(tester, '12'),
+      greaterThanOrEqualTo(Fluent2Layout.tapTargets.touch.height),
+    );
+    await _show(
+      tester,
+      Builder(
+        builder: (context) => RawTapTargetScope(
+          targets: RawTapTargets.of(context)
+              .copyWith(touch: const Size.square(40)),
+          child: Fluent2Calendar(value: DateTime(2026, 11, 20)),
+        ),
+      ),
+    );
+    expect(_dayHeight(tester, '12'), greaterThanOrEqualTo(40));
   }, variant: TargetPlatformVariant.only(TargetPlatform.android));
 
-  testWidgets('a range picker\'s day under a finger is as tall as the floor', (
-    tester,
-  ) async {
-    final range = RawCalendarController(
-      firstDate: DateTime(2026),
-      lastDate: DateTime(2027),
-      mode: RawCalendarMode.range,
-    );
-    addTearDown(range.dispose);
-    await _show(tester, Fluent2DateRangePicker(controller: range, months: 1));
-    expect(_dayHeight(tester, '12'), RawTapTargets.fallback.touch.height);
-  }, variant: TargetPlatformVariant.only(TargetPlatform.android));
+  testWidgets(
+    'a range picker\'s day under a finger is 32, at least the floor',
+    (tester) async {
+      final range = RawCalendarController(
+        firstDate: DateTime(2026),
+        lastDate: DateTime(2027),
+        mode: RawCalendarMode.range,
+      );
+      addTearDown(range.dispose);
+      await _show(tester, Fluent2DateRangePicker(controller: range, months: 1));
+      expect(_dayHeight(tester, '12'), 32);
+    },
+    variant: TargetPlatformVariant.only(TargetPlatform.android),
+  );
 
   testWidgets('in Arabic a calendar\'s days read in Arabic-Indic digits', (
     tester,

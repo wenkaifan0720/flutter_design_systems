@@ -267,9 +267,7 @@ class _Pair extends StatelessWidget {
             );
       return Container(
         constraints: BoxConstraints(
-          minHeight: p.onPressed == null
-              ? 0
-              : Fluent2Layout.hitTargetOf(context),
+          minHeight: p.onPressed == null ? 0 : Fluent2Layout.rowOf(context),
         ),
         alignment: AlignmentDirectional.centerStart,
         padding: EdgeInsets.symmetric(vertical: t.spacing.sNudge),

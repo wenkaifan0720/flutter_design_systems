@@ -53,9 +53,9 @@ enum Fluent2ProgressColor {
   error,
 }
 
-/// The track a progress measure runs in: Fluent's `neutralBackground6`,
-/// by day laid over its ground (`fluent2Rail`) so the tinted page never
-/// swallows it.
+/// The track a progress measure runs in: Fluent's `neutralBackground6`
+/// (`fluent2Rail`); on a tinted ground by day laid over it, so the page
+/// never swallows it.
 Color fluent2ProgressTrack(Fluent2ThemeData t) => fluent2Rail(t);
 
 /// The fill of [color]: Fluent's (`compoundBrandBackground`, the red,

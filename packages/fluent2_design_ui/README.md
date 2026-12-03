@@ -99,7 +99,7 @@ to copy: iris, juniper, pumpkin, berry and flint.
 ## Make it yours
 
 Every value Fluent 2 draws is open. The theme carries the look's signature, each part's slot in `components` and its
-`style:` carry the rest, and a widget goes wherever words and glyphs did. Left alone, Fluent 2 draws as it did on 1.0.
+`style:` carry the rest, and a widget goes wherever words and glyphs did. Left alone, Fluent 2 draws Fluent's own values.
 
 - **Light and dark.** `Fluent2App(brightness:)` left null follows the platform; `Brightness.light` or
   `Brightness.dark` pins it. The app eases every change of theme or appearance.
@@ -141,6 +141,13 @@ Every value Fluent 2 draws is open. The theme carries the look's signature, each
   and chosen; the regular one at rest); `.always` and `.never` hold one design.
 - **Material.** `acrylic: theme.acrylic.copyWith(tint:, tintOpacity:)` tints acrylic's blur, and
   `solidAcrylic: true` replaces it with an opaque surface.
+- **Ground.** The web page stands on Fluent's neutral layer (`neutralBackground3` by day, `neutralBackground2` by
+  night) and every part on Fluent's own tokens. `tintedGround: true` tints that ground with the brand's palest (or,
+  by night, deepest) shade, and the parts lay their wells, rails, disabled fills and rules as steps of ink over it so
+  they still show. Windows keeps Mica's fallback either way.
+- **Tap targets.** `tapTargets:` sets the floors `Fluent2Host` declares: Fluent's own 24 by 24 unless given.
+  `theme.copyWith(tapTargets: const RawTapTargets(touch: Size.square(48)))` raises it to Material's 48 under a finger
+  (more in [Tap targets](#tap-targets)).
 - **Motion.** `motion: Fluent2MotionTokens.none` stills every ease.
 - **Words and glyphs as widgets.** Every label, title, message and glyph takes a widget. A `Text` is drawn in
   Fluent's type on its face's middle and names its part to a screen reader (a dialog's route, a row's spoken line, a
@@ -158,13 +165,43 @@ Every value Fluent 2 draws is open. The theme carries the look's signature, each
 - **Pages.** `Fluent2App` pushes every route on a `Fluent2PageRoute`, Fluent's push and pop; push one yourself as
   `CupertinoPageRoute` is pushed.
 
+### Tap targets
+
+Fluent 2 draws its controls at Fluent's own sizes (24, 32 and 40 tall) under a finger too, as Fluent React does, and
+`Fluent2Host` declares Fluent's floor, 24 by 24 for touch and a pointer (`Fluent2Layout.tapTargets`), so every
+control's target is at least that. An app that wants larger targets raises the floor, for the whole app through the
+theme or for one subtree, and the faces, rows and targets a finger reaches grow to it:
+
+```dart
+// The whole app: Material's 48 by 48 under a finger.
+final app = Fluent2App(
+  customize: (theme) => theme.copyWith(
+    tapTargets: const RawTapTargets(touch: Size.square(48)),
+  ),
+  home: const Fluent2Scaffold(body: Text('Home')),
+);
+
+// One subtree: 40 by 40 under a finger.
+class RoomySettings extends StatelessWidget {
+  const RoomySettings({super.key});
+
+  @override
+  Widget build(BuildContext context) => RawTapTargetScope(
+    targets: RawTapTargets.of(context).copyWith(touch: const Size.square(40)),
+    child: const Fluent2Scaffold(body: Text('Settings')),
+  );
+}
+```
+
+ui_core's `DesignTapTargetCheck` holds every control to the floor in effect where it stands.
+
 ### Every part's size and shape
 
 Each part reads every slot of its style that applies to what it draws, as Material's `ButtonStyle` does:
 `fixedSize`, `minimumSize` and `maximumSize` size its box; `shape`, `borderRadius` and `corners` its outline,
 an inner face (a switch's thumb, a radio's dot, a segment's plate) staying concentric inside it; `side`, `depth` and
 `shadows` its edge; `padding`, `textStyle` and `iconSize` what stands inside. A control keeps the platform's
-tap target (40 under a finger) whatever its size, and `tapTargetSize` raises it. An invalid or a disabled part keeps
+tap target (Fluent's 24 by 24 unless you raise it) whatever its size, and `tapTargetSize` raises it. An invalid or a disabled part keeps
 its own colour on a plain `side` you give it, at that side's width; a `WidgetStateProperty` that names the state
 gives it yours. Each part's `style` doc ends with the slots it reads.
 
@@ -441,8 +478,8 @@ Fluent2ThemeData squareTheme(Brightness brightness) {
 - **Keys, touch and motion.** Tab moves between controls, and the two-tone focus ring shows on light and dark
   backgrounds. The arrows move through tabs, menus, lists and grids; Enter activates the focused action; Escape
   dismisses menus, dialogs and sheets and returns focus to the opener. A row's trailing control is a stop of its own.
-  The minimum hit area is ui_core's tap floor, 40 by 40 for touch and 24 by 24 for a pointer, and controls honour the
-  platform's reduced-motion setting.
+  The minimum hit area is Fluent's own, 24 by 24 for touch and a pointer (WCAG 2.2's minimum), raised where you ask
+  ([Tap targets](#tap-targets)), and controls honour the platform's reduced-motion setting.
 - **Text size and scripts.** Controls follow the reading direction; badges, tags and glyphs grow with the text, up to
   the host's 200%. The gallery opens any page right to left or at 200% text from its link
   (`/#/<page>?dir=rtl&text=200`). Selawik supplies Latin glyphs; other scripts use the platform's fallback fonts, or

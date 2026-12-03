@@ -209,7 +209,8 @@ abstract final class Fluent2ChromeMetrics {
   /// 300 wide, its corners 4; an item (`MenuItem`) at least 32 tall, 6
   /// round its parts, 4 between them (its glyph 20), its words and its
   /// secondary words each 2 in from their sides (`content`'s padding). Under
-  /// a finger an item stands at least the floor (40) tall.
+  /// a finger too; where an app raises the touch floor past 32 an item stands
+  /// the floor.
   static const double menuPadding = 4;
 
   /// The narrowest a menu stands.
@@ -218,11 +219,10 @@ abstract final class Fluent2ChromeMetrics {
   /// The widest a menu stands.
   static const double menuMaxWidth = 300;
 
-  /// A menu item's least height under a pointer. Under a finger an item
-  /// stands the finger's whole target (`Fluent2Layout.hitTargetOf`), so a
-  /// row's face fills it (ui_core keeps a face its own size inside a larger
-  /// target) and the row's fill stands as far from the menu's top and foot
-  /// as from its sides.
+  /// A menu item's least height, Fluent's 32, under a finger too; where an
+  /// app raises the touch floor past it an item stands the floor
+  /// (`Fluent2Layout.touchFace`), so a row's face fills its target and the
+  /// row's fill stands as far from the menu's top and foot as from its sides.
   static const double menuItem = 32;
 
   /// The room round a menu item's parts: Fluent's spacingHorizontalSNudge

@@ -25,7 +25,7 @@ export 'tokens.dart';
 /// page may use.
 ///
 /// Fluent 2 is a look in the Fluent 2 family, and its values are Fluent 2's,
-/// read from `@fluentui/tokens` 1.0.0-alpha.24: the global scales (spacing,
+/// read from `@fluentui/tokens` 1.0.0-alpha.25: the global scales (spacing,
 /// stroke widths, durations, curves, the type ramp) are this file's consts
 /// under Fluent's own names (`spacingHorizontalM` is [Fluent2Spacing.m],
 /// `durationFaster` [Fluent2Motion.faster]); the radii are the theme's, as a
@@ -245,27 +245,70 @@ abstract final class Fluent2Layout {
   /// one margin.
   static const double medium = 640;
 
-  /// The least target at [context]: the touch floor the nearest
-  /// `RawTapTargetScope` declares (`Fluent2Host`'s, ui_core's 40 by 40), on
-  /// every platform: the height of a row a finger or a pointer picks, and
-  /// the least side of a control a finger reaches. Under a pointer a row
-  /// keeps the finger's 40, as Material's desktop density keeps its rows. A
+  /// Fluent's own tap-target floors: 24 by 24 for a finger and a pointer
+  /// alike, its smallest control (WCAG 2.2's 2.5.8 minimum). Fluent React
+  /// draws its controls at their own sizes (24, 32 and 40 tall) under a
+  /// finger too, so `Fluent2Host` declares these unless the theme's
+  /// `tapTargets` sets others.
+  ///
+  /// An app that wants larger targets raises the floor for the whole app or
+  /// one subtree, and the parts grow to it (a face under a finger, a row's
+  /// height, every control's target). The whole app, Material's 48 by 48
+  /// under a finger:
+  ///
+  /// ```dart
+  /// Fluent2ThemeData.lapis().copyWith(
+  ///   tapTargets: const RawTapTargets(touch: Size.square(48)),
+  /// )
+  /// ```
+  ///
+  /// One subtree, inside `Fluent2Host`, 40 by 40:
+  ///
+  /// ```dart
+  /// RawTapTargetScope(
+  ///   targets: RawTapTargets.of(context).copyWith(touch: const Size.square(40)),
+  ///   child: settings,
+  /// )
+  /// ```
+  static const RawTapTargets tapTargets = RawTapTargets(
+    touch: Size.square(24),
+    pointer: Size.square(24),
+  );
+
+  /// The touch floor at [context]: the one the nearest `RawTapTargetScope`
+  /// declares (`Fluent2Host`'s: Fluent's 24 by 24, [tapTargets], unless the
+  /// app raises it). A control a finger reaches stands at least that big, and
+  /// a row a finger or a pointer picks at least that tall ([rowOf]). A
   /// control's own target is ui_core's `RawTapTargetPadding`, at the floors
   /// `Fluent2Host` declares.
   static double hitTargetOf(BuildContext context) =>
       RawTapTargets.of(context).floorFor(RawInput.touch).height;
 
+  /// A control's face height (or a side) at [context]: Fluent's own [own]
+  /// under a finger too, raised to the touch floor ([hitTargetOf]) only where
+  /// an app raises the floor past it, so controls that share a row still show
+  /// one top and one bottom. Under a pointer [own].
+  static double touchFace(BuildContext context, double own) =>
+      padded(context) ? math.max(own, hitTargetOf(context)) : own;
+
+  /// A pressable row's least height at [context]: [own] (40 unless given, a
+  /// list row's), raised to the touch floor ([hitTargetOf]) where an app
+  /// raises it past that, under a finger and a pointer alike.
+  static double rowOf(BuildContext context, [double own = 40]) =>
+      math.max(own, hitTargetOf(context));
+
   /// The least size of a control's tap target at [context]: the floor
-  /// the nearest `RawTapTargetScope` declares (Fluent2Host's: 40 for a
-  /// finger, 24 for a pointer) for what [padded] says reaches it here, so
-  /// the target and the face read the same platform.
+  /// the nearest `RawTapTargetScope` declares (Fluent2Host's: Fluent's 24 for
+  /// a finger and a pointer, unless the app raises it) for what [padded] says
+  /// reaches it here, so the target and the face read the same platform.
   static Size tapFloorOf(BuildContext context) =>
       RawTapTargets.of(context)
           .floorFor(padded(context) ? RawInput.touch : RawInput.pointer);
 
   /// Whether a touch reaches the controls at [context] (Android, iOS and
   /// Fuchsia, where Material pads its tap targets): there a press stands at
-  /// least [hitTargetOf] square, its face at its own size and centred.
+  /// least [hitTargetOf] square, its face at its own size ([touchFace]) and
+  /// centred.
   static bool padded(BuildContext context) =>
       switch (Theme.of(context).platform) {
         TargetPlatform.android ||
@@ -629,7 +672,7 @@ final class Fluent2ToneColors with Diagnosticable {
 /// [brandShadows]), the type ramp ([caption2] to [display], Fluent's own
 /// names, from [typeRamp]), the component themes ([components]), Fluent's
 /// token sets ([strokes], [spacing], [motion]), and the [density],
-/// [typeface], [monoTypeface], [iconFill], [tapTargets] and [solidAcrylic]
+/// [typeface], [monoTypeface], [iconFill], [tapTargets], [solidAcrylic] and [tintedGround]
 /// settings. Each token set defaults to Fluent's own values
 /// ([Fluent2Stroke], [Fluent2Spacing], [Fluent2Motion]) and takes any an app
 /// gives; a component theme sets one kind of part, and a part's `style`
@@ -680,6 +723,7 @@ final class Fluent2ThemeData with Diagnosticable {
     Fluent2Density density = Fluent2Density.standard,
     Fluent2Typeface typeface = Fluent2Typeface.look,
     bool solidAcrylic = false,
+    bool tintedGround = false,
     List<String> fontFamilyFallback = const [],
     Fluent2Flavor flavor = Fluent2Flavor.web,
     RawShapeScheme shapeScheme = defaultShapeScheme,
@@ -716,6 +760,7 @@ final class Fluent2ThemeData with Diagnosticable {
          density: density,
          typeface: typeface,
          solidAcrylic: solidAcrylic,
+         tintedGround: tintedGround,
          fontFamilyFallback: fontFamilyFallback,
          flavor: flavor,
          shapeScheme: shapeScheme,
@@ -742,6 +787,7 @@ final class Fluent2ThemeData with Diagnosticable {
     this.density = Fluent2Density.standard,
     this.typeface = Fluent2Typeface.look,
     this.solidAcrylic = false,
+    this.tintedGround = false,
     this.fontFamilyFallback = const [],
     this.flavor = Fluent2Flavor.web,
     Color? webGround,
@@ -754,7 +800,11 @@ final class Fluent2ThemeData with Diagnosticable {
     this.iconFill = Fluent2IconFill.interactive,
     this.tapTargets,
   }) : assert(brandVariants.length == 16, 'a brand ramp of sixteen shades'),
-       _webGround = webGround ?? background,
+       _webGround =
+           webGround ??
+           (tintedGround && flavor == Fluent2Flavor.web
+               ? _neutralGround(brightness, colors)
+               : background),
        // A private field takes the public name of its parameter.
        // ignore: prefer_initializing_formals
        _typeRamp = typeRamp;
@@ -785,10 +835,9 @@ final class Fluent2ThemeData with Diagnosticable {
   /// The brand ramp, shades 10 to 160 ([brand] reads one by its number).
   final List<Color> brandVariants;
 
-  /// The ground the page stands on. On the web, Fluent's quiet base layer,
-  /// faintly tinted by the brand. Light: the brand's palest shade at 30%
-  /// over `neutralBackground3` (#F5F5F5); dark: its deepest shade but one
-  /// at 30% over `neutralBackground2` (#1F1F1F). On Windows
+  /// The ground the page stands on. On the web, Fluent's neutral layer:
+  /// `neutralBackground3` (#F5F5F5) by day, `neutralBackground2` (#1F1F1F)
+  /// by night; with [tintedGround], faintly tinted by the brand. On Windows
   /// ([Fluent2Flavor.windows]), Mica's solid fallback,
   /// `SolidBackgroundFillColorBase` (#F3F3F3 by day, #202020 by night).
   ///
@@ -853,6 +902,21 @@ final class Fluent2ThemeData with Diagnosticable {
   /// under the words. False unless set; the recipe itself stays Fluent's.
   final bool solidAcrylic;
 
+  /// Whether the web flavour's page ground is tinted by the brand, as Windows
+  /// tints Mica by the wallpaper: by day the brand's palest shade at 30% over
+  /// `neutralBackground3`, by night its deepest shade but one at 30% over
+  /// `neutralBackground2`. On a tinted ground the parts lay Fluent's greys
+  /// (a well, a rail, a disabled fill, a stroke, a rule) as steps of ink over
+  /// whatever stands under them, and the brand tint a step deeper, so they
+  /// show on the page as on a card. False unless set: Fluent's own untinted
+  /// ground and its tokens as Fluent React draws them. Windows keeps Mica's
+  /// fallback either way.
+  ///
+  /// ```dart
+  /// Fluent2ThemeData.lapis().copyWith(tintedGround: true)
+  /// ```
+  final bool tintedGround;
+
   /// The type ramp every part sets its words in, by Fluent's names
   /// ([caption2] to [display] read it): Fluent's own in [typeface] unless
   /// given, so a new typeface brings its ramp along. A step that names no
@@ -891,9 +955,18 @@ final class Fluent2ThemeData with Diagnosticable {
   /// [Fluent2IconFill.interactive] (Fluent's own) unless given.
   final Fluent2IconFill iconFill;
 
-  /// The tap-target floors [Fluent2Host] declares for what it holds: 40 for
-  /// a finger and 24 for a pointer (`RawTapTargets.fallback`) unless given.
+  /// The tap-target floors [Fluent2Host] declares for what it holds:
+  /// Fluent's own, 24 by 24 for a finger and a pointer
+  /// ([Fluent2Layout.tapTargets]), unless given. An app that wants larger
+  /// targets raises them here (or in a `RawTapTargetScope` round a subtree):
+  /// under a finger the faces, rows and targets grow to the touch floor.
   /// The input is the host's reading of the platform unless this names one.
+  ///
+  /// ```dart
+  /// Fluent2ThemeData.lapis().copyWith(
+  ///   tapTargets: const RawTapTargets(touch: Size.square(48)),
+  /// )
+  /// ```
   final RawTapTargets? tapTargets;
 
   /// [step] set for figures: tabular, and in [monoTypeface] when the theme
@@ -1260,12 +1333,15 @@ final class Fluent2ThemeData with Diagnosticable {
       ink: colors.neutralForeground3,
       solid: colors.neutralBackground5,
       onSolid: colors.neutralForeground1,
-      // By day Fluent's `neutralBackground3` step from white laid over the
-      // ground (4% ink), so a neutral message bar stays a filled bar on the
-      // brand-tinted page rather than an empty frame.
-      tint: brightness == Brightness.dark
-          ? colors.neutralBackground3
-          : const Color(0x0A000000),
+      // Fluent's `neutralBackground3`; on a tinted ground by day its step
+      // from white laid over the ground (4% ink), so a neutral message bar
+      // stays a filled bar there rather than an empty frame.
+      tint:
+          tintedGround &&
+              flavor == Fluent2Flavor.web &&
+              brightness == Brightness.light
+          ? const Color(0x0A000000)
+          : colors.neutralBackground3,
       border: colors.neutralStroke1,
     ),
     Fluent2Tone.brand => Fluent2ToneColors(
@@ -1355,9 +1431,14 @@ final class Fluent2ThemeData with Diagnosticable {
       ? const Color(0xFF202020)
       : const Color(0xFFF3F3F3);
 
-  /// [flavor]'s own ground for this palette.
-  Color _groundOf(Fluent2Flavor flavor) =>
-      flavor == Fluent2Flavor.windows ? _micaFallback(brightness) : _webGround;
+  /// [flavor]'s own ground for this palette, tinted by the brand on the web
+  /// where [tinted].
+  Color _groundOf(Fluent2Flavor flavor, bool tinted) =>
+      flavor == Fluent2Flavor.windows
+      ? _micaFallback(brightness)
+      : tinted
+      ? _ground(brightness, colors, brandVariants)
+      : _webGround;
 
   static Fluent2Typeface _typefaceOf(Fluent2Flavor flavor) =>
       flavor == Fluent2Flavor.windows
@@ -1379,8 +1460,8 @@ final class Fluent2ThemeData with Diagnosticable {
   static TextStyle type(double size, double line, int weight, Color color) =>
       Fluent2Typeface.look.style(size, line, weight, color);
 
-  /// The page's ground: the neutral layer under the brand ramp's palest
-  /// (light) or deepest (dark) shade at [tint].
+  /// The tinted page's ground ([tintedGround]): the neutral layer under the
+  /// brand ramp's palest (light) or deepest (dark) shade at [tint].
   static Color _ground(
     Brightness brightness,
     Fluent2Colors c,
@@ -1393,13 +1474,19 @@ final class Fluent2ThemeData with Diagnosticable {
           c.neutralBackground3,
         );
 
+  /// Fluent's untinted neutral layer: `neutralBackground3` by day,
+  /// `neutralBackground2` by night.
+  static Color _neutralGround(Brightness brightness, Fluent2Colors c) =>
+      brightness == Brightness.dark
+      ? c.neutralBackground2
+      : c.neutralBackground3;
+
   static Fluent2ThemeData _build(
     String id,
     Brightness brightness,
     Fluent2Colors c,
-    List<Color> ramp, {
-    double tint = 0.3,
-  }) {
+    List<Color> ramp,
+  ) {
     final dark = brightness == Brightness.dark;
     return Fluent2ThemeData._(
       id: id,
@@ -1407,7 +1494,7 @@ final class Fluent2ThemeData with Diagnosticable {
       colors: c,
       sharedColors: dark ? fluent2SharedDark : fluent2SharedLight,
       brandVariants: ramp,
-      background: _ground(brightness, c, ramp, tint),
+      background: _neutralGround(brightness, c),
       acrylic: dark ? _acrylicDark : _acrylicLight,
       shadows: Fluent2Shadows.of(c.neutralShadowAmbient, c.neutralShadowKey),
       brandShadows: Fluent2Shadows.of(c.brandShadowAmbient, c.brandShadowKey),
@@ -1471,6 +1558,7 @@ final class Fluent2ThemeData with Diagnosticable {
     RawShapeScheme? shapeScheme,
     Fluent2Flavor? flavor,
     Fluent2TypeRamp? typeRamp,
+    bool? tintedGround,
   }) {
     final dark = brightness == Brightness.dark;
     const white = Color(0xFFFFFFFF);
@@ -1504,6 +1592,7 @@ final class Fluent2ThemeData with Diagnosticable {
       shapeScheme: shapeScheme,
       flavor: flavor,
       typeRamp: typeRamp,
+      tintedGround: tintedGround,
     );
   }
 
@@ -1511,7 +1600,8 @@ final class Fluent2ThemeData with Diagnosticable {
 
   /// This with the named parts changed: the colours ([colors],
   /// [sharedColors], [brandVariants], [background]), the materials
-  /// ([acrylic], [solidAcrylic]), the elevations ([shadows],
+  /// ([acrylic], [solidAcrylic]), the ground's tint ([tintedGround]), the
+  /// elevations ([shadows],
   /// [brandShadows]), the settings ([density], [typeface],
   /// [fontFamilyFallback]), and the component themes whole ([components]) or
   /// one by one. The type ramp follows the first ink of [colors], [typeface]
@@ -1519,7 +1609,8 @@ final class Fluent2ThemeData with Diagnosticable {
   ///
   /// A new [flavor] brings its own ground, typeface and corners where this
   /// theme still has the old flavour's, unless they are given too; a ground,
-  /// a typeface or corners set before stay.
+  /// a typeface or corners set before stay. [tintedGround] moves the ground
+  /// the same way: a theme still on its own ground takes the new one.
   Fluent2ThemeData copyWith({
     Fluent2Flavor? flavor,
     Fluent2AcrylicRecipe? acrylic,
@@ -1533,6 +1624,7 @@ final class Fluent2ThemeData with Diagnosticable {
     Fluent2Typeface? typeface,
     List<String>? fontFamilyFallback,
     bool? solidAcrylic,
+    bool? tintedGround,
     RawShapeScheme? shapeScheme,
     Fluent2TypeRamp? typeRamp,
     Fluent2Typeface? monoTypeface,
@@ -1575,19 +1667,28 @@ final class Fluent2ThemeData with Diagnosticable {
     // What still stands at the old flavour's default moves to the new one's.
     T moved<T>(T? given, T current, T Function(Fluent2Flavor) own) =>
         given ?? (now != was && current == own(was) ? own(now) : current);
+    final wasTinted = this.tintedGround;
+    final nowTinted = tintedGround ?? wasTinted;
+    final ground =
+        background ??
+        ((now != was || nowTinted != wasTinted) &&
+                this.background == _groundOf(was, wasTinted)
+            ? _groundOf(now, nowTinted)
+            : this.background);
     return Fluent2ThemeData._(
       id: id,
       brightness: brightness,
       colors: colors ?? this.colors,
       sharedColors: sharedColors ?? this.sharedColors,
       brandVariants: brandVariants ?? this.brandVariants,
-      background: moved(background, this.background, _groundOf),
+      background: ground,
       webGround: _webGround,
       flavor: now,
       acrylic: acrylic ?? this.acrylic,
       shadows: shadows ?? this.shadows,
       brandShadows: brandShadows ?? this.brandShadows,
       solidAcrylic: solidAcrylic ?? this.solidAcrylic,
+      tintedGround: nowTinted,
       components: (components ?? this.components).copyWith(
         primaryButton: primaryButtonTheme,
         secondaryButton: secondaryButtonTheme,
@@ -1630,7 +1731,7 @@ final class Fluent2ThemeData with Diagnosticable {
   /// Between this and [other], as `ThemeData.lerp`: the colours, the shared
   /// palette, the ramp, the material, the elevations, the component themes
   /// and the density blend; the preset id, the appearance, the typeface,
-  /// [fontFamilyFallback], [solidAcrylic] and the [flavor] change at the
+  /// [fontFamilyFallback], [solidAcrylic], [tintedGround] and the [flavor] change at the
   /// middle. [AnimatedFluent2Theme] animates with it.
   Fluent2ThemeData lerp(Fluent2ThemeData? other, double t) {
     if (other == null || identical(this, other) || t == 0) return this;
@@ -1659,6 +1760,7 @@ final class Fluent2ThemeData with Diagnosticable {
       density: Fluent2Density.lerp(density, other.density, t),
       typeface: Fluent2Typeface.lerp(typeface, other.typeface, t),
       solidAcrylic: near.solidAcrylic,
+      tintedGround: near.tintedGround,
       fontFamilyFallback: near.fontFamilyFallback,
       shapeScheme: RawShapeScheme.lerp(shapeScheme, other.shapeScheme, t),
       typeRamp: _typeRamp == null && other._typeRamp == null
@@ -1690,6 +1792,7 @@ final class Fluent2ThemeData with Diagnosticable {
           other.density == density &&
           other.typeface == typeface &&
           other.solidAcrylic == solidAcrylic &&
+          other.tintedGround == tintedGround &&
           listEquals(other.fontFamilyFallback, fontFamilyFallback) &&
           other.shapeScheme == shapeScheme &&
           other.flavor == flavor &&
@@ -1717,6 +1820,7 @@ final class Fluent2ThemeData with Diagnosticable {
     density,
     typeface,
     solidAcrylic,
+    tintedGround,
     Object.hashAll(fontFamilyFallback),
     shapeScheme,
     flavor,
@@ -1752,6 +1856,13 @@ final class Fluent2ThemeData with Diagnosticable {
         'solidAcrylic',
         value: solidAcrylic,
         ifTrue: 'solid acrylic',
+      ),
+    );
+    properties.add(
+      FlagProperty(
+        'tintedGround',
+        value: tintedGround,
+        ifTrue: 'tinted ground',
       ),
     );
     properties.add(

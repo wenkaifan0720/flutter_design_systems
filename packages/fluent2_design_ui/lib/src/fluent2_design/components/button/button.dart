@@ -616,7 +616,7 @@ final class Fluent2ButtonLook {
     this.shape,
     this.icon = false,
     this.touch = false,
-    this.touchFloor = 40,
+    this.touchFloor = 24,
     this.danger = false,
   });
 
@@ -643,14 +643,15 @@ final class Fluent2ButtonLook {
   /// An icon button, which reads the icon button theme first.
   final bool icon;
 
-  /// Under a finger ([Fluent2Layout.padded]): the face stands the whole
-  /// target ([touchFloor]), as a field's and a strip's do, so controls that
-  /// share a row show one top and one bottom.
+  /// Under a finger ([Fluent2Layout.padded]): the face stands at least the
+  /// touch floor ([touchFloor]), as a field's and a strip's do, so controls
+  /// that share a row show one top and one bottom where an app raises the
+  /// floor past Fluent's sizes.
   final bool touch;
 
   /// The touch floor the face stands under a finger: the enclosing
-  /// `RawTapTargetScope`'s ([Fluent2Layout.hitTargetOf]), 40 unless an app
-  /// sets its own.
+  /// `RawTapTargetScope`'s ([Fluent2Layout.hitTargetOf]), Fluent's 24 unless
+  /// an app raises it.
   final double touchFloor;
 
   /// A loss's button: danger's colours ([Fluent2ButtonFace.of]).
@@ -1140,7 +1141,7 @@ class Fluent2Button extends StatelessWidget {
 /// toolbar's and a bar's commands are), named by [semanticLabel] for a screen
 /// reader. [filled] is the glyph worn while [selected] (a toggled
 /// command, read as a button selected or not, as Flutter's
-/// `IconButton(isSelected:)` is); its tap target is the floor (40 under a finger, 24 under a pointer). [style]
+/// `IconButton(isSelected:)` is); its tap target is the floor (Fluent's 24 under a finger and a pointer, unless an app raises it). [style]
 /// restyles it over `Fluent2ThemeData.iconButtonTheme`, then its
 /// appearance's button theme and the theme's knobs.
 ///
@@ -1965,8 +1966,9 @@ class Fluent2SplitButton extends StatelessWidget {
     }
 
     // The halves keep the button's own height. Under a finger each half is
-    // its own target: it stands the floor (40) tall round its face, and each
-    // face is at least 40 wide, so the halves still meet at the divider.
+    // its own target: it stands the floor tall round its face, and each
+    // face is at least the floor wide, so the halves still meet at the
+    // divider.
     final touch = Fluent2Layout.padded(context);
     final least = touch ? Fluent2Layout.hitTargetOf(context) : 0.0;
     Widget ring(Widget face, Set<WidgetState> states, {required bool start}) =>

@@ -500,7 +500,7 @@ List<Widget> _folded(
   if (words == null || glyphs.length < 2) return bar.actions;
   // Each part at a bar's end takes a target's width, a gutter at either
   // side, and the avatar or back before the name.
-  final target = Fluent2Layout.hitTargetOf(context);
+  final target = Fluent2Layout.rowOf(context);
   final parts = bar.actions.length + 2;
   final room =
       MediaQuery.sizeOf(context).width -
@@ -569,8 +569,10 @@ double _roomOf(BuildContext context, Widget? part) {
   return switch (shown) {
     final Fluent2IconButton b => glyph(b),
     Fluent2Bell() || Fluent2Back() || _MoreCommands() => glyph(),
-    final Fluent2Avatar a when touch && a.onPressed != null =>
+    final Fluent2Avatar a when touch && a.onPressed != null => math.max(
+      0.0,
       (Fluent2Layout.hitTargetOf(context) - a.size) / 2,
+    ),
     _ => 0,
   };
 }

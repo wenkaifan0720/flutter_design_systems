@@ -158,12 +158,11 @@ class Fluent2Host extends StatelessWidget {
         curve: t.motion.easyEase,
         child: AnnotatedRegion<SystemUiOverlayStyle>(
           value: systemBarsOf(t),
-          // Fluent's tap targets: ui_core's floors, 40 where a finger
-          // reaches the controls (Fluent2Layout.hitTargetOf), WCAG's 24 for a
-          // pointer; each control lays out at least that big
-          // (RawTapTargetPadding).
+          // Fluent's tap targets: its own 24 by 24 for a finger and a
+          // pointer (Fluent2Layout.tapTargets) unless the theme raises them;
+          // each control lays out at least that big (RawTapTargetPadding).
           child: RawTapTargetScope(
-            targets: (t.tapTargets ?? RawTapTargets.fallback).copyWith(
+            targets: (t.tapTargets ?? Fluent2Layout.tapTargets).copyWith(
               input:
                   t.tapTargets?.input ??
                   (Fluent2Layout.padded(context)

@@ -132,12 +132,10 @@ class Fluent2ListItem extends StatelessWidget {
   /// {@macro fluent2.autofocus}
   final bool autofocus;
 
-  /// The least height of a row at [context]: 40 on the desktop, a target
-  /// elsewhere (the floor, 40).
+  /// The least height of a row at [context]: 40, or the touch floor where
+  /// an app raises it past that.
   static double minHeightOf(BuildContext context) =>
-      Fluent2Layout.isWide(context) && !Fluent2Layout.padded(context)
-      ? 40
-      : Fluent2Layout.hitTargetOf(context);
+      Fluent2Layout.rowOf(context);
 
   // The text scale past which a row's words come first (the value under the
   // title): iOS's accessibility sizes start near it.
@@ -684,8 +682,8 @@ class Fluent2SectionHeader extends StatelessWidget {
   final Widget? action;
 
   /// The header's act as Fluent's Link: [label] in body1 and the link ink,
-  /// underlined under the pointer, its tap target the floor (40 under a
-  /// finger, 24 under a pointer).
+  /// underlined under the pointer, its tap target the floor (Fluent's 24
+  /// under a finger and a pointer, unless an app raises it).
   static Widget link(String label, {required VoidCallback? onPressed}) =>
       _HeaderLink(label, onTap: onPressed);
 

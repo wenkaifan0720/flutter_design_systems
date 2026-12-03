@@ -5,7 +5,7 @@ import 'package:ui_core/ui_core.dart';
 import '../../parts/signal.dart';
 import '../../parts/cap_label.dart';
 import '../../parts/corners.dart';
-import '../../parts/hit_slop.dart';
+import '../../parts/choice_face.dart';
 import '../../parts/keys_shown.dart';
 import '../../parts/sizes.dart';
 import '../../parts/well.dart';
@@ -318,8 +318,9 @@ class Fluent2Radio<T> extends StatelessWidget {
           ],
         );
       }
-      // The circle's ink on the keyline, its room hanging outside.
-      return Fluent2HangRoom(
+      // The circle 8 in from the start, as Fluent React sets its indicator,
+      // the focus ring round the whole control.
+      return Fluent2ChoiceFace(
         focused: states.focused,
         child: Row(
           mainAxisSize: MainAxisSize.min,

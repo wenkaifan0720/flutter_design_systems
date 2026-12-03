@@ -881,7 +881,6 @@ class Fluent2DateRangePicker extends StatelessWidget {
     final t = context.fluent2Theme;
     final c = t.colors;
     final words = Fluent2Localizations.of(context);
-    final touch = Fluent2Layout.padded(context);
     // The month buttons come before the grid, as they stand over it.
     Widget first(Widget button) =>
         FocusTraversalOrder(order: const NumericFocusOrder(0), child: button);
@@ -889,11 +888,12 @@ class Fluent2DateRangePicker extends StatelessWidget {
       builder: (context, box) {
         final room = box.hasBoundedWidth ? box.maxWidth : 640.0;
         final count = months ?? (room >= 640 ? 2 : 1);
-        // A day is 32 square; under a finger a whole target (the floor, 40),
-        // so a day never reaches into its neighbour's, the grid scrolling
-        // where the months do not fit; a whole even number of pixels, so its
-        // disc and number sit on whole pixels in it.
-        final cell = touch ? Fluent2Layout.hitTargetOf(context) : 32.0;
+        // A day is 32 square; under a finger at least the floor where an app
+        // raises it past that, so a day never reaches into its neighbour's,
+        // the grid scrolling where the months do not fit; a whole even
+        // number of pixels, so its disc and number sit on whole pixels in it.
+        final cell =
+            (Fluent2Layout.touchFace(context, 32) / 2).ceilToDouble() * 2;
         final least = 7 * cell * count + t.spacing.xxl * (count - 1);
         final grid = RawCalendarDatePicker(
           controller: controller,
@@ -1021,9 +1021,9 @@ class _RangeDay extends StatelessWidget {
   final RawCalendarDayDetails day;
   final Set<WidgetState> states;
 
-  /// The day's width: 32, or the floor (40) under a finger (its disc and
-  /// band 28, or 36). Its height is the same, or the look's tap floor where
-  /// that is taller.
+  /// The day's width: 32, or under a finger the touch floor where an app
+  /// raises it past that (its disc and band 28, or 4 short of the cell). Its
+  /// height is the same, or the look's tap floor where that is taller.
   final double cell;
 
   /// The week's first day ([DateTime.monday] … [DateTime.sunday]): a day
@@ -1058,9 +1058,9 @@ class _RangeDay extends StatelessWidget {
         DateTime(date.year, date.month, date.day + 1).month != date.month;
     final toStart = opens ? 0.0 : reach;
     final toEnd = closes ? 0.0 : reach;
-    // The disc and the band: 28 on a 32 day; 4 short of a finger's cell
-    // (36 on the floor's 40), as the date picker's phone disc, so the chosen
-    // ground fills its cell and two weeks' bands never touch.
+    // The disc and the band: 28 on a 32 day; 4 short of a larger cell (a
+    // raised floor's), as the date picker's phone disc, so the chosen ground
+    // fills its cell and two weeks' bands never touch.
     final disc = cell > 32 ? cell - 4 : 28.0;
     final height = math.max(cell, RawTapTargets.of(context).floorOn().height);
     final ink = !live

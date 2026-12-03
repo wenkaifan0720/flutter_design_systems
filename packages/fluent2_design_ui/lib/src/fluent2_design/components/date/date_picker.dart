@@ -207,9 +207,9 @@ class _Fluent2CalendarState extends State<Fluent2Calendar> {
       return marks.contains(_day(d)) ? '$full, marked' : full;
     }
 
-    // Under a finger a day is a whole target (the floor, 40) square where
-    // seven fit,
-    // else its seventh of the room: a day never reaches into its
+    // A day is 32 square on the desktop, else its seventh of the room
+    // between 32 and 44; under a finger at least the floor where an app
+    // raises it past that, where seven fit: a day never reaches into its
     // neighbour's, where a tap would go to the wrong day.
     final touch = Fluent2Layout.padded(context);
     final target = Fluent2Layout.hitTargetOf(context);
@@ -225,11 +225,10 @@ class _Fluent2CalendarState extends State<Fluent2Calendar> {
         // sit on whole pixels in it rather than straddling one.
         double even(double v) => (v / 2).floorToDouble() * 2;
         final growth = _dayGrowth(context);
+        final own = wide ? 32.0 : even((room / 7).clamp(32.0, 44.0));
         final usualCell = touch
-            ? math.min(target, even(room / 7))
-            : wide
-            ? 32.0
-            : even((room / 7).clamp(32.0, 44.0));
+            ? math.min(math.max(own, target), even(room / 7))
+            : own;
         final cell = even(math.min(room / 7, usualCell + growth));
         final disc = math.max(
           0.0,
@@ -371,7 +370,7 @@ class _Day extends StatelessWidget {
     }
     final type = (isToday || chosen) ? t.body1Strong : t.body1;
     // As tall as the look's tap floor where the month is narrower than
-    // seven of it: a finger's 40.
+    // seven of it.
     return SizedBox(
       width: cell,
       height: math.max(cell, RawTapTargets.of(context).floorOn().height),

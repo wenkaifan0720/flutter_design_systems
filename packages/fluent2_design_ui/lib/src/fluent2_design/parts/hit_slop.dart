@@ -3,8 +3,14 @@ import 'package:flutter/widgets.dart';
 import '../components/pressable/pressable.dart' show Fluent2FocusRing;
 import '../theme.dart';
 
-/// Aligns a labelled choice with the text in its column. The focus ring
-/// follows the label and indicator, even when the pointer target fills a row.
+/// Hangs a labelled choice's leading room in the gutter, so its indicator's
+/// ink starts on the column's keyline with the text above and below it. The
+/// focus ring follows the label and indicator, even when the pointer target
+/// fills a row.
+///
+/// The look's own checkbox, radio and switch keep Fluent React's layout (the
+/// indicator 8 in from the start, the ring round the whole control); wrap a
+/// row of your own in this where a design hangs it instead.
 class Fluent2HangRoom extends StatelessWidget {
   /// The leading indicator's padding hangs in the gutter. When [focused]
   /// is supplied, the ring follows the face. Set [labelFirst] when the

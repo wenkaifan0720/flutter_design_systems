@@ -199,9 +199,12 @@ void main() {
   });
 
   for (final palette in testPalettes) {
-    test('the night well stands a step lighter than the page, a card and the '
-        'desktop layer, ${palette.id}', () {
-      final t = testTheme(palette.id, Brightness.dark);
+    test('on a tinted ground the night well stands a step lighter than the '
+        'page, a card and the desktop layer, ${palette.id}', () {
+      final t = testTheme(
+        palette.id,
+        Brightness.dark,
+      ).copyWith(tintedGround: true);
       for (final ground in [
         t.background,
         t.colors.neutralBackground1,
@@ -216,7 +219,7 @@ void main() {
     });
   }
 
-  testWidgets('the night segmented track is the raised well', (tester) async {
+  testWidgets("the night segmented track is Fluent's well", (tester) async {
     await tester.pumpWidget(
       _app(
         brightness: Brightness.dark,
@@ -244,10 +247,7 @@ void main() {
         .map((c) => (c.decoration as BoxDecoration?)?.color)
         .firstWhere((c) => c != null);
     expect(track, fluent2Well(t));
-    expect(
-      _luminanceOver(track!, t.background),
-      greaterThan(t.background.computeLuminance()),
-    );
+    expect(track, t.colors.neutralBackground3);
   });
 
   testWidgets('showFluent2Dialog raises an alert dialog with isAlert', (

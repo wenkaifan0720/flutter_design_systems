@@ -1,4 +1,4 @@
-// Fluent 2's colour tokens, from @fluentui/tokens 1.0.0-alpha.24 (MIT, npm) and the Fluent theme
+// Fluent 2's colour tokens, from @fluentui/tokens 1.0.0-alpha.25 (MIT, npm) and the Fluent theme
 // designer's palette code (MIT, microsoft/fluentui).
 // The classes: one field per Fluent colour token, named as Fluent names it without its `color`.
 

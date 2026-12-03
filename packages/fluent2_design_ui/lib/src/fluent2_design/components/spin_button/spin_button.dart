@@ -176,11 +176,11 @@ class _Fluent2SpinButtonState extends State<Fluent2SpinButton> {
     // padding (10, small 8), so the words start that far from the edge,
     // the stroke inside it.
     final strokes = Fluent2FieldFrame.strokesOf(widget.appearance);
-    // Under a finger the two steppers stand side by side, each a whole
-    // target (the floor, 40) square, and the field grows by the room they add, so the
-    // figures keep theirs.
+    // Under a finger the two steppers stand side by side, each a target as
+    // tall as the field (or the floor, raised past it) square, and the field
+    // grows by the room they add, so the figures keep theirs.
     final touch = Fluent2Layout.padded(context);
-    final target = Fluent2Layout.hitTargetOf(context);
+    final target = Fluent2Layout.touchFace(context, h);
     // The line grows with its words at every text size, as a text field's
     // does (its editor a line of [style] tall), and the steppers take its
     // height: never under the control's own.

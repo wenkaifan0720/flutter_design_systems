@@ -72,8 +72,8 @@ class _Inks {
     switch (color) {
       case Fluent2RatingColor.neutral:
         // The unfilled stars are the measure's rail, as a progress bar's
-        // track: Fluent's grey laid over the ground, so they show on the
-        // tinted page as on a card.
+        // track (Fluent's neutralBackground6; on a tinted ground its grey
+        // laid over the ground, so they show there as on a card).
         return _Inks(
           c.neutralForeground1,
           filled ? fluent2Rail(t) : c.neutralForeground1,
@@ -82,9 +82,12 @@ class _Inks {
       case Fluent2RatingColor.brand:
         return _Inks(
           c.brandForeground1,
-          // Fluent's brand tint is the tinted page's own colour, so the
-          // unfilled stars stand on the grey rail instead.
-          filled ? fluent2Rail(t) : c.brandForeground1,
+          // Fluent's brand tint (brandBackground2); on a tinted ground it is
+          // the page's own colour, so the unfilled stars stand on the grey
+          // rail instead.
+          filled
+              ? (fluent2OnTintedGround(t) ? fluent2Rail(t) : c.brandBackground2)
+              : c.brandForeground1,
           null,
         );
       case Fluent2RatingColor.marigold:
@@ -94,7 +97,11 @@ class _Inks {
         final edge = t.isDark
             ? null
             : t.sharedColors.paletteMarigoldForeground2;
-        return _Inks(gold, filled ? fluent2Rail(t) : (edge ?? gold), edge);
+        // Unfilled, Fluent's marigold tint (on a tinted ground the rail).
+        final unfilled = fluent2OnTintedGround(t)
+            ? fluent2Rail(t)
+            : t.sharedColors.paletteMarigoldBackground2;
+        return _Inks(gold, filled ? unfilled : (edge ?? gold), edge);
     }
   }
 }
@@ -313,8 +320,8 @@ class Fluent2Rating extends StatelessWidget {
 
 /// Fluent 2's RatingDisplay: a score shown, not given: [max] stars (16
 /// by default) with the score's filled in the [color]'s ink over the
-/// others filled in Fluent's grey (laid over the ground, so they show on a
-/// tinted page as on a card), rounded to the half; then the
+/// others filled in Fluent's grey (on a tinted ground laid over it, so
+/// they show there as on a card), rounded to the half; then the
 /// [value] in caption1 strong and the [count] after a middle dot ("4.5
 /// · 1,160"), body1 at large and body2 at extra-large. [compact] draws
 /// one filled star and the words. Read as one image: "Rated 4.5 out of

@@ -29,6 +29,7 @@ export 'src/fluent2_design/components/tag/tag.dart';
 export 'src/fluent2_design/knobs.dart';
 export 'src/fluent2_design/parts/arrow.dart';
 export 'src/fluent2_design/parts/cap_label.dart';
+export 'src/fluent2_design/parts/choice_face.dart';
 export 'src/fluent2_design/parts/chosen.dart';
 export 'src/fluent2_design/parts/corners.dart';
 export 'src/fluent2_design/parts/figure.dart';

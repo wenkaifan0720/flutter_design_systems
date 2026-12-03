@@ -374,9 +374,10 @@ class _Fluent2MultiSelectState<T> extends State<Fluent2MultiSelect<T>> {
                             // (the floor), so the line grows no taller.
                             height: tags.isEmpty
                                 ? null
-                                : Fluent2Layout.padded(context)
-                                ? Fluent2Layout.hitTargetOf(context)
-                                : (large ? 24 : 20),
+                                : Fluent2Layout.touchFace(
+                                    context,
+                                    large ? 24 : 20,
+                                  ),
                             // The whole box is the words' target, not
                             // only their line.
                             child: Fluent2EditorTaps(child: field),

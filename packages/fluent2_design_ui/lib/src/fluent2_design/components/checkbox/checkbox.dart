@@ -5,8 +5,8 @@ import 'package:ui_core/ui_core.dart';
 import '../../parts/signal.dart';
 import '../../icons.dart';
 import '../../parts/cap_label.dart';
+import '../../parts/choice_face.dart';
 import '../../parts/corners.dart';
-import '../../parts/hit_slop.dart';
 import '../../parts/sizes.dart';
 import '../../parts/well.dart';
 import '../../parts/windows.dart';
@@ -428,13 +428,13 @@ class Fluent2Checkbox extends StatelessWidget {
               // The box's side less the label's 20 line (a Windows box is
               // 20 at either size).
               final lift = (large || win != null ? 20 : 16) - 20;
-              // The words lead on the keyline when they come first; the box
-              // leads on it when it does, its room hanging outside.
+              // Fluent React's label: 8 round, 4 on the box's side; the box
+              // 8 in from the start when it comes first.
               final type = t.body1.merge(look.textStyle);
               final text = Flexible(
                 child: Padding(
                   padding: EdgeInsetsDirectional.fromSTEB(
-                    before ? 0 : t.spacing.xs,
+                    before ? t.spacing.s : t.spacing.xs,
                     t.spacing.s + lift / 2,
                     before ? t.spacing.xs : t.spacing.s,
                     t.spacing.s + lift / 2,
@@ -443,15 +443,15 @@ class Fluent2Checkbox extends StatelessWidget {
                 ),
               );
               final mark = fluent2OnFirstLine(context, type, box);
-              final row = Row(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: before ? [text, mark] : [mark, text],
-              );
-              return Fluent2HangRoom(
+              // The focus ring round the whole control, as Fluent React's
+              // outline wraps its root.
+              return Fluent2ChoiceFace(
                 focused: states.focused,
-                labelFirst: before,
-                child: row,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: before ? [text, mark] : [mark, text],
+                ),
               );
             });
           },
@@ -510,7 +510,7 @@ class Fluent2Checkbox extends StatelessWidget {
 /// disabled inks; [readOnly] makes it a mark that only reports (drawn at
 /// full strength, not a control).
 /// [semanticLabel] names the task to a screen reader. Its target is the tap floor
-/// (40 under a finger, 24 under a pointer).
+/// (Fluent's 24 under a finger and a pointer, unless an app raises it).
 ///
 /// ```dart
 /// Fluent2CompletionCheck(value: task.done, semanticLabel: 'Review the launch deck', onChanged: (v) => setState(() => task.done = v))

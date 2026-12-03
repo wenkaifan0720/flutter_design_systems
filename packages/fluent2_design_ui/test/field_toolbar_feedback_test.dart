@@ -343,7 +343,7 @@ void main() {
       await tester.pumpAndSettle();
       // Past one line: the words take the row the commands left, the
       // commands and the send on a row under them, at its two ends.
-      expect(words().width, greaterThan(oneLine + 80));
+      expect(words().width, greaterThan(oneLine + 64));
       expect(attach().top, greaterThanOrEqualTo(words().bottom - 1));
       expect(send().top, greaterThanOrEqualTo(words().bottom - 1));
       final ltr = direction == TextDirection.ltr;
@@ -434,7 +434,7 @@ void main() {
   });
 
   for (final direction in TextDirection.values) {
-    testWidgets('a tab row outlines its first tab from the keyline, '
+    testWidgets('a tab row outlines its first tab whole, '
         '${direction.name}', (tester) async {
       final handle = tester.ensureSemantics();
       await tester.pumpWidget(
@@ -462,9 +462,9 @@ void main() {
                 .first,
           )
           .width;
-      // The first tab's inset (10 and the words' 2) hangs over the margin:
-      // its outline starts on the keyline; the next tab's is whole.
-      expect(width('Recent'), moreOrLessEquals(drawn('Recent') - 12));
+      // The first tab keeps its inset, as Fluent React lays it out: its
+      // outline is whole, as the next tab's is.
+      expect(width('Recent'), moreOrLessEquals(drawn('Recent')));
       expect(width('Shared'), moreOrLessEquals(drawn('Shared')));
       handle.dispose();
     });

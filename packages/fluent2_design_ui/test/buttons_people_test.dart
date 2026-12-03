@@ -48,7 +48,8 @@ BoxDecoration _face(WidgetTester t, Finder finder) =>
         as BoxDecoration;
 
 /// The finger floor, ui_core's 40.
-final _floor = RawTapTargets.fallback.touch.height;
+/// The floor an app raises the finger's to.
+const _raised = 40.0;
 
 /// The style [words] are drawn in (a part's own words take their style from
 /// the part, round them).
@@ -166,8 +167,8 @@ void main() {
                 ),
               )
               .height,
-          // Under a finger every face stands the floor's target.
-          defaultTargetPlatform == TargetPlatform.android ? _floor : 24,
+          // Fluent's compact medium face, under a finger too.
+          24,
         );
       },
       variant: const TargetPlatformVariant({
@@ -230,12 +231,8 @@ void main() {
           of: find.byKey(const ValueKey('f')),
           matching: find.byType(Fluent2FieldFrame),
         );
-        // Under a finger the frame is the floor's target overall, its
-        // hairlines drawn over its line's edges.
-        expect(
-          t.getSize(frame).height,
-          defaultTargetPlatform == TargetPlatform.android ? _floor : 24,
-        );
+        // Fluent's compact medium field, under a finger too.
+        expect(t.getSize(frame).height, 24);
       },
       variant: const TargetPlatformVariant({
         TargetPlatform.windows,
@@ -243,7 +240,7 @@ void main() {
       }),
     );
 
-    testWidgets('density never moves the target: the floor (40) on touch, 24 '
+    testWidgets('density never moves the target: the floor, 24 on touch and '
         'on a desk', (t) async {
       Future<int> pressesAt(TargetPlatform platform) async {
         var presses = 0;
@@ -260,9 +257,9 @@ void main() {
             ),
           ),
         );
-        // 19 off the centre: inside a 40 target, outside a 24 one.
+        // 11 off the centre: inside a 24 target, past a compact small face.
         await t.tapAt(
-          t.getCenter(find.byKey(const ValueKey('i'))) + const Offset(19, 0),
+          t.getCenter(find.byKey(const ValueKey('i'))) + const Offset(11, 0),
         );
         await t.pump(const Duration(milliseconds: 300));
         debugDefaultTargetPlatformOverride = null;
@@ -271,7 +268,7 @@ void main() {
 
       expect(await pressesAt(TargetPlatform.android), 1);
       expect(await pressesAt(TargetPlatform.iOS), 1);
-      expect(await pressesAt(TargetPlatform.macOS), 0);
+      expect(await pressesAt(TargetPlatform.macOS), 1);
     });
 
     testWidgets('the default theme draws Fluent\'s own corners', (t) async {
@@ -291,8 +288,8 @@ void main() {
 
   group('Fluent2Button', () {
     testWidgets(
-      "stands at Fluent's three heights with a pointer, the floor's "
-      'target under a finger, even with room to grow',
+      "stands at Fluent's three heights with a pointer and a finger, even "
+      'with room to grow, and at a raised floor under a finger',
       (t) async {
         final touch = defaultTargetPlatform == TargetPlatform.android;
         for (final (size, height) in const [
@@ -309,9 +306,25 @@ void main() {
               ),
             ),
           );
+          expect(t.getSize(find.byType(Fluent2ButtonBox)).height, height);
+          await t.pumpWidget(
+            _host(
+              Builder(
+                builder: (context) => RawTapTargetScope(
+                  targets: RawTapTargets.of(context)
+                      .copyWith(touch: const Size.square(_raised)),
+                  child: Fluent2Button(
+                    size: size,
+                    onPressed: () {},
+                    child: const Text('Save'),
+                  ),
+                ),
+              ),
+            ),
+          );
           expect(
             t.getSize(find.byType(Fluent2ButtonBox)).height,
-            touch ? _floor : height,
+            touch && height < _raised ? _raised : height,
           );
         }
       },
@@ -446,11 +459,8 @@ void main() {
             ),
           ),
         );
-        // Under a finger the floor's target, square.
-        final side = defaultTargetPlatform == TargetPlatform.android
-            ? _floor
-            : 32.0;
-        expect(t.getSize(find.byType(Fluent2ButtonBox)), Size(side, side));
+        // Fluent's medium 32, square, under a finger too.
+        expect(t.getSize(find.byType(Fluent2ButtonBox)), const Size(32, 32));
         expect(find.bySemanticsLabel('More options'), findsOneWidget);
       },
       variant: const TargetPlatformVariant({

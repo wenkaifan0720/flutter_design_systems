@@ -1,12 +1,15 @@
-/// How a chosen option stands out in an open list (a select's, a
-/// combobox's, a tag picker's, a menu with a choice): Fluent 2's selected
-/// list item, as its mail and chat lists draw the item in hand. Under the
-/// row the subtle brand fill (`brandBackground2`, its hover and pressed
-/// steps), at its leading edge the selection indicator (a 3 × 16 pill of
-/// `compoundBrandStroke`, the tab's and the nav item's), and the check in
-/// the brand. The pointer over another row only steps the neutral fill and
-/// the keyboard's focus is a ring round the whole row: neither wears the
-/// brand fill or the pill, so neither reads as a second choice.
+/// Fluent 2's selected list item, as its mail and chat lists draw the item in
+/// hand: under the row the subtle brand fill (`brandBackground2`, its hover
+/// and pressed steps), at its leading edge the selection indicator (a 3 × 16
+/// pill of `compoundBrandStroke`, the tab's and the nav item's), and the
+/// check in the brand. The pointer over another row only steps the neutral
+/// fill and the keyboard's focus is a ring round the whole row: neither
+/// wears the brand fill or the pill, so neither reads as a second choice.
+///
+/// The look's own open lists on the web (a select's, a combobox's, a menu
+/// with a choice) mark the chosen option as Fluent React's Option does, with
+/// its check alone; Windows' lists wear this fill and pill. An app's own
+/// list of items in hand can draw it with these.
 library;
 
 import 'package:flutter/widgets.dart';

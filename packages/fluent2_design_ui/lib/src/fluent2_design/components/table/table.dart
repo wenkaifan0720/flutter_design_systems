@@ -217,19 +217,15 @@ class Fluent2Table extends StatelessWidget {
   /// The selection column's width (Fluent's `CELL_WIDTH`).
   static const double selectionWidth = 44;
 
-  /// The selection column's width at [context]: [selectionWidth], a whole
-  /// target (the floor, 40) under a finger.
+  /// The selection column's width at [context]: [selectionWidth], under a
+  /// finger too (the floor where an app raises it past that).
   static double selectionWidthOf(BuildContext context) =>
-      Fluent2Layout.padded(context)
-      ? Fluent2Layout.hitTargetOf(context)
-      : selectionWidth;
+      Fluent2Layout.touchFace(context, selectionWidth);
 
-  /// The heading row's height at [context]: 32 on the desktop, a target
-  /// (the floor, 40) elsewhere.
+  /// The heading row's height at [context]: Fluent's 32, under a finger too
+  /// (the floor where an app raises it past that).
   static double headerHeightOf(BuildContext context) =>
-      Fluent2Layout.isWide(context) && !Fluent2Layout.padded(context)
-      ? 32
-      : Fluent2Layout.hitTargetOf(context);
+      Fluent2Layout.touchFace(context, 32);
 
   double _rowHeight(BuildContext context) {
     final h = switch (size) {
@@ -237,9 +233,7 @@ class Fluent2Table extends StatelessWidget {
       Fluent2TableSize.small => 34.0,
       Fluent2TableSize.medium => 44.0,
     };
-    return Fluent2Layout.isWide(context) && !Fluent2Layout.padded(context)
-        ? h
-        : math.max(h, Fluent2Layout.hitTargetOf(context));
+    return Fluent2Layout.touchFace(context, h);
   }
 
   /// How it looks over its component theme

@@ -250,16 +250,13 @@ class _Section extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.fluent2Theme;
-    final wide = Fluent2Layout.isWide(context);
     final atEnd = position == Fluent2ExpandIconPosition.end;
-    // A row is a target (the floor, 40); a small one is
-    // 32 under a desk pointer.
-    final height =
-        size == Fluent2AccordionSize.small &&
-            wide &&
-            !Fluent2Layout.padded(context)
-        ? 32.0
-        : Fluent2Layout.hitTargetOf(context);
+    // Fluent's header: at least 44 tall, a small one 32, under a finger too
+    // (the floor where an app raises it past them).
+    final height = Fluent2Layout.touchFace(
+      context,
+      size == Fluent2AccordionSize.small ? 32 : 44,
+    );
     final type = switch (size) {
       Fluent2AccordionSize.small => t.caption1,
       Fluent2AccordionSize.medium => t.body1,
