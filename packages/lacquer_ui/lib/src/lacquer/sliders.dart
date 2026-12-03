@@ -36,6 +36,7 @@ class LacquerSlider extends StatefulWidget {
     this.onChangeEnd,
     this.focusNode,
     this.style,
+    this.mouseCursor,
   }) : assert(min < max);
 
   /// Where the knob is.
@@ -78,6 +79,13 @@ class LacquerSlider extends StatefulWidget {
   /// `fixedSize`.
   final LacquerStyle? style;
 
+  /// The cursor over the track and the thumb; a [WidgetStateMouseCursor]
+  /// resolves per state (disabled, dragged), as material_ui's `Slider`
+  /// resolves its own. Null: a click over the track, a grab over the
+  /// thumb, grabbing over both while it is dragged and the basic arrow
+  /// while it is off, as ui_core's `RawRangeSlider`.
+  final MouseCursor? mouseCursor;
+
   @override
   State<LacquerSlider> createState() => _LacquerSliderState();
 
@@ -85,6 +93,13 @@ class LacquerSlider extends StatefulWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties.add(DoubleProperty('value', value));
+    properties.add(
+      DiagnosticsProperty<MouseCursor>(
+        'mouseCursor',
+        mouseCursor,
+        defaultValue: null,
+      ),
+    );
   }
 }
 
@@ -92,6 +107,24 @@ class _LacquerSliderState extends State<LacquerSlider> {
   bool _dragging = false;
   static const double _reach = 40;
   static const double _height = 44;
+
+  // One cursor from the slider's state, as ui_core's RawRangeSlider: the
+  // given one at the state; else the arrow while off, grabbing while dragged
+  // (over the thumb and the track alike: a quick hand is past the thumb
+  // before a frame brings it), a grab over the thumb, a click elsewhere.
+  MouseCursor _cursor({required bool thumb}) {
+    final enabled = widget.onChanged != null;
+    final given = widget.mouseCursor;
+    if (given != null) {
+      return WidgetStateProperty.resolveAs<MouseCursor>(given, {
+        if (!enabled) WidgetState.disabled,
+        if (enabled && _dragging) WidgetState.dragged,
+      });
+    }
+    if (!enabled) return SystemMouseCursors.basic;
+    if (_dragging) return SystemMouseCursors.grabbing;
+    return thumb ? SystemMouseCursors.grab : SystemMouseCursors.click;
+  }
 
   double _snap(double v) {
     final d = widget.divisions;
@@ -134,7 +167,7 @@ class _LacquerSliderState extends State<LacquerSlider> {
         final width = size.width;
         void drag(double dx) => widget.onChanged?.call(_at(dx, width, rtl));
         return MouseRegion(
-          cursor: enabled ? SystemMouseCursors.click : MouseCursor.defer,
+          cursor: _cursor(thumb: false),
           child: GestureDetector(
             behavior: HitTestBehavior.opaque,
             excludeFromSemantics: true,
@@ -201,6 +234,7 @@ class _LacquerSliderState extends State<LacquerSlider> {
                           divisions: widget.divisions,
                           step: widget.divisions == null ? span / 100 : null,
                           dragging: _dragging,
+                          mouseCursor: _cursor(thumb: true),
                           semanticLabel: widget.semanticLabel,
                           semanticFormatterCallback: widget.valueText,
                           focusNode: widget.focusNode,
