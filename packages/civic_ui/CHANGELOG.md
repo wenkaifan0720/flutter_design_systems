@@ -1,3 +1,7 @@
+## 2.1.2
+
+- The tab strip uses the space between short names before scrolling and keeps long names visible beside the scroll hints with an ellipsis.
+
 ## 2.1.1
 
 - Fields in error keep the danger outline at the width supplied by the app, including while focused. The separate left error bar stays visible.

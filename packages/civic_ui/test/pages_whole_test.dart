@@ -137,7 +137,14 @@ Future<void> _walk(
       final stop = '$where, scrolled to ${at.pixels.round()}';
       _clean(tester, stop);
       await atEach?.call(stop);
-      if (!view.mounted || at.pixels >= at.maxScrollExtent) break;
+      // Done once a stop has reached the end as it was: a press there can
+      // move the end (a pager a few pixels taller on another page), and
+      // following it would walk on for ever.
+      if (!view.mounted ||
+          at.pixels >= at.maxScrollExtent ||
+          y >= at.maxScrollExtent) {
+        break;
+      }
     }
     if (view.mounted) at.jumpTo(0);
     await _frames(tester, 2);

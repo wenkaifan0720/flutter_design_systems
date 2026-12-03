@@ -155,6 +155,53 @@ class _CivicTabBarState extends State<CivicTabBar>
   @override
   Widget build(BuildContext context) {
     final t = context.civicTheme;
+    final room = MediaQuery.textScalerOf(context).scale(18).clamp(18.0, 28.0);
+    final padding = CivicSpacing.s16 + t.density.paddingDelta;
+    // Spend the space between names before introducing a scroll arrow: a
+    // strip whose plain names fit with no less than [CivicSpacing.s8] beside
+    // each shares out the width, else every tab keeps its padding.
+    double paddingFor(double available) {
+      final tabs = widget.tabs;
+      if (tabs.isEmpty) return padding;
+      final style = RawStyleOf([widget.style, t.tabStyle], const {});
+      if (civicAsksSize(style) ||
+          style.padding(Directionality.of(context)) != null) {
+        return padding;
+      }
+      final words = context.civicText.body.merge(style.textStyle);
+      var width = CivicSpacing.s4 * (tabs.length - 1);
+      for (final tab in tabs) {
+        final label = tab.label;
+        if (tab.icon != null ||
+            label is! Text ||
+            label.data == null ||
+            label.style != null ||
+            label.textScaler != null) {
+          return padding;
+        }
+        width += _boldWidth(context, label.data!, words);
+      }
+      final spare = (available - width) / (2 * tabs.length);
+      return spare >= CivicSpacing.s8 && spare < padding ? spare : padding;
+    }
+
+    return LayoutBuilder(
+      builder: (context, constraints) => _strip(
+        context,
+        room: room,
+        horizontalPadding: constraints.hasBoundedWidth
+            ? paddingFor(constraints.maxWidth)
+            : padding,
+      ),
+    );
+  }
+
+  Widget _strip(
+    BuildContext context, {
+    required double room,
+    required double horizontalPadding,
+  }) {
+    final t = context.civicTheme;
     final enabled = widget.onTap != null;
     final boxed = t.tabForm == CivicTabForm.boxed;
     return DecoratedBox(
@@ -163,9 +210,11 @@ class _CivicTabBarState extends State<CivicTabBar>
         border: boxed ? null : Border(bottom: BorderSide(color: t.rule)),
       ),
       child: _EdgeCue(
+        room: room,
         child: RawTabBar(
           controller: _controller,
           isScrollable: true,
+          scrollInsets: EdgeInsets.symmetric(horizontal: room),
           tabs: [
             for (final tab in widget.tabs)
               RawTab(
@@ -184,6 +233,7 @@ class _CivicTabBarState extends State<CivicTabBar>
               icon: tab.icon,
               states: details.states,
               selection: details.selection,
+              horizontalPadding: horizontalPadding,
               style: widget.style,
             ),
           ),
@@ -195,8 +245,9 @@ class _CivicTabBarState extends State<CivicTabBar>
 
 // Give the scroll hints their own space so they never cover a tab.
 class _EdgeCue extends StatefulWidget {
-  const _EdgeCue({required this.child});
+  const _EdgeCue({required this.room, required this.child});
 
+  final double room;
   final Widget child;
 
   @override
@@ -208,17 +259,11 @@ class _EdgeCueState extends State<_EdgeCue> {
   bool _before = false;
   bool _after = false;
 
-  double _room(BuildContext context) =>
-      MediaQuery.textScalerOf(context).scale(18).clamp(18.0, 28.0);
-
   bool _metrics(ScrollMetrics metrics) {
     if (metrics.axis != Axis.horizontal || !metrics.hasContentDimensions) {
       return false;
     }
-    // Whether the tabs overrun the whole width, the rooms aside.
-    final spare = _rooms ? 2 * _room(context) : 0.0;
-    final rooms =
-        metrics.maxScrollExtent - metrics.minScrollExtent - spare > 0.5;
+    final rooms = metrics.maxScrollExtent - metrics.minScrollExtent > 0.5;
     final before = rooms && metrics.extentBefore > 0.5;
     final after = rooms && metrics.extentAfter > 0.5;
     if (rooms != _rooms || before != _before || after != _after) {
@@ -234,7 +279,7 @@ class _EdgeCueState extends State<_EdgeCue> {
   @override
   Widget build(BuildContext context) {
     final t = context.civicTheme;
-    final room = _room(context);
+    final room = widget.room;
     Widget chevron(bool start, bool on) => PositionedDirectional(
       key: ValueKey<String>(start ? 'civic-tabs-before' : 'civic-tabs-after'),
       start: start ? 0 : null,
@@ -263,12 +308,7 @@ class _EdgeCueState extends State<_EdgeCue> {
         onNotification: (n) => _metrics(n.metrics),
         child: Stack(
           children: [
-            Padding(
-              padding: EdgeInsetsDirectional.symmetric(
-                horizontal: _rooms ? room : 0,
-              ),
-              child: widget.child,
-            ),
+            widget.child,
             if (_rooms) ...[chevron(true, _before), chevron(false, _after)],
           ],
         ),
@@ -285,6 +325,7 @@ class _Tab extends StatelessWidget {
     required this.icon,
     required this.states,
     required this.selection,
+    required this.horizontalPadding,
     required this.style,
   });
 
@@ -292,6 +333,7 @@ class _Tab extends StatelessWidget {
   final Widget? icon;
   final Set<WidgetState> states;
   final double selection;
+  final double horizontalPadding;
   final CivicStyle? style;
 
   @override
@@ -301,6 +343,19 @@ class _Tab extends StatelessWidget {
     final selected = states.contains(WidgetState.selected);
     final so = RawStyleOf([style, t.tabStyle], states);
     final base = text.body.merge(so.textStyle);
+    final name = _named(
+      Directionality(
+        textDirection: RawTabBar.labelDirectionOf(context, civicWordsOf(label)),
+        child: civicText(
+          label,
+          null,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        ),
+      ),
+      icon,
+      so.iconSize,
+    );
     final boxed = t.tabForm == CivicTabForm.boxed;
     // An app's outline for an underlined tab's face (its hover and focus).
     final outline = !boxed && civicGivesOutline(so)
@@ -348,7 +403,7 @@ class _Tab extends StatelessWidget {
               padding:
                   so.padding(Directionality.of(context)) ??
                   EdgeInsets.symmetric(
-                    horizontal: CivicSpacing.s16 + t.density.paddingDelta,
+                    horizontal: horizontalPadding,
                     vertical: CivicSpacing.s12 + t.density.heightDelta / 2,
                   ).clamp(EdgeInsets.zero, EdgeInsetsGeometry.infinity),
               // The label's bold room, chosen or not: a tab keeps its width
@@ -356,7 +411,7 @@ class _Tab extends StatelessWidget {
               // again as one is), and the tabs beside it stand still.
               child: _BoldRoom(
                 words: icon == null ? civicWordsOf(label) : null,
-                name: _named(label, icon, so.iconSize),
+                name: name,
                 style: base,
                 // Across the room, at the tab's top as before: a label's
                 // underline never lifts or drops it as the choice moves.
@@ -387,7 +442,7 @@ class _Tab extends StatelessWidget {
                           t.underline.thickness /
                           const CivicUnderline().thickness,
                     ),
-                    child: _named(label, icon, so.iconSize),
+                    child: name,
                   ),
                 ),
               ),
