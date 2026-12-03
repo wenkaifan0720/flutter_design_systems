@@ -1,0 +1,1144 @@
+// The laws the M1 reviews found broken, each pinned: focus lives inside a
+// small control's face and never rings it; at 200% text no words are cut
+// short; a slider is 40 dp tall to a finger and a screen reader; in a
+// right-to-left page a count stays with its words; and on Books one state drives the
+// list, the chosen row, the open book and every action.
+// ignore_for_file: avoid_relative_lib_imports
+import 'dart:convert';
+import 'dart:math' as math;
+import 'dart:ui' as ui;
+
+import 'package:cupertino_ui/cupertino_ui.dart'
+    show CupertinoLocalizations, DefaultCupertinoLocalizations;
+import 'package:material_ui/material_ui.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:carbon_ui/carbon_parts.dart'
+    show
+        CarbonPickerBox,
+        CarbonRadioFace,
+        carbonArabicFamily,
+        carbonRegisteredFamily;
+import 'package:carbon_ui/carbon_ui.dart';
+
+import '../example/lib/everyday_screens.dart';
+import '../example/lib/kit_gallery/shelf/data.dart' show shelfBooks;
+import 'palettes.dart';
+
+Future<void> _loadFonts() async {
+  final manifest = json.decode(
+    await rootBundle.loadString('FontManifest.json'),
+  ) as List<dynamic>;
+  for (final entry in manifest.cast<Map<String, dynamic>>()) {
+    final family = entry['family'] as String;
+    final loader = FontLoader(
+      family.startsWith('packages/') ? family : carbonRegisteredFamily(family),
+    );
+    for (final font
+        in (entry['fonts'] as List<dynamic>).cast<Map<String, dynamic>>()) {
+      loader.addFont(rootBundle.load(font['asset'] as String));
+    }
+    await loader.load();
+  }
+}
+
+Widget _screen(
+  String id, {
+  TextDirection direction = TextDirection.ltr,
+  Locale? locale,
+}) => everydayScreens
+    .firstWhere((s) => s.id == id)
+    .app(Brightness.light, direction, locale: locale);
+
+void _size(WidgetTester tester, double width, {double? textScale}) {
+  tester.view.physicalSize = Size(width, width < 600 ? 844 : 900);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+  if (textScale != null) {
+    tester.platformDispatcher.textScaleFactorTestValue = textScale;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+  }
+}
+
+/// Every run of words cut short: lines lost, or an ellipsis.
+List<String> _cut(WidgetTester tester) => [
+  for (final p in tester.allRenderObjects.whereType<RenderParagraph>())
+    if (p.attached && p.hasSize && p.firstChild == null)
+      if (p.didExceedMaxLines)
+        '"${p.text.toPlainText()}": ends in an ellipsis'
+      else if (p.getDryLayout(BoxConstraints(maxWidth: p.size.width))
+          case final natural when p.size.height + 0.5 < natural.height)
+        '"${p.text.toPlainText()}": ${p.size.height} of ${natural.height}',
+];
+
+final _shot = GlobalKey();
+
+void _none() {}
+
+Widget _part(
+  CarbonThemeData theme,
+  Widget child, {
+  Locale? locale,
+  double pad = 0,
+}) => MaterialApp(
+  debugShowCheckedModeBanner: false,
+  locale: locale,
+  supportedLocales: const [Locale('en'), Locale('ar')],
+  localizationsDelegates: const [
+    RawWidgetsLocalizations.delegate,
+    _MaterialWords(),
+    _CupertinoWords(),
+    DefaultWidgetsLocalizations.delegate,
+  ],
+  builder: (context, page) => CarbonTheme(data: theme, child: page!),
+  home: ColoredBox(
+    color: theme.colors.background,
+    child: Center(
+      child: RepaintBoundary(
+        key: _shot,
+        child: Padding(padding: EdgeInsets.all(pad), child: child),
+      ),
+    ),
+  ),
+);
+
+Future<(ByteData, Size)> _pixels(WidgetTester tester) async {
+  final box = tester.renderObject<RenderRepaintBoundary>(find.byKey(_shot));
+  final image = (await tester.runAsync(() => box.toImage()))!;
+  final bytes = (await tester.runAsync(
+    () => image.toByteData(format: ui.ImageByteFormat.rawRgba),
+  ))!;
+  final size = Size(image.width.toDouble(), image.height.toDouble());
+  image.dispose();
+  return (bytes, size);
+}
+
+/// The state plate round a small control's [face]: a square 40 across
+/// (Material's state layer), or the face itself and 4 round it when wider.
+Rect _plateRound(Rect face) {
+  final plate = CarbonThemeData.light().metrics.stateWash;
+  return Rect.fromCenter(
+    center: face.center,
+    width: math.max(plate, face.width + 8),
+    height: math.max(plate, face.height + 8),
+  );
+}
+
+/// The points of [size] where [a] and [b] differ.
+List<Offset> _changed(ByteData a, ByteData b, Size size) {
+  final out = <Offset>[];
+  for (var y = 0; y < size.height; y++) {
+    for (var x = 0; x < size.width; x++) {
+      final i = (y * size.width.toInt() + x) * 4;
+      var d = 0;
+      for (var k = 0; k < 4; k++) {
+        d = math.max(d, (a.getUint8(i + k) - b.getUint8(i + k)).abs());
+      }
+      if (d > 8) out.add(Offset(x + 0.5, y + 0.5));
+    }
+  }
+  return out;
+}
+
+/// The points of [area] whose colour is within [tolerance] of [color].
+List<Offset> _near(
+  ByteData px,
+  Size size,
+  Rect area,
+  Color color, {
+  int tolerance = 56,
+}) {
+  final want = [color.r, color.g, color.b].map((v) => (v * 255).round());
+  final w = size.width.toInt();
+  final out = <Offset>[];
+  for (var y = area.top.floor(); y < area.bottom.ceil(); y++) {
+    for (var x = area.left.floor(); x < area.right.ceil(); x++) {
+      final i = (y * w + x) * 4;
+      var d = 0;
+      var k = 0;
+      for (final v in want) {
+        d = math.max(d, (px.getUint8(i + k) - v).abs());
+        k++;
+      }
+      if (d <= tolerance) out.add(Offset(x + 0.5, y + 0.5));
+    }
+  }
+  return out;
+}
+
+/// A glyph drawn in [ink] inside [area] stays itself under focus: its
+/// pixels keep their ink, and the pixels round it (not its own soft edge)
+/// take none of it, so no focus mark in [ink] runs into it.
+void _legible(
+  ByteData rest,
+  ByteData focused,
+  Size size,
+  Rect area,
+  Color ink,
+  String what,
+) {
+  final glyph = _near(rest, size, area, ink);
+  expect(glyph.length, greaterThan(12), reason: '$what shows');
+  final own = {for (final p in glyph) p};
+  final edge = {
+    for (final p in _near(rest, size, area.inflate(2), ink, tolerance: 160)) p,
+  };
+  final round = <Offset>{
+    for (final p in glyph)
+      for (final dx in const [-1.0, 0.0, 1.0])
+        for (final dy in const [-1.0, 0.0, 1.0])
+          if (!own.contains(p + Offset(dx, dy)) &&
+              !edge.contains(p + Offset(dx, dy)))
+            p + Offset(dx, dy),
+  };
+  final kept = {for (final p in _near(focused, size, area, ink)) p};
+  final still = glyph.where(kept.contains).length / glyph.length;
+  expect(still, greaterThan(0.9), reason: '$what keeps its ink');
+  final inked = {for (final p in _near(focused, size, area.inflate(2), ink)) p};
+  final touching = round.where(inked.contains).length;
+  expect(
+    touching / math.max(1, round.length),
+    lessThan(0.04),
+    reason: '$touching of ${round.length} pixels round $what take its ink',
+  );
+}
+
+// Material's few words in English for any locale, as Shelf's are.
+class _MaterialWords extends LocalizationsDelegate<MaterialLocalizations> {
+  const _MaterialWords();
+
+  @override
+  bool isSupported(Locale locale) => true;
+
+  @override
+  Future<MaterialLocalizations> load(Locale locale) =>
+      DefaultMaterialLocalizations.load(const Locale('en'));
+
+  @override
+  bool shouldReload(_MaterialWords old) => false;
+}
+
+// Cupertino's few words in English for any locale, as Material's.
+class _CupertinoWords extends LocalizationsDelegate<CupertinoLocalizations> {
+  const _CupertinoWords();
+
+  @override
+  bool isSupported(Locale locale) => true;
+
+  @override
+  Future<CupertinoLocalizations> load(Locale locale) =>
+      DefaultCupertinoLocalizations.load(const Locale('en'));
+
+  @override
+  bool shouldReload(_CupertinoWords old) => false;
+}
+
+void main() {
+  setUpAll(_loadFonts);
+
+  group('focus on a small control stays on its plate, never round it', () {
+    // Each control alone, its face where it stands in its box: what focus
+    // changes (the quiet square plate, the rule) must show and stay inside
+    // the state plate round that face, 40 across.
+    final cases = <String, (Widget, Rect Function(Size box))>{
+      'checkbox': (
+        CarbonCheckbox(value: false, onChanged: (_) {}, semanticLabel: 'Lent'),
+        (box) => Rect.fromCenter(
+          center: box.center(Offset.zero),
+          width: 20,
+          height: 20,
+        ),
+      ),
+      'switch': (
+        CarbonSwitch(value: false, onChanged: (_) {}, semanticLabel: 'Remind'),
+        (box) => Rect.fromCenter(
+          center: box.center(Offset.zero),
+          width: 50,
+          height: 28,
+        ),
+      ),
+      'slider thumb': (
+        SizedBox(
+          width: 240,
+          child: CarbonSlider(
+            value: 0,
+            onChanged: (_) {},
+            semanticLabel: 'Goal',
+            showRange: false,
+            showInput: false,
+          ),
+        ),
+        // The thumb at the start: 10 in, inside the 8 of room.
+        (box) =>
+            Rect.fromCircle(center: Offset(18, box.height / 2), radius: 10),
+      ),
+    };
+    // Under either surface: focus shows inside the face.
+    for (final MapEntry(key: name, value: (part, face)) in cases.entries) {
+      for (final surfaces in const ['carbon']) {
+        testWidgets('$name, $surfaces', (tester) async {
+          _size(tester, 400);
+          await tester.pumpWidget(_part(CarbonThemeData.light(), part, pad: 8));
+          await tester.pumpAndSettle();
+          final (rest, size) = await _pixels(tester);
+          await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+          await tester.pumpAndSettle();
+          final (focused, _) = await _pixels(tester);
+          final changed = _changed(rest, focused, size);
+          final inside = _plateRound(face(size)).inflate(1.5);
+          expect(changed.length, greaterThan(12), reason: 'focus shows');
+          final outside = changed.where((p) => !inside.contains(p)).toList();
+          expect(
+            outside,
+            isEmpty,
+            reason: '${outside.length} pixels changed outside the face',
+          );
+        });
+      }
+    }
+
+    testWidgets('a radio face', (tester) async {
+      _size(tester, 400);
+      Future<(ByteData, Size)> shoot(Set<WidgetState> states) async {
+        await tester.pumpWidget(
+          _part(
+            CarbonThemeData.light(),
+            CarbonRadioFace(states: states),
+            pad: 8,
+          ),
+        );
+        await tester.pumpAndSettle();
+        return _pixels(tester);
+      }
+
+      final (rest, size) = await shoot(const {});
+      final (focused, _) = await shoot(const {WidgetState.focused});
+      final changed = _changed(rest, focused, size);
+      final inside = _plateRound(
+        Rect.fromCenter(
+          center: size.center(Offset.zero),
+          width: 20,
+          height: 20,
+        ),
+      ).inflate(1.5);
+      expect(changed.length, greaterThan(12), reason: 'focus shows');
+      final outside = changed.where((p) => !inside.contains(p)).toList();
+      expect(
+        outside,
+        isEmpty,
+        reason: '${outside.length} pixels changed outside the face',
+      );
+    });
+  });
+
+  group('a glyph stays legible under the keyboard focus', () {
+    // A ticked box, a chosen radio and a chosen glyph key keep their glyph
+    // clear of the focus mark: the plate and the rule run round the tick,
+    // the dot and the glyph, never through them.
+    for (final night in [false, true]) {
+      final when = night ? 'by night' : 'by day';
+      CarbonThemeData theme() =>
+          night ? CarbonThemeData.dark() : CarbonThemeData.light();
+
+      testWidgets('a ticked box, $when', (tester) async {
+        _size(tester, 400);
+        final c = theme().colors;
+        await tester.pumpWidget(
+          _part(
+            theme(),
+            CarbonCheckbox(
+              value: true,
+              onChanged: (_) {},
+              semanticLabel: 'Lent',
+            ),
+            pad: 8,
+          ),
+        );
+        await tester.pumpAndSettle();
+        final (rest, size) = await _pixels(tester);
+        await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+        await tester.pumpAndSettle();
+        final (focused, _) = await _pixels(tester);
+        expect(
+          _changed(rest, focused, size).length,
+          greaterThan(12),
+          reason: 'focus shows',
+        );
+        final face = Rect.fromCenter(
+          center: size.center(Offset.zero),
+          width: 20,
+          height: 20,
+        ).deflate(3);
+        _legible(rest, focused, size, face, c.iconInverse, 'the tick');
+      });
+
+      testWidgets('a chosen radio, $when', (tester) async {
+        _size(tester, 400);
+        final c = theme().colors;
+        Future<(ByteData, Size)> shoot(Set<WidgetState> states) async {
+          await tester.pumpWidget(
+            _part(theme(), CarbonRadioFace(states: states), pad: 8),
+          );
+          await tester.pumpAndSettle();
+          return _pixels(tester);
+        }
+
+        final (rest, size) = await shoot(const {WidgetState.selected});
+        final (focused, _) = await shoot(const {
+          WidgetState.selected,
+          WidgetState.focused,
+        });
+        expect(
+          _changed(rest, focused, size).length,
+          greaterThan(12),
+          reason: 'focus shows',
+        );
+        final dot = Rect.fromCenter(
+          center: size.center(Offset.zero),
+          width: 12,
+          height: 12,
+        );
+        _legible(rest, focused, size, dot, c.iconPrimary, 'the dot');
+      });
+
+      testWidgets('a chosen glyph key, $when', (tester) async {
+        _size(tester, 400);
+        final c = theme().colors;
+        await tester.pumpWidget(
+          _part(
+            theme(),
+            const CarbonIconButton(
+              icon: Icon(CarbonIcons.star),
+              semanticLabel: 'Starred',
+              selected: true,
+              onPressed: _none,
+            ),
+            pad: 8,
+          ),
+        );
+        await tester.pumpAndSettle();
+        final (rest, size) = await _pixels(tester);
+        await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+        await tester.pumpAndSettle();
+        final (focused, _) = await _pixels(tester);
+        final mark = _changed(rest, focused, size);
+        expect(mark.length, greaterThan(12), reason: 'focus shows');
+        final glyph = _near(
+          rest,
+          size,
+          Rect.fromCenter(
+            center: size.center(Offset.zero),
+            width: 22,
+            height: 22,
+          ),
+          c.iconPrimary,
+        );
+        expect(glyph.length, greaterThan(20), reason: 'the glyph shows');
+        _legible(
+          rest,
+          focused,
+          size,
+          Rect.fromCenter(
+            center: size.center(Offset.zero),
+            width: 22,
+            height: 22,
+          ),
+          c.iconPrimary,
+          'the glyph',
+        );
+      });
+    }
+  });
+
+  // Words keep their ink under the focus rule: it runs along the part's
+  // foot, clear of a letter that dips under its line (an Arabic letter's
+  // dots, the hamza under its alif, a y's tail); a row's rule runs under
+  // its last line, clear of the words above it.
+  group('words keep their ink under the focus rule', () {
+    final cases = <String, (TextDirection, Widget, List<String>)>{
+      'an Arabic chip': (
+        TextDirection.rtl,
+        CarbonChip(
+          label: const Text('ورقي'),
+          selected: false,
+          onSelected: (_) {},
+        ),
+        ['ورقي'],
+      ),
+      'an Arabic key': (
+        TextDirection.rtl,
+        const CarbonButton(onPressed: _none, child: Text('إعارة')),
+        ['إعارة'],
+      ),
+      'a chip with tails': (
+        TextDirection.ltr,
+        CarbonChip(
+          label: const Text('Gray days'),
+          selected: false,
+          onSelected: (_) {},
+        ),
+        ['Gray days'],
+      ),
+      'a row with a subtitle': (
+        TextDirection.ltr,
+        const SizedBox(
+          width: 320,
+          child: CarbonListTile(
+            title: Text('Sort books by'),
+            subtitle: Text('Title'),
+            onTap: _none,
+          ),
+        ),
+        ['Sort books by', 'Title'],
+      ),
+    };
+    for (final MapEntry(key: what, value: (direction, part, words))
+        in cases.entries) {
+      testWidgets(what, (tester) async {
+        _size(tester, 400);
+        await tester.pumpWidget(
+          _part(
+            CarbonThemeData.light(),
+            // On the ground: Carbon's planes are washes of ink, read as
+            // they are seen, over the page.
+            ColoredBox(
+              color: CarbonThemeData.light().colors.background,
+              child: Directionality(textDirection: direction, child: part),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        final (rest, size) = await _pixels(tester);
+        await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+        await tester.pumpAndSettle();
+        final (focused, _) = await _pixels(tester);
+        expect(
+          _changed(rest, focused, size).length,
+          greaterThan(12),
+          reason: 'focus shows',
+        );
+        // The rule: pixels in the focus ink that were far from it at rest
+        // (the ground or a plane, not a letter's soft edge under the wash).
+        final c = CarbonThemeData.light().colors;
+        final all = Offset.zero & size;
+        final wasInk = {
+          for (final p in _near(rest, size, all, c.interactive, tolerance: 120))
+            p,
+        };
+        final mark = [
+          for (final p in _near(
+            focused,
+            size,
+            all,
+            c.interactive,
+            tolerance: 24,
+          ))
+            if (!wasInk.contains(p)) p,
+        ];
+        expect(mark.length, greaterThan(12), reason: 'the focus rule shows');
+        for (final word in words) {
+          final ink = tester
+              .renderObject<RenderParagraph>(find.text(word))
+              .text
+              .style!
+              .color!;
+          final box = tester
+              .getRect(find.text(word))
+              .shift(-tester.getTopLeft(find.byKey(_shot)));
+          // An Arabic letter reaches half its line under the line's box.
+          final area = Rect.fromLTRB(
+            box.left - 2,
+            box.top - 2,
+            box.right + 2,
+            box.bottom + box.height / 2,
+          ).intersect(Offset.zero & size);
+          final glyph = _near(rest, size, area, ink);
+          expect(glyph.length, greaterThan(20), reason: '"$word" shows');
+          var closest = double.infinity;
+          for (final m in mark) {
+            for (final g in glyph) {
+              closest = math.min(closest, (m - g).distance);
+            }
+          }
+          expect(
+            closest,
+            greaterThanOrEqualTo(1.5),
+            reason:
+                'the focus rule runs within ${closest.toStringAsFixed(1)} px '
+                'of "$word"',
+          );
+        }
+        if (words.length > 1) {
+          // Under lines of words, the rule runs under the last line.
+          final last = tester
+              .getRect(find.text(words.last))
+              .shift(-tester.getTopLeft(find.byKey(_shot)));
+          expect(
+            mark.where((m) => m.dy > last.bottom),
+            isNotEmpty,
+            reason: 'a rule under "${words.last}"',
+          );
+        }
+      });
+    }
+  });
+
+  // One day is written one way: the book's chip and a date field both
+  // write it as ui_core's formatMediumDate does, in the app's locale.
+  for (final direction in TextDirection.values) {
+    final locale = Locale(direction == TextDirection.rtl ? 'ar' : 'en');
+    testWidgets('a day reads the same on the book page and in a date field, '
+        '${locale.languageCode}', (tester) async {
+      _size(tester, 390);
+      await tester.pumpWidget(_screen('book', direction: direction));
+      await tester.pumpAndSettle();
+      final tags = [
+        for (final t in tester.widgetList<CarbonTag>(find.byType(CarbonTag)))
+          (t.label as Text).data!,
+      ];
+      await tester.pumpWidget(
+        _part(
+          CarbonThemeData.light(),
+          SizedBox(
+            width: 320,
+            child: CarbonDatePicker(
+              labelText: 'Started on',
+              value: shelfBooks.first.started,
+              firstDate: DateTime(2020),
+              lastDate: DateTime(2030),
+              onChanged: (_) {},
+            ),
+          ),
+          locale: locale,
+        ),
+      );
+      await tester.pumpAndSettle();
+      final field = tester
+          .widget<CarbonPickerBox>(find.byType(CarbonPickerBox))
+          .text;
+      expect(field, isNotNull);
+      expect(
+        tags.where((t) => t.contains(field!)),
+        hasLength(1),
+        reason: 'no chip of $tags writes the day as the field does: $field',
+      );
+    });
+  }
+
+  // Neither hand draws Arabic: every style falls back to the bundled Noto
+  // Sans Arabic, so an Arabic word is set in it, never in boxes or in the
+  // platform's face of the moment.
+  testWidgets('an Arabic word is set in Noto Sans Arabic in every style', (
+    tester,
+  ) async {
+    // One word: a space is the hand's own glyph, not Noto's.
+    const word = 'الإعدادات';
+    double width(TextStyle style) {
+      final painter = TextPainter(
+        text: TextSpan(text: word, style: style),
+        textDirection: TextDirection.rtl,
+      )..layout();
+      final w = painter.width;
+      painter.dispose();
+      return w;
+    }
+
+    final t = CarbonThemeData.light().textTheme;
+    for (final (name, style) in [
+      ('display', t.heading05),
+      ('title', t.heading03),
+      ('label', t.label01),
+      ('body', t.body01),
+      ('bodySmall', t.label01),
+      ('figure', t.heading04),
+    ]) {
+      final arabic = TextStyle(
+        fontFamily: carbonRegisteredFamily(carbonArabicFamily),
+        fontSize: style.fontSize,
+        fontWeight: style.fontWeight,
+        letterSpacing: style.letterSpacing,
+      );
+      // The test's own face draws every letter as a box: Noto's Arabic
+      // is narrower, so this law cannot pass on boxes.
+      final boxes = TextStyle(
+        fontFamily: 'FlutterTest',
+        fontSize: style.fontSize,
+        letterSpacing: style.letterSpacing,
+      );
+      expect(
+        (width(arabic) - width(boxes)).abs(),
+        greaterThan(4),
+        reason: 'Noto Sans Arabic is not loaded',
+      );
+      expect(
+        width(style),
+        closeTo(width(arabic), 0.5),
+        reason: '$name sets Arabic in another face',
+      );
+    }
+  });
+
+  // The example's figures come from one log, so its Overview and its
+  // reading log never disagree: the week's pages, today's minutes, the
+  // minutes still to read and the streak.
+  testWidgets('the Overview and the reading log tell the same numbers', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1440, 2400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(_screen('progress'));
+    await tester.pumpAndSettle();
+    final bars = tester.widget<CarbonBarChart>(find.byType(CarbonBarChart));
+    final week = bars.series.single.points
+        .fold<double>(0, (sum, p) => sum + (p.y ?? 0))
+        .round();
+    final meter = tester.widget<CarbonMeter>(find.byType(CarbonMeter));
+    final streak = tester
+        .widget<CarbonDescriptionList>(find.byType(CarbonDescriptionList))
+        .entries
+        .firstWhere((e) => e.term == 'Reading streak')
+        .description;
+    expect(bars.semanticSummary, startsWith('$week pages this week'));
+
+    // A fresh app, not the log's with its page popped.
+    await tester.pumpWidget(
+      KeyedSubtree(key: const Key('overview'), child: _screen('overview')),
+    );
+    await tester.pumpAndSettle();
+    final stats = {
+      for (final s in tester.widgetList<CarbonStat>(find.byType(CarbonStat)))
+        (s.label as Text).data: (s.value as Text).data,
+    };
+    expect(stats['Pages this week'], '$week');
+    expect(stats['Reading streak'], streak);
+    final words = [
+      for (final t in tester.widgetList<Text>(find.byType(Text))) ?t.data,
+    ];
+    expect(words, contains((meter.valueText! as Text).data));
+    final left = (meter.max - meter.value).round();
+    expect(
+      words.where((t) => t.contains('$left minutes left')),
+      hasLength(1),
+      reason: 'the greeting tells another day than the log: $words',
+    );
+  });
+
+  // Words that outgrow the row stack its segments; none is laid past its
+  // edge, where it would be cut off unseen.
+  testWidgets('at 200% a segmented row keeps every segment inside it', (
+    tester,
+  ) async {
+    _size(tester, 390, textScale: 2);
+    const labels = ['Comfortable', 'Standard', 'Compact'];
+    await tester.pumpWidget(
+      _part(
+        CarbonThemeData.light(),
+        SizedBox(
+          width: 358,
+          child: CarbonSegmentedButton<String>(
+            segments: [
+              for (final l in labels) CarbonSegment(value: l, label: l),
+            ],
+            selected: const {'Standard'},
+            onSelectionChanged: (_) {},
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final row = tester.getRect(find.byType(CarbonSegmentedButton<String>));
+    for (final l in labels) {
+      // Laid narrower than its longest word, a segment's label is cut.
+      final label = tester.renderObject<RenderParagraph>(find.text(l));
+      expect(
+        label.size.width,
+        greaterThanOrEqualTo(label.getMinIntrinsicWidth(double.infinity) - 0.5),
+        reason: '$l is cut',
+      );
+      final words = tester.getRect(find.text(l));
+      expect(
+        row.inflate(0.5).contains(words.topLeft) &&
+            row.inflate(0.5).contains(words.bottomRight),
+        isTrue,
+        reason: '$l at $words, the row at $row',
+      );
+    }
+  });
+
+  // At twice the text the axes' words grow with it: the day names under a
+  // bar chart stand about twice as tall, and the plot makes room for them.
+  testWidgets("at 200% a chart's axis words grow with the text", (
+    tester,
+  ) async {
+    Future<int> labelRows(double scale) async {
+      _size(tester, 390, textScale: scale);
+      await tester.pumpWidget(
+        _part(
+          CarbonThemeData.light(),
+          const SizedBox(
+            width: 358,
+            child: CarbonBarChart(
+              semanticLabel: 'Pages a day',
+              categories: ['Mon', 'Tue', 'Wed'],
+              series: [
+                CarbonChartSeries(
+                  label: 'Pages',
+                  points: [
+                    CarbonChartPoint(0, 12),
+                    CarbonChartPoint(1, 30),
+                    CarbonChartPoint(2, 18),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final (bytes, size) = await _pixels(tester);
+      final width = size.width.toInt();
+      bool inked(int y) {
+        for (var x = 0; x < width; x++) {
+          if (bytes.getUint8((y * width + x) * 4 + 3) > 60) return true;
+        }
+        return false;
+      }
+
+      // The day names are the lowest ink: count their rows up from it.
+      var y = size.height.toInt() - 1;
+      while (y > 0 && !inked(y)) {
+        y--;
+      }
+      var rows = 0;
+      while (y > 0 && inked(y)) {
+        rows++;
+        y--;
+      }
+      return rows;
+    }
+
+    final one = await labelRows(1);
+    final two = await labelRows(2);
+    expect(
+      two,
+      greaterThanOrEqualTo(one * 1.6),
+      reason: '$one rows at 100%, $two at 200%',
+    );
+  });
+
+  // A chosen row's tint shows on every paper, by night too, where a
+  // darkening wash would vanish into the dark surface.
+  for (final name in inkIds) {
+    for (final b in Brightness.values) {
+      testWidgets('a chosen row stands out in $name by ${b.name}', (
+        tester,
+      ) async {
+        final theme = inkTheme(name, b);
+        await tester.pumpWidget(
+          _part(
+            theme,
+            const SizedBox(
+              width: 358,
+              child: CarbonListTile(title: Text('Middlemarch'), selected: true),
+            ),
+          ),
+        );
+        final tint = tester
+            .widget<ColoredBox>(
+              find
+                  .ancestor(
+                    of: find.text('Middlemarch'),
+                    matching: find.byType(ColoredBox),
+                  )
+                  .first,
+            )
+            .color;
+        final under = theme.colors.layer01;
+        expect(
+          Color.alphaBlend(tint, under),
+          isNot(under),
+          reason: '$name by ${b.name}: the tint $tint over $under',
+        );
+      });
+    }
+  }
+
+  // At twice the text a key's face grows round its words: they keep 4 px
+  // from its top and its foot (the face-inset law).
+  testWidgets('at 200% words keep 4 px inside their face', (tester) async {
+    _size(tester, 390, textScale: 2);
+    await tester.pumpWidget(
+      _part(
+        CarbonThemeData.light(),
+        SizedBox(
+          width: 358,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const CarbonButton(onPressed: _none, child: Text('Keep it')),
+              CarbonChip(
+                label: const Text('Sepia'),
+                selected: true,
+                onSelected: (_) {},
+              ),
+              CarbonSegmentedButton<String>(
+                segments: const [
+                  CarbonSegment(value: 'a', label: 'Full'),
+                  CarbonSegment(value: 'b', label: 'Quiet'),
+                ],
+                selected: const {'a'},
+                onSelectionChanged: (_) {},
+              ),
+              CarbonTabBar<String>(
+                tabs: const [
+                  CarbonSegment(value: 'n', label: 'Notes'),
+                  CarbonSegment(value: 'q', label: 'Quotes'),
+                ],
+                value: 'n',
+                onChanged: (_) {},
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    for (final words in ['Keep it', 'Sepia', 'Full', 'Quiet', 'Notes']) {
+      final text = tester.getRect(find.text(words));
+      final face = tester.getRect(
+        find
+            .ancestor(
+              of: find.text(words),
+              // The face: the box holding the part at its least height (a
+              // least height, a fixed one, or its painted frame).
+              matching: find.byWidgetPredicate(
+                (w) =>
+                    (w is ConstrainedBox && w.constraints.minHeight >= 24) ||
+                    (w is SizedBox && (w.height ?? 0) >= 24) ||
+                    w is CarbonFrame,
+              ),
+            )
+            .first,
+      );
+      expect(text.top - face.top, greaterThanOrEqualTo(4), reason: words);
+      expect(face.bottom - text.bottom, greaterThanOrEqualTo(4), reason: words);
+    }
+  });
+
+  group('200% text cuts no words', () {
+    for (final id in const ['settings', 'books', 'add']) {
+      testWidgets('$id at 390', (tester) async {
+        _size(tester, 390, textScale: 2);
+        await tester.pumpWidget(_screen(id));
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+        expect(_cut(tester), isEmpty);
+      });
+    }
+  });
+
+  // Carbon's slider takes a press across its 32 high track band
+  // (`.cds--slider`'s thumb row), to a finger and a screen reader alike.
+  group('a slider takes a press across its 32 high track', () {
+    for (final density in const [
+      CarbonDensity.standard,
+      CarbonDensity.comfortable,
+      CarbonDensity.compact,
+    ]) {
+      testWidgets('density ${density.vertical}', (tester) async {
+        _size(tester, 400);
+        final semantics = tester.ensureSemantics();
+        var value = 0.0;
+        await tester.pumpWidget(
+          _part(
+            CarbonThemeData.light(density: density),
+            StatefulBuilder(
+              builder: (context, setState) => SizedBox(
+                width: 240,
+                child: CarbonSlider(
+                  value: value,
+                  semanticLabel: 'Goal',
+                  showRange: false,
+                  showInput: false,
+                  onChanged: (v) => setState(() => value = v),
+                ),
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        final node = tester.getSemantics(find.bySemanticsLabel('Goal'));
+        expect(node.rect.height, greaterThanOrEqualTo(32));
+        final line = tester.getCenter(find.byType(CarbonSlider));
+        for (final dy in const [-15.5, 15.5]) {
+          value = 0;
+          await tester.pumpWidget(
+            _part(
+              CarbonThemeData.light(density: density),
+              StatefulBuilder(
+                builder: (context, setState) => SizedBox(
+                  width: 240,
+                  child: CarbonSlider(
+                    value: value,
+                    semanticLabel: 'Goal',
+                    showRange: false,
+                    showInput: false,
+                    onChanged: (v) => setState(() => value = v),
+                  ),
+                ),
+              ),
+            ),
+          );
+          await tester.pumpAndSettle();
+          await tester.tapAt(line + Offset(60, dy));
+          await tester.pumpAndSettle();
+          expect(value, greaterThan(0), reason: 'a tap $dy dp off the line');
+        }
+        semantics.dispose();
+      });
+    }
+  });
+
+  group('right to left, a count stays with its words', () {
+    // How far right the first [b] in [p] stands of the first [a].
+    double gap(RenderParagraph p, String a, String b) {
+      final text = p.text.toPlainText();
+      Rect box(String s) {
+        final at = text.indexOf(s);
+        expect(at, isNonNegative, reason: '"$s" in "$text"');
+        return p
+            .getBoxesForSelection(
+              TextSelection(baseOffset: at, extentOffset: at + s.length),
+            )
+            .first
+            .toRect();
+      }
+
+      return box(b).left - box(a).left;
+    }
+
+    RenderParagraph paragraph(WidgetTester tester, String words) => tester
+        .allRenderObjects
+        .whereType<RenderParagraph>()
+        .firstWhere((p) => p.text.toPlainText().contains(words));
+
+    testWidgets('settings at 1440', (tester) async {
+      _size(tester, 1440);
+      await tester.pumpWidget(
+        _screen(
+          'settings',
+          direction: TextDirection.rtl,
+          locale: const Locale('en'),
+        ),
+      );
+      await tester.pumpAndSettle();
+      // An English run inside a right-to-left page still reads left to
+      // right: its number first, then its words.
+      expect(
+        gap(paragraph(tester, 'minutes'), '30', 'minutes'),
+        greaterThan(0),
+      );
+      final foot = paragraph(tester, 'being read');
+      expect(gap(foot, '7', 'books'), greaterThan(0));
+      expect(gap(foot, '2', 'being'), greaterThan(0));
+      expect(gap(foot, 'books', 'being'), greaterThan(0));
+    });
+  });
+
+  group('a part that is off says so to a screen reader', () {
+    for (final (name, part) in [
+      ('key', const CarbonButton(onPressed: null, child: Text('Save'))),
+      (
+        'main key',
+        const CarbonButton.primary(onPressed: null, child: Text('Save')),
+      ),
+      (
+        'glyph key',
+        const CarbonIconButton(
+          icon: Icon(Icons.star),
+          semanticLabel: 'Save',
+          onPressed: null,
+        ),
+      ),
+    ]) {
+      testWidgets(name, (tester) async {
+        _size(tester, 400);
+        final semantics = tester.ensureSemantics();
+        await tester.pumpWidget(_part(CarbonThemeData.light(), part));
+        await tester.pumpAndSettle();
+        expect(
+          tester.getSemantics(find.bySemanticsLabel('Save')),
+          isSemantics(isButton: true, hasEnabledState: true, isEnabled: false),
+        );
+        semantics.dispose();
+      });
+    }
+  });
+
+  group('Books: one state for the list, the chosen row, the open book', () {
+    testWidgets('at 1440, Remove names the book chosen', (tester) async {
+      _size(tester, 1440);
+      await tester.pumpWidget(_screen('books'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Winter Kitchen').first);
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(CarbonButton, 'Remove'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('“Winter Kitchen”'), findsOneWidget);
+      expect(find.textContaining('“The Salt Orchard”'), findsNothing);
+    });
+
+    testWidgets('at 1440, a filter hiding the open book opens one it shows', (
+      tester,
+    ) async {
+      _size(tester, 1440);
+      await tester.pumpWidget(_screen('books'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Winter Kitchen').first);
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(CarbonChip, 'Finished'));
+      await tester.pumpAndSettle();
+      expect(find.text('Winter Kitchen'), findsNothing);
+      expect(find.widgetWithText(CarbonButton, 'Remove'), findsOneWidget);
+    });
+
+    testWidgets('at 390, a filter shows only what it keeps', (tester) async {
+      _size(tester, 390);
+      await tester.pumpWidget(_screen('books'));
+      await tester.pumpAndSettle();
+      expect(find.text('The Salt Orchard'), findsOneWidget);
+      await tester.tap(find.widgetWithText(CarbonChip, 'Finished'));
+      await tester.pumpAndSettle();
+      expect(find.text('The Salt Orchard'), findsNothing);
+    });
+
+    testWidgets('at 1440, Tab finishes the list before the open book', (
+      tester,
+    ) async {
+      _size(tester, 1440);
+      await tester.pumpWidget(_screen('books'));
+      await tester.pumpAndSettle();
+      // The panes start at the filters; the list's pane is the rows' column,
+      // the open book's everything to its end. One whole round of Tab.
+      final top = tester.getRect(find.widgetWithText(CarbonChip, 'All')).top;
+      final rows = tester.getRect(find.byType(CarbonListGroup));
+      final panes = <String>[];
+      FocusNode? first;
+      for (var i = 0; i < 80; i++) {
+        await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+        await tester.pumpAndSettle();
+        final node = FocusManager.instance.primaryFocus;
+        if (node == null) continue;
+        if (identical(node, first)) break;
+        first ??= node;
+        final at = node.rect;
+        if (at.top < top - 4 || at.center.dx < rows.left - 32) continue;
+        final pane = at.center.dx <= rows.right ? 'list' : 'book';
+        if (panes.isEmpty || panes.last != pane) panes.add(pane);
+      }
+      expect(panes, const ['list', 'book']);
+    });
+  });
+}
