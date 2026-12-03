@@ -194,6 +194,7 @@ class ApplianceSlider extends StatefulWidget {
     this.focusNode,
     this.autofocus = false,
     this.style,
+    this.mouseCursor,
   }) : assert(min < max, 'min is less than max');
 
   /// Where the cap stands.
@@ -237,6 +238,13 @@ class ApplianceSlider extends StatefulWidget {
   /// `shadows`.
   final ApplianceStyle? style;
 
+  /// The cursor over the slot and the cap; a [WidgetStateMouseCursor]
+  /// resolves per state (disabled, dragged), as material_ui's `Slider`
+  /// resolves its own. Null: a click over the slot, a grab over the
+  /// cap, grabbing over both while it is dragged and the basic arrow
+  /// while it is off, as ui_core's `RawRangeSlider`.
+  final MouseCursor? mouseCursor;
+
   @override
   State<ApplianceSlider> createState() => _ApplianceSliderState();
 
@@ -251,12 +259,37 @@ class ApplianceSlider extends StatefulWidget {
       ..add(
         FlagProperty('enabled', value: onChanged != null, ifFalse: 'disabled'),
       );
+    properties.add(
+      DiagnosticsProperty<MouseCursor>(
+        'mouseCursor',
+        mouseCursor,
+        defaultValue: null,
+      ),
+    );
   }
 }
 
 class _ApplianceSliderState extends State<ApplianceSlider> {
   bool _dragging = false;
   bool _hovered = false;
+
+  // One cursor from the slider's state, as ui_core's RawRangeSlider: the
+  // given one at the state; else the arrow while off, grabbing while dragged
+  // (over the cap and the track alike: a quick hand is past the cap
+  // before a frame brings it), a grab over the cap, a click elsewhere.
+  MouseCursor _cursor({required bool thumb}) {
+    final enabled = widget.onChanged != null;
+    final given = widget.mouseCursor;
+    if (given != null) {
+      return WidgetStateProperty.resolveAs<MouseCursor>(given, {
+        if (!enabled) WidgetState.disabled,
+        if (enabled && _dragging) WidgetState.dragged,
+      });
+    }
+    if (!enabled) return SystemMouseCursors.basic;
+    if (_dragging) return SystemMouseCursors.grabbing;
+    return thumb ? SystemMouseCursors.grab : SystemMouseCursors.click;
+  }
 
   double _snap(double v) {
     final d = widget.divisions;
@@ -291,7 +324,7 @@ class _ApplianceSliderState extends State<ApplianceSlider> {
         return MouseRegion(
           onEnter: (_) => setState(() => _hovered = true),
           onExit: (_) => setState(() => _hovered = false),
-          cursor: enabled ? SystemMouseCursors.click : MouseCursor.defer,
+          cursor: _cursor(thumb: false),
           child: GestureDetector(
             behavior: HitTestBehavior.opaque,
             // The cap's handle is the slider to a screen reader (its steps
@@ -365,6 +398,7 @@ class _ApplianceSliderState extends State<ApplianceSlider> {
                           divisions: widget.divisions,
                           step: widget.divisions == null ? span / 100 : null,
                           dragging: _dragging,
+                          mouseCursor: _cursor(thumb: true),
                           semanticLabel: widget.semanticLabel,
                           semanticFormatterCallback:
                               widget.semanticFormatterCallback ?? _plain,
@@ -716,6 +750,14 @@ class ApplianceKnob<T> extends StatefulWidget {
 }
 
 class _ApplianceKnobState<T> extends State<ApplianceKnob<T>> {
+  // Whether a drag turns the dial: grabbing over the dial and its words
+  // until it lets go, as ui_core's RawRangeSlider holds grabbing.
+  bool _turning = false;
+
+  void _turn(bool on) {
+    if (_turning != on) setState(() => _turning = on);
+  }
+
   int get _index {
     final i = widget.options.indexWhere((o) => o.value == widget.value);
     return i < 0 ? 0 : i;
@@ -823,11 +865,15 @@ class _ApplianceKnobState<T> extends State<ApplianceKnob<T>> {
               onPanDown: enabled
                   ? (e) => _turnTo(e.localPosition, Offset(d / 2, d / 2))
                   : null,
+              onPanStart: enabled ? (_) => _turn(true) : null,
               onPanUpdate: enabled
                   ? (e) => _turnTo(e.localPosition, Offset(d / 2, d / 2))
                   : null,
+              onPanEnd: enabled ? (_) => _turn(false) : null,
+              onPanCancel: enabled ? () => _turn(false) : null,
               child: RawValueHandle(
                 value: _index.toDouble(),
+                dragging: _turning,
                 onChanged: enabled ? (v) => _go(v.round()) : null,
                 max: widget.options.length - 1.0,
                 divisions: widget.options.length - 1,
@@ -856,6 +902,16 @@ class _ApplianceKnobState<T> extends State<ApplianceKnob<T>> {
                   ),
                 ),
               ),
+            ),
+          ),
+          // While the dial turns, grabbing over its words too; letting the
+          // pointer through, deferring at rest.
+          Positioned.fill(
+            child: MouseRegion(
+              opaque: false,
+              cursor: _turning
+                  ? SystemMouseCursors.grabbing
+                  : MouseCursor.defer,
             ),
           ),
         ],
