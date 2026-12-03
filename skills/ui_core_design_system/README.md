@@ -17,7 +17,7 @@ cp -R ui_core_design_system <your app>/.claude/skills/
 The app depends on:
 
 ```text
-flutter pub add ui_core:^2.0.0
+flutter pub add ui_core:^2.1.0
 flutter pub add flutter_localizations --sdk=flutter
 flutter pub add 'dev:ui_core_test:^2.0.0' dev:leak_tracker_flutter_testing
 ```

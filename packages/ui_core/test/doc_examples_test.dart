@@ -941,6 +941,46 @@ final Map<String, DocExample> _examples = {
       ),
     );
   },
+  'RawCarouselController': (context) {
+    final controller = _own(RawCarouselController());
+    return Column(
+      children: [
+        Expanded(
+          child: RawCarousel(
+            controller: controller,
+            itemCount: 3,
+            itemBuilder: (context, index) =>
+                Center(child: Text('Slide $index')),
+          ),
+        ),
+        ListenableBuilder(
+          listenable: controller,
+          builder: (context, _) => Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              RawButton(
+                onPressed: controller.page > 0 ? controller.previousPage : null,
+                semanticLabel: 'Previous',
+                builder: (context, states, _) => const Text('<'),
+              ),
+              for (var i = 0; i < 3; i++)
+                RawButton(
+                  onPressed: () => controller.animateToPage(i),
+                  semanticLabel: 'Slide ${i + 1}',
+                  builder: (context, states, _) =>
+                      Text(i == controller.page ? '●' : '○'),
+                ),
+              RawButton(
+                onPressed: controller.page < 2 ? controller.nextPage : null,
+                semanticLabel: 'Next',
+                builder: (context, states, _) => const Text('>'),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  },
   'RawRovingFocusIntent': (context) {
     const vsync = TestVSync();
     final controller = _own(RawTabController(length: 2, vsync: vsync));

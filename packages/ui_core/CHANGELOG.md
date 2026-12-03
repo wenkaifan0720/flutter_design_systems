@@ -1,3 +1,17 @@
+## 2.1.0
+
+- **`RawCarouselController` drives a carousel from outside**, as a `PageController` drives a `PageView`, so an app
+  builds its own pager. `animateToPage`, `jumpToPage`, `nextPage` and `previousPage` turn it on the carousel's
+  motion or one given, at once under reduced motion; next and previous go round only a carousel that loops. `page`
+  is the slide shown, which the controller's listeners hear change, and `position` moves with a swipe, for dots that
+  follow it. `RawCarousel.controller` takes it, and the carousel starts on the controller's page. The caller disposes
+  it, as a `PageController`.
+- **`RawSwipeActions.openFraction`** sets how far a slow swipe must open a side, as a share of its actions'
+  resting width, for letting go to settle it open (0.4 opens a row as Fluent does). The default, 0.5, is the half it
+  always was.
+- **A turn from a control or the app is told to a screen reader while autoplay runs.** Only autoplay's own turns go
+  untold; before, a control a touch pressed while the carousel played turned it untold too.
+
 ## 2.0.3
 
 - **A reorderable list's handles grab, and the lifted item holds grabbing for the whole drag.** With no

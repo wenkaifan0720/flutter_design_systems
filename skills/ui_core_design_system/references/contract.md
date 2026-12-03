@@ -709,7 +709,8 @@ what it already announces, and which keys it takes.
 | Menu, context menu | `RawContextMenu`, `RawPopover`, `RawMenuEntry` |
 | Data table | `RawDataTableController` |
 | Scroll area, resizable panels | `RawScrollArea`, `RawSplitView` |
-| Carousel, tree | `RawCarousel`, `RawTree` |
+| Carousel | `RawCarousel`; `RawCarouselController` for an app's own pager |
+| Tree | `RawTree` |
 | Reorderable list | `RawReorderableList` |
 | Swipe actions, pull to refresh | `RawSwipeActions`, `RawRefreshIndicator` |
 | Dialog | `RawModalDialogRoute`, `RawAlertDialog` |
@@ -718,6 +719,16 @@ what it already announces, and which keys it takes.
 | Toast | `RawToaster`, `RawToasterKeepClear` |
 | Tooltip | `RawTooltip`, `RawTooltipPlacement`, `RawTooltipFocusTrigger` |
 | Charts | `RawChart`, `RawPieChart` |
+
+A carousel paints its arrows, dots and play button in `layoutBuilder` from
+the `RawCarouselDetails` it gets (`previous`, `next`, `goToPage`, and
+`position` for dots that follow a swipe as it moves). The design's carousel
+also takes an optional `controller` and hands it to `RawCarousel`, as a
+`PageView` takes a `PageController`: an app whose pager stands elsewhere (a
+step bar, its own dots under a heading) turns it with `animateToPage`,
+`nextPage` and `previousPage`, and follows `page`, whose change the
+controller's listeners hear, and `position`. The app makes the
+`RawCarouselController` and disposes it; the design never does.
 
 A reorderable list builds each row's grip with `reorder.buildHandle`: the
 grip takes the keys (Alt with Up or Down moves the row), and its builder

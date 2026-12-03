@@ -5,7 +5,8 @@
 /// turn it while the keyboard is on it; autoplay pauses under a pointer or
 /// the keyboard and stays off under Reduce Motion; a screen reader hears
 /// "Slide 2 of 5", and is told it when a turn it did not start by autoplay
-/// lands.
+/// lands. An app drives it from outside, and builds its own pager, through a
+/// [RawCarouselController].
 library;
 
 import 'dart:async';
@@ -18,6 +19,145 @@ import 'focus_shown.dart';
 import 'internal/announce.dart';
 import 'localizations.dart';
 import 'motion.dart';
+
+/// Drives a [RawCarousel] from outside, as a [PageController] drives a
+/// [PageView]: an app's own pager turns the carousel with [animateToPage],
+/// [jumpToPage], [nextPage] and [previousPage], and follows it through
+/// [page], which its listeners hear change, and [position], which moves with
+/// a swipe.
+///
+/// A carousel given one starts on its [page]; given another in its place, it
+/// turns at once to the new one's [page]. Before a carousel takes it, and
+/// after, [page] holds the slide last shown ([initialPage] at first) and the
+/// turns do nothing ([hasClients]). It drives one carousel at a time.
+///
+/// The caller makes it and disposes it, after the carousel has gone, as a
+/// [PageController]; a carousel never disposes the one it is given.
+///
+/// A carousel with your own pager, a dot per slide between previous and next
+/// (for dots that follow a swipe as it moves, read [position] in a
+/// [ValueListenableBuilder]):
+///
+/// ```dart
+/// Column(
+///   children: [
+///     Expanded(
+///       child: RawCarousel(
+///         controller: controller,
+///         itemCount: 3,
+///         itemBuilder: (context, index) => Center(child: Text('Slide $index')),
+///       ),
+///     ),
+///     ListenableBuilder(
+///       listenable: controller,
+///       builder: (context, _) => Row(
+///         mainAxisAlignment: MainAxisAlignment.center,
+///         children: [
+///           RawButton(
+///             onPressed: controller.page > 0 ? controller.previousPage : null,
+///             semanticLabel: 'Previous',
+///             builder: (context, states, _) => const Text('<'),
+///           ),
+///           for (var i = 0; i < 3; i++)
+///             RawButton(
+///               onPressed: () => controller.animateToPage(i),
+///               semanticLabel: 'Slide ${i + 1}',
+///               builder: (context, states, _) =>
+///                   Text(i == controller.page ? '●' : '○'),
+///             ),
+///           RawButton(
+///             onPressed: controller.page < 2 ? controller.nextPage : null,
+///             semanticLabel: 'Next',
+///             builder: (context, states, _) => const Text('>'),
+///           ),
+///         ],
+///       ),
+///     ),
+///   ],
+/// )
+/// ```
+class RawCarouselController extends ChangeNotifier {
+  /// A controller whose carousel starts on [initialPage].
+  RawCarouselController({this.initialPage = 0})
+    : assert(initialPage >= 0),
+      _page = initialPage,
+      _position = ValueNotifier<double>(initialPage.toDouble());
+
+  /// The slide a carousel given this controller first starts on.
+  final int initialPage;
+
+  /// The slide shown: the one the carousel's `onPageChanged` last gave, so
+  /// it changes as a turn or a swipe passes half way. Its change is told to
+  /// the controller's listeners.
+  int get page => _page;
+  int _page;
+
+  /// Where the slides are, in slides, as they move, as
+  /// [RawCarouselDetails.position] gives it: 1.5 is half way from slide 1 to
+  /// slide 2.
+  ///
+  /// It is the fractional page, a double, not a [ScrollPosition].
+  ValueListenable<double> get position => _position;
+  final ValueNotifier<double> _position;
+
+  final List<_RawCarouselState> _carousels = [];
+
+  /// Whether a carousel has this controller: until one has, the turns do
+  /// nothing.
+  bool get hasClients => _carousels.isNotEmpty;
+
+  _RawCarouselState? get _carousel {
+    assert(ChangeNotifier.debugAssertNotDisposed(this));
+    assert(
+      _carousels.length < 2,
+      'A RawCarouselController drives one RawCarousel at a time; '
+      '${_carousels.length} have this one.',
+    );
+    return _carousels.isEmpty ? null : _carousels.first;
+  }
+
+  /// Turns the carousel to [page] on [motion], or on the carousel's own
+  /// [RawCarousel.motion] when null; under reduced motion it lands at once.
+  /// A carousel that loops goes round the nearer way. A page past either end
+  /// is that end. The future ends when the turn does: landed, taken over by
+  /// another turn or a swipe, or gone with the carousel.
+  Future<void> animateToPage(int page, {RawMotion? motion}) =>
+      _carousel?._goTo(page, motion: motion) ?? Future<void>.value();
+
+  /// Shows [page] at once, with no motion.
+  void jumpToPage(int page) {
+    final carousel = _carousel;
+    if (carousel != null) {
+      unawaited(carousel._goTo(page, motion: RawMotion.none));
+    }
+  }
+
+  /// Turns on one slide, as the carousel's next control does: at the last
+  /// slide, round to the first when the carousel loops, else nothing.
+  Future<void> nextPage({RawMotion? motion}) =>
+      _carousel?._turn(1, motion: motion) ?? Future<void>.value();
+
+  /// Turns back one slide, as the carousel's previous control does: at the
+  /// first slide, round to the last when the carousel loops, else nothing.
+  Future<void> previousPage({RawMotion? motion}) =>
+      _carousel?._turn(-1, motion: motion) ?? Future<void>.value();
+
+  // Told by the carousel: the slide shown, and where the slides are.
+  void _show(int page) {
+    if (page == _page) return;
+    _page = page;
+    notifyListeners();
+  }
+
+  @override
+  void dispose() {
+    _position.dispose();
+    super.dispose();
+  }
+
+  @override
+  String toString() => '${describeIdentity(this)}(page: $_page)';
+}
 
 /// What a carousel's controls act on.
 @immutable
@@ -84,6 +224,7 @@ class RawCarousel extends StatefulWidget {
     required this.itemCount,
     required this.itemBuilder,
     this.layoutBuilder,
+    this.controller,
     this.initialPage = 0,
     this.viewportFraction = 1,
     this.loop = false,
@@ -99,6 +240,11 @@ class RawCarousel extends StatefulWidget {
     this.mouseCursor,
   }) : assert(itemCount >= 0),
        assert(initialPage >= 0),
+       assert(
+         controller == null || initialPage == 0,
+         'Give the controller its initialPage: '
+         'RawCarouselController(initialPage: ...).',
+       ),
        assert(viewportFraction > 0);
 
   /// The cursor over the slides (hovered); a [WidgetStateMouseCursor] resolves per state.
@@ -120,7 +266,12 @@ class RawCarousel extends StatefulWidget {
   )?
   layoutBuilder;
 
-  /// The slide it starts on.
+  /// Turns the carousel from outside and follows it, for an app's own pager;
+  /// null: the carousel keeps its own. Given one, the carousel starts on the
+  /// controller's page, and [initialPage] stays 0.
+  final RawCarouselController? controller;
+
+  /// The slide it starts on, without a [controller].
   final int initialPage;
 
   /// Each slide's share of the view (under 1 shows the neighbours).
@@ -204,6 +355,13 @@ class RawCarousel extends StatefulWidget {
             RawCarouselDetails controls,
           )
         >.has('layoutBuilder', layoutBuilder),
+      )
+      ..add(
+        DiagnosticsProperty<RawCarouselController>(
+          'controller',
+          controller,
+          defaultValue: null,
+        ),
       )
       ..add(IntProperty('initialPage', initialPage, defaultValue: 0))
       ..add(
@@ -289,13 +447,12 @@ class _RawCarouselState extends State<RawCarousel> {
   int _slideOf(int page) => _looping ? page % widget.itemCount : page;
 
   late final PageController _pages = PageController(
-    initialPage: _pageFor(widget.initialPage),
+    initialPage: _pageFor(_page),
     viewportFraction: widget.viewportFraction,
   )..addListener(_moved);
-  late int _page = widget.initialPage;
-  late final ValueNotifier<double> _position = ValueNotifier(
-    widget.initialPage.toDouble(),
-  );
+  // The slide shown: the controller's, or initialPage, to start.
+  late int _page = widget.controller?.page ?? widget.initialPage;
+  late final ValueNotifier<double> _position = ValueNotifier(_page.toDouble());
   FocusNode? _ownSlides;
   FocusNode get _slides =>
       widget.focusNode ??
@@ -324,6 +481,12 @@ class _RawCarouselState extends State<RawCarousel> {
       widget.itemCount > 1;
 
   @override
+  void initState() {
+    super.initState();
+    widget.controller?._carousels.add(this);
+  }
+
+  @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     _followStill();
@@ -345,6 +508,22 @@ class _RawCarouselState extends State<RawCarousel> {
   @override
   void didUpdateWidget(RawCarousel oldWidget) {
     super.didUpdateWidget(oldWidget);
+    final controller = widget.controller;
+    if (oldWidget.controller != controller) {
+      oldWidget.controller?._carousels.remove(this);
+      controller?._carousels.add(this);
+      // A controller in another's place: show its page, after this frame,
+      // as its own listeners may build in it.
+      if (controller != null) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (!mounted || widget.controller != controller) return;
+          controller._position.value = _position.value;
+          if (controller.page != _page) {
+            _goTo(controller.page, motion: RawMotion.none);
+          }
+        });
+      }
+    }
     if (oldWidget.loop != widget.loop ||
         oldWidget.itemCount != widget.itemCount) {
       // Pages and slides now pair differently: stay on the slide shown.
@@ -358,6 +537,7 @@ class _RawCarouselState extends State<RawCarousel> {
 
   @override
   void dispose() {
+    widget.controller?._carousels.remove(this);
     _timer?.cancel();
     _focus.dispose();
     _pages.dispose();
@@ -371,7 +551,7 @@ class _RawCarouselState extends State<RawCarousel> {
     _timer = null;
     final every = widget.autoplayInterval;
     if (every == null || !_running) return;
-    _timer = Timer.periodic(every, (_) => _turn(1, wrap: true));
+    _timer = Timer.periodic(every, (_) => _turn(1, wrap: true, autoplay: true));
   }
 
   void _update(VoidCallback change) {
@@ -384,6 +564,7 @@ class _RawCarouselState extends State<RawCarousel> {
     final p = _pages.page;
     if (p == null) return;
     _position.value = _looping ? p % widget.itemCount : p;
+    widget.controller?._position.value = _position.value;
   }
 
   // The page shown, or the one it is nearest while it moves.
@@ -391,73 +572,87 @@ class _RawCarouselState extends State<RawCarousel> {
       ? _pages.page!.round()
       : _pageFor(_page);
 
-  void _show(int page) {
-    if (!_pages.hasClients) return;
-    switch (widget.motion) {
+  // Whether the turn under way is autoplay's, which a screen reader is not
+  // told, as a live region turns off while a carousel rotates. A turn from a
+  // key, a control, a swipe or the app is told.
+  bool _autoplayTurn = false;
+
+  // Turns to [page] on [motion] (null: the carousel's); the future ends when
+  // the turn does.
+  Future<void> _show(int page, {RawMotion? motion, bool autoplay = false}) {
+    if (!_pages.hasClients) return Future<void>.value();
+    _autoplayTurn = autoplay;
+    switch (motion ?? widget.motion) {
       case _ when _still:
       case RawNoMotion():
       case RawTimedMotion(duration: Duration.zero):
         _pages.jumpToPage(page);
+        return Future<void>.value();
       case RawTimedMotion(:final duration, :final curve):
-        _pages.animateToPage(page, duration: duration, curve: curve);
+        return _pages.animateToPage(page, duration: duration, curve: curve);
       case final RawSpringMotion spring:
-        _springTo(page, spring.spring);
+        return _springTo(page, spring.spring);
     }
   }
 
   // Turns to [page] on [spring], keeping a turn's momentum: page by page as
   // a PageView lays them, so the target is the page's pixels.
-  void _springTo(int page, SpringDescription spring) {
+  Future<void> _springTo(int page, SpringDescription spring) {
     final position = _pages.position;
     final at = _pages.page;
     if (position is! ScrollPositionWithSingleContext || at == null) {
       _pages.jumpToPage(page);
-      return;
+      return Future<void>.value();
     }
     final pixels =
         position.pixels +
         (page - at) * position.viewportDimension * widget.viewportFraction;
-    position.beginActivity(
-      _turning = BallisticScrollActivity(
-        position,
-        rawSpringSimulation(
-          spring,
-          from: position.pixels,
-          to: pixels,
-          velocity: _turning?.velocity ?? 0,
-        ),
-        position.context.vsync,
-        false,
+    final turn = _turning = _SpringTurn(
+      position,
+      rawSpringSimulation(
+        spring,
+        from: position.pixels,
+        to: pixels,
+        velocity: _turning?.velocity ?? 0,
       ),
+      position.context.vsync,
+      false,
     );
+    position.beginActivity(turn);
+    return turn.ended;
   }
 
   // The last spring turn, so a turn retargeted mid-way keeps its momentum
   // (none once it has settled or a swipe took over).
-  BallisticScrollActivity? _turning;
+  _SpringTurn? _turning;
 
-  void _goTo(int slide) {
+  Future<void> _goTo(int slide, {RawMotion? motion}) {
     final n = widget.itemCount;
-    if (n == 0) return;
+    if (n == 0) return Future<void>.value();
     final to = slide.clamp(0, n - 1);
-    if (!_looping) return _show(to);
+    if (!_looping) return _show(to, motion: motion);
     // Round the nearer way.
     final at = _at;
     var by = to - at % n;
     if (by > n / 2) by -= n;
     if (by < -n / 2) by += n;
-    _show(at + by);
+    return _show(at + by, motion: motion);
   }
 
-  void _turn(int by, {bool wrap = false}) {
-    if (_looping) return _show(_at + by);
+  Future<void> _turn(
+    int by, {
+    bool wrap = false,
+    RawMotion? motion,
+    bool autoplay = false,
+  }) {
+    if (_looping) return _show(_at + by, motion: motion, autoplay: autoplay);
     final n = widget.itemCount;
     var to = _page + by;
     if (to < 0 || to >= n) {
-      if (!(widget.loop || wrap)) return;
+      if (!(widget.loop || wrap) || n == 0) return Future<void>.value();
       to = to % n;
     }
-    _show(to);
+    return _show(to, motion: motion, autoplay: autoplay);
   }
 
   KeyEventResult _key(FocusNode node, KeyEvent event) {
@@ -498,6 +693,7 @@ class _RawCarouselState extends State<RawCarousel> {
       child: NotificationListener<ScrollNotification>(
         onNotification: (n) {
           if (n is ScrollStartNotification && n.dragDetails != null) {
+            _autoplayTurn = false;
             _update(() => _dragging = true);
           } else if (n is ScrollEndNotification && _dragging) {
             _update(() => _dragging = false);
@@ -510,11 +706,9 @@ class _RawCarouselState extends State<RawCarousel> {
           clipBehavior: widget.clipBehavior,
           onPageChanged: (page) {
             final p = _slideOf(page);
-            // A turn the reader made (a key, a control, a swipe) is told;
-            // autoplay's are not, as a live region turns off while a
-            // carousel rotates.
-            if (!_running) rawAnnounce(context, _slideLabel(p, n));
+            if (!_autoplayTurn) rawAnnounce(context, _slideLabel(p, n));
             setState(() => _page = p);
+            widget.controller?._show(p);
             widget.onPageChanged?.call(p);
           },
           itemBuilder: (context, page) {
@@ -532,9 +726,9 @@ class _RawCarouselState extends State<RawCarousel> {
       page: _page,
       count: n,
       position: _position,
-      previous: widget.loop || _page > 0 ? () => _turn(-1) : null,
-      next: widget.loop || _page < n - 1 ? () => _turn(1) : null,
-      goToPage: _goTo,
+      previous: widget.loop || _page > 0 ? () => unawaited(_turn(-1)) : null,
+      next: widget.loop || _page < n - 1 ? () => unawaited(_turn(1)) : null,
+      goToPage: (slide) => unawaited(_goTo(slide)),
       playing: _playing && widget.autoplayInterval != null,
       togglePlay: widget.autoplayInterval == null
           ? null
@@ -575,5 +769,26 @@ class _RawCarouselState extends State<RawCarousel> {
         ),
       ),
     );
+  }
+}
+
+// A spring turn, and when it ends: landed, taken over by another turn or a
+// swipe, or gone with the carousel.
+class _SpringTurn extends BallisticScrollActivity {
+  _SpringTurn(
+    super.delegate,
+    super.simulation,
+    super.vsync,
+    super.shouldIgnorePointer,
+  );
+
+  final Completer<void> _ended = Completer<void>();
+
+  Future<void> get ended => _ended.future;
+
+  @override
+  void dispose() {
+    if (!_ended.isCompleted) _ended.complete();
+    super.dispose();
   }
 }

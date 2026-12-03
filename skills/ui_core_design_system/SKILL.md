@@ -34,7 +34,7 @@ To install the skill, copy this folder into the project's `.claude/skills/`
 (or `~/.claude/skills/` for every project). The app takes:
 
 ```text
-flutter pub add ui_core:^2.0.0
+flutter pub add ui_core:^2.1.0
 flutter pub add flutter_localizations --sdk=flutter
 flutter pub add 'dev:ui_core_test:^2.0.0' dev:leak_tracker_flutter_testing
 ```

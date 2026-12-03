@@ -8,7 +8,7 @@ it, so an app that uses a look rarely imports it directly. Add it to build a loo
 
 ```yaml
 dependencies:
-  ui_core: ^2.0.3
+  ui_core: ^2.1.0
 ```
 
 ```dart
@@ -268,7 +268,7 @@ through its accessibility nodes and change appearance with Arabic text at twice 
 |---|---|---|
 | Anchored overlay (popover, menu surface) | `RawPopover` | `RawMenuAnchor` |
 | Calendar | `RawCalendarDatePicker`, `RawCalendarController` | `CalendarDatePicker` |
-| Carousel | `RawCarousel` | `CarouselView` |
+| Carousel | `RawCarousel`, `RawCarouselController` | `CarouselView`, `CarouselController` |
 | Colour picker | `RawColorPicker`, `RawColorArea`, `RawColorSlider` | |
 | Combobox | `RawCombobox` | `RawAutocomplete` |
 | Command palette | `RawCommandPalette`, `showRawCommandPalette` | |

@@ -155,6 +155,7 @@ class RawSwipeActions extends StatefulWidget {
     this.actionExtent = 80,
     this.fullSwipe = true,
     this.fullSwipeFraction = 0.6,
+    this.openFraction = 0.5,
     this.onOpenChanged,
     this.initiallyOpen = false,
     this.underlap = 0,
@@ -164,6 +165,7 @@ class RawSwipeActions extends StatefulWidget {
     this.stiffness = 700,
     this.mouseCursor,
   }) : assert(actionExtent > 0 && underlap >= 0),
+       assert(openFraction >= 0 && openFraction <= 1),
        assert(dampingRatio > 0 && stiffness > 0);
 
   /// The row.
@@ -191,6 +193,12 @@ class RawSwipeActions extends StatefulWidget {
 
   /// How far a full swipe goes, as a share of the row's width.
   final double fullSwipeFraction;
+
+  /// How far a slow swipe must open a side for letting go to settle it open,
+  /// as a share of its actions' resting width: 0.5, half, by default (0.4:
+  /// 40%, as Fluent opens a row). Short of it, the row settles closed. A
+  /// fling settles the way it was flung, wherever it is let go.
+  final double openFraction;
 
   /// Called when a side opens or the row closes.
   final ValueChanged<bool>? onOpenChanged;
@@ -269,6 +277,7 @@ class RawSwipeActions extends StatefulWidget {
           defaultValue: 0.6,
         ),
       )
+      ..add(DoubleProperty('openFraction', openFraction, defaultValue: 0.5))
       ..add(
         ObjectFlagProperty<ValueChanged<bool>>.has(
           'onOpenChanged',
@@ -543,7 +552,7 @@ class _RawSwipeActionsState extends State<RawSwipeActions>
     }
     final outward = start ? v > 300 : v < -300;
     final inward = start ? v < -300 : v > 300;
-    if (outward || (!inward && x.abs() >= rest / 2)) {
+    if (outward || (!inward && x.abs() >= rest * widget.openFraction)) {
       _settle(start ? rest : -rest, velocity: v);
     } else {
       _settle(0, velocity: v);
