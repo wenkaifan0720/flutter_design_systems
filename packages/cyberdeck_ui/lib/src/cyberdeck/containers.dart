@@ -813,6 +813,7 @@ class CyberdeckCarousel extends StatelessWidget {
     required this.itemCount,
     required this.itemBuilder,
     this.height = 180,
+    this.controller,
     this.semanticLabel,
     this.style,
   });
@@ -825,6 +826,23 @@ class CyberdeckCarousel extends StatelessWidget {
 
   /// Viewport height.
   final double height;
+
+  /// Drives the carousel from outside, as a [PageController] drives a
+  /// [PageView]: an app's own pager turns it ([RawCarouselController.nextPage],
+  /// [RawCarouselController.animateToPage]) and reads the slide in view from
+  /// [RawCarouselController.page], which a swipe moves too. The carousel starts
+  /// on the controller's page. The caller disposes it, as a [PageController].
+  /// ui_core's [RawCarouselController] shows a carousel with a pager of an
+  /// app's own.
+  ///
+  /// ```dart
+  /// CyberdeckCarousel(
+  ///   controller: pager,
+  ///   itemCount: 3,
+  ///   itemBuilder: (context, index) => Text('Photo $index'),
+  /// )
+  /// ```
+  final RawCarouselController? controller;
 
   /// What a screen reader calls the carousel.
   ///
@@ -859,6 +877,7 @@ class CyberdeckCarousel extends StatelessWidget {
         itemCount: itemCount,
         itemBuilder: itemBuilder,
         semanticLabel: semanticLabel,
+        controller: controller,
         layoutBuilder: (context, viewport, controls) => Column(
           mainAxisSize: MainAxisSize.min,
           children: [
