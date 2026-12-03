@@ -2366,8 +2366,11 @@ class _SearchViewRoute extends PopupRoute<void>
 
   @override
   TickerFuture didPush() {
-    super.didPush();
+    final pushed = super.didPush();
     final controller = this.controller!;
+    // With motion off (Reduce Motion) the route's own forward has already
+    // opened it.
+    if (controller.isCompleted) return pushed;
     return controller.animateWith(
       rawSpringSimulation(expand, from: controller.value, to: 1),
     );
@@ -2379,6 +2382,9 @@ class _SearchViewRoute extends PopupRoute<void>
     // ([ExpressiveBackHandle]): the view stays open.
     if (!super.didPop(result)) return false;
     final controller = this.controller!;
+    // With motion off the route's own reverse has closed it: a second run
+    // would finalize the route twice.
+    if (controller.isDismissed) return true;
     controller.animateBackWith(
       rawSpringSimulation(collapse, from: controller.value, to: 0),
     );

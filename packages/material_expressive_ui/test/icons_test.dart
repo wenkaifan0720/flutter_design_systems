@@ -114,12 +114,11 @@ void main() {
     expect(frames, lessThan(15));
   });
 
-  testWidgets('Reduce Motion leaves the effects spring alone', (tester) async {
+  testWidgets('Reduce Motion lands the effects spring at once, as Compose '
+      'cuts when the platform turns animations off', (tester) async {
     await tester.pumpWidget(_symbol(selected: false, reduceMotion: true));
     await tester.pumpWidget(_symbol(selected: true, reduceMotion: true));
-    await tester.pump(const Duration(milliseconds: 16));
-    expect(_fill(tester), lessThan(ExpressiveSymbolsFont.filled));
-    await tester.pumpAndSettle();
+    await tester.pump();
     expect(_fill(tester), ExpressiveSymbolsFont.filled);
   });
 }

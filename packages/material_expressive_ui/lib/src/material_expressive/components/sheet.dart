@@ -1107,7 +1107,6 @@ class _DragHandle extends StatelessWidget {
         motion: ExpressiveMotionKey.defaultEffects,
         color: color,
         contentColor: contentColor,
-        stateLayers: false,
         mouseCursor: enabled
             ? SystemMouseCursors.grab
             : SystemMouseCursors.basic,
@@ -1117,8 +1116,11 @@ class _DragHandle extends StatelessWidget {
             ? ExpressiveSheetDragHandle.barIn
             : null,
         focusShape: t.shapes.extraLarge,
-        // Tappable, so it keeps the touch target round its 32dp bar
-        // (the bar itself drawn as before): a control a finger must find.
+        // Compose's `clickable` on the handle: hover and a press draw the
+        // state layer and the ripple over the handle's box (the bar with
+        // the space above and below it), cut square at its edges. Tappable,
+        // so it keeps the touch target round its 32dp bar: a control a
+        // finger must find.
         onPressed: onTap,
         child: child,
       ),
@@ -1242,8 +1244,11 @@ class _ModalSheetRoute<T> extends PopupRoute<T> {
   @override
   TickerFuture didPush() {
     _pushed = true;
-    super.didPush();
+    final pushed = super.didPush();
     sheet.show();
+    // With motion off (Reduce Motion) the route's own forward, which takes
+    // no time, has already opened it.
+    if (controller!.isCompleted) return pushed;
     return controller!.animateWith(
       rawSpringSimulation(_springs.spring(_showMotion), from: 0, to: 1),
     );
@@ -1259,6 +1264,9 @@ class _ModalSheetRoute<T> extends PopupRoute<T> {
       _scrimShown = false;
       _scrim.springTo(0, _springs.spring(ModalBottomSheetBehavior.scrimMotion));
     }
+    // With motion off the route's own reverse, which takes no time, has
+    // closed it: a second run would finalize the route twice.
+    if (controller!.isDismissed) return true;
     controller!.animateBackWith(
       rawSpringSimulation(
         _springs.spring(_hideMotion),
@@ -1556,7 +1564,9 @@ class _FullScreenDialogRoute<T> extends PageRoute<T>
 
   @override
   TickerFuture didPush() {
-    super.didPush();
+    final pushed = super.didPush();
+    // With motion off the route's own forward has already opened it.
+    if (controller!.isCompleted) return pushed;
     return controller!.animateWith(
       rawSpringSimulation(_springs.spring(_showMotion), from: 0, to: 1),
     );
@@ -1566,6 +1576,8 @@ class _FullScreenDialogRoute<T> extends PageRoute<T>
   bool didPop(T? result) {
     // False when an overlay held open in the dialog took the pop.
     if (!super.didPop(result)) return false;
+    // With motion off the route's own reverse has closed it.
+    if (controller!.isDismissed) return true;
     controller!.animateBackWith(
       rawSpringSimulation(
         _springs.spring(_hideMotion),

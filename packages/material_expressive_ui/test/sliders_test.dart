@@ -144,15 +144,15 @@ void main() {
   });
 
   group('slider geometry', () {
-    testWidgets('XS is Compose\'s default slider, as tall as its handle', (
-      tester,
-    ) async {
+    testWidgets('XS is Compose\'s default slider, its 44dp handle in the 48dp '
+        'touch floor', (tester) async {
       await tester.pumpWidget(
         _app(ExpressiveSlider(value: 0.5, onChanged: (_) {})),
       );
       final slider = find.byType(ExpressiveSlider);
-      // The 44dp handle is taller than the touch floor (40dp).
-      expect(tester.getSize(slider).height, SliderTokens.handleHeight);
+      // Compose's Slider keeps minimumInteractiveComponentSize (48dp) round
+      // its 44dp handle.
+      expect(tester.getSize(slider).height, 48);
       final pill = _pill(tester, slider);
       expect(pill.width, SliderTokens.handleWidth);
       expect(pill.height, SliderTokens.handleHeight);
@@ -182,8 +182,9 @@ void main() {
         expect(_pill(tester, slider).height, handle, reason: '$size');
         expect(
           tester.getSize(slider).height,
-          // At least the touch floor (40dp).
-          handle < 40 ? 40 : handle,
+          // At least the touch floor (48dp, Compose's
+          // minimumInteractiveComponentSize).
+          handle < 48 ? 48 : handle,
           reason: '$size',
         );
       }
@@ -475,6 +476,30 @@ void main() {
     });
   });
 
+  testWidgets('a stepped slider lands on its steps exactly, as material3 '
+      '1.5.0 snaps', (tester) async {
+    var value = 0.0;
+    await tester.pumpWidget(
+      _app(
+        StatefulBuilder(
+          builder: (context, update) => ExpressiveSlider(
+            value: value,
+            steps: 9,
+            onChanged: (v) => update(() => value = v),
+          ),
+        ),
+      ),
+    );
+    final steps = List<double>.generate(11, (i) => i / 10);
+    final track = _track(tester, find.byType(ExpressiveSlider));
+    for (var i = 0; i < 20; i++) {
+      final f = 0.025 + i * 0.05;
+      await tester.tapAt(Offset(track.left + track.width * f, track.center.dy));
+      await tester.pump();
+      expect(steps, contains(value), reason: 'after a tap at $f');
+    }
+  });
+
   group('range slider', () {
     testWidgets('a press takes the nearer handle; handles never cross', (
       tester,
@@ -509,6 +534,77 @@ void main() {
       await tester.dragFrom(at(0.1), Offset(track.width, 0));
       await tester.pump();
       expect(start, closeTo(end, 1e-9));
+    });
+
+    testWidgets('handles one on the other part the way the drag goes, as '
+        'material3 1.5.0', (tester) async {
+      for (final (direction, dx, startMoves) in [
+        (TextDirection.ltr, -60.0, true),
+        (TextDirection.ltr, 60.0, false),
+        (TextDirection.rtl, -60.0, false),
+        (TextDirection.rtl, 60.0, true),
+      ]) {
+        var start = 0.5;
+        var end = 0.5;
+        await tester.pumpWidget(
+          _app(
+            StatefulBuilder(
+              builder: (context, update) => ExpressiveRangeSlider(
+                start: start,
+                end: end,
+                onChanged: (s, e) => update(() {
+                  start = s;
+                  end = e;
+                }),
+              ),
+            ),
+            direction: direction,
+          ),
+        );
+        final track = _track(tester, find.byType(ExpressiveRangeSlider));
+        await tester.dragFrom(track.center, Offset(dx, 0));
+        await tester.pump();
+        final why = '${direction.name}, drag $dx';
+        if (startMoves) {
+          expect(start, lessThan(0.4), reason: why);
+          expect(end, 0.5, reason: why);
+        } else {
+          expect(end, greaterThan(0.6), reason: why);
+          expect(start, 0.5, reason: why);
+        }
+        await tester.pumpWidget(const SizedBox());
+      }
+    });
+
+    testWidgets('a stepped range lands on its steps exactly', (tester) async {
+      var start = 0.0;
+      var end = 1.0;
+      await tester.pumpWidget(
+        _app(
+          StatefulBuilder(
+            builder: (context, update) => ExpressiveRangeSlider(
+              start: start,
+              end: end,
+              steps: 9,
+              onChanged: (s, e) => update(() {
+                start = s;
+                end = e;
+              }),
+            ),
+          ),
+        ),
+      );
+      final steps = List<double>.generate(11, (i) => i / 10);
+      final track = _track(tester, find.byType(ExpressiveRangeSlider));
+      for (var i = 0; i < 20; i++) {
+        final f = i < 10 ? 0.97 - i * 0.04 : 0.03 + (i - 10) * 0.04;
+        await tester.tapAt(
+          Offset(track.left + track.width * f, track.center.dy),
+        );
+        await tester.pump();
+        expect(steps, contains(start), reason: 'start after a tap at $f');
+        expect(steps, contains(end), reason: 'end after a tap at $f');
+      }
     });
 
     testWidgets('each handle is its own slider to a screen reader', (

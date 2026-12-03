@@ -827,6 +827,11 @@ final Map<String, DocExample> _examples = {
       body: Column(children: sections),
     );
   },
+  'ExpressiveCombobox.emptyBuilder': (context) =>
+      const ExpressiveCombobox<String>(
+        options: [],
+        emptyBuilder: ExpressiveCombobox.noResults,
+      ),
   'ExpressiveCheckbox': (context) {
     var done = false;
     return StatefulBuilder(

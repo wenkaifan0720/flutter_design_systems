@@ -4,6 +4,7 @@ library;
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
+import 'package:ui_core/ui_core.dart' show RawMotionMode, RawMotionScope;
 import 'package:ui_core/host.dart';
 
 import '../color.dart';
@@ -367,43 +368,56 @@ class _ExpressiveHostState extends State<ExpressiveHost> {
     // Behaviour follows the platform: never pinned, and a
     // preview frame's register inside one.
     final platform = PreviewFrame.targetPlatformOf(context);
+    // Reduce Motion cuts, as Compose does when the platform turns
+    // animations off and as Material's parts take no time under
+    // MediaQuery.disableAnimations: below the host every spring lands at
+    // once, ui_core's parts' too. Always a scope, so a change of the
+    // setting keeps the app's state.
+    final motion = RawMotionScope.of(context) == RawMotionMode.full
+        ? RawMotionMode.full
+        : RawMotionMode.off;
     // Day to night (or a new palette) springs: the whole theme lerps on the
     // default effects spring, as AnimatedExpressiveTheme does, so every
     // colour cross-fades from where it is.
-    return _ExpressiveHostDark(
-      dark: dark,
-      child: ExpressiveSpringTween<ExpressiveThemeData>(
-        value: theme,
-        motion: ExpressiveMotionKey.defaultEffects,
-        lerp: ExpressiveThemeData.lerp,
-        builder: (context, theme, child) {
-          final c = theme.colors;
-          return ExpressiveTheme(
-            data: theme,
-            child: Theme(
-              data: ExpressiveHost._primitivesOf(theme, platform),
-              child: AnnotatedRegion<SystemUiOverlayStyle>(
-                value: ExpressiveHost.systemBarsOf(theme),
-                child: ColoredBox(
-                  color: c.surface,
-                  child: DefaultSelectionStyle(
-                    cursorColor: c.primary,
-                    selectionColor: ExpressiveHost._selectionOf(c),
-                    child: DefaultTextStyle(
-                      style: theme.type.bodyLarge.copyWith(color: c.onSurface),
-                      child: IconTheme(
-                        data: IconThemeData(color: c.onSurface),
-                        child: child!,
+    return RawMotionScope(
+      mode: motion,
+      child: _ExpressiveHostDark(
+        dark: dark,
+        child: ExpressiveSpringTween<ExpressiveThemeData>(
+          value: theme,
+          motion: ExpressiveMotionKey.defaultEffects,
+          lerp: ExpressiveThemeData.lerp,
+          builder: (context, theme, child) {
+            final c = theme.colors;
+            return ExpressiveTheme(
+              data: theme,
+              child: Theme(
+                data: ExpressiveHost._primitivesOf(theme, platform),
+                child: AnnotatedRegion<SystemUiOverlayStyle>(
+                  value: ExpressiveHost.systemBarsOf(theme),
+                  child: ColoredBox(
+                    color: c.surface,
+                    child: DefaultSelectionStyle(
+                      cursorColor: c.primary,
+                      selectionColor: ExpressiveHost._selectionOf(c),
+                      child: DefaultTextStyle(
+                        style: theme.type.bodyLarge.copyWith(
+                          color: c.onSurface,
+                        ),
+                        child: IconTheme(
+                          data: IconThemeData(color: c.onSurface),
+                          child: child!,
+                        ),
                       ),
                     ),
                   ),
                 ),
               ),
-            ),
-          );
-        },
-        // The snackbars, under the theme, over the app.
-        child: ExpressiveSnackBarHost(child: widget.child),
+            );
+          },
+          // The snackbars, under the theme, over the app.
+          child: ExpressiveSnackBarHost(child: widget.child),
+        ),
       ),
     );
   }

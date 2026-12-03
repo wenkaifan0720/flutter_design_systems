@@ -98,7 +98,12 @@ void main() {
         FabLargeTokens.iconSize,
         FloatingActionButtonBehavior.largeIconSize,
       );
-      expect(ToggleButtonBehavior.pressedShape, 6);
+      // Compose 1.5.0: a small toggle button presses to its size's token
+      // (8), as every button does; 1.5.0-alpha29 drew 6.
+      expect(
+        ToggleButtonBehavior.pressedShape,
+        ButtonSmallTokens.pressedContainerShape,
+      );
     });
 
     test('the standard scheme keeps Compose\'s critically damped springs', () {

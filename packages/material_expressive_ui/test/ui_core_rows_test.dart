@@ -149,8 +149,8 @@ void main() {
       expect((rings.single.foregroundPainter! as dynamic).inward, isTrue);
     });
 
-    testWidgets('a focused filled segment keeps the surface between its face '
-        'and the ring (the selected one\'s primary reads as secondary)', (
+    testWidgets("a focused filled segment's inward ring stands on Compose's "
+        'onSecondary halo (the selected one\'s primary reads as secondary)', (
       tester,
     ) async {
       FocusManager.instance.highlightStrategy =
@@ -179,21 +179,22 @@ void main() {
         ),
       );
       final t = tester.element(find.text('Start')).expressiveTheme;
-      expect((ring.foregroundPainter! as dynamic).gap, t.colors.surface);
+      expect((ring.foregroundPainter! as dynamic).halo, t.colors.onSecondary);
     });
 
-    testWidgets('the inward ring paints the surface band inside it, '
-        'concentric; an outward ring has its offset and no band', (
+    testWidgets("the inward ring is Compose 1.5.0's inset ring: 2dp of "
+        'secondary on the edge over a 3dp onSecondary halo from 1dp in, '
+        'concentric; an outward ring has its offset and no halo', (
       tester,
     ) async {
       const ink = Color(0xFF625B71);
-      const surface = Color(0xFFFFFBFE);
+      const halo = Color(0xFFFFFFFF);
       Widget ring({required bool inward}) => Directionality(
         textDirection: TextDirection.ltr,
         child: Center(
           child: CustomPaint(
             size: const Size(100, 40),
-            painter: _RingProbe(inward: inward, ink: ink, surface: surface),
+            painter: _RingProbe(inward: inward, ink: ink, halo: halo),
           ),
         ),
       );
@@ -204,19 +205,19 @@ void main() {
         paints
           ..rrect(
             rrect: RRect.fromRectAndRadius(
-              const Rect.fromLTRB(4, 4, 96, 36),
-              const Radius.circular(8),
+              const Rect.fromLTRB(2.5, 2.5, 97.5, 37.5),
+              const Radius.circular(9.5),
             ),
-            color: surface,
-            strokeWidth: 2,
+            color: halo,
+            strokeWidth: 3,
           )
           ..rrect(
             rrect: RRect.fromRectAndRadius(
-              const Rect.fromLTRB(1.5, 1.5, 98.5, 38.5),
-              const Radius.circular(10.5),
+              const Rect.fromLTRB(1, 1, 99, 39),
+              const Radius.circular(11),
             ),
             color: ink,
-            strokeWidth: 3,
+            strokeWidth: 2,
           ),
       );
       await tester.pumpWidget(ring(inward: false));
@@ -857,17 +858,17 @@ void main() {
 }
 
 /// Strokes Expressive's focus ring on a 100 x 40 rounded rectangle, with a
-/// surface band for a filled face.
+/// halo for an inward one.
 class _RingProbe extends CustomPainter {
   const _RingProbe({
     required this.inward,
     required this.ink,
-    required this.surface,
+    required this.halo,
   });
 
   final bool inward;
   final Color ink;
-  final Color surface;
+  final Color halo;
 
   @override
   void paint(Canvas canvas, Size size) => expressivePaintFocusRing(
@@ -881,7 +882,7 @@ class _RingProbe extends CustomPainter {
     offset: ExpressiveFocusRing.offset,
     textDirection: TextDirection.ltr,
     inward: inward,
-    gap: surface,
+    halo: halo,
   );
 
   @override

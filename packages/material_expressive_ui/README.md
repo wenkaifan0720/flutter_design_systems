@@ -420,7 +420,7 @@ map to its themes.
   slot it draws: `fixedSize`, `minimumSize` and `maximumSize`; `shape`, `borderRadius` and `corners`; `side`,
   `elevation` and `shadows`; `padding`, `textStyle` and `iconSize`. A checkbox, a radio, a switch's track, a
   slider's handle, a field, a code cell, an avatar, page dots and a toggle group's segments take a size of their own; a `fixedSize`
-  may draw one smaller than a finger, and its target stays 40 by 40. A circle (an avatar, a slider's handle, a
+  may draw one smaller than a finger, and its target stays 48 by 48. A circle (an avatar, a slider's handle, a
   switch's track) takes a style's `corners` as a capsule does, and a fill inside a frame (a switch's thumb, a
   group's cell) keeps to the frame's corners. A plain `side` keeps the error colour in error, at its own width; a
   side that names an error colour of its own draws it. In a disabled part a plain `side` draws faded as Expressive
@@ -495,10 +495,11 @@ map to its themes.
   the arrow keys, Home and End, and Escape closes them and gives the focus back to what opened them. A radio group or
   a one-choice segmented button is one Tab stop. Give icon-only controls a `semanticLabel`, and a rating a name such
   as "Rate this trip".
-- **Touch and text size.** Touch targets are at least 40 dp, ui_core's floor, for a finger and a pointer; a
-  `RawTapTargetScope` under the theme raises the floor for an app's pages. Groups of chips and tags stand 8 dp apart,
-  their targets meeting between them. Text scales with the platform, and the parts Material caps (a date picker's
-  month label at 2×) are capped the same way.
+- **Touch and text size.** Touch targets are at least 48 dp for a finger and a pointer, Compose's
+  `minimumInteractiveComponentSize`. A `RawTapTargetScope` under the theme raises the floor for a page:
+  `RawTapTargetScope(targets: RawTapTargets.of(context).copyWith(touch: const Size.square(56)), child: page)`.
+  Chips and tags stand 8 dp apart along a line and 16 dp from line to line, their targets meeting between them. Text
+  scales with the platform, and the parts Material caps (a date picker's month label at 2×) are capped the same way.
 - **Languages and right to left.** The layout follows `Directionality`, so a right-to-left app mirrors its rows, menus
   and navigation. `ExpressiveApp` gives every part its words: ui_core's shared actions in 30 languages (a time
   picker's words among them), Expressive's component text (English for every locale until the app gives its own in

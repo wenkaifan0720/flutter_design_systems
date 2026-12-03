@@ -3,6 +3,8 @@
 /// colours, shapes and semantics, the touch target and the hero assertion.
 library;
 
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
@@ -183,7 +185,7 @@ void main() {
       );
       expect(
         tester.getSize(find.byType(ExpressiveIconButton)),
-        const Size(40, 40), // ui_core's touch floor
+        const Size(48, 48), // Compose's minimumInteractiveComponentSize
       );
       expect(_surfaceSize(tester), const Size(32, 32));
       // A touch in the margin reaches the button.
@@ -472,6 +474,64 @@ void main() {
       await gesture.up();
       await tester.pumpAndSettle();
       expect(widths(), <double>[48, 72, 48]);
+    });
+
+    testWidgets('a squeeze narrows an icon-only neighbour down to its glyph '
+        'and no further: the glyph is never clipped', (tester) async {
+      await tester.pumpWidget(
+        _app(
+          ExpressiveButtonGroup(
+            size: ExpressiveButtonSize.medium,
+            // A press that asks more than the neighbours have above their
+            // glyphs (40 in a 48 button): min(1 × w / 2, 24) a side.
+            expandedRatio: 1,
+            children: <Widget>[
+              for (final (glyph, label) in const [
+                (ExpressiveSymbols.replay10, 'Back'),
+                (ExpressiveSymbols.playArrow, 'Play'),
+                (ExpressiveSymbols.forward30, 'Forward'),
+              ])
+                ExpressiveIconButton.filledTonal(
+                  Icon(glyph),
+                  style: const ExpressiveComponentThemeData(
+                    iconSize: WidgetStatePropertyAll<double?>(40),
+                  ),
+                  size: ExpressiveIconButtonSize.medium,
+                  width: ExpressiveIconButtonWidth.narrow,
+                  semanticLabel: label,
+                  onPressed: () {},
+                ),
+            ],
+          ),
+        ),
+      );
+      final surfaces = find.byType(ExpressiveSurface);
+      final glyphs = find.byType(ExpressiveIcon);
+      List<double> widths() => <double>[
+        for (var i = 0; i < 3; i++) tester.getSize(surfaces.at(i)).width,
+      ];
+      final rest = widths();
+      final glyph = tester.getSize(glyphs.first).width;
+      expect(glyph, 40);
+      expect(math.min(rest[1] / 2, 24), greaterThan(rest[0] - glyph));
+      final gesture = await tester.startGesture(
+        tester.getCenter(surfaces.at(1)),
+      );
+      await tester.pump(const Duration(milliseconds: 200));
+      await tester.pumpAndSettle();
+      final pressed = widths();
+      expect(pressed[0], closeTo(glyph, 0.01));
+      expect(pressed[2], closeTo(glyph, 0.01));
+      expect(pressed[1], closeTo(rest[1] + 2 * (rest[0] - glyph), 0.01));
+      for (var i = 0; i < 3; i++) {
+        final box = tester.getRect(surfaces.at(i));
+        final drawn = tester.getRect(glyphs.at(i));
+        expect(drawn.left, greaterThanOrEqualTo(box.left - 0.01));
+        expect(drawn.right, lessThanOrEqualTo(box.right + 0.01));
+      }
+      await gesture.up();
+      await tester.pumpAndSettle();
+      expect(widths(), rest);
     });
   });
 

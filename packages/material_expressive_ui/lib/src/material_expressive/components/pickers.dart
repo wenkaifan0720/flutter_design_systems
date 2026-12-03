@@ -5065,8 +5065,9 @@ class _TimeFieldState extends State<_TimeField> {
 // The scroll field and the time scroll.
 
 /// Compose's `ScrollField`: a
-/// vertically paged wheel of [itemCount] numbers that wraps around, a third
-/// of [ScrollFieldBehavior.height] a number, the centred one selected —
+/// vertically paged wheel of [itemCount] numbers that wraps around, each in a
+/// slot [ScrollFieldBehavior.itemHeight] tall, the centred one selected and
+/// its neighbours cut off at the field's edges —
 /// drawn larger and in `onSurface` as it springs in, the others in
 /// `outline` — on the lowest container with the large corner. A fling
 /// snaps to a number, a tap on one springs it to the centre, the arrow keys
@@ -5198,9 +5199,6 @@ class _ExpressiveScrollFieldState extends State<ExpressiveScrollField> {
   bool _hovered = false;
   bool _dragged = false;
 
-  /// Numbers a [ScrollFieldBehavior.height] shows.
-  static const int _visible = 3;
-
   late int _page = _initialPage(widget.value);
   late PageController _controller = _make();
 
@@ -5227,7 +5225,7 @@ class _ExpressiveScrollFieldState extends State<ExpressiveScrollField> {
 
   PageController _make() => PageController(
     initialPage: _page,
-    viewportFraction: ScrollFieldBehavior.height / _visible / widget.height,
+    viewportFraction: ScrollFieldBehavior.itemHeight / widget.height,
   );
 
   @override
@@ -5404,7 +5402,12 @@ class _ExpressiveScrollFieldState extends State<ExpressiveScrollField> {
                         itemBuilder: (context, page) => GestureDetector(
                           behavior: HitTestBehavior.opaque,
                           onTap: enabled ? () => _springTo(page) : null,
-                          child: Center(
+                          // The larger selected number stays centred on its
+                          // slot and overlaps its neighbours, as Compose's
+                          // `wrapContentHeight(unbounded = true)` lets it; the
+                          // tap stays one slot tall.
+                          child: OverflowBox(
+                            maxHeight: double.infinity,
                             child: _ScrollItem(
                               text: _label(page % widget.itemCount),
                               selected: page == _page,

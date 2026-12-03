@@ -52,7 +52,7 @@ abstract final class AlertDialogBehavior {
 /// What Compose's `AppBar` sets in code (behavior.yaml, verified at the pin).
 abstract final class AppBarBehavior {
   /// The spring a bottom app bar snaps fully collapsed or expanded with.
-  /// (`AppBar.kt` line 2310.)
+  /// (`AppBar.kt` line 2368.)
   static const ExpressiveMotionKey bottomSnapMotion =
       ExpressiveMotionKey.fastSpatial;
 
@@ -74,32 +74,32 @@ abstract final class AppBarBehavior {
   static const double containerColorEasingY2 = 1.0;
 
   /// The spring a top app bar's container colour animates with as content
-  /// scrolls under it. (`AppBar.kt` line 2641.)
+  /// scrolls under it. (`AppBar.kt` line 2699.)
   static const ExpressiveMotionKey containerColorMotion =
       ExpressiveMotionKey.defaultEffects;
 
   /// The padding a top app bar puts before its navigation icon, after its
   /// actions and either side of its title (TopAppBarHorizontalPadding).
-  /// (`AppBar.kt` line 3553.)
+  /// (`AppBar.kt` line 3611.)
   static const ExpressiveDp horizontalPadding = ExpressiveDp(4.0);
 
   /// A large flexible bar's expanded title: the distance from its last baseline
   /// to the bottom of the bar (LargeTitleBottomPadding). (`AppBar.kt` line
-  /// 3551.)
+  /// 3609.)
   static const ExpressiveDp largeTitleBottomPadding = ExpressiveDp(28.0);
 
   /// A medium flexible bar's expanded title: the distance from its last
   /// baseline to the bottom of the bar (MediumTitleBottomPadding). (`AppBar.kt`
-  /// line 3549.)
+  /// line 3607.)
   static const ExpressiveDp mediumTitleBottomPadding = ExpressiveDp(24.0);
 
   /// Where a title starts with no navigation icon: TopAppBarTitleInset is this
   /// less the horizontal padding the title box carries, the least start space
-  /// the layout reserves before the title. (`AppBar.kt` line 3557.)
+  /// the layout reserves before the title. (`AppBar.kt` line 3615.)
   static const ExpressiveDp titleStart = ExpressiveDp(16.0);
 
   /// The spring a top app bar snaps fully collapsed or expanded with after a
-  /// fling or drag. (`AppBar.kt` line 1530.)
+  /// fling or drag. (`AppBar.kt` line 1540.)
   static const ExpressiveMotionKey topSnapMotion =
       ExpressiveMotionKey.defaultEffects;
 }
@@ -244,82 +244,82 @@ abstract final class CardBehavior {
 abstract final class CarouselBehavior {
   /// The size of the anchor keylines just outside either edge, where an item
   /// leaving or entering the carousel is masked to
-  /// (CarouselDefaults.AnchorSize). (`Carousel.kt` line 800.)
+  /// (CarouselDefaults.AnchorSize). (`Carousel.kt` line 824.)
   static const ExpressiveDp anchorSize = ExpressiveDp(10.0);
 
   /// The largest a small (peeking) item of a multi-browse or hero carousel may
-  /// be (CarouselDefaults.MaxSmallItemSize). (`Carousel.kt` line 798.)
+  /// be (CarouselDefaults.MaxSmallItemSize). (`Carousel.kt` line 816.)
   static const ExpressiveDp maxSmallItemSize = ExpressiveDp(56.0);
 
   /// An uncontained carousel's cut-off item may grow to this fraction of the
   /// large item before it is sized by the fifth cut-off instead
-  /// (CarouselDefaults.MediumLargeItemDiffThreshold). (`Carousel.kt` line 801.)
+  /// (CarouselDefaults.MediumLargeItemDiffThreshold). (`Carousel.kt` line 825.)
   static const double mediumLargeItemDiffThreshold = 0.85;
 
   /// The smallest a small (peeking) item of a multi-browse or hero carousel may
-  /// be (CarouselDefaults.MinSmallItemSize). (`Carousel.kt` line 795.)
+  /// be (CarouselDefaults.MinSmallItemSize). (`Carousel.kt` line 813.)
   static const ExpressiveDp minSmallItemSize = ExpressiveDp(40.0);
 }
 
 /// What Compose's `Checkbox` sets in code (behavior.yaml, verified at the pin).
 abstract final class CheckboxBehavior {
   /// The spring a checkbox's box colour animates with when it checks.
-  /// (`Checkbox.kt` line 1047.)
+  /// (`Checkbox.kt` line 982.)
   static const ExpressiveMotionKey boxInColorMotion =
       ExpressiveMotionKey.defaultEffects;
 
   /// The spring a checkbox's box colour animates with when it unchecks.
-  /// (`Checkbox.kt` line 1044.)
+  /// (`Checkbox.kt` line 979.)
   static const ExpressiveMotionKey boxOutColorMotion =
       ExpressiveMotionKey.fastEffects;
 
   /// The padding around the box, inside the touch target
-  /// (CheckboxDefaultPadding). (`Checkbox.kt` line 1065.)
+  /// (CheckboxDefaultPadding). (`Checkbox.kt` line 1000.)
   static const ExpressiveDp boxPadding = ExpressiveDp(2.0);
 
   /// The checkbox's drawn box (CheckboxSize) while the styling-fix flag is off,
   /// the jar's default; CheckboxTokens.ContainerSize (18) applies only with it.
-  /// (`Checkbox.kt` line 1067.)
+  /// (`Checkbox.kt` line 1002.)
   static const ExpressiveDp boxSize = ExpressiveDp(20.0);
 
   /// Where the indeterminate dash gathers the check's points: the box's centre
   /// line, as a fraction (the crossCenterGravitation lerp target).
-  /// (`Checkbox.kt` line 720.)
+  /// (`Checkbox.kt` line 655.)
   static const double checkCenter = 0.5;
 
   /// The check mark's corner, x, as a fraction of the box. (`Checkbox.kt` line
-  /// 713.)
+  /// 648.)
   static const double checkCrossX = 0.4;
 
   /// The check mark's corner, y, as a fraction of the box (flag off).
-  /// (`Checkbox.kt` line 714.)
+  /// (`Checkbox.kt` line 649.)
   static const double checkCrossY = 0.7;
 
   /// The check mark's start, x, as a fraction of the box (flag off).
-  /// (`Checkbox.kt` line 715.)
+  /// (`Checkbox.kt` line 650.)
   static const double checkLeftX = 0.2;
 
   /// The check mark's start, y, as a fraction of the box. (`Checkbox.kt` line
-  /// 716.)
+  /// 651.)
   static const double checkLeftY = 0.5;
 
-  /// The spring a checkbox's check mark draws with. (`Checkbox.kt` line 596.)
+  /// The spring a checkbox's check mark draws with. (`Checkbox.kt` line 531.)
   static const ExpressiveMotionKey checkMotion =
       ExpressiveMotionKey.defaultSpatial;
 
   /// The check mark's end, x, as a fraction of the box (flag off).
-  /// (`Checkbox.kt` line 717.)
+  /// (`Checkbox.kt` line 652.)
   static const double checkRightX = 0.8;
 
   /// The check mark's end, y, as a fraction of the box. (`Checkbox.kt` line
-  /// 718.)
+  /// 653.)
   static const double checkRightY = 0.3;
 
-  /// The box's corner radius (RadiusSize). (`Checkbox.kt` line 1069.)
+  /// The box's corner radius (RadiusSize). (`Checkbox.kt` line 1004.)
   static const ExpressiveDp cornerRadius = ExpressiveDp(2.0);
 
   /// The outline and check-mark stroke (CheckboxDefaults.StrokeWidth).
-  /// (`Checkbox.kt` line 482.)
+  /// (`Checkbox.kt` line 419.)
   static const ExpressiveDp strokeWidth = ExpressiveDp(2.0);
 }
 
@@ -327,23 +327,23 @@ abstract final class CheckboxBehavior {
 abstract final class ChipBehavior {
   /// The tighter gap beside a filter or input chip's icon
   /// (CompactHorizontalSpacing, ChipArrangement's leading or trailing side).
-  /// (`Chip.kt` line 2232.)
+  /// (`Chip.kt` line 2238.)
   static const ExpressiveDp compactHorizontalSpacing = ExpressiveDp(4.0);
 
   /// The assist, filter and suggestion chips' horizontal content padding.
-  /// (`Chip.kt` line 1956.)
+  /// (`Chip.kt` line 1962.)
   static const ExpressiveDp contentPadding = ExpressiveDp(8.0);
 
   /// The gap between a chip's icon, label and trailing icon
   /// (HorizontalElementsPadding; each chip default's HorizontalSpacing).
-  /// (`Chip.kt` line 4298.)
+  /// (`Chip.kt` line 4304.)
   static const ExpressiveDp horizontalSpacing = ExpressiveDp(8.0);
 
-  /// A selectable chip's widest content (maxChipWidth). (`Chip.kt` line 4307.)
+  /// A selectable chip's widest content (maxChipWidth). (`Chip.kt` line 4313.)
   static const ExpressiveDp maxWidth = ExpressiveDp(1000.0);
 
   /// The spring a chip's shape morphs with on press and selection. (`Chip.kt`
-  /// line 3306.)
+  /// line 3312.)
   static const ExpressiveMotionKey shapeMotion =
       ExpressiveMotionKey.fastSpatial;
 }
@@ -476,7 +476,7 @@ abstract final class DateRangePickerBehavior {
 abstract final class DockedToolbarBehavior {
   /// The spring a docked toolbar (FlexibleBottomAppBar) snaps on to fully shown
   /// or hidden when an exit-always scroll stops part way
-  /// (BottomAppBarDefaults.snapAnimationSpec). (`AppBar.kt` line 2310.)
+  /// (BottomAppBarDefaults.snapAnimationSpec). (`AppBar.kt` line 2368.)
   static const ExpressiveMotionKey snapMotion = ExpressiveMotionKey.fastSpatial;
 }
 
@@ -484,62 +484,62 @@ abstract final class DockedToolbarBehavior {
 /// at the pin).
 abstract final class FloatingActionButtonBehavior {
   /// The spring an extended FAB's label fades out with when it collapses.
-  /// (`FloatingActionButton.kt` line 1474.)
+  /// (`FloatingActionButton.kt` line 1488.)
   static const ExpressiveMotionKey collapseFadeMotion =
       ExpressiveMotionKey.fastEffects;
 
   /// The spring an extended FAB shrinks with when it collapses.
-  /// (`FloatingActionButton.kt` line 1477.)
+  /// (`FloatingActionButton.kt` line 1491.)
   static const ExpressiveMotionKey collapseShrinkMotion =
       ExpressiveMotionKey.defaultSpatial;
 
   /// The spring an extended FAB's label fades in with when it expands.
-  /// (`FloatingActionButton.kt` line 1485.)
+  /// (`FloatingActionButton.kt` line 1499.)
   static const ExpressiveMotionKey expandFadeMotion =
       ExpressiveMotionKey.defaultEffects;
 
   /// The spring an extended FAB grows with when it expands.
-  /// (`FloatingActionButton.kt` line 1488.)
+  /// (`FloatingActionButton.kt` line 1502.)
   static const ExpressiveMotionKey expandGrowMotion =
       ExpressiveMotionKey.fastSpatial;
 
   /// The spring an extended FAB's label fades with as it expands and collapses.
-  /// (`FloatingActionButton.kt` line 950.)
+  /// (`FloatingActionButton.kt` line 964.)
   static const ExpressiveMotionKey expandOpacityMotion =
       ExpressiveMotionKey.fastEffects;
 
   /// The spring an extended FAB's width animates with as it expands and
-  /// collapses. (`FloatingActionButton.kt` line 949.)
+  /// collapses. (`FloatingActionButton.kt` line 963.)
   static const ExpressiveMotionKey expandSizeMotion =
       ExpressiveMotionKey.fastSpatial;
 
   /// The extended FAB's leading padding before its icon; no token states it.
-  /// (`FloatingActionButton.kt` line 1459.)
+  /// (`FloatingActionButton.kt` line 1473.)
   static const ExpressiveDp extendedFabStartIconPadding = ExpressiveDp(16.0);
 
   /// The large extended FAB's icon-to-label gap. Compose uses 16dp and marks
   /// ExtendedFabLargeTokens.IconLabelSpace (20) incorrect; the DB says 16.
-  /// (`FloatingActionButton.kt` line 1455.)
+  /// (`FloatingActionButton.kt` line 1469.)
   static const ExpressiveDp largeExtendedFabIconPadding = ExpressiveDp(16.0);
 
   /// The large FAB's icon. Compose uses 36dp and marks FabLargeTokens.IconSize
   /// (32) incorrect; the DB says 36 (overrides.yaml fab-large-icon-size).
-  /// (`FloatingActionButton.kt` line 996.)
+  /// (`FloatingActionButton.kt` line 1010.)
   static const ExpressiveDp largeIconSize = ExpressiveDp(36.0);
 
   /// The medium extended FAB's icon-to-label gap. Compose uses 12dp and marks
   /// ExtendedFabMediumTokens.IconLabelSpace (16) incorrect; the DB says 12.
-  /// (`FloatingActionButton.kt` line 1442.)
+  /// (`FloatingActionButton.kt` line 1456.)
   static const ExpressiveDp mediumExtendedFabIconPadding = ExpressiveDp(12.0);
 
   /// The medium extended FAB's shape, set in code (as mediumShape).
-  /// (`FloatingActionButton.kt` line 1024.)
+  /// (`FloatingActionButton.kt` line 1038.)
   static const ExpressiveShapeKey mediumExtendedFabShape =
       ExpressiveShapeKey.cornerLargeIncreased;
 
   /// The medium FAB's shape, set in code until the token exists
   /// (FabMediumTokens carries it commented out; fill.yaml completes it from the
-  /// DB). (`FloatingActionButton.kt` line 1008.)
+  /// DB). (`FloatingActionButton.kt` line 1022.)
   static const ExpressiveShapeKey mediumShape =
       ExpressiveShapeKey.cornerLargeIncreased;
 }
@@ -548,49 +548,49 @@ abstract final class FloatingActionButtonBehavior {
 /// verified at the pin).
 abstract final class FloatingActionButtonMenuBehavior {
   /// The FAB menu's padding below its toggle button.
-  /// (`FloatingActionButtonMenu.kt` line 738.)
+  /// (`FloatingActionButtonMenu.kt` line 742.)
   static const ExpressiveDp buttonPaddingBottom = ExpressiveDp(16.0);
 
   /// The spring a FAB menu item fades with. (`FloatingActionButtonMenu.kt` line
-  /// 341.)
+  /// 343.)
   static const ExpressiveMotionKey itemAlphaMotion =
       ExpressiveMotionKey.fastEffects;
 
   /// The spring a FAB menu item's width animates with.
-  /// (`FloatingActionButtonMenu.kt` line 340.)
+  /// (`FloatingActionButtonMenu.kt` line 342.)
   static const ExpressiveMotionKey itemWidthMotion =
       ExpressiveMotionKey.fastSpatial;
 
   /// The FAB menu's padding either side of its items and button.
-  /// (`FloatingActionButtonMenu.kt` line 734.)
+  /// (`FloatingActionButtonMenu.kt` line 738.)
   static const ExpressiveDp paddingHorizontal = ExpressiveDp(16.0);
 
   /// The spring the FAB menu's items stagger in with.
-  /// (`FloatingActionButtonMenu.kt` line 206.)
+  /// (`FloatingActionButtonMenu.kt` line 208.)
   static const ExpressiveMotionKey staggerMotion =
       ExpressiveMotionKey.slowEffects;
 
   /// The closed toggle FAB's corner (baseline size); it morphs to a circle as
-  /// it opens. (`FloatingActionButtonMenu.kt` line 712.)
+  /// it opens. (`FloatingActionButtonMenu.kt` line 716.)
   static const ExpressiveDp toggleInitialCornerRadius = ExpressiveDp(16.0);
 
   /// The closed large toggle FAB's corner. (`FloatingActionButtonMenu.kt` line
-  /// 724.)
+  /// 728.)
   static const ExpressiveDp toggleLargeInitialCornerRadius = ExpressiveDp(28.0);
 
   /// The closed large toggle FAB's icon. Compose uses 36dp and marks
   /// FabLargeTokens.IconSize (32) incorrect. (`FloatingActionButtonMenu.kt`
-  /// line 725.)
+  /// line 729.)
   static const ExpressiveDp toggleLargeInitialIconSize = ExpressiveDp(36.0);
 
   /// The closed medium toggle FAB's corner. (`FloatingActionButtonMenu.kt` line
-  /// 718.)
+  /// 722.)
   static const ExpressiveDp toggleMediumInitialCornerRadius = ExpressiveDp(
     20.0,
   );
 
   /// The spring the menu's toggle FAB morphs with between closed and open.
-  /// (`FloatingActionButtonMenu.kt` line 456.)
+  /// (`FloatingActionButtonMenu.kt` line 460.)
   static const ExpressiveMotionKey toggleMotion =
       ExpressiveMotionKey.fastSpatial;
 }
@@ -601,26 +601,26 @@ abstract final class FloatingToolbarBehavior {
   /// The spring a floating toolbar expands and collapses on: its leading and
   /// trailing content, the toolbar beside a FAB and the FAB's size, and the
   /// shadow (FloatingToolbarDefaults.animationSpec). (`FloatingToolbar.kt` line
-  /// 690.)
+  /// 698.)
   static const ExpressiveMotionKey expandMotion =
       ExpressiveMotionKey.fastSpatial;
 
   /// How far content scrolls before a floating toolbar collapses or expands
   /// (FloatingToolbarDefaults.ScrollDistanceThreshold, the default of both
   /// thresholds of floatingToolbarVerticalNestedScroll). (`FloatingToolbar.kt`
-  /// line 1140.)
+  /// line 1148.)
   static const ExpressiveDp scrollDistanceThreshold = ExpressiveDp(40.0);
 
   /// The spring an exit-always floating toolbar snaps on to fully shown or
   /// fully hidden after a scroll or drag stops part way
   /// (exitAlwaysScrollBehavior's snapAnimationSpec). (`FloatingToolbar.kt` line
-  /// 717.)
+  /// 725.)
   static const ExpressiveMotionKey snapMotion =
       ExpressiveMotionKey.defaultEffects;
 
   /// The gap between a floating toolbar and the FAB beside it
   /// (FloatingToolbarDefaults.ToolbarToFabGap). (`FloatingToolbar.kt` line
-  /// 1152.)
+  /// 1160.)
   static const ExpressiveDp toolbarToFabGap = ExpressiveDp(8.0);
 }
 
@@ -636,7 +636,7 @@ abstract final class HostBehavior {
 
   /// Selected text's background is the primary role at this opacity; its
   /// handles and cursor are primary (MaterialTheme's
-  /// rememberTextSelectionColors). (`MaterialTheme.kt` line 285.)
+  /// rememberTextSelectionColors). (`MaterialTheme.kt` line 282.)
   static const double textSelectionBackgroundOpacity = 0.4;
 
   /// The intercept of the tonal-elevation alpha (as tonalElevationAlphaSlope).
@@ -654,7 +654,7 @@ abstract final class HostBehavior {
 abstract final class IconButtonBehavior {
   /// The spring an icon button's shape morphs with on press (both shape
   /// helpers); an effects spring on purpose, so the press never bounces.
-  /// (`IconButton.kt` line 1565.)
+  /// (`IconButton.kt` line 1581.)
   static const ExpressiveMotionKey pressMotion =
       ExpressiveMotionKey.defaultEffects;
 }
@@ -664,29 +664,29 @@ abstract final class IconButtonBehavior {
 abstract final class InputChipBehavior {
   /// An input chip's start padding beside an avatar or a bare label, and its
   /// end padding without a trailing icon (InputChipDefaults.contentPadding).
-  /// (`Chip.kt` line 2677.)
+  /// (`Chip.kt` line 2683.)
   static const ExpressiveDp compactPadding = ExpressiveDp(4.0);
 
   /// An input chip's start padding beside a leading icon, and its end padding
   /// beside a trailing icon (InputChipDefaults.contentPadding). (`Chip.kt` line
-  /// 2678.)
+  /// 2684.)
   static const ExpressiveDp iconPadding = ExpressiveDp(8.0);
 }
 
 /// What Compose's `ListItem` sets in code (behavior.yaml, verified at the pin).
 abstract final class ListItemBehavior {
   /// The spring a list item's colours animate with between states.
-  /// (`ListItem.kt` line 1487.)
+  /// (`ListItem.kt` line 1503.)
   static const ExpressiveMotionKey colorMotion =
       ExpressiveMotionKey.defaultEffects;
 
   /// The spring a list item's elevation animates with (dragged). (`ListItem.kt`
-  /// line 1489.)
+  /// line 1505.)
   static const ExpressiveMotionKey elevationMotion =
       ExpressiveMotionKey.fastSpatial;
 
   /// The spring a list item's shape morphs with between states. (`ListItem.kt`
-  /// line 1488.)
+  /// line 1504.)
   static const ExpressiveMotionKey shapeMotion =
       ExpressiveMotionKey.fastSpatial;
 
@@ -694,7 +694,7 @@ abstract final class ListItemBehavior {
   /// more than one line and takes the three-line minimum height
   /// (isSupportingMultilineHeuristic, Compose's intrinsic estimate; Flutter
   /// reports no last baseline to compare with the first). (`ListItem.kt` line
-  /// 1278.)
+  /// 1294.)
   static const double supportingMultilineHeight = 30.0;
 }
 
@@ -707,15 +707,15 @@ abstract final class LoadingIndicatorBehavior {
 
   /// The determinate sequence starts from MaterialShapes.Circle turned a full
   /// turn divided by this (DeterminateIndicatorPolygons).
-  /// (`LoadingIndicator.kt` line 568.)
+  /// (`LoadingIndicator.kt` line 564.)
   static const double determinateStartDivisor = 20.0;
 
   /// One full turn of the indicator's linear global rotation.
-  /// (`LoadingIndicator.kt` line 684.)
+  /// (`LoadingIndicator.kt` line 680.)
   static const ExpressiveMs globalRotation = ExpressiveMs(4666);
 
   /// The shapes an indeterminate loading indicator morphs through, in order.
-  /// (`LoadingIndicator.kt` line 546.)
+  /// (`LoadingIndicator.kt` line 542.)
   static const List<String> indeterminateShapes = <String>[
     'SoftBurst',
     'Cookie9Sided',
@@ -732,7 +732,7 @@ abstract final class LoadingIndicatorBehavior {
 
   /// An indeterminate loading indicator starts a morph to its next shape every
   /// 650ms (each morph a spring that settles within it). (`LoadingIndicator.kt`
-  /// line 685.)
+  /// line 681.)
   static const ExpressiveMs morphInterval = ExpressiveMs(650);
 
   /// Each finished morph advances the shape's resting angle by a quarter turn
@@ -1050,23 +1050,23 @@ abstract final class PullToRefreshBehavior {
 /// pin).
 abstract final class RadioButtonBehavior {
   /// The spring a radio button's colour animates with. (`RadioButton.kt` line
-  /// 147.)
+  /// 115.)
   static const ExpressiveMotionKey colorMotion =
       ExpressiveMotionKey.defaultEffects;
 
   /// The spring a radio button's dot grows and shrinks with. (`RadioButton.kt`
-  /// line 141.)
+  /// line 109.)
   static const ExpressiveMotionKey dotMotion = ExpressiveMotionKey.fastSpatial;
 
   /// The selected dot's diameter (RadioButtonDotSize). (`RadioButton.kt` line
-  /// 321.)
+  /// 289.)
   static const ExpressiveDp dotSize = ExpressiveDp(12.0);
 
   /// The padding around the 20 dp ring, inside the touch target
-  /// (RadioButtonPadding). (`RadioButton.kt` line 319.)
+  /// (RadioButtonPadding). (`RadioButton.kt` line 287.)
   static const ExpressiveDp padding = ExpressiveDp(2.0);
 
-  /// The ring's stroke (RadioStrokeWidth). (`RadioButton.kt` line 323.)
+  /// The ring's stroke (RadioStrokeWidth). (`RadioButton.kt` line 291.)
   static const ExpressiveDp strokeWidth = ExpressiveDp(2.0);
 }
 
@@ -1080,71 +1080,77 @@ abstract final class ScaffoldBehavior {
 /// What Compose's `ScrollField` sets in code (behavior.yaml, verified at the
 /// pin).
 abstract final class ScrollFieldBehavior {
-  /// A scroll field's height; it shows three values, so each is a third
-  /// (ScrollFieldDefaults.ScrollFieldHeight). (`ScrollField.kt` line 357.)
-  static const ExpressiveDp height = ExpressiveDp(200.0);
+  /// A scroll field's height (ScrollFieldDefaults.ScrollFieldHeight); its items
+  /// stand ScrollField.itemHeight apart, the centred one whole and its
+  /// neighbours cut off at its edges. (`ScrollField.kt` line 400.)
+  static const ExpressiveDp height = ExpressiveDp(120.0);
+
+  /// A scroll field's page, one item's slot (ScrollFieldDefaults.ItemHeight);
+  /// the larger selected number overflows it, centred, over its neighbours.
+  /// (`ScrollField.kt` line 406.)
+  static const ExpressiveDp itemHeight = ExpressiveDp(52.0);
 }
 
 /// What Compose's `SearchBar` sets in code (behavior.yaml, verified at the
 /// pin).
 abstract final class SearchBarBehavior {
   /// A search app bar's padding before its navigation icon and after its
-  /// actions (AppBarWithSearchHorizontalPadding). (`SearchBar.kt` line 4157.)
+  /// actions (AppBarWithSearchHorizontalPadding). (`SearchBar.kt` line 3906.)
   static const ExpressiveDp appBarHorizontalPadding = ExpressiveDp(4.0);
 
   /// The vertical padding around the search bar inside a search app bar, and
   /// above the contained search view's field (AppBarWithSearchVerticalPadding).
-  /// (`SearchBar.kt` line 4159.)
+  /// (`SearchBar.kt` line 3908.)
   static const ExpressiveDp appBarVerticalPadding = ExpressiveDp(4.0);
 
   /// The horizontal padding around the search bar inside a search app bar
-  /// (SearchBarAsTopBarPadding). (`SearchBar.kt` line 4155.)
+  /// (SearchBarAsTopBarPadding). (`SearchBar.kt` line 3904.)
   static const ExpressiveDp asTopBarPadding = ExpressiveDp(8.0);
 
   /// The spring the full-screen search view collapses back into the bar on
   /// (rememberSearchBarState's animationSpecForCollapse). (`SearchBar.kt` line
-  /// 1634.)
+  /// 1383.)
   static const ExpressiveMotionKey collapseMotion =
       ExpressiveMotionKey.defaultSpatial;
 
   /// The spring the search bar expands into the full-screen search view on
   /// (rememberSearchBarState's animationSpecForExpand). (`SearchBar.kt` line
-  /// 1633.)
+  /// 1382.)
   static const ExpressiveMotionKey expandMotion =
       ExpressiveMotionKey.slowSpatial;
 
   /// The contained full-screen search view's horizontal padding around its
   /// input field (FullScreenExpandedHorizontalPadding). (`SearchBar.kt` line
-  /// 4165.)
+  /// 3914.)
   static const ExpressiveDp fullScreenExpandedHorizontalPadding = ExpressiveDp(
     8.0,
   );
 
   /// How far the input field's leading and trailing icons move inwards from a
   /// text field's, for the search bar's 16dp icon margins
-  /// (SearchBarIconOffsetX). (`SearchBar.kt` line 4179.)
+  /// (SearchBarIconOffsetX). (`SearchBar.kt` line 3928.)
   static const ExpressiveDp iconOffsetX = ExpressiveDp(4.0);
 
   /// The search bar's greatest width (SearchBarMaxWidth). (`SearchBar.kt` line
-  /// 4173.)
+  /// 3922.)
   static const ExpressiveDp maxWidth = ExpressiveDp(720.0);
 
   /// The search bar's least width, where the space allows (SearchBarMinWidth).
-  /// (`SearchBar.kt` line 4171.)
+  /// (`SearchBar.kt` line 3920.)
   static const ExpressiveDp minWidth = ExpressiveDp(360.0);
 
   /// The furthest the shrinking search view follows the finger vertically
   /// during a predictive back gesture (SearchBarPredictiveBackMaxOffsetY).
-  /// (`SearchBar.kt` line 4185.)
+  /// (`SearchBar.kt` line 3934.)
   static const ExpressiveDp predictiveBackMaxOffsetY = ExpressiveDp(24.0);
 
   /// The least margin the search view keeps to the screen's edges while a
   /// predictive back gesture shrinks it (SearchBarPredictiveBackMinMargin).
-  /// (`SearchBar.kt` line 4182.)
+  /// (`SearchBar.kt` line 3931.)
   static const ExpressiveDp predictiveBackMinMargin = ExpressiveDp(8.0);
 
   /// The full-screen search view's padding above (uncontained) and below its
-  /// input field (SearchBarVerticalPadding). (`SearchBar.kt` line 4175.)
+  /// input field (SearchBarVerticalPadding). (`SearchBar.kt` line 3924.)
   static const ExpressiveDp verticalPadding = ExpressiveDp(8.0);
 }
 
@@ -1182,12 +1188,12 @@ abstract final class SheetDefaultsBehavior {
 abstract final class ShortNavigationBarBehavior {
   /// The flexible (short) navigation bar's height is ContainerHeight (64dp);
   /// the plain NavigationBar uses the hand-added TallContainerHeight (80dp).
-  /// (`ShortNavigationBar.kt` line 105.)
+  /// (`ShortNavigationBar.kt` line 107.)
   static const ExpressiveDp minHeight = NavigationBarTokens.containerHeight;
 
   /// A top-icon (vertical) bar item's gap between its active indicator and its
   /// label (TopIconIndicatorToLabelPadding, set in code beside the tokens).
-  /// (`ShortNavigationBar.kt` line 505.)
+  /// (`ShortNavigationBar.kt` line 509.)
   static const ExpressiveDp topIconIndicatorToLabelPadding = ExpressiveDp(4.0);
 }
 
@@ -1195,25 +1201,25 @@ abstract final class ShortNavigationBarBehavior {
 abstract final class SliderBehavior {
   /// A pressed, dragged or focused handle narrows to its width divided by this
   /// (ThumbContent; for a vertical slider, its height). (`Slider.kt` line
-  /// 2493.)
+  /// 2756.)
   static const double interactedThumbDivisor = 2.0;
 
   /// A continuous slider moves by the track range over this many steps per
   /// arrow key (1%); a stepped one moves one step (slideOnKeyEvents and the
-  /// range slider's key handler). (`Slider.kt` line 841.)
+  /// range slider's key handler). (`Slider.kt` line 1104.)
   static const double keyboardContinuousSteps = 100.0;
 
   /// The most key steps a Page Up / Page Down moves (as keyboardPageDivisor).
-  /// (`Slider.kt` line 866.)
+  /// (`Slider.kt` line 1129.)
   static const double keyboardMaxPageSteps = 10.0;
 
   /// Page Up / Page Down move by (steps ÷ this) key steps, clamped to
-  /// 1…keyboardMaxPageSteps. (`Slider.kt` line 866.)
+  /// 1…keyboardMaxPageSteps. (`Slider.kt` line 1129.)
   static const double keyboardPageDivisor = 10.0;
 
   /// The corner radius of a track segment's inside ends, where it meets the gap
   /// around the handle (SliderDefaults' TrackInsideCornerSize). (`Slider.kt`
-  /// line 3088.)
+  /// line 3357.)
   static const ExpressiveDp trackInsideCornerSize = ExpressiveDp(2.0);
 }
 
@@ -1503,60 +1509,60 @@ abstract final class TextFieldBehavior {
 /// pin).
 abstract final class TimePickerBehavior {
   /// The pause after an hour is tapped before the dial switches to minutes.
-  /// (`TimePicker.kt` line 1929.)
+  /// (`TimePicker.kt` line 1931.)
   static const ExpressiveMs autoSwitchDelay = ExpressiveMs(100);
 
   /// The gap between the hour and minute fields and the dial
-  /// (ClockDisplayBottomMargin). (`TimePicker.kt` line 4043.)
+  /// (ClockDisplayBottomMargin). (`TimePicker.kt` line 4052.)
   static const ExpressiveDp clockDisplayBottomMargin = ExpressiveDp(36.0);
 
   /// The space under the dial (ClockFaceBottomMargin). (`TimePicker.kt` line
-  /// 4045.)
+  /// 4054.)
   static const ExpressiveDp clockFaceBottomMargin = ExpressiveDp(24.0);
 
   /// The radius a 24-hour dial's inner ring (13–00) sits on
-  /// (InnerCircleToSizeRatio). (`TimePicker.kt` line 4041.)
+  /// (InnerCircleToSizeRatio). (`TimePicker.kt` line 4050.)
   static const ExpressiveDp innerCircleRadius = ExpressiveDp(69.0);
 
   /// A touch nearer the dial's centre than this picks the 24-hour inner ring
-  /// (MaxDistance). (`TimePicker.kt` line 4052.)
+  /// (MaxDistance). (`TimePicker.kt` line 4061.)
   static const ExpressiveDp innerRingDistance = ExpressiveDp(74.0);
 
   /// A dial number's touch target and ripple (MinimumInteractiveSize).
-  /// (`TimePicker.kt` line 4054.)
+  /// (`TimePicker.kt` line 4063.)
   static const ExpressiveDp numberTarget = ExpressiveDp(48.0);
 
   /// The radius the dial's outer ring of numbers sits on, on the 256dp dial
-  /// (OuterCircleToSizeRatio). (`TimePicker.kt` line 4039.)
+  /// (OuterCircleToSizeRatio). (`TimePicker.kt` line 4048.)
   static const ExpressiveDp outerCircleRadius = ExpressiveDp(101.0);
 
   /// The corner an AM/PM half takes while checked or pressed
   /// (ToggleButtonShapes' checkedShape / pressedShape). (`TimePicker.kt` line
-  /// 2949.)
+  /// 2958.)
   static const ExpressiveDp periodToggleCheckedCorner = ExpressiveDp(12.0);
 
   /// The gap before the AM/PM toggle and between its two halves
-  /// (PeriodTogglePaddingSmall). (`TimePicker.kt` line 4063.)
+  /// (PeriodTogglePaddingSmall). (`TimePicker.kt` line 4072.)
   static const ExpressiveDp periodTogglePadding = ExpressiveDp(4.0);
 
   /// TimeScroll's hour and minute scroll fields' width. (`TimePicker.kt` line
-  /// 2313.)
+  /// 2320.)
   static const ExpressiveDp scrollFieldWidth = ExpressiveDp(100.0);
 
   /// The outline a vibrant picker's selected hour or minute field wears
-  /// (TimeSelector's border). (`TimePicker.kt` line 3107.)
+  /// (TimeSelector's border). (`TimePicker.kt` line 3116.)
   static const ExpressiveDp selectedFieldBorder = ExpressiveDp(2.0);
 
   /// The colon sits this far above the fields' centre line (DisplaySeparator's
-  /// offset). (`TimePicker.kt` line 3053.)
+  /// offset). (`TimePicker.kt` line 3062.)
   static const ExpressiveDp separatorLift = ExpressiveDp(4.0);
 
   /// The width of the colon between the hour and minute fields
-  /// (DisplaySeparatorWidth). (`TimePicker.kt` line 4047.)
+  /// (DisplaySeparatorWidth). (`TimePicker.kt` line 4056.)
   static const ExpressiveDp separatorWidth = ExpressiveDp(24.0);
 
   /// The gap above a time input field's supporting text (SupportLabelTop).
-  /// (`TimePicker.kt` line 4050.)
+  /// (`TimePicker.kt` line 4059.)
   static const ExpressiveDp supportingTextTop = ExpressiveDp(7.0);
 
   /// A vibrant picker's hour and minute field height (VibrantTimeFieldHeight).
@@ -1572,7 +1578,7 @@ abstract final class TimePickerBehavior {
   static const ExpressiveDp vibrantFieldWidthPortrait = ExpressiveDp(132.0);
 
   /// A vibrant landscape picker's gap between the fields and the dial.
-  /// (`TimePicker.kt` line 1477.)
+  /// (`TimePicker.kt` line 1479.)
   static const ExpressiveDp vibrantHorizontalGap = ExpressiveDp(52.0);
 
   /// A vibrant picker's vertical AM/PM toggle height
@@ -1580,19 +1586,19 @@ abstract final class TimePickerBehavior {
   static const ExpressiveDp vibrantPeriodToggleHeight = ExpressiveDp(120.0);
 
   /// A vibrant landscape picker's horizontal AM/PM toggle height.
-  /// (`TimePicker.kt` line 1471.)
+  /// (`TimePicker.kt` line 1473.)
   static const ExpressiveDp vibrantPeriodToggleHorizontalHeight = ExpressiveDp(
     40.0,
   );
 
   /// A vibrant picker's gap before the AM/PM toggle beside the dial's fields.
-  /// (`TimePicker.kt` line 1475.)
+  /// (`TimePicker.kt` line 1477.)
   static const ExpressiveDp vibrantPeriodToggleLargePadding = ExpressiveDp(
     16.0,
   );
 
   /// A vibrant picker's gap between the AM/PM halves and before a time input's
-  /// toggle. (`TimePicker.kt` line 1473.)
+  /// toggle. (`TimePicker.kt` line 1475.)
   static const ExpressiveDp vibrantPeriodTogglePadding = ExpressiveDp(8.0);
 
   /// A vibrant picker's vertical AM/PM toggle width (VibrantPeriodToggleWidth).
@@ -1604,7 +1610,7 @@ abstract final class TimePickerBehavior {
   static const ExpressiveDp vibrantSeparatorWidth = ExpressiveDp(16.0);
 
   /// A vibrant portrait picker's gap between the fields and the dial.
-  /// (`TimePicker.kt` line 1479.)
+  /// (`TimePicker.kt` line 1481.)
   static const ExpressiveDp vibrantVerticalGap = ExpressiveDp(12.0);
 }
 
@@ -1647,10 +1653,12 @@ abstract final class ToggleButtonBehavior {
   static const ExpressiveShapeKey checkedShape =
       ButtonSmallTokens.selectedContainerShapeSquare;
 
-  /// The small toggle button's pressed corner radius: Compose uses
-  /// RoundedCornerShape(6.dp), not ButtonSmallTokens.PressedContainerShape (8).
-  /// (`ToggleButton.kt` line 711.)
-  static const ExpressiveDp pressedShape = ExpressiveDp(6.0);
+  /// The small toggle button presses to its size's pressed shape, as every
+  /// other button does: Compose 1.5.0 reads
+  /// ButtonSmallTokens.PressedContainerShape (8), where 1.5.0-alpha29 drew
+  /// RoundedCornerShape(6.dp). (`ToggleButton.kt` line 711.)
+  static const ExpressiveShapeKey pressedShape =
+      ButtonSmallTokens.pressedContainerShape;
 
   /// The spring a toggle button's shape morphs with between unchecked, pressed
   /// and checked. (`ToggleButton.kt` line 176.)
@@ -1731,11 +1739,11 @@ abstract final class TooltipBehavior {
 /// at the pin).
 abstract final class WavyProgressIndicatorBehavior {
   /// At or above this progress the default wavy amplitude is 0 (flat).
-  /// (`WavyProgressIndicator.kt` line 484.)
+  /// (`WavyProgressIndicator.kt` line 492.)
   static const double amplitudeHighProgress = 0.95;
 
   /// At or below this progress the default wavy amplitude is 0 (flat).
-  /// (`WavyProgressIndicator.kt` line 484.)
+  /// (`WavyProgressIndicator.kt` line 492.)
   static const double amplitudeLowProgress = 0.1;
 
   /// The fewest waves (star vertices) a circular wavy indicator has.
@@ -1768,6 +1776,6 @@ abstract final class WavyProgressIndicatorBehavior {
 abstract final class WideNavigationRailBehavior {
   /// A rail item's horizontal padding either side of its indicator: a collapsed
   /// rail's 96dp column is the 56dp indicator plus 20dp each side.
-  /// (`WideNavigationRail.kt` line 1388.)
+  /// (`WideNavigationRail.kt` line 1400.)
   static const ExpressiveDp itemHorizontalPadding = ExpressiveDp(20.0);
 }

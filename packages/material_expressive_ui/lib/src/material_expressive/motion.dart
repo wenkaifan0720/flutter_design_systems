@@ -60,9 +60,9 @@ class ExpressiveMotion with Diagnosticable {
   /// The scheme the springs come from.
   final ExpressiveMotionScheme scheme;
 
-  /// How much the springs move: in full; reduced (Reduce Motion: spatial
-  /// ones critically damped, effects ones a short fade); or off, every
-  /// spring landing at once.
+  /// How much the springs move: in full, or not at all. Reduced (Reduce
+  /// Motion) runs as off, every spring landing at once, as Compose's do when
+  /// the platform turns animations off ([policy]).
   final RawMotionMode mode;
 
   /// Whether motion is reduced or off: parts that hold still under Reduce
@@ -88,8 +88,13 @@ class ExpressiveMotion with Diagnosticable {
     double t,
   ) => t < .5 ? a : b;
 
-  /// The kit's policy this motion runs under.
-  RawMotionPolicy get policy => RawMotionPolicy(mode: mode);
+  /// The kit's policy this motion runs under: Reduce Motion cuts, as
+  /// Compose does (the platform's animator scale at 0 lands every animation
+  /// at once), so [RawMotionMode.reduced] runs as [RawMotionMode.off]
+  /// rather than as the kit's critically damped springs.
+  RawMotionPolicy get policy => RawMotionPolicy(
+    mode: mode == RawMotionMode.full ? RawMotionMode.full : RawMotionMode.off,
+  );
 
   /// The scheme's token for [key], as generated, before Reduce Motion: a
   /// spring of damping ratio ζ and stiffness k (unit mass).
@@ -105,9 +110,8 @@ class ExpressiveMotion with Diagnosticable {
   /// recolours (effects).
   static bool isSpatial(ExpressiveMotionKey key) => expressiveIsSpatialKey(key);
 
-  /// The spring [key] runs here: the scheme's token through the kit's
-  /// policy (under Reduce Motion a spatial spring critically damped, an
-  /// effects spring a short fade).
+  /// The spring [key] runs here: the scheme's token through [policy] (under
+  /// Reduce Motion one that lands at once).
   SpringDescription spring(ExpressiveMotionKey key) {
     final token = expressiveSpringTokenOf(scheme, key);
     return expressiveIsSpatialKey(key)
@@ -281,7 +285,7 @@ class _ExpressiveSpringValueState extends State<ExpressiveSpringValue>
         token.drive(
           controller,
           widget.value,
-          mode: RawMotionScope.of(context),
+          mode: ExpressiveMotion.of(context).policy.mode,
           effects: !ExpressiveMotion.isSpatial(widget.motion),
         );
       } else {
@@ -385,7 +389,7 @@ class _ExpressiveSpringTweenState<T> extends State<ExpressiveSpringTween<T>>
         token.drive(
           progress,
           1,
-          mode: RawMotionScope.of(context),
+          mode: ExpressiveMotion.of(context).policy.mode,
           effects: !ExpressiveMotion.isSpatial(widget.motion),
         );
       } else {

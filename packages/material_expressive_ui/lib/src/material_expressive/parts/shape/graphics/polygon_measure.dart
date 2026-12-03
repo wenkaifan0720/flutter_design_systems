@@ -381,8 +381,8 @@ abstract interface class ExpressiveMeasurer {
 }
 
 /// Measures a cubic by the angle it sweeps around ([centerX], [centerY]):
-/// the measurer graphics-shapes 1.0.1 (what Compose material3 1.5.0-alpha29
-/// runs on) matches morphs with.
+/// the measurer graphics-shapes 1.0.1 (what Compose material3 1.5.0 runs
+/// on) matches morphs with.
 class ExpressiveAngleMeasurer implements ExpressiveMeasurer {
   /// A measurer about ([centerX], [centerY]).
   const ExpressiveAngleMeasurer(this.centerX, this.centerY);

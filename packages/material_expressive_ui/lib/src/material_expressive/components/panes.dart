@@ -197,6 +197,7 @@ class ExpressiveScrollArea extends StatelessWidget {
               ? _FrameRing(
                   shape: t.shapes.medium,
                   color: c.secondary,
+                  halo: c.onSecondary,
                   thickness: ExpressiveFocusRing.thickness,
                   textDirection: Directionality.of(context),
                   inward: true,
@@ -256,6 +257,7 @@ class _FrameRing extends CustomPainter {
     required this.thickness,
     required this.textDirection,
     required this.inward,
+    this.halo,
   });
 
   final OutlinedBorder shape;
@@ -263,6 +265,9 @@ class _FrameRing extends CustomPainter {
   final double thickness;
   final TextDirection textDirection;
   final bool inward;
+
+  /// An inward ring's halo, under its stroke.
+  final Color? halo;
 
   @override
   void paint(Canvas canvas, Size size) => expressivePaintFocusRing(
@@ -274,12 +279,14 @@ class _FrameRing extends CustomPainter {
     offset: 2,
     textDirection: textDirection,
     inward: inward,
+    halo: halo,
   );
 
   @override
   bool shouldRepaint(_FrameRing old) =>
       old.shape != shape ||
       old.color != color ||
+      old.halo != halo ||
       old.thickness != thickness ||
       old.textDirection != textDirection ||
       old.inward != inward;

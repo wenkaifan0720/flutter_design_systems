@@ -532,8 +532,8 @@ void main() {
           DatePickerModalTokens.dateContainerHeight,
         ),
       );
-      // The 40dp day is its own touch target (the floor).
-      expect(targetOfDay(tester, '17'), const Size.square(40));
+      // The 40dp day in its 48dp touch target (the floor, its cell).
+      expect(targetOfDay(tester, '17'), const Size.square(48));
       expect(find.text('Select date'), findsOneWidget);
       expect(find.text('5 Sep 2026'), findsOneWidget);
       expect(find.text('September 2026'), findsOneWidget);
@@ -1235,9 +1235,10 @@ void main() {
           TimePickerBehavior.vibrantFieldHeight,
         ),
       );
+      // Two numbers on (52dp apart in Compose 1.5.0's field).
       await tester.drag(
         find.byType(ExpressiveScrollField).last,
-        const Offset(0, -ScrollFieldBehavior.height / 3 * 2),
+        const Offset(0, -ScrollFieldBehavior.itemHeight * 2),
       );
       await tester.pumpAndSettle();
       expect(time.minute, 7);
@@ -1325,8 +1326,8 @@ void main() {
     // September 2026 starts on a Tuesday: the 6th is a Sunday, the 12th a
     // Saturday, the grid's outer columns. The guideline reads each day's
     // node as the pager clips it.
-    expect(targetOfDay(tester, '6').width, 40);
-    expect(targetOfDay(tester, '12').width, 40);
+    expect(targetOfDay(tester, '6').width, 48);
+    expect(targetOfDay(tester, '12').width, 48);
     semantics.dispose();
   });
 

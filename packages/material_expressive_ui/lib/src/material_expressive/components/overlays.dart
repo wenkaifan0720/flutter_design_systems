@@ -106,8 +106,11 @@ class ExpressivePopupRoute<T> extends PopupRoute<T>
 
   @override
   TickerFuture didPush() {
-    super.didPush();
+    final pushed = super.didPush();
     final controller = this.controller!;
+    // With motion off (Reduce Motion) the route's own forward, which takes
+    // no time, has already opened it.
+    if (controller.isCompleted) return pushed;
     return controller.animateWith(
       rawSpringSimulation(spring, from: controller.value, to: 1),
     );
@@ -118,6 +121,9 @@ class ExpressivePopupRoute<T> extends PopupRoute<T>
     // False when a local history entry took the pop: the route stays.
     if (!super.didPop(result)) return false;
     final controller = this.controller!;
+    // With motion off the route's own reverse, which takes no time, has
+    // closed it: a second run would finalize the route twice.
+    if (controller.isDismissed) return true;
     controller.animateBackWith(
       rawSpringSimulation(spring, from: controller.value, to: 0),
     );
@@ -1603,8 +1609,8 @@ class _ExpressiveTooltipState extends State<ExpressiveTooltip> {
 /// which stops showing it.
 ///
 /// It is Compose's `TooltipBox(focusable = true, hasAction = true)` as far
-/// as Compose goes there (material3 1.5.0-alpha29, compose-ui
-/// 1.13.0-alpha01), and no further:
+/// as Compose goes there (material3 1.5.0; its focus read against
+/// compose-ui 1.13.0-alpha01), and no further:
 ///
 /// - Back and Escape dismiss it: the focusable `Popup`'s
 ///   `PopupProperties.dismissOnBackPress` (default true; the popup answers

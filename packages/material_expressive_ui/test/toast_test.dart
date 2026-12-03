@@ -140,8 +140,9 @@ void main() {
       );
       final text = tester.getRect(find.text('Open reading list'));
       final action = tester.getRect(button('Open reading list'));
-      // The 40dp container is the touch floor; 12dp padding each side.
-      expect(action.height, 40);
+      // The 40dp container in Compose's 48dp touch target (its
+      // minimumInteractiveComponentSize); 12dp padding each side.
+      expect(action.height, 48);
       expect(text.left - action.left, closeTo(12, 0.01));
       expect(action.right - text.right, closeTo(12, 0.01));
       await tester.pumpWidget(
@@ -173,7 +174,7 @@ void main() {
       final box = rectOf(tester, surface);
       final close = tester.getRect(find.byType(ExpressiveIconButton));
       expect(close.right, box.right);
-      expect(close.size, const Size(40, 40)); // the touch floor
+      expect(close.size, const Size(48, 48)); // the touch floor
       expect(close.center.dy, closeTo(box.center.dy, 0.01));
       final action = tester.getRect(button('Refresh'));
       expect(action.right, close.left);

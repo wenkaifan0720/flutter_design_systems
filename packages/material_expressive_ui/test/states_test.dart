@@ -390,7 +390,7 @@ void main() {
       );
       expect(
         tester.getSize(find.byType(ExpressiveMinimumInteractiveSize)),
-        const Size.square(40), // ui_core's touch floor
+        const Size.square(48), // Compose's minimumInteractiveComponentSize
       );
       expect(
         tester.getSize(find.byType(ExpressiveSurface)),

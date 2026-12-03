@@ -4,6 +4,7 @@ library;
 
 import 'dart:math' as math;
 
+import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 import 'package:material_expressive_ui/src/material_expressive/internal/tokens/expressive_motion_tokens.g.dart';
@@ -336,26 +337,21 @@ void main() {
 
   group('Reduce Motion', () {
     for (final scheme in _composeSchemes) {
-      test('${scheme.name}: spatial springs critically damped at the token '
-          'stiffness, effects a short fade', () {
+      test('${scheme.name}: every spring lands at once, as Compose cuts '
+          'when the platform turns animations off', () {
         final reduced = ExpressiveMotion(
           scheme: scheme,
           mode: RawMotionMode.reduced,
         );
         final full = ExpressiveMotion(scheme: scheme);
+        expect(reduced.policy.mode, RawMotionMode.off);
         for (final key in keys) {
-          final token = generated(scheme, key);
-          // ui_core's policy: a spatial spring keeps its stiffness, an
-          // effects spring runs at no less than its fastest token's.
-          final stiffness = ExpressiveMotion.isSpatial(key)
-              ? token.stiffness
-              : math.max(
-                  token.stiffness,
-                  RawMotionPolicy.reducedEffectsStiffness,
-                );
-          expectSpring(reduced.spring(key), 1, stiffness);
+          expect(
+            rawSpringSimulation(reduced.spring(key), from: 0, to: 1).x(0),
+            1,
+            reason: key.name,
+          );
           expect(reduced.tokenOf(key), full.tokenOf(key));
-          expect(step(reduced.spring(key)).peak, lessThanOrEqualTo(1));
         }
       });
     }
@@ -377,7 +373,11 @@ void main() {
       );
       expect(motion.reduceMotion, isTrue);
       expect(motion.scheme, ExpressiveMotionScheme.standard);
-      expectSpring(motion.fastSpatial, 1, 1400);
+      expect(
+        rawSpringSimulation(motion.fastSpatial, from: 0, to: 1).x(0),
+        1,
+        reason: 'it lands at once',
+      );
     });
 
     testWidgets("an app's RawMotionScope turns every spring off", (
@@ -405,6 +405,35 @@ void main() {
         );
       }
     });
+  });
+
+  testWidgets("under ExpressiveHost, Reduce Motion lands ui_core's parts' "
+      'springs at once too', (tester) async {
+    late RawMotionMode mode;
+    late ExpressiveMotion motion;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Builder(
+          builder: (context) => MediaQuery(
+            data: MediaQuery.of(context).copyWith(disableAnimations: true),
+            child: ExpressiveHost(
+              theme: ExpressiveThemeData.baseline(Brightness.light),
+              brightness: Brightness.light,
+              child: Builder(
+                builder: (context) {
+                  mode = RawMotionScope.of(context);
+                  motion = ExpressiveMotion.of(context);
+                  return const SizedBox.shrink();
+                },
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    expect(mode, RawMotionMode.off);
+    expect(motion.reduceMotion, isTrue);
+    expect(motion.policy.mode, RawMotionMode.off);
   });
 
   group('settling', () {

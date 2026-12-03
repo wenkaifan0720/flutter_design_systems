@@ -274,6 +274,7 @@ void main() {
     FocusNode? focusNode,
     List<String>? chosen,
     bool enabled = true,
+    WidgetBuilder? emptyBuilder,
   }) => Column(
     children: <Widget>[
       ExpressiveCombobox<String>(
@@ -284,6 +285,7 @@ void main() {
         focusNode: focusNode,
         enabled: enabled,
         labelText: 'City',
+        emptyBuilder: emptyBuilder,
         onSelected: (option) => chosen?.add(option.value),
       ),
       const SizedBox(key: ValueKey('outside'), height: 300),
@@ -314,12 +316,13 @@ void main() {
       tester.getSize(menu).width,
       tester.getSize(find.byType(ExpressiveTextField)).width,
     );
-    // Nothing matches: the menu says so; a match brings the options back.
+    // Nothing matches: the menu goes, as Compose's ExposedDropdownMenu
+    // does, focus staying in the field; a match brings it back.
     await tester.enterText(find.byType(EditableText), 'pox');
     await tester.pumpAndSettle();
-    expect(menu, findsOneWidget);
-    expect(find.text('No results'), findsOneWidget);
-    expect(find.text('Porto'), findsNothing);
+    expect(menu, findsNothing);
+    expect(find.text('No results'), findsNothing);
+    expect(focus.hasPrimaryFocus, isTrue);
     await tester.enterText(find.byType(EditableText), 'l');
     await tester.pumpAndSettle();
     expect(menu, findsOneWidget);
@@ -446,16 +449,21 @@ void main() {
     text.dispose();
   });
 
-  testWidgets('words no option fits say so in the menu, in its supporting '
-      'type and ink and announced; the keys keep to the field', (tester) async {
+  testWidgets('with an emptyBuilder, words no option fits say so in the '
+      'menu, in its supporting type and ink and announced; the keys keep to '
+      'the field', (tester) async {
     final semantics = tester.ensureSemantics();
     final text = TextEditingController();
     final focus = FocusNode();
     final chosen = <String>[];
     await tester.pumpWidget(
       host(
-        (context) =>
-            combobox(controller: text, focusNode: focus, chosen: chosen),
+        (context) => combobox(
+          controller: text,
+          focusNode: focus,
+          chosen: chosen,
+          emptyBuilder: ExpressiveCombobox.noResults,
+        ),
       ),
     );
     await tester.showKeyboard(find.byType(EditableText));

@@ -8,7 +8,7 @@ import 'spacing.dart';
 /// Expressive's chrome geometry, in logical pixels (dp).
 abstract final class ExpressiveChromeMetrics {
   // Every value is a reference to the generated tokens (pinned Compose
-  // material3 1.5.0-alpha29): a token from the jar (internal/tokens/), a
+  // material3 1.5.0): a token from the jar (internal/tokens/), a
   // spacing step (spec/spacing.json) or a value Compose sets in component
   // code (behavior.yaml). Nothing here types a dp but the one window
   // breakpoint, which no Compose material3 source states (below);

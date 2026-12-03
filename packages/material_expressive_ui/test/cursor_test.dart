@@ -112,12 +112,12 @@ void main() {
           final mouse = await _mouse(tester);
           final rect = tester.getRect(slider(tester));
           // The handle sits low (0.1, and 0.3 for a range's end): the track's
-          // far end is bare track. A vertical slider fills from the bottom.
+          // far end is bare track. A vertical slider runs top to bottom.
           expect(
             await _cursorAt(
               tester,
               mouse,
-              _along(rect, vertical ? 0.15 : 0.85, vertical: vertical),
+              _along(rect, 0.85, vertical: vertical),
             ),
             SystemMouseCursors.click,
             reason: '$name: the track',
@@ -145,7 +145,7 @@ void main() {
               await _cursorAt(
                 tester,
                 mouse,
-                _along(rect, vertical ? 1 - at : at, vertical: vertical),
+                _along(rect, at, vertical: vertical),
               ),
               SystemMouseCursors.basic,
               reason: '$name: an off slider shows the arrow at $at',

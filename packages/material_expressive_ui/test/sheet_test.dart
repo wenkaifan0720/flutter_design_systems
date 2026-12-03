@@ -666,11 +666,14 @@ void main() {
     expect(router.path, '/');
   });
 
-  testWidgets('the drag handle draws no state layer: hover and a press '
-      'leave it as it was, the pointer is the grab hand, and keyboard '
-      'focus rings the bar alone', (tester) async {
-    // Hovering the drag handle uses the grab cursor without filling its
-    // larger hit target.
+  testWidgets("the drag handle draws Compose's state layer: hover and a "
+      "press fill the handle's box and no further, the pointer is the grab "
+      'hand, and keyboard focus fills it too and rings the bar', (
+    tester,
+  ) async {
+    // Compose's `clickable` on the handle (BottomSheet.kt,
+    // DragHandleWithTooltip): its indication draws over the handle's own
+    // box, the bar with 22dp above and below it.
     final router = await _mount(tester);
     router.go('/tall');
     await tester.pumpAndSettle();
@@ -715,16 +718,39 @@ void main() {
       RendererBinding.instance.mouseTracker.debugDeviceActiveCursor(1),
       SystemMouseCursors.grab,
     );
-    expect(changed(idle, await shot()), isNull, reason: 'hovered');
+    final box = tester.getRect(_handleBox);
+    final hovered = changed(idle, await shot());
+    expect(hovered, isNotNull, reason: 'hover draws the state layer');
+    expect(box.inflate(0.5).contains(hovered!.topLeft), isTrue);
+    expect(box.inflate(0.5).contains(hovered.bottomRight), isTrue);
+    expect(
+      hovered.height,
+      greaterThan(box.height - 2),
+      reason: 'the whole box',
+    );
+    final ink = tester.widget<InkResponse>(
+      find
+          .descendant(
+            of: pressable,
+            matching: find.byWidgetPredicate((w) => w is InkResponse),
+          )
+          .first,
+    );
+    final content = ink.overlayColor!.resolve({WidgetState.hovered})!;
+    expect(content.a, moreOrLessEquals(0.08, epsilon: 0.002));
     await mouse.down(tester.getCenter(_handleBox));
     await tester.pump(const Duration(milliseconds: 300));
-    expect(changed(idle, await shot()), isNull, reason: 'pressed');
+    final pressed = changed(idle, await shot());
+    expect(pressed, isNotNull, reason: 'a press ripples');
+    expect(box.inflate(0.5).contains(pressed!.topLeft), isTrue);
+    expect(box.inflate(0.5).contains(pressed.bottomRight), isTrue);
     await mouse.cancel();
     await mouse.moveTo(Offset.zero);
     await tester.pumpAndSettle();
     expect(_sheetRect(tester).top, greaterThan(0), reason: 'still partial');
 
-    // Keyboard focus: the ring round the bar, and nothing beyond it.
+    // Keyboard focus: Compose's focus layer over the handle's box, as hover
+    // draws, and the ring round the bar inside it.
     // The node its ink focuses, read from just inside the ink's own Focus
     // (the first under the InkResponse; one above it is not the ink's).
     FocusNode? node;
@@ -779,12 +805,39 @@ void main() {
     final bar = tester.getRect(
       find.descendant(of: _handleBox, matching: find.byType(DecoratedBox)),
     );
-    final ring = changed(idle, await shot());
-    expect(ring, isNotNull, reason: 'keyboard focus shows a ring');
+    final focused = await shot();
+    final layer = changed(idle, focused);
+    expect(layer, isNotNull, reason: 'keyboard focus shows');
+    // The layer fills the box; the ring round the bar reaches past its sides.
     const reach = ExpressiveFocusRing.offset + ExpressiveFocusRing.thickness;
-    expect(bar.inflate(reach + 1).contains(ring!.topLeft), isTrue);
-    expect(bar.inflate(reach + 1).contains(ring.bottomRight), isTrue);
-    expect(ring.width, greaterThan(bar.width + 2 * ExpressiveFocusRing.offset));
+    final shown = box.expandToInclude(bar.inflate(reach)).inflate(0.5);
+    expect(shown.contains(layer!.topLeft), isTrue);
+    expect(shown.contains(layer.bottomRight), isTrue);
+    expect(layer.height, greaterThan(box.height - 2), reason: 'the whole box');
+    expect(
+      layer.width,
+      greaterThan(bar.width + 2 * ExpressiveFocusRing.offset),
+      reason: 'the ring round the bar',
+    );
+    // The ring's centre line, left of the bar's round end: secondary.
+    final c = _themeOf(tester).colors.secondary;
+    int byte(double v) => (v * 255).round();
+    final at = boundary.globalToLocal(
+      Offset(
+        bar.left -
+            ExpressiveFocusRing.offset -
+            ExpressiveFocusRing.thickness / 2,
+        bar.center.dy,
+      ),
+    );
+    expect(
+      focused
+          .getUint32((at.dy.floor() * width + at.dx.floor()) * 4)
+          .toRadixString(16),
+      (byte(c.r) << 24 | byte(c.g) << 16 | byte(c.b) << 8 | byte(c.a))
+          .toRadixString(16),
+      reason: 'the ring round the bar',
+    );
     // Drawn pixels are the rasterizer's, as a golden's: macOS runs it.
   }, tags: const ['goldens']);
 

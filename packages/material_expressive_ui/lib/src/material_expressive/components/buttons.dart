@@ -40,10 +40,10 @@ import '../internal/tokens/keys.g.dart';
 import '../internal/tokens/outlined_button_tokens.g.dart';
 import '../internal/tokens/text_button_tokens.g.dart';
 import '../internal/tokens/tonal_button_tokens.g.dart';
+import '../parts/squeeze_floor.dart';
 import '../parts/width_probe.dart';
 import '../motion.dart';
 import '../shape.dart';
-import '../spacing.dart';
 import '../states.dart';
 import '../strings.dart';
 import '../theme.dart';
@@ -711,7 +711,7 @@ class ExpressiveToggleButton extends StatelessWidget {
             ExpressiveButtonShape.round => metrics.roundShape,
             ExpressiveButtonShape.square => metrics.squareShape,
           }),
-          pressed: metrics.togglePressedShape(theme.shapes),
+          pressed: theme.shapes.of(metrics.pressedShape),
           selected: theme.shapes.of(switch (shape) {
             ExpressiveButtonShape.round => metrics.checkedFromRound,
             ExpressiveButtonShape.square => metrics.checkedFromSquare,
@@ -848,6 +848,14 @@ class ExpressiveToggleButton extends StatelessWidget {
 /// `ButtonGroupBehavior.compressionLimit`) on the group's spatial spring; a
 /// quick tap still plays the widening out to
 /// `ButtonGroupBehavior.releaseThreshold` before it springs back.
+///
+/// A squeeze never reflows or clips a neighbour's content, and the group's
+/// height never changes. A button with a label narrows only down to its
+/// label on one line, its padding kept; buttons sized to their labels have
+/// nothing to give, so the pressed one keeps its width and only its shape
+/// morphs. An icon-only button keeps Compose's squeeze, down to its glyph's
+/// own box. (Compose narrows a neighbour sized to its label until the label
+/// wraps.)
 ///
 /// Every Expressive button, toggle button, icon button and icon toggle
 /// button in [children] joins the squish; another pressable joins by
@@ -1720,16 +1728,6 @@ class _ButtonMetrics {
   final ExpressiveShapeKey pressedShape;
   final ExpressiveShapeKey checkedFromRound;
   final ExpressiveShapeKey checkedFromSquare;
-
-  /// A toggle button's pressed shape: the small size presses to
-  /// `ToggleButtonBehavior.pressedShape` (6dp), the others to the size's
-  /// token.
-  OutlinedBorder togglePressedShape(ExpressiveShapes shapes) =>
-      identical(this, _s)
-      ? const ExpressiveCornerBorder.all(
-          ExpressiveCornerSize.dp(ToggleButtonBehavior.pressedShape),
-        )
-      : shapes.of(pressedShape);
 }
 
 /// A connected group's geometry at one size (`ConnectedButtonGroup*Tokens`).
@@ -2152,14 +2150,11 @@ class _ButtonContent extends StatelessWidget {
         minWidth: minimum?.width ?? minWidth,
         minHeight: minimum?.height ?? density.height(metrics.height),
       ),
-      child: _ButtonPadding(
+      // In a group, a press widens one button and narrows its neighbours
+      // (ButtonGroup.kt), each only down to its label on one line: a
+      // narrowed button keeps its padding.
+      child: Padding(
         padding: padding,
-        // In a group, a press widens one button and narrows its neighbours
-        // (ButtonGroup.kt): a narrowed button gives up its own padding, down
-        // to the floor, before its label would wrap.
-        squishFloor: context.getInheritedWidgetOfExactType<_GroupSlot>() == null
-            ? null
-            : _ButtonPadding.floor,
         child: IconTheme.merge(
           data: IconThemeData(
             size: actualIconSize,
@@ -2201,107 +2196,6 @@ class _ButtonContent extends StatelessWidget {
       content = SizedBox(width: double.infinity, child: content);
     }
     return ExpressiveFillProbedWidth(child: content);
-  }
-}
-
-/// A button's padding. With a [squishFloor] (a button in a group), a width
-/// too narrow for the content at its own width comes out of the horizontal
-/// padding first, each side down to [squishFloor], so a neighbour narrowed
-/// by a press keeps its label on one line; past that, the content narrows
-/// as under [Padding].
-class _ButtonPadding extends SingleChildRenderObjectWidget {
-  const _ButtonPadding({
-    required this.padding,
-    required this.squishFloor,
-    super.child,
-  });
-
-  /// The least padding a squished side keeps.
-  static const double floor = ExpressiveSpacing.s4;
-
-  final EdgeInsetsGeometry padding;
-  final double? squishFloor;
-
-  @override
-  _RenderButtonPadding createRenderObject(BuildContext context) =>
-      _RenderButtonPadding(padding, squishFloor, Directionality.of(context));
-
-  @override
-  void updateRenderObject(
-    BuildContext context,
-    _RenderButtonPadding renderObject,
-  ) {
-    renderObject
-      ..padding = padding
-      ..textDirection = Directionality.of(context)
-      ..squishFloor = squishFloor;
-  }
-}
-
-class _RenderButtonPadding extends RenderPadding {
-  _RenderButtonPadding(
-    EdgeInsetsGeometry padding,
-    this._squishFloor,
-    TextDirection textDirection,
-  ) : super(padding: padding, textDirection: textDirection);
-
-  double? _squishFloor;
-  set squishFloor(double? value) {
-    if (value == _squishFloor) return;
-    _squishFloor = value;
-    markNeedsLayout();
-  }
-
-  /// The padding at [constraints]: the own padding, its horizontal sides
-  /// given up toward the floor as far as the content needs.
-  EdgeInsets _paddingAt(BoxConstraints constraints) {
-    final own = padding.resolve(textDirection);
-    final child = this.child;
-    final floor = _squishFloor;
-    if (child == null || floor == null || !constraints.hasBoundedWidth) {
-      return own;
-    }
-    final natural = child.getMaxIntrinsicWidth(double.infinity);
-    final deficit = natural - (constraints.maxWidth - own.horizontal);
-    final leftRoom = math.max(0.0, own.left - floor);
-    final rightRoom = math.max(0.0, own.right - floor);
-    final room = leftRoom + rightRoom;
-    if (deficit <= 0 || room <= 0) return own;
-    final take = math.min(deficit, room);
-    return EdgeInsets.fromLTRB(
-      own.left - take * leftRoom / room,
-      own.top,
-      own.right - take * rightRoom / room,
-      own.bottom,
-    );
-  }
-
-  @override
-  Size computeDryLayout(BoxConstraints constraints) {
-    final child = this.child;
-    final p = _paddingAt(constraints);
-    if (child == null) {
-      return constraints.constrain(Size(p.horizontal, p.vertical));
-    }
-    final inner = child.getDryLayout(constraints.deflate(p));
-    return constraints.constrain(
-      Size(p.horizontal + inner.width, p.vertical + inner.height),
-    );
-  }
-
-  @override
-  void performLayout() {
-    final child = this.child;
-    if (child == null || _squishFloor == null) {
-      super.performLayout();
-      return;
-    }
-    final p = _paddingAt(constraints);
-    child.layout(constraints.deflate(p), parentUsesSize: true);
-    (child.parentData! as BoxParentData).offset = Offset(p.left, p.top);
-    size = constraints.constrain(
-      Size(p.horizontal + child.size.width, p.vertical + child.size.height),
-    );
   }
 }
 
@@ -2744,12 +2638,28 @@ class _RenderGroup extends RenderBox
   /// The expand and compress logic of button groups (ButtonGroup.kt): a
   /// pressed middle button takes half its growth from each neighbour, an
   /// end button all of it from its one neighbour.
+  ///
+  /// A squeeze never reflows or clips a neighbour's content, and the row's
+  /// height never changes: a neighbour with a label narrows only to its
+  /// one-line width (its max intrinsic width, its padding kept), and an
+  /// icon-only button (one with an [ExpressiveSqueezeFloor]) keeps Compose's
+  /// squeeze down to its glyph's box. The pressed button widens by what its
+  /// neighbours can give, and keeps its width when they can give nothing.
+  /// (Compose narrows a neighbour sized to its label until the label wraps.)
   /// [widths] are one row's; [index] maps them to the children (and their
   /// press progress).
-  void _squish(List<double> widths, List<int> index) {
+  void _squish(List<double> widths, List<int> index, List<RenderBox> children) {
     final n = widths.length;
     if (n < 2) return;
     const limit = ButtonGroupBehavior.compressionLimit;
+    double room(int k) {
+      final child = children[index[k]];
+      final floor =
+          expressiveSqueezeFloorOf(child) ??
+          child.getMaxIntrinsicWidth(constraints.maxHeight);
+      return math.max(0, widths[k] - floor);
+    }
+
     for (var i = 0; i < n; i++) {
       final at = index[i];
       final p = at < _progress.length ? _progress[at].value : 0.0;
@@ -2757,15 +2667,15 @@ class _RenderGroup extends RenderBox
       double growth;
       if (i > 0 && i < n - 1) {
         final target = p * math.min(_expandedRatio * widths[i] / 2, limit);
-        final left = math.min(target, widths[i - 1]);
-        final right = math.min(target, widths[i + 1]);
+        final left = math.min(target, room(i - 1));
+        final right = math.min(target, room(i + 1));
         widths[i - 1] -= left;
         widths[i + 1] -= right;
         growth = left + right;
       } else {
         final neighbour = i == 0 ? 1 : n - 2;
         final target = p * math.min(_expandedRatio * widths[i], limit);
-        growth = math.min(target, widths[neighbour]);
+        growth = math.min(target, room(neighbour));
         widths[neighbour] -= growth;
       }
       widths[i] += growth;
@@ -2825,7 +2735,7 @@ class _RenderGroup extends RenderBox
     for (final row in rows) {
       main = math.max(main, _rowWidth(row, widths));
       final own = [for (final i in row) widths[i]];
-      _squish(own, row);
+      _squish(own, row, children);
       var height = 0.0;
       for (var k = 0; k < row.length; k++) {
         final child = children[row[k]];

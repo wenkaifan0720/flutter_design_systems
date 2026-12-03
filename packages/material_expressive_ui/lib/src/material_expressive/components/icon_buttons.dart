@@ -18,6 +18,7 @@ import '../internal/tokens/small_icon_button_tokens.g.dart';
 import '../internal/tokens/standard_icon_button_tokens.g.dart';
 import '../internal/tokens/x_large_icon_button_tokens.g.dart';
 import '../internal/tokens/x_small_icon_button_tokens.g.dart';
+import '../parts/squeeze_floor.dart';
 import '../parts/width_probe.dart';
 import '../states.dart';
 import '../parts/styled_content.dart';
@@ -921,35 +922,46 @@ class _IconButtonBody extends StatelessWidget {
     // In a button group the button joins the squish (Compose's ButtonGroup
     // animates any child through `Modifier.animateWidth`, `IconButton`
     // included), and the glyph stays centred in the width the group fixes
-    // (the pressable's width probe).
-    return ExpressivePressable(
-      style: style,
-      componentStyle: theme.iconButtonTheme,
-      shapes: ExpressivePressShapes(
-        shape: shapes.of(round ? metrics.round : metrics.square),
-        pressed: shapes.of(metrics.pressed),
-        selected: toggle
-            ? shapes.of(round ? metrics.selectedRound : metrics.selectedSquare)
-            : null,
-      ),
-      motion: IconButtonBehavior.pressMotion,
-      color: paint.container,
-      contentColor: paint.content,
-      side: paint.side,
-      selected: toggle && checked,
-      role: toggle ? ExpressivePressRole.toggle : ExpressivePressRole.button,
-      semanticLabel: semanticLabel,
-      tooltip: tooltip,
-      onPressed: onTap,
-      onLongPress: onLongPress,
-      onPressedChanged: ExpressiveButtonGroup.pressedHandlerOf(context),
-      focusNode: focusNode,
-      autofocus: autofocus,
-      child: ExpressiveFillProbedWidth(
-        child: ExpressiveStyledContent(
-          minimumSize: metrics.container(width),
-          iconSize: metrics.iconSize,
-          child: expressiveIconSlot(icon, selected: toggle && checked),
+    // (the pressable's width probe). With no label to wrap, a neighbour's
+    // squeeze may narrow it down to the glyph's own box.
+    final glyph =
+        (style?.iconSize ?? theme.iconButtonTheme.iconSize)?.resolve(
+          const <WidgetState>{},
+        ) ??
+        metrics.iconSize;
+    return ExpressiveSqueezeFloorScope(
+      floor: glyph,
+      child: ExpressivePressable(
+        style: style,
+        componentStyle: theme.iconButtonTheme,
+        shapes: ExpressivePressShapes(
+          shape: shapes.of(round ? metrics.round : metrics.square),
+          pressed: shapes.of(metrics.pressed),
+          selected: toggle
+              ? shapes.of(
+                  round ? metrics.selectedRound : metrics.selectedSquare,
+                )
+              : null,
+        ),
+        motion: IconButtonBehavior.pressMotion,
+        color: paint.container,
+        contentColor: paint.content,
+        side: paint.side,
+        selected: toggle && checked,
+        role: toggle ? ExpressivePressRole.toggle : ExpressivePressRole.button,
+        semanticLabel: semanticLabel,
+        tooltip: tooltip,
+        onPressed: onTap,
+        onLongPress: onLongPress,
+        onPressedChanged: ExpressiveButtonGroup.pressedHandlerOf(context),
+        focusNode: focusNode,
+        autofocus: autofocus,
+        child: ExpressiveFillProbedWidth(
+          child: ExpressiveStyledContent(
+            minimumSize: metrics.container(width),
+            iconSize: metrics.iconSize,
+            child: expressiveIconSlot(icon, selected: toggle && checked),
+          ),
         ),
       ),
     );

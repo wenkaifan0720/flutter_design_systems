@@ -203,15 +203,22 @@ double _lerp(double a, double b, double t) => a + (b - a) * t;
 double _fraction(double a, double b, double pos) =>
     b - a == 0 ? 0 : ((pos - a) / (b - a)).clamp(0.0, 1.0);
 
-/// `snapValueToTick`: the tick nearest [current], else [current].
-double _snap(double current, List<double> ticks, double minPx, double maxPx) {
+/// `snapValueToTick` (material3 1.5.0): the tick nearest [current] between
+/// [min] and [max], else [current]. Each tick is counted from its index, so a
+/// stepped value lands on the step itself (0.3, not 0.30000000000000004).
+double _snap(double current, List<double> ticks, double min, double max) {
   if (ticks.isEmpty) return current;
-  var best = _lerp(minPx, maxPx, ticks.first);
-  for (final tick in ticks) {
-    final at = _lerp(minPx, maxPx, tick);
-    if ((at - current).abs() < (best - current).abs()) best = at;
+  final totalSteps = ticks.length - 1;
+  var closest = current;
+  var distance = double.infinity;
+  for (var i = 0; i <= totalSteps; i++) {
+    final tick = min + (max - min) * i / totalSteps;
+    if ((tick - current).abs() < distance) {
+      distance = (tick - current).abs();
+      closest = tick;
+    }
   }
-  return best;
+  return closest;
 }
 
 bool _onFirstOrLast(double fraction, List<double> ticks) =>
@@ -1379,14 +1386,15 @@ class _SingleSliderState extends State<_SingleSlider> {
   }
 
   /// `dispatchRawDeltaInternal`: move the raw offset by [delta] and report
-  /// the snapped value it lands on.
+  /// the value it lands on, snapped to a step in value terms
+  /// (`calculateSnappedValue`).
   void _dispatch(double delta) {
     const thumb = SliderTokens.handleWidth;
     final maxPx = math.max(_extent - thumb / 2, 0.0);
     final minPx = math.min(thumb / 2, maxPx);
     _raw += delta;
-    final snapped = _snap(_raw, _ticks, minPx, maxPx);
-    _report(_lerp(widget.min, widget.max, _fraction(minPx, maxPx, snapped)));
+    final value = _lerp(widget.min, widget.max, _fraction(minPx, maxPx, _raw));
+    _report(_snap(value, _ticks, widget.min, widget.max));
   }
 
   void _report(double value) {
@@ -1873,6 +1881,13 @@ class _RangeSliderState extends State<ExpressiveRangeSlider> {
 
   /// Which handle the gesture holds.
   bool _draggingStart = false;
+
+  /// Whether both handles sat within the pointer's slop of the press: the
+  /// drag's first move picks the handle (`shouldUpdateCapturedThumb`).
+  bool _pickOnMove = false;
+
+  /// The slop of the pointer that pressed (`pointerSlop`).
+  double _slop = kTouchSlop;
   double _rawStart = 0;
   double _rawEnd = 0;
   double _pressAt = 0;
@@ -1905,34 +1920,30 @@ class _RangeSliderState extends State<ExpressiveRangeSlider> {
     _rawEnd = _toPx(_endValue);
   }
 
-  /// `RangeSliderState.onDrag`.
+  /// `RangeSliderState.onDrag` (material3 1.5.0): the held handle's value
+  /// snaps to a step in value terms; the other keeps its value.
   void _onDrag(bool isStart, double offset) {
-    final double s;
-    final double e;
     if (isStart) {
       _rawStart += offset;
       _rawEnd = _toPx(_endValue);
-      final offsetStart = _snap(
-        _rawStart.clamp(_minPx, _rawEnd),
+      final start = _snap(
+        _toValue(_rawStart.clamp(_minPx, _rawEnd)),
         _ticks,
-        _minPx,
-        _maxPx,
+        widget.min,
+        widget.max,
       );
-      s = math.min(offsetStart, _rawEnd);
-      e = _rawEnd;
+      _report(math.min(start, _endValue), _endValue);
     } else {
       _rawEnd += offset;
       _rawStart = _toPx(_startValue);
-      final offsetEnd = _snap(
-        _rawEnd.clamp(_rawStart, _maxPx),
+      final end = _snap(
+        _toValue(_rawEnd.clamp(_rawStart, _maxPx)),
         _ticks,
-        _minPx,
-        _maxPx,
+        widget.min,
+        widget.max,
       );
-      s = _rawStart;
-      e = math.max(offsetEnd, _rawStart);
+      _report(_startValue, math.max(end, _startValue));
     }
-    _report(_toValue(s), _toValue(e));
   }
 
   void _report(double start, double end) {
@@ -1961,6 +1972,10 @@ class _RangeSliderState extends State<ExpressiveRangeSlider> {
         ? diffStart < diffEnd
         : _rawStart > pos;
     _pressAt = pos;
+    _slop = computeHitSlop(
+      event.kind,
+      MediaQuery.maybeGestureSettingsOf(context),
+    );
     _reported = null;
     setState(() => _pressed = true);
   }
@@ -1976,13 +1991,28 @@ class _RangeSliderState extends State<ExpressiveRangeSlider> {
 
   void _dragStart(DragStartDetails details) {
     setState(() => _dragging = true);
+    // Handles one on the other: the drag's direction picks which one moves
+    // (backward the start, forward the end), so the two always part.
+    _pickOnMove =
+        (_rawStart - _pressAt).abs() < _slop &&
+        (_rawEnd - _pressAt).abs() < _slop;
+    if (_pickOnMove) return;
     final pos = _forward(details.localPosition);
     _onDrag(_draggingStart, pos - (_draggingStart ? _rawStart : _rawEnd));
   }
 
   void _dragUpdate(DragUpdateDetails details) {
     final dx = details.delta.dx;
-    _onDrag(_draggingStart, _rtl ? -dx : dx);
+    final forward = _rtl ? -dx : dx;
+    if (_pickOnMove) {
+      _pickOnMove = false;
+      setState(() => _draggingStart = forward < 0);
+      _onDrag(
+        _draggingStart,
+        _pressAt - (_draggingStart ? _rawStart : _rawEnd),
+      );
+    }
+    _onDrag(_draggingStart, forward);
   }
 
   void _dragEnd() {

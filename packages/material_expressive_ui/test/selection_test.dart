@@ -70,9 +70,9 @@ Rect _track(WidgetTester tester) => tester.getRect(
       .first,
 );
 
-/// ui_core's touch floor (`RawTapTargets.fallback`), Expressive's for a
-/// finger and a pointer alike.
-const double _floor = 40;
+/// Expressive's touch floor, Compose's `minimumInteractiveComponentSize`,
+/// for a finger and a pointer alike.
+const double _floor = 48;
 
 void main() {
   testWidgets(

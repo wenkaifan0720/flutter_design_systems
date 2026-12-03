@@ -60,6 +60,13 @@ BorderRadius _radii(WidgetTester tester, Finder of) {
 
 Future<void> _settle(WidgetTester tester) => tester.pumpAndSettle();
 
+const _weekLabels = ['Day view', 'Week', 'Month view'];
+
+List<Widget> _weekButtons() => [
+  for (final label in _weekLabels)
+    ExpressiveFilledButton.tonal(onPressed: () {}, child: Text(label)),
+];
+
 void main() {
   testWidgets(
     'app shapes contain button labels across width, density and text scale',
@@ -667,10 +674,13 @@ void main() {
     testWidgets('a pressed button widens; its neighbours give way', (
       tester,
     ) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
       await tester.pumpWidget(
         _app(
           SizedBox(
-            width: 400,
+            width: 358,
             child: ExpressiveButtonGroup(
               expand: true,
               children: <Widget>[
@@ -698,9 +708,8 @@ void main() {
           matching: find.bySubtype<ExpressiveButton>(),
         ),
       ).width;
-      // The test's window is 800 wide: from 600 an expanded group keeps to
-      // a control's 320, or to three equal shares each as wide as "Month"
-      // needs on one line, within its 400.
+      // A phone's expanded group fills its 358: three equal shares, each
+      // wider than its label on one line, so each neighbour has room to give.
       final rest = width('Month');
       // Growth per side: min(0.15 × rest / 2, 24).
       final grow = 0.15 * rest / 2;
@@ -718,13 +727,125 @@ void main() {
       await _settle(tester);
       expect(width('Week'), closeTo(rest, 0.01));
     });
+
+    // A press never reflows the group: a neighbour narrows only down to its
+    // one-line width (its label on one line with its full padding), and the
+    // pressed button widens only by what its neighbours give. Compose's
+    // ButtonGroup measures a content-sized neighbour narrower and wraps its
+    // label; that is a departure we keep (usability first).
+    for (final scale in const [1.0, 2.0]) {
+      for (final (name, build, contentSized)
+          in <(String, Widget Function(), bool)>[
+            (
+              'a content-sized group',
+              () => ExpressiveButtonGroup(children: _weekButtons()),
+              true,
+            ),
+            (
+              'a fill-width group',
+              () =>
+                  ExpressiveButtonGroup(expand: true, children: _weekButtons()),
+              false,
+            ),
+            (
+              'a content-sized segmented button',
+              () => ExpressiveSegmentedButton<int>(
+                expand: false,
+                segments: [
+                  for (final (i, label) in _weekLabels.indexed)
+                    ExpressiveButtonSegment(i, Text(label)),
+                ],
+                value: 0,
+                onChanged: (_) {},
+              ),
+              true,
+            ),
+          ]) {
+        testWidgets('$name keeps its height and every label its lines '
+            'through a press, text at ${(scale * 100).round()}%', (
+          tester,
+        ) async {
+          // A phone's column, twice as wide for text at 200%: two rows at
+          // 100% (the labels flow), one row at 200%.
+          tester.view.physicalSize = Size(390 * scale, 844);
+          tester.view.devicePixelRatio = 1;
+          addTearDown(tester.view.reset);
+          await tester.pumpWidget(
+            _app(
+              SizedBox(width: 300 * scale, child: build()),
+              scale: scale,
+            ),
+          );
+          await _settle(tester);
+          final group = find
+              .byWidgetPredicate(
+                (w) =>
+                    w is ExpressiveButtonGroup ||
+                    w is ExpressiveSegmentedButton,
+              )
+              .first;
+          int lines(String label) {
+            final paragraph = tester.renderObject<RenderParagraph>(
+              find.text(label),
+            );
+            return (paragraph.size.height /
+                    paragraph.getMaxIntrinsicHeight(double.infinity))
+                .round();
+          }
+
+          double width(String label) => tester
+              .getSize(
+                find
+                    .ancestor(
+                      of: find.text(label),
+                      matching: find.byType(ExpressiveSurface),
+                    )
+                    .first,
+              )
+              .width;
+          final height = tester.getSize(group).height;
+          final restLines = {for (final l in _weekLabels) l: lines(l)};
+          final restWidths = {for (final l in _weekLabels) l: width(l)};
+          final press = await tester.startGesture(
+            tester.getCenter(find.text('Week')),
+          );
+          for (var frame = 0; frame < 30; frame++) {
+            await tester.pump(const Duration(milliseconds: 16));
+            expect(
+              tester.getSize(group).height,
+              height,
+              reason: 'frame $frame',
+            );
+            for (final label in _weekLabels) {
+              expect(
+                lines(label),
+                restLines[label],
+                reason: '$label, frame $frame',
+              );
+            }
+            if (!contentSized) continue;
+            // Each stands at its one-line width: none has room to give, so
+            // the pressed one keeps its width and only its shape morphs.
+            for (final label in _weekLabels) {
+              expect(
+                width(label),
+                closeTo(restWidths[label]!, 0.01),
+                reason: '$label, frame $frame',
+              );
+            }
+          }
+          await press.up();
+          await _settle(tester);
+          expect(tester.getSize(group).height, height);
+        });
+      }
+    }
   });
 
   group('ExpressiveSegmentedButton', () {
-    testWidgets('a press narrows the neighbours\' padding, never their '
-        'labels: each stays on one line and the row keeps its height', (
-      tester,
-    ) async {
+    testWidgets('a press narrows no segment below its label on one line: '
+        'content-sized segments have nothing to give, so each keeps its '
+        'width and its padding', (tester) async {
       await tester.pumpWidget(
         _app(
           ExpressiveSegmentedButton<int>(
@@ -740,25 +861,35 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      final row = find.byType(ExpressiveSegmentedButton<int>);
-      final rest = tester.getSize(row);
-      double lineOf(String label) =>
-          tester.renderObject<RenderParagraph>(find.text(label)).size.height;
-      final line = lineOf('Week');
-      for (final pressed in ['Day', 'Week', 'Month']) {
-        final press = await tester.startGesture(
-          tester.getCenter(find.text(pressed)),
-        );
-        // Held: the press springs to its full width and stays there.
-        for (var i = 0; i < 30; i++) {
-          await tester.pump(const Duration(milliseconds: 34));
-        }
+      // The room the label is given, against the width it needs on one line.
+      double roomOf(String label) => tester
+          .renderObject<RenderParagraph>(find.text(label))
+          .constraints
+          .maxWidth;
+      double needOf(String label) => tester
+          .renderObject<RenderParagraph>(find.text(label))
+          .getMaxIntrinsicWidth(double.infinity);
+      for (final label in ['Day', 'Week', 'Month']) {
+        expect(roomOf(label), greaterThanOrEqualTo(needOf(label) - 0.01));
+      }
+      final press = await tester.startGesture(
+        tester.getCenter(find.text('Week')),
+      );
+      // Held: every frame of the press.
+      for (var i = 0; i < 30; i++) {
+        await tester.pump(const Duration(milliseconds: 34));
         for (final label in ['Day', 'Week', 'Month']) {
-          expect(lineOf(label), line, reason: '$label, $pressed pressed');
+          expect(
+            roomOf(label),
+            greaterThanOrEqualTo(needOf(label) - 0.01),
+            reason: '$label stays on one line, frame $i',
+          );
         }
-        expect(tester.getSize(row), rest, reason: '$pressed pressed');
-        await press.up();
-        await tester.pumpAndSettle();
+      }
+      await press.up();
+      await tester.pumpAndSettle();
+      for (final label in ['Day', 'Week', 'Month']) {
+        expect(roomOf(label), greaterThanOrEqualTo(needOf(label) - 0.01));
       }
     });
 

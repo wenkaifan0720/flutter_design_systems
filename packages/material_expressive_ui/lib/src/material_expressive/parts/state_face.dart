@@ -119,7 +119,7 @@ class ExpressiveStateFace extends StatelessWidget {
             color: t.colors.secondary,
             thickness: ExpressiveFocusRing.thickness,
             inward: focusInward,
-            gap: focusInward && color.a > 0 ? t.colors.surface : null,
+            halo: focusInward ? t.colors.onSecondary : null,
             textDirection: Directionality.maybeOf(context),
           ),
           child: surface,
@@ -185,7 +185,7 @@ class _Ring extends CustomPainter {
     required this.thickness,
     required this.inward,
     required this.textDirection,
-    this.gap,
+    this.halo,
     this.faceHeight,
   });
 
@@ -197,8 +197,8 @@ class _Ring extends CustomPainter {
   /// The face's height inside the painted box, centred; all of it if null.
   final double? faceHeight;
 
-  /// The surface band between an inward ring and a filled face.
-  final Color? gap;
+  /// An inward ring's halo, under its stroke.
+  final Color? halo;
   final TextDirection? textDirection;
 
   @override
@@ -215,13 +215,13 @@ class _Ring extends CustomPainter {
     offset: ExpressiveFocusRing.offset,
     textDirection: textDirection,
     inward: inward,
-    gap: gap,
+    halo: halo,
   );
 
   @override
   bool shouldRepaint(_Ring old) =>
       old.shape != shape ||
-      old.gap != gap ||
+      old.halo != halo ||
       old.color != color ||
       old.thickness != thickness ||
       old.inward != inward ||

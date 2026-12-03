@@ -42,7 +42,7 @@ void main() {
       _app(const ExpressiveChip.assist(Text('Share'), onPressed: _noop)),
     );
     final chip = find.byType(ExpressiveChip);
-    expect(tester.getSize(chip).height, 40); // ui_core's touch floor
+    expect(tester.getSize(chip).height, 48); // the touch floor, Compose's
     final box = _container(tester, chip);
     expect(box.height, ChipsTokens.height);
     final label = tester.getRect(find.text('Share'));

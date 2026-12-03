@@ -101,8 +101,10 @@ class _StepResponse extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
         Text(
-          '${motionKey.name} · damping ${ratio.toStringAsFixed(1)}'
-          ' · k ${spring.stiffness.round()}',
+          motion.reduceMotion
+              ? '${motionKey.name} · lands at once'
+              : '${motionKey.name} · damping ${ratio.toStringAsFixed(1)}'
+                    ' · k ${spring.stiffness.round()}',
           style: TextStyle(color: t.colors.onSurfaceVariant),
         ),
         const SizedBox(height: kitGap / 2),

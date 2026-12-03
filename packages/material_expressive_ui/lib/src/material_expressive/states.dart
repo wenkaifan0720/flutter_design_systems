@@ -21,10 +21,12 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'component_themes.dart';
+import 'internal/tokens/behavior.g.dart' show HostBehavior;
 import 'elevation.dart';
 import 'parts/focus_ring.dart';
 import 'parts/group_tap_target.dart';
 import 'parts/style_side.dart';
+import 'parts/squeeze_floor.dart';
 import 'parts/width_probe.dart';
 import 'parts/corners.dart';
 import 'parts/part_style.dart';
@@ -358,8 +360,9 @@ class ExpressivePressable extends StatefulWidget {
 
   /// Whether hover, focus, drag and a press draw their state layers and the
   /// ripple. False for a part whose touch target is larger than anything it
-  /// draws (a sheet's drag handle): a layer there fills the invisible
-  /// target, a box whose edges nothing on screen explains. Keyboard focus
+  /// draws: a layer there fills the invisible target, a box whose edges
+  /// nothing on screen explains. (A sheet's drag handle keeps its layers, as
+  /// Compose's does: they fill the handle's box.) Keyboard focus
   /// still draws the focus ring, around [focusRect].
   final bool stateLayers;
 
@@ -823,11 +826,11 @@ class _ExpressivePressableState extends State<ExpressivePressable> {
                       shape: widget.focusShape ?? outlined,
                       rect: widget.focusRect,
                       inward: widget.focusInward,
-                      // A filled row or segment keeps the surface between its
-                      // face and an inward ring (paintExpressiveFocusRing).
-                      gap: widget.focusInward && color.a > 0
-                          ? theme.colors.surface.withValues(
-                              alpha: theme.colors.surface.a * ringT,
+                      // An inward ring is Compose's inset ring: secondary
+                      // over an onSecondary halo (expressivePaintFocusRing).
+                      halo: widget.focusInward
+                          ? theme.colors.onSecondary.withValues(
+                              alpha: theme.colors.onSecondary.a * ringT,
                             )
                           : null,
                       color: theme.colors.secondary.withValues(
@@ -877,6 +880,12 @@ class _ExpressivePressableState extends State<ExpressivePressable> {
     // Whether the parent fixed the width (a button group squishing its
     // members): content under a [ExpressiveFillProbedWidth] then fills it and centres.
     pressable = ExpressiveWidthProbe(child: pressable);
+    // How far a group may squeeze an icon-only button: under the semantics,
+    // so the control's own render object still owns its node.
+    final squeezeFloor = ExpressiveSqueezeFloorScope.maybeOf(context);
+    if (squeezeFloor != null) {
+      pressable = ExpressiveSqueezeFloor(floor: squeezeFloor, child: pressable);
+    }
     return ExpressiveSemanticsGroup(
       interactive: enabled,
       child: Semantics(
@@ -1126,14 +1135,14 @@ class _FocusRingPainter extends CustomPainter {
     this.rect,
     this.thickness = ExpressiveFocusRing.thickness,
     this.inward = false,
-    this.gap,
+    this.halo,
   });
 
   final double thickness;
   final OutlinedBorder shape;
 
-  /// The surface band between an inward ring and a filled face.
-  final Color? gap;
+  /// An inward ring's halo, under its stroke.
+  final Color? halo;
 
   /// Whether the ring stands inside the part (paintExpressiveFocusRing).
   final bool inward;
@@ -1154,13 +1163,13 @@ class _FocusRingPainter extends CustomPainter {
     offset: ExpressiveFocusRing.offset,
     textDirection: textDirection,
     inward: inward,
-    gap: gap,
+    halo: halo,
   );
 
   @override
   bool shouldRepaint(_FocusRingPainter old) =>
       old.inward != inward ||
-      old.gap != gap ||
+      old.halo != halo ||
       old.thickness != thickness ||
       old.shape != shape ||
       old.rect != rect ||
@@ -1523,7 +1532,7 @@ class _MergeSemanticsRegistry {
 /// Compose's `Modifier.minimumInteractiveComponentSize()` on ui_core's
 /// padded tap target ([RawTapTargetPadding]): [child] keeps its size, centred in
 /// at least [size] × [size] (the floor at the context when null:
-/// [RawTapTargets.floorOn], 40dp under Expressive's theme), and a tap
+/// [RawTapTargets.floorOn], 48dp under Expressive's theme), and a tap
 /// anywhere in that area reaches it. The layout, the area a
 /// tap reaches and the box a screen reader outlines are one: the target is
 /// one node, [child]'s semantics merged into it, so wrap one control, never
@@ -1573,14 +1582,16 @@ class ExpressiveMinimumInteractiveSize extends StatelessWidget {
   /// ([RawTapTargets.floorOn]).
   final double? size;
 
-  /// Expressive's floors ([RawTapTargetScope] in [ExpressiveTheme]): ui_core's
-  /// touch floor, 40 × 40, for a finger and for a pointer alike, as Compose
-  /// keeps one `minimumInteractiveComponentSize` on every platform (48 in
-  /// Compose). An app's [RawTapTargetScope] under the theme raises them.
-  /// Density tightens a control's face (compact under a pointer), never its
-  /// target.
-  static final RawTapTargets targets = RawTapTargets(
-    pointer: RawTapTargets.fallback.touch,
+  /// Expressive's floors ([RawTapTargetScope] in [ExpressiveTheme]):
+  /// Compose's `minimumInteractiveComponentSize`, 48 × 48
+  /// ([HostBehavior.minimumInteractiveComponentSize]), for a finger and for
+  /// a pointer alike, as Compose keeps one on every platform. An app's
+  /// [RawTapTargetScope] under the theme sets others (an
+  /// [ExpressiveShrinkTapTargets] drops them). Density tightens a control's
+  /// face (compact under a pointer), never its target.
+  static const RawTapTargets targets = RawTapTargets(
+    touch: Size.square(HostBehavior.minimumInteractiveComponentSize),
+    pointer: Size.square(HostBehavior.minimumInteractiveComponentSize),
   );
 
   /// Whether touch targets are kept at [context]: false inside an
@@ -1592,7 +1603,7 @@ class ExpressiveMinimumInteractiveSize extends StatelessWidget {
           false);
 
   /// The least target at [context]: the floor ([RawTapTargets.floorOn] of
-  /// the nearest [RawTapTargetScope], 40 × 40 under Expressive's theme), or
+  /// the nearest [RawTapTargetScope], 48 × 48 under Expressive's theme), or
   /// none inside an [ExpressiveShrinkTapTargets].
   static Size floorAt(BuildContext context) =>
       enforcedAt(context) ? RawTapTargets.of(context).floorOn() : Size.zero;

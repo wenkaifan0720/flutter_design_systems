@@ -1,10 +1,11 @@
-// Expressive's touch floor is ui_core's, 40 by 40, for a finger and a
-// pointer alike (it was Compose's 48): a chip, a checkbox, an icon button
-// and a segmented button's segment stand at it, and an app's
-// RawTapTargetScope under the theme raises it. A chip row's chips, input
-// chips with them, and a multi-select's tags lay out in RawChipGroup: their
-// faces stand 8dp apart along a line and from line to line, the targets
-// taking the room between them.
+// Expressive's touch floor is Compose's minimumInteractiveComponentSize,
+// 48 by 48, for a finger and a pointer alike, as Compose keeps one on every
+// platform: a chip, a checkbox, an icon button and a segmented button's
+// segment stand at it, and an app's RawTapTargetScope under the theme sets
+// another. A chip row's chips, input chips with them, and a multi-select's
+// tags lay out in RawChipGroup: their faces stand 8dp apart along a line,
+// and 16dp from line to line, where their 48dp targets (32dp faces, pill-shaped)
+// meet.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp;
@@ -63,8 +64,9 @@ Rect _face(WidgetTester tester, String label) => tester.getRect(
 );
 
 /// Expects the faces of the chips showing [labels] 8dp apart along each
-/// line and from one line to the next, on more than one line.
-void _eightApart(WidgetTester tester, List<String> labels) {
+/// line and 16dp from one line to the next (their 48dp targets meeting), on
+/// more than one line.
+void _apart(WidgetTester tester, List<String> labels) {
   final lines = <double, List<Rect>>{};
   for (final label in labels) {
     final face = _face(tester, label);
@@ -84,7 +86,7 @@ void _eightApart(WidgetTester tester, List<String> labels) {
     if (i > 0) {
       expect(
         top - lines[tops[i - 1]]!.first.bottom,
-        closeTo(8, .01),
+        closeTo(16, .01),
         reason: 'line $i',
       );
     }
@@ -104,7 +106,8 @@ void main() {
   ];
 
   testWidgets(
-    "the theme's floor is ui_core's, 40 by 40, on every input",
+    "the theme's floor is Compose's minimumInteractiveComponentSize, 48 by "
+    '48, on every input',
     (tester) async {
       late BuildContext inside;
       await _show(
@@ -116,10 +119,10 @@ void main() {
           },
         ),
       );
-      expect(RawTapTargets.of(inside).floorOn(), RawTapTargets.fallback.touch);
+      expect(RawTapTargets.of(inside).floorOn(), const Size(48, 48));
       expect(
         ExpressiveMinimumInteractiveSize.floorAt(inside),
-        const Size(40, 40),
+        const Size(48, 48),
       );
     },
     variant: const TargetPlatformVariant({
@@ -129,7 +132,7 @@ void main() {
   );
 
   for (final (name, targets, side) in [
-    ('the touch floor', null, 40.0),
+    ('the touch floor', null, 48.0),
     ("an app's floor of 56", _floor56, 56.0),
   ]) {
     testWidgets(
@@ -183,7 +186,7 @@ void main() {
     );
   }
 
-  testWidgets("a chip row's chips stand 8dp apart, line to line too", (
+  testWidgets("a chip row's chips stand 8dp apart, 16dp line to line", (
     tester,
   ) async {
     await _show(
@@ -200,7 +203,7 @@ void main() {
       ),
     );
     expect(find.byType(RawChipGroup), findsOneWidget);
-    _eightApart(tester, words);
+    _apart(tester, words);
   });
 
   testWidgets('input chips, their remove targets with them, stand 8dp apart', (
@@ -215,10 +218,10 @@ void main() {
         ],
       ),
     );
-    _eightApart(tester, words);
+    _apart(tester, words);
   });
 
-  testWidgets("a multi-select's tags stand 8dp apart, line to line too", (
+  testWidgets("a multi-select's tags stand 8dp apart, 16dp line to line", (
     tester,
   ) async {
     final tags = words.take(7).toList();
@@ -241,6 +244,6 @@ void main() {
       ),
       findsOneWidget,
     );
-    _eightApart(tester, tags);
+    _apart(tester, tags);
   });
 }

@@ -1,5 +1,5 @@
 /// Material 3 Expressive for Flutter: Material's newest look, ported from
-/// Jetpack Compose's material3 1.5.0-alpha29 (its tokens, motion springs,
+/// Jetpack Compose's material3 1.5.0 (its tokens, motion springs,
 /// shape library and components). The one import an app needs.
 ///
 /// It exports the host every app mounts ([ExpressiveHost]), the theme

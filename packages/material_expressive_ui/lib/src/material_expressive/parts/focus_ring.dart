@@ -8,6 +8,7 @@ import 'dart:math' as math;
 import 'package:flutter/widgets.dart';
 
 import '../shape.dart';
+import '../states.dart' show ExpressiveFocusRing;
 import '../styling.dart';
 
 /// Strokes the focus ring, [thickness] wide in [color], round [shape] laid
@@ -17,13 +18,15 @@ import '../styling.dart';
 /// the shape's own outline grown outward otherwise.
 ///
 /// [inward] (rows stacked flush, as Material's web list items do) draws it
-/// inside [rect] instead, its outer edge on the part's edge and its corners
-/// the part's less half the stroke: a ring a neighbour painted after it
-/// can never cover. An inward ring lies on the face, so where the face is
-/// filled [gap] puts an opaque band of [offset] in that colour (the
-/// surface) between the ring and the rest of the face, concentric, as the
-/// outward ring's offset leaves one: a ring the fill matches (a selected
-/// segment in `primary` reads as `secondary` does) still shows.
+/// inside [rect] instead, as Compose 1.5.0's inset focus ring
+/// (material3-ripple's `RippleDefaults.InsetFocusRingThemeConfiguration`):
+/// [color] [insetOuterWidth] wide on the part's edge, over a [halo]
+/// (`onSecondary`) [insetInnerWidth] wide from [insetInnerInset] in, so a
+/// band of each shows, concentric with the part's corners. A neighbour
+/// painted after it can never cover it, and the halo keeps it apart from a
+/// face of its own colour (a selected segment in `primary`). [thickness]
+/// over [ExpressiveFocusRing.thickness] scales both strokes and the inset,
+/// as Compose's grow with the ring.
 void expressivePaintFocusRing(
   Canvas canvas,
   Rect rect,
@@ -33,29 +36,54 @@ void expressivePaintFocusRing(
   required double offset,
   TextDirection? textDirection,
   bool inward = false,
-  Color? gap,
+  Color? halo,
 }) {
-  if (inward && gap != null) {
+  if (inward) {
+    final k = thickness / ExpressiveFocusRing.thickness;
+    if (halo != null) {
+      _strokeAround(
+        canvas,
+        rect,
+        shape,
+        out: -(insetInnerInset + insetInnerWidth / 2) * k,
+        width: insetInnerWidth * k,
+        color: halo,
+        textDirection: textDirection,
+      );
+    }
     _strokeAround(
       canvas,
       rect,
       shape,
-      out: -thickness - offset / 2,
-      width: offset,
-      color: gap,
+      out: -insetOuterWidth / 2 * k,
+      width: insetOuterWidth * k,
+      color: color,
       textDirection: textDirection,
     );
+    return;
   }
   _strokeAround(
     canvas,
     rect,
     shape,
-    out: inward ? -thickness / 2 : offset + thickness / 2,
+    out: offset + thickness / 2,
     width: thickness,
     color: color,
     textDirection: textDirection,
   );
 }
+
+/// Compose's inset ring's outer stroke: 2dp, on the edge
+/// (`InsetRing(outerStrokeInset = 0.dp, outerStrokeWidth = 2.dp, …)`).
+const double insetOuterWidth = 2;
+
+/// How far in the inset ring's inner stroke starts: 1dp
+/// (`innerStrokeInset = 1.dp`), under the outer one.
+const double insetInnerInset = 1;
+
+/// The inset ring's inner stroke: 3dp (`innerStrokeWidth = 3.dp`), of
+/// which the 2dp past the outer stroke show.
+const double insetInnerWidth = 3;
 
 /// Strokes [width] in [color] concentric with [shape] on [rect], its
 /// centre [out] from the edge (negative: inside).

@@ -244,7 +244,8 @@ class ExpressiveComponentThemeData with Diagnosticable {
 
   /// The least area a tap reaches round the face, for every state:
   /// [Size.zero] hugs the face (Material's shrink-wrap), null takes the
-  /// floor of the nearest `RawTapTargetScope` (40 × 40 under the theme).
+  /// floor of the nearest `RawTapTargetScope` (48 × 48 under the theme,
+  /// Compose's `minimumInteractiveComponentSize`).
   final Size? tapTargetSize;
 
   /// How the part moves between its states (its shape, colours and

@@ -1,5 +1,5 @@
 /// Navigation: the flexible navigation bar, the rail and the tabs, held to
-/// the geometry, colours and motion Compose material3 1.5.0-alpha29 gives
+/// the geometry, colours and motion Compose material3 1.5.0 gives
 /// them (`ShortNavigationBar.kt`, `NavigationItem.kt`,
 /// `WideNavigationRail.kt`, `TabRow.kt`, `Tab.kt`) — each number below
 /// recomputed by hand from the tokens, not read back from the code.
@@ -658,23 +658,29 @@ void main() {
       final home = pill('home');
       final explore = pill('explore');
       expect(explore.top, home.bottom, reason: 'the items stand flush');
-      final c = _theme.colors.secondary;
       int byte(double v) => (v * 255).round();
-      final ring =
+      int rgba(Color c) =>
           byte(c.r) << 24 | byte(c.g) << 16 | byte(c.b) << 8 | byte(c.a);
-      // The ring's centre line, half the stroke inside the pill.
-      final half = ExpressiveFocusRing.thickness / 2;
-      for (final at in <Offset>[
-        Offset(home.center.dx, home.top + half),
-        Offset(home.center.dx, home.bottom - half),
-        Offset(home.left + half, home.center.dy),
-        Offset(home.right - half, home.center.dy),
+      // Compose's inset ring (material3-ripple 1.5.0, InsetRing): secondary
+      // 2dp wide on the pill's edge, over an onSecondary halo 3dp wide from
+      // 1dp in, of which the band from 2dp to 4dp in shows. The centre line
+      // of each band: 1dp in, and 3dp in.
+      for (final (inset, color, band) in [
+        (1.0, _theme.colors.secondary, 'the ring'),
+        (3.0, _theme.colors.onSecondary, 'the halo'),
       ]) {
-        expect(
-          pixel(focused, at).toRadixString(16),
-          ring.toRadixString(16),
-          reason: 'the ring at $at',
-        );
+        for (final at in <Offset>[
+          Offset(home.center.dx, home.top + inset),
+          Offset(home.center.dx, home.bottom - inset),
+          Offset(home.left + inset, home.center.dy),
+          Offset(home.right - inset, home.center.dy),
+        ]) {
+          expect(
+            pixel(focused, at).toRadixString(16),
+            rgba(color).toRadixString(16),
+            reason: '$band at $at',
+          );
+        }
       }
       // Below the pill, in the selected neighbour's: as it was.
       for (final dy in <double>[1, 3, 5]) {

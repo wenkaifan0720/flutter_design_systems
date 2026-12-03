@@ -605,10 +605,21 @@ class ExpressiveCombobox<T> extends StatefulWidget {
   final String? semanticLabel;
 
   /// What the menu says while the field holds words no option fits, in the
-  /// menu's supporting type and ink; null says the look's
-  /// [ExpressiveLocalizations.noResults]. (Compose's menu just goes, so a
-  /// typed miss looked like a broken field.)
+  /// menu's supporting type and ink. Null, the default, closes the menu on a
+  /// miss, as Compose's `ExposedDropdownMenu` does
+  /// (`if (filteredOptions.isNotEmpty())`), and brings it back with the
+  /// first match. [noResults] says the look's
+  /// [ExpressiveLocalizations.noResults].
+  ///
+  /// ```dart
+  /// ExpressiveCombobox<String>(options: const [], emptyBuilder: ExpressiveCombobox.noResults)
+  /// ```
   final WidgetBuilder? emptyBuilder;
+
+  /// An [emptyBuilder] that says the look's
+  /// [ExpressiveLocalizations.noResults] ("No results").
+  static Widget noResults(BuildContext context) =>
+      Text(ExpressiveLocalizations.of(context).noResults);
 
   /// The default [filter]: the label contains [query], ignoring case.
   static bool labelContains<T>(
@@ -795,12 +806,15 @@ class _ExpressiveComboboxState<T> extends State<ExpressiveCombobox<T>>
     super.dispose();
   }
 
-  /// Whether the field holds words no option fits: the menu says so.
+  /// Whether the field holds words no option fits and the app asked the
+  /// menu to say so ([ExpressiveCombobox.emptyBuilder]).
   bool _saysNoMatch(List<ExpressiveSelectOption<T>> matches) =>
-      matches.isEmpty && _text.text.trim().isNotEmpty;
+      widget.emptyBuilder != null &&
+      matches.isEmpty &&
+      _text.text.trim().isNotEmpty;
 
   /// Whether the menu has anything to show: a match, or the words that
-  /// nothing matches.
+  /// nothing matches when the app gave them.
   bool get _hasMenu {
     final matches = _matches;
     return matches.isNotEmpty || _saysNoMatch(matches);
@@ -821,8 +835,8 @@ class _ExpressiveComboboxState<T> extends State<ExpressiveCombobox<T>>
 
   /// Shows the menu while the user wants it and it has something to show
   /// (Compose: `if (filteredOptions.isNotEmpty()) ExposedDropdownMenu(…)`;
-  /// here typed words no option fits keep it, to say so), after the frame
-  /// that rebuilt its entries.
+  /// with an [ExpressiveCombobox.emptyBuilder], typed words no option fits
+  /// keep it, to say so), after the frame that rebuilt its entries.
   void _sync() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
@@ -900,9 +914,6 @@ class _ExpressiveComboboxState<T> extends State<ExpressiveCombobox<T>>
     return KeyEventResult.ignored;
   }
 
-  Widget _noMatch(BuildContext context) =>
-      Text(ExpressiveLocalizations.of(context).noResults);
-
   @override
   Widget build(BuildContext context) {
     final open = _menu.isOpen;
@@ -929,8 +940,7 @@ class _ExpressiveComboboxState<T> extends State<ExpressiveCombobox<T>>
             supportingText: option.supportingText,
             onSelected: option.enabled ? () => _choose(option) : null,
           ),
-        if (_saysNoMatch(matches))
-          ExpressiveMenuNote(widget.emptyBuilder ?? _noMatch),
+        if (_saysNoMatch(matches)) ExpressiveMenuNote(widget.emptyBuilder!),
       ],
       builder: (context, menu) => ExpressiveFieldNodeHost(
         expanded: open,

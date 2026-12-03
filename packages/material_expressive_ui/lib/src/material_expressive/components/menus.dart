@@ -614,8 +614,8 @@ Widget _menuInset(
 const double _rowGap = SegmentedMenuTokens.groupPadding / 2;
 
 /// Compose's row where touch targets are enforced: 48dp, its
-/// `minimumInteractiveComponentSize`, above the touch floor (40dp), so a
-/// menu keeps Compose's rhythm.
+/// `minimumInteractiveComponentSize` (the touch floor), so a menu keeps
+/// Compose's rhythm.
 const double _row = HostBehavior.minimumInteractiveComponentSize;
 
 /// A row face's least height where touch targets are enforced: the row
@@ -4239,7 +4239,7 @@ class ExpressiveMenuBarEntry {
 
 /// A row of menus, a desktop app's File, Edit and View (shadcn's
 /// `Menubar`; ui_core's `RawMenuBar`): each menu's title a text button
-/// in `labelLarge` on the full corner (40dp, at the touch floor), its open
+/// in `labelLarge` on the full corner (40dp, in its 48dp target), its open
 /// menu's title on `secondaryContainer`; each menu a menu's panel of items with their
 /// shortcuts, check items checked by a leading check, submenus marked by
 /// an arrow. The arrows move along the bar and through a menu, Escape

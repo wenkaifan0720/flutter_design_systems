@@ -319,10 +319,10 @@ void main() {
 
   for (final reduce in [false, true]) {
     testWidgets(
-      'popover ${reduce ? 'never overshoots under Reduce Motion' : 'overshoots on the expressive spring'}',
+      'popover ${reduce ? 'lands at once under Reduce Motion, as Compose cuts' : 'overshoots on the expressive spring'}',
       (tester) async {
-        // The reduced-motion policy critically damps the popover’s spatial
-        // spring.
+        // Under Reduce Motion the popover's spatial spring lands at once, as
+        // Compose's does when the platform turns animations off.
         await tester.pumpWidget(
           host(
             media: MediaQueryData(disableAnimations: reduce),
@@ -340,15 +340,18 @@ void main() {
         await tester.tapAt(const Offset(1, 1));
         await tester.pumpAndSettle();
         await tester.tap(find.text('Trip'));
+        if (reduce) {
+          await tester.pump();
+          expect(tester.getRect(menu).width, moreOrLessEquals(settled));
+          return;
+        }
         var widest = 0.0;
         for (var frame = 0; frame < 40; frame++) {
           await tester.pump(const Duration(milliseconds: 16));
           final width = tester.getRect(menu).width;
           if (width > widest) widest = width;
         }
-        if (reduce) {
-          expect(widest, lessThanOrEqualTo(settled + 0.01));
-        } else {
+        {
           expect(widest, greaterThan(settled + 0.5));
         }
       },

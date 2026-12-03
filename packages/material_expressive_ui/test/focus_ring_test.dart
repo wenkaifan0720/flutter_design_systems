@@ -4,7 +4,9 @@
 // to the painted outline of its part: the ring's box is the part's grown by
 // the ring's gap and half its stroke, each corner the part's grown by the
 // same, and a square corner stays square. A row stacked flush draws it
-// inward: its box the part's less half the stroke, each corner the same less.
+// inward, as Compose 1.5.0's inset ring: its outer stroke (2dp of the 3dp
+// ring) on the part's edge, its box the part's less half that stroke, each
+// corner the same less.
 
 // Reads the ring's private painter, which no public type describes.
 // ignore_for_file: avoid_dynamic_calls
@@ -98,10 +100,11 @@ List<String> _measure(WidgetTester tester, Element ring, String where) {
   final dynamic painter = (ring.widget as CustomPaint).foregroundPainter;
   final thickness = painter.thickness as double;
   // Outside the part by the gap and half the stroke; or, for a row stacked
-  // flush (inward), inside it by half the stroke.
+  // flush (inward), inside it by half the inset ring's outer stroke (2dp
+  // at the full 3dp).
   final inward = painter.inward as bool;
   final out = inward
-      ? -thickness / 2
+      ? -thickness / ExpressiveFocusRing.thickness * 2 / 2
       : ExpressiveFocusRing.offset + thickness / 2;
   final local =
       (painter.rect as Rect Function(Size)?)?.call(box.size) ??
