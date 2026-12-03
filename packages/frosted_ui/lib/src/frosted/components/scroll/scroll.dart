@@ -376,6 +376,7 @@ class FrostedCarouselView extends StatelessWidget {
     this.viewportFraction = 1,
     this.loop = false,
     this.autoplay,
+    this.controller,
     this.onPageChanged,
     this.semanticLabel,
     this.focusNode,
@@ -393,6 +394,7 @@ class FrostedCarouselView extends StatelessWidget {
     this.viewportFraction = 1,
     this.loop = false,
     this.autoplay,
+    this.controller,
     this.onPageChanged,
     this.semanticLabel,
     this.focusNode,
@@ -421,6 +423,22 @@ class FrostedCarouselView extends StatelessWidget {
 
   /// How often it turns by itself; null never.
   final Duration? autoplay;
+
+  /// Drives the carousel from outside, as a [PageController] drives a
+  /// [PageView]: an app's own pager turns it ([RawCarouselController.nextPage],
+  /// [RawCarouselController.animateToPage]) and reads the slide in view from
+  /// [RawCarouselController.page], which a swipe moves too. The carousel starts
+  /// on the controller's page. The caller disposes it, as a [PageController].
+  /// ui_core's [RawCarouselController] shows a carousel with a pager of an
+  /// app's own.
+  ///
+  /// ```dart
+  /// FrostedCarouselView(
+  ///   controller: pager,
+  ///   children: const [Text('One'), Text('Two'), Text('Three')],
+  /// )
+  /// ```
+  final RawCarouselController? controller;
 
   /// Called with the slide turned to.
   final ValueChanged<int>? onPageChanged;
@@ -464,6 +482,7 @@ class FrostedCarouselView extends StatelessWidget {
       loop: loop,
       autoplayInterval: autoplay,
       onPageChanged: onPageChanged,
+      controller: controller,
       focusNode: focusNode,
       autofocus: autofocus,
       // Null names: RawWidgetsLocalizations' carouselLabel and
@@ -585,6 +604,13 @@ class FrostedCarouselView extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<RawCarouselController>(
+        'controller',
+        controller,
+        defaultValue: null,
+      ),
+    );
     properties.add(
       DiagnosticsProperty<FrostedStyle>('style', style, defaultValue: null),
     );

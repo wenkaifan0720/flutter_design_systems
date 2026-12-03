@@ -1271,6 +1271,13 @@ void main() {
         height: 200,
         children: [for (final p in photos) Image.asset(p)],
       ),
+      'FrostedCarouselView.controller': (context) {
+        final pager = own(RawCarouselController());
+        return FrostedCarouselView(
+          controller: pager,
+          children: const [Text('One'), Text('Two'), Text('Three')],
+        );
+      },
       'FrostedReorderableListView': (context) =>
           FrostedReorderableListView<String>(
             items: tasks,
