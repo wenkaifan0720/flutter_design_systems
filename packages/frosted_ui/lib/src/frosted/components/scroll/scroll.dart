@@ -731,8 +731,10 @@ class FrostedReorderableListView<T extends Object> extends StatelessWidget {
           ring: t.glass.edge,
           padding: const EdgeInsetsDirectional.only(start: FrostedSpacing.s14)
               .resolve(Directionality.of(context)),
-          child: SizedBox(
-            height: 52,
+          // At least the row's 52, taller as its words grow (a subtitle,
+          // large text): a row never runs into the next.
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 52),
             child: Row(
               children: [
                 Expanded(
@@ -741,20 +743,18 @@ class FrostedReorderableListView<T extends Object> extends StatelessWidget {
                     child: itemBuilder(context, item),
                   ),
                 ),
+                // The grip drags its row: ui_core's handle shows the open
+                // hand, and grabbing for the whole drag.
                 reorder.handle(
-                  // The open hand under a pointer: the grip drags its row.
-                  MouseRegion(
-                    cursor: SystemMouseCursors.grab,
-                    child: Semantics(
-                      label: words.reorder,
-                      child: SizedBox.square(
-                        // The grip's target: the floor square.
-                        dimension: FrostedBreakpoints.hitTargetOf(context),
-                        child: FrostedGlyph(
-                          RawGlyph.dragHandle,
-                          size: 18,
-                          color: t.colorScheme.textTertiary,
-                        ),
+                  Semantics(
+                    label: words.reorder,
+                    child: SizedBox.square(
+                      // The grip's target: the floor square.
+                      dimension: FrostedBreakpoints.hitTargetOf(context),
+                      child: FrostedGlyph(
+                        RawGlyph.dragHandle,
+                        size: 18,
+                        color: t.colorScheme.textTertiary,
                       ),
                     ),
                   ),

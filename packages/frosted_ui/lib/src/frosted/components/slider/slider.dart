@@ -40,6 +40,7 @@ class FrostedSlider extends StatelessWidget {
     this.focusNode,
     this.autofocus = false,
     super.key,
+    this.mouseCursor,
   }) : assert(max > min, 'A slider spans some range.'),
        assert(
          divisions == null || divisions > 0,
@@ -119,6 +120,13 @@ class FrostedSlider extends StatelessWidget {
       semanticFormatterCallback?.call(v) ??
       '${(((v - min) / (max - min)) * 100).round()}%';
 
+  /// The cursor over the track and the knob; a [WidgetStateMouseCursor]
+  /// resolves per state (disabled, dragged), as material_ui's `Slider`
+  /// resolves its own. Null: a click over the track, a grab over the
+  /// knob, grabbing over both while it is dragged and the basic arrow
+  /// while it is off, as ui_core's `RawRangeSlider`.
+  final MouseCursor? mouseCursor;
+
   @override
   Widget build(BuildContext context) {
     final t = context.frostedTheme;
@@ -157,134 +165,134 @@ class FrostedSlider extends StatelessWidget {
     final toward = rtl ? down : up;
     final away = rtl ? up : down;
     final trackTop = (height - FrostedChromeMetrics.sliderTrack) / 2;
-    Widget slider = SizedBox(
-      height: height,
-      child: LayoutBuilder(
-        builder: (context, box) {
-          final width = box.maxWidth;
-          final room = math.max(1.0, width - knob);
-          double fractionAt(double dx) {
-            final f = (dx - knob / 2) / room;
-            return rtl ? 1 - f : f;
-          }
+    Widget slider = _SliderCursor(
+      live: live,
+      given: mouseCursor,
+      builder: (cursorOf) => SizedBox(
+        height: height,
+        child: LayoutBuilder(
+          builder: (context, box) {
+            final width = box.maxWidth;
+            final room = math.max(1.0, width - knob);
+            double fractionAt(double dx) {
+              final f = (dx - knob / 2) / room;
+              return rtl ? 1 - f : f;
+            }
 
-          final reach = knob / 2 + room * _fraction;
-          final centre = rtl ? width - reach : reach;
-          const end = Radius.circular(FrostedChromeMetrics.sliderTrack / 2);
-          // The last value reported, for onChangeEnd: the widget's own
-          // value is a frame behind while the page rebuilds it.
-          var last = value;
-          void report(double dx) => onChanged!(last = _at(fractionAt(dx)));
-          return GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onTapDown: live
-                ? (d) {
-                    onChangeStart?.call(value);
-                    report(d.localPosition.dx);
-                  }
-                : null,
-            onTapUp: live ? (_) => onChangeEnd?.call(last) : null,
-            onHorizontalDragStart: live
-                ? (d) {
-                    onChangeStart?.call(value);
-                    report(d.localPosition.dx);
-                  }
-                : null,
-            onHorizontalDragUpdate: live
-                ? (d) => report(d.localPosition.dx)
-                : null,
-            onHorizontalDragEnd: live ? (_) => onChangeEnd?.call(last) : null,
-            child: Stack(
-              alignment: Alignment.center,
-              clipBehavior: Clip.none,
-              children: [
-                // The tracks are paint, which no clearing reaches, and the
-                // keyboard's light falls on the knob alone.
-                Positioned.fill(
-                  top: trackTop,
-                  bottom: trackTop,
-                  child: FrostedClearing(
-                    level: 0,
-                    child: FrostedFace(
-                      material: FrostedMaterial.paint,
-                      radius: const BorderRadius.all(end),
-                      color: t.glass.track,
-                      ring: t.glass.trackEdge,
+            final reach = knob / 2 + room * _fraction;
+            final centre = rtl ? width - reach : reach;
+            const end = Radius.circular(FrostedChromeMetrics.sliderTrack / 2);
+            // The last value reported, for onChangeEnd: the widget's own
+            // value is a frame behind while the page rebuilds it.
+            var last = value;
+            void report(double dx) => onChanged!(last = _at(fractionAt(dx)));
+            return GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTapDown: live
+                  ? (d) {
+                      onChangeStart?.call(value);
+                      report(d.localPosition.dx);
+                    }
+                  : null,
+              onTapUp: live ? (_) => onChangeEnd?.call(last) : null,
+              onHorizontalDragStart: live
+                  ? (d) {
+                      onChangeStart?.call(value);
+                      report(d.localPosition.dx);
+                    }
+                  : null,
+              onHorizontalDragUpdate: live
+                  ? (d) => report(d.localPosition.dx)
+                  : null,
+              onHorizontalDragEnd: live ? (_) => onChangeEnd?.call(last) : null,
+              child: Stack(
+                alignment: Alignment.center,
+                clipBehavior: Clip.none,
+                children: [
+                  // The tracks are paint, which no clearing reaches, and the
+                  // keyboard's light falls on the knob alone.
+                  Positioned.fill(
+                    top: trackTop,
+                    bottom: trackTop,
+                    child: FrostedClearing(
+                      level: 0,
+                      child: FrostedFace(
+                        material: FrostedMaterial.paint,
+                        radius: const BorderRadius.all(end),
+                        color: t.glass.track,
+                        ring: t.glass.trackEdge,
+                      ),
                     ),
                   ),
-                ),
-                PositionedDirectional(
-                  start: 0,
-                  width: reach,
-                  top: trackTop,
-                  height: FrostedChromeMetrics.sliderTrack,
-                  child: FrostedClearing(
-                    level: 0,
-                    child: FrostedFace(
-                      material: FrostedMaterial.paint,
-                      radius: const BorderRadius.all(end),
-                      color: active,
+                  PositionedDirectional(
+                    start: 0,
+                    width: reach,
+                    top: trackTop,
+                    height: FrostedChromeMetrics.sliderTrack,
+                    child: FrostedClearing(
+                      level: 0,
+                      child: FrostedFace(
+                        material: FrostedMaterial.paint,
+                        radius: const BorderRadius.all(end),
+                        color: active,
+                      ),
                     ),
                   ),
-                ),
-                if (divisions case final steps?)
-                  for (var i = 0; i <= steps; i++)
-                    Positioned(
-                      left:
-                          (rtl ? 1 - i / steps : i / steps) * room +
-                          knob / 2 -
-                          FrostedChromeMetrics.sliderBead / 2,
-                      top: (height - FrostedChromeMetrics.sliderBead) / 2,
-                      child: SizedBox.square(
-                        dimension: FrostedChromeMetrics.sliderBead,
-                        child: DecoratedBox(
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            color: (i / steps <= _fraction)
-                                ? t.glass.plane.withValues(alpha: 0.7)
-                                : t.colorScheme.textTertiary.withValues(
-                                    alpha: 0.35,
-                                  ),
+                  if (divisions case final steps?)
+                    for (var i = 0; i <= steps; i++)
+                      Positioned(
+                        left:
+                            (rtl ? 1 - i / steps : i / steps) * room +
+                            knob / 2 -
+                            FrostedChromeMetrics.sliderBead / 2,
+                        top: (height - FrostedChromeMetrics.sliderBead) / 2,
+                        child: SizedBox.square(
+                          dimension: FrostedChromeMetrics.sliderBead,
+                          child: DecoratedBox(
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: (i / steps <= _fraction)
+                                  ? t.glass.plane.withValues(alpha: 0.7)
+                                  : t.colorScheme.textTertiary.withValues(
+                                      alpha: 0.35,
+                                    ),
+                            ),
                           ),
                         ),
                       ),
-                    ),
-                Positioned(
-                  left: centre - knob / 2,
-                  top: (height - knob) / 2,
-                  child: SizedBox.square(
-                    dimension: knob,
-                    child: FrostedFace(
-                      material: FrostedMaterial.paint,
-                      radius: BorderRadius.circular(
-                        FrostedStyleLayers.radiusOf(cut, knob, knob / 2),
+                  Positioned(
+                    left: centre - knob / 2,
+                    top: (height - knob) / 2,
+                    child: MouseRegion(
+                      cursor: cursorOf(thumb: true),
+                      child: SizedBox.square(
+                        dimension: knob,
+                        child: FrostedFace(
+                          material: FrostedMaterial.paint,
+                          radius: BorderRadius.circular(
+                            FrostedStyleLayers.radiusOf(cut, knob, knob / 2),
+                          ),
+                          shape: cut,
+                          // A token theme's dark knob by night (made for a
+                          // switch's light ink) takes the ink on the track.
+                          color:
+                              s.foreground ??
+                              (t.colorScheme.toggleKnob.computeLuminance() > .5
+                                  ? t.colorScheme.toggleKnob
+                                  : t.colorScheme.textPrimary),
+                          edge: thumbEdge,
+                          edges: thumbEdges,
+                          shadows: s.lift(t.shadows.toggleKnob),
+                        ),
                       ),
-                      shape: cut,
-                      // A token theme's dark knob by night (made for a
-                      // switch's light ink) takes the ink on the track.
-                      color:
-                          s.foreground ??
-                          (t.colorScheme.toggleKnob.computeLuminance() > .5
-                              ? t.colorScheme.toggleKnob
-                              : t.colorScheme.textPrimary),
-                      edge: thumbEdge,
-                      edges: thumbEdges,
-                      shadows: s.lift(t.shadows.toggleKnob),
                     ),
                   ),
-                ),
-              ],
-            ),
-          );
-        },
+                ],
+              ),
+            );
+          },
+        ),
       ),
-    );
-    // The pointer's click cursor over the whole slider, track and knob, as
-    // a press anywhere on it moves the value; inert, the cursor of what is
-    // under it.
-    slider = MouseRegion(
-      cursor: live ? SystemMouseCursors.click : MouseCursor.defer,
-      child: slider,
     );
     slider = FrostedKeyFocus(
       focusNode: focusNode,
@@ -368,5 +376,65 @@ class FrostedSlider extends StatelessWidget {
       ..add(
         DiagnosticsProperty<FrostedStyle>('style', style, defaultValue: null),
       );
+    properties.add(
+      DiagnosticsProperty<MouseCursor>(
+        'mouseCursor',
+        mouseCursor,
+        defaultValue: null,
+      ),
+    );
   }
+}
+
+// One cursor from a slider's state, as ui_core's RawRangeSlider: the given
+// one at the state (disabled, dragged); else the arrow while off, grabbing
+// while a pointer holds it (over the knob and the track alike: a quick
+// hand is past the knob before a frame brings it), a grab over the knob
+// and a click elsewhere. Held: from a press on it to its release.
+class _SliderCursor extends StatefulWidget {
+  const _SliderCursor({
+    required this.live,
+    required this.given,
+    required this.builder,
+  });
+
+  final bool live;
+  final MouseCursor? given;
+  final Widget Function(MouseCursor Function({required bool thumb}) cursorOf)
+  builder;
+
+  @override
+  State<_SliderCursor> createState() => _SliderCursorState();
+}
+
+class _SliderCursorState extends State<_SliderCursor> {
+  bool _held = false;
+
+  void _hold(bool on) {
+    if (_held != on) setState(() => _held = on);
+  }
+
+  MouseCursor _cursorOf({required bool thumb}) {
+    final given = widget.given;
+    if (given != null) {
+      return WidgetStateProperty.resolveAs<MouseCursor>(given, {
+        if (!widget.live) WidgetState.disabled,
+        if (widget.live && _held) WidgetState.dragged,
+      });
+    }
+    if (!widget.live) return SystemMouseCursors.basic;
+    if (_held) return SystemMouseCursors.grabbing;
+    return thumb ? SystemMouseCursors.grab : SystemMouseCursors.click;
+  }
+
+  @override
+  Widget build(BuildContext context) => Listener(
+    onPointerDown: widget.live ? (_) => _hold(true) : null,
+    onPointerUp: (_) => _hold(false),
+    onPointerCancel: (_) => _hold(false),
+    child: MouseRegion(
+      cursor: _cursorOf(thumb: false),
+      child: widget.builder(_cursorOf),
+    ),
+  );
 }

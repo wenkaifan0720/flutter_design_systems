@@ -185,35 +185,31 @@ class _FrostedColorPickerState extends State<FrostedColorPicker> {
             ],
           ),
         };
-        // The click cursor over the row the slider takes a press on, its
-        // whole height between the thumbs' ends; the thumbs keep ui_core's
-        // resize cursor, the field its precise one.
-        return MouseRegion(
-          cursor: SystemMouseCursors.click,
-          child: Center(
-            child: SizedBox(
-              height: 12,
-              child: Stack(
-                fit: StackFit.expand,
-                children: [
-                  if (channel == RawColorChannel.alpha)
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(
-                        t.corner(RawCorner.extraSmall, 6),
-                      ),
-                      child: const CustomPaint(painter: _Checker()),
+        // ui_core's strip shows the cursor: a click over the row it takes a
+        // press on, a grab over the thumb, grabbing while it is dragged.
+        return Center(
+          child: SizedBox(
+            height: 12,
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                if (channel == RawColorChannel.alpha)
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(
+                      t.corner(RawCorner.extraSmall, 6),
                     ),
-                  DecoratedBox(
-                    decoration: BoxDecoration(
-                      gradient: gradient,
-                      borderRadius: BorderRadius.circular(
-                        t.corner(RawCorner.extraSmall, 6),
-                      ),
-                      border: Border.all(color: t.glass.edge),
-                    ),
+                    child: const CustomPaint(painter: _Checker()),
                   ),
-                ],
-              ),
+                DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: gradient,
+                    borderRadius: BorderRadius.circular(
+                      t.corner(RawCorner.extraSmall, 6),
+                    ),
+                    border: Border.all(color: t.glass.edge),
+                  ),
+                ),
+              ],
             ),
           ),
         );

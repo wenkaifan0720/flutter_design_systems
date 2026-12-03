@@ -1,3 +1,9 @@
+## 2.0.2
+
+- **A slider's cursor follows its state.** `FrostedSlider` shows the click cursor over its track and the grab cursor over its thumb, holds grabbing from a drag's first move to its drop wherever the pointer goes, and shows the arrow while off, as ui_core's `RawRangeSlider` does. Its thumb showed the click cursor. A new `mouseCursor` sets your own; a `WidgetStateMouseCursor` resolves at `disabled` and `dragged`.
+- **Reorderable rows grow with their content.** A `FrostedReorderableListView` row is at least 52 high and grows with its words (a subtitle, large text) instead of running into the next row. Its grip shows ui_core's grab cursor, and grabbing for the whole drag.
+- **Drags hold their cursor (ui_core 2.0.3).** A reorderable list shows grabbing for the whole drag, over the rows the pointer crosses too, and a split view's divider holds its resize cursor until the pointer lets go. Needs ui_core 2.0.3.
+
 ## 2.0.1
 
 - **Corners in the README.** Its corners paragraph names continuous corners alone, the moulded corners of a pressed

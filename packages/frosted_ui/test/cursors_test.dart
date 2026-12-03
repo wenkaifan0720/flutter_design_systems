@@ -1,5 +1,5 @@
-// Under a mouse, a part that takes a press or a drag shows its cursor. A live slider shows the click cursor over its whole track and over its knob,
-// its MouseRegion's cursor is click; an inert one defers to what is under it. Also: the
+// Under a mouse, a part that takes a press or a drag shows its cursor. A live slider takes a click over its track and
+// grabs over its knob (the drag-cursor family rule, as RawRangeSlider's); an inert one shows the arrow. Also: the
 // navigation bar's tabs and act, the range slider's track and the colour sliders' tracks show click (their thumbs
 // keep ui_core's resize cursor); the reorder grip, a swipe row and a phone sheet's grabber show the open hand.
 import 'package:flutter/gestures.dart';
@@ -66,50 +66,42 @@ Finder _named(String type) =>
     find.byWidgetPredicate((w) => w.runtimeType.toString() == type);
 
 void main() {
-  testWidgets('a live slider shows the click cursor over its track and its '
-      'knob; an inert one defers', (t) async {
+  testWidgets('a live slider takes a click over its track and grabs over its '
+      'knob; an inert one shows the arrow', (t) async {
     await _pump(t, const [
       FrostedSlider(semanticLabel: 'Volume', value: .4, onChanged: _drop),
       FrostedSlider(semanticLabel: 'Locked', value: .4, onChanged: null),
     ]);
     final live = find.byType(FrostedSlider).first;
     final off = find.byType(FrostedSlider).last;
-    // The slider's own region, inside its focus ring: the region round the
-    // ring only watches for a resting pointer and defers its cursor.
-    MouseRegion region(Finder slider) => t.widget<MouseRegion>(
-      find
-          .descendant(
-            of: find.descendant(
-              of: slider,
-              matching: find.byType(FrostedFocusRing),
-            ),
-            matching: find.byType(MouseRegion),
-          )
-          .first,
-    );
-    expect(region(live).cursor, SystemMouseCursors.click);
-    expect(region(off).cursor, MouseCursor.defer);
-
     final mouse = await _mouse(t);
     final box = t.getRect(live);
     // The knob stands 40% of the way along the room its 22 leaves.
     final knob = Offset(box.left + 11 + (box.width - 22) * .4, box.center.dy);
-    for (final (name, at) in [
-      ('the track near its start', Offset(box.left + 4, box.center.dy)),
-      ('the knob', knob),
-      ('the track past the knob', Offset(box.right - 30, box.center.dy)),
-      ('the track near its end', Offset(box.right - 4, box.center.dy)),
-    ]) {
-      expect(
-        await _cursorAt(mouse, t, at),
+    for (final (name, at, want) in [
+      (
+        'the track near its start',
+        Offset(box.left + 4, box.center.dy),
         SystemMouseCursors.click,
-        reason: 'over $name',
-      );
+      ),
+      ('the knob', knob, SystemMouseCursors.grab),
+      (
+        'the track past the knob',
+        Offset(box.right - 30, box.center.dy),
+        SystemMouseCursors.click,
+      ),
+      (
+        'the track near its end',
+        Offset(box.right - 4, box.center.dy),
+        SystemMouseCursors.click,
+      ),
+    ]) {
+      expect(await _cursorAt(mouse, t, at), want, reason: 'over $name');
     }
     expect(
       await _cursorAt(mouse, t, t.getCenter(off)),
       SystemMouseCursors.basic,
-      reason: 'an inert slider takes the cursor of what is under it',
+      reason: 'an inert slider shows the arrow',
     );
   });
 
