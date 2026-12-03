@@ -562,10 +562,15 @@ class ComicCarouselView extends StatefulWidget {
     this.height = 220,
     this.itemWidth,
     this.initialIndex = 0,
+    this.controller,
     this.onChanged,
     this.focusNode,
     this.autofocus = false,
-  });
+  }) : assert(
+         controller == null || initialIndex == 0,
+         'Give the controller its initialPage: '
+         'RawCarouselController(initialPage: ...).',
+       );
 
   /// This carousel view's style, over [ComicComponentThemes.cardStyle]: shape (each item's cut and the focus round the view).
   ///
@@ -590,6 +595,23 @@ class ComicCarouselView extends StatefulWidget {
   /// The item shown first.
   final int initialIndex;
 
+  /// Drives the carousel from outside, as a [PageController] drives a
+  /// [PageView]: an app's own pager turns it ([RawCarouselController.nextPage],
+  /// [RawCarouselController.animateToPage]) and reads the slide in view from
+  /// [RawCarouselController.page], which a swipe moves too. The carousel starts
+  /// on the controller's page, so leave [initialIndex] at 0 with one. The
+  /// caller disposes it, as a [PageController]. ui_core's
+  /// [RawCarouselController] shows a carousel with a pager of an app's own.
+  ///
+  /// ```dart
+  /// ComicCarouselView(
+  ///   controller: pager,
+  ///   semanticLabel: 'Photos',
+  ///   children: const [Text('One'), Text('Two'), Text('Three')],
+  /// )
+  /// ```
+  final RawCarouselController? controller;
+
   /// Reports the item that settles in view.
   final ValueChanged<int>? onChanged;
 
@@ -605,6 +627,13 @@ class ComicCarouselView extends StatefulWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<RawCarouselController>(
+        'controller',
+        controller,
+        defaultValue: null,
+      ),
+    );
     properties
       ..add(DiagnosticsProperty<ComicStyle>('style', style, defaultValue: null))
       ..add(StringProperty('semanticLabel', semanticLabel))
@@ -631,7 +660,7 @@ class ComicCarouselView extends StatefulWidget {
 }
 
 class _ComicCarouselState extends State<ComicCarouselView> {
-  late int _index = widget.initialIndex;
+  late int _index = widget.controller?.page ?? widget.initialIndex;
 
   @override
   Widget build(BuildContext context) {
@@ -661,7 +690,9 @@ class _ComicCarouselState extends State<ComicCarouselView> {
             // The kit's page view keeps the fraction it was built with.
             key: ValueKey(fraction),
             itemCount: count,
-            initialPage: _index,
+            // With a controller, the carousel starts on its page.
+            initialPage: widget.controller == null ? _index : 0,
+            controller: widget.controller,
             viewportFraction: fraction,
             semanticLabel: widget.semanticLabel,
             slideLabel: (index, total) => words.page(index + 1, total),

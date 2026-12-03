@@ -1372,6 +1372,14 @@ final Map<String, DocExample> _examples = {
       ],
     );
   },
+  'ComicCarouselView.controller': (context) {
+    final pager = _own(RawCarouselController());
+    return ComicCarouselView(
+      controller: pager,
+      semanticLabel: 'Photos',
+      children: const [Text('One'), Text('Two'), Text('Three')],
+    );
+  },
   'ComicBar': (context) => const ComicBar(
     value: 5,
     of: 6,
