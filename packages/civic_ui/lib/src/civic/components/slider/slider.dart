@@ -65,6 +65,7 @@ class CivicSlider extends StatefulWidget {
     this.focusNode,
     this.autofocus = false,
     this.style,
+    this.mouseCursor,
   }) : assert(min < max, 'a slider has a range'),
        assert(divisions == null || divisions > 0);
 
@@ -123,6 +124,13 @@ class CivicSlider extends StatefulWidget {
   /// `shadows`.
   final CivicStyle? style;
 
+  /// The cursor over the track and the thumb; a [WidgetStateMouseCursor]
+  /// resolves per state (disabled, dragged), as material_ui's `Slider`
+  /// resolves its own. Null: a click over the track, a grab over the
+  /// thumb, grabbing over both while it is dragged and the basic arrow
+  /// while it is off, as ui_core's `RawRangeSlider`.
+  final MouseCursor? mouseCursor;
+
   @override
   State<CivicSlider> createState() => _CivicSliderState();
 
@@ -141,6 +149,13 @@ class CivicSlider extends StatefulWidget {
       ..add(
         DiagnosticsProperty<CivicStyle>('style', style, defaultValue: null),
       );
+    properties.add(
+      DiagnosticsProperty<MouseCursor>(
+        'mouseCursor',
+        mouseCursor,
+        defaultValue: null,
+      ),
+    );
   }
 }
 
@@ -148,6 +163,24 @@ class _CivicSliderState extends State<CivicSlider> {
   FocusNode? _own;
   FocusNode get _focus => widget.focusNode ?? (_own ??= FocusNode());
   bool _dragging = false;
+
+  // One cursor from the slider's state, as ui_core's RawRangeSlider: the
+  // given one at the state; else the arrow while off, grabbing while dragged
+  // (over the thumb and the track alike: a quick hand is past the thumb
+  // before a frame brings it), a grab over the thumb, a click elsewhere.
+  MouseCursor _cursor({required bool thumb}) {
+    final enabled = widget.onChanged != null;
+    final given = widget.mouseCursor;
+    if (given != null) {
+      return WidgetStateProperty.resolveAs<MouseCursor>(given, {
+        if (!enabled) WidgetState.disabled,
+        if (enabled && _dragging) WidgetState.dragged,
+      });
+    }
+    if (!enabled) return SystemMouseCursors.basic;
+    if (_dragging) return SystemMouseCursors.grabbing;
+    return thumb ? SystemMouseCursors.grab : SystemMouseCursors.click;
+  }
 
   // Where the press or drag last moved it: its end is told this, though the
   // page has not yet rebuilt with it.
@@ -246,7 +279,7 @@ class _CivicSliderState extends State<CivicSlider> {
                 }
               : null,
           child: MouseRegion(
-            cursor: live ? SystemMouseCursors.click : MouseCursor.defer,
+            cursor: _cursor(thumb: false),
             child: SizedBox(
               height: high,
               width: width,
@@ -290,6 +323,7 @@ class _CivicSliderState extends State<CivicSlider> {
                       onChangeStart: _start,
                       onChangeEnd: _end,
                       dragging: _dragging,
+                      mouseCursor: _cursor(thumb: true),
                       semanticLabel: widget.labelText,
                       semanticFormatterCallback: _say,
                       focusNode: _focus,
