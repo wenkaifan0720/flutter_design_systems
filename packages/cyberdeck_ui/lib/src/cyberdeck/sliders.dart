@@ -47,6 +47,7 @@ class CyberdeckSlider extends StatefulWidget {
     this.autofocus = false,
     this.style,
     this.label,
+    this.mouseCursor,
   }) : assert(min < max, 'min is less than max');
 
   /// Where the thumb is.
@@ -104,6 +105,13 @@ class CyberdeckSlider extends StatefulWidget {
   /// `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
   final CyberdeckStyle? style;
 
+  /// The cursor over the track and the thumb; a [WidgetStateMouseCursor]
+  /// resolves per state (disabled, dragged), as material_ui's `Slider`
+  /// resolves its own. Null: a click over the track, a grab over the
+  /// thumb, grabbing over both while it is dragged and the basic arrow
+  /// while it is off, as ui_core's `RawRangeSlider`.
+  final MouseCursor? mouseCursor;
+
   @override
   State<CyberdeckSlider> createState() => _CyberdeckSliderState();
 
@@ -115,12 +123,37 @@ class CyberdeckSlider extends StatefulWidget {
       ..add(DoubleProperty('min', min))
       ..add(DoubleProperty('max', max))
       ..add(DiagnosticsProperty<Widget>('label', label, defaultValue: null));
+    properties.add(
+      DiagnosticsProperty<MouseCursor>(
+        'mouseCursor',
+        mouseCursor,
+        defaultValue: null,
+      ),
+    );
   }
 }
 
 class _CyberdeckSliderState extends State<CyberdeckSlider> {
   bool _dragging = false;
   FocusNode? _ownNode;
+
+  // One cursor from the slider's state, as ui_core's RawRangeSlider: the
+  // given one at the state; else the arrow while off, grabbing while dragged
+  // (over the thumb and the track alike: a quick hand is past the thumb
+  // before a frame brings it), a grab over the thumb, a click elsewhere.
+  MouseCursor _cursor({required bool thumb}) {
+    final enabled = widget.onChanged != null;
+    final given = widget.mouseCursor;
+    if (given != null) {
+      return WidgetStateProperty.resolveAs<MouseCursor>(given, {
+        if (!enabled) WidgetState.disabled,
+        if (enabled && _dragging) WidgetState.dragged,
+      });
+    }
+    if (!enabled) return SystemMouseCursors.basic;
+    if (_dragging) return SystemMouseCursors.grabbing;
+    return thumb ? SystemMouseCursors.grab : SystemMouseCursors.click;
+  }
 
   FocusNode get _node =>
       widget.focusNode ??
@@ -211,7 +244,7 @@ class _CyberdeckSliderState extends State<CyberdeckSlider> {
             final x =
                 _reach / 2 + (rtl ? 1 - fraction : fraction) * (width - _reach);
             return MouseRegion(
-              cursor: enabled ? SystemMouseCursors.click : MouseCursor.defer,
+              cursor: _cursor(thumb: false),
               child: GestureDetector(
                 behavior: HitTestBehavior.opaque,
                 excludeFromSemantics: true,
@@ -277,6 +310,7 @@ class _CyberdeckSliderState extends State<CyberdeckSlider> {
                           divisions: widget.divisions,
                           step: widget.divisions == null ? span / 100 : null,
                           dragging: _dragging,
+                          mouseCursor: _cursor(thumb: true),
                           semanticLabel: widget.semanticLabel,
                           semanticFormatterCallback: widget.valueText ?? _plain,
                           focusNode: _node,
