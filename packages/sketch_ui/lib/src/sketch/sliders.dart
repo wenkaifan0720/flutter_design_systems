@@ -84,7 +84,9 @@ class SketchSlider extends StatefulWidget {
   /// [RawStyle.corners]; round of its own), [RawStyle.shadows], its size
   /// ([RawStyle.fixedSize], [RawStyle.minimumSize], [RawStyle.maximumSize])
   /// and the wash round it ([RawStyle.overlay]); the pointer over it
-  /// ([RawStyle.mouseCursor]). The spring the
+  /// ([RawStyle.mouseCursor], at the state: disabled, dragged; else a click
+  /// over the track, a grab over the thumb, grabbing over both while it is
+  /// dragged, as ui_core's `RawRangeSlider`). The spring the
   /// thumb follows a key on ([RawStyle.motion]).
   ///
   /// Reads only `fill`, `edge`, `overlay`, `shape`, `borderRadius`, `corners`,
@@ -112,6 +114,23 @@ class SketchSlider extends StatefulWidget {
 class _SketchSliderState extends State<SketchSlider> {
   static const double _reach = 40;
   bool _dragging = false;
+
+  // One cursor from the slider's state, as ui_core's RawRangeSlider: the
+  // style's at the state; else the arrow while off, grabbing while dragged
+  // (over the thumb and the track alike: a quick hand is past the thumb
+  // before a frame brings it), a grab over the thumb, a click elsewhere.
+  MouseCursor _cursor(MouseCursor? given, {required bool thumb}) {
+    final enabled = widget.onChanged != null;
+    if (given != null) {
+      return WidgetStateProperty.resolveAs<MouseCursor>(given, {
+        if (!enabled) WidgetState.disabled,
+        if (enabled && _dragging) WidgetState.dragged,
+      });
+    }
+    if (!enabled) return SystemMouseCursors.basic;
+    if (_dragging) return SystemMouseCursors.grabbing;
+    return thumb ? SystemMouseCursors.grab : SystemMouseCursors.click;
+  }
 
   double _snap(double v) {
     final d = widget.divisions;
@@ -146,10 +165,10 @@ class _SketchSliderState extends State<SketchSlider> {
         final width = box.maxWidth.isFinite ? box.maxWidth : 240.0;
         void drag(double dx) => widget.onChanged?.call(_at(dx, width, rtl));
         return MouseRegion(
-          cursor: enabled
-              ? sketchCursor([widget.style, theme.sliderStyle]) ??
-                    SystemMouseCursors.click
-              : MouseCursor.defer,
+          cursor: _cursor(
+            sketchCursor([widget.style, theme.sliderStyle]),
+            thumb: false,
+          ),
           child: GestureDetector(
             behavior: HitTestBehavior.opaque,
             // The thumb's handle is the slider to a screen reader.
@@ -223,6 +242,10 @@ class _SketchSliderState extends State<SketchSlider> {
                           divisions: widget.divisions,
                           step: widget.divisions == null ? span / 100 : null,
                           dragging: _dragging,
+                          mouseCursor: _cursor(
+                            sketchCursor([widget.style, theme.sliderStyle]),
+                            thumb: true,
+                          ),
                           semanticLabel: widget.semanticLabel,
                           semanticFormatterCallback: widget.valueText ?? _plain,
                           focusNode: widget.focusNode,
