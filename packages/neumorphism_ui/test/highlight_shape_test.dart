@@ -158,7 +158,9 @@ const _cursors = <String, MouseCursor>{
   'NeumorphicTextArea': SystemMouseCursors.text,
   'NeumorphicInputOtp': SystemMouseCursors.text,
   'NeumorphicNumberField': SystemMouseCursors.text,
-  'NeumorphicSlider': SystemMouseCursors.grab,
+  // A slider takes a click over its track and grabs over its knob (the family's
+  // drag-cursor rule); the pointer stands at its centre, on the track.
+  'NeumorphicSlider': SystemMouseCursors.click,
 };
 
 /// Where hover is information: a rating previews the stars it would set.

@@ -6160,6 +6160,7 @@ class NeumorphicSlider extends StatefulWidget {
     this.onChangeEnd,
     this.valueLabel,
     this.style,
+    this.mouseCursor,
   }) : assert(max >= min),
        assert(divisions == null || divisions > 0);
 
@@ -6200,6 +6201,13 @@ class NeumorphicSlider extends StatefulWidget {
 
   /// Whether the control takes focus when it first appears.
   final bool autofocus;
+
+  /// The cursor over the groove and the thumb; a [WidgetStateMouseCursor]
+  /// resolves per state (disabled, dragged), as material_ui's `Slider`
+  /// resolves its own. Null: a click over the groove, a grab over the
+  /// thumb, grabbing over both while it is dragged and the basic arrow
+  /// while it is off, as ui_core's `RawRangeSlider`.
+  final MouseCursor? mouseCursor;
 
   @override
   State<NeumorphicSlider> createState() => _NeumorphicSliderState();
@@ -6245,6 +6253,13 @@ class NeumorphicSlider extends StatefulWidget {
       ..add(
         DiagnosticsProperty<bool>('autofocus', autofocus, defaultValue: false),
       );
+    properties.add(
+      DiagnosticsProperty<MouseCursor>(
+        'mouseCursor',
+        mouseCursor,
+        defaultValue: null,
+      ),
+    );
   }
 }
 
@@ -6279,6 +6294,24 @@ class _NeumorphicSliderState extends State<NeumorphicSlider> {
     _drag(false);
     if (_enabled) widget.onChangeEnd?.call(_last ?? widget.value);
     _last = null;
+  }
+
+  // One cursor from the slider's state, as ui_core's RawRangeSlider: the
+  // given one at the state; else the arrow while off, grabbing while dragged
+  // (over the thumb and the track alike: a quick hand is past the thumb
+  // before a frame brings it), a grab over the thumb, a click elsewhere.
+  MouseCursor _cursor({required bool thumb}) {
+    final enabled = widget.onChanged != null;
+    final given = widget.mouseCursor;
+    if (given != null) {
+      return WidgetStateProperty.resolveAs<MouseCursor>(given, {
+        if (!enabled) WidgetState.disabled,
+        if (enabled && _dragging) WidgetState.dragged,
+      });
+    }
+    if (!enabled) return SystemMouseCursors.basic;
+    if (_dragging) return SystemMouseCursors.grabbing;
+    return thumb ? SystemMouseCursors.grab : SystemMouseCursors.click;
   }
 
   @override
@@ -6341,9 +6374,7 @@ class _NeumorphicSliderState extends State<NeumorphicSlider> {
                   showFocus: false,
                   button: false,
                   pressRelief: false,
-                  mouseCursor: _dragging
-                      ? SystemMouseCursors.grabbing
-                      : SystemMouseCursors.grab,
+                  mouseCursor: _cursor(thumb: false),
                   onPressed: enabled ? () {} : null,
                   onKeyEvent: (node, event) {
                     if (!enabled ||
@@ -6451,6 +6482,25 @@ class _NeumorphicSliderState extends State<NeumorphicSlider> {
                                     look.minimumSize?.height ?? 0,
                                   ),
                                   width: double.infinity,
+                                  // The thumb grabs: a region over it, where
+                                  // _SliderPainter puts it.
+                                  child: LayoutBuilder(
+                                    builder: (context, box) => Stack(
+                                      children: [
+                                        Positioned.fromRect(
+                                          rect: _SliderPainter.knobRect(
+                                            box.biggest,
+                                            at,
+                                            26,
+                                            rtl,
+                                          ),
+                                          child: MouseRegion(
+                                            cursor: _cursor(thumb: true),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
                                 ),
                               ),
                             ),
