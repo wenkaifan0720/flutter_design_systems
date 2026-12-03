@@ -1,3 +1,8 @@
+## 2.0.1
+
+- **Drags hold their cursor (ui_core 2.0.3).** A reorderable list shows grabbing for the whole drag, over the rows the pointer crosses too, and a split view's divider holds its resize cursor until the pointer lets go. Needs ui_core 2.0.3.
+- **The chosen segment takes a click.** `GlossSegmentedButton`'s chosen segment shows the click cursor, as its other segments and Material's `SegmentedButton` do, where it showed the arrow. A turned-off control still shows the arrow.
+
 ## 2.0.0
 
 ### Moving from 1.x

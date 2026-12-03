@@ -1593,15 +1593,9 @@ class _SegmentState<T> extends State<_Segment<T>> {
   Widget build(BuildContext context) => MergeSemantics(
     child: RawRadio<int>(
       value: widget.index,
-      // The pointer over the chosen slot, or a turned-off control, shows no
-      // press to make.
-      mouseCursor: WidgetStateMouseCursor.resolveWith(
-        (states) =>
-            states.contains(WidgetState.selected) ||
-                states.contains(WidgetState.disabled)
-            ? SystemMouseCursors.basic
-            : SystemMouseCursors.click,
-      ),
+      // Every segment takes a click, the chosen one too, as Material's
+      // SegmentedButton and Radio do; a turned-off control shows the arrow.
+      mouseCursor: WidgetStateMouseCursor.clickable,
       toggleable: false,
       focusNode: _node,
       autofocus: false,
