@@ -1,3 +1,7 @@
+## 2.1.3
+
+- **Drags hold their cursor (ui_core 2.0.3).** A reorderable list shows grabbing for the whole drag, over the rows the pointer crosses too, and a split view's divider holds its resize cursor until the pointer lets go. Needs ui_core 2.0.3.
+
 ## 2.1.2
 
 - Switching a running screen to or from Candy preserves its pill keys through the
