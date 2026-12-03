@@ -1,3 +1,9 @@
+## 2.1.1
+
+- **A slider's cursor follows its state.** `ExpressiveSlider` (and `ExpressiveVerticalSlider`, and each handle of `ExpressiveRangeSlider`) shows the click cursor over its track and the grab cursor over its thumb, holds grabbing from a drag's first move to its drop wherever the pointer goes, and shows the arrow while off, as ui_core's `RawRangeSlider` does. The handles showed the click cursor. A new `mouseCursor` sets your own; a `WidgetStateMouseCursor` resolves at `disabled` and `dragged`.
+- **A switch shows the click cursor on every platform.** `ExpressiveSwitch` shows the click cursor, and the arrow while off, as Material's `Switch` does (it showed the arrow off the web).
+- **Drags hold their cursor (ui_core 2.0.3).** A reorderable list shows grabbing for the whole drag, over the rows the pointer crosses too, and a split view's divider holds its resize cursor until the pointer lets go. Needs ui_core 2.0.3.
+
 ## 2.1.0
 
 - **Every part reads every slot it draws.** Each part reads its `style`, then its theme slot, then Expressive's own,

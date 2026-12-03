@@ -618,6 +618,8 @@ class _Handle extends StatefulWidget {
     required this.color,
     required this.enabled,
     this.focused = false,
+    this.dragged = false,
+    this.mouseCursor,
   });
 
   final Size box;
@@ -626,6 +628,8 @@ class _Handle extends StatefulWidget {
   final Color color;
   final bool enabled;
   final bool focused;
+  final bool dragged;
+  final MouseCursor? mouseCursor;
 
   @override
   State<_Handle> createState() => _HandleState();
@@ -688,7 +692,10 @@ class _HandleState extends State<_Handle> {
         : Size(box.width / divisor, box.height);
     final ring = widget.focused && _keyboard && widget.enabled;
     return MouseRegion(
-      cursor: widget.enabled ? SystemMouseCursors.click : MouseCursor.defer,
+      cursor: _sliderCursor(widget.mouseCursor, {
+        if (!widget.enabled) WidgetState.disabled,
+        if (widget.enabled && widget.dragged) WidgetState.dragged,
+      }, handle: true),
       child: SizedBox.fromSize(
         size: box,
         child: Center(
@@ -935,6 +942,7 @@ class ExpressiveSlider extends StatelessWidget {
     this.focusNode,
     this.autofocus = false,
     super.key,
+    this.mouseCursor,
   }) : assert(steps >= 0, 'steps should be >= 0'),
        assert(min <= max, 'min must not exceed max'),
        assert(
@@ -999,6 +1007,13 @@ class ExpressiveSlider extends StatelessWidget {
 
   // The inactive track is faint on the page (its end would read at the stop
   // dot): marked, the checks take the slider as one item, edge to edge.
+  /// The cursor over the track and the handle; a [WidgetStateMouseCursor]
+  /// resolves per state (disabled, dragged), as material_ui's `Slider`
+  /// resolves its own. Null: a click over the track, a grab over the
+  /// handle, grabbing over both while it is dragged and the basic arrow
+  /// while it is off, as ui_core's `RawRangeSlider`.
+  final MouseCursor? mouseCursor;
+
   @override
   Widget build(BuildContext context) => RawKeylineFace(
     child: _SingleSlider(
@@ -1018,6 +1033,7 @@ class ExpressiveSlider extends StatelessWidget {
       semanticLabel: semanticLabel,
       focusNode: focusNode,
       autofocus: autofocus,
+      mouseCursor: mouseCursor,
       vertical: false,
       topToBottom: true,
     ),
@@ -1077,6 +1093,13 @@ class ExpressiveSlider extends StatelessWidget {
           defaultValue: null,
         ),
       );
+    properties.add(
+      DiagnosticsProperty<MouseCursor>(
+        'mouseCursor',
+        mouseCursor,
+        defaultValue: null,
+      ),
+    );
   }
 }
 
@@ -1107,6 +1130,7 @@ class ExpressiveVerticalSlider extends StatelessWidget {
     this.focusNode,
     this.autofocus = false,
     super.key,
+    this.mouseCursor,
   }) : assert(steps >= 0, 'steps should be >= 0'),
        assert(min <= max, 'min must not exceed max'),
        assert(
@@ -1169,6 +1193,13 @@ class ExpressiveVerticalSlider extends StatelessWidget {
   /// `elevation` and `shadows`.
   final ExpressiveComponentThemeData? style;
 
+  /// The cursor over the track and the handle; a [WidgetStateMouseCursor]
+  /// resolves per state (disabled, dragged), as material_ui's `Slider`
+  /// resolves its own. Null: a click over the track, a grab over the
+  /// handle, grabbing over both while it is dragged and the basic arrow
+  /// while it is off, as ui_core's `RawRangeSlider`.
+  final MouseCursor? mouseCursor;
+
   @override
   Widget build(BuildContext context) => _SingleSlider(
     style: style,
@@ -1187,6 +1218,7 @@ class ExpressiveVerticalSlider extends StatelessWidget {
     semanticLabel: semanticLabel,
     focusNode: focusNode,
     autofocus: autofocus,
+    mouseCursor: mouseCursor,
     vertical: true,
     topToBottom: topToBottom,
   );
@@ -1251,6 +1283,13 @@ class ExpressiveVerticalSlider extends StatelessWidget {
           defaultValue: null,
         ),
       );
+    properties.add(
+      DiagnosticsProperty<MouseCursor>(
+        'mouseCursor',
+        mouseCursor,
+        defaultValue: null,
+      ),
+    );
   }
 }
 
@@ -1274,6 +1313,7 @@ class _SingleSlider extends StatefulWidget {
     required this.autofocus,
     required this.vertical,
     required this.topToBottom,
+    this.mouseCursor,
   });
 
   final ExpressiveComponentThemeData? style;
@@ -1294,6 +1334,8 @@ class _SingleSlider extends StatefulWidget {
   final bool autofocus;
   final bool vertical;
   final bool topToBottom;
+
+  final MouseCursor? mouseCursor;
 
   @override
   State<_SingleSlider> createState() => _SingleSliderState();
@@ -1546,6 +1588,8 @@ class _SingleSliderState extends State<_SingleSlider> {
                   color: colors.thumbColor(enabled),
                   enabled: enabled,
                   focused: _focused,
+                  dragged: _dragging,
+                  mouseCursor: widget.mouseCursor,
                 ),
               ),
               if (label != null && !vertical)
@@ -1564,6 +1608,7 @@ class _SingleSliderState extends State<_SingleSlider> {
       style: resolved,
       states: states,
       vertical: vertical,
+      mouseCursor: widget.mouseCursor,
       onHoverChanged: (hovered) => setState(() => _hovered = hovered),
       child: Semantics(
         slider: true,
@@ -1688,6 +1733,7 @@ class ExpressiveRangeSlider extends StatefulWidget {
     this.startSemanticLabel,
     this.endSemanticLabel,
     super.key,
+    this.mouseCursor,
   }) : assert(steps >= 0, 'steps should be >= 0'),
        assert(min <= max, 'min must not exceed max'),
        assert(start <= end, 'start must not pass end'),
@@ -1742,6 +1788,13 @@ class ExpressiveRangeSlider extends StatefulWidget {
   /// `textStyle`, `borderRadius`, `maximumSize`, `fixedSize`, `elevation` and
   /// `shadows`.
   final ExpressiveComponentThemeData? style;
+
+  /// The cursor over the track and the handles; a [WidgetStateMouseCursor]
+  /// resolves per state (disabled, dragged), as material_ui's `Slider`
+  /// resolves its own. Null: a click over the track, a grab over the
+  /// handles, grabbing over both while it is dragged and the basic arrow
+  /// while it is off, as ui_core's `RawRangeSlider`.
+  final MouseCursor? mouseCursor;
 
   @override
   State<ExpressiveRangeSlider> createState() => _RangeSliderState();
@@ -1801,6 +1854,13 @@ class ExpressiveRangeSlider extends StatefulWidget {
           defaultValue: null,
         ),
       );
+    properties.add(
+      DiagnosticsProperty<MouseCursor>(
+        'mouseCursor',
+        mouseCursor,
+        defaultValue: null,
+      ),
+    );
   }
 }
 
@@ -2018,6 +2078,8 @@ class _RangeSliderState extends State<ExpressiveRangeSlider> {
             color: color,
             enabled: enabled,
             focused: isStart ? _startFocused : _endFocused,
+            dragged: _dragging,
+            mouseCursor: widget.mouseCursor,
           ),
         ),
       ),
@@ -2161,6 +2223,7 @@ class _RangeSliderState extends State<ExpressiveRangeSlider> {
     return _SliderFrame(
       style: resolved,
       states: states,
+      mouseCursor: widget.mouseCursor,
       onHoverChanged: (hovered) => setState(() => _hovered = hovered),
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
@@ -2197,6 +2260,21 @@ class _RangeTarget extends StatelessWidget {
   );
 }
 
+// One cursor from a slider's states, as ui_core's RawRangeSlider: the given
+// one at the states; else the arrow while off, grabbing while dragged (over
+// the handles and the track alike: a quick hand is past a handle before a
+// frame brings it), a grab over a handle and a click over the track.
+MouseCursor _sliderCursor(
+  MouseCursor? given,
+  Set<WidgetState> states, {
+  required bool handle,
+}) {
+  if (given != null) return WidgetStateProperty.resolveAs(given, states);
+  if (states.contains(WidgetState.disabled)) return SystemMouseCursors.basic;
+  if (states.contains(WidgetState.dragged)) return SystemMouseCursors.grabbing;
+  return handle ? SystemMouseCursors.grab : SystemMouseCursors.click;
+}
+
 class _SliderFrame extends StatelessWidget {
   const _SliderFrame({
     required this.style,
@@ -2204,6 +2282,7 @@ class _SliderFrame extends StatelessWidget {
     required this.onHoverChanged,
     required this.child,
     this.vertical = false,
+    this.mouseCursor,
   });
   final ExpressiveComponentThemeData style;
   final Set<WidgetState> states;
@@ -2212,6 +2291,7 @@ class _SliderFrame extends StatelessWidget {
   /// height then, its width otherwise.
   final bool vertical;
   final ValueChanged<bool> onHoverChanged;
+  final MouseCursor? mouseCursor;
   final Widget child;
   @override
   Widget build(BuildContext context) {
@@ -2229,12 +2309,7 @@ class _SliderFrame extends StatelessWidget {
       along(style.fixedSize?.resolve(states)),
     )!;
     return MouseRegion(
-      // The click cursor over the whole slider, track and handles, as
-      // Material's Slider shows it; a disabled slider defers to what is
-      // around it.
-      cursor: states.contains(WidgetState.disabled)
-          ? MouseCursor.defer
-          : SystemMouseCursors.click,
+      cursor: _sliderCursor(mouseCursor, states, handle: false),
       onEnter: (_) => onHoverChanged(true),
       onExit: (_) => onHoverChanged(false),
       child: ConstrainedBox(

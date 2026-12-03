@@ -1618,6 +1618,11 @@ class _ExpressiveSwitchState extends State<ExpressiveSwitch>
                 rippleRadius: SwitchTokens.stateLayerSize / 2,
                 inkRect: thumbRect,
                 role: ExpressivePressRole.none,
+                // A click over the switch, the arrow while off, on every
+                // platform, as material_ui's Switch (switch.dart's
+                // WidgetStateMouseCursor.clickable); the ink's own default
+                // is the adaptive one, the arrow off the web.
+                mouseCursor: WidgetStateMouseCursor.clickable,
                 focusNode: widget.focusNode,
                 autofocus: widget.autofocus,
                 statesController: _states,

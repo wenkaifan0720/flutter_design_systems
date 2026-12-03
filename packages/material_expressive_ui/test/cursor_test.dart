@@ -1,8 +1,8 @@
 // The mouse cursor over everything that takes a tap or a drag (0.1.1): the click cursor over a live control, as
 // Material's widgets show it, the text cursor over a field, and a disabled control defers to what is around it.
 //
-// The sliders are held part by part, over the track well away from the handle (0.1.0 showed the click cursor on the
-// handle alone). Then every gallery page is hovered at 1440 wide, node by node: each live node that takes a tap, a long
+// The sliders are held part by part by the family's drag-cursor rule (ui_core's RawRangeSlider): the click cursor over
+// the track well away from the handle, grab over the handle, the arrow while off. Then every gallery page is hovered at 1440 wide, node by node: each live node that takes a tap, a long
 // press or a step (a slider), and each field, shows its cursor. Set EXPRESSIVE_CURSOR_SWEEP_OUT to a file to list
 // every node the sweep hovered.
 import 'dart:io';
@@ -63,97 +63,98 @@ const _sweepWidth = 1440.0;
 final _swept = <String>[];
 
 void main() {
-  group('sliders: the click cursor over the whole slider', () {
-    final parts = <(String, Widget Function(bool live), bool)>[
-      (
-        'ExpressiveSlider',
-        (live) => Center(
-          child: ExpressiveSlider(
-            value: 0.1,
-            semanticLabel: 'Volume',
-            onChanged: live ? (_) {} : null,
+  group(
+    'sliders: click over the track, grab over a handle, the arrow when off',
+    () {
+      final parts = <(String, Widget Function(bool live), bool)>[
+        (
+          'ExpressiveSlider',
+          (live) => Center(
+            child: ExpressiveSlider(
+              value: 0.1,
+              semanticLabel: 'Volume',
+              onChanged: live ? (_) {} : null,
+            ),
           ),
+          false,
         ),
-        false,
-      ),
-      (
-        'ExpressiveRangeSlider',
-        (live) => Center(
-          child: ExpressiveRangeSlider(
-            start: 0.1,
-            end: 0.3,
-            onChanged: live ? (_, _) {} : null,
+        (
+          'ExpressiveRangeSlider',
+          (live) => Center(
+            child: ExpressiveRangeSlider(
+              start: 0.1,
+              end: 0.3,
+              onChanged: live ? (_, _) {} : null,
+            ),
           ),
+          false,
         ),
-        false,
-      ),
-      (
-        'ExpressiveVerticalSlider',
-        (live) => Center(
-          child: ExpressiveVerticalSlider(
-            value: 0.1,
-            semanticLabel: 'Volume',
-            onChanged: live ? (_) {} : null,
+        (
+          'ExpressiveVerticalSlider',
+          (live) => Center(
+            child: ExpressiveVerticalSlider(
+              value: 0.1,
+              semanticLabel: 'Volume',
+              onChanged: live ? (_) {} : null,
+            ),
           ),
+          true,
         ),
-        true,
-      ),
-    ];
-    for (final (name, build, vertical) in parts) {
-      Finder slider(WidgetTester tester) =>
-          find.byWidgetPredicate((w) => w.runtimeType.toString() == name);
+      ];
+      for (final (name, build, vertical) in parts) {
+        Finder slider(WidgetTester tester) =>
+            find.byWidgetPredicate((w) => w.runtimeType.toString() == name);
 
-      testWidgets('$name: click over the track when live', (tester) async {
-        await tester.pumpWidget(_host(build(true)));
-        final mouse = await _mouse(tester);
-        final rect = tester.getRect(slider(tester));
-        // The handle sits low (0.1, and 0.3 for a range's end): the track's
-        // far end is bare track. A vertical slider fills from the bottom.
-        expect(
-          await _cursorAt(
-            tester,
-            mouse,
-            _along(rect, vertical ? 0.15 : 0.85, vertical: vertical),
-          ),
-          SystemMouseCursors.click,
-          reason: '$name: the track',
-        );
-        expect(
-          await _cursorAt(
-            tester,
-            mouse,
-            _along(rect, vertical ? 0.9 : 0.1, vertical: vertical),
-          ),
-          SystemMouseCursors.click,
-          reason: '$name: the handle',
-        );
-      });
+        testWidgets('$name: click over the track, grab over the handle', (
+          tester,
+        ) async {
+          await tester.pumpWidget(_host(build(true)));
+          final mouse = await _mouse(tester);
+          final rect = tester.getRect(slider(tester));
+          // The handle sits low (0.1, and 0.3 for a range's end): the track's
+          // far end is bare track. A vertical slider fills from the bottom.
+          expect(
+            await _cursorAt(
+              tester,
+              mouse,
+              _along(rect, vertical ? 0.15 : 0.85, vertical: vertical),
+            ),
+            SystemMouseCursors.click,
+            reason: '$name: the track',
+          );
+          // Over the handle's own box (a range's first).
+          final handle = find.descendant(
+            of: slider(tester),
+            matching: find.byWidgetPredicate(
+              (w) => w.runtimeType.toString() == '_Handle',
+            ),
+          );
+          expect(
+            await _cursorAt(tester, mouse, tester.getCenter(handle.first)),
+            SystemMouseCursors.grab,
+            reason: '$name: the handle',
+          );
+        });
 
-      testWidgets('$name: defers when off', (tester) async {
-        await tester.pumpWidget(_host(build(false)));
-        final region = tester.widget<MouseRegion>(
-          find
-              .descendant(
-                of: slider(tester),
-                matching: find.byType(MouseRegion),
-              )
-              .first,
-        );
-        expect(region.cursor, MouseCursor.defer, reason: '$name: its frame');
-        final rect = tester.getRect(slider(tester));
-        final mouse = await _mouse(tester);
-        expect(
-          await _cursorAt(
-            tester,
-            mouse,
-            _along(rect, vertical ? 0.15 : 0.85, vertical: vertical),
-          ),
-          SystemMouseCursors.help,
-          reason: '$name: the cursor around it shows through',
-        );
-      });
-    }
-  });
+        testWidgets('$name: the arrow when off', (tester) async {
+          await tester.pumpWidget(_host(build(false)));
+          final rect = tester.getRect(slider(tester));
+          final mouse = await _mouse(tester);
+          for (final at in [0.1, 0.5, 0.85]) {
+            expect(
+              await _cursorAt(
+                tester,
+                mouse,
+                _along(rect, vertical ? 1 - at : at, vertical: vertical),
+              ),
+              SystemMouseCursors.basic,
+              reason: '$name: an off slider shows the arrow at $at',
+            );
+          }
+        });
+      }
+    },
+  );
 
   group('every gallery page at 1440: each live control shows its cursor', () {
     setUpAll(loadExpressiveFonts);
