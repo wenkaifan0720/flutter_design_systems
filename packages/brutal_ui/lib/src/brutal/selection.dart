@@ -150,6 +150,7 @@ class BrutalSlider extends StatefulWidget {
     this.semanticLabel,
     this.semanticFormatterCallback,
     this.style,
+    this.mouseCursor,
   });
 
   /// The value.
@@ -183,6 +184,13 @@ class BrutalSlider extends StatefulWidget {
   /// `depth`, `shadows`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
   final BrutalStyle? style;
 
+  /// The cursor over the track and the thumb; a [WidgetStateMouseCursor]
+  /// resolves per state (disabled, dragged), as material_ui's `Slider`
+  /// resolves its own. Null: a click over the track, a grab over the
+  /// thumb, grabbing over both while it is dragged and the basic arrow
+  /// while it is off, as ui_core's `RawRangeSlider`.
+  final MouseCursor? mouseCursor;
+
   @override
   State<BrutalSlider> createState() => _BrutalSliderState();
 
@@ -196,11 +204,36 @@ class BrutalSlider extends StatefulWidget {
       ..add(
         FlagProperty('enabled', value: onChanged != null, ifFalse: 'disabled'),
       );
+    properties.add(
+      DiagnosticsProperty<MouseCursor>(
+        'mouseCursor',
+        mouseCursor,
+        defaultValue: null,
+      ),
+    );
   }
 }
 
 class _BrutalSliderState extends State<BrutalSlider> {
   bool _pressed = false;
+
+  // One cursor from the slider's state, as ui_core's RawRangeSlider: the
+  // given one at the state; else the arrow while off, grabbing while dragged
+  // (over the thumb and the track alike: a quick hand is past the thumb
+  // before a frame brings it), a grab over the thumb, a click elsewhere.
+  MouseCursor _cursor({required bool thumb}) {
+    final enabled = widget.onChanged != null;
+    final given = widget.mouseCursor;
+    if (given != null) {
+      return WidgetStateProperty.resolveAs<MouseCursor>(given, {
+        if (!enabled) WidgetState.disabled,
+        if (enabled && _pressed) WidgetState.dragged,
+      });
+    }
+    if (!enabled) return SystemMouseCursors.basic;
+    if (_pressed) return SystemMouseCursors.grabbing;
+    return thumb ? SystemMouseCursors.grab : SystemMouseCursors.click;
+  }
 
   /// The value the drag last set: a drag can end before the parent has
   /// built with it.
@@ -286,7 +319,7 @@ class _BrutalSliderState extends State<BrutalSlider> {
               divisions: widget.divisions,
               dragging: _pressed,
               minimumSize: Size(width, reach),
-              mouseCursor: enabled ? SystemMouseCursors.click : null,
+              mouseCursor: _cursor(thumb: false),
               semanticLabel: widget.semanticLabel,
               semanticFormatterCallback: widget.semanticFormatterCallback,
               onChanged: widget.onChanged,
@@ -314,7 +347,10 @@ class _BrutalSliderState extends State<BrutalSlider> {
                       top: 0,
                       width: reach,
                       height: reach,
-                      child: _thumbFace(theme, states, _pressed, layers),
+                      child: MouseRegion(
+                        cursor: _cursor(thumb: true),
+                        child: _thumbFace(theme, states, _pressed, layers),
+                      ),
                     ),
                   ],
                 ),
