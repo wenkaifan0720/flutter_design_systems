@@ -1,3 +1,7 @@
+## 2.0.1
+
+- Long tab labels keep their first letters and end with an ellipsis, including beside an icon.
+
 ## 2.0.0
 
 - **2.0: make Sketch yours.** Every value Sketch draws is open, and a widget goes wherever words did. An app that

@@ -1416,6 +1416,7 @@ class _SketchTabBarState<T> extends State<SketchTabBar<T>>
       controller: _controller,
       semanticLabel: widget.semanticLabel,
       isScrollable: true,
+      scrollInsets: EdgeInsets.zero,
       tabs: [
         for (final s in widget.tabs)
           RawTab(
@@ -1501,15 +1502,22 @@ class _SketchTabBarState<T> extends State<SketchTabBar<T>>
                             ),
                             const SizedBox(width: 6),
                           ],
-                          RawCapCenter(
-                            capHeightFactor:
-                                theme.textTheme.handCapHeightFactor,
-                            child: Text(
-                              s.label,
-                              maxLines: 1,
-                              style: theme.textTheme.label
-                                  .merge(layered.textStyle)
-                                  .copyWith(color: words),
+                          Flexible(
+                            child: RawCapCenter(
+                              capHeightFactor:
+                                  theme.textTheme.handCapHeightFactor,
+                              child: Text(
+                                s.label,
+                                textDirection: RawTabBar.labelDirectionOf(
+                                  context,
+                                  s.label,
+                                ),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: theme.textTheme.label
+                                    .merge(layered.textStyle)
+                                    .copyWith(color: words),
+                              ),
                             ),
                           ),
                         ],
