@@ -40,6 +40,7 @@ class ComicSlider extends StatefulWidget {
     this.quiet = false,
     this.rowWidth = 200,
     this.autofocus = false,
+    this.mouseCursor,
   }) : assert(max > min),
        assert(value >= min && value <= max),
        assert(divisions == null || divisions > 0);
@@ -91,6 +92,13 @@ class ComicSlider extends StatefulWidget {
 
   /// {@macro comic.autofocus}
   final bool autofocus;
+
+  /// The cursor over the rail and the thumb; a [WidgetStateMouseCursor]
+  /// resolves per state (disabled, dragged), as material_ui's `Slider`
+  /// resolves its own. Null: a click over the rail, a grab over the
+  /// thumb, grabbing over both while it is dragged and the basic arrow
+  /// while it is off, as ui_core's `RawRangeSlider`.
+  final MouseCursor? mouseCursor;
 
   @override
   State<ComicSlider> createState() => _ComicSliderState();
@@ -144,6 +152,13 @@ class ComicSlider extends StatefulWidget {
           defaultValue: false,
         ),
       );
+    properties.add(
+      DiagnosticsProperty<MouseCursor>(
+        'mouseCursor',
+        mouseCursor,
+        defaultValue: null,
+      ),
+    );
   }
 }
 
@@ -241,6 +256,32 @@ class _ComicSliderState extends State<ComicSlider> {
     );
   }
 
+  // Where _SliderInk puts the thumb's centre on a slider [width] wide.
+  double _thumbX(double width, BuildContext context) {
+    final at = ((widget.value - widget.min) / _span).clamp(0.0, 1.0);
+    final rtl = Directionality.of(context) == TextDirection.rtl;
+    return ComicSlider.inset +
+        (rtl ? 1 - at : at) * math.max(0, width - 2 * ComicSlider.inset);
+  }
+
+  // One cursor from the slider's state, as ui_core's RawRangeSlider: the
+  // given one at the state; else the arrow while off, grabbing while dragged
+  // (over the thumb and the track alike: a quick hand is past the thumb
+  // before a frame brings it), a grab over the thumb, a click elsewhere.
+  MouseCursor _cursor({required bool thumb}) {
+    final enabled = widget.onChanged != null;
+    final given = widget.mouseCursor;
+    if (given != null) {
+      return WidgetStateProperty.resolveAs<MouseCursor>(given, {
+        if (!enabled) WidgetState.disabled,
+        if (enabled && _dragging) WidgetState.dragged,
+      });
+    }
+    if (!enabled) return SystemMouseCursors.basic;
+    if (_dragging) return SystemMouseCursors.grabbing;
+    return thumb ? SystemMouseCursors.grab : SystemMouseCursors.click;
+  }
+
   @override
   Widget build(BuildContext context) {
     final t = ComicTheme.of(context), live = widget.onChanged != null;
@@ -268,12 +309,7 @@ class _ComicSliderState extends State<ComicSlider> {
               autofocus: widget.autofocus,
               enabled: live,
               focusNode: _focus,
-              // The thumb drags: an open hand over it, a closed one while it moves.
-              mouseCursor: !live
-                  ? SystemMouseCursors.basic
-                  : _dragging
-                  ? SystemMouseCursors.grabbing
-                  : SystemMouseCursors.grab,
+              mouseCursor: _cursor(thumb: false),
               onFocusChange: _focusShown.onFocusChange,
               onShowHoverHighlight: (value) => setState(() => _hovered = value),
               child: GestureDetector(
@@ -307,25 +343,39 @@ class _ComicSliderState extends State<ComicSlider> {
                   setState(() => _dragging = false);
                   _moved = null;
                 },
-                child: AnimatedComicShape(
-                  shape: comicPartShape(t, look, RawCorner.extraSmall),
-                  builder: (context, shape) => CustomPaint(
-                    painter: _SliderInk(
-                      (widget.value - widget.min) / _span,
-                      t.colors,
-                      Directionality.of(context) == TextDirection.rtl,
-                      live,
-                      _focused,
-                      // The thumb grows under the drag, never under the pointer's approach.
-                      _dragging,
-                      t.focus,
-                      fill: look.fill,
-                      foreground: look.foreground,
-                      side: comicRim(t, look, t.colors.nightLine, 2),
-                      shape: shape,
-                      thumb: t.shapes.full,
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    AnimatedComicShape(
+                      shape: comicPartShape(t, look, RawCorner.extraSmall),
+                      builder: (context, shape) => CustomPaint(
+                        painter: _SliderInk(
+                          (widget.value - widget.min) / _span,
+                          t.colors,
+                          Directionality.of(context) == TextDirection.rtl,
+                          live,
+                          _focused,
+                          // The thumb grows under the drag, never under the pointer's approach.
+                          _dragging,
+                          t.focus,
+                          fill: look.fill,
+                          foreground: look.foreground,
+                          side: comicRim(t, look, t.colors.nightLine, 2),
+                          shape: shape,
+                          thumb: t.shapes.full,
+                        ),
+                      ),
                     ),
-                  ),
+                    // The thumb grabs: a region over it, where _SliderInk
+                    // puts it.
+                    Positioned(
+                      left: _thumbX(width, context) - 12,
+                      width: 24,
+                      top: 0,
+                      bottom: 0,
+                      child: MouseRegion(cursor: _cursor(thumb: true)),
+                    ),
+                  ],
                 ),
               ),
             ),

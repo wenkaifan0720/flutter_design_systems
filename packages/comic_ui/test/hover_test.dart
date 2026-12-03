@@ -2,8 +2,9 @@
 // live page, in every corner family: a
 // press that takes presses changes its own face under the pointer and not one pixel more than a hairline beyond its
 // box (a grouped row's rules stand aside at its edge); a disabled or busy press, a field and a slider change nothing;
-// and the pointer shows the right cursor: the hand on what presses, the I-beam on a field, the open hand on a slider,
-// the arrow on whatever is disabled. A press inside one that lights as a whole (a table's row round its pick box) may
+// and the pointer shows the right cursor: the hand on what presses, the I-beam on a field, on a slider the hand over its
+// track or the open hand over its thumb (the drag-cursor family rule, held part by part in drag_cursor_test.dart), the
+// arrow on whatever is disabled. A press inside one that lights as a whole (a table's row round its pick box) may
 // light that one with it, the pointer being over both; a press the pointer can't reach at its middle (a switch row's
 // own switch, a carousel's card beside the current one) is the press over it's to light, and is left out. The look's
 // exceptions are left out too: an open menu's or an autocomplete's active row (it follows the pointer), a tooltip, a
@@ -47,6 +48,13 @@ bool _excepted(Element e) {
 }
 
 T? _above<T extends Widget>(Element e) => e.findAncestorWidgetOfExactType<T>();
+
+/// The cursors a person may see over the middle of [e]'s part: a slider's middle is its track's, or its thumb's when the
+/// thumb sits there.
+Set<MouseCursor> _allowed(Element e, String kind) =>
+    kind == 'slider' && (e.widget as ComicSlider).onChanged != null
+    ? {SystemMouseCursors.click, SystemMouseCursors.grab}
+    : {_expected(e, kind)};
 
 /// The cursor a person should see over [e]'s part.
 MouseCursor _expected(Element e, String kind) {
@@ -320,7 +328,7 @@ void main() {
             }
             final cursor = RendererBinding.instance.mouseTracker
                 .debugDeviceActiveCursor(1);
-            final want = _expected(element, kind);
+            final want = _allowed(element, kind);
             // A part whose centre another pressable covers shows that one's cursor; only check uncovered parts.
             final top = hit.firstOrNull;
             final covered =
@@ -328,8 +336,10 @@ void main() {
                 top != box &&
                 !_inside(top, box) &&
                 kind == 'press';
-            if (!covered && cursor != want) {
-              failures.add('$where: cursor $cursor, wanted $want');
+            if (!covered && !want.contains(cursor)) {
+              failures.add(
+                '$where: cursor $cursor, wanted ${want.join(' or ')}',
+              );
             }
             checked++;
           }
