@@ -11,6 +11,13 @@ This package carries work of others under their own licenses. Each license's ful
 
 This package carries work of others under their own licenses. Each license's full text is in THIRD_PARTY_NOTICES/:
 
+- carbon-design-system-Apache-2.0.txt
+- fonts-IBMPlex-OFL-1.1.txt
+
+--------------------------------------------------------------------------------
+
+This package carries work of others under their own licenses. Each license's full text is in THIRD_PARTY_NOTICES/:
+
 - fluent-system-icons-MIT.txt
 - fluentui-react-components-9-MIT.txt
 - fluentui-tokens-1.0.0-alpha.24-MIT.txt
@@ -178,6 +185,7 @@ This package carries work of others under their own licenses. Each license's ful
 - lucide_icons_flutter-3.1.15-MIT.txt
 
 --------------------------------------------------------------------------------
+Copyright 2026 The carbon_ui Authors
 Copyright 2026 The flutter_design_systems Authors
 
 Redistribution and use in source and binary forms, with or without modification, are permitted provided that the

@@ -114,6 +114,7 @@ async function renderLook(id) {
   document.title = document.querySelector('h1').textContent + ' in ' + option.dataset.name + ' · Flutter Design Systems';
   document.querySelector('#swatch').style.background = option.dataset.swatch;
   catalog = appearanceOptions(option);
+  state.preset = pairedStyle(catalog, state.preset, state.theme);
   state.preset = fillChoices(styleGroup, catalog.styles.map(([id, name]) => ({id, name})), state.preset) ?? state.preset;
   packageLink.href = 'https://pub.dev/packages/' + option.dataset.package;
   packageLink.firstChild.textContent = option.dataset.name + ' on pub.dev ';
@@ -178,7 +179,10 @@ specimens.addEventListener('click', async event => {
   }
   if (button.dataset.width) state.width = button.dataset.width;
   switch (button.dataset.setting) {
-    case 'theme': state.theme = state.theme === 'day' ? 'night' : 'day'; break;
+    case 'theme':
+      state.theme = state.theme === 'day' ? 'night' : 'day';
+      state.preset = pairedStyle(catalog, state.preset, state.theme);
+      break;
     case 'dir': state.dir = state.dir === 'ltr' ? 'rtl' : 'ltr'; break;
     case 'scale': state.scale = state.scale === '1' ? '2' : '1'; break;
   }
@@ -193,6 +197,7 @@ select.addEventListener('change', () => {
 for (const [group, key] of [[styleGroup, 'preset'], [paletteGroup, 'palette']]) {
   onChoice(group, value => {
     state[key] = value;
+    if (key === 'preset') state.theme = pairedTheme(catalog, value, state.theme);
     renderSettings();
   });
 }

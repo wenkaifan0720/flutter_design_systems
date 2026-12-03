@@ -1,0 +1,70 @@
+<section class="example" id="name-draft" data-example="name-draft">
+  <div class="section-title"><h2>Name a draft</h2><a class="permalink" href="#name-draft" aria-label="Link to Name a draft">#</a></div>
+  <p>Type a title, then edit or erase it. The draft heading below follows your changes and returns to Untitled when the field is empty.</p>
+
+  <p class="keyboard-note" hidden></p>
+  <div class="workbench">
+    <div class="example-tabs" role="tablist" aria-label="Name a draft example">
+      <button type="button" role="tab" id="name-draft-preview-tab" aria-selected="true" aria-controls="name-draft-preview">Preview</button>
+      <button type="button" role="tab" id="name-draft-code-tab" aria-selected="false" aria-controls="name-draft-code" tabindex="-1">Code</button>
+    </div>
+    <div role="tabpanel" id="name-draft-preview" aria-labelledby="name-draft-preview-tab">
+    <div class="tools" aria-label="Preview settings">
+      <div class="frame-options" role="group" aria-label="Frame width"><button type="button" data-width="1440" aria-pressed="true" title="Use the available preview width"><i class="monitor" aria-hidden="true"></i>Desktop</button><button type="button" data-width="390" aria-pressed="false" title="390 px phone frame"><i class="phone" aria-hidden="true"></i>Phone</button></div>
+      <div class="environment">
+        <button type="button" data-setting="theme" aria-label="Night theme" aria-pressed="false"><span aria-hidden="true" class="sun"></span><span data-value>Day</span></button>
+        <button type="button" data-setting="dir" aria-label="Right-to-left direction" aria-pressed="false"><span data-value>LTR</span></button>
+        <button type="button" data-setting="scale" aria-label="Double text size" aria-pressed="false"><span aria-hidden="true" class="type-icon">Aa</span><span data-value>100%</span></button>
+      </div>
+    </div>
+    <div class="stage"><div class="viewport"><div class="frame"><iframe loading="lazy" title="Carbon Text field interactive example"></iframe></div></div></div>
+    <div class="caption"><span><i class="status-dot" aria-hidden="true"></i>Flutter preview <span class="frame-size"></span></span><a class="open-preview" target="_blank" rel="noopener">Open preview <span aria-hidden="true">↗</span></a></div>
+    </div>
+    <div class="source" role="tabpanel" id="name-draft-code" aria-labelledby="name-draft-code-tab" hidden>
+      <div class="source-head"><span class="filename">components&#47;text-field&#47;carbon&#47;name_draft.dart</span><button type="button" class="copy">Copy code</button></div>
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:carbon_ui/carbon_ui.dart'</span>;
+
+<span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">NameDraft</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
+  <span class="hljs-keyword">const</span> NameDraft({<span class="hljs-keyword">super</span>.key});
+
+  <span class="hljs-meta">@override</span>
+  State&lt;NameDraft&gt; createState() =&gt; _NameDraftState();
+}
+
+<span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">_NameDraftState</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">State</span>&lt;<span class="hljs-title">NameDraft</span>&gt; </span>{
+  <span class="hljs-built_in">String</span> title = <span class="hljs-string">''</span>;
+
+  <span class="hljs-meta">@override</span>
+  Widget build(BuildContext context) =&gt; ConstrainedBox(
+    constraints: <span class="hljs-keyword">const</span> BoxConstraints(maxWidth: <span class="hljs-number">360</span>),
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        CarbonTextField(
+          labelText: <span class="hljs-string">'Draft title'</span>,
+          onChanged: (value) =&gt; setState(() =&gt; title = value.trim()),
+        ),
+        <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
+        Text(
+          title.isEmpty ? <span class="hljs-string">'Untitled'</span> : title,
+          maxLines: <span class="hljs-number">3</span>,
+          overflow: TextOverflow.ellipsis,
+          textAlign: TextAlign.center,
+        ),
+      ],
+    ),
+  );
+}
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> CarbonApp(
+    home: Center(child: NameDraft()),
+  ),
+);</code></pre>
+    </div>
+  </div>
+</section>
+<section class="reference" id="parameters">
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;carbon_ui&#47;0.1.0&#47;carbon_ui&#47;CarbonTextField-class.html">CarbonTextField API ↗</a></div>
+  <dl><div><dt><code>controller</code></dt><dd>The words; the field keeps its own when null.</dd></div><div><dt><code>focusNode</code></dt><dd>The field&#39;s focus node.</dd></div><div><dt><code>labelText</code></dt><dd>The words over the field.</dd></div><div><dt><code>label</code></dt><dd>What the field is, drawn over it in place of <code>labelText</code>.</dd></div><div><dt><code>hintText</code></dt><dd>The words in an empty field.</dd></div><div><dt><code>hint</code></dt><dd>Shown while it is empty, in place of <code>hintText</code>.</dd></div><div><dt><code>helperText</code></dt><dd>Help under the field.</dd></div><div><dt><code>helper</code></dt><dd>Help under it, in place of <code>helperText</code>.</dd></div><div><dt><code>errorText</code></dt><dd>What is wrong, under the field.</dd></div><div><dt><code>error</code></dt><dd>What is wrong, under it, in place of <code>errorText</code>; given, the field is wrong.</dd></div><div><dt><code>semanticLabel</code></dt><dd>The field&#39;s name for a screen reader, when there is no <code>labelText</code>.</dd></div><div><dt><code>leading</code></dt><dd>A glyph at the field&#39;s start (a search field&#39;s).</dd></div><div><dt><code>trailing</code></dt><dd>A glyph or a short word at the field&#39;s end, 16 in; a <code>CarbonIconButton</code> stands flush at the end, as Carbon&#39;s password toggle.</dd></div><div><dt><code>onChanged</code></dt><dd>Called as the words change.</dd></div><div><dt><code>onSubmitted</code></dt><dd>Called when the reader submits.</dd></div><div><dt><code>validator</code></dt><dd>Checks the words in a <code>RawForm</code>; the error it returns shows under the field.</dd></div><div><dt><code>onSaved</code></dt><dd>Called with the words when the form saves.</dd></div><div><dt><code>autovalidateMode</code></dt><dd>When the <code>validator</code> runs by itself.</dd></div><div><dt><code>keyboardType</code></dt><dd>The keyboard to show.</dd></div><div><dt><code>textInputAction</code></dt><dd>The keyboard&#39;s action key.</dd></div><div><dt><code>textCapitalization</code></dt><dd>How the keyboard capitalises.</dd></div><div><dt><code>obscureText</code></dt><dd>Whether the words are hidden (a password).</dd></div><div><dt><code>autofillHints</code></dt><dd>What autofill may offer.</dd></div><div><dt><code>inputFormatters</code></dt><dd>Rules for what may be entered.</dd></div><div><dt><code>enabled</code></dt><dd>Whether the field is on.</dd></div><div><dt><code>readOnly</code></dt><dd>Whether the words can be read and selected but not changed.</dd></div><div><dt><code>autofocus</code></dt><dd>Whether the field takes focus when it first appears.</dd></div><div><dt><code>maxLines</code></dt><dd>The most lines the field grows to; null for no limit.</dd></div><div><dt><code>minLines</code></dt><dd>The fewest lines it shows.</dd></div><div><dt><code>maxLength</code></dt><dd>The most characters it takes (as <code>TextField.maxLength</code>): given, the field takes no more and Carbon&#39;s counter (&quot;12&#47;100&quot;) stands at the end of its label row; a screen reader hears the count from the field.</dd></div><div><dt><code>style</code></dt><dd>Overrides, over <code>CarbonThemeData.textFieldStyle</code>, for its state (disabled, focused, hovered, error): the plane inside (<code>RawStyle.fill</code>) and its wash (<code>RawStyle.overlay</code>), the line (<code>RawStyle.side</code>, else <code>RawStyle.edge</code>), its outline (<code>RawStyle.shape</code>, <code>RawStyle.borderRadius</code>, or <code>RawStyle.corners</code>, one step per corner), <code>RawStyle.shadows</code>, the words (<code>RawStyle.foreground</code>, <code>RawStyle.textStyle</code>), the glyphs at its ends (<code>RawStyle.iconColor</code>, <code>RawStyle.iconSize</code>), the room round the words (<code>RawStyle.padding</code>), its size (<code>RawStyle.minimumSize</code> its height), its cursor, the spring its line moves on and the layers under and over it.</dd></div></dl>
+</section>

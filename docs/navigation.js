@@ -138,7 +138,19 @@ function appearanceOptions(option) {
     palettes: styles.length ? [['preset','Preset colours'], ...colors.map(p => [p.id, p.name])] : [],
     colors,
     styleColours: option.dataset.styleColours ? JSON.parse(option.dataset.styleColours) : {},
+    pairs: option.dataset.stylePairs ? JSON.parse(option.dataset.stylePairs) : {},
   };
+}
+
+// Carbon's themes come in pairs, one by day and one by night (White with Gray 100, Gray 10 with
+// Gray 90). Choosing one shows it in its own brightness; the other brightness shows its pair.
+function pairedTheme(catalog, style, theme) {
+  return catalog.pairs?.[style]?.[0] || theme;
+}
+
+function pairedStyle(catalog, style, theme) {
+  const pair = catalog.pairs?.[style];
+  return pair && pair[0] !== theme ? pair[1] : style;
 }
 
 // The palette chips for a look with presets: the chosen style's own colours first, then each

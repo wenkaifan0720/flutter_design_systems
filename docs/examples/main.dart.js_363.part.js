@@ -1,11 +1,6 @@
 ((a,b)=>{a[b]=a[b]||{}})(self,"$__dart_deferred_initializers__")
-$__dart_deferred_initializers__.current=function(a,b,c,$){var B,A={eux:function eux(d,e){this.a=d
-this.b=e}},C
-B=c[0]
-A=a.updateHolder(c[149],A)
-C=c[957]
-A.eux.prototype={
-a6(){return"PointMode."+this.b}}
-var z=a.updateTypes([]);(function inheritance(){var y=a.inherit
-y(A.eux,B.f0)})();(function constants(){C.ou=new A.eux(0,"points")})()};
-(a=>{a["Z0vTCmaIQrXI2NWPmj4GIn4hsso="]=a.current})($__dart_deferred_initializers__);
+$__dart_deferred_initializers__.current=function(a,b,c,$){var A,B
+A=c[0]
+B=c[842]
+var z=a.updateTypes([]);(function constants(){B.nR=new A.f(57703,"Lucide","lucide_icons_flutter",!1)})()};
+(a=>{a["//gZKaRYSATjy5x308X82C4BO3Q="]=a.current})($__dart_deferred_initializers__);

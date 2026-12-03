@@ -1,0 +1,64 @@
+<section class="example" id="navigate-workspace" data-example="navigate-workspace">
+  <div class="section-title"><h2>Navigate a workspace</h2><a class="permalink" href="#navigate-workspace" aria-label="Link to Navigate a workspace">#</a></div>
+  <p>Choose Search, then switch between phone and desktop. Observe where the look places navigation and whether the current page stays selected.</p>
+
+  <p class="keyboard-note" hidden></p>
+  <div class="workbench">
+    <div class="example-tabs" role="tablist" aria-label="Navigate a workspace example">
+      <button type="button" role="tab" id="navigate-workspace-preview-tab" aria-selected="true" aria-controls="navigate-workspace-preview">Preview</button>
+      <button type="button" role="tab" id="navigate-workspace-code-tab" aria-selected="false" aria-controls="navigate-workspace-code" tabindex="-1">Code</button>
+    </div>
+    <div role="tabpanel" id="navigate-workspace-preview" aria-labelledby="navigate-workspace-preview-tab">
+    <div class="tools" aria-label="Preview settings">
+      <div class="frame-options" role="group" aria-label="Frame width"><button type="button" data-width="1440" aria-pressed="true" title="Use the available preview width"><i class="monitor" aria-hidden="true"></i>Desktop</button><button type="button" data-width="390" aria-pressed="false" title="390 px phone frame"><i class="phone" aria-hidden="true"></i>Phone</button></div>
+      <div class="environment">
+        <button type="button" data-setting="theme" aria-label="Night theme" aria-pressed="false"><span aria-hidden="true" class="sun"></span><span data-value>Day</span></button>
+        <button type="button" data-setting="dir" aria-label="Right-to-left direction" aria-pressed="false"><span data-value>LTR</span></button>
+        <button type="button" data-setting="scale" aria-label="Double text size" aria-pressed="false"><span aria-hidden="true" class="type-icon">Aa</span><span data-value>100%</span></button>
+      </div>
+    </div>
+    <div class="stage"><div class="viewport"><div class="frame"><iframe loading="lazy" title="Carbon App shell interactive example"></iframe></div></div></div>
+    <div class="caption"><span><i class="status-dot" aria-hidden="true"></i>Flutter preview <span class="frame-size"></span></span><a class="open-preview" target="_blank" rel="noopener">Open preview <span aria-hidden="true">↗</span></a></div>
+    </div>
+    <div class="source" role="tabpanel" id="navigate-workspace-code" aria-labelledby="navigate-workspace-code-tab" hidden>
+      <div class="source-head"><span class="filename">components&#47;app-shell&#47;carbon&#47;navigate_workspace.dart</span><button type="button" class="copy">Copy code</button></div>
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:material_ui/material_ui.dart'</span> <span class="hljs-keyword">show</span> Icons;
+<span class="hljs-keyword">import</span> <span class="hljs-string">'package:carbon_ui/carbon_ui.dart'</span>;
+
+<span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">NavigateWorkspace</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
+  <span class="hljs-keyword">const</span> NavigateWorkspace({<span class="hljs-keyword">super</span>.key});
+  <span class="hljs-meta">@override</span>
+  State&lt;NavigateWorkspace&gt; createState() =&gt; _NavigateWorkspaceState();
+}
+
+<span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">_NavigateWorkspaceState</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">State</span>&lt;<span class="hljs-title">NavigateWorkspace</span>&gt; </span>{
+  <span class="hljs-built_in">int</span> selected = <span class="hljs-number">0</span>;
+
+  <span class="hljs-meta">@override</span>
+  Widget build(BuildContext context) =&gt; CarbonScaffold.branches(
+    header: <span class="hljs-keyword">const</span> Text(<span class="hljs-string">'Workspace'</span>),
+    destinations: <span class="hljs-keyword">const</span> [
+      CarbonDestination(icon: Icon(Icons.home_outlined), label: <span class="hljs-string">'Home'</span>),
+      CarbonDestination(icon: Icon(Icons.search), label: <span class="hljs-string">'Search'</span>),
+    ],
+    selectedIndex: selected,
+    onDestinationSelected: (next) =&gt; setState(() =&gt; selected = next),
+    branches: [
+      (context) =&gt; <span class="hljs-keyword">const</span> CarbonScreen(body: Center(child: Text(<span class="hljs-string">'Home page'</span>))),
+      (context) =&gt; <span class="hljs-keyword">const</span> CarbonScreen(body: Center(child: Text(<span class="hljs-string">'Search page'</span>))),
+    ],
+  );
+}
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> CarbonApp(
+    home: Center(child: NavigateWorkspace()),
+  ),
+);</code></pre>
+    </div>
+  </div>
+</section>
+<section class="reference" id="parameters">
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;carbon_ui&#47;0.1.0&#47;carbon_ui&#47;CarbonScaffold-class.html">CarbonScaffold API ↗</a></div>
+  <dl><div><dt><code>destinations</code></dt><dd>The places.</dd></div><div><dt><code>selectedIndex</code></dt><dd>The current place.</dd></div><div><dt><code>onDestinationSelected</code></dt><dd>Called with the place chosen.</dd></div><div><dt><code>body</code></dt><dd>The app&#39;s own pages (<code>CarbonScaffold</code>); null for <code>CarbonScaffold.branches</code>.</dd></div><div><dt><code>header</code></dt><dd>The side column&#39;s header (from 1024): the app&#39;s name, one line, such as <code>const Text(&#39;Shelf&#39;)</code>. Its words stand in <code>CarbonTextTheme.headline</code> unless they say otherwise, their baseline on the page&#39;s <code>CarbonAppBar</code> title beside it (<code>CarbonSideNavigation.header</code>).</dd></div><div><dt><code>action</code></dt><dd>A key over the rail&#39;s places (600 to 1024): the main action.</dd></div><div><dt><code>wideAction</code></dt><dd>The same action as a key with words, under the side column&#39;s header.</dd></div><div><dt><code>sideFooter</code></dt><dd>The side column&#39;s foot.</dd></div><div><dt><code>showNavigation</code></dt><dd>Whether a phone&#39;s bar stands.</dd></div><div><dt><code>modeForWidth</code></dt><dd>How the places show for the shell&#39;s width: <code>modeFor</code> by default.</dd></div><div><dt><code>style</code></dt><dd>Overrides for its places and the bar, rail or side column they stand in, over <code>CarbonThemeData.scaffoldStyle</code> (then <code>CarbonThemeData.navigationStyle</code>), as <code>CarbonNavigationBar.style</code> reads them; and the spring the shell moves on (<code>RawStyle.motion</code>).</dd></div></dl>
+</section>

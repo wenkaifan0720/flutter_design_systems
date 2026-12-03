@@ -1,0 +1,76 @@
+<section class="example" id="retry-file-list" data-example="retry-file-list">
+  <div class="section-title"><h2>Retry a file list</h2><a class="permalink" href="#retry-file-list" aria-label="Link to Retry a file list">#</a></div>
+  <p>The file list could not load. Retry to see the recovered item, then reset the example to return to the error.</p>
+
+  <p class="keyboard-note" hidden></p>
+  <div class="workbench">
+    <div class="example-tabs" role="tablist" aria-label="Retry a file list example">
+      <button type="button" role="tab" id="retry-file-list-preview-tab" aria-selected="true" aria-controls="retry-file-list-preview">Preview</button>
+      <button type="button" role="tab" id="retry-file-list-code-tab" aria-selected="false" aria-controls="retry-file-list-code" tabindex="-1">Code</button>
+    </div>
+    <div role="tabpanel" id="retry-file-list-preview" aria-labelledby="retry-file-list-preview-tab">
+    <div class="tools" aria-label="Preview settings">
+      <div class="frame-options" role="group" aria-label="Frame width"><button type="button" data-width="1440" aria-pressed="true" title="Use the available preview width"><i class="monitor" aria-hidden="true"></i>Desktop</button><button type="button" data-width="390" aria-pressed="false" title="390 px phone frame"><i class="phone" aria-hidden="true"></i>Phone</button></div>
+      <div class="environment">
+        <button type="button" data-setting="theme" aria-label="Night theme" aria-pressed="false"><span aria-hidden="true" class="sun"></span><span data-value>Day</span></button>
+        <button type="button" data-setting="dir" aria-label="Right-to-left direction" aria-pressed="false"><span data-value>LTR</span></button>
+        <button type="button" data-setting="scale" aria-label="Double text size" aria-pressed="false"><span aria-hidden="true" class="type-icon">Aa</span><span data-value>100%</span></button>
+      </div>
+    </div>
+    <div class="stage"><div class="viewport"><div class="frame"><iframe loading="lazy" title="Carbon Status view interactive example"></iframe></div></div></div>
+    <div class="caption"><span><i class="status-dot" aria-hidden="true"></i>Flutter preview <span class="frame-size"></span></span><a class="open-preview" target="_blank" rel="noopener">Open preview <span aria-hidden="true">↗</span></a></div>
+    </div>
+    <div class="source" role="tabpanel" id="retry-file-list-code" aria-labelledby="retry-file-list-code-tab" hidden>
+      <div class="source-head"><span class="filename">components&#47;status-view&#47;carbon&#47;retry_file_list.dart</span><button type="button" class="copy">Copy code</button></div>
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:carbon_ui/carbon_ui.dart'</span>;
+
+<span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">RetryFileList</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
+  <span class="hljs-keyword">const</span> RetryFileList({<span class="hljs-keyword">super</span>.key});
+  <span class="hljs-meta">@override</span>
+  State&lt;RetryFileList&gt; createState() =&gt; _RetryFileListState();
+}
+
+<span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">_RetryFileListState</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">State</span>&lt;<span class="hljs-title">RetryFileList</span>&gt; </span>{
+  <span class="hljs-built_in">bool</span> failed = <span class="hljs-keyword">true</span>;
+
+  <span class="hljs-meta">@override</span>
+  Widget build(BuildContext context) =&gt; ConstrainedBox(
+    constraints: <span class="hljs-keyword">const</span> BoxConstraints(maxWidth: <span class="hljs-number">380</span>),
+    child: failed
+        ? CarbonStatusView(
+            status: CarbonStatus.error,
+            title: Text(<span class="hljs-string">'Files unavailable'</span>),
+            message: Text(<span class="hljs-string">'The connection was interrupted.'</span>),
+            actions: [
+              CarbonButton(
+                onPressed: () =&gt; setState(() =&gt; failed = <span class="hljs-keyword">false</span>),
+                child: <span class="hljs-keyword">const</span> Text(<span class="hljs-string">'Retry'</span>),
+              ),
+            ],
+          )
+        : Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              <span class="hljs-keyword">const</span> Text(<span class="hljs-string">'Planning notes'</span>),
+              <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
+              CarbonButton(
+                onPressed: () =&gt; setState(() =&gt; failed = <span class="hljs-keyword">true</span>),
+                child: <span class="hljs-keyword">const</span> Text(<span class="hljs-string">'Reset example'</span>),
+              ),
+            ],
+          ),
+  );
+}
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> CarbonApp(
+    home: Center(child: RetryFileList()),
+  ),
+);</code></pre>
+    </div>
+  </div>
+</section>
+<section class="reference" id="parameters">
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;carbon_ui&#47;0.1.0&#47;carbon_ui&#47;CarbonStatusView-class.html">CarbonStatusView API ↗</a></div>
+  <dl><div><dt><code>status</code></dt><dd>What it says.</dd></div><div><dt><code>title</code></dt><dd>Its title (a <code>Text</code> takes the title style).</dd></div><div><dt><code>message</code></dt><dd>More words under it.</dd></div><div><dt><code>icon</code></dt><dd>Its glyph; null: the status&#39;s own (an <code>Icon</code> is redrawn with square caps).</dd></div><div><dt><code>actions</code></dt><dd>Buttons under it.</dd></div><div><dt><code>style</code></dt><dd>Overrides, over <code>CarbonThemeData.statusViewStyle</code>: the circle round its glyph (its fill <code>RawStyle.fill</code>, its line <code>RawStyle.side</code> or <code>RawStyle.edge</code>, its outline <code>RawStyle.shape</code>, <code>RawStyle.borderRadius</code> or <code>RawStyle.corners</code>, <code>RawStyle.shadows</code> and its size), the glyph (<code>RawStyle.iconColor</code>, <code>RawStyle.iconSize</code>), the title&#39;s words (<code>RawStyle.foreground</code>, <code>RawStyle.textStyle</code>) and the room round it all (<code>RawStyle.padding</code>).</dd></div></dl>
+</section>
