@@ -1,3 +1,8 @@
+## 2.1.2
+
+- **A slider's cursor follows its state.** `StudioFader` shows the click cursor over its track and the grab cursor over its thumb, holds grabbing from a drag's first move to its drop wherever the pointer goes, and shows the arrow while off, as ui_core's `RawRangeSlider` does. Its cap showed the click cursor. A new `mouseCursor` sets your own; a `WidgetStateMouseCursor` resolves at `disabled` and `dragged`.
+- **Drags hold their cursor (ui_core 2.0.3).** A reorderable list shows grabbing for the whole drag, over the rows the pointer crosses too, and a split view's divider holds its resize cursor until the pointer lets go. Needs ui_core 2.0.3.
+
 ## 2.1.1
 
 - The tab strip reveals the selected legend when it scrolls and shortens long legends with an ellipsis.

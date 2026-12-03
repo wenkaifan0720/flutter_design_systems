@@ -102,6 +102,7 @@ class StudioFader extends StatefulWidget {
     this.focusNode,
     this.autofocus = false,
     this.style,
+    this.mouseCursor,
   }) : assert(min < max),
        assert(divisions == null || divisions > 0);
 
@@ -157,6 +158,13 @@ class StudioFader extends StatefulWidget {
   /// The cap along and across the slot, horizontal.
   static const Size cap = Size(18, 30);
 
+  /// The cursor over the slot and the cap; a [WidgetStateMouseCursor]
+  /// resolves per state (disabled, dragged), as material_ui's `Slider`
+  /// resolves its own. Null: a click over the slot, a grab over the
+  /// cap, grabbing over both while it is dragged and the basic arrow
+  /// while it is off, as ui_core's `RawRangeSlider`.
+  final MouseCursor? mouseCursor;
+
   @override
   State<StudioFader> createState() => _StudioFaderState();
 
@@ -171,6 +179,13 @@ class StudioFader extends StatefulWidget {
       ..add(
         FlagProperty('enabled', value: onChanged != null, ifFalse: 'disabled'),
       );
+    properties.add(
+      DiagnosticsProperty<MouseCursor>(
+        'mouseCursor',
+        mouseCursor,
+        defaultValue: null,
+      ),
+    );
   }
 }
 
@@ -231,6 +246,24 @@ class _StudioFaderState extends State<StudioFader> {
   String _say(double v) =>
       widget.semanticFormatter?.call(v) ??
       '${(100 * (v - widget.min) / (widget.max - widget.min)).round()}%';
+
+  // One cursor from the slider's state, as ui_core's RawRangeSlider: the
+  // given one at the state; else the arrow while off, grabbing while dragged
+  // (over the cap and the track alike: a quick hand is past the cap
+  // before a frame brings it), a grab over the cap, a click elsewhere.
+  MouseCursor _cursor({required bool thumb}) {
+    final enabled = widget.onChanged != null;
+    final given = widget.mouseCursor;
+    if (given != null) {
+      return WidgetStateProperty.resolveAs<MouseCursor>(given, {
+        if (!enabled) WidgetState.disabled,
+        if (enabled && _held) WidgetState.dragged,
+      });
+    }
+    if (!enabled) return SystemMouseCursors.basic;
+    if (_held) return SystemMouseCursors.grabbing;
+    return thumb ? SystemMouseCursors.grab : SystemMouseCursors.click;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -306,6 +339,10 @@ class _StudioFaderState extends State<StudioFader> {
       builder: (context, constraints) {
         final size = constraints.biggest;
         void at(Offset p) => _set(_valueAt(p, size, rtl));
+        // The cap grabs: a region over it, where _FaderPainter puts it.
+        final capLength = StudioFader.cap.width;
+        final capAt = ((along ? size.width : size.height) - capLength) * _t;
+        final capRegion = MouseRegion(cursor: _cursor(thumb: true));
         void hold(bool on) {
           if (_held != on) setState(() => _held = on);
         }
@@ -358,7 +395,27 @@ class _StudioFaderState extends State<StudioFader> {
                     widget.onChangeEnd?.call(widget.value);
                   }
                 : null,
-            child: face,
+            child: Stack(
+              children: [
+                face,
+                if (along)
+                  Positioned(
+                    left: rtl ? size.width - capLength - capAt : capAt,
+                    width: capLength,
+                    top: 0,
+                    bottom: 0,
+                    child: capRegion,
+                  )
+                else
+                  Positioned(
+                    top: size.height - capLength - capAt,
+                    height: capLength,
+                    left: 0,
+                    right: 0,
+                    child: capRegion,
+                  ),
+              ],
+            ),
           ),
         );
       },
@@ -376,9 +433,7 @@ class _StudioFaderState extends State<StudioFader> {
         enabled: enabled,
         focusNode: _focus,
         autofocus: widget.autofocus,
-        mouseCursor: enabled
-            ? SystemMouseCursors.click
-            : SystemMouseCursors.basic,
+        mouseCursor: _cursor(thumb: false),
         onShowHoverHighlight: (v) => setState(() => _hovered = v),
         onFocusChange: _focusShown.onFocusChange,
         shortcuts: _stepKeys(rtl, widget.axis),
