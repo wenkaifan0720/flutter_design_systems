@@ -418,7 +418,7 @@ Parts: a `GestureDetector` over the track (taps and drags become values), a `Raw
 | --- | --- |
 | Paints | The track (your widgets) and the handle's builder (the thumb for focused, hovered, dragged and disabled). |
 | Takes taps | The track's `GestureDetector`, which tells the handle it is `dragging`; a press on the track or the handle focuses the handle without showing focus. |
-| Sets the cursor | The handle: grab, grabbing while dragged, the basic arrow when disabled. The `MouseRegion` over the track: click, as over Material's `Slider`. |
+| Sets the cursor | One cursor from the slider's state, as Material's `Slider` resolves one: the `MouseRegion` over the track shows click, and grabbing while a drag goes on, so the cursor holds whatever part the pointer crosses; the handle shows grab, grabbing while dragged, the basic arrow when disabled. |
 | Carries semantics | The handle: a slider with its value as a percentage (or `semanticFormatterCallback`'s words), and the values Increase and Decrease reach. |
 
 ```dart
@@ -461,10 +461,17 @@ class _NotesSliderState extends State<NotesSlider> {
 
         void drag(Offset local) => change?.call(valueAt(local));
         final start = widget.value * run + _thumb / 2 - _target / 2;
-        // The track takes taps and drags; over it a pointer shows the click
-        // cursor, as over Material's Slider. The handle shows its own.
+        // The track takes taps and drags. One cursor from the slider's
+        // state, as Material's Slider resolves one, dragging first: the
+        // click cursor over the track, and grabbing for the whole drag,
+        // whatever part the pointer crosses (RawRangeSlider's rule). The
+        // handle grabs, and is grabbing while dragged.
         return MouseRegion(
-          cursor: change == null ? MouseCursor.defer : SystemMouseCursors.click,
+          cursor: change == null
+              ? MouseCursor.defer
+              : _dragging
+              ? SystemMouseCursors.grabbing
+              : SystemMouseCursors.click,
           child: GestureDetector(
             behavior: HitTestBehavior.opaque,
             onTapDown: change == null ? null : (d) => drag(d.localPosition),

@@ -10,7 +10,7 @@ A design system's tests take it as a dev dependency, as an app takes `flutter_te
 
 ```yaml
 dev_dependencies:
-  ui_core_test: ^2.0.0
+  ui_core_test: ^2.1.0
 ```
 
 ```dart
@@ -66,11 +66,11 @@ void main() {
 
 `checkableRoleGuideline`, `fieldSemanticsGuideline`, `textFieldNameGuideline`, `tapTargetReachGuideline`,
 `cursorGuideline`, `labelPlacementGuideline`, `tooltipNodeGuideline`, `listSideGuideline`, `overlayGuideline`,
-`overflowGuideline` and `controlNodesGuideline`. Only these eleven are guidelines. The other eleven checks (radio
-group, field nodes, navigation, field words, dialog actions, face inset, contrast, word break, clip, shadow clip and
-tone) run as the next section shows. Contrast is no guideline: it measures, and fails only under the levels a test
-passes; Flutter's `textContrastGuideline` holds text to WCAG's level as a guideline. Three of them could not be guidelines: the radio group check presses
-keys, the field nodes check types and the navigation check needs a page pushed, and a guideline reads a screen without
+`overflowGuideline` and `controlNodesGuideline`. Only these eleven are guidelines. The other twelve checks (radio
+group, field nodes, navigation, drag cursor, field words, dialog actions, face inset, contrast, word break, clip,
+shadow clip and tone) run as the next section shows. Contrast is no guideline: it measures, and fails only under the levels a test
+passes; Flutter's `textContrastGuideline` holds text to WCAG's level as a guideline. Four of them could not be guidelines: the radio group check presses
+keys, the field nodes check types, the drag cursor check drags and the navigation check needs a page pushed, and a guideline reads a screen without
 changing it. The guidelines library imports `flutter_test`; the main library does not, so the
 checks also run in an app (each takes the tester's `pump` and `runAsync` as functions).
 
@@ -116,6 +116,11 @@ What a control says and does, from the semantics tree, layout boxes and hit test
 - `DesignCursorCheck`: a pointer over a live control shows the click cursor over its whole hit area, or one that
   says more (a text field's text cursor, a handle's grab, a divider's resize), and over an off control nothing of
   its own.
+- `DesignDragCursorCheck`: each part a mouse drags says so and holds it for the whole drag, as `RawRangeSlider`
+  and `RawReorderableList` do: a slider's track shows the click cursor and its thumb grabs, a handle, a wheel or a
+  knob grabs (a divider or a colour area may show its own resize or crosshair), a drag shows grabbing (or that
+  cursor) after every move and every frame until the drop, and an off slider shows the arrow. It drags each part
+  with a mouse of its own, so it takes the tester's `sendEventToBinding` and `pump`.
 
 The floors are ui_core's (`RawTapTargetScope`), which a look declares in its theme.
 
@@ -179,6 +184,7 @@ pixels take the tester's `runAsync`. Each check's documentation has its optional
 | `DesignDialogActionsCheck` | `look`, `actions`: the action labels as a screen reader reads them, in the order given | `check(dialog)` |
 | `DesignTapTargetCheck` | `look` | `check(screen)` |
 | `DesignCursorCheck` | `look` | `check(screen)` |
+| `DesignDragCursorCheck` | `look` | `await check(screen, sendEventToBinding: tester.sendEventToBinding, pump: tester.pump)`; values change and lists reorder, so show the screen afresh before another check |
 | `DesignLabelCheck` | `look` | `await check(screen, runAsync: tester.runAsync)`, or `await checkDensities(densities: ..., screen: ..., pump: tester.pumpWidget, runAsync: tester.runAsync)` |
 | `DesignFaceInsetCheck` | `look` | `await check(screen, runAsync: tester.runAsync)` |
 | `DesignContrastCheck` | `look`, and `failUnder`: the levels the app must meet (none by default) | `await check(screen, runAsync: tester.runAsync)`, or `await sweep(show: ..., screen: ..., runAsync: tester.runAsync)` |
@@ -237,7 +243,7 @@ design, not for a widget.
 
 ## Versions and what counts as breaking
 
-Version 2.0.0 takes ui_core ^2.0.0 and requires Flutter 3.47 or later (Dart 3.13), no newer
+Version 2.1.0 takes ui_core ^2.0.3 and requires Flutter 3.47 or later (Dart 3.13), no newer
 Flutter than the ui_core it takes.
 
 ui_core_test follows semantic versioning, and for a checks package what a check counts as a fault is part of its API: a

@@ -1,3 +1,5 @@
+import 'package:flutter/gestures.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -150,5 +152,36 @@ void main() {
       isSemantics(isSlider: true, hasIncreaseAction: true),
     );
     semantics.dispose();
+  });
+  testWidgets('a mouse drag holds the resize cursor wherever a quick hand '
+      'takes the pointer, until it lets go', (tester) async {
+    await tester.pumpWidget(_split());
+    final at = tester.getCenter(find.bySemanticsLabel('Resize'));
+    final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+    await mouse.addPointer(location: at);
+    addTearDown(mouse.removePointer);
+    await tester.pump();
+    MouseCursor? cursor() =>
+        RendererBinding.instance.mouseTracker.debugDeviceActiveCursor(1);
+    expect(cursor(), SystemMouseCursors.resizeLeftRight);
+    await mouse.down(at);
+    await tester.pump();
+    await mouse.moveBy(const Offset(4, 0));
+    await tester.pump();
+    // 30 px a move, past the divider before a frame brings it: a read
+    // before each frame and after it.
+    final read = <MouseCursor?>[cursor()];
+    for (var i = 0; i < 4; i++) {
+      await mouse.moveBy(const Offset(30, 0));
+      read.add(cursor());
+      await tester.pump(const Duration(milliseconds: 16));
+      read.add(cursor());
+    }
+    expect(read, everyElement(SystemMouseCursors.resizeLeftRight));
+    await mouse.up();
+    await tester.pump();
+    await mouse.moveTo(tester.getCenter(find.byKey(_b)));
+    await tester.pump();
+    expect(cursor(), SystemMouseCursors.basic, reason: 'over a pane, at rest');
   });
 }

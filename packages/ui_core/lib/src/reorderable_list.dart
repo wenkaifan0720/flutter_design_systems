@@ -5,7 +5,10 @@
 /// in (focus stays in it), and each move announced.
 library;
 
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
@@ -35,6 +38,7 @@ class RawReorderItemDetails {
   final int count;
 
   /// Wraps a drag handle. Focus it and use Alt+Up or Alt+Down to reorder.
+  /// The list's cursor ([RawReorderableList.mouseCursor]) shows over it.
   ///
   /// The handle's face gets no states from it; [buildHandle] paints one
   /// from them.
@@ -60,7 +64,7 @@ class RawReorderItemDetails {
   /// Moves it down one; null at the bottom.
   final VoidCallback? moveDown;
 
-  /// The cursor over a handle [buildHandle] makes: the list's
+  /// The cursor over its handle: the list's
   /// [RawReorderableList.mouseCursor].
   final MouseCursor? mouseCursor;
 }
@@ -102,8 +106,8 @@ class RawReorderableList<T extends Object> extends StatefulWidget {
   /// Moves the item at `from` to `to`.
   final void Function(int from, int to) onReorder;
 
-  /// The cursor over an item's drag handle (hovered, pressed); a [WidgetStateMouseCursor] resolves per state.
-  /// Null: the one under it.
+  /// The cursor over an item's drag handle (hovered, focused, pressed) and, while an item is dragged, over its handles and all of the lifted item (dragged); a [WidgetStateMouseCursor] resolves per state.
+  /// Null: a grab cursor, and grabbing for the whole drag, as material_ui's ReorderableListView.
   final MouseCursor? mouseCursor;
 
   /// Paints an item; put its handle in [RawReorderItemDetails.handle].
@@ -216,9 +220,47 @@ class RawReorderableList<T extends Object> extends StatefulWidget {
   }
 }
 
+// The cursor over a handle, and over the lifted item while it is dragged:
+// the given one resolved per state, or a grab cursor that is grabbing while
+// an item is dragged. The same names, default and resolution as
+// material_ui 1.12.0, lib/src/reorderable_list.dart (_ReorderableListViewState._itemBuilder).
+MouseCursor _effectiveMouseCursor(
+  MouseCursor? mouseCursor,
+  Set<WidgetState> states,
+) => WidgetStateProperty.resolveAs<MouseCursor>(
+  mouseCursor ??
+      const WidgetStateMouseCursor.fromMap(
+        <WidgetStatesConstraint, MouseCursor>{
+          WidgetState.dragged: SystemMouseCursors.grabbing,
+          WidgetState.any: SystemMouseCursors.grab,
+        },
+      ),
+  states,
+);
+
+// Whether an item of the list is dragged (from the frame it lifts to its
+// drop), for its handles' cursors; ReorderableListView's _dragging.
+class _ReorderDragging extends InheritedNotifier<ValueNotifier<bool>> {
+  const _ReorderDragging({required super.notifier, required super.child});
+
+  static bool of(BuildContext context) =>
+      context
+          .dependOnInheritedWidgetOfExactType<_ReorderDragging>()
+          ?.notifier
+          ?.value ??
+      false;
+}
+
+// A handle [RawReorderItemDetails.handle] wraps as it is: no face states.
+Widget _bareHandle(
+  BuildContext context,
+  Set<WidgetState> states,
+  Widget? child,
+) => child!;
+
 // A handle's face built from its states: the focus of the handle's own node
 // (the one [RawReorderItemDetails.handle] puts round it) while it shows, a
-// pointer over it, a pointer down on it.
+// pointer over it, a pointer down on it; and the list's cursor over it.
 class _ReorderHandle extends StatefulWidget {
   const _ReorderHandle({required this.builder, this.child, this.cursor});
 
@@ -272,32 +314,68 @@ class _ReorderHandleState extends State<_ReorderHandle> {
         FocusManager.instance.highlightMode == FocusHighlightMode.traditional,
   );
 
+  // A drag unmounts the handle it starts on (the list leaves a gap in its
+  // place) while the pointer is still on it: its region's exit and the
+  // pointer's up come after.
   void _press(bool down) {
-    if (down != _pressed) setState(() => _pressed = down);
+    if (mounted && down != _pressed) setState(() => _pressed = down);
+  }
+
+  void _hover(bool over) {
+    if (mounted && over != _hovered) setState(() => _hovered = over);
   }
 
   @override
-  Widget build(BuildContext context) => MouseRegion(
-    cursor: switch (widget.cursor) {
-      null => MouseCursor.defer,
-      final cursor => WidgetStateProperty.resolveAs<MouseCursor>(cursor, {
-        if (_hovered) WidgetState.hovered,
-        if (_focused) WidgetState.focused,
-        if (_pressed) WidgetState.pressed,
+  Widget build(BuildContext context) {
+    final states = <WidgetState>{
+      if (_hovered) WidgetState.hovered,
+      if (_focused) WidgetState.focused,
+      if (_pressed) WidgetState.pressed,
+    };
+    return MouseRegion(
+      cursor: _effectiveMouseCursor(widget.cursor, {
+        ...states,
+        if (_ReorderDragging.of(context)) WidgetState.dragged,
       }),
+      onEnter: (_) => _hover(true),
+      onExit: (_) => _hover(false),
+      child: Listener(
+        onPointerDown: (_) => _press(true),
+        onPointerUp: (_) => _press(false),
+        onPointerCancel: (_) => _press(false),
+        child: widget.builder(context, states, widget.child),
+      ),
+    );
+  }
+}
+
+// A handle's drag start, as ReorderableDragStartListener's, which tells
+// [started] of the recognizer it gives the list.
+class _HandleDragStart extends ReorderableDragStartListener {
+  const _HandleDragStart({
+    required super.index,
+    required this.started,
+    required super.child,
+  });
+
+  final void Function(MultiDragGestureRecognizer recognizer, int pointer)
+  started;
+
+  @override
+  Widget build(BuildContext context) => Listener(
+    onPointerDown: (event) {
+      final list = SliverReorderableList.maybeOf(context);
+      if (list == null) return;
+      final recognizer = createRecognizer()
+        ..gestureSettings = MediaQuery.maybeGestureSettingsOf(context);
+      list.startItemDragReorder(
+        index: index,
+        event: event,
+        recognizer: recognizer,
+      );
+      started(recognizer, event.pointer);
     },
-    onEnter: (_) => setState(() => _hovered = true),
-    onExit: (_) => setState(() => _hovered = false),
-    child: Listener(
-      onPointerDown: (_) => _press(true),
-      onPointerUp: (_) => _press(false),
-      onPointerCancel: (_) => _press(false),
-      child: widget.builder(context, {
-        if (_hovered) WidgetState.hovered,
-        if (_focused) WidgetState.focused,
-        if (_pressed) WidgetState.pressed,
-      }, widget.child),
-    ),
+    child: child,
   );
 }
 
@@ -312,6 +390,8 @@ class _RawReorderableListState<T extends Object>
   // Each item's focus group, by its key, so a moved item gets focus back.
   final Map<Object, FocusNode> _groups = {};
 
+  // Whether an item is dragged: set as it lifts, cleared as it drops.
+  final ValueNotifier<bool> _dragging = ValueNotifier<bool>(false);
   // The order after a move the parent has not rebuilt with yet, so a
   // second move in the same frame (a held key) starts from it.
   List<T>? _pending;
@@ -331,6 +411,7 @@ class _RawReorderableListState<T extends Object>
     for (final n in _groups.values) {
       n.dispose();
     }
+    _dragging.dispose();
     super.dispose();
   }
 
@@ -375,6 +456,23 @@ class _RawReorderableListState<T extends Object>
     if (from >= 0) _move(from, from + by, refocus: refocus);
   }
 
+  // A handle's press gives the list a recognizer, and the item's long press
+  // (round the handle, so told of the press after it) gives it another for
+  // the same pointer: the list keeps the second, but the first drives a
+  // drag that starts on the handle, so it is disposed after its pointer is
+  // up, once its drag has ended.
+  void _handleStarted(MultiDragGestureRecognizer recognizer, int pointer) {
+    if (!widget.longPressToDrag) return;
+    final router = GestureBinding.instance.pointerRouter;
+    void route(PointerEvent event) {
+      if (event is! PointerUpEvent && event is! PointerCancelEvent) return;
+      router.removeRoute(pointer, route);
+      scheduleMicrotask(recognizer.dispose);
+    }
+
+    router.addRoute(pointer, route);
+  }
+
   Widget _item(BuildContext context, int index) {
     final item = widget.items[index];
     final key = _keyOf(item);
@@ -383,7 +481,17 @@ class _RawReorderableListState<T extends Object>
       index: index,
       count: n,
       handle: (handle) => Focus(
-        child: ReorderableDragStartListener(index: index, child: handle),
+        child: _HandleDragStart(
+          index: index,
+          started: _handleStarted,
+          child: handle is _ReorderHandle
+              ? handle
+              : _ReorderHandle(
+                  builder: _bareHandle,
+                  cursor: widget.mouseCursor,
+                  child: handle,
+                ),
+        ),
       ),
       moveUp: index > 0 ? () => _moveBy(key, -1) : null,
       moveDown: index < n - 1 ? () => _moveBy(key, 1) : null,
@@ -427,6 +535,60 @@ class _RawReorderableListState<T extends Object>
     );
   }
 
+  // The lifted item, with the list's cursor over all of it while it is
+  // dragged, so the cursor holds wherever on the item the pointer is and
+  // whatever cursors its own parts set. The region lies above the item and
+  // lets the pointer through, so its parts still hear it and paint as they
+  // did; after the drop, the parts under the pointer decide.
+  Widget _proxy(Widget child, int index, Animation<double> animation) => Stack(
+    fit: StackFit.passthrough,
+    clipBehavior: Clip.none,
+    children: [
+      widget.proxyDecorator?.call(child, index, animation) ?? child,
+      Positioned.fill(
+        child: ListenableBuilder(
+          listenable: _dragging,
+          builder: (context, _) => MouseRegion(
+            opaque: false,
+            cursor: _dragging.value
+                ? _effectiveMouseCursor(widget.mouseCursor, const {
+                    WidgetState.hovered,
+                    WidgetState.dragged,
+                  })
+                : MouseCursor.defer,
+          ),
+        ),
+      ),
+    ],
+  );
+
+  // The list, with the list's cursor over all of it while an item is
+  // dragged: a quick hand takes the pointer past the lifted item before a
+  // frame brings the item under it, and the cursor holds over the rows it
+  // crosses. Above the rows and letting the pointer through, as the lifted
+  // item's; deferring at rest.
+  Widget _listCursor(Widget list) => Stack(
+    fit: StackFit.passthrough,
+    clipBehavior: Clip.none,
+    children: [
+      list,
+      Positioned.fill(
+        child: ListenableBuilder(
+          listenable: _dragging,
+          builder: (context, _) => MouseRegion(
+            opaque: false,
+            cursor: _dragging.value
+                ? _effectiveMouseCursor(widget.mouseCursor, const {
+                    WidgetState.hovered,
+                    WidgetState.dragged,
+                  })
+                : MouseCursor.defer,
+          ),
+        ),
+      ),
+    ],
+  );
+
   @override
   Widget build(BuildContext context) {
     final keys = {for (final item in widget.items) _keyOf(item)};
@@ -445,15 +607,22 @@ class _RawReorderableListState<T extends Object>
         }
       });
     }
-    return ReorderableList(
-      itemCount: widget.items.length,
-      shrinkWrap: widget.shrinkWrap,
-      controller: widget.controller,
-      padding: widget.padding,
-      proxyDecorator: widget.proxyDecorator,
-      // The new place counted after the item left, as onReorder's is.
-      onReorderItem: _move,
-      itemBuilder: _item,
+    return _ReorderDragging(
+      notifier: _dragging,
+      child: _listCursor(
+        ReorderableList(
+          itemCount: widget.items.length,
+          shrinkWrap: widget.shrinkWrap,
+          controller: widget.controller,
+          padding: widget.padding,
+          proxyDecorator: _proxy,
+          onReorderStart: (_) => _dragging.value = true,
+          onReorderEnd: (_) => _dragging.value = false,
+          // The new place counted after the item left, as onReorder's is.
+          onReorderItem: _move,
+          itemBuilder: _item,
+        ),
+      ),
     );
   }
 }

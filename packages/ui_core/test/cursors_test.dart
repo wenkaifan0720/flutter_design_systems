@@ -269,7 +269,7 @@ Map<String, _Case> _cases(void Function(ChangeNotifier) own) {
         ),
       ),
       at: () => find.text('=').first,
-      fallback: SystemMouseCursors.basic,
+      fallback: SystemMouseCursors.grab,
       before: null,
     ),
     'RawCarousel': (

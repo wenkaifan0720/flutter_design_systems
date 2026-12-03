@@ -1297,6 +1297,7 @@ const Set<String> _checksFiles = {
   'checkable_check.dart',
   'contrast_check.dart',
   'cursor_check.dart',
+  'drag_cursor_check.dart',
   'dialog_actions_check.dart',
   'face_inset_check.dart',
   'field_nodes_check.dart',

@@ -1,3 +1,23 @@
+## 2.0.3
+
+- **A reorderable list's handles grab, and the lifted item holds grabbing for the whole drag.** With no
+  `RawReorderableList.mouseCursor`, every handle (`handle` and `buildHandle`) shows `SystemMouseCursors.grab`, and
+  from the frame an item lifts to its drop the handles, all of the lifted item and the rest of the list show
+  `SystemMouseCursors.grabbing` (a quick hand is past the lifted item until a frame brings it), as material_ui's
+  `ReorderableListView` holds grabbing on its handles; a given `WidgetStateMouseCursor` also
+  resolves `WidgetState.dragged`. Before, a handle showed the cursor under it and nothing showed the drag. No pixels
+  move.
+- A handle that a drag unmounts no longer sets its state after it is disposed, and a mouse drag on a handle no longer
+  leaves a gesture recognizer undisposed (the item's long press replaced the handle's in the list).
+- A handle's drag start is now ui_core's own `ReorderableDragStartListener` subclass (it holds the grabbing cursor),
+  so a test that finds it by exact type, `find.byType(ReorderableDragStartListener)`, finds nothing: find
+  `ReorderableDragStartListener` by subtype and skip the item's `ReorderableDelayedDragStartListener`.
+- **A split view's divider holds its resize cursor for the whole drag.** While `RawSplitView`'s divider is dragged, both
+  panes show the divider's cursor too (a quick hand is past the divider until a frame brings it), as `RawRangeSlider`'s
+  track holds grabbing; a cancelled drag lets go of the divider. No pixels move.
+- **The slider recipe holds one cursor through a drag.** `doc/recipes.md`'s slider showed the click cursor whenever a
+  quick drag took the pointer past its thumb; its track now shows grabbing while it is dragged.
+
 ## 2.0.2
 
 - **A selected tab wider than its scrolling strip shows where its words start.** `RawTabBar` reveals such a tab at

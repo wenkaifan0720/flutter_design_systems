@@ -204,6 +204,9 @@ class _RawSplitViewState extends State<RawSplitView> {
           _set((_fraction.clamp(lo, hi) + delta / total).clamp(lo, hi));
         }
 
+        final resize = horizontal
+            ? SystemMouseCursors.resizeLeftRight
+            : SystemMouseCursors.resizeUpDown;
         final handle = RawValueHandle(
           value: f,
           min: lo,
@@ -216,9 +219,7 @@ class _RawSplitViewState extends State<RawSplitView> {
           focusNode: widget.focusNode,
           autofocus: widget.autofocus,
           // A divider resizes the panes: the resize cursor along its axis.
-          mouseCursor: horizontal
-              ? SystemMouseCursors.resizeLeftRight
-              : SystemMouseCursors.resizeUpDown,
+          mouseCursor: resize,
           semanticLabel:
               widget.semanticLabel ??
               RawWidgetsLocalizations.of(context).splitViewHandleLabel,
@@ -268,6 +269,9 @@ class _RawSplitViewState extends State<RawSplitView> {
                 onHorizontalDragEnd: horizontal
                     ? (_) => setState(() => _dragging = false)
                     : null,
+                onHorizontalDragCancel: horizontal
+                    ? () => setState(() => _dragging = false)
+                    : null,
                 onVerticalDragStart: horizontal
                     ? null
                     : (_) => setState(() => _dragging = true),
@@ -275,7 +279,21 @@ class _RawSplitViewState extends State<RawSplitView> {
                 onVerticalDragEnd: horizontal
                     ? null
                     : (_) => setState(() => _dragging = false),
+                onVerticalDragCancel: horizontal
+                    ? null
+                    : () => setState(() => _dragging = false),
                 child: handle,
+              ),
+            ),
+            // While the divider is dragged, the resize cursor over both
+            // panes too: a quick hand is past the divider until a frame
+            // brings it, and the cursor holds, as RawRangeSlider's track
+            // holds grabbing. Letting the pointer through; deferring at
+            // rest.
+            Positioned.fill(
+              child: MouseRegion(
+                opaque: false,
+                cursor: _dragging ? resize : MouseCursor.defer,
               ),
             ),
           ],

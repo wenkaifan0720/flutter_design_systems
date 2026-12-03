@@ -22,6 +22,7 @@ import 'dart:ui' as ui;
 import 'dart:ui' show CheckedState, SemanticsInputType, Tristate;
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -35,6 +36,7 @@ part 'checks/checkable_check.dart';
 part 'checks/contrast_check.dart';
 part 'checks/cursor_check.dart';
 part 'checks/dialog_actions_check.dart';
+part 'checks/drag_cursor_check.dart';
 part 'checks/face_inset_check.dart';
 part 'checks/field_nodes_check.dart';
 part 'checks/field_semantics_check.dart';

@@ -5,6 +5,8 @@
 // below run the new app and each recipe.
 import 'dart:io';
 
+import 'package:flutter/gestures.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -250,6 +252,57 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(value, closeTo(0.5, 0.01));
+  });
+
+  testWidgets('the slider grabs at its thumb, takes a click on its track and '
+      'holds grabbing for the whole drag, as RawRangeSlider', (tester) async {
+    var value = 0.0;
+    await tester.pumpWidget(
+      _host(
+        StatefulBuilder(
+          builder: (context, setState) => Align(
+            alignment: Alignment.topCenter,
+            child: SizedBox(
+              width: 220,
+              child: NotesSlider(
+                label: 'Volume',
+                value: value,
+                onChanged: (next) => setState(() => value = next),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    MouseCursor? cursor() =>
+        RendererBinding.instance.mouseTracker.debugDeviceActiveCursor(1);
+    final track = tester.getRect(find.byType(NotesSlider));
+    final thumb = track.centerLeft + const Offset(10, 0);
+    final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+    await mouse.addPointer(location: track.center);
+    addTearDown(mouse.removePointer);
+    await tester.pump();
+    expect(cursor(), SystemMouseCursors.click);
+    await mouse.moveTo(thumb);
+    await tester.pump();
+    expect(cursor(), SystemMouseCursors.grab);
+    await mouse.down(thumb);
+    await tester.pump();
+    // The drag starts; then a quick hand: each move takes the pointer past
+    // the thumb before the frame brings the thumb under it.
+    await mouse.moveBy(const Offset(4, 0));
+    await tester.pump();
+    final read = <MouseCursor?>[];
+    for (var i = 0; i < 6; i++) {
+      await mouse.moveBy(const Offset(30, 0));
+      read.add(cursor());
+      await tester.pump(const Duration(milliseconds: 16));
+      read.add(cursor());
+    }
+    await mouse.up();
+    await tester.pumpAndSettle();
+    expect(read, everyElement(SystemMouseCursors.grabbing));
+    expect(value, greaterThan(0.5));
   });
 
   testWidgets('the segmented choice takes a press on another segment', (

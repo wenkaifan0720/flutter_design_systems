@@ -1,3 +1,12 @@
+## 2.1.0
+
+- **`DesignDragCursorCheck`**: each part a mouse drags says so and holds it for the whole drag, as `RawRangeSlider` and
+  `RawReorderableList` do. A slider's track shows the click cursor and its thumb grabs; a handle, a wheel or a knob
+  grabs (a divider or a colour area may show its own cursor); a drag from a thumb, a track or a handle shows grabbing
+  (or that cursor) after every move and every frame until the drop, so a cursor that flickers as a quick hand passes
+  the thumb fails; an off slider shows the arrow. It drags with a mouse of its own:
+  `await check(screen, sendEventToBinding: tester.sendEventToBinding, pump: tester.pump)`.
+
 ## 2.0.0
 
 ui_core_test 2.0 takes ui_core 2.0.0. Its checks test what is wrong in any design, and a look runs them on its own

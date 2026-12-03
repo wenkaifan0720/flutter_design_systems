@@ -41,10 +41,17 @@ class _NotesSliderState extends State<NotesSlider> {
 
         void drag(Offset local) => change?.call(valueAt(local));
         final start = widget.value * run + _thumb / 2 - _target / 2;
-        // The track takes taps and drags; over it a pointer shows the click
-        // cursor, as over Material's Slider. The handle shows its own.
+        // The track takes taps and drags. One cursor from the slider's
+        // state, as Material's Slider resolves one, dragging first: the
+        // click cursor over the track, and grabbing for the whole drag,
+        // whatever part the pointer crosses (RawRangeSlider's rule). The
+        // handle grabs, and is grabbing while dragged.
         return MouseRegion(
-          cursor: change == null ? MouseCursor.defer : SystemMouseCursors.click,
+          cursor: change == null
+              ? MouseCursor.defer
+              : _dragging
+              ? SystemMouseCursors.grabbing
+              : SystemMouseCursors.click,
           child: GestureDetector(
             behavior: HitTestBehavior.opaque,
             onTapDown: change == null ? null : (d) => drag(d.localPosition),

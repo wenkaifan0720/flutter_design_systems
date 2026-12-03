@@ -171,6 +171,17 @@ Future<void> _fieldNodesCheck(WidgetTester tester) async {
   check.check(empty, tester.element(find.byType(TaskList))).verify();
 }
 
+/// [DesignDragCursorCheck]'s example: it takes a tester, so it is compiled
+/// here and run by drag_cursor_check_test.dart's parts.
+Future<void> _dragCursorCheck(WidgetTester tester) async {
+  final report = await const DesignDragCursorCheck(look: 'Mine').check(
+    tester.element(find.byType(SettingsScreen)),
+    sendEventToBinding: tester.sendEventToBinding,
+    pump: tester.pump,
+  );
+  report.verify();
+}
+
 /// [DesignLabelCheck]'s example: it takes a tester, so it is compiled
 /// here and run by label_check_test.dart.
 Future<void> _labelCheck(WidgetTester tester) async {
@@ -376,6 +387,7 @@ void main() {
   test('the checks the examples call are compiled here', () {
     expect(_fontManifest, isNotNull);
     expect(_labelCheck, isNotNull);
+    expect(_dragCursorCheck, isNotNull);
     expect(_faceInsetCheck, isNotNull);
     expect(_contrastCheck, isNotNull);
     expect(_contrastSweep, isNotNull);
