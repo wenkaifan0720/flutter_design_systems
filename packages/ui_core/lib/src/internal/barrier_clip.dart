@@ -7,11 +7,13 @@ import 'package:flutter/widgets.dart';
 
 /// [route]'s barrier as [ModalRoute.buildModalBarrier] builds it, its
 /// semantics node inset by [clip] (what the panel covers, from each side of
-/// the screen), through [ModalBarrier.clipDetailsNotifier].
+/// the screen; null: none), through [ModalBarrier.clipDetailsNotifier]. A tap
+/// on it runs [onDismiss] where given, else `Navigator.maybePop`.
 Widget clippedModalBarrier(
   ModalRoute<Object?> route,
-  ValueNotifier<EdgeInsets> clip,
-) {
+  ValueNotifier<EdgeInsets>? clip, {
+  VoidCallback? onDismiss,
+}) {
   final color = route.barrierColor;
   if (color != null && color.a != 0 && !route.offstage) {
     return AnimatedModalBarrier(
@@ -25,6 +27,7 @@ Widget clippedModalBarrier(
       semanticsLabel: route.barrierLabel,
       barrierSemanticsDismissible: route.semanticsDismissible,
       clipDetailsNotifier: clip,
+      onDismiss: onDismiss,
     );
   }
   return ModalBarrier(
@@ -32,5 +35,6 @@ Widget clippedModalBarrier(
     semanticsLabel: route.barrierLabel,
     barrierSemanticsDismissible: route.semanticsDismissible,
     clipDetailsNotifier: clip,
+    onDismiss: onDismiss,
   );
 }

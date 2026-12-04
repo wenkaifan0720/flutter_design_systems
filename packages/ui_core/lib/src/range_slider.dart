@@ -5,6 +5,7 @@ library;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
+import 'internal/slider_track.dart';
 import 'localizations.dart';
 import 'value_handle.dart';
 
@@ -263,15 +264,10 @@ class _RawRangeSliderState extends State<RawRangeSlider> {
 
   double get _range => widget.max - widget.min;
 
-  double _fraction(double v) => _range == 0 ? 0 : (v - widget.min) / _range;
+  double _fraction(double v) => rawSliderFraction(v, widget.min, widget.max);
 
-  double _snap(double v) {
-    final c = v.clamp(widget.min, widget.max);
-    final d = widget.divisions;
-    if (d == null || d <= 0 || _range == 0) return c;
-    final unit = _range / d;
-    return widget.min + ((c - widget.min) / unit).round() * unit;
-  }
+  double _snap(double v) =>
+      rawSliderSnap(v, widget.min, widget.max, widget.divisions);
 
   double _clampThumb(int index, double snapped) {
     final r = widget.values;
@@ -296,11 +292,13 @@ class _RawRangeSliderState extends State<RawRangeSlider> {
 
   // The value under a pointer at [dx] on a track [width] wide.
   double _valueAt(double dx, double width) {
-    final rtl = Directionality.of(context) == TextDirection.rtl;
-    final usable = width - widget.thumbSize.width;
-    var f = usable <= 0 ? 0.0 : (dx - widget.thumbSize.width / 2) / usable;
-    if (rtl) f = 1 - f;
-    return widget.min + f.clamp(0.0, 1.0) * _range;
+    final f = rawSliderFractionAt(
+      dx,
+      width,
+      widget.thumbSize.width,
+      reversed: Directionality.of(context) == TextDirection.rtl,
+    );
+    return widget.min + f * _range;
   }
 
   int _nearer(double v) {
@@ -380,18 +378,12 @@ class _RawRangeSliderState extends State<RawRangeSlider> {
         // adds no unlabelled node of its own. A press on it moves a thumb
         // (the click cursor), the thumbs grab, and a drag holds (grabbing)
         // wherever the pointer goes over the slider.
-        final track = switch (widget.mouseCursor) {
-          null =>
-            !enabled
-                ? SystemMouseCursors.basic
-                : _dragging != null
-                ? SystemMouseCursors.grabbing
-                : SystemMouseCursors.click,
-          final cursor => WidgetStateProperty.resolveAs<MouseCursor>(cursor, {
-            if (!enabled) WidgetState.disabled,
-            if (enabled && _dragging != null) WidgetState.dragged,
-          }),
-        };
+        final track = rawSliderCursor(
+          given: widget.mouseCursor,
+          enabled: enabled,
+          dragging: _dragging != null,
+          thumb: false,
+        );
         return MouseRegion(
           cursor: track,
           child: GestureDetector(

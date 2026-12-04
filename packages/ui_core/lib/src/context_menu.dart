@@ -18,6 +18,7 @@ import 'internal/menu_items.dart';
 import 'internal/surface_focus.dart';
 import 'localizations.dart';
 import 'menubar.dart';
+import 'open_request.dart';
 
 /// A menu of [menuChildren] that opens over [child], where the user asks
 /// for it.
@@ -43,6 +44,7 @@ import 'menubar.dart';
 ///
 /// Escape, a tap outside it or Android's back closes it, and the focus goes
 /// back to where it was. A command closes it, then runs.
+/// [onOpenChangeRequested] is asked first with what asked.
 ///
 /// ```dart
 /// RawContextMenu(menuChildren: [RawMenuEntry(label: 'Copy', onPressed: () {})], itemBuilder: (context, entry, level, states) => Text(entry.label), surfaceBuilder: (context, info, items) => Column(mainAxisSize: MainAxisSize.min, children: items), child: const Text('Report.pdf'))
@@ -58,6 +60,7 @@ class RawContextMenu extends StatefulWidget {
     this.dividerBuilder,
     this.controller,
     this.onOpenChanged,
+    this.onOpenChangeRequested,
     this.semanticLabel,
     this.highlightFollowsPointer = true,
     this.enableFeedback = true,
@@ -92,6 +95,17 @@ class RawContextMenu extends StatefulWidget {
 
   /// Told when it opens (true) and when it has closed (false).
   final ValueChanged<bool>? onOpenChanged;
+
+  /// Asked before a person opens or closes it, with what asked: a right
+  /// click, long press, Shift+F10, the Menu key or a screen reader's "Show
+  /// menu" ([RawOpenChangeReason.anchor]), a press outside it or in its
+  /// region ([RawOpenChangeReason.outsidePress]), Escape
+  /// ([RawOpenChangeReason.escape]), Android's back
+  /// ([RawOpenChangeReason.back]) and a command's row
+  /// ([RawOpenChangeReason.itemPress]: refused, the menu stays open and the
+  /// command still runs). False refuses. Null, the default: nothing is
+  /// asked. Its [controller]'s own open and close ask nothing.
+  final RawOpenChangeRequestCallback? onOpenChangeRequested;
 
   /// What a screen reader calls the menu; null: none.
   final String? semanticLabel;
@@ -157,6 +171,12 @@ class RawContextMenu extends StatefulWidget {
         ObjectFlagProperty<ValueChanged<bool>>.has(
           'onOpenChanged',
           onOpenChanged,
+        ),
+      )
+      ..add(
+        ObjectFlagProperty<RawOpenChangeRequestCallback>.has(
+          'onOpenChangeRequested',
+          onOpenChangeRequested,
         ),
       )
       ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))
@@ -229,8 +249,18 @@ class _RawContextMenuState extends State<RawContextMenu> {
   void _holdBrowser() =>
       _browser.hold(_enabled && (_hovered || _pressed || _focusedIn || _open));
 
+  // Whether [RawContextMenu.onOpenChangeRequested] lets it open ([open]) or
+  // close, for [reason].
+  bool _allows(bool open, RawOpenChangeReason reason) =>
+      widget.onOpenChangeRequested?.call(
+        RawOpenChangeRequest(open: open, reason: reason),
+      ) ??
+      true;
+
   void _openAt(Offset local) {
     if (!_enabled) return;
+    // Open already, it moves to the point: no open to ask.
+    if (!_open && !_allows(true, RawOpenChangeReason.anchor)) return;
     _controller.open(position: local);
   }
 
@@ -290,6 +320,7 @@ class _RawContextMenuState extends State<RawContextMenu> {
     // A press that is not a right click, in the region, closes the menu, as
     // a tap outside it does.
     if (_controller.isOpen && event.buttons & kSecondaryButton == 0) {
+      if (_open && !_allows(false, RawOpenChangeReason.outsidePress)) return;
       _controller.close();
     }
   }
@@ -374,6 +405,7 @@ class _RawContextMenuState extends State<RawContextMenu> {
       // 2 px off the point, so a pointer resting there lights no row.
       placement: const RawPopoverPlacement(gap: 2, matchAnchorWidth: false),
       onOpenChanged: _openChanged,
+      onOpenChangeRequested: widget.onOpenChangeRequested,
       useRootOverlay: widget.useRootOverlay,
       dampingRatio: widget.dampingRatio,
       stiffness: widget.stiffness,
@@ -382,6 +414,7 @@ class _RawContextMenuState extends State<RawContextMenu> {
         info: info,
         entries: widget.menuChildren,
         root: _controller,
+        closeRoot: () => info.closeFor(RawOpenChangeReason.itemPress),
         painters: RawMenuPainters(
           itemBuilder: widget.itemBuilder,
           surfaceBuilder: widget.surfaceBuilder,

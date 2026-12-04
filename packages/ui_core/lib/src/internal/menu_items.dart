@@ -88,7 +88,16 @@ class RawMenuRow extends StatefulWidget {
     this.highlightFollowsPointer = true,
     this.onPointerOver,
     this.mouseCursor,
+    this.autofocus = false,
+    this.semanticSelected,
   });
+
+  /// Whether it takes the focus as it mounts (a select's chosen option).
+  final bool autofocus;
+
+  /// A screen reader's selected flag, for a row that is a choice; null
+  /// leaves it out.
+  final bool? semanticSelected;
 
   /// The cursor over it; null: [RawButton]'s.
   final MouseCursor? mouseCursor;
@@ -168,6 +177,8 @@ class _RawMenuRowState extends State<RawMenuRow> {
       mouseCursor: widget.mouseCursor,
       checked: widget.checked,
       selected: widget.selected,
+      semanticSelected: widget.semanticSelected,
+      autofocus: widget.autofocus,
       expanded: widget.expanded,
       semanticLabel: widget.semanticLabel,
       semanticHint: widget.semanticHint,
@@ -213,7 +224,12 @@ class RawMenuItems extends StatefulWidget {
     required this.entries,
     required this.root,
     required this.painters,
+    this.closeRoot,
   });
+
+  /// Closes the whole menu as a command runs, asking first (the root
+  /// surface's `closeFor` a row's press); null: [root]'s own close.
+  final VoidCallback? closeRoot;
 
   /// The surface's info.
   final RawPopoverInfo info;
@@ -331,6 +347,7 @@ class _RawMenuItemsState extends State<RawMenuItems> {
             entry: e,
             painters: painters,
             root: widget.root,
+            closeRoot: widget.closeRoot,
             focusNode: _nodes[i],
           )
         else
@@ -340,7 +357,7 @@ class _RawMenuItemsState extends State<RawMenuItems> {
             mouseCursor: painters.mouseCursor,
             onPressed: e.enabled
                 ? () {
-                    widget.root.close();
+                    (widget.closeRoot ?? widget.root.close)();
                     e.onPressed?.call();
                   }
                 : null,
@@ -381,11 +398,13 @@ class _Submenu extends StatefulWidget {
     required this.painters,
     required this.root,
     required this.focusNode,
+    this.closeRoot,
   });
 
   final RawMenuEntry entry;
   final RawMenuPainters painters;
   final MenuController root;
+  final VoidCallback? closeRoot;
 
   // Its row's focus, its menu's (for the typed letters).
   final FocusNode focusNode;
@@ -460,6 +479,7 @@ class _SubmenuState extends State<_Submenu> {
           info: info,
           entries: e.children ?? const [],
           root: widget.root,
+          closeRoot: widget.closeRoot,
           painters: painters,
         ),
       ),

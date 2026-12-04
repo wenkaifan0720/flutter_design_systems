@@ -54,8 +54,10 @@ void main() {
       // dialog, bottom sheet, tab bar and the shell's navigation bar, rail,
       // drawer and scaffold; the values' number field, rating, wheel and
       // time pickers and five charts. 0.3.3: the segmented control, on the
-      // toggle group as the toggle group's row is.
-      expect(rows.where((r) => r.isBehaviour), hasLength(45));
+      // toggle group as the toggle group's row is. 2.2.0: the slider, the
+      // two progress rows, the meter, pagination, the select and the
+      // disclosure.
+      expect(rows.where((r) => r.isBehaviour), hasLength(52));
       // Material's names where Material has the thing, shadcn's where only
       // shadcn does.
       for (final id in [
@@ -91,8 +93,10 @@ void main() {
     expect(inventory.problems, isEmpty);
     inventory.verify();
     // 0.3.0: overlays 2, routes 7, values 9. 0.3.3: the segmented control.
-    expect(inventory.presentCount, 45);
-    expect(inventory.absentCount, 44);
+    // 2.2.0: the slider, the two progress rows, the meter, pagination, the
+    // select and the disclosure.
+    expect(inventory.presentCount, 52);
+    expect(inventory.absentCount, 37);
   });
 
   test('it names every way an inventory is wrong', () {

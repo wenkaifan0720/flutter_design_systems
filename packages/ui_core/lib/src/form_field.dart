@@ -454,6 +454,10 @@ class _LabelCursorSession extends MouseCursorSession {
 /// pass it the field's `errorText`, so the error is shown and read as the
 /// control's hint.
 ///
+/// An error the server sent back for the value goes in [forceErrorText]:
+/// it is the field's error while it is set, [validator] not asked, and a
+/// failed submit focuses the field as for its own error.
+///
 /// ```dart
 /// RawFormField<String>(validator: (value) => (value ?? '').isEmpty ? 'Required' : null, builder: (field) => Text(field.errorText ?? ''))
 /// ```
@@ -470,6 +474,7 @@ class RawFormField<T> extends FormField<T> {
     super.onSaved,
     super.autovalidateMode,
     super.enabled,
+    super.forceErrorText,
   }) : super(
          builder: (field) => _Registered(
            field: field,

@@ -3,9 +3,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-/// A slider from 0 to 1: the track takes taps and drags, the handle on it
-/// takes the keys and carries what a screen reader hears.
-class NotesSlider extends StatefulWidget {
+class NotesSlider extends StatelessWidget {
   const NotesSlider({
     super.key,
     required this.label,
@@ -18,93 +16,46 @@ class NotesSlider extends StatefulWidget {
   final ValueChanged<double>? onChanged;
 
   @override
-  State<NotesSlider> createState() => _NotesSliderState();
-}
-
-class _NotesSliderState extends State<NotesSlider> {
-  static const _thumb = 20.0;
-  static const _target = 40.0;
-  bool _dragging = false;
-
-  @override
   Widget build(BuildContext context) {
-    final change = widget.onChanged;
-    final rtl = Directionality.of(context) == TextDirection.rtl;
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final width = constraints.maxWidth;
-        final run = width - _thumb;
-        double valueAt(Offset local) {
-          final dx = rtl ? width - local.dx : local.dx;
-          return ((dx - _thumb / 2) / run).clamp(0.0, 1.0);
-        }
-
-        void drag(Offset local) => change?.call(valueAt(local));
-        final start = widget.value * run + _thumb / 2 - _target / 2;
-        // The track takes taps and drags. One cursor from the slider's
-        // state, as Material's Slider resolves one, dragging first: the
-        // click cursor over the track, and grabbing for the whole drag,
-        // whatever part the pointer crosses (RawRangeSlider's rule). The
-        // handle grabs, and is grabbing while dragged.
-        return MouseRegion(
-          cursor: change == null
-              ? MouseCursor.defer
-              : _dragging
-              ? SystemMouseCursors.grabbing
-              : SystemMouseCursors.click,
-          child: GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onTapDown: change == null ? null : (d) => drag(d.localPosition),
-            onHorizontalDragStart: change == null
-                ? null
-                : (d) {
-                    setState(() => _dragging = true);
-                    drag(d.localPosition);
-                  },
-            onHorizontalDragUpdate: change == null
-                ? null
-                : (d) => drag(d.localPosition),
-            onHorizontalDragEnd: (_) => setState(() => _dragging = false),
-            onHorizontalDragCancel: () => setState(() => _dragging = false),
-            child: SizedBox(
-              height: _target,
-              child: Stack(
-                clipBehavior: Clip.none,
-                alignment: AlignmentDirectional.centerStart,
-                children: [
-                  Container(
-                    height: 4,
-                    margin: const EdgeInsets.symmetric(horizontal: _thumb / 2),
-                    color: const Color(0xFFCBD5E1),
-                  ),
-                  PositionedDirectional(
-                    start: start,
-                    child: RawValueHandle(
-                      value: widget.value,
-                      onChanged: change,
-                      dragging: _dragging,
-                      semanticLabel: widget.label,
-                      builder: (context, states) => Container(
-                        width: _thumb,
-                        height: _thumb,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: states.contains(WidgetState.disabled)
-                              ? const Color(0xFF94A3B8)
-                              : const Color(0xFF2563EB),
-                          border: states.contains(WidgetState.focused)
-                              ? Border.all(
-                                  color: const Color(0xFF0F172A),
-                                  width: 2,
-                                )
-                              : null,
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
+    return RawSlider(
+      value: value,
+      onChanged: onChanged,
+      semanticLabel: label,
+      // The thumb's box: 20 along the track, 40 across (the slider's
+      // height, and the target a finger hits).
+      thumbSize: const Size(20, 40),
+      // The rail runs between the thumb's two ends of travel, filled from
+      // its start (its right in right to left) up to the value.
+      trackBuilder: (context, details) => Center(
+        child: Container(
+          height: 4,
+          margin: EdgeInsets.symmetric(horizontal: details.inset),
+          color: const Color(0xFFCBD5E1),
+          alignment: AlignmentDirectional.centerStart,
+          child: FractionallySizedBox(
+            widthFactor: details.fraction,
+            heightFactor: 1,
+            child: ColoredBox(
+              color: details.enabled
+                  ? const Color(0xFF2563EB)
+                  : const Color(0xFF94A3B8),
             ),
+          ),
+        ),
+      ),
+      thumbBuilder: (context, details) {
+        final states = details.thumbStates;
+        return Container(
+          width: 20,
+          height: 20,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: states.contains(WidgetState.disabled)
+                ? const Color(0xFF94A3B8)
+                : const Color(0xFF2563EB),
+            border: states.contains(WidgetState.focused)
+                ? Border.all(color: const Color(0xFF0F172A), width: 2)
+                : null,
           ),
         );
       },

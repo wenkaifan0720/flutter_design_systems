@@ -39,6 +39,8 @@ final List<String> _names = [
   'RawSegmentedButton',
   'RawValueHandle',
   'RawRangeSlider',
+  'RawSlider',
+  'RawPagination key',
   'RawColorArea',
   'RawColorSlider',
   'RawPicker',
@@ -128,6 +130,36 @@ _Case _make(String name) {
             trackBuilder: (context, track) => const SizedBox(height: 4),
             thumbBuilder: (context, index, states) {
               seen(_f(states));
+              return const SizedBox(width: 20, height: 20);
+            },
+          ),
+        ),
+      );
+    case 'RawPagination key':
+      return _case(
+        name,
+        (seen) => RawPagination(
+          page: 0,
+          count: 3,
+          onChanged: (page) {},
+          itemBuilder: (context, details) {
+            seen(_f(details.states));
+            return const SizedBox(width: 32, height: 32);
+          },
+        ),
+      );
+    case 'RawSlider':
+      return _case(
+        name,
+        (seen) => SizedBox(
+          width: 240,
+          child: RawSlider(
+            value: 0.5,
+            onChanged: (value) {},
+            semanticLabel: 'Volume',
+            trackBuilder: (context, details) => const SizedBox(height: 4),
+            thumbBuilder: (context, details) {
+              seen(_f(details.states));
               return const SizedBox(width: 20, height: 20);
             },
           ),

@@ -7,6 +7,7 @@ import 'dart:io';
 
 import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -17,8 +18,13 @@ import 'doc_samples/new_app/main.dart';
 import 'doc_samples/recipes/app_shell.dart';
 import 'doc_samples/recipes/date_field.dart';
 import 'doc_samples/recipes/dialog.dart';
+import 'doc_samples/recipes/disclosure.dart';
+import 'doc_samples/recipes/draft_sheet.dart';
 import 'doc_samples/recipes/list_row.dart';
+import 'doc_samples/recipes/pagination.dart';
+import 'doc_samples/recipes/progress_bar.dart';
 import 'doc_samples/recipes/segmented_choice.dart';
+import 'doc_samples/recipes/select.dart';
 import 'doc_samples/recipes/slider.dart';
 import 'doc_samples/recipes/switch_row.dart';
 import 'doc_samples/recipes/text_field.dart';
@@ -305,6 +311,77 @@ void main() {
     expect(value, greaterThan(0.5));
   });
 
+  testWidgets('the progress bar waits before it shows and says how far', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _host(
+        const Align(
+          alignment: Alignment.topCenter,
+          child: SizedBox(
+            width: 220,
+            child: NotesProgressBar(label: 'Syncing', value: 0.4),
+          ),
+        ),
+      ),
+    );
+    // A quick task shows nothing.
+    expect(find.byType(FractionallySizedBox), findsNothing);
+    await tester.pump(const Duration(milliseconds: 150));
+    expect(find.byType(FractionallySizedBox), findsOneWidget);
+    expect(
+      tester.getSemantics(find.byType(NotesProgressBar)),
+      matchesSemantics(label: 'Syncing', value: '40'),
+    );
+    // While it can't say, a run sweeps the track.
+    await tester.pumpWidget(
+      _host(
+        const Align(
+          alignment: Alignment.topCenter,
+          child: SizedBox(
+            width: 220,
+            child: NotesProgressBar(label: 'Syncing'),
+          ),
+        ),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.byType(AnimatedBuilder), findsWidgets);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('the pagination goes to a page pressed and folds a long run', (
+    tester,
+  ) async {
+    var page = 0;
+    await tester.pumpWidget(
+      _host(
+        StatefulBuilder(
+          builder: (context, setState) => Align(
+            alignment: Alignment.topCenter,
+            child: NotesPagination(
+              page: page,
+              count: 12,
+              onChanged: (next) => setState(() => page = next),
+            ),
+          ),
+        ),
+      ),
+    );
+    expect(find.text('12'), findsOneWidget);
+    expect(find.text('…'), findsOneWidget);
+    await tester.tap(find.text('3'));
+    await tester.pump();
+    expect(page, 2);
+    await tester.tap(find.text('›'));
+    await tester.pump();
+    expect(page, 3);
+    // The current page takes a press and stays.
+    await tester.tap(find.text('4'));
+    await tester.pump();
+    expect(page, 3);
+  });
+
   testWidgets('the segmented choice takes a press on another segment', (
     tester,
   ) async {
@@ -394,5 +471,92 @@ void main() {
     await tester.tap(find.text('Search'));
     await tester.pumpAndSettle();
     expect(find.text('Find a note'), findsOneWidget);
+  });
+
+  testWidgets('the select takes a choice and shows the server\'s error', (
+    tester,
+  ) async {
+    final chosen = <String>[];
+    Widget app({String? serverError}) => _host(
+      Padding(
+        padding: const EdgeInsets.all(16),
+        child: Align(
+          alignment: Alignment.topCenter,
+          child: RawForm(
+            child: NotesSelect(
+              label: 'Folder',
+              options: const ['Inbox', 'Work', 'Home'],
+              onChanged: chosen.add,
+              serverError: serverError,
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpWidget(app());
+    await tester.tap(find.text('Choose'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Work'));
+    await tester.pumpAndSettle();
+    expect(chosen, ['Work']);
+    expect(find.text('Work'), findsOneWidget);
+    expect(find.text('Inbox'), findsNothing);
+    await tester.pumpWidget(app(serverError: 'That folder is full'));
+    await tester.pumpAndSettle();
+    expect(find.text('That folder is full'), findsOneWidget);
+  });
+
+  testWidgets('the questions open one at a time', (tester) async {
+    await tester.pumpWidget(
+      _host(
+        const Align(
+          alignment: Alignment.topCenter,
+          child: NotesFaq(
+            entries: {
+              'Can I share a note?': 'Yes, from its menu.',
+              'Are notes backed up?': 'Every night.',
+            },
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('Can I share a note?'));
+    await tester.pumpAndSettle();
+    expect(find.text('Yes, from its menu.'), findsOneWidget);
+    await tester.tap(find.text('Are notes backed up?'));
+    await tester.pumpAndSettle();
+    expect(find.text('Every night.'), findsOneWidget);
+    expect(find.text('Yes, from its menu.'), findsNothing);
+  });
+
+  testWidgets('the draft sheet stays open until its own action closes it', (
+    tester,
+  ) async {
+    final draft = TextEditingController(text: 'Buy milk');
+    addTearDown(draft.dispose);
+    await tester.pumpWidget(
+      _host(
+        Builder(
+          builder: (context) => Center(
+            child: GestureDetector(
+              onTap: () => showDraftSheet(context, draft),
+              child: const Text('Open draft'),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('Open draft'));
+    await tester.pumpAndSettle();
+    expect(find.text('Buy milk'), findsOneWidget);
+    await tester.tapAt(const Offset(4, 4));
+    await tester.pumpAndSettle();
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pumpAndSettle();
+    expect(find.text('Buy milk'), findsOneWidget, reason: 'kept open');
+    await tester.tap(find.text('Discard'));
+    await tester.pumpAndSettle();
+    expect(find.text('Buy milk'), findsNothing);
+    expect(draft.text, isEmpty);
   });
 }

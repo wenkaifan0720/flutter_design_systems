@@ -5,7 +5,6 @@
 /// has them. Inside ui_core; not exported.
 library;
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
@@ -46,21 +45,28 @@ class RawRegionAnchorKey extends ValueKey<String> {
 
 /// What an open surface shares with the rows inside it.
 class RawSurfaceFocus extends InheritedWidget {
-  /// Shares [focusSurface], [byPointer] and [onKey] with [child].
+  /// Shares [focusSurface], [byPointer], [onKey] and [openedBy] with
+  /// [child].
   const RawSurfaceFocus({
     super.key,
     required this.focusSurface,
     required this.byPointer,
     required this.onKey,
+    required this.openedBy,
     required super.child,
   });
+
+  /// What opened the surface.
+  final RawOpenedBy openedBy;
 
   /// Gives the focus to the surface itself: no row lit, the keys still
   /// the surface's.
   final VoidCallback focusSurface;
 
-  /// Whether the pointer moved last in the surface (else the keys).
-  final ValueListenable<bool> byPointer;
+  /// Whether the pointer moved last in the surface (else the keys). A list
+  /// that takes its keys below the surface (a select's) sets it false as it
+  /// does.
+  final ValueNotifier<bool> byPointer;
 
   /// Where a row-less surface's keys go: a menu's typed letters register
   /// here, since a key on the surface itself never passes the rows' own
@@ -75,5 +81,6 @@ class RawSurfaceFocus extends InheritedWidget {
   bool updateShouldNotify(RawSurfaceFocus oldWidget) =>
       focusSurface != oldWidget.focusSurface ||
       byPointer != oldWidget.byPointer ||
-      onKey != oldWidget.onKey;
+      onKey != oldWidget.onKey ||
+      openedBy != oldWidget.openedBy;
 }

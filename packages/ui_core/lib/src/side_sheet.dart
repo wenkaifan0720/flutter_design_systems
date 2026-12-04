@@ -12,9 +12,11 @@ import 'internal/barrier_clip.dart';
 import 'internal/gesture_focus.dart';
 import 'internal/kept_clear.dart';
 import 'internal/painted_barrier.dart';
+import 'internal/route_requests.dart';
 import 'internal/route_spring.dart';
 import 'localizations.dart';
 import 'motion.dart';
+import 'open_request.dart';
 
 /// Which edge a [RawSideSheetRoute] comes from.
 enum RawSheetEdge {
@@ -67,7 +69,7 @@ class RawSideSheetDetails {
 /// ```dart
 /// RawSideSheetRoute<void>(builder: (context, sheet) => const SizedBox(width: 320))
 /// ```
-class RawSideSheetRoute<T> extends PopupRoute<T> {
+class RawSideSheetRoute<T> extends PopupRoute<T> with RawRouteCloseRequests<T> {
   /// A sheet whose panel [builder] paints.
   RawSideSheetRoute({
     required this.builder,
@@ -84,6 +86,7 @@ class RawSideSheetRoute<T> extends PopupRoute<T> {
     this.stiffness = 700,
     this.closeDampingRatio,
     this.closeStiffness,
+    this.onOpenChangeRequested,
     super.settings,
   }) : _scrim = barrierColor,
        _givenBarrierLabel = barrierLabel,
@@ -129,6 +132,19 @@ class RawSideSheetRoute<T> extends PopupRoute<T> {
   /// screen); null: the colour.
   final RawBarrierBuilder? barrierBuilder;
 
+  /// Asked before a person closes it, with what asked: a drag toward its
+  /// edge ([RawOpenChangeReason.drag]; refused, it settles open), Escape
+  /// ([RawOpenChangeReason.escape]), a barrier tap
+  /// ([RawOpenChangeReason.outsidePress]), Android's back
+  /// ([RawOpenChangeReason.back]) and [RawSideSheetDetails.close]
+  /// ([RawOpenChangeReason.close]). False refuses: it stays open. Null, the
+  /// default: nothing is asked. As `RawModalRoute.onOpenChangeRequested`,
+  /// a refusing `PopScope` answers first (a drag goes past it, as before).
+  final RawOpenChangeRequestCallback? onOpenChangeRequested;
+
+  @override
+  RawOpenChangeRequestCallback? get closeRequest => onOpenChangeRequested;
+
   final Color _scrim;
   final bool _dismissOnBarrier;
   final ValueNotifier<double?> _drag = ValueNotifier(null);
@@ -163,7 +179,13 @@ class RawSideSheetRoute<T> extends PopupRoute<T> {
 
   @override
   Widget buildModalBarrier() {
-    final barrier = clippedModalBarrier(this, _barrierClip);
+    final barrier = clippedModalBarrier(
+      this,
+      _barrierClip,
+      onDismiss: asksBeforeClose
+          ? () => requestClose(RawOpenChangeReason.outsidePress)
+          : null,
+    );
     final paint = barrierBuilder;
     return paint == null ? barrier : paintedBarrier(paint, animation!, barrier);
   }
@@ -218,8 +240,11 @@ class RawSideSheetRoute<T> extends PopupRoute<T> {
     // ends in a cancel: nothing moved and no user gesture was started.
     if (_drag.value == null) return;
     _drag.value = null;
+    // Thrown far enough to close, unless asked first and refused.
     final close =
-        !settle && (fling > 1 || (fling > -1 && controller!.value < 2 / 3));
+        !settle &&
+        (fling > 1 || (fling > -1 && controller!.value < 2 / 3)) &&
+        allowsClose(RawOpenChangeReason.drag);
     // It settles from where it was let go, on the spring, at the drag's
     // speed (sheet widths a second toward open).
     if (close) {
@@ -273,6 +298,7 @@ class RawSideSheetRoute<T> extends PopupRoute<T> {
             width: w,
             child: escapeCloses(
               context,
+              onEscape: () => requestClose(RawOpenChangeReason.escape),
               ValueListenableBuilder<double?>(
                 valueListenable: _drag,
                 builder: (context, drag, _) => builder(
@@ -281,7 +307,7 @@ class RawSideSheetRoute<T> extends PopupRoute<T> {
                     side: side,
                     animation: animation,
                     dragging: drag != null,
-                    close: () => Navigator.of(context).maybePop(),
+                    close: () => requestClose(RawOpenChangeReason.close),
                   ),
                 ),
               ),

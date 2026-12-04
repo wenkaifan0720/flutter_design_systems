@@ -1,3 +1,74 @@
+## 2.2.0
+
+- **`RawSlider`: one value along a track**, the single-thumb sibling of `RawRangeSlider`. A press sends the thumb
+  under the pointer and a drag moves it, as Material's `Slider` (`interaction` takes `RawSliderInteraction`'s
+  other ways: taps only, slides only, or the thumb alone); values snap to `divisions`, and the arrows (`step`), Page
+  Up and Page Down (`pageStep`), Home and End move it, mirrored in right to left, on a vertical track that grows up or
+  down (`growsToward`). A press focuses it without showing focus. One slider node carries `semanticLabel`, the value
+  as a percentage (or `semanticFormatterCallback`'s words) and the values Increase and Decrease reach. It paints
+  nothing of its own: `trackBuilder`, `thumbBuilder`, `markBuilder` (each division, or `marks`) and
+  `valueIndicatorBuilder` (a bubble in the overlay while `showValueIndicator` says) get `RawSliderDetails`: the
+  value, its fraction from the track's start, the `inset` the thumb stops at, and the states, the thumb's own hover
+  in `thumbStates`. The cursor is click over the track, grab over the thumb and grabbing for the whole drag.
+  `RawRangeSlider` now shares its track math; nothing about it moves.
+- **`RawProgress`: how far a task has got, or that it is under way.** A value from `min` to `max`, or none while it
+  can't say. `delay` keeps a quick task from flashing a bar, `minimumShow` keeps one that showed up long enough to
+  read, and `maintainSize` holds its room while it is hidden; `active: false` hides it, after `minimumShow`. A screen
+  reader hears it as Material's progress indicators: a progress bar with its percentage, or a loading spinner while
+  the value is unknown, named by `semanticLabel` (`semanticValue` gives words of your own). `builder` paints it from
+  `RawProgressDetails`: the value, its fraction, and whether it is indeterminate.
+- **`RawMeter`: a known amount out of a whole**, as HTML's `meter`: a value held between `min` and `max`, with
+  `low`, `high` and `optimum` putting it in a `RawMeterZone` (optimum, suboptimal, critical) as browsers do. A
+  screen reader hears its name and its value, the percentage or `semanticValue`. `builder` paints it from
+  `RawMeterDetails`.
+- **`RawPagination` and `RawPageWindow`: pages of a long list.** The window says which pages show and where a run
+  folds into a gap: the first and last `boundaries`, the page and its `siblings`, in one of three
+  `RawPageWindowShape`s (`stable`, the default, keeps the number of keys steady as the page moves; `endRuns` shows a
+  run at an end; `compact` shows only the ends and the page's neighbours), a gap of one page shown as that page
+  (`fillSingleGaps`), or a list of your own (`RawPageWindow.from`). `RawPagination` makes each page a key: the
+  current one is selected to a screen reader and takes focus and a press as the others do, a press on it staying put.
+  The ways back and on come from `stepBuilder`, off at the ends. `layoutBuilder` lays the keys out from
+  `RawPaginationParts`, whose `places` say what each stands for, so a look can pad its keys or put "Page 3 of 12" in
+  their place where they don't fit. `semanticLabel` names the bar as navigation.
+- **`RawSelect` chooses one of fixed options**, as Material's `DropdownMenu` and `DropdownButton` do, with no paint.
+  The look paints the field (`fieldBuilder`, from a `RawSelectField`) and each option (`optionBuilder`), and decides
+  where the list appears through `presentation`: a popover under the field (`RawSelectPresentation.popover`, the
+  default, placed by its `placement` or a `positionDelegate`, a press outside going no further with
+  `consumeOutsideTaps`) or a route of its own, a sheet, a dialog or a wheel (`RawSelectPresentation.route`, on the
+  root navigator with `useRootNavigator`), whose `RawSelectMenu` holds `choose` and the ready list
+  (`buildList`, with its `padding` and the `spacing` between rows). Options `isOptionEnabled` refuses are passed
+  over. Opened from the keys or by a screen reader, the chosen option has the focus; opened by a pointer, the list
+  lights none and holds the keys, its rows following the pointer, or starts at `pointerOpenPlace`
+  (`RawSelectOpenPlace`): the chosen option unlit, the arrows stepping on from it, or lit as the pointer's place, as a
+  native select's list opens. On a popover's field Down or Up opens the list; in it, Up and Down go round the ends,
+  Home and End go to the first and last, typed letters go to the option they start (the same letter steps on, a run
+  spells, a run that spells nothing starts over from its last letter), Enter chooses and Escape closes it unchanged,
+  and the focus comes back to the field. A screen reader hears the field expanded or collapsed with the choice as its
+  value, and each option selected or not. `doc/recipes.md` has a select in a form.
+- **`RawFormField.forceErrorText`** shows an error the server sent back for the value, as `FormField.forceErrorText`
+  does: it is the field's error while it is set, the validator is not asked, and a failed `RawForm` submit focuses
+  the field.
+- **`RawDisclosure` and `RawAccordion`**, as `ExpansionTile` and `ExpansionPanelList` do, with no paint: a header
+  that opens and shuts a region under it on its `motion`, controlled (`expanded`), on its own
+  (`initiallyExpanded`) or from Flutter's `ExpansibleController`. A screen reader hears the header expanded or
+  collapsed, and a heading with `heading`, controlling the region `regionLabel` names; the look lays the header and
+  the region out with `layoutBuilder`. A region that shuts leaves the
+  semantics tree and the keys as the shut starts, and the focus in it moves to the header. `RawAccordion` groups
+  disclosures by their `value`: several open at once (`multiple`, the default) or one, and with
+  `collapsible: false` the open one stays open. `doc/recipes.md` has questions that open one at a time.
+- **Overlays ask before a person opens or closes them.** `onOpenChangeRequested` on `RawPopover`, `RawContextMenu`,
+  `RawSplitButton`, `RawSelect`, `RawModalRoute` (and so `RawModalDialogRoute`), `RawBottomSheetRoute`,
+  `RawBottomSheetPage`, `RawSheetRoute` and `RawSideSheetRoute` hears a `RawOpenChangeRequest`: open or close, and
+  what asked (`RawOpenChangeReason`: the anchor, a hover, a press outside, Escape, Back, an item's press, the
+  surface's own close, a drag). Returning false refuses: nothing moves, the focus stays, and a refused drag springs
+  back. `RawPopoverInfo.closeFor` closes a popover with a reason. Null, the default, asks nothing, as before.
+  `doc/recipes.md` has a sheet that keeps a draft.
+- **The inventory's slider, linear and circular progress indicator, meter, pagination, select and accordion rows
+  name their behaviour**: `RawSlider`, `RawProgress`, `RawMeter`, `RawPagination`, `RawSelect` and `RawDisclosure`.
+- **Recipes: a slider on `RawSlider`, a progress bar and pagination.** `doc/recipes.md`'s slider is now a
+  `RawSlider` with a track and a thumb of its own; two new recipes build a progress bar on `RawProgress` and pagination
+  on `RawPagination`.
+
 ## 2.1.0
 
 - **`RawCarouselController` drives a carousel from outside**, as a `PageController` drives a `PageView`, so an app

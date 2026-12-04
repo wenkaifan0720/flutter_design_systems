@@ -1,6 +1,6 @@
 # Recipes
 
-Eight controls most designs need, each built from ui_core's parts with a face of your own. Each recipe names its parts and
+Thirteen controls most designs need, each built from ui_core's parts with a face of your own. Each recipe names its parts and
 says which of them paints, which takes taps, which sets the mouse cursor and which carries what a screen reader hears.
 Copy one into your design's folder and repaint it: the colours here are placeholders for your theme's (see "Your first
 screen" in the README for a theme of your own).
@@ -412,20 +412,20 @@ class _Track extends StatelessWidget {
 
 A value from 0 to 1 along a track.
 
-Parts: a `GestureDetector` over the track (taps and drags become values), a `RawValueHandle` on it (keys, focus, what a screen reader hears), and the track and thumb, which only paint.
+Parts: `RawSlider` (presses and drags become values; the keys, focus, the cursor and what a screen reader hears), and a track and a thumb of your own, which only paint.
 
 | | Part |
 | --- | --- |
-| Paints | The track (your widgets) and the handle's builder (the thumb for focused, hovered, dragged and disabled). |
-| Takes taps | The track's `GestureDetector`, which tells the handle it is `dragging`; a press on the track or the handle focuses the handle without showing focus. |
-| Sets the cursor | One cursor from the slider's state, as Material's `Slider` resolves one: the `MouseRegion` over the track shows click, and grabbing while a drag goes on, so the cursor holds whatever part the pointer crosses; the handle shows grab, grabbing while dragged, the basic arrow when disabled. |
-| Carries semantics | The handle: a slider with its value as a percentage (or `semanticFormatterCallback`'s words), and the values Increase and Decrease reach. |
+| Paints | The track builder (the rail between the thumb's ends of travel, `details.inset` in from each end, filled up to `details.fraction` from its start) and the thumb builder (the thumb for `details.thumbStates`: focused, hovered over the thumb, pressed and dragged, disabled). |
+| Takes taps | The slider: a press sends the thumb under the pointer and a drag moves it, as Material's `Slider`; a press focuses it without showing focus. The arrows, Page Up and Page Down, Home and End step it. |
+| Sets the cursor | The slider, one cursor from its state as Material's `Slider` resolves one: click over the track, grab over the thumb, grabbing for the whole drag whatever part the pointer crosses, the basic arrow when off. |
+| Carries semantics | The slider: one slider node with the label, the value as a percentage (or `semanticFormatterCallback`'s words), and the values Increase and Decrease reach. |
 
 ```dart
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-class NotesSlider extends StatefulWidget {
+class NotesSlider extends StatelessWidget {
   const NotesSlider({
     super.key,
     required this.label,
@@ -438,96 +438,147 @@ class NotesSlider extends StatefulWidget {
   final ValueChanged<double>? onChanged;
 
   @override
-  State<NotesSlider> createState() => _NotesSliderState();
-}
-
-class _NotesSliderState extends State<NotesSlider> {
-  static const _thumb = 20.0;
-  static const _target = 40.0;
-  bool _dragging = false;
-
-  @override
   Widget build(BuildContext context) {
-    final change = widget.onChanged;
-    final rtl = Directionality.of(context) == TextDirection.rtl;
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final width = constraints.maxWidth;
-        final run = width - _thumb;
-        double valueAt(Offset local) {
-          final dx = rtl ? width - local.dx : local.dx;
-          return ((dx - _thumb / 2) / run).clamp(0.0, 1.0);
-        }
-
-        void drag(Offset local) => change?.call(valueAt(local));
-        final start = widget.value * run + _thumb / 2 - _target / 2;
-        // The track takes taps and drags. One cursor from the slider's
-        // state, as Material's Slider resolves one, dragging first: the
-        // click cursor over the track, and grabbing for the whole drag,
-        // whatever part the pointer crosses (RawRangeSlider's rule). The
-        // handle grabs, and is grabbing while dragged.
-        return MouseRegion(
-          cursor: change == null
-              ? MouseCursor.defer
-              : _dragging
-              ? SystemMouseCursors.grabbing
-              : SystemMouseCursors.click,
-          child: GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onTapDown: change == null ? null : (d) => drag(d.localPosition),
-            onHorizontalDragStart: change == null
-                ? null
-                : (d) {
-                    setState(() => _dragging = true);
-                    drag(d.localPosition);
-                  },
-            onHorizontalDragUpdate: change == null
-                ? null
-                : (d) => drag(d.localPosition),
-            onHorizontalDragEnd: (_) => setState(() => _dragging = false),
-            onHorizontalDragCancel: () => setState(() => _dragging = false),
-            child: SizedBox(
-              height: _target,
-              child: Stack(
-                clipBehavior: Clip.none,
-                alignment: AlignmentDirectional.centerStart,
-                children: [
-                  Container(
-                    height: 4,
-                    margin: const EdgeInsets.symmetric(horizontal: _thumb / 2),
-                    color: const Color(0xFFCBD5E1),
-                  ),
-                  PositionedDirectional(
-                    start: start,
-                    child: RawValueHandle(
-                      value: widget.value,
-                      onChanged: change,
-                      dragging: _dragging,
-                      semanticLabel: widget.label,
-                      builder: (context, states) => Container(
-                        width: _thumb,
-                        height: _thumb,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: states.contains(WidgetState.disabled)
-                              ? const Color(0xFF94A3B8)
-                              : const Color(0xFF2563EB),
-                          border: states.contains(WidgetState.focused)
-                              ? Border.all(
-                                  color: const Color(0xFF0F172A),
-                                  width: 2,
-                                )
-                              : null,
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
+    return RawSlider(
+      value: value,
+      onChanged: onChanged,
+      semanticLabel: label,
+      // The thumb's box: 20 along the track, 40 across (the slider's
+      // height, and the target a finger hits).
+      thumbSize: const Size(20, 40),
+      // The rail runs between the thumb's two ends of travel, filled from
+      // its start (its right in right to left) up to the value.
+      trackBuilder: (context, details) => Center(
+        child: Container(
+          height: 4,
+          margin: EdgeInsets.symmetric(horizontal: details.inset),
+          color: const Color(0xFFCBD5E1),
+          alignment: AlignmentDirectional.centerStart,
+          child: FractionallySizedBox(
+            widthFactor: details.fraction,
+            heightFactor: 1,
+            child: ColoredBox(
+              color: details.enabled
+                  ? const Color(0xFF2563EB)
+                  : const Color(0xFF94A3B8),
             ),
+          ),
+        ),
+      ),
+      thumbBuilder: (context, details) {
+        final states = details.thumbStates;
+        return Container(
+          width: 20,
+          height: 20,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: states.contains(WidgetState.disabled)
+                ? const Color(0xFF94A3B8)
+                : const Color(0xFF2563EB),
+            border: states.contains(WidgetState.focused)
+                ? Border.all(color: const Color(0xFF0F172A), width: 2)
+                : null,
           ),
         );
       },
+    );
+  }
+}
+```
+
+## Progress bar
+
+How far a task has got, or a run sweeping the track while it can't say.
+
+Parts: `RawProgress` (when it shows, and what a screen reader hears), and a bar of your own, which only paints.
+
+| | Part |
+| --- | --- |
+| Paints | The builder: the track, filled up to `details.fraction` from its start, or the sweep while `details.indeterminate` (still under reduced motion). |
+| Takes taps | Nothing: it is a status, not a control. |
+| Sets the cursor | Nothing. |
+| Carries semantics | `RawProgress`, as Material's progress indicators: a progress bar named by the label with its percentage, or a loading spinner while the value is unknown. It shows nothing until `delay` has passed, so a quick task never flashes a bar, and once shown stays `minimumShow`. |
+
+```dart
+import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart';
+
+class NotesProgressBar extends StatefulWidget {
+  const NotesProgressBar({super.key, required this.label, this.value});
+
+  final String label;
+
+  // How far, 0 to 1; null while the task can't say.
+  final double? value;
+
+  @override
+  State<NotesProgressBar> createState() => _NotesProgressBarState();
+}
+
+class _NotesProgressBarState extends State<NotesProgressBar>
+    with SingleTickerProviderStateMixin {
+  // A run that sweeps along the track while the value is unknown.
+  late final AnimationController _sweep = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 1200),
+  );
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _run();
+  }
+
+  @override
+  void didUpdateWidget(NotesProgressBar old) {
+    super.didUpdateWidget(old);
+    _run();
+  }
+
+  void _run() {
+    final still = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    if (widget.value == null && !still) {
+      if (!_sweep.isAnimating) _sweep.repeat();
+    } else {
+      _sweep.stop();
+    }
+  }
+
+  @override
+  void dispose() {
+    _sweep.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return RawProgress(
+      value: widget.value,
+      semanticLabel: widget.label,
+      // A quick task shows no bar at all; one that shows stays long enough
+      // to read.
+      delay: const Duration(milliseconds: 150),
+      minimumShow: const Duration(milliseconds: 500),
+      builder: (context, details) => Container(
+        height: 4,
+        color: const Color(0xFFCBD5E1),
+        alignment: AlignmentDirectional.centerStart,
+        child: details.indeterminate
+            ? AnimatedBuilder(
+                animation: _sweep,
+                builder: (context, _) => FractionallySizedBox(
+                  widthFactor: 0.3,
+                  heightFactor: 1,
+                  alignment: AlignmentDirectional(_sweep.value * 2 - 1, 0),
+                  child: const ColoredBox(color: Color(0xFF2563EB)),
+                ),
+              )
+            : FractionallySizedBox(
+                widthFactor: details.fraction,
+                heightFactor: 1,
+                child: const ColoredBox(color: Color(0xFF2563EB)),
+              ),
+      ),
     );
   }
 }
@@ -692,6 +743,97 @@ class NotesListRow extends StatelessWidget {
 
 A row with a control of its own at the end (a share button, a switch) gives `RawButton` `mergeSemantics: false`: the row's words still name it, and the control keeps a node a screen reader reaches apart.
 
+## Pagination
+
+Pages of a long list: the way back, the pages near this one with the first and the last, the way on.
+
+Parts: `RawPagination` (a key for each page and each way, the window of pages it shows, focus and what a screen reader hears), and faces of your own, which only paint.
+
+| | Part |
+| --- | --- |
+| Paints | The item builder (each page's key for `details.states` and `details.current`, and each gap's mark) and the step builder (the ways back and on, off at the ends). A `layoutBuilder` lays them out; by default they stand in a row. |
+| Takes taps | Each key: a press goes to its page; the current page takes the press and stays. `RawPageWindow` decides which pages show (here the first, the last, this page and one on each side, with a run that folds into a gap). |
+| Sets the cursor | Each key: click, the basic arrow when off. |
+| Carries semantics | Each key, a button named by its position ("3 of 12"), the current one selected; the gaps say nothing; the bar is navigation named by `semanticLabel`. |
+
+```dart
+import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart';
+
+class NotesPagination extends StatelessWidget {
+  const NotesPagination({
+    super.key,
+    required this.page,
+    required this.count,
+    required this.onChanged,
+  });
+
+  // The page shown, from 0, of count.
+  final int page;
+  final int count;
+  final ValueChanged<int>? onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return RawPagination(
+      page: page,
+      count: count,
+      onChanged: onChanged,
+      semanticLabel: 'Pages',
+      itemBuilder: (context, details) {
+        final item = details.item;
+        if (item.isGap) {
+          return const SizedBox(width: 32, child: Center(child: Text('…')));
+        }
+        final states = details.states;
+        return Container(
+          width: 40,
+          height: 40,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: details.current
+                ? const Color(0xFF2563EB)
+                : states.contains(WidgetState.hovered)
+                ? const Color(0xFFE2E8F0)
+                : null,
+            borderRadius: BorderRadius.circular(8),
+            border: states.contains(WidgetState.focused)
+                ? Border.all(color: const Color(0xFF0F172A), width: 2)
+                : null,
+          ),
+          child: Text(
+            '${item.first + 1}',
+            style: TextStyle(
+              color: details.current
+                  ? const Color(0xFFFFFFFF)
+                  : details.enabled
+                  ? const Color(0xFF0F172A)
+                  : const Color(0xFF94A3B8),
+            ),
+          ),
+        );
+      },
+      // The way back and the way on, off at the ends; the angle quotes
+      // mirror in right to left.
+      stepBuilder: (context, details) => SizedBox(
+        width: 40,
+        height: 40,
+        child: Center(
+          child: Text(
+            details.step == RawPageStep.previous ? '‹' : '›',
+            style: TextStyle(
+              color: details.enabled
+                  ? const Color(0xFF0F172A)
+                  : const Color(0xFF94A3B8),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+```
+
 ## Dialog
 
 An alert that asks before discarding, answered by its actions.
@@ -853,5 +995,345 @@ class _NotesShellState extends State<NotesShell> {
       },
     );
   }
+}
+```
+
+## Select
+
+A labelled field that opens its options in a popover under it, checked by the form and showing an error the server
+sends back.
+
+Parts: `RawFormField` (the value, its validation, the server's error through `forceErrorText`, focus on a failed submit), `RawInputDecorator` (the label and the error round the field), `RawSelect` (the list's opening and closing, the keys in it, the choice, the focus given back to the field) and `RawSelectPresentation.popover` (where the list appears; `RawSelectPresentation.route` puts it in a sheet or a dialog instead).
+
+| | Part |
+| --- | --- |
+| Paints | `fieldBuilder` (the field's face for its states, open or shut), `optionBuilder` (each option for its states: selected, disabled, lit), the popover's `surfaceBuilder` round the list, and the decorator's builder round the field. |
+| Takes taps | The field's `RawButton`, which `toggle` opens and shuts; each option, which the select presses; a tap outside the list shuts it. |
+| Sets the cursor | The field and each option: the click cursor (`RawSelect.mouseCursor` for the options). |
+| Carries semantics | The field: a button, collapsed or expanded, named by the decorator's label, its value the choice and its hint the error; each option a button, selected or not. |
+
+On the field, Enter, Space, Down or Up opens the list on the chosen option; in it, Up and Down go round the ends past
+disabled options, Home and End go to the first and last, typed letters go to the option they start, Enter chooses and
+Escape shuts it unchanged.
+
+```dart
+import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart';
+
+/// A labelled select in a form: its options in a popover under it, and an
+/// error from the form's check or from the server.
+class NotesSelect extends StatefulWidget {
+  const NotesSelect({
+    super.key,
+    required this.label,
+    required this.options,
+    this.initialValue,
+    this.onChanged,
+    this.serverError,
+    this.validator,
+  });
+
+  final String label;
+  final List<String> options;
+  final String? initialValue;
+  final ValueChanged<String>? onChanged;
+
+  /// What the server said of the value (a folder that is full): the field's
+  /// error while it is set.
+  final String? serverError;
+  final FormFieldValidator<String>? validator;
+
+  @override
+  State<NotesSelect> createState() => _NotesSelectState();
+}
+
+class _NotesSelectState extends State<NotesSelect> {
+  // One node for the field: the select's field takes it, the label's tap
+  // and a failed submit move focus to it, and the list gives it back.
+  final _focus = FocusNode();
+
+  @override
+  void dispose() {
+    _focus.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return RawFormField<String>(
+      focusNode: _focus,
+      initialValue: widget.initialValue,
+      forceErrorText: widget.serverError,
+      validator: widget.validator,
+      builder: (field) => RawInputDecorator(
+        labelText: widget.label,
+        errorText: field.errorText,
+        focusNode: _focus,
+        builder: (context, parts) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisSize: MainAxisSize.min,
+          spacing: 4,
+          children: [?parts.label, parts.control, ?parts.error],
+        ),
+        child: RawSelect<String>(
+          options: widget.options,
+          value: field.value,
+          focusNode: _focus,
+          onChanged: (value) {
+            field.didChange(value);
+            widget.onChanged?.call(value);
+          },
+          fieldBuilder: (context, select) => RawButton(
+            focusNode: select.focusNode,
+            onPressed: select.toggle,
+            expanded: select.isOpen,
+            semanticValue: select.label,
+            builder: (context, states, _) => Container(
+              constraints: const BoxConstraints(minHeight: 40),
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(6),
+                border: Border.all(
+                  color: field.hasError
+                      ? const Color(0xFFB91C1C)
+                      : states.contains(WidgetState.focused) || select.isOpen
+                      ? const Color(0xFF2563EB)
+                      : const Color(0xFF94A3B8),
+                ),
+              ),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      select.label ?? 'Choose',
+                      style: TextStyle(
+                        color: select.label == null
+                            ? const Color(0xFF64748B)
+                            : const Color(0xFF0F172A),
+                      ),
+                    ),
+                  ),
+                  Text(select.isOpen ? '▴' : '▾'),
+                ],
+              ),
+            ),
+          ),
+          presentation: RawSelectPresentation.popover(
+            surfaceBuilder: (context, info, menu) => Container(
+              padding: const EdgeInsets.symmetric(vertical: 4),
+              decoration: BoxDecoration(
+                color: const Color(0xFFFFFFFF),
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(color: const Color(0xFFCBD5E1)),
+                boxShadow: const [
+                  BoxShadow(
+                    color: Color(0x33000000),
+                    blurRadius: 12,
+                    offset: Offset(0, 4),
+                  ),
+                ],
+              ),
+              child: menu.buildList(context),
+            ),
+          ),
+          optionBuilder: (context, option, states) => Container(
+            constraints: const BoxConstraints(minHeight: 36),
+            alignment: AlignmentDirectional.centerStart,
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            color:
+                states.contains(WidgetState.focused) ||
+                    states.contains(WidgetState.hovered)
+                ? const Color(0xFFE2E8F0)
+                : null,
+            child: Text(
+              option,
+              style: TextStyle(
+                color: states.contains(WidgetState.disabled)
+                    ? const Color(0xFF94A3B8)
+                    : const Color(0xFF0F172A),
+                fontWeight: states.contains(WidgetState.selected)
+                    ? FontWeight.w600
+                    : FontWeight.w400,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+```
+
+## Disclosure
+
+Questions that open one at a time, each answer under its question: an accordion of disclosures.
+
+Parts: `RawAccordion` (which ones are open: one at a time here with `multiple: false`; `collapsible: false` keeps one open) and `RawDisclosure` (a header that opens and shuts the region under it, on its `motion`, and the focus moved to the header when a shut would strand it).
+
+| | Part |
+| --- | --- |
+| Paints | `headerBuilder` (the header's face; `details.isExpanded` turns the chevron as the press lands), `bodyBuilder` (the answer, moved by `details.animation`) and, given, `layoutBuilder` (how the two stand); the accordion paints nothing. |
+| Takes taps | The header's `RawButton`, which `details.toggle` opens and shuts; the accordion shuts the open one as another opens. |
+| Sets the cursor | The header: the click cursor. |
+| Carries semantics | The header: a heading and a button, expanded or collapsed, that controls the answer's region, named by `regionLabel`. A shut answer is gone from the screen reader and the keys at once, while it still folds away. |
+
+```dart
+import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart';
+
+/// Questions that open one at a time, each answer under its question.
+class NotesFaq extends StatelessWidget {
+  const NotesFaq({super.key, required this.entries});
+
+  /// Each question and its answer.
+  final Map<String, String> entries;
+
+  @override
+  Widget build(BuildContext context) {
+    return RawAccordion<String>(
+      multiple: false,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          for (final MapEntry(key: question, value: answer) in entries.entries)
+            RawDisclosure(
+              value: question,
+              heading: true,
+              regionLabel: question,
+              headerBuilder: (context, details) => RawButton(
+                onPressed: details.toggle,
+                semanticLabel: question,
+                excludeSemantics: true,
+                builder: (context, states, _) => Container(
+                  constraints: const BoxConstraints(minHeight: 48),
+                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  decoration: BoxDecoration(
+                    color: states.contains(WidgetState.hovered)
+                        ? const Color(0xFFF1F5F9)
+                        : null,
+                    border: states.contains(WidgetState.focused)
+                        ? Border.all(color: const Color(0xFF2563EB), width: 2)
+                        : null,
+                  ),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          question,
+                          style: const TextStyle(fontWeight: FontWeight.w600),
+                        ),
+                      ),
+                      AnimatedRotation(
+                        turns: details.isExpanded ? 0.5 : 0,
+                        duration: const Duration(milliseconds: 200),
+                        child: const Text('▾'),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              bodyBuilder: (context, details) => SizeTransition(
+                sizeFactor: details.animation,
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(12, 0, 12, 16),
+                  child: Text(answer),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+```
+
+## Sheet that keeps a draft
+
+A bottom sheet that a drag, a tap outside, Escape or Back leave open while it holds unsaved words, so only its own
+actions close it.
+
+Parts: `RawBottomSheetRoute` (the panel, its drag, the barrier, Escape and Back) and its `onOpenChangeRequested`, which hears each close a person asks for, with what asked (`RawOpenChangeReason`), and refuses it by returning false. `RawPopover`, `RawModalRoute`, `RawSideSheetRoute`, `RawSheetRoute`, `RawContextMenu` and `RawSplitButton` take the same callback.
+
+| | Part |
+| --- | --- |
+| Paints | The route's `builder` (the panel) and its `barrierColor`; each action's face. |
+| Takes taps | Each action, whose `details.close` asks with `RawOpenChangeReason.close`; the barrier (`outsidePress`) and a drag (`drag`, refused: the panel springs back) ask too. |
+| Sets the cursor | Each action: the click cursor. |
+| Carries semantics | The route: a sheet named by `semanticLabel`, whose dismiss action asks as Escape does. |
+
+Refused, nothing moves and the focus stays where it is: say in the sheet what closes it, as here.
+
+```dart
+import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart';
+
+/// A sheet holding a draft: while the draft has words, a drag, a tap
+/// outside, Escape and Back leave it open, and only its own Save and
+/// Discard close it.
+Future<void> showDraftSheet(BuildContext context, TextEditingController draft) {
+  return Navigator.of(context).push(
+    RawBottomSheetRoute<void>(
+      semanticLabel: 'Draft',
+      onOpenChangeRequested: (request) =>
+          request.reason == RawOpenChangeReason.close || draft.text.isEmpty,
+      builder: (context, details) => DecoratedBox(
+        decoration: const BoxDecoration(
+          color: Color(0xFFFFFFFF),
+          borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: 12,
+            children: [
+              Text(draft.text),
+              const Text('Save or discard the draft to close it.'),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.end,
+                spacing: 8,
+                children: [
+                  for (final (label, discard) in const [
+                    ('Discard', true),
+                    ('Save', false),
+                  ])
+                    RawButton(
+                      onPressed: () {
+                        if (discard) draft.clear();
+                        details.close();
+                      },
+                      builder: (context, states, _) => Container(
+                        constraints: const BoxConstraints(minHeight: 40),
+                        alignment: Alignment.center,
+                        padding: const EdgeInsets.symmetric(horizontal: 16),
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(8),
+                          color: discard
+                              ? const Color(0xFFE2E8F0)
+                              : const Color(0xFF2563EB),
+                          border: states.contains(WidgetState.focused)
+                              ? Border.all(color: const Color(0xFF0F172A))
+                              : null,
+                        ),
+                        child: Text(
+                          label,
+                          style: TextStyle(
+                            color: discard
+                                ? const Color(0xFF0F172A)
+                                : const Color(0xFFFFFFFF),
+                          ),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    ),
+  );
 }
 ```

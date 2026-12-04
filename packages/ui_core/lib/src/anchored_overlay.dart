@@ -25,6 +25,7 @@ import 'internal/placement.dart';
 import 'internal/quiet_focus.dart';
 import 'internal/surface_focus.dart';
 import 'motion.dart';
+import 'open_request.dart';
 
 /// Which side of the anchor a surface sits on. [start] and [end] follow the
 /// text direction.
@@ -209,7 +210,9 @@ class RawOverlayAnchor {
     required this.toggle,
   });
 
-  /// The overlay's controller: what [open], [close] and [toggle] call.
+  /// The overlay's controller: what [open], [close] and [toggle] call once
+  /// [RawPopover.onOpenChangeRequested] lets them. Its own open and close
+  /// ask nothing.
   final MenuController controller;
 
   /// Whether the surface is open. It becomes false as dismissal starts,
@@ -240,7 +243,8 @@ class RawPopoverInfo {
     required this.close,
     this.position,
     this.surfaceRect = const _NoSurfaceRect(),
-  });
+    ValueChanged<RawOpenChangeReason>? closeFor,
+  }) : _closeWith = closeFor;
 
   /// The side it sits on, after any flip: where an arrow points from, the
   /// edge a grow animation starts at.
@@ -262,7 +266,17 @@ class RawPopoverInfo {
   final Animation<double> animation;
 
   /// Closes it, focus going back to where it was: for an item's press.
+  /// [RawPopover.onOpenChangeRequested] hears [RawOpenChangeReason.close].
   final VoidCallback close;
+
+  final ValueChanged<RawOpenChangeReason>? _closeWith;
+
+  /// Closes it as [close] does, [RawPopover.onOpenChangeRequested] hearing
+  /// [reason]: a menu's row closes it for [RawOpenChangeReason.itemPress].
+  void closeFor(RawOpenChangeReason reason) {
+    final closeWith = _closeWith;
+    closeWith == null ? close() : closeWith(reason);
+  }
 
   /// The point it opened at, in the anchor's coordinates, as given to
   /// `MenuController.open(position:)` (a context menu at the pointer); null
@@ -559,6 +573,7 @@ class RawPopover extends StatefulWidget {
     this.semanticLabel,
     this.role,
     this.onOpenChanged,
+    this.onOpenChangeRequested,
     this.hoverOpenDelay = const Duration(milliseconds: 700),
     this.hoverCloseDelay = const Duration(milliseconds: 300),
     this.consumeOutsideTaps = false,
@@ -619,6 +634,24 @@ class RawPopover extends StatefulWidget {
 
   /// Called when it opens (true) or closes (false).
   final ValueChanged<bool>? onOpenChanged;
+
+  /// Asked before a person opens or closes it, with what asked: the
+  /// anchor's [RawOverlayAnchor.open], [RawOverlayAnchor.close] and
+  /// [RawOverlayAnchor.toggle] ([RawOpenChangeReason.anchor]), a hover
+  /// card's pointer or keyboard focus ([RawOpenChangeReason.hover]), Escape
+  /// ([RawOpenChangeReason.escape]), a press outside it
+  /// ([RawOpenChangeReason.outsidePress]), Android's back
+  /// ([RawOpenChangeReason.back]), and [RawPopoverInfo.close]
+  /// ([RawOpenChangeReason.close]) or [RawPopoverInfo.closeFor]. False
+  /// refuses: it stays as it is, and the focus where it is. Null, the
+  /// default: nothing is asked. [onOpenChanged] tells what went through.
+  ///
+  /// Not asked: its [controller]'s own open and close (the anchor's
+  /// `controller` too), and the closes the popover makes itself, as a
+  /// route is pushed over its anchor, the focus leaves its route, the page
+  /// scrolls under it, the window resizes or another menu of its group
+  /// opens.
+  final RawOpenChangeRequestCallback? onOpenChangeRequested;
 
   /// A hover card's wait before it opens.
   final Duration hoverOpenDelay;
@@ -733,6 +766,12 @@ class RawPopover extends StatefulWidget {
         ObjectFlagProperty<ValueChanged<bool>>.has(
           'onOpenChanged',
           onOpenChanged,
+        ),
+      )
+      ..add(
+        ObjectFlagProperty<RawOpenChangeRequestCallback>.has(
+          'onOpenChangeRequested',
+          onOpenChangeRequested,
         ),
       )
       ..add(
@@ -860,7 +899,7 @@ class _RawAnchoredOverlayState extends State<RawPopover>
   // back (Android's button or gesture) closes it, innermost first, and the
   // page stays; the next back pops the page.
   late final RawBackHold _back = RawBackHold(() {
-    if (mounted && _controller.isOpen) _controller.close();
+    if (mounted) _closeFor(RawOpenChangeReason.back);
   });
   ModalRoute<Object?>? _route;
 
@@ -974,9 +1013,9 @@ class _RawAnchoredOverlayState extends State<RawPopover>
   void _hoverChanged() {
     final intent = _intent!;
     if (intent.isOpen && !_controller.isOpen) {
-      _controller.open();
+      _openFor(RawOpenChangeReason.hover);
     } else if (!intent.isOpen && _controller.isOpen) {
-      _controller.close();
+      _closeFor(RawOpenChangeReason.hover);
     }
   }
 
@@ -1029,9 +1068,11 @@ class _RawAnchoredOverlayState extends State<RawPopover>
         // the first item.
         FocusManager.instance.applyFocusChangesIfNeeded();
         final primary = FocusManager.instance.primaryFocus;
+        // The surface itself asked for as it mounted (a select the pointer
+        // opened, no option lit) keeps it too.
+        if (primary == _surfaceNode) return;
         if (primary != null &&
             primary != _scope &&
-            primary != _surfaceNode &&
             primary.ancestors.contains(_scope)) {
           _keepInView(primary);
           return;
@@ -1200,7 +1241,27 @@ class _RawAnchoredOverlayState extends State<RawPopover>
     return inner == null || identical(inner, outer) ? null : inner.position;
   }
 
-  void _close() => _controller.close();
+  // Whether [RawPopover.onOpenChangeRequested] lets it open ([open]) or
+  // close, for [reason].
+  bool _allows(bool open, RawOpenChangeReason reason) =>
+      widget.onOpenChangeRequested?.call(
+        RawOpenChangeRequest(open: open, reason: reason),
+      ) ??
+      true;
+
+  // A person's open: asked while it is shut or closing.
+  void _openFor(RawOpenChangeReason reason) {
+    final shut = !_controller.isOpen || _closing;
+    if (shut && !_allows(true, reason)) return;
+    _controller.open();
+  }
+
+  // A person's close: asked while it is open and not closing.
+  void _closeFor(RawOpenChangeReason reason) {
+    final open = _controller.isOpen && !_closing;
+    if (open && !_allows(false, reason)) return;
+    _controller.close();
+  }
 
   // The overlay's own view, which the surface keeps clear of: the anchor's
   // may have had the keyboard's inset or the status bar's padding taken out
@@ -1305,7 +1366,8 @@ class _RawAnchoredOverlayState extends State<RawPopover>
       anchorRect: raw.anchorRect,
       maxSize: maxSize,
       animation: _presence,
-      close: _close,
+      close: () => _closeFor(RawOpenChangeReason.close),
+      closeFor: _closeFor,
       position: position,
       surfaceRect: _placed,
     );
@@ -1320,6 +1382,7 @@ class _RawAnchoredOverlayState extends State<RawPopover>
       focusSurface: _focusSurface,
       byPointer: _byPointer,
       onKey: _surfaceKeys,
+      openedBy: _openedBy,
       child: surface,
     );
     if (widget.arrowKeyNavigation) {
@@ -1370,7 +1433,7 @@ class _RawAnchoredOverlayState extends State<RawPopover>
       child: Actions(
         actions: {
           DismissIntent: CallbackAction<DismissIntent>(
-            onInvoke: (_) => _close(),
+            onInvoke: (_) => _closeFor(RawOpenChangeReason.escape),
           ),
           _FirstIntent: CallbackAction<_FirstIntent>(
             onInvoke: (_) => _focusEdge(first: true, run: true),
@@ -1401,7 +1464,7 @@ class _RawAnchoredOverlayState extends State<RawPopover>
     surface = TapRegion(
       groupId: raw.tapRegionGroupId,
       consumeOutsideTaps: widget.consumeOutsideTaps,
-      onTapOutside: (_) => _close(),
+      onTapOutside: (_) => _closeFor(RawOpenChangeReason.outsidePress),
       child: surface,
     );
     final layout = RawOverlayLayout(
@@ -1456,14 +1519,16 @@ class _RawAnchoredOverlayState extends State<RawPopover>
       onClose: _onClose,
       overlayBuilder: _surface,
       builder: (context, controller, _) {
-        void toggle() => _open ? controller.close() : controller.open();
+        void toggle() => _open
+            ? _closeFor(RawOpenChangeReason.anchor)
+            : _openFor(RawOpenChangeReason.anchor);
         Widget anchor = widget.anchorBuilder(
           context,
           RawOverlayAnchor(
             controller: controller,
             isOpen: _open,
-            open: controller.open,
-            close: controller.close,
+            open: () => _openFor(RawOpenChangeReason.anchor),
+            close: () => _closeFor(RawOpenChangeReason.anchor),
             toggle: toggle,
           ),
         );

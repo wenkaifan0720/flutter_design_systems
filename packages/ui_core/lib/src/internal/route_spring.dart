@@ -181,9 +181,13 @@ class RouteFocusReturn {
 /// no field and no button that takes the focus on opening), above these
 /// actions. Escape that something in the route handles (a list's, a field's)
 /// stays theirs. Place it at the top of the route's page, under the route's
-/// focus scope and no other.
-Widget escapeCloses(BuildContext context, Widget child) =>
-    _EscapeCloses(closes: true, child: child);
+/// focus scope and no other. [onEscape], where given, closes it in place of
+/// `maybePop` (a route that says what asked).
+Widget escapeCloses(
+  BuildContext context,
+  Widget child, {
+  VoidCallback? onEscape,
+}) => _EscapeCloses(closes: true, onEscape: onEscape, child: child);
 
 /// [child] with Escape leaving its route open, for a route whose own
 /// controls must answer it: Escape does nothing however the focus sits, the
@@ -194,10 +198,17 @@ Widget escapeKept(BuildContext context, Widget child) =>
     _EscapeCloses(closes: false, child: child);
 
 class _EscapeCloses extends StatefulWidget {
-  const _EscapeCloses({required this.closes, required this.child});
+  const _EscapeCloses({
+    required this.closes,
+    required this.child,
+    this.onEscape,
+  });
 
   // Whether Escape closes the route; else it is taken and does nothing.
   final bool closes;
+
+  // Closes the route in place of `maybePop`.
+  final VoidCallback? onEscape;
 
   final Widget child;
 
@@ -256,17 +267,24 @@ class _EscapeClosesState extends State<_EscapeCloses> {
         !route.isCurrent) {
       return KeyEventResult.ignored;
     }
-    if (widget.closes) unawaited(Navigator.of(context).maybePop());
+    if (widget.closes) _close();
     return KeyEventResult.handled;
+  }
+
+  void _close() {
+    final onEscape = widget.onEscape;
+    if (onEscape != null) {
+      onEscape();
+    } else {
+      unawaited(Navigator.of(context).maybePop());
+    }
   }
 
   @override
   Widget build(BuildContext context) => Actions(
     actions: {
       DismissIntent: widget.closes
-          ? CallbackAction<DismissIntent>(
-              onInvoke: (_) => Navigator.of(context).maybePop(),
-            )
+          ? CallbackAction<DismissIntent>(onInvoke: (_) => _close())
           : DoNothingAction(),
     },
     child: widget.child,

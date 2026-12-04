@@ -203,6 +203,26 @@ Map<String, _Case> _cases(void Function(ChangeNotifier) own) {
         await tester.pumpAndSettle();
       },
     ),
+    'RawSelect': (
+      build: (cursor) => RawSelect<String>(
+        mouseCursor: cursor,
+        options: const ['Small', 'Large'],
+        value: 'Small',
+        onChanged: (size) {},
+        fieldBuilder: (context, field) => RawButton(
+          onPressed: field.toggle,
+          focusNode: field.focusNode,
+          builder: (context, states, _) => Text(field.label ?? 'Size'),
+        ),
+        optionBuilder: (context, option, states) => Text(option),
+      ),
+      at: () => find.text('Large'),
+      fallback: SystemMouseCursors.click,
+      before: (tester) async {
+        await tester.tap(find.text('Small'));
+        await tester.pumpAndSettle();
+      },
+    ),
     'RawCommandPalette': (
       build: (cursor) => RawCommandPalette(
         mouseCursor: cursor,
@@ -361,6 +381,36 @@ Map<String, _Case> _cases(void Function(ChangeNotifier) own) {
             const SizedBox(width: 20, height: 20),
       ),
       at: () => find.byType(RawRangeSlider),
+      fallback: SystemMouseCursors.click,
+      before: null,
+    ),
+    'RawPagination': (
+      // Three keys: the middle one, page 1, under the pointer.
+      build: (cursor) => Center(
+        child: RawPagination(
+          page: 0,
+          count: 3,
+          onChanged: (page) {},
+          mouseCursor: cursor,
+          itemBuilder: (context, details) =>
+              const SizedBox(width: 32, height: 32),
+        ),
+      ),
+      at: () => find.byType(RawPagination),
+      fallback: SystemMouseCursors.click,
+      before: null,
+    ),
+    'RawSlider': (
+      // At 0.1 the slider's middle is track, not thumb.
+      build: (cursor) => RawSlider(
+        value: 0.1,
+        onChanged: (value) {},
+        mouseCursor: cursor,
+        trackBuilder: (context, details) => const SizedBox(height: 4),
+        thumbBuilder: (context, details) =>
+            const SizedBox(width: 20, height: 20),
+      ),
+      at: () => find.byType(RawSlider),
       fallback: SystemMouseCursors.click,
       before: null,
     ),

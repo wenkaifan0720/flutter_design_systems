@@ -44,6 +44,14 @@ final Map<String, List<Object>> _expected = {
     'has optionBuilder',
     'has displayStringForOption',
   ],
+  'RawSelect': [
+    'options: []',
+    'has fieldBuilder',
+    'has optionBuilder',
+    'has displayStringForOption',
+  ],
+  'RawDisclosure': ['has headerBuilder', 'has bodyBuilder'],
+  'RawAccordion': [],
   'RawCommandPalette': [
     'commands: []',
     'has fieldBuilder',
@@ -77,6 +85,10 @@ final Map<String, List<Object>> _expected = {
     'has trackBuilder',
     'has thumbBuilder',
   ],
+  'RawSlider': ['value: 0.5', 'has trackBuilder'],
+  'RawPagination': ['page: 0', 'count: 3', 'disabled', 'has itemBuilder'],
+  'RawProgress': ['has builder', 'value: indeterminate'],
+  'RawMeter': ['value: 0.5', 'has builder'],
   'RawReorderableList': [
     'items: []',
     'has onReorder',
@@ -268,6 +280,34 @@ void main() {
         thumbBuilder: _b3,
         trackBuilder: _b2,
       ),
+      'a slider whose min passes its max': () => RawSlider(
+        value: .5,
+        min: 1,
+        max: 0,
+        onChanged: null,
+        trackBuilder: _b2,
+      ),
+      'a slider of no divisions': () => RawSlider(
+        value: .5,
+        divisions: 0,
+        onChanged: null,
+        trackBuilder: _b2,
+      ),
+      'a slider whose value passes its max': () =>
+          RawSlider(value: 2, onChanged: null, trackBuilder: _b2),
+      'a progress whose min passes its max': () =>
+          RawProgress(min: 1, max: 0, builder: _b2),
+      'a page bar of fewer than no pages': () =>
+          RawPagination(page: 0, count: -1, onChanged: null, itemBuilder: _b2),
+      'a page bar whose page is past its count': () =>
+          RawPagination(page: 3, count: 3, onChanged: null, itemBuilder: _b2),
+      'a page window of fewer than no siblings': () =>
+          RawPageWindow(siblings: -1),
+      'a page window of fewer than no boundaries': () =>
+          RawPageWindow(boundaries: -1),
+      'a gap that hides no page': () => RawPageItem.gap(3, 2),
+      'a meter whose min passes its max': () =>
+          RawMeter(value: .5, min: 1, max: 0, builder: _b2),
       'a carousel of fewer than no items': () =>
           RawCarousel(itemBuilder: _b2, itemCount: -1),
       'a carousel whose pages take no room': () =>
@@ -369,6 +409,18 @@ void main() {
       );
     });
 
+    testWidgets('a progress of a negative delay or minimum, as it builds', (
+      tester,
+    ) async {
+      for (final progress in [
+        const RawProgress(delay: Duration(seconds: -1), builder: _b2),
+        const RawProgress(minimumShow: Duration(seconds: -1), builder: _b2),
+      ]) {
+        await tester.pumpWidget(progress);
+        expect(tester.takeException(), isAssertionError);
+      }
+    });
+
     testWidgets('a range slider whose values pass its ends, as it builds', (
       tester,
     ) async {
@@ -444,6 +496,13 @@ Map<String, Widget> _parts() {
       fieldBuilder: _b2,
       optionBuilder: _b3,
     ),
+    'RawSelect': const RawSelect<String>(
+      options: [],
+      fieldBuilder: _b2,
+      optionBuilder: _b3,
+    ),
+    'RawDisclosure': const RawDisclosure(headerBuilder: _b2, bodyBuilder: _b2),
+    'RawAccordion': const RawAccordion<String>(child: _box),
     'RawCommandPalette': const RawCommandPalette(
       commands: [],
       fieldBuilder: _b2,
@@ -497,6 +556,15 @@ Map<String, Widget> _parts() {
       thumbBuilder: _b3,
       trackBuilder: _b2,
     ),
+    'RawSlider': const RawSlider(value: .5, onChanged: null, trackBuilder: _b2),
+    'RawPagination': const RawPagination(
+      page: 0,
+      count: 3,
+      onChanged: null,
+      itemBuilder: _b2,
+    ),
+    'RawProgress': const RawProgress(builder: _b2),
+    'RawMeter': const RawMeter(value: .5, builder: _b2),
     'RawReorderableList': RawReorderableList<String>(
       items: const [],
       labelOf: (item) => item,

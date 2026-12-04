@@ -8,7 +8,7 @@ it, so an app that uses a look rarely imports it directly. Add it to build a loo
 
 ```yaml
 dependencies:
-  ui_core: ^2.1.0
+  ui_core: ^2.2.0
 ```
 
 ```dart
@@ -227,8 +227,9 @@ class NoteScreen extends StatelessWidget {
 
 ## Recipes
 
-The [recipes](https://pub.dev/documentation/ui_core/latest/topics/Recipes-topic.html) build eight controls most designs need from ui_core's parts: a text field, a date field,
-a switch row, a slider, a segmented choice, a list row, a dialog and an app shell. Each names its parts and says which
+The [recipes](https://pub.dev/documentation/ui_core/latest/topics/Recipes-topic.html) build thirteen controls most designs need from ui_core's parts: a text field, a date field,
+a switch row, a slider, a progress bar, a segmented choice, a list row, pagination, a dialog, an app shell, a select,
+a disclosure and a sheet that keeps a draft. Each names its parts and says which
 of them paints, which takes taps, which sets the mouse cursor and which carries what a screen reader hears.
 
 To build your own design on ui_core with an AI coding agent, give it the
@@ -271,15 +272,20 @@ through its accessibility nodes and change appearance with Arabic text at twice 
 | Carousel | `RawCarousel`, `RawCarouselController` | `CarouselView`, `CarouselController` |
 | Colour picker | `RawColorPicker`, `RawColorArea`, `RawColorSlider` | |
 | Combobox | `RawCombobox` | `RawAutocomplete` |
+| Select (one of fixed options, in a popover, a sheet or a wheel) | `RawSelect`, `RawSelectPresentation`, `RawSelectOpenPlace` | `DropdownMenu`, `DropdownButton` |
 | Command palette | `RawCommandPalette`, `showRawCommandPalette` | |
 | Data table | `RawDataTable`, `RawDataTableController` | `DataTable` |
+| Disclosure and accordion | `RawDisclosure`, `RawAccordion` | `ExpansionTile`, `ExpansionPanelList` |
 | Form field | `RawInputDecorator`, `RawForm`, `RawFormField` | `InputDecorator`, `Form` |
 | Input group | `RawInputGroup` | |
 | Menu bar | `RawMenuBar` | `MenuBar` |
 | One-time code | `RawOtpField` | |
+| Pagination (page keys, the ways back and on, gaps) | `RawPagination`, `RawPageWindow` | (none) |
 | Password reveal | `RawPasswordReveal` | |
+| Progress and meter | `RawProgress`, `RawMeter` | `LinearProgressIndicator`, `CircularProgressIndicator` |
 | Pull to refresh | `RawRefreshIndicator` | `RefreshIndicator` |
 | Range slider | `RawRangeSlider` | `RangeSlider` |
+| Slider | `RawSlider`, `RawSliderInteraction` | `Slider`, `SliderInteraction` |
 | Reorderable list | `RawReorderableList` | `ReorderableListView` |
 | Scroll area | `RawScrollArea` | `RawScrollbar` |
 | Side sheet | `RawSideSheetRoute` | |
@@ -294,6 +300,7 @@ through its accessibility nodes and change appearance with Arabic text at twice 
 | Tree | `RawTree`, `RawTreeController` | `TreeSliver` |
 | Haptics | `RawHaptics`, `RawHapticsScope` | `HapticFeedback` |
 | Overlay padding (a look's chrome a surface keeps clear of) | `RawPopoverPadding` | `MediaQuery.padding` |
+| An overlay that asks before it opens or closes (`onOpenChangeRequested`) | `RawOpenChangeRequest`, `RawOpenChangeReason` | `PopScope` |
 | Context menu | `RawContextMenu` | `ContextMenuController` |
 | Tooltip | `RawTooltipFocusTrigger` and `RawTooltipPlacement`, round Flutter's `RawTooltip`, in a `MergeSemantics` | `Tooltip` |
 | Shortcut label (a menu row's keys) | `rawShortcutLabel`, `rawShortcutKeys` | `MenuItemButton`'s |
@@ -319,11 +326,11 @@ They are built from `RawButton` (a press, focus, hover and semantics on any widg
 (a value dragged or stepped with the keys). Each class's documentation has an example.
 
 A press on a handle, or on a look's track that drags it, takes the focus without showing it, so the arrows after it
-move that slider, as a browser's range input does; a press on `RawRangeSlider`'s track focuses the thumb it moves.
+move that slider, as a browser's range input does; a press on `RawRangeSlider`'s track focuses the thumb it moves, and one anywhere on `RawSlider` focuses it.
 
 A slider's value reaches a screen reader as a whole percentage of its range ("23%" for 12 of 52), as Material's
 `Slider` says it. Where the number means something of its own, pass `semanticFormatterCallback` (on
-`RawValueHandle` and `RawRangeSlider`, as on Material's `Slider`): `(value) => '${value.round()} books'` says
+`RawSlider`, `RawValueHandle` and `RawRangeSlider`, as on Material's `Slider`): `(value) => '${value.round()} books'` says
 "12 books", and the values Increase and Decrease would reach in the same words. A look's slider passes it through.
 
 ## A look's app shell
@@ -539,8 +546,8 @@ The behaviours take what Flutter's own widgets take, under Flutter's names:
 - A single tab stop takes `focusNode` and `autofocus`. A behaviour of many stops (a toggle group, a menubar, a
   table, a tree) keeps one node per item, as `SegmentedButton` and `MenuBar` do.
 - A value comes with `onChanged`, and a null `onPressed` or `onChanged` disables, with no second switch, as
-  `Slider`'s does: a value control (`RawDateField`, `RawNumberField`, `RawRangeSlider`, `RawSegmentedButton` and
-  the others) requires it, null included. Where a controller holds the value (`RawTabGroup`, `RawSplitView`,
+  `Slider`'s does: a value control (`RawDateField`, `RawNumberField`, `RawSlider`, `RawRangeSlider`, `RawSegmentedButton`
+  and the others) requires it, null included. Where a controller holds the value (`RawTabGroup`, `RawSplitView`,
   `RawOtpField`, `RawCalendarDatePicker`) it is optional, a listener beside the controller's. `RawTagInput` has no
   disabled state, so its `onChanged` is never null. Two keep a switch of their own, as `ListTile` and `TextField`
   do: `RawButton.enabled` (a busy button keeps its focus and reads as enabled while it ignores presses, so it is a
@@ -1075,7 +1082,7 @@ a segmented choice and a slider's track all reach the column's edges, as Materia
 field hugs its value only on its own, in a toolbar or a filter row. The column keeps a measure (at most 720 wide on a
 screen 600 or wider) and one gap between its fields, on the look's spacing grid. Inside each field,
 `RawInputDecorator`'s builder places the label, the control and the help or the error under it, so the rhythm is the
-field's, not each screen's. `RawForm` and `RawFormField` validate any control as a `TextFormField` does, and
+field's, not each screen's. `RawForm` and `RawFormField` validate any control as a `TextFormField` does (an error the server sent back for the value goes in `RawFormField.forceErrorText`), and
 `RawWidgetsLocalizations.formatMediumDate` shows a chosen day ("Mar 3, 2025" in English, "3 Mar 2025" in British
 English: with the year, in the locale's order)
 wherever a field or a list shows one. An optional date is a picker whose value is `DateTime?` and whose `onChanged`

@@ -12,6 +12,7 @@ import 'package:flutter/widgets.dart';
 import 'anchored_overlay.dart';
 import 'internal/menu_items.dart';
 import 'localizations.dart';
+import 'open_request.dart';
 import 'pressable.dart';
 
 /// An action in a split button's menu.
@@ -111,6 +112,7 @@ class RawSplitButton extends StatelessWidget {
     this.highlightFollowsPointer = true,
     this.labelWidget,
     this.mouseCursor,
+    this.onOpenChangeRequested,
   });
 
   /// The main action's name.
@@ -179,12 +181,20 @@ class RawSplitButton extends StatelessWidget {
   /// lights none until the pointer or a key picks one.
   final bool highlightFollowsPointer;
 
+  /// Asked before a person opens or closes the menu, with what asked: the
+  /// toggle's press or Down ([RawOpenChangeReason.anchor]), an action's row
+  /// ([RawOpenChangeReason.itemPress]: refused, the menu stays open and the
+  /// action still runs), Escape, a press outside and Android's back, as
+  /// [RawPopover.onOpenChangeRequested]. Null, the default: nothing is asked.
+  final RawOpenChangeRequestCallback? onOpenChangeRequested;
+
   @override
   Widget build(BuildContext context) {
     return RawPopover(
       controller: controller,
       trigger: RawPopoverTrigger.manual,
       arrowKeyNavigation: true,
+      onOpenChangeRequested: onOpenChangeRequested,
       semanticLabel:
           menuLabel ?? RawWidgetsLocalizations.of(context).splitButtonMenuLabel,
       placement: placement,
@@ -250,7 +260,7 @@ class RawSplitButton extends StatelessWidget {
               mouseCursor: mouseCursor,
               onPressed: a.enabled
                   ? () {
-                      info.close();
+                      info.closeFor(RawOpenChangeReason.itemPress);
                       a.onPressed?.call();
                     }
                   : null,
@@ -339,6 +349,12 @@ class RawSplitButton extends StatelessWidget {
           'highlightFollowsPointer',
           value: highlightFollowsPointer,
           ifFalse: 'highlight stays with the keys',
+        ),
+      )
+      ..add(
+        ObjectFlagProperty<RawOpenChangeRequestCallback>.has(
+          'onOpenChangeRequested',
+          onOpenChangeRequested,
         ),
       );
   }

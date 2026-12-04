@@ -21,10 +21,12 @@ import 'internal/barrier_clip.dart';
 import 'internal/gesture_focus.dart';
 import 'internal/kept_clear.dart';
 import 'internal/painted_barrier.dart';
+import 'internal/route_requests.dart';
 import 'internal/route_spring.dart';
 import 'internal/sheet_scroll.dart';
 import 'localizations.dart';
 import 'motion.dart';
+import 'open_request.dart';
 import 'pressable.dart';
 import 'toast.dart' show RawToaster, RawToasterKeepClear;
 
@@ -70,7 +72,8 @@ class RawBottomSheetDetails {
   /// content at its top shrinks the sheet or slides it away.
   final ScrollController scrollController;
 
-  /// Closes it through `Navigator.maybePop`, so a `PopScope` may refuse: a
+  /// Closes it through `Navigator.maybePop`, so a `PopScope` may refuse,
+  /// and its `onOpenChangeRequested` hears [RawOpenChangeReason.close]: a
   /// close button.
   final VoidCallback close;
 }
@@ -161,8 +164,9 @@ abstract interface class _SheetHost {
 ///
 /// It closes through `Navigator.maybePop` on Escape, Android's back, a
 /// barrier tap ([barrierDismissible]), a drag and
-/// [RawBottomSheetDetails.close], so a `PopScope` may refuse any of them;
-/// refused, a dragged sheet springs back. Focus moves into it and stays
+/// [RawBottomSheetDetails.close], so a `PopScope` may refuse any of them,
+/// and [onOpenChangeRequested] is asked with what asked; refused, a dragged
+/// sheet springs back. Focus moves into it and stays
 /// there, and goes back to what held it as it closes. When opened from a
 /// focused control, keyboard focus starts at the first stop unless the
 /// content supplies its own autofocus. A screen reader hears
@@ -181,7 +185,8 @@ abstract interface class _SheetHost {
 ///   ),
 /// )
 /// ```
-class RawBottomSheetRoute<T> extends PopupRoute<T> {
+class RawBottomSheetRoute<T> extends PopupRoute<T>
+    with RawRouteCloseRequests<T> {
   /// A sheet whose panel [builder] paints.
   RawBottomSheetRoute({
     required this.builder,
@@ -199,6 +204,7 @@ class RawBottomSheetRoute<T> extends PopupRoute<T> {
     String? barrierLabel,
     bool barrierDismissible = true,
     this.semanticLabel,
+    this.onOpenChangeRequested,
     super.settings,
   }) : assert(
          snapSizes == null ||
@@ -281,6 +287,20 @@ class RawBottomSheetRoute<T> extends PopupRoute<T> {
   /// What a screen reader calls it; null:
   /// [RawWidgetsLocalizations.bottomSheetLabel].
   final String? semanticLabel;
+
+  /// Asked before a person closes it, with what asked: a drag or fling
+  /// away ([RawOpenChangeReason.drag]; refused, it springs back), Escape or
+  /// a screen reader's dismiss ([RawOpenChangeReason.escape]), a barrier
+  /// tap ([RawOpenChangeReason.outsidePress]), Android's back
+  /// ([RawOpenChangeReason.back]) and [RawBottomSheetDetails.close] or the
+  /// drag handle's press ([RawOpenChangeReason.close]). False refuses: it
+  /// stays open. Null, the default: nothing is asked. As
+  /// `RawModalRoute.onOpenChangeRequested`, a refusing `PopScope` answers
+  /// first.
+  final RawOpenChangeRequestCallback? onOpenChangeRequested;
+
+  @override
+  RawOpenChangeRequestCallback? get closeRequest => onOpenChangeRequested;
 
   final Color _scrim;
   final String? _givenBarrierLabel;
@@ -371,7 +391,13 @@ class RawBottomSheetRoute<T> extends PopupRoute<T> {
 
   @override
   Widget buildModalBarrier() {
-    final barrier = clippedModalBarrier(this, _barrierClip);
+    final barrier = clippedModalBarrier(
+      this,
+      _barrierClip,
+      onDismiss: asksBeforeClose
+          ? () => requestClose(RawOpenChangeReason.outsidePress)
+          : null,
+    );
     final paint = barrierBuilder;
     return paint == null ? barrier : paintedBarrier(paint, animation!, barrier);
   }
@@ -444,7 +470,8 @@ class RawBottomSheetRoute<T> extends PopupRoute<T> {
 
   BuildContext get _here => subtreeContext ?? navigator!.context;
 
-  void _close() => navigator?.maybePop();
+  void _close([RawOpenChangeReason reason = RawOpenChangeReason.close]) =>
+      requestClose(reason);
 
   Future<void> _animateToSize(double size) {
     final to = _nearest(size);
@@ -616,7 +643,7 @@ class RawBottomSheetRoute<T> extends PopupRoute<T> {
     _spring.carry = smallest > 0 ? -velocity / smallest : null;
     final navigator = this.navigator;
     if (navigator == null) return;
-    navigator.maybePop().then((_) {
+    requestClose(RawOpenChangeReason.drag).then((_) {
       _spring.carry = null;
       // Refused (a PopScope): back open.
       if (!_popped && isActive) _settle(_min, 0, smallest, _unit);
@@ -668,6 +695,7 @@ class RawBottomSheetRoute<T> extends PopupRoute<T> {
     // where that is taller; the bar under it takes the bottom inset.
     return escapeCloses(
       context,
+      onEscape: () => _close(RawOpenChangeReason.escape),
       KeptFloorBuilder(
         route: this,
         builder: (context, floor) {
@@ -682,7 +710,7 @@ class RawBottomSheetRoute<T> extends PopupRoute<T> {
                 namesRoute: true,
                 explicitChildNodes: true,
                 label: semanticLabel ?? words.bottomSheetLabel,
-                onDismiss: _close,
+                onDismiss: () => _close(RawOpenChangeReason.escape),
                 child: MediaQuery(
                   data: KeptFloorBuilder.standingOn(media, floor)
                       .removeViewInsets(removeBottom: true)
@@ -750,6 +778,7 @@ class RawBottomSheetPage<T> extends Page<T> {
     this.barrierLabel,
     this.barrierDismissible = true,
     this.semanticLabel,
+    this.onOpenChangeRequested,
     super.key,
     super.canPop,
     super.onPopInvoked,
@@ -807,6 +836,11 @@ class RawBottomSheetPage<T> extends Page<T> {
   /// [RawWidgetsLocalizations.bottomSheetLabel].
   final String? semanticLabel;
 
+  /// Asked before a person closes it
+  /// ([RawBottomSheetRoute.onOpenChangeRequested]); [canPop] false refuses
+  /// first.
+  final RawOpenChangeRequestCallback? onOpenChangeRequested;
+
   @override
   Route<T> createRoute(BuildContext context) =>
       _PageBasedRawBottomSheetRoute<T>(this);
@@ -831,6 +865,7 @@ class _PageBasedRawBottomSheetRoute<T> extends RawBottomSheetRoute<T> {
         barrierLabel: page.barrierLabel,
         barrierDismissible: page.barrierDismissible,
         semanticLabel: page.semanticLabel,
+        onOpenChangeRequested: page.onOpenChangeRequested,
         settings: page,
       );
 
@@ -844,16 +879,21 @@ class _PageBasedRawBottomSheetRoute<T> extends RawBottomSheetRoute<T> {
 
   @override
   bool get barrierDismissible => _page.barrierDismissible;
+
+  @override
+  RawOpenChangeRequestCallback? get onOpenChangeRequested =>
+      _page.onOpenChangeRequested;
 }
 
 /// A full-screen sheet presented as an opaque page of the navigator. The
 /// whole page rises on a spring and returns along the same path. With
-/// Reduce Motion it fades. Escape and Back respect the page's [PopScope].
+/// Reduce Motion it fades. Escape and Back respect the page's [PopScope],
+/// and [onOpenChangeRequested] is asked with what asked.
 ///
 /// ```dart
 /// RawSheetRoute<void>(builder: (context) => const Text('Edit recording'))
 /// ```
-class RawSheetRoute<T> extends PageRoute<T> {
+class RawSheetRoute<T> extends PageRoute<T> with RawRouteCloseRequests<T> {
   /// A full-screen page drawn by [builder]. The spring defaults match a
   /// [RawBottomSheetRoute]; a separate closing spring is optional.
   RawSheetRoute({
@@ -863,6 +903,7 @@ class RawSheetRoute<T> extends PageRoute<T> {
     double stiffness = 700,
     double? closeDampingRatio,
     double? closeStiffness,
+    this.onOpenChangeRequested,
     super.settings,
   }) : assert(dampingRatio > 0 && stiffness > 0),
        assert((closeDampingRatio ?? 1) > 0 && (closeStiffness ?? 1) > 0),
@@ -880,6 +921,15 @@ class RawSheetRoute<T> extends PageRoute<T> {
   /// The name announced when the page opens. Defaults to the localized
   /// bottom sheet label.
   final String? semanticLabel;
+
+  /// Asked before a person closes it, with what asked: Escape
+  /// ([RawOpenChangeReason.escape]) and Android's back or a
+  /// `Navigator.maybePop` ([RawOpenChangeReason.back]). False refuses: it
+  /// stays. Null, the default: nothing is asked.
+  final RawOpenChangeRequestCallback? onOpenChangeRequested;
+
+  @override
+  RawOpenChangeRequestCallback? get closeRequest => onOpenChangeRequested;
 
   final RouteSpring _spring;
   final RouteFocusReturn _focus = RouteFocusReturn();
@@ -918,6 +968,7 @@ class RawSheetRoute<T> extends PageRoute<T> {
     Animation<double> secondaryAnimation,
   ) => escapeCloses(
     context,
+    onEscape: () => requestClose(RawOpenChangeReason.escape),
     Semantics(
       scopesRoute: true,
       namesRoute: true,

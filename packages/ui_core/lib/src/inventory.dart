@@ -178,6 +178,7 @@ class RawInventoryRow {
     'Inputs',
     'Select / dropdown',
     refs: 'MS',
+    behaviour: 'RawSelect',
   );
 
   /// Combobox or autocomplete.
@@ -227,6 +228,7 @@ class RawInventoryRow {
     'Inputs',
     'Slider',
     refs: 'MCS',
+    behaviour: 'RawSlider',
   );
 
   /// Range slider.
@@ -389,6 +391,7 @@ class RawInventoryRow {
     'Navigation',
     'Pagination',
     refs: 'S',
+    behaviour: 'RawPagination',
   );
 
   /// Step progress or wizard.
@@ -471,6 +474,7 @@ class RawInventoryRow {
     'Containers',
     'Accordion / expansion / collapsible',
     refs: 'MCS',
+    behaviour: 'RawDisclosure',
   );
 
   /// Table.
@@ -714,6 +718,7 @@ class RawInventoryRow {
     'Feedback',
     'Linear progress',
     refs: 'MCS',
+    behaviour: 'RawProgress',
   );
 
   /// Circular progress or spinner.
@@ -722,6 +727,7 @@ class RawInventoryRow {
     'Feedback',
     'Circular progress / spinner',
     refs: 'MCS',
+    behaviour: 'RawProgress',
   );
 
   /// Skeleton.
@@ -740,7 +746,12 @@ class RawInventoryRow {
   );
 
   /// Meter or gauge.
-  static const meter = RawInventoryRow._('Meter', 'Feedback', 'Meter / gauge');
+  static const meter = RawInventoryRow._(
+    'Meter',
+    'Feedback',
+    'Meter / gauge',
+    behaviour: 'RawMeter',
+  );
 
   /// Line chart.
   static const lineChart = RawInventoryRow._(

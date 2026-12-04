@@ -13,9 +13,12 @@ import 'package:flutter/widgets.dart';
 import 'action_bar.dart';
 import 'adaptive_shell.dart' show RawWindowSizeClass;
 import 'barrier.dart';
+import 'internal/barrier_clip.dart';
 import 'internal/painted_barrier.dart';
+import 'internal/route_requests.dart';
 import 'internal/route_spring.dart';
 import 'localizations.dart';
+import 'open_request.dart';
 import 'pressable.dart';
 
 /// Builds a dialog route's page: the look's dialog, which [details] lets it
@@ -46,7 +49,8 @@ class RawModalDetails {
   final Animation<double> animation;
 
   /// Closes the route through `Navigator.maybePop`, so a `PopScope` in it
-  /// may refuse: for a close button.
+  /// may refuse, and its `onOpenChangeRequested` hears
+  /// [RawOpenChangeReason.close]: for a close button.
   final VoidCallback close;
 }
 
@@ -82,7 +86,7 @@ class RawDialogDetails extends RawModalDetails {
 /// Escape (unless [closeOnEscape] is false), Android's back, a barrier tap
 /// (when [barrierDismissible]) and [RawModalDetails.close] all close it
 /// through `Navigator.maybePop`, so a `PopScope` in it may refuse any of
-/// them.
+/// them, and [onOpenChangeRequested] is asked with what asked.
 ///
 /// To a screen reader it is a route: a scope that keeps the page under it out
 /// of reach while it is open, with no role, named as its page names it (a
@@ -105,7 +109,7 @@ class RawDialogDetails extends RawModalDetails {
 ///   ),
 /// )
 /// ```
-class RawModalRoute<T> extends PopupRoute<T> {
+class RawModalRoute<T> extends PopupRoute<T> with RawRouteCloseRequests<T> {
   /// A modal route whose page [builder] paints.
   RawModalRoute({
     required RawModalBuilder builder,
@@ -119,6 +123,7 @@ class RawModalRoute<T> extends PopupRoute<T> {
     bool barrierDismissible = true,
     this.anchorPoint,
     this.closeOnEscape = true,
+    this.onOpenChangeRequested,
     super.settings,
   }) : assert(dampingRatio > 0 && stiffness > 0),
        assert((closeDampingRatio ?? 1) > 0 && (closeStiffness ?? 1) > 0),
@@ -167,6 +172,22 @@ class RawModalRoute<T> extends PopupRoute<T> {
   /// ```
   final bool closeOnEscape;
 
+  /// Asked before a person closes it, with what asked: Escape
+  /// ([RawOpenChangeReason.escape]), a barrier tap
+  /// ([RawOpenChangeReason.outsidePress]), Android's back or a
+  /// `Navigator.maybePop` from elsewhere ([RawOpenChangeReason.back]) and
+  /// [RawModalDetails.close] ([RawOpenChangeReason.close]). False refuses:
+  /// it stays open. Null, the default: nothing is asked.
+  ///
+  /// A `PopScope` in it that refuses answers first, and nothing is asked;
+  /// one that lets it pop hears the refused pop (`didPop` false) before the
+  /// pop, as with any route that asks before it pops. `Navigator.pop` is
+  /// not asked.
+  final RawOpenChangeRequestCallback? onOpenChangeRequested;
+
+  @override
+  RawOpenChangeRequestCallback? get closeRequest => onOpenChangeRequested;
+
   final RawModalBuilder _page;
   final Color _scrim;
   final String? _givenBarrierLabel;
@@ -204,7 +225,14 @@ class RawModalRoute<T> extends PopupRoute<T> {
 
   @override
   Widget buildModalBarrier() {
-    final barrier = super.buildModalBarrier();
+    // Asking first, the barrier says what asked; else Flutter's own.
+    final barrier = asksBeforeClose
+        ? clippedModalBarrier(
+            this,
+            null,
+            onDismiss: () => requestClose(RawOpenChangeReason.outsidePress),
+          )
+        : super.buildModalBarrier();
     final paint = barrierBuilder;
     return paint == null ? barrier : paintedBarrier(paint, animation!, barrier);
   }
@@ -246,7 +274,7 @@ class RawModalRoute<T> extends PopupRoute<T> {
           context,
           RawModalDetails(
             animation: reduced ? kAlwaysCompleteAnimation : _spring.presence,
-            close: () => Navigator.of(context).maybePop(),
+            close: () => requestClose(RawOpenChangeReason.close),
           ),
         ),
       ),
@@ -254,7 +282,11 @@ class RawModalRoute<T> extends PopupRoute<T> {
     return DisplayFeatureSubScreen(
       anchorPoint: anchorPoint,
       child: closeOnEscape
-          ? escapeCloses(context, page)
+          ? escapeCloses(
+              context,
+              page,
+              onEscape: () => requestClose(RawOpenChangeReason.escape),
+            )
           : escapeKept(context, page),
     );
   }
@@ -283,7 +315,8 @@ class RawModalRoute<T> extends PopupRoute<T> {
 /// Escape (unless [closeOnEscape] is false), Android's back, a barrier tap
 /// (when [barrierDismissible]) and [RawDialogDetails.close] all close it
 /// through `Navigator.maybePop`, so a `PopScope` in it may refuse any of
-/// them. Escape closes an alert too, though its barrier does not.
+/// them, and [onOpenChangeRequested] is asked with what asked. Escape closes
+/// an alert too, though its barrier does not.
 ///
 /// A screen reader hears a dialog (an alert when [isAlert]) named by
 /// [semanticLabel]; with none, a [RawAlertDialog] inside names it by its
@@ -332,6 +365,7 @@ class RawModalDialogRoute<T> extends RawModalRoute<T> {
     bool? barrierDismissible,
     super.anchorPoint,
     super.closeOnEscape,
+    super.onOpenChangeRequested,
     super.settings,
   }) : super(
          builder: (context, details) => builder(

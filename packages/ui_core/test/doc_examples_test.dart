@@ -162,6 +162,53 @@ final Map<String, DocExample> _examples = {
     ),
     optionBuilder: (context, option, states) => Text(option),
   ),
+  'RawSelect': (context) => RawSelect<String>(
+    options: const ['Small', 'Medium', 'Large'],
+    value: 'Medium',
+    onChanged: (size) {},
+    fieldBuilder: (context, field) => RawButton(
+      focusNode: field.focusNode,
+      onPressed: field.toggle,
+      expanded: field.isOpen,
+      semanticValue: field.label,
+      builder: (context, states, _) => Text(field.label ?? 'Size'),
+    ),
+    optionBuilder: (context, option, states) => Text(option),
+  ),
+  'RawDisclosure': (context) => RawDisclosure(
+    headerBuilder: (context, details) => RawButton(
+      onPressed: details.toggle,
+      semanticLabel: 'Shipping',
+      excludeSemantics: true,
+      builder: (context, states, _) => const Text('Shipping'),
+    ),
+    bodyBuilder: (context, details) => SizeTransition(
+      sizeFactor: details.animation,
+      child: const Text('Ships in two days.'),
+    ),
+  ),
+  'RawAccordion': (context) => RawAccordion<String>(
+    multiple: false,
+    child: Column(
+      children: [
+        for (final topic in const ['Shipping', 'Returns'])
+          RawDisclosure(
+            value: topic,
+            heading: true,
+            headerBuilder: (context, details) => RawButton(
+              onPressed: details.toggle,
+              semanticLabel: topic,
+              excludeSemantics: true,
+              builder: (context, states, _) => Text(topic),
+            ),
+            bodyBuilder: (context, details) => SizeTransition(
+              sizeFactor: details.animation,
+              child: Text('About $topic'),
+            ),
+          ),
+      ],
+    ),
+  ),
   'RawSearchError': (context) =>
       RawSearchError(error: StateError('offline'), retry: () {}),
   'RawCommandPalette': (context) => RawCommandPalette(
@@ -389,6 +436,73 @@ final Map<String, DocExample> _examples = {
     trackBuilder: (context, track) => const SizedBox(height: 4),
     thumbBuilder: (context, index, states) =>
         const SizedBox(width: 20, height: 20),
+  ),
+  'RawProgress': (context) => RawProgress(
+    value: 0.4,
+    semanticLabel: 'Upload',
+    builder: (context, details) => SizedBox(
+      height: 4,
+      child: FractionallySizedBox(
+        alignment: AlignmentDirectional.centerStart,
+        widthFactor: details.fraction ?? 0.3,
+        child: const ColoredBox(color: Color(0xFF2563EB)),
+      ),
+    ),
+  ),
+  'RawMeter': (context) => RawMeter(
+    value: 0.7,
+    high: 0.9,
+    semanticLabel: 'Storage',
+    builder: (context, details) => SizedBox(
+      height: 8,
+      child: FractionallySizedBox(
+        alignment: AlignmentDirectional.centerStart,
+        widthFactor: details.fraction,
+        child: ColoredBox(
+          color: details.zone == RawMeterZone.optimum
+              ? const Color(0xFF16A34A)
+              : const Color(0xFFDC2626),
+        ),
+      ),
+    ),
+  ),
+  'RawPageWindow': (context) =>
+      const RawPageWindow(shape: RawPageWindowShape.compact).itemsFor(4, 12),
+  'RawPagination': (context) => RawPagination(
+    page: 2,
+    count: 12,
+    onChanged: (page) {},
+    itemBuilder: (context, details) => SizedBox(
+      width: 32,
+      height: 32,
+      child: Center(
+        child: Text(details.item.isGap ? '…' : '${details.item.first + 1}'),
+      ),
+    ),
+    stepBuilder: (context, details) => SizedBox(
+      width: 32,
+      height: 32,
+      child: Center(
+        child: Text(details.step == RawPageStep.previous ? '‹' : '›'),
+      ),
+    ),
+  ),
+  'RawSlider': (context) => RawSlider(
+    value: 0.5,
+    onChanged: (value) {},
+    semanticLabel: 'Volume',
+    trackBuilder: (context, details) => const Center(
+      child: SizedBox(
+        height: 4,
+        width: double.infinity,
+        child: ColoredBox(color: Color(0xFFCBD5E1)),
+      ),
+    ),
+    thumbBuilder: (context, details) => const SizedBox(
+      width: 20,
+      height: 20,
+      child: ColoredBox(color: Color(0xFF2563EB)),
+    ),
   ),
   'RawReorderableList': (context) => RawReorderableList<String>(
     items: const ['a', 'b'],
