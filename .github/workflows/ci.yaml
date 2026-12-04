@@ -114,6 +114,34 @@ jobs:
           if [ -d test ]; then
             flutter test --exclude-tags goldens --total-shards ${{ matrix.shards }} --shard-index ${{ matrix.shard }}
           fi
+      - name: Test the example, without the goldens
+        # The example app's own tests (its gallery and screens); the package's suite above does not run them.
+        if: matrix.shard == 0
+        working-directory: ${{ matrix.dir }}
+        run: |
+          if [ -d example/test ]; then
+            cd example && flutter test --exclude-tags goldens
+          fi
+      - name: API docs
+        # pub.dev builds the API docs with dartdoc. A broken [reference] in the package's own sources fails here. The
+        # warnings dartdoc raises on Flutter's own docs that a package re-exports (debugDisableShadows names
+        # flutter_test's matchesGoldenFile) come from Flutter's sources and do not.
+        if: matrix.shard == 0
+        run: |
+          if grep -q '^publish_to: none' ${{ matrix.dir }}/pubspec.yaml; then
+            echo "${{ matrix.dir }} is not published (publish_to: none)"
+            exit 0
+          fi
+          log="$RUNNER_TEMP/dartdoc.log"
+          dart doc --dry-run ${{ matrix.dir }} > "$log" 2>&1 || { cat "$log"; exit 1; }
+          tail -1 "$log"
+          if ! awk -v own="/${{ matrix.dir }}/" '
+            /^ *(warning|error):/ { w = $0; next }
+            w != "" && /^ *from / { if (index($0, own)) { print w; print; c++ } w = "" }
+            END { exit c > 0 }' "$log"; then
+            echo "The doc warnings above come from ${{ matrix.dir }}'s own sources."
+            exit 1
+          fi
       - name: Dry-run publish
         if: matrix.shard == 0
         # A package marked publish_to: none (ui_core_review, the skill's samples) is never published, so it has
