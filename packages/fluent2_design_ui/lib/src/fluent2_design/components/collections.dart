@@ -613,6 +613,7 @@ class Fluent2CarouselView extends StatelessWidget {
     this.initialItem = 0,
     this.looping = false,
     this.autoplay,
+    this.controller,
     this.onChanged,
     this.aspect = 16 / 9,
   });
@@ -631,6 +632,22 @@ class Fluent2CarouselView extends StatelessWidget {
 
   /// How long each slide stays, when it turns by itself.
   final Duration? autoplay;
+
+  /// Drives the carousel from outside, as a [PageController] drives a
+  /// [PageView]: an app's own pager turns it ([RawCarouselController.nextPage],
+  /// [RawCarouselController.animateToPage]) and reads the slide in view from
+  /// [RawCarouselController.page], which a swipe moves too. The carousel starts
+  /// on the controller's page, so leave [initialItem] at 0 with one. The caller
+  /// disposes it, as a [PageController]. ui_core's [RawCarouselController]
+  /// shows a carousel with a pager of an app's own.
+  ///
+  /// ```dart
+  /// Fluent2CarouselView(
+  ///   controller: pager,
+  ///   children: const [Text('One'), Text('Two'), Text('Three')],
+  /// )
+  /// ```
+  final RawCarouselController? controller;
 
   /// Told the slide it settles on.
   final ValueChanged<int>? onChanged;
@@ -674,6 +691,7 @@ class Fluent2CarouselView extends StatelessWidget {
       loop: looping,
       autoplayInterval: autoplay,
       onPageChanged: onChanged,
+      controller: controller,
       semanticLabel: semanticLabel ?? '',
       slideLabel: (i, count) =>
           RawWidgetsLocalizations.of(context).carouselSlideLabel(i, count),
@@ -755,6 +773,13 @@ class Fluent2CarouselView extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<RawCarouselController>(
+        'controller',
+        controller,
+        defaultValue: null,
+      ),
+    );
     properties.add(
       DiagnosticsProperty<Fluent2Style>('style', style, defaultValue: null),
     );

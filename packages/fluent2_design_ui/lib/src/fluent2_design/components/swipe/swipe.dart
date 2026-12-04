@@ -46,10 +46,11 @@ class Fluent2SwipeAction {
 
 /// A row with acts revealed by a swipe, as a phone's mail app lays a
 /// message's: dragging the row sideways uncovers full-height panes 80
-/// wide in the tones' solids, the first nearest the edge. Let go past half
-/// their width and the row settles open; short of it, it settles shut. A
-/// press on a pane does its act and shuts the row. With [fullSwipe] a drag
-/// past 60% of the width does the edge's first act (a mail app's archive
+/// wide in the tones' solids, the first nearest the edge. Let go past 40%
+/// of their width, as Fluent opens a row, and the row settles open; short
+/// of it, it settles shut. A press on a pane does its act and shuts the
+/// row. With [fullSwipe] a drag past 60% of the width does the edge's
+/// first act (a mail app's archive
 /// or delete), its pane widening as it arms. The arrows open a side from the
 /// keyboard and focus its first pane; Escape shuts it. Each act is also a
 /// custom action on the row, so a screen reader or a pointer that cannot
@@ -135,6 +136,8 @@ class Fluent2SwipeActions extends StatelessWidget {
           endActions: _kit(trailing),
           actionExtent: paneWidth,
           fullSwipe: fullSwipe,
+          // Fluent opens a row past 40% of its panes' width.
+          openFraction: 0.4,
           initiallyOpen: initiallyOpen,
           actionBuilder: (context, action, state) => _Pane(
             action: action.data! as Fluent2SwipeAction,

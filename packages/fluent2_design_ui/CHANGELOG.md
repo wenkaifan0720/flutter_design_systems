@@ -1,3 +1,8 @@
+## 2.2.0
+
+- **Drive the carousel from your own pager.** `Fluent2CarouselView.controller` takes ui_core 2.1.0's `RawCarouselController`, as a `PageView` takes a `PageController`: `nextPage`, `previousPage`, `animateToPage` and `jumpToPage` turn it, and its `page` is the slide in view, which a swipe moves too, so a pager of your own stays in step. The carousel starts on the controller's page (leave `initialItem` at 0 with one), and a turn your app makes is told to a screen reader as a control's is. Needs ui_core 2.1.0.
+- **A swiped row opens as Fluent's does.** `Fluent2SwipeActions` settles a slow swipe open past 40% of its panes' width, Fluent's threshold (ui_core 2.1.0's `RawSwipeActions.openFraction`); before, past half. A fling still settles the way it was flung.
+
 ## 2.1.0
 
 - **Fluent's own ground by default.** The web page stands on Fluent's untinted neutral layer, `neutralBackground3` by day and `neutralBackground2` by night, as Fluent React's apps do, and every part draws Fluent's own tokens on it: a well `neutralBackground3` and its hover and pressed steps, a filled-darker field `neutralBackground3`, a disabled fill `neutralBackgroundDisabled`, a rail (a slider's, a progress bar's, a rating's empty stars) `neutralBackground6`, a brand tint `brandBackground2` and its steps, an informative badge `neutralBackground5`. 2.0 tinted the ground with the brand's palest shade and drew those parts as steps of ink over it. That tint is now an option, off by default: `tintedGround: true` on `Fluent2ThemeData`, `Fluent2ThemeData.from` and `copyWith` brings back 2.0's ground and its steps. The Windows flavour keeps Mica's ground either way.
