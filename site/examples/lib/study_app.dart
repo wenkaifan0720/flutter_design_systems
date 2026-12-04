@@ -554,6 +554,9 @@ class _SemanticsPainter extends CustomPainter {
   static const _unjudged = Color(0xff6b7280);
   static const _stop = Color(0xff5a46d6);
 
+  /// Under this many pixels across, a target's visible box is a sliver.
+  static const _sliver = 4.0;
+
   List<_Stop> _stops() {
     final stops = <_Stop>[];
     void visit(SemanticsNode node, Matrix4 parent) {
@@ -632,6 +635,10 @@ class _SemanticsPainter extends CustomPainter {
             ..strokeWidth = 2
             ..color = color,
         );
+        // A target its list or panel cuts to a sliver keeps its outline but
+        // no label: a chip on a box a few pixels across would sit over the
+        // content beside it.
+        if (w < _sliver || h < _sliver) continue;
         _chip(
           canvas,
           size,

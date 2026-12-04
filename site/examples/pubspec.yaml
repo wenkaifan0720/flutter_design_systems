@@ -17,26 +17,26 @@ dependencies:
   cupertino_icons: ^1.0.8
   ui_core: 2.1.0
   web: ^1.1.0
-  appliance_ui: 2.1.0
+  appliance_ui: 2.1.1
   brutal_ui: 2.2.0
   civic_ui: 2.2.0
-  clay_ui: 2.2.0
-  comic_ui: 2.2.0
+  clay_ui: 2.2.1
+  comic_ui: 2.2.1
   cyberdeck_ui: 2.2.0
   fluent2_design_ui: 2.2.0
   frosted_ui: 2.1.0
-  gloss_ui: 2.1.0
+  gloss_ui: 2.1.1
   keycap_ui: 2.2.0
-  lacquer_ui: 2.1.0
+  lacquer_ui: 2.1.1
   ledger_ui: 2.1.0
   material_expressive_ui: 2.2.0
   minimal_ui: 2.1.0
-  neumorphism_ui: 2.1.0
+  neumorphism_ui: 2.2.0
   retro_desktop_ui: 2.1.1
-  sketch_ui: 2.1.0
+  sketch_ui: 2.1.1
   studio_ui: 2.2.0
-  terminal_ui: 2.0.4
-  carbon_ui: 0.1.1
+  terminal_ui: 2.0.5
+  carbon_ui: 0.1.2
   stint_material:
     path: ../study/material_ui
   stint_cupertino:

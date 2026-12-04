@@ -7,7 +7,8 @@ class BrowseResults extends StatefulWidget {
 }
 
 class _BrowseResultsState extends State<BrowseResults> {
-  int page = 0;
+  // Carbon numbers its pages from 1, as its PaginationNav does.
+  int page = 1;
   static const titles = ['Field notes', 'Reading list', 'Trip plan'];
 
   @override
@@ -22,7 +23,7 @@ class _BrowseResultsState extends State<BrowseResults> {
           onPageChanged: (next) => setState(() => page = next),
         ),
         const SizedBox(height: 12),
-        Text('Page ${page + 1} · ${titles[page]}'),
+        Text('Page $page · ${titles[page - 1]}'),
       ],
     ),
   );

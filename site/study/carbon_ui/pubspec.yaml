@@ -9,7 +9,7 @@ dependencies:
     sdk: flutter
   flutter_localizations:
     sdk: flutter
-  carbon_ui: 0.1.1
+  carbon_ui: 0.1.2
   stint_core:
     path: ../stint_core
 dev_dependencies:

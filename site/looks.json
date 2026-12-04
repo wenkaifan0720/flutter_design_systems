@@ -6,7 +6,7 @@
     "fontLoader": "applianceLoadFonts",
     "theme": "ApplianceThemeData",
     "sheetOnBar": true,
-    "version": "2.1.0",
+    "version": "2.1.1",
     "styles": {
       "default": "Default",
       "lab": "Lab bench",
@@ -221,7 +221,7 @@
     "sheetOnBar": true,
     "sheetNote": "Carbon’s sheet stands on the bottom bar on a phone; from 1024 px wide it opens as the dialog.",
     "note": "An independent Flutter implementation of IBM's Carbon Design System, not affiliated with or endorsed by IBM.",
-    "version": "0.1.1",
+    "version": "0.1.2",
     "styles": {
       "default": "White",
       "g10": "Gray 10",
@@ -440,7 +440,7 @@
     "fontLoader": "clayLoadFonts",
     "theme": "ClayThemeData",
     "sheetOnBar": true,
-    "version": "2.2.0",
+    "version": "2.2.1",
     "styles": {
       "default": "Default",
       "stone": "Matte stone",
@@ -542,7 +542,7 @@
     "fontLoader": "comicLoadFonts",
     "theme": "ComicThemeData",
     "sheetOnBar": true,
-    "version": "2.2.0",
+    "version": "2.2.1",
     "styles": {
       "default": "Default",
       "daily_strip": "Daily strip",
@@ -985,7 +985,7 @@
     "fontLoader": "loadGlossSiteFonts",
     "theme": "GlossThemeData",
     "sheetOnBar": true,
-    "version": "2.1.0",
+    "version": "2.1.1",
     "styles": {
       "default": "Default",
       "parlour": "Parlour",
@@ -1202,7 +1202,7 @@
     "theme": "LacquerThemeData",
     "sheetOnBar": true,
     "sheetNote": "Lacquer’s sheet stands on the scaffold’s bar of places on a phone; from 1024 px wide it opens as the dialog.",
-    "version": "2.1.0",
+    "version": "2.1.1",
     "styles": {
       "default": "Default",
       "salon": "Salon",
@@ -1617,7 +1617,7 @@
     "fontLoader": "neumorphicLoadFonts",
     "theme": "NeumorphicThemeData",
     "sheetOnBar": true,
-    "version": "2.1.0",
+    "version": "2.2.0",
     "styles": {
       "default": "Default",
       "pillow": "Pillow",
@@ -1834,7 +1834,7 @@
     "theme": "SketchThemeData",
     "sheetOnBar": true,
     "sheetNote": "Sketch’s sheet stands on the bottom bar on a phone; from 1024 px wide it opens as the dialog.",
-    "version": "2.1.0",
+    "version": "2.1.1",
     "styles": {
       "default": "Default",
       "marker": "Marker",
@@ -2054,7 +2054,7 @@
     "fontLoader": "termLoadFonts",
     "theme": "TermThemeData",
     "sheetOnBar": true,
-    "version": "2.0.4",
+    "version": "2.0.5",
     "styles": {
       "default": "Default",
       "soft_shell": "Soft shell",
