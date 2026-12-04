@@ -248,9 +248,15 @@ class ClayPagination extends StatelessWidget {
                                     label: Text(words.formatDecimal(p)),
                                     current: p == page,
                                     side: side,
-                                    onPressed:
-                                        onPageChanged == null || p == page
+                                    // The current page stays a key among
+                                    // its neighbours (MUI's and USWDS's
+                                    // pagination keep it so): said as the
+                                    // current page, the same click, and a
+                                    // press on it changes nothing.
+                                    onPressed: onPageChanged == null
                                         ? null
+                                        : p == page
+                                        ? () {}
                                         : () => onPageChanged!(p),
                                     semanticLabel:
                                         'Page ${words.formatDecimal(p)}',
@@ -310,7 +316,7 @@ class _PageKey extends StatelessWidget {
       onPressed: onPressed,
       semanticLabel: semanticLabel,
       semanticSelected: current,
-      // The current page is said, not pressed.
+      // A bar turned off still says which page is the current one.
       enabled: onPressed != null || current,
       builder: (context, states, _) {
         final layered = RawStyleOf(
@@ -710,8 +716,10 @@ class ClayPageDots extends StatelessWidget {
                     child: ExcludeSemantics(child: dot(i, const {})),
                   )
                 : RawButton(
-                    onPressed: i == page ? null : () => onPageChanged!(i),
-                    enabled: true,
+                    // The shown page's dot stays a key among the others, as
+                    // a pagination's current page does: a press on it
+                    // changes nothing.
+                    onPressed: i == page ? () {} : () => onPageChanged!(i),
                     semanticLabel: words.positionLabel(i + 1, pageCount),
                     semanticSelected: i == page,
                     // The platform's floor: a finger's 40, a pointer's 24.
