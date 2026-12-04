@@ -305,6 +305,9 @@ TextEditingController get reply => _held(TextEditingController());
 /// A scroll view's position.
 ScrollController get scroll => _held(ScrollController());
 
+/// The caller's carousel controller.
+RawCarouselController get pager => _held(RawCarouselController());
+
 /// A table's rows and columns.
 RawDataTableController<({String title, String amount})> get table => _held(
   RawDataTableController<({String title, String amount})>(

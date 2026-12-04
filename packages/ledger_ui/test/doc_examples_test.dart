@@ -625,6 +625,12 @@ void main() {
         itemCount: 3,
         itemBuilder: (context, i) => Text('Slide $i'),
       ),
+      'LedgerCarousel.controller': (context) => LedgerCarousel(
+        controller: pager,
+        semanticLabel: 'Photos',
+        itemCount: 3,
+        itemBuilder: (context, index) => Text('Photo $index'),
+      ),
       'LedgerPullToRefresh': (context) => LedgerPullToRefresh(
         onRefresh: () async => fetch(),
         child: ListView(children: rows),
