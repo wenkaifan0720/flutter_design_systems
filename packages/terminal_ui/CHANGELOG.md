@@ -1,3 +1,7 @@
+## 2.0.5
+
+- **The current page is a key, not a key turned off.** `TermPagination` told a screen reader that the page the reader is on was turned off, left it out of the focus order and showed the arrow over it. It now stays a key among its neighbours, as MUI's and USWDS's pagination keep it: a screen reader hears it as the current page, it takes focus and the click as they do, and a press on it changes nothing. It looks as it did.
+
 ## 2.0.4
 
 - **A slider's cursor follows its state.** `TermSlider` shows the click cursor over its track and the grab cursor over its thumb, holds grabbing from a drag's first move to its drop wherever the pointer goes, and shows the arrow while off, as ui_core's `RawRangeSlider` does. Its block showed the click cursor. A style's `mouseCursor` is read at `disabled` and `dragged`, and shows over the rule and the block alike.

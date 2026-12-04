@@ -260,16 +260,23 @@ class TermPagination extends StatelessWidget {
                     TermTapTarget(
                       size: rest.tapTargetSize,
                       child: RawButton(
-                        onPressed: go == null || p == page ? null : () => go(p),
+                        onPressed: go == null
+                            ? null
+                            : p == page
+                            ? () {}
+                            : () => go(p),
                         selected: p == page,
                         semanticSelected: p == page,
                         semanticLabel: words.pageLabel(p),
                         excludeSemantics: true,
-                        // The page open now takes no press, so no click.
+                        // The page open now is a key among the others, not
+                        // one turned off: a screen reader hears it as the
+                        // current page, it takes focus and the click as they
+                        // do, and a press on it keeps the page where it is.
                         mouseCursor: termMouseCursor([
                           style,
                           TermTheme.of(context).components.pagination,
-                        ], enabled: !(go == null || p == page)),
+                        ], enabled: go != null),
                         builder: (context, states, _) {
                           final own = RawStyleOf([
                             style,
