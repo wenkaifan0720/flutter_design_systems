@@ -1571,9 +1571,15 @@ class NeumorphicThemeData with Diagnosticable {
   });
 
   /// State-resolved styling for every button, and the ordinary [NeumorphicButton]'s own.
+  ///
+  /// A `fill` given here fills the act too, its words and glyph in the ink that reads on that face; give
+  /// [filledButtonStyle] a fill of its own to keep the act's accent.
   final NeumorphicStyle? buttonStyle;
 
   /// State-resolved styling for [NeumorphicButton.filled] and the round act, over [buttonStyle].
+  ///
+  /// A `fill` with no `foreground` keeps the act readable: its words and glyph take the accent's ink on the accent,
+  /// the wall's ink on the wall, and on any other colour whichever of the two reads better.
   final NeumorphicStyle? filledButtonStyle;
 
   /// State-resolved styling for [NeumorphicButton.text] and [NeumorphicLink], over [buttonStyle].

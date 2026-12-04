@@ -381,6 +381,18 @@ bool neumorphicIsColourFace(Color? fill, NeumorphicColors c) {
   return d > .3 && HSLColor.fromColor(fill).saturation > .2;
 }
 
+/// The words and glyph on an act's face of [fill], when the part's style names no foreground: the accent's ink on the
+/// accent (and with no fill, whose face is the accent), the wall's ink on the wall, and on any other colour whichever
+/// of the two reads better on it. A translucent fill is read as laid over the wall. A foreground the style gives wins
+/// over it, as given.
+Color neumorphicInkOn(Color? fill, NeumorphicColors c) {
+  if (fill == null) return c.onPigment;
+  final face = fill.a == 1 ? fill : Color.alphaBlend(fill, c.ground);
+  if (face == c.pigment) return c.onPigment;
+  if (face == c.ground) return c.ink;
+  return RawPalette.mostReadable([c.onPigment, c.ink], on: [face]);
+}
+
 /// One level on [shape], by name: each [NeumorphicDraw] is its own pair of shadows, the light one thrown up toward the
 /// light at the top start and the dark one down away from it; a raised level casts them round the shape, a pressed one
 /// inside it.

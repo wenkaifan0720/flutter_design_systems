@@ -315,8 +315,8 @@ NeumorphicColors linenColors(Brightness brightness) => NeumorphicThemeData.from(
 ).colors;
 
 /// Moonstone: dished. Keys, icon keys and fields are concave in their own tones, so each reads pressed into the stone
-/// at a glance; round icon keys and radios, 30 px squircle checks, 16 px controls and 24 px slabs, a slightly stronger
-/// light (intensity 1.15).
+/// at a glance, while the act stays a raised face of the cool blue; round icon keys and radios, 30 px squircle checks,
+/// 16 px controls and 24 px slabs, a slightly stronger light (intensity 1.15).
 NeumorphicThemeData moonstoneStyle(NeumorphicColors colors) {
   final dished = <RawStyleSlot<Object?>, WidgetStateProperty<Object?>>{
     NeumorphicReliefStyle.slot: const WidgetStatePropertyAll(
@@ -342,6 +342,15 @@ NeumorphicThemeData moonstoneStyle(NeumorphicColors colors) {
       intensity: 1.15,
     ),
     buttonStyle: NeumorphicStyle(fill: ground, slots: dished),
+    // buttonStyle is every button's, the act's too: the act keeps the accent, undished, its words in the accent's ink.
+    filledButtonStyle: NeumorphicStyle(
+      fill: WidgetStatePropertyAll(colors.accent),
+      slots: const {
+        NeumorphicReliefStyle.slot: WidgetStatePropertyAll(
+          NeumorphicReliefStyle(form: NeumorphicForm.flat),
+        ),
+      },
+    ),
     iconButtonStyle: NeumorphicStyle(
       shape: const WidgetStatePropertyAll(NeumorphicCircleBorder()),
       fill: ground,

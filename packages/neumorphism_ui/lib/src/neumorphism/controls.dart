@@ -1396,7 +1396,8 @@ class _ActButtonState extends State<_ActButton> {
     final look = neumorphicStyleOf([widget.style, themeStyle], states);
     final act = _ActMeasures(context, widget.size, look);
     final height = act.height;
-    final ink = look.foreground ?? c.onPigment;
+    // A face the style fills takes the ink that reads on it; with no fill, the accent's face takes the accent's ink.
+    final ink = look.foreground ?? neumorphicInkOn(look.fill, c);
     final words = act.words.copyWith(color: ink);
     final glyph = act.glyph;
     var shape =
@@ -4518,7 +4519,9 @@ class NeumorphicSendButton extends StatelessWidget {
                           child: Icon(
                             NeumorphicGlyphs.sendHorizontal,
                             size: look.iconSize ?? 17,
-                            color: look.foreground ?? t.colors.onPigment,
+                            color:
+                                look.foreground ??
+                                neumorphicInkOn(look.fill, t.colors),
                           ),
                         ),
                       ),

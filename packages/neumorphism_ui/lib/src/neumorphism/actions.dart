@@ -528,7 +528,7 @@ class NeumorphicSplitButton extends StatelessWidget {
               ? const EdgeInsetsDirectional.only(end: 44).resolve(dir)
               : const EdgeInsetsDirectional.only(start: 200).resolve(dir),
         );
-        final ink = look.foreground ?? c.onPigment;
+        final ink = look.foreground ?? neumorphicInkOn(look.fill, c);
         final content = isMain
             ? Padding(
                 padding:

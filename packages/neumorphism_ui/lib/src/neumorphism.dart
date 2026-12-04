@@ -21,6 +21,7 @@ export 'neumorphism/frames.dart'
         NeumorphicSeat,
         neumorphicTones,
         neumorphicIsColourFace,
+        neumorphicInkOn,
         neumorphicPaintFocusLift;
 export 'neumorphism/heads.dart';
 export 'neumorphism/layout.dart';

@@ -1,3 +1,8 @@
+## 2.2.0
+
+- **A filled face keeps its words readable.** When a style fills `NeumorphicButton.filled` or the round act with a colour of its own and names no `foreground`, its words and glyph take the ink that reads on that face: the accent's ink on the accent, the wall's ink on the wall, and on any other colour whichever of the two reads better. A `fill` on `buttonStyle` reaches the act too, and its words kept the accent's ink there, dark on dark by night. `NeumorphicSplitButton`, `NeumorphicSendButton` and `NeumorphicSwipeActions` follow their fill the same way. A `foreground` you give still wins, and with no fill every part draws as before. `neumorphicInkOn`, on the parts library, picks the ink for a part you copied.
+- **Moonstone keeps its blue act.** The example's Moonstone preset gives `filledButtonStyle` the accent, so its act is no longer dished into the stone with the plain keys.
+
 ## 2.1.0
 
 - **Drive the carousel from your own pager.** `NeumorphicCarouselView.controller` takes ui_core 2.1.0's `RawCarouselController`, as a `PageView` takes a `PageController`: `nextPage`, `previousPage`, `animateToPage` and `jumpToPage` turn it, and its `page` is the slide in view, which a swipe moves too, so a pager of your own stays in step. The carousel starts on the controller's page (leave `initialPage` at 0 with one), and a turn your app makes is told to a screen reader as a control's is. Needs ui_core 2.1.0.

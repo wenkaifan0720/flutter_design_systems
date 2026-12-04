@@ -945,7 +945,8 @@ class NeumorphicSwipeActions extends StatelessWidget {
         actionExtent: extent.ceilToDouble(),
         actionBuilder: (context, action, state) {
           // A destructive action is a plain key of the wall with ink words, the act beside it the pigment's: an ink
-          // face would be ink as a body (law 5), a black slab by day and a silver one by night.
+          // face would be ink as a body (law 5), a black slab by day and a silver one by night. A face the style fills
+          // takes the ink that reads on it.
           final own = neumorphicStyleOf([
             style,
             t.swipeActionsStyle,
@@ -954,7 +955,7 @@ class NeumorphicSwipeActions extends StatelessWidget {
               own.fill ?? (action.isDestructiveAction ? null : c.pigment);
           final words =
               own.foreground ??
-              (action.isDestructiveAction ? c.ink : c.onPigment);
+              (fill == null ? c.ink : neumorphicInkOn(fill, c));
           // Each action is a face of a control's corners, a little in from its neighbours and the row: the strip the
           // row uncovers is square at its ends while it slides, and a face held inside it never shows that.
           final face = neumorphicCut(
