@@ -25,7 +25,7 @@ String lookOptions({String? selected}) {
     final appearance = isReference(entry.key)
         ? drawn('data-palettes', colours?['palettes'])
         : '${drawn('data-styles', look['styles'])}${drawn('data-palettes', look['paletteOptions'])}${drawn('data-style-colours', colours?['styles'])}${drawn('data-style-pairs', look['stylePairs'])}';
-    return '<option value="${entry.key}"${entry.key == selected ? ' selected' : ''}$appearance data-name="$name" data-swatch="${look['swatch']}" data-package="${look['package']}" data-study="${studyPackages.containsKey(entry.key)}"${look['stintDensity'] == false ? ' data-density="false"' : ''}>$name</option>';
+    return '<option value="${entry.key}"${entry.key == selected ? ' selected' : ''}$appearance data-name="$name" data-swatch="${look['swatch']}" data-package="${look['package']}" data-study="${studyPackages.containsKey(entry.key)}"${look['stintDensity'] == false ? ' data-density="false"' : ''}${look['tapFloor'] == null ? '' : ' data-tap-floor="${escape(look['tapFloor'])}"'}>$name</option>';
   }
 
   final ours = looksIn(reference: false).map(option);

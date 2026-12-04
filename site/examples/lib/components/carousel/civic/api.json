@@ -6,6 +6,7 @@
     "semanticLabel": "Names the set of slides for a screen reader.",
     "height": "The slides’ height.",
     "onPageChanged": "Receives the slide now in sight.",
+    "controller": "Turns the carousel from your own buttons and reads the slide in view, as a PageController does for a PageView.",
     "previousLabel": "Words on the previous button.",
     "nextLabel": "Words on the next button."
   },

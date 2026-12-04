@@ -66,25 +66,28 @@ class _StintCivicState extends State<StintCivic> {
         supportedLocales: StintLanguage.locales,
 
         home: _Service(key: home, controller: service),
-        builder: (ctx, child) => MediaQuery(
-          data: MediaQuery.of(ctx).copyWith(
-            textScaler: p.scale == null
-                ? MediaQuery.textScalerOf(ctx)
-                : TextScaler.linear(p.scale!),
-          ),
-          child: RawCommandShortcut(
-            onOpen: () => home.currentState?.commands(),
-            child: CallbackShortcuts(
-              bindings: {
-                for (final mac in [false, true])
-                  SingleActivator(
-                    LogicalKeyboardKey.keyS,
-                    meta: mac,
-                    control: !mac,
-                  ): () =>
-                      home.currentState?.save(),
-              },
-              child: child!,
+        builder: (ctx, child) => StintTapTargets(
+          settings: p,
+          child: MediaQuery(
+            data: MediaQuery.of(ctx).copyWith(
+              textScaler: p.scale == null
+                  ? MediaQuery.textScalerOf(ctx)
+                  : TextScaler.linear(p.scale!),
+            ),
+            child: RawCommandShortcut(
+              onOpen: () => home.currentState?.commands(),
+              child: CallbackShortcuts(
+                bindings: {
+                  for (final mac in [false, true])
+                    SingleActivator(
+                      LogicalKeyboardKey.keyS,
+                      meta: mac,
+                      control: !mac,
+                    ): () =>
+                        home.currentState?.save(),
+                },
+                child: child!,
+              ),
             ),
           ),
         ),

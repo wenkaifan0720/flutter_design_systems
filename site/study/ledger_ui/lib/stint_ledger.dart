@@ -98,30 +98,33 @@ class _LedgerAppState extends State<StintLedger> {
             comfortable = d == LedgerDensity.comfortable;
           }),
         ),
-        builder: (ctx, child) => MediaQuery(
-          data: MediaQuery.of(ctx).copyWith(
-            textScaler: p.scale == null
-                ? MediaQuery.textScalerOf(ctx)
-                : TextScaler.linear(p.scale!),
-          ),
-          child: CallbackShortcuts(
-            bindings: {
-              for (final meta in [false, true]) ...{
-                SingleActivator(
-                  LogicalKeyboardKey.keyK,
-                  meta: meta,
-                  control: !meta,
-                ): () =>
-                    book.currentState?.palette(),
-                SingleActivator(
-                  LogicalKeyboardKey.keyS,
-                  meta: meta,
-                  control: !meta,
-                ): () =>
-                    book.currentState?.save(),
+        builder: (ctx, child) => StintTapTargets(
+          settings: p,
+          child: MediaQuery(
+            data: MediaQuery.of(ctx).copyWith(
+              textScaler: p.scale == null
+                  ? MediaQuery.textScalerOf(ctx)
+                  : TextScaler.linear(p.scale!),
+            ),
+            child: CallbackShortcuts(
+              bindings: {
+                for (final meta in [false, true]) ...{
+                  SingleActivator(
+                    LogicalKeyboardKey.keyK,
+                    meta: meta,
+                    control: !meta,
+                  ): () =>
+                      book.currentState?.palette(),
+                  SingleActivator(
+                    LogicalKeyboardKey.keyS,
+                    meta: meta,
+                    control: !meta,
+                  ): () =>
+                      book.currentState?.save(),
+                },
               },
-            },
-            child: child!,
+              child: child!,
+            ),
           ),
         ),
       );

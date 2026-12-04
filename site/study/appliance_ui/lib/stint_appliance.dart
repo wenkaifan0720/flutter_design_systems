@@ -74,30 +74,33 @@ class _AppState extends State<StintAppliance> {
 
         onGenerateInitialRoutes: (_) => [_rootPage((_) => home())],
         onGenerateRoute: (_) => _rootPage((_) => home()),
-        builder: (ctx, child) => MediaQuery(
-          data: MediaQuery.of(ctx).copyWith(
-            textScaler: prefs.scale == null
-                ? MediaQuery.textScalerOf(ctx)
-                : TextScaler.linear(prefs.scale!),
-          ),
-          child: CallbackShortcuts(
-            bindings: {
-              for (final meta in [false, true]) ...{
-                SingleActivator(
-                  LogicalKeyboardKey.keyK,
-                  meta: meta,
-                  control: !meta,
-                ): () =>
-                    workspace.currentState?.palette(),
-                SingleActivator(
-                  LogicalKeyboardKey.keyS,
-                  meta: meta,
-                  control: !meta,
-                ): () =>
-                    workspace.currentState?.saveShortcut(),
+        builder: (ctx, child) => StintTapTargets(
+          settings: prefs,
+          child: MediaQuery(
+            data: MediaQuery.of(ctx).copyWith(
+              textScaler: prefs.scale == null
+                  ? MediaQuery.textScalerOf(ctx)
+                  : TextScaler.linear(prefs.scale!),
+            ),
+            child: CallbackShortcuts(
+              bindings: {
+                for (final meta in [false, true]) ...{
+                  SingleActivator(
+                    LogicalKeyboardKey.keyK,
+                    meta: meta,
+                    control: !meta,
+                  ): () =>
+                      workspace.currentState?.palette(),
+                  SingleActivator(
+                    LogicalKeyboardKey.keyS,
+                    meta: meta,
+                    control: !meta,
+                  ): () =>
+                      workspace.currentState?.saveShortcut(),
+                },
               },
-            },
-            child: child!,
+              child: child!,
+            ),
           ),
         ),
       );

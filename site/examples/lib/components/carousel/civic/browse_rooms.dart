@@ -8,7 +8,14 @@ class BrowseRooms extends StatefulWidget {
 
 class _BrowseRoomsState extends State<BrowseRooms> {
   static const rooms = ['Hall', 'Studio', 'Loft'];
-  int room = 0;
+  // The app's own pager: it turns the carousel, and its page follows a swipe.
+  final pages = RawCarouselController();
+
+  @override
+  void dispose() {
+    pages.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) => SingleChildScrollView(
@@ -18,10 +25,10 @@ class _BrowseRoomsState extends State<BrowseRooms> {
       spacing: 12,
       children: [
         CivicCarousel(
+          controller: pages,
           semanticLabel: 'Rooms',
           height: 140,
           itemCount: rooms.length,
-          onPageChanged: (index) => setState(() => room = index),
           itemBuilder: (context, index) => ColoredBox(
             color: context.civicTheme.surface,
             child: Center(
@@ -29,7 +36,26 @@ class _BrowseRoomsState extends State<BrowseRooms> {
             ),
           ),
         ),
-        Text('Room ${room + 1} of ${rooms.length}: ${rooms[room]}'),
+        ListenableBuilder(
+          listenable: pages,
+          builder: (context, _) => Wrap(
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 12,
+            runSpacing: 12,
+            children: [
+              Text(
+                'Room ${pages.page + 1} of ${rooms.length}: ${rooms[pages.page]}',
+              ),
+              CivicButton.secondary(
+                expand: false,
+                onPressed: pages.page == 0
+                    ? null
+                    : () => pages.animateToPage(0),
+                child: Text('Back to the ${rooms.first}'),
+              ),
+            ],
+          ),
+        ),
       ],
     ),
   );

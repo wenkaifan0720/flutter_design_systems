@@ -51,15 +51,18 @@ class _AppState extends State<StintCupertino> {
           Appearance.day => Brightness.light,
           Appearance.system => null,
         }),
-        builder: (context, child) => MediaQuery(
-          data: MediaQuery.of(context).copyWith(
-            textScaler: s.scale == null
-                ? MediaQuery.textScalerOf(context)
-                : TextScaler.linear(s.scale!),
-          ),
-          child: ColoredBox(
-            color: stintCupertinoGround.resolveFrom(context),
-            child: child!,
+        builder: (context, child) => StintTapTargets(
+          settings: s,
+          child: MediaQuery(
+            data: MediaQuery.of(context).copyWith(
+              textScaler: s.scale == null
+                  ? MediaQuery.textScalerOf(context)
+                  : TextScaler.linear(s.scale!),
+            ),
+            child: ColoredBox(
+              color: stintCupertinoGround.resolveFrom(context),
+              child: child!,
+            ),
           ),
         ),
         home: _Workspace(c),

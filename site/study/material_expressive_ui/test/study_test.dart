@@ -116,9 +116,10 @@ void main() {
         );
         expect(rangeText.overflow, isNot(TextOverflow.ellipsis));
         final before = tester.getRect(previous), after = tester.getRect(next);
-        // Each key's target is the touch floor (40 x 40), as ui_core sets it.
-        expect(before.size, const Size(40, 40));
-        expect(after.size, const Size(40, 40));
+        // Each key's target is the touch floor, Compose's minimum (48 x 48),
+        // as the theme declares it.
+        expect(before.size, const Size(48, 48));
+        expect(after.size, const Size(48, 48));
         expect(before.center.dy, date.center.dy);
         expect(after.center.dy, date.center.dy);
         expect((arabic ? after : before).right, lessThanOrEqualTo(date.left));

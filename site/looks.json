@@ -6,7 +6,7 @@
     "fontLoader": "applianceLoadFonts",
     "theme": "ApplianceThemeData",
     "sheetOnBar": true,
-    "version": "2.0.2",
+    "version": "2.1.0",
     "styles": {
       "default": "Default",
       "lab": "Lab bench",
@@ -107,7 +107,7 @@
     "fontLoader": "brutalLoadFonts",
     "theme": "BrutalThemeData",
     "sheetOnBar": true,
-    "version": "2.1.2",
+    "version": "2.2.0",
     "styles": {
       "default": "Default",
       "ledger": "Ledger",
@@ -221,7 +221,7 @@
     "sheetOnBar": true,
     "sheetNote": "Carbon’s sheet stands on the bottom bar on a phone; from 1024 px wide it opens as the dialog.",
     "note": "An independent Flutter implementation of IBM's Carbon Design System, not affiliated with or endorsed by IBM.",
-    "version": "0.1.0",
+    "version": "0.1.1",
     "styles": {
       "default": "White",
       "g10": "Gray 10",
@@ -350,7 +350,7 @@
     "stintDensity": false,
     "theme": "CivicThemeData",
     "sheetOnBar": true,
-    "version": "2.1.2",
+    "version": "2.2.0",
     "styles": {
       "default": "Default",
       "quayside": "Quayside",
@@ -440,7 +440,7 @@
     "fontLoader": "clayLoadFonts",
     "theme": "ClayThemeData",
     "sheetOnBar": true,
-    "version": "2.1.2",
+    "version": "2.2.0",
     "styles": {
       "default": "Default",
       "stone": "Matte stone",
@@ -542,7 +542,7 @@
     "fontLoader": "comicLoadFonts",
     "theme": "ComicThemeData",
     "sheetOnBar": true,
-    "version": "2.1.2",
+    "version": "2.2.0",
     "styles": {
       "default": "Default",
       "daily_strip": "Daily strip",
@@ -669,7 +669,7 @@
     "theme": "CyberdeckThemeData",
     "sheetOnBar": true,
     "sheetNote": "Cyberdeck’s sheet stands on the bar on phones; from 600 px wide it opens as a dialog in the middle of the window.",
-    "version": "2.1.2",
+    "version": "2.2.0",
     "styles": {
       "default": "Default",
       "quiet_ops": "Quiet ops",
@@ -779,7 +779,7 @@
     "fontLoader": "fluent2LoadFonts",
     "theme": "Fluent2ThemeData",
     "sheetOnBar": true,
-    "version": "2.0.0",
+    "version": "2.2.0",
     "styles": {
       "default": "Default",
       "desktop": "Desktop",
@@ -794,11 +794,11 @@
         "name": "Lapis",
         "day": [
           "#0f6cbd",
-          "#f2f4f7"
+          "#f5f5f5"
         ],
         "night": [
           "#115ea3",
-          "#182027"
+          "#1f1f1f"
         ]
       },
       {
@@ -806,11 +806,11 @@
         "name": "Iris",
         "day": [
           "#5b5fc7",
-          "#f3f3f6"
+          "#f5f5f5"
         ],
         "night": [
           "#5053ae",
-          "#1d1d25"
+          "#1f1f1f"
         ]
       },
       {
@@ -818,11 +818,11 @@
         "name": "Juniper",
         "day": [
           "#0d7579",
-          "#f0f3f4"
+          "#f5f5f5"
         ],
         "night": [
           "#0b666a",
-          "#171e1f"
+          "#1f1f1f"
         ]
       },
       {
@@ -830,11 +830,11 @@
         "name": "Pumpkin",
         "day": [
           "#a74411",
-          "#f5f2f0"
+          "#f5f5f5"
         ],
         "night": [
           "#923c0f",
-          "#221b17"
+          "#1f1f1f"
         ]
       },
       {
@@ -842,11 +842,11 @@
         "name": "Berry",
         "day": [
           "#a53398",
-          "#f5f1f5"
+          "#f5f5f5"
         ],
         "night": [
           "#902d85",
-          "#221a21"
+          "#1f1f1f"
         ]
       },
       {
@@ -854,11 +854,11 @@
         "name": "Flint",
         "day": [
           "#5f656a",
-          "#f3f3f3"
+          "#f5f5f5"
         ],
         "night": [
           "#53585d",
-          "#1d1d1e"
+          "#1f1f1f"
         ]
       }
     ],
@@ -872,7 +872,8 @@
       "desk": "fluent2_presets.dart#deskTheme",
       "editorial": "fluent2_presets.dart#editorialTheme",
       "square": "fluent2_presets.dart#squareTheme"
-    }
+    },
+    "tapFloor": "Fluent’s own"
   },
   "frosted": {
     "name": "Frosted",
@@ -881,7 +882,7 @@
     "fontLoader": "frostedLoadFonts",
     "theme": "FrostedThemeData",
     "sheetOnBar": true,
-    "version": "2.0.1",
+    "version": "2.1.0",
     "corners": "Frosted’s glass panes use four matching corners. Change their radius with the theme’s shape scheme.",
     "styles": {
       "default": "Default",
@@ -984,7 +985,7 @@
     "fontLoader": "loadGlossSiteFonts",
     "theme": "GlossThemeData",
     "sheetOnBar": true,
-    "version": "2.0.0",
+    "version": "2.1.0",
     "styles": {
       "default": "Default",
       "parlour": "Parlour",
@@ -1086,7 +1087,7 @@
     "fontLoader": "keycapLoadFonts",
     "theme": "KeycapThemeData",
     "sheetOnBar": true,
-    "version": "2.1.2",
+    "version": "2.2.0",
     "styles": {
       "default": "Default",
       "studio": "Studio",
@@ -1201,7 +1202,7 @@
     "theme": "LacquerThemeData",
     "sheetOnBar": true,
     "sheetNote": "Lacquer’s sheet stands on the scaffold’s bar of places on a phone; from 1024 px wide it opens as the dialog.",
-    "version": "2.0.2",
+    "version": "2.1.0",
     "styles": {
       "default": "Default",
       "salon": "Salon",
@@ -1311,7 +1312,7 @@
     "fontLoader": "ledgerLoadFonts",
     "theme": "LedgerThemeData",
     "sheetOnBar": true,
-    "version": "2.0.0",
+    "version": "2.1.0",
     "styles": {
       "default": "Default",
       "accountant": "Accountant's ledger",
@@ -1411,7 +1412,7 @@
     "fontLoader": "expressiveLoadFonts",
     "theme": "ExpressiveThemeData",
     "sheetOnBar": false,
-    "version": "2.1.0",
+    "version": "2.2.0",
     "styles": {
       "default": "Default",
       "ledger": "Ledger",
@@ -1504,7 +1505,8 @@
       "reader": "expressive_presets.dart#readerStyle",
       "monochrome": "expressive_presets.dart#monochromeStyle",
       "vivid": "expressive_presets.dart#vividStyle"
-    }
+    },
+    "tapFloor": "Compose’s minimum"
   },
   "minimal": {
     "name": "Minimal",
@@ -1513,7 +1515,7 @@
     "fontLoader": "minimalLoadFonts",
     "theme": "MinimalThemeData",
     "sheetOnBar": true,
-    "version": "2.0.0",
+    "version": "2.1.0",
     "styles": {
       "default": "Default",
       "console": "Console",
@@ -1615,7 +1617,7 @@
     "fontLoader": "neumorphicLoadFonts",
     "theme": "NeumorphicThemeData",
     "sheetOnBar": true,
-    "version": "2.0.0",
+    "version": "2.1.0",
     "styles": {
       "default": "Default",
       "pillow": "Pillow",
@@ -1717,7 +1719,7 @@
     "fontLoader": "retroDesktopLoadFonts",
     "theme": "RetroDesktopThemeData",
     "sheetOnBar": true,
-    "version": "2.1.0",
+    "version": "2.1.1",
     "styles": {
       "default": "Default",
       "teal-desk": "Teal desk",
@@ -1832,7 +1834,7 @@
     "theme": "SketchThemeData",
     "sheetOnBar": true,
     "sheetNote": "Sketch’s sheet stands on the bottom bar on a phone; from 1024 px wide it opens as the dialog.",
-    "version": "2.0.1",
+    "version": "2.1.0",
     "styles": {
       "default": "Default",
       "marker": "Marker",
@@ -1946,7 +1948,7 @@
     "fontLoader": "studioLoadFonts",
     "theme": "StudioThemeData",
     "sheetOnBar": true,
-    "version": "2.1.1",
+    "version": "2.2.0",
     "styles": {
       "default": "Default",
       "broadcast-desk": "Broadcast desk",
@@ -2052,7 +2054,7 @@
     "fontLoader": "termLoadFonts",
     "theme": "TermThemeData",
     "sheetOnBar": true,
-    "version": "2.0.3",
+    "version": "2.0.4",
     "styles": {
       "default": "Default",
       "soft_shell": "Soft shell",

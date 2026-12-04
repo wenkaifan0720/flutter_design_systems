@@ -243,7 +243,13 @@ extension _Today on _WorkspaceState {
               if (wide) ...[
                 _Columns(
                   first: hero,
-                  second: week,
+                  // The timer keys' touch targets reach past their faces
+                  // where the floor stands taller (Compose's 48 round a
+                  // 40dp key), so the chart ends on the faces' line.
+                  second: Padding(
+                    padding: EdgeInsets.only(bottom: _keySpill),
+                    child: week,
+                  ),
                   breakpoint: 0,
                   matchHeight: true,
                 ),
@@ -722,6 +728,14 @@ extension _Today on _WorkspaceState {
     );
   }
 
+  /// How far a timer key's touch target reaches below its face: half of what
+  /// the floor stands taller than the key's face (Compose's 48 round a 40dp
+  /// key: 4).
+  double get _keySpill => math.max(
+    0,
+    (RawTapTargets.of(context).floorOn().height - _timerKeyFace) / 2,
+  );
+
   Widget _weekPanel() {
     final week = mondayOf(studyToday), colors = theme.colors;
     final daily = c.dailyMinutes(week);
@@ -751,8 +765,8 @@ extension _Today on _WorkspaceState {
             ),
           ),
         );
-    // The keys beside it stand at the 40dp touch floor with no target below
-    // their faces, so the chart ends on their line.
+    // The timer keys beside it end on their faces' line, their touch targets
+    // reaching past it ([_keySpill]); the chart ends on that line.
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1012,3 +1026,6 @@ class _TrackedSubjectState extends State<_TrackedSubject>
     super.dispose();
   }
 }
+
+/// The height of a timer key's face: Expressive's small button, 40dp.
+const _timerKeyFace = 40.0;

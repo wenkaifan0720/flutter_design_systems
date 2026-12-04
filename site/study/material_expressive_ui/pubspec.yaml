@@ -9,7 +9,7 @@ dependencies:
     sdk: flutter
   flutter_localizations:
     sdk: flutter
-  material_expressive_ui: 2.1.0
+  material_expressive_ui: 2.2.0
   stint_core:
     path: ../stint_core
   material_ui: ^1.11.1

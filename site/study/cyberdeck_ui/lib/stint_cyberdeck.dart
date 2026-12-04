@@ -80,25 +80,28 @@ class _StintCyberdeckState extends State<StintCyberdeck> {
 
         onGenerateInitialRoutes: (_) => [_root(page)],
         onGenerateRoute: (_) => _root(page),
-        builder: (ctx, child) => MediaQuery(
-          data: MediaQuery.of(ctx).copyWith(
-            textScaler: settings.scale == null
-                ? MediaQuery.textScalerOf(ctx)
-                : TextScaler.linear(settings.scale!),
-          ),
-          child: RawCommandShortcut(
-            onOpen: () => workspace.currentState?.palette(),
-            child: CallbackShortcuts(
-              bindings: {
-                for (final meta in [false, true])
-                  SingleActivator(
-                    LogicalKeyboardKey.keyS,
-                    meta: meta,
-                    control: !meta,
-                  ): () =>
-                      workspace.currentState?.save(),
-              },
-              child: child!,
+        builder: (ctx, child) => StintTapTargets(
+          settings: settings,
+          child: MediaQuery(
+            data: MediaQuery.of(ctx).copyWith(
+              textScaler: settings.scale == null
+                  ? MediaQuery.textScalerOf(ctx)
+                  : TextScaler.linear(settings.scale!),
+            ),
+            child: RawCommandShortcut(
+              onOpen: () => workspace.currentState?.palette(),
+              child: CallbackShortcuts(
+                bindings: {
+                  for (final meta in [false, true])
+                    SingleActivator(
+                      LogicalKeyboardKey.keyS,
+                      meta: meta,
+                      control: !meta,
+                    ): () =>
+                        workspace.currentState?.save(),
+                },
+                child: child!,
+              ),
             ),
           ),
         ),

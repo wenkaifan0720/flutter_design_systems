@@ -6,6 +6,7 @@
     "height": "The window's height.",
     "loop": "Whether the last slide turns to the first.",
     "onPageChanged": "Called with the slide turned to.",
+    "controller": "Turns the carousel from your own buttons and reads the slide in view, as a PageController does for a PageView.",
     "semanticLabel": "Its name for a screen reader.",
     "style": "Overrides the component’s themed appearance for this instance."
   }

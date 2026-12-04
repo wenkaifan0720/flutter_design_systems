@@ -9,7 +9,7 @@ dependencies:
     sdk: flutter
   flutter_localizations:
     sdk: flutter
-  terminal_ui: 2.0.3
+  terminal_ui: 2.0.4
   stint_core:
     path: ../stint_core
 dev_dependencies:

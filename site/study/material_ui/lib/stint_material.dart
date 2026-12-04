@@ -53,13 +53,16 @@ class _AppState extends State<StintMaterial> {
           Appearance.night => ThemeMode.dark,
           Appearance.day => ThemeMode.light,
         },
-        builder: (context, child) => MediaQuery(
-          data: MediaQuery.of(context).copyWith(
-            textScaler: s.scale == null
-                ? MediaQuery.textScalerOf(context)
-                : TextScaler.linear(s.scale!),
+        builder: (context, child) => StintTapTargets(
+          settings: s,
+          child: MediaQuery(
+            data: MediaQuery.of(context).copyWith(
+              textScaler: s.scale == null
+                  ? MediaQuery.textScalerOf(context)
+                  : TextScaler.linear(s.scale!),
+            ),
+            child: child!,
           ),
-          child: child!,
         ),
         home: _Workspace(model),
       );

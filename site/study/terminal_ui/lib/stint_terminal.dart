@@ -74,30 +74,33 @@ class _StintTerminalState extends State<StintTerminal> {
         supportedLocales: StintLanguage.locales,
 
         home: _Console(key: console, state: state),
-        builder: (ctx, child) => MediaQuery(
-          data: MediaQuery.of(ctx).copyWith(
-            textScaler: prefs.scale == null
-                ? MediaQuery.textScalerOf(ctx)
-                : TextScaler.linear(prefs.scale!),
-          ),
-          child: RawCommandShortcut(
-            onOpen: () => console.currentState?.commands(),
-            child: CallbackShortcuts(
-              bindings: {
-                for (final meta in [false, true])
-                  SingleActivator(
-                    LogicalKeyboardKey.keyS,
-                    meta: meta,
-                    control: !meta,
-                  ): () =>
-                      console.currentState?.save(),
-                for (final place in Place.values)
-                  _windowKeys[place.index]: () =>
-                      console.currentState?.go(place),
-                _timerKey: () => console.currentState?.timerKey(),
-                _switchKey: () => console.currentState?.switchKey(),
-              },
-              child: child!,
+        builder: (ctx, child) => StintTapTargets(
+          settings: prefs,
+          child: MediaQuery(
+            data: MediaQuery.of(ctx).copyWith(
+              textScaler: prefs.scale == null
+                  ? MediaQuery.textScalerOf(ctx)
+                  : TextScaler.linear(prefs.scale!),
+            ),
+            child: RawCommandShortcut(
+              onOpen: () => console.currentState?.commands(),
+              child: CallbackShortcuts(
+                bindings: {
+                  for (final meta in [false, true])
+                    SingleActivator(
+                      LogicalKeyboardKey.keyS,
+                      meta: meta,
+                      control: !meta,
+                    ): () =>
+                        console.currentState?.save(),
+                  for (final place in Place.values)
+                    _windowKeys[place.index]: () =>
+                        console.currentState?.go(place),
+                  _timerKey: () => console.currentState?.timerKey(),
+                  _switchKey: () => console.currentState?.switchKey(),
+                },
+                child: child!,
+              ),
             ),
           ),
         ),

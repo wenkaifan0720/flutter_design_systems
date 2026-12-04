@@ -88,30 +88,33 @@ class _AppState extends State<StintBrutal> {
             comfortable = d == BrutalDensity.comfortable;
           }),
         ),
-        builder: (ctx, child) => MediaQuery(
-          data: MediaQuery.of(ctx).copyWith(
-            textScaler: p.scale == null
-                ? MediaQuery.textScalerOf(ctx)
-                : TextScaler.linear(p.scale!),
-          ),
-          child: CallbackShortcuts(
-            bindings: {
-              for (final meta in [false, true]) ...{
-                SingleActivator(
-                  LogicalKeyboardKey.keyK,
-                  meta: meta,
-                  control: !meta,
-                ): () =>
-                    studio.currentState?.palette(),
-                SingleActivator(
-                  LogicalKeyboardKey.keyS,
-                  meta: meta,
-                  control: !meta,
-                ): () =>
-                    studio.currentState?.save(),
+        builder: (ctx, child) => StintTapTargets(
+          settings: p,
+          child: MediaQuery(
+            data: MediaQuery.of(ctx).copyWith(
+              textScaler: p.scale == null
+                  ? MediaQuery.textScalerOf(ctx)
+                  : TextScaler.linear(p.scale!),
+            ),
+            child: CallbackShortcuts(
+              bindings: {
+                for (final meta in [false, true]) ...{
+                  SingleActivator(
+                    LogicalKeyboardKey.keyK,
+                    meta: meta,
+                    control: !meta,
+                  ): () =>
+                      studio.currentState?.palette(),
+                  SingleActivator(
+                    LogicalKeyboardKey.keyS,
+                    meta: meta,
+                    control: !meta,
+                  ): () =>
+                      studio.currentState?.save(),
+                },
               },
-            },
-            child: child!,
+              child: child!,
+            ),
           ),
         ),
       );

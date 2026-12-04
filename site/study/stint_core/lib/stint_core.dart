@@ -11,6 +11,7 @@ export 'src/forms.dart';
 export 'src/models.dart';
 export 'src/panes.dart';
 export 'src/repository.dart';
+export 'src/tap_targets.dart';
 export 'src/words.dart';
 
 /// A text slot that stays absent when there is nothing to show.

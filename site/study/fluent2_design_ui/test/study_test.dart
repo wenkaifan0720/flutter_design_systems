@@ -9,7 +9,8 @@ import 'package:fluent2_design_ui/fluent2_design_ui.dart'
         Fluent2FormField,
         Fluent2IconButton,
         Fluent2ProgressBar,
-        Fluent2Select;
+        Fluent2Select,
+        RawTapTargets;
 import 'package:stint_core/stint_core.dart';
 import 'package:stint_fluent2_design/stint_fluent2_design.dart';
 
@@ -108,7 +109,10 @@ void main() {
         ], contains(rangeText.data));
         expect(rangeText.overflow, isNot(TextOverflow.ellipsis));
         final before = tester.getRect(previous), after = tester.getRect(next);
-        expect(before.width, greaterThanOrEqualTo(32));
+        // Each key is at least the floor Fluent 2 declares under a finger,
+        // Fluent's own 24 x 24: compact draws the keys at that floor.
+        final floor = RawTapTargets.of(tester.element(previous)).floorOn();
+        expect(before.width, greaterThanOrEqualTo(floor.width));
         expect(after.size, before.size);
         expect(before.center.dy, date.center.dy);
         expect(after.center.dy, date.center.dy);

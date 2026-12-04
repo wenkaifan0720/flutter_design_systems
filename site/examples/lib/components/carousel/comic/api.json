@@ -7,6 +7,7 @@
     "itemWidth": "Sets the width of a carousel item.",
     "initialIndex": "The item shown first.",
     "onChanged": "Reports the item that settles in view.",
+    "controller": "Turns the carousel from your own buttons and reads the slide in view, as a PageController does for a PageView.",
     "focusNode": "Supplies a focus node owned and disposed by the caller.",
     "autofocus": "Requests focus when the control first appears."
   }

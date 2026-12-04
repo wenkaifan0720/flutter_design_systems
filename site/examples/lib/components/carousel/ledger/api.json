@@ -6,6 +6,7 @@
     "semanticLabel": "What a screen reader calls it.",
     "height": "The slides' height.",
     "viewportFraction": "Each slide's share of the width.",
-    "onPageChanged": "Called as the slide shown changes."
+    "onPageChanged": "Called as the slide shown changes.",
+    "controller": "Turns the carousel from your own buttons and reads the slide in view, as a PageController does for a PageView."
   }
 }

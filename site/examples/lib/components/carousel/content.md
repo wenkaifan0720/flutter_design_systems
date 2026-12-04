@@ -4,7 +4,7 @@ Use a carousel when the reader can inspect a short sequence one item at a time. 
 
 ## Browse the rooms
 
-Move from the Hall to the Studio, then return. Try the carousel’s navigation as well as dragging the slides.
+Move from the Hall to the Studio, then return. Try the carousel’s navigation as well as dragging the slides. Most examples also turn the carousel from buttons of their own through its controller, as a `PageController` turns a `PageView`: drag to the Studio, and **Back to the Hall** (or **Previous**) turns it back.
 
 ## Shared behaviour
 

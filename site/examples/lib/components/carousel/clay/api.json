@@ -5,6 +5,7 @@
     "itemBuilder": "Builds a slide.",
     "aspectRatio": "The well's shape.",
     "semanticLabel": "What a screen reader calls it.",
-    "onPageChanged": "A slide turned to."
+    "onPageChanged": "A slide turned to.",
+    "controller": "Turns the carousel from your own buttons and reads the slide in view, as a PageController does for a PageView."
   }
 }

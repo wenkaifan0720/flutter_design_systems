@@ -94,30 +94,33 @@ class _AppState extends State<StintFluent2Design> {
 
         onGenerateInitialRoutes: (_) => [route()],
         onGenerateRoute: (_) => route(),
-        builder: (ctx, child) => MediaQuery(
-          data: MediaQuery.of(ctx).copyWith(
-            textScaler: prefs.scale == null
-                ? MediaQuery.textScalerOf(ctx)
-                : TextScaler.linear(prefs.scale!),
-          ),
-          child: CallbackShortcuts(
-            bindings: {
-              for (final meta in [false, true]) ...{
-                SingleActivator(
-                  LogicalKeyboardKey.keyK,
-                  meta: meta,
-                  control: !meta,
-                ): () =>
-                    workspace.currentState?.palette(),
-                SingleActivator(
-                  LogicalKeyboardKey.keyS,
-                  meta: meta,
-                  control: !meta,
-                ): () =>
-                    workspace.currentState?.save(),
+        builder: (ctx, child) => StintTapTargets(
+          settings: prefs,
+          child: MediaQuery(
+            data: MediaQuery.of(ctx).copyWith(
+              textScaler: prefs.scale == null
+                  ? MediaQuery.textScalerOf(ctx)
+                  : TextScaler.linear(prefs.scale!),
+            ),
+            child: CallbackShortcuts(
+              bindings: {
+                for (final meta in [false, true]) ...{
+                  SingleActivator(
+                    LogicalKeyboardKey.keyK,
+                    meta: meta,
+                    control: !meta,
+                  ): () =>
+                      workspace.currentState?.palette(),
+                  SingleActivator(
+                    LogicalKeyboardKey.keyS,
+                    meta: meta,
+                    control: !meta,
+                  ): () =>
+                      workspace.currentState?.save(),
+                },
               },
-            },
-            child: child!,
+              child: child!,
+            ),
           ),
         ),
       );

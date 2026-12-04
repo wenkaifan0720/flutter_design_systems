@@ -101,11 +101,15 @@ class _Host extends ChangeNotifier {
       'bold': (bold ?? features.boldText) ? '1' : '0',
       'targets': targets ? '1' : '0',
       'reader': reader ? '1' : '0',
-      // What reaches the controls here and its floor, against which the
-      // tap-target overlay judges them, and the touch floor beside it.
-      'input': RawTapTargets.fallback.inputOn().name,
-      'floor': '${RawTapTargets.fallback.floorOn().width.round()}',
-      'touchFloor': '${RawTapTargets.fallback.touch.width.round()}',
+      // What reaches the controls here and the floor in effect for it,
+      // against which the tap-target overlay judges them, the touch floor
+      // beside it, the look's own touch floor, and whether the app raised it.
+      'input': s.targets.inputOn().name,
+      'floor': '${s.targets.floorOn().width.round()}',
+      'touchFloor': '${s.targets.touch.width.round()}',
+      'lookTouchFloor':
+          '${(s.lookTargets ?? RawTapTargets.fallback).touch.width.round()}',
+      'raised': s.raisesTargets ? '1' : '0',
     };
   }
 
@@ -164,6 +168,7 @@ class _StudyState extends State<_Study> {
   @override
   void initState() {
     super.initState();
+    _settings.largerTargets = widget.host.targets;
     web.window.addEventListener('message', _listener);
     _settings.addListener(_post);
     widget.host.addListener(_post);
@@ -260,6 +265,8 @@ class _StudyState extends State<_Study> {
       });
     }
     widget.host.apply(p);
+    // The tap-target toggle is the app asking for larger targets.
+    _settings.largerTargets = widget.host.targets;
     // A change the app already had still answers, so the page's buttons
     // always show what is in effect.
     _post();
@@ -288,7 +295,7 @@ class _StudyState extends State<_Study> {
     builder: (context, snapshot) {
       if (snapshot.connectionState == ConnectionState.done) _announceFrame();
       if (snapshot.data case final app?) {
-        return _Frame(host: widget.host, child: app);
+        return _Frame(host: widget.host, settings: _settings, child: app);
       }
       if (snapshot.connectionState == ConnectionState.waiting) {
         return const Directionality(
@@ -336,13 +343,18 @@ class _StudyState extends State<_Study> {
 /// apps never make a MediaQuery of their own, so theirs reads this one), and
 /// the overlays over it.
 class _Frame extends StatelessWidget {
-  const _Frame({required this.host, required this.child});
+  const _Frame({
+    required this.host,
+    required this.settings,
+    required this.child,
+  });
   final _Host host;
+  final StintSettings settings;
   final Widget child;
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
-    listenable: host,
+    listenable: Listenable.merge([host, settings]),
     builder: (context, _) {
       final media = MediaQuery.of(context);
       return MediaQuery(
@@ -356,7 +368,11 @@ class _Frame extends StatelessWidget {
           children: [
             child,
             if (host.targets || host.reader)
-              _Overlay(targets: host.targets, reader: host.reader),
+              _Overlay(
+                targets: host.targets,
+                reader: host.reader,
+                floor: settings.targets.floorOn().width,
+              ),
           ],
         ),
       );
@@ -368,8 +384,16 @@ class _Frame extends StatelessWidget {
 /// area against the floor, or what a screen reader announces for each
 /// stop. It reads the tree the app already builds and changes nothing.
 class _Overlay extends StatefulWidget {
-  const _Overlay({required this.targets, required this.reader});
+  const _Overlay({
+    required this.targets,
+    required this.reader,
+    required this.floor,
+  });
   final bool targets, reader;
+
+  /// The floor in effect for what reaches the controls: the look's own, or
+  /// the raised one while the app asks for larger targets.
+  final double floor;
 
   @override
   State<_Overlay> createState() => _OverlayState();
@@ -416,7 +440,7 @@ class _OverlayState extends State<_Overlay> {
           owner: _owner,
           version: _version,
           ratio: View.of(context).devicePixelRatio,
-          floor: RawTapTargets.fallback.floorOn().width,
+          floor: widget.floor,
           targets: widget.targets,
           reader: widget.reader,
         ),

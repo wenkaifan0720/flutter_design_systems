@@ -1,16 +1,44 @@
 import 'package:ledger_ui/ledger_ui.dart';
 
-class BrowseRooms extends StatelessWidget {
+class BrowseRooms extends StatefulWidget {
   const BrowseRooms({super.key});
+  @override
+  State<BrowseRooms> createState() => _BrowseRoomsState();
+}
+
+class _BrowseRoomsState extends State<BrowseRooms> {
+  static const rooms = ['Hall', 'Studio', 'Loft'];
+  // The app's own pager: it turns the carousel, and its page follows a swipe.
+  final pages = RawCarouselController();
+
+  @override
+  void dispose() {
+    pages.dispose();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) => ConstrainedBox(
     constraints: const BoxConstraints(maxWidth: 440),
-    child: LedgerCarousel(
-      semanticLabel: 'Rooms',
-      height: 112,
-      itemCount: 3,
-      itemBuilder: (context, i) =>
-          Center(child: Text(const ['Hall', 'Studio', 'Loft'][i])),
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      spacing: 12,
+      children: [
+        LedgerCarousel(
+          controller: pages,
+          semanticLabel: 'Rooms',
+          height: 112,
+          itemCount: rooms.length,
+          itemBuilder: (context, i) => Center(child: Text(rooms[i])),
+        ),
+        ListenableBuilder(
+          listenable: pages,
+          builder: (context, _) => LedgerButton(
+            Text('Back to the ${rooms.first}'),
+            onPressed: pages.page == 0 ? null : () => pages.animateToPage(0),
+          ),
+        ),
+      ],
     ),
   );
 }

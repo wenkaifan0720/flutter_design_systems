@@ -99,25 +99,28 @@ class _StintFrostedState extends State<StintFrosted> {
         supportedLocales: StintLanguage.locales,
         localizationsDelegates: const [_WordsDelegate()],
 
-        builder: (ctx, child) => MediaQuery(
-          data: MediaQuery.of(ctx).copyWith(
-            textScaler: s.scale == null
-                ? MediaQuery.textScalerOf(ctx)
-                : TextScaler.linear(s.scale!),
-          ),
-          child: RawCommandShortcut(
-            onOpen: () => workspace.currentState?.commands(),
-            child: CallbackShortcuts(
-              bindings: {
-                for (final meta in [false, true])
-                  SingleActivator(
-                    LogicalKeyboardKey.keyS,
-                    meta: meta,
-                    control: !meta,
-                  ): () =>
-                      workspace.currentState?.save(),
-              },
-              child: child!,
+        builder: (ctx, child) => StintTapTargets(
+          settings: s,
+          child: MediaQuery(
+            data: MediaQuery.of(ctx).copyWith(
+              textScaler: s.scale == null
+                  ? MediaQuery.textScalerOf(ctx)
+                  : TextScaler.linear(s.scale!),
+            ),
+            child: RawCommandShortcut(
+              onOpen: () => workspace.currentState?.commands(),
+              child: CallbackShortcuts(
+                bindings: {
+                  for (final meta in [false, true])
+                    SingleActivator(
+                      LogicalKeyboardKey.keyS,
+                      meta: meta,
+                      control: !meta,
+                    ): () =>
+                        workspace.currentState?.save(),
+                },
+                child: child!,
+              ),
             ),
           ),
         ),

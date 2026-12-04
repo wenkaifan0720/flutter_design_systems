@@ -1,9 +1,11 @@
 import 'package:flutter/foundation.dart';
+import 'package:ui_core/ui_core.dart' show RawTapTargets;
 
 import 'fixtures.dart';
 import 'forms.dart';
 import 'models.dart';
 import 'repository.dart';
+import 'tap_targets.dart' show largerTouchFloor;
 import 'words.dart';
 
 /// A link to the documentation site can pass these options to any study's
@@ -134,6 +136,45 @@ class StintSettings extends ChangeNotifier {
   /// look's theme takes.
   String presetOf(List<String> ids) =>
       ids.contains(accent) ? accent! : ids.first;
+
+  /// Whether the app asks for larger tap targets: a touch floor under
+  /// [largerTouchFloor] is raised to it ([StintTapTargets]), as an app that
+  /// wants bigger targets raises its look's. Off, the look keeps its own
+  /// sizes. A host page's "Tap targets" toggle turns it on.
+  bool get largerTargets => _largerTargets;
+  bool _largerTargets = false;
+  set largerTargets(bool value) {
+    if (value == _largerTargets) return;
+    _largerTargets = value;
+    notifyListeners();
+  }
+
+  /// The floors the running look declares, as its host scopes them; null
+  /// until the edition has built ([StintTapTargets] hands them over).
+  RawTapTargets? get lookTargets => _lookTargets;
+  RawTapTargets? _lookTargets;
+  set lookTargets(RawTapTargets? value) {
+    if (value == _lookTargets) return;
+    _lookTargets = value;
+    notifyListeners();
+  }
+
+  /// The floors in effect: the look's ([RawTapTargets.fallback] before it
+  /// has built), its touch floor raised to [largerTouchFloor] while
+  /// [largerTargets] asks for it.
+  RawTapTargets get targets {
+    final look = _lookTargets ?? RawTapTargets.fallback;
+    return raisesTargets ? look.copyWith(touch: largerTouchFloor) : look;
+  }
+
+  /// Whether [targets] raises the look's touch floor: [largerTargets] is on
+  /// and the look's is under [largerTouchFloor].
+  bool get raisesTargets {
+    final touch = (_lookTargets ?? RawTapTargets.fallback).touch;
+    return _largerTargets &&
+        (touch.width < largerTouchFloor.width ||
+            touch.height < largerTouchFloor.height);
+  }
 
   /// Whether the app speaks Arabic, right to left.
   bool get arabic => language == StintLanguage.ar;

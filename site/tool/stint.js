@@ -75,21 +75,39 @@ function showChoices() {
   }
   stage.classList.toggle('night', state.theme === 'night');
   const notes = [];
-  if (state.targets === '1') notes.push('Tap targets: green meets ' + floorWords(effective) + ', red is smaller, grey is cut off by its list or panel.');
+  if (state.targets === '1') notes.push(targetsNote(effective, selector.selectedOptions[0].dataset));
   if (state.reader === '1') notes.push('Screen reader: each stop, with what it announces.');
   quickNote.textContent = notes.join(' ');
   quickNote.hidden = notes.length === 0;
 }
 
+// What the tap-target overlay judges against. Each look keeps its own floor (Fluent 2 Fluent's 24,
+// Expressive Compose's 48, Carbon none); where its touch floor is under 40, turning the overlay on
+// is the app asking for larger targets, and the app raises it to 40 by 40 under a finger.
+function targetsNote(app, look) {
+  const square = n => n + ' × ' + n;
+  const rest = 'red is smaller, grey is cut off by its list or panel.';
+  if (app?.raised !== '1') return 'Tap targets: green meets ' + floorWords(app, look.tapFloor) + ', ' + rest;
+  const own = Number(app.lookTouchFloor)
+    ? ', raised from ' + (look.tapFloor ? look.tapFloor + ' ' : '') + square(app.lookTouchFloor)
+    : '; ' + look.name + ' sets no floor of its own';
+  const lead = 'Larger tap targets: 40 by 40 under a finger' + own + '. ';
+  if (app.input !== 'pointer') return lead + 'Green meets it, ' + rest;
+  if (!Number(app.floor)) return lead + 'A pointer reaches the controls here, at ' + look.name + '’s own sizes.';
+  return lead + 'A pointer reaches the controls here: green meets the ' + square(app.floor) + ' pointer floor, ' + rest;
+}
+
 // The floor the app judges its controls against, named by what reaches them here: a pointer's
-// on a desktop (with the touch floor beside it), a finger's on a phone or tablet.
-function floorWords(app) {
+// on a desktop (with the touch floor beside it), a finger's on a phone or tablet. [name] names
+// the look's own floor where it has a source ("Compose's minimum").
+function floorWords(app, name) {
   const square = n => n + ' × ' + n;
   if (!app?.floor) return 'the tap-target floor';
   if (app.input === 'pointer') {
-    return 'the ' + square(app.floor) + ' pointer floor' + (app.touchFloor ? ' (' + square(app.touchFloor) + ' on touch)' : '');
+    return 'the ' + square(app.floor) + ' pointer floor' +
+      (app.touchFloor ? ' (' + square(app.touchFloor) + ' on touch' + (name ? ', ' + name : '') + ')' : '');
   }
-  return 'the ' + square(app.floor) + (app.input === 'touch' ? ' touch' : '') + ' floor';
+  return 'the ' + square(app.floor) + (app.input === 'touch' ? ' touch' : '') + ' floor' + (name ? ' (' + name + ')' : '');
 }
 
 // The palette row lists the palettes the running edition offers, the look's own first, each with

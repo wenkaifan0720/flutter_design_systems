@@ -5,6 +5,7 @@
     "itemBuilder": "Builds slide i.",
     "aspectRatio": "The slides' width over their height.",
     "semanticLabel": "What a screen reader calls it; null: the app's word for a carousel.",
-    "onPageChanged": "Called as a slide comes to rest."
+    "onPageChanged": "Called as a slide comes to rest.",
+    "controller": "Turns the carousel from your own buttons and reads the slide in view, as a PageController does for a PageView."
   }
 }

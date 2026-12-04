@@ -6,6 +6,7 @@
     "aspectRatio": "The slides' width over their height.",
     "semanticLabel": "What a screen reader calls it; null: the app's word for a carousel.",
     "onPageChanged": "Called as a slide comes to rest.",
+    "controller": "Turns the carousel from your own buttons and reads the slide in view, as a PageController does for a PageView.",
     "style": "Overrides, over `CarbonThemeData.carouselStyle`: the frame round the slides (its fill `RawStyle.fill`, its line `RawStyle.side` or `RawStyle.edge`, its outline `RawStyle.shape`, `RawStyle.borderRadius` or `RawStyle.corners`, the slides cut to it, and `RawStyle.shadows`), the room between the line and the slides (`RawStyle.padding`), the keys' glyphs (`RawStyle.iconColor`, `RawStyle.iconSize`) and its size."
   }
 }
