@@ -1,3 +1,7 @@
+## 2.2.1
+
+- **Each slide sits on a panel, and the dots centre under the slides.** `ComicCarouselView` draws every item on Comic's panel, as `ComicCard` draws one: the card's ground behind it and the panel's rim round its cut, so a slide of words or a bare picture no longer floats on the page. The item still runs to the rim, so a `ComicPictureCard`, a `ComicPanel` or a `ComicMedia` keeps its one rim, the carousel's lying on its own. For that panel its `style` (over `cardStyle`) now reads `fill`, `side`, `edge`, `foreground` and `textStyle`. The page dots centre under the slides, as every look's do (they started at the item's edge), and on a wide window the step back and the step on stand at either end.
+
 ## 2.2.0
 
 - **Drive the carousel from your own pager.** `ComicCarouselView.controller` takes ui_core 2.1.0's `RawCarouselController`, as a `PageView` takes a `PageController`: `nextPage`, `previousPage`, `animateToPage` and `jumpToPage` turn it, and its `page` is the slide in view, which a swipe moves too, so a pager of your own stays in step. The carousel starts on the controller's page (leave `initialIndex` at 0 with one), and a turn your app makes is told to a screen reader as a control's is. Needs ui_core 2.1.0.

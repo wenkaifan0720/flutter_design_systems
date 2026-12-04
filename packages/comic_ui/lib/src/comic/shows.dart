@@ -545,9 +545,9 @@ class ComicMeter extends StatelessWidget {
   }
 }
 
-/// A row of panels that slides sideways one at a time: the next one peeks at the edge, page dots below say where you
-/// are, and on a wide window a step back and a step on stand beside the dots. Each item is clipped to the medium
-/// corner, so pictures follow the shape theme.
+/// A row of panels that slides sideways one at a time: the next one peeks at the edge, page dots centred below say
+/// where you are, and on a wide window a step back and a step on stand at either end. Each item sits on Comic's panel,
+/// as a card does, cut to the medium corner, so pictures follow the shape theme and run to the panel's rim.
 ///
 /// ```dart
 /// ComicCarouselView(semanticLabel: 'This week', children: [for (final p in picks) ComicPictureCard(slotId: p.slotId, title: Text(p.title))])
@@ -572,12 +572,13 @@ class ComicCarouselView extends StatefulWidget {
          'RawCarouselController(initialPage: ...).',
        );
 
-  /// This carousel view's style, over [ComicComponentThemes.cardStyle]: shape (each item's cut and the focus round the view).
+  /// This carousel view's style, over [ComicComponentThemes.cardStyle]: each item's panel, as a card's (`fill` its
+  /// ground, `side` or `edge` its rim, `foreground` and `textStyle` its lettering), and its shape (each item's cut
+  /// and the focus round the view).
   ///
-  /// `side` doesn't apply: its items are clipped to its shape, with no rim.
-  ///
-  /// Reads only `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-  /// `maximumSize` and `fixedSize`.
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize` and
+  /// `textStyle`.
   final ComicStyle? style;
 
   /// The carousel's accessible name.
@@ -716,18 +717,7 @@ class _ComicCarouselState extends State<ComicCarouselView> {
                   padding:
                       look.padding(Directionality.of(context)) ??
                       const EdgeInsetsDirectional.only(end: ComicSpace.near),
-                  child: ClipPath(
-                    clipper: ShapeBorderClipper(
-                      shape: comicShapeOr(
-                        look,
-                        t.shapes.medium,
-                        t,
-                        RawCorner.medium,
-                      ),
-                      textDirection: Directionality.of(context),
-                    ),
-                    child: widget.children[i],
-                  ),
+                  child: _slide(t, look, widget.children[i]),
                 ),
               ),
             ),
@@ -759,7 +749,7 @@ class _ComicCarouselState extends State<ComicCarouselView> {
                   ),
                 ),
                 const SizedBox(height: ComicSpace.tight),
-                // The steps and the dots start where the item in view does.
+                // The dots centre under the slides, as every look's do; on a wide window the steps stand at either end.
                 Row(
                   spacing: ComicSpace.gap,
                   children: [
@@ -771,18 +761,22 @@ class _ComicCarouselState extends State<ComicCarouselView> {
                         targetAlignment: AlignmentDirectional.centerStart,
                         onPressed: controls.previous,
                       ),
-                    Flexible(
-                      child: ComicPageDots(
-                        pageCount: controls.count,
-                        selectedIndex: controls.page,
-                        semanticLabel: widget.semanticLabel,
-                        onPageChanged: controls.goToPage,
+                    Expanded(
+                      child: Center(
+                        child: ComicPageDots(
+                          pageCount: controls.count,
+                          selectedIndex: controls.page,
+                          semanticLabel: widget.semanticLabel,
+                          onPageChanged: controls.goToPage,
+                        ),
                       ),
                     ),
                     if (t.desk)
                       ComicIconButton(
                         const ComicGlyph(RawGlyph.chevronEnd),
                         semanticLabel: words.next,
+                        // On the carousel's end keyline, its target growing toward the dots.
+                        targetAlignment: AlignmentDirectional.centerEnd,
                         onPressed: controls.next,
                       ),
                   ],
@@ -791,6 +785,36 @@ class _ComicCarouselState extends State<ComicCarouselView> {
             ),
           );
         },
+      ),
+    );
+  }
+
+  /// One item on Comic's panel, drawn as a card's: the card's ground behind it and the panel's rim over its edge, both
+  /// on the item's cut. The item runs to the rim, as a picture card's picture does, so an item that is a panel already
+  /// (a card, a picture with its contour) keeps its one rim, the carousel's lying on its own.
+  Widget _slide(ComicThemeData t, ComicStyleOf look, Widget item) {
+    final shape = comicShapeOr(look, t.shapes.medium, t, RawCorner.medium);
+    Widget lettered = item;
+    if (look.foreground != null) {
+      lettered = ComicLetteringScope(look.foreground!, child: lettered);
+    }
+    if (look.textStyle != null) {
+      lettered = DefaultTextStyle.merge(
+        style: look.textStyle!,
+        child: lettered,
+      );
+    }
+    return DecoratedBox(
+      position: DecorationPosition.foreground,
+      decoration: ShapeDecoration(
+        shape: shape.copyWith(side: comicRim(t, look, t.colors.nightLine, 3)),
+      ),
+      child: ClipPath(
+        clipper: ShapeBorderClipper(
+          shape: shape,
+          textDirection: Directionality.of(context),
+        ),
+        child: ColoredBox(color: look.fill ?? t.colors.card, child: lettered),
       ),
     );
   }
