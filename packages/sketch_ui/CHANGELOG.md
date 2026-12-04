@@ -1,3 +1,7 @@
+## 2.1.1
+
+- **The current page takes a click, as its neighbours do.** In `SketchPagination` the page the reader is on stays a key among its neighbours, as MUI's and USWDS's pagination keep it: a screen reader hears it as the current page, the pointer shows the click its neighbours show (it showed the arrow), and a press on it changes nothing. `SketchPageDots` keeps the shown page's dot the same way, under `SketchCarousel` too.
+
 ## 2.1.0
 
 - **Drive the carousel from your own pager.** `SketchCarousel.controller` takes ui_core 2.1.0's `RawCarouselController`, as a `PageView` takes a `PageController`: `nextPage`, `previousPage`, `animateToPage` and `jumpToPage` turn it, and its `page` is the slide in view, which a swipe moves too, so a pager of your own stays in step. The carousel starts on the controller's page, and a turn your app makes is told to a screen reader as a control's is. Needs ui_core 2.1.0.
