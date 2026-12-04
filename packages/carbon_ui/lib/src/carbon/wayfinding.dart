@@ -225,7 +225,14 @@ class CarbonPagination extends StatelessWidget {
       layers: layers,
       semanticLabel: words.positionLabel(p, pageCount),
       current: p == page,
-      onPressed: change == null || p == page ? null : () => change(p),
+      // The current page stays a key among its neighbours, as Carbon's
+      // PaginationNav keeps it (aria-current on an enabled button): the same
+      // click, and a press on it changes nothing.
+      onPressed: change == null
+          ? null
+          : p == page
+          ? () {}
+          : () => change(p),
       child: Text(words.formatDecimal(p)),
     );
     Widget overflow(int from, int to) => CarbonMenu(
@@ -797,8 +804,10 @@ class CarbonPageDots extends StatelessWidget {
             onPageChanged == null
                 ? ExcludeSemantics(child: dot(i, const {}))
                 : RawButton(
-                    onPressed: i == page ? null : () => onPageChanged!(i),
-                    enabled: true,
+                    // The shown page's dot stays a key among the others, as
+                    // a pagination's current page does: a press on it
+                    // changes nothing.
+                    onPressed: i == page ? () {} : () => onPageChanged!(i),
                     semanticLabel: words.positionLabel(i + 1, pageCount),
                     semanticSelected: i == page,
                     excludeSemantics: true,
