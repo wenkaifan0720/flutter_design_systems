@@ -78,7 +78,8 @@
 }
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">_BrowseResultsState</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">State</span>&lt;<span class="hljs-title">BrowseResults</span>&gt; </span>{
-  <span class="hljs-built_in">int</span> page = <span class="hljs-number">0</span>;
+  <span class="hljs-comment">// Carbon numbers its pages from 1, as its PaginationNav does.</span>
+  <span class="hljs-built_in">int</span> page = <span class="hljs-number">1</span>;
   <span class="hljs-keyword">static</span> <span class="hljs-keyword">const</span> titles = [<span class="hljs-string">'Field notes'</span>, <span class="hljs-string">'Reading list'</span>, <span class="hljs-string">'Trip plan'</span>];
 
   <span class="hljs-meta">@override</span>
@@ -93,7 +94,7 @@
           onPageChanged: (next) =&gt; setState(() =&gt; page = next),
         ),
         <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
-        Text(<span class="hljs-string">'Page <span class="hljs-subst">${page + <span class="hljs-number">1</span>}</span> · <span class="hljs-subst">${titles[page]}</span>'</span>),
+        Text(<span class="hljs-string">'Page <span class="hljs-subst">$page</span> · <span class="hljs-subst">${titles[page - <span class="hljs-number">1</span>]}</span>'</span>),
       ],
     ),
   );
@@ -108,7 +109,7 @@
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;carbon_ui&#47;0.1.1&#47;carbon_ui&#47;CarbonPagination-class.html">CarbonPagination API ↗</a></div>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;carbon_ui&#47;0.1.2&#47;carbon_ui&#47;CarbonPagination-class.html">CarbonPagination API ↗</a></div>
   <dl><div><dt><code>page</code></dt><dd>The current page, from 1.</dd></div><div><dt><code>pageCount</code></dt><dd>How many pages there are.</dd></div><div><dt><code>onPageChanged</code></dt><dd>A page chosen; null turns the keys off.</dd></div><div><dt><code>itemsShown</code></dt><dd>The most page keys between the carets, overflow keys among them.</dd></div><div><dt><code>style</code></dt><dd>Overrides, over <code>CarbonThemeData.paginationStyle</code>, for each key&#39;s state (selected for the current page, hovered, pressed, focused, disabled): its wash (<code>RawStyle.overlay</code>), its figure (<code>RawStyle.foreground</code>, <code>RawStyle.textStyle</code>), its size (48 square of its own) and its pointer (<code>RawStyle.mouseCursor</code>); the carets&#39; ink (<code>RawStyle.iconColor</code>).</dd></div></dl>
 </section></div>
       <section class="behaviour" id="behaviour"><h2>Shared behaviour</h2><ul>

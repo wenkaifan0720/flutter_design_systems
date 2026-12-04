@@ -4,6 +4,6 @@ A=c[0]
 C=c[2]
 B=c[1132]
 var z=a.updateTypes([]);(function constants(){var y=a.makeConstList
-B.aiv=new A.e(1,0.9333333333333333,0.9450980392156862,0.9607843137254902,C.c)
-B.auz=y(["packages/lucide_icons_flutter/assets/lucide.ttf"],A.I("p<n>"))})()};
-(a=>{a["mUMtFw+x2ZWIsVf5Y0mJH8tDpS8="]=a.current})($__dart_deferred_initializers__);
+B.aiw=new A.e(1,0.9333333333333333,0.9450980392156862,0.9607843137254902,C.c)
+B.auA=y(["packages/lucide_icons_flutter/assets/lucide.ttf"],A.I("p<n>"))})()};
+(a=>{a["4TduErHEJV60Br2k49dIpCR48mg="]=a.current})($__dart_deferred_initializers__);

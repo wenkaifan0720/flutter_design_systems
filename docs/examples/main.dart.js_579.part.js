@@ -5,5 +5,5 @@ B=c[2]
 C=c[1016]
 var z=a.updateTypes([]);(function constants(){C.vg=new A.e(1,1,0.9882352941176471,0.9568627450980393,B.c)
 C.XQ=new A.e(1,1,0.788235294117647,0.30196078431372547,B.c)
-C.aix=new A.e(1,0.9176470588235294,0.9411764705882353,1,B.c)})()};
-(a=>{a["wHsb1nZWunPnFDCDQwnMDEWDseU="]=a.current})($__dart_deferred_initializers__);
+C.aiy=new A.e(1,0.9176470588235294,0.9411764705882353,1,B.c)})()};
+(a=>{a["vQiYMizPnK70iQFH2rRosojohPY="]=a.current})($__dart_deferred_initializers__);
