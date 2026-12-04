@@ -1,3 +1,7 @@
+## 2.1.1
+
+- **The current page is a key, not a key turned off.** `AppliancePagination` told a screen reader that the page the reader is on was turned off, left it out of the focus order and showed the arrow over it. It now stays a key among its neighbours, as MUI's and USWDS's pagination keep it: a screen reader hears it as the current page, it takes focus and the click as they do, and a press on it changes nothing. It looks as it did.
+
 ## 2.1.0
 
 - **Drive the carousel from your own pager.** `ApplianceCarousel.controller` takes ui_core 2.1.0's `RawCarouselController`, as a `PageView` takes a `PageController`: `nextPage`, `previousPage`, `animateToPage` and `jumpToPage` turn it, and its `page` is the slide in view, which a swipe moves too, so a pager of your own stays in step. The carousel starts on the controller's page, and a turn your app makes is told to a screen reader as a control's is. Needs ui_core 2.1.0.

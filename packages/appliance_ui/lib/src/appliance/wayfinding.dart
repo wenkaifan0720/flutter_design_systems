@@ -416,8 +416,14 @@ class AppliancePagination extends StatelessWidget {
                       ],
                       semanticLabel: words.positionLabel(p, pageCount),
                       current: p == page,
-                      onPressed: change == null || p == page
+                      // The current page is a key among its neighbours, not
+                      // one turned off: said as the current page, it takes
+                      // focus and the click as they do, and a press on it
+                      // changes nothing.
+                      onPressed: change == null
                           ? null
+                          : p == page
+                          ? () {}
                           : () => change(p),
                       child: (ink) => RawCapCenter(
                         capHeightFactor: theme.capHeightFactor,
