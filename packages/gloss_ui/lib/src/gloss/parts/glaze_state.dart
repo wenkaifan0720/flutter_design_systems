@@ -89,8 +89,12 @@ class _GlossGlazePointerBuilderState extends State<GlossGlazePointerBuilder> {
   bool _over = false;
   int? _pointer;
 
+  // A pointer that went down here is still told when it lifts, even after
+  // the part has left the tree (a press that closed its own sheet): by then
+  // there is nothing to light.
   void _release(PointerEvent event) {
-    if (event.pointer == _pointer) setState(() => _pointer = null);
+    if (!mounted || event.pointer != _pointer) return;
+    setState(() => _pointer = null);
   }
 
   @override

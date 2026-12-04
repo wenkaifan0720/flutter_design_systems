@@ -1,3 +1,7 @@
+## 2.1.1
+
+- **A press let go after its part is gone stays quiet.** A glazed part that lights under the pointer (`GlossGlazePointerBuilder` and `GlossGlazePointerSurface`, under the text fields, the rating's stars, the carousel and the scroll area) no longer calls `setState` after it is disposed when a pointer lifts after the part has left the tree, as when the press closes the sheet the part sits in. Debug builds reported it as an error.
+
 ## 2.1.0
 
 - **Drive the carousel from your own pager.** `GlossCarousel.controller` takes ui_core 2.1.0's `RawCarouselController`, as a `PageView` takes a `PageController`: `nextPage`, `previousPage`, `animateToPage` and `jumpToPage` turn it, and its `page` is the slide in view, which a swipe moves too, so a pager of your own stays in step. The carousel starts on the controller's page, and a turn your app makes is told to a screen reader as a control's is. Needs ui_core 2.1.0.
