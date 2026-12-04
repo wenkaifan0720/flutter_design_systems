@@ -45,6 +45,7 @@ class MinimalCarouselView extends StatelessWidget {
     this.loop = false,
     this.autoplay,
     this.initialPage = 0,
+    this.controller,
     this.onPageChanged,
     this.semanticLabel,
     this.showControls = true,
@@ -76,6 +77,22 @@ class MinimalCarouselView extends StatelessWidget {
 
   /// The slide it starts on.
   final int initialPage;
+
+  /// Drives the carousel from outside, as a [PageController] drives a
+  /// [PageView]: an app's own pager turns it ([RawCarouselController.nextPage],
+  /// [RawCarouselController.animateToPage]) and reads the slide in view from
+  /// [RawCarouselController.page], which a swipe moves too. The carousel starts
+  /// on the controller's page, so leave [initialPage] at 0 with one. The caller
+  /// disposes it, as a [PageController]. ui_core's [RawCarouselController]
+  /// shows a carousel with a pager of an app's own.
+  ///
+  /// ```dart
+  /// MinimalCarouselView(
+  ///   controller: pager,
+  ///   children: const [Text('One'), Text('Two'), Text('Three')],
+  /// )
+  /// ```
+  final RawCarouselController? controller;
 
   /// Called when the slide shown changes.
   final ValueChanged<int>? onPageChanged;
@@ -115,6 +132,7 @@ class MinimalCarouselView extends StatelessWidget {
       loop: loop,
       autoplayInterval: autoplay,
       onPageChanged: onPageChanged,
+      controller: controller,
       focusNode: focusNode,
       autofocus: autofocus,
       semanticLabel: semanticLabel ?? words.carousel,
@@ -251,6 +269,13 @@ class MinimalCarouselView extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<RawCarouselController>(
+        'controller',
+        controller,
+        defaultValue: null,
+      ),
+    );
     properties
       ..add(
         DiagnosticsProperty<FocusNode>(

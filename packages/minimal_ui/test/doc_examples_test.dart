@@ -403,6 +403,13 @@ final Map<String, DocExample> _examples = {
     height: 220,
     children: [for (final slot in photos) MinimalMedia.media(slot)],
   ),
+  'MinimalCarouselView.controller': (context) {
+    final pager = _own(RawCarouselController());
+    return MinimalCarouselView(
+      controller: pager,
+      children: const [Text('One'), Text('Two'), Text('Three')],
+    );
+  },
   'MinimalBarChart': (context) =>
       const MinimalBarChart([4, 9, 6, 12], labels: ['M', 'T', 'W', 'T']),
   'MinimalSparkline': (context) =>
