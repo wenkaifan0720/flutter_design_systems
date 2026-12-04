@@ -1091,6 +1091,7 @@ class SketchCarousel extends StatelessWidget {
     required this.itemBuilder,
     this.aspectRatio = 16 / 9,
     this.semanticLabel,
+    this.controller,
     this.onPageChanged,
     this.style,
   });
@@ -1106,6 +1107,23 @@ class SketchCarousel extends StatelessWidget {
 
   /// What a screen reader calls it; null: the app's word for a carousel.
   final String? semanticLabel;
+
+  /// Drives the carousel from outside, as a [PageController] drives a
+  /// [PageView]: an app's own pager turns it ([RawCarouselController.nextPage],
+  /// [RawCarouselController.animateToPage]) and reads the slide in view from
+  /// [RawCarouselController.page], which a swipe moves too. The carousel starts
+  /// on the controller's page. The caller disposes it, as a [PageController].
+  /// ui_core's [RawCarouselController] shows a carousel with a pager of an
+  /// app's own.
+  ///
+  /// ```dart
+  /// SketchCarousel(
+  ///   controller: pager,
+  ///   itemCount: 3,
+  ///   itemBuilder: (context, index) => Text('Photo $index'),
+  /// )
+  /// ```
+  final RawCarouselController? controller;
 
   /// Called as a slide comes to rest.
   final ValueChanged<int>? onPageChanged;
@@ -1140,6 +1158,7 @@ class SketchCarousel extends StatelessWidget {
         itemBuilder: itemBuilder,
         semanticLabel: semanticLabel ?? words.carouselLabel,
         onPageChanged: onPageChanged,
+        controller: controller,
         layoutBuilder: (context, viewport, controls) => Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
