@@ -916,6 +916,7 @@ class KeycapCarousel extends StatelessWidget {
     required this.itemBuilder,
     this.height = 200,
     this.loop = false,
+    this.controller,
     this.onPageChanged,
     this.semanticLabel,
     this.style,
@@ -940,6 +941,23 @@ class KeycapCarousel extends StatelessWidget {
   /// Whether it wraps round.
   final bool loop;
 
+  /// Drives the carousel from outside, as a [PageController] drives a
+  /// [PageView]: an app's own pager turns it ([RawCarouselController.nextPage],
+  /// [RawCarouselController.animateToPage]) and reads the slide in view from
+  /// [RawCarouselController.page], which a swipe moves too. The carousel starts
+  /// on the controller's page. The caller disposes it, as a [PageController].
+  /// ui_core's [RawCarouselController] shows a carousel with a pager of an
+  /// app's own.
+  ///
+  /// ```dart
+  /// KeycapCarousel(
+  ///   controller: pager,
+  ///   itemCount: 3,
+  ///   itemBuilder: (context, index) => Text('Photo $index'),
+  /// )
+  /// ```
+  final RawCarouselController? controller;
+
   /// Called with each new slide.
   final ValueChanged<int>? onPageChanged;
 
@@ -962,6 +980,7 @@ class KeycapCarousel extends StatelessWidget {
       itemBuilder: itemBuilder,
       loop: loop,
       onPageChanged: onPageChanged,
+      controller: controller,
       semanticLabel: semanticLabel,
       layoutBuilder: (context, viewport, controls) => Column(
         mainAxisSize: MainAxisSize.min,
@@ -1034,6 +1053,13 @@ class KeycapCarousel extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<RawCarouselController>(
+        'controller',
+        controller,
+        defaultValue: null,
+      ),
+    );
     properties.add(IntProperty('itemCount', itemCount));
   }
 }
