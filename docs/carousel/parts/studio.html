@@ -1,6 +1,6 @@
 <section class="example" id="browse-rooms" data-example="browse-rooms">
   <div class="section-title"><h2>Browse the rooms</h2><a class="permalink" href="#browse-rooms" aria-label="Link to Browse the rooms">#</a></div>
-  <p>Move from the Hall to the Studio, then return. Try the carousel’s navigation as well as dragging the slides.</p>
+  <p>Move from the Hall to the Studio, then return. Try the carousel’s navigation as well as dragging the slides. Most examples also turn the carousel from buttons of their own through its controller, as a <code>PageController</code> turns a <code>PageView</code>: drag to the Studio, and <strong>Back to the Hall</strong> (or <strong>Previous</strong>) turns it back.</p>
 
   <p class="keyboard-note" hidden></p>
   <div class="workbench">
@@ -24,17 +24,45 @@
       <div class="source-head"><span class="filename">components&#47;carousel&#47;studio&#47;browse_rooms.dart</span><button type="button" class="copy">Copy code</button></div>
       <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:studio_ui/studio_ui.dart'</span>;
 
-<span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">BrowseRooms</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatelessWidget</span> </span>{
+<span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">BrowseRooms</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
   <span class="hljs-keyword">const</span> BrowseRooms({<span class="hljs-keyword">super</span>.key});
+  <span class="hljs-meta">@override</span>
+  State&lt;BrowseRooms&gt; createState() =&gt; _BrowseRoomsState();
+}
+
+<span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">_BrowseRoomsState</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">State</span>&lt;<span class="hljs-title">BrowseRooms</span>&gt; </span>{
+  <span class="hljs-keyword">static</span> <span class="hljs-keyword">const</span> rooms = [<span class="hljs-string">'Hall'</span>, <span class="hljs-string">'Studio'</span>, <span class="hljs-string">'Loft'</span>];
+  <span class="hljs-comment">// The app's own pager: it turns the carousel, and its page follows a swipe.</span>
+  <span class="hljs-keyword">final</span> pages = RawCarouselController();
+
+  <span class="hljs-meta">@override</span>
+  <span class="hljs-keyword">void</span> dispose() {
+    pages.dispose();
+    <span class="hljs-keyword">super</span>.dispose();
+  }
+
   <span class="hljs-meta">@override</span>
   Widget build(BuildContext context) =&gt; ConstrainedBox(
     constraints: <span class="hljs-keyword">const</span> BoxConstraints(maxWidth: <span class="hljs-number">440</span>),
-    child: StudioCarousel(
-      semanticLabel: <span class="hljs-string">'Rooms'</span>,
-      aspectRatio: <span class="hljs-number">3.4</span>,
-      itemCount: <span class="hljs-number">3</span>,
-      itemBuilder: (context, i) =&gt;
-          Center(child: Text(<span class="hljs-keyword">const</span> [<span class="hljs-string">'Hall'</span>, <span class="hljs-string">'Studio'</span>, <span class="hljs-string">'Loft'</span>][i])),
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      spacing: <span class="hljs-number">12</span>,
+      children: [
+        StudioCarousel(
+          controller: pages,
+          semanticLabel: <span class="hljs-string">'Rooms'</span>,
+          aspectRatio: <span class="hljs-number">3.4</span>,
+          itemCount: rooms.length,
+          itemBuilder: (context, i) =&gt; Center(child: Text(rooms[i])),
+        ),
+        ListenableBuilder(
+          listenable: pages,
+          builder: (context, _) =&gt; StudioButton(
+            Text(<span class="hljs-string">'Back to the <span class="hljs-subst">${rooms.first}</span>'</span>),
+            onPressed: pages.page == <span class="hljs-number">0</span> ? <span class="hljs-keyword">null</span> : () =&gt; pages.animateToPage(<span class="hljs-number">0</span>),
+          ),
+        ),
+      ],
     ),
   );
 }
@@ -48,6 +76,6 @@
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;studio_ui&#47;2.1.1&#47;studio_ui&#47;StudioCarousel-class.html">StudioCarousel API ↗</a></div>
-  <dl><div><dt><code>itemCount</code></dt><dd>How many slides.</dd></div><div><dt><code>itemBuilder</code></dt><dd>Builds slide i.</dd></div><div><dt><code>aspectRatio</code></dt><dd>The window&#39;s shape.</dd></div><div><dt><code>semanticLabel</code></dt><dd>What a screen reader calls it.</dd></div><div><dt><code>onPageChanged</code></dt><dd>Called as a slide comes round.</dd></div></dl>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;studio_ui&#47;2.2.0&#47;studio_ui&#47;StudioCarousel-class.html">StudioCarousel API ↗</a></div>
+  <dl><div><dt><code>itemCount</code></dt><dd>How many slides.</dd></div><div><dt><code>itemBuilder</code></dt><dd>Builds slide i.</dd></div><div><dt><code>aspectRatio</code></dt><dd>The window&#39;s shape.</dd></div><div><dt><code>semanticLabel</code></dt><dd>What a screen reader calls it.</dd></div><div><dt><code>onPageChanged</code></dt><dd>Called as a slide comes round.</dd></div><div><dt><code>controller</code></dt><dd>Turns the carousel from your own buttons and reads the slide in view, as a PageController does for a PageView.</dd></div></dl>
 </section>

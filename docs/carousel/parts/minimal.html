@@ -1,6 +1,6 @@
 <section class="example" id="browse-rooms" data-example="browse-rooms">
   <div class="section-title"><h2>Browse the rooms</h2><a class="permalink" href="#browse-rooms" aria-label="Link to Browse the rooms">#</a></div>
-  <p>Move from the Hall to the Studio, then return. Try the carousel’s navigation as well as dragging the slides.</p>
+  <p>Move from the Hall to the Studio, then return. Try the carousel’s navigation as well as dragging the slides. Most examples also turn the carousel from buttons of their own through its controller, as a <code>PageController</code> turns a <code>PageView</code>: drag to the Studio, and <strong>Back to the Hall</strong> (or <strong>Previous</strong>) turns it back.</p>
 
   <p class="keyboard-note" hidden></p>
   <div class="workbench">
@@ -24,18 +24,44 @@
       <div class="source-head"><span class="filename">components&#47;carousel&#47;minimal&#47;browse_rooms.dart</span><button type="button" class="copy">Copy code</button></div>
       <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:minimal_ui/minimal_ui.dart'</span>;
 
-<span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">BrowseRooms</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatelessWidget</span> </span>{
+<span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">BrowseRooms</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
   <span class="hljs-keyword">const</span> BrowseRooms({<span class="hljs-keyword">super</span>.key});
+  <span class="hljs-meta">@override</span>
+  State&lt;BrowseRooms&gt; createState() =&gt; _BrowseRoomsState();
+}
+
+<span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">_BrowseRoomsState</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">State</span>&lt;<span class="hljs-title">BrowseRooms</span>&gt; </span>{
+  <span class="hljs-keyword">static</span> <span class="hljs-keyword">const</span> rooms = [<span class="hljs-string">'Hall'</span>, <span class="hljs-string">'Studio'</span>, <span class="hljs-string">'Loft'</span>];
+  <span class="hljs-comment">// The app's own pager: it turns the carousel, and its page follows a swipe.</span>
+  <span class="hljs-keyword">final</span> pages = RawCarouselController();
+
+  <span class="hljs-meta">@override</span>
+  <span class="hljs-keyword">void</span> dispose() {
+    pages.dispose();
+    <span class="hljs-keyword">super</span>.dispose();
+  }
+
   <span class="hljs-meta">@override</span>
   Widget build(BuildContext context) =&gt; ConstrainedBox(
     constraints: <span class="hljs-keyword">const</span> BoxConstraints(maxWidth: <span class="hljs-number">440</span>),
-    child: <span class="hljs-keyword">const</span> MinimalCarouselView(
-      semanticLabel: <span class="hljs-string">'Rooms'</span>,
-      height: <span class="hljs-number">112</span>,
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      spacing: <span class="hljs-number">12</span>,
       children: [
-        Center(child: Text(<span class="hljs-string">'Hall'</span>)),
-        Center(child: Text(<span class="hljs-string">'Studio'</span>)),
-        Center(child: Text(<span class="hljs-string">'Loft'</span>)),
+        MinimalCarouselView(
+          controller: pages,
+          semanticLabel: <span class="hljs-string">'Rooms'</span>,
+          height: <span class="hljs-number">112</span>,
+          children: [<span class="hljs-keyword">for</span> (<span class="hljs-keyword">final</span> room <span class="hljs-keyword">in</span> rooms) Center(child: Text(room))],
+        ),
+        ListenableBuilder(
+          listenable: pages,
+          builder: (context, _) =&gt; MinimalButton(
+            variant: MinimalButtonVariant.secondary,
+            onPressed: pages.page == <span class="hljs-number">0</span> ? <span class="hljs-keyword">null</span> : () =&gt; pages.animateToPage(<span class="hljs-number">0</span>),
+            child: Text(<span class="hljs-string">'Back to the <span class="hljs-subst">${rooms.first}</span>'</span>),
+          ),
+        ),
       ],
     ),
   );
@@ -50,6 +76,6 @@
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;minimal_ui&#47;2.0.0&#47;minimal_ui&#47;MinimalCarouselView-class.html">MinimalCarouselView API ↗</a></div>
-  <dl><div><dt><code>children</code></dt><dd>The slides, in order.</dd></div><div><dt><code>height</code></dt><dd>The slides&#39; height.</dd></div><div><dt><code>viewportFraction</code></dt><dd>Each slide&#39;s share of the width.</dd></div><div><dt><code>loop</code></dt><dd>Whether the last slide turns on to the first, and back.</dd></div><div><dt><code>autoplay</code></dt><dd>Sets the interval between automatic advances.</dd></div><div><dt><code>initialPage</code></dt><dd>The slide it starts on.</dd></div><div><dt><code>onPageChanged</code></dt><dd>Called when the slide shown changes.</dd></div><div><dt><code>semanticLabel</code></dt><dd>What a screen reader calls it.</dd></div><div><dt><code>showControls</code></dt><dd>Whether the arrows, dots and pause stand under the slides.</dd></div><div><dt><code>focusNode</code></dt><dd>The carousel&#39;s keyboard stop (the arrow keys turn the slides).</dd></div><div><dt><code>autofocus</code></dt><dd>Whether it takes focus when it first shows.</dd></div></dl>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;minimal_ui&#47;2.1.0&#47;minimal_ui&#47;MinimalCarouselView-class.html">MinimalCarouselView API ↗</a></div>
+  <dl><div><dt><code>children</code></dt><dd>The slides, in order.</dd></div><div><dt><code>height</code></dt><dd>The slides&#39; height.</dd></div><div><dt><code>viewportFraction</code></dt><dd>Each slide&#39;s share of the width.</dd></div><div><dt><code>loop</code></dt><dd>Whether the last slide turns on to the first, and back.</dd></div><div><dt><code>autoplay</code></dt><dd>Sets the interval between automatic advances.</dd></div><div><dt><code>initialPage</code></dt><dd>The slide it starts on.</dd></div><div><dt><code>onPageChanged</code></dt><dd>Called when the slide shown changes.</dd></div><div><dt><code>controller</code></dt><dd>Turns the carousel from your own buttons and reads the slide in view, as a PageController does for a PageView.</dd></div><div><dt><code>semanticLabel</code></dt><dd>What a screen reader calls it.</dd></div><div><dt><code>showControls</code></dt><dd>Whether the arrows, dots and pause stand under the slides.</dd></div><div><dt><code>focusNode</code></dt><dd>The carousel&#39;s keyboard stop (the arrow keys turn the slides).</dd></div><div><dt><code>autofocus</code></dt><dd>Whether it takes focus when it first shows.</dd></div></dl>
 </section>

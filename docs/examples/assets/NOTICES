@@ -20,7 +20,7 @@ This package carries work of others under their own licenses. Each license's ful
 
 - fluent-system-icons-MIT.txt
 - fluentui-react-components-9-MIT.txt
-- fluentui-tokens-1.0.0-alpha.24-MIT.txt
+- fluentui-tokens-1.0.0-alpha.25-MIT.txt
 - fonts-Selawik-1.01-OFL-1.1.txt
 - lucide-1.24.0-ISC-and-feather-MIT.txt
 - lucide_icons_flutter-3.1.15-MIT.txt
@@ -185,7 +185,6 @@ This package carries work of others under their own licenses. Each license's ful
 - lucide_icons_flutter-3.1.15-MIT.txt
 
 --------------------------------------------------------------------------------
-Copyright 2026 The carbon_ui Authors
 Copyright 2026 The flutter_design_systems Authors
 
 Redistribution and use in source and binary forms, with or without modification, are permitted provided that the
