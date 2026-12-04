@@ -763,10 +763,10 @@ class CarbonSideNavigation extends StatelessWidget {
   final ValueChanged<int> onDestinationSelected;
 
   /// What stands over the places: the app's name, one line. Its words stand
-  /// in [CarbonTextTheme.title] unless they say otherwise, in a band as
-  /// tall as a desk's [CarbonAppBar] with their capitals on its middle, so
-  /// the name's baseline is the page title's beside it and `Text('Shelf')`
-  /// is enough.
+  /// in [CarbonTextTheme.headingCompact01] unless they say otherwise, in a
+  /// band as tall as a desk's [CarbonAppBar] with their capitals on its
+  /// middle, so the name's baseline is the page title's beside it and
+  /// `Text('Shelf')` is enough.
   final Widget? header;
 
   /// A key under the header (a screen's main action).
@@ -1031,9 +1031,10 @@ class CarbonScaffold extends StatelessWidget {
   final bool hideBarOnPush;
 
   /// The side column's header (from 1024): the app's name, one line, such as
-  /// `const Text('Shelf')`. Its words stand in [CarbonTextTheme.headline]
-  /// unless they say otherwise, their baseline on the page's [CarbonAppBar]
-  /// title beside it ([CarbonSideNavigation.header]).
+  /// `const Text('Shelf')`. Its words stand in
+  /// [CarbonTextTheme.headingCompact01] unless they say otherwise, their
+  /// baseline on the page's [CarbonAppBar] title beside it
+  /// ([CarbonSideNavigation.header]).
   final Widget? header;
 
   /// A key over the rail's places (600 to 1024): the main action.

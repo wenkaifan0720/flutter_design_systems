@@ -90,11 +90,11 @@ class ShelfInk {
   final CarbonThemeData night;
 }
 
-/// Shelf's inks: Carbon's own (White by day, Gray 100 by night), and a
-/// teal primary of the app's own on the same themes, built with
+/// Shelf's inks: Carbon's own Blue (White by day, Gray 100 by night), and
+/// a teal primary of the app's own on the same themes, built with
 /// `CarbonColors.from`.
 final shelfInks = [
-  ShelfInk('ink', 'Ink', CarbonColors.white, CarbonColors.g100),
+  ShelfInk('blue', 'Blue', CarbonColors.white, CarbonColors.g100),
   ShelfInk(
     'teal',
     'Teal',

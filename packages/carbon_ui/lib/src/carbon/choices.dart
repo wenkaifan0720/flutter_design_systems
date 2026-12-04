@@ -1643,7 +1643,7 @@ class _CarbonTabBarState<T> extends State<CarbonTabBar<T>>
 
 /// A palette as a settings choice shows it: three small squares, its
 /// accent, its plane and its ground by day or by night, each edged in the
-/// theme's [CarbonColors.hairline] so the ground's square shows on the
+/// theme's [CarbonColors.borderStrong01] so the ground's square shows on the
 /// ground too. Sized for a radio group's [CarbonRadioGroup.secondaryOf],
 /// a menu row or a segment ([size], 56 by 16). Silent to a screen reader:
 /// the row names the palette.

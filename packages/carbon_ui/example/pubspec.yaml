@@ -15,7 +15,7 @@ dependencies:
   carbon_ui:
     path: ../
   # An example imports the foundation itself too (its inventory, say).
-  ui_core: ^2.0.2
+  ui_core: ^2.1.0
 
 
 dev_dependencies:

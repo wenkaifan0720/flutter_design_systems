@@ -455,7 +455,10 @@ Widget _calendarPanel(RawPopoverInfo info, Widget calendar) => Builder(
     child: CarbonPanel(
       style: RawStyleOf([CarbonTheme.of(context).popoverStyle], const {}),
       padding: const EdgeInsets.all(CarbonSpacing.spacing04),
-      child: calendar,
+      // The sheet keeps to the room the popover gives it, and the calendar
+      // scrolls past it: a day chosen brings the Clear key in while the sheet
+      // closes, and a short window can have less room than the two need.
+      child: SingleChildScrollView(child: calendar),
     ),
   ),
 );

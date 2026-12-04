@@ -1,3 +1,13 @@
+## 0.1.1
+
+- **Drive the carousel from your own pager.** `CarbonCarousel.controller` takes ui_core 2.1.0's `RawCarouselController`, as a `PageView` takes a `PageController`: `nextPage`, `previousPage`, `animateToPage` and `jumpToPage` turn it, and its `page` is the slide in view, which a swipe moves too, so a pager of your own stays in step. The carousel starts on the controller's page, and a turn your app makes is told to a screen reader as a control's is. Needs ui_core 2.1.0.
+
+### Fixes
+
+- **A date field's calendar keeps inside its sheet.** Choosing a day closes the calendar, and while it fades a clearable field already shows its Clear key under it; low on a phone the sheet had less room than the two need and the calendar spilled over its edge (9 px at 390). The calendar now scrolls past its sheet's room, so a short window reaches the Clear key too. `CarbonDatePicker` and `CarbonDateRangePicker`.
+- **The example names Carbon's own ink Blue.** Shelf's Settings listed its two inks as Ink and Teal, under a field also called Ink; the first is Carbon's blue, and now says so.
+- **Three doc links reach their pages.** `CarbonPaletteSwatch` names its edge `CarbonColors.borderStrong01`, and the app's name over `CarbonSideNavigation` and `CarbonScaffold` names `CarbonTextTheme.headingCompact01`; they named members that don't exist.
+
 ## 0.1.0
 
 - First release: a Flutter implementation of IBM's Carbon Design System v11, not made or endorsed by IBM.
