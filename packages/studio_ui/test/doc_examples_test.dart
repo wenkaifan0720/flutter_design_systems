@@ -1223,6 +1223,14 @@ final Map<String, DocExample> _examples = {
       semanticLabel: 'Featured shows',
     );
   },
+  'StudioCarousel.controller': (context) {
+    final pager = _own(RawCarouselController());
+    return StudioCarousel(
+      controller: pager,
+      itemCount: 3,
+      itemBuilder: (context, index) => Text('Photo $index'),
+    );
+  },
   'StudioReorderableList': (context) {
     final queue = ['Pilot', 'The long table'];
     return StudioReorderableList<String>(
