@@ -1314,6 +1314,7 @@ class NeumorphicCarouselView extends StatefulWidget {
     required this.children,
     this.height = 220,
     this.initialPage = 0,
+    this.controller,
     this.onChanged,
     this.focusNode,
     this.autofocus = false,
@@ -1339,6 +1340,23 @@ class NeumorphicCarouselView extends StatefulWidget {
   /// The items' height.
   final double height;
 
+  /// Drives the carousel from outside, as a [PageController] drives a
+  /// [PageView]: an app's own pager turns it ([RawCarouselController.nextPage],
+  /// [RawCarouselController.animateToPage]) and reads the slide in view from
+  /// [RawCarouselController.page], which a swipe moves too. The carousel starts
+  /// on the controller's page, so leave [initialPage] at 0 with one. The caller
+  /// disposes it, as a [PageController]. ui_core's [RawCarouselController]
+  /// shows a carousel with a pager of an app's own.
+  ///
+  /// ```dart
+  /// NeumorphicCarouselView(
+  ///   controller: pager,
+  ///   semanticLabel: 'Photos',
+  ///   children: const [Text('One'), Text('Two'), Text('Three')],
+  /// )
+  /// ```
+  final RawCarouselController? controller;
+
   /// Reports the item that settled in view.
   final ValueChanged<int>? onChanged;
 
@@ -1353,6 +1371,13 @@ class NeumorphicCarouselView extends StatefulWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<RawCarouselController>(
+        'controller',
+        controller,
+        defaultValue: null,
+      ),
+    );
     properties.add(
       DiagnosticsProperty<NeumorphicStyle>('style', style, defaultValue: null),
     );
@@ -1408,6 +1433,7 @@ class _NeumorphicCarouselState extends State<NeumorphicCarouselView> {
       // The frame below clips in the slab's shape; the viewport adds no square cut of its own.
       clipBehavior: Clip.none,
       onPageChanged: widget.onChanged,
+      controller: widget.controller,
       focusNode: widget.focusNode,
       autofocus: widget.autofocus,
       // Each slide stands in the frame as on a face (NeumorphicSeat): a card casts as a part does, within the reach.

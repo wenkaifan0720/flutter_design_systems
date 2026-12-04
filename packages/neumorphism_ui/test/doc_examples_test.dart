@@ -1029,6 +1029,14 @@ void main() {
           ],
         );
       },
+      'NeumorphicCarouselView.controller': (context) {
+        final pager = _own(RawCarouselController());
+        return NeumorphicCarouselView(
+          controller: pager,
+          semanticLabel: 'Photos',
+          children: const [Text('One'), Text('Two'), Text('Three')],
+        );
+      },
       'NeumorphicLed': (context) => const NeumorphicLed(),
       'NeumorphicLiveText': (context) => const NeumorphicLiveText(
         'On, 30%',
