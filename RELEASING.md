@@ -30,8 +30,11 @@ Packages are tested on their least Flutter version and on the latest stable.
    formatting, the tests, `dart fix --compare-to-golden` where the package has `test_fixes`, the API docs, and
    `dart pub publish --dry-run`.
 3. Merge it once CI passes. CI runs again on the push to `main`.
-4. Once that run passes, the maintainer publishes, from that commit, the package with `dart pub publish` and tags the commit
-   `<package>-v<version>` (`ui_core-v3.1.0`).
+4. Once that run passes, the maintainer publishes from that commit and tags it `<package>-v<version>`
+   (`ui_core-v3.1.0`). For ui_core and ui_core_test, `tool/release.sh` does it: it checks each version and CHANGELOG,
+   dry-runs each package, waits for that CI run, then publishes ui_core before ui_core_test and pushes the tags.
+   `tool/release.sh --no-push` runs the checks and dry runs alone. Another package is published with
+   `dart pub publish` and tagged by hand.
 
 One release runs at a time. A package that depends on another moves its constraint only when the version it needs is
 on pub.dev.
