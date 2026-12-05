@@ -4,7 +4,7 @@ library;
 
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
-import 'package:ui_core/inventory.dart';
+import 'package:ui_core_inventory/ui_core_inventory.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'actions.dart';
@@ -23,7 +23,7 @@ import 'text_field.dart';
 import 'theme.dart';
 import 'wayfinding.dart';
 
-export 'package:ui_core/inventory.dart'
+export 'package:ui_core_inventory/ui_core_inventory.dart'
     show RawInventory, RawInventoryEntry, RawInventoryGallery, RawInventoryRow;
 
 /// Cyberdeck's inventory: every row of [RawInventoryRow.all] answered with a

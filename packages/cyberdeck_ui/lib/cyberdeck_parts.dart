@@ -8,7 +8,7 @@
 library;
 
 export 'package:ui_core/ui_core.dart';
-export 'package:ui_core/inventory.dart';
+export 'package:ui_core_inventory/ui_core_inventory.dart';
 
 export 'cyberdeck_ui.dart';
 export 'cyberdeck_host.dart';
