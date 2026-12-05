@@ -6,7 +6,7 @@
 library;
 
 import 'package:flutter/widgets.dart';
-import 'package:ui_core/host.dart' show ShellInsets;
+import 'package:ui_core/ui_core.dart' show RawShellInsets;
 
 import '../chrome_metrics.dart';
 
@@ -14,11 +14,11 @@ import '../chrome_metrics.dart';
 ///: the bar (64dp) + the system's
 /// bottom inset + the floating action button's clearance + the docked
 /// accessory. The shell publishes it through the shared
-/// `ShellInsets`; a screen reads it with [of].
+/// `RawShellInsets`; a screen reads it with [of].
 abstract final class ExpressiveShellInsets {
   /// The allowance [context]'s page reserves: the shell's on a branch root,
-  /// 0 on a pushed page, a sheet, or outside a shell (`ShellInsets.of`).
-  static double of(BuildContext context) => ShellInsets.of(context);
+  /// 0 on a pushed page, a sheet, or outside a shell (`RawShellInsets.of`).
+  static double of(BuildContext context) => RawShellInsets.of(context);
 
   /// The allowance of a phone's shell before it has measured itself: the
   /// bar over [systemInset], the [accessory]'s height, and with an

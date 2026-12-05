@@ -3,7 +3,7 @@ library;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:ui_core/host.dart';
+import 'package:ui_core_host/ui_core_host.dart';
 
 import '../shape.dart';
 import '../strings.dart';

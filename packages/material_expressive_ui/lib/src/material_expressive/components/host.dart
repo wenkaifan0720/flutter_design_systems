@@ -5,7 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:ui_core/ui_core.dart' show RawMotionMode, RawMotionScope;
-import 'package:ui_core/host.dart';
+import 'package:ui_core_host/ui_core_host.dart';
 
 import '../color.dart';
 import '../parts/snack_host.dart';

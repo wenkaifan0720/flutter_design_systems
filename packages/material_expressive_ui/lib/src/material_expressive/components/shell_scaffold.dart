@@ -26,7 +26,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
-import 'package:ui_core/host.dart';
+import 'package:ui_core_host/ui_core_host.dart';
 
 import '../chrome_metrics.dart';
 import '../motion.dart';
@@ -42,7 +42,7 @@ import 'shell_insets.dart';
 /// The bar stands while [barVisible] (it slides away on a spatial spring,
 /// the accessory and the action with it), a tab is chosen through
 /// [onDestinationSelected], and every branch root reserves the band the bar
-/// stands in through `ShellInsets` — measured, so a taller label (a larger
+/// stands in through `RawShellInsets` — measured, so a taller label (a larger
 /// text scale) or accessory is reserved too.
 ///
 /// ```dart
@@ -284,7 +284,7 @@ class _ExpressiveShellScaffoldState extends State<ExpressiveShellScaffold> {
           child: MediaQuery.removePadding(
             context: context,
             removeBottom: grounded,
-            child: ShellInsets(
+            child: RawShellInsets(
               bottomInset: allowance,
               child: _followed(widget.body),
             ),
@@ -350,7 +350,7 @@ class _ExpressiveShellScaffoldState extends State<ExpressiveShellScaffold> {
             child: Stack(
               fit: StackFit.expand,
               children: <Widget>[
-                ShellInsets(
+                RawShellInsets(
                   bottomInset: allowance,
                   child: _followed(widget.body),
                 ),

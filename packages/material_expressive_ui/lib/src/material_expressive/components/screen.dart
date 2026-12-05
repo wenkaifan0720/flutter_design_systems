@@ -7,8 +7,7 @@ import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart' show Theme;
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
-import 'package:ui_core/host.dart'
-    show ChromeGround, RawRoutePresentation, ShellInsets;
+import 'package:ui_core_host/ui_core_host.dart' show ChromeGround;
 
 import '../chrome_metrics.dart';
 import '../internal/tokens/behavior.g.dart';
@@ -49,7 +48,7 @@ ScrollViewKeyboardDismissBehavior _keyboardDismiss(BuildContext context) =>
 /// what the page holds; [floating] chrome (a
 /// FAB) stands 16dp in from the bottom end, over the body, which reserves
 /// room for it. A shell's branch root reserves the shell's allowance
-/// (`ShellInsets`) and never owns the bottom edge itself.
+/// (`RawShellInsets`) and never owns the bottom edge itself.
 ///
 /// ```dart
 /// ExpressiveScaffold(title: Text('Trips'), body: Column(children: sections))
@@ -241,7 +240,7 @@ class _ExpressiveScreenState extends State<ExpressiveScaffold>
     final media = MediaQuery.of(context);
     final bar = _resolveBar(context);
     final sheet = ExpressiveAppBar.inSheet(context);
-    final shellAllowance = ShellInsets.of(context);
+    final shellAllowance = RawShellInsets.of(context);
     assert(
       shellAllowance == 0 ||
           (widget.footer == null &&

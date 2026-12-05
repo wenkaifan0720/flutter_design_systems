@@ -6,7 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
-import 'package:ui_core/host.dart';
+import 'package:ui_core_host/ui_core_host.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../icons.dart';
@@ -16,8 +16,10 @@ import 'host.dart';
 import 'page.dart';
 import 'sheet_page.dart';
 
-export 'package:ui_core/host.dart' show PreviewPlatform, RawRoutePresentation;
-export 'package:ui_core/host.dart' show PreviewDevice, PreviewPlatformDevice;
+export 'package:ui_core_host/ui_core_host.dart' show PreviewPlatform;
+export 'package:ui_core/ui_core.dart' show RawRoutePresentation;
+export 'package:ui_core_host/ui_core_host.dart'
+    show PreviewDevice, PreviewPlatformDevice;
 
 /// How the Android register's navigation bar is drawn: Android's two
 /// system navigation modes.
