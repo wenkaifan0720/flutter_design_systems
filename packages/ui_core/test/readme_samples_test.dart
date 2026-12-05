@@ -1,8 +1,8 @@
 // The README's and doc/recipes.md's samples are the files in doc_samples/,
 // shown as written: each fenced dart block's code is one sample's, and its
-// imports are the sample's (the package's own library for the design kit's,
-// material_ui for Material's). The analyzer compiles the samples; the tests
-// below run the new app and each recipe.
+// imports are the sample's (the package's own library, material_ui for
+// Material's). The analyzer compiles the samples; the tests below run the new
+// app and each recipe.
 import 'dart:io';
 
 import 'package:flutter/gestures.dart';
@@ -29,29 +29,17 @@ import 'doc_samples/recipes/slider.dart';
 import 'doc_samples/recipes/switch_row.dart';
 import 'doc_samples/recipes/text_field.dart';
 
-// The docs as the package ships them, or as the design kit keeps them.
-String _doc(List<String> paths) {
-  for (final path in paths) {
-    final file = File(path);
-    if (file.existsSync()) return file.readAsStringSync();
-  }
-  throw StateError('none of $paths is here');
-}
+String _doc(String path) => File(path).readAsStringSync();
 
 final _blockPattern = RegExp(r'```dart\n([\s\S]*?)```');
 final _importPattern = RegExp(r"^import '([^']+)';$", multiLine: true);
 
 typedef _Code = ({Set<String> imports, String body});
 
-// An import as both sides name it: the package's own library (the design
-// kit's files, its package name, or the docs' placeholder), Material, or a
-// sample beside it by its file name.
+// An import as both sides name it: the package's own library, Material, or
+// a sample beside it by its file name.
 String _importKey(String uri) {
-  if (uri.startsWith('package:initial_gen_app/design_kit/') ||
-      uri.startsWith('package:ui_core/') ||
-      uri.startsWith('package:{{name}}/')) {
-    return 'the package';
-  }
+  if (uri.startsWith('package:ui_core/')) return 'the package';
   if (uri == 'package:flutter/material.dart' ||
       uri == 'package:material_ui/material_ui.dart') {
     return 'material';
@@ -102,8 +90,8 @@ Widget _host(Widget home) => WidgetsApp(
 
 void main() {
   final docs = {
-    'README.md': _doc(['README.md', '../package/README.md']),
-    'doc/recipes.md': _doc(['doc/recipes.md', '../package/doc/recipes.md']),
+    'README.md': _doc('README.md'),
+    'doc/recipes.md': _doc('doc/recipes.md'),
   };
   final samples = _samples();
 

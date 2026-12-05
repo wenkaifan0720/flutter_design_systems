@@ -11,8 +11,8 @@ analyzer:
     - windows/**
     - macos/**
     - linux/**
-    # The skills' sample packages resolve on their own; analyze them from their folders.
-    - skills/**
+    # The skill's scoring sweep is copied into the app it scores; the samples' sweep test runs it.
+    - tool/skill_evals/sweep.dart
     # So does the documentation site, a workspace of its own: analyze it from site/.
     - site/**
   language:

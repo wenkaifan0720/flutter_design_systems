@@ -3,25 +3,38 @@
 Issues are welcome. For a bug, give the smallest code that shows it, what you expected, the package's version, the
 Flutter version (`flutter --version`) and the platform. For an idea, say what the app needs it for.
 
+## Pull requests
+
+Every package is written in this repository. A pull request is reviewed here, and merged once its checks pass; it goes
+out in the package's next release (see [RELEASING.md](RELEASING.md)). Keep a pull request to one change, with a test
+that fails without it. A change to a public API follows the release policy: a new name sits beside the old one, which
+is deprecated with its replacement and fix data, and is removed only in a planned major.
+
 ## Running the checks
 
-From the repository root, for a package such as `ui_core`:
+The repository is one pub workspace. From its root, for a package such as `ui_core`:
 
 ```sh
 flutter pub get
 dart analyze --fatal-infos packages/ui_core
+dart format --output=none --set-exit-if-changed packages/ui_core
 (cd packages/ui_core && flutter test --exclude-tags goldens)
+(cd packages/ui_core/test_fixes && dart fix --compare-to-golden)
 ```
 
-The pixel goldens were recorded on macOS and run there (`flutter test --tags goldens` in a package). The looks'
-golden images aren't kept in this repository, so their golden tests skip themselves.
+The last line runs where a package keeps `dart fix` tests (a `test_fixes` folder beside its `lib/fix_data.yaml`).
+CI runs the same checks on every pull request, for each package it changes, and for every package when `ui_core` or
+`ui_core_test` changes.
 
-## Pull requests
+Tests tagged `goldens` compare rendered pixels, which differ between platforms, so they run on macOS
+(`flutter test --tags goldens` in a package); CI runs them there when started by hand. A package whose golden images
+are not in the repository skips those comparisons.
 
-The packages are generated from a source tree outside this repository, so a pull request is not merged as it stands:
-its change is carried into that source and lands in a release. Keep a pull request to one change, with a test that
-fails without it. Code passes `dart analyze --fatal-infos` with the package's analysis options and is formatted with
-`dart format`.
+## The tools
+
+`tool/` holds the repository's own tools, which are not published: `ui_core_review`, the layout and packaging review
+the design systems' tests run, and `skill_evals`, the sample app the [ui_core skill](skills/ui_core_design_system) is
+taken from, with the briefs and the scorer for trying the skill.
 
 ## Licence
 

@@ -6,8 +6,8 @@ repository: https://github.com/wenkaifan0720/flutter_design_systems
 environment:
   sdk: ">=3.13.0 <4.0.0"
 
-# Every package, and every package's example app. While the looks move to ui_core 3.0.0 (12-04), a look joins this
-# list as its release goes out (a look still on an older ui_core can't resolve beside 3.0.0); then back to the globs.
+# The members: the packages, their example apps and the repository's tools. A package left out of this list is neither
+# resolved nor tested here.
 workspace:
   - packages/ui_core
   - packages/ui_core/example
@@ -17,8 +17,6 @@ workspace:
   - packages/ui_core_inventory/example
   - packages/ui_core_test
   - packages/ui_core_test/example
-  - packages/ui_core_review
-  - packages/ui_core_review/example
   - packages/material_expressive_ui
   - packages/material_expressive_ui/example
   - packages/cyberdeck_ui
@@ -33,9 +31,11 @@ workspace:
   - packages/comic_ui/example
   - packages/retro_desktop_ui
   - packages/retro_desktop_ui/example
-  # The skill's samples, on the ui_core beside them: a core change that breaks the skill fails CI. This line stays
-  # below the packages.
-  - skills/ui_core_design_system/samples
+  # The repository's tools: the layout review, and the skill's samples on the ui_core beside them (a core change that
+  # breaks the skill fails CI). These lines stay below the packages.
+  - tool/ui_core_review
+  - tool/ui_core_review/example
+  - tool/skill_evals/samples
 
 dev_dependencies:
   flutter_lints: ^6.0.0

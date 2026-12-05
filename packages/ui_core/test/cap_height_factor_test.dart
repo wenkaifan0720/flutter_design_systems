@@ -1,5 +1,5 @@
-// ui_core 1.0.0 (core_r7 entry 4): RawCapCenter.capHeightFactorOf reads
-// the cap height factor a font file declares.
+// RawCapCenter.capHeightFactorOf reads the cap height factor a font file
+// declares.
 import 'dart:io';
 import 'dart:typed_data';
 

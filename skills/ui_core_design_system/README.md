@@ -30,7 +30,10 @@ flutter pub add 'dev:ui_core_test:^2.0.0' dev:leak_tracker_flutter_testing
 | `references/contract.md` | How each kind of part is wired on ui_core 3.x, and the API each part is painted on. |
 | `references/taste.md` | The rules a good design keeps, each with a check. |
 | `references/examples.md` | Excerpts from published designs on ui_core. |
-| `samples/` | Tend, a small plant-care app with a design of its own (`lib/design/`), three screens (`lib/screens/`) and its tests. Every Dart block in the pages is taken from it, and a test keeps them in step. |
-| `evals/` | App-design briefs, a rubric and a scorer for trying the skill on a fresh agent. |
 
 Written for ui_core 3.x and ui_core_test 2.x, on Flutter 3.47 or later.
+
+The repository keeps the skill's sample app and its evals in
+[tool/skill_evals](https://github.com/wenkaifan0720/flutter_design_systems/tree/main/tool/skill_evals): Tend, a small
+plant-care app every Dart block in these pages is taken from (a test keeps them in step), and app-design briefs, a
+rubric and a scorer for trying the skill on a fresh agent.

@@ -1207,7 +1207,7 @@ void main() {
 
   testWidgets("a row's ball a list's foot cuts is read when it comes into "
       'view, not up to the cut', (tester) async {
-    // Stint's task list by night: a row whose plate draws nothing of its
+    // A task list by night: a row whose plate draws nothing of its
     // own, so its avatar ball is the face read from its pixels, scrolled
     // half past the list's foot, over a bar in the page's colour. What
     // shows of the ball ends at the foot, its initials' ink 0 to 3 px above

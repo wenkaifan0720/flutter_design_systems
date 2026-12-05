@@ -7,10 +7,6 @@ works under a `MaterialApp`, a `CupertinoApp` or a `WidgetsApp`, at phone and de
 
 | Package | What it is |
 | --- | --- |
-| [`ui_core`](packages/ui_core) | Headless behaviours for Flutter design systems: the state, keyboard, focus and semantics of controls, routes and overlays, with every pixel left to the design system. [pub.dev](https://pub.dev/packages/ui_core) |
-| [`ui_core_host`](packages/ui_core_host) | The data a Flutter design system's app shell is drawn from (tabs, its main action, the ground a page stands on) and a frame that previews a screen as a phone shows it. [pub.dev](https://pub.dev/packages/ui_core_host) |
-| [`ui_core_inventory`](packages/ui_core_inventory) | The checklist of components an app expects from a Flutter design system, and a gallery that lists a design system's answers: a live specimen or the reason it is left out. [pub.dev](https://pub.dev/packages/ui_core_inventory) |
-| [`ui_core_test`](packages/ui_core_test) | Checks for Flutter design systems on ui_core of what is wrong in any design: roles, radio groups, field names, tap targets, cursors, labels, contrast, clipped words, cut shadows. [pub.dev](https://pub.dev/packages/ui_core_test) |
 | [`appliance_ui`](packages/appliance_ui) | Flutter controls inspired by household appliances, with moulded keys, indicator lights, recessed displays and responsive navigation in light and dark themes. [Docs](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/appliance/) · [pub.dev](https://pub.dev/packages/appliance_ui) |
 | [`brutal_ui`](packages/brutal_ui) | A neo-brutalist Flutter design system: heavy black rules, square corners, a hard shadow under what you can press and one flat colour block a screen. [Docs](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/brutal/) · [pub.dev](https://pub.dev/packages/brutal_ui) |
 | [`carbon_ui`](packages/carbon_ui) | An independent Flutter implementation of IBM's Carbon Design System: Carbon's four themes, layers, IBM Plex type, icons, sizes, focus and components. [Docs](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/carbon/) · [pub.dev](https://pub.dev/packages/carbon_ui) |
@@ -38,16 +34,23 @@ behind them, and runs [Stint](https://wenkaifan0720.github.io/flutter_design_sys
 Material Expressive and Fluent 2 are independent Flutter implementations, not affiliated with or endorsed by Google or
 Microsoft.
 
-## Install
+## For design-system authors
 
-Most apps add a look, which brings `ui_core` with it. To build a look of your own on the foundation:
+Most apps add a look, which brings `ui_core` with it. To build a design system of your own:
+
+| Package | What it is |
+| --- | --- |
+| [`ui_core`](packages/ui_core) | Headless behaviours for Flutter design systems: the state, keyboard, focus and semantics of controls, routes and overlays, with every pixel left to the design system. [pub.dev](https://pub.dev/packages/ui_core) |
+| [`ui_core_test`](packages/ui_core_test) | Checks for Flutter design systems on ui_core of what is wrong in any design: roles, radio groups, field names, tap targets, cursors, labels, contrast, clipped words, cut shadows. [pub.dev](https://pub.dev/packages/ui_core_test) |
 
 ```yaml
 dependencies:
   ui_core: ^3.0.0
 ```
 
-`ui_core`'s README shows a button of your own, the behaviours, and who disposes what.
+`ui_core`'s README shows a button of your own, the behaviours, and who disposes what. The
+[ui_core_design_system skill](skills/ui_core_design_system) builds an app's own design on `ui_core` with an AI coding
+agent.
 
 ## Feedback
 
@@ -56,9 +59,12 @@ control that looks off at some size. Open an issue and say which package, which 
 
 ## How the packages are made
 
-The packages are generated, not edited by hand. Each look is written once in a private design-system catalog, which
-also builds the apps that use it, and is exported here with its tests and example app. A fix that arrives as a pull
-request is carried back into the catalog and exported again, with credit kept in the commit.
+Every package is written and released here. A pull request is reviewed and merged in this repository
+([CONTRIBUTING.md](CONTRIBUTING.md)), and goes out in its package's next release.
+
+Release policy: a public API is deprecated before it is removed (with its replacement and fix data for `dart fix`),
+removals are batched into planned major versions, a large change goes out first as a `-dev` pre-release, and a patch
+only fixes. [RELEASING.md](RELEASING.md) has the details.
 
 ## Working here
 
@@ -67,13 +73,13 @@ Flutter 3.47.0 or later. The documentation site in `site/` is a workspace of its
 
 ```sh
 flutter pub get
-dart analyze --fatal-infos
-cd packages/ui_core && flutter test --exclude-tags goldens
+dart analyze --fatal-infos packages/ui_core
+(cd packages/ui_core && flutter test --exclude-tags goldens)
 ```
 
 Tests tagged `goldens` read rendered pixels, which differ between platforms, so they run on macOS:
-`flutter test --tags goldens`. CI runs them there only when started by hand. A look's golden images stay in the catalog
-it is generated from, so here its golden comparisons skip themselves and its other pixel checks run.
+`flutter test --tags goldens`. CI runs them there only when started by hand. `tool/` holds the repository's own
+tools, which are not published; [CONTRIBUTING.md](CONTRIBUTING.md) says what each is for.
 
 ## Run the documentation site
 
@@ -86,7 +92,8 @@ python3 site/tool/serve.py
 ```
 
 [site/README.md](site/README.md) says what is where, and [site/CONTRIBUTING.md](site/CONTRIBUTING.md) how to add a
-component.
+component. The site's shells use `ui_core_host` and `ui_core_inventory`, which live here for it and are no longer
+developed as packages.
 
 ## License
 

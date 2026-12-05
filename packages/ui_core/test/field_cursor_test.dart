@@ -1,7 +1,7 @@
-// ui_core 1.0.0 (core_r7 entry 9): a field's label, which focuses its
-// control on a tap, shows the cursor its control shows, as Material's text
-// field shows the text cursor over its whole decoration; a typed date or
-// time field shows the text cursor over its segments.
+// A field's label, which focuses its control on a tap, shows the cursor its
+// control shows, as Material's text field shows the text cursor over its whole
+// decoration; a typed date or time field shows the text cursor over its
+// segments.
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';

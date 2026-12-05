@@ -1,5 +1,4 @@
-// ui_core 2.0.0 step 4: RawThemeExtension(s), RawTapTargets.lerp,
-// RawSpacing.lerp.
+// RawThemeExtension(s), RawTapTargets.lerp, RawSpacing.lerp.
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core/ui_core.dart';

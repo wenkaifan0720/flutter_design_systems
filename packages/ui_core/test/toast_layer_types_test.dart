@@ -1,10 +1,10 @@
 // The toaster's own layer adds no widget of a public layout type: under a
 // toaster, a page's own CustomSingleChildLayout (a select's list, a popover)
 // stays the only one, and so the last one, with no toast, with toasts shown
-// and with a part kept clear floating where they would cover it, as on 2.0.0.
-// A look's tests read a select's list as the last CustomSingleChildLayout
-// (minimal_ui's control_layout_test); 2.0.1's first cut placed the toasts with
-// one of its own, which those reads found instead.
+// and with a part kept clear floating where they would cover it. A design
+// system's tests may read a select's list as the last CustomSingleChildLayout
+// (minimal_ui's control_layout_test do); a layout of the toaster's own would
+// be found instead.
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';

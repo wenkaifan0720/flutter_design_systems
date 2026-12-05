@@ -2,9 +2,9 @@ name: ci
 
 # CI runs on pull requests (testing only the packages a pull request changes) and by hand. It does not run on every
 # push to main: releases are checked before they are pushed. A change to ui_core, the workspace pubspec or this
-# workflow tests every package. Each package runs as its own job, in parallel. The skill's samples
-# (skills/ui_core_design_system/samples, job ui_core_design_system) run whenever ui_core or ui_core_test does, and when
-# the skill changes.
+# workflow tests every package. Each package runs as its own job, in parallel; so does each tool under tool/. The
+# skill's samples (tool/skill_evals/samples, job ui_core_design_system) run whenever ui_core or ui_core_test does, and
+# when the skill or its samples change.
 on:
   pull_request:
   workflow_dispatch:
@@ -44,18 +44,21 @@ jobs:
           else
             all=$(sed -nE 's#^  - packages/([^/]+)$#\1#p' pubspec.yaml)
           fi
+          # The repository's tools (tool/<name>) are members too.
+          tools=$(sed -nE 's#^  - tool/([^/]+)$#\1#p' pubspec.yaml)
+          all=$(printf '%s\n' $all $tools)
           # The skill's samples are a member too, named for the skill. They resolve on the ui_core beside them.
           skill=ui_core_design_system
-          skill_dir=skills/$skill/samples
+          skill_dir=tool/skill_evals/samples
           grep -qxF "  - $skill_dir" pubspec.yaml || skill=""
           if [ "$EVENT" = "pull_request" ]; then
             changed=$(git diff --name-only "origin/$BASE...HEAD")
             if echo "$changed" | grep -qE '^(packages/ui_core/|pubspec\.yaml$|\.github/)'; then
               pick="$all"
             else
-              pick=$(echo "$changed" | sed -nE 's#^packages/([^/]+)/.*#\1#p' | sort -u | grep -xF "$all" || true)
+              pick=$(echo "$changed" | sed -nE 's#^(packages|tool)/([^/]+)/.*#\2#p' | sort -u | grep -xF "$all" || true)
             fi
-            if [ -n "$skill" ] && echo "$changed" | grep -q "^skills/$skill/"; then pick="$pick $skill"; fi
+            if [ -n "$skill" ] && echo "$changed" | grep -qE "^(skills/$skill|tool/skill_evals)/"; then pick="$pick $skill"; fi
           elif [ -n "$ONLY" ] && [ "$ONLY" != "all" ]; then
             pick=$(echo "$ONLY" | tr ',' '\n' | tr -d ' ')
           else
@@ -64,14 +67,18 @@ jobs:
           # Wherever the core is tested, the skill is: a core change that breaks the skill fails here.
           if [ -n "$skill" ] && printf '%s\n' $pick | grep -qxE 'ui_core|ui_core_test'; then pick="$pick $skill"; fi
           pick=$(printf '%s\n' $pick | awk 'NF && !seen[$0]++')
-          dir() { if [ -n "$skill" ] && [ "$1" = "$skill" ]; then echo "$skill_dir"; else echo "packages/$1"; fi; }
+          dir() {
+            if [ -n "$skill" ] && [ "$1" = "$skill" ]; then echo "$skill_dir"
+            elif echo "$tools" | grep -qxF "$1"; then echo "tool/$1"
+            else echo "packages/$1"; fi
+          }
           for p in $pick; do
             if [ "$p" = ui_core_design_system ]; then
               [ -n "$skill" ] || { echo "$skill_dir is not in the workspace"; exit 1; }
               continue
             fi
-            [ -d "packages/$p" ] || { echo "No package named $p"; exit 1; }
-            echo "$all" | grep -qxF "$p" || { echo "packages/$p is not in the workspace (it rejoins with its release)"; exit 1; }
+            [ -d "$(dir "$p")" ] || { echo "No package named $p"; exit 1; }
+            echo "$all" | grep -qxF "$p" || { echo "$(dir "$p") is not in the workspace (it rejoins with its release)"; exit 1; }
           done
           # A package whose suite outgrows one runner's memory is split into parts (flutter test --total-shards).
           shards() { case "$1" in material_expressive_ui) echo 4 ;; *) echo 1 ;; esac; }
@@ -107,7 +114,7 @@ jobs:
       - name: Format the skill's samples and scoring sweep
         # The scorer copies evals/sweep.dart into a candidate app's tests, where `dart format --set-exit-if-changed` must pass.
         if: matrix.package == 'ui_core_design_system'
-        run: dart format --output=none --set-exit-if-changed skills/ui_core_design_system/samples skills/ui_core_design_system/evals/sweep.dart
+        run: dart format --output=none --set-exit-if-changed tool/skill_evals/samples tool/skill_evals/sweep.dart
       - name: Test, without the goldens
         working-directory: ${{ matrix.dir }}
         run: |

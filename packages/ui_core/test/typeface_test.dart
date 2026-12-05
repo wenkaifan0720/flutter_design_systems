@@ -1,5 +1,5 @@
-// ui_core 2.0.0 step 3: RawTypeface, RawTypefaceScope, RawCapCenter's
-// lookup by the label's own family, and RawLabel.
+// RawTypeface, RawTypefaceScope, RawCapCenter's lookup by the label's own
+// family, and RawLabel.
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';

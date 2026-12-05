@@ -3,7 +3,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core/ui_core.dart';
 
-// A look names the shared style as its own, as the looks do from 0.2.0.
+// A look names the shared style as its own, as the looks do.
 typedef _LookStyle = RawStyle;
 typedef _LookStyleOf = RawStyleOf;
 

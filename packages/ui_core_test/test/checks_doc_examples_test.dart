@@ -3,10 +3,10 @@
 // fails analysis, and the first test fails when they have an example this
 // file lacks. The checks take a tester, so their examples are functions the
 // checks' own tests run in their shapes.
-import 'dart:io';
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ui_core_test/guidelines.dart';
 import 'package:ui_core_test/ui_core_test.dart';
 import 'package:ui_core/ui_core.dart';
 
@@ -100,8 +100,8 @@ void _nodeAndSideChecks(WidgetTester tester) {
 
 /// [DesignOverlayCheck]'s, [DesignOverflowCheck]'s,
 /// [DesignDialogActionsCheck]'s and [DesignFieldWordsCheck]'s examples, run
-/// by checks_050_test.dart's shapes.
-void _checks050(WidgetTester tester) {
+/// by overlay_overflow_dialog_help_test.dart's shapes.
+void _overlayOverflowChecks(WidgetTester tester) {
   const DesignOverlayCheck(look: 'Mine')
       .check(tester.element(find.byType(TaskForm)))
       .verify();
@@ -315,7 +315,7 @@ Future<void> _radioGroupCheck(WidgetTester tester, FocusNode before) async {
 }
 
 /// How [DesignRadioGroupCheck]'s docs find the node of the control before
-/// a group; checks_100_test.dart runs the check on a node no Focus holds.
+/// a group; cursor_words_radio_test.dart runs the check on a node no Focus holds.
 FocusNode _radioBefore(WidgetTester tester) {
   final before = Focus.of(tester.element(find.text('Notifications')));
   return before;
@@ -353,35 +353,17 @@ void _fontManifest() {
   setUpAll(loadFontManifest);
 }
 
-/// The checks' files: ui_core_test's whole lib, and part of the source tree
-/// it is made from, whose other files' examples are ui_core's and the
-/// review's.
-const Set<String> _checksFiles = {
-  'alignment.dart',
-  'font_manifest.dart',
-  'checkable_check.dart',
-  'contrast_check.dart',
-  'cursor_check.dart',
-  'dialog_actions_check.dart',
-  'face_inset_check.dart',
-  'field_nodes_check.dart',
-  'field_words_check.dart',
-  'field_semantics_check.dart',
-  'list_side_check.dart',
-  'node_check.dart',
-  'tone_check.dart',
-  'overflow_check.dart',
-  'overlay_check.dart',
-  'radio_group_check.dart',
-  'shadow_clip_check.dart',
-  'tap_target_check.dart',
-  'tooltip_node_check.dart',
-  'reading.dart',
-  'shape.dart',
-  'sweep.dart',
-  'drawn_pixels.dart',
-  'label_line.dart',
-};
+/// [DesignTextFieldNameCheck]'s example.
+void _textFieldNameCheck(WidgetTester tester) {
+  const DesignTextFieldNameCheck(look: 'Mine')
+      .check(tester.element(find.byType(SettingsScreen)))
+      .verify();
+}
+
+/// The guidelines library's example.
+Future<void> _guideline(WidgetTester tester) async {
+  await expectLater(tester, meetsGuideline(checkableRoleGuideline));
+}
 
 void main() {
   test('the checks the examples call are compiled here', () {
@@ -400,19 +382,16 @@ void main() {
     expect(_radioBefore, isNotNull);
     expect(_nodeAndSideChecks, isNotNull);
     expect(_fieldNodesCheck, isNotNull);
-    expect(_checks050, isNotNull);
+    expect(_overlayOverflowChecks, isNotNull);
     expect(_nodeChecks, isNotNull);
     expect(_toneCheck, isNotNull);
+    expect(_textFieldNameCheck, isNotNull);
+    expect(_guideline, isNotNull);
   });
 
   testDocExamples(
     self: 'test/checks_doc_examples_test.dart',
     examples: const {},
     wrap: (child) => child,
-    skip: {
-      for (final file in Directory('lib').listSync(recursive: true))
-        if (!_checksFiles.contains(file.uri.pathSegments.last))
-          file.uri.pathSegments.last,
-    },
   );
 }

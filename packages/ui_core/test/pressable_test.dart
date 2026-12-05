@@ -689,7 +689,7 @@ void main() {
     "mergeSemantics false: a row's words name it, a control in it keeps its "
     'own node',
     (tester) async {
-      // Lane C's book row (fluent2): its words, a share button at its end.
+      // A book row: its words, a share button at its end.
       final share = find.byKey(const ValueKey('share'));
       Widget row({required bool merge}) => _app(
         SizedBox(
@@ -712,7 +712,7 @@ void main() {
         ),
       );
       await tester.pumpWidget(row(merge: true));
-      // Merged by default, as 0.8.0 does: one node, the share button in it.
+      // Merged by default: one node, the share button in it.
       expect(
         tester.getSemantics(find.text('Dune')).getSemanticsData().label,
         'Dune\nShare Dune',

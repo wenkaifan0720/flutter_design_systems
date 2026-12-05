@@ -9,8 +9,8 @@ import 'behaviour_harness.dart';
 // RawToaster, as Material scopes a ScaffoldMessenger round a pane. A toast
 // shown from the pane stands in it, centred on it and above its kept foot;
 // the rest of the app keeps the app's toaster, which the pane's foot does
-// not lift. (0.6.1's desk report: a toaster round the app centres a pane's
-// toast on the window, over the list and the detail.)
+// not lift. (A toaster round the app alone would centre a pane's toast on
+// the window, over the list and the detail.)
 
 final _app = GlobalKey<RawToasterState>();
 final _list = GlobalKey();

@@ -101,7 +101,7 @@ right form.
 | [ui_core's recipes](https://pub.dev/documentation/ui_core/latest/topics/Recipes-topic.html) | Starting one of the eight controls most designs need (text field, date field, switch row, slider, segmented choice, list row, dialog, app shell): its parts, and which of them paints, takes taps, sets the cursor and carries semantics. contract.md's "Recipes" sums them up. |
 | [references/taste.md](references/taste.md) | Designing any state, size or motion; making parts read as one family; deciding what to leave out. |
 | [references/examples.md](references/examples.md) | Seeing the pattern in two published designs on ui_core: brutal_ui and neumorphism_ui. |
-| [samples/](samples/) | Tend, a small app with a design of its own: `lib/design/` is the design, `lib/screens/` three screens made of it, `test/` the checks. Every Dart block in these pages is taken from it. |
+| [Tend](https://github.com/wenkaifan0720/flutter_design_systems/tree/main/tool/skill_evals/samples) | A small app with a design of its own, in the repository beside this skill: `lib/design/` is the design, `lib/screens/` three screens made of it, `test/` the checks. Every Dart block in these pages is taken from it. |
 
 ## Workflow
 

@@ -78,17 +78,13 @@ void main() {
     });
   });
 
-  // ui_core_test 0.7.0: the packaging checks (docs, README, example
-  // dependencies) are the family's policy, not what is wrong in any design,
-  // and live in the review package. Read from the source tree this library is
-  // built from: in drip's design kit the review's files sit under
-  // checks/review/, which ui_core_test's export leaves out.
+  // The packaging checks (docs, README, example dependencies) are this
+  // repository's policy, not what is wrong in any design, and live in the
+  // repository's review tool.
   test('the packaging checks are not among the checks', () {
     final declared = <String>[
       for (final f in Directory('lib').listSync(recursive: true))
-        if (f is File &&
-            f.path.endsWith('.dart') &&
-            !f.uri.pathSegments.contains('review'))
+        if (f is File && f.path.endsWith('.dart'))
           for (final m in RegExp(
             r'^class (Design(?:Docs|Readme|ExampleDeps)Check)\b',
             multiLine: true,

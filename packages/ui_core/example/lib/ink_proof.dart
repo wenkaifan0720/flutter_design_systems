@@ -1,4 +1,4 @@
-// A print proof made with Flutter's widgets and the design kit's controls.
+// A print proof made with Flutter's widgets and ui_core's controls.
 import 'dart:math' as math;
 
 import 'package:flutter/widgets.dart';

@@ -55,7 +55,7 @@ void main() {
   testWidgets("a trailing button inside the row's own press is named", (
     tester,
   ) async {
-    // Lane C's book row (fluent2 F7): the row a press of its own, its share
+    // A book row: the row a press of its own, its share
     // button inside it, so the row's node takes the button's in.
     Widget row({required bool merge}) => harness(
       Align(

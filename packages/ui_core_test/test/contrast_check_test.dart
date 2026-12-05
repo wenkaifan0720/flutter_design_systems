@@ -627,7 +627,7 @@ void main() {
     expect(report.advisories, isEmpty);
   });
 
-  // ui_core_test 1.0.0 (core_r7 entry 14): words an open popover covers are
+  // Words an open popover covers are
   // skipped, never read as the test's own font or as 1:1.
   // A look's test may run it from the root element, above every View
   // (`tester.binding.rootElement!`): it finds the view from what it reads.
