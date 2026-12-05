@@ -1,8 +1,8 @@
-/// iOS's swipe back from a screen's leading edge, kept round a look's own
-/// page transitions, and the page and route that play a look's transition
-/// with it. The swipe lives in Cupertino's page transition, which a look's
-/// push of its own drops; this puts it back on the widgets layer, round any
-/// [PageTransitionsBuilder].
+/// iOS's swipe back from a screen's leading edge, kept round a design
+/// system's own page transitions, and the page and route that play a design
+/// system's transition with it. The swipe lives in Cupertino's page
+/// transition, which a design system's push of its own drops; this puts it
+/// back on the widgets layer, round any [PageTransitionsBuilder].
 library;
 
 import 'dart:math' as math;
@@ -15,8 +15,8 @@ import 'internal/gesture_focus.dart';
 import 'motion.dart';
 
 /// [builders] with the entries for [platforms] (iOS, by default) wrapped in
-/// [SwipeBackPageTransitionsBuilder], so a page there pops with a
-/// swipe from the screen's leading edge and otherwise plays the look's push.
+/// [SwipeBackPageTransitionsBuilder], so a page there pops with a swipe from
+/// the screen's leading edge and otherwise plays the design system's push.
 ///
 /// ```dart
 /// rawSwipeBack({
@@ -42,8 +42,9 @@ Map<TargetPlatform, PageTransitionsBuilder> rawSwipeBack(
 /// inset when wider) moves the page with it and shows the one under it,
 /// shifted a third, as on every iOS screen; let go past half way, or flung
 /// that way, the page pops, else it settles back. Meanwhile [builder]'s
-/// transition rests, and it plays the look's push and pop as before. A first
-/// page, a full-screen dialog and a page that refuses to pop take no swipe.
+/// transition rests, and it plays the design system's push and pop as
+/// before. A first page, a full-screen dialog and a page that refuses to pop
+/// take no swipe.
 ///
 /// A route takes one swipe however often its transition is wrapped (one of
 /// these round another, or a builder that hands the route to one round its
@@ -60,7 +61,7 @@ class SwipeBackPageTransitionsBuilder extends PageTransitionsBuilder {
   /// [builder] with the swipe back round it.
   const SwipeBackPageTransitionsBuilder(this.builder);
 
-  /// The look's page transition.
+  /// The design system's page transition, which the swipe back wraps.
   final PageTransitionsBuilder builder;
 
   @override
@@ -311,13 +312,14 @@ class _SwipeBackRoute extends InheritedWidget {
       !identical(route, oldWidget.route);
 }
 
-/// A page of a look's own screens in a [Navigator]'s page list (a router's
-/// page builder), as Material's `MaterialPage` is a Material app's: its
-/// route plays [transitionsBuilder], the look's page transition, with iOS's
-/// swipe back round it on iOS only, and fades under Reduce Motion.
+/// A page of a design system's own screens in a [Navigator]'s page list (a
+/// router's page builder), as Material's `MaterialPage` is a Material app's:
+/// its route plays [transitionsBuilder], the design system's page
+/// transition, with iOS's swipe back round it on iOS only, and fades under
+/// Reduce Motion.
 ///
-/// - **The transition.** [transitionsBuilder] is the look's bare page
-///   transition; its durations are the route's. A look's
+/// - **The transition.** [transitionsBuilder] is the design system's bare
+///   page transition; its durations are the route's. A design system's
 ///   [PageTransitionsBuilder] is what it would put in a
 ///   `PageTransitionsTheme`.
 /// - **Swipe back.** On iOS the route wraps the transition in a
@@ -325,8 +327,8 @@ class _SwipeBackRoute extends InheritedWidget {
 ///   is played as it is. Elsewhere the transition is played as given.
 /// - **Reduce Motion.** While the reader asks for reduced motion
 ///   (`rawReduceMotionOf`), the page fades in and out on the route's
-///   animation in place of the look's transition; on iOS the swipe back
-///   stays.
+///   animation in place of the design system's transition; on iOS the
+///   swipe back stays.
 /// - **The page it holds now.** The route reads this page as the navigator
 ///   holds it: a router that gives the same key a new page (a new [child])
 ///   rebuilds the screen in place, its state kept.
@@ -370,11 +372,11 @@ class RawPage<T> extends Page<T> {
     super.restorationId,
   });
 
-  /// The screen.
+  /// The screen the page shows.
   final Widget child;
 
-  /// The look's page transition, bare: the route adds iOS's swipe back on
-  /// iOS.
+  /// The design system's page transition, bare: the route adds iOS's swipe
+  /// back on iOS.
   final PageTransitionsBuilder transitionsBuilder;
 
   /// Whether the route keeps its screen's state while another covers it
@@ -394,9 +396,10 @@ class RawPage<T> extends Page<T> {
   Route<T> createRoute(BuildContext context) => _PageBasedRawPageRoute<T>(this);
 }
 
-/// A route that plays a look's page transition, with iOS's swipe back round
-/// it on iOS only, and a fade under Reduce Motion: [RawPage]'s, pushed with
-/// `Navigator.push`, as `MaterialPageRoute` is `MaterialPage`'s.
+/// A route that plays a design system's page transition, with iOS's swipe
+/// back round it on iOS only, and a fade under Reduce Motion: [RawPage]'s,
+/// pushed with `Navigator.push`, as `MaterialPageRoute` is
+/// `MaterialPage`'s.
 ///
 /// ```dart
 /// RawPageRoute<void>(
@@ -424,8 +427,8 @@ class RawPageRoute<T> extends PageRoute<T> with _RawPageTransitions<T> {
   /// Builds the screen.
   final WidgetBuilder builder;
 
-  /// The look's page transition, bare: the route adds iOS's swipe back on
-  /// iOS.
+  /// The design system's page transition, bare: the route adds iOS's swipe
+  /// back on iOS.
   @override
   final PageTransitionsBuilder transitionsBuilder;
 

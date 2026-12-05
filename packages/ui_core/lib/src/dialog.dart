@@ -2,7 +2,7 @@
 /// traps focus and gives it back to whatever held it, closes on Escape and
 /// Android's back, and tells a screen reader it is a dialog or an alert (or,
 /// as a [RawModalRoute], states no role and lets its page name it); and
-/// an alert's layout, its words scrolling under actions that stay put and
+/// an alert's layout, its text scrolling under actions that stay put and
 /// stack when they don't fit side by side, the safe action focused first.
 library;
 
@@ -22,8 +22,8 @@ import 'motion.dart' show RawMotion, RawMotionPolicy;
 import 'open_request.dart';
 import 'pressable.dart';
 
-/// Builds a dialog route's page: the look's dialog, which [details] lets it
-/// move as the route opens and closes.
+/// Builds a dialog route's page: the design system's dialog, which [details]
+/// lets it move as the route opens and closes.
 ///
 /// {@category Overlays & routes}
 typedef RawDialogBuilder = Widget Function(
@@ -31,8 +31,8 @@ typedef RawDialogBuilder = Widget Function(
   RawDialogDetails details,
 );
 
-/// Builds a [RawModalRoute]'s page: what the look paints over the barrier,
-/// which [details] lets it move as the route opens and closes.
+/// Builds a [RawModalRoute]'s page: what the design system paints over the
+/// barrier, which [details] lets it move as the route opens and closes.
 ///
 /// {@category Overlays & routes}
 typedef RawModalBuilder = Widget Function(
@@ -49,10 +49,10 @@ class RawModalDetails {
   const RawModalDetails({required this.animation, required this.close});
 
   /// The page's presence on the route's spring: 0 gone, 1 open, for the
-  /// look's own scale, slide or fade. An underdamped token passes 1 before
-  /// it rests: clamp it before an `Opacity`, which asserts outside 0 to 1,
-  /// and let it overshoot only in a scale or a move. Under Reduce Motion it
-  /// stays at 1 and the route fades the whole page itself.
+  /// design system's own scale, slide or fade. An underdamped token passes 1
+  /// before it rests: clamp it before an `Opacity`, which asserts outside 0
+  /// to 1, and let it overshoot only in a scale or a move. Under Reduce
+  /// Motion it stays at 1 and the route fades the whole page itself.
   final Animation<double> animation;
 
   /// Closes the route through `Navigator.maybePop`, so a `PopScope` in it
@@ -79,7 +79,7 @@ class RawDialogDetails extends RawModalDetails {
 }
 
 /// A modal route whose page states no role: a sheet, a lightbox, a page laid
-/// over the page, where a screen reader hears the page's own words and no
+/// over the page, where a screen reader hears the page's own text and no
 /// dialog. Push it with `Navigator.push`; its page is `builder`'s, over a
 /// barrier.
 ///
@@ -171,9 +171,9 @@ class RawModalRoute<T> extends PopupRoute<T> with RawRouteCloseRequests<T> {
   /// [dampingRatio] and [stiffness] when given.
   final RawMotion? motion;
 
-  /// How it closes, for a look whose page falls away on a motion of its own;
-  /// null: [motion], or the deprecated [closeDampingRatio] and [closeStiffness]
-  /// when given.
+  /// How it closes, for a design system whose page falls away on a motion
+  /// of its own; null: [motion], or the deprecated [closeDampingRatio] and
+  /// [closeStiffness] when given.
   final RawMotion? closeMotion;
 
   /// The open spring's damping ratio (ζ), and the close spring's unless
@@ -192,8 +192,8 @@ class RawModalRoute<T> extends PopupRoute<T> with RawRouteCloseRequests<T> {
   )
   final double stiffness;
 
-  /// The close spring's damping ratio (ζ); null: [dampingRatio]. A look
-  /// whose page falls away on a spring of its own sets it with
+  /// The close spring's damping ratio (ζ); null: [dampingRatio]. A design
+  /// system whose page falls away on a spring of its own sets it with
   /// [closeStiffness].
   /// Deprecated: [closeMotion] holds it.
   @Deprecated(
@@ -208,8 +208,8 @@ class RawModalRoute<T> extends PopupRoute<T> with RawRouteCloseRequests<T> {
   )
   final double? closeStiffness;
 
-  /// Paints the barrier in place of the barrier colour (a look's own
-  /// screen); null: the colour.
+  /// Paints the barrier in place of the barrier colour (a design system's
+  /// own screen); null: the colour.
   final RawBarrierBuilder? barrierBuilder;
 
   /// Which half of a folding screen it opens on: the half nearest this
@@ -376,7 +376,7 @@ class RawModalRoute<T> extends PopupRoute<T> with RawRouteCloseRequests<T> {
 ///
 /// A screen reader hears a dialog (an alert when [isAlert]) named by
 /// [semanticLabel]; with none, a [RawAlertDialog] inside names it by its
-/// title, or by the words for a dialog or an alert.
+/// title, or by the label for a dialog or an alert.
 ///
 /// An alert that asks whether to delete, pushed with
 /// `Navigator.of(context).push(route)`; the push's future answers true:
@@ -515,34 +515,34 @@ class RawDialogAction {
     this.data,
   });
 
-  /// Its words, and what a screen reader calls it.
+  /// Its text, and what a screen reader calls it.
   final String label;
 
-  /// What the action paints in place of [label] (an icon beside the words);
+  /// What the action paints in place of [label] (an icon beside the text);
   /// null: [label]. [label] stays its name.
   final Widget? labelWidget;
 
   /// Runs it (usually `Navigator.pop` with an answer); null disables it.
   final VoidCallback? onPressed;
 
-  /// Whether it is the one the dialog is for (Save, Send), which the look
-  /// draws first in rank. With no destructive action, it takes focus as
-  /// the dialog opens. Defaults to false.
+  /// Whether it is the one the dialog is for (Save, Send), which the design
+  /// system draws first in rank. With no destructive action, it takes focus
+  /// as the dialog opens. Defaults to false.
   final bool isDefaultAction;
 
   /// Whether it destroys or removes something (Delete, Discard), which the
-  /// look draws as a warning. While a dialog has one, focus opens on the
-  /// first action that is not. Defaults to false.
+  /// design system draws as a warning. While a dialog has one, focus opens
+  /// on the first action that is not. Defaults to false.
   final bool isDestructiveAction;
 
-  /// Anything else the look needs to paint it (an icon, a variant).
+  /// Anything else the action builder needs to paint it (an icon, a variant).
   final Object? data;
 
   /// Whether it takes presses.
   bool get enabled => onPressed != null;
 }
 
-/// What the look paints a [RawDialogAction] from.
+/// What a [RawDialogActionBuilder] paints a [RawDialogAction] from.
 ///
 /// {@category Overlays & routes}
 @immutable
@@ -569,7 +569,8 @@ class RawDialogActionDetails {
   final int count;
 }
 
-/// What the look paints a [RawAlertDialog]'s frame and action bar from.
+/// What a [RawAlertDialogPartBuilder] paints a [RawAlertDialog]'s frame and
+/// action bar from.
 ///
 /// {@category Overlays & routes}
 @immutable
@@ -581,12 +582,12 @@ class RawAlertDialogFrameDetails {
     required this.stacked,
   });
 
-  /// Whether the words are scrolled off their top: a look's line under the
-  /// top edge.
+  /// Whether the title and content are scrolled off their top: when a
+  /// design system draws its line under the top edge.
   final bool scrolled;
 
-  /// Whether the words run past the room they have and scroll: a look's
-  /// line over the actions.
+  /// Whether the title and content run past the room they have and scroll:
+  /// when a design system draws its line over the actions.
   final bool overflows;
 
   /// Whether the actions are stacked ([RawDialogActionDetails.stacked]).
@@ -609,7 +610,7 @@ Widget _actionLabel(
 ) => action.labelWidget ?? Text(action.label);
 
 /// Wraps a part of a [RawAlertDialog] (its frame or its action bar) in the
-/// look's paint.
+/// design system's paint.
 ///
 /// {@category Overlays & routes}
 typedef RawAlertDialogPartBuilder = Widget Function(
@@ -625,7 +626,7 @@ typedef RawAlertDialogPartBuilder = Widget Function(
 /// they stack in one column, each as wide as the dialog, the last given (the
 /// confirm) on top and the first (the dismissive one) at the bottom, as
 /// Material and iOS stack them: a [RawActionBar] lays them out, which a
-/// look's own dialog can use as it is.
+/// design system's own dialog can use as it is.
 ///
 /// As the dialog opens, focus goes to the safe action: while an action is
 /// destructive, the first enabled action that is not (Cancel); else the
@@ -634,7 +635,7 @@ typedef RawAlertDialogPartBuilder = Widget Function(
 ///
 /// It centres itself in the room the screen's insets, the on-screen
 /// keyboard and [insetPadding] leave, between [constraints]' widths, and is
-/// as wide as its words and actions need. The look paints the rest:
+/// as wide as its text and actions need. Its builders paint the rest:
 /// [frameBuilder] the surface round all of it, [actionsBuilder] the bar
 /// round the actions, [titleBuilder] the title, [actionBuilder] each action.
 ///
@@ -686,7 +687,7 @@ class RawAlertDialog extends StatefulWidget {
   /// [RawModalDialogRoute] has no `semanticLabel`. Null: none.
   final String? title;
 
-  /// What the dialog paints as its heading in place of [title] (words with
+  /// What the dialog paints as its heading in place of [title] (text with
   /// an icon); null: [title]. [title] stays what names the route and what a
   /// screen reader reads; with no [title], the widget speaks for itself.
   final Widget? titleWidget;
@@ -703,11 +704,11 @@ class RawAlertDialog extends StatefulWidget {
   /// Paints the title; null: a plain `Text`.
   final Widget Function(BuildContext context, String title)? titleBuilder;
 
-  /// Wraps the action bar (its padding, a line over it when the words
-  /// overflow); null: the bar as it is.
+  /// Wraps the action bar (its padding, a line over it when the title and
+  /// content overflow); null: the bar as it is.
   final RawAlertDialogPartBuilder? actionsBuilder;
 
-  /// Wraps the whole dialog in the look's surface; null: no surface.
+  /// Wraps the whole dialog in the design system's surface; null: no surface.
   final RawAlertDialogPartBuilder? frameBuilder;
 
   /// The least room left round it, inside the screen's insets and the
@@ -724,8 +725,9 @@ class RawAlertDialog extends StatefulWidget {
   /// The gap between stacked actions. Defaults to 8.
   final double stackedActionSpacing;
 
-  /// The controller of the words' scroll view; null: the dialog makes its
-  /// own and disposes it. One given is never disposed by the dialog.
+  /// The controller of the scroll view the title and content scroll in;
+  /// null: the dialog makes its own and disposes it. One given is never
+  /// disposed by the dialog.
   final ScrollController? scrollController;
 
   /// The index of the action that takes focus as a dialog of [actions]

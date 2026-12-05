@@ -8,15 +8,15 @@ import 'internal/decimal.dart' as decimal;
 import 'internal/localizations_data.dart';
 import 'internal/segments.dart';
 
-/// The words a design system says on its own. The behaviours' words: the
-/// names a screen reader hears for a part with no text of its own (a
+/// The text a design system shows or says on its own. The behaviours' text:
+/// the names a screen reader hears for a part with no text of its own (a
 /// carousel, a sheet's barrier, a split view's handle) and the messages they
 /// announce (a slide turned, a row moved, the results found), each also a
 /// parameter on its behaviour, which a null leaves to this. And the general
-/// words a look shows or says by itself (Cancel, Close, Today, Next month,
-/// "2 of 5"), under `MaterialLocalizations`' names where Flutter has the
-/// word, so a look built on any app (`MaterialApp`, `CupertinoApp`,
-/// `WidgetsApp`) has them.
+/// labels a design system shows or says by itself (Cancel, Close, Today,
+/// Next month, "2 of 5"), under `MaterialLocalizations`' names where Flutter
+/// has the label, so a design system built on any app (`MaterialApp`,
+/// `CupertinoApp`, `WidgetsApp`) has them.
 ///
 /// [of] reads the nearest [Localizations]' instance, and English
 /// ([DefaultRawWidgetsLocalizations]) when there is none, so nothing needs
@@ -25,7 +25,7 @@ import 'internal/segments.dart';
 /// ui_core speaks 30 languages ([supportedLocales]): an app adds [delegate]
 /// to its `localizationsDelegates`, beside `GlobalMaterialLocalizations`'
 /// or its own, and its parts speak the app's language, with its dates, its
-/// digits and its plurals. The words ui_core shares with
+/// digits and its plurals. The labels ui_core shares with
 /// `MaterialLocalizations` (Cancel, Today, Next month, …) are Flutter's own
 /// translations; the rest are ui_core's, awaiting review by native speakers
 /// (the package's README lists them). A locale it does not speak gets
@@ -42,9 +42,9 @@ import 'internal/segments.dart';
 /// to a listed one only.
 ///
 /// An app that words a message its own way extends
-/// [DefaultRawWidgetsLocalizations], overriding the words it changes, and adds a
-/// delegate for its subclass, as it does for `WidgetsLocalizations`.
-/// Extending it, rather than implementing this class, keeps a word added in
+/// [DefaultRawWidgetsLocalizations], overriding the text it changes, and adds
+/// a delegate for its subclass, as it does for `WidgetsLocalizations`.
+/// Extending it, rather than implementing this class, keeps a label added in
 /// a later minor version in English until the app words it. A date format
 /// of the app's own is changed the same way: its subclass overrides
 /// [formatMediumDate] and [dateFieldPattern] together (a shown day and a
@@ -70,7 +70,7 @@ abstract class RawWidgetsLocalizations {
   /// Abstract const constructor, for subclasses.
   const RawWidgetsLocalizations();
 
-  /// The words for [context]'s locale: the nearest [Localizations]'
+  /// The text for [context]'s locale: the nearest [Localizations]'
   /// [RawWidgetsLocalizations], else English.
   static RawWidgetsLocalizations of(BuildContext context) =>
       Localizations.of<RawWidgetsLocalizations>(
@@ -79,10 +79,10 @@ abstract class RawWidgetsLocalizations {
       ) ??
       const DefaultRawWidgetsLocalizations();
 
-  /// The words for [locale]: its language's (Traditional Chinese for `zh`
+  /// The text for [locale]: its language's (Traditional Chinese for `zh`
   /// written in Hant, or in Taiwan, Hong Kong or Macau), else English. An
   /// English region Material speaks (`Locale('en', 'GB')`, …) keeps English's
-  /// words with its own dates, times and numbers; any other English is
+  /// text with its own dates, times and numbers; any other English is
   /// [DefaultRawWidgetsLocalizations], month first.
   static RawWidgetsLocalizations forLocale(Locale locale) {
     final key = _key(locale);
@@ -129,12 +129,13 @@ abstract class RawWidgetsLocalizations {
     Locale('zh', 'TW'),
   ];
 
-  /// Loads the words for an app's locale ([forLocale]), for its
+  /// Loads the text for an app's locale ([forLocale]), for its
   /// `localizationsDelegates`.
   ///
   /// It takes every locale: one ui_core does not speak loads English, so a
-  /// look's parts are never left without words, and Flutter warns of no
-  /// missing delegate (the words fall back as `WidgetsLocalizations`' do).
+  /// design system's parts are never left without text, and Flutter warns of
+  /// no missing delegate (the text falls back as `WidgetsLocalizations`'
+  /// does).
   static const LocalizationsDelegate<RawWidgetsLocalizations> delegate =
       _RawLocalizationsDelegate();
 
@@ -215,7 +216,7 @@ abstract class RawWidgetsLocalizations {
   /// A button that shows less again ("Show less").
   String get showLessLabel;
 
-  /// A mark that an item is chosen, where a look writes it out
+  /// A mark that an item is chosen, where a design system writes it out
   /// ("Selected").
   String get selectedLabel;
 
@@ -242,7 +243,7 @@ abstract class RawWidgetsLocalizations {
   String selectedRowCountTitle(int count);
 
   /// Where an item stands among [count]: [position] from 1 ("2 of 5"),
-  /// for a step, a page or a slide a look numbers itself.
+  /// for a step, a page or a slide a design system numbers itself.
   String positionLabel(int position, int count);
 
   /// What a screen reader calls a carousel (`RawCarousel.semanticLabel`).
@@ -288,9 +289,9 @@ abstract class RawWidgetsLocalizations {
   /// "26 Nov 2026" in British English, "26 nov. 2026" in French,
   /// "2026年11月26日" in Japanese).
   ///
-  /// A look shows a day so wherever it shows one (a date field's value, a
-  /// list's due date), as one format; [formatFullDate] is a day's name in
-  /// full, as a screen reader says it.
+  /// A design system shows a day so wherever it shows one (a date field's
+  /// value, a list's due date), as one format; [formatFullDate] is a day's name
+  /// in full, as a screen reader says it.
   String formatMediumDate(DateTime date);
 
   /// The calendar's short name for [weekday] ([DateTime.monday] is 1)
@@ -414,7 +415,8 @@ abstract class RawWidgetsLocalizations {
   /// The Space bar, in a shortcut's label (Material's `keyboardKeySpace`).
   String get keyboardKeySpace;
 
-  /// The Option key (⌥), spelled out on macOS and iOS: Material has no word for it, in a shortcut's label (ui_core's own).
+  /// The Option key (⌥), spelled out on macOS and iOS: Material has no label
+  /// for it, in a shortcut's label (ui_core's own).
   String get keyboardKeyOption;
 
   /// The Enter (Return) key, spelled out where its symbol (↵) is not drawn, in a shortcut's label (ui_core's own).
@@ -461,7 +463,7 @@ abstract class RawWidgetsLocalizations {
   String get drawerLabel;
 
   /// What a screen reader calls a bottom sheet's drag handle
-  /// (`RawBottomSheetDragHandle`) ("Drag handle"). ui_core's own word.
+  /// (`RawBottomSheetDragHandle`) ("Drag handle"). ui_core's own label.
   String get dragHandleLabel;
 
   /// Where a tab stands among [tabCount], [tabIndex] from 1 ("Tab 2 of 5"):
@@ -601,7 +603,7 @@ abstract class RawWidgetsLocalizations {
   });
 }
 
-/// The words in English, with no localizations package: American English's
+/// The text in English, with no localizations package: American English's
 /// dates, month first ("Nov 9, 2026"), as `DefaultMaterialLocalizations`
 /// writes them.
 ///
@@ -614,10 +616,10 @@ abstract class RawWidgetsLocalizations {
 ///
 /// {@category Localization}
 class DefaultRawWidgetsLocalizations implements RawWidgetsLocalizations {
-  /// English, the words [RawWidgetsLocalizations.of] falls back to.
+  /// English, the text [RawWidgetsLocalizations.of] falls back to.
   const DefaultRawWidgetsLocalizations();
 
-  /// Makes the English words: what [delegate] loads for any locale.
+  /// Makes the English text: what [delegate] loads for any locale.
   static Future<RawWidgetsLocalizations> load(Locale locale) =>
       SynchronousFuture<RawWidgetsLocalizations>(
         const DefaultRawWidgetsLocalizations(),
@@ -1081,10 +1083,10 @@ class DefaultRawWidgetsLocalizations implements RawWidgetsLocalizations {
   }
 }
 
-/// A time's hour and minute as a look's time picker writes them, in the
-/// app's digits, as `MaterialLocalizations.formatHour` and `formatMinute`
+/// A time's hour and minute as a design system's time picker writes them, in
+/// the app's digits, as `MaterialLocalizations.formatHour` and `formatMinute`
 /// write Material's: a dial's numbers, a picker's hour and minute fields, a
-/// wheel's rows. A look builds its figures from these rather than from
+/// wheel's rows. A design system builds its figures from these rather than from
 /// `n.toString().padLeft(2, '0')`, which stays in ASCII digits in every
 /// language. [RawWidgetsLocalizations.formatTimeOfDay] writes the whole time;
 /// [RawWidgetsLocalizations.anteMeridiemAbbreviation] and
@@ -1130,17 +1132,17 @@ extension RawTimeFormatting on RawWidgetsLocalizations {
       digitsFrom(formatDecimal(0), time.minute, width: 2);
 }
 
-/// A date or time picker's title, in the app's language: Material's words
+/// A date or time picker's title, in the app's language: Material's labels
 /// (Select date, Select time) and their translations in the 30 languages
 /// ui_core speaks.
 ///
-/// [DefaultRawWidgetsLocalizations] holds them: an app or a look words them
-/// its own way, or in a language ui_core does not speak, in its subclass,
+/// [DefaultRawWidgetsLocalizations] holds them: an app or a design system words
+/// them its own way, or in a language ui_core does not speak, in its subclass,
 /// overriding [DefaultRawWidgetsLocalizations.datePickerHelpText] and
-/// [DefaultRawWidgetsLocalizations.timePickerDialHelpText] as it overrides
-/// any word. Words of a [RawWidgetsLocalizations] that is not one are
-/// English. A later minor version makes them [RawWidgetsLocalizations]'
-/// own, and reading them stays the same.
+/// [DefaultRawWidgetsLocalizations.timePickerDialHelpText] as it overrides any
+/// label. The labels of a [RawWidgetsLocalizations] that is not one are
+/// English. A later minor version makes them [RawWidgetsLocalizations]' own,
+/// and reading them stays the same.
 ///
 /// ```dart
 /// Text(RawWidgetsLocalizations.of(context).datePickerHelpText)

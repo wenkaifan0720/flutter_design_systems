@@ -1,16 +1,18 @@
-/// A look's own theme tokens beside the ones ui_core names, kept by type
-/// on its theme and lerped with it: `ThemeData.extensions`' twin, without
-/// Material.
+/// A design system's own theme tokens beside the ones ui_core names, kept
+/// by type on its theme and lerped with it: `ThemeData.extensions`' twin,
+/// without Material.
 library;
 
 import 'package:flutter/foundation.dart';
 
-/// A look's or an app's own tokens on a look's theme (a glow colour, a
-/// grain), found by their type: `ThemeExtension`'s twin, without Material.
+/// A design system's or an app's own tokens on a design system's theme (a
+/// glow colour, a grain), found by their type: `ThemeExtension`'s twin,
+/// without Material.
 ///
-/// A look's theme takes a list of them (`extensions:`) and keeps them in a
-/// [RawThemeExtensions]; `LookTheme.of(context).extensions.get<Brand>()` reads one
-/// back. When the theme lerps, each lerps with the one of its type.
+/// A design system's theme takes a list of them (`extensions:`) and keeps
+/// them in a [RawThemeExtensions];
+/// `LookTheme.of(context).extensions.get<Brand>()` reads one back. When the
+/// theme lerps, each lerps with the one of its type.
 ///
 /// ```dart
 /// class BrandGlow extends RawThemeExtension<BrandGlow> {
@@ -49,9 +51,9 @@ abstract class RawThemeExtension<T extends RawThemeExtension<T>> {
   RawThemeExtension<T> lerp(covariant RawThemeExtension<T>? other, double t);
 }
 
-/// A look theme's [RawThemeExtension]s, one of each type: the later of two
-/// of one type wins, as in `ThemeData`. [RawThemeExtension] shows one held
-/// and read back.
+/// A design system theme's [RawThemeExtension]s, one of each type: the
+/// later of two of one type wins, as in `ThemeData`. [RawThemeExtension]
+/// shows one held and read back.
 ///
 /// {@category Styles & themes}
 @immutable
@@ -65,7 +67,7 @@ class RawThemeExtensions with Diagnosticable {
 
   const RawThemeExtensions._(this._byType);
 
-  /// None.
+  /// A set that holds no extensions, for a theme without any.
   static const RawThemeExtensions empty = RawThemeExtensions._({});
 
   final Map<Object, RawThemeExtension<dynamic>> _byType;

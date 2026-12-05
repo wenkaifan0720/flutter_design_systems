@@ -4,14 +4,14 @@
 /// [RawCalendarController] holds the shown month, the keyboard's day,
 /// and the selection: one day, a range (first tap the start, second the
 /// end, a pointer resting on a day previews the range) or several days.
-/// [RawCalendarDatePicker] lays out one or more months as grids of days the look
-/// paints, with one tab stop: arrows move a day or a week, Home and End to
-/// the week's ends, Page Up and Down a month (with Shift a year), Enter or
-/// Space selects; moving off a month's edge turns the page, so a range can
-/// span months, and a scroll view round the grid scrolls the least that
-/// shows the day the keyboard moved to. Dates are calendar days (local
-/// midnight); arithmetic goes through the day of the month, so a
-/// daylight-saving change never skips or repeats a day.
+/// [RawCalendarDatePicker] lays out one or more months as grids of days
+/// that its day builder paints, with one tab stop: arrows move a day or a
+/// week, Home and End to the week's ends, Page Up and Down a month (with
+/// Shift a year), Enter or Space selects; moving off a month's edge turns
+/// the page, so a range can span months, and a scroll view round the grid
+/// scrolls the least that shows the day the keyboard moved to. Dates are
+/// calendar days (local midnight); arithmetic goes through the day of the
+/// month, so a daylight-saving change never skips or repeats a day.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -366,7 +366,7 @@ class RawCalendarDayDetails {
     this._label,
   });
 
-  /// The day.
+  /// The calendar day it stands for.
   final DateTime date;
 
   /// Whether it belongs to the month around it (else a neighbour's, shown
@@ -395,7 +395,7 @@ class RawCalendarDayDetails {
 
   /// Whether the preview of a range waiting for its end ends on it: the day
   /// the pointer rests on, or the keyboard's day, when it is on or after
-  /// the start. A look draws it as it draws a finished range's end
+  /// the start. A day builder draws it as it draws a finished range's end
   /// ([isRangeEnd]), with no need to read the controller. On the start
   /// itself, both [isRangeStart] and this are true.
   final bool isPreviewEnd;
@@ -507,13 +507,14 @@ class RawCalendarDatePicker extends StatefulWidget {
 
   /// Paints a day.
   ///
-  /// The day stands in a tap target at least the look's floor tall (what
-  /// [RawTapTargets.of] and [RawTapTargets.sizeOn] read: 40 by 40 for a
-  /// finger and 24 by 24 for a pointer, unless the look's [RawTapTargetScope]
-  /// sets its own), as wide as its column. A smaller face is centred in it,
-  /// and a tap anywhere in it picks the day. A face that draws the grid's
-  /// rules (borders that meet the next row's) is built at the floor's height,
-  /// or the rules gap between rows.
+  /// The day stands in a tap target at least as tall as the minimum tap
+  /// target (what [RawTapTargets.of] and [RawTapTargets.sizeOn] read: 40 by
+  /// 40 for a finger and 24 by 24 for a pointer, unless the design system's
+  /// [RawTapTargetScope] sets its own), as wide as its column. A smaller
+  /// visible box is centred in it, and a tap anywhere in it picks the day. A
+  /// visible box that draws the grid's rules (borders that meet the next
+  /// row's) is built at the minimum tap target's height, or the rules gap
+  /// between rows.
   final RawCalendarDayBuilder dayBuilder;
 
   /// Paints a month's header; null shows its label.

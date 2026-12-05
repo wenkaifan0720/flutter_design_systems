@@ -3,7 +3,7 @@
 /// [RawInputDecorator] wires a control to its label, help and error: a screen
 /// reader hears the label as the control's name and the error and help as
 /// its hint, with the control marked invalid; a tap on the label focuses
-/// the control; the look gets whether anything in the field has focus.
+/// the control; the builder gets whether anything in the field has focus.
 ///
 /// [RawFormField] and [RawForm] add validation on the widgets layer's
 /// [Form]: a submit that fails shows every error, moves focus to the first
@@ -11,9 +11,9 @@
 ///
 /// Which one a control needs:
 ///
-/// - [RawInputDecorator] alone, for a control whose label, help and error the app
-///   sets itself (a settings switch, a search box): it carries the words and
-///   their semantics, and validates nothing.
+/// - [RawInputDecorator] alone, for a control whose label, help and error
+///   the app sets itself (a settings switch, a search box): it carries their
+///   text and semantics, and validates nothing.
 /// - A [RawFormField] round the [RawInputDecorator], for a value the form
 ///   checks: it registers with the [Form] above it, runs its validator and
 ///   hands its `errorText` to the [RawInputDecorator], whose control takes the
@@ -59,18 +59,18 @@ class RawInputDecoratorDetails {
   /// screen reader.
   final Widget control;
 
-  /// The label's words.
+  /// The label as a string, for a builder that draws its own (see [label]).
   final String? labelText;
 
-  /// The help's words.
+  /// The help as a string, for a builder that draws its own (see [helper]).
   final String? helperText;
 
-  /// The error's words, or null while the value is fine.
+  /// The error as a string, or null while the value is fine.
   final String? errorText;
 
   /// The label as text a screen reader skips (the control already says
   /// it), and a tap on it focuses the control. Style it with a
-  /// [DefaultTextStyle]; a look that draws its own label from [labelText]
+  /// [DefaultTextStyle]; a builder that draws its own label from [labelText]
   /// wraps it in [ExcludeSemantics].
   final Widget? label;
 
@@ -93,11 +93,11 @@ class RawInputDecoratorDetails {
   final bool focused;
 
   /// Whether the field is in error: it has [errorText], or the decorator
-  /// was told so with no words ([RawInputDecorator.isError]). Paint the
+  /// was told so with no error text ([RawInputDecorator.isError]). Paint the
   /// error state from this.
   final bool isError;
 
-  /// Whether the field shows an error's words ([errorText] is not null).
+  /// Whether the field shows error text ([errorText] is not null).
   bool get hasError => errorText != null;
 }
 
@@ -127,7 +127,7 @@ typedef RawInputDecoratorBuilder = Widget Function(
 ///
 /// A text entry keeps its node as controls come and go beside it (a clear
 /// key that shows with the first letter): on the web that node is the
-/// browser's input, and a new one loses the keys typed meanwhile. The entry
+/// browser's input, and a new one loses what is typed meanwhile. The entry
 /// is the field's node, alone or beside controls with nodes of their own,
 /// while nothing between them makes a node: a tap that focuses the entry
 /// from anywhere on its line is left out of the semantics tree
@@ -169,10 +169,10 @@ class RawInputDecorator extends StatefulWidget {
   /// Lays out the parts.
   final RawInputDecoratorBuilder builder;
 
-  /// The control.
+  /// The control the label, help and error belong to.
   final Widget child;
 
-  /// What the field is: its label's words, and its control's name.
+  /// What the field is: its label's text, and its control's name.
   final String? labelText;
 
   /// Help under it.
@@ -180,10 +180,10 @@ class RawInputDecorator extends StatefulWidget {
 
   /// What is wrong, or null. A field with an error is invalid: a screen
   /// reader hears it so ([SemanticsValidationResult.invalid]), and the
-  /// error's words are its hint.
+  /// error's text is its hint.
   final String? errorText;
 
-  /// Whether it is in error with no words to say why: a screen reader
+  /// Whether it is in error with no text to say why: a screen reader
   /// hears it invalid ([SemanticsValidationResult.invalid]), as it does a
   /// field with [errorText], and the builder's
   /// [RawInputDecoratorDetails.isError] is true. As `RawButton.isError`.
@@ -211,15 +211,15 @@ class RawInputDecorator extends StatefulWidget {
   /// Added to the name of a required field where the platform says nothing
   /// of the required flag; null: [RawWidgetsLocalizations.requiredHint].
   /// A field with no [labelText] is named by what its control says (the
-  /// words it draws, a semantic label): its hint starts with them, as it
+  /// text it draws, a semantic label): its hint starts with them, as it
   /// does where the control says the label itself.
   ///
   /// In Flutter 3.47 only the web reads the flag aloud (`aria-required`);
   /// Android, iOS, macOS, Windows and Linux carry it and say nothing. So
-  /// the words go everywhere but the web, and on the web too unless the
+  /// the hint goes everywhere but the web, and on the web too unless the
   /// field's node is its text entry (one text field, alone or beside
   /// controls with nodes of their own), whose input the flag marks: a
-  /// group, a select or a field that merges its whole child keeps them.
+  /// group, a select or a field that merges its whole child keeps it.
   final String? requiredHint;
 
   @override
@@ -561,7 +561,7 @@ class RawForm extends StatefulWidget {
     this.problemsMessage,
   });
 
-  /// The fields, laid out by the look.
+  /// The fields, laid out by the caller.
   final Widget child;
 
   /// Called by [RawFormState.submit] when every field is fine, after

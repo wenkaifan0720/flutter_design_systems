@@ -19,8 +19,8 @@ import 'split_view.dart';
 /// detail beside it (with nothing chosen, [emptyDetailBuilder]); given a
 /// [dividerBuilder], a [RawSplitView] the reader can resize. Narrow, the
 /// list alone: choosing an item pushes [detailRouteBuilder]'s route (the
-/// look's page route) with its detail, and that route's pop clears the
-/// choice. Narrow to wide, the pushed detail leaves and shows beside the
+/// design system's page route) with its detail, and that route's pop clears
+/// the choice. Narrow to wide, the pushed detail leaves and shows beside the
 /// list; wide to narrow with an item chosen, it is pushed.
 ///
 /// ```dart
@@ -58,14 +58,14 @@ class RawListDetail<T extends Object> extends StatefulWidget {
   /// a pushed detail pops.
   final ValueChanged<T?> onSelectedItemChanged;
 
-  /// The list pane.
+  /// Builds the list pane.
   final WidgetBuilder listBuilder;
 
-  /// An item's detail.
+  /// Builds an item's detail.
   final Widget Function(BuildContext context, T item) detailBuilder;
 
   /// The route a narrow list-detail pushes the detail in, around the builder
-  /// it is given: the look's page route.
+  /// it is given: the design system's page route.
   final Route<void> Function(WidgetBuilder builder) detailRouteBuilder;
 
   /// Side by side with nothing chosen; null: empty.

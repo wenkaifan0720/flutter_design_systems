@@ -11,8 +11,8 @@ import 'pressable.dart';
 import 'roving_focus.dart';
 import 'roving_focus_intent.dart' show RawRovingFocusIntent;
 
-/// Builds an item's face for its [states] (selected, focused while the
-/// keyboard is on it, hovered, pressed, disabled).
+/// Builds an item's visible box for its [states] (selected, focused while
+/// the keyboard is on it, hovered, pressed, disabled).
 ///
 /// {@category Controls}
 typedef RawSegmentBuilder<T> = Widget Function(
@@ -69,7 +69,7 @@ class RawSegmentedButton<T> extends StatefulWidget {
   /// The items, in order.
   final List<T> options;
 
-  /// The chosen ones.
+  /// The chosen options, which the group shows as selected.
   final Set<T> selected;
 
   /// A press's new choice.
@@ -93,7 +93,7 @@ class RawSegmentedButton<T> extends StatefulWidget {
   /// Whether an item can be pressed; null: all can.
   final bool Function(T value)? isEnabled;
 
-  /// What a screen reader calls an item; null: its face's own words.
+  /// What a screen reader calls an item; null: the text the item shows.
   final String Function(T value)? labelOf;
 
   /// What a screen reader calls the group.
@@ -107,13 +107,13 @@ class RawSegmentedButton<T> extends StatefulWidget {
   /// size.
   ///
   /// Each item is laid out under the constraints the layout gives it: a
-  /// [Row]'s loose ones (its face's own width; across the row, up to the
-  /// row's height), an [Expanded]'s tight width (that width), a
+  /// [Row]'s loose ones (its visible box's own width; across the row, up to
+  /// the row's height), an [Expanded]'s tight width (that width), a
   /// stretched cross axis's tight height. It never stands smaller than
-  /// [minimumSize], and its face is given loose constraints up to the
-  /// item's size and centred in it. So a face drawn edge to edge across an
-  /// even share of the row (a segment's fill) sizes itself to what it is
-  /// offered, as a [SizedBox.expand] does, and the layout hands out the
+  /// [minimumSize], and its visible box is given loose constraints up to the
+  /// item's size and centred in it. So a visible box drawn edge to edge
+  /// across an even share of the row (a segment's fill) sizes itself to what
+  /// it is offered, as a [SizedBox.expand] does, and the layout hands out the
   /// shares:
   ///
   /// ```dart

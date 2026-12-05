@@ -1,7 +1,7 @@
 /// Glyphs by role: the back arrow, the close cross, a chevron, a check. A
-/// look's theme holds a [RawGlyphs] set; its parts draw each glyph by role
-/// ([RawGlyphs.build]), so an app swaps the whole set, or a few roles, without
-/// touching a part.
+/// design system's theme holds a [RawGlyphs] set; its parts draw each glyph
+/// by role ([RawGlyphs.build]), so an app swaps the whole set, or a few
+/// roles, without touching a part.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -9,9 +9,9 @@ import 'package:flutter/widgets.dart';
 
 /// A glyph's role: what it says (back, close, a check), not how it looks.
 ///
-/// Roles are open: the ones here are what parts share; a look adds its own
-/// (`static const lamp = RawGlyph('appliance.lamp')`). A role is one const,
-/// equal only to itself, so const maps of roles compile.
+/// Roles are open: the ones here are what parts share; a design system adds
+/// its own (`static const lamp = RawGlyph('appliance.lamp')`). A role is one
+/// const, equal only to itself, so const maps of roles compile.
 ///
 /// ```dart
 /// const RawGlyph('appliance.lamp')
@@ -122,8 +122,8 @@ final class RawGlyph {
   /// An error.
   static const error = RawGlyph('error');
 
-  /// The roles parts share, in the order above: what a look's full set
-  /// draws.
+  /// The roles parts share, in the order above: what a design system's full
+  /// set draws.
   static const List<RawGlyph> values = [
     back,
     forward,
@@ -209,17 +209,18 @@ class _TextGlyph {
   String toString() => "'$text'";
 }
 
-/// A look's glyphs, by role: what its parts draw for back, close, a chevron.
+/// A design system's glyphs, by role: what its parts draw for back, close, a
+/// chevron.
 ///
 /// Each glyph is drawn in the [IconTheme]'s size and colour, as an [Icon]
-/// is, and left out of the semantics tree: a part says what it does in words.
-/// A [RawGlyph.directional] role is drawn as it reads left to right and
-/// mirrored right to left. A role the set lacks asserts in a debug build and
-/// draws an empty box of the icon size in release.
+/// is, and left out of the semantics tree: a part says what it does in a
+/// label. A [RawGlyph.directional] role is drawn as it reads left to right
+/// and mirrored right to left. A role the set lacks asserts in a debug build
+/// and draws an empty box of the icon size in release.
 ///
-/// A look's theme holds its set; an app swaps roles with [merge]
+/// A design system's theme holds its set; an app swaps roles with [merge]
 /// (`theme.glyphs.merge(RawGlyphs.icons({RawGlyph.close: myClose}))`). A
-/// look's own set may extend this class and add roles of its own.
+/// design system's own set may extend this class and add roles of its own.
 ///
 /// ```dart
 /// RawGlyphs({RawGlyph.close: (context) => const Text('×')})

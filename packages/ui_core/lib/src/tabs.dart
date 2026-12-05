@@ -166,7 +166,7 @@ class RawTabController extends ChangeNotifier {
   }
 }
 
-/// A tab: its name, and what a look paints it with.
+/// A tab: its name, and what [RawTabBar.tabBuilder] paints it with.
 ///
 /// {@category Navigation & shell}
 @immutable
@@ -183,22 +183,23 @@ class RawTab {
   /// Its name, and what a screen reader calls it.
   final String label;
 
-  /// What the look paints in place of [label] (a label with a badge, words
-  /// in two styles); null: [label]. [label] stays its name.
+  /// What the tab builder paints in place of [label] (a label with a badge,
+  /// text in two styles); null: [label]. [label] stays its name.
   final Widget? labelWidget;
 
-  /// A glyph a look may paint beside or instead of the label: any widget (an
-  /// `Icon`, a picture, a glyph from the look's `RawGlyphs`).
+  /// A glyph the tab builder may paint beside or instead of the label: any
+  /// widget (an `Icon`, a picture, a glyph from the design system's
+  /// `RawGlyphs`).
   final Widget? icon;
 
   /// Whether it can be chosen; a disabled tab is skipped by the arrows.
   final bool enabled;
 
-  /// Anything else the look needs to paint it (a badge count).
+  /// Anything else the tab builder needs to paint it (a badge count).
   final Object? data;
 }
 
-/// What a look paints a tab from.
+/// What [RawTabBar.tabBuilder] paints a tab from.
 ///
 /// {@category Navigation & shell}
 @immutable
@@ -222,12 +223,13 @@ class RawTabDetails {
   final int count;
 
   /// How selected it is: 1 at rest on it, 0 a tab or more away, between as
-  /// the pages are swiped or a change runs. A look cross-fades its colour on
-  /// it.
+  /// the pages are swiped or a change runs. A design system cross-fades its
+  /// colour on it.
   final double selection;
 }
 
-/// Where a look paints the indicator, and the selected tab's states.
+/// Where [RawTabBar.indicatorBuilder] paints the indicator, and the selected
+/// tab's states.
 ///
 /// {@category Navigation & shell}
 @immutable
@@ -241,16 +243,16 @@ class RawTabIndicatorDetails {
     this.states = const <WidgetState>{},
   }) : tabRect = tabRect ?? rect;
 
-  /// The selected tab's face in the bar, moved and resized between tabs as
-  /// the selection moves; the indicator is laid out in it. A tab's face is
-  /// what a [RawTapTargetPadding] in it holds, when its target stands larger
-  /// than its face (the target the hit area, the face its own size in it);
-  /// otherwise the whole tab.
+  /// The selected tab's visible box in the bar, moved and resized between
+  /// tabs as the selection moves; the indicator is laid out in it. A tab's
+  /// visible box is what a [RawTapTargetPadding] in it holds, when its target
+  /// stands larger than its visible box (the target the hit area, the visible
+  /// box its own size in it); otherwise the whole tab.
   final Rect rect;
 
   /// The selected tab's whole box, its hit area, moved and resized as
   /// [rect] is: [rect] itself unless the tab's touch target stands larger
-  /// than its face.
+  /// than its visible box.
   final Rect tabRect;
 
   /// Which way the tabs run.
@@ -258,7 +260,7 @@ class RawTabIndicatorDetails {
 
   /// The selected tab's states: [WidgetState.hovered],
   /// [WidgetState.pressed] and [WidgetState.focused] as the tab has them
-  /// (an indicator painted in the tab's hover and press inks), with
+  /// (an indicator painted in the tab's hover and press colours), with
   /// [WidgetState.selected] and, a disabled tab, [WidgetState.disabled].
   final Set<WidgetState> states;
 
@@ -300,18 +302,18 @@ String _panelId(RawTabController controller, int index) =>
 /// A tab bar's behaviour round tabs the caller lays out, as Flutter's
 /// `RadioGroup` is a radio group's: the bar's semantics, one tab stop with
 /// the arrows along it, and the selection. [RawTabBar] is this group with
-/// its own strip, indicator and words.
+/// its own strip, indicator and labels.
 ///
 /// Each tab is a [RawTabGroupTab] of the same type, with its own
 /// [RawTabGroupTab.value], anywhere below the group: in the caller's
-/// frames, between its words, in a row, a wrap or a scroll view of its own.
+/// frames, between its text, in a row, a wrap or a scroll view of its own.
 /// The group adds no layout, paints nothing, and moves none of it.
 ///
 /// - **Selection.** [groupValue] is the caller's: the tab with that value
 ///   is selected. A press on a tab, or Enter or Space while it has the
 ///   focus, calls [onChanged] with its value, and so does the focus
 ///   reaching it by an arrow, Home or End when [selectionFollowsFocus].
-/// - **Keys.** One tab stop, on the selected tab; the arrows along
+/// - **Keyboard.** One tab stop, on the selected tab; the arrows along
 ///   [orientation] move the focus (mirrored right to left), wrapping, Home
 ///   and End to the ends, tabs turned off passed over, in reading order: a
 ///   [RawRovingFocusGroup], so an app changes a key the Flutter way (see
@@ -320,12 +322,12 @@ String _panelId(RawTabController controller, int index) =>
 ///   into view in the scroll views round it, the least way, as Flutter's
 ///   own traversal brings a focused widget into view.
 /// - **Semantics.** A screen reader hears each tab as a tab, with the
-///   words its face shows, as given, and whether it is selected. The
+///   text its visible box shows, as given, and whether it is selected. The
 ///   group's node is a tab bar ([SemanticsRole.tabBar], named
 ///   [semanticLabel]) while every node under it is a tab, as Flutter
-///   requires of a tab bar. Words between the tabs (a "·" or a "|", a "Sort
-///   by" before them) make no node of their own: they join the bar's name
-///   and are read with it. A part that makes a node of its own between the
+///   requires of a tab bar. Text between the tabs (a "·" or a "|", a "Sort
+///   by" before them) makes no node of its own: it joins the bar's name and
+///   is read with it. A part that makes a node of its own between the
 ///   group and its tabs (a scroll view round them, an image with a label,
 ///   a link) leaves the group's node a plain group: the part keeps its
 ///   place, the tabs stay tabs, each selected or not, but the bar's role
@@ -546,8 +548,8 @@ class _TabGroupScope<T> extends InheritedWidget {
 /// One tab of the nearest [RawTabGroup] of the same type, standing for
 /// [value]: a [RawButton] read as a tab ([RawButtonRole.tab]), selected while
 /// [value] is the group's [RawTabGroup.groupValue] (and so drawn with
-/// [WidgetState.selected]), its face what [builder] paints, laid out as
-/// given. A press, Enter or Space chooses it.
+/// [WidgetState.selected]), its visible box what [builder] paints, laid out
+/// as given. A press, Enter or Space chooses it.
 ///
 /// ```dart
 /// RawTabGroupTab(
@@ -558,7 +560,7 @@ class _TabGroupScope<T> extends InheritedWidget {
 ///
 /// {@category Navigation & shell}
 class RawTabGroupTab<T> extends StatefulWidget {
-  /// The group's tab for [value], its face from [builder].
+  /// The group's tab for [value], its visible box from [builder].
   const RawTabGroupTab({
     super.key,
     required this.value,
@@ -579,7 +581,7 @@ class RawTabGroupTab<T> extends StatefulWidget {
   /// Null: a click cursor over what presses, the one under it over what does not.
   final MouseCursor? mouseCursor;
 
-  /// Paints the tab's face from its states.
+  /// Paints the tab's visible box from its states.
   final RawButtonBuilder builder;
 
   /// Passed to [builder], for a part that doesn't change with the states.
@@ -720,20 +722,20 @@ class _RawTabGroupTabState<T> extends State<RawTabGroupTab<T>> {
   }
 }
 
-/// A bar of [tabs], [controller] choosing among them; the look paints each
-/// tab ([tabBuilder]) and the indicator under them ([indicatorBuilder]), or
-/// over them ([indicatorPosition]).
+/// A bar of [tabs], [controller] choosing among them; [tabBuilder] paints
+/// each tab and [indicatorBuilder] the indicator under them, or over them
+/// ([indicatorPosition]).
 ///
 /// Tabs share the bar's width (or, [isScrollable], keep their own and the
 /// bar scrolls, the selected and the focused tab kept wholly in view);
 /// [direction] vertical stacks them (a settings sidebar), each its own
-/// height. Across the bar every tab's face stands as tall as the tallest
-/// (as wide as the widest, in a column). A tab's face is the whole tab, or
-/// what a touch target ([RawTapTargetPadding]) in it holds when the target
-/// stands larger: the target is the tab's hit area, the face keeps its own
-/// size in it, and the indicator keeps to the face
-/// ([RawTabIndicatorDetails.rect]). A tab whose words grow where it
-/// stands (a larger text size, a tab renamed) lays the bar out again.
+/// height. Across the bar every tab's visible box stands as tall as the
+/// tallest (as wide as the widest, in a column). A tab's visible box is the
+/// whole tab, or what a touch target ([RawTapTargetPadding]) in it holds when
+/// the target stands larger: the target is the tab's hit area, the visible
+/// box keeps its own size in it, and the indicator keeps to the visible box
+/// ([RawTabIndicatorDetails.rect]). A tab whose label grows where it stands
+/// (a larger text size, a tab renamed) lays the bar out again.
 ///
 /// The bar is one tab stop, on the selected tab; the arrows along it move
 /// focus (mirrored right to left), wrapping, Home and End to the ends,
@@ -741,7 +743,7 @@ class _RawTabGroupTabState<T> extends State<RawTabGroupTab<T>> {
 /// chosen as focus reaches it; otherwise Enter or Space chooses it. Each
 /// arrow, Home and End is a [RawRovingFocusIntent], which an [Actions]
 /// round the bar overrides. It is a [RawTabGroup] with its own strip: a
-/// tab row laid out otherwise (frames, words between its tabs) takes the
+/// tab row laid out otherwise (frames, text between its tabs) takes the
 /// group itself.
 ///
 /// ```dart
@@ -779,7 +781,7 @@ class RawTabBar extends StatefulWidget {
   );
 
   /// The reading direction of a tab caption, for a one-line [Text] whose
-  /// ellipsis should follow its words. The order of tabs, icons and numbers
+  /// ellipsis should follow its text. The order of tabs, icons and numbers
   /// still follows the surrounding [Directionality]. A caption with no
   /// strong letter or direction mark takes the surrounding direction.
   static TextDirection labelDirectionOf(BuildContext context, String? caption) {
@@ -831,8 +833,8 @@ class RawTabBar extends StatefulWidget {
   /// Whether the indicator is painted under the tabs
   /// ([DecorationPosition.background], the default) or over them
   /// ([DecorationPosition.foreground]). Under is right for most: a pill or
-  /// a fill behind the selected tab's words must not cover them, and a line
-  /// under them shows either way. Over suits a line a tab's own fill would
+  /// a fill behind the selected tab's label must not cover it, and a line
+  /// under it shows either way. Over suits a line a tab's own fill would
   /// hide (a tab that paints its hover or its selection across its whole
   /// box). It takes no hits either way.
   final DecorationPosition indicatorPosition;
@@ -841,7 +843,8 @@ class RawTabBar extends StatefulWidget {
   final bool isScrollable;
 
   /// Room kept clear at the left and right edges of a scrollable horizontal
-  /// strip, for the look's scroll hints, while its tabs overrun the width.
+  /// strip, for the design system's scroll hints, while its tabs overrun the
+  /// width.
   ///
   /// While they do, the tabs scroll between these edges, so a hint drawn in
   /// the room never covers a tab, and no tab is wider than the width between

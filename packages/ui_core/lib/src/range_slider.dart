@@ -35,7 +35,8 @@ class RawRangeValues {
   String toString() => 'RawRangeValues($start, $end)';
 }
 
-/// The track's state, for the look to paint its rail and the filled part.
+/// The track's state, for the track builder to paint its rail and the
+/// filled part.
 ///
 /// {@category Forms & fields}
 @immutable
@@ -99,7 +100,7 @@ class RawRangeSlider extends StatefulWidget {
        assert(step == null || step > 0),
        assert(pageStep == null || pageStep > 0);
 
-  /// The range.
+  /// The current range, which the thumbs show.
   final RawRangeValues values;
 
   /// A drag's, a key's or a screen reader's new range.
@@ -159,7 +160,7 @@ class RawRangeSlider extends StatefulWidget {
   /// [RawWidgetsLocalizations.rangeSliderEndLabel].
   final String? endLabel;
 
-  /// Each thumb's target (its face is centred in it).
+  /// Each thumb's target (its visible box is centred in it).
   final Size thumbSize;
 
   @override

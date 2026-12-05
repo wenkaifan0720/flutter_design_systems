@@ -1,6 +1,7 @@
-/// Typefaces as a look's theme holds them: a family, the package that
-/// bundles it, its fallbacks and its cap height, so a label in it centres its
-/// capitals ([RawCapCenter]) without a number of the look's.
+/// Typefaces as a design system's theme holds them: a family, the package
+/// that bundles it, its fallbacks and its cap height, so a label in it
+/// centres its capitals ([RawCapCenter]) without a number of the design
+/// system's.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -12,10 +13,11 @@ import 'cap_center.dart';
 /// A typeface: [family] (null: the platform's own), the [package] that
 /// bundles it, its [fallback] families and its [capHeight].
 ///
-/// A look's theme holds its faces as these (a body face, a display face); an
-/// app gives its own the same way. [apply] puts the face on a [TextStyle];
-/// [RawTypefaceScope] tells every [RawCapCenter] below it each face's cap
-/// height, so an app's face centres by its own capitals, not the look's.
+/// A design system's theme holds its typefaces as these (a body typeface, a
+/// display typeface); an app gives its own the same way. [apply] puts the
+/// typeface on a [TextStyle]; [RawTypefaceScope] tells every [RawCapCenter]
+/// below it each typeface's cap height, so an app's typeface centres by its
+/// own capitals, not the design system's.
 ///
 /// ```dart
 /// const RawTypeface(
@@ -36,7 +38,7 @@ class RawTypeface with Diagnosticable {
   });
 
   /// The family as the font's pubspec entry names it; null: the platform's
-  /// own face.
+  /// own font.
   final String? family;
 
   /// The package that bundles the family's files; null: the app's own
@@ -52,20 +54,20 @@ class RawTypeface with Diagnosticable {
   final double? capHeight;
 
   /// The family as a [TextStyle] names it: `packages/<package>/<family>`
-  /// for a packaged face; null for the platform's.
+  /// for a packaged font; null for the platform's.
   String? get fontFamily => switch ((family, package)) {
     (null, _) => null,
     (final family?, null) => family,
     (final family?, final package?) => 'packages/$package/$family',
   };
 
-  /// [style] in this face: its family and fallbacks; the rest as it was. The
-  /// platform's face (no [family]) leaves the style's family as it was.
+  /// [style] in this typeface: its family and fallbacks; the rest as it was.
+  /// The platform's font (no [family]) leaves the style's family as it was.
   ///
-  /// A style that names a package (a look's packaged face) takes this face's
-  /// own: [TextStyle.copyWith] would keep the style's package and prefix the
-  /// new family and fallbacks with it, so the result is a new style that
-  /// carries every other field.
+  /// A style that names a package (a design system's packaged font) takes this
+  /// typeface's own: [TextStyle.copyWith] would keep the style's package and
+  /// prefix the new family and fallbacks with it, so the result is a new style
+  /// that carries every other field.
   TextStyle apply(TextStyle style) => fontFamily == null && fallback.isEmpty
       ? style
       : TextStyle(
@@ -125,11 +127,11 @@ class RawTypeface with Diagnosticable {
     );
   }
 
-  /// [a] before half way, [b] from there: a face does not blend.
+  /// [a] before half way, [b] from there: a typeface does not blend.
   static RawTypeface lerp(RawTypeface a, RawTypeface b, double t) =>
       t < .5 ? a : b;
 
-  /// Whether a [TextStyle.fontFamily] of [fontFamily] names this face: its
+  /// Whether a [TextStyle.fontFamily] of [fontFamily] names this typeface: its
   /// own [fontFamily], or its bare [family] (a style that named it with no
   /// package).
   bool names(String? fontFamily) =>
@@ -169,10 +171,10 @@ class RawTypeface with Diagnosticable {
 /// The typefaces in use below it, so each [RawCapCenter] finds its label's
 /// cap height by the label's own family.
 ///
-/// A look's theme puts its faces here; an app adds its own with [merge],
-/// over the look's. A face the scope does not list centres by
-/// [RawCapCenter.knownCapHeights], then by the factor its [RawCapCenter] was
-/// given, then by the platform face's.
+/// A design system's theme puts its typefaces here; an app adds its own with
+/// [merge], over the design system's. A typeface the scope does not list
+/// centres by [RawCapCenter.knownCapHeights], then by the factor its
+/// [RawCapCenter] was given, then by the platform font's.
 ///
 /// ```dart
 /// RawTypefaceScope(
@@ -190,10 +192,12 @@ class RawTypefaceScope extends InheritedWidget {
     required super.child,
   });
 
-  /// The faces, the first that names a family winning.
+  /// The typefaces in use below it; for a family, the first that names it
+  /// wins.
   final List<RawTypeface> typefaces;
 
-  /// [typefaces] over the enclosing scope's: an app's faces over its look's.
+  /// [typefaces] over the enclosing scope's: an app's typefaces over its
+  /// design system's.
   ///
   /// ```dart
   /// RawTypefaceScope.merge(
@@ -219,11 +223,12 @@ class RawTypefaceScope extends InheritedWidget {
 
   /// The cap height the nearest scope gives [fontFamily] (a
   /// [TextStyle.fontFamily]: `packages/<package>/<family>` or the bare
-  /// family); null when it lists no such face, or the face has no cap height.
+  /// family); null when it lists no such typeface, or the typeface has no cap
+  /// height.
   static double? capHeightOf(BuildContext context, String? fontFamily) =>
       capHeightIn(maybeOf(context)?.typefaces ?? const [], fontFamily);
 
-  /// The cap height the first face of [typefaces] that names [fontFamily]
+  /// The cap height the first typeface of [typefaces] that names [fontFamily]
   /// gives; null when none does, or it gives none.
   static double? capHeightIn(List<RawTypeface> typefaces, String? fontFamily) {
     for (final face in typefaces) {

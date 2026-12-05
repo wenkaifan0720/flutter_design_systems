@@ -75,8 +75,8 @@ enum RawNavigationMode {
   sidebar,
 
   /// A header across the top, the destinations in a row (a masthead's
-  /// links, a menu bar's places): no window size class of its own; a look
-  /// chooses it for the widths it wants it at
+  /// links, a menu bar's places): no window size class of its own; a design
+  /// system chooses it for the widths it wants it at
   /// ([RawAdaptiveShell.modeForWidth]).
   top;
 
@@ -129,28 +129,28 @@ class RawNavigationDestination {
   /// Its name, and what a screen reader calls it.
   final String label;
 
-  /// Its glyph, which the look's `destinationBuilder` draws; the shell draws
-  /// nothing of it itself. Any widget: an `Icon`, a picture, a `CustomPaint`,
-  /// a glyph from the look's `RawGlyphs`. [data] carries anything else a
-  /// destination needs.
+  /// Its glyph, which the `destinationBuilder` draws; the shell draws
+  /// nothing of it itself. Any widget: an `Icon`, a picture, a
+  /// `CustomPaint`, a glyph from the design system's `RawGlyphs`. [data]
+  /// carries anything else a destination needs.
   final Widget icon;
 
   /// Its glyph while selected; null: [icon].
   final Widget? selectedIcon;
 
-  /// What the look paints in place of [label] (words with a badge); null:
-  /// [label]. [label] stays its name.
+  /// What the `destinationBuilder` paints in place of [label] (text with a
+  /// badge); null: [label]. [label] stays its name.
   final Widget? labelWidget;
 
   /// Whether it can be chosen; a disabled destination is skipped by the
   /// arrows.
   final bool enabled;
 
-  /// Anything else the look needs to paint it (a badge count).
+  /// Anything else the `destinationBuilder` needs to paint it (a badge count).
   final Object? data;
 }
 
-/// What a look paints a destination from.
+/// What a [RawDestinationBuilder] paints a destination from.
 ///
 /// {@category Navigation & shell}
 @immutable
@@ -177,7 +177,7 @@ class RawDestinationDetails {
   final int count;
 }
 
-/// What a look lays the navigation out from.
+/// What a [RawNavigationBuilder] lays the navigation out from.
 ///
 /// {@category Navigation & shell}
 @immutable
@@ -194,12 +194,12 @@ class RawNavigationDetails {
   /// A bar, a rail or a sidebar.
   final RawNavigationMode mode;
 
-  /// The destinations, built: each presses, takes the keys and speaks round
-  /// the look's paint. A bar lays them in a row, a rail or a sidebar in a
-  /// column.
+  /// The destinations, built: each handles presses, keyboard focus and its
+  /// semantics round what the [RawDestinationBuilder] paints. A bar lays them
+  /// in a row, a rail or a sidebar in a column.
   final List<Widget> destinations;
 
-  /// The selected destination.
+  /// The index of the selected destination in [destinations].
   final int selectedIndex;
 
   /// How far the bar is shown, on the shell's spring, as
@@ -213,14 +213,14 @@ class RawNavigationDetails {
   /// not a popup; always false over a [RawAdaptiveShell]'s own body.
   final bool pushed;
 
-  /// [destinations], laid out by the look, as one group: in a bar or a
-  /// header a screen reader hears it as the tab bar, the destinations its
-  /// tabs. A tab bar holds tabs and nothing else (Flutter fails one that
-  /// holds anything else), so a look whose bar or header holds more than the
-  /// destinations (an action beside them, a compose button, the app's name)
-  /// places this round the destinations alone, the rest outside it. Without
-  /// it the shell takes the whole bar for the tab bar. In a rail or a sidebar
-  /// it adds nothing.
+  /// [destinations], laid out by the [RawNavigationBuilder], as one group:
+  /// in a bar or a header a screen reader hears it as the tab bar, the
+  /// destinations its tabs. A tab bar holds tabs and nothing else (Flutter
+  /// fails one that holds anything else), so a design system whose bar or
+  /// header holds more than the destinations (an action beside them, a
+  /// compose button, the app's name) places this round the destinations
+  /// alone, the rest outside it. Without it the shell takes the whole bar
+  /// for the tab bar. In a rail or a sidebar it adds nothing.
   Widget group(Widget destinations) =>
       _DestinationGroup(bar: mode.isHorizontal, child: destinations);
 }
@@ -384,12 +384,12 @@ typedef RawNavigationBuilder = Widget Function(
 );
 
 /// Paints a branch of a [RawAdaptiveShell.branches] as the shell moves
-/// between destinations, for a look whose design moves between them, as a
-/// page route's transition does: [animation] runs
-/// from 0 to 1 as the branch comes in, [secondaryAnimation] from 0 to 1 as it
-/// goes out; at rest, the shown branch has 1 and 0. Each runs from where it
-/// is, so a change of destination in the middle of one carries on from the
-/// frame on screen. [child] is the branch.
+/// between destinations, for a design system that animates between them, as
+/// a page route's transition does: [animation] runs from 0 to 1 as the
+/// branch comes in, [secondaryAnimation] from 0 to 1 as it goes out; at
+/// rest, the shown branch has 1 and 0. Each runs from where it is, so a
+/// change of destination in the middle of one carries on from the frame on
+/// screen. [child] is the branch.
 ///
 /// ```dart
 /// (context, animation, secondaryAnimation, child) => FadeTransition(
@@ -425,10 +425,10 @@ enum RawBranchBackBehavior {
 
 /// An app's frame: [destinations] in a bar, a rail, a sidebar or a header
 /// by the shell's width ([modeForWidth], or [mode]), and the app's [body]
-/// beside it (above a bar, below a header). The look paints each
-/// destination ([destinationBuilder]) and the navigation round them
-/// ([navigationBuilder]); the shell gives them their keys, their meaning
-/// to a screen reader and their place.
+/// beside it (above a bar, below a header). Its [destinationBuilder] paints
+/// each destination and its [navigationBuilder] the navigation round them;
+/// the shell gives them keyboard handling, their meaning to a screen reader
+/// and their place.
 ///
 /// The destinations are one tab stop, on the selected one; the arrows along
 /// them move focus (Left and Right in a bar or a header, mirrored right to
@@ -438,16 +438,17 @@ enum RawBranchBackBehavior {
 /// navigation and the body, and the panes inside it ([RawListDetail]'s list
 /// and detail, a shown toaster's toasts). A screen reader hears each
 /// destination as a tab, selected or not, and its place ("Tab 1 of 3"); a
-/// bar or a header is a tab bar (its destinations alone, when the look
-/// places [RawNavigationDetails.group] round them), a sidebar is named
-/// "Navigation menu". The body is a semantics node of its own, so a page
-/// pushed in it covers the pages under it and never the navigation.
+/// bar or a header is a tab bar (its destinations alone, when the
+/// [navigationBuilder] places [RawNavigationDetails.group] round them), a
+/// sidebar is named "Navigation menu". The body is a semantics node of its
+/// own, so a page pushed in it covers the pages under it and never the
+/// navigation.
 ///
 /// [body] is the app's: an `IndexedStack` of its own, or go_router's
 /// `StatefulNavigationShell`. [RawAdaptiveShell.branches] keeps a stack per
 /// destination itself.
 ///
-/// A look builds its app shell (its `<Look>AppShell`) on
+/// A design system builds its app shell (its `<Look>AppShell`) on
 /// [RawAdaptiveShell.branches], and paints all of its navigation through it,
 /// at every width:
 ///
@@ -456,12 +457,13 @@ enum RawBranchBackBehavior {
 ///   the selected one, hovered, pressed, focused) and the mode it shows in.
 /// * [navigationBuilder] lays the built destinations out for
 ///   [RawNavigationDetails.mode]: a row in a bar or a header, a column in a
-///   rail or a sidebar, with the look's own parts round them (the app's
-///   name, an action). Beside anything else in a bar or a header, put
+///   rail or a sidebar, with the design system's own parts round them (the
+///   app's name, an action). Beside anything else in a bar or a header, put
 ///   [RawNavigationDetails.group] round the destinations alone.
 /// * A phone bar built outside the shell is not the shell's: it loses the
-///   tab bar, the selected state and the keys. The shell paints the bar too.
-/// * [modeForWidth] sets the look's widths:
+///   tab bar, the selected state and keyboard navigation. The shell paints
+///   the bar too.
+/// * [modeForWidth] sets the design system's widths:
 ///   `(width) => RawNavigationMode.fromWidth(width, sidebar: 1024)`, or a
 ///   header from 600 up:
 ///   `(width) => width < 600 ? RawNavigationMode.bar : RawNavigationMode.top`.
@@ -538,13 +540,13 @@ class RawAdaptiveShell extends StatefulWidget {
   /// page with nothing to focus on it too, and Shift+Tab goes back to it.
   ///
   /// A change of destination switches at once, as Material's
-  /// `NavigationBar` over an `IndexedStack` does; a look whose design moves
-  /// between destinations gives its [transitionBuilder]. Then both are
-  /// painted only while it runs, the one going out taking no pointer, focus
-  /// or screen reader, its tickers stopping once it is hidden, and reduced
-  /// motion switches at once. Each branch keeps its state. Focus in the
-  /// branch going out moves to the one coming in (where it was in it, else
-  /// its page); focus on the navigation stays there.
+  /// `NavigationBar` over an `IndexedStack` does; a design system that
+  /// animates between destinations gives its [transitionBuilder]. Then both
+  /// are painted only while it runs, the one going out taking no pointer,
+  /// focus or screen reader, its tickers stopping once it is hidden, and
+  /// reduced motion switches at once. Each branch keeps its state. Focus in
+  /// the branch going out moves to the one coming in (where it was in it,
+  /// else its page); focus on the navigation stays there.
   ///
   /// ```dart
   /// RawAdaptiveShell.branches(
@@ -597,10 +599,10 @@ class RawAdaptiveShell extends StatefulWidget {
   /// Null: a click cursor over what presses, the one under it over what does not.
   final MouseCursor? mouseCursor;
 
-  /// The destinations.
+  /// The destinations to show, in order; [destinationBuilder] paints each.
   final List<RawNavigationDestination> destinations;
 
-  /// The selected destination.
+  /// The index of the selected destination in [destinations].
   final int selectedIndex;
 
   /// Called with a destination chosen (the selected one again included);
@@ -635,8 +637,8 @@ class RawAdaptiveShell extends StatefulWidget {
   /// [showNavigation].
   final bool hideBarOnPush;
 
-  /// Paints the branches as the destination changes, for a look whose
-  /// design moves between destinations ([RawAdaptiveShell.branches]); null
+  /// Paints the branches as the destination changes, for a design system
+  /// that animates between destinations ([RawAdaptiveShell.branches]); null
   /// switches at once.
   final RawBranchTransitionBuilder? transitionBuilder;
 

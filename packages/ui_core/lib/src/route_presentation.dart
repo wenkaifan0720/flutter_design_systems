@@ -1,6 +1,6 @@
 /// Where a screen stands, which is what its top bar is drawn from: at the
 /// root of its navigator, pushed over another page, or raised as a sheet
-/// ([RawRoutePresentation]), and the words its back or close control says.
+/// ([RawRoutePresentation]), and the label of its back or close control.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -11,10 +11,11 @@ import 'localizations.dart';
 /// How a route is presented, which is what a screen derives its bar from:
 /// the title on a [root], the back affordance on a [pushed] page, the
 /// dismiss affordance on a [sheet]. A page never authors its own back or
-/// close; it reads its presentation ([of]) and the words its dismiss control
-/// says ([dismissLabel]).
+/// close; it reads its presentation ([of]) and the label of its dismiss
+/// control ([dismissLabel]).
 ///
-/// A look's top bar, its back or close key labelled in the app's language:
+/// A design system's top bar, its back or close button labelled in the
+/// app's language:
 ///
 /// ```dart
 /// Builder(
@@ -86,9 +87,9 @@ enum RawRoutePresentation {
 
 /// Publishes the [RawRoutePresentation] of the route it stands in, overriding
 /// what the route's position implies. A page that is a sheet but no popup or
-/// full-screen dialog (a look's own sheet page) wraps its child in one with
-/// [RawRoutePresentation.sheet]; a preview or a hand-built navigator may
-/// publish any presentation.
+/// full-screen dialog (a design system's own sheet page) wraps its child in
+/// one with [RawRoutePresentation.sheet]; a preview or a hand-built navigator
+/// may publish any presentation.
 ///
 /// ```dart
 /// const RawRoutePresentationScope(
@@ -106,7 +107,7 @@ class RawRoutePresentationScope extends InheritedWidget {
     super.key,
   });
 
-  /// How the route is presented.
+  /// The presentation [child] reads, in place of the one its route implies.
   final RawRoutePresentation presentation;
 
   /// The nearest published presentation, or null when none is.

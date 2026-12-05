@@ -46,7 +46,7 @@ class RawSideSheetDetails {
   /// ([AxisDirection.left] or [AxisDirection.right]).
   final AxisDirection side;
 
-  /// Its presence, 0 (gone) to 1 (open), for a look's own fades.
+  /// Its presence, 0 (gone) to 1 (open), for a design system's own fades.
   final Animation<double> animation;
 
   /// Whether a finger is dragging it.
@@ -121,9 +121,9 @@ class RawSideSheetRoute<T> extends PopupRoute<T> with RawRouteCloseRequests<T> {
   /// [dampingRatio] and [stiffness] when given.
   final RawMotion? motion;
 
-  /// How it closes, for a look whose page falls away on a motion of its own;
-  /// null: [motion], or the deprecated [closeDampingRatio] and [closeStiffness]
-  /// when given.
+  /// How it closes, for a design system whose page falls away on a motion of
+  /// its own; null: [motion], or the deprecated [closeDampingRatio] and
+  /// [closeStiffness] when given.
   final RawMotion? closeMotion;
 
   /// The spring's damping ratio (ζ): it opens and settles on it, and
@@ -143,8 +143,8 @@ class RawSideSheetRoute<T> extends PopupRoute<T> with RawRouteCloseRequests<T> {
   )
   final double stiffness;
 
-  /// The close spring's damping ratio (ζ); null: [dampingRatio]. A look
-  /// whose sheet falls away on a spring of its own sets it with
+  /// The close spring's damping ratio (ζ); null: [dampingRatio]. A design
+  /// system whose sheet falls away on a spring of its own sets it with
   /// [closeStiffness].
   /// Deprecated: [closeMotion] holds it.
   @Deprecated(
@@ -178,7 +178,7 @@ class RawSideSheetRoute<T> extends PopupRoute<T> with RawRouteCloseRequests<T> {
   /// What a screen reader calls it.
   final String? semanticLabel;
 
-  /// Paints the barrier in place of the barrier colour (a look's own
+  /// Paints the barrier in place of the barrier colour (a design system's own
   /// screen); null: the colour.
   final RawBarrierBuilder? barrierBuilder;
 

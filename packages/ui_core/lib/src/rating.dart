@@ -1,5 +1,5 @@
 /// A rating, headless: a row of items (stars, hearts) filled up to a value,
-/// set by a tap, a drag, the keys or a screen reader, in whole or half
+/// set by a tap, a drag, the keyboard or a screen reader, in whole or half
 /// steps; or shown read-only (an average).
 library;
 
@@ -10,7 +10,7 @@ import 'package:flutter/widgets.dart';
 import 'haptics.dart';
 import 'localizations.dart';
 
-/// One item of a [RawRating], as the look paints it.
+/// One item of a [RawRating], as [RawRating.itemBuilder] paints it.
 ///
 /// {@category Forms & fields}
 @immutable
@@ -64,7 +64,7 @@ typedef RawRatingLayoutBuilder = Widget Function(
 /// mirrored right to left); a tap on the value already set changes
 /// nothing. Hovering previews the value a tap would set; a drag sweeps
 /// across, changing it as it goes, a step played at each
-/// ([RawHaptics.selectionChanged]). Keys (a single tab stop): Right and
+/// ([RawHaptics.selectionChanged]). Keyboard (a single tab stop): Right and
 /// Up step up, Left and Down back (Right and Left as drawn, so mirrored
 /// right to left), End sets [itemCount], Home or 0 clears it, a digit
 /// sets that many. A screen reader hears a slider, "Rating, 3 of 5"
@@ -118,7 +118,7 @@ class RawRating extends StatefulWidget {
   final int itemCount;
 
   /// Whether a value can end in a half: from where the pointer lands, and
-  /// in the keys' and a screen reader's steps. Defaults to false.
+  /// in the keyboard's and a screen reader's steps. Defaults to false.
   final bool allowHalf;
 
   /// Whether it only shows [value]: no input, no tab stop, read as a value

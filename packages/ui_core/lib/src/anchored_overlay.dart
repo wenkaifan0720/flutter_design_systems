@@ -3,7 +3,7 @@
 /// the side with room and shifts to stay on screen, clear of the on-screen
 /// keyboard (right to left aware), outside taps and Escape to close, focus
 /// moved in on open and returned on close, arrow keys through a menu, hover
-/// intent with delays. The look paints the anchor and the surface.
+/// intent with delays. The design system paints the anchor and the surface.
 ///
 /// Built on the widgets layer's [RawMenuAnchor] and [MenuController], so a
 /// surface nested in another closes with it and a menubar's menus share one
@@ -177,8 +177,8 @@ class RawPopoverPlacement {
 
   /// With [matchAnchorWidth], the widest the surface grows past its anchor
   /// to fit its widest item, in logical pixels; an anchor wider than this
-  /// keeps its own width. A long item past it wraps or fades, as the look
-  /// draws it.
+  /// keeps its own width. A long item past it wraps or fades, as the design
+  /// system draws it.
   final double maxWidth;
 
   @override
@@ -403,8 +403,8 @@ class RawPopoverPositionContext {
 }
 
 /// The edges a surface opened under it keeps clear of, beyond the screen's
-/// safe area and the on-screen keyboard: a look's own chrome over its pages,
-/// such as a desktop side bar a page's overlay runs under.
+/// safe area and the on-screen keyboard: a design system's own chrome over
+/// its pages, such as a desktop side bar a page's overlay runs under.
 ///
 /// Every [RawPopover] below it (and so every menu, list, popover,
 /// context menu and tooltip of ui_core's) keeps its surface inside the
@@ -647,9 +647,10 @@ class RawPopover extends StatefulWidget {
   /// takes it, however the surface was opened, and is kept in view.
   /// Otherwise it goes to the surface's first focusable widget, except in a
   /// menu ([arrowKeyNavigation]) a pointer opened: there it goes to the
-  /// surface itself and no item is lit, as a menu opened with a click shows
-  /// none; Down then focuses the first item and Up the last. A menu opened
-  /// from the keys, or by a screen reader, starts on its first item.
+  /// surface itself and no item is highlighted, as a menu opened with a
+  /// click shows none; Down then focuses the first item and Up the last. A
+  /// menu opened from the keyboard, or by a screen reader, starts on its
+  /// first item.
   final bool focusOnOpen;
 
   /// Whether Up and Down move focus through the surface's items, wrapping,
@@ -667,8 +668,8 @@ class RawPopover extends StatefulWidget {
   ///
   /// The role is the surface's node's alone; the nodes inside keep their
   /// own. Flutter's debug checks of the role hold as anywhere: a menu holds
-  /// at least one node, and a [SemanticsRole.menuItem] the look gives a row
-  /// sits under a menu.
+  /// at least one node, and a [SemanticsRole.menuItem] the design system
+  /// gives a row sits under a menu.
   final SemanticsRole? role;
 
   /// Called when it opens (true) or closes (false).

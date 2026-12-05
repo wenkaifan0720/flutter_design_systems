@@ -1,13 +1,13 @@
-/// Date and time fields, headless: a date or a time typed segment by
-/// segment (month, day, year; hour, minute, AM/PM) in the reader's order,
-/// digits and words, the segments and the text between them the look's.
+/// Date and time fields, headless: a date or a time typed segment by segment
+/// (month, day, year; hour, minute, AM/PM) in the reader's order, digits and
+/// words, the segments and the text between them the design system's.
 ///
-/// [RawDateField] and [RawTimeField] lay their segments out in the
-/// locale's pattern (CLDR's: `M/d/y`, `d.M.y`, `y/M/d`; `h:mm a`, `HH:mm`,
-/// `a h:mm`), each segment a tab stop and an adjustable node a screen reader
-/// steps. Digits fill a segment and move on when no further digit fits;
-/// the keys step, clear and move between segments; a phone's keyboard types
-/// into them through one text input the field holds.
+/// [RawDateField] and [RawTimeField] lay their segments out in the locale's
+/// pattern (CLDR's: `M/d/y`, `d.M.y`, `y/M/d`; `h:mm a`, `HH:mm`, `a h:mm`),
+/// each segment a tab stop and an adjustable node a screen reader steps. Digits
+/// fill a segment and move on when no further digit fits; a physical keyboard's
+/// keys step, clear and move between segments; a phone's keyboard types into
+/// them through one text input the field holds.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -124,7 +124,7 @@ enum RawDateSegmentType {
   dayPeriod,
 }
 
-/// One segment of a [RawDateField] or [RawTimeField], as the look
+/// One segment of a [RawDateField] or [RawTimeField], as the design system
 /// paints it.
 ///
 /// {@category Forms & fields}
@@ -155,8 +155,9 @@ class RawDateSegmentDetails {
   final Set<WidgetState> states;
 }
 
-/// Paints one segment of a date or time field. A segment is a tap target:
-/// a look gives its face the floor ([RawTapTargetPadding]).
+/// Paints one segment of a date or time field. A segment is a tap target: a
+/// design system gives its visible box the minimum tap-target size
+/// ([RawTapTargetPadding]).
 ///
 /// {@category Forms & fields}
 typedef RawDateSegmentBuilder = Widget Function(
@@ -201,8 +202,8 @@ typedef RawDateFieldFrameBuilder = Widget Function(
 /// clears it and then moves back, Left and Right move as drawn, a typed
 /// separator moves on, Enter calls [onEditingComplete].
 ///
-/// A pointer over the field shows the text cursor while it takes input, as
-/// over Material's date field (a text field); a segment's face that wants
+/// A pointer over the field shows the text cursor while it takes input, as over
+/// Material's date field (a text field); a segment's visible box that wants
 /// another wraps itself in a [MouseRegion] of its own.
 ///
 /// ```dart
@@ -338,12 +339,12 @@ class RawDateField extends StatefulWidget {
 /// time, null when empty; [onChanged] gets it once every segment holds one,
 /// and null when one is cleared.
 ///
-/// The segments follow [RawWidgetsLocalizations.timeFieldPattern]: hour,
-/// minute and AM/PM in English; a 24-hour clock in German, or wherever
+/// The segments follow [RawWidgetsLocalizations.timeFieldPattern]: hour, minute
+/// and AM/PM in English; a 24-hour clock in German, or wherever
 /// [alwaysUse24HourFormat] (by default the platform's setting,
-/// `MediaQuery.alwaysUse24HourFormatOf`) says so; seconds when
-/// [showSeconds]. AM/PM takes the first letter of either word, and Up and
-/// Down swap it. The keys are [RawDateField]'s.
+/// `MediaQuery.alwaysUse24HourFormatOf`) says so; seconds when [showSeconds].
+/// AM/PM takes the first letter of either word, and Up and Down swap it. The
+/// keyboard works as in [RawDateField].
 ///
 /// ```dart
 /// RawTimeField(

@@ -29,10 +29,11 @@ import 'open_request.dart';
 ///   stylus, with the long press's haptic ([RawHaptics.longPress]) when
 ///   [enableFeedback]. The menu opens below the point from its start in
 ///   reading order, above it or towards its other end where there is no
-///   room, and never under it. No row is lit until the pointer or a key
-///   picks one.
+///   room, and never under it. No row is highlighted until the pointer or a
+///   key picks one.
 /// - Shift+F10, or the Menu key, opens it at the focused widget's leading
-///   bottom corner, while the focus is inside [child], its first row lit.
+///   bottom corner, while the focus is inside [child], its first row
+///   highlighted.
 /// - A screen reader finds "Show menu" ([RawWidgetsLocalizations.showMenuTooltip])
 ///   among the region's actions, and a long press (Android's double tap and
 ///   hold) says it.
@@ -126,8 +127,8 @@ class RawContextMenu extends StatefulWidget {
   /// What a screen reader calls the menu; null: none.
   final String? semanticLabel;
 
-  /// Whether a pointer over a row moves the keys there; true by default, as
-  /// [RawMenuBar.highlightFollowsPointer].
+  /// Whether a pointer over a row moves keyboard focus there; true by default,
+  /// as [RawMenuBar.highlightFollowsPointer].
   final bool highlightFollowsPointer;
 
   /// Whether a long press that opens it plays [RawHaptics.longPress];
@@ -148,8 +149,8 @@ class RawContextMenu extends StatefulWidget {
   /// [dampingRatio] and [stiffness] when given.
   final RawMotion? motion;
 
-  /// The open and close spring's damping ratio (a look's motion token); 1 by
-  /// default, critically damped.
+  /// The open and close spring's damping ratio (a design system's motion
+  /// token); 1 by default, critically damped.
   /// Deprecated: [motion] holds it.
   @Deprecated(
     'Use motion: RawMotion.spring(dampingRatio: ..., stiffness: ...). This was deprecated in ui_core 3.1.0.',

@@ -1,8 +1,8 @@
 /// Pagination: [RawPageWindow], which pages a bar shows around the current
 /// one and where it folds the rest into gaps, and [RawPagination], the bar's
 /// behaviour: a key per page, the current one marked, a step either way.
-/// The look paints every key, gap and step through builders and lays them
-/// out.
+/// The design system paints every key, gap and step through builders and
+/// lays them out.
 library;
 
 import 'dart:math' as math;
@@ -83,13 +83,12 @@ enum RawPageWindowShape {
 /// {@category Navigation & shell}
 typedef RawPageItemsBuilder = List<RawPageItem> Function(int page, int count);
 
-/// Which pages a page bar shows around the current one, and where it folds
-/// the rest into gaps: the [boundaries] pages at each end, the [siblings]
-/// on either side of the current page, shaped by [shape]; with
-/// [fillSingleGaps], a gap that would hide a single page shows that page
-/// instead. [RawPageWindow.from] takes a look's own window. For page 4 of
-/// 12, a compact window gives 0, a gap over 1 and 2, then 3, 4 and 5, a gap
-/// over 6 to 10, and 11.
+/// Which pages a page bar shows around the current one, and where it folds the
+/// rest into gaps: the [boundaries] pages at each end, the [siblings] on either
+/// side of the current page, shaped by [shape]; with [fillSingleGaps], a gap
+/// that would hide a single page shows that page instead. [RawPageWindow.from]
+/// takes a design system's own window. For page 4 of 12, a compact window gives
+/// 0, a gap over 1 and 2, then 3, 4 and 5, a gap over 6 to 10, and 11.
 ///
 /// ```dart
 /// const RawPageWindow(shape: RawPageWindowShape.compact).itemsFor(4, 12)
@@ -109,7 +108,7 @@ class RawPageWindow {
        assert(boundaries >= 0, 'boundaries is not negative'),
        _items = null;
 
-  /// A look's own window, built by [items].
+  /// A design system's own window, built by [items].
   const RawPageWindow.from(RawPageItemsBuilder items)
     : _items = items,
       siblings = 1,
@@ -286,7 +285,7 @@ class RawPaginationParts {
     this.next,
   });
 
-  /// The keys and gaps, in order.
+  /// The page keys and gaps, in order.
   final List<Widget> items;
 
   /// What each of [items] stands for, in the same order: a page's key or a
@@ -344,8 +343,8 @@ typedef RawPageLabel = String Function(int page);
 /// ([RawPageItemDetails.item] says which); [stepBuilder], when given,
 /// paints the previous and next steps. [layoutBuilder] lays the parts out
 /// (by default a row: previous, the items, next); a narrow bar may lay out
-/// only its steps and a "3 of 12" of its own. Pages count from 0; a look
-/// shows page + 1.
+/// only its steps and a "3 of 12" of its own. Pages count from 0; a design
+/// system shows page + 1.
 ///
 /// ## States
 ///

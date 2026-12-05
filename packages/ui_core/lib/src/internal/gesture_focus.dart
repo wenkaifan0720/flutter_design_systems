@@ -5,9 +5,9 @@
 /// Flutter's [ModalRoute] lets nothing in its scope hold the focus, so the
 /// focus inside a route leaves it, for the page under it; when the gesture
 /// ends, nothing brings it back. A sheet dragged and let go open would leave
-/// Escape and the keys to the page under its barrier, and a page swiped
-/// away would leave the page under it without the focus a back button
-/// gives it.
+/// Escape and the rest of the keyboard to the page under its barrier, and a
+/// page swiped away would leave the page under it without the focus a back
+/// button gives it.
 library;
 
 import 'package:flutter/foundation.dart';

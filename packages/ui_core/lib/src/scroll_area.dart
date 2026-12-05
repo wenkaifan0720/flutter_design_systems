@@ -1,4 +1,4 @@
-/// A scroll area, headless: a scroll view with a scrollbar the look paints.
+/// A scroll area, headless: a scroll view with a scrollbar its builders paint.
 /// The thumb drags, a press on the track pages toward it, and the area is a
 /// tab stop the arrows, Page Up and Down, Home and End scroll.
 library;
@@ -27,7 +27,8 @@ enum RawScrollbarVisibility {
   never,
 }
 
-/// A scrollbar's geometry and state, for the look to paint.
+/// A scrollbar's geometry and state, for the thumb and track builders to
+/// paint.
 ///
 /// {@category Layout}
 @immutable
@@ -54,7 +55,7 @@ class RawScrollbarThumbDetails {
   /// The thumb's distance from the track's start.
   final double thumbOffset;
 
-  /// Whether the look should show it (fade it out when false).
+  /// Whether the builder should show it (fade it out when false).
   final bool visible;
 
   /// [WidgetState.hovered] while a pointer is over it,

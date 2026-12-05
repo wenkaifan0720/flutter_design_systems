@@ -37,14 +37,15 @@ class RawCommand {
     this.leading,
   });
 
-  /// Its name.
+  /// Its name: what the palette shows when [labelWidget] is null, and what
+  /// it searches.
   final String label;
 
-  /// What the look paints in place of [label]; null: [label]. [label] stays
-  /// its name and what the palette searches.
+  /// What the design system paints in place of [label]; null: [label].
+  /// [label] stays its name and what the palette searches.
   final Widget? labelWidget;
 
-  /// What the look paints before the label (an icon); null: none.
+  /// What the design system paints before the label (an icon); null: none.
   final Widget? leading;
 
   /// Runs it, after the palette closed.
@@ -53,16 +54,16 @@ class RawCommand {
   /// The heading it is listed under; null: the first, unheaded group.
   final String? group;
 
-  /// Other words that find it.
+  /// Other search terms that find it.
   final List<String> keywords;
 
-  /// Its key, for the look to show ("⌘S").
+  /// Its keyboard shortcut, as text for the design system to show ("⌘S").
   final String? shortcut;
 
   /// Whether it can run.
   final bool enabled;
 
-  /// Anything the look needs to paint it (an icon).
+  /// Anything the design system needs to paint it (an icon).
   final Object? data;
 }
 
@@ -178,7 +179,7 @@ class RawCommandPalette extends StatefulWidget {
   /// Lays out the field over the results; null: a column.
   final RawPaletteLayoutBuilder? layoutBuilder;
 
-  /// Ranks a command's words against the query.
+  /// Ranks a command's label and keywords against the query.
   final int? Function(String text, String query) score;
 
   /// The results' greatest height before they scroll.
@@ -553,8 +554,8 @@ class _RawCommandPaletteState extends State<RawCommandPalette> {
 /// paints the panel around it. A command runs after the route has closed
 /// and focus is back where it was.
 ///
-/// The barrier is [barrierColor], or [barrierBuilder]'s painting (a look's
-/// own screen, as its other modals wear) when given.
+/// The barrier is [barrierColor], or [barrierBuilder]'s painting (a design
+/// system's own screen, as its other modals wear) when given.
 ///
 /// {@category Overlays & routes}
 Future<void> showRawCommandPalette({
@@ -634,7 +635,8 @@ class _PaletteRoute<T> extends RawDialogRoute<T> {
 ///
 /// {@category Overlays & routes}
 class RawCommandShortcut extends StatelessWidget {
-  /// [child], with [onOpen] on its keys.
+  /// Runs [onOpen] when one of [activators] is pressed while focus is in
+  /// [child].
   const RawCommandShortcut({
     super.key,
     required this.onOpen,
@@ -648,10 +650,11 @@ class RawCommandShortcut extends StatelessWidget {
   /// Opens the palette.
   final VoidCallback onOpen;
 
-  /// The app, or the part of it the keys work in.
+  /// The app, or the part of it where [activators] open the palette.
   final Widget child;
 
-  /// The keys.
+  /// The key combinations that open the palette; Ctrl+K and Cmd+K by
+  /// default.
   final List<ShortcutActivator> activators;
 
   // CallbackShortcuts' keys, on a Focus that adds no semantics node of its

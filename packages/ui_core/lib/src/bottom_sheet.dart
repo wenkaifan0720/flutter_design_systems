@@ -54,13 +54,14 @@ class RawBottomSheetDetails {
   });
 
   /// The sheet's presence on the route's spring: 0 gone, 1 open, for the
-  /// look's own fades. An underdamped token passes 1 before it rests; clamp
+  /// builder's own fades. An underdamped token passes 1 before it rests; clamp
   /// it before an `Opacity`. Under Reduce Motion it stays at 1.
   final Animation<double> animation;
 
   /// The panel's height as a share of the room it has (the screen less the
   /// on-screen keyboard, and the top inset with `useSafeArea`), live through
-  /// drags and settles: a look's corner that squares as it reaches the top.
+  /// drags and settles: a design system's corner that squares as it reaches the
+  /// top.
   final Animation<double> size;
 
   /// The sizes it rests at ([RawBottomSheetRoute.snapSizes]); empty for
@@ -295,9 +296,9 @@ class RawBottomSheetRoute<T> extends PopupRoute<T>
   /// [dampingRatio] and [stiffness] when given.
   final RawMotion? motion;
 
-  /// How it closes, for a look whose page falls away on a motion of its own;
-  /// null: [motion], or the deprecated [closeDampingRatio] and [closeStiffness]
-  /// when given.
+  /// How it closes, for a design system whose page falls away on a motion of
+  /// its own; null: [motion], or the deprecated [closeDampingRatio] and
+  /// [closeStiffness] when given.
   final RawMotion? closeMotion;
 
   /// The spring's damping ratio (ζ): it opens and settles on it, and
@@ -316,8 +317,8 @@ class RawBottomSheetRoute<T> extends PopupRoute<T>
   )
   final double stiffness;
 
-  /// The close spring's damping ratio (ζ); null: [dampingRatio]. A look
-  /// whose sheet falls away on a spring of its own sets it with
+  /// The close spring's damping ratio (ζ); null: [dampingRatio]. A design
+  /// system whose sheet falls away on a spring of its own sets it with
   /// [closeStiffness].
   /// Deprecated: [closeMotion] holds it.
   @Deprecated(
@@ -332,7 +333,7 @@ class RawBottomSheetRoute<T> extends PopupRoute<T>
   )
   final double? closeStiffness;
 
-  /// Paints the barrier in place of the barrier colour (a look's own
+  /// Paints the barrier in place of the barrier colour (a design system's own
   /// screen); null: the colour.
   final RawBarrierBuilder? barrierBuilder;
 
@@ -882,9 +883,9 @@ class RawBottomSheetPage<T> extends Page<T> {
   /// [dampingRatio] and [stiffness] when given.
   final RawMotion? motion;
 
-  /// How it closes, for a look whose page falls away on a motion of its own;
-  /// null: [motion], or the deprecated [closeDampingRatio] and [closeStiffness]
-  /// when given.
+  /// How it closes, for a design system whose page falls away on a motion of
+  /// its own; null: [motion], or the deprecated [closeDampingRatio] and
+  /// [closeStiffness] when given.
   final RawMotion? closeMotion;
 
   /// The spring's damping ratio (ζ). Defaults to 1.

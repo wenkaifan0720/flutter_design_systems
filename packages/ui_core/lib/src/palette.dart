@@ -1,9 +1,10 @@
-/// Palettes: the named palettes a look offers an app's palette picker
-/// ([RawNamedPalette]), and the maths for a look's own colour API: how well
-/// two colours read together, a colour walked in its own hue until it reads,
-/// a filled control's colour and its label's ink for a named accent, and the
-/// neutral tones of a tinted ground. Each look keeps its own words for its
-/// colours (its `from`); these give it the numbers.
+/// Palettes: the named palettes a design system offers an app's palette picker
+/// ([RawNamedPalette]), and the maths for a design system's own colour API: how
+/// well two colours read together, a colour walked in its own hue until it
+/// reads, a filled control's colour and its label's foreground colour for a
+/// named accent, and the neutral tones of a tinted background. Each design
+/// system keeps its own names for its colours (its `from`); these give it the
+/// numbers.
 library;
 
 import 'dart:math' as math;
@@ -13,12 +14,12 @@ import 'package:flutter/painting.dart';
 
 import 'internal/hct.dart';
 
-/// A palette a look offers by name: what an app's palette picker shows for
-/// it ([label] and a few [swatches], by day and by night) and the [id] the
-/// app stores. A look lists its own (`<Look>ThemeData.palettes`) and builds
-/// its theme from the one chosen; ui_core paints nothing for it, so a picker
-/// is the app's: a radio group of rows, each its label and its swatches for
-/// the brightness shown.
+/// A palette a design system offers by name: what an app's palette picker shows
+/// for it ([label] and a few [swatches], by day and by night) and the [id] the
+/// app stores. A design system lists its own (`<Look>ThemeData.palettes`) and
+/// builds its theme from the one chosen; ui_core paints nothing for it, so a
+/// picker is the app's: a radio group of rows, each its label and its swatches
+/// for the brightness shown.
 ///
 /// ```dart
 /// const RawNamedPalette(
@@ -40,15 +41,15 @@ class RawNamedPalette with Diagnosticable {
     required this.darkSwatches,
   });
 
-  /// What an app stores to choose it again: stable from version to version
-  /// of the look ('harbour').
+  /// What an app stores to choose it again: stable from version to version of
+  /// the design system ('harbour').
   final String id;
 
   /// Its name, as a picker shows it ('Harbour').
   final String label;
 
-  /// One to four of its colours a picker draws for it by day, the most
-  /// telling first (its accent, then its ground).
+  /// One to four of its colours a picker draws for it by day, the most telling
+  /// first (its accent, then its background).
   final List<Color> swatches;
 
   /// The same by night, as many as [swatches].
@@ -94,14 +95,14 @@ class RawNamedPalette with Diagnosticable {
   }
 }
 
-/// The palette maths a look's colour API stands on, on Material's HCT
-/// colour space (hue, chroma and tone, as `ColorScheme.fromSeed` reckons
-/// them): a tone is CIE L*, 0 black to 100 white, so two opaque colours'
-/// tones alone give their contrast.
+/// The palette maths a design system's colour API stands on, on Material's HCT
+/// colour space (hue, chroma and tone, as `ColorScheme.fromSeed` reckons them):
+/// a tone is CIE L*, 0 black to 100 white, so two opaque colours' tones alone
+/// give their contrast.
 ///
-/// ui_core holds no contrast number of its own and never moves an app's
-/// colour: a look or an app that wants a colour to read at a ratio passes
-/// the ratio it chose, and a colour it sets explicitly is drawn as given.
+/// ui_core holds no contrast number of its own and never moves an app's colour:
+/// a design system or an app that wants a colour to read at a ratio passes the
+/// ratio it chose, and a colour it sets explicitly is drawn as given.
 ///
 /// ```dart
 /// final words = RawPalette.readableTone(brand, on: [page, panel], ratio: 3);
@@ -128,16 +129,16 @@ abstract final class RawPalette {
   }
 
   /// [color] when it reads at [ratio] (the contrast ratio the caller chose;
-  /// there is no default) on every colour in [on]; else the tone
-  /// of its hue and chroma nearest its own that does, darker or lighter,
-  /// whichever is nearer. Its chroma drops only where sRGB cannot hold it at
-  /// that tone, and its alpha is kept (read laid over each ground).
+  /// there is no default) on every colour in [on]; else the tone of its hue and
+  /// chroma nearest its own that does, darker or lighter, whichever is nearer.
+  /// Its chroma drops only where sRGB cannot hold it at that tone, and its
+  /// alpha is kept (read laid over each background).
   ///
-  /// Every ground the colour is painted on goes in [on] (the page, a panel,
-  /// a selected row), so it reads on each. When no tone reads on all of them
-  /// (a light and a dark ground at a ratio neither side reaches), it gives
-  /// the tone that reads best on the one it reads worst on. With [on] empty
-  /// it gives [color].
+  /// Every background the colour is painted on goes in [on] (the page, a panel,
+  /// a selected row), so it reads on each. When no tone reads on all of them (a
+  /// light and a dark background at a ratio neither side reaches), it gives the
+  /// tone that reads best on the one it reads worst on. With [on] empty it
+  /// gives [color].
   ///
   /// ```dart
   /// // A navy accent for words on a night page and its raised panel.
@@ -216,14 +217,14 @@ abstract final class RawPalette {
   ///
   /// [RawAccentRule.scheme] (the default) pairs them as Material pairs a
   /// primary and its on-primary: by day the label is [lightForeground] and the
-  /// fill takes the nearest tone of [accent] it reads on (a gold goes
-  /// olive); by night the label is [darkForeground] and the fill lightens as far as
-  /// it must. Where `ColorScheme.fromSeed` puts every primary at one tone
-  /// (40 by day, 80 by night), it moves [accent] only as far as the ink
-  /// needs, so a navy stays navy by day. [RawAccentRule.named] keeps [accent] as the
-  /// fill whenever either ink reads on it (a gold keeps its gold, with dark
-  /// words), and moves it only as far as it must when neither does. [accent]
-  /// is read as opaque.
+  /// fill takes the nearest tone of [accent] it reads on (a gold goes olive);
+  /// by night the label is [darkForeground] and the fill lightens as far as it
+  /// must. Where `ColorScheme.fromSeed` puts every primary at one tone (40 by
+  /// day, 80 by night), it moves [accent] only as far as the foreground needs,
+  /// so a navy stays navy by day. [RawAccentRule.named] keeps [accent] as the
+  /// fill whenever either foreground reads on it (a gold keeps its gold, with
+  /// dark text), and moves it only as far as it must when neither does.
+  /// [accent] is read as opaque.
   ///
   /// ```dart
   /// final stop = RawPalette.accentFill(
@@ -286,9 +287,10 @@ abstract final class RawPalette {
   }
 
   /// The one of [candidates] that reads best on every colour in [on]: the
-  /// highest contrast ratio on the ground it reads worst on, the first on a
+  /// highest contrast ratio on the background it reads worst on, the first on a
   /// tie. No number: the best of what is given, however well that reads. A
-  /// look picks a label's ink from its own inks with it.
+  /// design system picks a label's foreground colour from its own foreground
+  /// colours with it.
   ///
   /// ```dart
   /// RawPalette.mostReadable(
@@ -326,14 +328,14 @@ abstract final class RawPalette {
 ///
 /// {@category Colour}
 enum RawAccentRule {
-  /// As Material pairs a primary and its on-primary: the label's ink follows
-  /// the brightness (light by day, dark by night) and the fill takes the
-  /// nearest tone of the accent that ink reads on.
+  /// As Material pairs a primary and its on-primary: the label's foreground
+  /// colour follows the brightness (light by day, dark by night) and the fill
+  /// takes the nearest tone of the accent that foreground colour reads on.
   scheme,
 
-  /// The named accent stays the fill whenever the light or the dark ink
-  /// reads on it, that ink its label's; the fill moves only when neither
-  /// does, as little as it must.
+  /// The named accent stays the fill whenever the light or the dark foreground
+  /// colour reads on it, that colour its label's; the fill moves only when
+  /// neither does, as little as it must.
   named,
 }
 
@@ -384,17 +386,16 @@ class RawAccentFill with Diagnosticable {
   }
 }
 
-/// The neutral tones of a tinted ground: any tone in the hue of a named
+/// The neutral tones of a tinted background: any tone in the hue of a named
 /// `neutral` (a cream, a sand, a cool white), from 0 (black) to 100 (white).
 ///
-/// At the light end (tone 60 up) a tone keeps the neutral's own chroma;
-/// at the dark end (tone 40 down) its chroma is at most [darkChroma]
-/// (6 by default, as the neutral palette of Material's tonal-spot scheme
-/// holds), eased between. So a cream
-/// page stays cream by day and its night grounds are a warm charcoal, never
-/// brown. A look picks its own tones for its page, panels and lines, and
-/// keeps a day page in the light band with [ownTone]. A grey neutral (white,
-/// black, any sRGB grey) gives sRGB's greys.
+/// At the light end (tone 60 up) a tone keeps the neutral's own chroma; at the
+/// dark end (tone 40 down) its chroma is at most [darkChroma] (6 by default, as
+/// the neutral palette of Material's tonal-spot scheme holds), eased between.
+/// So a cream page stays cream by day and its night backgrounds are a warm
+/// charcoal, never brown. A design system picks its own tones for its page,
+/// panels and lines, and keeps a day page in the light band with [ownTone]. A
+/// grey neutral (white, black, any sRGB grey) gives sRGB's greys.
 ///
 /// ```dart
 /// final cream = RawNeutralTones.of(const Color(0xFFFFF4EC));

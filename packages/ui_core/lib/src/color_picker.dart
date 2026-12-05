@@ -2,7 +2,7 @@
 /// and alpha (with hex in and out), a saturation-brightness area, channel
 /// sliders on [RawValueHandle], and [RawColorPicker] composing them.
 /// Every part takes the keyboard (arrows a step, Shift ten) and tells a
-/// screen reader its value; the hex text is the look's own field on
+/// screen reader its value; the hex text is the design system's own field on
 /// [RawColorController.hex] and [RawColorController.setHex].
 library;
 
@@ -29,7 +29,7 @@ class RawColorController extends ValueNotifier<HSVColor> {
   RawColorController([Color initial = const Color(0xFF000000)])
     : super(HSVColor.fromColor(initial));
 
-  /// The colour.
+  /// The colour being picked, as a `Color`.
   Color get color => value.toColor();
 
   /// Picks [color], keeping the hue when [color] is a grey.
@@ -124,7 +124,7 @@ void _setChannel(RawColorController c, RawColorChannel ch, double v) {
   }
 }
 
-/// What the look paints the area from.
+/// What [RawColorArea]'s builders paint the area and its thumb from.
 ///
 /// {@category Forms & fields}
 @immutable
@@ -184,10 +184,10 @@ class RawColorArea extends StatefulWidget {
   /// [RawWidgetsLocalizations.colorAreaLabel].
   final String? semanticLabel;
 
-  /// The thumb's target.
+  /// The size of the thumb's tap target.
   final Size thumbSize;
 
-  /// Its focus.
+  /// The node that holds the area's keyboard focus.
   ///
   /// {@macro design.focusNode}
   final FocusNode? focusNode;
@@ -434,10 +434,10 @@ class RawColorSlider extends StatefulWidget {
   /// [RawWidgetsLocalizations.colorChannelLabel].
   final String? semanticLabel;
 
-  /// The thumb's target.
+  /// The size of the thumb's tap target.
   final Size thumbSize;
 
-  /// Its focus.
+  /// The node that holds the slider's keyboard focus.
   ///
   /// {@macro design.focusNode}
   final FocusNode? focusNode;
@@ -639,11 +639,11 @@ class RawColorPicker extends StatelessWidget {
   /// Whether it has an alpha slider.
   final bool showAlpha;
 
-  /// The area's height.
+  /// The height of the saturation-brightness area.
   final double areaHeight;
 
-  /// Lays out the area and sliders (with the look's hex field, swatches);
-  /// null: a column.
+  /// Lays out the area and sliders (with the design system's hex field,
+  /// swatches); null: a column.
   final Widget Function(BuildContext context, List<Widget> parts)?
   layoutBuilder;
 

@@ -1,12 +1,13 @@
-/// The one pressable every look's controls stand on: the behaviour Material's and Cupertino's buttons share, with no look of
-/// its own. A tap and a long press; Enter and Space through the app's
-/// shortcuts ([ActivateIntent], [ButtonActivateIntent]); hover, a keyboard
-/// focus that shows only when the keyboard moves it; a hit area of at least
-/// [RawButton.minimumSize]; one semantics node with the control's role
-/// and state. Under it sit a [WidgetStatesController] and a
-/// [FocusableActionDetector], and the look's builder gets the
-/// `Set<WidgetState>` to resolve its styles against, as
-/// [WidgetStateProperty] does.
+/// The one pressable every design system's controls stand on: the behaviour
+/// Material's and Cupertino's buttons share, with no appearance of its own. A
+/// tap and a long press; Enter and Space through the app's shortcuts
+/// ([ActivateIntent], [ButtonActivateIntent]); hover, a keyboard focus that
+/// shows only when the keyboard moves it; a hit area of at least
+/// [RawButton.minimumSize]; one semantics node with the control's role and
+/// state. Under it sit a [WidgetStatesController] and a
+/// [FocusableActionDetector], and the design system's builder gets the
+/// `Set<WidgetState>` to resolve its styles against, as [WidgetStateProperty]
+/// does.
 library;
 
 import 'dart:async';
@@ -29,10 +30,10 @@ import 'internal/semantics_proxy.dart';
 
 // A look's own pressable shows its focus as ui_core's parts do.
 
-/// Builds a pressable's face for its current [states] (hovered, focused,
-/// pressed, disabled, selected, error). [child] is the pressable's own
-/// child, passed through so a face that does not change with state is
-/// built once.
+/// Builds a pressable's visible box for its current [states] (hovered, focused,
+/// pressed, disabled, selected, error). [child] is the pressable's own child,
+/// passed through so a visible box that does not change with state is built
+/// once.
 ///
 /// {@category Controls}
 typedef RawButtonBuilder = Widget Function(
@@ -73,36 +74,36 @@ enum RawButtonRole {
   /// (`RawPopover(semanticsRole: SemanticsRole.menu)`), as Flutter asks.
   menuItem,
 
-  /// No role of its own: the words inside are read as they are.
+  /// No role of its own: the text inside is read as it is.
   none,
 }
 
-/// Makes any widget a control (press, focus, hover and what a screen
-/// reader hears), with no look of its own.
+/// Makes any widget a control (press, focus, hover and what a screen reader
+/// hears), with no appearance of its own.
 ///
-/// [onPressed] null and [enabled] null: disabled (no focus, no hover, a
-/// screen reader hears it dimmed, [WidgetState.disabled] in the states).
-/// [enabled] true with [onPressed] null: waiting (busy): it keeps its focus,
-/// its look and its tap for a screen reader, and a press does nothing, so a
+/// [onPressed] null and [enabled] null: disabled (no focus, no hover, a screen
+/// reader hears it dimmed, [WidgetState.disabled] in the states). [enabled]
+/// true with [onPressed] null: waiting (busy): it keeps its focus, its
+/// appearance and its tap for a screen reader, and a press does nothing, so a
 /// control that is working changes neither its node nor its actions.
 ///
-/// [WidgetState.focused] is in the states only while the focus should show
-/// (the keyboard moved it, not a tap), so a look draws its ring from it
+/// [WidgetState.focused] is in the states only while the focus should show (the
+/// keyboard moved it, not a tap), so a design system draws its ring from it
 /// directly.
 ///
-/// [WidgetState.pressed] comes from the pointer itself, as soon as a finger
-/// or a button goes down (a touch or a stylus inside a scroll view waits
-/// [kPressTimeout], so a scroll that starts on it does not light it; a mouse
-/// does not drag a scroll view, so its press shows at once), and stays at least
-/// [minimumPressDuration], so a quick tap, shorter than a frame's worth of
-/// the press animation, still shows its press. A drag past [kTouchSlop]
-/// lets it go at once: a scroll took the pointer. A long press holds it
-/// until the finger lifts.
+/// [WidgetState.pressed] comes from the pointer itself, as soon as a finger or
+/// a button goes down (a touch or a stylus inside a scroll view waits
+/// [kPressTimeout], so a scroll that starts on it does not show it pressed; a
+/// mouse does not drag a scroll view, so its press shows at once), and stays at
+/// least [minimumPressDuration], so a quick tap, shorter than a frame's worth
+/// of the press animation, still shows its press. A drag past [kTouchSlop] lets
+/// it go at once: a scroll took the pointer. A long press holds it until the
+/// finger lifts.
 ///
-/// It is as large as its face, or [minimumSize]: a `RawTapTargetScope`'s
-/// floors reach it only through a `RawTapTargetPadding` round it. A small icon
-/// (16 by 16) under a touch scope stays 16 by 16 to a finger and to a
-/// screen reader until it is wrapped:
+/// It is as large as its visible box, or [minimumSize]: a `RawTapTargetScope`'s
+/// minimum sizes reach it only through a `RawTapTargetPadding` round it. A
+/// small icon (16 by 16) under a touch scope stays 16 by 16 to a finger and to
+/// a screen reader until it is wrapped:
 ///
 /// ```dart
 /// RawTapTargetPadding(
@@ -206,7 +207,7 @@ class RawButton extends StatefulWidget {
          'checked belongs to a checkbox, a radio or a switch',
        );
 
-  /// Draws the face for the current states.
+  /// Draws the visible box for the current states.
   final RawButtonBuilder builder;
 
   /// Passed to [builder] untouched.
@@ -252,8 +253,8 @@ class RawButton extends StatefulWidget {
   /// under it. A [WidgetStateMouseCursor] resolves against the states.
   final MouseCursor? mouseCursor;
 
-  /// The least area that takes a tap, the face centred in it (40 by 40 for
-  /// a face drawn smaller than a finger).
+  /// The least area that takes a tap, the visible box centred in it (40 by 40
+  /// for a visible box drawn smaller than a finger).
   final Size minimumSize;
 
   /// More keys while it has focus, beside Enter and Space (arrows on a
@@ -266,10 +267,10 @@ class RawButton extends StatefulWidget {
   /// Keys the shortcuts do not cover, while it or what it holds has focus.
   final KeyEventResult Function(FocusNode node, KeyEvent event)? onKeyEvent;
 
-  /// Called whenever the states change, after the face is rebuilt.
+  /// Called whenever the states change, after the visible box is rebuilt.
   final ValueChanged<Set<WidgetState>>? onStatesChanged;
 
-  /// What a screen reader calls it. Null: the words inside it.
+  /// What a screen reader calls it. Null: the text inside it.
   final String? semanticLabel;
 
   /// What it holds, read after the name ("3 of 5").
@@ -354,23 +355,24 @@ class RawButton extends StatefulWidget {
   )
   final bool inMutuallyExclusiveGroup;
 
-  /// Whether to drop the face's own semantics, so only [semanticLabel] is
-  /// read. Otherwise the face's words merge into the one node.
+  /// Whether to drop the semantics of what [builder] draws, so only
+  /// [semanticLabel] is read. Otherwise the text it draws merges into the one
+  /// node.
   final bool excludeSemantics;
 
-  /// Whether every node inside comes to the press's one node: the face's
-  /// words, and a control in it (a row's trailing button), as a button's
-  /// should. False keeps the press's node a container that merges nothing
-  /// into it, as an InkWell's is: the face's words still name it, and a
-  /// control inside keeps a node of its own, which a screen reader reaches
-  /// apart (a row's share or "more" button).
+  /// Whether every node inside comes to the press's one node: the text
+  /// [builder] draws, and a control in it (a row's trailing button), as a
+  /// button's should. False keeps the press's node a container that merges
+  /// nothing into it, as an InkWell's is: the text [builder] draws still names
+  /// it, and a control inside keeps a node of its own, which a screen reader
+  /// reaches apart (a row's share or "more" button).
   final bool mergeSemantics;
 
   /// Whether a tap plays the platform's tap feedback.
   final bool enableFeedback;
 
-  /// The least time [WidgetState.pressed] stays in the states once a
-  /// press shows, however quick the tap: long enough for a look's press
+  /// The least time [WidgetState.pressed] stays in the states once a press
+  /// shows, however quick the tap: long enough for a design system's press
   /// animation to be seen.
   static const Duration minimumPressDuration = kPressTimeout;
 
@@ -559,7 +561,7 @@ class RawButtonState extends State<RawButton> {
   WidgetStatesController get _controller =>
       widget.statesController ?? (_own ??= WidgetStatesController());
 
-  /// The states the face was last built for.
+  /// The states the visible box was last built for.
   Set<WidgetState> get states => Set.unmodifiable(_controller.value);
 
   bool get _enabled =>

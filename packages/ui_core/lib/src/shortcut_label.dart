@@ -1,6 +1,6 @@
 /// A keyboard shortcut's keys as a menu row shows them, in the platform's
-/// order and the reader's words: Flutter's own labels (Material's
-/// `MenuItemButton`), for a look that paints its own row.
+/// order and the reader's language: Flutter's own labels (Material's
+/// `MenuItemButton`), for a design system that paints its own row.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -9,25 +9,26 @@ import 'package:flutter/widgets.dart';
 
 import 'localizations.dart';
 
-/// The keys of [shortcut] (a [SingleActivator] or a [CharacterActivator]),
-/// one string a key, modifiers first, as Flutter's `MenuItemButton` labels
-/// them:
+/// A label for each key of [shortcut] (a [SingleActivator] or a
+/// [CharacterActivator]), one string a key, modifiers first, as Flutter's
+/// `MenuItemButton` labels them:
 ///
 /// - On macOS and iOS, with [appleSymbols] (the default): ⌃ ⌥ ⇧ ⌘, in
-///   Apple's order (⌘ last). Without: the same order in words, Material's
-///   where it has one (Ctrl, Shift, Command) and ui_core's where it has
-///   none (Option), for a look whose font draws none of ⌃ ⌥ ⇧ ⌘ and ↵.
+///   Apple's order (⌘ last). Without: the same order spelled out, Material's
+///   name where it has one (Ctrl, Shift, Command) and ui_core's where it has
+///   none (Option), for a design system whose font draws none of ⌃ ⌥ ⇧ ⌘
+///   and ↵.
 /// - Elsewhere: Alt, Ctrl, the Windows key (Win, on Windows) or Meta, and
-///   Shift, in Flutter's order, in the reader's words.
+///   Shift, in Flutter's order, in the reader's language.
 ///
-/// Then the key: an arrow as ← → ↑ ↓; Enter as ↵ (as a word, with Apple's
+/// Then the key: an arrow as ← → ↑ ↓; Enter as ↵ (spelled out, with Apple's
 /// symbols off); a letter or a digit in capitals; Tab, Esc, Space, Delete,
-/// Backspace, Home, End, Page Up and Down, and Insert in the reader's words
+/// Backspace, Home, End, Page Up and Down, and Insert in the reader's language
 /// ([RawWidgetsLocalizations]); any other key by its key label. A
 /// [CharacterActivator]'s character as it is, with no Shift (the character
 /// says it).
 ///
-/// [platform] is [defaultTargetPlatform] when null. The words come from
+/// [platform] is [defaultTargetPlatform] when null. The labels come from
 /// [RawWidgetsLocalizations.of] at [context].
 ///
 /// ```dart
@@ -77,7 +78,7 @@ List<String> rawShortcutKeys(
 }
 
 /// [rawShortcutKeys] joined as a menu row shows them: "⌃ ⇧ N" with
-/// Apple's symbols (Flutter's spacing), "Shift+Command+N" in words on
+/// Apple's symbols (Flutter's spacing), "Shift+Command+N" spelled out on
 /// macOS and iOS, "Ctrl+Shift+N" elsewhere.
 ///
 /// ```dart

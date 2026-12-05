@@ -1,9 +1,9 @@
 /// One tab stop for a group of items, the arrows moving between them, on
 /// Flutter's focus system: what the radio group, the toggle group (and so a
-/// segmented control) and the tab bar share, so they answer the keys alike,
-/// as Flutter keeps its RadioGroup's arrows inside it. A caller's own group
-/// (a row of tabs it lays out, a toolbar, a grid of choices) takes the same
-/// keys from it.
+/// segmented control) and the tab bar share, so they answer the keyboard alike,
+/// as Flutter keeps its RadioGroup's arrows inside it. A caller's own group (a
+/// row of tabs it lays out, a toolbar, a grid of choices) takes the same key
+/// handling from it.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -99,7 +99,7 @@ class RawRovingFocusGroup extends StatefulWidget {
   /// Which way Left and Right move; null: the ambient [Directionality].
   final TextDirection? textDirection;
 
-  /// The keys and what they do; null: [defaultShortcuts] for [orientation],
+  /// Each key and what it does; null: [defaultShortcuts] for [orientation],
   /// [homeAndEnd] and the reading direction.
   final Map<ShortcutActivator, Intent>? shortcuts;
 
@@ -371,7 +371,7 @@ class RawRovingFocusItem extends StatefulWidget {
   /// The node of the control in [child] that takes the focus.
   final FocusNode focusNode;
 
-  /// The control.
+  /// The control that takes the focus through [focusNode].
   final Widget child;
 
   /// Whether the arrows stop on it.

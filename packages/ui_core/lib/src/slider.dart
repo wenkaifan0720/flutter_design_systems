@@ -1,7 +1,7 @@
 /// A slider, headless: one value along a track, set by a press or a drag on
-/// the track, by the keys or by a screen reader. It holds the behaviour;
-/// the look paints the track, the thumb, the marks and the value bubble
-/// through builders, and owns their layout inside the slider's box.
+/// the track, by the keyboard or by a screen reader. It holds the behaviour;
+/// the design system paints the track, the thumb, the marks and the value
+/// bubble through builders, and owns their layout inside the slider's box.
 library;
 
 import 'dart:async';
@@ -65,7 +65,7 @@ class RawSliderDetails {
     this.thumbHovered = false,
   });
 
-  /// The value.
+  /// The current value, between [min] and [max].
   final double value;
 
   /// The least value.
@@ -172,8 +172,8 @@ typedef RawSliderMarkBuilder = Widget Function(
 /// paints the value bubble, beside the thumb in the app's [Overlay] (above
 /// it, or before it on a vertical track) so no scroll view clips it. The
 /// thumb's centre runs from [RawSliderDetails.inset] in from one end to the
-/// same in from the other. A look that paints everything in one painter
-/// leaves the thumb out and draws it in the track.
+/// same in from the other. A design system that paints everything in one
+/// painter leaves the thumb out and draws it in the track.
 ///
 /// ## States
 ///
@@ -181,8 +181,8 @@ typedef RawSliderMarkBuilder = Widget Function(
 /// is over the slider (the thumb's own hover in
 /// [RawSliderDetails.thumbStates]); focused while the keyboard's focus shows
 /// on it (a press focuses it without showing focus, as a browser's range
-/// input takes the keys after a click); pressed and dragged while a pointer
-/// holds it, from the press to the release.
+/// input takes keyboard input after a click); pressed and dragged while a
+/// pointer holds it, from the press to the release.
 ///
 /// ## Pointer
 ///
@@ -205,7 +205,7 @@ typedef RawSliderMarkBuilder = Widget Function(
 ///
 /// One slider node over the whole box, with
 /// [semanticLabel], the value as a whole percentage (or
-/// [semanticFormatterCallback]'s words), and the values Increase and
+/// [semanticFormatterCallback]'s text), and the values Increase and
 /// Decrease reach. Nothing the builders paint is read.
 ///
 /// For two values on one track see [RawRangeSlider]; for a thumb of your
@@ -270,7 +270,7 @@ class RawSlider extends StatefulWidget {
        assert(step == null || step > 0),
        assert(pageStep == null || pageStep > 0);
 
-  /// The value.
+  /// The current value, between [min] and [max].
   final double value;
 
   /// A press's, a drag's, a key's or a screen reader's new value.

@@ -1,14 +1,15 @@
 /// A wheel picker, headless: one or more columns of rows that turn past a
-/// centre line (iOS's picker), the rows and the lens the look's.
+/// centre line (iOS's picker); the design system paints the rows and the lens.
 ///
-/// [RawPicker] keeps a selection, one row per column. Its columns
-/// are a function of that selection, so a pick in one refills the others (a
-/// month's day count, a minimum date's months): when a column comes to rest,
-/// every other column moves to its nearest live row and [RawPicker.onChanged] gets the
-/// whole, valid selection once. Disabled rows, and rows outside a column's
-/// least and greatest, show disabled; a wheel that comes to rest on one turns
-/// on to the nearest live row. Each column is one tab stop and one adjustable
-/// node for a screen reader; the keys step it, and typing jumps to a row.
+/// [RawPicker] keeps a selection, one row per column. Its columns are a
+/// function of that selection, so a pick in one refills the others (a
+/// month's day count, a minimum date's months): when a column comes to
+/// rest, every other column moves to its nearest live row and
+/// [RawPicker.onChanged] gets the whole, valid selection once. Disabled
+/// rows, and rows outside a column's least and greatest, show disabled; a
+/// wheel that comes to rest on one turns on to the nearest live row. Each
+/// column is one tab stop and one adjustable node for a screen reader; the
+/// keyboard steps it, and typing jumps to a row.
 library;
 
 import 'dart:async';
@@ -151,7 +152,7 @@ class RawPickerColumn {
   int? get lastEnabled => nearestEnabled(itemCount - 1, forward: false);
 }
 
-/// One row of a [RawPicker], as the look paints it.
+/// One row of a [RawPicker], as [RawPicker.itemBuilder] paints it.
 ///
 /// {@category Forms & fields}
 @immutable
@@ -182,8 +183,8 @@ class RawPickerItemDetails {
   final bool enabled;
 }
 
-/// One column of a [RawPicker], as the look frames it: its lens, a
-/// band behind the centre row, a focus ring.
+/// One column of a [RawPicker], as [RawPicker.columnBuilder] frames it: its
+/// lens, a band behind the centre row, a focus ring.
 ///
 /// {@category Forms & fields}
 @immutable
@@ -229,7 +230,7 @@ typedef RawPickerColumnBuilder = Widget Function(
 /// [columns] gives the columns for a selection, and [onChanged] gets every
 /// pick as a whole, valid selection.
 ///
-/// Each column turns on a `ListWheelScrollView` of the look's shape
+/// Each column turns on a `ListWheelScrollView` of the design system's shape
 /// ([diameterRatio], [perspective], [offAxisFraction], [squeeze],
 /// [useMagnifier], [magnification], [overAndUnderCenterOpacity]: its names,
 /// `CupertinoPicker`'s defaults). A fling settles on its rows; a key, a tap
@@ -239,7 +240,7 @@ typedef RawPickerColumnBuilder = Widget Function(
 /// [RawHaptics.selectionChanged], at most once a frame (a fast turn's
 /// rows would blur into one anyway).
 ///
-/// Keys, each column one tab stop: Down and Up the next and previous live
+/// Keyboard, each column one tab stop: Down and Up the next and previous live
 /// row (wrapping when the column loops), Page Down and Page Up five rows,
 /// Home and End the first and last live row, letters and digits the next
 /// row whose name starts with what was typed in the last second, Left and

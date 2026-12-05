@@ -1,7 +1,8 @@
 /// A disclosure, headless: a header that opens and shuts a region under it,
-/// on a spring the look gives; and an accordion, a group of disclosures
-/// whose policies (one open or several, the open one shutting or not) are
-/// parameters. The look paints the header, the region and how they stand.
+/// on a spring the design system gives; and an accordion, a group of
+/// disclosures whose policies (one open or several, the open one shutting or
+/// not) are parameters. The design system paints the header, the region and
+/// how they stand.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -25,7 +26,7 @@ class RawDisclosureDetails {
   });
 
   /// Whether it is open. It turns as a press asks, before the region has
-  /// moved: a chevron's turn and the header's words follow it.
+  /// moved: a chevron's turn and the header's text follow it.
   final bool isExpanded;
 
   /// The region's presence on [RawDisclosure.motion]: 0 shut, 1 open. An
@@ -62,14 +63,14 @@ typedef RawDisclosureLayoutBuilder = Widget Function(
 ///
 /// ## Anatomy
 ///
-/// - The header ([headerBuilder]): one control the look paints, a
+/// - The header ([headerBuilder]): one control the design system paints, a
 ///   `RawButton` whose `onPressed` is [RawDisclosureDetails.toggle]. The
 ///   disclosure merges it into one node with its state.
 /// - The region ([bodyBuilder]): what opens, built while open or moving,
-///   gone once shut (kept offstage with [maintainState]). The look reveals
-///   it as it likes from [RawDisclosureDetails.animation] (a `ClipRect`
-///   round an `Align` whose `heightFactor` is the presence, a fade, a
-///   slide), or shows it at once with [RawMotion.none].
+///   gone once shut (kept offstage with [maintainState]). [bodyBuilder]
+///   reveals it as it likes from [RawDisclosureDetails.animation] (a
+///   `ClipRect` round an `Align` whose `heightFactor` is the presence, a
+///   fade, a slide), or shows it at once with [RawMotion.none].
 /// - The layout ([layoutBuilder]): where the two stand; a column, header
 ///   over region, by default.
 ///
@@ -148,7 +149,7 @@ class RawDisclosure extends StatefulWidget {
   /// reaches.
   final RawDisclosureBuilder headerBuilder;
 
-  /// Paints the region, revealed as the look likes from
+  /// Paints the region, revealing it as it likes from
   /// [RawDisclosureDetails.animation].
   final RawDisclosureBuilder bodyBuilder;
 
@@ -180,15 +181,15 @@ class RawDisclosure extends StatefulWidget {
 
   /// Whether a screen reader hears the header as a heading too, as an
   /// accordion's sections are. Defaults to false. A heading's level is the
-  /// look's: a `Semantics(headingLevel:)` in the header.
+  /// design system's: a `Semantics(headingLevel:)` in the header.
   final bool heading;
 
-  /// What a screen reader calls the region, usually the header's words;
+  /// What a screen reader calls the region, usually the header's text;
   /// null: the region has no role of its own, and is read after the header.
   final String? regionLabel;
 
   /// Whether a shut region stays built, offstage, keeping its state (a
-  /// field's words, a list's scroll). Defaults to false: it is built again
+  /// field's text, a list's scroll). Defaults to false: it is built again
   /// as it opens.
   final bool maintainState;
 
@@ -458,9 +459,9 @@ class _RawDisclosureState extends State<RawDisclosure>
 /// telling [onExpansionChanged].
 ///
 /// It paints nothing and lays out nothing: [child] holds the disclosures
-/// wherever the look puts them (a column with rules between, a card, a
-/// "Show all" over them that sets [expanded]). Each disclosure keeps its
-/// own keys and its own words to a screen reader; Tab goes from one header
+/// wherever the design system puts them (a column with rules between, a
+/// card, a "Show all" over them that sets [expanded]). Each disclosure keeps
+/// its own keyboard handling and its own semantics; Tab goes from one header
 /// to the next through any open region, as in Material.
 ///
 /// ```dart
@@ -504,7 +505,7 @@ class RawAccordion<T> extends StatefulWidget {
          'one open at most when not multiple',
        );
 
-  /// The disclosures, wherever the look lays them out.
+  /// The disclosures, wherever the design system lays them out.
   final Widget child;
 
   /// The open sections' values, the caller's; null: its own, from

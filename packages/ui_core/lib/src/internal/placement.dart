@@ -1,8 +1,8 @@
 /// Where an anchored surface goes: the room round its anchor, the side it
 /// takes, where it lands once its size is known, and the bounds it keeps to
-/// (the screen less its safe area, the on-screen keyboard, a look's own
-/// chrome and a margin). Shared by the anchored overlay, the context menu and
-/// the tooltip. Inside ui_core; not exported.
+/// (the screen less its safe area, the on-screen keyboard, a design system's
+/// own chrome and a margin). Shared by the anchored overlay, the context menu
+/// and the tooltip. Inside ui_core; not exported.
 library;
 
 import 'dart:math' as math;
@@ -15,8 +15,8 @@ import '../anchored_overlay.dart';
 
 /// The rectangle in an overlay of [overlaySize] a surface keeps to: the
 /// overlay less, on each side, the larger of the view's padding and its
-/// insets (the on-screen keyboard), less [padding] (a look's own chrome,
-/// `RawPopoverPadding`), less [margin].
+/// insets (the on-screen keyboard), less [padding] (a design system's own
+/// chrome, `RawPopoverPadding`), less [margin].
 ///
 /// [view] is the overlay's own media query, not the anchor's: a page's
 /// scaffold may have taken the keyboard's inset or the status bar's padding
@@ -291,7 +291,7 @@ class RawOverlayLayout extends SingleChildLayoutDelegate {
   /// The side it takes.
   final RawPopoverSide side;
 
-  /// Its placement.
+  /// The placement asked for: the preferred side, alignment, gap and margin.
   final RawPopoverPlacement placement;
 
   /// The reading direction.

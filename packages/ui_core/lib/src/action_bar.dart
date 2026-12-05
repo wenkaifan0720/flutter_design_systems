@@ -1,6 +1,6 @@
-/// A dialog's or a sheet's actions, laid out the same in every look: side by
-/// side while they fit, else one column of one width with the confirming
-/// action on top.
+/// A dialog's or a sheet's actions, laid out the same in every design system:
+/// side by side while they fit, else one column of one width with the
+/// confirming action on top.
 library;
 
 import 'dart:math' as math;
@@ -11,22 +11,23 @@ import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 
 /// A row of actions that stacks when it does not fit: a dialog's or a
-/// sheet's actions, laid out the same in every look. The look styles each
-/// action (its rank, its destructive tone); the bar draws nothing.
+/// sheet's actions, laid out the same in every design system. The design
+/// system styles each action (its rank, its destructive tone); the bar draws
+/// nothing.
 ///
 /// Side by side while every action fits at its own width, [spacing] apart
 /// and placed by [alignment] (at the end of the row by default), or sharing
 /// the row equally when [expanded]. The row runs in the reader's direction:
 /// right to left, the first action stands at the right. When they do not fit
-/// (long words, a phone, large text), they stack in one column, every action
+/// (long labels, a phone, large text), they stack in one column, every action
 /// as wide as the bar and [overflowSpacing] apart, the last given (the
 /// confirming action) on top and the first (the dismissive one) at the foot,
 /// as Material and iOS stack them. Never two on a line and one under them.
 ///
 /// Whether they fit is read from each action's widest content (its max
-/// intrinsic width), so an action the look widens once stacked does not
-/// keep the bar stacked, and the bar stacks as the text grows: words that
-/// fit at 1x stack at 2x.
+/// intrinsic width), so an action the design system widens once stacked
+/// does not keep the bar stacked, and the bar stacks as the text grows:
+/// labels that fit at 1x stack at 2x.
 ///
 /// Give the actions in reading order, the dismissive one first and the
 /// confirming one last, as Material's `AlertDialog` takes them. Each keeps
@@ -70,8 +71,8 @@ class RawActionBar extends MultiChildRenderObjectWidget {
   final bool expanded;
 
   /// Called after a layout that stacks the actions, or lays them side by
-  /// side again (and after the first layout, when it stacks them): a look
-  /// that draws a stacked bar apart builds again with it.
+  /// side again (and after the first layout, when it stacks them): a design
+  /// system that draws a stacked bar apart builds again with it.
   final ValueChanged<bool>? onStackedChanged;
 
   @override

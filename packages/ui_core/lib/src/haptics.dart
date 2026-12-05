@@ -1,7 +1,7 @@
 /// Haptics, as one table: the moments ui_core's behaviours mark with a
 /// haptic (a wheel's detent, a slider's tick, a long press that opened
 /// something, a drag passing the point where letting go acts), each one
-/// callback an app or a look swaps or silences.
+/// callback an app or a design system swaps or silences.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -19,9 +19,9 @@ import 'package:flutter/widgets.dart';
 ///
 /// A behaviour reads the table where it plays, with [of]; a
 /// [RawHapticsScope] above it swaps the table for its subtree:
-/// [RawHaptics.silent] for none, or a table of the look's or the app's
-/// own. Under flutter_test no haptic plays (the platform message has no
-/// receiver); a test that checks one gives a table that records.
+/// [RawHaptics.silent] for none, or a table of the design system's or the
+/// app's own. Under flutter_test no haptic plays (the platform message has
+/// no receiver); a test that checks one gives a table that records.
 ///
 /// ```dart
 /// RawHaptics.of(context).selectionChanged?.call();

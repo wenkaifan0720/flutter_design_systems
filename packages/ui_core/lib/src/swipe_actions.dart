@@ -82,11 +82,11 @@ class RawSwipeAction {
   /// Its name (and its screen reader action's).
   final String label;
 
-  /// What the look paints in place of [label]; null: [label]. [label] stays
-  /// its name and its screen reader action's.
+  /// What the action builder paints in place of [label]; null: [label].
+  /// [label] stays its name and its screen reader action's.
   final Widget? labelWidget;
 
-  /// What the look paints before the label (an icon); null: none.
+  /// What the action builder paints before the label (an icon); null: none.
   final Widget? leading;
 
   /// Runs it.
@@ -95,11 +95,11 @@ class RawSwipeAction {
   /// Whether it removes the row: a full swipe slides the row away first.
   final bool isDestructiveAction;
 
-  /// Anything the look needs to paint it (an icon, a colour).
+  /// Anything the action builder needs to paint it (an icon, a colour).
   final Object? data;
 }
 
-/// What the look paints an action from.
+/// What a [RawSwipeActionBuilder] paints an action from.
 ///
 /// {@category Controls}
 @immutable
@@ -132,7 +132,7 @@ class RawSwipeActionDetails {
 
   /// How far its slot runs on under the row, at its inner side: the side's
   /// innermost action's runs [RawSwipeActions.underlap], the others' none.
-  /// A look keeps the action's content to the rest of the slot.
+  /// The action builder keeps the action's content to the rest of the slot.
   final double underlap;
 }
 
@@ -148,13 +148,13 @@ typedef RawSwipeActionBuilder = Widget Function(
 /// [child] with [startActions] behind its start edge and [endActions]
 /// behind its end edge.
 ///
-/// The frame is the look's. In a list of rows, round the group (clip the
-/// list or its card), not the first and last rows: a row slides on its own,
-/// so a row with rounded corners shows them where it meets its neighbour.
-/// Off its rest the row is cut at its start and end edges, so its words
-/// never run onto what stands beside it (a well's wall, a card's padding);
-/// a shadow still reaches past its top and bottom, and at rest nothing is
-/// cut, so a focus ring round the row shows whole.
+/// The frame is the design system's. In a list of rows, round the group (clip
+/// the list or its card), not the first and last rows: a row slides on its
+/// own, so a row with rounded corners shows them where it meets its
+/// neighbour. Off its rest the row is cut at its start and end edges, so its
+/// text never runs onto what stands beside it (a well's wall, a card's
+/// padding); a shadow still reaches past its top and bottom, and at rest
+/// nothing is cut, so a focus ring round the row shows whole.
 /// Where a row has rounded corners anyway, [underlap] runs the actions'
 /// strip on under it, so its corners show the strip, not what is behind.
 ///
@@ -204,7 +204,7 @@ class RawSwipeActions extends StatefulWidget {
        assert(openFraction >= 0 && openFraction <= 1),
        assert(dampingRatio > 0 && stiffness > 0);
 
-  /// The row.
+  /// The row's content, which slides aside to show the actions.
   final Widget child;
 
   /// The cursor over an action, and over the row while it is open (a press closes it); a [WidgetStateMouseCursor] resolves per state.
@@ -815,21 +815,21 @@ class _RawSwipeActionsState extends State<RawSwipeActions>
 // casts. Its
 // approximate rect is the clip itself, so a reader of the paint clip (the
 // clipped-shadow check) sees where it cuts.
-/// Gives a [RawSwipeActions] row's actions to the semantics node a look's
-/// row forms of its own: the row's custom actions, which a screen reader
-/// offers on the row.
+/// Gives a [RawSwipeActions] row's actions to the semantics node a design
+/// system's row forms of its own: the row's custom actions, which a screen
+/// reader offers on the row.
 ///
-/// A row with no node of its own (words, a trailing button) needs none: the
-/// swipe row is its node, its words and its actions, and the button keeps
+/// A row with no node of its own (text, a trailing button) needs none: the
+/// swipe row is its node, its text and its actions, and the button keeps
 /// its node. A row that is a [RawButton] needs none either: the button's
-/// node takes them. A look's row whose own `Semantics(container: true)`
-/// makes its node puts this inside that `Semantics`, round the row's
-/// content, so the row's words, its tap and its actions are one node and a
-/// trailing control in it keeps its own.
+/// node takes them. A design system's row whose own
+/// `Semantics(container: true)` makes its node puts this inside that
+/// `Semantics`, round the row's content, so the row's text, its tap and its
+/// actions are one node and a trailing control in it keeps its own.
 ///
 /// It takes them only when it is the row's whole content: between it and
 /// the [RawSwipeActions] each widget has one child (no `Row`, `Column` or
-/// `Stack`). One beside the row's words, round a trailing control, takes
+/// `Stack`). One beside the row's text, round a trailing control, takes
 /// nothing.
 ///
 /// ```dart

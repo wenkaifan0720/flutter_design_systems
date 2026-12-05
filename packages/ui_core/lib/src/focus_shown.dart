@@ -1,5 +1,5 @@
-/// Whether a look's own part shows its focus, as ui_core's parts decide it:
-/// [RawFocusShown].
+/// Whether a design system's own part shows its focus, as ui_core's parts
+/// decide it: [RawFocusShown].
 library;
 
 import 'package:flutter/widgets.dart';
@@ -13,16 +13,16 @@ import 'internal/focus_visible.dart';
 /// next key.
 ///
 /// `RawButton` and the other ui_core parts show their focus by it, and a
-/// look's own pressable on a [FocusableActionDetector] takes it too. The
-/// detector's [FocusableActionDetector.onShowFocusHighlight] follows
-/// Flutter's focus highlight mode, which a mouse leaves traditional, so a
-/// row a click focused, or one a click-opened menu gives the focus back to,
-/// keeps its ring after use. And the detector reads that mode as it is
+/// design system's own pressable on a [FocusableActionDetector] takes it
+/// too. The detector's [FocusableActionDetector.onShowFocusHighlight]
+/// follows Flutter's focus highlight mode, which a mouse leaves traditional,
+/// so a row a click focused, or one a click-opened menu gives the focus back
+/// to, keeps its ring after use. And the detector reads that mode as it is
 /// built: a mouse that connects before any input (a trackpad on an iPad, a
 /// mouse on Android) turns it traditional without telling the detector, so
 /// its highlight never comes, even for a Tab. Give the detector's
-/// [FocusableActionDetector.onFocusChange] to [onFocusChange], paint the focus by
-/// what [onChanged] hears, and [dispose] it with the part's state:
+/// [FocusableActionDetector.onFocusChange] to [onFocusChange], paint the
+/// focus by what [onChanged] hears, and [dispose] it with the part's state:
 ///
 /// ```dart
 /// class LookPressable extends StatefulWidget {

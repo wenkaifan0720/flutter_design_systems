@@ -1,12 +1,12 @@
-/// How the keys move through a [RadioGroup]: one Tab stop for the group, and
-/// Left and Right in the radios' reading direction.
+/// How keyboard focus moves through a [RadioGroup]: one Tab stop for the
+/// group, and Left and Right in the radios' reading direction.
 library;
 
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
-/// Moves the keys through the [RadioGroup] round it as a radio group's keys
-/// move, in any reading direction:
+/// Moves keyboard focus through the [RadioGroup] round it as a radio group
+/// should, in any reading direction:
 ///
 /// - **One Tab stop when the chosen radio can't take focus** (it is turned
 ///   off, say). Tab and Shift+Tab stop on the first radio in reading order
@@ -24,13 +24,13 @@ import 'package:flutter/widgets.dart';
 /// the same way, so a group keeps one behaviour on every supported Flutter.
 ///
 /// Put it inside the [RadioGroup] as the group's child, round the radios: a
-/// look's radio is a [RawRadio] given `RadioGroup.maybeOf<T>(context)` as its
-/// `groupRegistry`, the face drawn in its `builder`. It adds no layout,
-/// semantics or focus of its own, and the group still says it is a radio
-/// group and answers Space.
+/// design system's radio is a [RawRadio] given
+/// `RadioGroup.maybeOf<T>(context)` as its `groupRegistry`, its visible box
+/// drawn in its `builder`. It adds no layout, semantics or focus of its own,
+/// and the group still says it is a radio group and answers Space.
 ///
-/// A look's radio, inside the group (here a `String`'s, its face drawn by the
-/// look's `radioFace`):
+/// A design system's radio, inside the group (here a `String`'s, its visible
+/// box drawn by the design system's `radioFace`):
 ///
 /// ```dart
 /// MergeSemantics(
@@ -57,14 +57,15 @@ import 'package:flutter/widgets.dart';
 ///
 /// `radio.states` holds disabled, hovered, focused and selected: add pressed
 /// while `radio.downPosition` is set. [RawRadio] says the radio is checked and
-/// one of a group, and takes the tap and the focus; the look's face draws and
-/// takes neither. Its words go on a [Semantics] round the face, merged with
-/// the radio's into one node. [RawRadio] takes a press only where the face is
-/// hit, so give the face a box that is hit all over, a [Listener] with
-/// [HitTestBehavior.opaque] round it, or a fill: else a press between its
-/// painted parts (between the ring and the words) misses the radio. A group
-/// that takes no choice: [RadioGroup] takes no null `onChanged`, so give it
-/// one that does nothing and turn each radio off (`enabled: false`).
+/// one of a group, and takes the tap and the focus; the design system's
+/// visible box draws and takes neither. Its label goes on a [Semantics] round
+/// the visible box, merged with the radio's into one node. [RawRadio] takes a
+/// press only where the visible box is hit, so give it a box that is hit all
+/// over, a [Listener] with [HitTestBehavior.opaque] round it, or a fill:
+/// else a press between its painted parts (between the ring and the label)
+/// misses the radio. A group that takes no choice: [RadioGroup] takes no
+/// null `onChanged`, so give it one that does nothing and turn each radio
+/// off (`enabled: false`).
 ///
 /// ```dart
 /// RadioGroup<String>(
@@ -78,10 +79,10 @@ import 'package:flutter/widgets.dart';
 ///
 /// {@category Accessibility}
 class RawRadioGroupTraversal<T> extends StatefulWidget {
-  /// Moves the keys through the radios in [child].
+  /// Moves keyboard focus through the radios in [child].
   const RawRadioGroupTraversal({super.key, required this.child});
 
-  /// The radios, laid out by the look.
+  /// The radios, laid out by the caller; this widget adds no layout.
   final Widget child;
 
   @override

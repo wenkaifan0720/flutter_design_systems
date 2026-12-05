@@ -160,10 +160,10 @@ class RawTreeRow<T extends Object> {
     required this.siblingCount,
   });
 
-  /// Its node.
+  /// The node this row shows.
   final T node;
 
-  /// How deep it is (0 at the top): the look indents by it.
+  /// How deep it is (0 at the top): the design system indents by it.
   final int depth;
 
   /// Its parent, or null at the top.
@@ -191,10 +191,10 @@ class RawTreeItem<T extends Object> {
     required this.toggle,
   });
 
-  /// The row.
+  /// The row this paint state is for.
   final RawTreeRow<T> row;
 
-  /// Whether it has children (the look draws a disclosure).
+  /// Whether it has children (the design system draws a disclosure).
   final bool hasChildren;
 
   /// Whether it is open.

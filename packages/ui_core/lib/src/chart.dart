@@ -1,7 +1,7 @@
 /// Charts, headless: the scales, the picking of a point (a pointer, a
-/// finger, the keys, a screen reader), the words a screen reader hears and
-/// the spring a data change runs on. The look draws every mark, axis, grid
-/// line and readout from the details it is handed.
+/// finger, the keyboard, a screen reader), the text a screen reader hears
+/// and the spring a data change runs on. The design system draws every mark,
+/// axis, grid line and readout from the details it is handed.
 library;
 
 import 'dart:async';
@@ -96,7 +96,7 @@ enum RawChartXAxis {
 /// {@category Data display}
 @immutable
 class RawChartPointRef {
-  /// A reference to a point.
+  /// A reference to the [index]th point of the [series]th series.
   const RawChartPointRef(this.series, this.index);
 
   /// The series, by its place in [RawChart.series].
@@ -118,12 +118,12 @@ class RawChartPointRef {
   String toString() => 'RawChartPointRef($series, $index)';
 }
 
-/// A [RawChart] as its look draws it.
+/// A [RawChart] as its [RawChart.builder] draws it.
 ///
 /// {@category Data display}
 @immutable
 class RawChartDetails {
-  /// The chart's details.
+  /// The chart's details; the chart makes them.
   const RawChartDetails({
     required this.size,
     required this.plotArea,
@@ -148,7 +148,7 @@ class RawChartDetails {
 
   /// The reader's direction, which the chart is laid out in: the x scale
   /// runs from the right and the y labels' room is at the right when it is
-  /// [TextDirection.rtl]. A look sets its words and the y labels' side by
+  /// [TextDirection.rtl]. A builder sets its text and the y labels' side by
   /// it.
   final TextDirection textDirection;
 
@@ -170,17 +170,17 @@ class RawChartDetails {
   /// change springs.
   final List<RawChartSeries> series;
 
-  /// The point a pointer, a finger or the keys picked; null, none.
+  /// The point a pointer, a finger or the keyboard picked; null, none.
   final RawChartPointRef? active;
 
   /// Where [active] stands: the readout's anchor.
   final Offset? activePosition;
 
   /// What picked [active]: a touch puts its readout clear of the finger;
-  /// null, the keys or a screen reader.
+  /// null, the keyboard or a screen reader.
   final PointerDeviceKind? activeBy;
 
-  /// The chart's states: [WidgetState.focused] while the keys are on it,
+  /// The chart's states: [WidgetState.focused] while it has keyboard focus,
   /// [WidgetState.hovered].
   final Set<WidgetState> states;
 
@@ -248,18 +248,17 @@ String _xText(
   }
 }
 
-/// A cartesian chart (line, area, bars, a sparkline): the look draws
-/// [series] from the scales and ticks in [builder]'s details; the chart
+/// A cartesian chart (line, area, bars, a sparkline): [builder] draws
+/// [series] from the scales and ticks in the details it is given; the chart
 /// picks points, says them, and springs from one set of data to the next.
 ///
-/// Picking: a mouse shows the point nearest it along x (bars: the band
-/// under it), its series the nearest by y, and leaving clears it; a finger
-/// scrubs with a horizontal drag (a list still scrolls vertically) and
-/// lifting clears it; a tap holds the point until a tap elsewhere. Keys (a
-/// single tab stop): Left and Right the previous and next point along x as
-/// drawn (mirrored right to left), Up and Down the series above and below
-/// at that x, Home and End the first and last, Escape lets go; leaving the
-/// chart lets go too.
+/// Picking: a mouse shows the point nearest it along x (bars: the band under
+/// it), its series the nearest by y, and leaving clears it; a finger scrubs
+/// with a horizontal drag (a list still scrolls vertically) and lifting clears
+/// it; a tap holds the point until a tap elsewhere. The keyboard (a single tab
+/// stop): Left and Right the previous and next point along x as drawn (mirrored
+/// right to left), Up and Down the series above and below at that x, Home and
+/// End the first and last, Escape lets go; leaving the chart lets go too.
 ///
 /// A screen reader hears [semanticLabel], then the data in a sentence ("2
 /// series, 12 points, Jan 2026 to Dec 2026, lowest 820, highest 1,640";
@@ -332,8 +331,8 @@ class RawChart extends StatefulWidget {
   /// A band axis's category names, by index; null: their numbers.
   final List<String>? categories;
 
-  /// The room kept round the plot for the look's axes and labels; start
-  /// and end follow the reader's direction.
+  /// The room kept round the plot for the axes and labels [builder] draws;
+  /// start and end follow the reader's direction.
   final EdgeInsetsGeometry padding;
 
   /// Whether the y scale reaches 0. Defaults to true (bars and areas
@@ -360,7 +359,7 @@ class RawChart extends StatefulWidget {
   /// The room the y labels take beside the plot, at the reading start (the
   /// left, or the right when the reader's direction is right to left),
   /// within [padding]: given the y ticks as labelled, it gives the width of
-  /// the widest as the look sets it ([RawScaleTick.widestLabel]) and
+  /// the widest as the design system sets it ([RawScaleTick.widestLabel]) and
   /// any gap. Null: none, [padding] alone.
   final double Function(List<RawScaleTick> yTicks)? yLabelGutter;
 
@@ -1132,7 +1131,7 @@ class _RawChartState extends State<RawChart>
 /// {@category Data display}
 @immutable
 class RawPieSlice {
-  /// A slice.
+  /// A slice of [value] called [label].
   const RawPieSlice({required this.label, required this.value});
 
   /// Its name ("Rent").
@@ -1157,7 +1156,7 @@ class RawPieSlice {
 /// {@category Data display}
 @immutable
 class RawPieSliceDetails {
-  /// A slice's details.
+  /// A slice's details; the pie makes them.
   const RawPieSliceDetails({
     required this.label,
     required this.value,
@@ -1166,7 +1165,7 @@ class RawPieSliceDetails {
     required this.sweepAngle,
   });
 
-  /// Its name.
+  /// Its name ([RawPieSlice.label]).
   final String label;
 
   /// Its value as drawn now (springing).
@@ -1187,12 +1186,12 @@ class RawPieSliceDetails {
   double get midAngle => startAngle + sweepAngle / 2;
 }
 
-/// A [RawPieChart] as its look draws it.
+/// A [RawPieChart] as its [RawPieChart.builder] draws it.
 ///
 /// {@category Data display}
 @immutable
 class RawPieChartDetails {
-  /// The pie's details.
+  /// The pie's details; the pie makes them.
   const RawPieChartDetails({
     required this.size,
     required this.centre,
@@ -1220,14 +1219,14 @@ class RawPieChartDetails {
   /// The slices, in order.
   final List<RawPieSliceDetails> slices;
 
-  /// The slice a pointer, a finger or the keys picked; null, none.
+  /// The slice a pointer, a finger or the keyboard picked; null, none.
   final int? active;
 
   /// The middle of [active]'s rim: the readout's anchor.
   final Offset? activePosition;
 
   /// What picked [active]: a touch puts its readout clear of the finger;
-  /// null, the keys or a screen reader.
+  /// null, the keyboard or a screen reader.
   final PointerDeviceKind? activeBy;
 
   /// The chart's states: [WidgetState.focused], [WidgetState.hovered].
@@ -1242,13 +1241,13 @@ typedef RawPieChartBuilder = Widget Function(
   RawPieChartDetails details,
 );
 
-/// A pie or donut: the look draws [slices] from the angles in [builder]'s
-/// details; the chart picks a slice, says it, and springs from one set of
+/// A pie or donut: [builder] draws [slices] from the angles in the details
+/// it is given; the chart picks a slice, says it, and springs from one set of
 /// values to the next.
 ///
 /// A pointer or a finger picks the slice under it (by angle, inside the
-/// radius and outside the hole), as [RawChart] picks a point. Keys (one
-/// tab stop): Right and Down the next slice, Left and Up the previous
+/// radius and outside the hole), as [RawChart] picks a point. The keyboard
+/// (one tab stop): Right and Down the next slice, Left and Up the previous
 /// (Left and Right mirrored right to left), Home and End the first and
 /// last, Escape lets go. A screen reader hears [semanticLabel], then "4
 /// slices, lowest 120, highest 1,200" ([semanticSummary] overrides it) or
@@ -1306,7 +1305,7 @@ class RawPieChart extends StatefulWidget {
   /// The chart's name, said first ("Spending").
   final String semanticLabel;
 
-  /// The room kept round the pie for the look's labels.
+  /// The room kept round the pie for the labels [builder] draws.
   final EdgeInsetsGeometry padding;
 
   /// A donut's hole, as a fraction of the radius: a pointer in it picks
@@ -1690,7 +1689,7 @@ class _RawPieChartState extends State<RawPieChart>
 /// {@category Data display}
 @immutable
 class RawChartTableCellDetails {
-  /// A cell's details.
+  /// A cell's details; the table makes them.
   const RawChartTableCellDetails({
     required this.row,
     required this.column,
@@ -1787,10 +1786,10 @@ class RawChartTable extends StatelessWidget {
   /// A band axis's category names, as [RawChart.categories].
   final List<String>? categories;
 
-  /// The x values' words, as [RawChart.formatX].
+  /// The text for the x values, as [RawChart.formatX].
   final RawChartFormat? formatX;
 
-  /// The values' words, as [RawChart.formatY] (a slice's value, as
+  /// The text for the values, as [RawChart.formatY] (a slice's value, as
   /// [RawPieChart.formatValue]).
   final RawChartFormat? formatY;
 

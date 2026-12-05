@@ -1,8 +1,8 @@
 /// Chart scales: values (a number, a time's milliseconds, a category's
 /// index) to positions on screen and back, and the ticks between, labelled
 /// in the reader's numbers and dates, and [RawChartValueFormat], a
-/// value's words with its unit. No widgets: [RawChart] makes them for its
-/// plot, and a look may make its own.
+/// value's text with its unit. No widgets: [RawChart] makes them for its
+/// plot, and a design system may make its own.
 library;
 
 import 'dart:math' as math;
@@ -20,7 +20,7 @@ import 'localizations.dart';
 /// {@category Data display}
 @immutable
 class RawScaleTick {
-  /// A tick.
+  /// A tick at [position] that marks [value], labelled [label].
   const RawScaleTick({
     required this.value,
     required this.position,
@@ -45,7 +45,7 @@ class RawScaleTick {
   final int? fractionDigits;
 
   /// The width of the widest of [ticks]' labels set in [style] at
-  /// [textScaler], for the room a look keeps for them beside a plot
+  /// [textScaler], for the room a design system keeps for them beside a plot
   /// ([RawChart.yLabelGutter]); 0 when there are none.
   ///
   /// ```dart
@@ -541,7 +541,7 @@ class RawTimeScale extends RawScale {
 ///
 /// {@category Data display}
 class RawBandScale extends RawScale {
-  /// A band scale.
+  /// A scale of [count] bands, from [start] to [end].
   const RawBandScale({
     required this.count,
     required super.start,
@@ -615,7 +615,7 @@ class RawBandScale extends RawScale {
   String toString() => 'RawBandScale($count bands, $start–$end)';
 }
 
-/// The words for a value of [value] given as [figure]: the value in the
+/// The text for a value of [value] given as [figure]: the value in the
 /// reader's digits at the scale's decimals; [localizations] writes others.
 ///
 /// {@category Data display}
@@ -630,10 +630,10 @@ typedef RawChartValueBuilder = String Function(
 /// Arabic), at its scale's decimals (or [fractionDigits]), with a unit
 /// ([prefix], [suffix]), or as [RawChartValueFormat.custom] builds it.
 ///
-/// A look's own painter writes its ticks with [labelTicks] and a value with
-/// [format]; [RawChart.valueFormat] and [RawPieChart.valueFormat] take
-/// one. The unit is the app's words, in the reader's language: a format
-/// writes digits for the locale, not units.
+/// A design system's own painter writes its ticks with [labelTicks] and a
+/// value with [format]; [RawChart.valueFormat] and [RawPieChart.valueFormat]
+/// take one. The unit is text the app gives, in the reader's language: a
+/// format writes digits for the locale, not units.
 ///
 /// ```dart
 /// const RawChartValueFormat(suffix: ' h')
@@ -674,7 +674,7 @@ class RawChartValueFormat {
 
   final RawChartValueBuilder? _builder;
 
-  /// [value]'s words for [localizations], with [fractionDigits] decimals
+  /// [value] as text for [localizations], with [fractionDigits] decimals
   /// when this format sets none (a scale's tick's).
   String format(
     double value,

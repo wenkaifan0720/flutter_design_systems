@@ -37,20 +37,21 @@ class RawDataColumn<R> {
     this.labelWidget,
   });
 
-  /// Its id.
+  /// The key that names it to the controller's sorting
+  /// ([RawDataTableController.sortBy], [RawDataTableController.sortColumn]).
   final String id;
 
   /// Its heading.
   final String label;
 
-  /// What the look paints in place of [label]; null: [label]. [label] stays
-  /// its name and what a screen reader reads as the heading.
+  /// What the design system paints in place of [label]; null: [label]. [label]
+  /// stays its name and what a screen reader reads as the heading.
   final Widget? labelWidget;
 
   /// What a row sorts by in this column; null: it does not sort.
   final Comparable<Object?> Function(R row)? sortKey;
 
-  /// Whether it holds numbers (the look aligns them to the end).
+  /// Whether it holds numbers (the design system aligns them to the end).
   final bool numeric;
 
   /// Whether a press on its header sorts it.
@@ -376,8 +377,8 @@ typedef RawDataTableHeaderBuilder<R> = Widget Function(
   Set<WidgetState> states,
 );
 
-/// The rows of a [RawDataTableController]'s page under a header row, with
-/// one tab stop for the rows. The look paints the header cells, the cells,
+/// The rows of a [RawDataTableController]'s page under a header row, with one
+/// tab stop for the rows. The design system paints the header cells, the cells,
 /// and each row around its cells.
 ///
 /// ```dart
@@ -435,7 +436,8 @@ class RawDataTable<R> extends StatefulWidget {
   headerRowBuilder;
 
   /// Whether a press and Space select rows. A selectable row exposes its
-  /// checked state, including when its look supplies a checkbox in a cell.
+  /// checked state, including when the design system supplies a checkbox in a
+  /// cell.
   final bool selectable;
 
   /// A row's Enter, or its press when the table does not select.

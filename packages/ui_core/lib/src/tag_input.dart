@@ -1,9 +1,10 @@
 /// A multi-select tag input, headless: chosen values as tags beside a text
-/// field that suggests more as you type (the combobox's keys: arrows that
-/// wrap, pass over a disabled suggestion and open a closed list without
-/// moving, Enter, Escape), free text made into a tag on Enter or a separator (a pasted
-/// "a, b, c" makes three), Backspace on an empty field and Left at its start
-/// to step onto the tags, Backspace or Delete on a tag to remove it.
+/// field that suggests more as you type (the combobox's keyboard handling:
+/// arrows that wrap, pass over a disabled suggestion and open a closed list
+/// without moving, Enter, Escape), free text made into a tag on Enter or a
+/// separator (a pasted "a, b, c" makes three), Backspace on an empty field
+/// and Left at its start to step onto the tags, Backspace or Delete on a tag
+/// to remove it.
 library;
 
 import 'dart:async';
@@ -67,23 +68,23 @@ typedef RawTagLayoutBuilder = Widget Function(
 
 /// Values chosen as tags, with a field that suggests and makes more.
 ///
-/// It holds no list of its own: [values] in, [onChanged] out. The look
-/// paints each tag ([tagBuilder]), the field ([fieldBuilder]), each
+/// It holds no list of its own: [values] in, [onChanged] out. Its builders
+/// paint each tag ([tagBuilder]), the field ([fieldBuilder]), each
 /// suggestion ([optionBuilder]) and the layout ([layoutBuilder]). The
-/// suggestions open from the whole layout (the face round the tags and the
-/// field, when the layout draws one), as wide as it and on its leading
-/// edge, not from the field after the tags.
+/// suggestions open from the whole layout (the visible box round the tags
+/// and the field, when the layout draws one), as wide as it and on its
+/// leading edge, not from the field after the tags.
 ///
 /// In a [RawInputDecorator], the text entry reads the field's label, error
 /// and help on its own node, as a lone text field does; each tag keeps its
 /// own node, with its name and its remove action. An entry that is a field
 /// of its own (built on a [RawInputDecorator]) and holds another control
-/// beside its text (a clear key) is not merged: the words are read on the
-/// entry's node, round the text field's node and the control's. The entry's
-/// node, and the area a tap on it reaches, is at least a touch target
-/// (`RawTapTargets.sizeOn`) about the entry's middle, inside the tag
-/// input and off the tags: a look's entry may be a text line as short as
-/// its tags' labels.
+/// beside its text (a clear key) is not merged: the label, error and help
+/// are read on the entry's node, round the text field's node and the
+/// control's. The entry's node, and the area a tap on it reaches, is at
+/// least a touch target (`RawTapTargets.sizeOn`) about the entry's middle,
+/// inside the tag input and off the tags: a design system's entry may be a
+/// text line as short as its tags' labels.
 ///
 /// ```dart
 /// RawTagInput<String>(
@@ -163,7 +164,7 @@ class RawTagInput<T extends Object> extends StatefulWidget {
 
   /// Whether the pointer moves the suggestions' highlight, as
   /// [RawCombobox.highlightFollowsPointer]; off: two places, the
-  /// pointer's [WidgetState.hovered] and the keys' [WidgetState.focused].
+  /// pointer's [WidgetState.hovered] and the keyboard's [WidgetState.focused].
   final bool highlightFollowsPointer;
 
   /// A value's text.
@@ -173,8 +174,8 @@ class RawTagInput<T extends Object> extends StatefulWidget {
   /// text (only suggestions are taken).
   final T? Function(String text)? onCreate;
 
-  /// Lays out the tags and the field (a face round both, when the look
-  /// draws one); the suggestions open from what it lays out.
+  /// Lays out the tags and the field (a visible box round both, when the
+  /// design system draws one); the suggestions open from what it lays out.
   final RawTagLayoutBuilder? layoutBuilder;
 
   /// Paints the suggestion list's surface.
@@ -216,11 +217,11 @@ class RawTagInput<T extends Object> extends StatefulWidget {
   final WidgetBuilder? loadingBuilder;
 
   /// Says that [search] failed, in the list's surface, with a way to try
-  /// again ([RawSearchError.retry]; Down moves the keys there, Enter
-  /// runs it); a screen reader hears
-  /// [RawWidgetsLocalizations.searchFailedMessage] as it appears, and the focus
-  /// stays in the field. Null (the default): the list closes and the error
-  /// goes to [FlutterError.reportError].
+  /// again ([RawSearchError.retry]; Down moves the keyboard highlight there,
+  /// Enter runs it); a screen reader hears
+  /// [RawWidgetsLocalizations.searchFailedMessage] as it appears, and the
+  /// focus stays in the field. Null (the default): the list closes and the
+  /// error goes to [FlutterError.reportError].
   final RawSearchErrorBuilder? errorBuilder;
 
   @override

@@ -1,14 +1,14 @@
-/// A combobox, headless: a text field whose typing filters a list of
-/// options below (or above) it. Opened before the words are edited (by Down,
-/// a press, focus), the list shows every option with the chosen one
-/// highlighted; once the user edits the words, it shows those they match.
-/// Up and Down move a highlight through the options and round past the ends
-/// (Page Up and Down, and Ctrl or Cmd with an arrow, jump), passing over a
-/// disabled one; on a closed list they open it without moving. Enter takes
-/// the highlighted option, Escape hides the list, a tap takes an option;
-/// Home, End and letters stay with the text. The highlight scrolls into view
-/// and a screen reader hears it, and hears whether the typing found
-/// anything. Built on the widgets layer's [RawAutocomplete].
+/// A combobox, headless: a text field whose typing filters a list of options
+/// below (or above) it. Opened before the text is edited (by Down, a press,
+/// focus), the list shows every option with the chosen one highlighted; once
+/// the user edits the text, it shows those it matches. Up and Down move a
+/// highlight through the options and round past the ends (Page Up and Down, and
+/// Ctrl or Cmd with an arrow, jump), passing over a disabled one; on a closed
+/// list they open it without moving. Enter takes the highlighted option, Escape
+/// hides the list, a tap takes an option; Home, End and letters stay with the
+/// text. The highlight scrolls into view and a screen reader hears it, and
+/// hears whether the typing found anything. Built on the widgets layer's
+/// [RawAutocomplete].
 library;
 
 import 'dart:async';
@@ -25,8 +25,8 @@ import 'localizations.dart' show RawWidgetsLocalizations;
 // options show.
 const Widget _nothing = SizedBox.shrink();
 
-/// The field, as [RawCombobox.fieldBuilder] gets it: wire [controller]
-/// and [focusNode] to the look's text input, and [submit] to its
+/// The field, as [RawCombobox.fieldBuilder] gets it: wire [controller] and
+/// [focusNode] to the design system's text input, and [submit] to its
 /// `onEditingComplete` (and give it no `onSubmitted`; see [submit]).
 ///
 /// {@category Forms & fields}
@@ -47,23 +47,21 @@ class RawComboboxField {
   /// The field's focus, owned as [controller] is.
   final FocusNode focusNode;
 
-  /// Takes the highlighted option (a tag input adds the words as a tag too,
-  /// a command palette runs the highlighted command): the input's
+  /// Takes the highlighted option (a tag input adds the text as a tag too, a
+  /// command palette runs the highlighted command): the input's
   /// `onEditingComplete`, as `onEditingComplete: field.submit`, with no
   /// `onSubmitted`.
   ///
-  /// The field keeps the focus after Enter that way, ready for the next
-  /// words. With `onSubmitted`, Flutter restarts the text input's
-  /// connection after Enter; on the web the restarted input never takes the
-  /// browser's focus, and letters stop reaching a field that still looks
-  /// focused.
+  /// The field keeps the focus after Enter that way, ready for more typing.
+  /// With `onSubmitted`, Flutter restarts the text input's connection after
+  /// Enter; on the web the restarted input never takes the browser's focus, and
+  /// letters stop reaching a field that still looks focused.
   final VoidCallback submit;
 
   /// Whether the field's options show under it: the list, or its loading,
-  /// no-match or failure view. A look turns its chevron by it, as a select's
-  /// anchor does by `RawOverlayAnchor.isOpen`, and says it on its text
-  /// input, where a screen reader hears it, as a select says it on its
-  /// button:
+  /// no-match or failure view. A design system turns its chevron by it, as a
+  /// select's anchor does by `RawOverlayAnchor.isOpen`, and says it on its text
+  /// input, where a screen reader hears it, as a select says it on its button:
   ///
   /// ```dart
   /// Semantics(
@@ -116,10 +114,10 @@ typedef RawOptionsSurfaceBuilder = Widget Function(
 /// {@category Forms & fields}
 typedef RawOptionSearch<T> = FutureOr<Iterable<T>> Function(String query);
 
-/// A search that failed, as a combobox's or a tag input's `errorBuilder`
-/// gets it: paint a message and a "Try again"
-/// ([RawWidgetsLocalizations.retryButtonLabel]) that calls [retry], lit while
-/// [focused].
+/// A search that failed, as a combobox's or a tag input's `errorBuilder` gets
+/// it: paint a message and a "Try again"
+/// ([RawWidgetsLocalizations.retryButtonLabel]) that calls [retry], highlighted
+/// while [focused].
 ///
 /// ```dart
 /// RawSearchError(error: StateError('offline'), retry: () {})
@@ -142,11 +140,11 @@ class RawSearchError {
   /// Where it threw, when known.
   final StackTrace? stackTrace;
 
-  /// Runs the search again for the same words.
+  /// Runs the search again for the same query.
   final VoidCallback retry;
 
-  /// Whether the keys are on "Try again" (Down from the field moves there,
-  /// Enter then runs [retry]): paint it as a highlighted option.
+  /// Whether the keyboard highlight is on "Try again" (Down from the field
+  /// moves there, Enter then runs [retry]): paint it as a highlighted option.
   final bool focused;
 }
 
@@ -176,11 +174,10 @@ const Object _searching = _Searching();
 /// A text field that suggests options as you type.
 ///
 /// Give it [options] to filter (case-insensitively, by
-/// [displayStringForOption]) or
-/// a [search] that finds them. The look paints the field ([fieldBuilder]),
-/// each option ([optionBuilder]) and the list's surface
-/// ([surfaceBuilder]); the combobox moves the highlight, scrolls it into
-/// view, takes a choice, and announces.
+/// [displayStringForOption]) or a [search] that finds them. The design system
+/// paints the field ([fieldBuilder]), each option ([optionBuilder]) and the
+/// list's surface ([surfaceBuilder]); the combobox moves the highlight, scrolls
+/// it into view, takes a choice, and announces.
 ///
 /// ```dart
 /// RawCombobox<String>(
@@ -256,13 +253,13 @@ class RawCombobox<T extends Object> extends StatefulWidget {
   /// nor Enter takes it.
   final bool Function(T option)? isOptionEnabled;
 
-  /// Whether the pointer moves the highlight. Off (the default), they are
-  /// two places: the pointer's option shows [WidgetState.hovered] and the
-  /// keys' [WidgetState.focused], for a look that paints them apart. On, a
-  /// pointer moving over an option that can be taken highlights it (no
-  /// option shows [WidgetState.hovered]), the keys go on from there, and the
-  /// highlight stays where it is when the pointer leaves the list, as in a
-  /// native menu.
+  /// Whether the pointer moves the highlight. Off (the default), they are two
+  /// places: the pointer's option shows [WidgetState.hovered] and the
+  /// keyboard's [WidgetState.focused], for a design system that paints them
+  /// apart. On, a pointer moving over an option that can be taken highlights it
+  /// (no option shows [WidgetState.hovered]), the arrow keys go on from there,
+  /// and the highlight stays where it is when the pointer leaves the list, as
+  /// in a native menu.
   final bool highlightFollowsPointer;
 
   /// Whether leaving the field puts back [value]'s text (empty with no
@@ -313,12 +310,11 @@ class RawCombobox<T extends Object> extends StatefulWidget {
   /// default): the options found last stay until the new ones come.
   final WidgetBuilder? loadingBuilder;
 
-  /// Says that [search] failed, in the list's surface, with a way to try
-  /// again ([RawSearchError.retry]; Down moves the keys there, Enter
-  /// runs it); a screen reader hears
-  /// [RawWidgetsLocalizations.searchFailedMessage] as it appears, and the focus
-  /// stays in the field. Null (the default): the list closes and the error
-  /// goes to [FlutterError.reportError].
+  /// Says that [search] failed, in the list's surface, with a way to try again
+  /// ([RawSearchError.retry]; Down moves the highlight there, Enter runs it); a
+  /// screen reader hears [RawWidgetsLocalizations.searchFailedMessage] as it
+  /// appears, and the focus stays in the field. Null (the default): the list
+  /// closes and the error goes to [FlutterError.reportError].
   final RawSearchErrorBuilder? errorBuilder;
 
   @override

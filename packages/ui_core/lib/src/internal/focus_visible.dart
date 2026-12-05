@@ -6,17 +6,17 @@
 /// screen reader's), until the next key. Focus that ui_core or the app moves
 /// (a dialog's safe action, a popover's first control, a closed surface
 /// giving it back) shows as the last input decides, so a surface a pointer
-/// opened shows no focus until a key is pressed, and one the keys opened
+/// opened shows no focus until a key is pressed, and one the keyboard opened
 /// shows it at once. An app that sets
 /// [FocusHighlightStrategy.alwaysTraditional] shows focus whatever the
 /// input, as Flutter's own widgets do.
 ///
-/// And how the focus arrived ([RawFocusArrival]): from the keys, from a
+/// And how the focus arrived ([RawFocusArrival]): from the keyboard, from a
 /// pointer, or given back as what held it closed or went (a dialog's route,
 /// Flutter's or ui_core's, a popover, a removed control). A tip shows for
-/// the keys' arrival alone, and a field's list opens for no focus given
-/// back. Inside ui_core; a look's own pressable takes `RawFocusShown`
-/// (focus_shown.dart), which reads it.
+/// the keyboard's arrival alone, and a field's list opens for no focus
+/// given back. Inside ui_core; a design system's own pressable takes
+/// `RawFocusShown` (focus_shown.dart), which reads it.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -29,8 +29,8 @@ import 'quiet_focus.dart';
 
 /// How the primary focus arrived.
 enum RawFocusArrival {
-  /// The keys moved it, or moved last: a Tab, an arrow, a key that opened a
-  /// surface that took it.
+  /// The keyboard moved it, or moved last: a Tab, an arrow, a key that
+  /// opened a surface that took it.
   keyboard,
 
   /// A pointer moved it, or moved last: a press, a tap, a click on the web
@@ -86,8 +86,8 @@ abstract final class RawFocusVisible {
     return _input(FocusManager.instance).arrival;
   }
 
-  /// Whether the primary focus came from the keys, as a tip or a hover card
-  /// shows for focus: shown now, and not given back. An app that keeps the
+  /// Whether the primary focus came from the keyboard, as a tip or a hover
+  /// card shows for focus: shown now, and not given back. An app that keeps the
   /// traditional highlight mode for good shows it for a pointer's too.
   static bool get keyboardArrival {
     if (!shown) return false;

@@ -15,7 +15,7 @@ import 'package:flutter/widgets.dart';
 /// last measured. It tells its listeners as they change, after the frame
 /// when one is being built.
 class KeptClear extends ChangeNotifier {
-  /// The toaster's box.
+  /// The toaster's render box; [top] and [bottom] are in its coordinates.
   RenderBox? box;
 
   /// The band the shell's top header takes along the box's top, in its own
@@ -93,7 +93,7 @@ class KeptClear extends ChangeNotifier {
 /// puts its navigation in one). A page's foot kept clear for the toasts is
 /// not in one.
 class KeptNavigationBar extends InheritedWidget {
-  /// Marks [child].
+  /// Marks the parts kept clear in [child] as the shell's navigation.
   const KeptNavigationBar({super.key, required super.child});
 
   /// Whether [context] stands in one; read once, as a part is created or
@@ -107,10 +107,10 @@ class KeptNavigationBar extends InheritedWidget {
 
 /// Carries a toaster's [KeptClear] to what opens below it.
 class KeptClearScope extends InheritedWidget {
-  /// Carries [area].
+  /// Carries [area] to what opens below it.
   const KeptClearScope({super.key, required this.area, required super.child});
 
-  /// The toaster's area.
+  /// The toaster's area and navigation bands, as last measured.
   final KeptClear area;
 
   /// The nearest toaster's area, without a dependency: it is read as a
@@ -125,10 +125,12 @@ class KeptClearScope extends InheritedWidget {
 
 /// Builds a sheet [route]'s panel standing on the nearest toaster's
 /// [KeptClear.bottom] (the shell's navigation bar, where the route's overlay
-/// reaches over it): [builder] gets the floor's height across the overlay, and
-/// builds again as it moves; 0 with no toaster above the route.
+/// reaches over it): [builder] gets the height the panel stands at, measured
+/// in the overlay, and builds again as it moves; 0 with no toaster above the
+/// route.
 class KeptFloorBuilder extends StatelessWidget {
-  /// Builds [builder] on [route]'s floor.
+  /// Builds [route]'s panel with [builder], standing on the nearest toaster's
+  /// [KeptClear.bottom].
   const KeptFloorBuilder({
     super.key,
     required this.route,
@@ -138,10 +140,11 @@ class KeptFloorBuilder extends StatelessWidget {
   /// The route the panel is the page of.
   final ModalRoute<Object?> route;
 
-  /// Builds the panel on a floor of the given height.
+  /// Builds the panel standing at the given height above the overlay's
+  /// bottom.
   final Widget Function(BuildContext context, double floor) builder;
 
-  /// [data] as a panel standing on a floor [floor] high sees it: the bars
+  /// [data] as a panel standing [floor] above the bottom sees it: the bars
   /// under it take the bottom inset as far as they reach.
   static MediaQueryData standingOn(MediaQueryData data, double floor) {
     if (floor <= 0) return data;

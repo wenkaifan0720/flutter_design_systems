@@ -1,6 +1,6 @@
 /// Toasts, headless: a queue with stacking, per-toast timers that pause on
-/// hover and focus, swipe and Escape to dismiss, a key that jumps focus to
-/// the newest toast and back, and a live-region announcement. The look
+/// hover and focus, swipe and Escape to dismiss, a key that jumps focus to the
+/// newest toast and back, and a live-region announcement. The design system
 /// paints each toast from a [RawToastDetails].
 library;
 
@@ -39,8 +39,8 @@ enum RawToastClosedReason {
   cleared,
 }
 
-/// What a toast says and does. The look reads the fields it paints; [data]
-/// carries anything else it needs (a tone, an icon).
+/// What a toast says and does. The design system reads the fields it paints;
+/// [data] carries anything else it needs (a tone, an icon).
 ///
 /// {@category Overlays & routes}
 @immutable
@@ -68,17 +68,17 @@ class RawToast {
   /// The action's label ("Undo"), when it has one.
   final String? actionLabel;
 
-  /// What the look paints in place of [title]; null: [title].
+  /// What the design system paints in place of [title]; null: [title].
   final Widget? titleWidget;
 
-  /// What the look paints in place of [message] (words with a link, a
+  /// What the design system paints in place of [message] (text with a link, a
   /// progress bar); null: [message]. [message] stays what a screen reader
   /// announces.
   final Widget? messageWidget;
 
-  /// What the look paints in place of [actionLabel]; null: [actionLabel].
-  /// [actionLabel] stays the action's name: a toast has an action while it has
-  /// [actionLabel] and [onAction].
+  /// What the design system paints in place of [actionLabel]; null:
+  /// [actionLabel]. [actionLabel] stays the action's name: a toast has an
+  /// action while it has [actionLabel] and [onAction].
   final Widget? actionWidget;
 
   /// What the action does. The toast closes after it runs.
@@ -95,7 +95,7 @@ class RawToast {
   /// it in place, its time restarted.
   final Object? id;
 
-  /// Anything else the look paints from.
+  /// Anything else the design system paints from.
   final Object? data;
 
   /// Whether it carries an action.
@@ -121,7 +121,7 @@ class RawToastController {
       _record.owner?._close(_record, RawToastClosedReason.dismissed);
 }
 
-/// What the look's [RawToaster.toastBuilder] paints one toast from.
+/// What the design system's [RawToaster.toastBuilder] paints one toast from.
 ///
 /// {@category Overlays & routes}
 @immutable
@@ -140,7 +140,7 @@ class RawToastDetails {
     required this.runAction,
   });
 
-  /// The toast.
+  /// The toast to paint: what it says and does.
   final RawToast toast;
 
   /// Its place among the shown toasts, oldest first (0).
@@ -156,9 +156,9 @@ class RawToastDetails {
   /// up with it.
   final Animation<double> animation;
 
-  /// The share of its time left, 1 to 0, in steps of a tenth of a
-  /// second; stays at 1 for a toast without a time. A look
-  /// that draws it as a bar smooths it itself.
+  /// The share of its time left, 1 to 0, in steps of a tenth of a second; stays
+  /// at 1 for a toast without a time. A design system that draws it as a bar
+  /// smooths it itself.
   final ValueListenable<double> remaining;
 
   /// Whether its time is paused (hover, focus, a modal route over the page,

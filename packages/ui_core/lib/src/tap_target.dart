@@ -4,8 +4,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
-/// What reaches a look's controls: a finger, or a pointer (a mouse, a
-/// trackpad, a stylus that hovers).
+/// What reaches a design system's controls: a finger, or a pointer (a
+/// mouse, a trackpad, a stylus that hovers).
 ///
 /// Material's `MaterialTapTargetSize` decides the same by platform: padded
 /// on Android, iOS and Fuchsia, shrink-wrapped on desktops.
@@ -17,11 +17,11 @@ enum RawInput {
 
   /// A pointer: a target at least [RawTapTargets.pointer].
   ///
-  /// That floor is 24 by 24 unless the look raises it: a tap target, not a
-  /// face's height. A face that stands taller on a desk (a 36 px button or
-  /// field) sets its own height, as a [ConstrainedBox] or a
-  /// `RawControlBox(minHeight: 36)` does; [RawTapTargetPadding] grows it to
-  /// 24 there, no more.
+  /// That minimum is 24 by 24 unless the design system raises it: a tap
+  /// target, not a visible box's height. A visible box that stands taller on
+  /// a desk (a 36 px button or field) sets its own height, as a
+  /// [ConstrainedBox] or a `RawControlBox(minHeight: 36)` does;
+  /// [RawTapTargetPadding] grows it to 24 there, no more.
   pointer;
 
   /// The input [platform] is reached by: [touch] on Android, iOS and
@@ -56,13 +56,14 @@ enum RawInput {
 ///
 /// See also:
 ///
-///  * [RawTapTargetPadding], which lays a control out at the floor.
-///  * [RawDensity], which tightens a control's face, never its target.
+///  * [RawTapTargetPadding], which lays a control out at the minimum size.
+///  * [RawDensity], which tightens a control's visible box, never its target.
 ///
 /// {@category Accessibility}
 @immutable
 class RawTapTargets with Diagnosticable {
-  /// Floors for [touch] and [pointer]; [input] null reads the platform's.
+  /// Minimum tap targets for [touch] and [pointer]; [input] null reads the
+  /// platform's.
   const RawTapTargets({
     this.touch = const Size.square(40),
     this.pointer = const Size.square(24),
@@ -113,11 +114,12 @@ class RawTapTargets with Diagnosticable {
   @Deprecated('Use sizeOn. This was renamed in ui_core 3.1.0.')
   Size floorOn([TargetPlatform? platform]) => sizeOn(platform);
 
-  /// The floors in effect at [context]: the nearest [RawTapTargetScope]'s,
-  /// else [fallback].
+  /// The minimum tap targets in effect at [context]: the nearest
+  /// [RawTapTargetScope]'s, else [fallback].
   static RawTapTargets of(BuildContext context) => maybeOf(context) ?? fallback;
 
-  /// The nearest [RawTapTargetScope]'s floors, or null when there is none.
+  /// The nearest [RawTapTargetScope]'s minimum tap targets, or null when
+  /// there is none.
   static RawTapTargets? maybeOf(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<RawTapTargetScope>()?.targets;
 
@@ -129,8 +131,9 @@ class RawTapTargets with Diagnosticable {
         input: input ?? this.input,
       );
 
-  /// Between [a] and [b], for a theme that lerps: the floors move, never
-  /// under nothing (a curve past either end), and [input] steps at half way.
+  /// Between [a] and [b], for a theme that lerps: the minimum sizes move,
+  /// never under nothing (a curve past either end), and [input] steps at half
+  /// way.
   static RawTapTargets lerp(RawTapTargets a, RawTapTargets b, double t) {
     if (identical(a, b)) return a;
     Size between(Size x, Size y) {
@@ -173,8 +176,8 @@ class RawTapTargets with Diagnosticable {
   }
 }
 
-/// Declares the [targets] a look's controls stand at for the subtree, as a
-/// theme does; [RawTapTargets.of] reads them.
+/// Declares the [targets] a design system's controls stand at for the
+/// subtree, as a theme does; [RawTapTargets.of] reads them.
 ///
 /// ```dart
 /// RawTapTargetScope(
@@ -192,7 +195,7 @@ class RawTapTargetScope extends InheritedTheme {
     required super.child,
   });
 
-  /// The floors under it.
+  /// The minimum tap targets for the controls below this widget.
   final RawTapTargets targets;
 
   @override
@@ -210,24 +213,25 @@ class RawTapTargetScope extends InheritedTheme {
   }
 }
 
-/// Lays [child] out at least [minSize] (the floor for what reaches the
-/// controls, [RawTapTargets.of], when null), placed by [alignment], and
+/// Lays [child] out at least [minSize] (the minimum size for what reaches
+/// the controls, [RawTapTargets.of], when null), placed by [alignment], and
 /// sends a tap anywhere in that area to the child's centre: the control's
 /// layout, the area a tap reaches and the box a screen reader outlines are
 /// one.
 ///
-/// [alignment] is where the face stands in its target; the target grows
-/// away from the edges it names. Centred, as Material's is, by default. A
-/// face that starts on a column's keyline (a bare checkbox, a round key)
-/// takes [AlignmentDirectional.centerStart], so its drawn face, not its
-/// target, stands on the keyline and the target grows toward the end, the
-/// top and the bottom; a field's trailing key takes
+/// [alignment] is where the visible box stands in its target; the target
+/// grows away from the edges it names. Centred, as Material's is, by
+/// default. A visible box that starts on a column's keyline (a bare
+/// checkbox, a round key) takes [AlignmentDirectional.centerStart], so its
+/// drawn box, not its target, stands on the keyline and the target grows
+/// toward the end, the top and the bottom; a field's trailing key takes
 /// [AlignmentDirectional.centerEnd]. Both mirror right to left.
 ///
-/// The face stands on whole device pixels: an offset that falls between
-/// them (a 27 pt face centred in 40 stands 6.5 in) is rounded toward the
-/// start edge (and the top), so a pixel look's 1 px bevels and a hairline
-/// stay sharp, and right to left mirrors left to right exactly.
+/// The visible box stands on whole device pixels: an offset that falls
+/// between them (a 27 pt box centred in 40 stands 6.5 in) is rounded toward
+/// the start edge (and the top), so a pixel-art design system's 1 px bevels
+/// and a hairline stay sharp, and right to left mirrors left to right
+/// exactly.
 ///
 /// The control's semantics node spans the target too: what the child says
 /// merges into one node the target's size, so a screen reader outlines, and
@@ -241,12 +245,13 @@ class RawTapTargetScope extends InheritedTheme {
 /// The child is laid out under the constraints the target is given, as if
 /// nothing stood round it; the target grows round it as far as they let.
 ///
-/// It grows a control to the floor and no further, and the floor is a tap
-/// target, not a face: under a pointer it is 24 by 24 ([RawInput.pointer])
-/// unless the look raises it. A face that stands 36 tall on a desk and 40
-/// under a finger sets its own height for each (its own [ConstrainedBox], a
-/// `RawControlBox`'s `minHeight`, read from [RawTapTargets.inputOn]); this
-/// padding never makes a face taller than 24 there.
+/// It grows a control to the minimum size and no further, and that minimum
+/// is a tap target, not a visible box: under a pointer it is 24 by 24
+/// ([RawInput.pointer]) unless the design system raises it. A visible box
+/// that stands 36 tall on a desk and 40 under a finger sets its own height
+/// for each (its own [ConstrainedBox], a `RawControlBox`'s `minHeight`,
+/// read from [RawTapTargets.inputOn]); this padding never makes a visible
+/// box taller than 24 there.
 ///
 /// ```dart
 /// RawTapTargetPadding(
@@ -254,7 +259,7 @@ class RawTapTargetScope extends InheritedTheme {
 /// )
 /// ```
 ///
-/// A face on the column's start edge:
+/// A visible box on the column's start edge:
 ///
 /// ```dart
 /// RawTapTargetPadding(
@@ -265,7 +270,7 @@ class RawTapTargetScope extends InheritedTheme {
 ///
 /// See also:
 ///
-///  * [RawTapTargets], the floors a look declares.
+///  * [RawTapTargets], the minimum tap targets a design system declares.
 ///  * `DesignTapTargetCheck`, which holds a screen to them.
 ///
 /// {@category Recipes}
@@ -283,8 +288,8 @@ class RawTapTargetPadding extends SingleChildRenderObjectWidget {
   /// ([RawTapTargets.sizeOn]).
   final Size? minSize;
 
-  /// Where the face stands in its target, which grows away from the edges
-  /// this names; [AlignmentDirectional.center] by default.
+  /// Where the visible box stands in its target, which grows away from the
+  /// edges this names; [AlignmentDirectional.center] by default.
   final AlignmentGeometry alignment;
 
   Size _floor(BuildContext context) =>
@@ -447,7 +452,7 @@ class RenderTapTargetPadding extends RenderShiftedBox {
     return at.resolve(textDirection);
   }
 
-  /// The least size.
+  /// The smallest size the target takes, however small its child.
   Size get minSize => _minSize;
   Size _minSize;
   set minSize(Size value) {
@@ -570,15 +575,15 @@ class RenderTapTargetPadding extends RenderShiftedBox {
   }
 }
 
-/// How compact a look's controls stand, as Material's `VisualDensity`: each
-/// step of [vertical] takes [heightStep] from a control's height and each
-/// step of [horizontal] [paddingStep] from its padding at either side;
-/// negative steps tighten, positive ones loosen, as many as a look or an app
-/// gives. A height or padding never goes under the `least` its caller
-/// passes (0 unless it passes its own floor).
+/// How compact a design system's controls stand, as Material's
+/// `VisualDensity`: each step of [vertical] takes [heightStep] from a
+/// control's height and each step of [horizontal] [paddingStep] from its
+/// padding at either side; negative steps tighten, positive ones loosen, as
+/// many as a design system or an app gives. A height or padding never goes
+/// under the `least` its caller passes (0 unless it passes its own minimum).
 ///
-/// Density tightens a control's face, never its tap target
-/// ([RawTapTargets]): a compact face stands in the same target, with
+/// Density tightens a control's visible box, never its tap target
+/// ([RawTapTargets]): a compact visible box stands in the same target, with
 /// more room round it.
 ///
 /// ```dart
@@ -587,12 +592,13 @@ class RenderTapTargetPadding extends RenderShiftedBox {
 ///
 /// See also:
 ///
-///  * [RawTapTargets], the floors density leaves alone.
+///  * [RawTapTargets], the minimum tap targets density leaves alone.
 ///
 /// {@category Accessibility}
 @immutable
 class RawDensity with Diagnosticable {
-  /// Steps from the look's own: negative tighter, positive roomier.
+  /// Steps from the design system's own density: negative tighter, positive
+  /// roomier.
   const RawDensity({
     this.horizontal = 0,
     this.vertical = 0,
@@ -600,7 +606,7 @@ class RawDensity with Diagnosticable {
     this.paddingStep = 2,
   }) : assert(heightStep >= 0 && paddingStep >= 0);
 
-  /// The look's own.
+  /// No steps: the density the design system's controls are built at.
   static const RawDensity standard = RawDensity();
 
   /// One step in: a step off a control's height.
@@ -624,10 +630,12 @@ class RawDensity with Diagnosticable {
   static RawDensity get adaptivePlatformDensity =>
       defaultDensityForPlatform(defaultTargetPlatform);
 
-  /// The horizontal step.
+  /// How many [paddingStep]s it adds to a control's padding at either side;
+  /// negative takes them off.
   final double horizontal;
 
-  /// The vertical step.
+  /// How many [heightStep]s it adds to a control's height; negative takes
+  /// them off.
   final double vertical;
 
   /// What a step of [vertical] adds to a control's height.
@@ -643,12 +651,12 @@ class RawDensity with Diagnosticable {
   double get paddingDelta => horizontal * paddingStep;
 
   /// [height] at this density, at least [least] (0 unless the caller
-  /// passes its own floor).
+  /// passes its own minimum).
   double height(double height, {double least = 0}) =>
       math.max(least, height + heightDelta);
 
   /// [padding] at this density, its sides at least [least] (or as they
-  /// were, when less; 0 unless the caller passes its own floor; top and
+  /// were, when less; 0 unless the caller passes its own minimum; top and
   /// bottom at least half of it).
   EdgeInsets padding(EdgeInsets padding, {double least = 0}) {
     if (horizontal == 0 && vertical == 0) return padding;

@@ -1,5 +1,5 @@
 /// A number field, headless: a number typed in the reader's digits and
-/// separators, stepped by the keys, a screen reader or two buttons that
+/// separators, stepped by the keyboard, a screen reader or two buttons that
 /// repeat while held, and kept within its bounds.
 library;
 
@@ -17,9 +17,9 @@ import 'internal/field_words.dart';
 import 'localizations.dart';
 import 'tap_target.dart' show RawTapTargetPadding;
 
-/// The field, as [RawNumberField.fieldBuilder] gets it: wire
-/// [controller], [focusNode], [keyboardType], [inputFormatters] and
-/// [onEditingComplete] to the look's text input.
+/// The field, as [RawNumberField.fieldBuilder] gets it: wire [controller],
+/// [focusNode], [keyboardType], [inputFormatters] and [onEditingComplete] to
+/// the design system's text input.
 ///
 /// {@category Forms & fields}
 @immutable
@@ -56,12 +56,12 @@ class RawNumberFieldDetails {
   final VoidCallback onEditingComplete;
 
   /// The field's states: [WidgetState.focused], [WidgetState.hovered],
-  /// [WidgetState.disabled] (a look makes its input read-only), and
+  /// [WidgetState.disabled] (a design system makes its input read-only), and
   /// [WidgetState.error] while the text does not read as a number.
   final Set<WidgetState> states;
 }
 
-/// One of a number field's step buttons, as the look paints it.
+/// One of a number field's step buttons, as the design system paints it.
 ///
 /// {@category Forms & fields}
 @immutable
@@ -88,8 +88,8 @@ typedef RawNumberFieldBuilder = Widget Function(
   RawNumberFieldDetails details,
 );
 
-/// Paints a step button: a look gives it a finger's floor
-/// ([RawTapTargetPadding]).
+/// Paints a step button: a design system gives it a minimum tap target for a
+/// finger ([RawTapTargetPadding]).
 ///
 /// {@category Forms & fields}
 typedef RawNumberFieldButtonBuilder = Widget Function(
@@ -233,9 +233,9 @@ class RawNumberField extends StatefulWidget {
   /// Whether the field takes focus when it first shows.
   final bool autofocus;
 
-  /// What a screen reader calls the field ("Quantity"); null: the look's
-  /// label, if it gives one. Inside a [RawInputDecorator] with a label, the
-  /// field's label names it.
+  /// What a screen reader calls the field ("Quantity"); null: the design
+  /// system's label, if it gives one. Inside a [RawInputDecorator] with a
+  /// label, the field's label names it.
   final String? semanticLabel;
 
   /// How a screen reader says the next and previous values ("3 guests");

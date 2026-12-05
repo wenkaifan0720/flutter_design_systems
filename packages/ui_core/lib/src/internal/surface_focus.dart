@@ -1,8 +1,8 @@
-/// How an anchored surface was opened (the keys, a pointer, or neither: a
-/// screen reader or the app), which decides where its focus starts, and
+/// How an anchored surface was opened (the keyboard, a pointer, or neither:
+/// a screen reader or the app), which decides where its focus starts, and
 /// what an open surface shares with the menu rows inside it: its own focus,
-/// whether the pointer or the keys moved last, and its keys while no row
-/// has them. Inside ui_core; not exported.
+/// whether the pointer or the keyboard moved last, and its key events while
+/// no row has the focus. Inside ui_core; not exported.
 library;
 
 import 'package:flutter/services.dart';
@@ -14,12 +14,12 @@ enum RawOpenedBy {
   keys,
 
   /// A pointer (a press, a right click, a long press, a hover): focus
-  /// starts on the surface itself and no item is lit; Down goes to the
-  /// first, Up to the last.
+  /// starts on the surface itself and no item is highlighted; Down goes to
+  /// the first, Up to the last.
   pointer,
 
   /// Neither: a screen reader's tap, or the app. Focus starts on the first
-  /// item, as for the keys: a reader follows focus.
+  /// item, as for the keyboard: a screen reader follows focus.
   other,
 }
 
@@ -39,7 +39,7 @@ RawOpenedBy rawOpenedBy({required bool pressed, required bool hovered}) {
 /// (a context menu's): focus goes back where it was when its surface
 /// closes, never to the region's first control.
 class RawRegionAnchorKey extends ValueKey<String> {
-  /// The key.
+  /// Marks an overlay's anchor as a region; all instances are equal.
   const RawRegionAnchorKey() : super('region anchor');
 }
 
@@ -59,16 +59,16 @@ class RawSurfaceFocus extends InheritedWidget {
   /// What opened the surface.
   final RawOpenedBy openedBy;
 
-  /// Gives the focus to the surface itself: no row lit, the keys still
-  /// the surface's.
+  /// Gives the focus to the surface itself: no row highlighted, keyboard
+  /// focus still on the surface.
   final VoidCallback focusSurface;
 
-  /// Whether the pointer moved last in the surface (else the keys). A list
-  /// that takes its keys below the surface (a select's) sets it false as it
-  /// does.
+  /// Whether the pointer moved last in the surface (else the keyboard). A
+  /// list that takes keyboard focus below the surface (a select's) sets it
+  /// false as it does.
   final ValueNotifier<bool> byPointer;
 
-  /// Where a row-less surface's keys go: a menu's typed letters register
+  /// Where a row-less surface's key events go: a menu's typed letters register
   /// here, since a key on the surface itself never passes the rows' own
   /// handlers below it.
   final ValueNotifier<FocusOnKeyEventCallback?> onKey;

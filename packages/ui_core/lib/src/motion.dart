@@ -1,14 +1,14 @@
-/// Motion: a look's motion tokens ([RawMotion]: a spring, a duration on a
-/// curve, or none), the one mapping from a spring token (damping ratio ζ,
-/// stiffness k) to Flutter's physics, the motion policy (the reader's
-/// Reduce Motion and an app's [RawMotionScope]), and controller helpers.
+/// Motion: a design system's motion tokens ([RawMotion]: a spring, a duration
+/// on a curve, or none), the one mapping from a spring token (damping ratio ζ,
+/// stiffness k) to Flutter's physics, the motion policy (the reader's Reduce
+/// Motion and an app's [RawMotionScope]), and controller helpers.
 ///
-/// A look's theme holds its tokens as [RawMotion] values, a part's
+/// A design system's theme holds its tokens as [RawMotion] values, a part's
 /// `RawStyle.motion` overrides its own, and [RawMotion.drive] runs one on a
-/// controller under the mode in force ([RawMotionScope.of]). Springs stay
-/// the parts' own motion: (ζ, k) pairs, Material's from Compose's
-/// `ExpressiveMotionTokens` / `StandardMotionTokens`, run through
-/// [rawSpring], [RawMotionPolicy] and [RawSpringDrive.springTo].
+/// controller under the mode in force ([RawMotionScope.of]). Springs stay the
+/// parts' own motion: (ζ, k) pairs, Material's from Compose's
+/// `ExpressiveMotionTokens` / `StandardMotionTokens`, run through [rawSpring],
+/// [RawMotionPolicy] and [RawSpringDrive.springTo].
 library;
 
 import 'dart:math' as math;
@@ -397,9 +397,9 @@ extension RawSpringDrive on AnimationController {
 /// curve ([RawMotion.timed]), or none ([RawMotion.none], which lands at
 /// once).
 ///
-/// A look's theme holds its tokens as these; a part's `RawStyle.motion`
-/// overrides its own; [drive] runs one on a controller under the mode in
-/// force ([RawMotionScope.of]).
+/// A design system's theme holds its tokens as these; a part's
+/// `RawStyle.motion` overrides its own; [drive] runs one on a controller under
+/// the mode in force ([RawMotionScope.of]).
 ///
 /// ```dart
 /// const press = RawMotion.spring(dampingRatio: 0.8, stiffness: 1400);

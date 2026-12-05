@@ -56,14 +56,15 @@ class RawMenuEntry {
       leading = null,
       divider = true;
 
-  /// Its name.
+  /// The item's name: what the item builder paints when [labelWidget] is
+  /// null, and what type-ahead matches.
   final String label;
 
-  /// What the look paints in place of [label]; null: [label]. [label] stays
-  /// its name and what type-ahead matches.
+  /// What the item builder paints in place of [label]; null: [label].
+  /// [label] stays its name and what type-ahead matches.
   final Widget? labelWidget;
 
-  /// What the look paints before the label (an icon); null: none.
+  /// What the item builder paints before the label (an icon); null: none.
   final Widget? leading;
 
   /// Runs it, after its menus closed.
@@ -72,8 +73,9 @@ class RawMenuEntry {
   /// Its submenu's items; null: it is a command.
   final List<RawMenuEntry>? children;
 
-  /// Its key, for the look to show ("Ctrl+S"). `rawShortcutLabel` spells
-  /// a [SingleActivator] as the platform's own menus do ("⌘ S" on macOS).
+  /// Its key, for the item builder to show ("Ctrl+S"). `rawShortcutLabel`
+  /// spells a [SingleActivator] as the platform's own menus do ("⌘ S" on
+  /// macOS).
   final String? shortcut;
 
   /// Its check, for an item that toggles; null: none.
@@ -85,13 +87,13 @@ class RawMenuEntry {
     return onPressed != null || (children?.isNotEmpty ?? false);
   }
 
-  /// Anything the look needs to paint it (an icon).
+  /// Anything the item builder needs to paint it (an icon).
   final Object? data;
 
-  /// Whether it destroys something (Delete, Remove): the look paints it in
-  /// its destructive tone, as Cupertino's context menu and dialog actions
-  /// paint theirs. Nothing else changes: it is pressed, reached and read as
-  /// any other item.
+  /// Whether it destroys something (Delete, Remove): the design system
+  /// paints it in its destructive tone, as Cupertino's context menu and
+  /// dialog actions paint theirs. Nothing else changes: it is pressed,
+  /// reached and read as any other item.
   final bool isDestructiveAction;
 
   /// Whether it is a divider.
@@ -192,14 +194,14 @@ class RawMenuBar extends StatefulWidget {
   /// [RawWidgetsLocalizations.menuBarLabel].
   final String? semanticLabel;
 
-  /// Whether a pointer over a menu item moves the keys there; true by
+  /// Whether a pointer over a menu item moves keyboard focus there; true by
   /// default, as on every desktop.
   ///
-  /// Then one item is lit, the current one: [WidgetState.hovered] when the
-  /// pointer moved last, [WidgetState.focused] when the keys did, and no
-  /// other item is hovered or focused; the pointer leaving the menu lights
-  /// none. False: each item's states are its own (the pointer's hover and
-  /// the keys' focus can light two).
+  /// Then one item is highlighted, the current one: [WidgetState.hovered]
+  /// when the pointer moved last, [WidgetState.focused] when the keyboard
+  /// did, and no other item is hovered or focused; the pointer leaving the
+  /// menu highlights none. False: each item's states are its own (the
+  /// pointer's hover and keyboard focus can highlight two).
   final bool highlightFollowsPointer;
 
   @override

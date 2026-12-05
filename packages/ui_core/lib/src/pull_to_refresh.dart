@@ -1,8 +1,9 @@
 /// Pull to refresh, headless: an overscroll past the top of its child arms a
 /// refresh; letting go past [RawRefreshIndicator.triggerDistance] runs it.
-/// The look paints the indicator from its state. A screen reader gets a
-/// "Refresh" action on the list and hears when it starts and ends; the
-/// keyboard and anything else can call [RawRefreshIndicatorState.refresh].
+/// [RawRefreshIndicator.indicatorBuilder] paints the indicator from its state.
+/// A screen reader gets a "Refresh" action on the list and hears when it starts
+/// and ends; the keyboard and anything else can call
+/// [RawRefreshIndicatorState.refresh].
 library;
 
 import 'dart:async';
@@ -35,7 +36,7 @@ enum RawRefreshIndicatorMode {
   done,
 }
 
-/// What the look paints the indicator from.
+/// What [RawRefreshIndicator.indicatorBuilder] paints the indicator from.
 ///
 /// {@category Controls}
 @immutable
@@ -92,7 +93,7 @@ class RawRefreshIndicator extends StatefulWidget {
   )
   indicatorBuilder;
 
-  /// The scroll view.
+  /// The scroll view whose overscroll past the top arms a refresh.
   final Widget child;
 
   /// How far a pull goes before it arms.

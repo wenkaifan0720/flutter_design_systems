@@ -1,8 +1,8 @@
 /// A reorderable list, headless: the widgets layer's [ReorderableList]
 /// (which gives a screen reader "Move up", "Move down", "Move to start" and
-/// "Move to end" on each item) with a handle the look places, a long press
-/// anywhere on touch, Alt with Up or Down to move the item the keyboard is
-/// in (focus stays in it), and each move announced.
+/// "Move to end" on each item) with a handle the item builder places, a long
+/// press anywhere on touch, Alt with Up or Down to move the item the keyboard
+/// is in (focus stays in it), and each move announced.
 library;
 
 import 'dart:async';
@@ -33,7 +33,7 @@ class RawReorderItemDetails {
     this.mouseCursor,
   });
 
-  /// Its place.
+  /// The item's position in the list, from 0.
   final int index;
 
   /// How many items there are.
@@ -42,13 +42,13 @@ class RawReorderItemDetails {
   /// Wraps a drag handle. Focus it and use Alt+Up or Alt+Down to reorder.
   /// The list's cursor ([RawReorderableList.mouseCursor]) shows over it.
   ///
-  /// The handle's face gets no states from it; [buildHandle] paints one
-  /// from them.
+  /// The handle's visible box gets no states from it; [buildHandle] paints
+  /// one from them.
   final Widget Function(Widget handle) handle;
 
-  /// A drag handle ([handle]) whose face [builder] paints from its states,
-  /// as a [RawButton]'s: [WidgetState.focused] while the keyboard's focus
-  /// is on it (Alt+Up or Alt+Down moves the item) and shows,
+  /// A drag handle ([handle]) whose visible box [builder] paints from its
+  /// states, as a [RawButton]'s: [WidgetState.focused] while the keyboard's
+  /// focus is on it (Alt+Up or Alt+Down moves the item) and shows,
   /// [WidgetState.hovered] under a pointer, [WidgetState.pressed] while a
   /// pointer holds it down (a drag starting). [child] is passed to
   /// [builder], for a part that doesn't change with the states.
@@ -87,12 +87,12 @@ class RawReorderItemDetails {
 /// A list of [items] the reader puts in order; [onReorder] gets an item's
 /// place `from` and its new place `to` (counted after it left).
 ///
-/// The frame is the look's. Round the group (clip the list or its card),
-/// not the first and last items: an item moves on its own, so an item with
-/// rounded corners carries them into the middle of the list, and the item
-/// that takes the end's place has square ones. The gap where a lifted item
+/// The frame is the design system's. Round the group (clip the list or its
+/// card), not the first and last items: an item moves on its own, so an item
+/// with rounded corners carries them into the middle of the list, and the
+/// item that takes the end's place has square ones. The gap where a lifted item
 /// will land is empty space the list opens, with no placeholder in it; the
-/// lifted item is the look's to paint ([proxyDecorator]).
+/// lifted item is [proxyDecorator]'s to paint.
 ///
 /// ```dart
 /// RawReorderableList<String>(
@@ -160,7 +160,7 @@ class RawReorderableList<T extends Object> extends StatefulWidget {
   /// scroll view makes its own.
   final ScrollController? controller;
 
-  /// Its padding.
+  /// The space the items are inset by inside the scroll view.
   final EdgeInsetsGeometry? padding;
 
   /// What a screen reader hears after a move; null:

@@ -1,7 +1,7 @@
-/// A carousel, headless: slides on a [PageView] with the controls a look
-/// lays out (previous, next, a dot per slide, play and pause, and where the
-/// slides are as they move). One that loops goes round: next on the last
-/// slide turns on to the first, as a swipe past it does. The arrows
+/// A carousel, headless: slides on a [PageView] with the controls a design
+/// system lays out (previous, next, a dot per slide, play and pause, and
+/// where the slides are as they move). One that loops goes round: next on
+/// the last slide turns on to the first, as a swipe past it does. The arrows
 /// turn it while the keyboard is on it; autoplay pauses under a pointer or
 /// the keyboard and stays off under Reduce Motion; a screen reader hears
 /// "Slide 2 of 5", and is told it when a turn it did not start by autoplay
@@ -187,9 +187,9 @@ class RawCarouselDetails {
   final int count;
 
   /// Where the slides are, in slides, as they move: 1.5 is half way from
-  /// slide 1 to slide 2, so a look's dots can follow a swipe. A carousel
-  /// that loops runs from 0 up to [count] and wraps: 2.5 of 3 is half way
-  /// from the last slide to the first.
+  /// slide 1 to slide 2, so a design system's dots can follow a swipe. A
+  /// carousel that loops runs from 0 up to [count] and wraps: 2.5 of 3 is
+  /// half way from the last slide to the first.
   final ValueListenable<double> position;
 
   /// Turns back; null at the first slide of a carousel that does not loop.
@@ -201,7 +201,7 @@ class RawCarouselDetails {
   /// Shows a slide (a dot's press).
   final ValueChanged<int> goToPage;
 
-  /// Whether it is playing.
+  /// Whether autoplay is running now.
   final bool playing;
 
   /// Plays or pauses; null when it has no autoplay.
@@ -213,11 +213,11 @@ class RawCarouselDetails {
 
 /// Slides [itemBuilder] builds, [itemCount] of them.
 ///
-/// The frame's shape is the look's to hold. The slides are cut at the
-/// viewport's edge as [clipBehavior] says, square by default, so a slide
+/// The frame's shape is the design system's to hold. The slides are cut at
+/// the viewport's edge as [clipBehavior] says, square by default, so a slide
 /// whose corners are rounded shows square ones mid-swipe where it crosses
-/// that edge. A look with a rounded frame clips the `viewport` it gets in
-/// [layoutBuilder] to that shape (a `ClipRRect` around it).
+/// that edge. A design system with a rounded frame clips the `viewport` it
+/// gets in [layoutBuilder] to that shape (a `ClipRRect` around it).
 ///
 /// ```dart
 /// RawCarousel(
@@ -268,7 +268,7 @@ class RawCarousel extends StatefulWidget {
   final IndexedWidgetBuilder itemBuilder;
 
   /// Lays out the slides (`viewport`) with the controls; null: the slides
-  /// alone (a swipe, the keys and a screen reader still turn them).
+  /// alone (a swipe, the arrow keys and a screen reader still turn them).
   final Widget Function(
     BuildContext context,
     Widget viewport,
@@ -300,7 +300,7 @@ class RawCarousel extends StatefulWidget {
   /// Whether the slides are a tab stop the arrows turn.
   final bool focusable;
 
-  /// The slides' focus.
+  /// The node that holds the slides' keyboard focus.
   ///
   /// {@macro design.focusNode}
   final FocusNode? focusNode;
@@ -333,7 +333,8 @@ class RawCarousel extends StatefulWidget {
   /// How the slides are cut at the viewport's edge, as
   /// [PageView.clipBehavior]: [Clip.hardEdge], a square cut, by default.
   /// [Clip.none] lets a moving slide paint past the edge, for slides that
-  /// run to the screen's edge, or inside a frame the look clips itself.
+  /// run to the screen's edge, or inside a frame the design system clips
+  /// itself.
   final Clip clipBehavior;
 
   @override

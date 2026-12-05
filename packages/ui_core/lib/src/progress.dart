@@ -1,7 +1,7 @@
 /// Progress and measures: [RawProgress], how far work has gone (or that it
 /// goes on), and [RawMeter], a reading on a known scale. Behaviour only:
 /// the value, normalised; what a screen reader hears; when a progress shows.
-/// The look paints both through a builder.
+/// A design system paints both through a builder.
 library;
 
 import 'dart:async';
@@ -60,8 +60,8 @@ typedef RawProgressBuilder = Widget Function(
 ///
 /// [builder] paints it, a bar, a ring or cells, from the
 /// [RawProgressDetails]: the [value] held between [min] and [max], its
-/// fraction, and whether it is indeterminate ([value] null). The look owns
-/// its size and its motion (an indeterminate bar's sweep is the look's).
+/// fraction, and whether it is indeterminate ([value] null). The builder
+/// owns its size and its motion (an indeterminate bar's sweep too).
 ///
 /// ## States
 ///
@@ -157,7 +157,7 @@ class RawProgress extends StatefulWidget {
 
   /// What a screen reader hears as its value, as Material's
   /// `semanticsValue`; null: the fraction done as a whole number from 0 to
-  /// 100 (nothing while indeterminate). Words rather than a number make the
+  /// 100 (nothing while indeterminate). Text rather than a number makes the
   /// node a plain value rather than a progress bar.
   final String? semanticValue;
 
@@ -412,7 +412,7 @@ typedef RawMeterBuilder = Widget Function(
 /// [builder] paints it, a bar, a gauge or segments, from the
 /// [RawMeterDetails]: the [value] held between [min] and [max], its
 /// fraction, the [low] and [high] marks and the [RawMeterZone] the value is
-/// in, which a look colours as it likes.
+/// in, which the builder colours as it likes.
 ///
 /// ## States
 ///

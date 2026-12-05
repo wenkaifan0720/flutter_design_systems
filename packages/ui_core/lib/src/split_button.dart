@@ -29,14 +29,15 @@ class RawSplitAction {
     this.data,
   });
 
-  /// Its name.
+  /// Its name: what the menu shows when [labelWidget] is null, and what
+  /// type-ahead matches.
   final String label;
 
-  /// What the look paints in place of [label]; null: [label]. [label] stays
-  /// its name and what type-ahead matches.
+  /// What the design system paints in place of [label]; null: [label].
+  /// [label] stays its name and what type-ahead matches.
   final Widget? labelWidget;
 
-  /// What the look paints before the label (an icon); null: none.
+  /// What the design system paints before the label (an icon); null: none.
   final Widget? leading;
 
   /// Runs it, after the menu closed; null disables it.
@@ -47,7 +48,7 @@ class RawSplitAction {
     return onPressed != null;
   }
 
-  /// Anything the look needs to paint it (an icon).
+  /// Anything the design system needs to paint it (an icon).
   final Object? data;
 }
 
@@ -62,7 +63,7 @@ enum RawSplitPart {
   toggle,
 }
 
-/// What a look paints a split button's half from.
+/// What [RawSplitButton.buttonBuilder] paints a split button's half from.
 ///
 /// {@category Controls}
 @immutable
@@ -143,9 +144,9 @@ class RawSplitButton extends StatelessWidget {
   /// The menu's actions.
   final List<RawSplitAction> actions;
 
-  /// What the look paints in place of [label] on the main half, given to
-  /// [buttonBuilder] as [RawSplitButtonDetails.labelWidget]; null: the look's
-  /// own. [label] stays the main action's name.
+  /// What the design system paints in place of [label] on the main half,
+  /// given to [buttonBuilder] as [RawSplitButtonDetails.labelWidget]; null:
+  /// the design system's own. [label] stays the main action's name.
   final Widget? labelWidget;
 
   /// The cursor over either half and the menu's items; a
@@ -192,11 +193,11 @@ class RawSplitButton extends StatelessWidget {
   /// as the button when the screen has room.
   final RawPopoverPlacement placement;
 
-  /// Whether a pointer over a menu item moves the keys there; true by
-  /// default, as `RawMenuBar.highlightFollowsPointer`: one item lit, the
-  /// current one (hovered when the pointer moved last, focused when the keys
-  /// did), and none once the pointer leaves the menu. A menu a click opened
-  /// lights none until the pointer or a key picks one.
+  /// Whether a pointer over a menu item moves keyboard focus there; true by
+  /// default, as `RawMenuBar.highlightFollowsPointer`: one item highlighted,
+  /// the current one (hovered when the pointer moved last, focused when the
+  /// keyboard did), and none once the pointer leaves the menu. A menu a click
+  /// opened highlights none until the pointer or a key picks one.
   final bool highlightFollowsPointer;
 
   /// Asked before a person opens or closes the menu, with what asked: the

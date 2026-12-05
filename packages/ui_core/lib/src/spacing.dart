@@ -3,11 +3,11 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
-/// The step a look's spacing stands on: every padding, gap and spacing
+/// The step a design system's spacing stands on: every padding, gap and spacing
 /// token a multiple of [grid].
 ///
-/// Most systems keep a 4 pt grid ([fallback]). A look that keeps a finer
-/// one (iOS's and the classic Mac's 2 pt values: 6, 10, 14, 22) declares
+/// Most systems keep a 4 pt grid ([fallback]). A design system that keeps a
+/// finer one (iOS's and the classic Mac's 2 pt values: 6, 10, 14, 22) declares
 /// it with a [RawSpacingScope] round the app, in its theme, beside its
 /// `RawTapTargetScope`.
 ///
@@ -18,11 +18,11 @@ import 'package:flutter/widgets.dart';
 /// {@category Layout}
 @immutable
 class RawSpacing with Diagnosticable {
-  /// A look's spacing on a [grid] of so many logical pixels.
+  /// A design system's spacing on a [grid] of so many logical pixels.
   const RawSpacing({this.grid = 4})
     : assert(grid > 0, 'a spacing grid is positive');
 
-  /// The spacing with no look's own: a 4 pt grid.
+  /// The spacing when no design system declares its own: a 4 pt grid.
   static const RawSpacing fallback = RawSpacing();
 
   /// The step every spacing token is a multiple of.
@@ -60,8 +60,8 @@ class RawSpacing with Diagnosticable {
   }
 }
 
-/// Declares the [spacing] a look's parts stand on for the subtree, as a
-/// theme does; [RawSpacing.of] reads it.
+/// Declares the [spacing] a design system's parts stand on for the subtree, as
+/// a theme does; [RawSpacing.of] reads it.
 ///
 /// ```dart
 /// RawSpacingScope(

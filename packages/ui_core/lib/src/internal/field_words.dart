@@ -1,10 +1,10 @@
-/// What a `RawInputDecorator` says round its control, for a control of ui_core's
-/// that carries those words on a node of its own: a number field's entry,
-/// whose node spans the entry alone so that a tap through the semantics
-/// tree on a step button reaches no node in the button's place, and a tag
-/// input's entry, whose node stands beside the tags' own and merges a field
-/// the look builds round its text ([RawFieldWordsEntry]). Inside ui_core;
-/// not exported.
+/// What a `RawInputDecorator` says round its control, for a control of
+/// ui_core's that carries that text on a node of its own: a number field's
+/// entry, whose node spans the entry alone so that a tap through the
+/// semantics tree on a step button reaches no node in the button's place, and
+/// a tag input's entry, whose node stands beside the tags' own and merges a
+/// field the design system builds round its text ([RawFieldWordsEntry]).
+/// Inside ui_core; not exported.
 library;
 
 import 'dart:math' as math;
@@ -18,8 +18,8 @@ import '../tap_target.dart';
 /// Whether the platform reads a node's required flag aloud. In Flutter
 /// 3.47 the web does: it writes `aria-required` on the node's element, a
 /// text field's input included. Android's, iOS's, macOS's, Windows' and
-/// Linux's embedders carry the flag and say nothing of it, so a required
-/// field keeps its words there.
+/// Linux's embedders carry the flag and say nothing of it, so there a
+/// required field keeps saying so in its label.
 abstract final class RawRequiredFlag {
   /// Whether the flag is heard: on the web. A test sets it.
   static bool heard = kIsWeb;
@@ -29,7 +29,8 @@ abstract final class RawRequiredFlag {
 /// error, then the help), whether it is required and whether it is invalid,
 /// for the control under it that carries them.
 class RawFieldWords extends InheritedWidget {
-  /// The words of the field round [child].
+  /// The name, hint and flags of the field round [child], for the control
+  /// under it that carries them.
   const RawFieldWords({
     super.key,
     required this.name,
@@ -39,7 +40,7 @@ class RawFieldWords extends InheritedWidget {
     required super.child,
   });
 
-  /// The field's label, with the words a required field adds; null when it
+  /// The field's label, with the text a required field adds; null when it
   /// has no label.
   final String? name;
 
@@ -49,11 +50,12 @@ class RawFieldWords extends InheritedWidget {
   /// Whether the field shows an error.
   final bool invalid;
 
-  /// Whether the field must be filled: the node that carries the words
-  /// sets the required flag.
+  /// Whether the field must be filled: the node that carries the field's name
+  /// and hint sets the required flag.
   final bool required;
 
-  /// The words of the nearest field round [context], or null outside one.
+  /// The name, hint and flags of the nearest field round [context], or null
+  /// outside one.
   static RawFieldWords? maybeOf(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<RawFieldWords>();
 
@@ -65,10 +67,10 @@ class RawFieldWords extends InheritedWidget {
       required != oldWidget.required;
 }
 
-/// Marks [child] as the control that carries its field's words, so the
-/// field says them on no node of its own.
+/// Marks [child] as the control that carries its field's name and hint, so
+/// the field says them on no node of its own.
 class RawFieldWordsCarried extends SingleChildRenderObjectWidget {
-  /// Marks [child].
+  /// Marks [child] as the control that says its field's name and hint.
   const RawFieldWordsCarried({super.key, required super.child});
 
   @override
@@ -77,12 +79,12 @@ class RawFieldWordsCarried extends SingleChildRenderObjectWidget {
 }
 
 /// The render object of [RawFieldWordsCarried]: a field that finds one
-/// under it says its words on no node of its own.
+/// under it says its name and hint on no node of its own.
 class RenderFieldWordsCarried extends RenderProxyBox {}
 
 /// What a field round a control says on its own node (a
 /// `RawInputDecorator`'s label and hint), for a node that carries other
-/// words over it not to say the same again.
+/// text over it not to say the same again.
 abstract interface class RawFieldSays {
   /// The label it says; null: none.
   String? get saysLabel;
@@ -91,16 +93,16 @@ abstract interface class RawFieldSays {
   String? get saysHint;
 }
 
-/// The node a tag input's entry carries its field's words on, as a lone text
-/// field's node does: [name] and [hint], invalid and required, on one node
-/// with the text entry under it. It merges what it holds, so the words and
-/// the text field read together even where the look's entry has a node of
-/// its own (a text field built on a `RawInputDecorator`, a boundary); words
-/// the entry says already (its own label, a hint that is the help) are not
-/// said twice. An entry that holds a control besides its text (a clear key)
-/// is not merged, so each control keeps its own node and action.
+/// The node a tag input's entry carries its field's name and hint on, as a lone
+/// text field's node does: [name] and [hint], invalid and required, on one node
+/// with the text entry under it. It merges what it holds, so the name and hint
+/// and the text field read together even where the design system's entry has a
+/// node of its own (a text field built on a `RawInputDecorator`, a boundary);
+/// text the entry says already (its own label, a hint that is the help) is not
+/// said twice. An entry that holds a control besides its text (a clear key) is
+/// not merged, so each control keeps its own node and action.
 class RawFieldWordsEntry extends SingleChildRenderObjectWidget {
-  /// The words of the field round the entry [child].
+  /// The name, hint and flags of the field round the entry [child].
   const RawFieldWordsEntry({
     super.key,
     required this.name,
@@ -159,8 +161,8 @@ class RawFieldWordsEntry extends SingleChildRenderObjectWidget {
 /// tag takes reaches the entry ([RawFieldWordsRoom]).
 class RenderFieldWordsEntry extends RenderProxyBox {
   /// The node for a field's name and hint round its child: invalid and
-  /// required as given, its words read in the text direction given, at
-  /// least [floor] large.
+  /// required as given, its name and hint read in the text direction given,
+  /// at least [floor] large.
   RenderFieldWordsEntry(
     this._name,
     this._hint,

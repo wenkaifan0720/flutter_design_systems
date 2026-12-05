@@ -1,6 +1,6 @@
 /// The options list a combobox and a tag input show under their field, the
-/// keys that move its highlight, and the reveal that keeps the highlighted
-/// row in view. Inside ui_core; not exported.
+/// keyboard handling that moves its highlight, and the reveal that keeps the
+/// highlighted row in view. Inside ui_core; not exported.
 library;
 
 import 'dart:async';
@@ -21,16 +21,16 @@ import 'focus_visible.dart';
 /// it: a new object each time, so the autocomplete never skips an option it
 /// took before (it compares with the last), and always closes the list.
 class RawPick {
-  /// Takes [option].
+  /// A new pick of [option], one object for each time it is taken.
   RawPick(this.option);
 
   /// The option taken.
   final Object option;
 }
 
-/// Keys over a [RawAutocomplete]'s options list, in place of the
-/// autocomplete's own, which clamp at the ends, move on the key that opens a
-/// closed list, and start on the first option.
+/// Keyboard handling for a [RawAutocomplete]'s options list, in place of the
+/// autocomplete's own, which clamps at the ends, moves on the key that opens
+/// a closed list, and starts on the first option.
 ///
 /// Up and Down move round past the ends; Page Up and Down move four and stop
 /// at the ends; Ctrl or Cmd with an arrow goes to the first or the last. All
@@ -84,7 +84,8 @@ class RawListKeys {
     });
   }
 
-  /// Lets go of what the keys hold, as the field's owner is disposed.
+  /// Releases what this keyboard handling holds, as the field's owner is
+  /// disposed.
   void dispose() {
     _disposed = true;
     _opened.dispose();
@@ -357,7 +358,8 @@ class RawOptionList<T extends Object> extends StatefulWidget {
     required this.semanticLabel,
   });
 
-  /// The keys that move the highlight and take the highlighted option.
+  /// The keyboard handling that moves the highlight and takes the
+  /// highlighted option.
   final RawListKeys keys;
 
   /// The options shown.
@@ -377,7 +379,7 @@ class RawOptionList<T extends Object> extends StatefulWidget {
   final bool Function(T option)? isOptionEnabled;
 
   /// Whether a pointer moving over an option that can be taken highlights
-  /// it: one place for the pointer and the keys, no option
+  /// it: one place for the pointer and the keyboard, no option
   /// [WidgetState.hovered].
   final bool highlightFollowsPointer;
 
@@ -571,7 +573,7 @@ class _OptionListState<T extends Object> extends State<RawOptionList<T>>
 /// exactly once it is built. Only the list moves, not the scrollables
 /// around it (a command palette on a page).
 class RawRowReveal {
-  /// The list's scrolling.
+  /// The controller the list scrolls by.
   final ScrollController controller = ScrollController();
 
   final Map<int, _RevealRowState> _rows = {};
@@ -711,7 +713,7 @@ class RawSearchRun<T extends Object> extends ChangeNotifier {
   bool _dropped = false;
   bool _disposed = false;
 
-  /// The words of the latest search.
+  /// The text of the latest search.
   String get query => _query;
 
   /// Whether the latest search is pending (waiting out its debounce, or
@@ -779,7 +781,7 @@ class RawSearchRun<T extends Object> extends ChangeNotifier {
     }
   }
 
-  /// Runs the latest search again for the same words, at once.
+  /// Runs the latest search again for the same text, at once.
   void retry() {
     final search = _search;
     if (search == null || _disposed) return;
@@ -796,7 +798,7 @@ class RawSearchRun<T extends Object> extends ChangeNotifier {
   }
 
   /// Runs a search [drop] dropped again: the list opened again on the same
-  /// words.
+  /// text.
   void resume() {
     final search = _search;
     if (!_dropped || search == null || _disposed) return;
@@ -853,9 +855,9 @@ Widget rawSearchLoading(
   );
 }
 
-/// The list's surface after a search failed: the look's [builder] with a
-/// way to try again, which the keys reach as the list's one row (Down moves
-/// there, Enter runs [retry]); a screen reader hears
+/// The list's surface after a search failed: the design system's [builder]
+/// with a way to try again, which the keyboard reaches as the list's one row
+/// (Down moves there, Enter runs [retry]); a screen reader hears
 /// [RawWidgetsLocalizations.searchFailedMessage] as it appears, and the focus
 /// stays in the field.
 class RawSearchFailure extends StatefulWidget {
@@ -870,7 +872,7 @@ class RawSearchFailure extends StatefulWidget {
     required this.surfaceBuilder,
   });
 
-  /// The keys that reach "Try again".
+  /// The keyboard handling that reaches "Try again".
   final RawListKeys keys;
 
   /// What the search threw.
@@ -976,13 +978,13 @@ class _SearchFailureState extends State<RawSearchFailure>
 /// Keeps a live list's search while it shows, and drops a pending one when
 /// it closes.
 class RawSearchScope extends StatefulWidget {
-  /// [child], over [run].
+  /// Keeps [run] for the list [child] while it shows.
   const RawSearchScope({super.key, required this.run, required this.child});
 
-  /// The search.
+  /// The list's search, kept while the list shows.
   final RawSearchRun<Object> run;
 
-  /// The list.
+  /// The list whose search this keeps.
   final Widget child;
 
   @override

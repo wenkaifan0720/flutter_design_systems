@@ -1,10 +1,9 @@
-/// A value handle, headless: the focusable thumb of a slider, a range
-/// slider, a split view's divider or a colour picker's channel. It holds the
-/// keys (arrows by [RawValueHandle.step], Page Up and Down by
-/// [RawValueHandle.pageStep], Home and End to the ends), the screen
-/// reader's slider (its value, increase and decrease) and the face's states;
-/// its parent turns pointer drags into values, since only it knows the
-/// track.
+/// A value handle, headless: the focusable thumb of a slider, a range slider, a
+/// split view's divider or a colour picker's channel. It holds the keyboard
+/// handling (arrows by [RawValueHandle.step], Page Up and Down by
+/// [RawValueHandle.pageStep], Home and End to the ends), the screen reader's
+/// slider (its value, increase and decrease) and the visible box's states; its
+/// parent turns pointer drags into values, since only it knows the track.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -16,8 +15,8 @@ import 'haptics.dart';
 import 'localizations.dart';
 import 'pressable.dart' show RawButton;
 
-/// Builds a handle's face for its [states] (focused while the keyboard is
-/// on it, hovered, pressed and dragged while dragged, disabled).
+/// Builds a handle's visible box for its [states] (focused while the keyboard
+/// is on it, hovered, pressed and dragged while dragged, disabled).
 ///
 /// {@category Forms & fields}
 typedef RawHandleBuilder = Widget Function(
@@ -80,7 +79,7 @@ class RawValueHandle extends StatefulWidget {
        assert(step == null || step > 0),
        assert(pageStep == null || pageStep > 0);
 
-  /// The value.
+  /// The value the handle stands at, between [min] and [max].
   final double value;
 
   /// A key's or a screen reader's new value.
@@ -127,10 +126,10 @@ class RawValueHandle extends StatefulWidget {
   final ValueChanged<double>? onChangeEnd;
 
   /// Whether the parent is dragging it ([WidgetState.dragged], and
-  /// [WidgetState.pressed] as before it). As it turns on (a press on the
-  /// look's track), the handle takes the focus, as a press on the handle
-  /// itself does: the arrows that follow move it, as a browser's range input
-  /// takes them, and a pointer's press shows no focus ring.
+  /// [WidgetState.pressed] as before it). As it turns on (a press on the track
+  /// the design system paints), the handle takes the focus, as a press on the
+  /// handle itself does: the arrows that follow move it, as a browser's range
+  /// input takes them, and a pointer's press shows no focus ring.
   final bool dragging;
 
   /// What a screen reader calls it.
@@ -141,7 +140,7 @@ class RawValueHandle extends StatefulWidget {
   /// range, formatted in the reader's locale.
   final String Function(double value)? semanticFormatterCallback;
 
-  /// Its focus node.
+  /// The node through which it takes the keyboard focus.
   ///
   /// {@macro design.focusNode}
   final FocusNode? focusNode;

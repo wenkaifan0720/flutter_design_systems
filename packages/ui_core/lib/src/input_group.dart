@@ -56,7 +56,7 @@ class RawInputGroup extends StatefulWidget {
   /// Draws the frame.
   final RawInputGroupBuilder builder;
 
-  /// The field and its add-ons, laid out by the look.
+  /// The field and its add-ons, laid out by the caller.
   final Widget child;
 
   /// Whether it takes input; a disabled group ignores taps and keeps no
@@ -66,7 +66,7 @@ class RawInputGroup extends StatefulWidget {
   /// Whether what it holds is wrong ([WidgetState.error]).
   final bool isError;
 
-  /// The pointer over the frame.
+  /// The mouse cursor shown while a pointer is over the frame.
   final MouseCursor mouseCursor;
 
   @override

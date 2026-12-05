@@ -1,5 +1,5 @@
-/// A look's tooltip on Flutter's [RawTooltip]: shown on the keyboard's focus,
-/// and told which side of the control its tip took.
+/// A design system's tooltip on Flutter's [RawTooltip]: shown on keyboard
+/// focus, and told which side of the control its tip took.
 library;
 
 import 'dart:async';
@@ -19,7 +19,7 @@ import 'internal/placement.dart';
 /// Flutter's [RawTooltip] (and so a `Tooltip`) shows on a pointer's hover
 /// and a finger's press; this adds the keyboard's focus
 /// (flutter/flutter#196554). Put this as the tooltip's child, round the
-/// control: when the control takes the keys' focus (a Tab, not a tap), the
+/// control: when the control takes keyboard focus (a Tab, not a tap), the
 /// tip shows at once; when the focus leaves, the tip it showed goes, and a
 /// Tab from one tipped control to the next shows the next one's. Escape hides
 /// it (a hovered tip too, from Flutter 3.50).
@@ -43,7 +43,7 @@ import 'internal/placement.dart';
 // focus (flutter/flutter#196554), its body can defer to Flutter's; the widget
 // stays.
 class RawTooltipFocusTrigger extends StatefulWidget {
-  /// Shows the tooltip round [child] while [child] has the keys' focus.
+  /// Shows the tooltip round [child] while [child] has keyboard focus.
   const RawTooltipFocusTrigger({super.key, required this.child});
 
   /// The control the tooltip describes.

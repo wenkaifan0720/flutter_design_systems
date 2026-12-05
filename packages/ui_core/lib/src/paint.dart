@@ -1,4 +1,4 @@
-/// Paint the looks share: an edge lit from one side ([RawLitEdge]), and a
+/// Paint design systems share: an edge lit from one side ([RawLitEdge]), and a
 /// pattern of lines, a crosshatch or dots over any shape ([RawPattern],
 /// [RawPatternDecoration]).
 library;
@@ -11,7 +11,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/painting.dart';
 
 /// A highlight and a shade along the edge of any [ShapeBorder], lit from
-/// [light]: the half of the edge that faces the light takes [highlight],
+/// [light]: the half of the edge toward the light takes [highlight],
 /// the other half [shade], the two meeting across the shape's middle. A
 /// bevel's lit rim, a pillow's glint, a pressed well's shadowed lip.
 ///
@@ -46,7 +46,7 @@ class RawLitEdge with Diagnosticable {
        assert(blur >= 0),
        assert(spread >= 0 && spread <= 1);
 
-  /// The colour of the edge that faces the light.
+  /// The colour of the edge toward the light.
   final Color highlight;
 
   /// The colour of the edge away from it.
@@ -62,7 +62,7 @@ class RawLitEdge with Diagnosticable {
   /// top left in a left-to-right app) by default.
   final AlignmentGeometry light;
 
-  /// Whether the edge lies inside the outline (a raised or carved face) or
+  /// Whether the edge lies inside the outline (a raised or carved surface) or
   /// outside it (a rim round it).
   final bool inside;
 
@@ -366,8 +366,8 @@ class RawPattern with Diagnosticable {
 
 /// A [shape] filled with [color] (when given), then [pattern] over it, then
 /// the shape's side: a box decoration for a hatched shadow or a screened
-/// face. It lays out as [shape] does ([padding] is its dimensions) and takes
-/// taps inside the outline only.
+/// surface. It lays out as [shape] does ([padding] is its dimensions) and
+/// takes taps inside the outline only.
 ///
 /// ```dart
 /// const DecoratedBox(

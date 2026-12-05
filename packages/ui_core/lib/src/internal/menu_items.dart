@@ -1,7 +1,7 @@
 /// A menu's rows, shared by the menubar, the context menu and the split
 /// button: commands, submenus and dividers from [RawMenuEntry], their
 /// focus and typed letters, and, with the highlight following the pointer,
-/// one current row lit. Inside ui_core; not exported.
+/// one current row highlighted. Inside ui_core; not exported.
 library;
 
 import 'dart:async';
@@ -17,7 +17,7 @@ import 'surface_focus.dart';
 /// How a menu's rows and panels are painted, handed down its submenus.
 @immutable
 class RawMenuPainters {
-  /// The painters of a menu.
+  /// The builders a menu paints its rows, panels and dividers with.
   const RawMenuPainters({
     required this.itemBuilder,
     required this.surfaceBuilder,
@@ -42,15 +42,15 @@ class RawMenuPainters {
   /// Restores the active menu title when the keyboard takes over.
   final VoidCallback? onKeyNavigation;
 
-  /// Whether a pointer over a row moves the keys there.
+  /// Whether a pointer over a row moves keyboard focus there.
   final bool highlightFollowsPointer;
 }
 
 /// The states a row is painted with when the highlight follows the pointer:
-/// one current row lit, the one with the focus ([current]), hovered when
-/// the pointer moved last ([byPointer]) and focused when the keys did (as
-/// [states] says: in the keyboard's highlight mode); no other row hovered
-/// or focused.
+/// one current row highlighted, the one with the focus ([current]), hovered
+/// when the pointer moved last ([byPointer]) and focused when the keyboard
+/// did (as [states] says: in the keyboard's highlight mode); no other row
+/// hovered or focused.
 Set<WidgetState> rawMenuRowStates(
   Set<WidgetState> states, {
   required bool current,
@@ -70,9 +70,9 @@ Set<WidgetState> rawMenuRowStates(
 }
 
 /// A menu's row: a [RawButton] that, with [highlightFollowsPointer],
-/// takes the keys as a pointer moves over it (a disabled one gives them to
-/// the surface: no row lit), lights none as the pointer leaves it for no
-/// other row, and paints [rawMenuRowStates].
+/// takes keyboard focus as a pointer moves over it (a disabled one gives it
+/// to the surface: no row highlighted), highlights none as the pointer
+/// leaves it for no other row, and paints [rawMenuRowStates].
 class RawMenuRow extends StatefulWidget {
   /// A row [semanticLabel]led, that [onPressed] presses; null disables it.
   const RawMenuRow({
@@ -123,7 +123,7 @@ class RawMenuRow extends StatefulWidget {
   /// Whether its submenu is open, for a row that opens one.
   final bool? expanded;
 
-  /// Whether the pointer moves the keys.
+  /// Whether the pointer moves keyboard focus.
   final bool highlightFollowsPointer;
 
   /// Told as a pointer comes over it (a submenu's row opens its menu).
@@ -231,10 +231,10 @@ class RawMenuItems extends StatefulWidget {
   /// surface's `closeFor` a row's press); null: [root]'s own close.
   final VoidCallback? closeRoot;
 
-  /// The surface's info.
+  /// The surface the panel is in: where it sits, its room and its close.
   final RawPopoverInfo info;
 
-  /// Its rows.
+  /// The commands, submenus and dividers the panel shows, in order.
   final List<RawMenuEntry> entries;
 
   /// The whole menu's controller, which a command closes.

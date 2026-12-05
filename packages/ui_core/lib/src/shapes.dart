@@ -1,18 +1,20 @@
-/// Shapes a look can open: one corner style for every corner of a border
-/// ([RawCornerStyle], drawn by [RawCornerBorder]), the look's corner steps
-/// ([RawCornerScale]), the stroke and depth it opens ([RawShapeScheme]), the
-/// ranges its docs and an editor's sliders show for each ([RawShapeRanges]),
-/// and how far a part's shadows reach past it ([rawShadowExtent]).
+/// Shapes a design system can open: one corner style for every corner of a
+/// border ([RawCornerStyle], drawn by [RawCornerBorder]), the design system's
+/// corner steps ([RawCornerScale]), the stroke and depth it opens
+/// ([RawShapeScheme]), the ranges its docs and an editor's sliders show for
+/// each ([RawShapeRanges]), and how far a part's shadows reach past it
+/// ([rawShadowExtent]).
 ///
-/// Nothing here holds an app's shape to a look's ranges: every radius,
-/// style, stroke and depth given is drawn as given.
+/// Nothing here holds an app's shape to a design system's ranges: every
+/// radius, style, stroke and depth given is drawn as given.
 ///
-/// A look puts a [RawShapeScheme] on its own theme data beside its colours,
-/// lerps it in its theme's lerp (so a theme change animates, corners
+/// A design system puts a [RawShapeScheme] on its own theme data beside its
+/// colours, lerps it in its theme's lerp (so a theme change animates, corners
 /// morphing from one style to another without a snap), and draws its parts
 /// with borders from it, deriving inner and outer parts with
 /// [RawCornerBorder.inset] and [RawCornerBorder.outset] so they stay fitted
-/// as a step moves. What a look does not open stays a constant of its own.
+/// as a step moves. What a design system does not open stays a constant of
+/// its own.
 library;
 
 import 'dart:math' as math;
@@ -352,8 +354,8 @@ class RawCornerStyles with Diagnosticable {
 /// A rectangle's outline whose four corners are cut in one [style], each to
 /// its own radius in [borderRadius] (elliptical and directional radii
 /// allowed), or round as a stadium ([full]). A corner may take a style of
-/// its own ([styles]): a chamfer and a notch on one part. A look's border for a part
-/// whose corners each take their own step comes from
+/// its own ([styles]): a chamfer and a notch on one part. A design system's
+/// border for a part whose corners each take their own step comes from
 /// [RawCornerScale.borderOf], where a single corner may be full.
 ///
 /// Lerps from and to Flutter's [RoundedRectangleBorder] (as
@@ -475,14 +477,14 @@ class RawCornerBorder extends OutlinedBorder {
       (styles?._all.every((s) => s == null || s == RawCornerStyle.round) ??
           true);
 
-  /// The face [by] inside this one, its corners concentric with these: given
-  /// the rect deflated by [by], its outline runs parallel to this one's. A
-  /// round corner's radius is this one's less the inset on each side
-  /// (elliptical where the insets differ); a chamfer's keeps its distance;
-  /// a notch's and a stair's keep their size; a scoop meets the sides where
-  /// its parallel does, a little smaller. A corner of 0
-  /// stays 0; any other never shrinks below [floor] (a look with no sharp
-  /// corner gives its least). A [full] border stays full inside.
+  /// The border of a surface [by] inside this one, its corners concentric with
+  /// these: given the rect deflated by [by], its outline runs parallel to this
+  /// one's. A round corner's radius is this one's less the inset on each side
+  /// (elliptical where the insets differ); a chamfer's keeps its distance; a
+  /// notch's and a stair's keep their size; a scoop meets the sides where its
+  /// parallel does, a little smaller. A corner of 0 stays 0; any other never
+  /// shrinks below [floor] (a design system with no sharp corner gives its
+  /// least). A [full] border stays full inside.
   ///
   /// ```dart
   /// const RawCornerBorder(full: true).inset(const EdgeInsets.all(3))
@@ -549,8 +551,8 @@ class RawCornerBorder extends OutlinedBorder {
   /// [s] as a corner border, when it is one or one of Flutter's this one
   /// stands in for ([RoundedRectangleBorder], [RoundedSuperellipseBorder],
   /// [BeveledRectangleBorder], [StadiumBorder]); null for any other border.
-  /// How a look insets an app's border concentrically ([inset]) for an
-  /// inner pane or a focus ring, and draws any other border as given.
+  /// How a design system insets an app's border concentrically ([inset]) for
+  /// an inner pane or a focus ring, and draws any other border as given.
   ///
   /// ```dart
   /// RawCornerBorder.maybeFrom(
@@ -1181,9 +1183,9 @@ enum RawCorner {
 /// and end follow the text direction, so the corners mirror in a
 /// right-to-left app. A corner left null keeps the part's own ([over]).
 ///
-/// A look draws every corner given, in its own corner scale
+/// A design system draws every corner given, in its own corner scale
 /// ([RawCornerScale.borderOf]), so an overridden corner follows the theme as
-/// the part's own corners do. A look whose design keeps its corners
+/// the part's own corners do. A design system that keeps its corners
 /// symmetric says so in its docs and presets ([RawCorners.vertical],
 /// [RawCorners.horizontal]); it never ignores a corner an app gives.
 ///
@@ -1329,10 +1331,11 @@ class RawCorners with Diagnosticable {
   }
 }
 
-/// A look's corner steps, Material 3's tokens ([RawCorner]) in one corner
-/// [style], each a radius the look sets; Material 3's numbers by default.
-/// A look derives its other radii from these steps (an inner pane with
-/// [RawCornerBorder.inset]), so they follow when an app moves a step.
+/// A design system's corner steps, Material 3's tokens ([RawCorner]) in one
+/// corner [style], each a radius the design system sets; Material 3's
+/// numbers by default. A design system derives its other radii from these
+/// steps (an inner pane with [RawCornerBorder.inset]), so they follow when an
+/// app moves a step.
 ///
 /// ```dart
 /// const RawCornerScale(small: 6, medium: 10, large: 20).border(
@@ -1572,11 +1575,11 @@ class RawCornerScale with Diagnosticable {
   }
 }
 
-/// The shape constants a look opens, the shape counterpart of a colour
-/// scheme: its [corners], the [stroke] its lines derive from, and the
-/// [depth] of its relief, offset or shadow. A look puts one on its theme
-/// data and lerps it in its theme's lerp. Null is "not opened": the look
-/// draws its own constant, never a 0.
+/// The shape constants a design system opens, the shape counterpart of a
+/// colour scheme: its [corners], the [stroke] its lines derive from, and the
+/// [depth] of its relief, offset or shadow. A design system puts one on its
+/// theme data and lerps it in its theme's lerp. Null is "not opened": the
+/// design system draws its own constant, never a 0.
 ///
 /// ```dart
 /// RawShapeScheme.lerp(
@@ -1602,15 +1605,16 @@ class RawShapeScheme with Diagnosticable {
 
   const RawShapeScheme._raw(this.corners, this.stroke, this.depth);
 
-  /// The look's corner steps.
+  /// The design system's corner steps, one radius for each [RawCorner].
   final RawCornerScale corners;
 
-  /// The weight, in logical pixels, the look's lines derive from (a hairline
-  /// stays a hairline); null when the look opens none.
+  /// The weight, in logical pixels, the design system's lines derive from (a
+  /// hairline stays a hairline); null when the design system opens none.
   final double? stroke;
 
-  /// The look's relief, offset or shadow as a multiple of its design (1);
-  /// null when the look opens none. Colour and opacity stay the look's.
+  /// The design system's relief, offset or shadow as a multiple of its
+  /// design (1); null when the design system opens none. Colour and opacity
+  /// stay the design system's.
   final double? depth;
 
   /// A copy with the given values.
@@ -1657,8 +1661,8 @@ class RawShapeScheme with Diagnosticable {
   }
 }
 
-/// A range of one of a look's shape constants: [min] to [max], one value
-/// when [isFixed]. A look's docs and an editor's slider read it
+/// A range of one of a design system's shape constants: [min] to [max], one
+/// value when [isFixed]. A design system's docs and an editor's slider read it
 /// ([RawShapeRanges]); nothing holds an app's value to it.
 ///
 /// ```dart
@@ -1671,16 +1675,16 @@ class RawBand {
   /// From [min] to [max].
   const RawBand(this.min, this.max) : assert(min >= 0), assert(min <= max);
 
-  /// [value] alone: a constant the look's design keeps.
+  /// [value] alone: a constant the design system keeps.
   const RawBand.fixed(double value) : this(value, value);
 
   /// Any length.
   static const RawBand any = RawBand(0, double.infinity);
 
-  /// The least value.
+  /// The range's lower end.
   final double min;
 
-  /// The most.
+  /// The range's upper end (`double.infinity` in [any]).
   final double max;
 
   /// Whether the band holds one value.
@@ -1715,18 +1719,18 @@ const List<List<RawCornerStyle>> _kin = [
   [RawCornerStyle.concave],
 ];
 
-/// The ranges a look's design keeps its [RawShapeScheme] in: the corner
+/// The ranges a design system keeps its [RawShapeScheme] in: the corner
 /// [styles] its own presets use (the first its default), a band per corner
-/// step, and bands for the stroke and depth it opens. One const per look,
-/// the code twin of the table in its theme's docs, for those docs, an
-/// editor's sliders ([RawBand.min], [RawBand.max]) and a look's tests of its
-/// own presets ([describe]).
+/// step, and bands for the stroke and depth it opens. One const per design
+/// system, the code twin of the table in its theme's docs, for those docs, an
+/// editor's sliders ([RawBand.min], [RawBand.max]) and a design system's
+/// tests of its own presets ([describe]).
 ///
-/// Nothing applies them: a look draws every scheme it is given as given, a
-/// radius past a band's end, a style outside [styles] and a stroke or depth
-/// the look has no band for included. [fit] moves a scheme into the ranges
-/// for an editor's "reset to the look's ranges"; a look never calls it on an
-/// app's value.
+/// Nothing applies them: a design system draws every scheme it is given as
+/// given, a radius past a band's end, a style outside [styles] and a stroke
+/// or depth the design system has no band for included. [fit] moves a scheme
+/// into the ranges for an editor's "reset to the design system's ranges"; a
+/// design system never calls it on an app's value.
 ///
 /// ```dart
 /// const RawShapeRanges(
@@ -1740,7 +1744,8 @@ const List<List<RawCornerStyle>> _kin = [
 /// {@category Shapes & painting}
 @immutable
 class RawShapeRanges with Diagnosticable {
-  /// Ranges for a look's scheme.
+  /// Ranges for a design system's [RawShapeScheme]; a band left out allows
+  /// any value.
   const RawShapeRanges({
     this.styles = const {RawCornerStyle.round},
     this.extraSmall = RawBand.any,
@@ -1753,7 +1758,7 @@ class RawShapeRanges with Diagnosticable {
     this.depth,
   });
 
-  /// The corner styles the look's design uses, its default first.
+  /// The corner styles the design system uses, its default first.
   final Set<RawCornerStyle> styles;
 
   /// [RawCornerScale.extraSmall]'s range.
@@ -1775,11 +1780,11 @@ class RawShapeRanges with Diagnosticable {
   /// no range.
   final RawBand? fullMaxRadius;
 
-  /// [RawShapeScheme.stroke]'s range; null: the look's design has no stroke
+  /// [RawShapeScheme.stroke]'s range; null: the design system has no stroke
   /// of its own to open (one given is still drawn).
   final RawBand? stroke;
 
-  /// [RawShapeScheme.depth]'s range; null: the look's design has no depth of
+  /// [RawShapeScheme.depth]'s range; null: the design system has no depth of
   /// its own to open (one given is still drawn).
   final RawBand? depth;
 
@@ -1788,16 +1793,16 @@ class RawShapeRanges with Diagnosticable {
   bool contains(RawShapeScheme scheme) => _outside(scheme).isEmpty;
 
   /// What of [scheme] lies outside these ranges, one line each ("medium 40,
-  /// past the range's most, 20"), for a look's tests of its presets and an
-  /// editor's hint. Empty when [contains]. The words are not API: a minor
-  /// version may reword them; test [contains] or the count instead.
+  /// past the range's most, 20"), for a design system's tests of its presets
+  /// and an editor's hint. Empty when [contains]. The text is not API: a
+  /// minor version may reword it; test [contains] or the count instead.
   List<String> describe(RawShapeScheme scheme) => _outside(scheme);
 
   /// [scheme] moved into these ranges: each value to its range's nearer end,
   /// the style to the nearest of [styles] (its kin first: round and
   /// continuous; bevel, notch and step), a stroke or depth with no range kept
-  /// as given. For an editor's reset; a look draws an app's scheme as given
-  /// and never fits it.
+  /// as given. For an editor's reset; a design system draws an app's scheme
+  /// as given and never fits it.
   RawShapeScheme fit(RawShapeScheme scheme) {
     final c = scheme.corners;
     return RawShapeScheme(
@@ -1928,8 +1933,9 @@ class RawShapeRanges with Diagnosticable {
 /// each shadow's spread and twice its blur radius, moved by its offset (the
 /// reach `DesignShadowClipCheck` reads), the most of every shadow on each
 /// side, never under 0. An inner shadow ([BlurStyle.inner]) reaches nothing
-/// outside. A look sizes the room it keeps round a part, and its clips, from
-/// the shadows it draws (an app's own included), never from constants.
+/// outside. A design system sizes the room it keeps round a part, and its
+/// clips, from the shadows it draws (an app's own included), never from
+/// constants.
 ///
 /// ```dart
 /// rawShadowExtent(const [

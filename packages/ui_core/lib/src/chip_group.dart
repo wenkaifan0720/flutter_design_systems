@@ -1,5 +1,5 @@
 /// A group of chips or tags that wraps onto more runs, its controls' tap
-/// targets taking the room between their faces.
+/// targets taking the room between their visible boxes.
 library;
 
 // A private named parameter (this._spacing) would need Dart 3.12's language,
@@ -15,18 +15,21 @@ import 'package:flutter/widgets.dart';
 import 'tap_target.dart';
 
 /// A group of chips, tags or filters that wraps onto more runs as [Wrap]
-/// does, its controls' tap targets taking the room between their faces.
+/// does, its controls' tap targets taking the room between their visible
+/// boxes.
 ///
-/// Each child is a control laid out at the touch floor by [RawTapTargetPadding]:
-/// its box is its target, its face smaller inside it. A [Wrap] puts its
-/// spacing between the boxes, so faces smaller than the floor stand the
-/// spacing and their targets' room apart: 32 px chips on a 40 floor, 8
-/// apart, stand 16 apart, a gap the eye reads as two groups. A chip group
-/// puts [spacing] and [runSpacing] between the faces instead and lets the
-/// targets reach into it: two faces stand the spacing apart, or as far as
-/// their targets need where that is more (the floor less the face), so the
-/// targets meet or stand apart and never overlap, and each keeps the floor.
-/// A child with no tap target of its own is its own face, as in a [Wrap].
+/// Each child is a control laid out at the minimum tap target size by
+/// [RawTapTargetPadding]: its layout box is its tap target, its visible box
+/// smaller inside it. A [Wrap] puts its spacing between the layout boxes, so
+/// visible boxes smaller than the minimum stand the spacing and their
+/// targets' room apart: 32 px chips with a 40 px minimum, 8 apart, stand 16
+/// apart, a gap the eye reads as two groups. A chip group puts [spacing] and
+/// [runSpacing] between the visible boxes instead and lets the targets reach
+/// into it: two visible boxes stand the spacing apart, or as far as their
+/// targets need where that is more (the minimum less the visible box), so
+/// the targets meet or stand apart and never overlap, and each keeps the
+/// minimum size. A child with no tap target of its own is its own visible
+/// box, as in a [Wrap].
 ///
 /// Its runs go along [direction] and stack across it, placed by
 /// [alignment], [runAlignment] and [crossAxisAlignment] as a [Wrap] places
@@ -45,7 +48,7 @@ import 'tap_target.dart';
 ///
 /// {@category Controls}
 class RawChipGroup extends MultiChildRenderObjectWidget {
-  /// A group of [children], [spacing] between faces in a run and
+  /// A group of [children], [spacing] between visible boxes in a run and
   /// [runSpacing] between runs.
   const RawChipGroup({
     super.key,
@@ -68,15 +71,16 @@ class RawChipGroup extends MultiChildRenderObjectWidget {
   /// How the children of a run are placed along it, as [Wrap.alignment].
   final WrapAlignment alignment;
 
-  /// The least room between two faces in a run, as the look spaces its
-  /// chips; their targets take it where it is enough, and push the faces
-  /// further apart where it is not.
+  /// The least room between two visible boxes in a run, as the design
+  /// system spaces its chips; their targets take it where it is enough, and
+  /// push the visible boxes further apart where it is not.
   final double spacing;
 
   /// How the runs are placed across the group, as [Wrap.runAlignment].
   final WrapAlignment runAlignment;
 
-  /// The least room between the faces of two runs, as [spacing] is in one.
+  /// The least room between the visible boxes of two runs, as [spacing] is
+  /// in one.
   final double runSpacing;
 
   /// How the children of a run are placed across it, as
@@ -164,8 +168,8 @@ class RawChipGroup extends MultiChildRenderObjectWidget {
 class _ChipGroupParentData extends ContainerBoxParentData<RenderBox> {}
 
 /// [RawChipGroup]'s render object: its children in runs as a [RenderWrap]
-/// lays them out, the room between two faces the spacing or their targets'
-/// room, whichever is more.
+/// lays them out, the room between two visible boxes the spacing or their
+/// targets' room, whichever is more.
 class _RenderChipGroup extends RenderBox
     with
         ContainerRenderObjectMixin<RenderBox, _ChipGroupParentData>,

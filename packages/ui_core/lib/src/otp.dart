@@ -5,8 +5,8 @@
 /// ([AutofillHints.oneTimeCode]), Backspace steps back, and nothing hands
 /// focus from box to box. Typing fills the first empty box; anything the
 /// code does not allow is dropped; a paste longer than the code is cut. A
-/// long press or a secondary click offers Paste, in the menu the look draws
-/// ([RawOtpField.contextMenuBuilder]).
+/// long press or a secondary click offers Paste, in the menu
+/// [RawOtpField.contextMenuBuilder] draws.
 library;
 
 import 'package:flutter/semantics.dart' show SemanticsValidationResult;
@@ -96,7 +96,8 @@ class RawOtpController extends ChangeNotifier {
     );
   }
 
-  /// Fills the boxes from the clipboard: for a look's own Paste control.
+  /// Fills the boxes from the clipboard: for a design system's own Paste
+  /// control.
   Future<void> paste() async {
     final data = await Clipboard.getData(Clipboard.kTextPlain);
     final raw = data?.text;
@@ -186,7 +187,7 @@ typedef RawOtpSlotBuilder = Widget Function(
   RawOtpSlot slot,
 );
 
-/// Lays out the boxes (a row; a look may put a dash in the middle).
+/// Lays out the boxes (a row; a design system may put a dash in the middle).
 ///
 /// {@category Forms & fields}
 typedef RawOtpLayoutBuilder = Widget Function(
@@ -194,12 +195,12 @@ typedef RawOtpLayoutBuilder = Widget Function(
   List<Widget> slots,
 );
 
-/// Draws the field's edit menu: Flutter's toolbar arguments, so a look can
-/// hand them on (Material's `AdaptiveTextSelectionToolbar.buttonItems`,
-/// Cupertino's `CupertinoAdaptiveTextSelectionToolbar.buttonItems`) or draw
-/// its own. [items] is the Paste item (its label from its
-/// [ContextMenuButtonType], in the app's language); pressing it pastes and
-/// closes the menu.
+/// Draws the field's edit menu: Flutter's toolbar arguments, so a design
+/// system can hand them on (Material's
+/// `AdaptiveTextSelectionToolbar.buttonItems`, Cupertino's
+/// `CupertinoAdaptiveTextSelectionToolbar.buttonItems`) or draw its own.
+/// [items] is the Paste item (its label from its [ContextMenuButtonType], in
+/// the app's language); pressing it pastes and closes the menu.
 ///
 /// {@category Forms & fields}
 typedef RawOtpContextMenuBuilder = Widget Function(
@@ -515,8 +516,8 @@ class _RawOtpFieldState extends State<RawOtpField> {
     _editable.currentState?.requestKeyboard();
   }
 
-  /// Opens the look's menu at [position] (global) with Paste, when the
-  /// clipboard holds text.
+  /// Opens the [RawOtpField.contextMenuBuilder] menu at [position] (global)
+  /// with Paste, when the clipboard holds text.
   Future<void> _openMenu(Offset position) async {
     final builder = widget.contextMenuBuilder;
     if (builder == null || !widget.enabled) return;
