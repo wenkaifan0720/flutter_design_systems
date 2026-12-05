@@ -170,6 +170,12 @@ jobs:
           if [ -d test_fixes ]; then
             cd test_fixes && dart fix --compare-to-golden
           fi
+      - name: Fix data for re-exported names
+        # dart fix follows no re-export: a package that re-exports ui_core or ui_core_test names carries
+        # lib/fix_data/<source>.yaml for them (tool/reexport_fix_data.dart), which must be what the tool writes from the
+        # sources' fix data today.
+        if: matrix.shard == 0
+        run: dart tool/reexport_fix_data.dart --check ${{ matrix.dir }}
       - name: API docs
         # pub.dev builds the API docs with dartdoc. A broken [reference] in the package's own sources fails here. The
         # warnings dartdoc raises on Flutter's own docs that a package re-exports (debugDisableShadows names

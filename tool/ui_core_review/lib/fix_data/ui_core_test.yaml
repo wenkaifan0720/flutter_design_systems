@@ -1,0 +1,522 @@
+# Written by tool/reexport_fix_data.dart from ui_core_test's lib/fix_data.yaml: its transforms for the names an app
+# reaches through ui_core_review, listed under ui_core_review's libraries, and copies for ui_core_review's typedefs of the types
+# they are in. dart fix follows no re-export, so an app that imports only ui_core_review needs these. Do not edit:
+# run `dart tool/reexport_fix_data.dart packages/ui_core_review` after ui_core_test's fix data changes.
+version: 1
+transforms:
+  - title: "Rename to 'DesignReport'"
+    date: 2026-11-30
+    element:
+      uris: ['ui_core_review.dart']
+      class: 'DesignAlignmentReport'
+    changes:
+      - kind: 'rename'
+        newName: 'DesignReport'
+  - title: "Rename to 'DesignCheckError'"
+    date: 2026-11-30
+    element:
+      uris: ['ui_core_review.dart']
+      class: 'DesignAlignmentError'
+    changes:
+      - kind: 'rename'
+        newName: 'DesignCheckError'
+  - title: "Rename to 'DesignThemeWrap'"
+    date: 2026-11-30
+    element:
+      uris: ['ui_core_review.dart']
+      typedef: 'DesignAlignmentTheme'
+    changes:
+      - kind: 'rename'
+        newName: 'DesignThemeWrap'
+  - title: "Remove the contrast levels DesignContrastCheck held"
+    date: 2026-11-30
+    element:
+      uris: ['ui_core_review.dart']
+      constructor: ''
+      inClass: 'DesignContrastCheck'
+    changes:
+      - kind: 'removeParameter'
+        name: 'wordsFloor'
+      - kind: 'removeParameter'
+        name: 'iconsFloor'
+      - kind: 'removeParameter'
+        name: 'hintFloor'
+      - kind: 'removeParameter'
+        name: 'wordsBar'
+      - kind: 'removeParameter'
+        name: 'largeWordsBar'
+      - kind: 'removeParameter'
+        name: 'iconsBar'
+  - title: "Rename to 'label'"
+    date: 2026-12-05
+    element:
+      uris: ['ui_core_review.dart']
+      constructor: ''
+      inClass: 'DesignCheckableCheck'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'look'
+        newName: 'label'
+  - title: "Rename to 'label'"
+    date: 2026-12-05
+    element:
+      uris: ['ui_core_review.dart']
+      constructor: ''
+      inClass: 'DesignClipCheck'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'look'
+        newName: 'label'
+  - title: "Rename to 'label'"
+    date: 2026-12-05
+    element:
+      uris: ['ui_core_review.dart']
+      constructor: ''
+      inClass: 'DesignContrastCheck'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'look'
+        newName: 'label'
+  - title: "Rename to 'label'"
+    date: 2026-12-05
+    element:
+      uris: ['ui_core_review.dart']
+      constructor: ''
+      inClass: 'DesignControlNodesCheck'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'look'
+        newName: 'label'
+  - title: "Rename to 'label'"
+    date: 2026-12-05
+    element:
+      uris: ['ui_core_review.dart']
+      constructor: ''
+      inClass: 'DesignCursorCheck'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'look'
+        newName: 'label'
+  - title: "Rename to 'label'"
+    date: 2026-12-05
+    element:
+      uris: ['ui_core_review.dart']
+      constructor: ''
+      inClass: 'DesignDialogActionsCheck'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'look'
+        newName: 'label'
+  - title: "Rename to 'label'"
+    date: 2026-12-05
+    element:
+      uris: ['ui_core_review.dart']
+      constructor: ''
+      inClass: 'DesignDragCursorCheck'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'look'
+        newName: 'label'
+  - title: "Rename to 'label'"
+    date: 2026-12-05
+    element:
+      uris: ['ui_core_review.dart']
+      constructor: ''
+      inClass: 'DesignFaceInsetCheck'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'look'
+        newName: 'label'
+  - title: "Rename to 'label'"
+    date: 2026-12-05
+    element:
+      uris: ['ui_core_review.dart']
+      constructor: ''
+      inClass: 'DesignFieldNodesCheck'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'look'
+        newName: 'label'
+  - title: "Rename to 'label'"
+    date: 2026-12-05
+    element:
+      uris: ['ui_core_review.dart']
+      constructor: ''
+      inClass: 'DesignFieldSemanticsCheck'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'look'
+        newName: 'label'
+  - title: "Rename to 'label'"
+    date: 2026-12-05
+    element:
+      uris: ['ui_core_review.dart']
+      constructor: ''
+      inClass: 'DesignFieldWordsCheck'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'look'
+        newName: 'label'
+  - title: "Rename to 'label'"
+    date: 2026-12-05
+    element:
+      uris: ['ui_core_review.dart']
+      constructor: ''
+      inClass: 'DesignLabelCheck'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'look'
+        newName: 'label'
+  - title: "Rename to 'label'"
+    date: 2026-12-05
+    element:
+      uris: ['ui_core_review.dart']
+      constructor: ''
+      inClass: 'DesignListSideCheck'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'look'
+        newName: 'label'
+  - title: "Rename to 'label'"
+    date: 2026-12-05
+    element:
+      uris: ['ui_core_review.dart']
+      constructor: ''
+      inClass: 'DesignNavigationCheck'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'look'
+        newName: 'label'
+  - title: "Rename to 'label'"
+    date: 2026-12-05
+    element:
+      uris: ['ui_core_review.dart']
+      constructor: ''
+      inClass: 'DesignOverflowCheck'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'look'
+        newName: 'label'
+  - title: "Rename to 'label'"
+    date: 2026-12-05
+    element:
+      uris: ['ui_core_review.dart']
+      constructor: ''
+      inClass: 'DesignOverlayCheck'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'look'
+        newName: 'label'
+  - title: "Rename to 'label'"
+    date: 2026-12-05
+    element:
+      uris: ['ui_core_review.dart']
+      constructor: ''
+      inClass: 'DesignRadioGroupCheck'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'look'
+        newName: 'label'
+  - title: "Rename to 'label'"
+    date: 2026-12-05
+    element:
+      uris: ['ui_core_review.dart']
+      constructor: ''
+      inClass: 'DesignShadowClipCheck'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'look'
+        newName: 'label'
+  - title: "Rename to 'label'"
+    date: 2026-12-05
+    element:
+      uris: ['ui_core_review.dart']
+      constructor: ''
+      inClass: 'DesignTapTargetCheck'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'look'
+        newName: 'label'
+  - title: "Rename to 'label'"
+    date: 2026-12-05
+    element:
+      uris: ['ui_core_review.dart']
+      constructor: ''
+      inClass: 'DesignTextFieldNameCheck'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'look'
+        newName: 'label'
+  - title: "Rename to 'label'"
+    date: 2026-12-05
+    element:
+      uris: ['ui_core_review.dart']
+      constructor: ''
+      inClass: 'DesignToneCheck'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'look'
+        newName: 'label'
+  - title: "Rename to 'label'"
+    date: 2026-12-05
+    element:
+      uris: ['ui_core_review.dart']
+      constructor: ''
+      inClass: 'DesignTooltipNodeCheck'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'look'
+        newName: 'label'
+  - title: "Rename to 'label'"
+    date: 2026-12-05
+    element:
+      uris: ['ui_core_review.dart']
+      constructor: ''
+      inClass: 'DesignWordBreakCheck'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'look'
+        newName: 'label'
+  - title: "Rename to 'label'"
+    date: 2026-12-05
+    element:
+      uris: ['ui_core_review.dart']
+      getter: 'look'
+      inClass: 'DesignCheckableCheck'
+    changes:
+      - kind: 'rename'
+        newName: 'label'
+  - title: "Rename to 'label'"
+    date: 2026-12-05
+    element:
+      uris: ['ui_core_review.dart']
+      getter: 'look'
+      inClass: 'DesignClipCheck'
+    changes:
+      - kind: 'rename'
+        newName: 'label'
+  - title: "Rename to 'label'"
+    date: 2026-12-05
+    element:
+      uris: ['ui_core_review.dart']
+      getter: 'look'
+      inClass: 'DesignContrastCheck'
+    changes:
+      - kind: 'rename'
+        newName: 'label'
+  - title: "Rename to 'label'"
+    date: 2026-12-05
+    element:
+      uris: ['ui_core_review.dart']
+      getter: 'look'
+      inClass: 'DesignControlNodesCheck'
+    changes:
+      - kind: 'rename'
+        newName: 'label'
+  - title: "Rename to 'label'"
+    date: 2026-12-05
+    element:
+      uris: ['ui_core_review.dart']
+      getter: 'look'
+      inClass: 'DesignCursorCheck'
+    changes:
+      - kind: 'rename'
+        newName: 'label'
+  - title: "Rename to 'label'"
+    date: 2026-12-05
+    element:
+      uris: ['ui_core_review.dart']
+      getter: 'look'
+      inClass: 'DesignDialogActionsCheck'
+    changes:
+      - kind: 'rename'
+        newName: 'label'
+  - title: "Rename to 'label'"
+    date: 2026-12-05
+    element:
+      uris: ['ui_core_review.dart']
+      getter: 'look'
+      inClass: 'DesignDragCursorCheck'
+    changes:
+      - kind: 'rename'
+        newName: 'label'
+  - title: "Rename to 'label'"
+    date: 2026-12-05
+    element:
+      uris: ['ui_core_review.dart']
+      getter: 'look'
+      inClass: 'DesignFaceInsetCheck'
+    changes:
+      - kind: 'rename'
+        newName: 'label'
+  - title: "Rename to 'label'"
+    date: 2026-12-05
+    element:
+      uris: ['ui_core_review.dart']
+      getter: 'look'
+      inClass: 'DesignFieldNodesCheck'
+    changes:
+      - kind: 'rename'
+        newName: 'label'
+  - title: "Rename to 'label'"
+    date: 2026-12-05
+    element:
+      uris: ['ui_core_review.dart']
+      getter: 'look'
+      inClass: 'DesignFieldSemanticsCheck'
+    changes:
+      - kind: 'rename'
+        newName: 'label'
+  - title: "Rename to 'label'"
+    date: 2026-12-05
+    element:
+      uris: ['ui_core_review.dart']
+      getter: 'look'
+      inClass: 'DesignFieldWordsCheck'
+    changes:
+      - kind: 'rename'
+        newName: 'label'
+  - title: "Rename to 'label'"
+    date: 2026-12-05
+    element:
+      uris: ['ui_core_review.dart']
+      getter: 'look'
+      inClass: 'DesignLabelCheck'
+    changes:
+      - kind: 'rename'
+        newName: 'label'
+  - title: "Rename to 'label'"
+    date: 2026-12-05
+    element:
+      uris: ['ui_core_review.dart']
+      getter: 'look'
+      inClass: 'DesignListSideCheck'
+    changes:
+      - kind: 'rename'
+        newName: 'label'
+  - title: "Rename to 'label'"
+    date: 2026-12-05
+    element:
+      uris: ['ui_core_review.dart']
+      getter: 'look'
+      inClass: 'DesignNavigationCheck'
+    changes:
+      - kind: 'rename'
+        newName: 'label'
+  - title: "Rename to 'label'"
+    date: 2026-12-05
+    element:
+      uris: ['ui_core_review.dart']
+      getter: 'look'
+      inClass: 'DesignOverflowCheck'
+    changes:
+      - kind: 'rename'
+        newName: 'label'
+  - title: "Rename to 'label'"
+    date: 2026-12-05
+    element:
+      uris: ['ui_core_review.dart']
+      getter: 'look'
+      inClass: 'DesignOverlayCheck'
+    changes:
+      - kind: 'rename'
+        newName: 'label'
+  - title: "Rename to 'label'"
+    date: 2026-12-05
+    element:
+      uris: ['ui_core_review.dart']
+      getter: 'look'
+      inClass: 'DesignRadioGroupCheck'
+    changes:
+      - kind: 'rename'
+        newName: 'label'
+  - title: "Rename to 'label'"
+    date: 2026-12-05
+    element:
+      uris: ['ui_core_review.dart']
+      getter: 'look'
+      inClass: 'DesignShadowClipCheck'
+    changes:
+      - kind: 'rename'
+        newName: 'label'
+  - title: "Rename to 'label'"
+    date: 2026-12-05
+    element:
+      uris: ['ui_core_review.dart']
+      getter: 'look'
+      inClass: 'DesignTapTargetCheck'
+    changes:
+      - kind: 'rename'
+        newName: 'label'
+  - title: "Rename to 'label'"
+    date: 2026-12-05
+    element:
+      uris: ['ui_core_review.dart']
+      getter: 'look'
+      inClass: 'DesignTextFieldNameCheck'
+    changes:
+      - kind: 'rename'
+        newName: 'label'
+  - title: "Rename to 'label'"
+    date: 2026-12-05
+    element:
+      uris: ['ui_core_review.dart']
+      getter: 'look'
+      inClass: 'DesignToneCheck'
+    changes:
+      - kind: 'rename'
+        newName: 'label'
+  - title: "Rename to 'label'"
+    date: 2026-12-05
+    element:
+      uris: ['ui_core_review.dart']
+      getter: 'look'
+      inClass: 'DesignTooltipNodeCheck'
+    changes:
+      - kind: 'rename'
+        newName: 'label'
+  - title: "Rename to 'label'"
+    date: 2026-12-05
+    element:
+      uris: ['ui_core_review.dart']
+      getter: 'look'
+      inClass: 'DesignWordBreakCheck'
+    changes:
+      - kind: 'rename'
+        newName: 'label'
+  - title: "Rename to 'label'"
+    date: 2026-12-05
+    element:
+      uris: ['ui_core_review.dart']
+      getter: 'look'
+      inClass: 'DesignReport'
+    changes:
+      - kind: 'rename'
+        newName: 'label'
+  - title: "Rename to 'label'"
+    date: 2026-12-05
+    element:
+      uris: ['ui_core_review.dart']
+      getter: 'look'
+      inClass: 'DesignCheckError'
+    changes:
+      - kind: 'rename'
+        newName: 'label'
+  - title: "Rename to 'isClean'"
+    date: 2026-12-05
+    element:
+      uris: ['ui_core_review.dart']
+      getter: 'isAligned'
+      inClass: 'DesignReport'
+    changes:
+      - kind: 'rename'
+        newName: 'isClean'
+  - title: "Rename to 'common'"
+    date: 2026-12-05
+    element:
+      uris: ['ui_core_review.dart']
+      field: 'briefs'
+      inClass: 'DesignPalette'
+    changes:
+      - kind: 'rename'
+        newName: 'common'
