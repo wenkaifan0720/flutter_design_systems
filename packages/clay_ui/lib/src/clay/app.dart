@@ -6,7 +6,7 @@ library;
 
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:ui_core/host.dart';
+import 'package:ui_core_host/ui_core_host.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'shared/platform_words.dart';
@@ -622,7 +622,7 @@ class ClayScreen extends StatelessWidget {
               margin,
               (bar == null ? ClaySpacing.large : ClaySpacing.small) + top,
               margin,
-              ClaySpacing.extraLarge + ShellInsets.of(context) + bottom,
+              ClaySpacing.extraLarge + RawShellInsets.of(context) + bottom,
             ),
             child: body,
           );

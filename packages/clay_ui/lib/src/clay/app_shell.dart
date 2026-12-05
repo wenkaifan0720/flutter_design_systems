@@ -5,7 +5,7 @@ library;
 
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:ui_core/host.dart';
+import 'package:ui_core_host/ui_core_host.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'app.dart';

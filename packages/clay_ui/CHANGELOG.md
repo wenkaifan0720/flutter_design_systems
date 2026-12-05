@@ -1,3 +1,8 @@
+## 3.0.0
+
+- **On ui_core 3.** clay_ui moves to ui_core 3.0, where the scaffold the looks share and the component checklist are packages of their own: clay_ui depends on `ui_core_host` and `ui_core_inventory` beside ui_core. Nothing clay_ui draws or does changes. Take `clay_ui: ^3.0.0`, and `ui_core: ^3.0.0` if your app names ui_core itself.
+- **The imports your app changes.** `package:clay_ui/clay_host.dart` still carries the host layer (`package:ui_core_host/ui_core_host.dart` now) and `RawRoutePresentation`, `RawRoutePresentationScope` and `RawShellInsets` with it. An app that imported ui_core's `host.dart` or `inventory.dart` itself imports `package:ui_core_host/ui_core_host.dart` or `package:ui_core_inventory/ui_core_inventory.dart` and adds that package. `ShellInsets` is `RawShellInsets`: `dart fix --apply` renames it where it is used; an import that names it (`show ShellInsets`) you rename by hand, as `dart fix` leaves combinators.
+
 ## 2.2.1
 
 - **The current page takes a click, as its neighbours do.** In `ClayPagination` the page the reader is on stays a key among its neighbours, as MUI's and USWDS's pagination keep it: a screen reader hears it as the current page, the pointer shows the click its neighbours show (it showed the arrow), and a press on it changes nothing. `ClayPageDots` keeps the shown page's dot the same way, under `ClayCarousel` too.
