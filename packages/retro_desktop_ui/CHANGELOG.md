@@ -1,3 +1,8 @@
+## 3.0.0
+
+- **On ui_core 3.** retro_desktop_ui moves to ui_core 3.0, where the scaffold the looks share and the component checklist are packages of their own: retro_desktop_ui depends on `ui_core_host` and `ui_core_inventory` beside ui_core. Nothing retro_desktop_ui draws or does changes. Take `retro_desktop_ui: ^3.0.0`, and `ui_core: ^3.0.0` if your app names ui_core itself.
+- **The imports your app changes.** `package:retro_desktop_ui/retro_desktop_host.dart` still carries the host layer (`package:ui_core_host/ui_core_host.dart` now) and `RawRoutePresentation`, `RawRoutePresentationScope` and `RawShellInsets` with it. An app that imported ui_core's `host.dart` or `inventory.dart` itself imports `package:ui_core_host/ui_core_host.dart` or `package:ui_core_inventory/ui_core_inventory.dart` and adds that package. `ShellInsets` is `RawShellInsets`: `dart fix --apply` renames it where it is used; an import that names it (`show ShellInsets`) you rename by hand, as `dart fix` leaves combinators.
+
 ## 2.1.1
 
 - **A slider's cursor follows its state.** `RetroDesktopSlider` shows the click cursor over its track and the grab cursor over its thumb, holds grabbing from a drag's first move to its drop wherever the pointer goes, and shows the arrow while off, as ui_core's `RawRangeSlider` does. Its track showed the grab cursor. A new `mouseCursor` sets your own; a `WidgetStateMouseCursor` resolves at `disabled` and `dragged`.

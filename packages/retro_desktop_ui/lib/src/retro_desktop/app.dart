@@ -9,7 +9,7 @@ import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ui_core/ui_core.dart' show RawWidgetsLocalizations;
 import 'package:ui_core/ui_core.dart' show RawNamedPalette;
-import 'package:ui_core/host.dart';
+import 'package:ui_core_host/ui_core_host.dart';
 
 import 'behavior.dart' show RetroDesktopPageRoute;
 import 'localizations.dart' show RetroDesktopLocalizations;

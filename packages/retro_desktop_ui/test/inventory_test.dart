@@ -3,7 +3,7 @@
 // in both appearances, at a phone's width and a desktop's, by day and by night.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
-import 'package:ui_core/inventory.dart' show RawInventoryRow;
+import 'package:ui_core_inventory/ui_core_inventory.dart' show RawInventoryRow;
 import 'package:retro_desktop_ui/src/retro_desktop/internal/inventory.dart';
 
 import 'support.dart';
