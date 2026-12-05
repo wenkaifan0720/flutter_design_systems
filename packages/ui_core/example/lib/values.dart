@@ -1,7 +1,7 @@
 // Plain paintings of ui_core's value behaviours: a date wheel, a
 // date field, a time field, a number field, a rating and charts (a line
 // over time, bars, a donut, the data as a table). Every
-// pixel is the example's own; the behaviours give it the keys, the states,
+// pixel is the example's own; the behaviours give it the keyboard, the states,
 // the springs and what a screen reader hears. No Material, no Cupertino.
 import 'dart:math' as math;
 
@@ -148,7 +148,7 @@ class _ValuesPageState extends State<ValuesPage> {
               selection: _date,
               onChanged: (next) => setState(() => _date = next),
               itemExtent: MediaQuery.textScalerOf(context).scale(36),
-              // A band behind the centre row, a ring when the keys are on it.
+              // A band behind the centre row, a ring while it has keyboard focus.
               columnBuilder: (context, details, wheel) => Stack(
                 alignment: Alignment.center,
                 children: [
@@ -310,7 +310,7 @@ class _ValuesPageState extends State<ValuesPage> {
 }
 
 // A segment: its text on a tint while it has the focus, its placeholder
-// muted; a tap target at the floor.
+// muted; a tap target at the minimum size.
 Widget _segment(BuildContext context, RawDateSegmentDetails details) {
   final focused = details.states.contains(WidgetState.focused);
   return RawTapTargetPadding(
@@ -415,13 +415,13 @@ Widget _numberBox(
 );
 
 // A star: an outline, filled as far as its fill reaches (from the start
-// edge), darker while it previews; a tap target at the floor.
+// edge), darker while it previews; a tap target at the minimum size.
 Widget _star(BuildContext context, RawRatingItemDetails item) {
   final color = item.isPreview
       ? const Color(0xFFBF8700)
       : const Color(0xFFD4A72C);
   const style = TextStyle(fontSize: 28, height: 1);
-  // The keys' focus: a line under every star.
+  // Keyboard focus: a line under every star.
   return Container(
     width: 44,
     height: 44,
@@ -469,7 +469,7 @@ class _Fill extends CustomClipper<Rect> {
 }
 
 // A plain tappable word: a button to a screen reader, a tap target at the
-// floor.
+// minimum size.
 class _Toggle extends StatelessWidget {
   const _Toggle({required this.label, required this.onTap});
 
@@ -501,7 +501,7 @@ class _Toggle extends StatelessWidget {
   );
 }
 
-// A chart's frame: a ring while the keys are on it.
+// A chart's frame: a ring while it has keyboard focus.
 Widget _ring(RawChartDetails chart, Widget child) => DecoratedBox(
   position: DecorationPosition.foreground,
   decoration: BoxDecoration(

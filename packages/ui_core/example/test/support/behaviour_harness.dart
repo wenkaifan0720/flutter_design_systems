@@ -57,7 +57,7 @@ void iosReduceMotion(WidgetTester tester, {bool on = true}) {
   addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
 }
 
-/// A plain face for a pressable in the reference painters: [label] in a box.
+/// A plain visible box for a pressable in the reference painters: [label] in a box.
 Widget plainFace(String label, {Key? key}) => Container(
   key: key,
   color: const Color(0xFFE0E0E0),

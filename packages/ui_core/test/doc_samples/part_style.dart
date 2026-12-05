@@ -20,8 +20,8 @@ final inkButtonDefaults = RawStyle(
   },
 );
 
-/// An app's button in its own colours: a look's `styleFrom` is
-/// `RawStyle.from` in the look's own state tones.
+/// An app's button in its own colours: a design system's `styleFrom` is
+/// `RawStyle.from` in its own state tones.
 final saveStyle = RawStyle.from(
   backgroundColor: const Color(0xFF0F766E),
   foregroundColor: const Color(0xFFFFFFFF),
@@ -37,15 +37,15 @@ final saveStyle = RawStyle.from(
   RawStyle? buttonTheme,
   RawStyle? theme,
 }) {
-  final look = RawStyleOf([
+  final resolved = RawStyleOf([
     style,
     buttonTheme,
     theme,
     inkButtonDefaults,
   ], states);
   return (
-    fill: look.backgroundColor,
-    relief: look.slot(inkRelief) ?? 1,
-    motion: look.motion,
+    fill: resolved.backgroundColor,
+    relief: resolved.slot(inkRelief) ?? 1,
+    motion: resolved.motion,
   );
 }

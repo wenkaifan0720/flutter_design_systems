@@ -1,6 +1,6 @@
 # Recipes
 
-Thirteen controls most designs need, each built from ui_core's parts with a face of your own. Each recipe names its parts and
+Thirteen controls most designs need, each built from ui_core's parts with a visible design of your own. Each recipe names its parts and
 says which of them paints, which takes taps, which sets the mouse cursor and which carries what a screen reader hears.
 Copy one into your design's folder and repaint it: the colours here are placeholders for your theme's (see "Your first
 screen" in the README for a theme of your own).
@@ -93,7 +93,7 @@ class _NotesTextFieldState extends State<NotesTextField> {
         ),
         child: RawCapCenter(
           // The typeface's cap height over its em: SF Pro's. The table on
-          // RawCapCenter.capHeightFactor has the common faces.
+          // RawCapCenter.capHeightFactor has the common typefaces.
           capHeightFactor: 0.705,
           child: RawTextEntryBox(
             minHeight: 40,
@@ -163,7 +163,7 @@ class NotesDateField extends StatelessWidget {
         spacing: 4,
         children: [?parts.label, parts.control, ?(parts.error ?? parts.helper)],
       ),
-      // The field's own height, which a pointer's 24 px floor would not give.
+      // The field's own height, which a pointer's 24 px minimum would not give.
       child: RawControlBox(
         minHeight: 40,
         alignment: AlignmentDirectional.centerStart,
@@ -367,7 +367,7 @@ class NotesSwitchRow extends StatelessWidget {
   }
 }
 
-/// The switch's face: paint only, the row takes the taps.
+/// The switch's visible box: paint only, the row takes the taps.
 class _Track extends StatelessWidget {
   const _Track({required this.on, required this.disabled});
 
@@ -413,7 +413,7 @@ class _Track extends StatelessWidget {
 
 A value from 0 to 1 along a track.
 
-Parts: `RawSlider` (presses and drags become values; the keys, focus, the cursor and what a screen reader hears), and a track and a thumb of your own, which only paint.
+Parts: `RawSlider` (presses and drags become values; the keyboard, focus, the cursor and what a screen reader hears), and a track and a thumb of your own, which only paint.
 
 | | Part |
 | --- | --- |
@@ -589,14 +589,14 @@ class _NotesProgressBarState extends State<NotesProgressBar>
 
 One choice of three in even segments across the row. With `multiSelectionEnabled` it is a toolbar's set of toggles instead.
 
-Parts: `RawSegmentedButton` (one tab stop for the group, the arrows between its items, each item a pressable), its `layoutBuilder` (here a `Row` of `Expanded`, for even shares) and its `itemBuilder` (each face).
+Parts: `RawSegmentedButton` (one tab stop for the group, the arrows between its items, each item a pressable), its `layoutBuilder` (here a `Row` of `Expanded`, for even shares) and its `itemBuilder` (each item's visible box).
 
 | | Part |
 | --- | --- |
 | Paints | `itemBuilder` for each item's states (selected, focused, hovered, pressed, disabled), and your frame round the group. |
-| Takes taps | Each item, at least `minimumSize` (40 by 40) whatever its face. |
+| Takes taps | Each item, at least `minimumSize` (40 by 40) whatever its visible size. |
 | Sets the cursor | Each item: the click cursor. |
-| Carries semantics | The group, a radio group named `semanticLabel`; each item a radio named by its face's words or `labelOf`. |
+| Carries semantics | The group, a radio group named `semanticLabel`; each item a radio named by its text or `labelOf`. |
 
 ```dart
 import 'package:flutter/widgets.dart';
@@ -655,7 +655,7 @@ class NotesViewChoice extends StatelessWidget {
 }
 ```
 
-Each item gets the constraints its layout gives it, and its face is given loose constraints up to the item's size, centred: a face drawn edge to edge sizes itself to what it is offered (`width: double.infinity`). `RawSegmentedButton.layoutBuilder`'s doc has the details.
+Each item gets the constraints its layout gives it, and its visible box is given loose constraints up to the item's size, centred: a box drawn edge to edge sizes itself to what it is offered (`width: double.infinity`). `RawSegmentedButton.layoutBuilder`'s doc has the details.
 
 ## List row
 
@@ -748,7 +748,7 @@ A row with a control of its own at the end (a share button, a switch) gives `Raw
 
 Pages of a long list: the way back, the pages near this one with the first and the last, the way on.
 
-Parts: `RawPagination` (a key for each page and each way, the window of pages it shows, focus and what a screen reader hears), and faces of your own, which only paint.
+Parts: `RawPagination` (a key for each page and each way, the window of pages it shows, focus and what a screen reader hears), and widgets of your own, which only paint.
 
 | | Part |
 | --- | --- |
@@ -843,7 +843,7 @@ Parts: `RawModalDialogRoute` (the barrier, focus kept inside, Escape and back to
 
 | | Part |
 | --- | --- |
-| Paints | `frameBuilder` (the surface), `titleBuilder`, `actionBuilder` (each action's face, for its states), the content you give, and the route's `barrierColor`; the route's builder moves it in from `details.animation`. |
+| Paints | `frameBuilder` (the surface), `titleBuilder`, `actionBuilder` (each action's visible box, for its states), the content you give, and the route's `barrierColor`; the route's builder moves it in from `details.animation`. |
 | Takes taps | Each action, which the dialog presses. The barrier closes the route only when `barrierDismissible` (by default not for an alert). |
 | Sets the cursor | Each action: the click cursor. |
 | Carries semantics | The route: an alert dialog (`isAlert`) named by its title, which is a header; each action a button named by its label. |
@@ -876,7 +876,7 @@ Future<bool?> confirmDiscard(BuildContext context) {
             title,
             style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
           ),
-          // The dialog presses each action; this paints its face.
+          // The dialog presses each action; this paints it.
           actionBuilder: (context, action, details) => Container(
             constraints: const BoxConstraints(minHeight: 40),
             alignment: Alignment.center,
@@ -915,9 +915,9 @@ Future<bool?> confirmDiscard(BuildContext context) {
 
 ## App shell
 
-A bar along the bottom of a phone, a rail from 600 and a sidebar from 1024, each destination with its own stack of pages. The destinations here carry glyphs of the design's own, drawn without an icon font: see "A look's app shell" in the README for `InkGlyphs`.
+A bar along the bottom of a phone, a rail from 600 and a sidebar from 1024, each destination with its own stack of pages. The destinations here carry glyphs of the design's own, drawn without an icon font: see [App shell](shell.md) for `InkGlyphs`.
 
-Parts: `RawAdaptiveShell.branches` (the mode for the width, a navigator per destination, the destinations' keys and meaning), `destinationBuilder` (each destination's face), `navigationBuilder` (the bar, rail or sidebar round them).
+Parts: `RawAdaptiveShell.branches` (the mode for the width, a navigator per destination, the destinations' keys and meaning), `destinationBuilder` (each destination's visible box), `navigationBuilder` (the bar, rail or sidebar round them).
 
 | | Part |
 | --- | --- |
@@ -926,8 +926,8 @@ Parts: `RawAdaptiveShell.branches` (the mode for the width, a navigator per dest
 | Sets the cursor | Each destination: the click cursor. |
 | Carries semantics | The shell: a bar or a header is a tab bar and its destinations tabs, a rail or a sidebar the navigation menu; the selected one says so. |
 
-It imports `ink_glyphs.dart`: save the README's glyphs sample (`InkGlyphs`, `inkDestinations` and `InkGlyph`, in "A
-look's app shell") under that name beside it.
+It imports `ink_glyphs.dart`: save the README's glyphs sample (`InkGlyphs`, `inkDestinations` and `InkGlyph`, in
+[App shell](shell.md)) under that name beside it.
 
 ```dart
 import 'package:flutter/widgets.dart';
@@ -1004,11 +1004,11 @@ class _NotesShellState extends State<NotesShell> {
 A labelled field that opens its options in a popover under it, checked by the form and showing an error the server
 sends back.
 
-Parts: `RawFormField` (the value, its validation, the server's error through `forceErrorText`, focus on a failed submit), `RawInputDecorator` (the label and the error round the field), `RawSelect` (the list's opening and closing, the keys in it, the choice, the focus given back to the field) and `RawSelectPresentation.popover` (where the list appears; `RawSelectPresentation.route` puts it in a sheet or a dialog instead).
+Parts: `RawFormField` (the value, its validation, the server's error through `forceErrorText`, focus on a failed submit), `RawInputDecorator` (the label and the error round the field), `RawSelect` (the list's opening and closing, the keyboard in it, the choice, the focus given back to the field) and `RawSelectPresentation.popover` (where the list appears; `RawSelectPresentation.route` puts it in a sheet or a dialog instead).
 
 | | Part |
 | --- | --- |
-| Paints | `fieldBuilder` (the field's face for its states, open or shut), `optionBuilder` (each option for its states: selected, disabled, lit), the popover's `surfaceBuilder` round the list, and the decorator's builder round the field. |
+| Paints | `fieldBuilder` (the field's visible box for its states, open or shut), `optionBuilder` (each option for its states: selected, disabled, highlighted), the popover's `surfaceBuilder` round the list, and the decorator's builder round the field. |
 | Takes taps | The field's `RawButton`, which `toggle` opens and shuts; each option, which the select presses; a tap outside the list shuts it. |
 | Sets the cursor | The field and each option: the click cursor (`RawSelect.mouseCursor` for the options). |
 | Carries semantics | The field: a button, collapsed or expanded, named by the decorator's label, its value the choice and its hint the error; each option a button, selected or not. |
@@ -1173,10 +1173,10 @@ Parts: `RawAccordion` (which ones are open: one at a time here with `multiple: f
 
 | | Part |
 | --- | --- |
-| Paints | `headerBuilder` (the header's face; `details.isExpanded` turns the chevron as the press lands), `bodyBuilder` (the answer, moved by `details.animation`) and, given, `layoutBuilder` (how the two stand); the accordion paints nothing. |
+| Paints | `headerBuilder` (the header's visible box; `details.isExpanded` turns the chevron as the press lands), `bodyBuilder` (the answer, moved by `details.animation`) and, given, `layoutBuilder` (how the two stand); the accordion paints nothing. |
 | Takes taps | The header's `RawButton`, which `details.toggle` opens and shuts; the accordion shuts the open one as another opens. |
 | Sets the cursor | The header: the click cursor. |
-| Carries semantics | The header: a heading and a button, expanded or collapsed, that controls the answer's region, named by `regionLabel`. A shut answer is gone from the screen reader and the keys at once, while it still folds away. |
+| Carries semantics | The header: a heading and a button, expanded or collapsed, that controls the answer's region, named by `regionLabel`. A shut answer is gone from the screen reader and the keyboard at once, while it still folds away. |
 
 ```dart
 import 'package:flutter/widgets.dart';
@@ -1258,7 +1258,7 @@ Parts: `RawBottomSheetRoute` (the panel, its drag, the barrier, Escape and Back)
 
 | | Part |
 | --- | --- |
-| Paints | The route's `builder` (the panel) and its `barrierColor`; each action's face. |
+| Paints | The route's `builder` (the panel) and its `barrierColor`; each action's visible box. |
 | Takes taps | Each action, whose `details.close` asks with `RawOpenChangeReason.close`; the barrier (`outsidePress`) and a drag (`drag`, refused: the panel springs back) ask too. |
 | Sets the cursor | Each action: the click cursor. |
 | Carries semantics | The route: a sheet named by `semanticLabel`, whose dismiss action asks as Escape does. |

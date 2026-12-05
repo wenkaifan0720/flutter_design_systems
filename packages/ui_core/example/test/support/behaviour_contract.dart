@@ -13,9 +13,10 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'behaviour_harness.dart';
 
-// ui_core's finger floor (RawTapTargets.fallback's touch), 40 by 40: every
-// part at the floor reaches it. Flutter's iOSTapTargetGuideline is Apple's
-// 44, which a look declares in its RawTapTargetScope when it wants it.
+// ui_core's minimum tap target for a finger (RawTapTargets.fallback's
+// touch), 40 by 40: every part at the minimum reaches it. Flutter's iOSTapTargetGuideline is Apple's
+// 44, which a design system declares in its RawTapTargetScope when it wants
+// it.
 const _touchFloorGuideline = MinimumTapTargetGuideline(
   size: Size.square(40),
   link: 'https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum',
@@ -219,7 +220,7 @@ class _OwnedState<T extends ChangeNotifier> extends State<Owned<T>> {
 ///   it must settle within a second and nothing may run on (no autoplay,
 ///   no endless spinner).
 /// - [targets] checks every tap target in the tree is at least 40 by 40
-///   (ui_core's touch floor, `RawTapTargets.fallback`) at both text sizes.
+///   (ui_core's minimum tap target for touch, `RawTapTargets.fallback`) at both text sizes.
 /// - [root] is the behaviour's subtree: disabled, focus stays out of all of
 ///   it (the node alone when null).
 void behaviourContract(

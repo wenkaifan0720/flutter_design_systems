@@ -11,7 +11,7 @@ class NotesThemeData {
     this.accentPressed = const Color(0xFF1D4ED8),
     this.onAccent = const Color(0xFFFFFFFF),
     this.page = const Color(0xFFF8FAFC),
-    this.ink = const Color(0xFF0F172A),
+    this.foreground = const Color(0xFF0F172A),
     this.muted = const Color(0xFFCBD5E1),
   });
 
@@ -19,7 +19,7 @@ class NotesThemeData {
   final Color accentPressed;
   final Color onAccent;
   final Color page;
-  final Color ink;
+  final Color foreground;
   final Color muted;
 }
 
@@ -49,7 +49,7 @@ class NotesButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = NotesTheme.of(context);
     // At least the tap target the platform's input needs (40 for a finger,
-    // 24 for a pointer), the face centred in it.
+    // 24 for a pointer), the visible box centred in it.
     return RawTapTargetPadding(
       child: RawButton(
         onPressed: onPressed,
@@ -66,11 +66,13 @@ class NotesButton extends StatelessWidget {
                   ? theme.accentPressed
                   : theme.accent,
               borderRadius: BorderRadius.circular(8),
-              border: focused ? Border.all(color: theme.ink, width: 2) : null,
+              border: focused
+                  ? Border.all(color: theme.foreground, width: 2)
+                  : null,
             ),
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
-              // The face's own height: 40 under a finger or a pointer.
+              // The box's own height: 40 under a finger or a pointer.
               child: RawControlBox(
                 minHeight: 40,
                 child: Text(label, style: TextStyle(color: theme.onAccent)),
@@ -122,7 +124,10 @@ class NoteScreen extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             spacing: 16,
             children: [
-              Text('A note', style: TextStyle(fontSize: 24, color: theme.ink)),
+              Text(
+                'A note',
+                style: TextStyle(fontSize: 24, color: theme.foreground),
+              ),
               NotesButton(
                 label: 'Back',
                 onPressed: () => Navigator.of(context).pop(),

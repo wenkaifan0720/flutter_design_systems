@@ -326,9 +326,9 @@ class _SwipeBackRoute extends InheritedWidget {
 ///   [SwipeBackPageTransitionsBuilder], once: a builder that is one already
 ///   is played as it is. Elsewhere the transition is played as given.
 /// - **Reduce Motion.** While the reader asks for reduced motion
-///   (`rawReduceMotionOf`), the page fades in and out on the route's
-///   animation in place of the design system's transition; on iOS the
-///   swipe back stays.
+///   ([RawMotionScope.of] is not [RawMotionMode.full]), the page fades in
+///   and out on the route's animation in place of the design system's
+///   transition; on iOS the swipe back stays.
 /// - **The page it holds now.** The route reads this page as the navigator
 ///   holds it: a router that gives the same key a new page (a new [child])
 ///   rebuilds the screen in place, its state kept.

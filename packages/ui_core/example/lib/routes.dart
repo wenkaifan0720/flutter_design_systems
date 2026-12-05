@@ -1,5 +1,5 @@
 // The routes, plainly painted: an alert, a bottom sheet, tabs, swipe rows and a shell. Every pixel here is
-// the example's own; the routes give them their spring, focus, the keys,
+// the example's own; the routes give them their spring, focus, the keyboard,
 // Android's back and what a screen reader hears. No Material, no Cupertino.
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';

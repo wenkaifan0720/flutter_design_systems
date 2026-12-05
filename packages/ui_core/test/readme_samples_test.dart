@@ -1,4 +1,4 @@
-// The README's and doc/recipes.md's samples are the files in doc_samples/,
+// The README's and doc/*.md's samples are the files in doc_samples/,
 // shown as written: each fenced dart block's code is one sample's, and its
 // imports are the sample's (the package's own library, material_ui for
 // Material's). The analyzer compiles the samples; the tests below run the new
@@ -13,6 +13,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core/ui_core.dart';
 
+import 'doc_samples/first_widget.dart';
 import 'doc_samples/new_app/first_screen.dart';
 import 'doc_samples/new_app/main.dart';
 import 'doc_samples/recipes/app_shell.dart';
@@ -91,7 +92,8 @@ Widget _host(Widget home) => WidgetsApp(
 void main() {
   final docs = {
     'README.md': _doc('README.md'),
-    'doc/recipes.md': _doc('doc/recipes.md'),
+    for (final file in Directory('doc').listSync().whereType<File>())
+      if (file.path.endsWith('.md')) file.path: file.readAsStringSync(),
   };
   final samples = _samples();
 
@@ -126,6 +128,31 @@ void main() {
       if (!shown.contains(name)) faults.add('$name is in no doc');
     }
     expect(faults, isEmpty, reason: faults.join('\n'));
+  });
+
+  testWidgets('the first widget presses and says it is a button', (
+    tester,
+  ) async {
+    final handle = tester.ensureSemantics();
+    var saves = 0;
+    await tester.pumpWidget(
+      _host(Center(child: SaveButton(onPressed: () => saves++))),
+    );
+    await tester.tap(find.text('Save'));
+    expect(saves, 1);
+    expect(
+      tester.getSemantics(find.byType(SaveButton)),
+      matchesSemantics(
+        label: 'Save',
+        isButton: true,
+        isFocusable: true,
+        hasEnabledState: true,
+        isEnabled: true,
+        hasTapAction: true,
+        hasFocusAction: true,
+      ),
+    );
+    handle.dispose();
   });
 
   testWidgets('the new app opens a note and comes back', (tester) async {

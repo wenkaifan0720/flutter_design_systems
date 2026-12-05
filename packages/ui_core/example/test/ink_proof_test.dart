@@ -9,7 +9,7 @@ import '../lib/ink_proof.dart';
 import 'support/behaviour_contract.dart';
 
 void main() {
-  // A contract for a control with a completely custom face. Only the
+  // A contract for a control with a completely custom visible box. Only the
   // public constructor, label, value and available actions matter here.
   behaviourContract(
     'Ink coverage',

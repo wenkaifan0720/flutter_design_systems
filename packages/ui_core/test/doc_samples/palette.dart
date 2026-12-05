@@ -14,7 +14,7 @@ final button = RawPalette.accentFill(
   brightness: Brightness.dark,
   ratio: 3,
 );
-final ink = RawPalette.mostReadable(
+final foreground = RawPalette.mostReadable(
   [page, const Color(0xFF111111)],
   on: [brand],
 );

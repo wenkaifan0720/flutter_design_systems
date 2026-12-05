@@ -65,7 +65,7 @@ class NotesSwitchRow extends StatelessWidget {
   }
 }
 
-/// The switch's face: paint only, the row takes the taps.
+/// The switch's visible box: paint only, the row takes the taps.
 class _Track extends StatelessWidget {
   const _Track({required this.on, required this.disabled});
 

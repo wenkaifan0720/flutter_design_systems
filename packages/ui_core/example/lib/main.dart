@@ -1,4 +1,4 @@
-// A plain look on four behaviours: a toggle group, a labelled field, a
+// A plain design on four behaviours: a toggle group, a labelled field, a
 // button and toasts. Every pixel here is the example's own; the behaviours
 // give it focus, the keyboard, the states and what a screen reader hears.
 // No Material, no Cupertino.
@@ -406,7 +406,7 @@ class _ReportFile extends StatelessWidget {
               const RawMenuEntry(label: 'Delete'),
             ],
             itemBuilder: (context, entry, level, states) => _MenuRow(
-              lit:
+              highlighted:
                   states.contains(WidgetState.focused) ||
                   states.contains(WidgetState.hovered),
               enabled: !states.contains(WidgetState.disabled),
@@ -449,7 +449,7 @@ class _ReportFile extends StatelessWidget {
         ),
         const SizedBox(width: 8),
         // Flutter's RawTooltip, which shows the tip on a pointer's rest and a
-        // long press; ui_core's fixes show it on the keys' focus and tell the
+        // long press; ui_core's fixes show it on keyboard focus and tell the
         // tip the side it took.
         RawTooltipPlacement(
           builder: (context, positionDelegate) => RawTooltip(
@@ -506,16 +506,16 @@ class _Panel extends StatelessWidget {
   );
 }
 
-/// A menu's row: tinted when [lit] (the one the keys or the pointer are
-/// on), faint when not [enabled].
+/// A menu's row: tinted when [highlighted] (the one the keyboard or the
+/// pointer is on), faint when not [enabled].
 class _MenuRow extends StatelessWidget {
   const _MenuRow({
-    required this.lit,
+    required this.highlighted,
     required this.enabled,
     required this.child,
   });
 
-  final bool lit;
+  final bool highlighted;
   final bool enabled;
   final Widget child;
 
@@ -525,7 +525,7 @@ class _MenuRow extends StatelessWidget {
     padding: const EdgeInsets.symmetric(horizontal: 12),
     alignment: AlignmentDirectional.centerStart,
     decoration: BoxDecoration(
-      color: lit ? const Color(0x1F0969DA) : null,
+      color: highlighted ? const Color(0x1F0969DA) : null,
       borderRadius: BorderRadius.circular(4),
     ),
     child: DefaultTextStyle.merge(
@@ -672,7 +672,7 @@ class _SendToState extends State<_SendTo> {
                   ),
                 ),
                 optionBuilder: (context, team, states) => _MenuRow(
-                  lit:
+                  highlighted:
                       states.contains(WidgetState.focused) ||
                       states.contains(WidgetState.hovered),
                   enabled: true,
@@ -680,7 +680,7 @@ class _SendToState extends State<_SendTo> {
                 ),
                 surfaceBuilder: (context, list) => _Sheet(child: list),
                 loadingBuilder: (context) => _MenuRow(
-                  lit: false,
+                  highlighted: false,
                   enabled: false,
                   child: Text(words.loadingLabel),
                 ),
@@ -691,7 +691,7 @@ class _SendToState extends State<_SendTo> {
                     // The list's own node says it, as it appears.
                     ExcludeSemantics(
                       child: _MenuRow(
-                        lit: false,
+                        highlighted: false,
                         enabled: false,
                         child: Text(words.searchFailedMessage),
                       ),
@@ -700,7 +700,7 @@ class _SendToState extends State<_SendTo> {
                       onPressed: failure.retry,
                       semanticLabel: words.retryButtonLabel,
                       builder: (context, states, child) => _MenuRow(
-                        lit:
+                        highlighted:
                             failure.focused ||
                             states.contains(WidgetState.hovered),
                         enabled: true,

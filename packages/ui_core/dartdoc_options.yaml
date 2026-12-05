@@ -1,5 +1,23 @@
 dartdoc:
   categories:
+    "Styles & themes":
+      markdown: doc/styles.md
+    "Motion & haptics":
+      markdown: doc/motion.md
+    "Shapes & painting":
+      markdown: doc/shapes.md
+    "Colour":
+      markdown: doc/colour.md
+    "Forms & fields":
+      markdown: doc/forms.md
+    "Navigation & shell":
+      markdown: doc/shell.md
+    "Overlays & routes":
+      markdown: doc/overlays.md
+    "Localization":
+      markdown: doc/localization.md
+    "Accessibility":
+      markdown: doc/accessibility.md
     "Recipes":
       markdown: doc/recipes.md
   categoryOrder: ["Controls", "Forms & fields", "Overlays & routes", "Navigation & shell", "Data display", "Layout", "Styles & themes", "Shapes & painting", "Colour", "Motion & haptics", "Accessibility", "Localization", "Recipes"]

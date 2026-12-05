@@ -3,7 +3,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-/// Ink's theme: its own names, and the pieces every look holds as
+/// Ink's theme: its own names, and the pieces every design system holds as
 /// ui_core's types, each lerped with the theme and open to an app.
 class InkTheme {
   const InkTheme({
@@ -37,8 +37,8 @@ class InkTheme {
     extensions: RawThemeExtensions.lerp(a.extensions, b.extensions, t),
   );
 
-  /// What ui_core's parts read from the tree: the faces' cap heights, the
-  /// tap floors and the spacing grid.
+  /// What ui_core's parts read from the tree: the typefaces' cap heights,
+  /// the minimum tap targets and the spacing grid.
   Widget wrap(Widget child) => RawTypefaceScope(
     typefaces: [body],
     child: RawTapTargetScope(
@@ -48,7 +48,7 @@ class InkTheme {
   );
 }
 
-/// A preset is code an app copies: Ink's quiet look, written out.
+/// A preset is code an app copies: Ink's quiet preset, written out.
 const inkQuiet = InkTheme(
   shapes: RawShapeScheme(corners: RawCornerScale(medium: 4), stroke: 1),
   press: RawMotion.timed(duration: Duration(milliseconds: 120)),

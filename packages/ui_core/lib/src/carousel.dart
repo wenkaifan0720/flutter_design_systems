@@ -322,7 +322,8 @@ class RawCarousel extends StatefulWidget {
   /// ([RawMotion.spring]), or [RawMotion.none], which lands at once. A turn
   /// either way runs on the same duration and curve. A swipe settles on the
   /// page physics, as a [PageView]'s does. Under reduced motion
-  /// ([rawReduceMotionOf]) a turn lands at once.
+  /// (when [RawMotionScope.of] is not [RawMotionMode.full]) a turn lands at
+  /// once.
   final RawMotion motion;
 
   static const RawMotion _turnMotion = RawMotion.timed(

@@ -37,7 +37,7 @@ class NotesDateField extends StatelessWidget {
         spacing: 4,
         children: [?parts.label, parts.control, ?(parts.error ?? parts.helper)],
       ),
-      // The field's own height, which a pointer's 24 px floor would not give.
+      // The field's own height, which a pointer's 24 px minimum would not give.
       child: RawControlBox(
         minHeight: 40,
         alignment: AlignmentDirectional.centerStart,

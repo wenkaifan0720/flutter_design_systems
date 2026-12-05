@@ -18,7 +18,8 @@ import 'internal/painted_barrier.dart';
 import 'internal/route_requests.dart';
 import 'internal/route_spring.dart';
 import 'localizations.dart';
-import 'motion.dart' show RawMotion, RawMotionPolicy;
+import 'motion.dart'
+    show RawMotion, RawMotionMode, RawMotionPolicy, RawMotionScope;
 import 'open_request.dart';
 import 'pressable.dart';
 
@@ -85,8 +86,9 @@ class RawDialogDetails extends RawModalDetails {
 ///
 /// It is the route [RawModalDialogRoute] builds on, without the dialog. It
 /// opens on [motion], a spring by default, and closes on the same one, or
-/// on its own [closeMotion], from wherever it is when it turns; under Reduce Motion it fades instead
-/// (`rawReduceMotionOf`). As it opens it takes focus and keeps Tab
+/// on its own [closeMotion], from wherever it is when it turns; under
+/// reduced motion ([RawMotionScope.of] not [RawMotionMode.full]) it fades
+/// instead. As it opens it takes focus and keeps Tab
 /// inside it, on the web too, where a route lets Tab leave the page by
 /// default; as it closes, focus goes back to the node that held it when it
 /// was pushed.
@@ -363,8 +365,9 @@ class RawModalRoute<T> extends PopupRoute<T> with RawRouteCloseRequests<T> {
 /// [builder]'s, over a barrier. It is a [RawModalRoute] that says dialog.
 ///
 /// It opens on [motion], a spring by default, and closes on the same one,
-/// or on its own [closeMotion], from wherever it is when it turns; under Reduce Motion it fades instead
-/// (`rawReduceMotionOf`). As it opens it takes focus and keeps Tab
+/// or on its own [closeMotion], from wherever it is when it turns; under
+/// reduced motion ([RawMotionScope.of] not [RawMotionMode.full]) it fades
+/// instead. As it opens it takes focus and keeps Tab
 /// inside it; as it closes, focus goes back to the node that held it when
 /// it was pushed (the button that opened it, when the keyboard pressed it).
 ///

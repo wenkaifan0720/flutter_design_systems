@@ -72,7 +72,7 @@ class _NotesTextFieldState extends State<NotesTextField> {
         ),
         child: RawCapCenter(
           // The typeface's cap height over its em: SF Pro's. The table on
-          // RawCapCenter.capHeightFactor has the common faces.
+          // RawCapCenter.capHeightFactor has the common typefaces.
           capHeightFactor: 0.705,
           child: RawTextEntryBox(
             minHeight: 40,

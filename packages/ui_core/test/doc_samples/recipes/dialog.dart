@@ -28,7 +28,7 @@ Future<bool?> confirmDiscard(BuildContext context) {
             title,
             style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
           ),
-          // The dialog presses each action; this paints its face.
+          // The dialog presses each action; this paints it.
           actionBuilder: (context, action, details) => Container(
             constraints: const BoxConstraints(minHeight: 40),
             alignment: Alignment.center,

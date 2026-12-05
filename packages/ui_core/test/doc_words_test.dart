@@ -27,24 +27,35 @@ final _reference = RegExp(r'\[[^\]]*\]');
 final _linkTarget = RegExp(r'\]\([^)]*\)');
 
 /// The lines of [path]'s prose that use a coined word: its `///` comments
-/// for a Dart file, its text for Markdown, code spans, references, link
-/// targets and fenced samples aside.
+/// for a Dart file, its text for Markdown. Code spans (one that runs on to
+/// the next line too), references, link targets and fenced samples aside.
 List<String> coinedIn(String path) {
   final dart = path.endsWith('.dart');
   final meant = _meant[path] ?? const <String>[];
   final hits = <String>[];
   var fenced = false;
+  var inSpan = false;
   final lines = File(path).readAsLinesSync();
   for (var i = 0; i < lines.length; i++) {
     final line = lines[i].trimLeft();
-    if (dart && !line.startsWith('///')) continue;
+    if (dart && !line.startsWith('///')) {
+      inSpan = false;
+      continue;
+    }
     final text = dart ? line.substring(3).trimLeft() : line;
     if (text.startsWith('```')) {
       fenced = !fenced;
+      inSpan = false;
       continue;
     }
     if (fenced) continue;
-    var prose = text.replaceAll(_codeSpan, '');
+    if (text.isEmpty) inSpan = false;
+    final opened = inSpan;
+    inSpan = opened != '`'.allMatches(text).length.isOdd;
+    var prose = '${opened ? '`' : ''}$text${inSpan ? '`' : ''}'.replaceAll(
+      _codeSpan,
+      '',
+    );
     prose = dart
         ? prose.replaceAll(_reference, '')
         : prose.replaceAll(_linkTarget, ']');
@@ -65,6 +76,14 @@ Iterable<String> _files(String dir, String suffix) =>
 void main() {
   test("the API docs use Flutter's words", () {
     final hits = [for (final path in _files('lib', '.dart')) ...coinedIn(path)];
+    expect(hits, isEmpty, reason: hits.join('\n'));
+  });
+
+  test("the README, the changelog and the guides use Flutter's words", () {
+    final hits = [
+      for (final path in ['README.md', 'CHANGELOG.md', ..._files('doc', '.md')])
+        ...coinedIn(path),
+    ];
     expect(hits, isEmpty, reason: hits.join('\n'));
   });
 }

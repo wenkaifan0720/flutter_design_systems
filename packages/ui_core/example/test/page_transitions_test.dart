@@ -1,13 +1,14 @@
-// A look's push on an app built on Flutter's own MaterialApp, as most apps
-// that take a look are (and every look's example). A look's library is on
+// A design system's push on an app built on Flutter's own MaterialApp, as
+// most apps that take a design system are. A design system's library is on
 // material_ui, so a PageTransitionsTheme it installs in the Material theme
 // it builds is material_ui's: Flutter's MaterialPageRoute never reads it,
-// and on a Mac plays the Cupertino slide. A look exposes its transitions as
+// and on a Mac plays the Cupertino slide. A design system exposes its
+// transitions as
 // a map of widgets-level PageTransitionsBuilders instead, one map for both
 // Materials, and the app puts it in its own ThemeData.
 //
 // The example's own pages stay Material-free; this test stands in for a
-// look's example, which copies it with the look's own map.
+// design system's example, which copies it with its own map.
 import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoPageTransition;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -15,7 +16,8 @@ import 'package:ui_core/ui_core.dart';
 
 const _pushed = ValueKey<String>('the look pushed this page');
 
-// A look's push: the page fades in, marked so the test can see whose push
+// A design system's push: the page fades in, marked so the test can see
+// whose push
 // played.
 class _LookPush extends PageTransitionsBuilder {
   const _LookPush();
@@ -33,7 +35,8 @@ class _LookPush extends PageTransitionsBuilder {
   );
 }
 
-// What a look's library exposes, beside its theme: one push for every
+// What a design system's library exposes, beside its theme: one push for
+// every
 // platform.
 final Map<TargetPlatform, PageTransitionsBuilder> _lookPageTransitions = {
   for (final platform in TargetPlatform.values) platform: const _LookPush(),
@@ -95,8 +98,9 @@ void main() {
   );
 
   // iOS's swipe back from the screen's leading edge lives in Cupertino's
-  // page transition, which the look's map replaces; rawSwipeBack puts it
-  // back round the look's push. A look's example wraps its map in it.
+  // page transition, which the design system's map replaces; rawSwipeBack
+  // puts it back round the design system's push. A design system's example
+  // wraps its map in it.
   group("iOS's swipe back", () {
     // A drag from the screen's left edge, [by] to the right, slow enough not
     // to be a fling, the finger still down at the end.

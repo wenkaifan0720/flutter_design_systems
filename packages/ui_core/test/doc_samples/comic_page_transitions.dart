@@ -3,7 +3,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-/// The look's push: the page fades in over the one under it.
+/// The design system's push: the page fades in over the one under it.
 class ComicPageTransitionsBuilder extends PageTransitionsBuilder {
   const ComicPageTransitionsBuilder();
 
@@ -19,7 +19,7 @@ class ComicPageTransitionsBuilder extends PageTransitionsBuilder {
 
 const Map<TargetPlatform, PageTransitionsBuilder> comicPageTransitions = {
   TargetPlatform.android: ComicPageTransitionsBuilder(),
-  // iOS's swipe back from the screen's edge, round the look's push.
+  // iOS's swipe back from the screen's edge, round the design system's push.
   TargetPlatform.iOS: SwipeBackPageTransitionsBuilder(
     ComicPageTransitionsBuilder(),
   ),
