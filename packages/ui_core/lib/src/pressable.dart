@@ -39,6 +39,40 @@ typedef RawButtonBuilder = Widget Function(
   Widget? child,
 );
 
+/// What a screen reader says a [RawButton] is ([RawButton.role]).
+enum RawButtonRole {
+  /// A button: pressing it acts.
+  button,
+
+  /// A link: it goes somewhere.
+  link,
+
+  /// One of a tab bar's tabs, showing its panel; heard selected or not
+  /// ([RawButton.semanticSelected], else [RawButton.selected]). A row of
+  /// tabs may span its bar where buttons keep to their content.
+  tab,
+
+  /// A checkbox: checked or not ([RawButton.checked]), or partly
+  /// ([RawButton.mixed]).
+  checkbox,
+
+  /// A radio button: one of a set where only one is chosen, checked or not
+  /// ([RawButton.checked]).
+  radio,
+
+  /// A switch: on or off ([RawButton.checked]). A toggle button (Bold, a
+  /// pin) is not one: it stays a [button] and says
+  /// [RawButton.semanticSelected].
+  toggleSwitch,
+
+  /// An item of a menu: inside a surface whose role is a menu or a menu bar
+  /// (`RawPopover(semanticsRole: SemanticsRole.menu)`), as Flutter asks.
+  menuItem,
+
+  /// No role of its own: the words inside are read as they are.
+  none,
+}
+
 /// Makes any widget a control (press, focus, hover and what a screen
 /// reader hears), with no look of its own.
 ///
@@ -83,6 +117,9 @@ typedef RawButtonBuilder = Widget Function(
 /// {@category Recipes}
 class RawButton extends StatefulWidget {
   /// A pressable area drawn by [builder].
+  ///
+  /// [role] replaces [button], [link], [tab], [toggled] and
+  /// [inMutuallyExclusiveGroup]: give it alone.
   const RawButton({
     super.key,
     required this.builder,
@@ -104,19 +141,58 @@ class RawButton extends StatefulWidget {
     this.semanticLabel,
     this.semanticValue,
     this.semanticHint,
+    this.role = RawButtonRole.button,
+    @Deprecated(
+      'Use role: RawButtonRole.none for no role; true is the default role. This was deprecated in ui_core 3.1.0.',
+    )
     this.button = true,
+    @Deprecated(
+      'Use role: RawButtonRole.link. This was deprecated in ui_core 3.1.0.',
+    )
     this.link = false,
+    @Deprecated(
+      'Use role: RawButtonRole.tab. This was deprecated in ui_core 3.1.0.',
+    )
     this.tab = false,
     this.semanticSelected,
     this.checked,
     this.mixed = false,
+    @Deprecated(
+      'Use role: RawButtonRole.toggleSwitch with checked. This was deprecated in ui_core 3.1.0.',
+    )
     this.toggled,
     this.expanded,
+    @Deprecated(
+      'Use role: RawButtonRole.radio. This was deprecated in ui_core 3.1.0.',
+    )
     this.inMutuallyExclusiveGroup = false,
     this.excludeSemantics = false,
     this.mergeSemantics = true,
     this.enableFeedback = true,
-  });
+  }) : assert(
+         role == RawButtonRole.button ||
+             (button &&
+                 !link &&
+                 !tab &&
+                 toggled == null &&
+                 !inMutuallyExclusiveGroup),
+         'role replaces button, link, tab, toggled and '
+         'inMutuallyExclusiveGroup: give role alone',
+       ),
+       assert(
+         !mixed ||
+             role == RawButtonRole.button ||
+             role == RawButtonRole.checkbox,
+         'only a checkbox is mixed',
+       ),
+       assert(
+         checked == null ||
+             role == RawButtonRole.button ||
+             role == RawButtonRole.checkbox ||
+             role == RawButtonRole.radio ||
+             role == RawButtonRole.toggleSwitch,
+         'checked belongs to a checkbox, a radio or a switch',
+       );
 
   /// Draws the face for the current states.
   final RawButtonBuilder builder;
@@ -190,17 +266,37 @@ class RawButton extends StatefulWidget {
   /// What pressing it does, when the name does not say.
   final String? semanticHint;
 
+  /// What a screen reader says it is: [RawButtonRole.button] by default.
+  ///
+  /// A checkbox, a radio and a switch say whether they are on with
+  /// [checked], a checkbox partly ticked with [mixed]; a tab says whether it
+  /// is the chosen one with [semanticSelected], else [selected].
+  ///
+  /// Left at [RawButtonRole.button], the old flags still decide: [link],
+  /// [tab], [toggled], [inMutuallyExclusiveGroup], [checked] or [mixed]
+  /// alone (a checkbox), or [button] false (no role).
+  final RawButtonRole role;
+
   /// Gives an ordinary pressable the button role. A [link], [tab],
   /// checkbox, switch or radio keeps its own role.
+  @Deprecated(
+    'Use role: RawButtonRole.none for no role; true is the default role. This was deprecated in ui_core 3.1.0.',
+  )
   final bool button;
 
   /// Read as a link rather than a button: it goes somewhere.
+  @Deprecated(
+    'Use role: RawButtonRole.link. This was deprecated in ui_core 3.1.0.',
+  )
   final bool link;
 
   /// Read as a tab rather than a button: one of a tab bar's, showing its
   /// panel. A screen reader hears it selected or not ([semanticSelected],
   /// else [selected]); a row of them may span its bar where a button keeps
   /// to its content.
+  @Deprecated(
+    'Use role: RawButtonRole.tab. This was deprecated in ui_core 3.1.0.',
+  )
   final bool tab;
 
   /// A screen reader's selected flag, when the control is a choice; null
@@ -208,10 +304,11 @@ class RawButton extends StatefulWidget {
   ///
   /// A toggle button (a formatting bar's Bold, a pin, a password reveal) says
   /// it here and stays a button, read as a button that is selected, as
-  /// `IconButton(isSelected:)` and `SegmentedButton` are. A switch says
-  /// [toggled] and a checkbox [checked] instead, and neither is a button.
+  /// `IconButton(isSelected:)` and `SegmentedButton` are. A switch
+  /// ([RawButtonRole.toggleSwitch]) and a checkbox ([RawButtonRole.checkbox])
+  /// say [checked] instead, and neither is a button.
   ///
-  /// [toggled] is no way to say a toggle button is on: Flutter reads it as a
+  /// A switch's role is no way to say a toggle button is on: Flutter reads it as a
   /// switch everywhere (role switch on the web, a native switch on iOS,
   /// `android.widget.Switch` on Android), and no Flutter flag gives the web's
   /// `aria-pressed`. On the web a selected button is read as the current one
@@ -219,7 +316,9 @@ class RawButton extends StatefulWidget {
   /// button keeps to selected, as `IconButton` does.
   final bool? semanticSelected;
 
-  /// A screen reader's checked flag, for a checkbox or a radio. Null leaves it out.
+  /// Whether a checkbox, a radio or a switch ([role]) is on; null: off.
+  /// With the default role, a checked flag alone reads as a checkbox, as
+  /// before [role].
   final bool? checked;
 
   /// A checkbox partly ticked.
@@ -229,12 +328,18 @@ class RawButton extends StatefulWidget {
   ///
   /// A switch is not a button, so this drops the button role. A toggle button
   /// says [semanticSelected] instead and keeps it.
+  @Deprecated(
+    'Use role: RawButtonRole.toggleSwitch with checked. This was deprecated in ui_core 3.1.0.',
+  )
   final bool? toggled;
 
   /// A screen reader's expanded flag, for a disclosure. Null leaves it out.
   final bool? expanded;
 
   /// One of a set where only one is chosen: a radio.
+  @Deprecated(
+    'Use role: RawButtonRole.radio. This was deprecated in ui_core 3.1.0.',
+  )
   final bool inMutuallyExclusiveGroup;
 
   /// Whether to drop the face's own semantics, so only [semanticLabel] is
@@ -349,6 +454,13 @@ class RawButton extends StatefulWidget {
       ..add(StringProperty('semanticValue', semanticValue, defaultValue: null))
       ..add(StringProperty('semanticHint', semanticHint, defaultValue: null))
       ..add(
+        EnumProperty<RawButtonRole>(
+          'role',
+          role,
+          defaultValue: RawButtonRole.button,
+        ),
+      )
+      ..add(
         FlagProperty(
           'button',
           value: button,
@@ -416,6 +528,18 @@ class RawButton extends StatefulWidget {
 /// The state of a [RawButton]: [states] is what its builder was last
 /// given.
 class RawButtonState extends State<RawButton> {
+  // What it is: [RawButton.role], else, left at button, what the old flags
+  // say.
+  RawButtonRole get _role {
+    if (widget.role != RawButtonRole.button) return widget.role;
+    if (widget.link) return RawButtonRole.link;
+    if (widget.tab) return RawButtonRole.tab;
+    if (widget.toggled != null) return RawButtonRole.toggleSwitch;
+    if (widget.inMutuallyExclusiveGroup) return RawButtonRole.radio;
+    if (widget.checked != null || widget.mixed) return RawButtonRole.checkbox;
+    return widget.button ? RawButtonRole.button : RawButtonRole.none;
+  }
+
   WidgetStatesController? _own;
 
   WidgetStatesController get _controller =>
@@ -695,31 +819,38 @@ class RawButtonState extends State<RawButton> {
         child: node,
       );
     }
+    final role = _role;
     node = Semantics(
       container: true,
       label: widget.semanticLabel,
       value: widget.semanticValue,
       hint: widget.semanticHint,
-      button:
-          widget.button &&
-              !widget.link &&
-              !widget.tab &&
-              widget.checked == null &&
-              !widget.mixed &&
-              widget.toggled == null &&
-              !widget.inMutuallyExclusiveGroup
-          ? true
-          : null,
-      link: widget.link ? true : null,
-      role: widget.tab ? SemanticsRole.tab : null,
+      button: role == RawButtonRole.button ? true : null,
+      link: role == RawButtonRole.link ? true : null,
+      role: switch (role) {
+        RawButtonRole.tab => SemanticsRole.tab,
+        RawButtonRole.menuItem => SemanticsRole.menuItem,
+        _ => null,
+      },
       // A tab says whether it is the chosen one.
       selected:
-          widget.semanticSelected ?? (widget.tab ? widget.selected : null),
-      checked: widget.checked,
-      mixed: widget.mixed ? true : null,
-      toggled: widget.toggled,
+          widget.semanticSelected ??
+          (role == RawButtonRole.tab ? widget.selected : null),
+      // A role given says off when unchecked; the old flags pass the flag
+      // as given, as before the role.
+      checked: role == RawButtonRole.checkbox || role == RawButtonRole.radio
+          ? (widget.role == RawButtonRole.button
+                ? widget.checked
+                : widget.checked ?? false)
+          : null,
+      mixed: role == RawButtonRole.checkbox && widget.mixed ? true : null,
+      toggled: role == RawButtonRole.toggleSwitch
+          ? (widget.role == RawButtonRole.button
+                ? widget.toggled
+                : widget.checked ?? false)
+          : null,
       expanded: widget.expanded,
-      inMutuallyExclusiveGroup: widget.inMutuallyExclusiveGroup ? true : null,
+      inMutuallyExclusiveGroup: role == RawButtonRole.radio ? true : null,
       enabled: enabled,
       validationResult: widget.isError
           ? SemanticsValidationResult.invalid

@@ -622,7 +622,11 @@ class _RawDataTableState<R> extends State<RawDataTable<R>> {
       selected: selected,
       semanticSelected: widget.selectable ? selected : null,
       checked: widget.selectable ? selected : null,
-      button: !widget.selectable && activate != null,
+      role: widget.selectable
+          ? RawButtonRole.checkbox
+          : activate != null
+          ? RawButtonRole.button
+          : RawButtonRole.none,
       shortcuts: activate != null && widget.selectable
           ? const {SingleActivator(LogicalKeyboardKey.enter): _OpenRowIntent()}
           : null,

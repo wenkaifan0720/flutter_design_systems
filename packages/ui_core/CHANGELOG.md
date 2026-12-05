@@ -8,7 +8,15 @@ moves your code to the new ones (`lib/fix_data.yaml`).
 - `RawTapTargets.material` (48 × 48 for a finger, Android's guideline) and `RawTapTargets.cupertino` (44 × 44,
   Apple's). The default stays 40 × 40.
 
+- `RawButtonRole` and `RawButton.role`: what a screen reader hears a pressable as, one of button, link, tab,
+  checkbox, radio, toggleSwitch, menuItem and none. A checkbox, a radio and a switch say on or off with `checked`.
+
 ### Deprecated
+
+- `RawButton`'s `button`, `link`, `tab`, `toggled` and `inMutuallyExclusiveGroup`: give `role` instead
+  (`toggled: x` is `role: RawButtonRole.toggleSwitch, checked: x`; `inMutuallyExclusiveGroup: true` is
+  `role: RawButtonRole.radio`; `button: false` is `role: RawButtonRole.none`). Left at the default role, the old
+  flags still decide. `dart fix` cannot read a flag's value, so this one is by hand.
 
 - `RawTapTargets.floorFor` and `floorOn`: use `sizeFor` and `sizeOn` (dart fix).
 - `RawSelectOpenPlace.unlitChosen`: use `chosenNotHighlighted` (dart fix).

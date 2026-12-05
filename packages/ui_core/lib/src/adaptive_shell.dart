@@ -1097,7 +1097,7 @@ class _RawAdaptiveShellState extends State<RawAdaptiveShell>
           mouseCursor: widget.mouseCursor,
           onKeyEvent: (node, event) => _key(i, event, mode),
           selected: i == widget.selectedIndex,
-          tab: true,
+          role: RawButtonRole.tab,
           builder: (context, states, _) => Semantics(
             label:
                 '${widget.destinations[i].label}\n'

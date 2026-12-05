@@ -718,7 +718,8 @@ class _SendToState extends State<_SendTo> {
             RawButton(
               onPressed: () => setState(() => _offline = !_offline),
               semanticLabel: 'Offline',
-              toggled: _offline,
+              role: RawButtonRole.toggleSwitch,
+              checked: _offline,
               builder: (context, states, child) => _Box(
                 selected: _offline,
                 focused: states.contains(WidgetState.focused),

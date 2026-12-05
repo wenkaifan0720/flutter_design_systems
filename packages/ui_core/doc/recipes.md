@@ -293,14 +293,14 @@ An empty field opens the month on no day chosen (`selectedDate: null`): today is
 
 A settings row whose whole width is the switch, as Material's `SwitchListTile` is.
 
-Parts: one `RawButton` round the row with `toggled`, a `RawControlBox` for the row's height, and a track that only paints.
+Parts: one `RawButton` round the row with `role: RawButtonRole.toggleSwitch`, a `RawControlBox` for the row's height, and a track that only paints.
 
 | | Part |
 | --- | --- |
 | Paints | The button's builder: the row's hover and focus, and the track and its thumb for on, off and disabled. |
 | Takes taps | The `RawButton`: anywhere on the row; Space and Enter flip it from the keyboard. |
 | Sets the cursor | The `RawButton`: the click cursor; while it is off it defers to what is under it. |
-| Carries semantics | The `RawButton`: one node, a switch with its on or off state (`toggled` drops the button role), named by the row's words. |
+| Carries semantics | The `RawButton`: one node, a switch with its on or off state (`checked`; the switch role drops the button role), named by the row's words. |
 | Moves | The track: a 150 ms slide, at once when the app turns motion off (`RawMotionScope`). |
 
 ```dart
@@ -325,7 +325,8 @@ class NotesSwitchRow extends StatelessWidget {
     return RawButton(
       onPressed: change == null ? null : () => change(!value),
       // A switch, not a button: a screen reader hears "Sync, switch, on".
-      toggled: value,
+      role: RawButtonRole.toggleSwitch,
+      checked: value,
       builder: (context, states, child) {
         final disabled = states.contains(WidgetState.disabled);
         return DecoratedBox(

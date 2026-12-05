@@ -286,12 +286,13 @@ class _RawToggleGroupState<T> extends State<RawSegmentedButton<T>> {
         mouseCursor: widget.mouseCursor,
         semanticLabel: widget.labelOf?.call(v),
         excludeSemantics: widget.labelOf != null,
-        button: widget.multiSelectionEnabled,
         // One choice: radios. Many: toggle buttons, each a button that is
         // selected or not, as SegmentedButton's segments and
         // IconButton(isSelected:) are.
+        role: widget.multiSelectionEnabled
+            ? RawButtonRole.button
+            : RawButtonRole.radio,
         checked: widget.multiSelectionEnabled ? null : on,
-        inMutuallyExclusiveGroup: !widget.multiSelectionEnabled,
         semanticSelected: widget.multiSelectionEnabled ? on : null,
         builder: (context, states, _) => widget.itemBuilder(context, v, states),
       ),

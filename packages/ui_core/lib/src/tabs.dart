@@ -490,7 +490,7 @@ class _TabGroupScope<T> extends InheritedWidget {
 }
 
 /// One tab of the nearest [RawTabGroup] of the same type, standing for
-/// [value]: a [RawButton] read as a tab ([RawButton.tab]), selected while
+/// [value]: a [RawButton] read as a tab ([RawButtonRole.tab]), selected while
 /// [value] is the group's [RawTabGroup.groupValue] (and so drawn with
 /// [WidgetState.selected]), its face what [builder] paints, laid out as
 /// given. A press, Enter or Space chooses it.
@@ -653,7 +653,7 @@ class _RawTabGroupTabState<T> extends State<RawTabGroupTab<T>> {
         mouseCursor: widget.mouseCursor,
         onPressed: enabled ? () => choose(value) : null,
         selected: selected,
-        tab: true,
+        role: RawButtonRole.tab,
         builder: widget.builder,
         child: widget.child,
       ),

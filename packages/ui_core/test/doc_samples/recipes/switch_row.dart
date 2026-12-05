@@ -23,7 +23,8 @@ class NotesSwitchRow extends StatelessWidget {
     return RawButton(
       onPressed: change == null ? null : () => change(!value),
       // A switch, not a button: a screen reader hears "Sync, switch, on".
-      toggled: value,
+      role: RawButtonRole.toggleSwitch,
+      checked: value,
       builder: (context, states, child) {
         final disabled = states.contains(WidgetState.disabled);
         return DecoratedBox(
