@@ -1,4 +1,4 @@
-// The renames ui_core 3.1.0 makes, each used once; dart fix makes them (ui_core_310.dart.expect).
+// The renames ui_core 3.1.0 makes, each used once; dart fix makes them (renames.dart.expect).
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 

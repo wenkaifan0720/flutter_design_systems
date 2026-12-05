@@ -17,7 +17,7 @@ for the tap target fix below.
 ### Deprecated
 
 Each has its new name beside it until 3.0.0, and `dart fix --apply` makes the change
-(`test_fixes/ui_core_test_220.dart`).
+(`test_fixes/check_names.dart`).
 
 - `look` is `label` on every check, `DesignReport` and `DesignCheckError`: it names what a check reads (a design
   system, a screen, a part) and may be left out. A report with no label heads its lines "2 problem(s)".

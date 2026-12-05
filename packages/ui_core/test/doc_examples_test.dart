@@ -1389,69 +1389,6 @@ final Map<String, DocExample> _examples = {
   ),
 };
 
-/// The host app's own layer (its router, its app chrome and its
-/// manifest's annotations), which the package leaves out with its examples.
-const Set<String> _hostAppOnly = {
-  'routing.dart',
-  'chrome.dart',
-  'annotations.dart',
-  // The host's and the inventory's examples are ui_core_host's
-  // (host_doc_examples_test.dart) and ui_core_inventory's
-  // (inventory_doc_examples_test.dart).
-  ..._hostFiles,
-  ..._inventoryFiles,
-  // The checks' examples are ui_core_test's (checks_doc_examples_test.dart)
-  // and the review's ui_core_review's (review_doc_examples_test.dart).
-  ..._checksFiles,
-};
-
-/// The host's files, which ui_core_host carries.
-const Set<String> _hostFiles = {
-  'chrome_data.dart',
-  'media_slot.dart',
-  'preview.dart',
-};
-
-/// The inventory's file, which ui_core_inventory carries.
-const Set<String> _inventoryFiles = {'inventory.dart'};
-
-/// The checks' files, which ui_core_test and ui_core_review carry.
-const Set<String> _checksFiles = {
-  'alignment.dart',
-  'font_manifest.dart',
-  'checkable_check.dart',
-  'contrast_check.dart',
-  'cursor_check.dart',
-  'drag_cursor_check.dart',
-  'dialog_actions_check.dart',
-  'face_inset_check.dart',
-  'field_nodes_check.dart',
-  'field_semantics_check.dart',
-  'field_words_check.dart',
-  'list_side_check.dart',
-  'node_check.dart',
-  'package_check.dart',
-  'overflow_check.dart',
-  'overlay_check.dart',
-  'radio_group_check.dart',
-  'shadow_clip_check.dart',
-  'tap_target_check.dart',
-  'text_field_name_check.dart',
-  'tone_check.dart',
-  'tooltip_node_check.dart',
-  'reading.dart',
-  'shape.dart',
-  'sweep.dart',
-  'drawn_pixels.dart',
-  'review.dart',
-  'alignment_matrix.dart',
-  'field_parts_check.dart',
-  'keyline_check.dart',
-  'row_check.dart',
-  'spacing_check.dart',
-  'width_check.dart',
-};
-
 /// A look's own pressable on a bare [FocusableActionDetector], as
 /// RawFocusShown's example builds it.
 class LookPressable extends StatefulWidget {
@@ -1585,6 +1522,5 @@ void main() {
     self: 'test/doc_examples_test.dart',
     examples: _examples,
     wrap: harness,
-    skip: _hostAppOnly,
   );
 }

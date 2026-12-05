@@ -1,4 +1,4 @@
-// The renames ui_core 3.1.0 makes to RawStyle's colour slots; dart fix makes them (ui_core_310_style.dart.expect).
+// The renames ui_core 3.1.0 makes to RawStyle's colour slots; dart fix makes them (style_slots.dart.expect).
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 

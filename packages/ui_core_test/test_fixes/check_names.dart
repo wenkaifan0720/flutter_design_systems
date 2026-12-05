@@ -1,5 +1,5 @@
 // ui_core_test 2.2.0's renames, as an app wrote them before. dart fix turns
-// this file into ui_core_test_220.dart.expect.
+// this file into check_names.dart.expect.
 import 'package:ui_core_test/ui_core_test.dart';
 
 void main() {
