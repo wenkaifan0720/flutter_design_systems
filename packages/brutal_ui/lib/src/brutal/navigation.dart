@@ -9,7 +9,6 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
-import 'package:ui_core/host.dart' show ShellInsets;
 
 import 'button.dart';
 import 'lists.dart';
@@ -1905,7 +1904,7 @@ class _ActOver extends StatelessWidget {
     return Stack(
       fit: StackFit.expand,
       children: [
-        ShellInsets(bottomInset: _ActButton.side + margin, child: child),
+        RawShellInsets(bottomInset: _ActButton.side + margin, child: child),
         PositionedDirectional(
           end: margin,
           bottom: margin + MediaQuery.paddingOf(context).bottom,
