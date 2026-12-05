@@ -90,4 +90,24 @@ void main() {
     await switchMode();
     expect(told, 0, reason: 'nothing left registered');
   });
+
+  testWidgets(
+    'each focus manager keeps its own word: a press under one hides focus '
+    'there alone, and it is still hidden when that manager returns',
+    (tester) async {
+      await tester.pumpWidget(_page(0));
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await _press(tester);
+      expect(RawFocusVisible.shown, isFalse);
+      final owner = tester.binding.buildOwner!;
+      final first = owner.focusManager;
+      final second = FocusManager();
+      addTearDown(second.dispose);
+      owner.focusManager = second;
+      expect(RawFocusVisible.shown, isTrue, reason: 'a new manager starts');
+      owner.focusManager = first;
+      expect(RawFocusVisible.shown, isFalse, reason: 'the first kept it');
+    },
+    variant: TargetPlatformVariant.only(TargetPlatform.macOS),
+  );
 }

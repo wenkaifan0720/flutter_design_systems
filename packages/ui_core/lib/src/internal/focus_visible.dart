@@ -47,10 +47,18 @@ abstract final class RawFocusVisible {
   // What hears the input now: started by the first part to hold it, gone
   // with the last to let go.
   static RawFocusHearing? _hearing;
-  static FocusManager? _manager;
-  static bool _shown = true;
   static final ObserverList<VoidCallback> _listeners =
       ObserverList<VoidCallback>();
+
+  // What the input said, kept for each focus manager (each test has its
+  // own): a manager met for the first time starts with focus shown, from
+  // the keys, as Flutter's highlight mode starts.
+  static final Expando<_FocusInput> _inputs = Expando<_FocusInput>(
+    'RawFocusVisible',
+  );
+
+  static _FocusInput _input(FocusManager manager) =>
+      _inputs[manager] ??= _FocusInput(manager.primaryFocus);
 
   /// Whether focus is shown now: in Flutter's traditional highlight mode
   /// (no touch since the last key), and no pointer pressed since the last
@@ -64,31 +72,18 @@ abstract final class RawFocusVisible {
   /// following focus sees it. A pointer's own press hides it.
   static bool get shown {
     final manager = FocusManager.instance;
-    _meet(manager);
     if (manager.highlightStrategy == FocusHighlightStrategy.alwaysTraditional) {
       return true;
     }
-    return _shown && manager.highlightMode == FocusHighlightMode.traditional;
+    return _input(manager).shown &&
+        manager.highlightMode == FocusHighlightMode.traditional;
   }
-
-  // A new focus manager (each test has its own): the input starts again.
-  static void _meet(FocusManager manager) {
-    if (identical(manager, _manager)) return;
-    _manager = manager;
-    _shown = true;
-    _primary = manager.primaryFocus;
-    _arrival = RawFocusArrival.keyboard;
-  }
-
-  static FocusNode? _primary;
-  static RawFocusArrival _arrival = RawFocusArrival.keyboard;
 
   /// How the primary focus arrived. Read as soon as a focus change is told
   /// (a node's `onFocusChange`), it is already the new focus's.
   static RawFocusArrival get arrival {
-    _meet(FocusManager.instance);
     _classify();
-    return _arrival;
+    return _input(FocusManager.instance).arrival;
   }
 
   /// Whether the primary focus came from the keys, as a tip or a hover card
@@ -105,19 +100,20 @@ abstract final class RawFocusVisible {
 
   static void _classify() {
     final manager = FocusManager.instance;
+    final input = _input(manager);
     final now = manager.primaryFocus;
-    if (identical(now, _primary)) return;
-    final old = _primary;
-    _primary = now;
+    if (identical(now, input.primary)) return;
+    final old = input.primary;
+    input.primary = now;
     if (now == null) return;
     // Given back: what held it closed or went. Focus that rests on a scope
     // (no control) and then moves on was moved by the input, as any other.
     if (RawQuietFocus.isRestoring ||
         (old != null && old is! FocusScopeNode && _lost(old))) {
-      _arrival = RawFocusArrival.restore;
+      input.arrival = RawFocusArrival.restore;
     } else {
-      _arrival =
-          _shown && manager.highlightMode == FocusHighlightMode.traditional
+      input.arrival =
+          input.shown && manager.highlightMode == FocusHighlightMode.traditional
           ? RawFocusArrival.keyboard
           : RawFocusArrival.pointer;
     }
@@ -151,7 +147,7 @@ abstract final class RawFocusVisible {
   /// that lives on (App Preview's) neither meets the last page's
   /// registration nor leaves its own.
   static RawFocusHearing hold() {
-    _meet(FocusManager.instance);
+    _input(FocusManager.instance);
     final hearing = _hearing ??= RawFocusHearing._().._start();
     hearing._holds++;
     return hearing;
@@ -163,10 +159,7 @@ abstract final class RawFocusVisible {
   @visibleForTesting
   static void debugForget() {
     _hearing = null;
-    _manager = null;
-    _shown = true;
-    _primary = null;
-    _arrival = RawFocusArrival.keyboard;
+    _inputs[FocusManager.instance] = null;
   }
 
   /// Calls [listener] when [shown] may have changed.
@@ -206,8 +199,9 @@ abstract final class RawFocusVisible {
   }
 
   static void _set(bool shown) {
-    if (shown == _shown) return;
-    _shown = shown;
+    final input = _input(FocusManager.instance);
+    if (shown == input.shown) return;
+    input.shown = shown;
     _notify();
   }
 
@@ -220,6 +214,18 @@ abstract final class RawFocusVisible {
       if (_listeners.contains(listener)) listener();
     }
   }
+}
+
+// What the input said under one focus manager.
+final class _FocusInput {
+  _FocusInput(this.primary);
+
+  // Whether a key, not a pointer, came last.
+  bool shown = true;
+
+  // The primary focus last classified, and how it arrived.
+  FocusNode? primary;
+  RawFocusArrival arrival = RawFocusArrival.keyboard;
 }
 
 /// What [RawFocusVisible] hears the input by while parts hold it: its
