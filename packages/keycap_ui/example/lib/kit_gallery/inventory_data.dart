@@ -7,13 +7,13 @@ library;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
-import 'package:ui_core/inventory.dart';
+import 'package:ui_core_inventory/ui_core_inventory.dart';
 import 'package:keycap_ui/keycap_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 // The inventory's own types, for the gallery's page and the test that
 // verifies keycapInventory.
-export 'package:ui_core/inventory.dart'
+export 'package:ui_core_inventory/ui_core_inventory.dart'
     show RawInventory, RawInventoryEntry, RawInventoryGallery, RawInventoryRow;
 
 void _none() {}
