@@ -73,12 +73,12 @@ final class RawStyleSlot<T> {
 ///
 /// | slot | what it sets |
 /// |---|---|
-/// | [fill] | the face or plate |
-/// | [foreground] | the words and icons on it |
-/// | [iconColor] | an icon's colour, where it differs from [foreground] |
-/// | [edge] | the rim's colour, at the look's width |
-/// | [overlay] | the wash over the face in the states it names |
-/// | [side] | the whole rim, colour and width, the width drawn as given; it wins over [edge] |
+/// | [backgroundColor] | the face or plate |
+/// | [foregroundColor] | the words and icons on it |
+/// | [iconColor] | an icon's colour, where it differs from [foregroundColor] |
+/// | [sideColor] | the rim's colour, at the look's width |
+/// | [overlayColor] | the wash over the face in the states it names |
+/// | [side] | the whole rim, colour and width, the width drawn as given; it wins over [sideColor] |
 /// | [shape] | the outline: any [OutlinedBorder], drawn as given; it wins over [borderRadius] and [corners] |
 /// | [borderRadius] | each corner's radius, drawn in the look's corner style; it wins over [corners] |
 /// | [corners] | the step each corner takes on the look's scale |
@@ -87,7 +87,7 @@ final class RawStyleSlot<T> {
 /// | [maximumSize] | the most the face stands |
 /// | [fixedSize] | the face's size, between the least and the most |
 /// | [alignment] | where the content stands in the face |
-/// | [textStyle] | the words' style, merged over the look's (its colour comes from [foreground]) |
+/// | [textStyle] | the words' style, merged over the look's (its colour comes from [foregroundColor]) |
 /// | [iconSize] | an icon's size |
 /// | [mouseCursor] | the pointer's cursor over the part |
 /// | [depth] | the look's own relief, 1 its design, 0 flat |
@@ -105,7 +105,7 @@ final class RawStyleSlot<T> {
 ///
 /// ```dart
 /// final style = RawStyle(
-///   fill: WidgetStateProperty.resolveWith(
+///   backgroundColor: WidgetStateProperty.resolveWith(
 ///     (states) => states.contains(WidgetState.pressed)
 ///         ? const Color(0xFF1D4ED8)
 ///         : const Color(0xFF2563EB),
@@ -127,12 +127,16 @@ final class RawStyleSlot<T> {
 @immutable
 class RawStyle with Diagnosticable {
   /// Every slot null: the next layer's, down to the look's own.
+  ///
+  /// [fill], [foreground], [edge] and [overlay] are the old names of
+  /// [backgroundColor], [foregroundColor], [sideColor] and [overlayColor]:
+  /// give one of each pair.
   const RawStyle({
-    this.fill,
-    this.foreground,
+    WidgetStateProperty<Color?>? backgroundColor,
+    WidgetStateProperty<Color?>? foregroundColor,
     this.iconColor,
-    this.edge,
-    this.overlay,
+    WidgetStateProperty<Color?>? sideColor,
+    WidgetStateProperty<Color?>? overlayColor,
     this.side,
     this.shape,
     this.borderRadius,
@@ -152,33 +156,126 @@ class RawStyle with Diagnosticable {
     this.backgroundBuilder,
     this.foregroundBuilder,
     this.slots = const {},
-  });
+    @Deprecated('Use backgroundColor. This was renamed in ui_core 3.1.0.')
+    WidgetStateProperty<Color?>? fill,
+    @Deprecated('Use foregroundColor. This was renamed in ui_core 3.1.0.')
+    WidgetStateProperty<Color?>? foreground,
+    @Deprecated('Use sideColor. This was renamed in ui_core 3.1.0.')
+    WidgetStateProperty<Color?>? edge,
+    @Deprecated('Use overlayColor. This was renamed in ui_core 3.1.0.')
+    WidgetStateProperty<Color?>? overlay,
+  }) : assert(
+         backgroundColor == null || fill == null,
+         'fill is the old name of backgroundColor: give one',
+       ),
+       assert(
+         foregroundColor == null || foreground == null,
+         'foreground is the old name of foregroundColor: give one',
+       ),
+       assert(
+         sideColor == null || edge == null,
+         'edge is the old name of sideColor: give one',
+       ),
+       assert(
+         overlayColor == null || overlay == null,
+         'overlay is the old name of overlayColor: give one',
+       ),
+       backgroundColor = backgroundColor ?? fill,
+       foregroundColor = foregroundColor ?? foreground,
+       sideColor = sideColor ?? edge,
+       overlayColor = overlayColor ?? overlay;
 
   /// A style from single values, as Material's `ButtonStyle.styleFrom`: each
   /// colour as given at rest, and its hovered, focused, pressed and disabled
   /// tones from [tones] (Material's state layer by default). A look's own
   /// `styleFrom` calls this with its own tones.
   ///
-  /// [fill] is the face at rest; [tones] gives it hovered, focused, pressed
-  /// and disabled ([disabledFill] wins when disabled). [foreground],
-  /// [iconColor] and [edge] are as given while enabled and take [tones]'
-  /// disabled ink ([disabledForeground] wins). The overlay is [tones]' wash
-  /// of [foreground]. A cursor is [enabledMouseCursor] while enabled and
+  /// [backgroundColor] is the face at rest; [tones] gives it hovered, focused, pressed
+  /// and disabled ([disabledBackgroundColor] wins when disabled). [foregroundColor],
+  /// [iconColor] and [sideColor] are as given while enabled and take [tones]'
+  /// disabled ink ([disabledForegroundColor] wins). The overlay is [tones]' wash
+  /// of [foregroundColor]. A cursor is [enabledMouseCursor] while enabled and
   /// [disabledMouseCursor] when disabled. Every other value holds for every
   /// state. A value left null leaves its slot null, so it falls through to
   /// the next layer.
   ///
   /// ```dart
-  /// RawStyle.from(fill: const Color(0xFF2563EB), foreground: const Color(0xFFFFFFFF), borderRadius: const BorderRadius.all(Radius.circular(10)))
+  /// RawStyle.from(backgroundColor: const Color(0xFF2563EB), foregroundColor: const Color(0xFFFFFFFF), borderRadius: const BorderRadius.all(Radius.circular(10)))
   /// ```
   factory RawStyle.from({
-    Color? fill,
-    Color? foreground,
+    Color? backgroundColor,
+    Color? foregroundColor,
     Color? iconColor,
-    Color? edge,
-    Color? disabledFill,
-    Color? disabledForeground,
+    Color? sideColor,
+    Color? disabledBackgroundColor,
+    Color? disabledForegroundColor,
     RawStateTones tones = const RawStateTones.layer(),
+    BorderSide? side,
+    OutlinedBorder? shape,
+    BorderRadiusGeometry? borderRadius,
+    RawCorners? corners,
+    EdgeInsetsGeometry? padding,
+    Size? minimumSize,
+    Size? maximumSize,
+    Size? fixedSize,
+    AlignmentGeometry? alignment,
+    TextStyle? textStyle,
+    double? iconSize,
+    MouseCursor? enabledMouseCursor,
+    MouseCursor? disabledMouseCursor,
+    double? depth,
+    List<BoxShadow>? shadows,
+    Size? tapTargetSize,
+    RawMotion? motion,
+    @Deprecated('Use backgroundColor. This was renamed in ui_core 3.1.0.')
+    Color? fill,
+    @Deprecated('Use foregroundColor. This was renamed in ui_core 3.1.0.')
+    Color? foreground,
+    @Deprecated('Use sideColor. This was renamed in ui_core 3.1.0.')
+    Color? edge,
+    @Deprecated(
+      'Use disabledBackgroundColor. This was renamed in ui_core 3.1.0.',
+    )
+    Color? disabledFill,
+    @Deprecated(
+      'Use disabledForegroundColor. This was renamed in ui_core 3.1.0.',
+    )
+    Color? disabledForeground,
+  }) => _from(
+    backgroundColor: backgroundColor ?? fill,
+    foregroundColor: foregroundColor ?? foreground,
+    iconColor: iconColor,
+    sideColor: sideColor ?? edge,
+    disabledBackgroundColor: disabledBackgroundColor ?? disabledFill,
+    disabledForegroundColor: disabledForegroundColor ?? disabledForeground,
+    tones: tones,
+    side: side,
+    shape: shape,
+    borderRadius: borderRadius,
+    corners: corners,
+    padding: padding,
+    minimumSize: minimumSize,
+    maximumSize: maximumSize,
+    fixedSize: fixedSize,
+    alignment: alignment,
+    textStyle: textStyle,
+    iconSize: iconSize,
+    enabledMouseCursor: enabledMouseCursor,
+    disabledMouseCursor: disabledMouseCursor,
+    depth: depth,
+    shadows: shadows,
+    tapTargetSize: tapTargetSize,
+    motion: motion,
+  );
+
+  static RawStyle _from({
+    Color? backgroundColor,
+    Color? foregroundColor,
+    Color? iconColor,
+    Color? sideColor,
+    Color? disabledBackgroundColor,
+    Color? disabledForegroundColor,
+    required RawStateTones tones,
     BorderSide? side,
     OutlinedBorder? shape,
     BorderRadiusGeometry? borderRadius,
@@ -201,32 +298,35 @@ class RawStyle with Diagnosticable {
         value == null ? null : WidgetStatePropertyAll<T?>(value);
     bool off(Set<WidgetState> states) => states.contains(WidgetState.disabled);
     WidgetStateProperty<Color?>? ink(Color? base) =>
-        base == null && disabledForeground == null
+        base == null && disabledForegroundColor == null
         ? null
         : WidgetStateProperty.resolveWith(
-            (states) => off(states) && disabledForeground != null
-                ? disabledForeground
+            (states) => off(states) && disabledForegroundColor != null
+                ? disabledForegroundColor
                 : (base == null ? null : tones.foreground(base, states)),
           );
     return RawStyle(
-      fill: fill == null && disabledFill == null
+      backgroundColor:
+          backgroundColor == null && disabledBackgroundColor == null
           ? null
           : WidgetStateProperty.resolveWith(
-              (states) => off(states) && disabledFill != null
-                  ? disabledFill
-                  : (fill == null ? null : tones.fill(fill, states)),
+              (states) => off(states) && disabledBackgroundColor != null
+                  ? disabledBackgroundColor
+                  : (backgroundColor == null
+                        ? null
+                        : tones.fill(backgroundColor, states)),
             ),
-      foreground: ink(foreground),
+      foregroundColor: ink(foregroundColor),
       iconColor: iconColor == null ? null : ink(iconColor),
-      edge: edge == null
+      sideColor: sideColor == null
           ? null
           : WidgetStateProperty.resolveWith(
-              (states) => tones.foreground(edge, states),
+              (states) => tones.foreground(sideColor, states),
             ),
-      overlay: foreground == null
+      overlayColor: foregroundColor == null
           ? null
           : WidgetStateProperty.resolveWith(
-              (states) => tones.overlay(foreground, states),
+              (states) => tones.overlay(foregroundColor, states),
             ),
       side: all(side),
       shape: all(shape),
@@ -291,11 +391,11 @@ class RawStyle with Diagnosticable {
     }
 
     return RawStyle(
-      fill: combine((s) => s.fill),
-      foreground: combine((s) => s.foreground),
+      backgroundColor: combine((s) => s.backgroundColor),
+      foregroundColor: combine((s) => s.foregroundColor),
       iconColor: combine((s) => s.iconColor),
-      edge: combine((s) => s.edge),
-      overlay: combine((s) => s.overlay),
+      sideColor: combine((s) => s.sideColor),
+      overlayColor: combine((s) => s.overlayColor),
       side: combine((s) => s.side),
       shape: combine((s) => s.shape),
       borderRadius: combine((s) => s.borderRadius),
@@ -322,24 +422,40 @@ class RawStyle with Diagnosticable {
   }
 
   /// The face or plate.
-  final WidgetStateProperty<Color?>? fill;
+  final WidgetStateProperty<Color?>? backgroundColor;
 
   /// What stands on the face: the words and icons, a tick, a lever.
-  final WidgetStateProperty<Color?>? foreground;
+  final WidgetStateProperty<Color?>? foregroundColor;
 
-  /// An icon's colour on the face, where it differs from [foreground]; null:
-  /// [foreground]'s.
+  /// An icon's colour on the face, where it differs from [foregroundColor]; null:
+  /// [foregroundColor]'s.
   final WidgetStateProperty<Color?>? iconColor;
 
   /// The rim's colour, drawn at the look's width.
-  final WidgetStateProperty<Color?>? edge;
+  final WidgetStateProperty<Color?>? sideColor;
 
   /// The wash over the face in the states it names, drawn in the part's
   /// outline. Each look says which states its own wash covers.
-  final WidgetStateProperty<Color?>? overlay;
+  final WidgetStateProperty<Color?>? overlayColor;
+
+  /// The old name of [backgroundColor].
+  @Deprecated('Use backgroundColor. This was renamed in ui_core 3.1.0.')
+  WidgetStateProperty<Color?>? get fill => backgroundColor;
+
+  /// The old name of [foregroundColor].
+  @Deprecated('Use foregroundColor. This was renamed in ui_core 3.1.0.')
+  WidgetStateProperty<Color?>? get foreground => foregroundColor;
+
+  /// The old name of [sideColor].
+  @Deprecated('Use sideColor. This was renamed in ui_core 3.1.0.')
+  WidgetStateProperty<Color?>? get edge => sideColor;
+
+  /// The old name of [overlayColor].
+  @Deprecated('Use overlayColor. This was renamed in ui_core 3.1.0.')
+  WidgetStateProperty<Color?>? get overlay => overlayColor;
 
   /// The whole rim, colour and width; the width is drawn as given. Wins over
-  /// [edge].
+  /// [sideColor].
   final WidgetStateProperty<BorderSide?>? side;
 
   /// The outline, as Material's `ButtonStyle.shape`: any [OutlinedBorder]
@@ -437,7 +553,7 @@ class RawStyle with Diagnosticable {
   ///
   /// ```dart
   /// final fill =
-  ///     RawStyle.first([style, themed], (s) => s.fill, states) ??
+  ///     RawStyle.first([style, themed], (s) => s.backgroundColor, states) ??
   ///     const Color(0xFFFFFFFF);
   /// ```
   static T? first<T>(
@@ -455,11 +571,11 @@ class RawStyle with Diagnosticable {
 
   /// This with the named slots changed.
   RawStyle copyWith({
-    WidgetStateProperty<Color?>? fill,
-    WidgetStateProperty<Color?>? foreground,
+    WidgetStateProperty<Color?>? backgroundColor,
+    WidgetStateProperty<Color?>? foregroundColor,
     WidgetStateProperty<Color?>? iconColor,
-    WidgetStateProperty<Color?>? edge,
-    WidgetStateProperty<Color?>? overlay,
+    WidgetStateProperty<Color?>? sideColor,
+    WidgetStateProperty<Color?>? overlayColor,
     WidgetStateProperty<BorderSide?>? side,
     WidgetStateProperty<OutlinedBorder?>? shape,
     WidgetStateProperty<BorderRadiusGeometry?>? borderRadius,
@@ -479,12 +595,20 @@ class RawStyle with Diagnosticable {
     RawStyleWidgetBuilder? backgroundBuilder,
     RawStyleWidgetBuilder? foregroundBuilder,
     Map<RawStyleSlot<Object?>, WidgetStateProperty<Object?>>? slots,
+    @Deprecated('Use backgroundColor. This was renamed in ui_core 3.1.0.')
+    WidgetStateProperty<Color?>? fill,
+    @Deprecated('Use foregroundColor. This was renamed in ui_core 3.1.0.')
+    WidgetStateProperty<Color?>? foreground,
+    @Deprecated('Use sideColor. This was renamed in ui_core 3.1.0.')
+    WidgetStateProperty<Color?>? edge,
+    @Deprecated('Use overlayColor. This was renamed in ui_core 3.1.0.')
+    WidgetStateProperty<Color?>? overlay,
   }) => RawStyle(
-    fill: fill ?? this.fill,
-    foreground: foreground ?? this.foreground,
+    backgroundColor: backgroundColor ?? fill ?? this.backgroundColor,
+    foregroundColor: foregroundColor ?? foreground ?? this.foregroundColor,
     iconColor: iconColor ?? this.iconColor,
-    edge: edge ?? this.edge,
-    overlay: overlay ?? this.overlay,
+    sideColor: sideColor ?? edge ?? this.sideColor,
+    overlayColor: overlayColor ?? overlay ?? this.overlayColor,
     side: side ?? this.side,
     shape: shape ?? this.shape,
     borderRadius: borderRadius ?? this.borderRadius,
@@ -511,11 +635,11 @@ class RawStyle with Diagnosticable {
   RawStyle merge(RawStyle? other) {
     if (other == null) return this;
     return copyWith(
-      fill: fill ?? other.fill,
-      foreground: foreground ?? other.foreground,
+      backgroundColor: backgroundColor ?? other.backgroundColor,
+      foregroundColor: foregroundColor ?? other.foregroundColor,
       iconColor: iconColor ?? other.iconColor,
-      edge: edge ?? other.edge,
-      overlay: overlay ?? other.overlay,
+      sideColor: sideColor ?? other.sideColor,
+      overlayColor: overlayColor ?? other.overlayColor,
       side: side ?? other.side,
       shape: shape ?? other.shape,
       borderRadius: borderRadius ?? other.borderRadius,
@@ -558,11 +682,11 @@ class RawStyle with Diagnosticable {
     ) => WidgetStateProperty.lerp<T?>(x, y, t, (p, q, t) => either<T>(p, q, f));
     Color color(Color x, Color y) => Color.lerp(x, y, t)!;
     return RawStyle(
-      fill: l<Color>(a?.fill, b?.fill, color),
-      foreground: l<Color>(a?.foreground, b?.foreground, color),
+      backgroundColor: l<Color>(a?.backgroundColor, b?.backgroundColor, color),
+      foregroundColor: l<Color>(a?.foregroundColor, b?.foregroundColor, color),
       iconColor: l<Color>(a?.iconColor, b?.iconColor, color),
-      edge: l<Color>(a?.edge, b?.edge, color),
-      overlay: l<Color>(a?.overlay, b?.overlay, color),
+      sideColor: l<Color>(a?.sideColor, b?.sideColor, color),
+      overlayColor: l<Color>(a?.overlayColor, b?.overlayColor, color),
       side: l<BorderSide>(a?.side, b?.side, (x, y) => BorderSide.lerp(x, y, t)),
       shape: l<OutlinedBorder>(
         a?.shape,
@@ -639,11 +763,11 @@ class RawStyle with Diagnosticable {
   }
 
   List<Object?> get _slots => [
-    fill,
-    foreground,
+    backgroundColor,
+    foregroundColor,
     iconColor,
-    edge,
-    overlay,
+    sideColor,
+    overlayColor,
     side,
     shape,
     borderRadius,
@@ -690,11 +814,11 @@ class RawStyle with Diagnosticable {
         defaultValue: null,
       ),
     );
-    add('fill', fill);
-    add('foreground', foreground);
+    add('backgroundColor', backgroundColor);
+    add('foregroundColor', foregroundColor);
     add('iconColor', iconColor);
-    add('edge', edge);
-    add('overlay', overlay);
+    add('sideColor', sideColor);
+    add('overlayColor', overlayColor);
     add('side', side);
     add('shape', shape);
     add('borderRadius', borderRadius);
@@ -927,7 +1051,7 @@ final class _HctTones extends RawStateTones {
 ///
 /// ```dart
 /// final look = RawStyleOf([style, themed], states);
-/// final fill = look.fill ?? const Color(0xFFFFFFFF);
+/// final fill = look.backgroundColor ?? const Color(0xFFFFFFFF);
 /// ```
 @immutable
 class RawStyleOf {
@@ -953,16 +1077,32 @@ class RawStyleOf {
   }
 
   /// The face.
-  Color? get fill => _first((s) => s.fill);
+  Color? get backgroundColor => _first((s) => s.backgroundColor);
 
   /// The words and icons.
-  Color? get foreground => _first((s) => s.foreground);
+  Color? get foregroundColor => _first((s) => s.foregroundColor);
 
-  /// An icon's colour; null: [foreground]'s.
+  /// An icon's colour; null: [foregroundColor]'s.
   Color? get iconColor => _first((s) => s.iconColor);
 
   /// The rim's colour.
-  Color? get edge => _first((s) => s.edge);
+  Color? get sideColor => _first((s) => s.sideColor);
+
+  /// The old name of [backgroundColor].
+  @Deprecated('Use backgroundColor. This was renamed in ui_core 3.1.0.')
+  Color? get fill => backgroundColor;
+
+  /// The old name of [foregroundColor].
+  @Deprecated('Use foregroundColor. This was renamed in ui_core 3.1.0.')
+  Color? get foreground => foregroundColor;
+
+  /// The old name of [sideColor].
+  @Deprecated('Use sideColor. This was renamed in ui_core 3.1.0.')
+  Color? get edge => sideColor;
+
+  /// The old name of [overlayColor].
+  @Deprecated('Use overlayColor. This was renamed in ui_core 3.1.0.')
+  WidgetStateProperty<Color?>? get overlay => overlayColor;
 
   /// The whole rim.
   BorderSide? get side => _first((s) => s.side);
@@ -1027,10 +1167,10 @@ class RawStyleOf {
 
   /// The overlay for any states, as a press reads it for its wash; null
   /// when no layer has one.
-  WidgetStateProperty<Color?>? get overlay =>
-      layers.any((l) => l?.overlay != null)
+  WidgetStateProperty<Color?>? get overlayColor =>
+      layers.any((l) => l?.overlayColor != null)
       ? WidgetStateProperty.resolveWith(
-          (states) => RawStyle.first(layers, (s) => s.overlay, states),
+          (states) => RawStyle.first(layers, (s) => s.overlayColor, states),
         )
       : null;
 
@@ -1049,11 +1189,11 @@ class RawStyleOf {
     WidgetStateProperty<T?>? fixed<T>(T? value) =>
         value == null ? null : WidgetStatePropertyAll(value);
     return RawStyle(
-      fill: fixed(fill),
-      foreground: fixed(foreground),
+      backgroundColor: fixed(backgroundColor),
+      foregroundColor: fixed(foregroundColor),
       iconColor: fixed(iconColor),
-      edge: fixed(edge),
-      overlay: fixed(_first((s) => s.overlay)),
+      sideColor: fixed(sideColor),
+      overlayColor: fixed(_first((s) => s.overlayColor)),
       side: fixed(side),
       shape: fixed(shape),
       borderRadius: fixed(borderRadius),

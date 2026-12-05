@@ -89,3 +89,135 @@ transforms:
       - kind: 'renameParameter'
         oldName: 'darkInk'
         newName: 'darkForeground'
+  - title: "Rename RawStyle's colour slots"
+    date: 2026-12-05
+    element:
+      uris: ['ui_core.dart']
+      constructor: ''
+      inClass: 'RawStyle'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'fill'
+        newName: 'backgroundColor'
+      - kind: 'renameParameter'
+        oldName: 'foreground'
+        newName: 'foregroundColor'
+      - kind: 'renameParameter'
+        oldName: 'edge'
+        newName: 'sideColor'
+      - kind: 'renameParameter'
+        oldName: 'overlay'
+        newName: 'overlayColor'
+  - title: "Rename RawStyle.from's colours"
+    date: 2026-12-05
+    element:
+      uris: ['ui_core.dart']
+      constructor: 'from'
+      inClass: 'RawStyle'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'fill'
+        newName: 'backgroundColor'
+      - kind: 'renameParameter'
+        oldName: 'foreground'
+        newName: 'foregroundColor'
+      - kind: 'renameParameter'
+        oldName: 'edge'
+        newName: 'sideColor'
+      - kind: 'renameParameter'
+        oldName: 'disabledFill'
+        newName: 'disabledBackgroundColor'
+      - kind: 'renameParameter'
+        oldName: 'disabledForeground'
+        newName: 'disabledForegroundColor'
+  - title: "Rename RawStyle.copyWith's colour slots"
+    date: 2026-12-05
+    element:
+      uris: ['ui_core.dart']
+      method: 'copyWith'
+      inClass: 'RawStyle'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'fill'
+        newName: 'backgroundColor'
+      - kind: 'renameParameter'
+        oldName: 'foreground'
+        newName: 'foregroundColor'
+      - kind: 'renameParameter'
+        oldName: 'edge'
+        newName: 'sideColor'
+      - kind: 'renameParameter'
+        oldName: 'overlay'
+        newName: 'overlayColor'
+  - title: "Rename to 'backgroundColor'"
+    date: 2026-12-05
+    element:
+      uris: ['ui_core.dart']
+      getter: 'fill'
+      inClass: 'RawStyle'
+    changes:
+      - kind: 'rename'
+        newName: 'backgroundColor'
+  - title: "Rename to 'backgroundColor'"
+    date: 2026-12-05
+    element:
+      uris: ['ui_core.dart']
+      getter: 'fill'
+      inClass: 'RawStyleOf'
+    changes:
+      - kind: 'rename'
+        newName: 'backgroundColor'
+  - title: "Rename to 'foregroundColor'"
+    date: 2026-12-05
+    element:
+      uris: ['ui_core.dart']
+      getter: 'foreground'
+      inClass: 'RawStyle'
+    changes:
+      - kind: 'rename'
+        newName: 'foregroundColor'
+  - title: "Rename to 'foregroundColor'"
+    date: 2026-12-05
+    element:
+      uris: ['ui_core.dart']
+      getter: 'foreground'
+      inClass: 'RawStyleOf'
+    changes:
+      - kind: 'rename'
+        newName: 'foregroundColor'
+  - title: "Rename to 'sideColor'"
+    date: 2026-12-05
+    element:
+      uris: ['ui_core.dart']
+      getter: 'edge'
+      inClass: 'RawStyle'
+    changes:
+      - kind: 'rename'
+        newName: 'sideColor'
+  - title: "Rename to 'sideColor'"
+    date: 2026-12-05
+    element:
+      uris: ['ui_core.dart']
+      getter: 'edge'
+      inClass: 'RawStyleOf'
+    changes:
+      - kind: 'rename'
+        newName: 'sideColor'
+  - title: "Rename to 'overlayColor'"
+    date: 2026-12-05
+    element:
+      uris: ['ui_core.dart']
+      getter: 'overlay'
+      inClass: 'RawStyle'
+    changes:
+      - kind: 'rename'
+        newName: 'overlayColor'
+  - title: "Rename to 'overlayColor'"
+    date: 2026-12-05
+    element:
+      uris: ['ui_core.dart']
+      getter: 'overlay'
+      inClass: 'RawStyleOf'
+    changes:
+      - kind: 'rename'
+        newName: 'overlayColor'

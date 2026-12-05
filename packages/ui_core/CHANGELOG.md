@@ -16,6 +16,10 @@ moves your code to the new ones (`lib/fix_data.yaml`).
   subclass that overrides `faceRect` is still read.
 - `RawAccentFill.ink`, and `RawPalette.accentFill`'s `lightInk` and `darkInk`: use `foreground`,
   `lightForeground` and `darkForeground` (dart fix).
+- `RawStyle`'s colour slots take `ButtonStyle`'s names: `fill`, `foreground`, `edge` and `overlay` are
+  `backgroundColor`, `foregroundColor`, `sideColor` and `overlayColor` (constructor, `copyWith`, getters, and
+  `RawStyleOf`'s getters); `RawStyle.from`'s `disabledFill` and `disabledForeground` are
+  `disabledBackgroundColor` and `disabledForegroundColor` (dart fix).
 - `RawKeylineRegion`: it has no effect at run time; a keyline review names the widgets that hold regions by type.
 - `RawKeylineFace`: pass the widget types that draw such faces to ui_core_test's checks (`faces:`, ui_core_test
   2.2.0); the checks read the marker until 4.0.0.

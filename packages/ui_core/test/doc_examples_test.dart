@@ -363,7 +363,7 @@ final Map<String, DocExample> _examples = {
   },
   'RawStyle': (context) {
     final style = RawStyle(
-      fill: WidgetStateProperty.resolveWith(
+      backgroundColor: WidgetStateProperty.resolveWith(
         (states) => states.contains(WidgetState.pressed)
             ? const Color(0xFF1D4ED8)
             : const Color(0xFF2563EB),
@@ -376,7 +376,7 @@ final Map<String, DocExample> _examples = {
     const states = <WidgetState>{};
     final forwarded = RawStyle.layered([style, themed]);
     final fill =
-        RawStyle.first([style, themed], (s) => s.fill, states) ??
+        RawStyle.first([style, themed], (s) => s.backgroundColor, states) ??
         const Color(0xFFFFFFFF);
     return ColoredBox(
       color: fill,
@@ -388,7 +388,7 @@ final Map<String, DocExample> _examples = {
     const themed = RawStyle();
     const states = <WidgetState>{};
     final look = const RawStyleOf([style, themed], states);
-    final fill = look.fill ?? const Color(0xFFFFFFFF);
+    final fill = look.backgroundColor ?? const Color(0xFFFFFFFF);
     return ColoredBox(color: fill);
   },
   'RawDensity': (context) {
@@ -1316,8 +1316,8 @@ final Map<String, DocExample> _examples = {
     BoxShadow(color: Color(0x33000000), offset: Offset(0, 4), blurRadius: 8),
   ]),
   'RawStyle.from': (context) => RawStyle.from(
-    fill: const Color(0xFF2563EB),
-    foreground: const Color(0xFFFFFFFF),
+    backgroundColor: const Color(0xFF2563EB),
+    foregroundColor: const Color(0xFFFFFFFF),
     borderRadius: const BorderRadius.all(Radius.circular(10)),
   ),
   'RawStateTones': (context) => const RawStateTones.tone(

@@ -187,50 +187,60 @@ void main() {
   group('RawStyle.from', () {
     test('each colour as given at rest; the state layer washes the ink over '
         'the face, pressed first', () {
-      final style = RawStyle.from(fill: _blue, foreground: _red, edge: _red);
-      expect(style.fill!.resolve(none), _blue);
-      expect(style.fill!.resolve(pressed), _blue);
-      expect(style.foreground!.resolve(none), _red);
-      expect(style.overlay!.resolve(none), isNull);
-      expect(style.overlay!.resolve(hovered)!.a, closeTo(.08, 1e-6));
+      final style = RawStyle.from(
+        backgroundColor: _blue,
+        foregroundColor: _red,
+        sideColor: _red,
+      );
+      expect(style.backgroundColor!.resolve(none), _blue);
+      expect(style.backgroundColor!.resolve(pressed), _blue);
+      expect(style.foregroundColor!.resolve(none), _red);
+      expect(style.overlayColor!.resolve(none), isNull);
+      expect(style.overlayColor!.resolve(hovered)!.a, closeTo(.08, 1e-6));
       expect(
-        style.overlay!.resolve({WidgetState.focused})!.a,
+        style.overlayColor!.resolve({WidgetState.focused})!.a,
         closeTo(.10, 1e-6),
       );
       expect(
-        style.overlay!.resolve({WidgetState.pressed, WidgetState.hovered})!.a,
+        style.overlayColor!.resolve({
+          WidgetState.pressed,
+          WidgetState.hovered,
+        })!.a,
         closeTo(.10, 1e-6),
       );
-      expect(style.fill!.resolve(disabled)!.a, closeTo(.12, 1e-6));
-      expect(style.foreground!.resolve(disabled)!.a, closeTo(.38, 1e-6));
-      expect(style.edge!.resolve(disabled)!.a, closeTo(.38, 1e-6));
-      expect(style.overlay!.resolve(disabled), isNull);
+      expect(style.backgroundColor!.resolve(disabled)!.a, closeTo(.12, 1e-6));
+      expect(style.foregroundColor!.resolve(disabled)!.a, closeTo(.38, 1e-6));
+      expect(style.sideColor!.resolve(disabled)!.a, closeTo(.38, 1e-6));
+      expect(style.overlayColor!.resolve(disabled), isNull);
     });
 
     test('explicit disabled colours win; a colour left null leaves its slot '
         'null', () {
       const grey = Color(0xFF888888);
       final style = RawStyle.from(
-        fill: _blue,
-        disabledFill: grey,
-        disabledForeground: grey,
+        backgroundColor: _blue,
+        disabledBackgroundColor: grey,
+        disabledForegroundColor: grey,
       );
-      expect(style.fill!.resolve(disabled), grey);
-      expect(style.foreground!.resolve(none), isNull);
-      expect(style.foreground!.resolve(disabled), grey);
-      expect(style.edge, isNull);
-      expect(style.overlay, isNull);
+      expect(style.backgroundColor!.resolve(disabled), grey);
+      expect(style.foregroundColor!.resolve(none), isNull);
+      expect(style.foregroundColor!.resolve(disabled), grey);
+      expect(style.sideColor, isNull);
+      expect(style.overlayColor, isNull);
       expect(RawStyle.from().isEmpty, isTrue);
     });
 
     test('tone steps move the face itself toward its ink, the largest step '
         'of its states', () {
       const tones = RawStateTones.tone();
-      final style = RawStyle.from(fill: _blue, tones: tones);
-      final rest = _tone(style.fill!.resolve(none)!);
-      final hover = _tone(style.fill!.resolve(hovered)!);
+      final style = RawStyle.from(backgroundColor: _blue, tones: tones);
+      final rest = _tone(style.backgroundColor!.resolve(none)!);
+      final hover = _tone(style.backgroundColor!.resolve(hovered)!);
       final press = _tone(
-        style.fill!.resolve({WidgetState.pressed, WidgetState.hovered})!,
+        style.backgroundColor!.resolve({
+          WidgetState.pressed,
+          WidgetState.hovered,
+        })!,
       );
       expect(hover - rest, closeTo(4, .6), reason: 'a dark face lightens');
       expect(press - rest, closeTo(8, .6));
@@ -241,7 +251,11 @@ void main() {
         closeTo(5, .6),
         reason: 'a light face darkens',
       );
-      expect(style.overlay, isNull, reason: 'no wash: a foreground is needed');
+      expect(
+        style.overlayColor,
+        isNull,
+        reason: 'no wash: a foreground is needed',
+      );
       expect(tones.overlay(_red, pressed), isNull);
       expect(
         const RawStateTones.tone(),
@@ -251,9 +265,9 @@ void main() {
     });
 
     test('a look subclasses the tones for its own rule', () {
-      final style = RawStyle.from(fill: _blue, tones: const _Lift());
-      expect(style.fill!.resolve(hovered), const Color(0xFFFFFFFF));
-      expect(style.fill!.resolve(none), _blue);
+      final style = RawStyle.from(backgroundColor: _blue, tones: const _Lift());
+      expect(style.backgroundColor!.resolve(hovered), const Color(0xFFFFFFFF));
+      expect(style.backgroundColor!.resolve(none), _blue);
     });
 
     test('cursors by state; every other value for every state', () {

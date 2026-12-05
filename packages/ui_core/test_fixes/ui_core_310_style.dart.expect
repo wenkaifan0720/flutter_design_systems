@@ -1,0 +1,32 @@
+// The renames ui_core 3.1.0 makes to RawStyle's colour slots; dart fix makes them (ui_core_310_style.dart.expect).
+import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart';
+
+const blue = WidgetStatePropertyAll<Color?>(Color(0xFF2563EB));
+
+const style = RawStyle(backgroundColor: blue, foregroundColor: blue, sideColor: blue, overlayColor: blue);
+
+final made = RawStyle.from(
+  backgroundColor: const Color(0xFF2563EB),
+  foregroundColor: const Color(0xFFFFFFFF),
+  sideColor: const Color(0xFF1E40AF),
+  disabledBackgroundColor: const Color(0x1F000000),
+  disabledForegroundColor: const Color(0x61000000),
+);
+
+RawStyle changed(RawStyle style) =>
+    style.copyWith(backgroundColor: blue, foregroundColor: blue, sideColor: blue, overlayColor: blue);
+
+List<Object?> read(RawStyle style) => [
+  style.backgroundColor,
+  style.foregroundColor,
+  style.sideColor,
+  style.overlayColor,
+];
+
+List<Object?> readAt(RawStyleOf look) => [
+  look.backgroundColor,
+  look.foregroundColor,
+  look.sideColor,
+  look.overlayColor,
+];

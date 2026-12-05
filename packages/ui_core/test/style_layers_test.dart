@@ -51,8 +51,8 @@ final tinGlyphs = RawGlyphs.text(const {
 
 /// Tin's button as it ships: the last layer, under every style given.
 const tinButtonDefaults = RawStyle(
-  fill: WidgetStatePropertyAll(Color(0xFF444444)),
-  foreground: WidgetStatePropertyAll(Color(0xFFFFFFFF)),
+  backgroundColor: WidgetStatePropertyAll(Color(0xFF444444)),
+  foregroundColor: WidgetStatePropertyAll(Color(0xFFFFFFFF)),
   padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 12)),
   textStyle: WidgetStatePropertyAll(TextStyle(fontSize: 14)),
   iconSize: WidgetStatePropertyAll(16),
@@ -193,14 +193,18 @@ class _TinButtonState extends State<TinButton>
                       borderRadius: radius,
                     )
                   : tin.shapes.corners.border(RawCorner.medium));
-          final foreground = look.foreground ?? const Color(0xFFFFFFFF);
+          final foreground = look.foregroundColor ?? const Color(0xFFFFFFFF);
           final pattern = look.slot(TinSlots.pattern);
           final edge = look.slot(TinSlots.edge);
           final glow = tin.extensions.get<TinGlow>();
           return AnimatedBuilder(
             animation: _press,
             builder: (context, _) {
-              final fill = Color.lerp(rest.fill, down.fill, _press.value);
+              final fill = Color.lerp(
+                rest.backgroundColor,
+                down.backgroundColor,
+                _press.value,
+              );
               Widget face = DecoratedBox(
                 key: const ValueKey('tin.face'),
                 decoration: pattern == null
@@ -377,12 +381,12 @@ const _ownHovered = Color(0xFFAA0000);
 const _ownFocused = Color(0xFFFF8800);
 
 final _themeWide = RawStyle(
-  fill: WidgetStateProperty.resolveWith(
+  backgroundColor: WidgetStateProperty.resolveWith(
     (states) => states.contains(WidgetState.pressed) ? _themePressed : null,
   ),
 );
 final _partTheme = RawStyle(
-  fill: WidgetStateProperty.resolveWith(
+  backgroundColor: WidgetStateProperty.resolveWith(
     (states) => states.contains(WidgetState.pressed)
         ? _partPressed
         : states.contains(WidgetState.hovered)
@@ -391,7 +395,7 @@ final _partTheme = RawStyle(
   ),
 );
 final _own = RawStyle(
-  fill: WidgetStateProperty.resolveWith(
+  backgroundColor: WidgetStateProperty.resolveWith(
     (states) => states.contains(WidgetState.focused)
         ? _ownFocused
         : states.contains(WidgetState.hovered)
@@ -488,7 +492,8 @@ void main() {
 
     test('RawStyleOf reads the same order without a widget', () {
       final layers = [_own, _partTheme, _themeWide, tinButtonDefaults];
-      Color? at(Set<WidgetState> states) => RawStyleOf(layers, states).fill;
+      Color? at(Set<WidgetState> states) =>
+          RawStyleOf(layers, states).backgroundColor;
       expect(at(const {}), _default);
       expect(at(const {WidgetState.hovered}), _ownHovered);
       expect(at(const {WidgetState.focused}), _ownFocused);
@@ -497,7 +502,7 @@ void main() {
         RawStyleOf(
           [null, null, _themeWide, tinButtonDefaults],
           const {WidgetState.pressed},
-        ).fill,
+        ).backgroundColor,
         _themePressed,
       );
     });
@@ -515,7 +520,7 @@ void main() {
             label: 'Save',
             onPressed: () {},
             style: RawStyle.from(
-              fill: teal,
+              backgroundColor: teal,
               tones: const RawStateTones.tone(hovered: 6),
               tapTargetSize: const Size(56, 56),
             ),

@@ -721,8 +721,8 @@ const inkRelief = RawStyleSlot<double>('ink.relief', lerp: _blend);
 
 /// Ink's button as it ships: the last layer, under every style given.
 final inkButtonDefaults = RawStyle(
-  fill: const WidgetStatePropertyAll(Color(0xFF1E293B)),
-  foreground: const WidgetStatePropertyAll(Color(0xFFFFFFFF)),
+  backgroundColor: const WidgetStatePropertyAll(Color(0xFF1E293B)),
+  foregroundColor: const WidgetStatePropertyAll(Color(0xFFFFFFFF)),
   padding: const WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 16)),
   motion: const RawMotion.spring(dampingRatio: 0.9, stiffness: 1400),
   slots: {
@@ -735,8 +735,8 @@ final inkButtonDefaults = RawStyle(
 /// An app's button in its own colours: a look's `styleFrom` is
 /// `RawStyle.from` in the look's own state tones.
 final saveStyle = RawStyle.from(
-  fill: const Color(0xFF0F766E),
-  foreground: const Color(0xFFFFFFFF),
+  backgroundColor: const Color(0xFF0F766E),
+  foregroundColor: const Color(0xFFFFFFFF),
   borderRadius: const BorderRadius.all(Radius.circular(6)),
 );
 
@@ -756,7 +756,7 @@ final saveStyle = RawStyle.from(
     inkButtonDefaults,
   ], states);
   return (
-    fill: look.fill,
+    fill: look.backgroundColor,
     relief: look.slot(inkRelief) ?? 1,
     motion: look.motion,
   );

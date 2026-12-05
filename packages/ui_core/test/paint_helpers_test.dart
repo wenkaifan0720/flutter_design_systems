@@ -107,7 +107,9 @@ void main() {
       expect(merged.slots[_relief], same(pressed), reason: 'this wins');
       expect(merged.slots.keys, containsAll([_relief, _plate]));
       expect(
-        instance.copyWith(fill: const WidgetStatePropertyAll(_ink)).slots,
+        instance
+            .copyWith(backgroundColor: const WidgetStatePropertyAll(_ink))
+            .slots,
         instance.slots,
       );
       expect(instance.copyWith(slots: const {}).slots, isEmpty);
