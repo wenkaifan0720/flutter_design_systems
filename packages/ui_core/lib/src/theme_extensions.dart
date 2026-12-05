@@ -22,11 +22,14 @@ import 'package:flutter/foundation.dart';
 ///   BrandGlow copyWith({Color? glow}) => BrandGlow(glow: glow ?? this.glow);
 ///
 ///   @override
-///   BrandGlow lerp(BrandGlow? other, double t) =>
-///       other == null ? this : BrandGlow(glow: Color.lerp(glow, other.glow, t)!);
+///   BrandGlow lerp(BrandGlow? other, double t) => other == null
+///       ? this
+///       : BrandGlow(glow: Color.lerp(glow, other.glow, t)!);
 /// }
 ///
-/// final extensions = RawThemeExtensions(const [BrandGlow(glow: Color(0xFF00E5FF))]);
+/// final extensions = RawThemeExtensions(const [
+///   BrandGlow(glow: Color(0xFF00E5FF)),
+/// ]);
 /// final glow = extensions.get<BrandGlow>()?.glow;
 /// ```
 abstract class RawThemeExtension<T extends RawThemeExtension<T>> {

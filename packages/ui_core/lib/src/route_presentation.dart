@@ -89,7 +89,10 @@ enum RawRoutePresentation {
 /// publish any presentation.
 ///
 /// ```dart
-/// const RawRoutePresentationScope(presentation: RawRoutePresentation.sheet, child: Text('Share'))
+/// const RawRoutePresentationScope(
+///   presentation: RawRoutePresentation.sheet,
+///   child: Text('Share'),
+/// )
 /// ```
 class RawRoutePresentationScope extends InheritedWidget {
   /// Publishes [presentation] for [child].

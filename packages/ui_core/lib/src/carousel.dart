@@ -45,7 +45,8 @@ import 'motion.dart';
 ///       child: RawCarousel(
 ///         controller: controller,
 ///         itemCount: 3,
-///         itemBuilder: (context, index) => Center(child: Text('Slide $index')),
+///         itemBuilder: (context, index) =>
+///             Center(child: Text('Slide $index')),
 ///       ),
 ///     ),
 ///     ListenableBuilder(
@@ -215,7 +216,10 @@ class RawCarouselDetails {
 /// [layoutBuilder] to that shape (a `ClipRRect` around it).
 ///
 /// ```dart
-/// RawCarousel(itemCount: 3, itemBuilder: (context, index) => Text('Slide $index'))
+/// RawCarousel(
+///   itemCount: 3,
+///   itemBuilder: (context, index) => Text('Slide $index'),
+/// )
 /// ```
 class RawCarousel extends StatefulWidget {
   /// A carousel of [itemCount] slides.

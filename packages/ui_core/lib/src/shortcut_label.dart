@@ -31,7 +31,10 @@ import 'localizations.dart';
 /// [RawWidgetsLocalizations.of] at [context].
 ///
 /// ```dart
-/// rawShortcutKeys(context, const SingleActivator(LogicalKeyboardKey.keyN, meta: true, shift: true))
+/// rawShortcutKeys(
+///   context,
+///   const SingleActivator(LogicalKeyboardKey.keyN, meta: true, shift: true),
+/// )
 /// ```
 List<String> rawShortcutKeys(
   BuildContext context,
@@ -76,7 +79,10 @@ List<String> rawShortcutKeys(
 /// macOS and iOS, "Ctrl+Shift+N" elsewhere.
 ///
 /// ```dart
-/// rawShortcutLabel(context, const SingleActivator(LogicalKeyboardKey.keyS, control: true))
+/// rawShortcutLabel(
+///   context,
+///   const SingleActivator(LogicalKeyboardKey.keyS, control: true),
+/// )
 /// ```
 String rawShortcutLabel(
   BuildContext context,

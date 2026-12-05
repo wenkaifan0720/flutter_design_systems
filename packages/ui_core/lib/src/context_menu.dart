@@ -48,7 +48,13 @@ import 'open_request.dart';
 /// [onOpenChangeRequested] is asked first with what asked.
 ///
 /// ```dart
-/// RawContextMenu(menuChildren: [RawMenuEntry(label: 'Copy', onPressed: () {})], itemBuilder: (context, entry, level, states) => Text(entry.label), surfaceBuilder: (context, info, items) => Column(mainAxisSize: MainAxisSize.min, children: items), child: const Text('Report.pdf'))
+/// RawContextMenu(
+///   menuChildren: [RawMenuEntry(label: 'Copy', onPressed: () {})],
+///   itemBuilder: (context, entry, level, states) => Text(entry.label),
+///   surfaceBuilder: (context, info, items) =>
+///       Column(mainAxisSize: MainAxisSize.min, children: items),
+///   child: const Text('Report.pdf'),
+/// )
 /// ```
 class RawContextMenu extends StatefulWidget {
   /// A menu of [menuChildren] over [child].

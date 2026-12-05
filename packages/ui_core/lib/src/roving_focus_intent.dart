@@ -35,7 +35,17 @@ enum RawRovingFocusMove {
 /// invoked where the focus is, inside the group.
 ///
 /// ```dart
-/// Actions(actions: {RawRovingFocusIntent: DoNothingAction(consumesKey: false)}, child: RawTabBar(controller: controller, tabs: const [RawTab(label: 'Inbox'), RawTab(label: 'Sent')], tabBuilder: (context, tab, details) => Text(tab.label)))
+/// Actions(
+///   actions: {RawRovingFocusIntent: DoNothingAction(consumesKey: false)},
+///   child: RawTabBar(
+///     controller: controller,
+///     tabs: const [
+///       RawTab(label: 'Inbox'),
+///       RawTab(label: 'Sent'),
+///     ],
+///     tabBuilder: (context, tab, details) => Text(tab.label),
+///   ),
+/// )
 /// ```
 class RawRovingFocusIntent extends Intent {
   /// An intent to make [move].

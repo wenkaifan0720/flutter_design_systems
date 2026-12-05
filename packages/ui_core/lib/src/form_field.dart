@@ -135,7 +135,12 @@ typedef RawInputDecoratorBuilder = Widget Function(
 /// and on the web it is then a new input.
 ///
 /// ```dart
-/// RawInputDecorator(labelText: 'Email', builder: (context, parts) => Column(children: [?parts.label, parts.control]), child: const Text('field'))
+/// RawInputDecorator(
+///   labelText: 'Email',
+///   builder: (context, parts) =>
+///       Column(children: [?parts.label, parts.control]),
+///   child: const Text('field'),
+/// )
 /// ```
 ///
 /// {@category Recipes}
@@ -459,7 +464,10 @@ class _LabelCursorSession extends MouseCursorSession {
 /// failed submit focuses the field as for its own error.
 ///
 /// ```dart
-/// RawFormField<String>(validator: (value) => (value ?? '').isEmpty ? 'Required' : null, builder: (field) => Text(field.errorText ?? ''))
+/// RawFormField<String>(
+///   validator: (value) => (value ?? '').isEmpty ? 'Required' : null,
+///   builder: (field) => Text(field.errorText ?? ''),
+/// )
 /// ```
 ///
 /// {@category Recipes}

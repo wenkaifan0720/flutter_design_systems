@@ -45,13 +45,10 @@ import 'package:flutter/widgets.dart';
 ///     builder: (context, radio) => Semantics(
 ///       label: 'Day',
 ///       child: ExcludeSemantics(
-///         child: radioFace(
-///           {
-///             ...radio.states,
-///             if (radio.downPosition != null) WidgetState.pressed,
-///           },
-///           radio.value ?? false,
-///         ),
+///         child: radioFace({
+///           ...radio.states,
+///           if (radio.downPosition != null) WidgetState.pressed,
+///         }, radio.value ?? false),
 ///       ),
 ///     ),
 ///   ),
@@ -70,7 +67,13 @@ import 'package:flutter/widgets.dart';
 /// one that does nothing and turn each radio off (`enabled: false`).
 ///
 /// ```dart
-/// RadioGroup<String>(groupValue: chosen, onChanged: choose, child: RawRadioGroupTraversal<String>(child: Column(children: [dayRadio, weekRadio])))
+/// RadioGroup<String>(
+///   groupValue: chosen,
+///   onChanged: choose,
+///   child: RawRadioGroupTraversal<String>(
+///     child: Column(children: [dayRadio, weekRadio]),
+///   ),
+/// )
 /// ```
 class RawRadioGroupTraversal<T> extends StatefulWidget {
   /// Moves the keys through the radios in [child].

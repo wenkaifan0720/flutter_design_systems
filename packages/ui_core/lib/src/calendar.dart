@@ -449,7 +449,10 @@ class RawCalendarHeaderDetails {
 /// One or more month grids over a [RawCalendarController].
 ///
 /// ```dart
-/// RawCalendarDatePicker(controller: controller, dayBuilder: (context, day, states) => Text(day.label))
+/// RawCalendarDatePicker(
+///   controller: controller,
+///   dayBuilder: (context, day, states) => Text(day.label),
+/// )
 /// ```
 ///
 /// {@category Recipes}

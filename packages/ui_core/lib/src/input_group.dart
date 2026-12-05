@@ -26,7 +26,11 @@ typedef RawInputGroupBuilder = Widget Function(
 /// A field and its add-ons as one control.
 ///
 /// ```dart
-/// RawInputGroup(focusNode: focusNode, builder: (context, states, child) => child, child: const Text('kg'))
+/// RawInputGroup(
+///   focusNode: focusNode,
+///   builder: (context, states, child) => child,
+///   child: const Text('kg'),
+/// )
 /// ```
 class RawInputGroup extends StatefulWidget {
   /// A group around [child], whose field takes [focusNode].
@@ -190,7 +194,9 @@ class RawPasswordDetails {
 /// [hideOnBlur] a shown password hides again when focus leaves the field.
 ///
 /// ```dart
-/// RawPasswordReveal(builder: (context, password) => Text(password.toggleLabel))
+/// RawPasswordReveal(
+///   builder: (context, password) => Text(password.toggleLabel),
+/// )
 /// ```
 class RawPasswordReveal extends StatefulWidget {
   /// A reveal for one password field.

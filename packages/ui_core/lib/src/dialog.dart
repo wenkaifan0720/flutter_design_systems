@@ -212,7 +212,10 @@ class RawModalRoute<T> extends PopupRoute<T> with RawRouteCloseRequests<T> {
   /// it.
   ///
   /// ```dart
-  /// RawModalRoute<void>(closeOnEscape: false, builder: (context, details) => const Text('Unsaved changes'))
+  /// RawModalRoute<void>(
+  ///   closeOnEscape: false,
+  ///   builder: (context, details) => const Text('Unsaved changes'),
+  /// )
   /// ```
   final bool closeOnEscape;
 
@@ -620,7 +623,11 @@ typedef RawAlertDialogPartBuilder = Widget Function(
 ///   content: const Text('Your edits to this note will be lost.'),
 ///   actions: [
 ///     RawDialogAction(label: 'Keep editing', onPressed: () {}),
-///     RawDialogAction(label: 'Discard', isDestructiveAction: true, onPressed: () {}),
+///     RawDialogAction(
+///       label: 'Discard',
+///       isDestructiveAction: true,
+///       onPressed: () {},
+///     ),
 ///   ],
 ///   actionBuilder: (context, action, details) => Text(action.label),
 ///   frameBuilder: (context, details, child) => DecoratedBox(

@@ -12,10 +12,7 @@ import 'package:flutter/widgets.dart';
 /// `RawTapTargetScope`.
 ///
 /// ```dart
-/// RawSpacingScope(
-///   spacing: const RawSpacing(grid: 2),
-///   child: app,
-/// )
+/// RawSpacingScope(spacing: const RawSpacing(grid: 2), child: app)
 /// ```
 @immutable
 class RawSpacing with Diagnosticable {
@@ -65,7 +62,10 @@ class RawSpacing with Diagnosticable {
 /// theme does; [RawSpacing.of] reads it.
 ///
 /// ```dart
-/// RawSpacingScope(spacing: const RawSpacing(grid: 2), child: const Text('App'))
+/// RawSpacingScope(
+///   spacing: const RawSpacing(grid: 2),
+///   child: const Text('App'),
+/// )
 /// ```
 class RawSpacingScope extends InheritedTheme {
   /// Declares [spacing] for [child].

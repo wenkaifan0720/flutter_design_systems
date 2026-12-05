@@ -256,7 +256,10 @@ List<double>? _mixOrNull(List<double> weights) {
 /// null takes the border's [RawCornerBorder.style].
 ///
 /// ```dart
-/// const RawCornerStyles(topStart: RawCornerStyle.bevel, bottomEnd: RawCornerStyle.notch)
+/// const RawCornerStyles(
+///   topStart: RawCornerStyle.bevel,
+///   bottomEnd: RawCornerStyle.notch,
+/// )
 /// ```
 @immutable
 class RawCornerStyles with Diagnosticable {
@@ -362,7 +365,16 @@ class RawCornerStyles with Diagnosticable {
 /// once per size.
 ///
 /// ```dart
-/// const DecoratedBox(decoration: ShapeDecoration(color: Color(0xFFE8E8EE), shape: RawCornerBorder(style: RawCornerStyle.bevel, borderRadius: BorderRadius.all(Radius.circular(12)))), child: SizedBox(width: 120, height: 48))
+/// const DecoratedBox(
+///   decoration: ShapeDecoration(
+///     color: Color(0xFFE8E8EE),
+///     shape: RawCornerBorder(
+///       style: RawCornerStyle.bevel,
+///       borderRadius: BorderRadius.all(Radius.circular(12)),
+///     ),
+///   ),
+///   child: SizedBox(width: 120, height: 48),
+/// )
 /// ```
 @immutable
 class RawCornerBorder extends OutlinedBorder {
@@ -535,7 +547,11 @@ class RawCornerBorder extends OutlinedBorder {
   /// inner pane or a focus ring, and draws any other border as given.
   ///
   /// ```dart
-  /// RawCornerBorder.maybeFrom(const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(12))))?.inset(const EdgeInsets.all(3))
+  /// RawCornerBorder.maybeFrom(
+  ///   const RoundedRectangleBorder(
+  ///     borderRadius: BorderRadius.all(Radius.circular(12)),
+  ///   ),
+  /// )?.inset(const EdgeInsets.all(3))
   /// ```
   static RawCornerBorder? maybeFrom(ShapeBorder? s) => switch (s) {
     RawCornerBorder() => s,
@@ -934,7 +950,18 @@ class RawCornerBorder extends OutlinedBorder {
 /// [OutlinedBorder], whose gaps open from nothing.
 ///
 /// ```dart
-/// const DecoratedBox(decoration: ShapeDecoration(shape: RawDashedBorder(border: RoundedRectangleBorder(side: BorderSide(color: Color(0xFF5B6270)), borderRadius: BorderRadius.all(Radius.circular(8))), dashes: [6, 3])), child: SizedBox(width: 120, height: 48))
+/// const DecoratedBox(
+///   decoration: ShapeDecoration(
+///     shape: RawDashedBorder(
+///       border: RoundedRectangleBorder(
+///         side: BorderSide(color: Color(0xFF5B6270)),
+///         borderRadius: BorderRadius.all(Radius.circular(8)),
+///       ),
+///       dashes: [6, 3],
+///     ),
+///   ),
+///   child: SizedBox(width: 120, height: 48),
+/// )
 /// ```
 @immutable
 class RawDashedBorder extends OutlinedBorder {
@@ -1188,7 +1215,10 @@ class RawCorners with Diagnosticable {
   /// keeps the part's own.
   ///
   /// ```dart
-  /// const RawCorners.vertical(top: RawCorner.extraLarge, bottom: RawCorner.none)
+  /// const RawCorners.vertical(
+  ///   top: RawCorner.extraLarge,
+  ///   bottom: RawCorner.none,
+  /// )
   /// ```
   const RawCorners.vertical({RawCorner? top, RawCorner? bottom})
     : topStart = top,
@@ -1293,7 +1323,10 @@ class RawCorners with Diagnosticable {
 /// [RawCornerBorder.inset]), so they follow when an app moves a step.
 ///
 /// ```dart
-/// const RawCornerScale(small: 6, medium: 10, large: 20).border(RawCorner.medium, side: const BorderSide(color: Color(0xFF8A8F99)))
+/// const RawCornerScale(small: 6, medium: 10, large: 20).border(
+///   RawCorner.medium,
+///   side: const BorderSide(color: Color(0xFF8A8F99)),
+/// )
 /// ```
 @immutable
 class RawCornerScale with Diagnosticable {
@@ -1389,7 +1422,11 @@ class RawCornerScale with Diagnosticable {
   /// [border].
   ///
   /// ```dart
-  /// const RawCornerScale(style: RawCornerStyle.bevel).borderOf(const RawCorners.all(RawCorner.medium).over(const RawCorners(topEnd: RawCorner.none, bottomStart: RawCorner.none)))
+  /// const RawCornerScale(style: RawCornerStyle.bevel).borderOf(
+  ///   const RawCorners.all(RawCorner.medium).over(
+  ///     const RawCorners(topEnd: RawCorner.none, bottomStart: RawCorner.none),
+  ///   ),
+  /// )
   /// ```
   RawCornerBorder borderOf(
     RawCorners corners, {
@@ -1528,7 +1565,14 @@ class RawCornerScale with Diagnosticable {
 /// draws its own constant, never a 0.
 ///
 /// ```dart
-/// RawShapeScheme.lerp(const RawShapeScheme(stroke: 2), const RawShapeScheme(corners: RawCornerScale(style: RawCornerStyle.bevel), stroke: 3), 0.5)
+/// RawShapeScheme.lerp(
+///   const RawShapeScheme(stroke: 2),
+///   const RawShapeScheme(
+///     corners: RawCornerScale(style: RawCornerStyle.bevel),
+///     stroke: 3,
+///   ),
+///   0.5,
+/// )
 /// ```
 @immutable
 class RawShapeScheme with Diagnosticable {
@@ -1667,7 +1711,12 @@ const List<List<RawCornerStyle>> _kin = [
 /// app's value.
 ///
 /// ```dart
-/// const RawShapeRanges(medium: RawBand(10, 20), stroke: RawBand(1, 3)).describe(const RawShapeScheme(corners: RawCornerScale(medium: 40), stroke: 2))
+/// const RawShapeRanges(
+///   medium: RawBand(10, 20),
+///   stroke: RawBand(1, 3),
+/// ).describe(
+///   const RawShapeScheme(corners: RawCornerScale(medium: 40), stroke: 2),
+/// )
 /// ```
 @immutable
 class RawShapeRanges with Diagnosticable {
@@ -1863,7 +1912,9 @@ class RawShapeRanges with Diagnosticable {
 /// the shadows it draws (an app's own included), never from constants.
 ///
 /// ```dart
-/// rawShadowExtent(const [BoxShadow(color: Color(0x33000000), offset: Offset(0, 4), blurRadius: 8)])
+/// rawShadowExtent(const [
+///   BoxShadow(color: Color(0x33000000), offset: Offset(0, 4), blurRadius: 8),
+/// ])
 /// ```
 EdgeInsets rawShadowExtent(List<BoxShadow> shadows) {
   var left = 0.0, top = 0.0, right = 0.0, bottom = 0.0;

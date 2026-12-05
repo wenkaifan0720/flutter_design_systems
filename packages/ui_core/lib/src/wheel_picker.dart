@@ -27,7 +27,11 @@ import 'motion.dart';
 /// them can be chosen.
 ///
 /// ```dart
-/// RawPickerColumn(itemCount: 12, itemLabel: (index) => 'Month ${index + 1}', semanticLabel: 'Month')
+/// RawPickerColumn(
+///   itemCount: 12,
+///   itemLabel: (index) => 'Month ${index + 1}',
+///   semanticLabel: 'Month',
+/// )
 /// ```
 @immutable
 class RawPickerColumn {
@@ -232,7 +236,20 @@ typedef RawPickerColumnBuilder = Widget Function(
 /// Right the column before and after as drawn (mirrored right to left).
 ///
 /// ```dart
-/// RawPicker(columns: (selection) => [RawPickerColumn(itemCount: 24, itemLabel: (index) => '$index', semanticLabel: 'Hour', looping: true)], selection: const [9], onChanged: (selection) {}, itemExtent: 40, itemBuilder: (context, details) => Center(child: Text(details.label)))
+/// RawPicker(
+///   columns: (selection) => [
+///     RawPickerColumn(
+///       itemCount: 24,
+///       itemLabel: (index) => '$index',
+///       semanticLabel: 'Hour',
+///       looping: true,
+///     ),
+///   ],
+///   selection: const [9],
+///   onChanged: (selection) {},
+///   itemExtent: 40,
+///   itemBuilder: (context, details) => Center(child: Text(details.label)),
+/// )
 /// ```
 class RawPicker extends StatefulWidget {
   /// A picker showing [selection] in the [columns] it gives.

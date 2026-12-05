@@ -24,7 +24,15 @@ import 'split_view.dart';
 /// list; wide to narrow with an item chosen, it is pushed.
 ///
 /// ```dart
-/// RawListDetail<String>(selectedItem: null, onSelectedItemChanged: (item) {}, listBuilder: (context) => const Text('Inbox'), detailBuilder: (context, item) => Text(item), detailRouteBuilder: (builder) => PageRouteBuilder<void>(pageBuilder: (context, _, _) => builder(context)))
+/// RawListDetail<String>(
+///   selectedItem: null,
+///   onSelectedItemChanged: (item) {},
+///   listBuilder: (context) => const Text('Inbox'),
+///   detailBuilder: (context, item) => Text(item),
+///   detailRouteBuilder: (builder) => PageRouteBuilder<void>(
+///     pageBuilder: (context, _, _) => builder(context),
+///   ),
+/// )
 /// ```
 class RawListDetail<T extends Object> extends StatefulWidget {
   /// A list and its chosen item's detail.

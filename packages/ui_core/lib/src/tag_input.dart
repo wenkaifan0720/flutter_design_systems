@@ -80,7 +80,21 @@ typedef RawTagLayoutBuilder = Widget Function(
 /// its tags' labels.
 ///
 /// ```dart
-/// RawTagInput<String>(values: const ['red'], onChanged: (values) {}, onCreate: (text) => text, fieldBuilder: (context, field) => EditableText(controller: field.controller, focusNode: field.focusNode, style: const TextStyle(), cursorColor: const Color(0xFF000000), backgroundCursorColor: const Color(0xFF808080), onEditingComplete: field.submit), optionBuilder: (context, option, states) => Text(option), tagBuilder: (context, value, tag) => Text(value))
+/// RawTagInput<String>(
+///   values: const ['red'],
+///   onChanged: (values) {},
+///   onCreate: (text) => text,
+///   fieldBuilder: (context, field) => EditableText(
+///     controller: field.controller,
+///     focusNode: field.focusNode,
+///     style: const TextStyle(),
+///     cursorColor: const Color(0xFF000000),
+///     backgroundCursorColor: const Color(0xFF808080),
+///     onEditingComplete: field.submit,
+///   ),
+///   optionBuilder: (context, option, states) => Text(option),
+///   tagBuilder: (context, value, tag) => Text(value),
+/// )
 /// ```
 class RawTagInput<T extends Object> extends StatefulWidget {
   /// A tag input over [values].

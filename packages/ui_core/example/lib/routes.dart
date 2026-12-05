@@ -361,8 +361,8 @@ class _MailAppState extends State<_MailApp> {
   String? _open;
 
   static const _destinations = [
-    RawNavigationDestination(label: 'Inbox', icon: Icon(IconData(0xe156))),
-    RawNavigationDestination(label: 'Settings', icon: Icon(IconData(0xe57f))),
+    RawNavigationDestination(label: 'Inbox', icon: Text('✉')),
+    RawNavigationDestination(label: 'Settings', icon: Text('⚙')),
   ];
 
   @override

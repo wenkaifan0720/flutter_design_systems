@@ -19,7 +19,10 @@ import 'pressable.dart';
 /// and disposes it; a widget it is given to only listens to it.
 ///
 /// ```dart
-/// RawTreeController<String>(roots: const ['src'], childrenOf: (node) => const [])
+/// RawTreeController<String>(
+///   roots: const ['src'],
+///   childrenOf: (node) => const [],
+/// )
 /// ```
 class RawTreeController<T extends Object> extends ChangeNotifier {
   /// A tree from [roots], each node's children from [childrenOf].
@@ -205,7 +208,11 @@ class RawTreeItem<T extends Object> {
 /// The open rows of [controller], one tab stop for all of them.
 ///
 /// ```dart
-/// RawTree<String>(controller: controller, labelOf: (node) => node, rowBuilder: (context, item) => Text(item.row.node))
+/// RawTree<String>(
+///   controller: controller,
+///   labelOf: (node) => node,
+///   rowBuilder: (context, item) => Text(item.row.node),
+/// )
 /// ```
 class RawTree<T extends Object> extends StatefulWidget {
   /// A tree view of [controller].

@@ -33,7 +33,12 @@ typedef RawHandleBuilder = Widget Function(
 /// to left). Along a vertical one, the arrow toward [growsToward] raises it.
 ///
 /// ```dart
-/// RawValueHandle(value: 0.5, onChanged: (value) {}, semanticLabel: 'Volume', builder: (context, states) => const SizedBox(width: 20, height: 20))
+/// RawValueHandle(
+///   value: 0.5,
+///   onChanged: (value) {},
+///   semanticLabel: 'Volume',
+///   builder: (context, states) => const SizedBox(width: 20, height: 20),
+/// )
 /// ```
 ///
 /// {@category Recipes}

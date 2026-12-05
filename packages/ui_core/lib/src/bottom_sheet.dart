@@ -1293,7 +1293,9 @@ class _ShrinkIntent extends Intent {
 /// sheet's drag handle does.
 ///
 /// ```dart
-/// RawBottomSheetDragHandle(builder: (context, states) => const SizedBox(width: 32, height: 4))
+/// RawBottomSheetDragHandle(
+///   builder: (context, states) => const SizedBox(width: 32, height: 4),
+/// )
 /// ```
 class RawBottomSheetDragHandle extends StatelessWidget {
   /// A drag handle [builder] paints.

@@ -33,7 +33,14 @@ import 'tap_target.dart';
 /// them; right to left (and [VerticalDirection.up]) mirror them.
 ///
 /// ```dart
-/// RawChipGroup(spacing: 8, runSpacing: 8, children: [for (final tag in const ['Planning', 'Design']) RawTapTargetPadding(child: Text(tag))])
+/// RawChipGroup(
+///   spacing: 8,
+///   runSpacing: 8,
+///   children: [
+///     for (final tag in const ['Planning', 'Design'])
+///       RawTapTargetPadding(child: Text(tag)),
+///   ],
+/// )
 /// ```
 class RawChipGroup extends MultiChildRenderObjectWidget {
   /// A group of [children], [spacing] between faces in a run and

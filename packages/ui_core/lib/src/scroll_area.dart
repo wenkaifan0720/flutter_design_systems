@@ -80,7 +80,15 @@ typedef RawScrollAreaFrameBuilder = Widget Function(
 /// [controller]); a scroll view nested in [child] keeps it.
 ///
 /// ```dart
-/// RawScrollArea(controller: controller, thumbBuilder: (context, thumb) => const ColoredBox(color: Color(0x66000000)), child: SingleChildScrollView(controller: controller, child: const Text('Terms')))
+/// RawScrollArea(
+///   controller: controller,
+///   thumbBuilder: (context, thumb) =>
+///       const ColoredBox(color: Color(0x66000000)),
+///   child: SingleChildScrollView(
+///     controller: controller,
+///     child: const Text('Terms'),
+///   ),
+/// )
 /// ```
 class RawScrollArea extends StatefulWidget {
   /// A scroll area around [child], which scrolls on [controller].

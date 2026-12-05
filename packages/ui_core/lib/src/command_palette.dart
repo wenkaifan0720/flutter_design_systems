@@ -104,7 +104,18 @@ typedef RawPaletteLayoutBuilder = Widget Function(
 /// [showRawCommandPalette], or anywhere (a sidebar's search).
 ///
 /// ```dart
-/// RawCommandPalette(commands: const [RawCommand(label: 'New file')], fieldBuilder: (context, field) => EditableText(controller: field.controller, focusNode: field.focusNode, style: const TextStyle(), cursorColor: const Color(0xFF000000), backgroundCursorColor: const Color(0xFF808080), onEditingComplete: field.submit), itemBuilder: (context, command, states) => Text(command.label))
+/// RawCommandPalette(
+///   commands: const [RawCommand(label: 'New file')],
+///   fieldBuilder: (context, field) => EditableText(
+///     controller: field.controller,
+///     focusNode: field.focusNode,
+///     style: const TextStyle(),
+///     cursorColor: const Color(0xFF000000),
+///     backgroundCursorColor: const Color(0xFF808080),
+///     onEditingComplete: field.submit,
+///   ),
+///   itemBuilder: (context, command, states) => Text(command.label),
+/// )
 /// ```
 class RawCommandPalette extends StatefulWidget {
   /// A palette of [commands].

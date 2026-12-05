@@ -86,7 +86,18 @@ typedef RawProgressBuilder = Widget Function(
 /// battery), see [RawMeter].
 ///
 /// ```dart
-/// RawProgress(value: 0.4, semanticLabel: 'Upload', builder: (context, details) => SizedBox(height: 4, child: FractionallySizedBox(alignment: AlignmentDirectional.centerStart, widthFactor: details.fraction ?? 0.3, child: const ColoredBox(color: Color(0xFF2563EB)))))
+/// RawProgress(
+///   value: 0.4,
+///   semanticLabel: 'Upload',
+///   builder: (context, details) => SizedBox(
+///     height: 4,
+///     child: FractionallySizedBox(
+///       alignment: AlignmentDirectional.centerStart,
+///       widthFactor: details.fraction ?? 0.3,
+///       child: const ColoredBox(color: Color(0xFF2563EB)),
+///     ),
+///   ),
+/// )
 /// ```
 class RawProgress extends StatefulWidget {
   /// A progress of [value] (null: indeterminate) painted by [builder].
@@ -405,7 +416,23 @@ typedef RawMeterBuilder = Widget Function(
 /// For work under way see [RawProgress].
 ///
 /// ```dart
-/// RawMeter(value: 0.7, high: 0.9, semanticLabel: 'Storage', builder: (context, details) => SizedBox(height: 8, child: FractionallySizedBox(alignment: AlignmentDirectional.centerStart, widthFactor: details.fraction, child: ColoredBox(color: details.zone == RawMeterZone.optimum ? const Color(0xFF16A34A) : const Color(0xFFDC2626)))))
+/// RawMeter(
+///   value: 0.7,
+///   high: 0.9,
+///   semanticLabel: 'Storage',
+///   builder: (context, details) => SizedBox(
+///     height: 8,
+///     child: FractionallySizedBox(
+///       alignment: AlignmentDirectional.centerStart,
+///       widthFactor: details.fraction,
+///       child: ColoredBox(
+///         color: details.zone == RawMeterZone.optimum
+///             ? const Color(0xFF16A34A)
+///             : const Color(0xFFDC2626),
+///       ),
+///     ),
+///   ),
+/// )
 /// ```
 class RawMeter extends StatelessWidget {
   /// A meter reading [value] on a scale from [min] to [max].

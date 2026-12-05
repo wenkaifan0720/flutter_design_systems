@@ -110,7 +110,9 @@ final class RawStyleSlot<T> {
 ///         ? const Color(0xFF1D4ED8)
 ///         : const Color(0xFF2563EB),
 ///   ),
-///   padding: const WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 20)),
+///   padding: const WidgetStatePropertyAll(
+///     EdgeInsets.symmetric(horizontal: 20),
+///   ),
 /// );
 /// ```
 ///
@@ -200,7 +202,11 @@ class RawStyle with Diagnosticable {
   /// the next layer.
   ///
   /// ```dart
-  /// RawStyle.from(backgroundColor: const Color(0xFF2563EB), foregroundColor: const Color(0xFFFFFFFF), borderRadius: const BorderRadius.all(Radius.circular(10)))
+  /// RawStyle.from(
+  ///   backgroundColor: const Color(0xFF2563EB),
+  ///   foregroundColor: const Color(0xFFFFFFFF),
+  ///   borderRadius: const BorderRadius.all(Radius.circular(10)),
+  /// )
   /// ```
   factory RawStyle.from({
     Color? backgroundColor,
@@ -883,7 +889,10 @@ class RawStyle with Diagnosticable {
 /// shades, a lift of light, a glaze) subclasses this.
 ///
 /// ```dart
-/// const RawStateTones.tone(hovered: 3, pressed: 6).fill(const Color(0xFF2563EB), {WidgetState.pressed})
+/// const RawStateTones.tone(
+///   hovered: 3,
+///   pressed: 6,
+/// ).fill(const Color(0xFF2563EB), {WidgetState.pressed})
 /// ```
 abstract class RawStateTones {
   /// For subclasses.

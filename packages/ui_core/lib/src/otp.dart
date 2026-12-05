@@ -201,7 +201,10 @@ typedef RawOtpContextMenuBuilder = Widget Function(
 /// A one-time code drawn as boxes over one input.
 ///
 /// ```dart
-/// RawOtpField(length: 4, slotBuilder: (context, slot) => Text(slot.character))
+/// RawOtpField(
+///   length: 4,
+///   slotBuilder: (context, slot) => Text(slot.character),
+/// )
 /// ```
 class RawOtpField extends StatefulWidget {
   /// A code field of [length] boxes.

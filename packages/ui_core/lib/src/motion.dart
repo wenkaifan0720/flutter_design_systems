@@ -31,7 +31,9 @@ import 'package:flutter/widgets.dart';
 /// `build` or as it acts, not once in `didChangeDependencies`.
 ///
 /// ```dart
-/// rawReduceMotionOf(context) ? Duration.zero : const Duration(milliseconds: 200)
+/// rawReduceMotionOf(context)
+///     ? Duration.zero
+///     : const Duration(milliseconds: 200)
 /// ```
 bool rawReduceMotionOf(BuildContext context) =>
     RawMotionScope.of(context) != RawMotionMode.full;
@@ -199,7 +201,10 @@ SpringDescription rawSpring({
 /// frame.
 ///
 /// ```dart
-/// controller.springTo(1, RawMotionPolicy.of(context).spatial(dampingRatio: 0.6, stiffness: 800))
+/// controller.springTo(
+///   1,
+///   RawMotionPolicy.of(context).spatial(dampingRatio: 0.6, stiffness: 800),
+/// )
 /// ```
 @immutable
 class RawMotionPolicy {
@@ -383,7 +388,9 @@ extension RawSpringDrive on AnimationController {
 /// ```dart
 /// const press = RawMotion.spring(dampingRatio: 0.8, stiffness: 1400);
 /// const fade = RawMotion.timed(duration: Duration(milliseconds: 150));
-/// final fromFlutter = RawMotion.fromAnimationStyle(AnimationStyle.noAnimation);
+/// final fromFlutter = RawMotion.fromAnimationStyle(
+///   AnimationStyle.noAnimation,
+/// );
 /// ```
 @immutable
 sealed class RawMotion with Diagnosticable {
@@ -557,7 +564,20 @@ sealed class RawMotion with Diagnosticable {
   /// [RawMotionMode.off], is [Duration.zero].
   ///
   /// ```dart
-  /// AnimatedOpacity(opacity: .5, duration: RawMotion.durationOf(fade, mode: RawMotionScope.of(context), effects: true), curve: RawMotion.curveOf(fade, mode: RawMotionScope.of(context), effects: true), child: const Text('Saved'))
+  /// AnimatedOpacity(
+  ///   opacity: .5,
+  ///   duration: RawMotion.durationOf(
+  ///     fade,
+  ///     mode: RawMotionScope.of(context),
+  ///     effects: true,
+  ///   ),
+  ///   curve: RawMotion.curveOf(
+  ///     fade,
+  ///     mode: RawMotionScope.of(context),
+  ///     effects: true,
+  ///   ),
+  ///   child: const Text('Saved'),
+  /// )
   /// ```
   static Duration durationOf(
     RawMotion motion, {
@@ -587,7 +607,12 @@ sealed class RawMotion with Diagnosticable {
   /// [RawMotionMode.off], gives [Curves.linear]: the part lands at once.
   ///
   /// ```dart
-  /// AnimatedContainer(duration: RawMotion.durationOf(press), curve: RawMotion.curveOf(press), width: 320, child: const Text('Panel'))
+  /// AnimatedContainer(
+  ///   duration: RawMotion.durationOf(press),
+  ///   curve: RawMotion.curveOf(press),
+  ///   width: 320,
+  ///   child: const Text('Panel'),
+  /// )
   /// ```
   static Curve curveOf(
     RawMotion motion, {

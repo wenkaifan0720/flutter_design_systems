@@ -23,7 +23,11 @@ import 'package:flutter/painting.dart';
 /// runs.
 ///
 /// ```dart
-/// const RawLitEdge(highlight: Color(0x99FFFFFF), shade: Color(0x33000000), width: 2)
+/// const RawLitEdge(
+///   highlight: Color(0x99FFFFFF),
+///   shade: Color(0x33000000),
+///   width: 2,
+/// )
 /// ```
 @immutable
 class RawLitEdge with Diagnosticable {
@@ -211,7 +215,11 @@ enum RawPatternKind {
 /// corner, so the pattern moves with its shape.
 ///
 /// ```dart
-/// const RawPattern(kind: RawPatternKind.lines, color: Color(0xFF111111), weight: 2)
+/// const RawPattern(
+///   kind: RawPatternKind.lines,
+///   color: Color(0xFF111111),
+///   weight: 2,
+/// )
 /// ```
 @immutable
 class RawPattern with Diagnosticable {
@@ -356,7 +364,18 @@ class RawPattern with Diagnosticable {
 /// taps inside the outline only.
 ///
 /// ```dart
-/// const DecoratedBox(decoration: RawPatternDecoration(pattern: RawPattern(kind: RawPatternKind.dots, color: Color(0xFF222222), pitch: 5, weight: 2), color: Color(0xFFFFE066)), child: SizedBox(width: 120, height: 48))
+/// const DecoratedBox(
+///   decoration: RawPatternDecoration(
+///     pattern: RawPattern(
+///       kind: RawPatternKind.dots,
+///       color: Color(0xFF222222),
+///       pitch: 5,
+///       weight: 2,
+///     ),
+///     color: Color(0xFFFFE066),
+///   ),
+///   child: SizedBox(width: 120, height: 48),
+/// )
 /// ```
 @immutable
 class RawPatternDecoration extends Decoration {

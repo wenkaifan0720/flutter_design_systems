@@ -18,7 +18,10 @@ import 'cap_center.dart';
 /// height, so an app's face centres by its own capitals, not the look's.
 ///
 /// ```dart
-/// const RawTypeface(family: 'Inter', capHeight: 0.728).apply(const TextStyle(fontSize: 14))
+/// const RawTypeface(
+///   family: 'Inter',
+///   capHeight: 0.728,
+/// ).apply(const TextStyle(fontSize: 14))
 /// ```
 @immutable
 class RawTypeface with Diagnosticable {
@@ -99,7 +102,10 @@ class RawTypeface with Diagnosticable {
   /// where the file declares none.
   ///
   /// ```dart
-  /// final face = await RawTypeface.fromAsset('assets/fonts/Mine-Regular.ttf', family: 'Mine');
+  /// final face = await RawTypeface.fromAsset(
+  ///   'assets/fonts/Mine-Regular.ttf',
+  ///   family: 'Mine',
+  /// );
   /// ```
   static Future<RawTypeface> fromAsset(
     String asset, {
@@ -167,7 +173,10 @@ class RawTypeface with Diagnosticable {
 /// given, then by the platform face's.
 ///
 /// ```dart
-/// RawTypefaceScope(typefaces: const [RawTypeface(family: 'Mine', capHeight: 0.7)], child: const Text('Save', style: TextStyle(fontFamily: 'Mine')))
+/// RawTypefaceScope(
+///   typefaces: const [RawTypeface(family: 'Mine', capHeight: 0.7)],
+///   child: const Text('Save', style: TextStyle(fontFamily: 'Mine')),
+/// )
 /// ```
 class RawTypefaceScope extends InheritedWidget {
   /// The [typefaces] in use below it.
@@ -183,7 +192,10 @@ class RawTypefaceScope extends InheritedWidget {
   /// [typefaces] over the enclosing scope's: an app's faces over its look's.
   ///
   /// ```dart
-  /// RawTypefaceScope.merge(typefaces: const [RawTypeface(family: 'Mine', capHeight: 0.7)], child: const Text('Save'))
+  /// RawTypefaceScope.merge(
+  ///   typefaces: const [RawTypeface(family: 'Mine', capHeight: 0.7)],
+  ///   child: const Text('Save'),
+  /// )
   /// ```
   static Widget merge({
     Key? key,

@@ -169,7 +169,18 @@ const Object _searching = _Searching();
 /// view, takes a choice, and announces.
 ///
 /// ```dart
-/// RawCombobox<String>(options: const ['Apple', 'Pear'], fieldBuilder: (context, field) => EditableText(controller: field.controller, focusNode: field.focusNode, style: const TextStyle(), cursorColor: const Color(0xFF000000), backgroundCursorColor: const Color(0xFF808080), onEditingComplete: field.submit), optionBuilder: (context, option, states) => Text(option))
+/// RawCombobox<String>(
+///   options: const ['Apple', 'Pear'],
+///   fieldBuilder: (context, field) => EditableText(
+///     controller: field.controller,
+///     focusNode: field.focusNode,
+///     style: const TextStyle(),
+///     cursorColor: const Color(0xFF000000),
+///     backgroundCursorColor: const Color(0xFF808080),
+///     onEditingComplete: field.submit,
+///   ),
+///   optionBuilder: (context, option, states) => Text(option),
+/// )
 /// ```
 class RawCombobox<T extends Object> extends StatefulWidget {
   /// A combobox over [options] or [search].

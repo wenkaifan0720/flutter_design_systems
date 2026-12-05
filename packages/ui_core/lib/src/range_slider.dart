@@ -57,7 +57,14 @@ class RawRangeSliderTrackDetails {
 /// A slider of [values] between [min] and [max].
 ///
 /// ```dart
-/// RawRangeSlider(values: const RawRangeValues(20, 80), max: 100, onChanged: (values) {}, trackBuilder: (context, track) => const SizedBox(height: 4), thumbBuilder: (context, index, states) => const SizedBox(width: 20, height: 20))
+/// RawRangeSlider(
+///   values: const RawRangeValues(20, 80),
+///   max: 100,
+///   onChanged: (values) {},
+///   trackBuilder: (context, track) => const SizedBox(height: 4),
+///   thumbBuilder: (context, index, states) =>
+///       const SizedBox(width: 20, height: 20),
+/// )
 /// ```
 class RawRangeSlider extends StatefulWidget {
   /// A range slider at [values].

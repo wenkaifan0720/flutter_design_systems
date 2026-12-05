@@ -68,7 +68,11 @@ typedef RawRatingLayoutBuilder = Widget Function(
 /// read as a value, not as disabled.
 ///
 /// ```dart
-/// RawRating(value: 3, onChanged: (value) {}, itemBuilder: (context, item) => Text(item.fill >= 1 ? '★' : '☆'))
+/// RawRating(
+///   value: 3,
+///   onChanged: (value) {},
+///   itemBuilder: (context, item) => Text(item.fill >= 1 ? '★' : '☆'),
+/// )
 /// ```
 class RawRating extends StatefulWidget {
   /// A rating showing [value].

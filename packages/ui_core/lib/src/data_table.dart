@@ -72,7 +72,12 @@ enum RawDataTableSelection {
 /// and disposes it; a widget it is given to only listens to it.
 ///
 /// ```dart
-/// RawDataTableController<String>(rows: const ['a', 'b'], columns: [RawDataColumn<String>(id: 'name', label: 'Name', sortKey: (row) => row)])
+/// RawDataTableController<String>(
+///   rows: const ['a', 'b'],
+///   columns: [
+///     RawDataColumn<String>(id: 'name', label: 'Name', sortKey: (row) => row),
+///   ],
+/// )
 /// ```
 class RawDataTableController<R> extends ChangeNotifier {
   /// A table of [rows] in [columns]. [rowKey] tells rows apart across
@@ -364,7 +369,12 @@ typedef RawDataTableHeaderBuilder<R> = Widget Function(
 /// and each row around its cells.
 ///
 /// ```dart
-/// RawDataTable<String>(controller: controller, headerBuilder: (context, column, sort, states) => Text(column.label), cellBuilder: (context, row, column) => Text(row), rowBuilder: (context, row, cells) => Row(children: cells))
+/// RawDataTable<String>(
+///   controller: controller,
+///   headerBuilder: (context, column, sort, states) => Text(column.label),
+///   cellBuilder: (context, row, column) => Text(row),
+///   rowBuilder: (context, row, cells) => Row(children: cells),
+/// )
 /// ```
 class RawDataTable<R> extends StatefulWidget {
   /// The table of [controller].

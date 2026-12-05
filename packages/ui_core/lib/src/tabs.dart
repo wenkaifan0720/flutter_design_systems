@@ -323,7 +323,23 @@ String _panelId(RawTabController controller, int index) =>
 /// the tabs find the group.
 ///
 /// ```dart
-/// RawTabGroup<String>(groupValue: 'overview', onChanged: (value) {}, child: Row(children: [RawTabGroupTab(value: 'overview', builder: (context, states, _) => const Text('Overview')), const Text('·'), RawTabGroupTab(value: 'reviews', builder: (context, states, _) => const Text('Reviews'))]))
+/// RawTabGroup<String>(
+///   groupValue: 'overview',
+///   onChanged: (value) {},
+///   child: Row(
+///     children: [
+///       RawTabGroupTab(
+///         value: 'overview',
+///         builder: (context, states, _) => const Text('Overview'),
+///       ),
+///       const Text('·'),
+///       RawTabGroupTab(
+///         value: 'reviews',
+///         builder: (context, states, _) => const Text('Reviews'),
+///       ),
+///     ],
+///   ),
+/// )
 /// ```
 class RawTabGroup<T> extends StatelessWidget {
   /// The tab bar's behaviour round the [RawTabGroupTab]s below [child].
@@ -520,7 +536,10 @@ class _TabGroupScope<T> extends InheritedWidget {
 /// given. A press, Enter or Space chooses it.
 ///
 /// ```dart
-/// RawTabGroupTab(value: 'overview', builder: (context, states, _) => const Text('Overview'))
+/// RawTabGroupTab(
+///   value: 'overview',
+///   builder: (context, states, _) => const Text('Overview'),
+/// )
 /// ```
 class RawTabGroupTab<T> extends StatefulWidget {
   /// The group's tab for [value], its face from [builder].
@@ -710,7 +729,14 @@ class _RawTabGroupTabState<T> extends State<RawTabGroupTab<T>> {
 /// group itself.
 ///
 /// ```dart
-/// RawTabBar(controller: controller, tabs: const [RawTab(label: 'Inbox'), RawTab(label: 'Sent')], tabBuilder: (context, tab, details) => Text(tab.label))
+/// RawTabBar(
+///   controller: controller,
+///   tabs: const [
+///     RawTab(label: 'Inbox'),
+///     RawTab(label: 'Sent'),
+///   ],
+///   tabBuilder: (context, tab, details) => Text(tab.label),
+/// )
 /// ```
 class RawTabBar extends StatefulWidget {
   /// A bar of [tabs], one per [controller] tab.
@@ -815,9 +841,12 @@ class RawTabBar extends StatefulWidget {
   ///   tabs: tabs,
   ///   isScrollable: true,
   ///   scrollInsets: const EdgeInsets.symmetric(horizontal: 24),
-  ///   tabBuilder: (context, tab, state) =>
-  ///       Text(tab.label, textDirection: RawTabBar.labelDirectionOf(context, tab.label),
-  ///           maxLines: 1, overflow: TextOverflow.ellipsis),
+  ///   tabBuilder: (context, tab, state) => Text(
+  ///     tab.label,
+  ///     textDirection: RawTabBar.labelDirectionOf(context, tab.label),
+  ///     maxLines: 1,
+  ///     overflow: TextOverflow.ellipsis,
+  ///   ),
   /// )
   /// ```
   final EdgeInsetsGeometry? scrollInsets;
@@ -1763,7 +1792,10 @@ class _RenderIndicatorLayer extends RenderBox
 /// are not built, unless a page keeps itself alive.
 ///
 /// ```dart
-/// RawTabBarView(controller: controller, children: const [Text('Inbox'), Text('Sent')])
+/// RawTabBarView(
+///   controller: controller,
+///   children: const [Text('Inbox'), Text('Sent')],
+/// )
 /// ```
 class RawTabBarView extends StatefulWidget {
   /// One page of [children] per [controller] tab.

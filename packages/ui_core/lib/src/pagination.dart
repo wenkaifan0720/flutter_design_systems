@@ -353,7 +353,25 @@ typedef RawPageLabel = String Function(int page);
 /// read. With [semanticLabel] the bar is a navigation region of that name.
 ///
 /// ```dart
-/// RawPagination(page: 2, count: 12, onChanged: (page) {}, itemBuilder: (context, details) => SizedBox(width: 32, height: 32, child: Center(child: Text(details.item.isGap ? '…' : '${details.item.first + 1}'))), stepBuilder: (context, details) => SizedBox(width: 32, height: 32, child: Center(child: Text(details.step == RawPageStep.previous ? '‹' : '›'))))
+/// RawPagination(
+///   page: 2,
+///   count: 12,
+///   onChanged: (page) {},
+///   itemBuilder: (context, details) => SizedBox(
+///     width: 32,
+///     height: 32,
+///     child: Center(
+///       child: Text(details.item.isGap ? '…' : '${details.item.first + 1}'),
+///     ),
+///   ),
+///   stepBuilder: (context, details) => SizedBox(
+///     width: 32,
+///     height: 32,
+///     child: Center(
+///       child: Text(details.step == RawPageStep.previous ? '‹' : '›'),
+///     ),
+///   ),
+/// )
 /// ```
 class RawPagination extends StatelessWidget {
   /// A bar for [page] of [count] pages.

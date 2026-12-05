@@ -23,7 +23,11 @@ import 'package:flutter/widgets.dart';
 /// [startAligned], so every example starts on the column's edge.
 ///
 /// ```dart
-/// RawKeylineRegion(label: 'Settings', indents: const [40], child: const Text('Settings'))
+/// RawKeylineRegion(
+///   label: 'Settings',
+///   indents: const [40],
+///   child: const Text('Settings'),
+/// )
 /// ```
 ///
 /// Deprecated: it has no effect, and a keyline review names the widgets

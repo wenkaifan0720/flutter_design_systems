@@ -21,7 +21,12 @@ import 'internal/hct.dart';
 /// the brightness shown.
 ///
 /// ```dart
-/// const RawNamedPalette(id: 'harbour', label: 'Harbour', swatches: [Color(0xFF1F5F8B), Color(0xFFF4F1EA)], darkSwatches: [Color(0xFF7FB3D9), Color(0xFF14171A)])
+/// const RawNamedPalette(
+///   id: 'harbour',
+///   label: 'Harbour',
+///   swatches: [Color(0xFF1F5F8B), Color(0xFFF4F1EA)],
+///   darkSwatches: [Color(0xFF7FB3D9), Color(0xFF14171A)],
+/// )
 /// ```
 @immutable
 class RawNamedPalette with Diagnosticable {
@@ -282,7 +287,10 @@ abstract final class RawPalette {
   /// look picks a label's ink from its own inks with it.
   ///
   /// ```dart
-  /// RawPalette.mostReadable(const [Color(0xFFFFFFFF), Color(0xFF111111)], on: const [Color(0xFF2563EB)])
+  /// RawPalette.mostReadable(
+  ///   const [Color(0xFFFFFFFF), Color(0xFF111111)],
+  ///   on: const [Color(0xFF2563EB)],
+  /// )
   /// ```
   static Color mostReadable(
     Iterable<Color> candidates, {

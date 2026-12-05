@@ -92,7 +92,15 @@ typedef RawSplitButtonBuilder = Widget Function(
 /// A main action with a menu of [actions] beside it.
 ///
 /// ```dart
-/// RawSplitButton(label: 'Save', onPressed: () {}, actions: [RawSplitAction(label: 'Save as', onPressed: () {})], buttonBuilder: (context, details) => Text(details.part.name), itemBuilder: (context, action, states) => Text(action.label), surfaceBuilder: (context, info, items) => Column(mainAxisSize: MainAxisSize.min, children: items))
+/// RawSplitButton(
+///   label: 'Save',
+///   onPressed: () {},
+///   actions: [RawSplitAction(label: 'Save as', onPressed: () {})],
+///   buttonBuilder: (context, details) => Text(details.part.name),
+///   itemBuilder: (context, action, states) => Text(action.label),
+///   surfaceBuilder: (context, info, items) =>
+///       Column(mainAxisSize: MainAxisSize.min, children: items),
+/// )
 /// ```
 class RawSplitButton extends StatelessWidget {
   /// A split button whose main action is [onPressed].

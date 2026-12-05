@@ -173,7 +173,10 @@ class RawTapTargets with Diagnosticable {
 /// theme does; [RawTapTargets.of] reads them.
 ///
 /// ```dart
-/// RawTapTargetScope(targets: RawTapTargets.material, child: const Text('App'))
+/// RawTapTargetScope(
+///   targets: RawTapTargets.material,
+///   child: const Text('App'),
+/// )
 /// ```
 class RawTapTargetScope extends InheritedTheme {
   /// Declares [targets] for [child].

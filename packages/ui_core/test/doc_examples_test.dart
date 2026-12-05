@@ -1131,8 +1131,8 @@ final Map<String, DocExample> _examples = {
     modeForWidth: (width) =>
         width < 600 ? RawNavigationMode.bar : RawNavigationMode.top,
     destinations: const [
-      RawNavigationDestination(label: 'Home', icon: Icon(IconData(0xe318))),
-      RawNavigationDestination(label: 'Mail', icon: Icon(IconData(0xe158))),
+      RawNavigationDestination(label: 'Home', icon: Text('⌂')),
+      RawNavigationDestination(label: 'Mail', icon: Text('✉')),
     ],
     selectedIndex: 0,
     onDestinationSelected: (index) {},
@@ -1144,8 +1144,8 @@ final Map<String, DocExample> _examples = {
   ),
   'RawAdaptiveShell': (context) => RawAdaptiveShell(
     destinations: const [
-      RawNavigationDestination(label: 'Home', icon: Icon(IconData(0xe318))),
-      RawNavigationDestination(label: 'Mail', icon: Icon(IconData(0xe158))),
+      RawNavigationDestination(label: 'Home', icon: Text('⌂')),
+      RawNavigationDestination(label: 'Mail', icon: Text('✉')),
     ],
     selectedIndex: 0,
     onDestinationSelected: (index) {},
@@ -1157,8 +1157,8 @@ final Map<String, DocExample> _examples = {
   ),
   'RawAdaptiveShell.branches': (context) => RawAdaptiveShell.branches(
     destinations: const [
-      RawNavigationDestination(label: 'Home', icon: Icon(IconData(0xe318))),
-      RawNavigationDestination(label: 'Mail', icon: Icon(IconData(0xe158))),
+      RawNavigationDestination(label: 'Home', icon: Text('⌂')),
+      RawNavigationDestination(label: 'Mail', icon: Text('✉')),
     ],
     selectedIndex: 0,
     onDestinationSelected: (index) {},
@@ -1173,8 +1173,8 @@ final Map<String, DocExample> _examples = {
   ),
   'RawBranchTransitionBuilder': (context) => RawAdaptiveShell.branches(
     destinations: const [
-      RawNavigationDestination(label: 'Home', icon: Icon(IconData(0xe318))),
-      RawNavigationDestination(label: 'Mail', icon: Icon(IconData(0xe158))),
+      RawNavigationDestination(label: 'Home', icon: Text('⌂')),
+      RawNavigationDestination(label: 'Mail', icon: Text('✉')),
     ],
     selectedIndex: 0,
     onDestinationSelected: (index) {},
@@ -1331,7 +1331,7 @@ final Map<String, DocExample> _examples = {
   'RawGlyph': (context) => const RawGlyph('appliance.lamp'),
   'RawGlyphs': (context) =>
       RawGlyphs({RawGlyph.close: (context) => const Text('×')})
-          .merge(const RawGlyphs.icons({RawGlyph.check: IconData(0xe156)})),
+          .merge(RawGlyphs.text(const {RawGlyph.check: '✓'})),
   'RawGlyphs.icons': (context) => const RawGlyphs.icons({
     RawGlyph.close: IconData(0xe16a, fontFamily: 'MaterialIcons'),
   }),

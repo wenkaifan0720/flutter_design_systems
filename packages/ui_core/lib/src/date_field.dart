@@ -27,7 +27,10 @@ import 'tap_target.dart' show RawTapTargetPadding;
 /// ([RawTimeField]) takes and gives one.
 ///
 /// ```dart
-/// Text(RawWidgetsLocalizations.of(context).formatTimeOfDay(const RawTimeOfDay(hour: 15, minute: 5)))
+/// Text(
+///   RawWidgetsLocalizations.of(context)
+///       .formatTimeOfDay(const RawTimeOfDay(hour: 15, minute: 5)),
+/// )
 /// ```
 @immutable
 class RawTimeOfDay implements Comparable<RawTimeOfDay> {
@@ -191,7 +194,11 @@ typedef RawDateFieldFrameBuilder = Widget Function(
 /// another wraps itself in a [MouseRegion] of its own.
 ///
 /// ```dart
-/// RawDateField(value: DateTime(2026, 11, 16), onChanged: (day) {}, segmentBuilder: (context, details) => Text(details.text))
+/// RawDateField(
+///   value: DateTime(2026, 11, 16),
+///   onChanged: (day) {},
+///   segmentBuilder: (context, details) => Text(details.text),
+/// )
 /// ```
 ///
 /// {@category Recipes}
@@ -326,7 +333,11 @@ class RawDateField extends StatefulWidget {
 /// Down swap it. The keys are [RawDateField]'s.
 ///
 /// ```dart
-/// RawTimeField(value: const RawTimeOfDay(hour: 9, minute: 30), onChanged: (time) {}, segmentBuilder: (context, details) => Text(details.text))
+/// RawTimeField(
+///   value: const RawTimeOfDay(hour: 9, minute: 30),
+///   onChanged: (time) {},
+///   segmentBuilder: (context, details) => Text(details.text),
+/// )
 /// ```
 class RawTimeField extends StatefulWidget {
   /// A time field showing [value].

@@ -218,7 +218,10 @@ typedef RawToastStackBuilder = Widget Function(
 /// which the pane's kept parts do not lift.
 ///
 /// ```dart
-/// RawToaster(toastBuilder: (context, details) => Text(details.toast.message), child: const SizedBox())
+/// RawToaster(
+///   toastBuilder: (context, details) => Text(details.toast.message),
+///   child: const SizedBox(),
+/// )
 /// ```
 class RawToaster extends StatefulWidget {
   /// A toaster over [child].

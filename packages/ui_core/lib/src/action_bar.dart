@@ -34,7 +34,9 @@ import 'package:flutter/widgets.dart';
 /// them as they stand (the stack top down).
 ///
 /// ```dart
-/// RawActionBar(children: [Text('Cancel'), Text('Discard'), Text('Save changes')])
+/// RawActionBar(
+///   children: [Text('Cancel'), Text('Discard'), Text('Save changes')],
+/// )
 /// ```
 class RawActionBar extends MultiChildRenderObjectWidget {
   /// A bar of [children], in reading order: the dismissive one first, the

@@ -377,7 +377,13 @@ typedef RawNavigationBuilder = Widget Function(
 /// frame on screen. [child] is the branch.
 ///
 /// ```dart
-/// (context, animation, secondaryAnimation, child) => FadeTransition(opacity: animation, child: FadeTransition(opacity: ReverseAnimation(secondaryAnimation), child: child))
+/// (context, animation, secondaryAnimation, child) => FadeTransition(
+///   opacity: animation,
+///   child: FadeTransition(
+///     opacity: ReverseAnimation(secondaryAnimation),
+///     child: child,
+///   ),
+/// )
 /// ```
 typedef RawBranchTransitionBuilder = Widget Function(
   BuildContext context,
@@ -455,7 +461,19 @@ enum RawBranchBackBehavior {
 ///   whole shell (a full-screen editor).
 ///
 /// ```dart
-/// RawAdaptiveShell(destinations: const [RawNavigationDestination(label: 'Home', icon: Icon(IconData(0xe318))), RawNavigationDestination(label: 'Mail', icon: Icon(IconData(0xe158)))], selectedIndex: 0, onDestinationSelected: (index) {}, destinationBuilder: (context, destination, details) => Text(destination.label), navigationBuilder: (context, details) => Row(children: details.destinations), body: const Text('Home'))
+/// RawAdaptiveShell(
+///   destinations: const [
+///     RawNavigationDestination(label: 'Home', icon: Text('⌂')),
+///     RawNavigationDestination(label: 'Mail', icon: Text('✉')),
+///   ],
+///   selectedIndex: 0,
+///   onDestinationSelected: (index) {},
+///   destinationBuilder: (context, destination, details) =>
+///       Text(destination.label),
+///   navigationBuilder: (context, details) =>
+///       Row(children: details.destinations),
+///   body: const Text('Home'),
+/// )
 /// ```
 ///
 /// {@category Recipes}
@@ -509,7 +527,22 @@ class RawAdaptiveShell extends StatefulWidget {
   /// its page); focus on the navigation stays there.
   ///
   /// ```dart
-  /// RawAdaptiveShell.branches(destinations: const [RawNavigationDestination(label: 'Home', icon: Icon(IconData(0xe318))), RawNavigationDestination(label: 'Mail', icon: Icon(IconData(0xe158)))], selectedIndex: 0, onDestinationSelected: (index) {}, destinationBuilder: (context, destination, details) => Text(destination.label), navigationBuilder: (context, details) => Row(children: details.destinations), branches: [(context) => const Text('Home'), (context) => const Text('Mail')])
+  /// RawAdaptiveShell.branches(
+  ///   destinations: const [
+  ///     RawNavigationDestination(label: 'Home', icon: Text('⌂')),
+  ///     RawNavigationDestination(label: 'Mail', icon: Text('✉')),
+  ///   ],
+  ///   selectedIndex: 0,
+  ///   onDestinationSelected: (index) {},
+  ///   destinationBuilder: (context, destination, details) =>
+  ///       Text(destination.label),
+  ///   navigationBuilder: (context, details) =>
+  ///       Row(children: details.destinations),
+  ///   branches: [
+  ///     (context) => const Text('Home'),
+  ///     (context) => const Text('Mail'),
+  ///   ],
+  /// )
   /// ```
   const RawAdaptiveShell.branches({
     super.key,
@@ -607,7 +640,21 @@ class RawAdaptiveShell extends StatefulWidget {
   /// Material's window size classes.
   ///
   /// ```dart
-  /// RawAdaptiveShell(modeForWidth: (width) => width < 600 ? RawNavigationMode.bar : RawNavigationMode.top, destinations: const [RawNavigationDestination(label: 'Home', icon: Icon(IconData(0xe318))), RawNavigationDestination(label: 'Mail', icon: Icon(IconData(0xe158)))], selectedIndex: 0, onDestinationSelected: (index) {}, destinationBuilder: (context, destination, details) => Text(destination.label), navigationBuilder: (context, details) => Row(children: details.destinations), body: const Text('Home'))
+  /// RawAdaptiveShell(
+  ///   modeForWidth: (width) =>
+  ///       width < 600 ? RawNavigationMode.bar : RawNavigationMode.top,
+  ///   destinations: const [
+  ///     RawNavigationDestination(label: 'Home', icon: Text('⌂')),
+  ///     RawNavigationDestination(label: 'Mail', icon: Text('✉')),
+  ///   ],
+  ///   selectedIndex: 0,
+  ///   onDestinationSelected: (index) {},
+  ///   destinationBuilder: (context, destination, details) =>
+  ///       Text(destination.label),
+  ///   navigationBuilder: (context, details) =>
+  ///       Row(children: details.destinations),
+  ///   body: const Text('Home'),
+  /// )
   /// ```
   final RawNavigationModeForWidth? modeForWidth;
 

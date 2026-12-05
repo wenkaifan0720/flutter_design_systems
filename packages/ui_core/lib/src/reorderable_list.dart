@@ -52,7 +52,20 @@ class RawReorderItemDetails {
   /// [builder], for a part that doesn't change with the states.
   ///
   /// ```dart
-  /// RawReorderableList<String>(items: const ['a', 'b'], onReorder: (from, to) {}, labelOf: (item) => item, itemBuilder: (context, item, reorder) => Row(children: [Text(item), reorder.buildHandle((context, states, _) => Text(states.contains(WidgetState.focused) ? '[=]' : '='))]))
+  /// RawReorderableList<String>(
+  ///   items: const ['a', 'b'],
+  ///   onReorder: (from, to) {},
+  ///   labelOf: (item) => item,
+  ///   itemBuilder: (context, item, reorder) => Row(
+  ///     children: [
+  ///       Text(item),
+  ///       reorder.buildHandle(
+  ///         (context, states, _) =>
+  ///             Text(states.contains(WidgetState.focused) ? '[=]' : '='),
+  ///       ),
+  ///     ],
+  ///   ),
+  /// )
   /// ```
   Widget buildHandle(RawButtonBuilder builder, {Widget? child}) => handle(
     _ReorderHandle(builder: builder, cursor: mouseCursor, child: child),
@@ -80,7 +93,12 @@ class RawReorderItemDetails {
 /// lifted item is the look's to paint ([proxyDecorator]).
 ///
 /// ```dart
-/// RawReorderableList<String>(items: const ['a', 'b'], onReorder: (from, to) {}, labelOf: (item) => item, itemBuilder: (context, item, reorder) => reorder.handle(Text(item)))
+/// RawReorderableList<String>(
+///   items: const ['a', 'b'],
+///   onReorder: (from, to) {},
+///   labelOf: (item) => item,
+///   itemBuilder: (context, item, reorder) => reorder.handle(Text(item)),
+/// )
 /// ```
 class RawReorderableList<T extends Object> extends StatefulWidget {
   /// A reorderable list of [items].

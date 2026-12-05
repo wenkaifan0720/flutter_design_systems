@@ -47,7 +47,11 @@ class RawScaleTick {
   /// ([RawChart.yLabelGutter]); 0 when there are none.
   ///
   /// ```dart
-  /// RawScaleTick.widestLabel(details.yTicks, style: const TextStyle(fontSize: 12), textScaler: MediaQuery.textScalerOf(context))
+  /// RawScaleTick.widestLabel(
+  ///   details.yTicks,
+  ///   style: const TextStyle(fontSize: 12),
+  ///   textScaler: MediaQuery.textScalerOf(context),
+  /// )
   /// ```
   static double widestLabel(
     Iterable<RawScaleTick> ticks, {
@@ -346,7 +350,12 @@ int _approxMs(_Unit unit, int n) =>
 /// reader's times and dates.
 ///
 /// ```dart
-/// RawTimeScale(min: DateTime(2026), max: DateTime(2026, 12), start: 0, end: 300)
+/// RawTimeScale(
+///   min: DateTime(2026),
+///   max: DateTime(2026, 12),
+///   start: 0,
+///   end: 300,
+/// )
 /// ```
 class RawTimeScale extends RawScale {
   /// A scale from [min] to [max] exactly.
@@ -514,7 +523,12 @@ class RawTimeScale extends RawScale {
 /// ends. A value is a band's index; [map] gives its centre.
 ///
 /// ```dart
-/// const RawBandScale(count: 4, start: 0, end: 400, labels: ['Q1', 'Q2', 'Q3', 'Q4']).map(2)
+/// const RawBandScale(
+///   count: 4,
+///   start: 0,
+///   end: 400,
+///   labels: ['Q1', 'Q2', 'Q3', 'Q4'],
+/// ).map(2)
 /// ```
 class RawBandScale extends RawScale {
   /// A band scale.
@@ -610,7 +624,8 @@ typedef RawChartValueBuilder = String Function(
 /// writes digits for the locale, not units.
 ///
 /// ```dart
-/// const RawChartValueFormat(suffix: ' h').format(4, RawWidgetsLocalizations.of(context))
+/// const RawChartValueFormat(suffix: ' h')
+///     .format(4, RawWidgetsLocalizations.of(context))
 /// ```
 @immutable
 class RawChartValueFormat {

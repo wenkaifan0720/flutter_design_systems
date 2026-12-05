@@ -35,7 +35,12 @@ typedef RawSegmentBuilder<T> = Widget Function(
 /// [RawRovingFocusIntent], which an [Actions] round the group overrides.
 ///
 /// ```dart
-/// RawSegmentedButton<String>(options: const ['day', 'week'], selected: const {'day'}, onSelectionChanged: (next) {}, itemBuilder: (context, value, states) => Text(value))
+/// RawSegmentedButton<String>(
+///   options: const ['day', 'week'],
+///   selected: const {'day'},
+///   onSelectionChanged: (next) {},
+///   itemBuilder: (context, value, states) => Text(value),
+/// )
 /// ```
 ///
 /// {@category Recipes}
@@ -113,9 +118,8 @@ class RawSegmentedButton<T> extends StatefulWidget {
   ///   options: const ['day', 'week', 'month'],
   ///   selected: const {'week'},
   ///   onSelectionChanged: (next) {},
-  ///   layoutBuilder: (context, items) => Row(
-  ///     children: [for (final item in items) Expanded(child: item)],
-  ///   ),
+  ///   layoutBuilder: (context, items) =>
+  ///       Row(children: [for (final item in items) Expanded(child: item)]),
   ///   itemBuilder: (context, value, states) => SizedBox(
   ///     width: double.infinity,
   ///     child: Text(value, textAlign: TextAlign.center),

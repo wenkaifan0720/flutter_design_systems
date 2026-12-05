@@ -220,7 +220,8 @@ class _TextGlyph {
 /// look's own set may extend this class and add roles of its own.
 ///
 /// ```dart
-/// RawGlyphs({RawGlyph.close: (context) => const Text('×')}).merge(const RawGlyphs.icons({RawGlyph.check: IconData(0xe156)}))
+/// RawGlyphs({RawGlyph.close: (context) => const Text('×')})
+///     .merge(RawGlyphs.text(const {RawGlyph.check: '✓'}))
 /// ```
 @immutable
 class RawGlyphs with Diagnosticable {
@@ -231,7 +232,9 @@ class RawGlyphs with Diagnosticable {
   /// Glyphs drawn from an icon font: each role an [Icon] of its [IconData].
   ///
   /// ```dart
-  /// const RawGlyphs.icons({RawGlyph.close: IconData(0xe16a, fontFamily: 'MaterialIcons')})
+  /// const RawGlyphs.icons({
+  ///   RawGlyph.close: IconData(0xe16a, fontFamily: 'MaterialIcons'),
+  /// })
   /// ```
   const RawGlyphs.icons(Map<RawGlyph, IconData> icons) : _drawn = icons;
 
@@ -242,7 +245,10 @@ class RawGlyphs with Diagnosticable {
   /// set mirrors it, so a bracket the text engine would mirror flips once.
   ///
   /// ```dart
-  /// RawGlyphs.text(const {RawGlyph.close: 'x', RawGlyph.chevronEnd: '>'}, style: const TextStyle(fontFamily: 'monospace'))
+  /// RawGlyphs.text(const {
+  ///   RawGlyph.close: 'x',
+  ///   RawGlyph.chevronEnd: '>',
+  /// }, style: const TextStyle(fontFamily: 'monospace'))
   /// ```
   factory RawGlyphs.text(Map<RawGlyph, String> glyphs, {TextStyle? style}) =>
       RawGlyphs._({

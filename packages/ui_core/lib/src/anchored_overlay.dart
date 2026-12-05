@@ -395,7 +395,10 @@ class RawPopoverPositionContext {
 /// screen, say.
 ///
 /// ```dart
-/// RawPopoverPadding(padding: const EdgeInsetsDirectional.only(start: 280), child: const Text('A page beside the side bar'))
+/// RawPopoverPadding(
+///   padding: const EdgeInsetsDirectional.only(start: 280),
+///   child: const Text('A page beside the side bar'),
+/// )
 /// ```
 class RawPopoverPadding extends InheritedWidget {
   /// Keeps the surfaces opened in [child] [padding] clear of the overlay's
@@ -555,7 +558,11 @@ class _LeaveArrows extends Action<DirectionalFocusIntent> {
 /// surface is to a screen reader (a menu, a dialog).
 ///
 /// ```dart
-/// RawPopover(anchorBuilder: (context, anchor) => GestureDetector(onTap: anchor.toggle, child: const Text('More')), overlayBuilder: (context, info) => const Text('Details'))
+/// RawPopover(
+///   anchorBuilder: (context, anchor) =>
+///       GestureDetector(onTap: anchor.toggle, child: const Text('More')),
+///   overlayBuilder: (context, info) => const Text('Details'),
+/// )
 /// ```
 ///
 /// {@category Recipes}

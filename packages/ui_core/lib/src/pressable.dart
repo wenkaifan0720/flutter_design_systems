@@ -111,7 +111,14 @@ enum RawButtonRole {
 /// ```
 ///
 /// ```dart
-/// RawButton(onPressed: () {}, semanticLabel: 'Save', builder: (context, states, child) => Opacity(opacity: states.contains(WidgetState.pressed) ? 0.6 : 1, child: const Text('Save')))
+/// RawButton(
+///   onPressed: () {},
+///   semanticLabel: 'Save',
+///   builder: (context, states, child) => Opacity(
+///     opacity: states.contains(WidgetState.pressed) ? 0.6 : 1,
+///     child: const Text('Save'),
+///   ),
+/// )
 /// ```
 ///
 /// {@category Recipes}

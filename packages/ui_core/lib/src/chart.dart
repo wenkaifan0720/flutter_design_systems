@@ -258,7 +258,16 @@ String _xText(
 /// height (half its width when unbounded).
 ///
 /// ```dart
-/// RawChart(semanticLabel: 'Revenue', series: const [RawChartSeries(label: 'Revenue', points: [RawChartPoint(0, 820), RawChartPoint(1, 1240)])], builder: (context, chart) => CustomPaint(size: chart.size))
+/// RawChart(
+///   semanticLabel: 'Revenue',
+///   series: const [
+///     RawChartSeries(
+///       label: 'Revenue',
+///       points: [RawChartPoint(0, 820), RawChartPoint(1, 1240)],
+///     ),
+///   ],
+///   builder: (context, chart) => CustomPaint(size: chart.size),
+/// )
 /// ```
 class RawChart extends StatefulWidget {
   /// A chart of [series].
@@ -1225,7 +1234,14 @@ typedef RawPieChartBuilder = Widget Function(
 /// height (as tall as wide when unbounded).
 ///
 /// ```dart
-/// RawPieChart(semanticLabel: 'Spending', slices: const [RawPieSlice(label: 'Rent', value: 1200), RawPieSlice(label: 'Food', value: 600)], builder: (context, pie) => CustomPaint(size: pie.size))
+/// RawPieChart(
+///   semanticLabel: 'Spending',
+///   slices: const [
+///     RawPieSlice(label: 'Rent', value: 1200),
+///     RawPieSlice(label: 'Food', value: 600),
+///   ],
+///   builder: (context, pie) => CustomPaint(size: pie.size),
+/// )
 /// ```
 class RawPieChart extends StatefulWidget {
   /// A pie of [slices].
@@ -1682,7 +1698,13 @@ typedef RawChartTableCellBuilder = Widget Function(
 /// widest cell.
 ///
 /// ```dart
-/// RawChartTable(xHeader: 'Month', series: const [RawChartSeries(label: 'Revenue', points: [RawChartPoint(0, 820)])], cellBuilder: (context, cell) => Text(cell.text))
+/// RawChartTable(
+///   xHeader: 'Month',
+///   series: const [
+///     RawChartSeries(label: 'Revenue', points: [RawChartPoint(0, 820)]),
+///   ],
+///   cellBuilder: (context, cell) => Text(cell.text),
+/// )
 /// ```
 class RawChartTable extends StatelessWidget {
   /// A table of [series]: x values down, series across.

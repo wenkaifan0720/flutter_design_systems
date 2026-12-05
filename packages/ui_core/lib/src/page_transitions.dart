@@ -19,7 +19,9 @@ import 'motion.dart';
 /// swipe from the screen's leading edge and otherwise plays the look's push.
 ///
 /// ```dart
-/// rawSwipeBack({TargetPlatform.iOS: const FadeUpwardsPageTransitionsBuilder()})
+/// rawSwipeBack({
+///   TargetPlatform.iOS: const FadeUpwardsPageTransitionsBuilder(),
+/// })
 /// ```
 Map<TargetPlatform, PageTransitionsBuilder> rawSwipeBack(
   Map<TargetPlatform, PageTransitionsBuilder> builders, {
@@ -332,7 +334,15 @@ class _SwipeBackRoute extends InheritedWidget {
 /// does not, as on iOS a sheet does not move the page under it.
 ///
 /// ```dart
-/// Navigator(pages: const [RawPage<void>(transitionsBuilder: FadeUpwardsPageTransitionsBuilder(), child: Text('Recipes'))], onDidRemovePage: (page) {})
+/// Navigator(
+///   pages: const [
+///     RawPage<void>(
+///       transitionsBuilder: FadeUpwardsPageTransitionsBuilder(),
+///       child: Text('Recipes'),
+///     ),
+///   ],
+///   onDidRemovePage: (page) {},
+/// )
 /// ```
 ///
 /// See also:
@@ -383,7 +393,10 @@ class RawPage<T> extends Page<T> {
 /// `Navigator.push`, as `MaterialPageRoute` is `MaterialPage`'s.
 ///
 /// ```dart
-/// RawPageRoute<void>(transitionsBuilder: const FadeUpwardsPageTransitionsBuilder(), builder: (context) => const Text('Recipe'))
+/// RawPageRoute<void>(
+///   transitionsBuilder: const FadeUpwardsPageTransitionsBuilder(),
+///   builder: (context) => const Text('Recipe'),
+/// )
 /// ```
 ///
 /// {@category Recipes}

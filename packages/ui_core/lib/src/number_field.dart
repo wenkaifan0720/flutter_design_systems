@@ -129,7 +129,22 @@ typedef RawNumberFieldLayoutBuilder = Widget Function(
 /// the field's name and steps.
 ///
 /// ```dart
-/// RawNumberField(value: 2, onChanged: (value) {}, min: 0, fieldBuilder: (context, field) => EditableText(controller: field.controller, focusNode: field.focusNode, keyboardType: field.keyboardType, inputFormatters: field.inputFormatters, onEditingComplete: field.onEditingComplete, style: const TextStyle(), cursorColor: const Color(0xFF000000), backgroundCursorColor: const Color(0xFF808080)), buttonBuilder: (context, button) => Text(button.isIncrement ? '+' : '−'))
+/// RawNumberField(
+///   value: 2,
+///   onChanged: (value) {},
+///   min: 0,
+///   fieldBuilder: (context, field) => EditableText(
+///     controller: field.controller,
+///     focusNode: field.focusNode,
+///     keyboardType: field.keyboardType,
+///     inputFormatters: field.inputFormatters,
+///     onEditingComplete: field.onEditingComplete,
+///     style: const TextStyle(),
+///     cursorColor: const Color(0xFF000000),
+///     backgroundCursorColor: const Color(0xFF808080),
+///   ),
+///   buttonBuilder: (context, button) => Text(button.isIncrement ? '+' : '−'),
+/// )
 /// ```
 class RawNumberField extends StatefulWidget {
   /// A number field showing [value].

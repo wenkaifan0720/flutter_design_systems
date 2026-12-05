@@ -51,7 +51,23 @@ import 'tabs.dart' show RawTabGroup;
 /// ([RawRovingFocusItem.selected]), so Tab enters the group there.
 ///
 /// ```dart
-/// RawRovingFocusGroup(orientation: Axis.horizontal, child: Row(children: [RawRovingFocusItem(focusNode: focusNode, selected: true, onMovedTo: () {}, child: RawButton(focusNode: focusNode, onPressed: () {}, builder: (context, states, _) => const Text('Bold')))]))
+/// RawRovingFocusGroup(
+///   orientation: Axis.horizontal,
+///   child: Row(
+///     children: [
+///       RawRovingFocusItem(
+///         focusNode: focusNode,
+///         selected: true,
+///         onMovedTo: () {},
+///         child: RawButton(
+///           focusNode: focusNode,
+///           onPressed: () {},
+///           builder: (context, states, _) => const Text('Bold'),
+///         ),
+///       ),
+///     ],
+///   ),
+/// )
 /// ```
 class RawRovingFocusGroup extends StatefulWidget {
   /// A group over the [RawRovingFocusItem]s in [child].
@@ -326,7 +342,15 @@ class _RovingScope extends InheritedWidget {
 /// does nothing.
 ///
 /// ```dart
-/// RawRovingFocusItem(focusNode: focusNode, onMovedTo: () {}, child: RawButton(focusNode: focusNode, onPressed: () {}, builder: (context, states, _) => const Text('Bold')))
+/// RawRovingFocusItem(
+///   focusNode: focusNode,
+///   onMovedTo: () {},
+///   child: RawButton(
+///     focusNode: focusNode,
+///     onPressed: () {},
+///     builder: (context, states, _) => const Text('Bold'),
+///   ),
+/// )
 /// ```
 class RawRovingFocusItem extends StatefulWidget {
   /// An item focused through [focusNode].

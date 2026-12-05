@@ -56,7 +56,11 @@ class RawRefreshIndicatorDetails {
 /// [child], a scroll view, refreshed by [onRefresh] on a pull.
 ///
 /// ```dart
-/// RawRefreshIndicator(onRefresh: () async {}, indicatorBuilder: (context, details) => const SizedBox(height: 40), child: ListView())
+/// RawRefreshIndicator(
+///   onRefresh: () async {},
+///   indicatorBuilder: (context, details) => const SizedBox(height: 40),
+///   child: ListView(),
+/// )
 /// ```
 class RawRefreshIndicator extends StatefulWidget {
   /// A refresher around [child].

@@ -56,6 +56,16 @@ void testDocExamples({
     );
   });
 
+  test('every example in $lib is laid out as dart format lays it out', () {
+    expect(
+      unformattedExamples(libExampleBlocks(lib, skip: skip)),
+      isEmpty,
+      reason:
+          'each fenced example in $lib is dart format-clean at the width its '
+          'doc comment leaves, its lines within 80 columns',
+    );
+  });
+
   for (final MapEntry(key: name, value: example) in examples.entries) {
     testWidgets('$name\'s example runs', (tester) async {
       await tester.pumpWidget(
@@ -102,6 +112,99 @@ List<String> libExamples(String lib, {Set<String> skip = const {}}) {
     }
   }
   return out;
+}
+
+/// A fenced dart block in a doc comment: its `file` and the `line` of its
+/// opening fence (0-based), the column its `///` starts at, and its code.
+typedef DocExampleBlock = ({
+  String file,
+  int line,
+  int indent,
+  List<String> code,
+});
+
+/// Each fenced dart block in [lib]'s doc comments; files named in [skip]
+/// aside.
+List<DocExampleBlock> libExampleBlocks(
+  String lib, {
+  Set<String> skip = const {},
+}) {
+  final out = <DocExampleBlock>[];
+  final files = Directory(lib).listSync(recursive: true).whereType<File>();
+  for (final file in files) {
+    if (!file.path.endsWith('.dart')) continue;
+    if (skip.contains(file.uri.pathSegments.last)) continue;
+    final lines = file.readAsLinesSync();
+    for (var i = 0; i < lines.length; i++) {
+      final fence = RegExp(r'^( *)/// ```dart$').firstMatch(lines[i]);
+      if (fence == null) continue;
+      final start = i;
+      final code = <String>[];
+      while (!RegExp(r'^ */// ```$').hasMatch(lines[++i])) {
+        code.add(lines[i].replaceFirst(RegExp(r'^ *///( |$)'), ''));
+      }
+      out.add((
+        file: file.path,
+        line: start,
+        indent: fence.group(1)!.length,
+        code: code,
+      ));
+    }
+  }
+  return out;
+}
+
+/// The blocks among [blocks] that `dart format` lays out otherwise at the
+/// width their doc comment leaves (80 less the indent and `/// `), or with
+/// a line past 80 columns, each as `file:line`. An expression or statements
+/// are formatted as a function's body, declarations as they stand.
+List<String> unformattedExamples(List<DocExampleBlock> blocks) {
+  final misfits = <String>{};
+  final dir = Directory.systemTemp.createTempSync('doc_examples_');
+  try {
+    final widths = <int, Directory>{};
+    for (final (i, block) in blocks.indexed) {
+      final width = 80 - block.indent - 4;
+      if (block.code.any((line) => line.length > width)) {
+        misfits.add('${block.file}:${block.line + 1}');
+      }
+      final code = block.code.join('\n').trim();
+      final declarations = RegExp(
+        r'^(class|enum|extension|mixin|typedef|abstract|sealed|base|final class)\b',
+        multiLine: true,
+      ).hasMatch(code);
+      final expression = !declarations && !RegExp(r'[;}]$').hasMatch(code);
+      final source = declarations
+          ? '${block.code.join('\n')}\n'
+          : 'void f() {\n${[for (final line in block.code) line.isEmpty ? line : '  $line'].join('\n')}'
+                '${expression ? ';' : ''}\n}\n';
+      final pageWidth = declarations ? width : width + 2;
+      final into = widths[pageWidth] ??= Directory('${dir.path}/$pageWidth')
+        ..createSync();
+      File('${into.path}/e$i.dart').writeAsStringSync(source);
+    }
+    for (final MapEntry(key: pageWidth, value: into) in widths.entries) {
+      final run = Process.runSync('dart', [
+        'format',
+        '--page-width=$pageWidth',
+        '--output=none',
+        '--set-exit-if-changed',
+        into.path,
+      ]);
+      for (final match in RegExp(
+        r'Changed .*?e(\d+)\.dart',
+      ).allMatches('${run.stdout}')) {
+        final block = blocks[int.parse(match.group(1)!)];
+        misfits.add('${block.file}:${block.line + 1}');
+      }
+      if (run.exitCode != 0 && run.exitCode != 1) {
+        misfits.add('dart format failed: ${run.stderr}');
+      }
+    }
+  } finally {
+    dir.deleteSync(recursive: true);
+  }
+  return misfits.toList()..sort();
 }
 
 /// Runs [example] once, in the tree, and shows it when it is a widget.

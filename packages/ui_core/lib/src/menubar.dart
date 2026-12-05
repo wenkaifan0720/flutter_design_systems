@@ -131,7 +131,17 @@ typedef RawMenuBarOverlayBuilder = Widget Function(
 /// A row of menus.
 ///
 /// ```dart
-/// RawMenuBar(menus: [RawMenuEntry(label: 'File', children: [RawMenuEntry(label: 'New', onPressed: () {})])], itemBuilder: (context, entry, level, states) => Text(entry.label), surfaceBuilder: (context, info, items) => Column(mainAxisSize: MainAxisSize.min, children: items))
+/// RawMenuBar(
+///   menus: [
+///     RawMenuEntry(
+///       label: 'File',
+///       children: [RawMenuEntry(label: 'New', onPressed: () {})],
+///     ),
+///   ],
+///   itemBuilder: (context, entry, level, states) => Text(entry.label),
+///   surfaceBuilder: (context, info, items) =>
+///       Column(mainAxisSize: MainAxisSize.min, children: items),
+/// )
 /// ```
 class RawMenuBar extends StatefulWidget {
   /// A menubar of [menus] (each with [RawMenuEntry.children]).

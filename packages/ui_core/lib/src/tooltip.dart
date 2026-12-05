@@ -31,7 +31,11 @@ import 'internal/placement.dart';
 /// the control's own node, and a screen reader hears it with the control.
 ///
 /// ```dart
-/// RawTooltip(semanticsTooltip: 'Save the report', tooltipBuilder: (context, animation) => const Text('Save the report'), child: RawTooltipFocusTrigger(child: Focus(child: const Text('Save'))))
+/// RawTooltip(
+///   semanticsTooltip: 'Save the report',
+///   tooltipBuilder: (context, animation) => const Text('Save the report'),
+///   child: RawTooltipFocusTrigger(child: Focus(child: const Text('Save'))),
+/// )
 /// ```
 // When ui_core's Flutter floor is a stable release whose RawTooltip shows on
 // focus (flutter/flutter#196554), its body can defer to Flutter's; the widget
@@ -135,7 +139,15 @@ class _RawTooltipFocusTriggerState extends State<RawTooltipFocusTrigger> {
 /// on-screen keyboard and a [RawPopoverPadding].
 ///
 /// ```dart
-/// RawTooltipPlacement(builder: (context, positionDelegate) => RawTooltip(semanticsTooltip: 'Save the report', positionDelegate: positionDelegate, tooltipBuilder: (context, animation) => Text('Save the report, ${RawTooltipPlacement.sideOf(context)}'), child: const Text('Save')))
+/// RawTooltipPlacement(
+///   builder: (context, positionDelegate) => RawTooltip(
+///     semanticsTooltip: 'Save the report',
+///     positionDelegate: positionDelegate,
+///     tooltipBuilder: (context, animation) =>
+///         Text('Save the report, ${RawTooltipPlacement.sideOf(context)}'),
+///     child: const Text('Save'),
+///   ),
+/// )
 /// ```
 // When ui_core's Flutter floor is a stable release whose RawTooltip tells its
 // tooltipBuilder where the tip went (no issue filed yet), its body can defer

@@ -138,7 +138,11 @@ class RawColorAreaDetails {
 /// A saturation (across) and brightness (up) area for [controller]'s hue.
 ///
 /// ```dart
-/// RawColorArea(controller: controller, builder: (context, area) => const SizedBox.expand(), thumbBuilder: (context, area) => const SizedBox(width: 16, height: 16))
+/// RawColorArea(
+///   controller: controller,
+///   builder: (context, area) => const SizedBox.expand(),
+///   thumbBuilder: (context, area) => const SizedBox(width: 16, height: 16),
+/// )
 /// ```
 class RawColorArea extends StatefulWidget {
   /// An area over [controller].
@@ -377,7 +381,12 @@ class _RawColorAreaState extends State<RawColorArea> {
 /// A slider for one [channel] of [controller]'s colour.
 ///
 /// ```dart
-/// RawColorSlider(controller: controller, channel: RawColorChannel.hue, trackBuilder: (context, channel, color) => const SizedBox(height: 8), thumbBuilder: (context, states) => const SizedBox(width: 16, height: 16))
+/// RawColorSlider(
+///   controller: controller,
+///   channel: RawColorChannel.hue,
+///   trackBuilder: (context, channel, color) => const SizedBox(height: 8),
+///   thumbBuilder: (context, states) => const SizedBox(width: 16, height: 16),
+/// )
 /// ```
 class RawColorSlider extends StatefulWidget {
   /// A slider of [channel].
@@ -569,7 +578,14 @@ class _RawColorSliderState extends State<RawColorSlider> {
 /// An area over a hue slider (and an alpha slider), on one controller.
 ///
 /// ```dart
-/// RawColorPicker(controller: controller, areaBuilder: (context, area) => const SizedBox.expand(), areaThumbBuilder: (context, area) => const SizedBox(width: 16, height: 16), trackBuilder: (context, channel, color) => const SizedBox(height: 8), thumbBuilder: (context, states) => const SizedBox(width: 16, height: 16))
+/// RawColorPicker(
+///   controller: controller,
+///   areaBuilder: (context, area) => const SizedBox.expand(),
+///   areaThumbBuilder: (context, area) =>
+///       const SizedBox(width: 16, height: 16),
+///   trackBuilder: (context, channel, color) => const SizedBox(height: 8),
+///   thumbBuilder: (context, states) => const SizedBox(width: 16, height: 16),
+/// )
 /// ```
 class RawColorPicker extends StatelessWidget {
   /// A picker over [controller].

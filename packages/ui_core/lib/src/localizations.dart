@@ -52,7 +52,17 @@ import 'internal/segments.dart';
 /// `localizationsDelegates`.
 ///
 /// ```dart
-/// Localizations(locale: const Locale('en'), delegates: const [DefaultRawWidgetsLocalizations.delegate, DefaultWidgetsLocalizations.delegate], child: Builder(builder: (context) => Text(RawWidgetsLocalizations.of(context).carouselLabel)))
+/// Localizations(
+///   locale: const Locale('en'),
+///   delegates: const [
+///     DefaultRawWidgetsLocalizations.delegate,
+///     DefaultWidgetsLocalizations.delegate,
+///   ],
+///   child: Builder(
+///     builder: (context) =>
+///         Text(RawWidgetsLocalizations.of(context).carouselLabel),
+///   ),
+/// )
 /// ```
 abstract class RawWidgetsLocalizations {
   /// Abstract const constructor, for subclasses.
@@ -1081,7 +1091,10 @@ class DefaultRawWidgetsLocalizations implements RawWidgetsLocalizations {
 /// subclass that changes either changes them too.
 ///
 /// ```dart
-/// Text(RawWidgetsLocalizations.of(context).formatMinute(const RawTimeOfDay(hour: 9, minute: 5)))
+/// Text(
+///   RawWidgetsLocalizations.of(context)
+///       .formatMinute(const RawTimeOfDay(hour: 9, minute: 5)),
+/// )
 /// ```
 extension RawTimeFormatting on RawWidgetsLocalizations {
   /// [time]'s hour on the locale's clock, in the app's digits: 1 to 12 on a

@@ -23,7 +23,12 @@ typedef RawDividerBuilder = Widget Function(
 /// at [fraction] of the room (the first pane's share).
 ///
 /// ```dart
-/// RawSplitView(first: const SizedBox(), second: const SizedBox(), dividerBuilder: (context, states, axis) => const ColoredBox(color: Color(0xFFDDDDDD)))
+/// RawSplitView(
+///   first: const SizedBox(),
+///   second: const SizedBox(),
+///   dividerBuilder: (context, states, axis) =>
+///       const ColoredBox(color: Color(0xFFDDDDDD)),
+/// )
 /// ```
 class RawSplitView extends StatefulWidget {
   /// A split of [first] and [second].

@@ -200,7 +200,23 @@ typedef RawSliderMarkBuilder = Widget Function(
 /// own on a track you lay out yourself, [RawValueHandle].
 ///
 /// ```dart
-/// RawSlider(value: 0.5, onChanged: (value) {}, semanticLabel: 'Volume', trackBuilder: (context, details) => const Center(child: SizedBox(height: 4, width: double.infinity, child: ColoredBox(color: Color(0xFFCBD5E1)))), thumbBuilder: (context, details) => const SizedBox(width: 20, height: 20, child: ColoredBox(color: Color(0xFF2563EB))))
+/// RawSlider(
+///   value: 0.5,
+///   onChanged: (value) {},
+///   semanticLabel: 'Volume',
+///   trackBuilder: (context, details) => const Center(
+///     child: SizedBox(
+///       height: 4,
+///       width: double.infinity,
+///       child: ColoredBox(color: Color(0xFFCBD5E1)),
+///     ),
+///   ),
+///   thumbBuilder: (context, details) => const SizedBox(
+///     width: 20,
+///     height: 20,
+///     child: ColoredBox(color: Color(0xFF2563EB)),
+///   ),
+/// )
 /// ```
 class RawSlider extends StatefulWidget {
   /// A slider at [value].

@@ -25,7 +25,14 @@ import 'pressable.dart';
 /// nothing.
 ///
 /// ```dart
-/// RawSwipeActions(controller: controller, endActions: [RawSwipeAction(label: 'Archive', onPressed: controller.close)], actionBuilder: (context, action, details) => Text(action.label), child: const Text('Message'))
+/// RawSwipeActions(
+///   controller: controller,
+///   endActions: [
+///     RawSwipeAction(label: 'Archive', onPressed: controller.close),
+///   ],
+///   actionBuilder: (context, action, details) => Text(action.label),
+///   child: const Text('Message'),
+/// )
 /// ```
 class RawSwipeActionsController extends ChangeNotifier {
   _RawSwipeActionsState? _row;
@@ -144,7 +151,17 @@ typedef RawSwipeActionBuilder = Widget Function(
 /// strip on under it, so its corners show the strip, not what is behind.
 ///
 /// ```dart
-/// RawSwipeActions(endActions: [RawSwipeAction(label: 'Delete', onPressed: () {}, isDestructiveAction: true)], actionBuilder: (context, action, details) => Text(action.label), child: const Text('Message'))
+/// RawSwipeActions(
+///   endActions: [
+///     RawSwipeAction(
+///       label: 'Delete',
+///       onPressed: () {},
+///       isDestructiveAction: true,
+///     ),
+///   ],
+///   actionBuilder: (context, action, details) => Text(action.label),
+///   child: const Text('Message'),
+/// )
 /// ```
 class RawSwipeActions extends StatefulWidget {
   /// A row of [child] with actions.
@@ -806,7 +823,16 @@ class _RawSwipeActionsState extends State<RawSwipeActions>
 /// nothing.
 ///
 /// ```dart
-/// RawSwipeActions(endActions: [RawSwipeAction(label: 'Delete', onPressed: () {})], actionBuilder: (context, action, details) => Text(action.label), child: Semantics(container: true, button: true, onTap: () {}, child: const RawSwipeActionsSemantics(child: Text('Message'))))
+/// RawSwipeActions(
+///   endActions: [RawSwipeAction(label: 'Delete', onPressed: () {})],
+///   actionBuilder: (context, action, details) => Text(action.label),
+///   child: Semantics(
+///     container: true,
+///     button: true,
+///     onTap: () {},
+///     child: const RawSwipeActionsSemantics(child: Text('Message')),
+///   ),
+/// )
 /// ```
 class RawSwipeActionsSemantics extends StatelessWidget {
   /// Gives the node it stands in the row's actions.

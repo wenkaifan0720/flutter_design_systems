@@ -67,7 +67,9 @@ class RawSideSheetDetails {
 /// no frame jumps.
 ///
 /// ```dart
-/// RawSideSheetRoute<void>(builder: (context, sheet) => const SizedBox(width: 320))
+/// RawSideSheetRoute<void>(
+///   builder: (context, sheet) => const SizedBox(width: 320),
+/// )
 /// ```
 class RawSideSheetRoute<T> extends PopupRoute<T> with RawRouteCloseRequests<T> {
   /// A sheet whose panel [builder] paints.
