@@ -29,8 +29,8 @@ Packages are tested on their least Flutter version and on the latest stable.
 2. Open a pull request. CI checks the package and every package that depends on it: analysis with infos as errors,
    formatting, the tests, `dart fix --compare-to-golden` where the package has `test_fixes`, the API docs, and
    `dart pub publish --dry-run`.
-3. Merge it once CI passes.
-4. From `main`, the maintainer publishes the package with `dart pub publish` and tags the commit
+3. Merge it once CI passes. CI runs again on the push to `main`.
+4. Once that run passes, the maintainer publishes, from that commit, the package with `dart pub publish` and tags the commit
    `<package>-v<version>` (`ui_core-v3.1.0`).
 
 One release runs at a time. A package that depends on another moves its constraint only when the version it needs is

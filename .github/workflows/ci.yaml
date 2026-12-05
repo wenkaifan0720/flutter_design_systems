@@ -1,12 +1,17 @@
 name: ci
 
-# CI runs on pull requests (testing only the packages a pull request changes) and by hand. It does not run on every
-# push to main: releases are checked before they are pushed. A change to ui_core, the workspace pubspec or this
-# workflow tests every package. Each package runs as its own job, in parallel; so does each tool under tool/. The
-# skill's samples (tool/skill_evals/samples, job ui_core_design_system) run whenever ui_core or ui_core_test does, and
-# when the skill or its samples change.
+# CI tests what a pull request or a push to main changes, and by hand any or all of the packages. A change to ui_core,
+# ui_core_test, the layout review (tool/ui_core_review), the workspace pubspec, the analysis options or this workflow
+# tests every member. Each package runs as its own job, in parallel; so does each tool under tool/. The skill's samples
+# (tool/skill_evals/samples, job ui_core_design_system) run whenever ui_core or ui_core_test does, and when the skill or
+# its samples change; the layout review runs whenever any package changes. Every week, and whenever ui_core changes,
+# the Raw-name canary runs on Flutter's beta and master.
 on:
+  push:
+    branches: [main]
   pull_request:
+  schedule:
+    - cron: "0 6 * * 1"
   workflow_dispatch:
     inputs:
       packages:
@@ -17,9 +22,14 @@ on:
         type: boolean
         default: false
 
+permissions:
+  contents: read
+
+# A pull request's runs share a group, a newer push cancelling the older. Every other run (a push to main, a dispatch,
+# the weekly canary) has a group of its own, so it never cancels another: a release waits on its own run.
 concurrency:
-  group: ci-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: true
+  group: ci-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   changes:
@@ -28,13 +38,14 @@ jobs:
     outputs:
       packages: ${{ steps.pick.outputs.packages }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
       - id: pick
         env:
           EVENT: ${{ github.event_name }}
           BASE: ${{ github.base_ref }}
+          BEFORE: ${{ github.event.before }}
           ONLY: ${{ inputs.packages }}
         run: |
           # The workspace's members: every package, or, while the looks move to a new ui_core minor, the core packages
@@ -51,13 +62,39 @@ jobs:
           skill=ui_core_design_system
           skill_dir=tool/skill_evals/samples
           grep -qxF "  - $skill_dir" pubspec.yaml || skill=""
-          if [ "$EVENT" = "pull_request" ]; then
-            changed=$(git diff --name-only "origin/$BASE...HEAD")
-            if echo "$changed" | grep -qE '^(packages/ui_core/|pubspec\.yaml$|\.github/)'; then
+          # What changed: a pull request against its base, a push against the commit before it (a new branch, or a
+          # force-push whose base is gone, counts as a change to the workspace).
+          case "$EVENT" in
+            pull_request) changed=$(git diff --name-only "origin/$BASE...HEAD") ;;
+            push)
+              if [ -n "$BEFORE" ] && git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
+                changed=$(git diff --name-only "$BEFORE" HEAD)
+              else
+                changed=pubspec.yaml
+              fi ;;
+            *) changed="" ;;
+          esac
+          if [ "$EVENT" = "schedule" ]; then
+            pick=""
+          elif [ "$EVENT" = "pull_request" ] || [ "$EVENT" = "push" ]; then
+            if echo "$changed" | grep -qE '^(packages/ui_core(_test)?/|tool/ui_core_review/|pubspec\.yaml$|analysis_options\.yaml$|\.github/)'; then
               pick="$all"
             else
-              pick=$(echo "$changed" | sed -nE 's#^(packages|tool)/([^/]+)/.*#\2#p' | sort -u | grep -xF "$all" || true)
+              pick=""
+              outside=""
+              for d in $(echo "$changed" | sed -nE 's#^((packages|tool)/[^/]+)/.*#\1#p' | sort -u); do
+                n=$(basename "$d")
+                if echo "$all" | grep -qxF "$n"; then pick="$pick $n"
+                elif [ -f "$d/pubspec.yaml" ]; then outside="$outside $d"; fi
+              done
+              if [ -n "$outside" ]; then
+                echo "Changed, but not in the workspace, so nothing here would test them:$outside"
+                echo "Add each to the members in the root pubspec.yaml."
+                exit 1
+              fi
             fi
+            # The layout review's suites read every package.
+            if echo "$changed" | grep -qE '^packages/' && echo "$tools" | grep -qxF ui_core_review; then pick="$pick ui_core_review"; fi
             if [ -n "$skill" ] && echo "$changed" | grep -qE "^(skills/$skill|tool/skill_evals)/"; then pick="$pick $skill"; fi
           elif [ -n "$ONLY" ] && [ "$ONLY" != "all" ]; then
             pick=$(echo "$ONLY" | tr ',' '\n' | tr -d ' ')
@@ -100,8 +137,8 @@ jobs:
       matrix:
         include: ${{ fromJSON(needs.changes.outputs.packages) }}
     steps:
-      - uses: actions/checkout@v7
-      - uses: subosito/flutter-action@v2
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
         with:
           flutter-version: 3.47.0
           channel: stable
@@ -111,10 +148,6 @@ jobs:
       - name: Analyze
         if: matrix.shard == 0
         run: dart analyze --fatal-infos ${{ matrix.dir }}
-      - name: Format the skill's samples and scoring sweep
-        # The scorer copies evals/sweep.dart into a candidate app's tests, where `dart format --set-exit-if-changed` must pass.
-        if: matrix.package == 'ui_core_design_system'
-        run: dart format --output=none --set-exit-if-changed tool/skill_evals/samples tool/skill_evals/sweep.dart
       - name: Test, without the goldens
         working-directory: ${{ matrix.dir }}
         run: |
@@ -128,6 +161,14 @@ jobs:
         run: |
           if [ -d example/test ]; then
             cd example && flutter test --exclude-tags goldens
+          fi
+      - name: dart fix goldens
+        # A package with fix data (lib/fix_data.yaml) keeps each change dart fix makes in test_fixes/, before and after.
+        if: matrix.shard == 0
+        working-directory: ${{ matrix.dir }}
+        run: |
+          if [ -d test_fixes ]; then
+            cd test_fixes && dart fix --compare-to-golden
           fi
       - name: API docs
         # pub.dev builds the API docs with dartdoc. A broken [reference] in the package's own sources fails here. The
@@ -160,6 +201,89 @@ jobs:
             dart pub publish --dry-run --directory ${{ matrix.dir }}
           fi
 
+  format:
+    # The packages and the tools as dart format writes them. site/ joins once it is formatted.
+    name: Format
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+        with:
+          flutter-version: 3.47.0
+          channel: stable
+          cache: true
+      - name: Resolve the workspace
+        run: flutter pub get
+      - name: dart format
+        run: dart format --output=none --set-exit-if-changed packages tool
+
+  words:
+    # Names from the repository's private working history stay out of what the core packages publish and the root
+    # docs (tool/internal_words.sh lists them).
+    name: Internal names
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: bash tool/internal_words.sh
+
+  downgrade:
+    # A package's lowest versions, resolved outside the workspace (which resolves the members to each other):
+    # ui_core_test takes ui_core ">=2.0.0 <4.0.0", so it is analyzed on ui_core 2.0.0 as well.
+    name: ${{ matrix.package }} (lowest versions)
+    needs: changes
+    if: contains(needs.changes.outputs.packages, '"package":"ui_core_test"')
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        package: [ui_core_test]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+        with:
+          flutter-version: 3.47.0
+          channel: stable
+          cache: true
+      - name: Copy the package out of the workspace
+        run: |
+          cp -R packages/${{ matrix.package }} "$RUNNER_TEMP/package"
+          rm -rf "$RUNNER_TEMP/package/example"
+          sed -i '/^resolution: workspace/d' "$RUNNER_TEMP/package/pubspec.yaml"
+      - name: Resolve the lowest versions
+        working-directory: ${{ runner.temp }}/package
+        run: flutter pub downgrade
+      - name: Analyze
+        working-directory: ${{ runner.temp }}/package
+        run: dart analyze --fatal-infos
+
+  canary:
+    # ui_core's Raw types beside a newer Flutter's: a type of the same name in Flutter's widgets library, material_ui
+    # or cupertino_ui makes an app that imports both ambiguous (tool/raw_canary).
+    name: Raw names (Flutter ${{ matrix.channel }})
+    needs: changes
+    if: github.event_name == 'schedule' || contains(needs.changes.outputs.packages, '"package":"ui_core"')
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        channel: [beta, master]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+        with:
+          channel: ${{ matrix.channel }}
+          cache: true
+      - name: The list names every Raw type ui_core exports
+        run: |
+          bash tool/raw_canary/generate.sh
+          git diff --exit-code tool/raw_canary || { echo "Run bash tool/raw_canary/generate.sh and commit the list."; exit 1; }
+      - name: Resolve the workspace
+        run: flutter pub get
+      - name: Analyze
+        # Errors only, ambiguous_import among them; a newer Flutter's lints and deprecations are the latest job's.
+        run: dart analyze --no-fatal-warnings tool/raw_canary
 
   latest:
     # The core packages on Flutter's latest stable as well: a new stable once broke ui_core (0.2.1 on 3.50), so a break
@@ -173,8 +297,8 @@ jobs:
       matrix:
         package: [ui_core, ui_core_test]
     steps:
-      - uses: actions/checkout@v7
-      - uses: subosito/flutter-action@v2
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
         with:
           channel: stable
           cache: true
@@ -191,8 +315,8 @@ jobs:
     if: github.event_name == 'workflow_dispatch' && inputs.goldens
     runs-on: macos-latest
     steps:
-      - uses: actions/checkout@v7
-      - uses: subosito/flutter-action@v2
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
         with:
           flutter-version: 3.47.0
           channel: stable

@@ -182,8 +182,8 @@ class RenderFieldWordsEntry extends RenderProxyBox {
   }
 
   /// The area the entry's node spans and a tap reaches, in its own units:
-  /// its box, and any larger node a descendant it merges declares (a look's
-  /// own lane round its line), grown to [floor] about its middle; kept
+  /// its box, and any larger node a descendant it merges declares (a
+  /// design's own band round its line), grown to [floor] about its middle; kept
   /// inside the [RawFieldWordsRoom] round the tags and the entry, and off
   /// every tag's box, so a tag keeps its own taps and its own node.
   Rect get reach {
@@ -260,7 +260,7 @@ class RenderFieldWordsEntry extends RenderProxyBox {
   }
 
   // The nodes this one merges that declare a larger area than their box (a
-  // look's lane round its line): their union with [own], in its units.
+  // design's own band round its line): their union with [own], in its units.
   Rect _declared(Rect own) {
     if (_holdsAnotherControl()) return own;
     var area = own;
