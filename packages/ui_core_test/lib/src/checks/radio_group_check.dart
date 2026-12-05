@@ -16,18 +16,18 @@ part of '../checks.dart';
 ///   A radio turned off is passed over.
 /// - **What each radio says**: [DesignCheckableCheck] over the group.
 ///
-/// The radios are the group's own nodes in a group of which one is chosen,
-/// read in reading order: the nodes its widgets make, not another's drawn
-/// over it (a sheet's group over a page's). A group none of whose nodes
-/// stand in the semantics tree (behind a modal route's barrier) is out of
-/// reach and passes unread. Focus outside the group's widgets is outside
-/// the group, whatever lies under it on screen. The check moves the focus and sends keys, so the
+/// The radios are the group's own nodes in a group of which one is chosen, read
+/// in reading order: the nodes its widgets make, not another's drawn over it (a
+/// sheet's group over a page's). A group none of whose nodes stand in the
+/// semantics tree (behind a modal route's barrier) is out of reach and passes
+/// unread. Focus outside the group's widgets is outside the group, whatever
+/// lies under it on screen. The check moves the focus and sends keys, so the
 /// group's `onChanged` must hold the choice, as an app's does (a
 /// [StatefulBuilder] round it in a test). `before` is the focus node of the
-/// control just before the group, attached (held by that control's [Focus]):
-/// a node no [Focus] holds fails the check, saying so. A control that keeps
-/// its node to itself (most do) gives it through its context, the [Focus]
-/// nearest above its words:
+/// control just before the group, attached (held by that control's [Focus]): a
+/// node no [Focus] holds fails the check, saying so. A control that keeps its
+/// node to itself (most do) gives it through its context, the [Focus] nearest
+/// above its label:
 ///
 /// ```dart
 /// final before = Focus.of(tester.element(find.text('Notifications')));
@@ -45,7 +45,7 @@ part of '../checks.dart';
 /// report.verify();
 /// ```
 ///
-/// It drives the keys and reads the focus and the semantics tree, and no
+/// It drives the keyboard and reads the focus and the semantics tree, and no
 /// pixels.
 @immutable
 class DesignRadioGroupCheck {

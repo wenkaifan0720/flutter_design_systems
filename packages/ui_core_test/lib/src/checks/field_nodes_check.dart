@@ -5,12 +5,11 @@ part of '../checks.dart';
 /// in its role, after the first letter (a clear key that shows then is a
 /// node added beside them).
 ///
-/// On the web a text field's node is the browser's input. A field whose
-/// entry moves to another node as its text changes (one node merging the
-/// entry, then a group with the entry apart once a clear key joins) gets a
-/// new input on the first key, and the keys typed while it is made are lost
-/// while the field still looks focused. A screen reader on any platform
-/// loses its place.
+/// On the web a text field's node is the browser's input. A field whose entry
+/// moves to another node as its text changes (one node merging the entry, then
+/// a group with the entry apart once a clear key joins) gets a new input on the
+/// first key press, and what is typed while it is made is lost while the field
+/// still looks focused. A screen reader on any platform loses its place.
 ///
 /// - **The same entry**: `a field "Search tasks": its text entry moved from
 ///   node #4 to node #5 as its text changed`.

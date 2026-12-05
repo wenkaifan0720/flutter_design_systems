@@ -20,14 +20,13 @@ part of '../checks.dart';
 ///   "Cancel", "Save changes" stacked: 96 px and 160 px wide; a stack is one
 ///   column of one width`.
 ///
-/// Give [actions] their labels as a screen reader reads them, in the order
-/// the dialog takes them: the dismissive one first, the confirming one
-/// last. Each is found as the control whose node says that label, the one
-/// drawn last where several do: the dialog's, over a page whose own
-/// controls say the same words. Where
-/// side by side, their order is the look's (some put the confirming one
-/// first). It reads layout boxes and the semantics labels on them. A test
-/// opens the dialog at the widths and text sizes it runs at, then:
+/// Give [actions] their labels as a screen reader reads them, in the order the
+/// dialog takes them: the dismissive one first, the confirming one last. Each
+/// is found as the control whose node says that label, the one drawn last where
+/// several do: the dialog's, over a page whose own controls say the same
+/// labels. Where side by side, their order is the design system's (some put the
+/// confirming one first). It reads layout boxes and the semantics labels on
+/// them. A test opens the dialog at the widths and text sizes it runs at, then:
 ///
 /// ```dart
 /// const DesignDialogActionsCheck(
@@ -37,7 +36,7 @@ part of '../checks.dart';
 /// ```
 @immutable
 class DesignDialogActionsCheck implements DesignCheck {
-  /// A check of [actions] for [look].
+  /// A check of [actions] for [label].
   const DesignDialogActionsCheck({
     String? label,
     @Deprecated(_renamedToLabel) String? look,

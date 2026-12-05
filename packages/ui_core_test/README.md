@@ -2,11 +2,11 @@
 
 Widget-test checks for Flutter UIs, of what is wrong in any design: a checkbox that says it is a button, a radio group
 the arrow keys cannot cross, a text field a screen reader calls "text field" alone, a tap target smaller than it looks,
-a click cursor missing, a label off its face's middle, a word broken mid-word, words clipped, a shadow cut flat. Each
-report names the control and what is wrong with it. The checks read Material, Cupertino and hand-built widgets alike,
-and know ui_core's parts: the floors a `RawTapTargetScope` declares, a `RawInputDecorator`'s field, a `RawCapCenter`'s
-label. Contrast is measured on request, against the levels a test sets, and any check runs over named variants of a
-screen (palettes, text scale 2, right to left).
+a click cursor missing, a label off the middle of its visible box, a word broken mid-word, text clipped, a shadow cut
+flat. Each report names the control and what is wrong with it. The checks read Material, Cupertino and hand-built
+widgets alike, and know ui_core's parts: the minimum sizes a `RawTapTargetScope` declares, a `RawInputDecorator`'s
+field, a `RawCapCenter`'s label. Contrast is measured on request, against the levels a test sets, and any check runs
+over named variants of a screen (palettes, text scale 2, right to left).
 
 A test takes it as a dev dependency, beside `flutter_test`:
 
@@ -59,9 +59,9 @@ A failed expectation lists each problem, under the check's `label` when a test g
 `tester.runDesignCheck(check, at: find.byType(SettingsCard))`. The example (`example/`) runs these checks on a settings
 screen, and shows what a report says of a switch whose tap target is too small.
 
-The checks that read pixels (label, face inset, contrast, shadow clip) need the app's fonts: `setUpAll(loadFontManifest)`
-loads every family in the package's FontManifest.json, and text drawn in the test's own font fails the label check once,
-with that reason.
+The checks that read pixels (label, visible-box inset, contrast, shadow clip) need the app's fonts:
+`setUpAll(loadFontManifest)` loads every family in the package's FontManifest.json, and text drawn in the test's own
+font fails the label check once, with that reason.
 
 ## As Flutter's accessibility guidelines
 
@@ -87,9 +87,9 @@ void main() {
 `checkableRoleGuideline`, `fieldSemanticsGuideline`, `textFieldNameGuideline`, `tapTargetReachGuideline`,
 `cursorGuideline`, `labelPlacementGuideline`, `tooltipNodeGuideline`, `listSideGuideline`, `overlayGuideline`,
 `overflowGuideline` and `controlNodesGuideline`. Only these eleven are guidelines; the other twelve checks (radio group,
-field nodes, navigation, drag cursor, field words, dialog actions, face inset, contrast, word break, clip, shadow clip
-and tone) run as the sections below show. Contrast is no guideline: it measures, and fails only under the levels a test
-passes; Flutter's `textContrastGuideline` holds text to WCAG's level as a guideline. Four of them could not be
+field nodes, navigation, drag cursor, field words, dialog actions, visible-box inset, contrast, word break, clip, shadow
+clip and tone) run as the sections below show. Contrast is no guideline: it measures, and fails only under the levels a
+test passes; Flutter's `textContrastGuideline` holds text to WCAG's level as a guideline. Four of them could not be
 guidelines, since a guideline reads a screen without changing it: the radio group check presses keys, the field nodes
 check types, the drag cursor check drags and the navigation check needs a page pushed.
 
@@ -107,9 +107,9 @@ What a control says and does, from the semantics tree, layout boxes and hit test
   node that would take their tap, and the field's label is read once.
 - `DesignTextFieldNameCheck`: each text field says a name (a label, a hint or a tooltip) on its own node, so a
   screen reader does not read it as "text field" alone.
-- `DesignFieldNodesCheck`: a text field keeps its nodes as its text changes: its entry is the same node after the
-  first letter, and no node it had goes or changes role (on the web the entry's node is the browser's input, and a
-  new one loses the keys typed meanwhile). A test reads the fields, types, then checks them.
+- `DesignFieldNodesCheck`: a text field keeps its nodes as its text changes: its entry is the same node after the first
+  letter, and no node it had goes or changes role (on the web the entry's node is the browser's input, and a new one
+  loses what was typed meanwhile). A test reads the fields, types, then checks them.
 - `DesignTooltipNodeCheck`: each tooltip is on the node of the control it tips, so a screen reader reads them as one.
 - `DesignControlNodesCheck`: each control keeps a node of its own: two controls that come to one node (a row's
   trailing "more" button merged into the row's node) are named, as a tap through the semantics tree reaches one of
@@ -129,9 +129,9 @@ What a control says and does, from the semantics tree, layout boxes and hit test
 - `DesignOverflowCheck`: no row or column holds more than it has room for; run it at text scale 2 too.
 - `DesignDialogActionsCheck`: a dialog's actions stand in one row, or else in one column of one width with the
   confirming action on top; never some side by side and one under them.
-- `DesignTapTargetCheck`: every control's tap target reaches the floor for the input (a phone's screen is
-  read for a finger, a desk's for a pointer), and its target is where it is drawn; a text field's own keys (a clear
-  or reveal key whose node lies in the field's) are part of the field's reach.
+- `DesignTapTargetCheck`: every control's tap target reaches the minimum size for the input (a phone's screen is read
+  for a finger, a desk's for a pointer), and its target is where it is drawn; a text field's own keys (a clear or reveal
+  key whose node lies in the field's) are part of the field's reach.
 - `DesignCursorCheck`: a pointer over a live control shows the click cursor over its whole hit area, or one that
   says more (a text field's text cursor, a handle's grab, a divider's resize), and over an off control nothing of
   its own.
@@ -141,45 +141,45 @@ What a control says and does, from the semantics tree, layout boxes and hit test
   cursor) after every move and every frame until the drop, and an off slider shows the arrow. It drags each part
   with a mouse of its own, so it takes the tester's `sendEventToBinding` and `pump`.
 
-The floors are the ones the `RawTapTargetScope` round each control declares (ui_core's `RawTapTargets.fallback`
+The minimum sizes are the ones the `RawTapTargetScope` round each control declares (ui_core's `RawTapTargets.fallback`
 where none does).
 
 What is drawn wrong, from the painted pixels where only they show it (each check's documentation says what it reads):
 
 - `DesignLabelCheck` needs no list of controls: on any screen (each showcase page, each app screen) it reads every
-  control that draws a face around one line of words or an icon, and checks that the label sits on the middle of the
-  face (words by their capitals, so descenders do not count; an icon by its ink), giving the offset as laid out and as
-  drawn. A label beside a text entry of more than one line (a note field) stands on the entry's first line and is held
-  to that line's capitals instead. A painted mark that starts the row of a control's words (a way back's triangle,
-  drawn by a custom paint holding no words) is read by its ink, as an icon is. Its `checkDensities` runs a screen
-  under each density a design system ships. Given a `drawnTolerance` (a design system that wraps its labels in
-  `RawCapCenter` gives 0.5), it holds each label's capitals, as drawn, to the middle of its face in device pixels, and an icon or a painted
-  mark beside a label to the label's capitals.
-- `DesignFaceInsetCheck`: a filled or outlined face keeps its label's ink at least 4 px from its edges, the least
-  Material's buttons, chips and segments keep at any text scale.
-- `DesignContrastCheck` measures the contrast each word and icon a screen draws reads against what is drawn under it:
-  its advisories list every reading, with the colours and the ratio. It holds no levels of its own, and fails only
-  under those a test passes (`failUnder: DesignContrastLevels(words: 4.5, largeWords: 3, icons: 3)`, WCAG 2's AA, for
-  an app that must meet it). A disabled control is left out, as are words over a ground the read boundary holds
-  translucent. Its `sweep` reads a screen in each of `DesignPalette.common`, the palettes people name most, by day
-  and by night.
+  control that draws a visible box around one line of text or an icon, and checks that the label sits on the middle of
+  the box (text by its capitals, so descenders do not count; an icon by its drawn pixels), giving the offset as laid out
+  and as drawn. A label beside a text entry of more than one line (a note field) stands on the entry's first line and is
+  held to that line's capitals instead. A painted mark that starts the row of a control's text (a way back's triangle,
+  drawn by a custom paint holding no text) is read by its drawn pixels, as an icon is. Its `checkDensities` runs a
+  screen under each density a design system ships. Given a `drawnTolerance` (a design system that wraps its labels in
+  `RawCapCenter` gives 0.5), it holds each label's capitals, as drawn, to the middle of its visible box in device
+  pixels, and an icon or a painted mark beside a label to the label's capitals.
+- `DesignFaceInsetCheck`: a filled or outlined visible box keeps its label's drawn pixels at least 4 px from its edges,
+  the least Material's buttons, chips and segments keep at any text scale.
+- `DesignContrastCheck` measures the contrast each run of text and each icon a screen draws reads against what is drawn
+  under it: its advisories list every reading, with the colours and the ratio. It holds no levels of its own, and fails
+  only under those a test passes (`failUnder: DesignContrastLevels(words: 4.5, largeWords: 3, icons: 3)`, WCAG 2's AA,
+  for an app that must meet it). A disabled control is left out, as is text over a background the read boundary holds
+  translucent. Its `sweep` reads a screen in each of `DesignPalette.common`, the palettes people name most, by day and
+  by night.
 - `DesignWordBreakCheck` names a word broken across two lines ("Groce" over "ries"): a box too narrow for its longest
   word.
-- `DesignClipCheck` names a control a clip round it cuts (a month's Saturday cut by the room it is in), giving how
-  much of it shows, and words cut by a clip or by their box (a line past its end, words past their last line with no
-  ellipsis); what scrolls is read only against the clips inside its viewport, so the rest of a list is not cut, and a
-  control wholly past a clip is hidden, not cut.
-- `DesignShadowClipCheck`: no shadow, glow or rim is cut flat by a clip round it, and none shows square behind a
-  round face. A scroll view's edge along its scroll, with more content past it, is scrolling, not a cut; at the end
-  of its content, and across its scroll, the cut counts. Given `near:` (a control's rect), it reads only the casts
-  that reach it, as a test of one control's press, hover or focus needs.
+- `DesignClipCheck` names a control a clip round it cuts (a month's Saturday cut by the room it is in), giving how much
+  of it shows, and text cut by a clip or by its box (a line past its end, text past its last line with no ellipsis);
+  what scrolls is read only against the clips inside its viewport, so the rest of a list is not cut, and a control
+  wholly past a clip is hidden, not cut.
+- `DesignShadowClipCheck`: no shadow, glow or rim is cut flat by a clip round it, and none shows square behind a round
+  visible box. A scroll view's edge along its scroll, with more content past it, is scrolling, not a cut; at the end of
+  its content, and across its scroll, the cut counts. Given `near:` (a control's rect), it reads only the casts that
+  reach it, as a test of one control's press, hover or focus needs.
 
 The checks that read pixels read what is painted, and only that: not an `IndexedStack`'s other children, nor what
 `Offstage` or `Visibility` keeps laid out, nor what a transform scales to nothing (an empty checkbox's check), nor a
 list's rows laid out past what it shows (its cache extent); the rest of the screen is read without them. Before any of
 them, a test loads every font family in the package's FontManifest.json (`setUpAll(loadFontManifest)`) and lets the
-screen's images decode (each check's documentation shows how); text drawn in the test's own font fails the label check once, with that reason, and
-a screen repainted since its last frame stops a check with that reason.
+screen's images decode (each check's documentation shows how); text drawn in the test's own font fails the label check
+once, with that reason, and a screen repainted since its last frame stops a check with that reason.
 
 ## What each check takes
 
@@ -187,7 +187,7 @@ Every check takes an optional `label`, which heads its messages (`'Settings: 2 p
 `DesignCheck`s, which `tester.runDesignCheck` runs on the whole app or, given `at:`, one part of it; each also has a
 `check` method that takes an element and the tester's `pump` or `runAsync` as functions, so it can run outside a test
 too. The other four take inputs a screen doesn't hold. Each check's documentation has its optional arguments
-(tolerances, floors).
+(tolerances, minimum sizes).
 
 | Check | Run with |
 | --- | --- |
@@ -200,7 +200,7 @@ too. The other four take inputs a screen doesn't hold. Each check's documentatio
 | `DesignControlNodesCheck` | `await tester.runDesignCheck(check)` |
 | `DesignNavigationCheck` | `check(screen, destinations: ['Home', 'Search'])`, with a page pushed in the body |
 | `DesignListSideCheck` | `await tester.runDesignCheck(check)`, with the list open |
-| `DesignFieldWordsCheck` | `await tester.runDesignCheck(check)`; made with `words`, the help and error words of the fields on the screen |
+| `DesignFieldWordsCheck` | `await tester.runDesignCheck(check)`; made with `words`, the help and error text of the fields on the screen |
 | `DesignOverlayCheck` | `await tester.runDesignCheck(check)`, with the overlay open |
 | `DesignOverflowCheck` | `await tester.runDesignCheck(check)` |
 | `DesignDialogActionsCheck` | `await tester.runDesignCheck(check)` with `at:` the dialog; made with `actions`, the action labels as a screen reader reads them, in order |
@@ -221,8 +221,8 @@ problems, and `advisories` lists what it reports without failing.
 ## Over variants
 
 `DesignSweep` runs any check over named variants of a screen: a design system's style presets, its palettes, its
-densities, text scale 2, right to left. `show` puts the screen in each variant and pumps it; `run` checks it after each, and
-returns one report whose lines are headed with the variant's name:
+densities, text scale 2, right to left. `show` puts the screen in each variant and pumps it; `run` checks it after each,
+and returns one report whose lines are headed with the variant's name:
 
 ```dart
 final report = await DesignSweep<double>(
@@ -240,16 +240,16 @@ final report = await DesignSweep<double>(
 expect(report, hasNoDesignProblems);
 ```
 
-A design system runs its checks on its own defaults and its presets this way. None of them is a limit on an app: an app that
-shrinks a target or a padding fails only its own tests, if it runs them.
+A design system runs its checks on its own defaults and its presets this way. None of them is a limit on an app: an app
+that shrinks a target or a padding fails only its own tests, if it runs them.
 
 ## A design system's colours
 
 One check reads what a test gives it, not a screen:
 
-- `DesignToneCheck`: a design system's status tones (info, success, warning, danger and its own) stand apart in each palette,
-  by day and by night: at least 24 apart in Material's HCT colour space, tone and chroma along the hue read as one
-  line (Material's error red and an orange stand about 25 apart; two greens of one lightness, under 24).
+- `DesignToneCheck`: a design system's status tones (info, success, warning, danger and its own) stand apart in each
+  palette, by day and by night: at least 24 apart in Material's HCT colour space, tone and chroma along the hue read as
+  one line (Material's error red and an orange stand about 25 apart; two greens of one lightness, under 24).
 
 Its documentation shows the test that lists the tones from the theme.
 

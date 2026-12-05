@@ -7,12 +7,11 @@
 /// ```
 ///
 /// Each runs its check over every view's whole screen and fails with the
-/// check's own lines. The check classes stay, for a test that checks one
-/// part of a screen or names its look in the messages. The radio group check
-/// is not one of them: it drives the keys over one group from the focusable
+/// check's own lines. The check classes stay, for a test that checks one part
+/// of a screen or names what it checks in the messages. The radio group check
+/// is not one of them: it drives the keyboard over one group from the focusable
 /// before it, and a guideline reads a screen without changing it. Nor is the
-/// field nodes check, which compares a field before and after it is typed
-/// in.
+/// field nodes check, which compares a field before and after it is typed in.
 library;
 
 import 'dart:async';
@@ -93,13 +92,14 @@ const AccessibilityGuideline textFieldNameGuideline = DesignCheckGuideline(
   run: _textFieldName,
 );
 
-/// Each tap target takes a tap over the floor for its input, where a screen
-/// reader outlines it (`DesignTapTargetCheck`): what Flutter's tap-target
-/// guidelines read from the semantics box alone, read from hit testing.
+/// Each tap target takes a tap over at least the minimum size for its input,
+/// where a screen reader outlines it (`DesignTapTargetCheck`): what Flutter's
+/// tap-target guidelines read from the semantics box alone, read from hit
+/// testing.
 const AccessibilityGuideline tapTargetReachGuideline = DesignCheckGuideline(
   description:
-      'Each tap target takes a tap over the floor for its input, and a '
-      'screen reader outlines no more than a tap reaches.',
+      'Each tap target takes a tap over at least the minimum size for its '
+      'input, and a screen reader outlines no more than a tap reaches.',
   run: _tapTarget,
 );
 
@@ -112,12 +112,12 @@ const AccessibilityGuideline cursorGuideline = DesignCheckGuideline(
   run: _cursor,
 );
 
-/// Each control's words and icon sit on the middle of its face, as drawn
+/// Each control's text and icon sit on the middle of its visible box, as drawn
 /// (`DesignLabelCheck`). It reads the drawn pixels.
 const AccessibilityGuideline labelPlacementGuideline = DesignCheckGuideline(
   description:
-      "Each control's words and icon sit on the middle of its face, as they "
-      'are drawn.',
+      "Each control's text and icon sit on the middle of its visible box, as "
+      'they are drawn.',
   run: _label,
 );
 

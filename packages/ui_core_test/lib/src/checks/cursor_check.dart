@@ -13,17 +13,16 @@ part of '../checks.dart';
 /// it: the click cursor over a disabled button promises a press that never
 /// comes.
 ///
-/// Each control (a box whose semantics say it is a button, a link, a
-/// field, a slider, a switch or a checkbox, or that takes a tap) is read at
-/// a grid of spots across its box, as the mouse tracker picks the cursor
-/// there: the first mouse region under the pointer that does not defer. A
-/// spot where nothing acts (no gesture and no text entry is hit there) is
-/// not where the control is (the tap-target check, [DesignTapTargetCheck],
-/// reads those), and a spot inside a smaller control within it is that
-/// control's. A cursor given as Flutter's adaptive clickable cursor (what
-/// Material's ink asks for) shows the click cursor on the web, where the
-/// galleries run, and counts as the click cursor here unless [web] is
-/// false.
+/// Each control (a box whose semantics say it is a button, a link, a field, a
+/// slider, a switch or a checkbox, or that takes a tap) is read at a grid of
+/// spots across its box, as the mouse tracker picks the cursor there: the first
+/// mouse region under the pointer that does not defer. A spot where nothing
+/// acts (no gesture and no text entry is hit there) is not where the control is
+/// (the tap-target check, [DesignTapTargetCheck], reads those), and a spot
+/// inside a smaller control within it is that control's. A cursor given as
+/// Flutter's adaptive clickable cursor (what Material's `InkWell` and
+/// `InkResponse` ask for) shows the click cursor on the web, where the
+/// galleries run, and counts as the click cursor here unless [web] is false.
 ///
 /// Each problem names the region that shows the wrong cursor: a tap region
 /// with no name of its own inside a [RawInputDecorator] is named as that

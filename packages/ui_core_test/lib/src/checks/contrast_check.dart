@@ -1,40 +1,40 @@
 part of '../checks.dart';
 
-/// The contrast each word and icon a screen draws reads against what is
-/// drawn under it, measured: a report lists every reading as an advisory,
-/// and fails only under the levels a test passes as [failUnder]. It holds
-/// no levels of its own, and no look's test runs it: it is for an app that
-/// must meet a level (WCAG's, a public service's), which it names.
+/// The contrast each run of text and each icon a screen draws reads against
+/// what is drawn under it, measured: a report lists every reading as an
+/// advisory, and fails only under the levels a test passes as [failUnder]. It
+/// holds no levels of its own, and no design system's tests run it: it is for
+/// an app that must meet a level (WCAG's, a public service's), which it names.
 ///
-/// Each reading names the words (or an icon, a run of separators alone, a
-/// text entry's hint), their size, their colour and their ground's, and the
-/// ratio, to two places and never rounded up: `words "Due soon" (14.0 px):
-/// #959595 on #ffffff reads 2.99:1`. A reading under its level is a
-/// problem too, with the level: `..., under 3:1`.
+/// Each reading names the text (or an icon, a run of separators alone, a text
+/// entry's hint), its size, its colour and its background's, and the ratio, to
+/// two places and never rounded up:
+/// `words "Due soon" (14.0 px): #959595 on #ffffff reads 2.99:1`. A reading
+/// under its level is a problem too, with the level: `..., under 3:1`.
 ///
-/// A disabled control's words and icon are left out, as WCAG leaves them:
-/// its semantics say it is not enabled, or it is a control whose own focus
-/// can't be taken (a disabled `CupertinoButton`, or `DropdownButton` arrow
-/// and all). A button with no focus of its own (`CupertinoDialogAction`) is
-/// read, as are words beside live controls under a focus that holds theirs. So are words no one sees (in a transparent colour or
-/// opacity, off stage, clipped away, painted over, covered by an overlay
-/// drawn after them in the pixels read: an open popover, menu or dialog over
-/// the page, which never counts as the test's own font), words drawn over a
-/// ground of more than one colour (a picture, a gradient), whose ground no
-/// one colour names, and words over a ground the boundary it reads holds
-/// translucent. It reads the outermost repaint boundary drawing the words,
-/// which in an app is the route's own: a dialog's surface there has no
-/// page behind it, so a test that wraps its app in a `RepaintBoundary`
-/// reads a dialog's words over the page it covers. Words in the very colour
-/// of their ground read 1:1. A text field's typed text is not read. A run of separators alone (a "·"
-/// between two dates, a breadcrumb's "/", a rule's "│") says no words and
-/// is held as an icon is. Each run of words is read in its own
-/// colour (its style's, through any opacity on the way) against the
-/// commonest colour drawn under it, as the screen shows it: a list row's
-/// own layer holds the words, not the page under them. It reads the drawn
-/// pixels, so words in the test's own font (no ratio can be read) are a
-/// problem whatever the levels.
-/// A test passes its tester's `runAsync`, and the levels its app must meet:
+/// A disabled control's text and icon are left out, as WCAG leaves them: its
+/// semantics say it is not enabled, or it is a control whose own focus can't be
+/// taken (a disabled `CupertinoButton`, or `DropdownButton` arrow and all). A
+/// button with no focus of its own (`CupertinoDialogAction`) is read, as is
+/// text beside live controls under a focus that holds theirs. Also left out:
+/// text no one sees (in a transparent colour or opacity, off stage, clipped
+/// away, painted over, covered by an overlay drawn after it in the pixels read:
+/// an open popover, menu or dialog over the page, which never counts as the
+/// test's own font), text drawn over a background of more than one colour (a
+/// picture, a gradient), whose background no one colour names, and text over a
+/// background the boundary it reads holds translucent. It reads the outermost
+/// repaint boundary drawing the text, which in an app is the route's own: a
+/// dialog's surface there has no page behind it, so a test that wraps its app
+/// in a `RepaintBoundary` reads a dialog's text over the page it covers. Text
+/// in the very colour of its background reads 1:1. A text field's typed text is
+/// not read. A run of separators alone (a "·" between two dates, a breadcrumb's
+/// "/", a rule's "│") says no words and is held as an icon is. Each run of text
+/// is read in its own colour (its style's, through any opacity on the way)
+/// against the commonest colour drawn under it, as the screen shows it: a list
+/// row's own layer holds the text, not the page under it. It reads the drawn
+/// pixels, so text in the test's own font (no ratio can be read) is a problem
+/// whatever the levels. A test passes its tester's `runAsync`, and the levels
+/// its app must meet:
 ///
 /// ```dart
 /// final report = await const DesignContrastCheck(
@@ -46,7 +46,7 @@ part of '../checks.dart';
 /// ```
 @immutable
 class DesignContrastCheck implements DesignCheck {
-  /// A check for [look], failing under [failUnder]'s levels.
+  /// A check for [label], failing under [failUnder]'s levels.
   const DesignContrastCheck({
     String? label,
     @Deprecated(_renamedToLabel) String? look,
@@ -73,8 +73,8 @@ class DesignContrastCheck implements DesignCheck {
   /// The scale the screen is drawn at to read its pixels.
   final double pixelRatio;
 
-  /// Reads every word and icon drawn under [context] (on screen, under a
-  /// repaint boundary as every route is). A test passes its tester's
+  /// Reads every run of text and every icon drawn under [context] (on screen,
+  /// under a repaint boundary as every route is). A test passes its tester's
   /// `runAsync` (reading pixels takes real time); null reads them directly.
   Future<DesignReport> check(
     BuildContext context, {
@@ -151,9 +151,10 @@ class DesignContrastCheck implements DesignCheck {
   }
 
   /// Checks the screen `screen` gives in each of [palettes], by day and by
-  /// night: [show] puts the look in a palette (null: the look's own) and a
-  /// brightness and pumps it. One report, each line headed with its palette
-  /// and brightness. (For variants other than palettes, see [DesignSweep].)
+  /// night: [show] puts the design system in a palette (null: its own palette)
+  /// and a brightness and pumps it. One report, each line headed with its
+  /// palette and brightness. (For variants other than palettes, see
+  /// [DesignSweep].)
   ///
   /// ```dart
   /// final report = await const DesignContrastCheck(label: 'Mine').sweep(
@@ -373,14 +374,14 @@ class DesignContrastCheck implements DesignCheck {
       ((ratio * 100).floor() / 100).toStringAsFixed(2);
 }
 
-/// The contrast levels a test holds a screen's words and icons to, as
+/// The contrast levels a test holds a screen's text and icons to, as
 /// [DesignContrastCheck.failUnder]: a reading under its level is a problem.
-/// None is set by default, and a kind left unset is held to nothing but as
-/// each says. They are the app's own levels (WCAG 2's AA is words 4.5:1,
-/// large words and icons 3:1), never a look's.
+/// None is set by default, and a kind left unset is held to nothing but as each
+/// says. They are the app's own levels (WCAG 2's AA is text 4.5:1, large text
+/// and icons 3:1), never a design system's.
 @immutable
 class DesignContrastLevels {
-  /// Levels for words, large words, icons and hints.
+  /// Levels for text, large text, icons and hints.
   const DesignContrastLevels({
     this.words,
     this.largeWords,
@@ -388,19 +389,19 @@ class DesignContrastLevels {
     this.hints,
   });
 
-  /// The least ratio for words, and for large words and hints left unset.
+  /// The least ratio for text, and for large text and hints left unset.
   final double? words;
 
-  /// The least ratio for large words (24 px, or 18.66 px bold, at the text
-  /// scale shown); unset, they are held to [words].
+  /// The least ratio for large text (24 px, or 18.66 px bold, at the text scale
+  /// shown); unset, it is held to [words].
   final double? largeWords;
 
   /// The least ratio for an icon, and for a run of separators alone (a "·"
   /// between two dates); unset, they are held to nothing.
   final double? icons;
 
-  /// The least ratio for a text entry's hint or placeholder (words drawn
-  /// where its typed text goes); unset, a hint is held as words of its size.
+  /// The least ratio for a text entry's hint or placeholder (text drawn where
+  /// its typed text goes); unset, a hint is held as other text of its size.
   final double? hints;
 
   // The level for words, large or not, a hint or not.
@@ -455,7 +456,7 @@ class DesignPalette {
     neutral: Color(0xFF111111),
   );
 
-  /// Purple, with no ground named.
+  /// Purple, with no background named.
   static const purple = DesignPalette('purple', accent: Color(0xFF6D28D9));
 
   /// A pastel blush on cream.
@@ -479,7 +480,7 @@ class DesignPalette {
   /// Its accent.
   final Color accent;
 
-  /// Its neutral ground, or null when none is named.
+  /// Its neutral background, or null when none is named.
   final Color? neutral;
 
   @override

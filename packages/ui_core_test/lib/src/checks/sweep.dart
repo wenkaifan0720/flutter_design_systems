@@ -1,11 +1,11 @@
 part of '../checks.dart';
 
-/// Any check run over named variants of a screen: a look's style presets,
-/// its palettes, its densities, text scale 2, right to left. For each
-/// variant in turn, [show] puts the screen in it (and pumps it), then
-/// [run]'s check reads it; one report holds every variant's lines, each
-/// headed with the variant's name. A look proves its presets this way, on
-/// its own defaults; an app sweeps only what it ships.
+/// Any check run over named variants of a screen: a design system's style
+/// presets, its palettes, its densities, text scale 2, right to left. For each
+/// variant in turn, [show] puts the screen in it (and pumps it), then [run]'s
+/// check reads it; one report holds every variant's lines, each headed with the
+/// variant's name. A design system proves its presets this way, on its own
+/// defaults; an app sweeps only what it ships.
 ///
 /// ```dart
 /// final report = await DesignSweep<double>(
@@ -39,8 +39,8 @@ class DesignSweep<V> {
   final Future<void> Function(V variant) show;
 
   /// Shows each variant and runs [check] on it: one report, each line headed
-  /// with its variant's name ("text scale 2: ..."), for the look the checks
-  /// name.
+  /// with its variant's name ("text scale 2: ..."), under the label the check
+  /// gives.
   Future<DesignReport> run(FutureOr<DesignReport> Function() check) async {
     assert(variants.isNotEmpty, 'a sweep needs at least one variant');
     var label = '';

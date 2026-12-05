@@ -20,18 +20,18 @@ part of '../checks.dart';
 /// - **Read at all**: each of [words] is said somewhere: `the words "We
 ///   never share it" are read nowhere`.
 ///
-/// Words under a [RawInputDecorator] are that field's, whatever its control
-/// (a date field's segments, a group): read on the node it says its field's
-/// name or hint on, or inside it, they pass; read on a node of their own,
-/// the message names that field, not the nearest text field.
+/// Text under a [RawInputDecorator] is that field's, whatever its control (a
+/// date field's segments, a group): read on the node the control says its
+/// field's name or hint on, or inside it, the text passes; read on a node of
+/// its own, the message names that field, not the nearest text field.
 ///
 /// Give [words] the help and the error a field on the screen shows. A
 /// [RawInputDecorator] given them as its `helperText` and `errorText` reads
-/// them on its control's node; what a look draws of them it leaves out of
-/// the tree (its parts' `helper` and `error`, or an [ExcludeSemantics]). It
+/// them on its control's node; what a design system draws of them it leaves out
+/// of the tree (its parts' `helper` and `error`, or an [ExcludeSemantics]). It
 /// reads the semantics tree, which a widget test has unless it turns it off
-/// (`tester.ensureSemantics()` turns it on). A test pumps a field
-/// showing its help, or its error, then:
+/// (`tester.ensureSemantics()` turns it on). A test pumps a field showing its
+/// help, or its error, then:
 ///
 /// ```dart
 /// const DesignFieldWordsCheck(
@@ -41,7 +41,7 @@ part of '../checks.dart';
 /// ```
 @immutable
 class DesignFieldWordsCheck implements DesignCheck {
-  /// A check of [words] for [look].
+  /// A check of [words] for [label].
   const DesignFieldWordsCheck({
     String? label,
     @Deprecated(_renamedToLabel) String? look,

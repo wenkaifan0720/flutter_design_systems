@@ -1,15 +1,15 @@
 part of '../checks.dart';
 
-/// Whether every shadow, glow and rim on a screen shows whole: none is cut
-/// flat by a clip round it, and none is square behind a round face.
+/// Whether every shadow, glow and rim on a screen shows whole: none is cut flat
+/// by a clip round it, and none is square behind a round visible box.
 ///
-/// A raised face's shadow reaches past its box. A clip above it (a
+/// A raised visible box's shadow reaches past its bounds. A clip above it (a
 /// `ClipRect`, a rounded clip, a scroll view's edge, a box round a label and
-/// its specimen) cuts the shadow at the clip's edge, a straight line where
-/// a soft falloff belongs: a raised part cut flat at the side its light
-/// comes from by day, and at its foot by night. A shadow cast by a square
-/// box behind a face with round corners shows as a square corner behind the
-/// round one.
+/// its specimen) cuts the shadow at the clip's edge, a straight line where a
+/// soft falloff belongs: a raised part cut flat at the side its light comes
+/// from by day, and at its foot by night. A shadow cast by a square box behind
+/// a visible box with round corners shows as a square corner behind the round
+/// one.
 ///
 /// Each box that casts (a decoration with shadows, a physical model with an
 /// elevation, a custom paint) is painted alone, with room round it, and
@@ -22,9 +22,9 @@ part of '../checks.dart';
 /// it, cuts every row there as it scrolls by: that is scrolling, not a
 /// cast with no room. At the end of its content, and across its scroll,
 /// the cut still counts: the content has to leave its cast room there.
-/// A face with round corners whose shadow reaches as far past the corner's
-/// diagonal as a square's would (its shadow's outline turns square behind
-/// the curve) is named too.
+/// A visible box with round corners whose shadow reaches as far past the
+/// corner's diagonal as a square's would (its shadow's outline turns square
+/// behind the curve) is named too.
 ///
 /// It paints and reads pixels, so a test passes its tester's `runAsync`:
 ///

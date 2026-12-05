@@ -2,19 +2,19 @@ part of '../checks.dart';
 
 /// Whether every tap target on a screen takes a tap where a finger, a
 /// pointer and a screen reader are told it is: the area a tap reaches is at
-/// least the floor for what reaches the controls ([input]: 40 by 40 for a
-/// finger, 24 by 24 for a pointer, or what the [RawTapTargetScope] round
-/// each control declares), and it is the box a screen reader outlines,
-/// whatever the input.
+/// least the minimum size for what reaches the controls ([input]: 40 by 40 for
+/// a finger, 24 by 24 for a pointer, or what the [RawTapTargetScope] round each
+/// control declares), and it is the box a screen reader outlines, whatever the
+/// input.
 ///
 /// Flutter's tap-target guidelines (`androidTapTargetGuideline`,
 /// `iOSTapTargetGuideline`) measure the semantics box alone. A control can
 /// report a 40 pt box that a tap cannot reach: hit testing reaches a child
-/// only through its parent's bounds, so a 32 pt face that widens its own
-/// hit test to 40 pt inside a 32 pt row takes taps over 32 pt, while a
-/// screen reader outlines, and the guidelines pass, 40 pt. Material's
-/// `MaterialTapTargetSize.padded` lays the control out at the floor instead,
-/// so layout, hit area and semantics agree.
+/// only through its parent's bounds, so a 32 pt visible box that widens its own
+/// hit test to 40 pt inside a 32 pt row takes taps over 32 pt, while a screen
+/// reader outlines, and the guidelines pass, 40 pt. Material's
+/// `MaterialTapTargetSize.padded` lays the control out at the minimum size
+/// instead, so layout, hit area and semantics agree.
 ///
 /// Each live node that takes a tap (from the semantics tree: a widget test has
 /// it unless it turns it off, an app while a screen reader runs) is read from
@@ -26,21 +26,21 @@ part of '../checks.dart';
 /// A node partly off the screen, or past a clip round it, is not read. A part a
 /// scroll view's edge cuts (a chip scrolled half out of its row) is read by
 /// what shows: along the cut, the sliver at the edge is scrolling, not a short
-/// target; across it, the floor holds. A part whose taps a larger control round
-/// it takes (a clock dial's hours) is that control's. A link inside a sentence
-/// (a [TextSpan] with a recognizer among other words, or a target in a
-/// [WidgetSpan] of a paragraph that lays out other words) cannot grow its
-/// line, and WCAG 2.2's 2.5.8 exempts it; a link that is the whole of its text
-/// is held to the floor.
+/// target; across it, the minimum size holds. A part whose taps a larger
+/// control round it takes (a clock dial's hours) is that control's. A link
+/// inside a sentence (a [TextSpan] with a recognizer among other text, or a
+/// target in a [WidgetSpan] of a paragraph that lays out other text) cannot
+/// grow its line, and WCAG 2.2's 2.5.8 exempts it; a link that is the whole of
+/// its text is held to the minimum size.
 ///
 /// A text field is reached where a press ends in it, as a real press
-/// resolves: on its line of words; on its ground, a handler behind the line
+/// resolves: on its line of text; on its background, a handler behind the line
 /// that reports to the field's node and has none of its own (a seat that
-/// focuses the field on a press above or below the words); and on a key
-/// whose node is the field's own child (a clear, reveal or send key at its
-/// end), as Material's field with a suffix key is. The key's own target is
-/// held to the floor on its own; a key beside the field, with a node that is
-/// not the field's, is not the field's reach.
+/// focuses the field on a press above or below the text); and on a key whose
+/// node is the field's own child (a clear, reveal or send key at its end), as
+/// Material's field with a suffix key is. The key's own target is held to the
+/// minimum size on its own; a key beside the field, with a node that is not the
+/// field's, is not the field's reach.
 ///
 /// A test pumps a screen, then:
 ///
@@ -60,9 +60,9 @@ part of '../checks.dart';
 ///
 /// See also:
 ///
-///  * [RawTapTargets], the floors a look declares.
-///  * [RawTapTargetPadding], which lays a control out at its floor, so the
-///    check holds.
+///  * [RawTapTargets], the minimum tap targets a design system declares.
+///  * [RawTapTargetPadding], which lays a control out at its minimum size, so
+///    the check holds.
 ///
 /// It reads the semantics tree and hit tests the layout, and no pixels.
 @immutable
@@ -92,14 +92,14 @@ class DesignTapTargetCheck implements DesignCheck {
   /// each control declares, else the platform's ([RawInput.forPlatform]).
   final RawInput? input;
 
-  /// The least area a tap must reach; null: the floor for [input] that the
-  /// [RawTapTargetScope] round each control declares, else
+  /// The least area a tap must reach; null: the minimum size for [input] that
+  /// the [RawTapTargetScope] round each control declares, else
   /// [RawTapTargets.fallback]'s (40 by 40 for a finger, 24 by 24 for a
   /// pointer).
   final Size? floor;
 
-  /// How far, in logical pixels, a reach may fall short of the floor or of
-  /// the semantics box.
+  /// How far, in logical pixels, a reach may fall short of the minimum size or
+  /// of the semantics box.
   final double tolerance;
 
   /// Checks every live tap target under [context].

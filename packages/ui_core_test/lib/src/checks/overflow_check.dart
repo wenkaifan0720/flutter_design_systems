@@ -1,21 +1,20 @@
 part of '../checks.dart';
 
-/// Whether anything on a screen overflows its row or column, the fault
-/// large text brings out: words that fit at 1x outgrow their row at 2x.
+/// Whether anything on a screen overflows its row or column, the fault large
+/// text brings out: text that fits at 1x outgrows its row at 2x.
 ///
-/// A [Row], a [Column] or a [Flex] whose children need more room along it
-/// than it has paints them past its end (Flutter's yellow and black stripes
-/// in a debug build) or cuts them: either way part of a control or of its
-/// words can't be seen. Each overflowing row and column is named by the
-/// first words or control it holds: `a row holding "No time logged this
-/// week" overflows its 134 px by 21 px at its foot`. Offstage and unpainted
-/// boxes are left out, as are rows and columns inside a scroll view's
-/// cache past what it shows.
+/// A [Row], a [Column] or a [Flex] whose children need more room along it than
+/// it has paints them past its end (Flutter's yellow and black stripes in a
+/// debug build) or cuts them: either way part of a control or of its text can't
+/// be seen. Each overflowing row and column is named by the first text or
+/// control it holds: `a row holding "No time logged this week" overflows its
+/// 134 px by 21 px at its foot`. Offstage and unpainted boxes are left out, as
+/// are rows and columns inside a scroll view's cache past what it shows.
 ///
-/// Run it at the text sizes a look claims, 2x among them, as a reader with
-/// large text sets the system's: pump the screen with
-/// `MediaQuery(data: MediaQuery.of(context).copyWith(textScaler:
-/// TextScaler.linear(2)))` round it, then:
+/// Run it at the text sizes a design system claims, 2x among them, as a reader
+/// with large text sets the device's: pump the screen with `MediaQuery(data:
+/// MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(2)))` round
+/// it, then:
 ///
 /// ```dart
 /// const DesignOverflowCheck(label: 'Mine')

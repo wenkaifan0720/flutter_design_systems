@@ -12,7 +12,7 @@ part of '../checks.dart';
 ///   it; a scroll view's rows aside, which scroll into view) stands inside
 ///   the screen: `an overlay from a button "Due" runs past the screen's foot
 ///   by 212 px: 300 of its 512 px high show`.
-/// - **Nothing cut**: every control and line of words in it shows whole, as
+/// - **Nothing cut**: every control and line of text in it shows whole, as
 ///   [DesignClipCheck] reads them (a scrolled list's rows read against the
 ///   list alone, as they scroll into view): `in a dialog "Pick a date": a
 ///   button "29" is cut at its right by 22 px: 26 of its 48 px across
@@ -50,12 +50,12 @@ class DesignOverlayCheck implements DesignCheck {
     this.faces = const {},
   }) : label = label ?? look ?? '';
 
-  /// The widget types that draw a face their pixels may not show: a face the
+  /// The widget types that draw a box their pixels may not show: a box the
   /// colour of the background drawn only by its shadows, a pane of glass, a
-  /// picture with marks on it. The check takes each one's box as a face
-  /// whatever it paints, as it takes a `RawKeylineFace` until ui_core 4.0.0
-  /// removes that marker. Empty by default: faces are found by what they
-  /// paint.
+  /// picture with marks on it. The check takes each one's bounds as a visible
+  /// box whatever it paints, as it takes a `RawKeylineFace` until ui_core
+  /// 4.0.0 removes that marker. Empty by default: visible boxes are found by
+  /// what they paint.
   final Set<Type> faces;
 
   /// What the check's messages call what it checks: the design system, the

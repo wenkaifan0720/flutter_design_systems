@@ -7,8 +7,8 @@ import 'dart:typed_data';
 
 import 'package:flutter/rendering.dart';
 
-/// A repaint boundary's pixels, drawn at [ratio] times its size, and the
-/// colour most of them are: the face behind what is drawn on it.
+/// A repaint boundary's pixels, drawn at [ratio] times its size, and the colour
+/// most of them are: the background behind what is drawn on it.
 class DrawnPixels {
   DrawnPixels._(this.width, this.height, this.ratio, this.bytes)
     : ground = _commonest(bytes, 0, 0, width, height, width);
@@ -93,7 +93,7 @@ class DrawnPixels {
   final _solids = <(int, int, int, int), ({int colour, double share})>{};
 
   /// The commonest colour inside [rect] (logical, from the boundary's top
-  /// left): the face of a card or a section.
+  /// left): the background of a card or a section.
   int groundIn(Rect rect) {
     final (left, top, right, bottom) = _span(rect);
     if (right <= left || bottom <= top) return ground;
@@ -154,8 +154,8 @@ class DrawnPixels {
   /// The commonest colour of each line of pixels across [rect] (logical,
   /// from the boundary's top left): each row with [rows], else each column,
   /// leaving out what is inside any of [except]. A line left out whole is
-  /// read whole. A pixel [within] says no to (past a round face's shape) is
-  /// not read; a line with none it keeps yields nothing.
+  /// read whole. A pixel [within] says no to (past a round visible box's shape)
+  /// is not read; a line with none it keeps yields nothing.
   Iterable<int> lineGrounds(
     Rect rect, {
     required bool rows,
@@ -224,7 +224,7 @@ class DrawnPixels {
   /// in the band a pixel round [rect], and every pixel reached from them a
   /// small step at a time (a gradient, a sheen), none further from [colour]
   /// than a quarter of a channel, without leaving [within]. What stands on
-  /// the fill (words, an icon) is gone round, not through. Null when no
+  /// the fill (text, an icon) is gone round, not through. Null when no
   /// pixel round [rect] is that colour.
   Rect? fillRound(Rect rect, Rect within, {required int colour}) {
     final (l, t, r, b) = _span(within);
@@ -316,8 +316,8 @@ class DrawnPixels {
   /// [over]'s (a quarter of a channel's range by default, so an edge pixel
   /// a glyph barely touches is not). Given a contrast [floor] (as [outline]
   /// reads one), a pixel that reaches it is drawn too, however near [over]
-  /// its channels are: a black edge on a dark ground. A pixel [within] says
-  /// no to (past a round face's shape) is not read.
+  /// its channels are: a black edge on a dark background. A pixel [within] says
+  /// no to (past a round visible box's shape) is not read.
   Rect? inkIn(
     Rect rect, {
     int? over,
@@ -377,27 +377,27 @@ class DrawnPixels {
 
   /// The top of what is drawn inside [rects] (logical, from the boundary's
   /// top left) other than [over], in this image's pixels and to a fraction
-  /// of one: the first row drawn on, less the share of that row the ink
-  /// covers (how far its pixel is from [over], against the furthest any
-  /// pixel inside [rects] is: the ink's own colour). The highest of
-  /// [rects]' tops; null when nothing stands out from [over].
+  /// of one: the first row drawn on, less the share of that row the foreground
+  /// covers (how far its pixel is from [over], against the furthest any pixel
+  /// inside [rects] is: the foreground's own colour). The highest of [rects]'
+  /// tops; null when nothing stands out from [over].
   ///
-  /// Each row is read from the ground [rects] are drawn on, the row of them
-  /// nearest [over]: a face lit a little where its words are (a sheen, a
-  /// gradient under them) is ground, not a faint ink across the whole row
-  /// that would read as the glyphs' top.
+  /// Each row is read from the background [rects] are drawn on, the row of them
+  /// nearest [over]: a visible box highlighted a little where its text is (a
+  /// sheen, a gradient under it) is background, not faint drawn pixels across
+  /// the whole row that would read as the glyphs' top.
   ///
   /// Given the [label] [rects] belong to (logical, from the boundary's top
-  /// left), a row drawn on just past both its sides, every pixel there at
-  /// least half as far from [over] as the row is inside [rects], is passed
-  /// over: a rule drawn behind the label (a ruled page through an unfilled
-  /// face), not its glyphs.
+  /// left), a row drawn on just past both its sides, every pixel there at least
+  /// half as far from [over] as the row is inside [rects], is passed over: a
+  /// rule drawn behind the label (a ruled page through an unfilled visible
+  /// box), not its glyphs.
   ///
   /// With [edge], each row is read from its own commonest colour across
-  /// [rects]: a band a face draws along its edge (an outline, a sheen, a
-  /// gradient down it) is ground where it is drawn, and words drawn into it
-  /// stand off it; and a pixel [within] says no to (past a round face's
-  /// shape: the page in its corners) is neither ground nor ink.
+  /// [rects]: a band a visible box draws along its edge (an outline, a sheen, a
+  /// gradient down it) is background where it is drawn, and text drawn into it
+  /// stands off it; and a pixel [within] says no to (past a round visible box's
+  /// shape: the page in its corners) is neither background nor foreground.
   double? inkTopFine(
     List<Rect> rects, {
     required int over,
@@ -429,7 +429,7 @@ class DrawnPixels {
   /// The bottom of what is drawn inside [rects] (logical, from the
   /// boundary's top left) other than [over], in this image's pixels and to
   /// a fraction of one, read as [inkTopFine] reads a top, a rule behind
-  /// [label] passed over likewise, and each row read from its own ground
+  /// [label] passed over likewise, and each row read from its own background
   /// likewise with [edge] (and [within] likewise): the lowest of [rects]'
   /// bottoms; null when nothing stands out from [over].
   double? inkBottomFine(
@@ -460,14 +460,14 @@ class DrawnPixels {
   }
 
   /// The colour (RGBA) of the image's pixel at [x], [y]; the image's
-  /// [ground] outside it (an edge read a hair past the image's, as a face
-  /// as large as the boundary is).
+  /// [ground] outside it (an edge read a hair past the image's, as a visible
+  /// box as large as the boundary is).
   int colourAt(int x, int y) =>
       x < 0 || y < 0 || x >= width || y >= height ? ground : _at(x, y);
 
   /// Whether [c] lies between colours [a] and [b], each channel within
-  /// [by] of the span between theirs: a blend of the two (an outline's
-  /// softened edge over the face it lies on).
+  /// [by] of the span between theirs: a blend of the two (an outline's softened
+  /// edge over the visible box it lies on).
   static bool between(int c, int a, int b, {int by = 8}) {
     for (var shift = 0; shift < 32; shift += 8) {
       final (v, x, y) = (
@@ -480,14 +480,14 @@ class DrawnPixels {
     return true;
   }
 
-  /// Which pixels of [rect] (logical) lie on a face its own painter draws
-  /// round, with no shape to read it from: in each row, from where the face
-  /// starts past [left] (the colour beyond its left edge, read in from that
-  /// edge) and its softened edge or an outline round it (what is neither
-  /// [face] nor that colour, up to [outline] logical pixels) to where it
-  /// ends likewise before [right], and [inset] logical pixels in from those.
-  /// A row whose face starts within a pixel of its box's edge (a straight
-  /// side) is kept to that edge. Null when neither side is given.
+  /// Which pixels of [rect] (logical) lie on a visible box its own painter
+  /// draws round, with no shape to read it from: in each row, from where the
+  /// visible box starts past [left] (the colour beyond its left edge, read in
+  /// from that edge) and its softened edge or an outline round it (what is
+  /// neither [face] nor that colour, up to [outline] logical pixels) to where
+  /// it ends likewise before [right], and [inset] logical pixels in from those.
+  /// A row where the visible box starts within a pixel of [rect]'s edge (a
+  /// straight side) is kept to that edge. Null when neither side is given.
   bool Function(int x, int y)? faceRuns(
     Rect rect, {
     required int face,
@@ -801,10 +801,10 @@ class DrawnPixels {
       0.7152 * _linear[(c >> 16) & 0xFF] +
       0.0722 * _linear[(c >> 8) & 0xFF];
 
-  /// Whether [face] is painted in its ground's colour, with a light cast
-  /// immediately outside two edges and a dark cast outside their opposites.
-  /// The transition into the fill identifies the face's edge on all four
-  /// sides, even when the fill itself has no contrast against [over].
+  /// Whether [face] is painted in its background's colour, with a light cast
+  /// immediately outside two edges and a dark cast outside their opposites. The
+  /// transition into the fill identifies the edge of [face] on all four sides,
+  /// even when the fill itself has no contrast against [over].
   bool hasRaisedOutline(Rect face, {required int over, required double floor}) {
     final image = Offset.zero & Size(width / ratio, height / ratio);
     if (face.shortestSide < 12 ||
@@ -843,9 +843,9 @@ class DrawnPixels {
     return true;
   }
 
-  /// Whether the rectangular face has a light top and left rim and a dark
-  /// bottom and right rim. The two colours contrast across the bevel even
-  /// when the dark rim is close to the surrounding [over] colour.
+  /// Whether the rectangular [face] has a light top and left rim and a dark
+  /// bottom and right rim. The two colours contrast across the bevel even when
+  /// the dark rim is close to the surrounding [over] colour.
   bool hasBevel(Rect face, {required int over, required double floor}) {
     if (face.shortestSide < 12 ||
         face.left < 1 ||
@@ -882,9 +882,9 @@ class DrawnPixels {
   }
 
   /// Whether [rect] (logical, from the boundary's top left) is drawn mostly
-  /// lighter than [over]: a face's highlight (a groove's lit side, too faint
-  /// to stand off), not a shadow cast from it, which is darker. False when
-  /// it is all [over].
+  /// lighter than [over]: a visible box's highlight (a groove's light side, too
+  /// faint to stand off), not a shadow cast from it, which is darker. False
+  /// when it is all [over].
   bool lit(Rect rect, {required int over}) {
     final (left, top, right, bottom) = _span(rect);
     final ground = _luminance(over);
@@ -906,8 +906,8 @@ class DrawnPixels {
 
   /// Whether [rect] (logical, from the boundary's top left) is painted in
   /// [colour], a colour other than [over], however faintly it differs: nine
-  /// in ten of the pixels wholly inside it alike [colour]. A face's own fill
-  /// round a frame drawn inside it. False when no pixel is wholly inside
+  /// in ten of the pixels wholly inside it alike [colour]. A visible box's own
+  /// fill round a frame drawn inside it. False when no pixel is wholly inside
   /// [rect].
   bool paintedIn(Rect rect, {required int colour, required int over}) {
     if (alike(colour, over, by: 2)) return false;
