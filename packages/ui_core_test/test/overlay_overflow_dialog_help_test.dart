@@ -93,7 +93,7 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('due')));
       await tester.pumpAndSettle();
       tester.takeException();
-      return const DesignOverlayCheck(look: 'Test')
+      return const DesignOverlayCheck(label: 'Test')
           .check(tester.element(find.byType(RawPopover)));
     }
 
@@ -174,7 +174,7 @@ void main() {
             ),
           );
       await tester.pumpAndSettle();
-      return const DesignOverlayCheck(look: 'Test')
+      return const DesignOverlayCheck(label: 'Test')
           .check(tester.element(find.byType(Navigator)));
     }
 
@@ -219,7 +219,7 @@ void main() {
             ),
           );
       await tester.pumpAndSettle();
-      return const DesignOverlayCheck(look: 'Test')
+      return const DesignOverlayCheck(label: 'Test')
           .check(tester.element(find.byType(Navigator)));
     }
 
@@ -262,7 +262,7 @@ void main() {
           );
       await tester.pumpAndSettle();
       expect(
-        const DesignOverlayCheck(look: 'Test')
+        const DesignOverlayCheck(label: 'Test')
             .check(tester.element(find.byType(Navigator)))
             .problems,
         isEmpty,
@@ -293,7 +293,7 @@ void main() {
         '(Appliance\'s idle chart)', (tester) async {
       await tester.pumpWidget(window(2));
       tester.takeException();
-      final report = const DesignOverflowCheck(look: 'Test')
+      final report = const DesignOverflowCheck(label: 'Test')
           .check(tester.element(find.byType(Column)));
       expect(report.problems, [
         allOf(
@@ -306,7 +306,7 @@ void main() {
     testWidgets('passes it at 1x', (tester) async {
       await tester.pumpWidget(window(1));
       expect(
-        const DesignOverflowCheck(look: 'Test')
+        const DesignOverflowCheck(label: 'Test')
             .check(tester.element(find.byType(Column)))
             .problems,
         isEmpty,
@@ -316,7 +316,7 @@ void main() {
 
   group('DesignDialogActionsCheck', () {
     const actions = ['Cancel', 'Discard', 'Save changes'];
-    const check = DesignDialogActionsCheck(look: 'Test', actions: actions);
+    const check = DesignDialogActionsCheck(label: 'Test', actions: actions);
 
     Future<DesignReport> show(WidgetTester tester, Widget bar) async {
       _phone(tester);
@@ -471,7 +471,7 @@ void main() {
         ),
       );
       final report = const DesignFieldWordsCheck(
-        look: 'Test',
+        label: 'Test',
         words: [...words, ...errorWords],
       ).check(tester.element(find.byType(Column)));
       expect(report.problems, [
@@ -517,7 +517,7 @@ void main() {
           ),
         );
         final report = const DesignFieldWordsCheck(
-          look: 'Test',
+          label: 'Test',
           words: errorWords,
         ).check(tester.element(find.byType(Column)));
         expect(
@@ -554,7 +554,7 @@ void main() {
       );
       expect(
         const DesignFieldWordsCheck(
-          look: 'Test',
+          label: 'Test',
           words: words,
         ).check(tester.element(find.byType(Column))).problems,
         ['the words "We never share it" are read nowhere'],
@@ -594,7 +594,7 @@ void main() {
         );
         expect(
           const DesignFieldWordsCheck(
-            look: 'Test',
+            label: 'Test',
             words: [...words, ...errorWords],
           ).check(tester.element(find.byType(RawInputDecorator))).problems,
           error == null

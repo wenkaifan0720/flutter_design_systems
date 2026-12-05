@@ -147,11 +147,11 @@ void main() {
   ) async {
     await tester.pumpWidget(tendApp(home: const PartsScreen()));
     final screen = tester.element(find.byType(PartsScreen));
-    const DesignCheckableCheck(look: 'Tend').check(screen).verify();
-    const DesignTextFieldNameCheck(look: 'Tend').check(screen).verify();
-    const DesignFieldSemanticsCheck(look: 'Tend').check(screen).verify();
-    const DesignTapTargetCheck(look: 'Tend').check(screen).verify();
-    const DesignCursorCheck(look: 'Tend').check(screen).verify();
+    const DesignCheckableCheck(label: 'Tend').check(screen).verify();
+    const DesignTextFieldNameCheck(label: 'Tend').check(screen).verify();
+    const DesignFieldSemanticsCheck(label: 'Tend').check(screen).verify();
+    const DesignTapTargetCheck(label: 'Tend').check(screen).verify();
+    const DesignCursorCheck(label: 'Tend').check(screen).verify();
     await expectLater(tester, meetsGuideline(checkableRoleGuideline));
     await expectLater(tester, meetsGuideline(textFieldNameGuideline));
     await expectLater(tester, meetsGuideline(fieldSemanticsGuideline));
@@ -224,7 +224,7 @@ void main() {
         ),
       ),
     );
-    final report = await const DesignRadioGroupCheck(look: 'Tend').check(
+    final report = await const DesignRadioGroupCheck(label: 'Tend').check(
       tester.element(find.byKey(const ValueKey('plan'))),
       before: before,
       sendKeyEvent: tester.sendKeyEvent,
@@ -245,15 +245,15 @@ void main() {
       await tester.pumpAndSettle();
       final screen = tester.element(find.byType(PartsScreen));
       final labels = await const DesignLabelCheck(
-        look: 'Tend',
+        label: 'Tend',
         drawnTolerance: 0.5,
       ).check(screen, runAsync: tester.runAsync);
       labels.verify();
-      final shadows = await const DesignShadowClipCheck(look: 'Tend')
+      final shadows = await const DesignShadowClipCheck(label: 'Tend')
           .check(screen, runAsync: tester.runAsync);
       shadows.verify();
-      const DesignClipCheck(look: 'Tend').check(screen).verify();
-      const DesignWordBreakCheck(look: 'Tend').check(screen).verify();
+      const DesignClipCheck(label: 'Tend').check(screen).verify();
+      const DesignWordBreakCheck(label: 'Tend').check(screen).verify();
     }
   });
 
@@ -272,9 +272,9 @@ void main() {
     );
     expect(tester.takeException(), isNull);
     final screen = tester.element(find.byType(PartsScreen));
-    const DesignOverflowCheck(look: 'Tend').check(screen).verify();
-    const DesignClipCheck(look: 'Tend').check(screen).verify();
-    const DesignWordBreakCheck(look: 'Tend').check(screen).verify();
+    const DesignOverflowCheck(label: 'Tend').check(screen).verify();
+    const DesignClipCheck(label: 'Tend').check(screen).verify();
+    const DesignWordBreakCheck(label: 'Tend').check(screen).verify();
     // Right to left, a checkbox's words stand to the left of its box.
     expect(
       tester.getCenter(find.text('Email me')).dx,
@@ -403,8 +403,8 @@ void main() {
     // The focus starts on the safe action, never on the destructive one.
     expect(focusedWords(tester), 'Cancel');
     final screen = tester.element(find.text('Delete the draft?'));
-    const DesignCheckableCheck(look: 'Tend').check(screen).verify();
-    const DesignTapTargetCheck(look: 'Tend').check(screen).verify();
+    const DesignCheckableCheck(label: 'Tend').check(screen).verify();
+    const DesignTapTargetCheck(label: 'Tend').check(screen).verify();
     await tester.sendKeyEvent(LogicalKeyboardKey.escape);
     await tester.pumpAndSettle();
     expect(find.text('Delete the draft?'), findsNothing);
@@ -513,10 +513,10 @@ void main() {
         await tester.pumpAndSettle();
         final dialog = tester.element(find.text('Discard the draft?'));
         const DesignDialogActionsCheck(
-          look: 'Tend',
+          label: 'Tend',
           actions: labels,
         ).check(dialog).verify();
-        const DesignOverlayCheck(look: 'Tend').check(dialog).verify();
+        const DesignOverlayCheck(label: 'Tend').check(dialog).verify();
         // The words and the actions keep a gap between them.
         final top = [
           for (final label in labels) tester.getRect(find.text(label)).top,
@@ -568,7 +568,7 @@ void main() {
       await tester.pumpAndSettle();
       final sheet = tester.element(find.text('Share the list'));
       const DesignDialogActionsCheck(
-        look: 'Tend',
+        label: 'Tend',
         actions: labels,
       ).check(sheet).verify();
       // Stacked on a narrow phone, side by side on a desk.
@@ -627,7 +627,7 @@ void main() {
       ),
     );
     final screen = tester.element(find.byType(TendTooltip));
-    const DesignTooltipNodeCheck(look: 'Tend').check(screen).verify();
+    const DesignTooltipNodeCheck(label: 'Tend').check(screen).verify();
     await expectLater(tester, meetsGuideline(tooltipNodeGuideline));
   });
 
@@ -636,7 +636,7 @@ void main() {
   ) async {
     await tester.pumpWidget(tendApp(home: const PartsScreen()));
     final screen = tester.element(find.byType(PartsScreen));
-    const check = DesignFieldNodesCheck(look: 'Tend');
+    const check = DesignFieldNodesCheck(label: 'Tend');
     final empty = check.read(screen);
     await tester.enterText(find.byType(EditableText).first, 'A');
     await tester.pumpAndSettle();
@@ -792,7 +792,7 @@ void main() {
     await tester.tap(find.byType(TendSelect<String>));
     await tester.pumpAndSettle();
     expect(find.text('Month'), findsOneWidget);
-    const DesignListSideCheck(look: 'Tend').check(screen).verify();
+    const DesignListSideCheck(label: 'Tend').check(screen).verify();
     await tester.sendKeyEvent(LogicalKeyboardKey.escape);
     await tester.pumpAndSettle();
     await tester.tap(find.byType(EditableText));
@@ -802,7 +802,7 @@ void main() {
       tester.getTopLeft(find.text('Katherine')).dy,
       greaterThan(tester.getBottomLeft(find.byType(EditableText)).dy),
     );
-    const DesignListSideCheck(look: 'Tend').check(screen).verify();
+    const DesignListSideCheck(label: 'Tend').check(screen).verify();
     await tester.tap(find.text('Grace'));
     await tester.pumpAndSettle();
     expect(owner, 'Grace');
@@ -1049,7 +1049,7 @@ void main() {
       );
       final screen = tester.element(find.byType(TendTextField));
       DesignFieldWordsCheck(
-        look: 'Tend',
+        label: 'Tend',
         words: [error ?? 'For receipts only'],
       ).check(screen).verify();
       expect(
@@ -1102,9 +1102,9 @@ void main() {
       tester.getRect(find.byType(RawCalendarDatePicker)).bottom,
       lessThan(tester.getRect(face).top),
     );
-    const DesignOverlayCheck(look: 'Tend').check(screen).verify();
-    const DesignListSideCheck(look: 'Tend').check(screen).verify();
-    const DesignTapTargetCheck(look: 'Tend').check(screen).verify();
+    const DesignOverlayCheck(label: 'Tend').check(screen).verify();
+    const DesignListSideCheck(label: 'Tend').check(screen).verify();
+    const DesignTapTargetCheck(label: 'Tend').check(screen).verify();
     // The keys start on the chosen day: the next one, then Enter.
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
     await tester.sendKeyEvent(LogicalKeyboardKey.enter);
@@ -1196,8 +1196,8 @@ void main() {
     await tester.pumpAndSettle();
     expect(focusedWords(tester), 'After');
     final screen = tester.element(find.byType(TendTabs<String>));
-    const DesignTapTargetCheck(look: 'Tend').check(screen).verify();
-    const DesignCursorCheck(look: 'Tend').check(screen).verify();
+    const DesignTapTargetCheck(label: 'Tend').check(screen).verify();
+    const DesignCursorCheck(label: 'Tend').check(screen).verify();
   });
 
   testWidgets('a toolbar is one tab stop, and the arrows move along it', (

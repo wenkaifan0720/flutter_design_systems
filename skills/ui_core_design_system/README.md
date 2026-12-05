@@ -19,7 +19,7 @@ The app depends on:
 ```text
 flutter pub add ui_core:^3.0.0
 flutter pub add flutter_localizations --sdk=flutter
-flutter pub add 'dev:ui_core_test:^2.0.0' dev:leak_tracker_flutter_testing
+flutter pub add 'dev:ui_core_test:^2.2.0' dev:leak_tracker_flutter_testing
 ```
 
 ## What is inside
@@ -31,7 +31,7 @@ flutter pub add 'dev:ui_core_test:^2.0.0' dev:leak_tracker_flutter_testing
 | `references/taste.md` | The rules a good design keeps, each with a check. |
 | `references/examples.md` | Excerpts from published designs on ui_core. |
 
-Written for ui_core 3.x and ui_core_test 2.x, on Flutter 3.47 or later.
+Written for ui_core 3.x and ui_core_test 2.2 or later, on Flutter 3.47 or later.
 
 The repository keeps the skill's sample app and its evals in
 [tool/skill_evals](https://github.com/wenkaifan0720/flutter_design_systems/tree/main/tool/skill_evals): Tend, a small

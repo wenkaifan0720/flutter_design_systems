@@ -69,7 +69,7 @@ Widget _stepper() => RawNumberField(
 );
 
 List<String> _problems(WidgetTester tester) =>
-    const DesignFieldSemanticsCheck(look: 'Test')
+    const DesignFieldSemanticsCheck(label: 'Test')
         .check(tester.element(find.byType(RawInputDecorator)))
         .problems;
 

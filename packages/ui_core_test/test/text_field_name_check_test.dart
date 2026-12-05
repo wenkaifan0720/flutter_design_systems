@@ -34,7 +34,7 @@ Future<List<String>> _problems(WidgetTester tester, Widget field) async {
       ),
     ),
   );
-  return const DesignTextFieldNameCheck(look: 'Test')
+  return const DesignTextFieldNameCheck(label: 'Test')
       .check(tester.element(find.byKey(const ValueKey('screen'))))
       .problems;
 }
@@ -106,7 +106,7 @@ void main() {
     await tester.pumpWidget(harness(Center(child: _input())));
     expect(
       () =>
-          const DesignTextFieldNameCheck(look: 'Test')
+          const DesignTextFieldNameCheck(label: 'Test')
               .check(tester.element(find.byType(Center))),
       throwsA(
         isA<StateError>().having(

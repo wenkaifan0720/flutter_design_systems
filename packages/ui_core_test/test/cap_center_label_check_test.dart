@@ -96,7 +96,7 @@ void main() {
         ),
       );
       final report = await const DesignLabelCheck(
-        look: 'Bare',
+        label: 'Bare',
         drawnTolerance: 0.5,
       ).check(tester.binding.rootElement!, runAsync: tester.runAsync);
       return report.problems;
@@ -198,7 +198,7 @@ void main() {
       ),
     );
     final report = await const DesignLabelCheck(
-      look: 'Chip',
+      label: 'Chip',
       drawnTolerance: 0.5,
     ).check(tester.binding.rootElement!, runAsync: tester.runAsync);
     expect(report.problems, isEmpty);

@@ -1,4 +1,4 @@
-part of '../alignment.dart';
+part of '../checks.dart';
 
 /// Whether every shadow, glow and rim on a screen shows whole: none is cut
 /// flat by a clip round it, and none is square behind a round face.
@@ -29,7 +29,7 @@ part of '../alignment.dart';
 /// It paints and reads pixels, so a test passes its tester's `runAsync`:
 ///
 /// ```dart
-/// final report = await const DesignShadowClipCheck(look: 'Mine').check(
+/// final report = await const DesignShadowClipCheck(label: 'Mine').check(
 ///   tester.element(find.byType(SettingsScreen)),
 ///   runAsync: tester.runAsync,
 /// );
@@ -44,16 +44,26 @@ part of '../alignment.dart';
 /// drawn pixels where only they show what a shadow paints, so it takes the
 /// tester's `runAsync`.
 @immutable
-class DesignShadowClipCheck {
-  /// A check for [look].
+class DesignShadowClipCheck implements DesignCheck {
+  /// A check whose messages name [label].
   const DesignShadowClipCheck({
-    required this.look,
+    String? label,
+    @Deprecated(_renamedToLabel) String? look,
     this.tolerance = 1,
     this.visibleAlpha = 8,
-  });
+  }) : label = label ?? look ?? '';
 
-  /// The look's name, for messages.
-  final String look;
+  /// What the check's messages call what it checks: the design system, the
+  /// screen or the part.
+  final String label;
+
+  /// [label]'s former name.
+  @Deprecated(_renamedToLabel)
+  String get look => label;
+
+  @override
+  Future<DesignReport> checkOn(WidgetTester tester, {Finder? at}) =>
+      check(_testedContext(tester, at), runAsync: tester.runAsync);
 
   /// How far, in logical pixels, a paint may reach past a clip unseen.
   final double tolerance;
@@ -73,7 +83,7 @@ class DesignShadowClipCheck {
   }) async {
     final root = context.findRenderObject();
     if (root is! RenderBox || !root.hasSize) {
-      return DesignReport(look, const []);
+      return DesignReport(label, const []);
     }
     final rootRect = _global(root);
     final casters = <_Caster>[];
@@ -90,7 +100,7 @@ class DesignShadowClipCheck {
     }
 
     visit(root);
-    if (casters.isEmpty) return DesignReport(look, const []);
+    if (casters.isEmpty) return DesignReport(label, const []);
     Future<void> paintAll() async {
       // A test draws box shadows hard (flutter_test turns their blur off
       // for stable goldens): each caster is painted as an app paints it.
@@ -116,7 +126,7 @@ class DesignShadowClipCheck {
       if (cut != null) found.add(cut);
       found.addAll(_squareCorners(c));
     }
-    return DesignReport(look, found);
+    return DesignReport(label, found);
   }
 
   // Where a clip above [c] cuts what it paints past its box, in words.

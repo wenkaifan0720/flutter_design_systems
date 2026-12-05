@@ -1,4 +1,4 @@
-part of '../alignment.dart';
+part of '../checks.dart';
 
 /// Whether each tooltip on a screen is on the node of the control it tips.
 ///
@@ -18,23 +18,35 @@ part of '../alignment.dart';
 /// then:
 ///
 /// ```dart
-/// const DesignTooltipNodeCheck(look: 'Mine')
+/// const DesignTooltipNodeCheck(label: 'Mine')
 ///     .check(tester.element(find.byType(SettingsScreen)))
 ///     .verify();
 /// ```
 @immutable
-class DesignTooltipNodeCheck {
-  /// A check for [look].
-  const DesignTooltipNodeCheck({required this.look});
+class DesignTooltipNodeCheck implements DesignCheck {
+  /// A check whose messages name [label].
+  const DesignTooltipNodeCheck({
+    String? label,
+    @Deprecated(_renamedToLabel) String? look,
+  }) : label = label ?? look ?? '';
 
-  /// The look's name, for messages.
-  final String look;
+  /// What the check's messages call what it checks: the design system, the
+  /// screen or the part.
+  final String label;
+
+  /// [label]'s former name.
+  @Deprecated(_renamedToLabel)
+  String get look => label;
+
+  @override
+  Future<DesignReport> checkOn(WidgetTester tester, {Finder? at}) async =>
+      check(_testedContext(tester, at));
 
   /// Checks every tooltip shown under [context].
   DesignReport check(BuildContext context) {
     final root = context.findRenderObject();
     if (root == null || root is! RenderBox || !root.hasSize) {
-      return DesignReport(look, const []);
+      return DesignReport(label, const []);
     }
     final semantics = root.owner?.semanticsOwner?.rootSemanticsNode;
     if (semantics == null || !SemanticsBinding.instance.semanticsEnabled) {
@@ -46,7 +58,7 @@ class DesignTooltipNodeCheck {
     }
     final ratio = View.of(context).devicePixelRatio;
     final area = _global(root).inflate(1);
-    return DesignReport(look, [
+    return DesignReport(label, [
       for (final (node, rect) in _placedNodes(semantics, ratio))
         if (!node.isMergedIntoParent && area.contains(rect.center))
           ?_tipApart(node, rect),

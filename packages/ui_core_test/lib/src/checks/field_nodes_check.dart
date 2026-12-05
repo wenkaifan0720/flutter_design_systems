@@ -1,4 +1,4 @@
-part of '../alignment.dart';
+part of '../checks.dart';
 
 /// Whether each text field keeps its semantics nodes as its text changes:
 /// its text entry is the same node, and every node it had is still there,
@@ -23,7 +23,7 @@ part of '../alignment.dart';
 /// then checks them:
 ///
 /// ```dart
-/// const check = DesignFieldNodesCheck(look: 'Mine');
+/// const check = DesignFieldNodesCheck(label: 'Mine');
 /// final empty = check.read(tester.element(find.byType(TaskList)));
 /// await tester.enterText(find.byType(EditableText), 'p');
 /// await tester.pump();
@@ -31,11 +31,19 @@ part of '../alignment.dart';
 /// ```
 @immutable
 class DesignFieldNodesCheck {
-  /// A check for [look].
-  const DesignFieldNodesCheck({required this.look});
+  /// A check whose messages name [label].
+  const DesignFieldNodesCheck({
+    String? label,
+    @Deprecated(_renamedToLabel) String? look,
+  }) : label = label ?? look ?? '';
 
-  /// The look's name, for messages.
-  final String look;
+  /// What the check's messages call what it checks: the design system, the
+  /// screen or the part.
+  final String label;
+
+  /// [label]'s former name.
+  @Deprecated(_renamedToLabel)
+  String get look => label;
 
   /// The nodes of every text field's [RawInputDecorator] shown under
   /// [context], for [check] to compare.
@@ -88,7 +96,7 @@ class DesignFieldNodesCheck {
         );
       }
     }
-    return DesignReport(look, problems);
+    return DesignReport(label, problems);
   }
 }
 

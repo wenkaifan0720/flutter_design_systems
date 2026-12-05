@@ -1,4 +1,4 @@
-part of '../alignment.dart';
+part of '../checks.dart';
 
 /// Whether each control inside a [RawInputDecorator] takes a tap through the
 /// semantics tree, and whether the field's label is read once.
@@ -34,23 +34,35 @@ part of '../alignment.dart';
 /// then:
 ///
 /// ```dart
-/// const DesignFieldSemanticsCheck(look: 'Mine')
+/// const DesignFieldSemanticsCheck(label: 'Mine')
 ///     .check(tester.element(find.byType(SettingsScreen)))
 ///     .verify();
 /// ```
 @immutable
-class DesignFieldSemanticsCheck {
-  /// A check for [look].
-  const DesignFieldSemanticsCheck({required this.look});
+class DesignFieldSemanticsCheck implements DesignCheck {
+  /// A check whose messages name [label].
+  const DesignFieldSemanticsCheck({
+    String? label,
+    @Deprecated(_renamedToLabel) String? look,
+  }) : label = label ?? look ?? '';
 
-  /// The look's name, for messages.
-  final String look;
+  /// What the check's messages call what it checks: the design system, the
+  /// screen or the part.
+  final String label;
+
+  /// [label]'s former name.
+  @Deprecated(_renamedToLabel)
+  String get look => label;
+
+  @override
+  Future<DesignReport> checkOn(WidgetTester tester, {Finder? at}) async =>
+      check(_testedContext(tester, at));
 
   /// Checks every [RawInputDecorator] shown under [context].
   DesignReport check(BuildContext context) {
     final root = context.findRenderObject();
     if (root == null || !root.attached) {
-      return DesignReport(look, const []);
+      return DesignReport(label, const []);
     }
     final semantics = root.owner?.semanticsOwner?.rootSemanticsNode;
     if (semantics == null || !SemanticsBinding.instance.semanticsEnabled) {
@@ -74,7 +86,7 @@ class DesignFieldSemanticsCheck {
 
     find(context as Element);
     final placed = _placedNodes(semantics, view.devicePixelRatio);
-    return DesignReport(look, [
+    return DesignReport(label, [
       for (final (field, box) in fields)
         ..._FieldSemanticsReader(
           field,

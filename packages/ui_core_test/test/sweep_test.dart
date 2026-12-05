@@ -101,7 +101,7 @@ void main() {
           },
         ).run(
           () =>
-              const DesignOverflowCheck(look: 'Mine')
+              const DesignOverflowCheck(label: 'Mine')
                   .check(tester.element(find.byType(Row))),
         );
     expect(tester.takeException(), isNotNull);

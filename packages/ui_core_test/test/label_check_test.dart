@@ -104,7 +104,7 @@ Future<List<String>> _labels(WidgetTester tester, List<Widget> screen) async {
   );
   // Drawn at 2x, where these labels' ink edges fall on whole device pixels.
   final report = await const DesignLabelCheck(
-    look: 'Bare',
+    label: 'Bare',
     pixelRatio: 2,
   ).check(tester.binding.rootElement!, runAsync: tester.runAsync);
   return report.problems;
@@ -173,7 +173,7 @@ Future<List<String>> _underEach(
   WidgetTester tester,
   WidgetBuilder screen,
 ) async {
-  final report = await const DesignLabelCheck(look: 'Bare', pixelRatio: 2)
+  final report = await const DesignLabelCheck(label: 'Bare', pixelRatio: 2)
       .checkDensities(
         densities: _densities,
         screen: screen,
@@ -625,7 +625,7 @@ void main() {
       isEmpty,
     );
     expect(
-      (await const DesignLabelCheck(look: 'Bare').checkDensities(
+      (await const DesignLabelCheck(label: 'Bare').checkDensities(
         densities: const {},
         screen: (context) => const SizedBox(),
         pump: tester.pumpWidget,
@@ -745,7 +745,7 @@ void main() {
   ) async {
     Future<List<String>> held(WidgetBuilder screen) async =>
         (await const DesignLabelCheck(
-              look: 'Bare',
+              label: 'Bare',
               pixelRatio: 2,
               drawnTolerance: 0.5,
             ).checkDensities(
@@ -823,7 +823,7 @@ void main() {
         .renderObject<RenderRepaintBoundary>(find.byType(RepaintBoundary).first)
         .markNeedsPaint();
     await expectLater(
-      const DesignLabelCheck(look: 'Bare')
+      const DesignLabelCheck(label: 'Bare')
           .check(tester.binding.rootElement!, runAsync: tester.runAsync),
       throwsA(
         isA<StateError>().having(

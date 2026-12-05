@@ -98,7 +98,7 @@ Future<DesignReport> _check(
 }) async {
   await _pump(tester, body, ground: ground);
   return DesignContrastCheck(
-    look: 'Fixture',
+    label: 'Fixture',
     failUnder: levels,
   ).check(_key.currentContext!, runAsync: tester.runAsync);
 }
@@ -143,7 +143,7 @@ void main() {
     ]);
     report.verify();
     expect(
-      const DesignContrastCheck(look: 'Fixture').failUnder,
+      const DesignContrastCheck(label: 'Fixture').failUnder,
       const DesignContrastLevels(),
     );
   });
@@ -685,7 +685,7 @@ void main() {
         await tester.pump();
         final report =
             await const DesignContrastCheck(
-              look: 'Fixture',
+              label: 'Fixture',
               failUnder: _floors,
             ).check(
               fromRoot ? tester.binding.rootElement! : _key.currentContext!,
@@ -730,7 +730,7 @@ void main() {
     final shown = <String>[];
     final report =
         await const DesignContrastCheck(
-          look: 'Fixture',
+          label: 'Fixture',
           failUnder: _floors,
         ).sweep(
           show: (palette, brightness) async {
@@ -765,9 +765,9 @@ void main() {
     );
   });
 
-  test('the briefs are the five palettes people name most', () {
-    expect(DesignPalette.briefs, hasLength(5));
-    expect(DesignPalette.briefs.map((p) => p.accent.toARGB32()), [
+  test('the common palettes are the five people ask for most', () {
+    expect(DesignPalette.common, hasLength(5));
+    expect(DesignPalette.common.map((p) => p.accent.toARGB32()), [
       0xFF1F3A68,
       0xFF2E7D32,
       0xFFC9A227,

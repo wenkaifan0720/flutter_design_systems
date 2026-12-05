@@ -1,4 +1,4 @@
-part of '../../alignment.dart';
+part of '../../checks.dart';
 
 typedef _Radii = ({double tl, double tr, double bl, double br});
 

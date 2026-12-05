@@ -1,4 +1,4 @@
-part of '../alignment.dart';
+part of '../checks.dart';
 
 /// Whether each control a screen shows keeps a node of its own that a
 /// screen reader reaches: a row's trailing control (a "more" button, a
@@ -24,23 +24,35 @@ part of '../alignment.dart';
 /// (a list of rows, a settings page), then:
 ///
 /// ```dart
-/// const DesignControlNodesCheck(look: 'Mine')
+/// const DesignControlNodesCheck(label: 'Mine')
 ///     .check(tester.element(find.byType(SettingsScreen)))
 ///     .verify();
 /// ```
 @immutable
-class DesignControlNodesCheck {
-  /// A check for [look].
-  const DesignControlNodesCheck({required this.look});
+class DesignControlNodesCheck implements DesignCheck {
+  /// A check whose messages name [label].
+  const DesignControlNodesCheck({
+    String? label,
+    @Deprecated(_renamedToLabel) String? look,
+  }) : label = label ?? look ?? '';
 
-  /// The look's name, for messages.
-  final String look;
+  /// What the check's messages call what it checks: the design system, the
+  /// screen or the part.
+  final String label;
+
+  /// [label]'s former name.
+  @Deprecated(_renamedToLabel)
+  String get look => label;
+
+  @override
+  Future<DesignReport> checkOn(WidgetTester tester, {Finder? at}) async =>
+      check(_testedContext(tester, at));
 
   /// Checks every control shown under [context].
   DesignReport check(BuildContext context) {
     final root = context.findRenderObject();
     if (root == null || root is! RenderBox || !root.hasSize) {
-      return DesignReport(look, const []);
+      return DesignReport(label, const []);
     }
     final semantics = root.owner?.semanticsOwner?.rootSemanticsNode;
     if (semantics == null || !SemanticsBinding.instance.semanticsEnabled) {
@@ -136,7 +148,7 @@ class DesignControlNodesCheck {
         'one of them',
       );
     }
-    return DesignReport(look, found);
+    return DesignReport(label, found);
   }
 
   // Whether a pointer at [center] reaches another of [controls], one
@@ -226,17 +238,25 @@ class DesignControlNodesCheck {
 /// A test pumps the app, pushes a page in the body, then:
 ///
 /// ```dart
-/// const DesignNavigationCheck(look: 'Mine')
+/// const DesignNavigationCheck(label: 'Mine')
 ///     .check(tester.element(find.byType(App)), destinations: ['Home', 'Mail'])
 ///     .verify();
 /// ```
 @immutable
 class DesignNavigationCheck {
-  /// A check for [look].
-  const DesignNavigationCheck({required this.look});
+  /// A check whose messages name [label].
+  const DesignNavigationCheck({
+    String? label,
+    @Deprecated(_renamedToLabel) String? look,
+  }) : label = label ?? look ?? '';
 
-  /// The look's name, for messages.
-  final String look;
+  /// What the check's messages call what it checks: the design system, the
+  /// screen or the part.
+  final String label;
+
+  /// [label]'s former name.
+  @Deprecated(_renamedToLabel)
+  String get look => label;
 
   /// Checks that each of [destinations] (their labels, as the navigation
   /// says them) is a node under [context] that takes a tap.
@@ -268,7 +288,7 @@ class DesignNavigationCheck {
     }
 
     visit(semantics);
-    return DesignReport(look, [
+    return DesignReport(label, [
       for (final d in destinations)
         if (!heard.containsKey(d))
           'the destination "$d" is not in the semantics tree with a page '

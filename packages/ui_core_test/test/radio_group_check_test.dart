@@ -86,7 +86,7 @@ Future<DesignReport> _check(
       ),
     ),
   );
-  return const DesignRadioGroupCheck(look: 'Test').check(
+  return const DesignRadioGroupCheck(label: 'Test').check(
     tester.element(find.byKey(const ValueKey('group'))),
     before: before,
     sendKeyEvent: tester.sendKeyEvent,
@@ -214,7 +214,7 @@ Future<(DesignReport, DesignReport)> _covered(
   expect(read('All'), isFalse);
   expect(read('Boxing'), isTrue);
   Future<DesignReport> check(String key, FocusNode before) =>
-      const DesignRadioGroupCheck(look: 'Test').check(
+      const DesignRadioGroupCheck(label: 'Test').check(
         tester.element(find.byKey(ValueKey(key))),
         before: before,
         sendKeyEvent: tester.sendKeyEvent,
@@ -371,7 +371,7 @@ void main() {
       ),
     );
     expect(
-      const DesignCheckableCheck(look: 'Test')
+      const DesignCheckableCheck(label: 'Test')
           .check(tester.element(find.byKey(const ValueKey('screen'))))
           .problems,
       [

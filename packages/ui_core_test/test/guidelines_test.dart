@@ -60,7 +60,7 @@ void main() {
     expect(unnamed.passed, isFalse);
     expect(
       unnamed.reason,
-      (const DesignTextFieldNameCheck(look: 'Screen')
+      (const DesignTextFieldNameCheck(label: 'Screen')
               .check(tester.element(find.byType(Center))))
           .problems
           .join('\n'),

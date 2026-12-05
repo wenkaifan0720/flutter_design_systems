@@ -41,7 +41,7 @@ Future<DesignReport> _check(WidgetTester tester, Widget child) async {
       child: Center(key: const Key('page'), child: child),
     ),
   );
-  return const DesignShadowClipCheck(look: 'Test').check(
+  return const DesignShadowClipCheck(label: 'Test').check(
     tester.element(find.byKey(const Key('page'))),
     runAsync: tester.runAsync,
   );
@@ -101,7 +101,7 @@ void main() {
       ),
     );
     Future<DesignReport> check({Rect? near}) =>
-        const DesignShadowClipCheck(look: 'Test').check(
+        const DesignShadowClipCheck(label: 'Test').check(
           tester.element(find.byKey(const Key('page'))),
           runAsync: tester.runAsync,
           near: near,
@@ -164,7 +164,7 @@ void main() {
       controller.jumpTo(controller.position.maxScrollExtent);
       await tester.pumpAndSettle();
       expect(controller.position.pixels, controller.position.maxScrollExtent);
-      final report = await const DesignShadowClipCheck(look: 'Test').check(
+      final report = await const DesignShadowClipCheck(label: 'Test').check(
         tester.element(find.byKey(const Key('page'))),
         runAsync: tester.runAsync,
       );
@@ -352,7 +352,7 @@ void main() {
         ),
       ),
     );
-    final report = await const DesignShadowClipCheck(look: 'Test').check(
+    final report = await const DesignShadowClipCheck(label: 'Test').check(
       tester.element(find.byKey(const Key('page'))),
       runAsync: tester.runAsync,
     );

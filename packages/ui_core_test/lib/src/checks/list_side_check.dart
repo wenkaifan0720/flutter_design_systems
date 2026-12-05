@@ -1,4 +1,4 @@
-part of '../alignment.dart';
+part of '../checks.dart';
 
 /// Whether each list open under a field or a button (a [RawPopover]'s, an
 /// autocomplete's) opens below it when below has room for it.
@@ -28,17 +28,29 @@ part of '../alignment.dart';
 /// opens a list, then:
 ///
 /// ```dart
-/// const DesignListSideCheck(look: 'Mine')
+/// const DesignListSideCheck(label: 'Mine')
 ///     .check(tester.element(find.byType(TaskForm)))
 ///     .verify();
 /// ```
 @immutable
-class DesignListSideCheck {
-  /// A check for [look].
-  const DesignListSideCheck({required this.look});
+class DesignListSideCheck implements DesignCheck {
+  /// A check whose messages name [label].
+  const DesignListSideCheck({
+    String? label,
+    @Deprecated(_renamedToLabel) String? look,
+  }) : label = label ?? look ?? '';
 
-  /// The look's name, for messages.
-  final String look;
+  /// What the check's messages call what it checks: the design system, the
+  /// screen or the part.
+  final String label;
+
+  /// [label]'s former name.
+  @Deprecated(_renamedToLabel)
+  String get look => label;
+
+  @override
+  Future<DesignReport> checkOn(WidgetTester tester, {Finder? at}) async =>
+      check(_testedContext(tester, at));
 
   /// The least of a longer list that the room below must hold before the
   /// list may open above: a [RawPopoverPlacement]'s default preferred
@@ -69,7 +81,7 @@ class DesignListSideCheck {
     }
 
     find(context as Element);
-    return DesignReport(look, problems);
+    return DesignReport(label, problems);
   }
 }
 

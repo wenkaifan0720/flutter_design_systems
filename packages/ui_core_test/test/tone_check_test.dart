@@ -12,7 +12,7 @@ void main() {
       String palette,
       Brightness brightness,
       Map<String, Color> tones,
-    ) => const DesignToneCheck(look: 'Appliance').check([
+    ) => const DesignToneCheck(label: 'Appliance').check([
       DesignToneSet(palette: palette, brightness: brightness, tones: tones),
     ]).problems;
 

@@ -134,7 +134,7 @@ Future<DesignReport> _check(WidgetTester tester, Widget part) async {
   await tester.pumpWidget(
     harness(Center(key: const Key('screen'), child: part)),
   );
-  return const DesignDragCursorCheck(look: 'Test').check(
+  return const DesignDragCursorCheck(label: 'Test').check(
     tester.element(find.byKey(const Key('screen'))),
     sendEventToBinding: tester.sendEventToBinding,
     pump: tester.pump,

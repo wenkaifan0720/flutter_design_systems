@@ -100,7 +100,7 @@ Future<DesignReport> _type(WidgetTester tester, _Search field) async {
   );
   await tester.tap(find.byType(EditableText));
   await tester.pump();
-  const check = DesignFieldNodesCheck(look: 'Test');
+  const check = DesignFieldNodesCheck(label: 'Test');
   final screen = tester.element(find.byType(Center));
   final empty = check.read(screen);
   expect(empty.length, 1);

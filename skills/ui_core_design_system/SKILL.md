@@ -5,7 +5,7 @@ description: Build a Flutter app's own design on the ui_core package, where ui_c
 
 # An app's own design on ui_core
 
-Written for ui_core 3.x and ui_core_test 2.x, on Flutter 3.47 or later.
+Written for ui_core 3.x and ui_core_test 2.2 or later, on Flutter 3.47 or later.
 
 This skill builds one app's design and the screens made of it: the design's
 laws, its theme, the face its parts share, then each part the screens need,
@@ -36,7 +36,7 @@ To install the skill, copy this folder into the project's `.claude/skills/`
 ```text
 flutter pub add ui_core:^3.0.0
 flutter pub add flutter_localizations --sdk=flutter
-flutter pub add 'dev:ui_core_test:^2.0.0' dev:leak_tracker_flutter_testing
+flutter pub add 'dev:ui_core_test:^2.2.0' dev:leak_tracker_flutter_testing
 ```
 
 The app stands on Flutter's `WidgetsApp`, with no Material or Cupertino
@@ -381,18 +381,18 @@ List<String> problemsOn(WidgetTester tester, {required bool touch}) {
   final screen = tester.element(find.byType(Navigator).first);
   return [
     for (final report in [
-      const DesignCheckableCheck(look: 'Tend').check(screen),
-      const DesignTextFieldNameCheck(look: 'Tend').check(screen),
-      const DesignFieldSemanticsCheck(look: 'Tend').check(screen),
-      const DesignControlNodesCheck(look: 'Tend').check(screen),
+      const DesignCheckableCheck(label: 'Tend').check(screen),
+      const DesignTextFieldNameCheck(label: 'Tend').check(screen),
+      const DesignFieldSemanticsCheck(label: 'Tend').check(screen),
+      const DesignControlNodesCheck(label: 'Tend').check(screen),
       DesignTapTargetCheck(
-        look: 'Tend',
+        label: 'Tend',
         input: touch ? RawInput.touch : RawInput.pointer,
       ).check(screen),
-      if (!touch) const DesignCursorCheck(look: 'Tend').check(screen),
-      const DesignOverflowCheck(look: 'Tend').check(screen),
-      const DesignClipCheck(look: 'Tend').check(screen),
-      const DesignWordBreakCheck(look: 'Tend').check(screen),
+      if (!touch) const DesignCursorCheck(label: 'Tend').check(screen),
+      const DesignOverflowCheck(label: 'Tend').check(screen),
+      const DesignClipCheck(label: 'Tend').check(screen),
+      const DesignWordBreakCheck(label: 'Tend').check(screen),
     ])
       ...report.problems,
   ];

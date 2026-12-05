@@ -67,7 +67,7 @@ Future<DesignReport> _open(WidgetTester tester, Widget field) async {
   await tester.pumpWidget(_page(field));
   await tester.tap(find.byKey(_fieldKey));
   await tester.pumpAndSettle();
-  return const DesignListSideCheck(look: 'Test')
+  return const DesignListSideCheck(label: 'Test')
       .check(tester.element(find.byType(WidgetsApp)));
 }
 
@@ -145,7 +145,7 @@ void main() {
     await tester.tap(find.byKey(_fieldKey));
     await tester.pumpAndSettle();
     expect(
-      const DesignListSideCheck(look: 'Test')
+      const DesignListSideCheck(label: 'Test')
           .check(tester.element(find.byType(WidgetsApp)))
           .problems,
       isEmpty,
@@ -194,7 +194,7 @@ void main() {
     await tester.tap(find.byKey(_fieldKey));
     await tester.pumpAndSettle();
     return (
-      const DesignListSideCheck(look: 'Test')
+      const DesignListSideCheck(label: 'Test')
           .check(tester.element(find.byType(WidgetsApp))),
       tester.getRect(find.byKey(_fieldKey)),
       tester.getRect(find.byKey(const ValueKey('surface'))),

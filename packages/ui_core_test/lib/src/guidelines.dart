@@ -21,7 +21,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'alignment.dart';
+import 'checks.dart';
 
 /// One of the checks as an [AccessibilityGuideline]: [run] checks a view's
 /// screen, and the guideline fails with every problem it finds on any view.
@@ -165,35 +165,35 @@ const AccessibilityGuideline controlNodesGuideline = DesignCheckGuideline(
 );
 
 DesignReport _controlNodes(WidgetTester tester, BuildContext screen) =>
-    const DesignControlNodesCheck(look: 'Screen').check(screen);
+    const DesignControlNodesCheck(label: 'Screen').check(screen);
 
 DesignReport _overlay(WidgetTester tester, BuildContext screen) =>
-    const DesignOverlayCheck(look: 'Screen').check(screen);
+    const DesignOverlayCheck(label: 'Screen').check(screen);
 
 DesignReport _overflow(WidgetTester tester, BuildContext screen) =>
-    const DesignOverflowCheck(look: 'Screen').check(screen);
+    const DesignOverflowCheck(label: 'Screen').check(screen);
 
 DesignReport _tooltipNode(WidgetTester tester, BuildContext screen) =>
-    const DesignTooltipNodeCheck(look: 'Screen').check(screen);
+    const DesignTooltipNodeCheck(label: 'Screen').check(screen);
 
 DesignReport _listSide(WidgetTester tester, BuildContext screen) =>
-    const DesignListSideCheck(look: 'Screen').check(screen);
+    const DesignListSideCheck(label: 'Screen').check(screen);
 
 DesignReport _checkable(WidgetTester tester, BuildContext screen) =>
-    const DesignCheckableCheck(look: 'Screen').check(screen);
+    const DesignCheckableCheck(label: 'Screen').check(screen);
 
 DesignReport _fieldSemantics(WidgetTester tester, BuildContext screen) =>
-    const DesignFieldSemanticsCheck(look: 'Screen').check(screen);
+    const DesignFieldSemanticsCheck(label: 'Screen').check(screen);
 
 DesignReport _textFieldName(WidgetTester tester, BuildContext screen) =>
-    const DesignTextFieldNameCheck(look: 'Screen').check(screen);
+    const DesignTextFieldNameCheck(label: 'Screen').check(screen);
 
 DesignReport _tapTarget(WidgetTester tester, BuildContext screen) =>
-    const DesignTapTargetCheck(look: 'Screen').check(screen);
+    const DesignTapTargetCheck(label: 'Screen').check(screen);
 
 DesignReport _cursor(WidgetTester tester, BuildContext screen) =>
-    const DesignCursorCheck(look: 'Screen').check(screen);
+    const DesignCursorCheck(label: 'Screen').check(screen);
 
 Future<DesignReport> _label(WidgetTester tester, BuildContext screen) =>
-    const DesignLabelCheck(look: 'Screen')
+    const DesignLabelCheck(label: 'Screen')
         .check(screen, runAsync: tester.runAsync);

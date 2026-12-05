@@ -2,9 +2,9 @@
 /// `RawCapCenter` places and the checks in ui_core_test read. A line is a
 /// [RenderParagraph] or a [RenderEditable]. Internal; not exported.
 ///
-/// ui_core and ui_core_test each carry a copy of this file, written from one
-/// source (the design kit's `lib/design_kit/internal/label_line.dart`) and
-/// held equal when the two are exported: change the source, never a copy.
+/// ui_core and ui_core_test each carry a copy of this file, as neither
+/// package imports the other's internals; ui_core_test's copies_test holds
+/// the two equal, so a change goes into both.
 library;
 
 import 'dart:math' as math;

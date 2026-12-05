@@ -56,7 +56,7 @@ Future<DesignReport> _check(
     ),
   );
   return DesignCursorCheck(
-    look: 'Test',
+    label: 'Test',
     web: web,
   ).check(tester.element(find.byKey(const Key('page'))));
 }
@@ -401,14 +401,14 @@ void main() {
     await tester.pumpAndSettle();
     final context = tester.element(find.byType(Navigator));
     final reports = <DesignReport>[
-      const DesignCursorCheck(look: 'Test').check(context),
-      await const DesignLabelCheck(look: 'Test')
+      const DesignCursorCheck(label: 'Test').check(context),
+      await const DesignLabelCheck(label: 'Test')
           .check(context, runAsync: tester.runAsync),
-      await const DesignShadowClipCheck(look: 'Test')
+      await const DesignShadowClipCheck(label: 'Test')
           .check(context, runAsync: tester.runAsync),
-      const DesignWordBreakCheck(look: 'Test').check(context),
-      const DesignClipCheck(look: 'Test').check(context),
-      const DesignTapTargetCheck(look: 'Test').check(context),
+      const DesignWordBreakCheck(label: 'Test').check(context),
+      const DesignClipCheck(label: 'Test').check(context),
+      const DesignTapTargetCheck(label: 'Test').check(context),
     ];
     expect(tester.takeException(), isNull);
     final cursor = reports.first.problems;

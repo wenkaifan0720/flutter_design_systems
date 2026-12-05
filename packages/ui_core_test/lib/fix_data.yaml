@@ -1,4 +1,4 @@
-# ui_core_test 2.0's changes that `dart fix` makes, each listed in the CHANGELOG's "Moving from 1.x".
+# The changes `dart fix` makes for ui_core_test's renames and removals, each listed in the CHANGELOG.
 version: 1
 transforms:
   - title: "Rename to 'DesignReport'"
@@ -44,3 +44,476 @@ transforms:
         name: 'largeWordsBar'
       - kind: 'removeParameter'
         name: 'iconsBar'
+  - title: "Rename to 'label'"
+    date: 2026-12-05
+    element:
+      uris: *uris
+      constructor: ''
+      inClass: 'DesignCheckableCheck'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'look'
+        newName: 'label'
+  - title: "Rename to 'label'"
+    date: 2026-12-05
+    element:
+      uris: *uris
+      constructor: ''
+      inClass: 'DesignClipCheck'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'look'
+        newName: 'label'
+  - title: "Rename to 'label'"
+    date: 2026-12-05
+    element:
+      uris: *uris
+      constructor: ''
+      inClass: 'DesignContrastCheck'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'look'
+        newName: 'label'
+  - title: "Rename to 'label'"
+    date: 2026-12-05
+    element:
+      uris: *uris
+      constructor: ''
+      inClass: 'DesignControlNodesCheck'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'look'
+        newName: 'label'
+  - title: "Rename to 'label'"
+    date: 2026-12-05
+    element:
+      uris: *uris
+      constructor: ''
+      inClass: 'DesignCursorCheck'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'look'
+        newName: 'label'
+  - title: "Rename to 'label'"
+    date: 2026-12-05
+    element:
+      uris: *uris
+      constructor: ''
+      inClass: 'DesignDialogActionsCheck'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'look'
+        newName: 'label'
+  - title: "Rename to 'label'"
+    date: 2026-12-05
+    element:
+      uris: *uris
+      constructor: ''
+      inClass: 'DesignDragCursorCheck'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'look'
+        newName: 'label'
+  - title: "Rename to 'label'"
+    date: 2026-12-05
+    element:
+      uris: *uris
+      constructor: ''
+      inClass: 'DesignFaceInsetCheck'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'look'
+        newName: 'label'
+  - title: "Rename to 'label'"
+    date: 2026-12-05
+    element:
+      uris: *uris
+      constructor: ''
+      inClass: 'DesignFieldNodesCheck'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'look'
+        newName: 'label'
+  - title: "Rename to 'label'"
+    date: 2026-12-05
+    element:
+      uris: *uris
+      constructor: ''
+      inClass: 'DesignFieldSemanticsCheck'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'look'
+        newName: 'label'
+  - title: "Rename to 'label'"
+    date: 2026-12-05
+    element:
+      uris: *uris
+      constructor: ''
+      inClass: 'DesignFieldWordsCheck'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'look'
+        newName: 'label'
+  - title: "Rename to 'label'"
+    date: 2026-12-05
+    element:
+      uris: *uris
+      constructor: ''
+      inClass: 'DesignLabelCheck'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'look'
+        newName: 'label'
+  - title: "Rename to 'label'"
+    date: 2026-12-05
+    element:
+      uris: *uris
+      constructor: ''
+      inClass: 'DesignListSideCheck'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'look'
+        newName: 'label'
+  - title: "Rename to 'label'"
+    date: 2026-12-05
+    element:
+      uris: *uris
+      constructor: ''
+      inClass: 'DesignNavigationCheck'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'look'
+        newName: 'label'
+  - title: "Rename to 'label'"
+    date: 2026-12-05
+    element:
+      uris: *uris
+      constructor: ''
+      inClass: 'DesignOverflowCheck'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'look'
+        newName: 'label'
+  - title: "Rename to 'label'"
+    date: 2026-12-05
+    element:
+      uris: *uris
+      constructor: ''
+      inClass: 'DesignOverlayCheck'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'look'
+        newName: 'label'
+  - title: "Rename to 'label'"
+    date: 2026-12-05
+    element:
+      uris: *uris
+      constructor: ''
+      inClass: 'DesignRadioGroupCheck'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'look'
+        newName: 'label'
+  - title: "Rename to 'label'"
+    date: 2026-12-05
+    element:
+      uris: *uris
+      constructor: ''
+      inClass: 'DesignShadowClipCheck'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'look'
+        newName: 'label'
+  - title: "Rename to 'label'"
+    date: 2026-12-05
+    element:
+      uris: *uris
+      constructor: ''
+      inClass: 'DesignTapTargetCheck'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'look'
+        newName: 'label'
+  - title: "Rename to 'label'"
+    date: 2026-12-05
+    element:
+      uris: *uris
+      constructor: ''
+      inClass: 'DesignTextFieldNameCheck'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'look'
+        newName: 'label'
+  - title: "Rename to 'label'"
+    date: 2026-12-05
+    element:
+      uris: *uris
+      constructor: ''
+      inClass: 'DesignToneCheck'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'look'
+        newName: 'label'
+  - title: "Rename to 'label'"
+    date: 2026-12-05
+    element:
+      uris: *uris
+      constructor: ''
+      inClass: 'DesignTooltipNodeCheck'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'look'
+        newName: 'label'
+  - title: "Rename to 'label'"
+    date: 2026-12-05
+    element:
+      uris: *uris
+      constructor: ''
+      inClass: 'DesignWordBreakCheck'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'look'
+        newName: 'label'
+  - title: "Rename to 'label'"
+    date: 2026-12-05
+    element:
+      uris: *uris
+      getter: 'look'
+      inClass: 'DesignCheckableCheck'
+    changes:
+      - kind: 'rename'
+        newName: 'label'
+  - title: "Rename to 'label'"
+    date: 2026-12-05
+    element:
+      uris: *uris
+      getter: 'look'
+      inClass: 'DesignClipCheck'
+    changes:
+      - kind: 'rename'
+        newName: 'label'
+  - title: "Rename to 'label'"
+    date: 2026-12-05
+    element:
+      uris: *uris
+      getter: 'look'
+      inClass: 'DesignContrastCheck'
+    changes:
+      - kind: 'rename'
+        newName: 'label'
+  - title: "Rename to 'label'"
+    date: 2026-12-05
+    element:
+      uris: *uris
+      getter: 'look'
+      inClass: 'DesignControlNodesCheck'
+    changes:
+      - kind: 'rename'
+        newName: 'label'
+  - title: "Rename to 'label'"
+    date: 2026-12-05
+    element:
+      uris: *uris
+      getter: 'look'
+      inClass: 'DesignCursorCheck'
+    changes:
+      - kind: 'rename'
+        newName: 'label'
+  - title: "Rename to 'label'"
+    date: 2026-12-05
+    element:
+      uris: *uris
+      getter: 'look'
+      inClass: 'DesignDialogActionsCheck'
+    changes:
+      - kind: 'rename'
+        newName: 'label'
+  - title: "Rename to 'label'"
+    date: 2026-12-05
+    element:
+      uris: *uris
+      getter: 'look'
+      inClass: 'DesignDragCursorCheck'
+    changes:
+      - kind: 'rename'
+        newName: 'label'
+  - title: "Rename to 'label'"
+    date: 2026-12-05
+    element:
+      uris: *uris
+      getter: 'look'
+      inClass: 'DesignFaceInsetCheck'
+    changes:
+      - kind: 'rename'
+        newName: 'label'
+  - title: "Rename to 'label'"
+    date: 2026-12-05
+    element:
+      uris: *uris
+      getter: 'look'
+      inClass: 'DesignFieldNodesCheck'
+    changes:
+      - kind: 'rename'
+        newName: 'label'
+  - title: "Rename to 'label'"
+    date: 2026-12-05
+    element:
+      uris: *uris
+      getter: 'look'
+      inClass: 'DesignFieldSemanticsCheck'
+    changes:
+      - kind: 'rename'
+        newName: 'label'
+  - title: "Rename to 'label'"
+    date: 2026-12-05
+    element:
+      uris: *uris
+      getter: 'look'
+      inClass: 'DesignFieldWordsCheck'
+    changes:
+      - kind: 'rename'
+        newName: 'label'
+  - title: "Rename to 'label'"
+    date: 2026-12-05
+    element:
+      uris: *uris
+      getter: 'look'
+      inClass: 'DesignLabelCheck'
+    changes:
+      - kind: 'rename'
+        newName: 'label'
+  - title: "Rename to 'label'"
+    date: 2026-12-05
+    element:
+      uris: *uris
+      getter: 'look'
+      inClass: 'DesignListSideCheck'
+    changes:
+      - kind: 'rename'
+        newName: 'label'
+  - title: "Rename to 'label'"
+    date: 2026-12-05
+    element:
+      uris: *uris
+      getter: 'look'
+      inClass: 'DesignNavigationCheck'
+    changes:
+      - kind: 'rename'
+        newName: 'label'
+  - title: "Rename to 'label'"
+    date: 2026-12-05
+    element:
+      uris: *uris
+      getter: 'look'
+      inClass: 'DesignOverflowCheck'
+    changes:
+      - kind: 'rename'
+        newName: 'label'
+  - title: "Rename to 'label'"
+    date: 2026-12-05
+    element:
+      uris: *uris
+      getter: 'look'
+      inClass: 'DesignOverlayCheck'
+    changes:
+      - kind: 'rename'
+        newName: 'label'
+  - title: "Rename to 'label'"
+    date: 2026-12-05
+    element:
+      uris: *uris
+      getter: 'look'
+      inClass: 'DesignRadioGroupCheck'
+    changes:
+      - kind: 'rename'
+        newName: 'label'
+  - title: "Rename to 'label'"
+    date: 2026-12-05
+    element:
+      uris: *uris
+      getter: 'look'
+      inClass: 'DesignShadowClipCheck'
+    changes:
+      - kind: 'rename'
+        newName: 'label'
+  - title: "Rename to 'label'"
+    date: 2026-12-05
+    element:
+      uris: *uris
+      getter: 'look'
+      inClass: 'DesignTapTargetCheck'
+    changes:
+      - kind: 'rename'
+        newName: 'label'
+  - title: "Rename to 'label'"
+    date: 2026-12-05
+    element:
+      uris: *uris
+      getter: 'look'
+      inClass: 'DesignTextFieldNameCheck'
+    changes:
+      - kind: 'rename'
+        newName: 'label'
+  - title: "Rename to 'label'"
+    date: 2026-12-05
+    element:
+      uris: *uris
+      getter: 'look'
+      inClass: 'DesignToneCheck'
+    changes:
+      - kind: 'rename'
+        newName: 'label'
+  - title: "Rename to 'label'"
+    date: 2026-12-05
+    element:
+      uris: *uris
+      getter: 'look'
+      inClass: 'DesignTooltipNodeCheck'
+    changes:
+      - kind: 'rename'
+        newName: 'label'
+  - title: "Rename to 'label'"
+    date: 2026-12-05
+    element:
+      uris: *uris
+      getter: 'look'
+      inClass: 'DesignWordBreakCheck'
+    changes:
+      - kind: 'rename'
+        newName: 'label'
+  - title: "Rename to 'label'"
+    date: 2026-12-05
+    element:
+      uris: *uris
+      getter: 'look'
+      inClass: 'DesignReport'
+    changes:
+      - kind: 'rename'
+        newName: 'label'
+  - title: "Rename to 'label'"
+    date: 2026-12-05
+    element:
+      uris: *uris
+      getter: 'look'
+      inClass: 'DesignCheckError'
+    changes:
+      - kind: 'rename'
+        newName: 'label'
+  - title: "Rename to 'isClean'"
+    date: 2026-12-05
+    element:
+      uris: *uris
+      getter: 'isAligned'
+      inClass: 'DesignReport'
+    changes:
+      - kind: 'rename'
+        newName: 'isClean'
+  - title: "Rename to 'common'"
+    date: 2026-12-05
+    element:
+      uris: *uris
+      field: 'briefs'
+      inClass: 'DesignPalette'
+    changes:
+      - kind: 'rename'
+        newName: 'common'

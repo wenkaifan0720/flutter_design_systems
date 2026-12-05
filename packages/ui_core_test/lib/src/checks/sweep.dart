@@ -1,4 +1,4 @@
-part of '../alignment.dart';
+part of '../checks.dart';
 
 /// Any check run over named variants of a screen: a look's style presets,
 /// its palettes, its densities, text scale 2, right to left. For each
@@ -21,7 +21,7 @@ part of '../alignment.dart';
 ///   },
 /// ).run(
 ///   () => const DesignOverflowCheck(
-///     look: 'Mine',
+///     label: 'Mine',
 ///   ).check(tester.element(find.byType(SettingsScreen))),
 /// );
 /// report.verify();
@@ -43,16 +43,16 @@ class DesignSweep<V> {
   /// name.
   Future<DesignReport> run(FutureOr<DesignReport> Function() check) async {
     assert(variants.isNotEmpty, 'a sweep needs at least one variant');
-    var look = '';
+    var label = '';
     final problems = <String>[];
     final advisories = <String>[];
     for (final MapEntry(key: name, value: variant) in variants.entries) {
       await show(variant);
       final report = await check();
-      look = report.look;
+      label = report.label;
       problems.addAll([for (final line in report.problems) '$name: $line']);
       advisories.addAll([for (final line in report.advisories) '$name: $line']);
     }
-    return DesignReport(look, problems, advisories: advisories);
+    return DesignReport(label, problems, advisories: advisories);
   }
 }

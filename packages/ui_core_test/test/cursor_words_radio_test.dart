@@ -58,7 +58,7 @@ void main() {
         ),
       ),
     );
-    final report = const DesignCursorCheck(look: 'Test')
+    final report = const DesignCursorCheck(label: 'Test')
         .check(tester.element(find.byType(RawInputDecorator)));
     expect(report.problems, [
       startsWith(
@@ -124,7 +124,7 @@ void main() {
     ) async {
       await pumpForm(tester, drawnByLook: false);
       final report = const DesignFieldWordsCheck(
-        look: 'Test',
+        label: 'Test',
         words: ['Type it, or pick it'],
       ).check(tester.element(find.byType(Column).first));
       expect(report.problems, isEmpty);
@@ -136,7 +136,7 @@ void main() {
       (tester) async {
         await pumpForm(tester, drawnByLook: true);
         final report = const DesignFieldWordsCheck(
-          look: 'Test',
+          label: 'Test',
           words: ['Type it, or pick it'],
         ).check(tester.element(find.byType(Column).first));
         expect(report.problems, [
@@ -180,7 +180,7 @@ void main() {
           ),
         ),
       );
-      final report = await const DesignRadioGroupCheck(look: 'Test').check(
+      final report = await const DesignRadioGroupCheck(label: 'Test').check(
         tester.element(find.byKey(const ValueKey('group'))),
         before: detached,
         sendKeyEvent: tester.sendKeyEvent,

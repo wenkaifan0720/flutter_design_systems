@@ -1,4 +1,4 @@
-part of '../alignment.dart';
+part of '../checks.dart';
 
 /// Whether each control's label keeps clear of the edges of its face.
 ///
@@ -52,23 +52,33 @@ part of '../alignment.dart';
 /// reads the drawn pixels. A test passes its tester's `runAsync`:
 ///
 /// ```dart
-/// final report = await const DesignFaceInsetCheck(look: 'Mine').check(
+/// final report = await const DesignFaceInsetCheck(label: 'Mine').check(
 ///   tester.element(find.byType(SettingsScreen)),
 ///   runAsync: tester.runAsync,
 /// );
 /// report.verify();
 /// ```
 @immutable
-class DesignFaceInsetCheck {
-  /// A check for [look].
+class DesignFaceInsetCheck implements DesignCheck {
+  /// A check whose messages name [label].
   const DesignFaceInsetCheck({
-    required this.look,
+    String? label,
+    @Deprecated(_renamedToLabel) String? look,
     this.minimum = 4,
     this.pixelRatio = 3,
-  });
+  }) : label = label ?? look ?? '';
 
-  /// The look's name, for messages.
-  final String look;
+  /// What the check's messages call what it checks: the design system, the
+  /// screen or the part.
+  final String label;
+
+  /// [label]'s former name.
+  @Deprecated(_renamedToLabel)
+  String get look => label;
+
+  @override
+  Future<DesignReport> checkOn(WidgetTester tester, {Finder? at}) =>
+      check(_testedContext(tester, at), runAsync: tester.runAsync);
 
   /// The least room, in logical pixels, a label's ink keeps from each edge
   /// of its face (a device pixel's half less is let pass): 4, the least
@@ -86,11 +96,11 @@ class DesignFaceInsetCheck {
     Future<T?> Function<T>(Future<T> Function() work)? runAsync,
   }) async {
     final root = context.findRenderObject();
-    if (root == null) return DesignReport(look, const []);
+    if (root == null) return DesignReport(label, const []);
     final marked = _markedFaces(context);
     final (:held, marks: _, :entries) = _controlsIn(root);
     final pixels = <RenderRepaintBoundary, DrawnPixels>{};
-    final labels = DesignLabelCheck(look: look, pixelRatio: pixelRatio);
+    final labels = DesignLabelCheck(label: label, pixelRatio: pixelRatio);
     final found = <String>[];
     final fallback = <String>[];
     for (final MapEntry(key: control, value: texts) in held.entries) {
@@ -107,9 +117,9 @@ class DesignFaceInsetCheck {
       fallback.addAll(reader.fallback);
     }
     if (fallback.isNotEmpty) {
-      return DesignReport(look, [_testFontProblem(fallback)]);
+      return DesignReport(label, [_testFontProblem(fallback)]);
     }
-    return DesignReport(look, found);
+    return DesignReport(label, found);
   }
 }
 

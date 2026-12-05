@@ -1,5 +1,5 @@
 name: ui_core_test_example
-description: A settings card checked in the app by ui_core_test's tap target, word break and clip checks.
+description: A Material settings screen whose widget tests run ui_core_test's checks.
 publish_to: none
 
 environment:
@@ -11,9 +11,10 @@ resolution: workspace
 dependencies:
   flutter:
     sdk: flutter
-  ui_core: ">=2.0.0 <4.0.0"
-  ui_core_test:
-    path: ../
+  material_ui: ^1.9.0
 
 dev_dependencies:
   flutter_lints: ^6.0.0
+  flutter_test:
+    sdk: flutter
+  ui_core_test: ^2.2.0-dev.1

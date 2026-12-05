@@ -1,4 +1,4 @@
-part of '../alignment.dart';
+part of '../checks.dart';
 
 /// Whether each open overlay (a popover, a menu, a list, a picker, a tip, a
 /// sheet, a dialog) shows whole: on the screen, and nothing in it cut.
@@ -36,17 +36,30 @@ part of '../alignment.dart';
 /// then:
 ///
 /// ```dart
-/// const DesignOverlayCheck(look: 'Mine')
+/// const DesignOverlayCheck(label: 'Mine')
 ///     .check(tester.element(find.byType(TaskForm)))
 ///     .verify();
 /// ```
 @immutable
-class DesignOverlayCheck {
-  /// A check for [look].
-  const DesignOverlayCheck({required this.look, this.tolerance = 0.5});
+class DesignOverlayCheck implements DesignCheck {
+  /// A check whose messages name [label].
+  const DesignOverlayCheck({
+    String? label,
+    @Deprecated(_renamedToLabel) String? look,
+    this.tolerance = 0.5,
+  }) : label = label ?? look ?? '';
 
-  /// The look's name, for messages.
-  final String look;
+  /// What the check's messages call what it checks: the design system, the
+  /// screen or the part.
+  final String label;
+
+  /// [label]'s former name.
+  @Deprecated(_renamedToLabel)
+  String get look => label;
+
+  @override
+  Future<DesignReport> checkOn(WidgetTester tester, {Finder? at}) async =>
+      check(_testedContext(tester, at));
 
   /// How far, in logical pixels, a surface may stand past the screen, and
   /// what shows past a clip.
@@ -56,7 +69,7 @@ class DesignOverlayCheck {
   DesignReport check(BuildContext context) {
     final found = <String>[];
     final reader = _DrawnReader(null, null, _markedFaces(context));
-    final clips = DesignClipCheck(look: look, tolerance: tolerance);
+    final clips = DesignClipCheck(label: label, tolerance: tolerance);
     final seen = <RenderBox>{};
     final routes = <Route<Object?>>{};
     final scrolls = <(ScrollPosition, RenderBox)>[];
@@ -142,7 +155,7 @@ class DesignOverlayCheck {
 
     scrollables(top);
     visit(top);
-    return DesignReport(look, found);
+    return DesignReport(label, found);
   }
 
   // What is needless about [view]'s scroll in the overlay [surface] (the

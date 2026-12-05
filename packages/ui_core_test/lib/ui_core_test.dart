@@ -4,4 +4,4 @@
 /// it as a dev dependency, as an app takes flutter_test.
 library;
 
-export 'src/alignment.dart';
+export 'src/checks.dart';

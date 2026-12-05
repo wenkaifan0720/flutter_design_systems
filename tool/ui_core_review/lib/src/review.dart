@@ -67,6 +67,7 @@ part 'checks/review/field_parts_check.dart';
 part 'checks/review/keyline_check.dart';
 part 'checks/review/keyline_regions.dart';
 part 'checks/review/package_check.dart';
+part 'checks/review/reasons.dart';
 part 'checks/review/row_check.dart';
 part 'checks/review/spacing_check.dart';
 part 'checks/review/width_check.dart';

@@ -1,4 +1,4 @@
-part of '../alignment.dart';
+part of '../checks.dart';
 
 /// Whether a text field's help and error are read as part of the field.
 ///
@@ -35,17 +35,30 @@ part of '../alignment.dart';
 ///
 /// ```dart
 /// const DesignFieldWordsCheck(
-///   look: 'Mine',
+///   label: 'Mine',
 ///   words: ['We never share it', 'Enter a valid email'],
 /// ).check(tester.element(find.byType(SignUpForm))).verify();
 /// ```
 @immutable
-class DesignFieldWordsCheck {
+class DesignFieldWordsCheck implements DesignCheck {
   /// A check of [words] for [look].
-  const DesignFieldWordsCheck({required this.look, required this.words});
+  const DesignFieldWordsCheck({
+    String? label,
+    @Deprecated(_renamedToLabel) String? look,
+    required this.words,
+  }) : label = label ?? look ?? '';
 
-  /// The look's name, for messages.
-  final String look;
+  /// What the check's messages call what it checks: the design system, the
+  /// screen or the part.
+  final String label;
+
+  /// [label]'s former name.
+  @Deprecated(_renamedToLabel)
+  String get look => label;
+
+  @override
+  Future<DesignReport> checkOn(WidgetTester tester, {Finder? at}) async =>
+      check(_testedContext(tester, at));
 
   /// The help and the error of the fields on the screen.
   final List<String> words;
@@ -54,7 +67,7 @@ class DesignFieldWordsCheck {
   DesignReport check(BuildContext context) {
     final root = context.findRenderObject();
     if (root == null || root is! RenderBox || !root.hasSize) {
-      return DesignReport(look, const []);
+      return DesignReport(label, const []);
     }
     final semantics = root.owner?.semanticsOwner?.rootSemanticsNode;
     if (semantics == null || !SemanticsBinding.instance.semanticsEnabled) {
@@ -168,7 +181,7 @@ class DesignFieldWordsCheck {
         'helperText and errorText, the drawn words left out of the tree)',
       );
     }
-    return DesignReport(look, found);
+    return DesignReport(label, found);
   }
 
   static bool _live(SemanticsNode node) =>

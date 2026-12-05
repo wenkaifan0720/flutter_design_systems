@@ -380,7 +380,7 @@ void main() {
       ),
     );
     const clean = DesignReport('Bare', []);
-    expect(clean.isAligned, isTrue);
+    expect(clean.isClean, isTrue);
     clean.verify();
   });
 

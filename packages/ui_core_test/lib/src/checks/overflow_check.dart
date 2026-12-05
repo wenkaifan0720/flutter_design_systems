@@ -1,4 +1,4 @@
-part of '../alignment.dart';
+part of '../checks.dart';
 
 /// Whether anything on a screen overflows its row or column, the fault
 /// large text brings out: words that fit at 1x outgrow their row at 2x.
@@ -18,7 +18,7 @@ part of '../alignment.dart';
 /// TextScaler.linear(2)))` round it, then:
 ///
 /// ```dart
-/// const DesignOverflowCheck(look: 'Mine')
+/// const DesignOverflowCheck(label: 'Mine')
 ///     .check(tester.element(find.byType(SettingsScreen)))
 ///     .verify();
 /// ```
@@ -26,12 +26,25 @@ part of '../alignment.dart';
 /// It reads layout boxes, and no pixels: it holds in a release build and
 /// where an app's own error handler swallows Flutter's overflow report.
 @immutable
-class DesignOverflowCheck {
-  /// A check for [look].
-  const DesignOverflowCheck({required this.look, this.tolerance = 0.5});
+class DesignOverflowCheck implements DesignCheck {
+  /// A check whose messages name [label].
+  const DesignOverflowCheck({
+    String? label,
+    @Deprecated(_renamedToLabel) String? look,
+    this.tolerance = 0.5,
+  }) : label = label ?? look ?? '';
 
-  /// The look's name, for messages.
-  final String look;
+  /// What the check's messages call what it checks: the design system, the
+  /// screen or the part.
+  final String label;
+
+  /// [label]'s former name.
+  @Deprecated(_renamedToLabel)
+  String get look => label;
+
+  @override
+  Future<DesignReport> checkOn(WidgetTester tester, {Finder? at}) async =>
+      check(_testedContext(tester, at));
 
   /// How far, in logical pixels, children may stand past their row.
   final double tolerance;
@@ -40,7 +53,7 @@ class DesignOverflowCheck {
   /// painted.
   DesignReport check(BuildContext context) {
     final root = context.findRenderObject();
-    if (root == null) return DesignReport(look, const []);
+    if (root == null) return DesignReport(label, const []);
     final found = <String>[];
     void visit(RenderObject node) {
       if (node is RenderFlex && node.hasSize) {
@@ -50,7 +63,7 @@ class DesignOverflowCheck {
     }
 
     visit(root);
-    return DesignReport(look, found);
+    return DesignReport(label, found);
   }
 
   // What overflows in [flex], "a row holding "Save" overflows its 120 px by

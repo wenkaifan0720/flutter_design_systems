@@ -1,4 +1,4 @@
-part of '../alignment.dart';
+part of '../checks.dart';
 
 /// Whether a dialog's or a sheet's actions stand in one row, or else in one
 /// column of one width with the confirming action on top.
@@ -31,21 +31,31 @@ part of '../alignment.dart';
 ///
 /// ```dart
 /// const DesignDialogActionsCheck(
-///   look: 'Mine',
+///   label: 'Mine',
 ///   actions: ['Cancel', 'Discard', 'Save changes'],
 /// ).check(tester.element(find.byType(TaskForm))).verify();
 /// ```
 @immutable
-class DesignDialogActionsCheck {
+class DesignDialogActionsCheck implements DesignCheck {
   /// A check of [actions] for [look].
   const DesignDialogActionsCheck({
-    required this.look,
+    String? label,
+    @Deprecated(_renamedToLabel) String? look,
     required this.actions,
     this.tolerance = 0.5,
-  });
+  }) : label = label ?? look ?? '';
 
-  /// The look's name, for messages.
-  final String look;
+  /// What the check's messages call what it checks: the design system, the
+  /// screen or the part.
+  final String label;
+
+  /// [label]'s former name.
+  @Deprecated(_renamedToLabel)
+  String get look => label;
+
+  @override
+  Future<DesignReport> checkOn(WidgetTester tester, {Finder? at}) async =>
+      check(_testedContext(tester, at));
 
   /// The actions' labels, the dismissive one first and the confirming one
   /// last. Fewer than two have no layout to check.
@@ -58,7 +68,7 @@ class DesignDialogActionsCheck {
   /// Checks the actions open in the app [context] is in (a dialog is in an
   /// overlay over the screen).
   DesignReport check(BuildContext context) {
-    if (actions.length < 2) return DesignReport(look, const []);
+    if (actions.length < 2) return DesignReport(label, const []);
     final boxes = <String, Rect>{};
     var top = context as Element;
     top.visitAncestorElements((up) {
@@ -85,7 +95,7 @@ class DesignDialogActionsCheck {
         if (!boxes.containsKey(a)) '"$a"',
     ];
     if (missing.isNotEmpty) {
-      return DesignReport(look, [
+      return DesignReport(label, [
         '$named: ${missing.join(', ')} not found as a control saying it',
       ]);
     }
@@ -105,7 +115,7 @@ class DesignDialogActionsCheck {
         line.first.add(i);
       }
     }
-    if (lines.length == 1) return DesignReport(look, const []);
+    if (lines.length == 1) return DesignReport(label, const []);
     final found = <String>[];
     final shared = lines.where((l) => l.length > 1).toList();
     if (shared.isNotEmpty) {
@@ -119,7 +129,7 @@ class DesignDialogActionsCheck {
         '${alone.isEmpty ? 'the rest' : alone.join(' and ')} on a line of '
         'their own; they stand in one row, or each on a line of its own',
       );
-      return DesignReport(look, found);
+      return DesignReport(label, found);
     }
     final highest = rects.indexed
         .reduce((a, b) => b.$2.top < a.$2.top ? b : a)
@@ -142,7 +152,7 @@ class DesignDialogActionsCheck {
         'wide; a stack is one column of one width',
       );
     }
-    return DesignReport(look, found);
+    return DesignReport(label, found);
   }
 
   // The label [control]'s own node says.

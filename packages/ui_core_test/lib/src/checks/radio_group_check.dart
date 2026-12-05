@@ -1,4 +1,4 @@
-part of '../alignment.dart';
+part of '../checks.dart';
 
 /// Whether a group of radios answers the keyboard as Flutter's
 /// [RadioGroup] does, and says what each radio is.
@@ -36,7 +36,7 @@ part of '../alignment.dart';
 /// The check takes the tester's `sendKeyEvent` and `pump`:
 ///
 /// ```dart
-/// final report = await const DesignRadioGroupCheck(look: 'Mine').check(
+/// final report = await const DesignRadioGroupCheck(label: 'Mine').check(
 ///   tester.element(find.byKey(const ValueKey('plan'))),
 ///   before: before,
 ///   sendKeyEvent: tester.sendKeyEvent,
@@ -49,11 +49,19 @@ part of '../alignment.dart';
 /// pixels.
 @immutable
 class DesignRadioGroupCheck {
-  /// A check for [look].
-  const DesignRadioGroupCheck({required this.look});
+  /// A check whose messages name [label].
+  const DesignRadioGroupCheck({
+    String? label,
+    @Deprecated(_renamedToLabel) String? look,
+  }) : label = label ?? look ?? '';
 
-  /// The look's name, for messages.
-  final String look;
+  /// What the check's messages call what it checks: the design system, the
+  /// screen or the part.
+  final String label;
+
+  /// [label]'s former name.
+  @Deprecated(_renamedToLabel)
+  String get look => label;
 
   /// Checks the radios under [group], starting from [before].
   Future<DesignReport> check(
@@ -68,15 +76,15 @@ class DesignRadioGroupCheck {
     final reader = _RadioReader(group);
     var radios = reader.radios();
     if (radios.length < 2) {
-      if (reader.outOfTree) return DesignReport(look, const []);
-      return DesignReport(look, [
+      if (reader.outOfTree) return DesignReport(label, const []);
+      return DesignReport(label, [
         'a group of ${radios.length} radios: a group holds two or more',
       ]);
     }
     // A node no Focus widget holds takes no focus: Tab from it starts from
     // nowhere, and every key after reads as the group's fault.
     if (before.context == null) {
-      return DesignReport(look, [
+      return DesignReport(label, [
         'before is a FocusNode that no Focus widget holds (it is not '
             'attached), so the check cannot start before the group: give the '
             "node of the control just before it, as Focus.of(tester.element("
@@ -162,7 +170,7 @@ class DesignRadioGroupCheck {
         );
       }
     }
-    return DesignReport(look, found);
+    return DesignReport(label, found);
   }
 
   static String _where(List<_Radio> radios, int at) =>

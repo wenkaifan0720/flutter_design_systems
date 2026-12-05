@@ -48,18 +48,18 @@ List<String> problemsOn(WidgetTester tester, {required bool touch}) {
   final screen = tester.element(find.byType(Navigator).first);
   return [
     for (final report in [
-      const DesignCheckableCheck(look: 'Tend').check(screen),
-      const DesignTextFieldNameCheck(look: 'Tend').check(screen),
-      const DesignFieldSemanticsCheck(look: 'Tend').check(screen),
-      const DesignControlNodesCheck(look: 'Tend').check(screen),
+      const DesignCheckableCheck(label: 'Tend').check(screen),
+      const DesignTextFieldNameCheck(label: 'Tend').check(screen),
+      const DesignFieldSemanticsCheck(label: 'Tend').check(screen),
+      const DesignControlNodesCheck(label: 'Tend').check(screen),
       DesignTapTargetCheck(
-        look: 'Tend',
+        label: 'Tend',
         input: touch ? RawInput.touch : RawInput.pointer,
       ).check(screen),
-      if (!touch) const DesignCursorCheck(look: 'Tend').check(screen),
-      const DesignOverflowCheck(look: 'Tend').check(screen),
-      const DesignClipCheck(look: 'Tend').check(screen),
-      const DesignWordBreakCheck(look: 'Tend').check(screen),
+      if (!touch) const DesignCursorCheck(label: 'Tend').check(screen),
+      const DesignOverflowCheck(label: 'Tend').check(screen),
+      const DesignClipCheck(label: 'Tend').check(screen),
+      const DesignWordBreakCheck(label: 'Tend').check(screen),
     ])
       ...report.problems,
   ];
@@ -146,10 +146,10 @@ void main() {
         await tester.pumpAndSettle();
         final dialog = tester.element(find.byType(RawAlertDialog));
         const DesignDialogActionsCheck(
-          look: 'Tend',
+          label: 'Tend',
           actions: ['Cancel', 'Delete'],
         ).check(dialog).verify();
-        const DesignOverlayCheck(look: 'Tend').check(dialog).verify();
+        const DesignOverlayCheck(label: 'Tend').check(dialog).verify();
         // Enter on the focused action never confirms a loss.
         await tester.sendKeyEvent(LogicalKeyboardKey.enter);
         await tester.pumpAndSettle();
@@ -208,7 +208,7 @@ void main() {
     await tester.pumpAndSettle();
     final screen = tester.element(find.byType(Navigator).first);
     const DesignFieldWordsCheck(
-      look: 'Tend',
+      label: 'Tend',
       words: ['Give the plant a name'],
     ).check(screen).verify();
   });
@@ -220,7 +220,7 @@ void main() {
     await tester.tap(find.text('Monty'));
     await tester.pumpAndSettle();
     final screen = tester.element(find.byType(Navigator).first);
-    const check = DesignFieldNodesCheck(look: 'Tend');
+    const check = DesignFieldNodesCheck(label: 'Tend');
     final before = check.read(screen);
     await tester.enterText(find.byType(EditableText).first, 'M');
     await tester.pumpAndSettle();

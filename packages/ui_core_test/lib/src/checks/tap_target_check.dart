@@ -1,4 +1,4 @@
-part of '../alignment.dart';
+part of '../checks.dart';
 
 /// Whether every tap target on a screen takes a tap where a finger, a
 /// pointer and a screen reader are told it is: the area a tap reaches is at
@@ -45,7 +45,7 @@ part of '../alignment.dart';
 /// A test pumps a screen, then:
 ///
 /// ```dart
-/// const DesignTapTargetCheck(look: 'Mine')
+/// const DesignTapTargetCheck(label: 'Mine')
 ///     .check(tester.element(find.byType(SettingsScreen)))
 ///     .verify();
 /// ```
@@ -53,7 +53,7 @@ part of '../alignment.dart';
 /// A phone's screen is read for a finger, a desk's for a pointer:
 ///
 /// ```dart
-/// const DesignTapTargetCheck(look: 'Mine', input: RawInput.pointer)
+/// const DesignTapTargetCheck(label: 'Mine', input: RawInput.pointer)
 ///     .check(tester.element(find.byType(SettingsScreen)))
 ///     .verify();
 /// ```
@@ -66,17 +66,27 @@ part of '../alignment.dart';
 ///
 /// It reads the semantics tree and hit tests the layout, and no pixels.
 @immutable
-class DesignTapTargetCheck {
-  /// A check for [look].
+class DesignTapTargetCheck implements DesignCheck {
+  /// A check whose messages name [label].
   const DesignTapTargetCheck({
-    required this.look,
+    String? label,
+    @Deprecated(_renamedToLabel) String? look,
     this.input,
     this.floor,
     this.tolerance = 1,
-  });
+  }) : label = label ?? look ?? '';
 
-  /// The look's name, for messages.
-  final String look;
+  /// What the check's messages call what it checks: the design system, the
+  /// screen or the part.
+  final String label;
+
+  /// [label]'s former name.
+  @Deprecated(_renamedToLabel)
+  String get look => label;
+
+  @override
+  Future<DesignReport> checkOn(WidgetTester tester, {Finder? at}) async =>
+      check(_testedContext(tester, at));
 
   /// What reaches the controls; null: the [RawTapTargetScope]'s, else
   /// the platform's ([RawInput.forPlatform]).
@@ -99,7 +109,7 @@ class DesignTapTargetCheck {
         RawTapTargets.fallback;
     final by = input ?? targets.inputOn();
     return _TapReader(
-      look: look,
+      label: label,
       input: by,
       floor: floor ?? targets.floorFor(by),
       tolerance: tolerance,
@@ -110,13 +120,13 @@ class DesignTapTargetCheck {
 // [DesignTapTargetCheck] with its input and floor read.
 class _TapReader {
   const _TapReader({
-    required this.look,
+    required this.label,
     required this.input,
     required this.floor,
     required this.tolerance,
   });
 
-  final String look;
+  final String label;
   final RawInput input;
   final Size floor;
   final double tolerance;
@@ -129,7 +139,7 @@ class _TapReader {
   DesignReport _check(BuildContext context) {
     final root = context.findRenderObject();
     if (root == null || root is! RenderBox || !root.hasSize) {
-      return DesignReport(look, const []);
+      return DesignReport(label, const []);
     }
     final semantics = root.owner?.semanticsOwner?.rootSemanticsNode;
     if (semantics == null || !SemanticsBinding.instance.semanticsEnabled) {
@@ -160,7 +170,7 @@ class _TapReader {
       final problem = _read(node, data, rect, viewId);
       if (problem != null) found.add(problem);
     }
-    return DesignReport(look, found);
+    return DesignReport(label, found);
   }
 
   String? _read(SemanticsNode node, SemanticsData data, Rect rect, int viewId) {

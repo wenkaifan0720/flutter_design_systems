@@ -56,12 +56,14 @@ Future<void> _pump(WidgetTester tester, Widget body) async {
 }
 
 List<String> _broken() =>
-    const DesignWordBreakCheck(look: 'Fixture')
+    const DesignWordBreakCheck(label: 'Fixture')
         .check(_key.currentContext!)
         .problems;
 
 List<String> _cut() =>
-    const DesignClipCheck(look: 'Fixture').check(_key.currentContext!).problems;
+    const DesignClipCheck(label: 'Fixture')
+        .check(_key.currentContext!)
+        .problems;
 
 // A button: [label] on a face [width] wide (null: its words' own), 40 high.
 Widget _button(String label, {double? width, Widget? child}) => Semantics(

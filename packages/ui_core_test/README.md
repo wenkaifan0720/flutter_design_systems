@@ -1,47 +1,67 @@
 # ui_core_test
 
-Widget-test checks for design systems built on ui_core, of what is wrong in any design: a checkbox that says
-it is a button, a radio group the arrows cannot cross, a text field a screen reader calls "text field" alone, a tap
-target smaller than it looks, a click cursor missing, a label off its face's middle, a word broken mid-word, words
-clipped, a shadow cut flat. Each report names the control and what is wrong with it. Contrast is measured on request,
-against the levels a test sets, and any check runs over named variants of a screen (presets, palettes, text scale 2).
+Widget-test checks for Flutter UIs, of what is wrong in any design: a checkbox that says it is a button, a radio group
+the arrow keys cannot cross, a text field a screen reader calls "text field" alone, a tap target smaller than it looks,
+a click cursor missing, a label off its face's middle, a word broken mid-word, words clipped, a shadow cut flat. Each
+report names the control and what is wrong with it. The checks read Material, Cupertino and hand-built widgets alike,
+and know ui_core's parts: the floors a `RawTapTargetScope` declares, a `RawInputDecorator`'s field, a `RawCapCenter`'s
+label. Contrast is measured on request, against the levels a test sets, and any check runs over named variants of a
+screen (palettes, text scale 2, right to left).
 
-A design system's tests take it as a dev dependency, as an app takes `flutter_test`:
+A test takes it as a dev dependency, beside `flutter_test`:
 
 ```yaml
 dev_dependencies:
-  ui_core_test: ^2.1.1
+  ui_core_test: ^2.2.0-dev.1
 ```
 
-```dart
-import 'package:ui_core_test/ui_core_test.dart';
-```
-
-A test loads the package's fonts once, pumps a screen (a showcase page, an app screen), then checks it from its root:
+A test pumps a screen, runs a check on its tester and expects a report with no problems:
 
 ```dart
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:ui_core_test/ui_core_test.dart';
 
-import 'package:my_app/main.dart';
-
 void main() {
-  // Every family in the package's FontManifest.json, for the checks that read
-  // pixels: a family left out is drawn in the test's own font.
-  setUpAll(loadFontManifest);
-
   testWidgets('the settings screen reads right', (tester) async {
-    await tester.pumpWidget(const MyApp());
-    final screen = tester.element(find.byType(MyApp));
-    const DesignCheckableCheck(look: 'Mine').check(screen).verify();
-    const DesignTextFieldNameCheck(look: 'Mine').check(screen).verify();
-    final labels = await const DesignLabelCheck(
-      look: 'Mine',
-    ).check(screen, runAsync: tester.runAsync);
-    labels.verify();
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: ListView(
+            children: [
+              const TextField(
+                decoration: InputDecoration(labelText: 'Display name'),
+              ),
+              SwitchListTile(
+                title: const Text('Notifications'),
+                value: true,
+                onChanged: (_) {},
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    for (final check in const <DesignCheck>[
+      DesignCheckableCheck(),
+      DesignTextFieldNameCheck(),
+      DesignTapTargetCheck(),
+      DesignCursorCheck(),
+    ]) {
+      expect(await tester.runDesignCheck(check), hasNoDesignProblems);
+    }
   });
 }
 ```
+
+A failed expectation lists each problem, under the check's `label` when a test gives one
+(`DesignTapTargetCheck(label: 'Settings')`). `at:` checks one part of the screen:
+`tester.runDesignCheck(check, at: find.byType(SettingsCard))`. The example (`example/`) runs these checks on a settings
+screen, and shows what a report says of a switch whose tap target is too small.
+
+The checks that read pixels (label, face inset, contrast, shadow clip) need the app's fonts: `setUpAll(loadFontManifest)`
+loads every family in the package's FontManifest.json, and text drawn in the test's own font fails the label check once,
+with that reason.
 
 ## As Flutter's accessibility guidelines
 
@@ -66,13 +86,12 @@ void main() {
 
 `checkableRoleGuideline`, `fieldSemanticsGuideline`, `textFieldNameGuideline`, `tapTargetReachGuideline`,
 `cursorGuideline`, `labelPlacementGuideline`, `tooltipNodeGuideline`, `listSideGuideline`, `overlayGuideline`,
-`overflowGuideline` and `controlNodesGuideline`. Only these eleven are guidelines. The other twelve checks (radio
-group, field nodes, navigation, drag cursor, field words, dialog actions, face inset, contrast, word break, clip,
-shadow clip and tone) run as the next section shows. Contrast is no guideline: it measures, and fails only under the levels a test
-passes; Flutter's `textContrastGuideline` holds text to WCAG's level as a guideline. Four of them could not be guidelines: the radio group check presses
-keys, the field nodes check types, the drag cursor check drags and the navigation check needs a page pushed, and a guideline reads a screen without
-changing it. The guidelines library imports `flutter_test`; the main library does not, so the
-checks also run in an app (each takes the tester's `pump` and `runAsync` as functions).
+`overflowGuideline` and `controlNodesGuideline`. Only these eleven are guidelines; the other twelve checks (radio group,
+field nodes, navigation, drag cursor, field words, dialog actions, face inset, contrast, word break, clip, shadow clip
+and tone) run as the sections below show. Contrast is no guideline: it measures, and fails only under the levels a test
+passes; Flutter's `textContrastGuideline` holds text to WCAG's level as a guideline. Four of them could not be
+guidelines, since a guideline reads a screen without changing it: the radio group check presses keys, the field nodes
+check types, the drag cursor check drags and the navigation check needs a page pushed.
 
 ## The checks
 
@@ -110,7 +129,7 @@ What a control says and does, from the semantics tree, layout boxes and hit test
 - `DesignOverflowCheck`: no row or column holds more than it has room for; run it at text scale 2 too.
 - `DesignDialogActionsCheck`: a dialog's actions stand in one row, or else in one column of one width with the
   confirming action on top; never some side by side and one under them.
-- `DesignTapTargetCheck`: every control's tap target reaches the look's floor for the input (a phone's screen is
+- `DesignTapTargetCheck`: every control's tap target reaches the floor for the input (a phone's screen is
   read for a finger, a desk's for a pointer), and its target is where it is drawn; a text field's own keys (a clear
   or reveal key whose node lies in the field's) are part of the field's reach.
 - `DesignCursorCheck`: a pointer over a live control shows the click cursor over its whole hit area, or one that
@@ -122,7 +141,8 @@ What a control says and does, from the semantics tree, layout boxes and hit test
   cursor) after every move and every frame until the drop, and an off slider shows the arrow. It drags each part
   with a mouse of its own, so it takes the tester's `sendEventToBinding` and `pump`.
 
-The floors are ui_core's (`RawTapTargetScope`), which a look declares in its theme.
+The floors are the ones a `RawTapTargetScope` round the screen declares (ui_core's `RawTapTargets.fallback` where
+none does).
 
 What is drawn wrong, from the painted pixels where only they show it (each check's documentation says what it reads):
 
@@ -132,8 +152,8 @@ What is drawn wrong, from the painted pixels where only they show it (each check
   drawn. A label beside a text entry of more than one line (a note field) stands on the entry's first line and is held
   to that line's capitals instead. A painted mark that starts the row of a control's words (a way back's triangle,
   drawn by a custom paint holding no words) is read by its ink, as an icon is. Its `checkDensities` runs a screen
-  under each density the look ships. Given a `drawnTolerance` (a look that wraps its labels in `RawCapCenter` gives
-  0.5), it holds each label's capitals, as drawn, to the middle of its face in device pixels, and an icon or a painted
+  under each density a design system ships. Given a `drawnTolerance` (a design system that wraps its labels in
+  `RawCapCenter` gives 0.5), it holds each label's capitals, as drawn, to the middle of its face in device pixels, and an icon or a painted
   mark beside a label to the label's capitals.
 - `DesignFaceInsetCheck`: a filled or outlined face keeps its label's ink at least 4 px from its edges, the least
   Material's buttons, chips and segments keep at any text scale.
@@ -141,8 +161,8 @@ What is drawn wrong, from the painted pixels where only they show it (each check
   its advisories list every reading, with the colours and the ratio. It holds no levels of its own, and fails only
   under those a test passes (`failUnder: DesignContrastLevels(words: 4.5, largeWords: 3, icons: 3)`, WCAG 2's AA, for
   an app that must meet it). A disabled control is left out, as are words over a ground the read boundary holds
-  translucent. Its `sweep` reads a screen in each of `DesignPalette.briefs`, the palettes people name most, by day and
-  by night.
+  translucent. Its `sweep` reads a screen in each of `DesignPalette.common`, the palettes people name most, by day
+  and by night.
 - `DesignWordBreakCheck` names a word broken across two lines ("Groce" over "ries"): a box too narrow for its longest
   word.
 - `DesignClipCheck` names a control a clip round it cuts (a month's Saturday cut by the room it is in), giving how
@@ -163,43 +183,45 @@ a screen repainted since its last frame stops a check with that reason.
 
 ## What each check takes
 
-Every check is made with `look`, the design's name, which its messages carry. The table gives what else it needs, made
-and run; `screen` is the element a test checks from (`tester.element(find.byType(MyApp))`), and the checks that read
-pixels take the tester's `runAsync`. Each check's documentation has its optional arguments (tolerances, floors).
+Every check takes an optional `label`, which heads its messages (`'Settings: 2 problem(s)'`). Nineteen of them are
+`DesignCheck`s, which `tester.runDesignCheck` runs on the whole app or, given `at:`, one part of it; each also has a
+`check` method that takes an element and the tester's `pump` or `runAsync` as functions, so it can run outside a test
+too. The other four take inputs a screen doesn't hold. Each check's documentation has its optional arguments
+(tolerances, floors).
 
-| Check | Made with | Run with |
-| --- | --- | --- |
-| `DesignCheckableCheck` | `look` | `check(screen)` |
-| `DesignRadioGroupCheck` | `look` | `await check(group, before: node, sendKeyEvent: tester.sendKeyEvent, pump: tester.pump)`: `group` an element inside the group, `before` the focus node of the control just before it (`Focus.of(tester.element(find.text('Previous')))`) |
-| `DesignFieldSemanticsCheck` | `look` | `check(screen)` |
-| `DesignTextFieldNameCheck` | `look` | `check(screen)` |
-| `DesignFieldNodesCheck` | `look` | `final before = check.read(screen);`, then type, pump and `check(before, screen)` |
-| `DesignTooltipNodeCheck` | `look` | `check(screen)` |
-| `DesignControlNodesCheck` | `look` | `check(screen)` |
-| `DesignNavigationCheck` | `look` | `check(screen, destinations: ['Home', 'Search'])`, with a page pushed in the body |
-| `DesignListSideCheck` | `look` | `check(screen)`, with the list open |
-| `DesignFieldWordsCheck` | `look`, `words`: the help and error words of the fields on the screen | `check(screen)` |
-| `DesignOverlayCheck` | `look` | `check(screen)`, with the overlay open |
-| `DesignOverflowCheck` | `look` | `check(screen)` |
-| `DesignDialogActionsCheck` | `look`, `actions`: the action labels as a screen reader reads them, in the order given | `check(dialog)` |
-| `DesignTapTargetCheck` | `look` | `check(screen)` |
-| `DesignCursorCheck` | `look` | `check(screen)` |
-| `DesignDragCursorCheck` | `look` | `await check(screen, sendEventToBinding: tester.sendEventToBinding, pump: tester.pump)`; values change and lists reorder, so show the screen afresh before another check |
-| `DesignLabelCheck` | `look` | `await check(screen, runAsync: tester.runAsync)`, or `await checkDensities(densities: ..., screen: ..., pump: tester.pumpWidget, runAsync: tester.runAsync)` |
-| `DesignFaceInsetCheck` | `look` | `await check(screen, runAsync: tester.runAsync)` |
-| `DesignContrastCheck` | `look`, and `failUnder`: the levels the app must meet (none by default) | `await check(screen, runAsync: tester.runAsync)`, or `await sweep(show: ..., screen: ..., runAsync: tester.runAsync)` |
-| `DesignWordBreakCheck` | `look` | `check(screen)` |
-| `DesignClipCheck` | `look` | `check(screen)` |
-| `DesignShadowClipCheck` | `look` | `await check(screen, runAsync: tester.runAsync)` |
-| `DesignToneCheck` | `look` | `check(sets)`: the look's `DesignToneSet`s |
+| Check | Run with |
+| --- | --- |
+| `DesignCheckableCheck` | `await tester.runDesignCheck(check)` |
+| `DesignRadioGroupCheck` | `await check(group, before: node, sendKeyEvent: tester.sendKeyEvent, pump: tester.pump)`: `group` an element inside the group, `before` the focus node of the control just before it (`Focus.of(tester.element(find.text('Previous')))`) |
+| `DesignFieldSemanticsCheck` | `await tester.runDesignCheck(check)` |
+| `DesignTextFieldNameCheck` | `await tester.runDesignCheck(check)` |
+| `DesignFieldNodesCheck` | `final before = check.read(screen);`, then type, pump and `check(before, screen)` |
+| `DesignTooltipNodeCheck` | `await tester.runDesignCheck(check)` |
+| `DesignControlNodesCheck` | `await tester.runDesignCheck(check)` |
+| `DesignNavigationCheck` | `check(screen, destinations: ['Home', 'Search'])`, with a page pushed in the body |
+| `DesignListSideCheck` | `await tester.runDesignCheck(check)`, with the list open |
+| `DesignFieldWordsCheck` | `await tester.runDesignCheck(check)`; made with `words`, the help and error words of the fields on the screen |
+| `DesignOverlayCheck` | `await tester.runDesignCheck(check)`, with the overlay open |
+| `DesignOverflowCheck` | `await tester.runDesignCheck(check)` |
+| `DesignDialogActionsCheck` | `await tester.runDesignCheck(check)` with `at:` the dialog; made with `actions`, the action labels as a screen reader reads them, in order |
+| `DesignTapTargetCheck` | `await tester.runDesignCheck(check)` |
+| `DesignCursorCheck` | `await tester.runDesignCheck(check)` |
+| `DesignDragCursorCheck` | `await tester.runDesignCheck(check)`; values change and lists reorder, so show the screen afresh before another check |
+| `DesignLabelCheck` | `await tester.runDesignCheck(check)`, or `await checkDensities(densities: ..., screen: ..., pump: tester.pumpWidget, runAsync: tester.runAsync)` |
+| `DesignFaceInsetCheck` | `await tester.runDesignCheck(check)` |
+| `DesignContrastCheck` | `await tester.runDesignCheck(check)`, or `await sweep(show: ..., screen: ..., runAsync: tester.runAsync)`; made with `failUnder`, the levels the app must meet (none by default) |
+| `DesignWordBreakCheck` | `await tester.runDesignCheck(check)` |
+| `DesignClipCheck` | `await tester.runDesignCheck(check)` |
+| `DesignShadowClipCheck` | `await tester.runDesignCheck(check)` |
+| `DesignToneCheck` | `check(sets)`: the design system's `DesignToneSet`s |
 
-Each returns a `DesignReport`: `verify()` fails the test with its problems, and `advisories` lists what it
-reports without failing.
+Each returns a `DesignReport`: `expect(report, hasNoDesignProblems)`, or `report.verify()`, fails the test with its
+problems, and `advisories` lists what it reports without failing.
 
 ## Over variants
 
-`DesignSweep` runs any check over named variants of a screen: a look's style presets, its palettes, its densities,
-text scale 2, right to left. `show` puts the screen in each variant and pumps it; `run` checks it after each, and
+`DesignSweep` runs any check over named variants of a screen: a design system's style presets, its palettes, its
+densities, text scale 2, right to left. `show` puts the screen in each variant and pumps it; `run` checks it after each, and
 returns one report whose lines are headed with the variant's name:
 
 ```dart
@@ -214,36 +236,32 @@ final report = await DesignSweep<double>(
     );
     await tester.pumpAndSettle();
   },
-).run(
-  () => const DesignOverflowCheck(
-    look: 'Mine',
-  ).check(tester.element(find.byType(MyApp))),
-);
-report.verify();
+).run(() => tester.runDesignCheck(const DesignOverflowCheck()));
+expect(report, hasNoDesignProblems);
 ```
 
-A look runs its checks on its own defaults and its presets this way. None of them is a limit on an app: an app that
+A design system runs its checks on its own defaults and its presets this way. None of them is a limit on an app: an app that
 shrinks a target or a padding fails only its own tests, if it runs them.
 
-## A package's colours
+## A design system's colours
 
 One check reads what a test gives it, not a screen:
 
-- `DesignToneCheck`: a look's status tones (info, success, warning, danger and its own) stand apart in each palette,
+- `DesignToneCheck`: a design system's status tones (info, success, warning, danger and its own) stand apart in each palette,
   by day and by night: at least 24 apart in Material's HCT colour space, tone and chroma along the hue read as one
   line (Material's error red and an orange stand about 25 apart; two greens of one lightness, under 24).
 
-Its documentation shows the test that lists the tones from the look's theme.
+Its documentation shows the test that lists the tones from the theme.
 
 ## Names
 
-Every check is named `Design…Check`, and the report it returns is a `DesignReport` (`DesignAlignmentReport` before
-2.0.0). The names stayed when ui_core's widgets took `Raw` (0.6.0): a check is named for what it reads in a
-design, not for a widget.
+Every check is named `Design…Check`, and the report it returns is a `DesignReport`. A check is named for what it reads
+in a design, not for a widget. 2.2.0 renamed `look` to `label`, `isAligned` to `isClean` and `DesignPalette.briefs` to
+`DesignPalette.common`; the former names work until 3.0.0, and `dart fix --apply` makes the change.
 
 ## Versions and what counts as breaking
 
-Version 2.1.1 takes ui_core `>=2.0.0 <4.0.0` and requires Flutter 3.47 or later (Dart 3.13), no newer
+Version 2.2.0-dev.1 takes ui_core `>=2.0.0 <4.0.0` and requires Flutter 3.47 or later (Dart 3.13), no newer
 Flutter than the ui_core it takes.
 
 ui_core_test follows semantic versioning, and for a checks package what a check counts as a fault is part of its API: a
@@ -269,4 +287,4 @@ problem's exact words may need its words updated. What `verify` passes and fails
 From 1.0.0 on, a ui_core minor needs no ui_core_test release: the caret takes it.
 
 See the CHANGELOG for changes to measurements and migration instructions: its "Moving from 1.x" lists every change
-2.0.0 makes, and `dart fix --apply` makes the renames.
+2.0.0 makes, and `dart fix --apply` makes the renames of 2.0.0 and 2.2.0.

@@ -71,7 +71,7 @@ Future<List<String>> _check(
     ),
   );
   await tester.pumpAndSettle();
-  final report = await const DesignFaceInsetCheck(look: 'Fixture')
+  final report = await const DesignFaceInsetCheck(label: 'Fixture')
       .check(_key.currentContext!, runAsync: tester.runAsync);
   return report.problems;
 }

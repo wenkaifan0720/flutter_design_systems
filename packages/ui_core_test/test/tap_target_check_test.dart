@@ -93,7 +93,7 @@ Future<DesignReport> _check(
   }
   await tester.pumpWidget(page);
   final report = DesignTapTargetCheck(
-    look: 'Test',
+    label: 'Test',
     input: input,
   ).check(tester.element(find.byKey(const Key('page'))));
   semantics.dispose();
@@ -150,7 +150,7 @@ void main() {
     );
     expect(
       () =>
-          const DesignTapTargetCheck(look: 'Test')
+          const DesignTapTargetCheck(label: 'Test')
               .check(tester.element(find.byKey(const Key('page')))),
       throwsStateError,
     );

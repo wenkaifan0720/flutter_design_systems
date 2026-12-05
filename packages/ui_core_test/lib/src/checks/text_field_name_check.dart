@@ -1,4 +1,4 @@
-part of '../alignment.dart';
+part of '../checks.dart';
 
 /// Whether each text field on a screen has a name a screen reader says: a
 /// label, else a hint or a tooltip, on the field's own node.
@@ -18,23 +18,35 @@ part of '../alignment.dart';
 /// pumps a screen, then:
 ///
 /// ```dart
-/// const DesignTextFieldNameCheck(look: 'Mine')
+/// const DesignTextFieldNameCheck(label: 'Mine')
 ///     .check(tester.element(find.byType(SettingsScreen)))
 ///     .verify();
 /// ```
 @immutable
-class DesignTextFieldNameCheck {
-  /// A check for [look].
-  const DesignTextFieldNameCheck({required this.look});
+class DesignTextFieldNameCheck implements DesignCheck {
+  /// A check whose messages name [label].
+  const DesignTextFieldNameCheck({
+    String? label,
+    @Deprecated(_renamedToLabel) String? look,
+  }) : label = label ?? look ?? '';
 
-  /// The look's name, for messages.
-  final String look;
+  /// What the check's messages call what it checks: the design system, the
+  /// screen or the part.
+  final String label;
+
+  /// [label]'s former name.
+  @Deprecated(_renamedToLabel)
+  String get look => label;
+
+  @override
+  Future<DesignReport> checkOn(WidgetTester tester, {Finder? at}) async =>
+      check(_testedContext(tester, at));
 
   /// Checks every text field shown under [context].
   DesignReport check(BuildContext context) {
     final root = context.findRenderObject();
     if (root == null || root is! RenderBox || !root.hasSize) {
-      return DesignReport(look, const []);
+      return DesignReport(label, const []);
     }
     final semantics = root.owner?.semanticsOwner?.rootSemanticsNode;
     if (semantics == null || !SemanticsBinding.instance.semanticsEnabled) {
@@ -46,7 +58,7 @@ class DesignTextFieldNameCheck {
     }
     final ratio = View.of(context).devicePixelRatio;
     final area = _global(root).inflate(1);
-    return DesignReport(look, [
+    return DesignReport(label, [
       for (final (node, rect) in _placedNodes(semantics, ratio))
         if (!node.isMergedIntoParent && area.contains(rect.center))
           ?_unnamedField(node.getSemanticsData(), rect),

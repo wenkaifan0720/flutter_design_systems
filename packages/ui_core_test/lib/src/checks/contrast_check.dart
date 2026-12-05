@@ -1,4 +1,4 @@
-part of '../alignment.dart';
+part of '../checks.dart';
 
 /// The contrast each word and icon a screen draws reads against what is
 /// drawn under it, measured: a report lists every reading as an advisory,
@@ -38,23 +38,33 @@ part of '../alignment.dart';
 ///
 /// ```dart
 /// final report = await const DesignContrastCheck(
-///   look: 'Mine',
+///   label: 'Mine',
 ///   // WCAG 2's AA levels, for an app that must meet them.
 ///   failUnder: DesignContrastLevels(words: 4.5, largeWords: 3, icons: 3),
 /// ).check(tester.element(find.byType(SettingsScreen)), runAsync: tester.runAsync);
 /// report.verify();
 /// ```
 @immutable
-class DesignContrastCheck {
+class DesignContrastCheck implements DesignCheck {
   /// A check for [look], failing under [failUnder]'s levels.
   const DesignContrastCheck({
-    required this.look,
+    String? label,
+    @Deprecated(_renamedToLabel) String? look,
     this.failUnder = const DesignContrastLevels(),
     this.pixelRatio = 3,
-  });
+  }) : label = label ?? look ?? '';
 
-  /// The look's name, for messages.
-  final String look;
+  /// What the check's messages call what it checks: the design system, the
+  /// screen or the part.
+  final String label;
+
+  /// [label]'s former name.
+  @Deprecated(_renamedToLabel)
+  String get look => label;
+
+  @override
+  Future<DesignReport> checkOn(WidgetTester tester, {Finder? at}) =>
+      check(_testedContext(tester, at), runAsync: tester.runAsync);
 
   /// The levels under which a reading is a problem, which [DesignReport.verify]
   /// fails on. None by default: the report only measures.
@@ -71,7 +81,7 @@ class DesignContrastCheck {
     Future<T?> Function<T>(Future<T> Function() work)? runAsync,
   }) async {
     final root = context.findRenderObject();
-    if (root == null) return DesignReport(look, const []);
+    if (root == null) return DesignReport(label, const []);
     final shown = _shownIn(root);
     final off = _offWords(context);
     final entries = [
@@ -135,9 +145,9 @@ class DesignContrastCheck {
       }
     }
     if (fallback.isNotEmpty) {
-      return DesignReport(look, [_testFontProblem(fallback)]);
+      return DesignReport(label, [_testFontProblem(fallback)]);
     }
-    return DesignReport(look, problems, advisories: readings);
+    return DesignReport(label, problems, advisories: readings);
   }
 
   /// Checks the screen `screen` gives in each of [palettes], by day and by
@@ -146,7 +156,7 @@ class DesignContrastCheck {
   /// and brightness. (For variants other than palettes, see [DesignSweep].)
   ///
   /// ```dart
-  /// final report = await const DesignContrastCheck(look: 'Mine').sweep(
+  /// final report = await const DesignContrastCheck(label: 'Mine').sweep(
   ///   show: (palette, brightness) async {
   ///     // The look's own colour API takes the palette.
   ///     final theme = palette == null
@@ -174,7 +184,7 @@ class DesignContrastCheck {
     )
     show,
     required BuildContext Function() screen,
-    Iterable<DesignPalette?> palettes = const [null, ...DesignPalette.briefs],
+    Iterable<DesignPalette?> palettes = const [null, ...DesignPalette.common],
     Future<T?> Function<T>(Future<T> Function() work)? runAsync,
   }) async {
     final problems = <String>[];
@@ -190,7 +200,7 @@ class DesignContrastCheck {
         readings.addAll(report.advisories.map((a) => '$head$a'));
       }
     }
-    return DesignReport(look, problems, advisories: readings);
+    return DesignReport(label, problems, advisories: readings);
   }
 
   // Whether something an overlay draws after [p] stands over its run at
@@ -416,9 +426,9 @@ class DesignContrastLevels {
       'icons: $icons, hints: $hints)';
 }
 
-/// A palette a person names in a brief: an [accent] and, when they name
-/// one, the [neutral] ground it stands on. [briefs] are the five people
-/// name most, which [DesignContrastCheck.sweep] tries by default.
+/// A palette people ask an app for: an [accent] and, when they name one,
+/// the [neutral] background it stands on. [common] are the five named most,
+/// which [DesignContrastCheck.sweep] tries by default.
 @immutable
 class DesignPalette {
   /// A palette called [name].
@@ -455,9 +465,13 @@ class DesignPalette {
     neutral: Color(0xFFFFF4EC),
   );
 
-  /// The five palettes people name most in a brief: blue or navy with
-  /// white, green with white, black with gold, purple, and a pastel.
-  static const briefs = [navy, green, blackAndGold, purple, pastel];
+  /// The five palettes people ask for most: blue or navy with white, green
+  /// with white, black with gold, purple, and a pastel.
+  static const common = [navy, green, blackAndGold, purple, pastel];
+
+  /// [common]'s former name.
+  @Deprecated('Use common. This was renamed in ui_core_test 2.2.0.')
+  static const briefs = common;
 
   /// The palette's name, for messages.
   final String name;

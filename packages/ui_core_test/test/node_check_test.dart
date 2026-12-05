@@ -35,7 +35,7 @@ Widget _row({required bool merged}) {
 }
 
 List<String> _nodes(WidgetTester tester) =>
-    const DesignControlNodesCheck(look: 'Test')
+    const DesignControlNodesCheck(label: 'Test')
         .check(tester.element(find.byType(WidgetsApp)))
         .problems;
 
@@ -249,7 +249,7 @@ void main() {
     }
 
     List<String> nav(WidgetTester tester) =>
-        const DesignNavigationCheck(look: 'Test')
+        const DesignNavigationCheck(label: 'Test')
             .check(
               tester.element(find.byType(WidgetsApp)),
               destinations: ['Home', 'Mail'],

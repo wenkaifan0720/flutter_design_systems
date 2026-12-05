@@ -1,4 +1,4 @@
-part of '../alignment.dart';
+part of '../checks.dart';
 
 /// Loads every font family the package's `FontManifest.json` lists (its own
 /// fonts and its packages'), so a check that reads pixels sees the real

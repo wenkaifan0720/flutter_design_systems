@@ -1,4 +1,4 @@
-part of '../alignment.dart';
+part of '../checks.dart';
 
 /// Whether every control on a screen shows a pointer that says it acts:
 /// over its whole hit area while it is live, and nothing of its own while
@@ -35,19 +35,32 @@ part of '../alignment.dart';
 /// then:
 ///
 /// ```dart
-/// const DesignCursorCheck(look: 'Mine')
+/// const DesignCursorCheck(label: 'Mine')
 ///     .check(tester.element(find.byType(SettingsScreen)))
 ///     .verify();
 /// ```
 ///
 /// It reads the mouse regions and hit tests the layout, and no pixels.
 @immutable
-class DesignCursorCheck {
-  /// A check for [look].
-  const DesignCursorCheck({required this.look, this.web = true});
+class DesignCursorCheck implements DesignCheck {
+  /// A check whose messages name [label].
+  const DesignCursorCheck({
+    String? label,
+    @Deprecated(_renamedToLabel) String? look,
+    this.web = true,
+  }) : label = label ?? look ?? '';
 
-  /// The look's name, for messages.
-  final String look;
+  /// What the check's messages call what it checks: the design system, the
+  /// screen or the part.
+  final String label;
+
+  /// [label]'s former name.
+  @Deprecated(_renamedToLabel)
+  String get look => label;
+
+  @override
+  Future<DesignReport> checkOn(WidgetTester tester, {Finder? at}) async =>
+      check(_testedContext(tester, at));
 
   /// Whether Flutter's adaptive clickable cursor counts as the click
   /// cursor, as it shows on the web.
@@ -56,7 +69,7 @@ class DesignCursorCheck {
   /// Checks every control under [context] that is laid out and painted.
   DesignReport check(BuildContext context) {
     final root = context.findRenderObject();
-    if (root == null) return DesignReport(look, const []);
+    if (root == null) return DesignReport(label, const []);
     final viewId = View.of(context).viewId;
     final found = <String>[];
     for (final (control, inner) in _controlsWithin(root)) {
@@ -109,7 +122,7 @@ class DesignCursorCheck {
         'over all of it',
       );
     }
-    return DesignReport(look, found);
+    return DesignReport(label, found);
   }
 
   // The spots a control is read at: across its box, two pixels in from its

@@ -1,4 +1,4 @@
-part of '../alignment.dart';
+part of '../checks.dart';
 
 /// One palette's status tones, by day or by night, as a look's theme gives
 /// them: what [DesignToneCheck] reads.
@@ -38,7 +38,7 @@ class DesignToneSet {
 /// theme, then:
 ///
 /// ```dart
-/// const DesignToneCheck(look: 'Mine').check([
+/// const DesignToneCheck(label: 'Mine').check([
 ///   for (final palette in ['warm', 'mint'])
 ///     for (final brightness in Brightness.values)
 ///       DesignToneSet(
@@ -50,11 +50,20 @@ class DesignToneSet {
 /// ```
 @immutable
 class DesignToneCheck {
-  /// A check for [look].
-  const DesignToneCheck({required this.look, this.minDistance = 24});
+  /// A check whose messages name [label].
+  const DesignToneCheck({
+    String? label,
+    @Deprecated(_renamedToLabel) String? look,
+    this.minDistance = 24,
+  }) : label = label ?? look ?? '';
 
-  /// The look's name, for messages.
-  final String look;
+  /// What the check's messages call what it checks: the design system, the
+  /// screen or the part.
+  final String label;
+
+  /// [label]'s former name.
+  @Deprecated(_renamedToLabel)
+  String get look => label;
 
   /// The least distance two tones keep, in HCT's units.
   final double minDistance;
@@ -94,7 +103,7 @@ class DesignToneCheck {
         }
       }
     }
-    return DesignReport(look, found);
+    return DesignReport(label, found);
   }
 
   static String _hex(Color c) {

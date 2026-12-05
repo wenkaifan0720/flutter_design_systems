@@ -132,17 +132,17 @@ Future<List<String>> sweepScreens(
       }
       final context = tester.element(find.byType(Navigator).first);
       final reports = [
-        DesignCheckableCheck(look: name).check(context),
-        DesignTextFieldNameCheck(look: name).check(context),
-        DesignFieldSemanticsCheck(look: name).check(context),
+        DesignCheckableCheck(label: name).check(context),
+        DesignTextFieldNameCheck(label: name).check(context),
+        DesignFieldSemanticsCheck(label: name).check(context),
         DesignTapTargetCheck(
-          look: name,
+          label: name,
           input: condition.touch ? RawInput.touch : RawInput.pointer,
         ).check(context),
-        if (!condition.touch) DesignCursorCheck(look: name).check(context),
-        DesignOverflowCheck(look: name).check(context),
-        DesignClipCheck(look: name).check(context),
-        DesignWordBreakCheck(look: name).check(context),
+        if (!condition.touch) DesignCursorCheck(label: name).check(context),
+        DesignOverflowCheck(label: name).check(context),
+        DesignClipCheck(label: name).check(context),
+        DesignWordBreakCheck(label: name).check(context),
       ];
       for (final report in reports) {
         found.addAll(report.problems.map((p) => '$at: $p'));

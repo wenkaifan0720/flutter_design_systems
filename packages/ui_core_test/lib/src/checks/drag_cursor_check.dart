@@ -1,4 +1,4 @@
-part of '../alignment.dart';
+part of '../checks.dart';
 
 /// Whether each part a mouse drags says so, and holds what it says from the
 /// first move of a drag to its drop, as ui_core's RawRangeSlider and
@@ -35,7 +35,7 @@ part of '../alignment.dart';
 /// another check. It takes the tester's `sendEventToBinding` and `pump`:
 ///
 /// ```dart
-/// final report = await const DesignDragCursorCheck(look: 'Mine').check(
+/// final report = await const DesignDragCursorCheck(label: 'Mine').check(
 ///   tester.element(find.byType(SettingsScreen)),
 ///   sendEventToBinding: tester.sendEventToBinding,
 ///   pump: tester.pump,
@@ -45,12 +45,27 @@ part of '../alignment.dart';
 ///
 /// It reads the mouse regions, the semantics and the layout, and no pixels.
 @immutable
-class DesignDragCursorCheck {
-  /// A check for [look].
-  const DesignDragCursorCheck({required this.look});
+class DesignDragCursorCheck implements DesignCheck {
+  /// A check whose messages name [label].
+  const DesignDragCursorCheck({
+    String? label,
+    @Deprecated(_renamedToLabel) String? look,
+  }) : label = label ?? look ?? '';
 
-  /// The look's name, for messages.
-  final String look;
+  /// What the check's messages call what it checks: the design system, the
+  /// screen or the part.
+  final String label;
+
+  /// [label]'s former name.
+  @Deprecated(_renamedToLabel)
+  String get look => label;
+
+  @override
+  Future<DesignReport> checkOn(WidgetTester tester, {Finder? at}) => check(
+    _testedContext(tester, at),
+    sendEventToBinding: tester.sendEventToBinding,
+    pump: tester.pump,
+  );
 
   /// Drags each part under [context] that is laid out, painted and on the
   /// screen.
@@ -61,7 +76,7 @@ class DesignDragCursorCheck {
   }) async {
     final root = context.findRenderObject();
     if (root is! RenderBox || !root.hasSize) {
-      return DesignReport(look, const []);
+      return DesignReport(label, const []);
     }
     final view = View.of(context);
     final viewId = view.viewId;
@@ -179,7 +194,7 @@ class DesignDragCursorCheck {
     } finally {
       await mouse.remove();
     }
-    return DesignReport(look, found);
+    return DesignReport(label, found);
   }
 
   // A slider whose [track] (the slider's own box, or the gesture box round

@@ -18,7 +18,7 @@ Future<DesignReport> _check(WidgetTester tester, Widget tipped) async {
   await tester.pumpWidget(
     harness(Align(alignment: Alignment.topLeft, child: tipped)),
   );
-  return const DesignTooltipNodeCheck(look: 'Test')
+  return const DesignTooltipNodeCheck(label: 'Test')
       .check(tester.element(find.byWidget(tipped)));
 }
 

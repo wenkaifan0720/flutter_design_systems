@@ -1,4 +1,4 @@
-part of '../../alignment.dart';
+part of '../../checks.dart';
 
 // [v] in pixels for a message, to a tenth; [signed]: "2 px below" or
 // "2 px above".

@@ -1,3 +1,29 @@
+## 2.2.0-dev.1
+
+A pre-release of 2.2.0, so design systems can move to its names first. A design that passed 2.1 passes it.
+
+### Added
+
+- **`tester.runDesignCheck(check)` and `hasNoDesignProblems`**: a test runs a check on its tester and expects a report
+  with no problems; a mismatch lists them. `at:` checks one part of the screen. The 19 checks whose only input is the
+  screen are `DesignCheck`s; the radio group, field nodes, navigation and tone checks keep their `check` calls.
+- `DesignReport.isClean`.
+- `DesignCheckError` is a `TestFailure`, so a failed `verify()` reads as a failed expectation.
+
+### Deprecated
+
+Each has its new name beside it until 3.0.0, and `dart fix --apply` makes the change
+(`test_fixes/ui_core_test_220.dart`).
+
+- `look` is `label` on every check, `DesignReport` and `DesignCheckError`: it names what a check reads (a design
+  system, a screen, a part) and may be left out. A report with no label heads its lines "2 problem(s)".
+- `DesignReport.isAligned` is `isClean`, and `DesignPalette.briefs` is `DesignPalette.common`.
+
+### Changed
+
+- The README opens with a Material screen; the example is a settings screen and its tests.
+- Older entries in this file are shorter.
+
 ## 2.1.1
 
 - Takes ui_core 3.0 as well as 2.x (`ui_core: ">=2.0.0 <4.0.0"`): the checks read nothing ui_core 3.0 moved out.
@@ -83,77 +109,73 @@ Each break, and what to write instead. `dart fix --apply` makes the ones marked 
 
 ## 0.6.3
 
-- `DesignFaceInsetCheck` reads a painted face to its rim where the rim's outermost pixel blends into what is round it. A round face's curve covers the outermost row of its box's pixels only in part, so on a ball lit at its top only a little off its page (Clay's avatar by day on its slab) that row came out alike to the page, and the rim was taken to stop short of the box's edge. The face was read from where its darker body starts, 8 px below its top, and initials well inside the ball were named as close to its top. The rim now reaches the box's edge when every pixel up to that outermost one stands off the page.
+- `DesignFaceInsetCheck` reads a round painted face to its box's edge where its rim blends into the page: initials well
+  inside a ball lit only a little off its page were named as close to its top.
 
 ## 0.6.2
 
-- `DesignFaceInsetCheck` skips a face a scroll cuts when the face is read from its pixels. A list row whose plate draws nothing of its own is read by the avatar it paints. Scrolled half past the list's foot (Stint's task list above its navigation bar), that avatar was read as ending at the foot, and its initials were named for standing close to an edge that is only the cut. A face read from its pixels that ends at a clip's edge, while the box it is painted in runs on past that edge, now counts as cut. It is read when it comes into view, as the check's documentation says. A face that shows whole above the cut is still read, even when its row runs on past it.
+- `DesignFaceInsetCheck` skips a face read from its pixels that a scroll cuts (an avatar half past a list's foot), and
+  reads it once it comes into view; its initials were named as close to an edge that is only the cut.
 
 ## 0.6.1
 
-- `DesignControlNodesCheck` reads a control inside another's own press: a row's share button inside the row's `RawButton`, which merges what it holds, is named with the row (`a button "Dune" and a button "Share Dune" are one node`). It counted only a control that holds no other, so the row was never a second control and the merge passed whenever the trailing control sat inside the row's press. The outer control is read where none inside it stands; a row with `RawButton(mergeSemantics: false)` (ui_core 0.8.1) passes, and so does a table's chosen row round its own checkbox, a check row.
+- `DesignControlNodesCheck` reads a control inside another's press, such as a share button inside a row's `RawButton`,
+  and names the two as one node. A row with `RawButton(mergeSemantics: false)` (ui_core 0.8.1) passes.
 
 ## 0.6.0
 
 - **Breaking:** needs ui_core 0.8.0.
-- `DesignControlNodesCheck`: each control keeps a node of its own. Two controls that come to one node, such as a list row's trailing "more" button merged into the row's node, are named: a tap through the semantics tree reaches one of them, and the row's own tap runs in the other's place. A checkbox, radio or switch merged into its row is one control with it, as Flutter's `CheckboxListTile` is; a field's controls are `DesignFieldSemanticsCheck`'s. `controlNodesGuideline` offers it as a guideline.
-- `DesignNavigationCheck`: with a page pushed in the body, each named destination of the navigation is still in the semantics tree and takes a tap. A rail or a sidebar painted before the body's navigator drops out under the pushed page's barrier, though it shows; a shell on `RawAdaptiveShell` keeps it.
-- `DesignFieldSemanticsCheck` reads a field's one control named as the field (a select, a date's button) beside the label's own words as reading the label twice, whether or not the field merges them. It took any button's name as the button's own; a button beside the field's control, as a search field's Search, still is.
-- `DesignToneCheck`: a look's status tones stand apart in each palette, by day and by night, at least 24 apart in HCT (tone and chroma along the hue as one line): Appliance's Mint signal and ready lamp, two greens 23 apart, are named.
-- `DesignDocsCheck`: a package's docs carry none of the words of the design its look was drawn from (a style sheet's class, "DERIVED", "the source's", "decision 14"), and each public type opens with a plain sentence.
-- `DesignReadmeCheck`: a README's install line takes the package's version, its Dart blocks import only what its install lines add (and not Flutter's Material or Cupertino library, which Flutter deprecates for `material_ui` and `cupertino_ui`), and each block compiles: `libraries` gives each block as a library to analyse, with the libraries the README's blocks import and the blocks before it, `analysis` reads the analyser's errors and deprecations.
-- `DesignExampleDepsCheck`: an example resolves from pub.dev alone: no path (the package's own aside), git or override, and nothing pub.dev does not serve.
-- The README's install line asks for this version.
+- New checks: `DesignControlNodesCheck` (also `controlNodesGuideline`), `DesignNavigationCheck`, `DesignToneCheck`, and
+  `DesignDocsCheck`, `DesignReadmeCheck` and `DesignExampleDepsCheck` (moved out in 0.7.0).
+- `DesignFieldSemanticsCheck` names a field's one control, named as the field, beside the label's own words as reading
+  the label twice.
 
 ## 0.5.3
 
-- `DesignFaceInsetCheck` reads a face its own painter draws only a little off what is round it (a plate a few levels off its page, by day or by night, its rim shaded back to the page's colour, or outlined in a tone near it) to the edges of the box it draws, not to the stronger ink drawn on it (a chevron, an avatar's ball, a checkbox's key). It read that ink as the face, so words well inside the face were named as at its edge. The ink a label's letters draw past their line's box (a script's marks and tails, an italic's overhang) is the label's, not a face's.
-- A decoration of a look's own (neither a `BoxDecoration` nor a `ShapeDecoration`) that draws nothing, such as a clear press or focus surface, is not a control's face, as a custom paint that draws nothing already was not. A text link held in one was read as framed by a face no one sees. Every check that reads faces reads it so; a decoration of a look's own that draws something is a face, as before.
-- `DesignFaceInsetCheck` reads only a face the screen shows whole. A face that another box painted after it covers right across, such as an avatar a list scrolls half under a tab bar, is read once it comes clear; it was read as ending at that box's edge.
-- The README's install line asks for this version.
+- `DesignFaceInsetCheck` reads a face its own painter draws only a little off its page to the edges of its box, not to
+  the stronger ink on it, and reads only a face the screen shows whole.
+- A decoration of a design system's own that draws nothing (a clear press or focus surface) is no control's face.
 
 ## 0.5.2
 
-- `DesignFaceInsetCheck` reads a painted face to its rim. A face its own painter draws (a clay or glass ball, an avatar, a lit chip) whose rim is shaded toward the page, darker by night or lighter by day, was read short of that rim, so a label well inside the face was named as close to its edge. Where the face's painting runs on unbroken to the edge of the box that paints it (the smallest box in the control that paints a face and holds the face read), the face reaches that edge; a soft shadow inside that box is not the face. Words drawn over that rim are read there as over the rest of the face, so initials close to a ball's shaded foot or lit top, or off its middle by its shaded end, are named.
-- The README's install line asks for this version.
+- `DesignFaceInsetCheck` reads a painted face to its rim: a rim shaded toward the page was read short, so a label well
+  inside the face was named as close to its edge.
 
 ## 0.5.1
 
-- `DesignContrastCheck`: the words and icons a screen draws read on what is drawn under them, at two levels. A fault, which fails `verify`, is what neither Material nor Cupertino draws in its own palettes: words under 2.6:1 (Cupertino's least is its tab bar's inactive label at 2.70), an icon under 1.9:1 (its orange icon reads 1.97) and a text entry's hint or placeholder under 1.7:1 (its text field's placeholder reads 1.72 by day, 2.23 by night). A finding, listed in `advisories`, is under Material's bar, WCAG 2's: words at 4.5:1, large words and icons at 3:1, which Material's controls meet and Cupertino's tint words (4.01 on white), `secondaryLabel` (3.43), placeholders, tab labels and list chevron (2.21) do not. A run of separators alone (a "·" between two dates, a breadcrumb's "/") says no words and is held as an icon is. A disabled control's words are left out (its semantics say it is not enabled, or it is a control whose own focus can't be taken, as a disabled `CupertinoButton`, or `DropdownButton` arrow and all; a button with no focus of its own, as `CupertinoDialogAction`, is read), as are words no one sees, words over a ground of more than one colour and words over a ground the read boundary holds translucent (a dialog's surface on its route's own boundary). Words in the very colour of their ground read 1:1. It reads the drawn pixels, as the screen shows them.
-- `DesignContrastCheck.sweep` reads a screen in each of `DesignPalette.briefs`, the five palettes people name most in a brief (navy and white, green and white, black and gold, purple, a pastel on cream), and in the look's own, by day and by night: the look's colour API takes each palette in the test, and each line is headed with its palette and brightness.
-- `contrastFloorGuideline` in `guidelines.dart`: the check's faults as a guideline. Flutter's own `textContrastGuideline` holds every text to Material's bar.
+- `DesignContrastCheck` reads the words and icons a screen draws on what is drawn under them: faults under what Material
+  and Cupertino draw (words 2.6:1, icons 1.9:1, hints 1.7:1), and WCAG 2's levels as advisories.
+- `DesignContrastCheck.sweep` reads a screen in five common palettes, by day and by night, and `contrastFloorGuideline`
+  offers the faults as a guideline. 2.0.0 replaced the fixed levels with `failUnder`.
 
 ## 0.5.0
 
-- **Breaking:** needs ui_core 0.7.0. `DesignTapTargetCheck`'s touch floor, read from `RawTapTargets.fallback` where no `RawTapTargetScope` declares one, is 40 by 40 (was 44); a look that declares its own floor is held to it, as before.
-- `DesignFaceInsetCheck`: a filled or outlined control face keeps its label's ink at least 4 px inside its edges (`minimum`), the least Material's buttons, chips and segments keep at any text scale; a label with no room above, below or beside it is named, with the edge and the distance. Faces that hold nothing in (an underline, a rule at one side), text entries and badge counts are not read; heights are read from Latin letters and figures, so accents and other scripts don't count as ink at the edge. It reads pixels as `DesignLabelCheck` does, so a face's own painting (a gradient under the words, a bevel or an outline along its edge) is not ink, nor is what shows past a round face's curve inside its box (the page in a circle's corners, read from its pixels when its own painter draws it, filled or outlined), nor an outline's softened edge where a straight top starts to curve, nor an outline a face's own painter draws (read from its pixels where no decoration declares it, on a page or on nothing); the room is counted from the face's outer edge, outline included; it reads only the edges a face shows (one that runs on into the face's colour, as a text button's on its page, a row's on its card or a tab's into the key drawn on past it, holds nothing in) and only a face the screen shows whole; words across one of a face's edges by more than a quarter of their line (a legend on a frame's outline, a day's number on a range's band) are not held in by it, and a face less than half their em high (a band drawn through them) holds nothing in; and words in the test's own font ask for the look's fonts, as `DesignLabelCheck` does.
-- `DesignLabelCheck` names a one-line label laid out in a box taller than its line and drawn at that box's top, and says how to fix it: let the box hug the line (`RawControlBox` centres it). A label `RawCapCenter` centres, as ui_core 0.7.0 does, passes.
-- `DesignDialogActionsCheck` reads the dialog's actions, the controls with their words drawn last, over a page whose own controls say the same words; it took the first on screen, and named the page's controls' layout as the dialog's.
+- **Breaking:** needs ui_core 0.7.0, and `DesignTapTargetCheck`'s touch floor where no `RawTapTargetScope` declares one
+  is 40 by 40 (was 44).
+- `DesignFaceInsetCheck`: a filled or outlined face keeps its label's ink at least 4 px inside its edges, the least
+  Material's buttons, chips and segments keep.
+- `DesignLabelCheck` names a one-line label drawn at the top of a box taller than its line, and
+  `DesignDialogActionsCheck` reads the dialog's own actions over a page that says the same words.
 
 ## 0.4.0
 
-- **Breaking:** needs ui_core 0.6.0.
-- The checks name ui_core's 0.6.0 names in their messages and docs (`RawTapTargets`, `RawTapTargetScope`, `RawInput`); the checks keep their own names.
+- **Breaking:** needs ui_core 0.6.0. The messages and docs name ui_core 0.6.0's `Raw…` types; the checks keep their
+  names.
 
 ## 0.3.0
 
 - **Breaking:** needs ui_core 0.5.0.
-- `DesignOverlayCheck`: each open overlay (a popover, a menu, a list, a picker, a sheet, a dialog) shows whole. All it paints stands on the screen; no control and no line of words in it is cut, as `DesignClipCheck` reads them; and a grid in it (a month, swatches) doesn't shrink and scroll where the other side of its anchor holds it whole, nor scroll sideways by less than one of its controls. A list may shrink and scroll (`DesignListSideCheck`). It reads layout boxes.
-- `DesignOverflowCheck`: no row or column holds more than it has room for, the fault large text brings out; run it at text scale 2 too. It reads layout boxes, so it holds where an app's error handler swallows Flutter's overflow report.
-- `DesignDialogActionsCheck`: a dialog's or a sheet's actions stand in one row, or else in one column of one width with the confirming action on top and the dismissive one at the foot; never some side by side and one under them. It reads layout boxes and the labels on them.
-- `DesignFieldWordsCheck`: a text field's help and error are read with the field (on its node or inside it), as Material's `TextField` reads them, not on a node beside it. It reads the semantics tree.
-- `DesignClipCheck` and the new checks share their reading. It reads a line by its words, run between spaces, so the space a wrapped line broke at is not read as cut: a right-to-left paragraph sets that space past its start edge, where nothing is drawn, and left-to-right words wrapping in one (a label at 2x text) were named `cut at their right` by the width of a space. Its other reports are unchanged.
-- `DesignRadioGroupCheck` reads a group's own radios, the nodes its widgets make, not another group's drawn over its place: a sheet's group over a page's group was read as the page's, and the page's keys judged by it (`Down moves to "Conditioning" but does not choose it` where both groups worked). A group behind a modal route's barrier, out of the semantics tree, is out of reach and passes unread, where it read as `a group of 0 radios`. Focus outside the group's widgets is outside the group.
-- The checks read a line's baseline afresh, in the fonts the engine has now, as ui_core 0.5.0's `DesignCapCenter` does: a font loaded after a test's first frame no longer fails Flutter's dry-baseline check.
-- `DesignListSideCheck` holds a popover to its placement's own rule, as `RawPopover` places it: its `preferredExtent` is the least the room below must hold, and a surface placed with `RawPopoverFit.whole` (a month, a grid) needs its whole extent below, so one that fits whole only above opens there and passes. Before, 200 px below was the rule for all, and a 300 px month that opened above a field with 250 px below was named.
-- `package:ui_core_test/guidelines.dart` adds `overlayGuideline` and `overflowGuideline`.
+- New checks: `DesignOverlayCheck` (an open overlay shows whole), `DesignOverflowCheck` (no row or column holds more
+  than it has room for), `DesignDialogActionsCheck` and `DesignFieldWordsCheck`; `overlayGuideline` and
+  `overflowGuideline` in `guidelines.dart`.
+- False faults fixed: `DesignClipCheck` read the space a wrapped line broke at as cut, `DesignRadioGroupCheck` read a
+  sheet's group as the page's, and `DesignListSideCheck` held every popover to 200 px below, not its own placement.
 
 ## 0.2.1
 
-- `DesignTooltipNodeCheck`: each tooltip is on the node of the control it tips, so a screen reader reads the tip with the control, as Flutter's `Tooltip` gives it. A `Semantics(tooltip:)` round a button that keeps its own node fails. It reads the semantics tree.
-- `DesignListSideCheck`: each open list that asks for below (a `RawPopover` placed below, an autocomplete that opens down or on the side with most space) opens below its field while the room below holds it, or 200 px of a longer one. It reads layout boxes.
-- `DesignFieldNodesCheck`: a text field keeps its semantics nodes as its text goes from empty to a letter: its text entry is the same node, and no node it had goes or changes role (a clear key that shows is a node added). A test reads the fields, types, then checks them. It reads the semantics tree.
-- `package:ui_core_test/guidelines.dart` adds `tooltipNodeGuideline` and `listSideGuideline`.
+- New checks: `DesignTooltipNodeCheck` (a tooltip is on its control's node), `DesignListSideCheck` (an open list opens
+  below its field while the room below holds it) and `DesignFieldNodesCheck` (a text field keeps its nodes as it is
+  typed in); `tooltipNodeGuideline` and `listSideGuideline` in `guidelines.dart`.
 
 ## 0.2.0
 

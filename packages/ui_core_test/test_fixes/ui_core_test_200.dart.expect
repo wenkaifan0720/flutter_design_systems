@@ -10,5 +10,5 @@ Widget wrapped(DesignThemeWrap wrap, BuildContext context) =>
     wrap(context, const SizedBox());
 
 const contrast = DesignContrastCheck(
-  look: 'Mine',
+  label: 'Mine',
 );
