@@ -30,28 +30,26 @@ class _SettingsScreenState extends State<SettingsScreen> {
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(title: const Text('Settings')),
-    body: SingleChildScrollView(
+    body: ListView(
       padding: const EdgeInsets.symmetric(vertical: 8),
-      child: Column(
-        children: [
-          const Padding(
-            padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-            child: TextField(
-              decoration: InputDecoration(labelText: 'Display name'),
-            ),
+      children: [
+        const Padding(
+          padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+          child: TextField(
+            decoration: InputDecoration(labelText: 'Display name'),
           ),
-          SwitchListTile(
-            title: const Text('Notifications'),
-            value: _notifications,
-            onChanged: (on) => setState(() => _notifications = on),
-          ),
-          SwitchListTile(
-            title: const Text('Weekly summary'),
-            value: _summary,
-            onChanged: (on) => setState(() => _summary = on),
-          ),
-        ],
-      ),
+        ),
+        SwitchListTile(
+          title: const Text('Notifications'),
+          value: _notifications,
+          onChanged: (on) => setState(() => _notifications = on),
+        ),
+        SwitchListTile(
+          title: const Text('Weekly summary'),
+          value: _summary,
+          onChanged: (on) => setState(() => _summary = on),
+        ),
+      ],
     ),
   );
 }

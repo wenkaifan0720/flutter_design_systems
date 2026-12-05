@@ -141,8 +141,8 @@ What a control says and does, from the semantics tree, layout boxes and hit test
   cursor) after every move and every frame until the drop, and an off slider shows the arrow. It drags each part
   with a mouse of its own, so it takes the tester's `sendEventToBinding` and `pump`.
 
-The floors are the ones a `RawTapTargetScope` round the screen declares (ui_core's `RawTapTargets.fallback` where
-none does).
+The floors are the ones the `RawTapTargetScope` round each control declares (ui_core's `RawTapTargets.fallback`
+where none does).
 
 What is drawn wrong, from the painted pixels where only they show it (each check's documentation says what it reads):
 

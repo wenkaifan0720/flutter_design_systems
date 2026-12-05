@@ -3,8 +3,8 @@ part of '../checks.dart';
 /// Whether every tap target on a screen takes a tap where a finger, a
 /// pointer and a screen reader are told it is: the area a tap reaches is at
 /// least the floor for what reaches the controls ([input]: 40 by 40 for a
-/// finger, 24 by 24 for a pointer, or the look's own from its
-/// [RawTapTargetScope]), and it is the box a screen reader outlines,
+/// finger, 24 by 24 for a pointer, or what the [RawTapTargetScope] round
+/// each control declares), and it is the box a screen reader outlines,
 /// whatever the input.
 ///
 /// Flutter's tap-target guidelines (`androidTapTargetGuideline`,
@@ -88,12 +88,12 @@ class DesignTapTargetCheck implements DesignCheck {
   Future<DesignReport> checkOn(WidgetTester tester, {Finder? at}) async =>
       check(_testedContext(tester, at));
 
-  /// What reaches the controls; null: the [RawTapTargetScope]'s, else
-  /// the platform's ([RawInput.forPlatform]).
+  /// What reaches the controls; null: what the [RawTapTargetScope] round
+  /// each control declares, else the platform's ([RawInput.forPlatform]).
   final RawInput? input;
 
   /// The least area a tap must reach; null: the floor for [input] that the
-  /// [RawTapTargetScope] round the screen declares, else
+  /// [RawTapTargetScope] round each control declares, else
   /// [RawTapTargets.fallback]'s (40 by 40 for a finger, 24 by 24 for a
   /// pointer).
   final Size? floor;
@@ -103,23 +103,17 @@ class DesignTapTargetCheck implements DesignCheck {
   final double tolerance;
 
   /// Checks every live tap target under [context].
-  DesignReport check(BuildContext context) {
-    final targets =
-        context.getInheritedWidgetOfExactType<RawTapTargetScope>()?.targets ??
-        RawTapTargets.fallback;
-    final by = input ?? targets.inputOn();
-    return _TapReader(
-      label: label,
-      input: by,
-      floor: floor ?? targets.floorFor(by),
-      tolerance: tolerance,
-    )._check(context);
-  }
+  DesignReport check(BuildContext context) => _TapReader(
+    label: label,
+    input: input,
+    floor: floor,
+    tolerance: tolerance,
+  )._check(context);
 }
 
-// [DesignTapTargetCheck] with its input and floor read.
+// [DesignTapTargetCheck]'s reading of one screen.
 class _TapReader {
-  const _TapReader({
+  _TapReader({
     required this.label,
     required this.input,
     required this.floor,
@@ -127,11 +121,30 @@ class _TapReader {
   });
 
   final String label;
-  final RawInput input;
-  final Size floor;
+  final RawInput? input;
+  final Size? floor;
   final double tolerance;
 
-  String get _needs => switch (input) {
+  // The element of each render object under the checked context, for the
+  // scope round each control.
+  final Map<RenderObject, Element> _elements = {};
+
+  // The scope's floors round [box]: the nearest [RawTapTargetScope] above
+  // it, else [RawTapTargets.fallback].
+  RawTapTargets _targetsAt(RenderObject box) {
+    for (RenderObject? up = box; up != null; up = up.parent) {
+      final element = _elements[up];
+      if (element != null) {
+        return element
+                .getInheritedWidgetOfExactType<RawTapTargetScope>()
+                ?.targets ??
+            RawTapTargets.fallback;
+      }
+    }
+    return RawTapTargets.fallback;
+  }
+
+  static String _needs(RawInput input) => switch (input) {
     RawInput.touch => 'a finger needs',
     RawInput.pointer => 'a pointer needs',
   };
@@ -149,6 +162,14 @@ class _TapReader {
         'tester.ensureSemantics() turns them on).',
       );
     }
+    void map(Element element) {
+      if (element is RenderObjectElement) {
+        _elements[element.renderObject] = element;
+      }
+      element.visitChildren(map);
+    }
+
+    if (context is Element) map(context);
     final view = View.of(context);
     final viewId = view.viewId;
     final screen = Offset.zero & (view.physicalSize / view.devicePixelRatio);
@@ -217,6 +238,14 @@ class _TapReader {
           'outlines (${_size(rect.size)}): a finger\'s tap does nothing';
     }
     if (!_isClipFree(actor, rect)) return null;
+    // The floor the scope round this control declares.
+    final targets = _targetsAt(actor);
+    final by = input ?? targets.inputOn();
+    final floor = this.floor ?? targets.floorFor(by);
+    // The box that carries the tap: the node's, unless the node is a
+    // container's that only gathers what the control declares (a list
+    // item's index, a merge round a tile).
+    final outline = _actionBox(actor, node) ?? rect;
     final own = actor;
     final field = data.flagsCollection.isTextField;
     bool reaches(Offset p) {
@@ -242,12 +271,12 @@ class _TapReader {
 
     // As far past each edge as the whole shortfall: a face aligned in its
     // reach has all its room on one side.
-    final padX = math.max(0.0, floor.width - rect.width) + 2;
-    final padY = math.max(0.0, floor.height - rect.height) + 2;
-    final left = reach(const Offset(-1, 0), from.dx - rect.left + padX);
-    final right = reach(const Offset(1, 0), rect.right - from.dx + padX);
-    final up = reach(const Offset(0, -1), from.dy - rect.top + padY);
-    final down = reach(const Offset(0, 1), rect.bottom - from.dy + padY);
+    final padX = math.max(0.0, floor.width - outline.width) + 2;
+    final padY = math.max(0.0, floor.height - outline.height) + 2;
+    final left = reach(const Offset(-1, 0), from.dx - outline.left + padX);
+    final right = reach(const Offset(1, 0), outline.right - from.dx + padX);
+    final up = reach(const Offset(0, -1), from.dy - outline.top + padY);
+    final down = reach(const Offset(0, 1), outline.bottom - from.dy + padY);
     final reached = Rect.fromLTRB(
       from.dx - left - .5,
       from.dy - up - .5,
@@ -261,33 +290,33 @@ class _TapReader {
     final shortWide = reached.width < floor.width - tolerance && !cut.across;
     final shortHigh = reached.height < floor.height - tolerance && !cut.down;
     final outlinesMore = [
-      if (rect.left < reached.left - tolerance) 'left',
-      if (rect.top < reached.top - tolerance) 'top',
-      if (rect.right > reached.right + tolerance) 'right',
-      if (rect.bottom > reached.bottom + tolerance) 'bottom',
+      if (outline.left < reached.left - tolerance) 'left',
+      if (outline.top < reached.top - tolerance) 'top',
+      if (outline.right > reached.right + tolerance) 'right',
+      if (outline.bottom > reached.bottom + tolerance) 'bottom',
     ];
     if (!shortWide && !shortHigh && outlinesMore.isEmpty) return null;
     if (shortWide || shortHigh) {
       short.add(
         'a tap reaches it over ${_size(reached.size)}, under the '
-        '${_size(floor)} $_needs',
+        '${_size(floor)} ${_needs(by)}',
       );
       if (outlinesMore.isNotEmpty) {
         short.add(
-          'a screen reader outlines ${_size(rect.size)}, past where a tap '
+          'a screen reader outlines ${_size(outline.size)}, past where a tap '
           'reaches at its ${outlinesMore.join(' and ')}, so the tap-target '
           'guidelines pass a target a finger does not have',
         );
       }
     } else {
       short.add(
-        'a screen reader outlines ${_size(rect.size)}, past where a tap '
+        'a screen reader outlines ${_size(outline.size)}, past where a tap '
         'reaches (${_size(reached.size)}) at its '
         '${outlinesMore.join(' and ')}: the box a screen reader outlines is '
         'the box a tap reaches',
       );
     }
-    final why = _stopper(actor, reached, rect, viewId);
+    final why = _stopper(actor, reached, outline, floor, viewId);
     return '$name: ${short.join('; ')}${why == null ? '' : ' ($why)'}';
   }
 
@@ -300,7 +329,13 @@ class _TapReader {
 
   // What stops a tap at [reached]'s edge: the box above [actor] whose own
   // edge it is, or the control a tap past it goes to.
-  String? _stopper(RenderBox actor, Rect reached, Rect outlined, int viewId) {
+  String? _stopper(
+    RenderBox actor,
+    Rect reached,
+    Rect outlined,
+    Size floor,
+    int viewId,
+  ) {
     for (final (side, spot) in [
       ('left', Offset(reached.left - 1, reached.center.dy)),
       ('right', Offset(reached.right + 1, reached.center.dy)),
@@ -331,6 +366,37 @@ class _TapReader {
     return null;
   }
 }
+
+// The box that carries [node]'s tap when [node] is a container's: the
+// owner of [node] declares no tap of its own (a list item's
+// IndexedSemantics, a MergeSemantics round a tile, a Semantics container),
+// so the outermost box between it and [actor] that declares one (a text
+// field's own Semantics, a gesture's). Null when the owner declares the tap
+// itself, and outside a debug build, where the semantics tree is not mapped
+// to the render tree.
+Rect? _actionBox(RenderBox actor, SemanticsNode node) {
+  RenderBox? declares;
+  for (RenderObject? up = actor; up != null; up = up.parent) {
+    if (identical(up.debugSemantics, node)) {
+      if (declares == null || _declaresTap(up)) return null;
+      return _shown(declares);
+    }
+    if (up is RenderBox && up.hasSize && _declaresTap(up)) declares = up;
+  }
+  return null;
+}
+
+// Whether [box]'s own semantics declare a tap, a long press or focus.
+bool _declaresTap(RenderObject box) => switch (box) {
+  RenderSemanticsGestureHandler(:final onTap, :final onLongPress) =>
+    onTap != null || onLongPress != null,
+  RenderSemanticsAnnotations(:final properties) =>
+    properties.onTap != null ||
+        properties.onLongPress != null ||
+        properties.onFocus != null,
+  RenderEditable() => true,
+  _ => false,
+};
 
 // Whether [other], the first thing a press acts on, is part of the text
 // field [node] whose own gesture is [own]: its ground, a handler that

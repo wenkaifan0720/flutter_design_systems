@@ -1,6 +1,7 @@
 ## 2.2.0-dev.1
 
-A pre-release of 2.2.0, so design systems can move to its names first. A design that passed 2.1 passes it.
+A pre-release of 2.2.0, so design systems can move to its names first. A design that passed 2.1 passes it, but
+for the tap target fix below.
 
 ### Added
 
@@ -18,6 +19,15 @@ Each has its new name beside it until 3.0.0, and `dart fix --apply` makes the ch
 - `look` is `label` on every check, `DesignReport` and `DesignCheckError`: it names what a check reads (a design
   system, a screen, a part) and may be left out. A report with no label heads its lines "2 problem(s)".
 - `DesignReport.isAligned` is `isClean`, and `DesignPalette.briefs` is `DesignPalette.common`.
+
+### Fixed
+
+- `DesignTapTargetCheck` reads the `RawTapTargetScope` round each control. Run from a screen's root, it held the
+  controls under a scope declared lower down (in `MaterialApp.builder`, or a design system's app) to
+  `RawTapTargets.fallback`'s 40 × 40, and passed controls it should have named.
+- `DesignTapTargetCheck` measures a control whose node is a container's (a list item's index, a merge round a tile) by
+  the box that declares its tap: it named a stock Material `TextField` padded in a `ListView`, whose node is the
+  list item's.
 
 ### Changed
 
