@@ -1,3 +1,8 @@
+## 3.0.0
+
+- **On ui_core 3.** comic_ui moves to ui_core 3.0, where the scaffold the looks share and the component checklist are packages of their own: comic_ui depends on `ui_core_host` and `ui_core_inventory` beside ui_core. Nothing comic_ui draws or does changes. Take `comic_ui: ^3.0.0`, and `ui_core: ^3.0.0` if your app names ui_core itself.
+- **The imports your app changes.** `package:comic_ui/comic_host.dart` still carries the host layer (`package:ui_core_host/ui_core_host.dart` now) and `RawRoutePresentation`, `RawRoutePresentationScope` and `RawShellInsets` with it. An app that imported ui_core's `host.dart` or `inventory.dart` itself imports `package:ui_core_host/ui_core_host.dart` or `package:ui_core_inventory/ui_core_inventory.dart` and adds that package. `ShellInsets` is `RawShellInsets`: `dart fix --apply` renames it where it is used; an import that names it (`show ShellInsets`) you rename by hand, as `dart fix` leaves combinators.
+
 ## 2.2.1
 
 - **Each slide sits on a panel, and the dots centre under the slides.** `ComicCarouselView` draws every item on Comic's panel, as `ComicCard` draws one: the card's ground behind it and the panel's rim round its cut, so a slide of words or a bare picture no longer floats on the page. The item still runs to the rim, so a `ComicPictureCard`, a `ComicPanel` or a `ComicMedia` keeps its one rim, the carousel's lying on its own. For that panel its `style` (over `cardStyle`) now reads `fill`, `side`, `edge`, `foreground` and `textStyle`. The page dots centre under the slides, as every look's do (they started at the item's edge), and on a wide window the step back and the step on stand at either end.

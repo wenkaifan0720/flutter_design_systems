@@ -2,7 +2,7 @@
 // `Comic<Stem>`, so an app written against another look moves here by its import and its prefix.
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
-import 'package:ui_core/inventory.dart';
+import 'package:ui_core_inventory/ui_core_inventory.dart';
 
 import '../../comic.dart';
 

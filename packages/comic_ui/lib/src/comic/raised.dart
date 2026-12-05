@@ -11,7 +11,6 @@ import 'package:flutter/rendering.dart'
     show RenderMergeSemantics, SemanticsConfiguration, SemanticsNode;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
-import 'package:ui_core/host.dart' show ShellInsets;
 
 import 'balloons.dart';
 import 'controls.dart';
@@ -2196,7 +2195,7 @@ ComicRaised showComicSnackBar(
       data: _ToastShown(
         carried: _Carried(context, navigator),
         shell: math.max(
-          ShellInsets.of(context),
+          RawShellInsets.of(context),
           ComicFooterClear.of(context, overlay),
         ),
         style: style,
@@ -2619,7 +2618,7 @@ ComicRaised showComicToast(
   _toasts[overlay]?.dismiss();
   final carried = _Carried(context, navigator);
   final shellAllowance = math.max(
-    ShellInsets.of(context),
+    RawShellInsets.of(context),
     ComicFooterClear.of(context, overlay),
   );
   final handle = _Overlaid();

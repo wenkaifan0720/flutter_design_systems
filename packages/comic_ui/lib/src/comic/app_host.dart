@@ -3,7 +3,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart' show RawNamedPalette;
-import 'package:ui_core/host.dart' show PreviewFrame;
+import 'package:ui_core_host/ui_core_host.dart' show PreviewFrame;
 
 import 'knobs.dart' show ComicDensity;
 import 'press.dart' show comicStateCurve;

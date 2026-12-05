@@ -8,7 +8,7 @@
 library;
 
 export 'package:ui_core/ui_core.dart';
-export 'package:ui_core/inventory.dart';
+export 'package:ui_core_inventory/ui_core_inventory.dart';
 
 export 'comic_ui.dart';
 export 'comic_host.dart';
