@@ -27,17 +27,20 @@ Packages are tested on their least Flutter version and on the latest stable.
 1. On a branch, set the version in the package's `pubspec.yaml` and write its CHANGELOG entry: one line per change,
    under Added, Deprecated, Fixed or Removed.
 2. Open a pull request. CI checks the package and every package that depends on it: analysis with infos as errors,
-   formatting, the tests, `dart fix --compare-to-golden` where the package has `test_fixes`, the API docs, and
-   `dart pub publish --dry-run`.
+   formatting, the tests, `dart fix --compare-to-golden` where the package has `test_fixes`, the API docs, and the
+   stage (`tool/stage.sh`): the archive pub would upload, which must resolve from pub.dev on its own, its example
+   beside it, and analyze clean.
 3. Merge it once CI passes. CI runs again on the push to `main`.
-4. Once that run passes, the maintainer publishes from that commit and tags it `<package>-v<version>`
-   (`ui_core-v3.1.0`). For ui_core and ui_core_test, `tool/release.sh` does it: it checks each version and CHANGELOG,
-   dry-runs each package, waits for that CI run, then publishes ui_core before ui_core_test and pushes the tags.
-   `tool/release.sh --no-push` runs the checks and dry runs alone. Another package is published with
-   `dart pub publish` and tagged by hand.
+4. Once that run passes, the maintainer runs `tool/release.sh` on that commit. It releases every package whose
+   version pub.dev does not have yet: ui_core first, then ui_core_test, then the rest. For each it checks the version
+   and CHANGELOG, waits until pub.dev serves what the package needs from the same run, stages it, publishes the stage
+   and tags the commit `<package>-v<version>` (`ui_core-v3.1.0`). `tool/release.sh <package>...` releases only
+   those; `tool/release.sh --no-push` stages every package that would go, each beside the stages of the ones before
+   it, and publishes nothing.
 
-One release runs at a time. A package that depends on another moves its constraint only when the version it needs is
-on pub.dev.
+One release runs at a time: with `RELEASE_LOCK=<file>`, `tool/release.sh` holds that lock while it runs. A package
+may move its constraint to a version of another package of this repository that the same release publishes before it
+(the looks to a new ui_core minor); the stage checks it against that package's stage until pub.dev has it.
 
 ## Deprecations still open
 

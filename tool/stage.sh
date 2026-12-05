@@ -1,0 +1,148 @@
+#!/usr/bin/env bash
+# Stages packages as pub.dev will serve them, and checks that each stage stands on its own.
+#
+#   tool/stage.sh [--out <dir>] [--coming] <package>...
+#
+# For each package (packages/<package>):
+#   1. `dart pub publish --dry-run` reports 0 warnings.
+#   2. `dart pub publish --to-archive` writes the archive pub would upload, and it is unpacked into <dir>/<package>: the
+#      stage. Its pubspec.yaml files lose `resolution: workspace`, so the package and its example resolve after a
+#      download (pub get fails in a workspace member with no workspace root above it). tool/release.sh publishes the
+#      stage; pub leaves the files a check adds (pubspec.lock, pubspec_overrides.yaml, .dart_tool) out of the upload.
+#   3. A copy of the stage resolves from pub.dev alone, its example beside it, and `dart analyze --fatal-infos` passes.
+#
+# A dependency on another package of this repository whose version is not on pub.dev yet (one the same release
+# publishes first) fails the stage, unless --coming is given: then the copy resolves it from that package's own stage,
+# through a pubspec_overrides.yaml, as it will resolve once the release has published it. The stage itself carries no
+# override. <dir> defaults to $TMPDIR/fds-stage, outside the repository, so no analysis_options.yaml of the repository's
+# reaches a stage.
+set -euo pipefail
+
+root="$(git rev-parse --show-toplevel)"
+out="${TMPDIR:-/tmp}/fds-stage"
+coming=0
+names=()
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    --out)
+      out="$2"
+      shift 2
+      ;;
+    --coming)
+      coming=1
+      shift
+      ;;
+    -*)
+      echo "usage: tool/stage.sh [--out <dir>] [--coming] <package>..." >&2
+      exit 2
+      ;;
+    *)
+      names+=("$1")
+      shift
+      ;;
+  esac
+done
+[[ ${#names[@]} -gt 0 ]] || {
+  echo "usage: tool/stage.sh [--out <dir>] [--coming] <package>..." >&2
+  exit 2
+}
+mkdir -p "$out"
+out="$(cd "$out" && pwd)"
+hosted="${PUB_HOSTED_URL:-https://pub.dev}"
+
+fail() {
+  echo "stage: $*" >&2
+  exit 1
+}
+
+version_of() { sed -n 's/^version: *//p' "$1/pubspec.yaml"; }
+
+# Whether pub.dev serves version $2 of package $1.
+on_pub_dev() { curl -fsS -o /dev/null "$hosted/api/packages/$1/versions/$2" 2>/dev/null; }
+
+# The names under dependencies: and dev_dependencies: in the pubspec.yaml in $1, if there is one.
+deps_of() {
+  [[ -f "$1/pubspec.yaml" ]] || return 0
+  awk '/^[a-z_]+:/ { section = $1 } section ~ /^(dev_)?dependencies:$/ && /^  [a-z0-9_]+:/ { sub(/^  /, ""); sub(/:.*/, ""); print }' "$1/pubspec.yaml"
+}
+
+# Whether $1 names a package of this repository (packages/$1, named so in its pubspec).
+in_repo() { [[ -f "$root/packages/$1/pubspec.yaml" ]] && grep -qx "name: $1" "$root/packages/$1/pubspec.yaml"; }
+
+staged=" "
+stage() {
+  local name="$1" dir="$root/packages/$1"
+  case "$staged" in *" $name "*) return 0 ;; esac
+  in_repo "$name" || fail "no package $name under packages/"
+  ! grep -q '^publish_to: none' "$dir/pubspec.yaml" || fail "$name is not published (publish_to: none)"
+  local version
+  version="$(version_of "$dir")"
+
+  # 1. The dry run.
+  local dry
+  dry="$(dart pub publish --dry-run --directory="$dir" 2>&1)" || {
+    echo "$dry"
+    fail "$name: the dry run failed"
+  }
+  [[ "$dry" == *"Package has 0 warnings."* ]] || {
+    echo "$dry"
+    fail "$name: the dry run has warnings"
+  }
+
+  # 2. The archive, unpacked, without the workspace lines.
+  local archive="$out/$name-$version.tar.gz" stage="$out/$name" log
+  rm -rf "${stage:?}" "${archive:?}"
+  log="$(dart pub publish --to-archive="$archive" --directory="$dir" 2>&1)" || {
+    echo "$log"
+    fail "$name: no archive"
+  }
+  mkdir -p "$stage"
+  tar -xzf "$archive" -C "$stage"
+  local spec
+  while IFS= read -r spec; do
+    sed '/^resolution: workspace$/d' "$spec" >"$spec.tmp"
+    mv "$spec.tmp" "$spec"
+  done < <(find "$stage" -name pubspec.yaml)
+  local files
+  files="$(tar -tzf "$archive" | grep -cv '/$')"
+
+  # 3. A copy resolves from pub.dev alone (and from the stages of what this release publishes first, with --coming).
+  local check="$out/.check/$name" overrides="" note="" dep v
+  for dep in $( (deps_of "$stage" && deps_of "$stage/example") | sort -u); do
+    [[ "$dep" != "$name" ]] && in_repo "$dep" || continue
+    v="$(version_of "$root/packages/$dep")"
+    on_pub_dev "$dep" "$v" && continue
+    [[ $coming == 1 ]] || fail "$name depends on $dep, whose version $v is not on pub.dev yet: publish $dep first, or stage with --coming"
+    stage "$dep"
+    overrides+="  $dep:"$'\n'"    path: $out/$dep"$'\n'
+    note+=" $dep $v"
+  done
+  rm -rf "${check:?}"
+  mkdir -p "$out/.check"
+  cp -R "$stage" "$check"
+  if [[ -n "$overrides" ]]; then
+    printf 'dependency_overrides:\n%s' "$overrides" >"$check/pubspec_overrides.yaml"
+    [[ ! -d "$check/example" ]] || cp "$check/pubspec_overrides.yaml" "$check/example/pubspec_overrides.yaml"
+  fi
+  flutter pub get --directory="$check" >"$out/.check/$name.pub.log" 2>&1 || {
+    cat "$out/.check/$name.pub.log"
+    fail "$name: the stage does not resolve from pub.dev"
+  }
+  if [[ -f "$check/example/pubspec.yaml" ]]; then
+    flutter pub get --directory="$check/example" >"$out/.check/$name.example.pub.log" 2>&1 || {
+      cat "$out/.check/$name.example.pub.log"
+      fail "$name: the stage's example does not resolve"
+    }
+  fi
+  dart analyze --fatal-infos "$check" >"$out/.check/$name.analyze.log" 2>&1 || {
+    cat "$out/.check/$name.analyze.log"
+    fail "$name: the stage does not analyze clean"
+  }
+  rm -rf "${check:?}"
+  staged+="$name "
+  echo "$name $version: $files files, 0 warnings, resolves alone${note:+ (beside the stages of$note)}, analyzes clean: $stage"
+}
+
+for name in "${names[@]}"; do
+  stage "$name"
+done

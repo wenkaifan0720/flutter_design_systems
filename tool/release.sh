@@ -1,30 +1,65 @@
 #!/usr/bin/env bash
-# Releases ui_core and ui_core_test from main: checks each package, waits for CI on the commit, then publishes them in
-# order (ui_core_test depends on ui_core) and pushes a tag for each, `<package>-v<version>`.
+# Releases the packages from main: ui_core, then ui_core_test, then every other package whose version pub.dev does not
+# have yet. Each goes out from its stage (tool/stage.sh): the archive pub builds, without the workspace lines, checked
+# to resolve and analyze on its own. A tag `<package>-v<version>` marks each.
 #
-#   tool/release.sh            check, then publish and tag every package whose version has no tag yet
-#   tool/release.sh --no-push  every check and dry run on the current commit; nothing is published, tagged or pushed
+#   tool/release.sh [--no-push] [<package>...]
 #
-# A package whose version is tagged already is skipped, so releasing one package leaves the other alone. Publishing
-# needs `dart pub` signed in to an uploader of both packages and `gh` signed in to this repository.
+#   --no-push   every check, and every stage (each package beside the stages of the ones before it), on the current
+#               commit; nothing is published, tagged or pushed.
+#   <package>   release only these (in the order above); by default, every published package of the workspace.
+#
+# A package whose version pub.dev has already, or whose tag exists, is skipped. Publishing needs `dart pub` signed in to
+# an uploader of each package and `gh` signed in to this repository. With RELEASE_LOCK=<file> the run holds that lock
+# (lockf, or flock on Linux) for its whole length, so other release jobs on the machine wait for it.
 set -euo pipefail
 
+if [[ -n "${RELEASE_LOCK:-}" && -z "${RELEASE_LOCK_HELD:-}" ]]; then
+  export RELEASE_LOCK_HELD=1
+  if command -v lockf >/dev/null; then
+    exec lockf -t 10800 "$RELEASE_LOCK" "$0" "$@"
+  fi
+  exec flock -w 10800 "$RELEASE_LOCK" "$0" "$@"
+fi
+
 push=1
-case "${1:-}" in
-  --no-push) push=0 ;;
-  "") ;;
-  *)
-    echo "usage: tool/release.sh [--no-push]" >&2
-    exit 2
-    ;;
-esac
+only=()
+for arg in "$@"; do
+  case "$arg" in
+    --no-push) push=0 ;;
+    -*)
+      echo "usage: tool/release.sh [--no-push] [<package>...]" >&2
+      exit 2
+      ;;
+    *) only+=("$arg") ;;
+  esac
+done
 
 root="$(git rev-parse --show-toplevel)"
-packages=(ui_core ui_core_test)
+hosted="${PUB_HOSTED_URL:-https://pub.dev}"
+out="${TMPDIR:-/tmp}/fds-release"
 
 fail() {
   echo "release: $*" >&2
   exit 1
+}
+
+on_pub_dev() { curl -fsS -o /dev/null "$hosted/api/packages/$1/versions/$2" 2>/dev/null; }
+
+# The workspace's published packages: ui_core, ui_core_test, then the rest by name.
+members() {
+  local all
+  if grep -qE '^  - packages/\*' "$root/pubspec.yaml"; then
+    all="$(for d in "$root"/packages/*/; do basename "$d"; done)"
+  else
+    all="$(sed -nE 's#^  - packages/([^/]+)$#\1#p' "$root/pubspec.yaml")"
+  fi
+  local p
+  for p in ui_core ui_core_test $(printf '%s\n' $all | grep -vxE 'ui_core|ui_core_test' | sort); do
+    printf '%s\n' $all | grep -qxF "$p" || continue
+    [[ -f "$root/packages/$p/pubspec.yaml" ]] || continue
+    grep -q '^publish_to: none' "$root/packages/$p/pubspec.yaml" || echo "$p"
+  done
 }
 
 # 1. The commit: a clean tree, and for a real release main as it is on GitHub.
@@ -36,32 +71,38 @@ if [[ $push == 1 ]]; then
   [[ "$sha" == "$(git -C "$root" rev-parse origin/main)" ]] || fail "HEAD is not origin/main"
 fi
 
-# 2. Each package: its version not tagged yet, a CHANGELOG that starts with it, and a clean dry run.
+# 2. What goes: each package whose version is new, untagged, and heads its CHANGELOG.
 release=()
-for package in "${packages[@]}"; do
+for package in $(members); do
+  if [[ ${#only[@]} -gt 0 ]] && ! printf '%s\n' "${only[@]}" | grep -qxF "$package"; then
+    continue
+  fi
   dir="$root/packages/$package"
   version="$(sed -n 's/^version: *//p' "$dir/pubspec.yaml")"
-  tag="$package-v$version"
-  if git -C "$root" rev-parse -q --verify "refs/tags/$tag" >/dev/null; then
-    echo "$package $version is tagged already ($tag): skipped"
+  if git -C "$root" rev-parse -q --verify "refs/tags/$package-v$version" >/dev/null || on_pub_dev "$package" "$version"; then
+    echo "$package $version is out already: skipped"
     continue
   fi
   [[ "$(head -n 1 "$dir/CHANGELOG.md")" == "## $version" ]] || fail "$package: CHANGELOG.md does not start with ## $version"
-  echo "== $package $version: dry run"
-  dart pub publish --dry-run --directory="$dir" || fail "$package: the dry run failed"
-  release+=("$package $version $tag")
+  release+=("$package")
+done
+for package in "${only[@]+"${only[@]}"}"; do
+  members | grep -qxF "$package" || fail "$package is not a published package of the workspace"
 done
 [[ ${#release[@]} -gt 0 ]] || {
   echo "release: nothing to release"
   exit 0
 }
+echo "== to release, in order: ${release[*]}"
 
-# 3. CI on the commit: the push to main's run of ci.yaml, finished and green.
+# 3. --no-push: stage each, beside the stages of the ones before it; publish nothing.
 if [[ $push == 0 ]]; then
-  echo "== --no-push: would wait for ci.yaml on $sha, then publish:"
-  printf '   %s\n' "${release[@]}"
+  bash "$root/tool/stage.sh" --coming --out "$out" "${release[@]}"
+  echo "== --no-push: would wait for ci.yaml on $sha, then publish and tag each, in that order"
   exit 0
 fi
+
+# 4. CI on the commit: the push to main's run of ci.yaml, finished and green.
 echo "== waiting for ci.yaml on $sha"
 run=""
 for _ in $(seq 1 60); do
@@ -73,12 +114,23 @@ done
 gh run watch "$run" --exit-status >/dev/null || fail "ci.yaml run $run did not pass"
 echo "ci.yaml run $run passed"
 
-# 4. Publish in order, tagging each as it lands.
-for entry in "${release[@]}"; do
-  read -r package version tag <<<"$entry"
+# 5. Each in order: wait until pub.dev serves what it needs from this run, stage it, publish the stage, tag it.
+published=()
+for package in "${release[@]}"; do
+  for dep in "${published[@]+"${published[@]}"}"; do
+    dv="$(sed -n 's/^version: *//p' "$root/packages/$dep/pubspec.yaml")"
+    for _ in $(seq 1 60); do
+      on_pub_dev "$dep" "$dv" && break
+      sleep 15
+    done
+    on_pub_dev "$dep" "$dv" || fail "pub.dev does not serve $dep $dv yet"
+  done
+  bash "$root/tool/stage.sh" --out "$out" "$package"
+  version="$(sed -n 's/^version: *//p' "$root/packages/$package/pubspec.yaml")"
   echo "== publishing $package $version"
-  dart pub publish --force --directory="$root/packages/$package"
-  git -C "$root" tag -a "$tag" -m "$package $version" "$sha"
-  git -C "$root" push -q origin "refs/tags/$tag"
-  echo "$package $version published and tagged $tag"
+  dart pub publish --force --directory="$out/$package"
+  git -C "$root" tag -a "$package-v$version" -m "$package $version" "$sha"
+  git -C "$root" push -q origin "refs/tags/$package-v$version"
+  echo "$package $version published and tagged $package-v$version"
+  published+=("$package")
 done
