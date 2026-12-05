@@ -1015,6 +1015,7 @@ class _LabelReader extends _DrawnReader {
       _semanticsOf(control).tab
           ? MatrixUtils.transformRect(
               slot.getTransformTo(null),
+              // ignore: deprecated_member_use, the name ui_core 2.x and 3.0 know.
               RenderTapTargetPadding.faceRectOf(slot),
             )
           : _global(slot),

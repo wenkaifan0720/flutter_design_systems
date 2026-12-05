@@ -1477,7 +1477,7 @@ class _RenderTabStrip extends RenderBox
   List<Rect> _faces(List<RenderBox> tabs) {
     var faces = const <Rect>[];
     invokeLayoutCallback<BoxConstraints>((_) {
-      faces = [for (final t in tabs) RenderTapTargetPadding.faceRectOf(t)];
+      faces = [for (final t in tabs) RenderTapTargetPadding.visibleRectOf(t)];
     });
     return faces;
   }

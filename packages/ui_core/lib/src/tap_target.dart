@@ -35,21 +35,21 @@ enum RawInput {
 }
 
 /// The least area a tap must reach on a control, by what reaches it: 40 by
-/// 40 for a finger, 24 by 24 for a pointer (WCAG 2.2, success criterion
-/// 2.5.8, level AA).
+/// 40 for a finger and 24 by 24 for a pointer, unless a design system or an
+/// app sets its own.
 ///
-/// A look may raise either (Apple's 44 or Android's 48 for a finger, 44
-/// for a pointer that a look keeps roomy) and declares its floors with a
-/// [RawTapTargetScope] round the app, in its theme; [RawTapTargetPadding]
-/// lays a control out at the floor, and `DesignTapTargetCheck` holds every
-/// screen to it. Density never moves the floor: a compact face stands in
-/// the same target, with more room round it.
+/// 24 is WCAG 2.2's minimum (success criterion 2.5.8, level AA). 40 sits
+/// between it and the platforms' guidelines, Android's 48 and Apple's 44, so
+/// a dense design stays usable by touch. To follow a platform's guideline,
+/// set [material] (48) or [cupertino] (44) with a [RawTapTargetScope] round
+/// the app; screens then meet Flutter's `androidTapTargetGuideline` or
+/// `iOSTapTargetGuideline`. [RawTapTargetPadding] lays a control out at the
+/// size, and `DesignTapTargetCheck` in `package:ui_core_test` holds every
+/// screen to it. Density never shrinks the target: a compact control keeps
+/// it, with more room round its visible box.
 ///
 /// ```dart
-/// RawTapTargetScope(
-///   targets: const RawTapTargets(touch: Size.square(48)),
-///   child: app,
-/// )
+/// RawTapTargetScope(targets: RawTapTargets.material, child: app)
 /// ```
 ///
 /// See also:
@@ -65,9 +65,17 @@ class RawTapTargets with Diagnosticable {
     this.input,
   });
 
-  /// The floors with no look's own: 40 for a finger, 24 for a pointer, the
-  /// input by platform.
+  /// The sizes when nothing sets its own: 40 for a finger, 24 for a pointer,
+  /// the input by platform.
   static const RawTapTargets fallback = RawTapTargets();
+
+  /// Android's and Material's guideline: 48 by 48 for a finger, Material's
+  /// `kMinInteractiveDimension`; 24 by 24 for a pointer.
+  static const RawTapTargets material = RawTapTargets(touch: Size.square(48));
+
+  /// Apple's guideline for iOS and iPadOS: 44 by 44 points for a finger; 24
+  /// by 24 for a pointer.
+  static const RawTapTargets cupertino = RawTapTargets(touch: Size.square(44));
 
   /// The least area a finger's tap reaches.
   final Size touch;
@@ -83,15 +91,23 @@ class RawTapTargets with Diagnosticable {
   RawInput inputOn([TargetPlatform? platform]) =>
       input ?? RawInput.forPlatform(platform ?? defaultTargetPlatform);
 
-  /// The floor for [input].
-  Size floorFor(RawInput input) => switch (input) {
+  /// The least size for [input].
+  Size sizeFor(RawInput input) => switch (input) {
     RawInput.touch => touch,
     RawInput.pointer => pointer,
   };
 
-  /// The floor for what reaches the controls on [platform] (the running one
-  /// when null).
-  Size floorOn([TargetPlatform? platform]) => floorFor(inputOn(platform));
+  /// The least size for what reaches the controls on [platform] (the running
+  /// one when null).
+  Size sizeOn([TargetPlatform? platform]) => sizeFor(inputOn(platform));
+
+  /// The old name of [sizeFor].
+  @Deprecated('Use sizeFor. This was renamed in ui_core 3.1.0.')
+  Size floorFor(RawInput input) => sizeFor(input);
+
+  /// The old name of [sizeOn].
+  @Deprecated('Use sizeOn. This was renamed in ui_core 3.1.0.')
+  Size floorOn([TargetPlatform? platform]) => sizeOn(platform);
 
   /// The floors in effect at [context]: the nearest [RawTapTargetScope]'s,
   /// else [fallback].
@@ -157,7 +173,7 @@ class RawTapTargets with Diagnosticable {
 /// theme does; [RawTapTargets.of] reads them.
 ///
 /// ```dart
-/// RawTapTargetScope(targets: const RawTapTargets(touch: Size.square(48)), child: const Text('App'))
+/// RawTapTargetScope(targets: RawTapTargets.material, child: const Text('App'))
 /// ```
 class RawTapTargetScope extends InheritedTheme {
   /// Declares [targets] for [child].
@@ -253,8 +269,8 @@ class RawTapTargetPadding extends SingleChildRenderObjectWidget {
     required Widget super.child,
   });
 
-  /// The least size; null: the floor for what reaches the controls
-  /// ([RawTapTargets.floorOn]).
+  /// The least size; null: the size for what reaches the controls
+  /// ([RawTapTargets.sizeOn]).
   final Size? minSize;
 
   /// Where the face stands in its target, which grows away from the edges
@@ -262,7 +278,7 @@ class RawTapTargetPadding extends SingleChildRenderObjectWidget {
   final AlignmentGeometry alignment;
 
   Size _floor(BuildContext context) =>
-      minSize ?? RawTapTargets.of(context).floorOn();
+      minSize ?? RawTapTargets.of(context).sizeOn();
 
   @override
   RenderObject createRenderObject(BuildContext context) =>
@@ -307,11 +323,15 @@ class RawTapTargetPadding extends SingleChildRenderObjectWidget {
 /// least [minSize], the child placed by [alignment], a hit anywhere in it
 /// sent to the child's centre.
 class RenderTapTargetPadding extends RenderShiftedBox {
-  /// The visible face inside a laid-out [box], in its local coordinates.
+  /// The old name of [visibleRectOf].
+  @Deprecated('Use visibleRectOf. This was renamed in ui_core 3.1.0.')
+  static Rect faceRectOf(RenderBox box) => visibleRectOf(box);
+
+  /// The visible box inside a laid-out [box], in its local coordinates.
   /// Follows single-child wrappers to their tap target, using layout
   /// offsets so an animated press transform does not move the indicator.
-  /// A box without such a target is its own face.
-  static Rect faceRectOf(RenderBox box) {
+  /// A box without such a target is its own visible box.
+  static Rect visibleRectOf(RenderBox box) {
     RenderObject node = box;
     var offset = Offset.zero;
     while (true) {
@@ -468,17 +488,24 @@ class RenderTapTargetPadding extends RenderShiftedBox {
     return at + _place(_sized(constraints, face), face).dy;
   }
 
-  /// Where its child, the face, stands in it as last laid out; null with no
-  /// child, or before layout. A parent that lays out its targets by their
-  /// faces (`RawChipGroup`) reads it in its own layout.
-  Rect? get faceRect => _faceRect;
-  Rect? _faceRect;
+  /// Where its child, the visible box, stands in it as last laid out; null
+  /// with no child, or before layout. A parent that lays out its targets by
+  /// their visible boxes (`RawChipGroup`) reads it in its own layout. A
+  /// subclass whose visible box is not its whole child overrides it.
+  // ignore: deprecated_member_use_from_same_package, a subclass may still override the old name.
+  Rect? get visibleRect => faceRect;
+
+  /// The old name of [visibleRect]. A subclass that overrides it is still
+  /// read, through [visibleRect].
+  @Deprecated('Use visibleRect. This was renamed in ui_core 3.1.0.')
+  Rect? get faceRect => _visibleRect;
+  Rect? _visibleRect;
 
   @override
   void performLayout() {
     final child = this.child;
     if (child == null) {
-      _faceRect = null;
+      _visibleRect = null;
       size = constraints.constrain(minSize);
       return;
     }
@@ -486,7 +513,7 @@ class RenderTapTargetPadding extends RenderShiftedBox {
     size = _sized(constraints, child.size);
     final at = _place(size, child.size);
     (child.parentData! as BoxParentData).offset = at;
-    _faceRect = at & child.size;
+    _visibleRect = at & child.size;
   }
 
   // The control's one node spans the target, as a Material padded

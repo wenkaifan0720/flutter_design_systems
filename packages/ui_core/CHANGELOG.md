@@ -1,3 +1,27 @@
+## 3.1.0-dev.1
+
+A pre-release of 3.1.0. Nothing breaks: old names keep working, deprecated, until 4.0.0, and `dart fix --apply`
+moves your code to the new ones (`lib/fix_data.yaml`).
+
+### Added
+
+- `RawTapTargets.material` (48 × 48 for a finger, Android's guideline) and `RawTapTargets.cupertino` (44 × 44,
+  Apple's). The default stays 40 × 40.
+
+### Deprecated
+
+- `RawTapTargets.floorFor` and `floorOn`: use `sizeFor` and `sizeOn` (dart fix).
+- `RawSelectOpenPlace.unlitChosen`: use `chosenNotHighlighted` (dart fix).
+- `RenderTapTargetPadding.faceRectOf` and `faceRect`: use `visibleRectOf` and `visibleRect` (dart fix). A
+  subclass that overrides `faceRect` is still read.
+- `RawAccentFill.ink`, and `RawPalette.accentFill`'s `lightInk` and `darkInk`: use `foreground`,
+  `lightForeground` and `darkForeground` (dart fix).
+
+### Changed
+
+- `lib/fix_data.yaml` lists only `package:ui_core/ui_core.dart`. A design system that re-exports ui_core lists
+  its own libraries in its own fix data, as `dart fix` follows no re-export.
+
 ## 3.0.0
 
 ui_core 3.0 is one library, `package:ui_core/ui_core.dart`, under semantic versioning. The scaffold contract the

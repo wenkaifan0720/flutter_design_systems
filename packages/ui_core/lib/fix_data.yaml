@@ -1,14 +1,91 @@
-# ui_core 3.0's change that `dart fix` makes, listed in the CHANGELOG's "Moving from 2.x". 2.0's renames are gone: move
-# to 2.x's names with a 2.x ui_core first. The transform lists the ui_core library that exports the name and the
-# published looks' libraries that re-export it, as `dart fix` changes a name only in a file that imports a listed library
-# itself: it follows no re-export. A look published after 3.0 needs its libraries in this list.
+# The renames `dart fix` makes for ui_core, each listed in the CHANGELOG; test_fixes/ holds each one, before and
+# after. A transform lists ui_core's own library: `dart fix` changes a name only in a file that imports a listed
+# library itself and follows no re-export, so a design system that re-exports ui_core lists its own libraries in a
+# fix_data.yaml of its own. 2.0's renames are gone: move to 2.x's names with a 2.x ui_core first.
 version: 1
 transforms:
   - title: "Rename to 'RawShellInsets'"
     date: 2026-12-04
     element:
-      uris: ['ui_core.dart', 'package:appliance_ui/appliance_host.dart', 'package:appliance_ui/appliance_parts.dart', 'package:appliance_ui/appliance_ui.dart', 'package:brutal_ui/brutal_host.dart', 'package:brutal_ui/brutal_parts.dart', 'package:brutal_ui/brutal_ui.dart', 'package:carbon_ui/carbon_host.dart', 'package:carbon_ui/carbon_parts.dart', 'package:carbon_ui/carbon_ui.dart', 'package:civic_ui/civic_host.dart', 'package:civic_ui/civic_parts.dart', 'package:civic_ui/civic_ui.dart', 'package:clay_ui/clay_host.dart', 'package:clay_ui/clay_parts.dart', 'package:clay_ui/clay_ui.dart', 'package:comic_ui/comic_host.dart', 'package:comic_ui/comic_parts.dart', 'package:comic_ui/comic_ui.dart', 'package:cyberdeck_ui/cyberdeck_host.dart', 'package:cyberdeck_ui/cyberdeck_parts.dart', 'package:cyberdeck_ui/cyberdeck_ui.dart', 'package:fluent2_design_ui/fluent2_design_host.dart', 'package:fluent2_design_ui/fluent2_design_parts.dart', 'package:fluent2_design_ui/fluent2_design_ui.dart', 'package:frosted_ui/frosted_host.dart', 'package:frosted_ui/frosted_parts.dart', 'package:frosted_ui/frosted_ui.dart', 'package:gloss_ui/gloss_host.dart', 'package:gloss_ui/gloss_parts.dart', 'package:gloss_ui/gloss_ui.dart', 'package:keycap_ui/keycap_host.dart', 'package:keycap_ui/keycap_parts.dart', 'package:keycap_ui/keycap_ui.dart', 'package:lacquer_ui/lacquer_host.dart', 'package:lacquer_ui/lacquer_parts.dart', 'package:lacquer_ui/lacquer_ui.dart', 'package:ledger_ui/ledger_host.dart', 'package:ledger_ui/ledger_parts.dart', 'package:ledger_ui/ledger_ui.dart', 'package:material_expressive_ui/material_expressive_host.dart', 'package:material_expressive_ui/material_expressive_parts.dart', 'package:material_expressive_ui/material_expressive_ui.dart', 'package:minimal_ui/minimal_host.dart', 'package:minimal_ui/minimal_parts.dart', 'package:minimal_ui/minimal_ui.dart', 'package:neumorphism_ui/neumorphism_host.dart', 'package:neumorphism_ui/neumorphism_parts.dart', 'package:neumorphism_ui/neumorphism_ui.dart', 'package:retro_desktop_ui/retro_desktop_host.dart', 'package:retro_desktop_ui/retro_desktop_parts.dart', 'package:retro_desktop_ui/retro_desktop_ui.dart', 'package:sketch_ui/sketch_host.dart', 'package:sketch_ui/sketch_parts.dart', 'package:sketch_ui/sketch_ui.dart', 'package:studio_ui/studio_host.dart', 'package:studio_ui/studio_parts.dart', 'package:studio_ui/studio_ui.dart', 'package:terminal_ui/terminal_host.dart', 'package:terminal_ui/terminal_parts.dart', 'package:terminal_ui/terminal_ui.dart']
+      uris: ['ui_core.dart']
       class: 'ShellInsets'
     changes:
       - kind: 'rename'
         newName: 'RawShellInsets'
+  - title: "Rename to 'sizeFor'"
+    date: 2026-12-05
+    element:
+      uris: ['ui_core.dart']
+      method: 'floorFor'
+      inClass: 'RawTapTargets'
+    changes:
+      - kind: 'rename'
+        newName: 'sizeFor'
+  - title: "Rename to 'sizeOn'"
+    date: 2026-12-05
+    element:
+      uris: ['ui_core.dart']
+      method: 'floorOn'
+      inClass: 'RawTapTargets'
+    changes:
+      - kind: 'rename'
+        newName: 'sizeOn'
+  - title: "Rename to 'visibleRectOf'"
+    date: 2026-12-05
+    element:
+      uris: ['ui_core.dart']
+      method: 'faceRectOf'
+      inClass: 'RenderTapTargetPadding'
+    changes:
+      - kind: 'rename'
+        newName: 'visibleRectOf'
+  - title: "Rename to 'visibleRect'"
+    date: 2026-12-05
+    element:
+      uris: ['ui_core.dart']
+      getter: 'faceRect'
+      inClass: 'RenderTapTargetPadding'
+    changes:
+      - kind: 'rename'
+        newName: 'visibleRect'
+  - title: "Rename to 'chosenNotHighlighted'"
+    date: 2026-12-05
+    element:
+      uris: ['ui_core.dart']
+      constant: 'unlitChosen'
+      inEnum: 'RawSelectOpenPlace'
+    changes:
+      - kind: 'rename'
+        newName: 'chosenNotHighlighted'
+  - title: "Rename to 'foreground'"
+    date: 2026-12-05
+    element:
+      uris: ['ui_core.dart']
+      getter: 'ink'
+      inClass: 'RawAccentFill'
+    changes:
+      - kind: 'rename'
+        newName: 'foreground'
+  - title: "Rename 'ink' to 'foreground'"
+    date: 2026-12-05
+    element:
+      uris: ['ui_core.dart']
+      constructor: ''
+      inClass: 'RawAccentFill'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'ink'
+        newName: 'foreground'
+  - title: "Rename the inks to foregrounds"
+    date: 2026-12-05
+    element:
+      uris: ['ui_core.dart']
+      method: 'accentFill'
+      inClass: 'RawPalette'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'lightInk'
+        newName: 'lightForeground'
+      - kind: 'renameParameter'
+        oldName: 'darkInk'
+        newName: 'darkForeground'

@@ -1,0 +1,25 @@
+// The renames ui_core 3.1.0 makes, each used once; dart fix makes them (ui_core_310.dart.expect).
+import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart';
+
+Size touch(RawTapTargets targets) => targets.sizeFor(RawInput.touch);
+
+Size here(RawTapTargets targets) => targets.sizeOn();
+
+Rect visible(RenderBox box) => RenderTapTargetPadding.visibleRectOf(box);
+
+Rect? laidOut(RenderTapTargetPadding box) => box.visibleRect;
+
+const place = RawSelectOpenPlace.chosenNotHighlighted;
+
+const blue = RawAccentFill(fill: Color(0xFF2563EB), foreground: Color(0xFFFFFFFF));
+
+Color label(RawAccentFill accent) => accent.foreground;
+
+RawAccentFill gold() => RawPalette.accentFill(
+  const Color(0xFFC9A227),
+  brightness: Brightness.light,
+  lightForeground: const Color(0xFFFFFFFF),
+  darkForeground: const Color(0xFF111111),
+  ratio: 3,
+);

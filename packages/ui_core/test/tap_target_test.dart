@@ -9,10 +9,58 @@ void main() {
       expect(RawInput.forPlatform(TargetPlatform.android), RawInput.touch);
       expect(RawInput.forPlatform(TargetPlatform.macOS), RawInput.pointer);
       const targets = RawTapTargets.fallback;
-      expect(targets.floorOn(TargetPlatform.iOS), const Size.square(40));
-      expect(targets.floorOn(TargetPlatform.windows), const Size.square(24));
+      expect(targets.sizeOn(TargetPlatform.iOS), const Size.square(40));
+      expect(targets.sizeOn(TargetPlatform.windows), const Size.square(24));
       const pinned = RawTapTargets(input: RawInput.touch);
-      expect(pinned.floorOn(TargetPlatform.macOS), const Size.square(40));
+      expect(pinned.sizeOn(TargetPlatform.macOS), const Size.square(40));
+    });
+
+    test('material and cupertino hold the platforms\' finger sizes', () {
+      expect(
+        RawTapTargets.material.sizeFor(RawInput.touch),
+        const Size.square(48),
+      );
+      expect(
+        RawTapTargets.cupertino.sizeFor(RawInput.touch),
+        const Size.square(44),
+      );
+      for (final targets in const [
+        RawTapTargets.material,
+        RawTapTargets.cupertino,
+      ]) {
+        expect(targets.sizeFor(RawInput.pointer), const Size.square(24));
+        expect(targets.input, isNull);
+      }
+    });
+
+    testWidgets('under material, a small control meets Android\'s guideline', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      await tester.pumpWidget(
+        Directionality(
+          textDirection: TextDirection.ltr,
+          child: RawTapTargetScope(
+            targets: RawTapTargets.material,
+            child: Center(
+              child: RawTapTargetPadding(
+                child: Semantics(
+                  button: true,
+                  label: 'Close',
+                  onTap: () {},
+                  child: const SizedBox.square(dimension: 24),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      expect(
+        tester.getSize(find.byType(RawTapTargetPadding)),
+        const Size.square(48),
+      );
+      await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+      handle.dispose();
     });
 
     testWidgets('of reads the nearest scope, else the fallback', (
@@ -32,7 +80,7 @@ void main() {
               },
             ),
             RawTapTargetScope(
-              targets: const RawTapTargets(touch: Size.square(48)),
+              targets: RawTapTargets.material,
               child: Builder(
                 builder: (context) {
                   inside = RawTapTargets.of(context);
@@ -50,9 +98,9 @@ void main() {
     });
 
     test('equality, copyWith and diagnostics', () {
-      const a = RawTapTargets(touch: Size.square(48));
+      const a = RawTapTargets.material;
       expect(a, RawTapTargets.fallback.copyWith(touch: const Size.square(48)));
-      expect(a.hashCode, const RawTapTargets(touch: Size.square(48)).hashCode);
+      expect(a.hashCode, RawTapTargets.material.hashCode);
       final description = a.toDiagnosticsNode().toStringDeep();
       expect(description, contains('touch: Size(48.0, 48.0)'));
       expect(description, isNot(contains('pointer')));

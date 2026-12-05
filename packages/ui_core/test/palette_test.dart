@@ -140,11 +140,11 @@ void main() {
         brightness: Brightness.light,
         ratio: 4.5,
       );
-      expect(f.ink, white);
+      expect(f.foreground, white);
       expect(toneOf(f.fill), lessThan(toneOf(gold)));
       expect(hueApart(f.fill, gold), lessThan(2));
       expect(
-        RawPalette.contrastRatio(f.ink, f.fill),
+        RawPalette.contrastRatio(f.foreground, f.fill),
         greaterThanOrEqualTo(4.5),
       );
     });
@@ -155,10 +155,10 @@ void main() {
         brightness: Brightness.dark,
         ratio: 4.5,
       );
-      expect(f.ink, darkInk);
+      expect(f.foreground, darkInk);
       expect(toneOf(f.fill), greaterThan(toneOf(navy)));
       expect(
-        RawPalette.contrastRatio(f.ink, f.fill),
+        RawPalette.contrastRatio(f.foreground, f.fill),
         greaterThanOrEqualTo(4.5),
       );
     });
@@ -169,7 +169,7 @@ void main() {
         brightness: Brightness.light,
         ratio: 4.5,
       );
-      expect(f, const RawAccentFill(fill: navy, ink: white));
+      expect(f, const RawAccentFill(fill: navy, foreground: white));
     });
 
     test('named keeps the gold by day, with the dark ink', () {
@@ -179,7 +179,7 @@ void main() {
         rule: RawAccentRule.named,
         ratio: 4.5,
       );
-      expect(f, const RawAccentFill(fill: gold, ink: darkInk));
+      expect(f, const RawAccentFill(fill: gold, foreground: darkInk));
     });
 
     test('named keeps the navy by night, with the light ink', () {
@@ -189,7 +189,7 @@ void main() {
         rule: RawAccentRule.named,
         ratio: 4.5,
       );
-      expect(f, const RawAccentFill(fill: navy, ink: white));
+      expect(f, const RawAccentFill(fill: navy, foreground: white));
     });
 
     test("named prefers the brightness's own ink when both read", () {
@@ -198,18 +198,18 @@ void main() {
         pale,
         brightness: Brightness.dark,
         rule: RawAccentRule.named,
-        darkInk: black,
+        darkForeground: black,
         ratio: 1.5,
       );
-      expect(night.ink, black);
+      expect(night.foreground, black);
       final day = RawPalette.accentFill(
         pale,
         brightness: Brightness.light,
         rule: RawAccentRule.named,
-        darkInk: black,
+        darkForeground: black,
         ratio: 1.5,
       );
-      expect(day.ink, white);
+      expect(day.foreground, white);
       expect(day.fill, pale);
     });
 
@@ -224,7 +224,7 @@ void main() {
         ratio: 4.5,
       );
       expect(
-        RawPalette.contrastRatio(f.ink, f.fill),
+        RawPalette.contrastRatio(f.foreground, f.fill),
         greaterThanOrEqualTo(4.5),
       );
       final forWhite = RawPalette.readableTone(
@@ -361,7 +361,7 @@ void main() {
       () => RawPalette.accentFill(
         navy,
         brightness: Brightness.light,
-        lightInk: const Color(0xB3FFFFFF),
+        lightForeground: const Color(0xB3FFFFFF),
         ratio: 4.5,
       ),
       throwsAssertionError,

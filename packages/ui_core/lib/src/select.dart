@@ -187,16 +187,21 @@ enum RawSelectOpenPlace {
   /// lands on the chosen option (else the first or last enabled one).
   none,
 
-  /// The chosen option, unlit (a look that shows the chosen option as
-  /// chosen, not as the place): the first Down or Up steps on from it.
-  unlitChosen,
+  /// The chosen option, not highlighted (a design that shows the chosen
+  /// option as chosen, not as the place): the first Down or Up steps on from
+  /// it.
+  chosenNotHighlighted,
 
   /// The chosen option, lit as the pointer's place ([WidgetState.hovered])
   /// until the pointer or the keys move, as a native select's list opens on
   /// it, and as the pointer leaves the list; the arrows step on from it. A
   /// list a screen reader or the app opened (no key) lights it so too, the
   /// focus on it.
-  chosen,
+  chosen;
+
+  /// The old name of [chosenNotHighlighted].
+  @Deprecated('Use chosenNotHighlighted. This was renamed in ui_core 3.1.0.')
+  static const RawSelectOpenPlace unlitChosen = chosenNotHighlighted;
 }
 
 /// [RawSelectPresentation.popover]: the list in a popover under the field.
@@ -946,7 +951,7 @@ class _RawSelectListState<T extends Object> extends State<_RawSelectList<T>> {
     final chosen = widget.value == null ? -1 : options.indexOf(widget.value!);
     final at = from >= 0
         ? from
-        : widget.openPlace == RawSelectOpenPlace.unlitChosen
+        : widget.openPlace == RawSelectOpenPlace.chosenNotHighlighted
         ? chosen
         : -1;
     if (key == LogicalKeyboardKey.arrowDown) {

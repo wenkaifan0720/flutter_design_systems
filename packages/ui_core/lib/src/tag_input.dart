@@ -75,7 +75,7 @@ typedef RawTagLayoutBuilder = Widget Function(
 /// beside its text (a clear key) is not merged: the words are read on the
 /// entry's node, round the text field's node and the control's. The entry's
 /// node, and the area a tap on it reaches, is at least a touch target
-/// (`RawTapTargets.floorOn`) about the entry's middle, inside the tag
+/// (`RawTapTargets.sizeOn`) about the entry's middle, inside the tag
 /// input and off the tags: a look's entry may be a text line as short as
 /// its tags' labels.
 ///

@@ -298,7 +298,7 @@ class _RenderChipGroup extends RenderBox
     var offset = Offset.zero;
     while (true) {
       if (node is RenderTapTargetPadding) {
-        final face = node.faceRect;
+        final face = node.visibleRect;
         return face == null ? Offset.zero & child.size : face.shift(offset);
       }
       RenderObject? next;

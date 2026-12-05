@@ -219,9 +219,9 @@ void main() {
     final report = await _check(
       tester,
       _button('Add', size: 44),
-      targets: const RawTapTargets(touch: Size.square(48)),
+      targets: const RawTapTargets(touch: Size.square(52)),
     );
-    expect(report.problems.single, contains('under the 48 × 48 a finger'));
+    expect(report.problems.single, contains('under the 52 × 52 a finger'));
   });
 
   testWidgets('a screen reader outlines what a tap reaches, at any floor', (

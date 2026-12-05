@@ -200,15 +200,15 @@ abstract final class RawPalette {
     return _worst(a, grounds) >= _worst(b, grounds) ? a : b;
   }
 
-  /// A filled control's colour and its label's ink for a named [accent],
+  /// A filled control's colour and its label's colour for a named [accent],
   /// each reading on the other at [ratio] (the caller's; there is no
-  /// default), by [rule]. [lightInk] and
-  /// [darkInk] are opaque.
+  /// default), by [rule]. [lightForeground] (white by default) and
+  /// [darkForeground] (near black) are opaque.
   ///
   /// [RawAccentRule.scheme] (the default) pairs them as Material pairs a
-  /// primary and its on-primary: by day the label is [lightInk] and the
+  /// primary and its on-primary: by day the label is [lightForeground] and the
   /// fill takes the nearest tone of [accent] it reads on (a gold goes
-  /// olive); by night the label is [darkInk] and the fill lightens as far as
+  /// olive); by night the label is [darkForeground] and the fill lightens as far as
   /// it must. Where `ColorScheme.fromSeed` puts every primary at one tone
   /// (40 by day, 80 by night), it moves [accent] only as far as the ink
   /// needs, so a navy stays navy by day. [RawAccentRule.named] keeps [accent] as the
@@ -223,42 +223,56 @@ abstract final class RawPalette {
   ///   rule: RawAccentRule.named,
   ///   ratio: 3,
   /// );
-  /// // stop.fill is the gold itself and stop.ink the dark ink.
+  /// // stop.fill is the gold itself and stop.foreground near black.
   /// ```
   static RawAccentFill accentFill(
     Color accent, {
     required Brightness brightness,
     RawAccentRule rule = RawAccentRule.scheme,
-    Color lightInk = const Color(0xFFFFFFFF),
-    Color darkInk = const Color(0xFF111111),
+    Color? lightForeground,
+    Color? darkForeground,
+    @Deprecated('Use lightForeground. This was renamed in ui_core 3.1.0.')
+    Color? lightInk,
+    @Deprecated('Use darkForeground. This was renamed in ui_core 3.1.0.')
+    Color? darkInk,
     required double ratio,
   }) {
     assert(ratio >= 1, 'a contrast ratio is 1 or more');
-    assert(lightInk.a == 1 && darkInk.a == 1, 'the inks are opaque');
+    assert(
+      lightForeground == null || lightInk == null,
+      'lightInk is the old name of lightForeground: give one',
+    );
+    assert(
+      darkForeground == null || darkInk == null,
+      'darkInk is the old name of darkForeground: give one',
+    );
+    final light = lightForeground ?? lightInk ?? const Color(0xFFFFFFFF);
+    final dark = darkForeground ?? darkInk ?? const Color(0xFF111111);
+    assert(light.a == 1 && dark.a == 1, 'the foregrounds are opaque');
     final named = accent.withValues(alpha: 1);
     final (preferred, other) = brightness == Brightness.light
-        ? (lightInk, darkInk)
-        : (darkInk, lightInk);
+        ? (light, dark)
+        : (dark, light);
     switch (rule) {
       case RawAccentRule.scheme:
         return RawAccentFill(
           fill: readableTone(named, on: [preferred], ratio: ratio),
-          ink: preferred,
+          foreground: preferred,
         );
       case RawAccentRule.named:
         if (contrastRatio(preferred, named) >= ratio) {
-          return RawAccentFill(fill: named, ink: preferred);
+          return RawAccentFill(fill: named, foreground: preferred);
         }
         if (contrastRatio(other, named) >= ratio) {
-          return RawAccentFill(fill: named, ink: other);
+          return RawAccentFill(fill: named, foreground: other);
         }
         final tone = Hct.fromInt(named.toARGB32()).tone;
         double moved(Color c) => (Hct.fromInt(c.toARGB32()).tone - tone).abs();
         final forPreferred = readableTone(named, on: [preferred], ratio: ratio);
         final forOther = readableTone(named, on: [other], ratio: ratio);
         return moved(forOther) < moved(forPreferred)
-            ? RawAccentFill(fill: forOther, ink: other)
-            : RawAccentFill(fill: forPreferred, ink: preferred);
+            ? RawAccentFill(fill: forOther, foreground: other)
+            : RawAccentFill(fill: forPreferred, foreground: preferred);
     }
   }
 
@@ -309,32 +323,48 @@ enum RawAccentRule {
   named,
 }
 
-/// A filled control's colour and the ink of its label, from
+/// A filled control's colour and its label's colour, from
 /// [RawPalette.accentFill].
 @immutable
 class RawAccentFill with Diagnosticable {
-  /// A [fill] and the [ink] that reads on it.
-  const RawAccentFill({required this.fill, required this.ink});
+  /// A [fill] and the [foreground] that reads on it. [ink] is the old name
+  /// of [foreground]: give one.
+  const RawAccentFill({
+    required this.fill,
+    Color? foreground,
+    @Deprecated('Use foreground. This was renamed in ui_core 3.1.0.')
+    Color? ink,
+  }) : assert(
+         (foreground == null) != (ink == null),
+         'give foreground (ink is its old name), not both',
+       ),
+       foreground = foreground ?? ink ?? const Color(0x00000000);
 
   /// The control's colour.
   final Color fill;
 
   /// Its label's and icon's colour.
-  final Color ink;
+  final Color foreground;
+
+  /// The old name of [foreground].
+  @Deprecated('Use foreground. This was renamed in ui_core 3.1.0.')
+  Color get ink => foreground;
 
   @override
   bool operator ==(Object other) =>
-      other is RawAccentFill && other.fill == fill && other.ink == ink;
+      other is RawAccentFill &&
+      other.fill == fill &&
+      other.foreground == foreground;
 
   @override
-  int get hashCode => Object.hash(fill, ink);
+  int get hashCode => Object.hash(fill, foreground);
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
       ..add(ColorProperty('fill', fill))
-      ..add(ColorProperty('ink', ink));
+      ..add(ColorProperty('foreground', foreground));
   }
 }
 

@@ -57,7 +57,7 @@ final Map<String, DocExample> _examples = {
   'RawSpacingScope': (context) =>
       const RawSpacingScope(spacing: RawSpacing(grid: 2), child: Text('App')),
   'RawTapTargetScope, one line': (context) => const RawTapTargetScope(
-    targets: RawTapTargets(touch: Size.square(48)),
+    targets: RawTapTargets.material,
     child: Text('App'),
   ),
   'DefaultRawWidgetsLocalizations': (context) =>
@@ -332,10 +332,7 @@ final Map<String, DocExample> _examples = {
   },
   'RawTapTargetScope': (context) {
     const app = Text('App');
-    return const RawTapTargetScope(
-      targets: RawTapTargets(touch: Size.square(48)),
-      child: app,
-    );
+    return const RawTapTargetScope(targets: RawTapTargets.material, child: app);
   },
   'RawTapTargetPadding, on its start edge': (context) {
     void onPressed() {}
@@ -1250,10 +1247,10 @@ final Map<String, DocExample> _examples = {
       rule: RawAccentRule.named,
       ratio: 3,
     );
-    // stop.fill is the gold itself and stop.ink the dark ink.
+    // stop.fill is the gold itself and stop.foreground near black.
     return ColoredBox(
       color: stop.fill,
-      child: Text('Stop', style: TextStyle(color: stop.ink)),
+      child: Text('Stop', style: TextStyle(color: stop.foreground)),
     );
   },
   'RawNeutralTones': (context) {

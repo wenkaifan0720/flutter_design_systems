@@ -196,31 +196,37 @@ void main() {
     expect(_focused(), 'Blueberry', reason: 'Cherry is disabled');
   });
 
-  testWidgets('pointerOpenPlace unlitChosen: opened by a pointer, none lit, '
-      'the first Down steps on from the chosen option, the first Up back from '
-      'it', (tester) async {
-    Widget app() => harness(
-      Align(
-        alignment: Alignment.topCenter,
-        child: _select(
-          value: 'Banana',
-          onChanged: (_) {},
-          pointerOpenPlace: RawSelectOpenPlace.unlitChosen,
+  testWidgets(
+    'pointerOpenPlace chosenNotHighlighted: opened by a pointer, none lit, '
+    'the first Down steps on from the chosen option, the first Up back from '
+    'it',
+    (tester) async {
+      Widget app() => harness(
+        Align(
+          alignment: Alignment.topCenter,
+          child: _select(
+            value: 'Banana',
+            onChanged: (_) {},
+            pointerOpenPlace: RawSelectOpenPlace.chosenNotHighlighted,
+          ),
         ),
-      ),
-    );
-    await tester.pumpWidget(app());
-    await tester.tap(find.byKey(_fieldKey));
-    await tester.pumpAndSettle();
-    expect(FocusManager.instance.primaryFocus?.debugLabel, isNot(isIn(_fruit)));
-    await _key(tester, LogicalKeyboardKey.arrowDown);
-    expect(_focused(), 'Blueberry');
-    await _key(tester, LogicalKeyboardKey.escape);
-    await tester.tap(find.byKey(_fieldKey));
-    await tester.pumpAndSettle();
-    await _key(tester, LogicalKeyboardKey.arrowUp);
-    expect(_focused(), 'Apple');
-  });
+      );
+      await tester.pumpWidget(app());
+      await tester.tap(find.byKey(_fieldKey));
+      await tester.pumpAndSettle();
+      expect(
+        FocusManager.instance.primaryFocus?.debugLabel,
+        isNot(isIn(_fruit)),
+      );
+      await _key(tester, LogicalKeyboardKey.arrowDown);
+      expect(_focused(), 'Blueberry');
+      await _key(tester, LogicalKeyboardKey.escape);
+      await tester.tap(find.byKey(_fieldKey));
+      await tester.pumpAndSettle();
+      await _key(tester, LogicalKeyboardKey.arrowUp);
+      expect(_focused(), 'Apple');
+    },
+  );
 
   for (final route in [false, true]) {
     testWidgets('pointerOpenPlace chosen: opened by a pointer, the chosen '

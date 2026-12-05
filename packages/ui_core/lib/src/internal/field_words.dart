@@ -130,7 +130,7 @@ class RawFieldWordsEntry extends SingleChildRenderObjectWidget {
         invalid,
         required,
         Directionality.maybeOf(context),
-        RawTapTargets.of(context).floorOn(),
+        RawTapTargets.of(context).sizeOn(),
       );
 
   @override
@@ -144,7 +144,7 @@ class RawFieldWordsEntry extends SingleChildRenderObjectWidget {
       ..invalid = invalid
       ..required = required
       ..textDirection = Directionality.maybeOf(context)
-      ..floor = RawTapTargets.of(context).floorOn()
+      ..floor = RawTapTargets.of(context).sizeOn()
       // What the entry holds may change (a label of its own, a clear key)
       // while the words stay: describe it again.
       ..markNeedsSemanticsUpdate();
@@ -173,7 +173,7 @@ class RenderFieldWordsEntry extends RenderProxyBox {
   Size _floor;
 
   /// The least size of the entry's node and of the area a tap on it
-  /// reaches ([RawTapTargets.floorOn]).
+  /// reaches ([RawTapTargets.sizeOn]).
   Size get floor => _floor;
   set floor(Size value) {
     if (value == _floor) return;
