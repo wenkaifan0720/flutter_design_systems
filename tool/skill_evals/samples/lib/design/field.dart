@@ -209,7 +209,7 @@ class _TendTextFieldState extends State<TendTextField> {
             // the platform reaches it with, whatever the density.
             minHeight: math.max(
               theme.density.height(theme.controlHeight),
-              RawTapTargets.of(context).floorOn().height,
+              RawTapTargets.of(context).sizeOn().height,
             ),
             controller: _controller,
             hint: widget.hintText == null

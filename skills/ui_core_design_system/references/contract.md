@@ -37,17 +37,17 @@ of the part (next section). A press inside a scroll view shows after
 A screen reader hears a part by its flags. Pick the one Flutter's matching
 widget uses; never two.
 
-| Part | `RawButton` flags | Heard as |
+| Part | `RawButton` arguments | Heard as |
 |---|---|---|
 | Button | (none) | button |
 | Toggle button (pin, Bold) | `selected: on, semanticSelected: on` | button, selected |
-| Checkbox | `checked: value ?? false, mixed: value == null` | checkbox, checked, mixed |
-| Switch | `toggled: value` | switch, on or off |
-| Link | `link: true` | link |
+| Checkbox | `role: RawButtonRole.checkbox, checked: value ?? false, mixed: value == null` | checkbox, checked, mixed |
+| Switch | `role: RawButtonRole.toggleSwitch, checked: value` | switch, on or off |
+| Link | `role: RawButtonRole.link` | link |
 | Disclosure | `expanded: open` | button, expanded |
 
-`checked` and `toggled` drop the button role, as Flutter's `Checkbox` and
-`Switch` do; `semanticSelected` keeps it, as `IconButton(isSelected:)` does.
+A checkbox, radio or switch role drops the button role, as Flutter's
+`Checkbox` and `Switch` do; `semanticSelected` keeps it, as `IconButton(isSelected:)` does.
 Composite parts announce for themselves: a `RawTabBar`'s tabs, a
 `RawRadio`'s radio, a `RawSegmentedButton`'s segments. A part whose words
 do not name it passes `semanticLabel:`; a part beside its label merges with
@@ -55,13 +55,15 @@ it (`MergeSemantics`).
 
 ```dart
 // A checkbox is a checkbox to a screen reader, never also a button.
+role: RawButtonRole.checkbox,
 checked: value ?? false,
 mixed: value == null,
 ```
 
 ```dart
-// A switch says toggled, which drops the button role.
-toggled: value,
+// A switch is heard on or off, never as a button.
+role: RawButtonRole.toggleSwitch,
+checked: value,
 semanticLabel: semanticLabel,
 ```
 
@@ -109,9 +111,9 @@ final styled = RawStyleOf([style, theme.buttonStyle], states);
 ```
 
 ```dart
-fill: styled.fill ?? c.ground,
-rule: styled.edge ?? c.rule,
-foreground: styled.foreground ?? c.mutedInk,
+fill: styled.backgroundColor ?? c.ground,
+rule: styled.sideColor ?? c.rule,
+foreground: styled.foregroundColor ?? c.mutedInk,
 ```
 
 It also offers `padding(TextDirection)`, `at(states)` (the same layers for
@@ -121,9 +123,9 @@ that mean something in the material (a glass design may not take a `side`).
 
 ## Tap targets and layout
 
-**`RawTapTargetPadding`** lays a part out at the floor for the input that
-reaches it (`RawTapTargets.of(context).floorOn()`: 40 for touch, 24 for a
-pointer by default), centring its face in the larger box, so layout, hit
+**`RawTapTargetPadding`** lays a part out at the minimum size for the input
+that reaches it (`RawTapTargets.of(context).sizeOn()`: 40 for touch, 24 for a
+pointer by default), centring its visible box in the larger box, so layout, hit
 testing and the semantics box agree. Put it outermost, outside
 `RawButton`. `alignment: AlignmentDirectional.centerStart` keeps a
 checkbox's or radio's box at the start edge of its row; a row whose gaps
@@ -315,7 +317,7 @@ only those, and drop them when the caller hands one in later.
 and Android back, Tab kept inside, focus back to the opener, and the dialog
 named for a screen reader. Its `builder` gets `RawDialogDetails`
 (`animation`, `isAlert`, `close`); it takes `isAlert`, `semanticLabel`,
-`dampingRatio`, `stiffness`, `barrierColor`, `barrierLabel`,
+`motion`, `closeMotion`, `barrierColor`, `barrierLabel`,
 `barrierDismissible` and `settings`. `RawModalRoute<T>` is the same route
 with no role, for a modal page that is not a dialog (a search over the
 page, a picture shown large): its builder gets `RawModalDetails`, and a
@@ -370,8 +372,10 @@ Future<T?> showTendDialog<T>(
       isAlert: isAlert,
       barrierLabel: words.modalBarrierDismissLabel,
       barrierColor: theme.colors.ink.withValues(alpha: .32),
-      dampingRatio: theme.motion.routeDampingRatio,
-      stiffness: theme.motion.routeStiffness,
+      motion: RawMotion.spring(
+        dampingRatio: theme.motion.routeDampingRatio,
+        stiffness: theme.motion.routeStiffness,
+      ),
 // ...
           child: RawAlertDialog(
             title: title,
@@ -688,7 +692,7 @@ what it already announces, and which keys it takes.
 | Part | Build on |
 |---|---|
 | Button, icon button, chip, card or row that acts | `RawButton` |
-| Checkbox, switch, toggle button | `RawButton(checked:, mixed:)`, `RawButton(toggled:)`, `RawButton(semanticSelected:)` |
+| Checkbox, switch, toggle button | `RawButton(role: RawButtonRole.checkbox, checked:, mixed:)`, `RawButton(role: RawButtonRole.toggleSwitch, checked:)`, `RawButton(semanticSelected:)` |
 | Radio group | `RadioGroup`, `RawRadio`, `RawRadioGroupTraversal` |
 | Text field, search field | `EditableText`, `RawTextEntryBox`, `RawInputDecorator` |
 | Segmented control | `RawSegmentedButton` |

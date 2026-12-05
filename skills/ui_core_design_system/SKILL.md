@@ -76,8 +76,8 @@ right form.
   `RawCalendarDatePicker(controller: RawCalendarController(firstDate: …, lastDate: …), dayBuilder: …)`.
   The controller holds the month and the selection, and `onChanged` reports a
   pick; there is no `initialDate` or `onDateChanged`. Each day stands in a
-  tap target at least the floor tall (`RawTapTargets.of(context).floorOn()`),
-  its face centred: a day face that draws the grid's rules (borders that
+  tap target at least the minimum size tall (`RawTapTargets.of(context).sizeOn()`),
+  its visible box centred: a day box that draws the grid's rules (borders that
   meet the next row's) is built at that height, or the rules gap between
   rows. A day's number is `day.label` (the app's digits, Arabic-Indic in
   Arabic), not `'${day.date.day}'`.

@@ -40,7 +40,7 @@ these by hand; left at the default role, the old flags still decide.
 | `tab: true` | `role: RawButtonRole.tab` |
 | `toggled: x` | `role: RawButtonRole.toggleSwitch, checked: x` |
 | `inMutuallyExclusiveGroup: true` | `role: RawButtonRole.radio`, with `checked` |
-| a checkbox's `checked: x` | `role: RawButtonRole.checkbox, checked: x` |
+| a checkbox's `checked: x` | unchanged (`checked` alone still means a checkbox), or `role: RawButtonRole.checkbox, checked: x` |
 
 ## Moving from 2.x to 3.0
 

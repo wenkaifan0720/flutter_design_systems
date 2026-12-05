@@ -143,7 +143,7 @@ Widget _tendTab(
               // The tab is its own target: it stands at the floor.
               minHeight: math.max(
                 theme.density.height(theme.controlHeight),
-                RawTapTargets.of(context).floorOn().height,
+                RawTapTargets.of(context).sizeOn().height,
               ),
               child: RawCapCenter(
                 capHeightFactor: theme.capHeightFactor,

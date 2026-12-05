@@ -49,6 +49,7 @@ class TendCheckbox extends StatelessWidget {
       child: RawButton(
         onPressed: change == null ? null : () => change(_next),
         // A checkbox is a checkbox to a screen reader, never also a button.
+        role: RawButtonRole.checkbox,
         checked: value ?? false,
         mixed: value == null,
         builder: (context, states, _) {
@@ -167,9 +168,13 @@ class TendSwitch extends StatelessWidget {
     final change = onChanged;
     return RawTapTargetPadding(
       child: RawButton(
-        onPressed: change == null ? null : () => change(!value),
-        // A switch says toggled, which drops the button role.
-        toggled: value,
+        onPressed: change == null
+            ? null
+            : () => change(
+                !value,
+              ), // A switch is heard on or off, never as a button.
+        role: RawButtonRole.toggleSwitch,
+        checked: value,
         semanticLabel: semanticLabel,
         builder: (context, states, _) {
           final focused = states.contains(WidgetState.focused);

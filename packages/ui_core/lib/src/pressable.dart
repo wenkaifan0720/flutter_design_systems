@@ -28,7 +28,7 @@ import 'focus_shown.dart';
 import 'internal/row_actions.dart';
 import 'internal/semantics_proxy.dart';
 
-// A look's own pressable shows its focus as ui_core's parts do.
+// A design system's own pressable shows its focus as ui_core's parts do.
 
 /// Builds a pressable's visible box for its current [states] (hovered, focused,
 /// pressed, disabled, selected, error). [child] is the pressable's own child,
@@ -71,7 +71,7 @@ enum RawButtonRole {
   toggleSwitch,
 
   /// An item of a menu: inside a surface whose role is a menu or a menu bar
-  /// (`RawPopover(semanticsRole: SemanticsRole.menu)`), as Flutter asks.
+  /// (`RawPopover(role: SemanticsRole.menu)`), as Flutter asks.
   menuItem,
 
   /// No role of its own: the text inside is read as it is.

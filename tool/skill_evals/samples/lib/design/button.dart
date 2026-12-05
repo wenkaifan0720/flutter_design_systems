@@ -31,13 +31,13 @@ TendFace tendButtonFace(
   final onTone = destructive ? c.onDanger : c.onAccent;
   if (states.contains(WidgetState.disabled)) {
     return TendFace(
-      fill: styled.fill ?? c.ground,
-      rule: styled.edge ?? c.rule,
-      foreground: styled.foreground ?? c.mutedInk,
+      fill: styled.backgroundColor ?? c.ground,
+      rule: styled.sideColor ?? c.rule,
+      foreground: styled.foregroundColor ?? c.mutedInk,
     );
   }
   final filled = variant == TendButtonVariant.filled;
-  final rest = styled.fill ?? (filled ? tone : c.surface);
+  final rest = styled.backgroundColor ?? (filled ? tone : c.surface);
   return TendFace(
     // A press darkens the plate a step (lightens it by night): ink over it.
     fill: states.contains(WidgetState.pressed)
@@ -47,9 +47,9 @@ TendFace tendButtonFace(
     // ring is added round the part.
     rule: states.contains(WidgetState.focused)
         ? c.ink
-        : styled.edge ?? (filled ? tone : c.rule),
+        : styled.sideColor ?? (filled ? tone : c.rule),
     ruleWidth: states.contains(WidgetState.focused) ? 2 : 1,
-    foreground: styled.foreground ?? (filled ? onTone : tone),
+    foreground: styled.foregroundColor ?? (filled ? onTone : tone),
   );
 }
 

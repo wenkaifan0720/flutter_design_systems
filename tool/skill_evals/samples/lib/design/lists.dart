@@ -577,7 +577,7 @@ class _TendComboboxState<T extends Object> extends State<TendCombobox<T>> {
                             child: RawTextEntryBox(
                               minHeight: math.max(
                                 theme.density.height(theme.controlHeight),
-                                RawTapTargets.of(context).floorOn().height,
+                                RawTapTargets.of(context).sizeOn().height,
                               ),
                               controller: field.controller,
                               child: entry,

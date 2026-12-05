@@ -100,8 +100,10 @@ Future<T?> showTendDialog<T>(
       isAlert: isAlert,
       barrierLabel: words.modalBarrierDismissLabel,
       barrierColor: theme.colors.ink.withValues(alpha: .32),
-      dampingRatio: theme.motion.routeDampingRatio,
-      stiffness: theme.motion.routeStiffness,
+      motion: RawMotion.spring(
+        dampingRatio: theme.motion.routeDampingRatio,
+        stiffness: theme.motion.routeStiffness,
+      ),
       builder: (context, details) => themes.wrap(
         FadeTransition(
           opacity: details.animation,
@@ -200,8 +202,10 @@ Future<T?> showTendSheet<T>(
       semanticLabel: title,
       barrierLabel: words.modalBarrierDismissLabel,
       barrierColor: theme.colors.ink.withValues(alpha: .32),
-      dampingRatio: theme.motion.routeDampingRatio,
-      stiffness: theme.motion.routeStiffness,
+      motion: RawMotion.spring(
+        dampingRatio: theme.motion.routeDampingRatio,
+        stiffness: theme.motion.routeStiffness,
+      ),
       builder: (context, details) => themes.wrap(
         TendSurface(
           face: TendFace(
@@ -272,8 +276,10 @@ Future<T?> showTendPanel<T>(
     RawModalRoute<T>(
       barrierLabel: words.modalBarrierDismissLabel,
       barrierColor: theme.colors.ink.withValues(alpha: .32),
-      dampingRatio: theme.motion.routeDampingRatio,
-      stiffness: theme.motion.routeStiffness,
+      motion: RawMotion.spring(
+        dampingRatio: theme.motion.routeDampingRatio,
+        stiffness: theme.motion.routeStiffness,
+      ),
       builder: (context, details) => themes.wrap(
         FadeTransition(
           opacity: details.animation,
@@ -345,8 +351,10 @@ class TendToaster extends StatelessWidget {
     final theme = TendTheme.of(context);
     final c = theme.colors;
     return RawToaster(
-      dampingRatio: theme.motion.routeDampingRatio,
-      stiffness: theme.motion.routeStiffness,
+      motion: RawMotion.spring(
+        dampingRatio: theme.motion.routeDampingRatio,
+        stiffness: theme.motion.routeStiffness,
+      ),
       toastBuilder: (context, details) => AnimatedBuilder(
         animation: details.animation,
         // The presence spring may pass 1; an opacity stays within 0 and 1.
