@@ -11,6 +11,14 @@ moves your code to the new ones (`lib/fix_data.yaml`).
 - `RawButtonRole` and `RawButton.role`: what a screen reader hears a pressable as, one of button, link, tab,
   checkbox, radio, toggleSwitch, menuItem and none. A checkbox, a radio and a switch say on or off with `checked`.
 
+- `motion`, a `RawMotion`, on every part that ran on a `dampingRatio` and `stiffness` pair: `RawToaster`,
+  `RawPopover`, `RawContextMenu`, `RawSelectPopover` (and `RawSelectPresentation.popover`), `RawPicker`,
+  `RawSwipeActions`, `RawChart`, `RawPieChart`, `RawTabController`, `RawModalRoute`, `RawModalDialogRoute`,
+  `RawBottomSheetRoute`, `RawBottomSheetPage`, `RawSideSheetRoute` and `RawSheetRoute`, and
+  `navigationMotion` on `RawAdaptiveShell`. The routes take `closeMotion` too. A spring token runs as before;
+  a timed token runs as the critically damped spring that settles in its duration, and `RawMotion.none` lands at
+  once (`RawMotionPolicy.springOf`, new, says how). A token given wins over the pair.
+
 ### Deprecated
 
 - `RawButton`'s `button`, `link`, `tab`, `toggled` and `inMutuallyExclusiveGroup`: give `role` instead
@@ -18,6 +26,9 @@ moves your code to the new ones (`lib/fix_data.yaml`).
   `role: RawButtonRole.radio`; `button: false` is `role: RawButtonRole.none`). Left at the default role, the old
   flags still decide. `dart fix` cannot read a flag's value, so this one is by hand.
 
+- The `dampingRatio` and `stiffness` pairs on those parts, and the routes' `closeDampingRatio` and
+  `closeStiffness`: give `motion: RawMotion.spring(dampingRatio: x, stiffness: y)` (`navigationMotion` on the
+  shell) and `closeMotion` (dart fix; a call that gives one of a pair gets the part's default for the other).
 - `RawTapTargets.floorFor` and `floorOn`: use `sizeFor` and `sizeOn` (dart fix).
 - `RawSelectOpenPlace.unlitChosen`: use `chosenNotHighlighted` (dart fix).
 - `RenderTapTargetPadding.faceRectOf` and `faceRect`: use `visibleRectOf` and `visibleRect` (dart fix). A

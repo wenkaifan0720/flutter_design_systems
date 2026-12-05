@@ -281,7 +281,14 @@ class RawChart extends StatefulWidget {
     this.onShowTable,
     this.focusNode,
     this.autofocus = false,
+    this.motion,
+    @Deprecated(
+      'Use motion: RawMotion.spring(dampingRatio: ..., stiffness: ...). This was deprecated in ui_core 3.1.0.',
+    )
     this.dampingRatio = 1,
+    @Deprecated(
+      'Use motion: RawMotion.spring(dampingRatio: ..., stiffness: ...). This was deprecated in ui_core 3.1.0.',
+    )
     this.stiffness = 400,
   });
 
@@ -351,12 +358,30 @@ class RawChart extends StatefulWidget {
   /// Whether the chart takes focus when it first shows.
   final bool autofocus;
 
+  /// How a change of data moves: a spring ([RawMotion.spring]); a timed token
+  /// or [RawMotion.none] runs as [RawMotionPolicy.springOf] gives it. Null:
+  /// `RawMotion.spring(dampingRatio: 1, stiffness: 400)`, or the deprecated
+  /// [dampingRatio] and [stiffness] when given.
+  final RawMotion? motion;
+
   /// The damping of the spring a data change runs on (critically damped,
   /// 1, under Reduce Motion). Defaults to 1.
+  /// Deprecated: [motion] holds it.
+  @Deprecated(
+    'Use motion: RawMotion.spring(dampingRatio: ..., stiffness: ...). This was deprecated in ui_core 3.1.0.',
+  )
   final double dampingRatio;
 
   /// The stiffness of that spring. Defaults to 400.
+  /// Deprecated: [motion] holds it.
+  @Deprecated(
+    'Use motion: RawMotion.spring(dampingRatio: ..., stiffness: ...). This was deprecated in ui_core 3.1.0.',
+  )
   final double stiffness;
+
+  RawMotion get _token =>
+      motion ??
+      RawMotion.spring(dampingRatio: dampingRatio, stiffness: stiffness);
 
   @override
   State<RawChart> createState() => _RawChartState();
@@ -416,6 +441,9 @@ class RawChart extends StatefulWidget {
           focusNode,
           defaultValue: null,
         ),
+      )
+      ..add(
+        DiagnosticsProperty<RawMotion>('motion', motion, defaultValue: null),
       )
       ..add(DoubleProperty('dampingRatio', dampingRatio, defaultValue: 1))
       ..add(DoubleProperty('stiffness', stiffness, defaultValue: 400))
@@ -655,13 +683,7 @@ class _RawChartState extends State<RawChart>
     _fromDomain = _drawnDomain(t, oldWidget);
     _motion.value = 0;
     unawaited(
-      _motion.springTo(
-        1,
-        RawMotionPolicy.of(context).spatial(
-          dampingRatio: widget.dampingRatio,
-          stiffness: widget.stiffness,
-        ),
-      ),
+      _motion.springTo(1, RawMotionPolicy.of(context).springOf(widget._token)),
     );
     final a = _active;
     if (a != null && !_live(a)) {
@@ -1221,7 +1243,14 @@ class RawPieChart extends StatefulWidget {
     this.onShowTable,
     this.focusNode,
     this.autofocus = false,
+    this.motion,
+    @Deprecated(
+      'Use motion: RawMotion.spring(dampingRatio: ..., stiffness: ...). This was deprecated in ui_core 3.1.0.',
+    )
     this.dampingRatio = 1,
+    @Deprecated(
+      'Use motion: RawMotion.spring(dampingRatio: ..., stiffness: ...). This was deprecated in ui_core 3.1.0.',
+    )
     this.stiffness = 400,
   }) : assert(holeRadius >= 0 && holeRadius < 1);
 
@@ -1269,12 +1298,30 @@ class RawPieChart extends StatefulWidget {
   /// Whether the chart takes focus when it first shows.
   final bool autofocus;
 
+  /// How a change of data moves: a spring ([RawMotion.spring]); a timed token
+  /// or [RawMotion.none] runs as [RawMotionPolicy.springOf] gives it. Null:
+  /// `RawMotion.spring(dampingRatio: 1, stiffness: 400)`, or the deprecated
+  /// [dampingRatio] and [stiffness] when given.
+  final RawMotion? motion;
+
   /// The damping of the spring a data change runs on (critically damped,
   /// 1, under Reduce Motion). Defaults to 1.
+  /// Deprecated: [motion] holds it.
+  @Deprecated(
+    'Use motion: RawMotion.spring(dampingRatio: ..., stiffness: ...). This was deprecated in ui_core 3.1.0.',
+  )
   final double dampingRatio;
 
   /// The stiffness of that spring. Defaults to 400.
+  /// Deprecated: [motion] holds it.
+  @Deprecated(
+    'Use motion: RawMotion.spring(dampingRatio: ..., stiffness: ...). This was deprecated in ui_core 3.1.0.',
+  )
   final double stiffness;
+
+  RawMotion get _token =>
+      motion ??
+      RawMotion.spring(dampingRatio: dampingRatio, stiffness: stiffness);
 
   @override
   State<RawPieChart> createState() => _RawPieChartState();
@@ -1315,6 +1362,9 @@ class RawPieChart extends StatefulWidget {
           focusNode,
           defaultValue: null,
         ),
+      )
+      ..add(
+        DiagnosticsProperty<RawMotion>('motion', motion, defaultValue: null),
       )
       ..add(DoubleProperty('dampingRatio', dampingRatio, defaultValue: 1))
       ..add(DoubleProperty('stiffness', stiffness, defaultValue: 400))
@@ -1366,13 +1416,7 @@ class _RawPieChartState extends State<RawPieChart>
     _from = _drawn(_motion.value, oldWidget);
     _motion.value = 0;
     unawaited(
-      _motion.springTo(
-        1,
-        RawMotionPolicy.of(context).spatial(
-          dampingRatio: widget.dampingRatio,
-          stiffness: widget.stiffness,
-        ),
-      ),
+      _motion.springTo(1, RawMotionPolicy.of(context).springOf(widget._token)),
     );
     final a = _active;
     if (a != null && !_live(a)) {

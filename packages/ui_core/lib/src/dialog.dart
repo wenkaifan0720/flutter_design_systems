@@ -18,6 +18,7 @@ import 'internal/painted_barrier.dart';
 import 'internal/route_requests.dart';
 import 'internal/route_spring.dart';
 import 'localizations.dart';
+import 'motion.dart' show RawMotion, RawMotionPolicy;
 import 'open_request.dart';
 import 'pressable.dart';
 
@@ -75,9 +76,8 @@ class RawDialogDetails extends RawModalDetails {
 /// barrier.
 ///
 /// It is the route [RawModalDialogRoute] builds on, without the dialog. It
-/// opens on a spring ([dampingRatio], [stiffness]) and closes on the same
-/// one, or on its own ([closeDampingRatio], [closeStiffness]), from wherever
-/// it is when it turns; under Reduce Motion it fades instead
+/// opens on [motion], a spring by default, and closes on the same one, or
+/// on its own [closeMotion], from wherever it is when it turns; under Reduce Motion it fades instead
 /// (`rawReduceMotionOf`). As it opens it takes focus and keeps Tab
 /// inside it, on the web too, where a route lets Tab leave the page by
 /// default; as it closes, focus goes back to the node that held it when it
@@ -113,9 +113,23 @@ class RawModalRoute<T> extends PopupRoute<T> with RawRouteCloseRequests<T> {
   /// A modal route whose page [builder] paints.
   RawModalRoute({
     required RawModalBuilder builder,
+    this.motion,
+    this.closeMotion,
+    @Deprecated(
+      'Use motion: RawMotion.spring(dampingRatio: ..., stiffness: ...). This was deprecated in ui_core 3.1.0.',
+    )
     this.dampingRatio = 1,
+    @Deprecated(
+      'Use motion: RawMotion.spring(dampingRatio: ..., stiffness: ...). This was deprecated in ui_core 3.1.0.',
+    )
     this.stiffness = 1400,
+    @Deprecated(
+      'Use closeMotion: RawMotion.spring(dampingRatio: ..., stiffness: ...). This was deprecated in ui_core 3.1.0.',
+    )
     this.closeDampingRatio,
+    @Deprecated(
+      'Use closeMotion: RawMotion.spring(dampingRatio: ..., stiffness: ...). This was deprecated in ui_core 3.1.0.',
+    )
     this.closeStiffness,
     Color barrierColor = const Color(0x66000000),
     this.barrierBuilder,
@@ -132,26 +146,56 @@ class RawModalRoute<T> extends PopupRoute<T> with RawRouteCloseRequests<T> {
        _givenBarrierLabel = barrierLabel,
        _dismissOnBarrier = barrierDismissible,
        _spring = RouteSpring(
+         motion: motion,
+         closeMotion: closeMotion,
          dampingRatio: dampingRatio,
          stiffness: stiffness,
          closeDampingRatio: closeDampingRatio,
          closeStiffness: closeStiffness,
        );
 
+  /// How it opens, settles and closes: a spring ([RawMotion.spring]); a timed
+  /// token or [RawMotion.none] runs as [RawMotionPolicy.springOf] gives it.
+  /// Under Reduce Motion it fades on the effects spring instead. Null:
+  /// `RawMotion.spring(dampingRatio: 1, stiffness: 1400)`, or the deprecated
+  /// [dampingRatio] and [stiffness] when given.
+  final RawMotion? motion;
+
+  /// How it closes, for a look whose page falls away on a motion of its own;
+  /// null: [motion], or the deprecated [closeDampingRatio] and [closeStiffness]
+  /// when given.
+  final RawMotion? closeMotion;
+
   /// The open spring's damping ratio (ζ), and the close spring's unless
   /// [closeDampingRatio] is given. Defaults to 1.
+  /// Deprecated: [motion] holds it.
+  @Deprecated(
+    'Use motion: RawMotion.spring(dampingRatio: ..., stiffness: ...). This was deprecated in ui_core 3.1.0.',
+  )
   final double dampingRatio;
 
   /// The open spring's stiffness (k), and the close spring's unless
   /// [closeStiffness] is given. Defaults to 1400.
+  /// Deprecated: [motion] holds it.
+  @Deprecated(
+    'Use motion: RawMotion.spring(dampingRatio: ..., stiffness: ...). This was deprecated in ui_core 3.1.0.',
+  )
   final double stiffness;
 
   /// The close spring's damping ratio (ζ); null: [dampingRatio]. A look
   /// whose page falls away on a spring of its own sets it with
   /// [closeStiffness].
+  /// Deprecated: [closeMotion] holds it.
+  @Deprecated(
+    'Use closeMotion: RawMotion.spring(dampingRatio: ..., stiffness: ...). This was deprecated in ui_core 3.1.0.',
+  )
   final double? closeDampingRatio;
 
   /// The close spring's stiffness (k); null: [stiffness].
+  /// Deprecated: [closeMotion] holds it.
+  @Deprecated(
+    'Use closeMotion: RawMotion.spring(dampingRatio: ..., stiffness: ...). This was deprecated in ui_core 3.1.0.',
+  )
   final double? closeStiffness;
 
   /// Paints the barrier in place of the barrier colour (a look's own
@@ -305,9 +349,8 @@ class RawModalRoute<T> extends PopupRoute<T> with RawRouteCloseRequests<T> {
 /// A modal dialog or alert. Push it with `Navigator.push`; its page is
 /// [builder]'s, over a barrier. It is a [RawModalRoute] that says dialog.
 ///
-/// It opens on a spring ([dampingRatio], [stiffness]) and closes on the
-/// same one, or on its own ([closeDampingRatio], [closeStiffness]), from
-/// wherever it is when it turns; under Reduce Motion it fades instead
+/// It opens on [motion], a spring by default, and closes on the same one,
+/// or on its own [closeMotion], from wherever it is when it turns; under Reduce Motion it fades instead
 /// (`rawReduceMotionOf`). As it opens it takes focus and keeps Tab
 /// inside it; as it closes, focus goes back to the node that held it when
 /// it was pushed (the button that opened it, when the keyboard pressed it).
@@ -355,9 +398,23 @@ class RawModalDialogRoute<T> extends RawModalRoute<T> {
     required this.builder,
     this.isAlert = false,
     this.semanticLabel,
+    super.motion,
+    super.closeMotion,
+    @Deprecated(
+      'Use motion: RawMotion.spring(dampingRatio: ..., stiffness: ...). This was deprecated in ui_core 3.1.0.',
+    )
     super.dampingRatio = 1,
+    @Deprecated(
+      'Use motion: RawMotion.spring(dampingRatio: ..., stiffness: ...). This was deprecated in ui_core 3.1.0.',
+    )
     super.stiffness = 1400,
+    @Deprecated(
+      'Use closeMotion: RawMotion.spring(dampingRatio: ..., stiffness: ...). This was deprecated in ui_core 3.1.0.',
+    )
     super.closeDampingRatio,
+    @Deprecated(
+      'Use closeMotion: RawMotion.spring(dampingRatio: ..., stiffness: ...). This was deprecated in ui_core 3.1.0.',
+    )
     super.closeStiffness,
     super.barrierColor = const Color(0x66000000),
     super.barrierBuilder,

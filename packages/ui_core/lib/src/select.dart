@@ -16,6 +16,7 @@ import 'form_field.dart' show RawForm, RawFormField;
 import 'internal/menu_items.dart';
 import 'internal/route_requests.dart';
 import 'internal/surface_focus.dart';
+import 'motion.dart' show RawMotion, RawMotionPolicy;
 import 'open_request.dart';
 import 'pressable.dart' show RawButton;
 
@@ -155,14 +156,20 @@ sealed class RawSelectPresentation<T extends Object> {
   const RawSelectPresentation._();
 
   /// The list in a [RawPopover] under the field, [surfaceBuilder] painting
-  /// the surface round it; [placement], [positionDelegate], [dampingRatio],
-  /// [stiffness], [useRootOverlay] and [consumeOutsideTaps] are the
-  /// popover's.
+  /// the surface round it; [placement], [positionDelegate], [motion],
+  /// [useRootOverlay] and [consumeOutsideTaps] are the popover's.
   const factory RawSelectPresentation.popover({
     RawSelectSurfaceBuilder<T>? surfaceBuilder,
     RawPopoverPlacement placement,
     RawPopoverPositionDelegate? positionDelegate,
+    RawMotion? motion,
+    @Deprecated(
+      'Use motion: RawMotion.spring(dampingRatio: ..., stiffness: ...). This was deprecated in ui_core 3.1.0.',
+    )
     double dampingRatio,
+    @Deprecated(
+      'Use motion: RawMotion.spring(dampingRatio: ..., stiffness: ...). This was deprecated in ui_core 3.1.0.',
+    )
     double stiffness,
     bool useRootOverlay,
     bool consumeOutsideTaps,
@@ -212,7 +219,14 @@ final class RawSelectPopover<T extends Object>
     this.surfaceBuilder,
     this.placement = const RawPopoverPlacement(),
     this.positionDelegate,
+    this.motion,
+    @Deprecated(
+      'Use motion: RawMotion.spring(dampingRatio: ..., stiffness: ...). This was deprecated in ui_core 3.1.0.',
+    )
     this.dampingRatio = 1,
+    @Deprecated(
+      'Use motion: RawMotion.spring(dampingRatio: ..., stiffness: ...). This was deprecated in ui_core 3.1.0.',
+    )
     this.stiffness = 1400,
     this.useRootOverlay = false,
     this.consumeOutsideTaps = false,
@@ -230,11 +244,30 @@ final class RawSelectPopover<T extends Object>
   /// does.
   final RawPopoverPositionDelegate? positionDelegate;
 
+  /// How the popover comes and goes ([RawPopover.motion]): a spring
+  /// ([RawMotion.spring]); a timed token or [RawMotion.none] runs as
+  /// [RawMotionPolicy.springOf] gives it. Null: `RawMotion.spring(dampingRatio:
+  /// 1, stiffness: 1400)`, or the deprecated [dampingRatio] and [stiffness]
+  /// when given.
+  final RawMotion? motion;
+
   /// The presence spring's damping ratio ([RawPopover.dampingRatio]).
+  /// Deprecated: [motion] holds it.
+  @Deprecated(
+    'Use motion: RawMotion.spring(dampingRatio: ..., stiffness: ...). This was deprecated in ui_core 3.1.0.',
+  )
   final double dampingRatio;
 
   /// The presence spring's stiffness ([RawPopover.stiffness]).
+  /// Deprecated: [motion] holds it.
+  @Deprecated(
+    'Use motion: RawMotion.spring(dampingRatio: ..., stiffness: ...). This was deprecated in ui_core 3.1.0.',
+  )
   final double stiffness;
+
+  RawMotion get _token =>
+      motion ??
+      RawMotion.spring(dampingRatio: dampingRatio, stiffness: stiffness);
 
   /// Whether it shows in the root overlay ([RawPopover.useRootOverlay]).
   final bool useRootOverlay;
@@ -591,8 +624,7 @@ class _RawSelectState<T extends Object> extends State<RawSelect<T>> {
     controller: _popover,
     placement: p.placement,
     positionDelegate: p.positionDelegate,
-    dampingRatio: p.dampingRatio,
-    stiffness: p.stiffness,
+    motion: p._token,
     useRootOverlay: p.useRootOverlay,
     consumeOutsideTaps: p.consumeOutsideTaps,
     semanticLabel: widget.semanticLabel,

@@ -472,7 +472,14 @@ class RawAdaptiveShell extends StatefulWidget {
     this.mode,
     this.modeForWidth,
     this.showNavigation = true,
+    this.navigationMotion,
+    @Deprecated(
+      'Use navigationMotion: RawMotion.spring(dampingRatio: ..., stiffness: ...). This was deprecated in ui_core 3.1.0.',
+    )
     this.dampingRatio = 1,
+    @Deprecated(
+      'Use navigationMotion: RawMotion.spring(dampingRatio: ..., stiffness: ...). This was deprecated in ui_core 3.1.0.',
+    )
     this.stiffness = 700,
     this.mouseCursor,
   }) : branches = null,
@@ -520,7 +527,14 @@ class RawAdaptiveShell extends StatefulWidget {
     this.mode,
     this.modeForWidth,
     this.showNavigation = true,
+    this.navigationMotion,
+    @Deprecated(
+      'Use navigationMotion: RawMotion.spring(dampingRatio: ..., stiffness: ...). This was deprecated in ui_core 3.1.0.',
+    )
     this.dampingRatio = 1,
+    @Deprecated(
+      'Use navigationMotion: RawMotion.spring(dampingRatio: ..., stiffness: ...). This was deprecated in ui_core 3.1.0.',
+    )
     this.stiffness = 700,
     this.mouseCursor,
   }) : body = null,
@@ -601,11 +615,30 @@ class RawAdaptiveShell extends StatefulWidget {
   /// root, and the bar springs away (a rail, a sidebar or a header stays).
   final bool showNavigation;
 
+  /// How the bar comes and goes as [showNavigation] and [hideBarOnPush] say: a
+  /// spring ([RawMotion.spring]); a timed token or [RawMotion.none] runs as
+  /// [RawMotionPolicy.springOf] gives it. Null: `RawMotion.spring(dampingRatio:
+  /// 1, stiffness: 700)`, or the deprecated [dampingRatio] and [stiffness] when
+  /// given.
+  final RawMotion? navigationMotion;
+
   /// The bar's spring damping ratio (ζ). Defaults to 1.
+  /// Deprecated: [navigationMotion] holds it.
+  @Deprecated(
+    'Use navigationMotion: RawMotion.spring(dampingRatio: ..., stiffness: ...). This was deprecated in ui_core 3.1.0.',
+  )
   final double dampingRatio;
 
   /// The bar's spring stiffness (k). Defaults to 700.
+  /// Deprecated: [navigationMotion] holds it.
+  @Deprecated(
+    'Use navigationMotion: RawMotion.spring(dampingRatio: ..., stiffness: ...). This was deprecated in ui_core 3.1.0.',
+  )
   final double stiffness;
+
+  RawMotion get _token =>
+      navigationMotion ??
+      RawMotion.spring(dampingRatio: dampingRatio, stiffness: stiffness);
 
   @override
   State<RawAdaptiveShell> createState() => _RawAdaptiveShellState();
@@ -693,6 +726,13 @@ class RawAdaptiveShell extends StatefulWidget {
           value: showNavigation,
           ifFalse: 'navigation hidden',
           defaultValue: true,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<RawMotion>(
+          'navigationMotion',
+          navigationMotion,
+          defaultValue: null,
         ),
       )
       ..add(DoubleProperty('dampingRatio', dampingRatio, defaultValue: 1))
@@ -839,10 +879,7 @@ class _RawAdaptiveShellState extends State<RawAdaptiveShell>
     _barShown = shown;
     _visibility.animateWith(
       rawSpringSimulation(
-        RawMotionPolicy.of(context).spatial(
-          dampingRatio: widget.dampingRatio,
-          stiffness: widget.stiffness,
-        ),
+        RawMotionPolicy.of(context).springOf(widget._token),
         from: _visibility.value,
         to: shown ? 1 : 0,
         velocity: _visibility.velocity,

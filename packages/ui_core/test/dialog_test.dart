@@ -259,8 +259,7 @@ void main() {
       harness(
         _opener(
           () => route = RawModalDialogRoute<void>(
-            dampingRatio: 0.4,
-            stiffness: 600,
+            motion: const RawMotion.spring(dampingRatio: 0.4, stiffness: 600),
             builder: (context, details) => AnimatedBuilder(
               animation: details.animation,
               builder: (context, _) {
@@ -291,7 +290,7 @@ void main() {
       harness(
         _opener(
           () => RawModalDialogRoute<void>(
-            dampingRatio: 0.4,
+            motion: const RawMotion.spring(dampingRatio: 0.4, stiffness: 1400),
             builder: (context, details) {
               seen.add(details.animation.value);
               return _alert();

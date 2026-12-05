@@ -451,15 +451,15 @@ void main() {
     final sheet = RawSideSheetRoute<void>(
       builder: (context, sheet) => const SizedBox(),
     );
+    expect(sheet.motion, isNull);
     expect(sheet.dampingRatio, 1);
     expect(sheet.stiffness, 700);
+    const token = RawMotion.spring(dampingRatio: 0.5, stiffness: 400);
     final given = RawSideSheetRoute<void>(
-      dampingRatio: 0.5,
-      stiffness: 400,
+      motion: token,
       builder: (context, sheet) => const SizedBox(),
     );
-    expect(given.dampingRatio, 0.5);
-    expect(given.stiffness, 400);
+    expect(given.motion, token);
   });
 
   testWidgets('an underdamped token: the route stays within 0 and 1', (
@@ -475,8 +475,10 @@ void main() {
               minimumSize: const Size(44, 44),
               onPressed: () => Navigator.of(context).push(
                 route = RawSideSheetRoute<void>(
-                  dampingRatio: 0.3,
-                  stiffness: 900,
+                  motion: const RawMotion.spring(
+                    dampingRatio: 0.3,
+                    stiffness: 900,
+                  ),
                   builder: (context, sheet) => const SizedBox(key: _panel),
                 ),
               ),

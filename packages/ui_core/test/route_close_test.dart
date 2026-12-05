@@ -12,39 +12,32 @@ import 'behaviour_harness.dart';
 const _page = ValueKey('page');
 
 typedef _Make = PopupRoute<void> Function({
-  double? closeDampingRatio,
-  double? closeStiffness,
+  RawMotion? closeMotion,
   ValueSetter<double>? seen,
 });
 
 // Each route on its own default open token, its page a plain box.
 final _routes = <String, _Make>{
-  'dialog': ({closeDampingRatio, closeStiffness, seen}) =>
-      RawModalDialogRoute<void>(
-        closeDampingRatio: closeDampingRatio,
-        closeStiffness: closeStiffness,
-        builder: (context, details) => AnimatedBuilder(
-          animation: details.animation,
-          builder: (context, _) {
-            seen?.call(details.animation.value);
-            return const Center(
-              child: SizedBox(key: _page, width: 200, height: 100),
-            );
-          },
-        ),
-      ),
-  'bottom sheet': ({closeDampingRatio, closeStiffness, seen}) =>
-      RawBottomSheetRoute<void>(
-        closeDampingRatio: closeDampingRatio,
-        closeStiffness: closeStiffness,
-        builder: (context, details) => const SizedBox(key: _page, height: 300),
-      ),
-  'side sheet': ({closeDampingRatio, closeStiffness, seen}) =>
-      RawSideSheetRoute<void>(
-        closeDampingRatio: closeDampingRatio,
-        closeStiffness: closeStiffness,
-        builder: (context, sheet) => const SizedBox.expand(key: _page),
-      ),
+  'dialog': ({closeMotion, seen}) => RawModalDialogRoute<void>(
+    closeMotion: closeMotion,
+    builder: (context, details) => AnimatedBuilder(
+      animation: details.animation,
+      builder: (context, _) {
+        seen?.call(details.animation.value);
+        return const Center(
+          child: SizedBox(key: _page, width: 200, height: 100),
+        );
+      },
+    ),
+  ),
+  'bottom sheet': ({closeMotion, seen}) => RawBottomSheetRoute<void>(
+    closeMotion: closeMotion,
+    builder: (context, details) => const SizedBox(key: _page, height: 300),
+  ),
+  'side sheet': ({closeMotion, seen}) => RawSideSheetRoute<void>(
+    closeMotion: closeMotion,
+    builder: (context, sheet) => const SizedBox.expand(key: _page),
+  ),
 };
 
 const _step = Duration(milliseconds: 4);
@@ -108,13 +101,29 @@ void main() {
 
       testWidgets('a stiffer close token closes it sooner than it opened, '
           'a softer one later', (tester) async {
-        final (open, quick) = await _times(tester, make(closeStiffness: 6000));
+        final (open, quick) = await _times(
+          tester,
+          make(
+            closeMotion: const RawMotion.spring(
+              dampingRatio: 1,
+              stiffness: 6000,
+            ),
+          ),
+        );
         expect(
           quick.inMicroseconds,
           lessThan(open.inMicroseconds * 0.7),
           reason: 'open $open, close $quick',
         );
-        final (_, slow) = await _times(tester, make(closeStiffness: 150));
+        final (_, slow) = await _times(
+          tester,
+          make(
+            closeMotion: const RawMotion.spring(
+              dampingRatio: 1,
+              stiffness: 150,
+            ),
+          ),
+        );
         expect(
           slow.inMicroseconds,
           greaterThan(open.inMicroseconds * 1.5),
@@ -124,7 +133,9 @@ void main() {
 
       testWidgets('under Reduce Motion it fades out on the effects spring, '
           'whatever its close token', (tester) async {
-        final route = make(closeStiffness: 150);
+        final route = make(
+          closeMotion: const RawMotion.spring(dampingRatio: 1, stiffness: 150),
+        );
         final navigator = await _app(tester, reduceMotion: true);
         unawaited(navigator.push(route));
         await tester.pumpAndSettle();
@@ -148,7 +159,10 @@ void main() {
   testWidgets("a dialog's close token sets its damping: an underdamped one "
       'overshoots in the details as it closes', (tester) async {
     final seen = <double>[];
-    final route = _routes['dialog']!(closeDampingRatio: 0.3, seen: seen.add);
+    final route = _routes['dialog']!(
+      closeMotion: const RawMotion.spring(dampingRatio: 0.3, stiffness: 1400),
+      seen: seen.add,
+    );
     final navigator = await _app(tester);
     unawaited(navigator.push(route));
     await tester.pumpAndSettle();
@@ -173,7 +187,11 @@ void main() {
     testWidgets('a $name let go to close closes on its close token, '
         "carrying the drag's speed", (tester) async {
       Future<Duration> close({double? stiffness, required bool fling}) async {
-        final route = _routes[name]!(closeStiffness: stiffness);
+        final route = _routes[name]!(
+          closeMotion: stiffness == null
+              ? null
+              : RawMotion.spring(dampingRatio: 1, stiffness: stiffness),
+        );
         final navigator = await _app(tester);
         unawaited(navigator.push(route));
         await tester.pumpAndSettle();

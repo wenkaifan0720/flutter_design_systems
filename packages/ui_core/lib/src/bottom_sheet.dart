@@ -152,9 +152,9 @@ abstract interface class _SheetHost {
 /// a footer at its bottom shows at every size. With none it rests at its
 /// content's own height, at most the room.
 ///
-/// It opens, settles and closes on a spring ([dampingRatio],
-/// [stiffness]), or closes on its own ([closeDampingRatio],
-/// [closeStiffness]); under Reduce Motion it fades instead of rising. A drag
+/// It opens, settles and closes on [motion], a spring by default, or
+/// closes on its own [closeMotion]; under Reduce Motion it fades instead
+/// of rising. A drag
 /// ([enableDrag]) moves it with the finger, from where it is drawn: past its
 /// largest size it gives a little and resists; below its smallest it slides
 /// away. Let go, it settles on the size nearest, or, flung, on the next one
@@ -195,9 +195,23 @@ class RawBottomSheetRoute<T> extends PopupRoute<T>
     this.sheetController,
     this.enableDrag = true,
     this.useSafeArea = false,
+    this.motion,
+    this.closeMotion,
+    @Deprecated(
+      'Use motion: RawMotion.spring(dampingRatio: ..., stiffness: ...). This was deprecated in ui_core 3.1.0.',
+    )
     this.dampingRatio = 1,
+    @Deprecated(
+      'Use motion: RawMotion.spring(dampingRatio: ..., stiffness: ...). This was deprecated in ui_core 3.1.0.',
+    )
     this.stiffness = 700,
+    @Deprecated(
+      'Use closeMotion: RawMotion.spring(dampingRatio: ..., stiffness: ...). This was deprecated in ui_core 3.1.0.',
+    )
     this.closeDampingRatio,
+    @Deprecated(
+      'Use closeMotion: RawMotion.spring(dampingRatio: ..., stiffness: ...). This was deprecated in ui_core 3.1.0.',
+    )
     this.closeStiffness,
     Color barrierColor = const Color(0x66000000),
     this.barrierBuilder,
@@ -229,6 +243,8 @@ class RawBottomSheetRoute<T> extends PopupRoute<T>
        _givenBarrierLabel = barrierLabel,
        _dismissOnBarrier = barrierDismissible,
        _spring = RouteSpring(
+         motion: motion,
+         closeMotion: closeMotion,
          dampingRatio: dampingRatio,
          stiffness: stiffness,
          closeDampingRatio: closeDampingRatio,
@@ -264,20 +280,48 @@ class RawBottomSheetRoute<T> extends PopupRoute<T>
   /// notch). Defaults to false.
   final bool useSafeArea;
 
+  /// How it opens, settles and closes: a spring ([RawMotion.spring]); a timed
+  /// token or [RawMotion.none] runs as [RawMotionPolicy.springOf] gives it.
+  /// Under Reduce Motion it fades on the effects spring instead. Null:
+  /// `RawMotion.spring(dampingRatio: 1, stiffness: 700)`, or the deprecated
+  /// [dampingRatio] and [stiffness] when given.
+  final RawMotion? motion;
+
+  /// How it closes, for a look whose page falls away on a motion of its own;
+  /// null: [motion], or the deprecated [closeDampingRatio] and [closeStiffness]
+  /// when given.
+  final RawMotion? closeMotion;
+
   /// The spring's damping ratio (ζ): it opens and settles on it, and
   /// closes on it unless [closeDampingRatio] is given. Defaults to 1.
+  /// Deprecated: [motion] holds it.
+  @Deprecated(
+    'Use motion: RawMotion.spring(dampingRatio: ..., stiffness: ...). This was deprecated in ui_core 3.1.0.',
+  )
   final double dampingRatio;
 
   /// The spring's stiffness (k), and the close spring's unless
   /// [closeStiffness] is given. Defaults to 700.
+  /// Deprecated: [motion] holds it.
+  @Deprecated(
+    'Use motion: RawMotion.spring(dampingRatio: ..., stiffness: ...). This was deprecated in ui_core 3.1.0.',
+  )
   final double stiffness;
 
   /// The close spring's damping ratio (ζ); null: [dampingRatio]. A look
   /// whose sheet falls away on a spring of its own sets it with
   /// [closeStiffness].
+  /// Deprecated: [closeMotion] holds it.
+  @Deprecated(
+    'Use closeMotion: RawMotion.spring(dampingRatio: ..., stiffness: ...). This was deprecated in ui_core 3.1.0.',
+  )
   final double? closeDampingRatio;
 
   /// The close spring's stiffness (k); null: [stiffness].
+  /// Deprecated: [closeMotion] holds it.
+  @Deprecated(
+    'Use closeMotion: RawMotion.spring(dampingRatio: ..., stiffness: ...). This was deprecated in ui_core 3.1.0.',
+  )
   final double? closeStiffness;
 
   /// Paints the barrier in place of the barrier colour (a look's own
@@ -769,9 +813,23 @@ class RawBottomSheetPage<T> extends Page<T> {
     this.sheetController,
     this.enableDrag = true,
     this.useSafeArea = false,
+    this.motion,
+    this.closeMotion,
+    @Deprecated(
+      'Use motion: RawMotion.spring(dampingRatio: ..., stiffness: ...). This was deprecated in ui_core 3.1.0.',
+    )
     this.dampingRatio = 1,
+    @Deprecated(
+      'Use motion: RawMotion.spring(dampingRatio: ..., stiffness: ...). This was deprecated in ui_core 3.1.0.',
+    )
     this.stiffness = 700,
+    @Deprecated(
+      'Use closeMotion: RawMotion.spring(dampingRatio: ..., stiffness: ...). This was deprecated in ui_core 3.1.0.',
+    )
     this.closeDampingRatio,
+    @Deprecated(
+      'Use closeMotion: RawMotion.spring(dampingRatio: ..., stiffness: ...). This was deprecated in ui_core 3.1.0.',
+    )
     this.closeStiffness,
     this.barrierColor = const Color(0x66000000),
     this.barrierBuilder,
@@ -807,16 +865,44 @@ class RawBottomSheetPage<T> extends Page<T> {
   /// false.
   final bool useSafeArea;
 
+  /// How it opens, settles and closes: a spring ([RawMotion.spring]); a timed
+  /// token or [RawMotion.none] runs as [RawMotionPolicy.springOf] gives it.
+  /// Under Reduce Motion it fades on the effects spring instead. Null:
+  /// `RawMotion.spring(dampingRatio: 1, stiffness: 700)`, or the deprecated
+  /// [dampingRatio] and [stiffness] when given.
+  final RawMotion? motion;
+
+  /// How it closes, for a look whose page falls away on a motion of its own;
+  /// null: [motion], or the deprecated [closeDampingRatio] and [closeStiffness]
+  /// when given.
+  final RawMotion? closeMotion;
+
   /// The spring's damping ratio (ζ). Defaults to 1.
+  /// Deprecated: [motion] holds it.
+  @Deprecated(
+    'Use motion: RawMotion.spring(dampingRatio: ..., stiffness: ...). This was deprecated in ui_core 3.1.0.',
+  )
   final double dampingRatio;
 
   /// The spring's stiffness (k). Defaults to 700.
+  /// Deprecated: [motion] holds it.
+  @Deprecated(
+    'Use motion: RawMotion.spring(dampingRatio: ..., stiffness: ...). This was deprecated in ui_core 3.1.0.',
+  )
   final double stiffness;
 
   /// The close spring's damping ratio (ζ); null: [dampingRatio].
+  /// Deprecated: [closeMotion] holds it.
+  @Deprecated(
+    'Use closeMotion: RawMotion.spring(dampingRatio: ..., stiffness: ...). This was deprecated in ui_core 3.1.0.',
+  )
   final double? closeDampingRatio;
 
   /// The close spring's stiffness (k); null: [stiffness].
+  /// Deprecated: [closeMotion] holds it.
+  @Deprecated(
+    'Use closeMotion: RawMotion.spring(dampingRatio: ..., stiffness: ...). This was deprecated in ui_core 3.1.0.',
+  )
   final double? closeStiffness;
 
   /// The barrier's colour.
@@ -856,6 +942,8 @@ class _PageBasedRawBottomSheetRoute<T> extends RawBottomSheetRoute<T> {
         sheetController: page.sheetController,
         enableDrag: page.enableDrag,
         useSafeArea: page.useSafeArea,
+        motion: page.motion,
+        closeMotion: page.closeMotion,
         dampingRatio: page.dampingRatio,
         stiffness: page.stiffness,
         closeDampingRatio: page.closeDampingRatio,
@@ -894,20 +982,37 @@ class _PageBasedRawBottomSheetRoute<T> extends RawBottomSheetRoute<T> {
 /// RawSheetRoute<void>(builder: (context) => const Text('Edit recording'))
 /// ```
 class RawSheetRoute<T> extends PageRoute<T> with RawRouteCloseRequests<T> {
-  /// A full-screen page drawn by [builder]. The spring defaults match a
-  /// [RawBottomSheetRoute]; a separate closing spring is optional.
+  /// A full-screen page drawn by [builder]. It opens on [motion] and closes
+  /// on [closeMotion] ([motion] unless given), as a [RawBottomSheetRoute]
+  /// does, with the same defaults.
   RawSheetRoute({
     required this.builder,
     this.semanticLabel,
+    RawMotion? motion,
+    RawMotion? closeMotion,
+    @Deprecated(
+      'Use motion: RawMotion.spring(dampingRatio: ..., stiffness: ...). This was deprecated in ui_core 3.1.0.',
+    )
     double dampingRatio = 1,
+    @Deprecated(
+      'Use motion: RawMotion.spring(dampingRatio: ..., stiffness: ...). This was deprecated in ui_core 3.1.0.',
+    )
     double stiffness = 700,
+    @Deprecated(
+      'Use closeMotion: RawMotion.spring(dampingRatio: ..., stiffness: ...). This was deprecated in ui_core 3.1.0.',
+    )
     double? closeDampingRatio,
+    @Deprecated(
+      'Use closeMotion: RawMotion.spring(dampingRatio: ..., stiffness: ...). This was deprecated in ui_core 3.1.0.',
+    )
     double? closeStiffness,
     this.onOpenChangeRequested,
     super.settings,
   }) : assert(dampingRatio > 0 && stiffness > 0),
        assert((closeDampingRatio ?? 1) > 0 && (closeStiffness ?? 1) > 0),
        _spring = RouteSpring(
+         motion: motion,
+         closeMotion: closeMotion,
          dampingRatio: dampingRatio,
          stiffness: stiffness,
          closeDampingRatio: closeDampingRatio,

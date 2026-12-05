@@ -32,13 +32,20 @@ import 'tap_target.dart';
 /// RawTabController(length: 2, vsync: vsync)
 /// ```
 class RawTabController extends ChangeNotifier {
-  /// [length] tabs, [initialIndex] selected; a change runs on the spring
-  /// [dampingRatio] and [stiffness].
+  /// [length] tabs, [initialIndex] selected; a change runs on [motion], a
+  /// spring by default.
   RawTabController({
     required this.length,
     int initialIndex = 0,
     required TickerProvider vsync,
+    this.motion,
+    @Deprecated(
+      'Use motion: RawMotion.spring(dampingRatio: ..., stiffness: ...). This was deprecated in ui_core 3.1.0.',
+    )
     this.dampingRatio = 1,
+    @Deprecated(
+      'Use motion: RawMotion.spring(dampingRatio: ..., stiffness: ...). This was deprecated in ui_core 3.1.0.',
+    )
     this.stiffness = 700,
   }) : assert(length >= 0),
        assert(initialIndex >= 0 && (length == 0 || initialIndex < length)),
@@ -53,11 +60,29 @@ class RawTabController extends ChangeNotifier {
   /// How many tabs there are.
   final int length;
 
+  /// How a change of tab moves: a spring ([RawMotion.spring]); a timed token or
+  /// [RawMotion.none] runs as [RawMotionPolicy.springOf] gives it. Null:
+  /// `RawMotion.spring(dampingRatio: 1, stiffness: 700)`, or the deprecated
+  /// [dampingRatio] and [stiffness] when given.
+  final RawMotion? motion;
+
   /// The change's spring damping ratio (ζ). Defaults to 1.
+  /// Deprecated: [motion] holds it.
+  @Deprecated(
+    'Use motion: RawMotion.spring(dampingRatio: ..., stiffness: ...). This was deprecated in ui_core 3.1.0.',
+  )
   final double dampingRatio;
 
   /// The change's spring stiffness (k). Defaults to 700.
+  /// Deprecated: [motion] holds it.
+  @Deprecated(
+    'Use motion: RawMotion.spring(dampingRatio: ..., stiffness: ...). This was deprecated in ui_core 3.1.0.',
+  )
   final double stiffness;
+
+  RawMotion get _token =>
+      motion ??
+      RawMotion.spring(dampingRatio: dampingRatio, stiffness: stiffness);
 
   final AnimationController _animation;
   int _index;
@@ -116,8 +141,7 @@ class RawTabController extends ChangeNotifier {
     _animation
         .animateWith(
           rawSpringSimulation(
-            RawMotionPolicy(mode: _motion)
-                .spatial(dampingRatio: dampingRatio, stiffness: stiffness),
+            RawMotionPolicy(mode: _motion).springOf(_token),
             from: _animation.value,
             to: value.toDouble(),
             velocity: _animation.velocity,
@@ -979,10 +1003,7 @@ class _RawTabBarState extends State<RawTabBar>
       ..value = position.pixels
       ..animateWith(
         rawSpringSimulation(
-          RawMotionPolicy.of(context).spatial(
-            dampingRatio: _controller.dampingRatio,
-            stiffness: _controller.stiffness,
-          ),
+          RawMotionPolicy.of(context).springOf(_controller._token),
           from: position.pixels,
           to: to,
         ),
@@ -1933,10 +1954,7 @@ class _RawTabViewState extends State<RawTabBarView> {
     );
     final motion = RawMotionScope.of(context);
     _controller._motion = motion;
-    final spring = RawMotionPolicy(mode: motion).spatial(
-      dampingRatio: _controller.dampingRatio,
-      stiffness: _controller.stiffness,
-    );
+    final spring = RawMotionPolicy(mode: motion).springOf(_controller._token);
     return NotificationListener<ScrollNotification>(
       onNotification: _scrolled,
       child: PageView(

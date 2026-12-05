@@ -257,6 +257,41 @@ class RawMotionPolicy {
     RawMotionMode.off => _landing,
   };
 
+  /// The spring a part that runs on a spring (one a drag, a fling or a new
+  /// target turns mid-way, keeping its speed) runs [motion] on under this
+  /// policy; [effects]: the motion is an effect (opacity, colour), not a
+  /// move.
+  ///
+  /// A spring token runs as [spatial] (or, for an effect, [effects]) gives
+  /// it. A timed token runs as the critically damped spring that settles
+  /// within [rawSpringTolerance] in its duration, under this policy too; its
+  /// curve and its way back are a timed part's own ([RawMotion.drive]).
+  /// [RawMotion.none], a zero duration, or [RawMotionMode.off] lands at
+  /// once.
+  SpringDescription springOf(RawMotion motion, {bool effects = false}) {
+    final double dampingRatio;
+    final double stiffness;
+    switch (motion) {
+      case RawNoMotion():
+        return _landing;
+      case RawSpringMotion(dampingRatio: final zeta, stiffness: final k):
+        dampingRatio = zeta;
+        stiffness = k;
+      case RawTimedMotion(:final duration):
+        if (duration <= Duration.zero) return _landing;
+        final omega = _criticalSettling / (duration.inMicroseconds / 1e6);
+        dampingRatio = 1;
+        stiffness = omega * omega;
+    }
+    return effects
+        ? this.effects(dampingRatio: dampingRatio, stiffness: stiffness)
+        : spatial(dampingRatio: dampingRatio, stiffness: stiffness);
+  }
+
+  // ω₀t at which a critically damped spring let go from rest is within
+  // 0.001 of its target: (1 + x)e^(−x) = 0.001.
+  static const double _criticalSettling = 9.2334;
+
   @override
   bool operator ==(Object other) =>
       other is RawMotionPolicy && other.mode == mode;

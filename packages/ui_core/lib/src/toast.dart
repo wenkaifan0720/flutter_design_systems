@@ -235,7 +235,14 @@ class RawToaster extends StatefulWidget {
     this.pauseOnFocus = true,
     this.swipeDirection = DismissDirection.horizontal,
     this.focusShortcut = const SingleActivator(LogicalKeyboardKey.f6),
+    this.motion,
+    @Deprecated(
+      'Use motion: RawMotion.spring(dampingRatio: ..., stiffness: ...). This was deprecated in ui_core 3.1.0.',
+    )
     this.dampingRatio = 1,
+    @Deprecated(
+      'Use motion: RawMotion.spring(dampingRatio: ..., stiffness: ...). This was deprecated in ui_core 3.1.0.',
+    )
     this.stiffness = 700,
     this.regionLabel,
   }) : assert(dampingRatio > 0 && stiffness > 0),
@@ -275,12 +282,30 @@ class RawToaster extends StatefulWidget {
   /// The key that moves focus to the newest toast; null for none.
   final ShortcutActivator? focusShortcut;
 
+  /// How a toast comes and goes: a spring ([RawMotion.spring]); a timed token
+  /// or [RawMotion.none] runs as [RawMotionPolicy.springOf] gives it. Null:
+  /// `RawMotion.spring(dampingRatio: 1, stiffness: 700)`, or the deprecated
+  /// [dampingRatio] and [stiffness] when given.
+  final RawMotion? motion;
+
   /// The presence spring's damping ratio (ζ); critically damped under
   /// Reduce Motion ([RawMotionPolicy]).
+  /// Deprecated: [motion] holds it.
+  @Deprecated(
+    'Use motion: RawMotion.spring(dampingRatio: ..., stiffness: ...). This was deprecated in ui_core 3.1.0.',
+  )
   final double dampingRatio;
 
   /// The presence spring's stiffness (k).
+  /// Deprecated: [motion] holds it.
+  @Deprecated(
+    'Use motion: RawMotion.spring(dampingRatio: ..., stiffness: ...). This was deprecated in ui_core 3.1.0.',
+  )
   final double stiffness;
+
+  RawMotion get _token =>
+      motion ??
+      RawMotion.spring(dampingRatio: dampingRatio, stiffness: stiffness);
 
   /// What a screen reader calls the stack while it holds a toast; an empty
   /// stack is silent, so no screen stops on it. Null:
@@ -365,6 +390,9 @@ class RawToaster extends StatefulWidget {
           focusShortcut,
           defaultValue: const SingleActivator(LogicalKeyboardKey.f6),
         ),
+      )
+      ..add(
+        DiagnosticsProperty<RawMotion>('motion', motion, defaultValue: null),
       )
       ..add(DoubleProperty('dampingRatio', dampingRatio, defaultValue: 1))
       ..add(DoubleProperty('stiffness', stiffness, defaultValue: 700))
@@ -619,8 +647,8 @@ class RawToasterState extends State<RawToaster> with TickerProviderStateMixin {
     }
   }
 
-  SpringDescription _spring() => RawMotionPolicy.of(context)
-      .spatial(dampingRatio: widget.dampingRatio, stiffness: widget.stiffness);
+  SpringDescription _spring() =>
+      RawMotionPolicy.of(context).springOf(widget._token);
 
   bool _held(_ToastRecord record) {
     final duration = record.toast.duration;

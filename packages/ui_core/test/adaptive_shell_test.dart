@@ -1065,6 +1065,10 @@ void main() {
 
   test('it describes itself', () {
     final text = RawAdaptiveShell.branches(
+      navigationMotion: const RawMotion.spring(
+        dampingRatio: .5,
+        stiffness: 700,
+      ),
       destinations: _destinations,
       selectedIndex: 1,
       onDestinationSelected: null,
@@ -1075,7 +1079,6 @@ void main() {
       mode: RawNavigationMode.rail,
       modeForWidth: RawNavigationMode.fromWidth,
       showNavigation: false,
-      dampingRatio: .5,
     ).toDiagnosticsNode().toStringDeep();
     for (final s in [
       'destinations: [Home, Mail, Settings]',

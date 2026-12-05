@@ -7,6 +7,8 @@
 /// scroll view open one at a time, and its scrolling closes them.
 library;
 
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
@@ -161,7 +163,14 @@ class RawSwipeActions extends StatefulWidget {
     this.underlap = 0,
     this.controller,
     this.closeOnScroll = true,
+    this.motion,
+    @Deprecated(
+      'Use motion: RawMotion.spring(dampingRatio: ..., stiffness: ...). This was deprecated in ui_core 3.1.0.',
+    )
     this.dampingRatio = 1,
+    @Deprecated(
+      'Use motion: RawMotion.spring(dampingRatio: ..., stiffness: ...). This was deprecated in ui_core 3.1.0.',
+    )
     this.stiffness = 700,
     this.mouseCursor,
   }) : assert(actionExtent > 0 && underlap >= 0),
@@ -221,11 +230,30 @@ class RawSwipeActions extends StatefulWidget {
   /// closes the others.
   final bool closeOnScroll;
 
+  /// How the row slides (twice as stiff as the edge action arms): a spring
+  /// ([RawMotion.spring]); a timed token or [RawMotion.none] runs as
+  /// [RawMotionPolicy.springOf] gives it. Null: `RawMotion.spring(dampingRatio:
+  /// 1, stiffness: 700)`, or the deprecated [dampingRatio] and [stiffness] when
+  /// given.
+  final RawMotion? motion;
+
   /// The slide's spring damping ratio (ζ). Defaults to 1.
+  /// Deprecated: [motion] holds it.
+  @Deprecated(
+    'Use motion: RawMotion.spring(dampingRatio: ..., stiffness: ...). This was deprecated in ui_core 3.1.0.',
+  )
   final double dampingRatio;
 
   /// The slide's spring stiffness (k). Defaults to 700.
+  /// Deprecated: [motion] holds it.
+  @Deprecated(
+    'Use motion: RawMotion.spring(dampingRatio: ..., stiffness: ...). This was deprecated in ui_core 3.1.0.',
+  )
   final double stiffness;
+
+  RawMotion get _token =>
+      motion ??
+      RawMotion.spring(dampingRatio: dampingRatio, stiffness: stiffness);
 
   @override
   State<RawSwipeActions> createState() => _RawSwipeActionsState();
@@ -307,6 +335,9 @@ class RawSwipeActions extends StatefulWidget {
           ifFalse: 'closeOnScroll: false',
           defaultValue: true,
         ),
+      )
+      ..add(
+        DiagnosticsProperty<RawMotion>('motion', motion, defaultValue: null),
       )
       ..add(DoubleProperty('dampingRatio', dampingRatio, defaultValue: 1))
       ..add(DoubleProperty('stiffness', stiffness, defaultValue: 700));
@@ -424,12 +455,16 @@ class _RawSwipeActionsState extends State<RawSwipeActions>
       controller.value = to;
       return TickerFuture.complete();
     }
+    final spring = const RawMotionPolicy().springOf(widget._token);
     return controller.animateWith(
       rawSpringSimulation(
-        const RawMotionPolicy().spatial(
-          dampingRatio: widget.dampingRatio,
-          stiffness: widget.stiffness * (quick ? 2 : 1),
-        ),
+        quick
+            ? SpringDescription(
+                mass: spring.mass,
+                stiffness: spring.stiffness * 2,
+                damping: spring.damping * math.sqrt2,
+              )
+            : spring,
         from: controller.value,
         to: to,
         velocity: velocity,

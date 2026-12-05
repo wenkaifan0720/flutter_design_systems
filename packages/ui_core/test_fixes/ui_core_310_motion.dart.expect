@@ -1,0 +1,91 @@
+// RawMotion in place of the dampingRatio and stiffness pairs (ui_core 3.1.0).
+import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart';
+
+Widget _box(BuildContext context) => const SizedBox();
+
+void motions(TickerProvider vsync) {
+  RawToaster(
+    motion: RawMotion.spring(dampingRatio: 0.8, stiffness: 900), toastBuilder: (context, details) => _box(context),
+    child: const SizedBox(),
+  );
+  RawToaster(
+    motion: RawMotion.spring(dampingRatio: 1, stiffness: 900), toastBuilder: (context, details) => _box(context),
+    child: const SizedBox(),
+  );
+  RawToaster(
+    motion: RawMotion.spring(dampingRatio: 0.8, stiffness: 700), toastBuilder: (context, details) => _box(context),
+    child: const SizedBox(),
+  );
+  RawPopover(
+    motion: RawMotion.spring(dampingRatio: 0.9, stiffness: 1200), anchorBuilder: (context, anchor) => _box(context),
+    overlayBuilder: (context, info) => _box(context),
+  );
+  RawPicker(
+    motion: RawMotion.spring(dampingRatio: 0.9, stiffness: 500), columns: (selection) => const [],
+    selection: const [],
+    onChanged: (selection) {},
+    itemExtent: 40,
+    itemBuilder: (context, details) => _box(context),
+  );
+  RawSwipeActions(
+    motion: RawMotion.spring(dampingRatio: 0.9, stiffness: 500), actionBuilder: (context, action, details) => _box(context),
+    child: const SizedBox(),
+  );
+  RawChart(
+    motion: RawMotion.spring(dampingRatio: 0.9, stiffness: 300), series: const [],
+    builder: (context, details) => _box(context),
+    semanticLabel: 'Revenue',
+  );
+  RawPieChart(
+    motion: RawMotion.spring(dampingRatio: 0.9, stiffness: 300), slices: const [],
+    builder: (context, details) => _box(context),
+    semanticLabel: 'Spending',
+  );
+  RawContextMenu(
+    motion: RawMotion.spring(dampingRatio: 0.9, stiffness: 1000), menuChildren: const [],
+    itemBuilder: (context, entry, level, states) => _box(context),
+    surfaceBuilder: (context, info, items) => _box(context),
+    child: const SizedBox(),
+  );
+  const RawSelectPopover<int>(motion: RawMotion.spring(dampingRatio: 0.9, stiffness: 1000));
+  const RawSelectPresentation<int>.popover(motion: RawMotion.spring(dampingRatio: 0.9, stiffness: 1000));
+  RawTabController(motion: RawMotion.spring(dampingRatio: 0.9, stiffness: 500), length: 2, vsync: vsync);
+  RawAdaptiveShell(
+    navigationMotion: RawMotion.spring(dampingRatio: 0.9, stiffness: 500), destinations: const [],
+    selectedIndex: 0,
+    onDestinationSelected: (index) {},
+    destinationBuilder: (context, destination, details) => _box(context),
+    navigationBuilder: (context, details) => _box(context),
+    body: const SizedBox(),
+  );
+  RawAdaptiveShell.branches(
+    navigationMotion: RawMotion.spring(dampingRatio: 0.9, stiffness: 500), destinations: const [],
+    selectedIndex: 0,
+    onDestinationSelected: (index) {},
+    destinationBuilder: (context, destination, details) => _box(context),
+    navigationBuilder: (context, details) => _box(context),
+    branches: const [],
+  );
+  RawModalRoute<void>(
+    motion: RawMotion.spring(dampingRatio: 0.8, stiffness: 900), closeMotion: RawMotion.spring(dampingRatio: 0.8, stiffness: 2000), builder: (context, details) => _box(context),
+  );
+  RawModalRoute<void>(
+    closeMotion: RawMotion.spring(dampingRatio: 0.9, stiffness: 1400), builder: (context, details) => _box(context),
+  );
+  RawModalDialogRoute<void>(
+    motion: RawMotion.spring(dampingRatio: 1, stiffness: 900), closeMotion: RawMotion.spring(dampingRatio: 0.9, stiffness: 2000), builder: (context, details) => _box(context),
+  );
+  RawBottomSheetRoute<void>(
+    motion: RawMotion.spring(dampingRatio: 0.9, stiffness: 500), closeMotion: RawMotion.spring(dampingRatio: 0.9, stiffness: 900), builder: (context, details) => _box(context),
+  );
+  RawBottomSheetPage<void>(
+    motion: RawMotion.spring(dampingRatio: 0.9, stiffness: 500), builder: (context, details) => _box(context),
+  );
+  RawSideSheetRoute<void>(
+    motion: RawMotion.spring(dampingRatio: 1, stiffness: 500), closeMotion: RawMotion.spring(dampingRatio: 0.9, stiffness: 500), builder: (context, sheet) => _box(context),
+  );
+  RawSheetRoute<void>(
+    motion: RawMotion.spring(dampingRatio: 0.9, stiffness: 500), builder: (context) => _box(context),
+  );
+}

@@ -405,10 +405,10 @@ void main() {
       bool closeOnScroll = true,
       double dampingRatio = 1,
     }) => RawSwipeActions(
+      motion: RawMotion.spring(dampingRatio: dampingRatio, stiffness: 700),
       key: ValueKey(label),
       controller: controller,
       closeOnScroll: closeOnScroll,
-      dampingRatio: dampingRatio,
       startActions: [RawSwipeAction(label: 'Pin', onPressed: () {})],
       endActions: [
         RawSwipeAction(
@@ -588,8 +588,8 @@ void main() {
 
     test('its new fields, for the inspector', () {
       final text = RawSwipeActions(
+        motion: const RawMotion.spring(dampingRatio: 0.5, stiffness: 700),
         closeOnScroll: false,
-        dampingRatio: 0.5,
         actionBuilder: (context, action, details) => const SizedBox(),
         child: const SizedBox(),
       ).toDiagnosticsNode().toStringDeep();

@@ -30,11 +30,11 @@ Widget _overlay({
   ValueChanged<double>? onPresence,
   Size surfaceSize = const Size(120, 90),
 }) => RawPopover(
+  motion: RawMotion.spring(dampingRatio: dampingRatio, stiffness: 1400),
   trigger: trigger,
   placement: placement,
   arrowKeyNavigation: arrowKeyNavigation,
   focusOnOpen: focusOnOpen,
-  dampingRatio: dampingRatio,
   semanticLabel: 'Options',
   anchorBuilder: (context, anchor) => RawButton(
     focusNode: anchorNode,

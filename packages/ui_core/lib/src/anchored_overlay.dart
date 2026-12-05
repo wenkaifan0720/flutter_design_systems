@@ -578,7 +578,14 @@ class RawPopover extends StatefulWidget {
     this.hoverCloseDelay = const Duration(milliseconds: 300),
     this.consumeOutsideTaps = false,
     this.useRootOverlay = false,
+    this.motion,
+    @Deprecated(
+      'Use motion: RawMotion.spring(dampingRatio: ..., stiffness: ...). This was deprecated in ui_core 3.1.0.',
+    )
     this.dampingRatio = 1,
+    @Deprecated(
+      'Use motion: RawMotion.spring(dampingRatio: ..., stiffness: ...). This was deprecated in ui_core 3.1.0.',
+    )
     this.stiffness = 1400,
     this.positionDelegate,
   }) : assert(dampingRatio > 0 && stiffness > 0);
@@ -665,11 +672,29 @@ class RawPopover extends StatefulWidget {
   /// Whether it shows in the root overlay rather than the nearest.
   final bool useRootOverlay;
 
+  /// How the surface comes and goes: a spring ([RawMotion.spring]); a timed
+  /// token or [RawMotion.none] runs as [RawMotionPolicy.springOf] gives it.
+  /// Null: `RawMotion.spring(dampingRatio: 1, stiffness: 1400)`, or the
+  /// deprecated [dampingRatio] and [stiffness] when given.
+  final RawMotion? motion;
+
   /// The presence spring's damping ratio (ζ).
+  /// Deprecated: [motion] holds it.
+  @Deprecated(
+    'Use motion: RawMotion.spring(dampingRatio: ..., stiffness: ...). This was deprecated in ui_core 3.1.0.',
+  )
   final double dampingRatio;
 
   /// The presence spring's stiffness (k).
+  /// Deprecated: [motion] holds it.
+  @Deprecated(
+    'Use motion: RawMotion.spring(dampingRatio: ..., stiffness: ...). This was deprecated in ui_core 3.1.0.',
+  )
   final double stiffness;
+
+  RawMotion get _token =>
+      motion ??
+      RawMotion.spring(dampingRatio: dampingRatio, stiffness: stiffness);
 
   /// Places the surface where the caller says, as Flutter's
   /// `RawTooltip.positionDelegate` places a tooltip: from the anchor, the
@@ -803,6 +828,9 @@ class RawPopover extends StatefulWidget {
           ifTrue: 'useRootOverlay',
           defaultValue: false,
         ),
+      )
+      ..add(
+        DiagnosticsProperty<RawMotion>('motion', motion, defaultValue: null),
       )
       ..add(DoubleProperty('dampingRatio', dampingRatio, defaultValue: 1))
       ..add(DoubleProperty('stiffness', stiffness, defaultValue: 1400));
@@ -1036,8 +1064,8 @@ class _RawAnchoredOverlayState extends State<RawPopover>
     super.dispose();
   }
 
-  SpringDescription get _spring => RawMotionPolicy.of(context)
-      .spatial(dampingRatio: widget.dampingRatio, stiffness: widget.stiffness);
+  SpringDescription get _spring =>
+      RawMotionPolicy.of(context).springOf(widget._token);
 
   void _onOpenRequested(Offset? position, VoidCallback showOverlay) {
     _closing = false;

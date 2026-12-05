@@ -59,9 +59,9 @@ class RawSideSheetDetails {
 /// takes the bottom inset under it, as a bottom sheet stands on it. A
 /// page's foot kept clear with `RawToasterKeepClear` is covered.
 ///
-/// It opens, settles and closes on a spring ([dampingRatio], [stiffness]),
-/// or closes on its own ([closeDampingRatio], [closeStiffness]), from
-/// wherever it is when it turns. A drag moves it with the finger from
+/// It opens, settles and closes on [motion], a spring by default, or
+/// closes on its own [closeMotion], from wherever it is when it turns. A
+/// drag moves it with the finger from
 /// where it is drawn, and let go, it settles from there with the drag's
 /// speed (back open, or closed past a third of its width or on a fling), so
 /// no frame jumps.
@@ -82,9 +82,23 @@ class RawSideSheetRoute<T> extends PopupRoute<T> with RawRouteCloseRequests<T> {
     bool barrierDismissible = true,
     this.dragToClose = true,
     this.semanticLabel,
+    this.motion,
+    this.closeMotion,
+    @Deprecated(
+      'Use motion: RawMotion.spring(dampingRatio: ..., stiffness: ...). This was deprecated in ui_core 3.1.0.',
+    )
     this.dampingRatio = 1,
+    @Deprecated(
+      'Use motion: RawMotion.spring(dampingRatio: ..., stiffness: ...). This was deprecated in ui_core 3.1.0.',
+    )
     this.stiffness = 700,
+    @Deprecated(
+      'Use closeMotion: RawMotion.spring(dampingRatio: ..., stiffness: ...). This was deprecated in ui_core 3.1.0.',
+    )
     this.closeDampingRatio,
+    @Deprecated(
+      'Use closeMotion: RawMotion.spring(dampingRatio: ..., stiffness: ...). This was deprecated in ui_core 3.1.0.',
+    )
     this.closeStiffness,
     this.onOpenChangeRequested,
     super.settings,
@@ -92,21 +106,49 @@ class RawSideSheetRoute<T> extends PopupRoute<T> with RawRouteCloseRequests<T> {
        _givenBarrierLabel = barrierLabel,
        _dismissOnBarrier = barrierDismissible;
 
+  /// How it opens, settles and closes: a spring ([RawMotion.spring]); a timed
+  /// token or [RawMotion.none] runs as [RawMotionPolicy.springOf] gives it.
+  /// Under Reduce Motion it fades on the effects spring instead. Null:
+  /// `RawMotion.spring(dampingRatio: 1, stiffness: 700)`, or the deprecated
+  /// [dampingRatio] and [stiffness] when given.
+  final RawMotion? motion;
+
+  /// How it closes, for a look whose page falls away on a motion of its own;
+  /// null: [motion], or the deprecated [closeDampingRatio] and [closeStiffness]
+  /// when given.
+  final RawMotion? closeMotion;
+
   /// The spring's damping ratio (ζ): it opens and settles on it, and
   /// closes on it unless [closeDampingRatio] is given. Defaults to 1,
   /// critically damped.
+  /// Deprecated: [motion] holds it.
+  @Deprecated(
+    'Use motion: RawMotion.spring(dampingRatio: ..., stiffness: ...). This was deprecated in ui_core 3.1.0.',
+  )
   final double dampingRatio;
 
   /// The spring's stiffness (k), and the close spring's unless
   /// [closeStiffness] is given. Defaults to 700.
+  /// Deprecated: [motion] holds it.
+  @Deprecated(
+    'Use motion: RawMotion.spring(dampingRatio: ..., stiffness: ...). This was deprecated in ui_core 3.1.0.',
+  )
   final double stiffness;
 
   /// The close spring's damping ratio (ζ); null: [dampingRatio]. A look
   /// whose sheet falls away on a spring of its own sets it with
   /// [closeStiffness].
+  /// Deprecated: [closeMotion] holds it.
+  @Deprecated(
+    'Use closeMotion: RawMotion.spring(dampingRatio: ..., stiffness: ...). This was deprecated in ui_core 3.1.0.',
+  )
   final double? closeDampingRatio;
 
   /// The close spring's stiffness (k); null: [stiffness].
+  /// Deprecated: [closeMotion] holds it.
+  @Deprecated(
+    'Use closeMotion: RawMotion.spring(dampingRatio: ..., stiffness: ...). This was deprecated in ui_core 3.1.0.',
+  )
   final double? closeStiffness;
 
   /// Paints the panel.
@@ -150,6 +192,8 @@ class RawSideSheetRoute<T> extends PopupRoute<T> with RawRouteCloseRequests<T> {
   final ValueNotifier<double?> _drag = ValueNotifier(null);
   final GestureFocus _gestureFocus = GestureFocus();
   late final RouteSpring _spring = RouteSpring(
+    motion: motion,
+    closeMotion: closeMotion,
     dampingRatio: dampingRatio,
     stiffness: stiffness,
     closeDampingRatio: closeDampingRatio,

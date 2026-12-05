@@ -47,8 +47,8 @@ Widget _app({
   textDirection: textDirection,
   textScale: textScale,
   wrap: (context, navigator) => RawToaster(
+    motion: RawMotion.spring(dampingRatio: dampingRatio, stiffness: 700),
     maxVisible: maxVisible,
-    dampingRatio: dampingRatio,
     alignment: alignment,
     constraints: const BoxConstraints(maxWidth: 300),
     toastBuilder: toastBuilder,

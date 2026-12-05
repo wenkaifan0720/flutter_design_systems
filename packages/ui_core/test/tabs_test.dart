@@ -20,10 +20,10 @@ RawTabController _controller({
   int initialIndex = 0,
   double dampingRatio = 1,
 }) => RawTabController(
+  motion: RawMotion.spring(dampingRatio: dampingRatio, stiffness: 700),
   length: length,
   initialIndex: initialIndex,
   vsync: const TestVSync(),
-  dampingRatio: dampingRatio,
 );
 
 // The bare reference painter: a bar 300 wide of 48-high tabs, labelled; a

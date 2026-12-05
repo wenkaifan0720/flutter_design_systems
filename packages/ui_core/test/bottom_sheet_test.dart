@@ -823,8 +823,8 @@ void main() {
     await tester.pumpWidget(
       _app(
         () => RawBottomSheetRoute<void>(
+          motion: const RawMotion.spring(dampingRatio: 0.5, stiffness: 700),
           snapSizes: const [0.5],
-          dampingRatio: 0.5,
           builder: (context, d) {
             seen.add(d.animation.value);
             return _panelOf(d);

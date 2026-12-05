@@ -35,34 +35,46 @@ RawMotionMode motionModeNow(BuildContext context) {
 bool reduceMotionNow(BuildContext context) =>
     motionModeNow(context) != RawMotionMode.full;
 
-/// A route's motion: one spring token (ζ, k) drives the route's controller,
-/// which Flutter keeps inside 0 to 1 (its barrier and its lifecycle read it),
-/// and [presence], the same spring unclamped, so a panel shows an
-/// underdamped token's overshoot. Closing (to 0) runs on the close token,
-/// the open token unless the route gives its own. Under Reduce Motion the
-/// route fades on the effects spring instead ([RawMotionPolicy.effects]).
+/// A route's motion: one token, run as a spring
+/// ([RawMotionPolicy.springOf]), drives the route's controller, which
+/// Flutter keeps inside 0 to 1 (its barrier and its lifecycle read it), and
+/// [presence], the same spring unclamped, so a panel shows an underdamped
+/// token's overshoot. Closing (to 0) runs on the close token, the open token
+/// unless the route gives its own. Under Reduce Motion the route fades on
+/// the effects spring instead ([RawMotionPolicy.effects]).
 class RouteSpring {
-  /// The motion of a route whose token is ([dampingRatio], [stiffness]),
-  /// closing on ([closeDampingRatio], [closeStiffness]) when given.
+  /// The motion of a route that opens on [motion] and closes on
+  /// [closeMotion] ([motion] unless given). A token left null comes from
+  /// the route's deprecated pairs: ([dampingRatio], [stiffness]), and
+  /// ([closeDampingRatio], [closeStiffness]) when either is given.
   RouteSpring({
-    required this.dampingRatio,
-    required this.stiffness,
+    required RawMotion? motion,
+    required RawMotion? closeMotion,
+    required double dampingRatio,
+    required double stiffness,
     double? closeDampingRatio,
     double? closeStiffness,
-  }) : closeDampingRatio = closeDampingRatio ?? dampingRatio,
-       closeStiffness = closeStiffness ?? stiffness;
+  }) : motion =
+           motion ??
+           RawMotion.spring(dampingRatio: dampingRatio, stiffness: stiffness),
+       closeMotion =
+           closeMotion ??
+           (closeDampingRatio == null && closeStiffness == null
+               ? motion ??
+                     RawMotion.spring(
+                       dampingRatio: dampingRatio,
+                       stiffness: stiffness,
+                     )
+               : RawMotion.spring(
+                   dampingRatio: closeDampingRatio ?? dampingRatio,
+                   stiffness: closeStiffness ?? stiffness,
+                 ));
 
-  /// The token's damping ratio (ζ).
-  final double dampingRatio;
+  /// The open token.
+  final RawMotion motion;
 
-  /// The token's stiffness (k).
-  final double stiffness;
-
-  /// The close token's damping ratio: [dampingRatio] unless given.
-  final double closeDampingRatio;
-
-  /// The close token's stiffness: [stiffness] unless given.
-  final double closeStiffness;
+  /// The close token: [motion] unless the route gives its own.
+  final RawMotion closeMotion;
 
   AnimationController? _controller;
   Simulation? _simulation;
@@ -87,12 +99,8 @@ class RouteSpring {
   SpringDescription springAt(BuildContext context, {bool closing = false}) {
     final mode = motionModeNow(context);
     reduced = mode != RawMotionMode.full;
-    final policy = RawMotionPolicy(mode: mode);
-    final zeta = closing ? closeDampingRatio : dampingRatio;
-    final k = closing ? closeStiffness : stiffness;
-    return reduced
-        ? policy.effects(dampingRatio: zeta, stiffness: k)
-        : policy.spatial(dampingRatio: zeta, stiffness: k);
+    return RawMotionPolicy(mode: mode)
+        .springOf(closing ? closeMotion : motion, effects: reduced);
   }
 
   /// The simulation from where the route is to [to], at [velocity] (route

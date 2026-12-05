@@ -220,7 +220,7 @@ typedef RawPickerColumnBuilder = Widget Function(
 /// [useMagnifier], [magnification], [overAndUnderCenterOpacity]: its names,
 /// `CupertinoPicker`'s defaults). A fling settles on its rows; a key, a tap
 /// on a row, a screen reader's step and a parent's new [selection] turn the
-/// wheel on a spring ([dampingRatio], [stiffness]), critically damped under
+/// wheel on [motion], a spring by default, critically damped under
 /// Reduce Motion. A row crossing the centre plays
 /// [RawHaptics.selectionChanged], at most once a frame (a fast turn's
 /// rows would blur into one anyway).
@@ -255,7 +255,14 @@ class RawPicker extends StatefulWidget {
     this.overAndUnderCenterOpacity = 1,
     this.semanticLabel,
     this.autofocus = false,
+    this.motion,
+    @Deprecated(
+      'Use motion: RawMotion.spring(dampingRatio: ..., stiffness: ...). This was deprecated in ui_core 3.1.0.',
+    )
     this.dampingRatio = 1,
+    @Deprecated(
+      'Use motion: RawMotion.spring(dampingRatio: ..., stiffness: ...). This was deprecated in ui_core 3.1.0.',
+    )
     this.stiffness = 700,
     this.mouseCursor,
   }) : assert(itemExtent > 0),
@@ -327,11 +334,29 @@ class RawPicker extends StatefulWidget {
   /// Whether the first column takes focus when it first shows.
   final bool autofocus;
 
+  /// How a wheel turns to a row: a spring ([RawMotion.spring]); a timed token
+  /// or [RawMotion.none] runs as [RawMotionPolicy.springOf] gives it. Null:
+  /// `RawMotion.spring(dampingRatio: 1, stiffness: 700)`, or the deprecated
+  /// [dampingRatio] and [stiffness] when given.
+  final RawMotion? motion;
+
   /// The turning spring's damping ratio (ζ). Defaults to 1.
+  /// Deprecated: [motion] holds it.
+  @Deprecated(
+    'Use motion: RawMotion.spring(dampingRatio: ..., stiffness: ...). This was deprecated in ui_core 3.1.0.',
+  )
   final double dampingRatio;
 
   /// The turning spring's stiffness (k). Defaults to 700.
+  /// Deprecated: [motion] holds it.
+  @Deprecated(
+    'Use motion: RawMotion.spring(dampingRatio: ..., stiffness: ...). This was deprecated in ui_core 3.1.0.',
+  )
   final double stiffness;
+
+  RawMotion get _token =>
+      motion ??
+      RawMotion.spring(dampingRatio: dampingRatio, stiffness: stiffness);
 
   @override
   State<RawPicker> createState() => _RawWheelPickerState();
@@ -399,6 +424,9 @@ class RawPicker extends StatefulWidget {
           ifTrue: 'autofocus',
           defaultValue: false,
         ),
+      )
+      ..add(
+        DiagnosticsProperty<RawMotion>('motion', motion, defaultValue: null),
       )
       ..add(DoubleProperty('dampingRatio', dampingRatio, defaultValue: 1))
       ..add(DoubleProperty('stiffness', stiffness, defaultValue: 700));
@@ -547,9 +575,7 @@ class _RawWheelPickerState extends State<RawPicker> {
     }
     if (_heading[c] == target && position.isScrollingNotifier.value) return;
     _heading[c] = target;
-    final spring = RawMotionPolicy.of(
-      context,
-    ).spatial(dampingRatio: widget.dampingRatio, stiffness: widget.stiffness);
+    final spring = RawMotionPolicy.of(context).springOf(widget._token);
     // A spring retargeted mid-turn keeps its momentum.
     final running = _springs[c];
     final activity = BallisticScrollActivity(
