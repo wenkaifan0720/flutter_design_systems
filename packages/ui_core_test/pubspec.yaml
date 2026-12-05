@@ -2,7 +2,7 @@ name: ui_core_test
 description: >-
   Widget-test checks for Flutter UIs: semantics roles, text field names, tap targets, cursors, label
   centring, contrast, clipped words and shadows.
-version: 2.2.0-dev.1
+version: 2.2.0
 homepage: https://wenkaifan0720.github.io/flutter_design_systems/
 documentation: https://wenkaifan0720.github.io/flutter_design_systems/docs/
 repository: https://github.com/wenkaifan0720/flutter_design_systems/tree/main/packages/ui_core_test

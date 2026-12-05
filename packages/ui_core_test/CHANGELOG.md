@@ -1,4 +1,4 @@
-## 2.2.0-dev.1
+## 2.2.0
 
 A pre-release of 2.2.0, so design systems can move to its names first. A design that passed 2.1 passes it, but
 for the tap target fix below.

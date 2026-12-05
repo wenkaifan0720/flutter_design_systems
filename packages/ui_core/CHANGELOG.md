@@ -1,4 +1,4 @@
-## 3.1.0-dev.1
+## 3.1.0
 
 A pre-release of 3.1.0. Nothing breaks: old names keep working, deprecated, until 4.0.0; `dart fix --apply` moves
 your code. [Migrating](doc/migrating.md#moving-from-30-to-31) has every change and what to write instead.
