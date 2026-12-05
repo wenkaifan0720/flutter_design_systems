@@ -7,8 +7,6 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core/ui_core.dart';
-import 'package:ui_core/host.dart';
-import 'package:ui_core/inventory.dart';
 
 // What each part, built with what it requires alone, says of itself.
 final Map<String, List<Object>> _expected = {
@@ -19,8 +17,7 @@ final Map<String, List<Object>> _expected = {
   ],
   'RawCarousel': ['itemCount: 3', 'has itemBuilder'],
   'RawRoutePresentationScope': ['presentation: sheet'],
-  'ChromeGroundScope': ['ground: surface'],
-  'ShellInsets': ['bottomInset: 80.0'],
+  'RawShellInsets': ['bottomInset: 80.0'],
   'RawColorArea': [
     startsWith('controller: RawColorController#'),
     'has builder',
@@ -71,14 +68,10 @@ final Map<String, List<Object>> _expected = {
   'RawForm': [],
   'RawInputGroup': [startsWith('focusNode: FocusNode#'), 'has builder'],
   'RawPasswordReveal': ['has builder'],
-  'RawInventoryGallery': ['inventory: Instance of \'RawInventory\''],
   'RawKeylineRegion': [],
-  'MediaSlotImage': ['slotId: "hero"'],
   'RawMenuBar': ['menus: []', 'has itemBuilder', 'has surfaceBuilder'],
   'RawOtpField': ['has slotBuilder'],
   'RawButton': ['has builder'],
-  'PreviewFrame': [],
-  'PreviewStage': ['has route'],
   'RawRefreshIndicator': ['has onRefresh', 'has indicatorBuilder'],
   'RawRangeSlider': [
     'values: RawRangeValues(0.2, 0.8)',
@@ -469,11 +462,7 @@ Map<String, Widget> _parts() {
       presentation: RawRoutePresentation.sheet,
       child: _box,
     ),
-    'ChromeGroundScope': const ChromeGroundScope(
-      ground: ChromeGround.surface,
-      child: _box,
-    ),
-    'ShellInsets': const ShellInsets(bottomInset: 80, child: _box),
+    'RawShellInsets': const RawShellInsets(bottomInset: 80, child: _box),
     'RawColorArea': RawColorArea(
       controller: held(RawColorController()),
       builder: _b2,
@@ -527,11 +516,7 @@ Map<String, Widget> _parts() {
       child: _box,
     ),
     'RawPasswordReveal': const RawPasswordReveal(builder: _b2),
-    'RawInventoryGallery': const RawInventoryGallery(
-      inventory: RawInventory(look: 'Test', entries: []),
-    ),
     'RawKeylineRegion': const RawKeylineRegion(child: _box),
-    'MediaSlotImage': const MediaSlotImage(slotId: 'hero', fallback: _box),
     'RawMenuBar': const RawMenuBar(
       menus: [],
       itemBuilder: _b4,
@@ -539,12 +524,6 @@ Map<String, Widget> _parts() {
     ),
     'RawOtpField': const RawOtpField(slotBuilder: _b2),
     'RawButton': const RawButton(builder: _b3),
-    'PreviewFrame': const PreviewFrame(child: _box),
-    'PreviewStage': PreviewStage(
-      route: (context, page) =>
-          PageRouteBuilder<void>(pageBuilder: (_, _, _) => page),
-      child: _box,
-    ),
     'RawRefreshIndicator': RawRefreshIndicator(
       onRefresh: () async {},
       indicatorBuilder: _b2,

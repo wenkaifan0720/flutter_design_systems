@@ -10,7 +10,7 @@ A design system's tests take it as a dev dependency, as an app takes `flutter_te
 
 ```yaml
 dev_dependencies:
-  ui_core_test: ^2.1.0
+  ui_core_test: ^2.1.1
 ```
 
 ```dart
@@ -243,7 +243,7 @@ design, not for a widget.
 
 ## Versions and what counts as breaking
 
-Version 2.1.0 takes ui_core ^2.0.3 and requires Flutter 3.47 or later (Dart 3.13), no newer
+Version 2.1.1 takes ui_core `>=2.0.0 <4.0.0` and requires Flutter 3.47 or later (Dart 3.13), no newer
 Flutter than the ui_core it takes.
 
 ui_core_test follows semantic versioning, and for a checks package what a check counts as a fault is part of its API: a

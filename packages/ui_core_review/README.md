@@ -13,7 +13,7 @@ that shows its sheets in its dependencies:
 
 ```yaml
 dev_dependencies:
-  ui_core_review: ^0.3.0
+  ui_core_review: ^0.3.1
 ```
 
 It re-exports ui_core_test, so a test that takes a review check imports it in place of that one:

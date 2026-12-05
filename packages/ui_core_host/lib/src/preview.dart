@@ -218,7 +218,7 @@ class _PreviewScope extends InheritedWidget {
 /// A stage that raises a previewed page on a route over itself once it is
 /// on screen, and keeps it raised: how a pushed or sheet page is previewed
 /// alone, so its exit renders as it does live and the chrome it derives is
-/// the real one ([RawRoutePresentation.pushed] or the sheet's).
+/// the real one (ui_core's `RawRoutePresentation.pushed`, or the sheet's).
 ///
 /// A preview is looked at, not walked out of. The raised page refuses every
 /// pop that asks — its exit, a barrier tap, the system back — so they

@@ -1,6 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:ui_core/inventory.dart';
+import 'package:ui_core_inventory/ui_core_inventory.dart';
 
 import 'behaviour_harness.dart';
 

@@ -1,3 +1,7 @@
+## 0.3.1
+
+- Takes ui_core 3.0 as well as 2.2 (`ui_core: ">=2.2.0 <4.0.0"`): the review reads nothing ui_core 3.0 moved out.
+
 ## 0.3.0
 
 - The package checks leave ui_core_test 0.7.0 for this package, unchanged: `DesignDocsCheck` (a package's docs speak to

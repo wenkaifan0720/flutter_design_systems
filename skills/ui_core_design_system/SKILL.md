@@ -5,7 +5,7 @@ description: Build a Flutter app's own design on the ui_core package, where ui_c
 
 # An app's own design on ui_core
 
-Written for ui_core 2.x and ui_core_test 2.x, on Flutter 3.47 or later.
+Written for ui_core 3.x and ui_core_test 2.x, on Flutter 3.47 or later.
 
 This skill builds one app's design and the screens made of it: the design's
 laws, its theme, the face its parts share, then each part the screens need,
@@ -34,7 +34,7 @@ To install the skill, copy this folder into the project's `.claude/skills/`
 (or `~/.claude/skills/` for every project). The app takes:
 
 ```text
-flutter pub add ui_core:^2.1.0
+flutter pub add ui_core:^3.0.0
 flutter pub add flutter_localizations --sdk=flutter
 flutter pub add 'dev:ui_core_test:^2.0.0' dev:leak_tracker_flutter_testing
 ```

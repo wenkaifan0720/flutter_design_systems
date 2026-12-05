@@ -10,8 +10,6 @@ import 'package:flutter/services.dart' show LogicalKeyboardKey, rootBundle;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core/ui_core.dart';
-import 'package:ui_core/inventory.dart';
-import 'package:ui_core/host.dart';
 
 import 'behaviour_harness.dart';
 import 'doc_examples.dart';
@@ -54,27 +52,14 @@ final Map<String, DocExample> _examples = {
       ),
     );
   },
-  'ShellInsets': (context) =>
-      const ShellInsets(bottomInset: 80, child: Text('Today')),
+  'RawShellInsets': (context) =>
+      const RawShellInsets(bottomInset: 80, child: Text('Today')),
   'RawSpacingScope': (context) =>
       const RawSpacingScope(spacing: RawSpacing(grid: 2), child: Text('App')),
   'RawTapTargetScope, one line': (context) => const RawTapTargetScope(
     targets: RawTapTargets(touch: Size.square(48)),
     child: Text('App'),
   ),
-  'RawInventoryGallery': (context) => const RawInventoryGallery(
-    inventory: RawInventory(
-      look: 'Sample',
-      entries: [
-        RawInventoryEntry.absent(
-          'FloatingActionButton',
-          'A floating action button is Material vocabulary',
-        ),
-      ],
-    ),
-  ),
-  'ChromeGroundScope': (context) =>
-      const ChromeGroundScope(ground: ChromeGround.media, child: Text('Reel')),
   'DefaultRawWidgetsLocalizations': (context) =>
       const DefaultRawWidgetsLocalizations().carouselSlideLabel(0, 3),
   'RawPopover': (context) => RawPopover(
@@ -272,17 +257,6 @@ final Map<String, DocExample> _examples = {
       child: const Text('kg'),
     );
   },
-  'RawInventory': (context) => const RawInventory(
-    look: 'Sample',
-    entries: [
-      RawInventoryEntry.absent(
-        'FloatingActionButton',
-        'A floating action button is Material vocabulary',
-      ),
-    ],
-  ),
-  'RawInventoryEntry': (context) =>
-      RawInventoryEntry.present('Link', (context) => const Text('Terms')),
   'RawMenuBar': (context) => RawMenuBar(
     menus: [
       RawMenuEntry(
@@ -705,10 +679,6 @@ final Map<String, DocExample> _examples = {
           Text(RawWidgetsLocalizations.of(context).carouselLabel),
     ),
   ),
-  'MediaSlotImage': (context) => const MediaSlotImage(
-    slotId: 'hero',
-    fallback: ColoredBox(color: Color(0xFFDDDDDD)),
-  ),
   'rawReduceMotionOf': (context) => rawReduceMotionOf(context)
       ? Duration.zero
       : const Duration(milliseconds: 200),
@@ -720,17 +690,6 @@ final Map<String, DocExample> _examples = {
       RawMotionPolicy.of(context).spatial(dampingRatio: 0.6, stiffness: 800),
     );
   },
-  'PreviewFrame': (context) => const PreviewFrame(
-    platform: PreviewPlatform.ios,
-    brightness: Brightness.dark,
-    child: Text('App'),
-  ),
-  'PreviewStage': (context) => PreviewStage(
-    route: (context, page) => PageRouteBuilder<void>(
-      pageBuilder: (context, animation, secondary) => page,
-    ),
-    child: const Text('Details'),
-  ),
   'RawKeylineRegion': (context) => const RawKeylineRegion(
     label: 'Settings',
     indents: [40],
@@ -1439,10 +1398,25 @@ const Set<String> _hostAppOnly = {
   'routing.dart',
   'chrome.dart',
   'annotations.dart',
+  // The host's and the inventory's examples are ui_core_host's
+  // (host_doc_examples_test.dart) and ui_core_inventory's
+  // (inventory_doc_examples_test.dart).
+  ..._hostFiles,
+  ..._inventoryFiles,
   // The checks' examples are ui_core_test's (checks_doc_examples_test.dart)
   // and the review's ui_core_review's (review_doc_examples_test.dart).
   ..._checksFiles,
 };
+
+/// The host's files, which ui_core_host carries.
+const Set<String> _hostFiles = {
+  'chrome_data.dart',
+  'media_slot.dart',
+  'preview.dart',
+};
+
+/// The inventory's file, which ui_core_inventory carries.
+const Set<String> _inventoryFiles = {'inventory.dart'};
 
 /// The checks' files, which ui_core_test and ui_core_review carry.
 const Set<String> _checksFiles = {

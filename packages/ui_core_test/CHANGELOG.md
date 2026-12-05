@@ -1,3 +1,7 @@
+## 2.1.1
+
+- Takes ui_core 3.0 as well as 2.x (`ui_core: ">=2.0.0 <4.0.0"`): the checks read nothing ui_core 3.0 moved out.
+
 ## 2.1.0
 
 - **`DesignDragCursorCheck`**: each part a mouse drags says so and holds it for the whole drag, as `RawRangeSlider` and

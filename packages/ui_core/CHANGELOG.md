@@ -1,3 +1,34 @@
+## 3.0.0
+
+ui_core 3.0 is one library, `package:ui_core/ui_core.dart`, under semantic versioning. The scaffold contract the
+looks share and the component checklist leave for packages of their own, `ui_core_host` and `ui_core_inventory`, each
+on Flutter alone, so ui_core carries only what a design system and an app build on. Nothing a part draws or does
+changes.
+
+### Moving from 2.x
+
+Each break, and what to write instead. `dart fix --apply` makes the one marked "dart fix" (`lib/fix_data.yaml`;
+`test_fixes/` holds it, before and after).
+
+- **`package:ui_core/host.dart` is the `ui_core_host` package.** Add `ui_core_host: ^1.0.0` and import
+  `package:ui_core_host/ui_core_host.dart`: `NavTab`, `ShellAction`, `ChromeGround`, `ChromeGroundScope`,
+  `PreviewPlatform`, `PreviewDevice`, `PreviewFrameData`, `PreviewFrame`, `PreviewStage`, `PreviewPlatformDevice`
+  and `MediaSlotImage` keep their names and behaviour. A look's host library (`<look>_host.dart`) re-exports it, as
+  it re-exported `host.dart`.
+- **`package:ui_core/inventory.dart` is the `ui_core_inventory` package.** Add `ui_core_inventory: ^1.0.0` and import
+  `package:ui_core_inventory/ui_core_inventory.dart`: `RawInventory`, `RawInventoryRow`, `RawInventoryEntry`,
+  `RawInventoryError`, `RawInventoryGallery`, `RawInventoryRowBuilder` and `RawInventoryGroupBuilder` keep their names
+  and behaviour. A look's parts library re-exports it.
+- **`ShellInsets` is `RawShellInsets`, in `package:ui_core/ui_core.dart`.** The bottom inset a shell's bar asks its
+  pages to keep clear is ui_core's own, beside `RawAdaptiveShell`: a design system's shell publishes it over its pages,
+  and its screens and toasts spend it. `RawShellInsets(bottomInset: 80, child: page)` and
+  `RawShellInsets.of(context)` read as before. `dart fix` renames the class where it is used; an import that names it
+  (`show ShellInsets`) you rename by hand, as `dart fix` leaves combinators (the analyzer flags it).
+- **`RawRoutePresentation` and `RawRoutePresentationScope` come from `package:ui_core/ui_core.dart` alone.**
+  `host.dart` re-exported them; import the main library.
+- **2.0's `dart fix` changes are gone** (`RawShapeLimits` and the others "Moving from 1.x" marks). Move a 1.x app to
+  2.x first.
+
 ## 2.2.0
 
 - **`RawSlider`: one value along a track**, the single-thumb sibling of `RawRangeSlider`. A press sends the thumb

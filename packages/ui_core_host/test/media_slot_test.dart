@@ -5,7 +5,7 @@ import 'dart:io';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:ui_core/host.dart';
+import 'package:ui_core_host/ui_core_host.dart';
 
 /// A 1 × 1 PNG: real bytes for the engine's decoder.
 final Uint8List _png = base64Decode(

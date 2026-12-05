@@ -8,7 +8,7 @@ it, so an app that uses a look rarely imports it directly. Add it to build a loo
 
 ```yaml
 dependencies:
-  ui_core: ^2.2.0
+  ui_core: ^3.0.0
 ```
 
 ```dart
@@ -1189,23 +1189,30 @@ parameter's documentation says what the behaviour does given none (most make the
 
 ## Libraries
 
-- `package:ui_core/ui_core.dart`: the behaviours, motion, the words, a part's style (`RawStyle`), the shapes a look opens (`RawShapeScheme`, `RawCornerBorder`, `RawShapeRanges`), the paint helpers (`RawDashedBorder`, `RawLitEdge`, `RawPattern`), glyphs (`RawGlyphs`), typefaces (`RawTypeface`), theme extensions (`RawThemeExtensions`), `RawCapCenter`, which centres a label
-  by its capitals, `RawKeylineRegion`, which marks a card's keylines, and `RawKeylineFace`,
-  which marks a face its pixels cannot show.
-- `package:ui_core/host.dart`: the scaffold contract the look packages share (a look's tabs, insets, page
-  presentation and preview frame), for design-system authors. An app reaches it through a look's host library.
-- `package:ui_core/inventory.dart`: the checklist of components an ordinary app expects from a design system, and
-  `RawInventoryGallery`, which lists a design system's answers to it. A look's package builds its inventory and
-  gallery on it and re-exports them; an app imports it only to show a look's gallery.
-- The checks are `package:ui_core_test/ui_core_test.dart`, a package of their own.
+ui_core is one library, `package:ui_core/ui_core.dart`: the behaviours, motion, the words, a part's style
+(`RawStyle`), the shapes a look opens (`RawShapeScheme`, `RawCornerBorder`, `RawShapeRanges`), the paint helpers
+(`RawDashedBorder`, `RawLitEdge`, `RawPattern`), glyphs (`RawGlyphs`), typefaces (`RawTypeface`), theme extensions
+(`RawThemeExtensions`), `RawCapCenter`, which centres a label by its capitals, `RawKeylineRegion`, which marks a card's
+keylines, `RawKeylineFace`, which marks a face its pixels cannot show, and `RawShellInsets`, the bottom inset a shell's
+bar asks its pages to keep clear.
+
+What a look's tooling needs beside it are packages of their own:
+
+- `ui_core_host`: the scaffold contract the look packages share (a look's tabs, its main action, the ground a page
+  stands on, the preview frame and platform) and `MediaSlotImage`, for tools that build whole apps in a look. An app
+  reaches it through a look's host library.
+- `ui_core_inventory`: the checklist of components an ordinary app expects from a design system, and
+  `RawInventoryGallery`, which lists a design system's answers to it. A look's package builds its inventory and gallery
+  on it and re-exports them; an app imports it only to show a look's gallery.
+- `ui_core_test`: the checks.
 
 ## Requirements and versions
 
 ui_core needs Flutter 3.47 or later (Dart 3.13), and depends on Flutter alone.
 
-All three libraries follow semantic versioning together. From 1.0.0 a breaking change waits for the next major release:
-a name renamed in a minor keeps its old name, deprecated, until then, and `dart fix --apply` moves it
-(`lib/fix_data.yaml`, which holds the current major's changes). A minor release adds; a patch never changes the API.
-Raising the Flutter floor is a minor release, never a patch, with a CHANGELOG line. Moving from 1.x to 2.0, the
-CHANGELOG's "Moving from 1.x" says how for each change, and `dart fix --apply` makes the ones it can. Move a 0.x app
-to 1.x first: 1.x's `dart fix` carries the 0.x renames.
+The library follows semantic versioning. From 1.0.0 a breaking change waits for the next major release: a name
+renamed in a minor keeps its old name, deprecated, until then, and `dart fix --apply` moves it (`lib/fix_data.yaml`,
+which holds the current major's changes). A minor release adds; a patch never changes the API. Raising the Flutter
+floor is a minor release, never a patch, with a CHANGELOG line. Moving from 2.x to 3.0, the CHANGELOG's "Moving from
+2.x" says how for each change, and `dart fix --apply` makes the one it can. Move a 1.x app to 2.x first: 2.x's
+`dart fix` makes 2.0's changes.

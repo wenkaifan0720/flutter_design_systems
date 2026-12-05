@@ -1,8 +1,8 @@
 /// What a design system's chrome is drawn from, with no router: the data an
 /// app hands a shell ([NavTab], [ShellAction]); the platform chrome is drawn
-/// for ([PreviewPlatform]); the ground a page stands on ([ChromeGround]); and
-/// the bottom inset a bar asks its pages to keep clear ([ShellInsets]). How a
-/// route is presented is [RawRoutePresentation]'s.
+/// for ([PreviewPlatform]); and the ground a page stands on ([ChromeGround]).
+/// The bottom inset a bar asks its pages to keep clear is ui_core's
+/// `RawShellInsets`, and how a route is presented its `RawRoutePresentation`.
 ///
 /// This file imports only the widgets layer, so a look's package stands on
 /// it without taking a router.
@@ -10,10 +10,6 @@ library;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-
-import 'route_presentation.dart';
-
-export 'route_presentation.dart';
 
 /// One tab of the shell's navigation: a branch's root, with the glyph and
 /// the words it wears, one per branch in branch order; the system decides
@@ -119,8 +115,8 @@ enum PreviewPlatform {
 /// A pushed media page (a full-screen player) has no bar; its top bar
 /// stands over the media and keeps a legible back affordance.
 ///
-/// Independent of [RawRoutePresentation]: a root, a pushed page and a sheet may
-/// each stand on media.
+/// Independent of how a route is presented: a root, a pushed page and a
+/// sheet may each stand on media.
 enum ChromeGround {
   /// The system's own surface: every page's default.
   surface,
@@ -164,49 +160,5 @@ class ChromeGroundScope extends InheritedWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties.add(EnumProperty<ChromeGround>('ground', ground));
-  }
-}
-
-/// The bottom inset the shell's bar asks every branch root to keep clear:
-/// published by a system's shell over its branch container (and by a
-/// preview that stands the bar under a lone page), spent by the system's
-/// screen on its scroll padding and by its toast on its inset.
-///
-/// ```dart
-/// ShellInsets(bottomInset: 80, child: const Text('Today'))
-/// ```
-class ShellInsets extends InheritedWidget {
-  /// Creates a [ShellInsets].
-  const ShellInsets({
-    required this.bottomInset,
-    required super.child,
-    super.key,
-  });
-
-  /// The height above the screen's bottom edge a page keeps clear, as the
-  /// system measures it (its bar, any accessory, any bottom inset it
-  /// covers).
-  final double bottomInset;
-
-  /// The bottom inset [context]'s page keeps clear: the published one on a
-  /// root, 0 outside any shell and on any route that is not first in its
-  /// navigator — a pushed page, where the bar has yielded, or a sheet,
-  /// which covers it.
-  static double of(BuildContext context) =>
-      ModalRoute.of(context)?.isFirst == false
-      ? 0
-      : context
-                .dependOnInheritedWidgetOfExactType<ShellInsets>()
-                ?.bottomInset ??
-            0.0;
-
-  @override
-  bool updateShouldNotify(ShellInsets oldWidget) =>
-      bottomInset != oldWidget.bottomInset;
-
-  @override
-  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
-    super.debugFillProperties(properties);
-    properties.add(DoubleProperty('bottomInset', bottomInset));
   }
 }

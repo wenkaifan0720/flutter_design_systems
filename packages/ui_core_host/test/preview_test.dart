@@ -3,7 +3,8 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:ui_core/host.dart';
+import 'package:ui_core_host/ui_core_host.dart';
+import 'package:ui_core/ui_core.dart';
 
 /// A previewed page with its own exit, as a system's derived back or
 /// Cancel is: it asks its route to pop.

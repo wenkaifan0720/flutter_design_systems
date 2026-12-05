@@ -1,0 +1,30 @@
+name: ui_core_host
+description: >-
+  The data a Flutter design system's app shell is drawn from (tabs, its main action, the ground a page stands on) and a frame that previews a screen as a phone shows it.
+version: 1.0.0
+homepage: https://wenkaifan0720.github.io/flutter_design_systems/
+documentation: https://wenkaifan0720.github.io/flutter_design_systems/docs/
+repository: https://github.com/wenkaifan0720/flutter_design_systems/tree/main/packages/ui_core_host
+issue_tracker: https://github.com/wenkaifan0720/flutter_design_systems/issues
+topics:
+  - design-system
+  - widgets
+
+environment:
+  sdk: ">=3.13.0 <4.0.0"
+  flutter: ">=3.47.0"
+
+resolution: workspace
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+dev_dependencies:
+  material_ui: ^1.9.0
+  flutter_lints: ^6.0.0
+  flutter_test:
+    sdk: flutter
+  leak_tracker_flutter_testing: any
+  # A test reads what the foundation does with the package's parts (a page the preview raises is pushed).
+  ui_core: ^3.0.0
