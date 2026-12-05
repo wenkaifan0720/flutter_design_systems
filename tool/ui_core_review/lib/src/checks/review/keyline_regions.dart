@@ -1,3 +1,5 @@
+// The keyline markers ui_core 3.1 deprecates stay read here until ui_core 4.0 removes them.
+// ignore_for_file: deprecated_member_use
 part of '../../review.dart';
 
 /// The widgets a review reads as keyline regions and as faces, named by type
@@ -156,6 +158,6 @@ _marksUnder(BuildContext context, KeylineRegions named) {
 // Every face under [context]: each RawKeylineFace's box, and each face
 // [named] names.
 Set<RenderBox> _facesUnder(BuildContext context, KeylineRegions named) => {
-  ..._markedFaces(context),
+  ..._markedFaces(context, const {}),
   if (!named._isEmpty) ..._marksUnder(context, named).faces,
 };

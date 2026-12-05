@@ -1,3 +1,5 @@
+// The keyline markers ui_core 3.1 deprecates stay read here until ui_core 4.0 removes them.
+// ignore_for_file: deprecated_member_use
 part of '../../review.dart';
 
 /// Whether a screen keeps its spacing: one page margin that its floating

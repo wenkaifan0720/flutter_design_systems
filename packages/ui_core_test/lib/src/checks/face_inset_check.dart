@@ -14,7 +14,7 @@ part of '../checks.dart';
 /// and 3.3 px from its top, closer than 4 px: pad the label inside the face`.
 ///
 /// It holds each line of words a face shows, on a face that is filled (a
-/// colour, a gradient, glass, a custom paint, a [RawKeylineFace]) or
+/// colour, a gradient, glass, a custom paint, a widget in [faces]) or
 /// outlined on every side; an underline, a rule on one side or a shadow
 /// alone holds nothing in. Not a text entry's words (they scroll under its
 /// edges), nor an icon, nor a count in a smaller face of its own, nor words
@@ -66,7 +66,16 @@ class DesignFaceInsetCheck implements DesignCheck {
     @Deprecated(_renamedToLabel) String? look,
     this.minimum = 4,
     this.pixelRatio = 3,
+    this.faces = const {},
   }) : label = label ?? look ?? '';
+
+  /// The widget types that draw a face their pixels may not show: a face the
+  /// colour of the background drawn only by its shadows, a pane of glass, a
+  /// picture with marks on it. The check takes each one's box as a face
+  /// whatever it paints, as it takes a `RawKeylineFace` until ui_core 4.0.0
+  /// removes that marker. Empty by default: faces are found by what they
+  /// paint.
+  final Set<Type> faces;
 
   /// What the check's messages call what it checks: the design system, the
   /// screen or the part.
@@ -97,7 +106,7 @@ class DesignFaceInsetCheck implements DesignCheck {
   }) async {
     final root = context.findRenderObject();
     if (root == null) return DesignReport(label, const []);
-    final marked = _markedFaces(context);
+    final marked = _markedFaces(context, faces);
     final (:held, marks: _, :entries) = _controlsIn(root);
     final pixels = <RenderRepaintBoundary, DrawnPixels>{};
     final labels = DesignLabelCheck(label: label, pixelRatio: pixelRatio);

@@ -1,3 +1,5 @@
+// The keyline markers ui_core 3.1 deprecates stay read here until ui_core 4.0 removes them.
+// ignore_for_file: deprecated_member_use
 // DesignRowCheck: a row of controls read by their drawn outlines and their
 // capitals. The fixtures are a dialog's actions: a filled OK beside a glass
 // or outline Cancel, on a light and a dark ground, a pill with a soft

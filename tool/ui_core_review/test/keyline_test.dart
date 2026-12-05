@@ -1,3 +1,5 @@
+// The keyline markers ui_core 3.1 deprecates stay read here until ui_core 4.0 removes them.
+// ignore_for_file: deprecated_member_use
 import 'dart:io';
 import 'dart:ui' as ui;
 

@@ -1,5 +1,9 @@
 /// A card or a section whose contents share keylines, and a face the
 /// checks in `package:ui_core_test` cannot read from its pixels.
+///
+/// Both markers are deprecated: nothing reads them at run time, and the
+/// checks name the widgets that draw such faces by their type instead.
+/// ui_core 4.0.0 removes them.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -21,6 +25,13 @@ import 'package:flutter/widgets.dart';
 /// ```dart
 /// RawKeylineRegion(label: 'Settings', indents: const [40], child: const Text('Settings'))
 /// ```
+///
+/// Deprecated: it has no effect, and a keyline review names the widgets
+/// that hold its regions (a card, a section) by their type.
+@Deprecated(
+  'It has no effect; a keyline review names the widgets that hold regions '
+  'by their type. This was deprecated in ui_core 3.1.0.',
+)
 class RawKeylineRegion extends StatelessWidget {
   /// Marks [child].
   const RawKeylineRegion({
@@ -114,6 +125,14 @@ class RawKeylineRegion extends StatelessWidget {
 /// ```dart
 /// RawKeylineFace(child: SizedBox(width: 120, height: 40))
 /// ```
+///
+/// Deprecated: pass the widget types that draw such faces to the checks
+/// instead (`DesignLabelCheck(faces: {GlassPane})`); they read this marker
+/// until ui_core 4.0.0 removes it.
+@Deprecated(
+  "Pass the widget types that draw such faces to ui_core_test's checks "
+  '(faces:). This was deprecated in ui_core 3.1.0.',
+)
 class RawKeylineFace extends StatelessWidget {
   /// Marks [child].
   const RawKeylineFace({super.key, required this.child});

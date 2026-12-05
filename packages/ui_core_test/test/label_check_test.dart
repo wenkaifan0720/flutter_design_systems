@@ -87,7 +87,11 @@ Widget _words(String words, [TextStyle style = _lower]) => RawCapCenter(
   child: Text(words, style: style),
 );
 
-Future<List<String>> _labels(WidgetTester tester, List<Widget> screen) async {
+Future<List<String>> _labels(
+  WidgetTester tester,
+  List<Widget> screen, {
+  Set<Type> faces = const {},
+}) async {
   await tester.pumpWidget(
     RepaintBoundary(
       child: Directionality(
@@ -103,9 +107,10 @@ Future<List<String>> _labels(WidgetTester tester, List<Widget> screen) async {
     ),
   );
   // Drawn at 2x, where these labels' ink edges fall on whole device pixels.
-  final report = await const DesignLabelCheck(
+  final report = await DesignLabelCheck(
     label: 'Bare',
     pixelRatio: 2,
+    faces: faces,
   ).check(tester.binding.rootElement!, runAsync: tester.runAsync);
   return report.problems;
 }
@@ -636,8 +641,8 @@ void main() {
   });
 
   testWidgets('a face the colour of the ground is read where a look marks '
-      'it', (tester) async {
-    Widget ground({required bool marked}) {
+      'it, or the check names its type', (tester) async {
+    Widget ground({required bool marked, bool typed = false}) {
       Widget face = ColoredBox(
         color: const Color(0xFFFFFFFF),
         child: SizedBox(
@@ -651,7 +656,9 @@ void main() {
           ),
         ),
       );
+      // ignore: deprecated_member_use, the marker is read until ui_core 4.0.0.
       if (marked) face = RawKeylineFace(child: face);
+      if (typed) face = _PlainFace(child: face);
       return Semantics(button: true, label: 'Share', child: face);
     }
 
@@ -660,10 +667,18 @@ void main() {
       isEmpty,
       reason: 'unmarked, it has no face to be off the middle of',
     );
-    expect(await _labels(tester, [ground(marked: true)]), [
-      'a button "Share": the label "Share" is 1.2 px above the middle of its '
-          'face as laid out, 1 px above as drawn',
-    ]);
+    const off =
+        'a button "Share": the label "Share" is 1.2 px above the middle of its '
+        'face as laid out, 1 px above as drawn';
+    expect(await _labels(tester, [ground(marked: true)]), [off]);
+    expect(
+      await _labels(
+        tester,
+        [ground(marked: false, typed: true)],
+        faces: {_PlainFace},
+      ),
+      [off],
+    );
   });
 
   testWidgets('a label is read by its capitals: words with descenders, '
@@ -1128,4 +1143,14 @@ class _BackTriangle extends CustomPainter {
 
   @override
   bool shouldRepaint(_BackTriangle oldDelegate) => false;
+}
+
+// A face drawn in the colour of the ground, named to the check by its type.
+class _PlainFace extends StatelessWidget {
+  const _PlainFace({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => child;
 }

@@ -10,6 +10,9 @@ for the tap target fix below.
   screen are `DesignCheck`s; the radio group, field nodes, navigation and tone checks keep their `check` calls.
 - `DesignReport.isClean`.
 - `DesignCheckError` is a `TestFailure`, so a failed `verify()` reads as a failed expectation.
+- `faces` on `DesignLabelCheck`, `DesignFaceInsetCheck`, `DesignOverlayCheck` and `DesignClipCheck`: the widget
+  types that draw a face their pixels may not show (glass, a face drawn by its shadows). They replace ui_core's
+  `RawKeylineFace` marker, which ui_core 3.1 deprecates; the checks read the marker until ui_core 4.0.
 
 ### Deprecated
 

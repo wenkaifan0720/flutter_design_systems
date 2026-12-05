@@ -1,3 +1,5 @@
+// The keyline markers ui_core 3.1 deprecates stay read here until ui_core 4.0 removes them.
+// ignore_for_file: deprecated_member_use
 part of '../../review.dart';
 
 /// Whether the content of each region on a screen (a widget the check's
@@ -340,7 +342,7 @@ Future<List<_KeylineRegion>> _measureKeylines(
 ) async {
   final marks = _marksUnder(context, check.regions);
   final regions = marks.regions;
-  final marked = {..._markedFaces(context), ...marks.faces};
+  final marked = {..._markedFaces(context, const {}), ...marks.faces};
   final named = {for (final (w, box, _) in regions) box: w};
   final pixels = <RenderRepaintBoundary, DrawnPixels?>{};
   Future<DrawnPixels?> pixelsOf(RenderRepaintBoundary boundary) async {

@@ -139,7 +139,18 @@ class RawCapCenter extends SingleChildRenderObjectWidget {
   /// Fonts families, each its capitals' height. A label in one of these
   /// families centres by it unless a [RawTypefaceScope] gives its face
   /// another.
-  static const Map<String, double> knownCapHeights = {
+  ///
+  /// Deprecated: a design system declares its faces' cap heights with a
+  /// [RawTypeface] in its [RawTypefaceScope]. ui_core still centres these
+  /// families by them.
+  @Deprecated(
+    "Declare a face's cap height with a RawTypeface in a RawTypefaceScope. "
+    'This was deprecated in ui_core 3.1.0.',
+  )
+  static const Map<String, double> knownCapHeights = _knownCapHeights;
+
+  // The table [knownCapHeights] publishes, read by [RenderCapCenter].
+  static const Map<String, double> _knownCapHeights = {
     // The platforms' faces, by the names their files give (a style that
     // names the platform's face by an alias, as Cupertino's
     // CupertinoSystemText, takes the factor given, as in 1.x).
@@ -334,7 +345,7 @@ class RenderCapCenter extends RenderProxyBox
       final bare = family.startsWith('packages/')
           ? family.split('/').skip(2).join('/')
           : family;
-      final known = RawCapCenter.knownCapHeights[bare];
+      final known = RawCapCenter._knownCapHeights[bare];
       if (known != null) return known;
     }
     return _capHeightFactor ?? _platformFactor(defaultTargetPlatform);

@@ -3,7 +3,7 @@
 //
 // The other libraries are imported only so that a name they share with
 // ui_core is reported as ambiguous.
-// ignore_for_file: unused_import
+// ignore_for_file: unused_import, deprecated_member_use
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:material_ui/material_ui.dart';

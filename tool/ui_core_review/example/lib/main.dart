@@ -1,3 +1,5 @@
+// The keyline markers ui_core 3.1 deprecates stay read here until ui_core 4.0 removes them.
+// ignore_for_file: deprecated_member_use
 // A settings card under a DesignKeylineSheet. The switch in the third row
 // ends 6 px before the trailing keyline, which the sheet marks in red.
 import 'package:flutter/widgets.dart';

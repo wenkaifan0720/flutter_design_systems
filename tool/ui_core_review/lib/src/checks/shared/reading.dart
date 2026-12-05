@@ -178,8 +178,8 @@ class _DrawnReader {
   final RenderRepaintBoundary? boundary;
   final DrawnPixels? pixels;
 
-  // The boxes a look marked as faces (RawKeylineFace): faces whatever
-  // their pixels show.
+  // The boxes marked as faces (a widget of a type in a check's faces, a
+  // RawKeylineFace): faces whatever their pixels show.
   final Set<RenderBox> marked;
 
   // Every word, icon and text entry drawn in the boundary, global.
@@ -706,11 +706,14 @@ class _DrawnReader {
   }
 }
 
-// The boxes marked as faces (RawKeylineFace) under [context].
-Set<RenderBox> _markedFaces(BuildContext context) {
+// The boxes marked as faces under [context]: each widget's of a type in
+// [faces], and each RawKeylineFace's (read until ui_core 4.0.0 removes it).
+Set<RenderBox> _markedFaces(BuildContext context, Set<Type> faces) {
   final found = <RenderBox>{};
   void visit(Element element) {
-    if (element.widget is RawKeylineFace) {
+    final widget = element.widget;
+    // ignore: deprecated_member_use, the marker looks on ui_core 3.0 still use.
+    if (widget is RawKeylineFace || faces.contains(widget.runtimeType)) {
       final box = element.findRenderObject();
       if (box is RenderBox && box.attached && box.hasSize && _isShown(box)) {
         found.add(box);

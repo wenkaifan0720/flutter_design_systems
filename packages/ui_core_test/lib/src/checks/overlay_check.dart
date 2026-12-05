@@ -47,7 +47,16 @@ class DesignOverlayCheck implements DesignCheck {
     String? label,
     @Deprecated(_renamedToLabel) String? look,
     this.tolerance = 0.5,
+    this.faces = const {},
   }) : label = label ?? look ?? '';
+
+  /// The widget types that draw a face their pixels may not show: a face the
+  /// colour of the background drawn only by its shadows, a pane of glass, a
+  /// picture with marks on it. The check takes each one's box as a face
+  /// whatever it paints, as it takes a `RawKeylineFace` until ui_core 4.0.0
+  /// removes that marker. Empty by default: faces are found by what they
+  /// paint.
+  final Set<Type> faces;
 
   /// What the check's messages call what it checks: the design system, the
   /// screen or the part.
@@ -68,7 +77,7 @@ class DesignOverlayCheck implements DesignCheck {
   /// Checks every overlay open in the app [context] is in.
   DesignReport check(BuildContext context) {
     final found = <String>[];
-    final reader = _DrawnReader(null, null, _markedFaces(context));
+    final reader = _DrawnReader(null, null, _markedFaces(context, faces));
     final clips = DesignClipCheck(label: label, tolerance: tolerance);
     final seen = <RenderBox>{};
     final routes = <Route<Object?>>{};

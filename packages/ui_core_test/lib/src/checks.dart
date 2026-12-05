@@ -268,7 +268,16 @@ class DesignLabelCheck implements DesignCheck {
     this.tolerance = 0.75,
     this.drawnTolerance,
     this.pixelRatio = 3,
+    this.faces = const {},
   }) : label = label ?? look ?? '';
+
+  /// The widget types that draw a face their pixels may not show: a face the
+  /// colour of the background drawn only by its shadows, a pane of glass, a
+  /// picture with marks on it. The check takes each one's box as a face
+  /// whatever it paints, as it takes a `RawKeylineFace` until ui_core 4.0.0
+  /// removes that marker. Empty by default: faces are found by what they
+  /// paint.
+  final Set<Type> faces;
 
   /// What the check's messages call what it checks: the design system, the
   /// screen or the part.
@@ -323,7 +332,7 @@ class DesignLabelCheck implements DesignCheck {
   }) async {
     final root = context.findRenderObject();
     if (root == null) return DesignReport(label, const []);
-    final marked = _markedFaces(context);
+    final marked = _markedFaces(context, faces);
     final (:held, :marks, :entries) = _controlsIn(root);
     final pixels = <RenderRepaintBoundary, DrawnPixels>{};
     final found = <String>[];
@@ -573,7 +582,16 @@ class DesignClipCheck implements DesignCheck {
     String? label,
     @Deprecated(_renamedToLabel) String? look,
     this.tolerance = 0.5,
+    this.faces = const {},
   }) : label = label ?? look ?? '';
+
+  /// The widget types that draw a face their pixels may not show: a face the
+  /// colour of the background drawn only by its shadows, a pane of glass, a
+  /// picture with marks on it. The check takes each one's box as a face
+  /// whatever it paints, as it takes a `RawKeylineFace` until ui_core 4.0.0
+  /// removes that marker. Empty by default: faces are found by what they
+  /// paint.
+  final Set<Type> faces;
 
   /// What the check's messages call what it checks: the design system, the
   /// screen or the part.
@@ -595,7 +613,7 @@ class DesignClipCheck implements DesignCheck {
   DesignReport check(BuildContext context) {
     final root = context.findRenderObject();
     if (root == null) return DesignReport(label, const []);
-    final reader = _DrawnReader(null, null, _markedFaces(context));
+    final reader = _DrawnReader(null, null, _markedFaces(context, faces));
     return DesignReport(label, _cutsUnder(root, reader));
   }
 
