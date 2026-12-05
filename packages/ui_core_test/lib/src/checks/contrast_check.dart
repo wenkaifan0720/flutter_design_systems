@@ -416,9 +416,9 @@ class DesignContrastLevels {
       'icons: $icons, hints: $hints)';
 }
 
-/// A palette a person names in a brief: an [accent] and, when they name
+/// A palette people ask for by name: an [accent] and, when they name
 /// one, the [neutral] ground it stands on. [briefs] are the five people
-/// name most, which [DesignContrastCheck.sweep] tries by default.
+/// ask for most, which [DesignContrastCheck.sweep] tries by default.
 @immutable
 class DesignPalette {
   /// A palette called [name].
@@ -455,8 +455,8 @@ class DesignPalette {
     neutral: Color(0xFFFFF4EC),
   );
 
-  /// The five palettes people name most in a brief: blue or navy with
-  /// white, green with white, black with gold, purple, and a pastel.
+  /// The five palettes people ask for most: blue or navy with white, green
+  /// with white, black with gold, purple, and a pastel.
   static const briefs = [navy, green, blackAndGold, purple, pastel];
 
   /// The palette's name, for messages.
