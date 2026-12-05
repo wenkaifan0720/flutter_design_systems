@@ -19,6 +19,8 @@ import 'pressable.dart';
 
 /// An item's place and moves, as [RawReorderableList.itemBuilder] gets
 /// them.
+///
+/// {@category Layout}
 @immutable
 class RawReorderItemDetails {
   /// The item's controls; the list makes them.
@@ -100,6 +102,8 @@ class RawReorderItemDetails {
 ///   itemBuilder: (context, item, reorder) => reorder.handle(Text(item)),
 /// )
 /// ```
+///
+/// {@category Layout}
 class RawReorderableList<T extends Object> extends StatefulWidget {
   /// A reorderable list of [items].
   const RawReorderableList({

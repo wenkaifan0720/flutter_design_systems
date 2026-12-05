@@ -74,6 +74,7 @@ import 'typeface.dart';
 /// ```
 ///
 /// {@category Recipes}
+/// {@category Styles & themes}
 class RawCapCenter extends SingleChildRenderObjectWidget {
   /// Draws [child], a one-line label or text entry, with its capitals on its
   /// box's middle.
@@ -285,6 +286,8 @@ class RawCapCenter extends SingleChildRenderObjectWidget {
 /// is measured once for each layout of its line and kept between those uses;
 /// this box lays out again when the system's fonts change, as the label
 /// does.
+///
+/// {@category Styles & themes}
 class RenderCapCenter extends RenderProxyBox
     with RelayoutWhenSystemFontsChangeMixin {
   /// Draws its child's label with its capitals on its middle, found by the
@@ -511,6 +514,8 @@ class RenderCapCenter extends RenderProxyBox
 /// ```dart
 /// const RawLabel(child: Text('Save'))
 /// ```
+///
+/// {@category Styles & themes}
 class RawLabel extends StatelessWidget {
   /// Wraps [child], a label slot's content.
   const RawLabel({super.key, required this.child, this.capHeightFactor});

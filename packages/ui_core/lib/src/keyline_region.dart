@@ -32,6 +32,8 @@ import 'package:flutter/widgets.dart';
 ///
 /// Deprecated: it has no effect, and a keyline review names the widgets
 /// that hold its regions (a card, a section) by their type.
+///
+/// {@category Layout}
 @Deprecated(
   'It has no effect; a keyline review names the widgets that hold regions '
   'by their type. This was deprecated in ui_core 3.1.0.',
@@ -133,6 +135,8 @@ class RawKeylineRegion extends StatelessWidget {
 /// Deprecated: pass the widget types that draw such faces to the checks
 /// instead (`DesignLabelCheck(faces: {GlassPane})`); they read this marker
 /// until ui_core 4.0.0 removes it.
+///
+/// {@category Layout}
 @Deprecated(
   "Pass the widget types that draw such faces to ui_core_test's checks "
   '(faces:). This was deprecated in ui_core 3.1.0.',

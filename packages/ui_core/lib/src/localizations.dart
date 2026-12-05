@@ -64,6 +64,8 @@ import 'internal/segments.dart';
 ///   ),
 /// )
 /// ```
+///
+/// {@category Localization}
 abstract class RawWidgetsLocalizations {
   /// Abstract const constructor, for subclasses.
   const RawWidgetsLocalizations();
@@ -609,6 +611,8 @@ abstract class RawWidgetsLocalizations {
 /// ```dart
 /// const DefaultRawWidgetsLocalizations().carouselSlideLabel(0, 3)
 /// ```
+///
+/// {@category Localization}
 class DefaultRawWidgetsLocalizations implements RawWidgetsLocalizations {
   /// English, the words [RawWidgetsLocalizations.of] falls back to.
   const DefaultRawWidgetsLocalizations();
@@ -1096,6 +1100,8 @@ class DefaultRawWidgetsLocalizations implements RawWidgetsLocalizations {
 ///       .formatMinute(const RawTimeOfDay(hour: 9, minute: 5)),
 /// )
 /// ```
+///
+/// {@category Localization}
 extension RawTimeFormatting on RawWidgetsLocalizations {
   /// [time]'s hour on the locale's clock, in the app's digits: 1 to 12 on a
   /// 12-hour clock (English's 3 for 15:00, Arabic's ٣), 0 to 23 on a 24-hour
@@ -1139,6 +1145,8 @@ extension RawTimeFormatting on RawWidgetsLocalizations {
 /// ```dart
 /// Text(RawWidgetsLocalizations.of(context).datePickerHelpText)
 /// ```
+///
+/// {@category Localization}
 extension RawPickerWords on RawWidgetsLocalizations {
   /// A date picker's title: Select date, in the app's language.
   String get datePickerHelpText => switch (this) {

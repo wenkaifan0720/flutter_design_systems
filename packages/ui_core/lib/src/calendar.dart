@@ -49,6 +49,8 @@ bool _sameDay(DateTime? a, DateTime? b) =>
 
 /// A range of days, [start] to [end] inclusive; [end] is null while only
 /// the start is chosen.
+///
+/// {@category Forms & fields}
 @immutable
 class RawDateRange {
   /// A range from [start] to [end].
@@ -95,6 +97,8 @@ class RawDateRange {
 }
 
 /// How a calendar selects.
+///
+/// {@category Forms & fields}
 enum RawCalendarMode {
   /// One day.
   single,
@@ -115,6 +119,8 @@ enum RawCalendarMode {
 /// ```dart
 /// RawCalendarController(firstDate: DateTime(2026), lastDate: DateTime(2027))
 /// ```
+///
+/// {@category Forms & fields}
 class RawCalendarController extends ChangeNotifier {
   /// A calendar between [firstDate] and [lastDate]. It opens on the month of
   /// `initialMonth`, else of the selection (its earliest day), else of
@@ -340,6 +346,8 @@ class RawCalendarController extends ChangeNotifier {
 }
 
 /// One day as the grid paints it.
+///
+/// {@category Forms & fields}
 @immutable
 class RawCalendarDayDetails {
   /// A day; the controller makes these.
@@ -414,6 +422,8 @@ class RawCalendarDayDetails {
 /// Paints one day for its [states] ([WidgetState.selected] when chosen,
 /// [WidgetState.focused] while the keyboard is on it, hovered, pressed,
 /// disabled).
+///
+/// {@category Forms & fields}
 typedef RawCalendarDayBuilder = Widget Function(
   BuildContext context,
   RawCalendarDayDetails day,
@@ -421,6 +431,8 @@ typedef RawCalendarDayBuilder = Widget Function(
 );
 
 /// A month's header, as [RawCalendarDatePicker.headerBuilder] gets it.
+///
+/// {@category Forms & fields}
 @immutable
 class RawCalendarHeaderDetails {
   /// A header for [month].
@@ -456,6 +468,7 @@ class RawCalendarHeaderDetails {
 /// ```
 ///
 /// {@category Recipes}
+/// {@category Forms & fields}
 class RawCalendarDatePicker extends StatefulWidget {
   /// A calendar over [controller].
   const RawCalendarDatePicker({

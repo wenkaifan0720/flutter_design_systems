@@ -28,6 +28,8 @@ const Widget _nothing = SizedBox.shrink();
 /// The field, as [RawCombobox.fieldBuilder] gets it: wire [controller]
 /// and [focusNode] to the look's text input, and [submit] to its
 /// `onEditingComplete` (and give it no `onSubmitted`; see [submit]).
+///
+/// {@category Forms & fields}
 @immutable
 class RawComboboxField {
   /// The field's wiring.
@@ -82,6 +84,8 @@ class RawComboboxField {
 }
 
 /// Paints the field.
+///
+/// {@category Forms & fields}
 typedef RawComboboxFieldBuilder = Widget Function(
   BuildContext context,
   RawComboboxField field,
@@ -91,6 +95,8 @@ typedef RawComboboxFieldBuilder = Widget Function(
 /// highlighted (the keyboard's place in the list), [WidgetState.selected]
 /// when it is the combobox's value, [WidgetState.disabled] when it cannot be
 /// taken, and a pointer's hovered and pressed.
+///
+/// {@category Forms & fields}
 typedef RawOptionBuilder<T> = Widget Function(
   BuildContext context,
   T option,
@@ -98,12 +104,16 @@ typedef RawOptionBuilder<T> = Widget Function(
 );
 
 /// Paints the list's surface around [list] (a panel, its shadow).
+///
+/// {@category Forms & fields}
 typedef RawOptionsSurfaceBuilder = Widget Function(
   BuildContext context,
   Widget list,
 );
 
 /// Searches for the options matching [query].
+///
+/// {@category Forms & fields}
 typedef RawOptionSearch<T> = FutureOr<Iterable<T>> Function(String query);
 
 /// A search that failed, as a combobox's or a tag input's `errorBuilder`
@@ -114,6 +124,8 @@ typedef RawOptionSearch<T> = FutureOr<Iterable<T>> Function(String query);
 /// ```dart
 /// RawSearchError(error: StateError('offline'), retry: () {})
 /// ```
+///
+/// {@category Forms & fields}
 @immutable
 class RawSearchError {
   /// A search that threw [error].
@@ -139,6 +151,8 @@ class RawSearchError {
 }
 
 /// Paints a failed search ([error]) in the list's surface.
+///
+/// {@category Forms & fields}
 typedef RawSearchErrorBuilder = Widget Function(
   BuildContext context,
   RawSearchError error,
@@ -182,6 +196,8 @@ const Object _searching = _Searching();
 ///   optionBuilder: (context, option, states) => Text(option),
 /// )
 /// ```
+///
+/// {@category Forms & fields}
 class RawCombobox<T extends Object> extends StatefulWidget {
   /// A combobox over [options] or [search].
   const RawCombobox({

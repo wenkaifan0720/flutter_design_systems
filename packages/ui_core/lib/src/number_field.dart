@@ -20,6 +20,8 @@ import 'tap_target.dart' show RawTapTargetPadding;
 /// The field, as [RawNumberField.fieldBuilder] gets it: wire
 /// [controller], [focusNode], [keyboardType], [inputFormatters] and
 /// [onEditingComplete] to the look's text input.
+///
+/// {@category Forms & fields}
 @immutable
 class RawNumberFieldDetails {
   /// The field's wiring.
@@ -60,6 +62,8 @@ class RawNumberFieldDetails {
 }
 
 /// One of a number field's step buttons, as the look paints it.
+///
+/// {@category Forms & fields}
 @immutable
 class RawNumberFieldButtonDetails {
   /// A button's details.
@@ -77,6 +81,8 @@ class RawNumberFieldButtonDetails {
 }
 
 /// Paints the field's text input.
+///
+/// {@category Forms & fields}
 typedef RawNumberFieldBuilder = Widget Function(
   BuildContext context,
   RawNumberFieldDetails details,
@@ -84,12 +90,16 @@ typedef RawNumberFieldBuilder = Widget Function(
 
 /// Paints a step button: a look gives it a finger's floor
 /// ([RawTapTargetPadding]).
+///
+/// {@category Forms & fields}
 typedef RawNumberFieldButtonBuilder = Widget Function(
   BuildContext context,
   RawNumberFieldButtonDetails details,
 );
 
 /// Lays out the [field] and its [decrement] and [increment] buttons.
+///
+/// {@category Forms & fields}
 typedef RawNumberFieldLayoutBuilder = Widget Function(
   BuildContext context,
   Widget field,
@@ -146,6 +156,8 @@ typedef RawNumberFieldLayoutBuilder = Widget Function(
 ///   buttonBuilder: (context, button) => Text(button.isIncrement ? '+' : '−'),
 /// )
 /// ```
+///
+/// {@category Forms & fields}
 class RawNumberField extends StatefulWidget {
   /// A number field showing [value].
   const RawNumberField({

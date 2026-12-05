@@ -16,6 +16,8 @@ import 'package:flutter/widgets.dart';
 /// ```dart
 /// const RawGlyph('appliance.lamp')
 /// ```
+///
+/// {@category Styles & themes}
 @immutable
 final class RawGlyph {
   /// A role named [name]; [directional] when it points along the reading
@@ -223,6 +225,8 @@ class _TextGlyph {
 /// RawGlyphs({RawGlyph.close: (context) => const Text('×')})
 ///     .merge(RawGlyphs.text(const {RawGlyph.check: '✓'}))
 /// ```
+///
+/// {@category Styles & themes}
 @immutable
 class RawGlyphs with Diagnosticable {
   /// Glyphs drawn by [builders], one a role.

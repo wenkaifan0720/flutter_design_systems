@@ -16,6 +16,8 @@ import 'localizations.dart';
 import 'motion.dart';
 
 /// Where a pull stands.
+///
+/// {@category Controls}
 enum RawRefreshIndicatorMode {
   /// Nothing pulled.
   inactive,
@@ -34,6 +36,8 @@ enum RawRefreshIndicatorMode {
 }
 
 /// What the look paints the indicator from.
+///
+/// {@category Controls}
 @immutable
 class RawRefreshIndicatorDetails {
   /// The state; the refresher makes it.
@@ -62,6 +66,8 @@ class RawRefreshIndicatorDetails {
 ///   child: ListView(),
 /// )
 /// ```
+///
+/// {@category Controls}
 class RawRefreshIndicator extends StatefulWidget {
   /// A refresher around [child].
   const RawRefreshIndicator({
@@ -143,6 +149,8 @@ class RawRefreshIndicator extends StatefulWidget {
 
 /// The refresher's state: [refresh] runs one (a keyboard shortcut, a
 /// menu's "Refresh").
+///
+/// {@category Controls}
 class RawRefreshIndicatorState extends State<RawRefreshIndicator>
     with SingleTickerProviderStateMixin {
   late final AnimationController _extent = AnimationController.unbounded(

@@ -13,6 +13,8 @@ import 'motion.dart';
 import 'pressable.dart' show RawButton;
 
 /// What a [RawDisclosure]'s builders paint from.
+///
+/// {@category Controls}
 @immutable
 class RawDisclosureDetails {
   /// The disclosure's state; the disclosure makes it.
@@ -38,6 +40,8 @@ class RawDisclosureDetails {
 }
 
 /// Paints a [RawDisclosure]'s header or region from its [details].
+///
+/// {@category Controls}
 typedef RawDisclosureBuilder = Widget Function(
   BuildContext context,
   RawDisclosureDetails details,
@@ -45,6 +49,8 @@ typedef RawDisclosureBuilder = Widget Function(
 
 /// Lays out a [RawDisclosure]'s [header] and [body]; [body] is null while
 /// it is shut and settled.
+///
+/// {@category Controls}
 typedef RawDisclosureLayoutBuilder = Widget Function(
   BuildContext context,
   Widget header,
@@ -110,6 +116,7 @@ typedef RawDisclosureLayoutBuilder = Widget Function(
 /// ```
 ///
 /// {@category Recipes}
+/// {@category Controls}
 class RawDisclosure extends StatefulWidget {
   /// A disclosure whose header [headerBuilder] paints over the region
   /// [bodyBuilder] paints.
@@ -480,6 +487,8 @@ class _RawDisclosureState extends State<RawDisclosure>
 ///   ),
 /// )
 /// ```
+///
+/// {@category Controls}
 class RawAccordion<T> extends StatefulWidget {
   /// A group of the disclosures in [child].
   const RawAccordion({

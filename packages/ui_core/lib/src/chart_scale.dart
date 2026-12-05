@@ -16,6 +16,8 @@ import 'internal/decimal.dart' as decimal;
 import 'localizations.dart';
 
 /// A tick on a scale: a [value], its [position], its [label].
+///
+/// {@category Data display}
 @immutable
 class RawScaleTick {
   /// A tick.
@@ -94,6 +96,8 @@ class RawScaleTick {
 /// ```dart
 /// const RawLinearScale(min: 0, max: 100, start: 0, end: 300).map(50)
 /// ```
+///
+/// {@category Data display}
 abstract class RawScale {
   /// A scale over the positions [start] to [end].
   const RawScale({required this.start, required this.end});
@@ -123,6 +127,8 @@ abstract class RawScale {
 /// ```dart
 /// RawLinearScale.nice(min: 3, max: 97, start: 300, end: 0)
 /// ```
+///
+/// {@category Data display}
 class RawLinearScale extends RawScale {
   /// A scale from [min] to [max] exactly.
   const RawLinearScale({
@@ -357,6 +363,8 @@ int _approxMs(_Unit unit, int n) =>
 ///   end: 300,
 /// )
 /// ```
+///
+/// {@category Data display}
 class RawTimeScale extends RawScale {
   /// A scale from [min] to [max] exactly.
   RawTimeScale({
@@ -530,6 +538,8 @@ class RawTimeScale extends RawScale {
 ///   labels: ['Q1', 'Q2', 'Q3', 'Q4'],
 /// ).map(2)
 /// ```
+///
+/// {@category Data display}
 class RawBandScale extends RawScale {
   /// A band scale.
   const RawBandScale({
@@ -607,6 +617,8 @@ class RawBandScale extends RawScale {
 
 /// The words for a value of [value] given as [figure]: the value in the
 /// reader's digits at the scale's decimals; [localizations] writes others.
+///
+/// {@category Data display}
 typedef RawChartValueBuilder = String Function(
   double value,
   String figure,
@@ -627,6 +639,8 @@ typedef RawChartValueBuilder = String Function(
 /// const RawChartValueFormat(suffix: ' h')
 ///     .format(4, RawWidgetsLocalizations.of(context))
 /// ```
+///
+/// {@category Data display}
 @immutable
 class RawChartValueFormat {
   /// A value with [prefix] before it and [suffix] after (r'$', ' h', '%').

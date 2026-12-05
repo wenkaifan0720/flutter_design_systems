@@ -24,6 +24,8 @@ import 'pressable.dart';
 ///   childrenOf: (node) => const [],
 /// )
 /// ```
+///
+/// {@category Data display}
 class RawTreeController<T extends Object> extends ChangeNotifier {
   /// A tree from [roots], each node's children from [childrenOf].
   RawTreeController({
@@ -146,6 +148,8 @@ class RawTreeController<T extends Object> extends ChangeNotifier {
 }
 
 /// A shown row of a tree.
+///
+/// {@category Data display}
 @immutable
 class RawTreeRow<T extends Object> {
   const RawTreeRow._({
@@ -173,6 +177,8 @@ class RawTreeRow<T extends Object> {
 }
 
 /// A row's paint state.
+///
+/// {@category Data display}
 @immutable
 class RawTreeItem<T extends Object> {
   /// The row's state; the tree makes it.
@@ -214,6 +220,8 @@ class RawTreeItem<T extends Object> {
 ///   rowBuilder: (context, item) => Text(item.row.node),
 /// )
 /// ```
+///
+/// {@category Data display}
 class RawTree<T extends Object> extends StatefulWidget {
   /// A tree view of [controller].
   const RawTree({

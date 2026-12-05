@@ -13,6 +13,8 @@ import 'value_handle.dart';
 
 /// Builds a split view's divider for its [states] (focused while the
 /// keyboard is on it, hovered, pressed while dragged).
+///
+/// {@category Layout}
 typedef RawDividerBuilder = Widget Function(
   BuildContext context,
   Set<WidgetState> states,
@@ -30,6 +32,8 @@ typedef RawDividerBuilder = Widget Function(
 ///       const ColoredBox(color: Color(0xFFDDDDDD)),
 /// )
 /// ```
+///
+/// {@category Layout}
 class RawSplitView extends StatefulWidget {
   /// A split of [first] and [second].
   const RawSplitView({

@@ -26,6 +26,8 @@ import 'package:flutter/widgets.dart';
 /// ```dart
 /// RawHaptics.of(context).selectionChanged?.call();
 /// ```
+///
+/// {@category Motion & haptics}
 @immutable
 class RawHaptics {
   /// A table of the given callbacks; each defaults to the platform's own.
@@ -95,6 +97,8 @@ void _longPress() {
 /// ```dart
 /// const RawHapticsScope(haptics: RawHaptics.silent(), child: Text('Quiet'))
 /// ```
+///
+/// {@category Motion & haptics}
 class RawHapticsScope extends InheritedWidget {
   /// Puts [haptics] in force for [child].
   const RawHapticsScope({

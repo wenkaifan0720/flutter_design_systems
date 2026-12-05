@@ -11,6 +11,8 @@ import 'package:flutter/foundation.dart';
 /// close, `Navigator.pop`, a route pushed over its anchor, the page
 /// scrolling under it, the window resizing and another menu of its group
 /// opening close it without asking.
+///
+/// {@category Overlays & routes}
 enum RawOpenChangeReason {
   /// The anchor: pressed, or its keys (Enter, Space, Down on a menu button);
   /// for a context menu, the right click, long press, Shift+F10 or Menu key
@@ -46,6 +48,8 @@ enum RawOpenChangeReason {
 
 /// A request to open or close an overlay, as its `onOpenChangeRequested`
 /// hears it.
+///
+/// {@category Overlays & routes}
 @immutable
 class RawOpenChangeRequest {
   /// A request to open ([open] true) or close it, for [reason].
@@ -78,6 +82,8 @@ class RawOpenChangeRequest {
 /// A form that asks before its unsaved words are lost refuses Escape, a
 /// barrier tap and Back, and keeps its own close button:
 /// `(request) => request.open || request.reason == RawOpenChangeReason.close || !unsaved`.
+///
+/// {@category Overlays & routes}
 typedef RawOpenChangeRequestCallback = bool Function(
   RawOpenChangeRequest request,
 );

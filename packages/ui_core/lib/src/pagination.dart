@@ -16,6 +16,8 @@ import 'pressable.dart';
 
 /// One place in a page bar: a page, or a gap standing for the pages it
 /// hides. Pages count from 0.
+///
+/// {@category Navigation & shell}
 @immutable
 class RawPageItem {
   /// The key for [page].
@@ -56,6 +58,8 @@ class RawPageItem {
 }
 
 /// How a [RawPageWindow] shapes its window.
+///
+/// {@category Navigation & shell}
 enum RawPageWindowShape {
   /// The boundary pages, the current page and its siblings, nothing more:
   /// the bar is shortest, and grows and shrinks as the current page moves.
@@ -75,6 +79,8 @@ enum RawPageWindowShape {
 }
 
 /// Builds a page window: the [RawPageItem]s for a current page of a count.
+///
+/// {@category Navigation & shell}
 typedef RawPageItemsBuilder = List<RawPageItem> Function(int page, int count);
 
 /// Which pages a page bar shows around the current one, and where it folds
@@ -88,6 +94,8 @@ typedef RawPageItemsBuilder = List<RawPageItem> Function(int page, int count);
 /// ```dart
 /// const RawPageWindow(shape: RawPageWindowShape.compact).itemsFor(4, 12)
 /// ```
+///
+/// {@category Navigation & shell}
 @immutable
 class RawPageWindow {
   /// A window of [shape] with [siblings] either side of the current page and
@@ -195,6 +203,8 @@ class RawPageWindow {
 }
 
 /// What a [RawPagination]'s item builder paints from: a page's key or a gap.
+///
+/// {@category Navigation & shell}
 @immutable
 class RawPageItemDetails {
   /// An item's details; the bar makes them.
@@ -225,6 +235,8 @@ class RawPageItemDetails {
 }
 
 /// A step key in a [RawPagination].
+///
+/// {@category Navigation & shell}
 enum RawPageStep {
   /// To the page before.
   previous,
@@ -234,6 +246,8 @@ enum RawPageStep {
 }
 
 /// What a [RawPagination]'s step builder paints from.
+///
+/// {@category Navigation & shell}
 @immutable
 class RawPageStepDetails {
   /// A step's details; the bar makes them.
@@ -258,6 +272,8 @@ class RawPageStepDetails {
 }
 
 /// The built parts of a [RawPagination], for its layout builder.
+///
+/// {@category Navigation & shell}
 @immutable
 class RawPaginationParts {
   /// A bar's parts; the bar makes them.
@@ -291,24 +307,32 @@ class RawPaginationParts {
 }
 
 /// Paints a page key or a gap of a [RawPagination].
+///
+/// {@category Navigation & shell}
 typedef RawPageItemBuilder = Widget Function(
   BuildContext context,
   RawPageItemDetails details,
 );
 
 /// Paints a step of a [RawPagination].
+///
+/// {@category Navigation & shell}
 typedef RawPageStepBuilder = Widget Function(
   BuildContext context,
   RawPageStepDetails details,
 );
 
 /// Lays out a [RawPagination]'s parts.
+///
+/// {@category Navigation & shell}
 typedef RawPaginationLayoutBuilder = Widget Function(
   BuildContext context,
   RawPaginationParts parts,
 );
 
 /// What a screen reader calls a page's key.
+///
+/// {@category Navigation & shell}
 typedef RawPageLabel = String Function(int page);
 
 /// A bar of page keys: the pages [window] shows around the current [page]
@@ -373,6 +397,8 @@ typedef RawPageLabel = String Function(int page);
 ///   ),
 /// )
 /// ```
+///
+/// {@category Navigation & shell}
 class RawPagination extends StatelessWidget {
   /// A bar for [page] of [count] pages.
   const RawPagination({

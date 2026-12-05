@@ -32,6 +32,8 @@ import 'package:flutter/foundation.dart';
 /// ]);
 /// final glow = extensions.get<BrandGlow>()?.glow;
 /// ```
+///
+/// {@category Styles & themes}
 abstract class RawThemeExtension<T extends RawThemeExtension<T>> {
   /// Abstract const constructor, so subclasses can be const.
   const RawThemeExtension();
@@ -50,6 +52,8 @@ abstract class RawThemeExtension<T extends RawThemeExtension<T>> {
 /// A look theme's [RawThemeExtension]s, one of each type: the later of two
 /// of one type wins, as in `ThemeData`. [RawThemeExtension] shows one held
 /// and read back.
+///
+/// {@category Styles & themes}
 @immutable
 class RawThemeExtensions with Diagnosticable {
   /// Holds [extensions], the later of two of one type winning.

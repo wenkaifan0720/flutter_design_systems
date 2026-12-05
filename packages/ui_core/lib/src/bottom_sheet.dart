@@ -31,12 +31,16 @@ import 'pressable.dart';
 import 'toast.dart' show RawToaster, RawToasterKeepClear;
 
 /// Builds a bottom sheet's panel from [details].
+///
+/// {@category Overlays & routes}
 typedef RawBottomSheetBuilder = Widget Function(
   BuildContext context,
   RawBottomSheetDetails details,
 );
 
 /// What a [RawBottomSheetRoute]'s panel paints from.
+///
+/// {@category Overlays & routes}
 @immutable
 class RawBottomSheetDetails {
   /// The panel's details; the route makes them.
@@ -81,6 +85,8 @@ class RawBottomSheetDetails {
 /// Drives an open [RawBottomSheetRoute]'s size from outside it, as
 /// `DraggableScrollableController` drives a sheet, on the route's spring.
 /// The caller makes it, gives it to one route at a time, and disposes it.
+///
+/// {@category Overlays & routes}
 class RawBottomSheetController extends ChangeNotifier {
   _SheetHost? _host;
 
@@ -185,6 +191,8 @@ abstract interface class _SheetHost {
 ///   ),
 /// )
 /// ```
+///
+/// {@category Overlays & routes}
 class RawBottomSheetRoute<T> extends PopupRoute<T>
     with RawRouteCloseRequests<T> {
   /// A sheet whose panel [builder] paints.
@@ -804,6 +812,8 @@ class RawBottomSheetRoute<T> extends PopupRoute<T>
 ///   onDidRemovePage: (page) {},
 /// )
 /// ```
+///
+/// {@category Overlays & routes}
 class RawBottomSheetPage<T> extends Page<T> {
   /// A sheet page whose panel [builder] paints.
   const RawBottomSheetPage({
@@ -981,6 +991,8 @@ class _PageBasedRawBottomSheetRoute<T> extends RawBottomSheetRoute<T> {
 /// ```dart
 /// RawSheetRoute<void>(builder: (context) => const Text('Edit recording'))
 /// ```
+///
+/// {@category Overlays & routes}
 class RawSheetRoute<T> extends PageRoute<T> with RawRouteCloseRequests<T> {
   /// A full-screen page drawn by [builder]. It opens on [motion] and closes
   /// on [closeMotion] ([motion] unless given), as a [RawBottomSheetRoute]
@@ -1297,6 +1309,8 @@ class _ShrinkIntent extends Intent {
 ///   builder: (context, states) => const SizedBox(width: 32, height: 4),
 /// )
 /// ```
+///
+/// {@category Overlays & routes}
 class RawBottomSheetDragHandle extends StatelessWidget {
   /// A drag handle [builder] paints.
   const RawBottomSheetDragHandle({

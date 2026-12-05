@@ -77,6 +77,8 @@ import 'motion.dart';
 ///   ],
 /// )
 /// ```
+///
+/// {@category Controls}
 class RawCarouselController extends ChangeNotifier {
   /// A controller whose carousel starts on [initialPage].
   RawCarouselController({this.initialPage = 0})
@@ -161,6 +163,8 @@ class RawCarouselController extends ChangeNotifier {
 }
 
 /// What a carousel's controls act on.
+///
+/// {@category Controls}
 @immutable
 class RawCarouselDetails {
   /// The controls; the carousel makes them.
@@ -221,6 +225,8 @@ class RawCarouselDetails {
 ///   itemBuilder: (context, index) => Text('Slide $index'),
 /// )
 /// ```
+///
+/// {@category Controls}
 class RawCarousel extends StatefulWidget {
   /// A carousel of [itemCount] slides.
   const RawCarousel({

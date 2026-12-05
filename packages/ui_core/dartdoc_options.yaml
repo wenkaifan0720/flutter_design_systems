@@ -2,4 +2,4 @@ dartdoc:
   categories:
     "Recipes":
       markdown: doc/recipes.md
-  categoryOrder: ["Recipes"]
+  categoryOrder: ["Controls", "Forms & fields", "Overlays & routes", "Navigation & shell", "Data display", "Layout", "Styles & themes", "Shapes & painting", "Colour", "Motion & haptics", "Accessibility", "Localization", "Recipes"]

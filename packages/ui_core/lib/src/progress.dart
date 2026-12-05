@@ -14,6 +14,8 @@ import 'internal/slider_track.dart';
 import 'localizations.dart';
 
 /// What a [RawProgress]'s builder paints from.
+///
+/// {@category Controls}
 @immutable
 class RawProgressDetails {
   /// A progress's details; the progress makes them.
@@ -45,6 +47,8 @@ class RawProgressDetails {
 }
 
 /// Paints a [RawProgress].
+///
+/// {@category Controls}
 typedef RawProgressBuilder = Widget Function(
   BuildContext context,
   RawProgressDetails details,
@@ -99,6 +103,8 @@ typedef RawProgressBuilder = Widget Function(
 ///   ),
 /// )
 /// ```
+///
+/// {@category Controls}
 class RawProgress extends StatefulWidget {
   /// A progress of [value] (null: indeterminate) painted by [builder].
   const RawProgress({
@@ -309,6 +315,8 @@ class _RawProgressState extends State<RawProgress> {
 
 /// Which part of a [RawMeter]'s scale its value is in, as an HTML meter's
 /// gauge regions.
+///
+/// {@category Controls}
 enum RawMeterZone {
   /// The good part: by [RawMeter.optimum], below [RawMeter.low], above
   /// [RawMeter.high], or between the two.
@@ -322,6 +330,8 @@ enum RawMeterZone {
 }
 
 /// What a [RawMeter]'s builder paints from.
+///
+/// {@category Controls}
 @immutable
 class RawMeterDetails {
   /// A meter's details; the meter makes them.
@@ -387,6 +397,8 @@ class RawMeterDetails {
 }
 
 /// Paints a [RawMeter].
+///
+/// {@category Controls}
 typedef RawMeterBuilder = Widget Function(
   BuildContext context,
   RawMeterDetails details,
@@ -434,6 +446,8 @@ typedef RawMeterBuilder = Widget Function(
 ///   ),
 /// )
 /// ```
+///
+/// {@category Controls}
 class RawMeter extends StatelessWidget {
   /// A meter reading [value] on a scale from [min] to [max].
   const RawMeter({

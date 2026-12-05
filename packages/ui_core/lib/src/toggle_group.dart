@@ -13,6 +13,8 @@ import 'roving_focus_intent.dart' show RawRovingFocusIntent;
 
 /// Builds an item's face for its [states] (selected, focused while the
 /// keyboard is on it, hovered, pressed, disabled).
+///
+/// {@category Controls}
 typedef RawSegmentBuilder<T> = Widget Function(
   BuildContext context,
   T value,
@@ -44,6 +46,7 @@ typedef RawSegmentBuilder<T> = Widget Function(
 /// ```
 ///
 /// {@category Recipes}
+/// {@category Controls}
 class RawSegmentedButton<T> extends StatefulWidget {
   /// A group of [options], [selected] chosen.
   const RawSegmentedButton({

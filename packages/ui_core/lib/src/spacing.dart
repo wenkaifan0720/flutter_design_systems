@@ -14,6 +14,8 @@ import 'package:flutter/widgets.dart';
 /// ```dart
 /// RawSpacingScope(spacing: const RawSpacing(grid: 2), child: app)
 /// ```
+///
+/// {@category Layout}
 @immutable
 class RawSpacing with Diagnosticable {
   /// A look's spacing on a [grid] of so many logical pixels.
@@ -67,6 +69,8 @@ class RawSpacing with Diagnosticable {
 ///   child: const Text('App'),
 /// )
 /// ```
+///
+/// {@category Layout}
 class RawSpacingScope extends InheritedTheme {
   /// Declares [spacing] for [child].
   const RawSpacingScope({

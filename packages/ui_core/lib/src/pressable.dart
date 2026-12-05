@@ -33,6 +33,8 @@ import 'internal/semantics_proxy.dart';
 /// pressed, disabled, selected, error). [child] is the pressable's own
 /// child, passed through so a face that does not change with state is
 /// built once.
+///
+/// {@category Controls}
 typedef RawButtonBuilder = Widget Function(
   BuildContext context,
   Set<WidgetState> states,
@@ -40,6 +42,8 @@ typedef RawButtonBuilder = Widget Function(
 );
 
 /// What a screen reader says a [RawButton] is ([RawButton.role]).
+///
+/// {@category Controls}
 enum RawButtonRole {
   /// A button: pressing it acts.
   button,
@@ -122,6 +126,7 @@ enum RawButtonRole {
 /// ```
 ///
 /// {@category Recipes}
+/// {@category Controls}
 class RawButton extends StatefulWidget {
   /// A pressable area drawn by [builder].
   ///
@@ -534,6 +539,8 @@ class RawButton extends StatefulWidget {
 
 /// The state of a [RawButton]: [states] is what its builder was last
 /// given.
+///
+/// {@category Controls}
 class RawButtonState extends State<RawButton> {
   // What it is: [RawButton.role], else, left at button, what the old flags
   // say.

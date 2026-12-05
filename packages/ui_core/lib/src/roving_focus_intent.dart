@@ -10,6 +10,8 @@ import 'tabs.dart' show RawTabBar;
 import 'toggle_group.dart' show RawSegmentedButton;
 
 /// Where a [RawRovingFocusIntent] moves the focus in its group.
+///
+/// {@category Accessibility}
 enum RawRovingFocusMove {
   /// To the next enabled item, in the group's order.
   next,
@@ -47,6 +49,8 @@ enum RawRovingFocusMove {
 ///   ),
 /// )
 /// ```
+///
+/// {@category Accessibility}
 class RawRovingFocusIntent extends Intent {
   /// An intent to make [move].
   const RawRovingFocusIntent(this.move);

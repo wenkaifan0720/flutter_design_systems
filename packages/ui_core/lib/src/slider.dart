@@ -15,6 +15,8 @@ import 'value_handle.dart';
 
 /// Which presses and drags move a [RawSlider], as Material's
 /// `SliderInteraction`.
+///
+/// {@category Forms & fields}
 enum RawSliderInteraction {
   /// A press anywhere on the track sends the thumb there, and a drag from
   /// anywhere moves it under the pointer.
@@ -34,6 +36,8 @@ enum RawSliderInteraction {
 
 /// When a [RawSlider] shows its value bubble
 /// ([RawSlider.valueIndicatorBuilder]).
+///
+/// {@category Forms & fields}
 enum RawSliderValueIndicator {
   /// While a pointer holds the slider, and while the keyboard's focus shows
   /// on it, as Material's `Slider` shows its value indicator.
@@ -44,6 +48,8 @@ enum RawSliderValueIndicator {
 }
 
 /// What a [RawSlider]'s builders paint from.
+///
+/// {@category Forms & fields}
 @immutable
 class RawSliderDetails {
   /// A slider's details; the slider makes them.
@@ -108,6 +114,8 @@ class RawSliderDetails {
 
 /// A mark along a [RawSlider]'s track: one of its divisions, or a value
 /// [RawSlider.marks] names.
+///
+/// {@category Forms & fields}
 @immutable
 class RawSliderMark {
   /// A mark; the slider makes it.
@@ -134,12 +142,16 @@ class RawSliderMark {
 }
 
 /// Paints a part of a [RawSlider] (its track, thumb or value bubble).
+///
+/// {@category Forms & fields}
 typedef RawSliderPartBuilder = Widget Function(
   BuildContext context,
   RawSliderDetails details,
 );
 
 /// Paints one mark of a [RawSlider].
+///
+/// {@category Forms & fields}
 typedef RawSliderMarkBuilder = Widget Function(
   BuildContext context,
   RawSliderMark mark,
@@ -218,6 +230,8 @@ typedef RawSliderMarkBuilder = Widget Function(
 ///   ),
 /// )
 /// ```
+///
+/// {@category Forms & fields}
 class RawSlider extends StatefulWidget {
   /// A slider at [value].
   const RawSlider({

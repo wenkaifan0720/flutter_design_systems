@@ -42,6 +42,8 @@ import 'tap_target.dart';
 ///   ],
 /// )
 /// ```
+///
+/// {@category Controls}
 class RawChipGroup extends MultiChildRenderObjectWidget {
   /// A group of [children], [spacing] between faces in a run and
   /// [runSpacing] between runs.

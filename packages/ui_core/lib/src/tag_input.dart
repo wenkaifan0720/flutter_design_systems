@@ -26,6 +26,8 @@ import 'localizations.dart';
 const Widget _nothing = SizedBox.shrink();
 
 /// One tag, as [RawTagInput.tagBuilder] gets it.
+///
+/// {@category Forms & fields}
 @immutable
 class RawTagDetails {
   /// A tag; the input makes these.
@@ -46,6 +48,8 @@ class RawTagDetails {
 }
 
 /// Paints one tag.
+///
+/// {@category Forms & fields}
 typedef RawTagBuilder<T> = Widget Function(
   BuildContext context,
   T value,
@@ -53,6 +57,8 @@ typedef RawTagBuilder<T> = Widget Function(
 );
 
 /// Lays out the tags and the field (a wrap, by default).
+///
+/// {@category Forms & fields}
 typedef RawTagLayoutBuilder = Widget Function(
   BuildContext context,
   List<Widget> tags,
@@ -96,6 +102,8 @@ typedef RawTagLayoutBuilder = Widget Function(
 ///   tagBuilder: (context, value, tag) => Text(value),
 /// )
 /// ```
+///
+/// {@category Forms & fields}
 class RawTagInput<T extends Object> extends StatefulWidget {
   /// A tag input over [values].
   const RawTagInput({

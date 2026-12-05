@@ -75,6 +75,8 @@ import 'package:flutter/widgets.dart';
 ///   ),
 /// )
 /// ```
+///
+/// {@category Accessibility}
 class RawRadioGroupTraversal<T> extends StatefulWidget {
   /// Moves the keys through the radios in [child].
   const RawRadioGroupTraversal({super.key, required this.child});

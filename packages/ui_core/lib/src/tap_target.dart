@@ -9,6 +9,8 @@ import 'package:flutter/widgets.dart';
 ///
 /// Material's `MaterialTapTargetSize` decides the same by platform: padded
 /// on Android, iOS and Fuchsia, shrink-wrapped on desktops.
+///
+/// {@category Accessibility}
 enum RawInput {
   /// A finger: a target at least [RawTapTargets.touch].
   touch,
@@ -56,6 +58,8 @@ enum RawInput {
 ///
 ///  * [RawTapTargetPadding], which lays a control out at the floor.
 ///  * [RawDensity], which tightens a control's face, never its target.
+///
+/// {@category Accessibility}
 @immutable
 class RawTapTargets with Diagnosticable {
   /// Floors for [touch] and [pointer]; [input] null reads the platform's.
@@ -178,6 +182,8 @@ class RawTapTargets with Diagnosticable {
 ///   child: const Text('App'),
 /// )
 /// ```
+///
+/// {@category Accessibility}
 class RawTapTargetScope extends InheritedTheme {
   /// Declares [targets] for [child].
   const RawTapTargetScope({
@@ -263,6 +269,7 @@ class RawTapTargetScope extends InheritedTheme {
 ///  * `DesignTapTargetCheck`, which holds a screen to them.
 ///
 /// {@category Recipes}
+/// {@category Accessibility}
 class RawTapTargetPadding extends SingleChildRenderObjectWidget {
   /// Lays [child] out at least [minSize], placed by [alignment].
   const RawTapTargetPadding({
@@ -325,6 +332,8 @@ class RawTapTargetPadding extends SingleChildRenderObjectWidget {
 /// [RawTapTargetPadding]'s render object: its child laid out as given, itself at
 /// least [minSize], the child placed by [alignment], a hit anywhere in it
 /// sent to the child's centre.
+///
+/// {@category Accessibility}
 class RenderTapTargetPadding extends RenderShiftedBox {
   /// The old name of [visibleRectOf].
   @Deprecated('Use visibleRectOf. This was renamed in ui_core 3.1.0.')
@@ -579,6 +588,8 @@ class RenderTapTargetPadding extends RenderShiftedBox {
 /// See also:
 ///
 ///  * [RawTapTargets], the floors density leaves alone.
+///
+/// {@category Accessibility}
 @immutable
 class RawDensity with Diagnosticable {
   /// Steps from the look's own: negative tighter, positive roomier.

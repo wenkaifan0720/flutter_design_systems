@@ -17,6 +17,8 @@ import 'localizations.dart';
 /// Builds the group's frame around [child] (the field and its add-ons) for
 /// [states]: [WidgetState.focused] while anything inside has focus,
 /// [WidgetState.hovered], [WidgetState.disabled] and [WidgetState.error].
+///
+/// {@category Forms & fields}
 typedef RawInputGroupBuilder = Widget Function(
   BuildContext context,
   Set<WidgetState> states,
@@ -32,6 +34,8 @@ typedef RawInputGroupBuilder = Widget Function(
 ///   child: const Text('kg'),
 /// )
 /// ```
+///
+/// {@category Forms & fields}
 class RawInputGroup extends StatefulWidget {
   /// A group around [child], whose field takes [focusNode].
   const RawInputGroup({
@@ -155,6 +159,8 @@ class _RawInputGroupState extends State<RawInputGroup> {
 /// ```dart
 /// RawPasswordController(obscured: false)
 /// ```
+///
+/// {@category Forms & fields}
 class RawPasswordController extends ValueNotifier<bool> {
   /// Starts hidden unless [obscured] is false.
   RawPasswordController({bool obscured = true}) : super(obscured);
@@ -167,6 +173,8 @@ class RawPasswordController extends ValueNotifier<bool> {
 }
 
 /// What a [RawPasswordReveal]'s builder paints from.
+///
+/// {@category Forms & fields}
 @immutable
 class RawPasswordDetails {
   /// The details of a reveal.
@@ -198,6 +206,8 @@ class RawPasswordDetails {
 ///   builder: (context, password) => Text(password.toggleLabel),
 /// )
 /// ```
+///
+/// {@category Forms & fields}
 class RawPasswordReveal extends StatefulWidget {
   /// A reveal for one password field.
   const RawPasswordReveal({

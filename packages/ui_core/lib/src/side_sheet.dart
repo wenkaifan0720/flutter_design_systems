@@ -19,6 +19,8 @@ import 'motion.dart';
 import 'open_request.dart';
 
 /// Which edge a [RawSideSheetRoute] comes from.
+///
+/// {@category Overlays & routes}
 enum RawSheetEdge {
   /// The reading start (left in English, right in Arabic).
   start,
@@ -28,6 +30,8 @@ enum RawSheetEdge {
 }
 
 /// What a side sheet's panel gets to paint with.
+///
+/// {@category Overlays & routes}
 @immutable
 class RawSideSheetDetails {
   /// The sheet's info; the route makes it.
@@ -71,6 +75,8 @@ class RawSideSheetDetails {
 ///   builder: (context, sheet) => const SizedBox(width: 320),
 /// )
 /// ```
+///
+/// {@category Overlays & routes}
 class RawSideSheetRoute<T> extends PopupRoute<T> with RawRouteCloseRequests<T> {
   /// A sheet whose panel [builder] paints.
   RawSideSheetRoute({

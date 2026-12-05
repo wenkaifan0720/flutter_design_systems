@@ -37,6 +37,8 @@ import 'internal/placement.dart';
 ///   child: RawTooltipFocusTrigger(child: Focus(child: const Text('Save'))),
 /// )
 /// ```
+///
+/// {@category Overlays & routes}
 // When ui_core's Flutter floor is a stable release whose RawTooltip shows on
 // focus (flutter/flutter#196554), its body can defer to Flutter's; the widget
 // stays.
@@ -149,6 +151,8 @@ class _RawTooltipFocusTriggerState extends State<RawTooltipFocusTrigger> {
 ///   ),
 /// )
 /// ```
+///
+/// {@category Overlays & routes}
 // When ui_core's Flutter floor is a stable release whose RawTooltip tells its
 // tooltipBuilder where the tip went (no issue filed yet), its body can defer
 // to Flutter's; the widget stays.

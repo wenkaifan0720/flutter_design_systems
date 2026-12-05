@@ -56,6 +56,8 @@ import 'open_request.dart';
 ///   child: const Text('Report.pdf'),
 /// )
 /// ```
+///
+/// {@category Overlays & routes}
 class RawContextMenu extends StatefulWidget {
   /// A menu of [menuChildren] over [child].
   const RawContextMenu({

@@ -22,6 +22,8 @@ import 'pressable.dart';
 import 'toast.dart';
 
 /// Material's window size classes, by width in logical pixels.
+///
+/// {@category Navigation & shell}
 enum RawWindowSizeClass {
   /// Under 600: a phone held upright.
   compact,
@@ -60,6 +62,8 @@ enum RawWindowSizeClass {
 }
 
 /// How a shell shows its destinations.
+///
+/// {@category Navigation & shell}
 enum RawNavigationMode {
   /// A bar along the bottom (compact).
   bar,
@@ -102,11 +106,14 @@ enum RawNavigationMode {
 }
 
 /// Picks the mode for a shell [width] wide.
+///
+/// {@category Navigation & shell}
 typedef RawNavigationModeForWidth = RawNavigationMode Function(double width);
 
 /// A destination: its name and glyphs, as Material's NavigationDestination.
 ///
 /// {@category Recipes}
+/// {@category Navigation & shell}
 @immutable
 class RawNavigationDestination {
   /// A destination named [label].
@@ -144,6 +151,8 @@ class RawNavigationDestination {
 }
 
 /// What a look paints a destination from.
+///
+/// {@category Navigation & shell}
 @immutable
 class RawDestinationDetails {
   /// The state; the shell makes it.
@@ -169,6 +178,8 @@ class RawDestinationDetails {
 }
 
 /// What a look lays the navigation out from.
+///
+/// {@category Navigation & shell}
 @immutable
 class RawNavigationDetails {
   /// The state; the shell makes it.
@@ -356,6 +367,8 @@ class _RenderDestinationGroup extends RenderProxyBox {
 }
 
 /// Paints a destination.
+///
+/// {@category Navigation & shell}
 typedef RawDestinationBuilder = Widget Function(
   BuildContext context,
   RawNavigationDestination destination,
@@ -363,6 +376,8 @@ typedef RawDestinationBuilder = Widget Function(
 );
 
 /// Lays out and paints the navigation round its destinations.
+///
+/// {@category Navigation & shell}
 typedef RawNavigationBuilder = Widget Function(
   BuildContext context,
   RawNavigationDetails details,
@@ -385,6 +400,8 @@ typedef RawNavigationBuilder = Widget Function(
 ///   ),
 /// )
 /// ```
+///
+/// {@category Navigation & shell}
 typedef RawBranchTransitionBuilder = Widget Function(
   BuildContext context,
   Animation<double> animation,
@@ -393,6 +410,8 @@ typedef RawBranchTransitionBuilder = Widget Function(
 );
 
 /// Where back goes from a branch at its root page.
+///
+/// {@category Navigation & shell}
 enum RawBranchBackBehavior {
   /// To the first destination, then out of the app (Material's rule).
   firstDestination,
@@ -477,6 +496,7 @@ enum RawBranchBackBehavior {
 /// ```
 ///
 /// {@category Recipes}
+/// {@category Navigation & shell}
 class RawAdaptiveShell extends StatefulWidget {
   /// A shell over the app's own [body].
   const RawAdaptiveShell({

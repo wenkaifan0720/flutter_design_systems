@@ -36,6 +36,7 @@ Widget _evenLeading(BuildContext context, Widget child) {
 /// ```
 ///
 /// {@category Recipes}
+/// {@category Controls}
 class RawControlBox extends StatelessWidget {
   /// A box at least [minHeight] tall around [child].
   const RawControlBox({
@@ -122,6 +123,7 @@ class RawControlBox extends StatelessWidget {
 /// ```
 ///
 /// {@category Recipes}
+/// {@category Controls}
 class RawTextEntryBox extends StatelessWidget {
   /// A box at least [minHeight] tall around the editable [child].
   const RawTextEntryBox({

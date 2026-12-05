@@ -24,6 +24,8 @@ import 'localizations.dart';
 import 'pressable.dart';
 
 /// An item of a menubar: a command, a submenu ([children]), or a divider.
+///
+/// {@category Overlays & routes}
 @immutable
 class RawMenuEntry {
   /// An item [label]led, that [onPressed] runs, or a submenu of
@@ -100,6 +102,8 @@ class RawMenuEntry {
 }
 
 /// Where a [RawMenuBar]'s builder paints: the bar, a menu or a submenu.
+///
+/// {@category Overlays & routes}
 enum RawMenuLevel {
   /// A top item, on the bar.
   bar,
@@ -112,6 +116,8 @@ enum RawMenuLevel {
 /// keyboard is on it, [WidgetState.selected] for the active menu title,
 /// hovered, pressed, disabled). In a menu whose highlight follows the
 /// pointer, one item at most is focused or hovered: the current one.
+///
+/// {@category Overlays & routes}
 typedef RawMenuItemBuilder = Widget Function(
   BuildContext context,
   RawMenuEntry entry,
@@ -122,6 +128,8 @@ typedef RawMenuItemBuilder = Widget Function(
 /// Paints a menu's panel round its `items` (scroll them when
 /// [RawPopoverInfo.maxSize] is short): a menubar's menus, a context
 /// menu's.
+///
+/// {@category Overlays & routes}
 typedef RawMenuBarOverlayBuilder = Widget Function(
   BuildContext context,
   RawPopoverInfo info,
@@ -143,6 +151,8 @@ typedef RawMenuBarOverlayBuilder = Widget Function(
 ///       Column(mainAxisSize: MainAxisSize.min, children: items),
 /// )
 /// ```
+///
+/// {@category Overlays & routes}
 class RawMenuBar extends StatefulWidget {
   /// A menubar of [menus] (each with [RawMenuEntry.children]).
   const RawMenuBar({

@@ -23,6 +23,8 @@ import 'cap_center.dart';
 ///   capHeight: 0.728,
 /// ).apply(const TextStyle(fontSize: 14))
 /// ```
+///
+/// {@category Styles & themes}
 @immutable
 class RawTypeface with Diagnosticable {
   /// A typeface of [family], bundled by [package] when given.
@@ -178,6 +180,8 @@ class RawTypeface with Diagnosticable {
 ///   child: const Text('Save', style: TextStyle(fontFamily: 'Mine')),
 /// )
 /// ```
+///
+/// {@category Styles & themes}
 class RawTypefaceScope extends InheritedWidget {
   /// The [typefaces] in use below it.
   const RawTypefaceScope({

@@ -36,6 +36,8 @@ import 'localizations.dart';
 import 'internal/semantics_proxy.dart';
 
 /// What a [RawInputDecorator]'s builder lays out.
+///
+/// {@category Forms & fields}
 @immutable
 class RawInputDecoratorDetails {
   /// The parts of a field; [RawInputDecorator] makes these.
@@ -100,6 +102,8 @@ class RawInputDecoratorDetails {
 }
 
 /// Lays out a field's parts.
+///
+/// {@category Forms & fields}
 typedef RawInputDecoratorBuilder = Widget Function(
   BuildContext context,
   RawInputDecoratorDetails parts,
@@ -144,6 +148,7 @@ typedef RawInputDecoratorBuilder = Widget Function(
 /// ```
 ///
 /// {@category Recipes}
+/// {@category Forms & fields}
 class RawInputDecorator extends StatefulWidget {
   /// A field around [child].
   const RawInputDecorator({
@@ -471,6 +476,7 @@ class _LabelCursorSession extends MouseCursorSession {
 /// ```
 ///
 /// {@category Recipes}
+/// {@category Forms & fields}
 class RawFormField<T> extends FormField<T> {
   /// A form field validated by [validator], built by [builder].
   RawFormField({
@@ -544,6 +550,8 @@ class _RegisteredState extends State<_Registered> {
 /// ```dart
 /// RawForm(onSubmitted: () {}, child: const SizedBox())
 /// ```
+///
+/// {@category Forms & fields}
 class RawForm extends StatefulWidget {
   /// A form around [child].
   const RawForm({
@@ -593,6 +601,8 @@ class RawForm extends StatefulWidget {
 }
 
 /// The state of a [RawForm]: submit and reset it.
+///
+/// {@category Forms & fields}
 class RawFormState extends State<RawForm> {
   final _key = GlobalKey<FormState>();
   final List<_RegisteredState> _fields = [];

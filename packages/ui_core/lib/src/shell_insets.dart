@@ -14,6 +14,8 @@ import 'package:flutter/widgets.dart';
 /// ```dart
 /// RawShellInsets(bottomInset: 80, child: const Text('Today'))
 /// ```
+///
+/// {@category Navigation & shell}
 class RawShellInsets extends InheritedWidget {
   /// Creates a [RawShellInsets].
   const RawShellInsets({

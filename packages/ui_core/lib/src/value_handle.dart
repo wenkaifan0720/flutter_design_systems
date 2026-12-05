@@ -18,6 +18,8 @@ import 'pressable.dart' show RawButton;
 
 /// Builds a handle's face for its [states] (focused while the keyboard is
 /// on it, hovered, pressed and dragged while dragged, disabled).
+///
+/// {@category Forms & fields}
 typedef RawHandleBuilder = Widget Function(
   BuildContext context,
   Set<WidgetState> states,
@@ -42,6 +44,7 @@ typedef RawHandleBuilder = Widget Function(
 /// ```
 ///
 /// {@category Recipes}
+/// {@category Forms & fields}
 class RawValueHandle extends StatefulWidget {
   /// A handle at [value].
   const RawValueHandle({

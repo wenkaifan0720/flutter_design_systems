@@ -14,6 +14,8 @@ import 'focus_shown.dart';
 import 'motion.dart';
 
 /// When a [RawScrollArea]'s scrollbar shows.
+///
+/// {@category Layout}
 enum RawScrollbarVisibility {
   /// While it scrolls, and while a pointer is over the scrollbar.
   auto,
@@ -26,6 +28,8 @@ enum RawScrollbarVisibility {
 }
 
 /// A scrollbar's geometry and state, for the look to paint.
+///
+/// {@category Layout}
 @immutable
 class RawScrollbarThumbDetails {
   /// The scrollbar's state; the area makes it.
@@ -60,6 +64,8 @@ class RawScrollbarThumbDetails {
 }
 
 /// Paints a scrollbar's thumb or track.
+///
+/// {@category Layout}
 typedef RawScrollbarThumbBuilder = Widget Function(
   BuildContext context,
   RawScrollbarThumbDetails thumb,
@@ -67,6 +73,8 @@ typedef RawScrollbarThumbBuilder = Widget Function(
 
 /// Paints around a [RawScrollArea] ([area]), from its states:
 /// [WidgetState.focused] while the keyboard is on it.
+///
+/// {@category Layout}
 typedef RawScrollAreaFrameBuilder = Widget Function(
   BuildContext context,
   Set<WidgetState> states,
@@ -90,6 +98,8 @@ typedef RawScrollAreaFrameBuilder = Widget Function(
 ///   ),
 /// )
 /// ```
+///
+/// {@category Layout}
 class RawScrollArea extends StatefulWidget {
   /// A scroll area around [child], which scrolls on [controller].
   const RawScrollArea({

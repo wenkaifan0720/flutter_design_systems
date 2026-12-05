@@ -19,6 +19,8 @@ import 'localizations.dart';
 import 'motion.dart';
 
 /// Why a toast left.
+///
+/// {@category Overlays & routes}
 enum RawToastClosedReason {
   /// Its time ran out.
   timeout,
@@ -39,6 +41,8 @@ enum RawToastClosedReason {
 
 /// What a toast says and does. The look reads the fields it paints; [data]
 /// carries anything else it needs (a tone, an icon).
+///
+/// {@category Overlays & routes}
 @immutable
 class RawToast {
   /// A toast reading [message].
@@ -99,6 +103,8 @@ class RawToast {
 }
 
 /// A shown or waiting toast, as [RawToasterState.show] returns it.
+///
+/// {@category Overlays & routes}
 class RawToastController {
   RawToastController._(this._record);
 
@@ -116,6 +122,8 @@ class RawToastController {
 }
 
 /// What the look's [RawToaster.toastBuilder] paints one toast from.
+///
+/// {@category Overlays & routes}
 @immutable
 class RawToastDetails {
   /// The details of [toast]; the toaster makes these.
@@ -176,12 +184,16 @@ class RawToastDetails {
 }
 
 /// Paints one toast.
+///
+/// {@category Overlays & routes}
 typedef RawToastBuilder = Widget Function(
   BuildContext context,
   RawToastDetails details,
 );
 
 /// Lays out the shown toasts, oldest first.
+///
+/// {@category Overlays & routes}
 typedef RawToastStackBuilder = Widget Function(
   BuildContext context,
   List<Widget> toasts,
@@ -223,6 +235,8 @@ typedef RawToastStackBuilder = Widget Function(
 ///   child: const SizedBox(),
 /// )
 /// ```
+///
+/// {@category Overlays & routes}
 class RawToaster extends StatefulWidget {
   /// A toaster over [child].
   const RawToaster({
@@ -440,6 +454,8 @@ class _JumpToToastIntent extends Intent {
 }
 
 /// The state of a [RawToaster]: show and dismiss toasts through it.
+///
+/// {@category Overlays & routes}
 class RawToasterState extends State<RawToaster> with TickerProviderStateMixin {
   final List<_ToastRecord> _shown = [];
   final List<_ToastRecord> _waiting = [];
@@ -986,6 +1002,8 @@ class RawToasterState extends State<RawToaster> with TickerProviderStateMixin {
 
 /// The edge of a [RawToaster] a part kept clear stands along
 /// ([RawToasterKeepClear.edge]).
+///
+/// {@category Overlays & routes}
 enum RawKeepClearEdge {
   /// The top: the toasts stand below it.
   top,
@@ -1054,6 +1072,8 @@ enum RawKeepClearEdge {
 ///   ],
 /// )
 /// ```
+///
+/// {@category Overlays & routes}
 class RawToasterKeepClear extends SingleChildRenderObjectWidget {
   /// Keeps the nearest toaster's toasts clear of [child].
   const RawToasterKeepClear({super.key, this.edge, super.child});

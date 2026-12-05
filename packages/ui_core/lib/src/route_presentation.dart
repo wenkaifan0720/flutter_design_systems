@@ -31,6 +31,8 @@ import 'localizations.dart';
 ///   },
 /// )
 /// ```
+///
+/// {@category Overlays & routes}
 enum RawRoutePresentation {
   /// A route nothing sits beneath in its navigator: a shell branch's root,
   /// or an app's first page.
@@ -94,6 +96,8 @@ enum RawRoutePresentation {
 ///   child: Text('Share'),
 /// )
 /// ```
+///
+/// {@category Overlays & routes}
 class RawRoutePresentationScope extends InheritedWidget {
   /// Publishes [presentation] for [child].
   const RawRoutePresentationScope({

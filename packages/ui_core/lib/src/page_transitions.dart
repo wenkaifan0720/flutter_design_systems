@@ -23,6 +23,8 @@ import 'motion.dart';
 ///   TargetPlatform.iOS: const FadeUpwardsPageTransitionsBuilder(),
 /// })
 /// ```
+///
+/// {@category Overlays & routes}
 Map<TargetPlatform, PageTransitionsBuilder> rawSwipeBack(
   Map<TargetPlatform, PageTransitionsBuilder> builders, {
   Set<TargetPlatform> platforms = const {TargetPlatform.iOS},
@@ -51,6 +53,8 @@ Map<TargetPlatform, PageTransitionsBuilder> rawSwipeBack(
 /// ```dart
 /// const SwipeBackPageTransitionsBuilder(FadeUpwardsPageTransitionsBuilder())
 /// ```
+///
+/// {@category Overlays & routes}
 @immutable
 class SwipeBackPageTransitionsBuilder extends PageTransitionsBuilder {
   /// [builder] with the swipe back round it.
@@ -348,6 +352,8 @@ class _SwipeBackRoute extends InheritedWidget {
 /// See also:
 ///
 ///  * [RawPageRoute], the same route pushed with `Navigator.push`.
+///
+/// {@category Overlays & routes}
 class RawPage<T> extends Page<T> {
   /// A page showing [child], played in by [transitionsBuilder].
   const RawPage({
@@ -400,6 +406,7 @@ class RawPage<T> extends Page<T> {
 /// ```
 ///
 /// {@category Recipes}
+/// {@category Overlays & routes}
 class RawPageRoute<T> extends PageRoute<T> with _RawPageTransitions<T> {
   /// A route whose screen [builder] builds, played in by
   /// [transitionsBuilder].

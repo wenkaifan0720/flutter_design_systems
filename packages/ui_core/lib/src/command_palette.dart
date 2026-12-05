@@ -20,6 +20,8 @@ import 'motion.dart';
 import 'pressable.dart';
 
 /// A command in a palette.
+///
+/// {@category Overlays & routes}
 @immutable
 class RawCommand {
   /// A command [label]led, in [group], that [onPressed] runs.
@@ -67,6 +69,8 @@ class RawCommand {
 /// How well [query] finds [text]: null not at all, higher better. A prefix
 /// beats a word's start, which beats a substring, which beats the letters
 /// in order.
+///
+/// {@category Overlays & routes}
 int? rawMatchScore(String text, String query) {
   final t = text.toLowerCase();
   final q = query.trim().toLowerCase();
@@ -94,6 +98,8 @@ bool _isWordChar(int c) =>
     (c >= 0x30 && c <= 0x39) || (c >= 0x61 && c <= 0x7a) || c > 0x7f;
 
 /// A palette's list, as [RawCommandPalette.layoutBuilder] lays it out.
+///
+/// {@category Overlays & routes}
 typedef RawPaletteLayoutBuilder = Widget Function(
   BuildContext context,
   Widget field,
@@ -117,6 +123,8 @@ typedef RawPaletteLayoutBuilder = Widget Function(
 ///   itemBuilder: (context, command, states) => Text(command.label),
 /// )
 /// ```
+///
+/// {@category Overlays & routes}
 class RawCommandPalette extends StatefulWidget {
   /// A palette of [commands].
   const RawCommandPalette({
@@ -547,6 +555,8 @@ class _RawCommandPaletteState extends State<RawCommandPalette> {
 ///
 /// The barrier is [barrierColor], or [barrierBuilder]'s painting (a look's
 /// own screen, as its other modals wear) when given.
+///
+/// {@category Overlays & routes}
 Future<void> showRawCommandPalette({
   required BuildContext context,
   required RawCommandPalette Function(ValueChanged<RawCommand> run) palette,
@@ -621,6 +631,8 @@ class _PaletteRoute<T> extends RawDialogRoute<T> {
 /// ```dart
 /// RawCommandShortcut(onOpen: () {}, child: const SizedBox())
 /// ```
+///
+/// {@category Overlays & routes}
 class RawCommandShortcut extends StatelessWidget {
   /// [child], with [onOpen] on its keys.
   const RawCommandShortcut({

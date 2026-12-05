@@ -59,6 +59,8 @@ import 'internal/focus_visible.dart';
 ///   );
 /// }
 /// ```
+///
+/// {@category Accessibility}
 class RawFocusShown {
   /// Tells [onChanged] whether the part shows its focus, hearing the input
   /// until [dispose].

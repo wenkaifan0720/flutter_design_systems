@@ -22,6 +22,8 @@ import 'value_handle.dart';
 /// ```dart
 /// RawColorController(const Color(0xFF3366FF))
 /// ```
+///
+/// {@category Forms & fields}
 class RawColorController extends ValueNotifier<HSVColor> {
   /// A picker starting at [initial].
   RawColorController([Color initial = const Color(0xFF000000)])
@@ -82,6 +84,8 @@ class RawColorController extends ValueNotifier<HSVColor> {
 }
 
 /// A channel a [RawColorSlider] sets.
+///
+/// {@category Forms & fields}
 enum RawColorChannel {
   /// Hue, 0 to 360.
   hue,
@@ -121,6 +125,8 @@ void _setChannel(RawColorController c, RawColorChannel ch, double v) {
 }
 
 /// What the look paints the area from.
+///
+/// {@category Forms & fields}
 @immutable
 class RawColorAreaDetails {
   /// The state; the area makes it.
@@ -144,6 +150,8 @@ class RawColorAreaDetails {
 ///   thumbBuilder: (context, area) => const SizedBox(width: 16, height: 16),
 /// )
 /// ```
+///
+/// {@category Forms & fields}
 class RawColorArea extends StatefulWidget {
   /// An area over [controller].
   const RawColorArea({
@@ -388,6 +396,8 @@ class _RawColorAreaState extends State<RawColorArea> {
 ///   thumbBuilder: (context, states) => const SizedBox(width: 16, height: 16),
 /// )
 /// ```
+///
+/// {@category Forms & fields}
 class RawColorSlider extends StatefulWidget {
   /// A slider of [channel].
   const RawColorSlider({
@@ -587,6 +597,8 @@ class _RawColorSliderState extends State<RawColorSlider> {
 ///   thumbBuilder: (context, states) => const SizedBox(width: 16, height: 16),
 /// )
 /// ```
+///
+/// {@category Forms & fields}
 class RawColorPicker extends StatelessWidget {
   /// A picker over [controller].
   const RawColorPicker({

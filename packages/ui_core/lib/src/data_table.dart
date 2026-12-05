@@ -13,6 +13,8 @@ import 'localizations.dart';
 import 'pressable.dart';
 
 /// Which way a column sorts.
+///
+/// {@category Data display}
 enum RawSortDirection {
   /// Smallest first.
   ascending,
@@ -22,6 +24,8 @@ enum RawSortDirection {
 }
 
 /// A column of a [RawDataTableController].
+///
+/// {@category Data display}
 @immutable
 class RawDataColumn<R> {
   /// A column [id], headed [label]; [sortKey] makes it sortable.
@@ -54,6 +58,8 @@ class RawDataColumn<R> {
 }
 
 /// A page's selection, for its select-all checkbox.
+///
+/// {@category Data display}
 enum RawDataTableSelection {
   /// No row on the page is selected.
   none,
@@ -79,6 +85,8 @@ enum RawDataTableSelection {
 ///   ],
 /// )
 /// ```
+///
+/// {@category Data display}
 class RawDataTableController<R> extends ChangeNotifier {
   /// A table of [rows] in [columns]. [rowKey] tells rows apart across
   /// replacements of the data (the row itself by default); [pageSize] null
@@ -328,6 +336,8 @@ class RawDataTableController<R> extends ChangeNotifier {
 }
 
 /// One row, as [RawDataTable.rowBuilder] gets it.
+///
+/// {@category Data display}
 @immutable
 class RawDataRowDetails<R> {
   /// A row; the table makes these.
@@ -357,6 +367,8 @@ class RawDataRowDetails<R> {
 }
 
 /// A sortable header, as [RawDataTable.headerBuilder] gets it.
+///
+/// {@category Data display}
 typedef RawDataTableHeaderBuilder<R> = Widget Function(
   BuildContext context,
   RawDataColumn<R> column,
@@ -376,6 +388,8 @@ typedef RawDataTableHeaderBuilder<R> = Widget Function(
 ///   rowBuilder: (context, row, cells) => Row(children: cells),
 /// )
 /// ```
+///
+/// {@category Data display}
 class RawDataTable<R> extends StatefulWidget {
   /// The table of [controller].
   const RawDataTable({

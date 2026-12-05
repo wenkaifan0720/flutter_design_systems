@@ -34,6 +34,8 @@ import 'split_view.dart';
 ///   ),
 /// )
 /// ```
+///
+/// {@category Navigation & shell}
 class RawListDetail<T extends Object> extends StatefulWidget {
   /// A list and its chosen item's detail.
   const RawListDetail({

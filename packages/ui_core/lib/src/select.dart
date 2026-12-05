@@ -25,6 +25,8 @@ import 'pressable.dart' show RawButton;
 /// The look paints a pressable (a [RawButton]) that [toggle] presses and
 /// that takes [focusNode], says the choice ([label]) and, to a screen
 /// reader, that it is expanded ([isOpen]) and its value ([label]).
+///
+/// {@category Forms & fields}
 @immutable
 class RawSelectField<T extends Object> {
   /// The field's state; the select makes it.
@@ -61,6 +63,8 @@ class RawSelectField<T extends Object> {
 }
 
 /// Paints a [RawSelect]'s field.
+///
+/// {@category Forms & fields}
 typedef RawSelectFieldBuilder<T extends Object> = Widget Function(
   BuildContext context,
   RawSelectField<T> field,
@@ -69,6 +73,8 @@ typedef RawSelectFieldBuilder<T extends Object> = Widget Function(
 /// A [RawSelect]'s list, as a presentation gets it: the options, the
 /// value, a ready list of them ([buildList]) and [choose] for a control of
 /// the look's own (a wheel's settle, a grid of swatches).
+///
+/// {@category Forms & fields}
 @immutable
 class RawSelectMenu<T extends Object> {
   /// The list's state; the select makes it.
@@ -132,6 +138,8 @@ class RawSelectMenu<T extends Object> {
 
 /// Paints a [RawSelect]'s popover round its list: a surface round
 /// `menu.buildList(context)`, sized within [RawPopoverInfo.maxSize].
+///
+/// {@category Forms & fields}
 typedef RawSelectSurfaceBuilder<T extends Object> = Widget Function(
   BuildContext context,
   RawPopoverInfo info,
@@ -140,6 +148,8 @@ typedef RawSelectSurfaceBuilder<T extends Object> = Widget Function(
 
 /// Builds the route a [RawSelect]'s list shows in: a sheet, a dialog, a
 /// wheel's panel.
+///
+/// {@category Forms & fields}
 typedef RawSelectRouteBuilder<T extends Object> = Route<Object?> Function(
   BuildContext context,
   RawSelectMenu<T> menu,
@@ -152,6 +162,8 @@ typedef RawSelectRouteBuilder<T extends Object> = Route<Object?> Function(
 /// [RawSelectPresentation.route] in a route the look builds (a bottom
 /// sheet, as a phone's select; a dialog; a wheel), as Material's
 /// `DropdownButton` shows its menu in a route.
+///
+/// {@category Forms & fields}
 sealed class RawSelectPresentation<T extends Object> {
   const RawSelectPresentation._();
 
@@ -189,6 +201,8 @@ sealed class RawSelectPresentation<T extends Object> {
 /// starts in a [RawSelect]'s list the pointer opened: [RawSelect.pointerOpenPlace].
 /// Opened from the keys or by a screen reader, the chosen option (else the
 /// first enabled one) has the focus whatever this says.
+///
+/// {@category Forms & fields}
 enum RawSelectOpenPlace {
   /// None: no option lit, the list holding the keys; the first Down or Up
   /// lands on the chosen option (else the first or last enabled one).
@@ -212,6 +226,8 @@ enum RawSelectOpenPlace {
 }
 
 /// [RawSelectPresentation.popover]: the list in a popover under the field.
+///
+/// {@category Forms & fields}
 final class RawSelectPopover<T extends Object>
     extends RawSelectPresentation<T> {
   /// The list in a popover.
@@ -278,6 +294,8 @@ final class RawSelectPopover<T extends Object>
 }
 
 /// [RawSelectPresentation.route]: the list in a route the look builds.
+///
+/// {@category Forms & fields}
 final class RawSelectRoute<T extends Object> extends RawSelectPresentation<T> {
   /// The list in the route [builder] returns.
   const RawSelectRoute(this.builder, {this.useRootNavigator = false})
@@ -355,6 +373,7 @@ final class RawSelectRoute<T extends Object> extends RawSelectPresentation<T> {
 /// ```
 ///
 /// {@category Recipes}
+/// {@category Forms & fields}
 class RawSelect<T extends Object> extends StatefulWidget {
   /// A select of [options], [value] chosen.
   const RawSelect({

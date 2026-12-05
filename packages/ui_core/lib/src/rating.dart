@@ -11,6 +11,8 @@ import 'haptics.dart';
 import 'localizations.dart';
 
 /// One item of a [RawRating], as the look paints it.
+///
+/// {@category Forms & fields}
 @immutable
 class RawRatingItemDetails {
   /// An item's details.
@@ -39,12 +41,16 @@ class RawRatingItemDetails {
 }
 
 /// Paints one item of a rating.
+///
+/// {@category Forms & fields}
 typedef RawRatingItemBuilder = Widget Function(
   BuildContext context,
   RawRatingItemDetails details,
 );
 
 /// Lays out a rating's [items], in reading order.
+///
+/// {@category Forms & fields}
 typedef RawRatingLayoutBuilder = Widget Function(
   BuildContext context,
   List<Widget> items,
@@ -74,6 +80,8 @@ typedef RawRatingLayoutBuilder = Widget Function(
 ///   itemBuilder: (context, item) => Text(item.fill >= 1 ? '★' : '☆'),
 /// )
 /// ```
+///
+/// {@category Forms & fields}
 class RawRating extends StatefulWidget {
   /// A rating showing [value].
   const RawRating({

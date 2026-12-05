@@ -28,6 +28,8 @@ import 'internal/hct.dart';
 ///   darkSwatches: [Color(0xFF7FB3D9), Color(0xFF14171A)],
 /// )
 /// ```
+///
+/// {@category Colour}
 @immutable
 class RawNamedPalette with Diagnosticable {
   /// A palette called [label], stored as [id].
@@ -110,6 +112,8 @@ class RawNamedPalette with Diagnosticable {
 /// );
 /// final ink = RawPalette.mostReadable([ink1, ink2], on: [brand]);
 /// ```
+///
+/// {@category Colour}
 abstract final class RawPalette {
   /// WCAG 2's contrast ratio of [foreground] on [background], from 1 (the
   /// same luminance) to 21 (black on white). A translucent foreground is
@@ -319,6 +323,8 @@ abstract final class RawPalette {
 
 /// How [RawPalette.accentFill] fits a filled control's colour to a named
 /// accent.
+///
+/// {@category Colour}
 enum RawAccentRule {
   /// As Material pairs a primary and its on-primary: the label's ink follows
   /// the brightness (light by day, dark by night) and the fill takes the
@@ -333,6 +339,8 @@ enum RawAccentRule {
 
 /// A filled control's colour and its label's colour, from
 /// [RawPalette.accentFill].
+///
+/// {@category Colour}
 @immutable
 class RawAccentFill with Diagnosticable {
   /// A [fill] and the [foreground] that reads on it. [ink] is the old name
@@ -393,6 +401,8 @@ class RawAccentFill with Diagnosticable {
 /// final nightPage = cream.tone(6);
 /// final nightPanel = cream.tone(12);
 /// ```
+///
+/// {@category Colour}
 @immutable
 class RawNeutralTones with Diagnosticable {
   /// The tones of [neutral]'s hue, its chroma held to [darkChroma] at the
@@ -487,6 +497,8 @@ class RawNeutralTones with Diagnosticable {
 /// final brand = RawHct.fromColor(const Color(0xFF2E7D32));
 /// final edge = brand.withTone(brand.tone - 12).toColor();
 /// ```
+///
+/// {@category Colour}
 @immutable
 class RawHct with Diagnosticable {
   const RawHct._(this.hue, this.chroma, this.tone, this._argb);

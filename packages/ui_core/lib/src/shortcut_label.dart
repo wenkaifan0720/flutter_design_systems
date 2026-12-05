@@ -36,6 +36,8 @@ import 'localizations.dart';
 ///   const SingleActivator(LogicalKeyboardKey.keyN, meta: true, shift: true),
 /// )
 /// ```
+///
+/// {@category Controls}
 List<String> rawShortcutKeys(
   BuildContext context,
   MenuSerializableShortcut shortcut, {
@@ -84,6 +86,8 @@ List<String> rawShortcutKeys(
 ///   const SingleActivator(LogicalKeyboardKey.keyS, control: true),
 /// )
 /// ```
+///
+/// {@category Controls}
 String rawShortcutLabel(
   BuildContext context,
   MenuSerializableShortcut shortcut, {

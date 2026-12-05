@@ -29,6 +29,8 @@ import 'open_request.dart';
 
 /// Which side of the anchor a surface sits on. [start] and [end] follow the
 /// text direction.
+///
+/// {@category Overlays & routes}
 enum RawPopoverSide {
   /// Under the anchor.
   below,
@@ -55,6 +57,8 @@ enum RawPopoverSide {
 }
 
 /// How a surface lines up with its anchor along the side it sits on.
+///
+/// {@category Overlays & routes}
 enum RawPopoverAlign {
   /// Their start edges line up (left edges in left-to-right text; top edges
   /// beside the anchor).
@@ -69,6 +73,8 @@ enum RawPopoverAlign {
 
 /// How much of its own height (its width, beside the anchor) a surface
 /// wants on its side before it takes the other: [RawPopoverPlacement.fit].
+///
+/// {@category Overlays & routes}
 enum RawPopoverFit {
   /// It shrinks to the room on its side and scrolls inside (a list, a
   /// menu): it wants [RawPopoverPlacement.preferredExtent], or less when it
@@ -86,6 +92,8 @@ enum RawPopoverFit {
 }
 
 /// What opens an anchored surface.
+///
+/// {@category Overlays & routes}
 enum RawPopoverTrigger {
   /// The anchor's press toggles it ([RawOverlayAnchor.toggle]): a popover
   /// or a menu.
@@ -100,6 +108,8 @@ enum RawPopoverTrigger {
 }
 
 /// Where a surface goes relative to its anchor.
+///
+/// {@category Overlays & routes}
 @immutable
 class RawPopoverPlacement {
   /// A placement on [side], lined up by [align].
@@ -199,6 +209,8 @@ class RawPopoverPlacement {
 }
 
 /// The anchor, as [RawPopover.anchorBuilder] gets it.
+///
+/// {@category Overlays & routes}
 @immutable
 class RawOverlayAnchor {
   /// The anchor of an overlay driven by [controller].
@@ -230,6 +242,8 @@ class RawOverlayAnchor {
 }
 
 /// What [RawPopover.overlayBuilder] paints the surface from.
+///
+/// {@category Overlays & routes}
 @immutable
 class RawPopoverInfo {
   /// Info for a surface on [side] of [anchorRect], opened at [position] when
@@ -314,12 +328,16 @@ class _NoSurfaceRect implements ValueListenable<Rect?> {
 
 /// Places a [RawPopover]'s surface where its caller says: the surface's
 /// top-left corner in the overlay, from [RawPopoverPositionContext].
+///
+/// {@category Overlays & routes}
 typedef RawPopoverPositionDelegate = Offset Function(
   RawPopoverPositionContext context,
 );
 
 /// What a [RawPopoverPositionDelegate] places the surface from: the anchor,
 /// the surface's size and the room round them, in the overlay's coordinates.
+///
+/// {@category Overlays & routes}
 @immutable
 class RawPopoverPositionContext {
   /// The context of a surface of [surfaceSize] anchored at [anchorRect].
@@ -400,6 +418,8 @@ class RawPopoverPositionContext {
 ///   child: const Text('A page beside the side bar'),
 /// )
 /// ```
+///
+/// {@category Overlays & routes}
 class RawPopoverPadding extends InheritedWidget {
   /// Keeps the surfaces opened in [child] [padding] clear of the overlay's
   /// edges.
@@ -435,12 +455,16 @@ class RawPopoverPadding extends InheritedWidget {
 }
 
 /// Paints the anchor.
+///
+/// {@category Overlays & routes}
 typedef RawOverlayAnchorBuilder = Widget Function(
   BuildContext context,
   RawOverlayAnchor anchor,
 );
 
 /// Paints the surface.
+///
+/// {@category Overlays & routes}
 typedef RawPopoverOverlayBuilder = Widget Function(
   BuildContext context,
   RawPopoverInfo info,
@@ -566,6 +590,7 @@ class _LeaveArrows extends Action<DirectionalFocusIntent> {
 /// ```
 ///
 /// {@category Recipes}
+/// {@category Overlays & routes}
 class RawPopover extends StatefulWidget {
   /// A surface anchored to [anchorBuilder]'s widget.
   const RawPopover({

@@ -33,6 +33,8 @@ import 'motion.dart';
 ///   semanticLabel: 'Month',
 /// )
 /// ```
+///
+/// {@category Forms & fields}
 @immutable
 class RawPickerColumn {
   /// A column of [itemCount] rows, each named by [itemLabel].
@@ -150,6 +152,8 @@ class RawPickerColumn {
 }
 
 /// One row of a [RawPicker], as the look paints it.
+///
+/// {@category Forms & fields}
 @immutable
 class RawPickerItemDetails {
   /// A row's details.
@@ -180,6 +184,8 @@ class RawPickerItemDetails {
 
 /// One column of a [RawPicker], as the look frames it: its lens, a
 /// band behind the centre row, a focus ring.
+///
+/// {@category Forms & fields}
 @immutable
 class RawPickerColumnDetails {
   /// A column's details.
@@ -203,12 +209,16 @@ class RawPickerColumnDetails {
 }
 
 /// Builds one row of a [RawPicker].
+///
+/// {@category Forms & fields}
 typedef RawPickerItemBuilder = Widget Function(
   BuildContext context,
   RawPickerItemDetails details,
 );
 
 /// Frames one column of a [RawPicker] round its [wheel].
+///
+/// {@category Forms & fields}
 typedef RawPickerColumnBuilder = Widget Function(
   BuildContext context,
   RawPickerColumnDetails details,
@@ -251,6 +261,8 @@ typedef RawPickerColumnBuilder = Widget Function(
 ///   itemBuilder: (context, details) => Center(child: Text(details.label)),
 /// )
 /// ```
+///
+/// {@category Forms & fields}
 class RawPicker extends StatefulWidget {
   /// A picker showing [selection] in the [columns] it gives.
   const RawPicker({

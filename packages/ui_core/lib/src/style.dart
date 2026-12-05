@@ -12,6 +12,8 @@ import 'shapes.dart';
 /// `ButtonStyle.backgroundBuilder` and `foregroundBuilder` do: [child] is
 /// what the part would draw there (its face's content for a foreground
 /// builder; null, or the look's own plate, for a background builder).
+///
+/// {@category Styles & themes}
 typedef RawStyleWidgetBuilder = Widget Function(
   BuildContext context,
   Set<WidgetState> states,
@@ -32,6 +34,8 @@ typedef RawStyleWidgetBuilder = Widget Function(
 /// const raised = RawStyle(slots: {relief: WidgetStatePropertyAll(2.0)});
 /// final depth = const RawStyleOf([raised], {}).slot(relief);
 /// ```
+///
+/// {@category Styles & themes}
 @immutable
 final class RawStyleSlot<T> {
   /// A slot named [name] (for diagnostics), blended by [lerp].
@@ -126,6 +130,8 @@ final class RawStyleSlot<T> {
 ///  * [RawStyleOf], a part's layers read at its states.
 ///  * [RawStateTones], the state tones [RawStyle.from] derives.
 ///  * `ButtonStyle`, Material's counterpart, which this follows.
+///
+/// {@category Styles & themes}
 @immutable
 class RawStyle with Diagnosticable {
   /// Every slot null: the next layer's, down to the look's own.
@@ -894,6 +900,8 @@ class RawStyle with Diagnosticable {
 ///   pressed: 6,
 /// ).fill(const Color(0xFF2563EB), {WidgetState.pressed})
 /// ```
+///
+/// {@category Styles & themes}
 abstract class RawStateTones {
   /// For subclasses.
   const RawStateTones();
@@ -1062,6 +1070,8 @@ final class _HctTones extends RawStateTones {
 /// final look = RawStyleOf([style, themed], states);
 /// final fill = look.backgroundColor ?? const Color(0xFFFFFFFF);
 /// ```
+///
+/// {@category Styles & themes}
 @immutable
 class RawStyleOf {
   /// The [layers] read at [states].

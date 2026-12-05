@@ -69,6 +69,8 @@ import 'tabs.dart' show RawTabGroup;
 ///   ),
 /// )
 /// ```
+///
+/// {@category Accessibility}
 class RawRovingFocusGroup extends StatefulWidget {
   /// A group over the [RawRovingFocusItem]s in [child].
   const RawRovingFocusGroup({
@@ -352,6 +354,8 @@ class _RovingScope extends InheritedWidget {
 ///   ),
 /// )
 /// ```
+///
+/// {@category Accessibility}
 class RawRovingFocusItem extends StatefulWidget {
   /// An item focused through [focusNode].
   const RawRovingFocusItem({

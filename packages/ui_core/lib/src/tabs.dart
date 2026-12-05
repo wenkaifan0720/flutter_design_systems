@@ -31,6 +31,8 @@ import 'tap_target.dart';
 /// ```dart
 /// RawTabController(length: 2, vsync: vsync)
 /// ```
+///
+/// {@category Navigation & shell}
 class RawTabController extends ChangeNotifier {
   /// [length] tabs, [initialIndex] selected; a change runs on [motion], a
   /// spring by default.
@@ -165,6 +167,8 @@ class RawTabController extends ChangeNotifier {
 }
 
 /// A tab: its name, and what a look paints it with.
+///
+/// {@category Navigation & shell}
 @immutable
 class RawTab {
   /// A tab named [label].
@@ -195,6 +199,8 @@ class RawTab {
 }
 
 /// What a look paints a tab from.
+///
+/// {@category Navigation & shell}
 @immutable
 class RawTabDetails {
   /// The state; the bar makes it.
@@ -222,6 +228,8 @@ class RawTabDetails {
 }
 
 /// Where a look paints the indicator, and the selected tab's states.
+///
+/// {@category Navigation & shell}
 @immutable
 class RawTabIndicatorDetails {
   /// The indicator's place; the bar makes it. [tabRect] is [rect] unless
@@ -268,6 +276,8 @@ class RawTabIndicatorDetails {
 }
 
 /// Paints a tab.
+///
+/// {@category Navigation & shell}
 typedef RawTabBuilder = Widget Function(
   BuildContext context,
   RawTab tab,
@@ -275,6 +285,8 @@ typedef RawTabBuilder = Widget Function(
 );
 
 /// Paints the indicator, laid out in [RawTabIndicatorDetails.rect].
+///
+/// {@category Navigation & shell}
 typedef RawTabIndicatorBuilder = Widget Function(
   BuildContext context,
   RawTabIndicatorDetails details,
@@ -341,6 +353,8 @@ String _panelId(RawTabController controller, int index) =>
 ///   ),
 /// )
 /// ```
+///
+/// {@category Navigation & shell}
 class RawTabGroup<T> extends StatelessWidget {
   /// The tab bar's behaviour round the [RawTabGroupTab]s below [child].
   const RawTabGroup({
@@ -541,6 +555,8 @@ class _TabGroupScope<T> extends InheritedWidget {
 ///   builder: (context, states, _) => const Text('Overview'),
 /// )
 /// ```
+///
+/// {@category Navigation & shell}
 class RawTabGroupTab<T> extends StatefulWidget {
   /// The group's tab for [value], its face from [builder].
   const RawTabGroupTab({
@@ -738,6 +754,8 @@ class _RawTabGroupTabState<T> extends State<RawTabGroupTab<T>> {
 ///   tabBuilder: (context, tab, details) => Text(tab.label),
 /// )
 /// ```
+///
+/// {@category Navigation & shell}
 class RawTabBar extends StatefulWidget {
   /// A bar of [tabs], one per [controller] tab.
   const RawTabBar({
@@ -1797,6 +1815,8 @@ class _RenderIndicatorLayer extends RenderBox
 ///   children: const [Text('Inbox'), Text('Sent')],
 /// )
 /// ```
+///
+/// {@category Navigation & shell}
 class RawTabBarView extends StatefulWidget {
   /// One page of [children] per [controller] tab.
   const RawTabBarView({

@@ -24,6 +24,8 @@ import 'localizations.dart';
 /// ```dart
 /// RawOtpController(length: 6)
 /// ```
+///
+/// {@category Forms & fields}
 class RawOtpController extends ChangeNotifier {
   /// A code of [length] characters, starting at [initialValue] (filtered by
   /// [allowed]). Given [text], the code lives in that input instead (a form's
@@ -135,6 +137,8 @@ class RawOtpController extends ChangeNotifier {
 }
 
 /// One box, as [RawOtpField.slotBuilder] gets it.
+///
+/// {@category Forms & fields}
 @immutable
 class RawOtpSlot {
   /// A box; the field makes these.
@@ -175,12 +179,16 @@ class RawOtpSlot {
 }
 
 /// Paints one box.
+///
+/// {@category Forms & fields}
 typedef RawOtpSlotBuilder = Widget Function(
   BuildContext context,
   RawOtpSlot slot,
 );
 
 /// Lays out the boxes (a row; a look may put a dash in the middle).
+///
+/// {@category Forms & fields}
 typedef RawOtpLayoutBuilder = Widget Function(
   BuildContext context,
   List<Widget> slots,
@@ -192,6 +200,8 @@ typedef RawOtpLayoutBuilder = Widget Function(
 /// its own. [items] is the Paste item (its label from its
 /// [ContextMenuButtonType], in the app's language); pressing it pastes and
 /// closes the menu.
+///
+/// {@category Forms & fields}
 typedef RawOtpContextMenuBuilder = Widget Function(
   BuildContext context,
   TextSelectionToolbarAnchors anchors,
@@ -206,6 +216,8 @@ typedef RawOtpContextMenuBuilder = Widget Function(
 ///   slotBuilder: (context, slot) => Text(slot.character),
 /// )
 /// ```
+///
+/// {@category Forms & fields}
 class RawOtpField extends StatefulWidget {
   /// A code field of [length] boxes.
   const RawOtpField({

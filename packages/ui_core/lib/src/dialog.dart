@@ -24,6 +24,8 @@ import 'pressable.dart';
 
 /// Builds a dialog route's page: the look's dialog, which [details] lets it
 /// move as the route opens and closes.
+///
+/// {@category Overlays & routes}
 typedef RawDialogBuilder = Widget Function(
   BuildContext context,
   RawDialogDetails details,
@@ -31,12 +33,16 @@ typedef RawDialogBuilder = Widget Function(
 
 /// Builds a [RawModalRoute]'s page: what the look paints over the barrier,
 /// which [details] lets it move as the route opens and closes.
+///
+/// {@category Overlays & routes}
 typedef RawModalBuilder = Widget Function(
   BuildContext context,
   RawModalDetails details,
 );
 
 /// What a [RawModalRoute]'s builder paints from.
+///
+/// {@category Overlays & routes}
 @immutable
 class RawModalDetails {
   /// The route's details; the route makes them.
@@ -57,6 +63,8 @@ class RawModalDetails {
 
 /// What a [RawModalDialogRoute]'s builder paints from: a [RawModalDetails]
 /// that says whether the dialog is an alert.
+///
+/// {@category Overlays & routes}
 @immutable
 class RawDialogDetails extends RawModalDetails {
   /// The route's details; the route makes them.
@@ -109,6 +117,8 @@ class RawDialogDetails extends RawModalDetails {
 ///   ),
 /// )
 /// ```
+///
+/// {@category Overlays & routes}
 class RawModalRoute<T> extends PopupRoute<T> with RawRouteCloseRequests<T> {
   /// A modal route whose page [builder] paints.
   RawModalRoute({
@@ -394,6 +404,7 @@ class RawModalRoute<T> extends PopupRoute<T> with RawRouteCloseRequests<T> {
 /// ```
 ///
 /// {@category Recipes}
+/// {@category Overlays & routes}
 class RawModalDialogRoute<T> extends RawModalRoute<T> {
   /// A dialog whose page [builder] paints. A barrier tap closes a dialog,
   /// and an alert only when [barrierDismissible] is true.
@@ -490,6 +501,8 @@ class _DialogScope extends InheritedWidget {
 }
 
 /// An action at the foot of a [RawAlertDialog].
+///
+/// {@category Overlays & routes}
 @immutable
 class RawDialogAction {
   /// An action [label]led, that [onPressed] runs.
@@ -530,6 +543,8 @@ class RawDialogAction {
 }
 
 /// What the look paints a [RawDialogAction] from.
+///
+/// {@category Overlays & routes}
 @immutable
 class RawDialogActionDetails {
   /// The action's details; the dialog makes them.
@@ -555,6 +570,8 @@ class RawDialogActionDetails {
 }
 
 /// What the look paints a [RawAlertDialog]'s frame and action bar from.
+///
+/// {@category Overlays & routes}
 @immutable
 class RawAlertDialogFrameDetails {
   /// The layout's details; the dialog makes them.
@@ -577,6 +594,8 @@ class RawAlertDialogFrameDetails {
 }
 
 /// Paints an action of a [RawAlertDialog].
+///
+/// {@category Overlays & routes}
 typedef RawDialogActionBuilder = Widget Function(
   BuildContext context,
   RawDialogAction action,
@@ -591,6 +610,8 @@ Widget _actionLabel(
 
 /// Wraps a part of a [RawAlertDialog] (its frame or its action bar) in the
 /// look's paint.
+///
+/// {@category Overlays & routes}
 typedef RawAlertDialogPartBuilder = Widget Function(
   BuildContext context,
   RawAlertDialogFrameDetails details,
@@ -638,6 +659,7 @@ typedef RawAlertDialogPartBuilder = Widget Function(
 /// ```
 ///
 /// {@category Recipes}
+/// {@category Overlays & routes}
 class RawAlertDialog extends StatefulWidget {
   /// A dialog's layout of [title], [content] and [actions].
   const RawAlertDialog({

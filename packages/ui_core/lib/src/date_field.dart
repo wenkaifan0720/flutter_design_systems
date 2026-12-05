@@ -32,6 +32,8 @@ import 'tap_target.dart' show RawTapTargetPadding;
 ///       .formatTimeOfDay(const RawTimeOfDay(hour: 15, minute: 5)),
 /// )
 /// ```
+///
+/// {@category Forms & fields}
 @immutable
 class RawTimeOfDay implements Comparable<RawTimeOfDay> {
   /// The time [hour]:[minute]:[second].
@@ -97,6 +99,8 @@ class RawTimeOfDay implements Comparable<RawTimeOfDay> {
 }
 
 /// The kinds of segment a date or a time field is typed in.
+///
+/// {@category Forms & fields}
 enum RawDateSegmentType {
   /// The year.
   year,
@@ -122,6 +126,8 @@ enum RawDateSegmentType {
 
 /// One segment of a [RawDateField] or [RawTimeField], as the look
 /// paints it.
+///
+/// {@category Forms & fields}
 @immutable
 class RawDateSegmentDetails {
   /// A segment's details.
@@ -151,6 +157,8 @@ class RawDateSegmentDetails {
 
 /// Paints one segment of a date or time field. A segment is a tap target:
 /// a look gives its face the floor ([RawTapTargetPadding]).
+///
+/// {@category Forms & fields}
 typedef RawDateSegmentBuilder = Widget Function(
   BuildContext context,
   RawDateSegmentDetails details,
@@ -158,6 +166,8 @@ typedef RawDateSegmentBuilder = Widget Function(
 
 /// Paints the text between a field's segments ("/", ".", ":", Japanese's
 /// year mark U+5E74).
+///
+/// {@category Forms & fields}
 typedef RawDateLiteralBuilder = Widget Function(
   BuildContext context,
   String literal,
@@ -166,6 +176,8 @@ typedef RawDateLiteralBuilder = Widget Function(
 /// Frames a date or time field's laid-out [segments] (its box, its focus
 /// ring); [states] are the field's: focused (a segment has the focus),
 /// hovered, disabled, error.
+///
+/// {@category Forms & fields}
 typedef RawDateFieldFrameBuilder = Widget Function(
   BuildContext context,
   Set<WidgetState> states,
@@ -202,6 +214,7 @@ typedef RawDateFieldFrameBuilder = Widget Function(
 /// ```
 ///
 /// {@category Recipes}
+/// {@category Forms & fields}
 class RawDateField extends StatefulWidget {
   /// A date field showing [value].
   const RawDateField({
@@ -339,6 +352,8 @@ class RawDateField extends StatefulWidget {
 ///   segmentBuilder: (context, details) => Text(details.text),
 /// )
 /// ```
+///
+/// {@category Forms & fields}
 class RawTimeField extends StatefulWidget {
   /// A time field showing [value].
   const RawTimeField({

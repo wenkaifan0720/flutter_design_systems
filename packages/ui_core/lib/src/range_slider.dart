@@ -10,6 +10,8 @@ import 'localizations.dart';
 import 'value_handle.dart';
 
 /// A range's two ends.
+///
+/// {@category Forms & fields}
 @immutable
 class RawRangeValues {
   /// The range from [start] to [end].
@@ -34,6 +36,8 @@ class RawRangeValues {
 }
 
 /// The track's state, for the look to paint its rail and the filled part.
+///
+/// {@category Forms & fields}
 @immutable
 class RawRangeSliderTrackDetails {
   /// The track's state; the slider makes it.
@@ -66,6 +70,8 @@ class RawRangeSliderTrackDetails {
 ///       const SizedBox(width: 20, height: 20),
 /// )
 /// ```
+///
+/// {@category Forms & fields}
 class RawRangeSlider extends StatefulWidget {
   /// A range slider at [values].
   const RawRangeSlider({

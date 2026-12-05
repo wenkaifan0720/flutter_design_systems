@@ -29,6 +29,8 @@ import 'package:flutter/painting.dart';
 ///   width: 2,
 /// )
 /// ```
+///
+/// {@category Shapes & painting}
 @immutable
 class RawLitEdge with Diagnosticable {
   /// An edge [width] wide, [highlight] towards [light] and [shade] away.
@@ -194,6 +196,8 @@ class RawLitEdge with Diagnosticable {
 }
 
 /// What a [RawPattern] draws.
+///
+/// {@category Shapes & painting}
 enum RawPatternKind {
   /// Parallel lines, [RawPattern.pitch] apart.
   lines,
@@ -221,6 +225,8 @@ enum RawPatternKind {
 ///   weight: 2,
 /// )
 /// ```
+///
+/// {@category Shapes & painting}
 @immutable
 class RawPattern with Diagnosticable {
   /// A pattern of [kind] in [color].
@@ -377,6 +383,8 @@ class RawPattern with Diagnosticable {
 ///   child: SizedBox(width: 120, height: 48),
 /// )
 /// ```
+///
+/// {@category Shapes & painting}
 @immutable
 class RawPatternDecoration extends Decoration {
   /// [shape] filled and patterned.

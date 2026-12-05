@@ -38,6 +38,8 @@ import 'package:flutter/widgets.dart';
 ///   children: [Text('Cancel'), Text('Discard'), Text('Save changes')],
 /// )
 /// ```
+///
+/// {@category Controls}
 class RawActionBar extends MultiChildRenderObjectWidget {
   /// A bar of [children], in reading order: the dismissive one first, the
   /// confirming one last.

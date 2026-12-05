@@ -34,6 +34,8 @@ import 'pressable.dart';
 ///   child: const Text('Message'),
 /// )
 /// ```
+///
+/// {@category Controls}
 class RawSwipeActionsController extends ChangeNotifier {
   _RawSwipeActionsState? _row;
   bool _open = false;
@@ -63,6 +65,8 @@ final Expando<Set<_RawSwipeActionsState>> _groups = Expando(
 );
 
 /// An action behind a row.
+///
+/// {@category Controls}
 @immutable
 class RawSwipeAction {
   /// An action [label]led, that [onPressed] runs.
@@ -96,6 +100,8 @@ class RawSwipeAction {
 }
 
 /// What the look paints an action from.
+///
+/// {@category Controls}
 @immutable
 class RawSwipeActionDetails {
   /// The state; the row makes it.
@@ -131,6 +137,8 @@ class RawSwipeActionDetails {
 }
 
 /// Paints an action.
+///
+/// {@category Controls}
 typedef RawSwipeActionBuilder = Widget Function(
   BuildContext context,
   RawSwipeAction action,
@@ -163,6 +171,8 @@ typedef RawSwipeActionBuilder = Widget Function(
 ///   child: const Text('Message'),
 /// )
 /// ```
+///
+/// {@category Controls}
 class RawSwipeActions extends StatefulWidget {
   /// A row of [child] with actions.
   const RawSwipeActions({
@@ -834,6 +844,8 @@ class _RawSwipeActionsState extends State<RawSwipeActions>
 ///   ),
 /// )
 /// ```
+///
+/// {@category Controls}
 class RawSwipeActionsSemantics extends StatelessWidget {
   /// Gives the node it stands in the row's actions.
   const RawSwipeActionsSemantics({super.key, required this.child});

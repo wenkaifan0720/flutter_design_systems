@@ -16,6 +16,8 @@ import 'open_request.dart';
 import 'pressable.dart';
 
 /// An action in a split button's menu.
+///
+/// {@category Controls}
 @immutable
 class RawSplitAction {
   /// An action [label]led, that [onPressed] runs; null disables it.
@@ -50,6 +52,8 @@ class RawSplitAction {
 }
 
 /// Which part of a split button a builder paints.
+///
+/// {@category Controls}
 enum RawSplitPart {
   /// The main action.
   main,
@@ -59,6 +63,8 @@ enum RawSplitPart {
 }
 
 /// What a look paints a split button's half from.
+///
+/// {@category Controls}
 @immutable
 class RawSplitButtonDetails {
   /// The half's state; the button makes it.
@@ -84,6 +90,8 @@ class RawSplitButtonDetails {
 }
 
 /// Paints a split button's half from its [RawSplitButtonDetails].
+///
+/// {@category Controls}
 typedef RawSplitButtonBuilder = Widget Function(
   BuildContext context,
   RawSplitButtonDetails details,
@@ -102,6 +110,8 @@ typedef RawSplitButtonBuilder = Widget Function(
 ///       Column(mainAxisSize: MainAxisSize.min, children: items),
 /// )
 /// ```
+///
+/// {@category Controls}
 class RawSplitButton extends StatelessWidget {
   /// A split button whose main action is [onPressed].
   const RawSplitButton({

@@ -35,6 +35,8 @@ import 'package:flutter/widgets.dart';
 ///     ? Duration.zero
 ///     : const Duration(milliseconds: 200)
 /// ```
+///
+/// {@category Motion & haptics}
 bool rawReduceMotionOf(BuildContext context) =>
     RawMotionScope.of(context) != RawMotionMode.full;
 
@@ -47,6 +49,8 @@ bool _readerReducesMotion(BuildContext context) {
 }
 
 /// How much a part moves: as its design, reduced, or not at all.
+///
+/// {@category Motion & haptics}
 enum RawMotionMode {
   /// Every motion as its token says.
   full,
@@ -74,6 +78,8 @@ enum RawMotionMode {
 /// ```dart
 /// const RawMotionScope(mode: RawMotionMode.off, child: Text('App'))
 /// ```
+///
+/// {@category Motion & haptics}
 class RawMotionScope extends InheritedTheme {
   /// Asks for [mode] below it.
   const RawMotionScope({super.key, required this.mode, required super.child});
@@ -175,6 +181,8 @@ final class _PlatformReduceMotion with WidgetsBindingObserver {
 /// `SpringDescription.withDampingRatio(mass: 1, stiffness: k, ratio: ζ)`,
 /// so damping = 2ζ√k. Compose's `spring(dampingRatio, stiffness)` is
 /// written against unit mass, so the two run the same curve.
+///
+/// {@category Motion & haptics}
 SpringDescription rawSpring({
   required double dampingRatio,
   required double stiffness,
@@ -206,6 +214,8 @@ SpringDescription rawSpring({
 ///   RawMotionPolicy.of(context).spatial(dampingRatio: 0.6, stiffness: 800),
 /// )
 /// ```
+///
+/// {@category Motion & haptics}
 @immutable
 class RawMotionPolicy {
   /// The policy for [mode].
@@ -327,12 +337,16 @@ const SpringDescription _landing = SpringDescription(
 ///
 /// On settling the controller lands exactly on the target
 /// ([SpringSimulation]'s `snapToEnd`).
+///
+/// {@category Motion & haptics}
 const Tolerance rawSpringTolerance = Tolerance(velocity: 0.1);
 
 /// The simulation of [spring] from [from] to [to], starting at [velocity]
 /// units per second, that settles at [tolerance] and lands exactly on [to].
 /// The spring [RawMotionPolicy] gives with motion off starts at [to], at
 /// rest: it has landed.
+///
+/// {@category Motion & haptics}
 SpringSimulation rawSpringSimulation(
   SpringDescription spring, {
   required double from,
@@ -351,6 +365,8 @@ SpringSimulation rawSpringSimulation(
       );
 
 /// Runs an [AnimationController] on a spring instead of a duration.
+///
+/// {@category Motion & haptics}
 extension RawSpringDrive on AnimationController {
   /// Drives the controller from its current value to [target] on
   /// [spring] (`animateWith(SpringSimulation)`), settling at [tolerance]
@@ -392,6 +408,8 @@ extension RawSpringDrive on AnimationController {
 ///   AnimationStyle.noAnimation,
 /// );
 /// ```
+///
+/// {@category Motion & haptics}
 @immutable
 sealed class RawMotion with Diagnosticable {
   const RawMotion();
@@ -693,6 +711,8 @@ class _SpringCurve extends Curve {
 }
 
 /// A spring token ([RawMotion.spring]): ζ and k, run through [rawSpring].
+///
+/// {@category Motion & haptics}
 final class RawSpringMotion extends RawMotion {
   /// The spring of ζ = [dampingRatio], k = [stiffness].
   const RawSpringMotion({required this.dampingRatio, required this.stiffness})
@@ -727,6 +747,8 @@ final class RawSpringMotion extends RawMotion {
 }
 
 /// A timed token ([RawMotion.timed]): a duration on a curve.
+///
+/// {@category Motion & haptics}
 final class RawTimedMotion extends RawMotion {
   /// [duration] for a whole travel on [curve]; back on [reverseDuration] and
   /// [reverseCurve] (null: the same).
@@ -793,6 +815,8 @@ final class RawTimedMotion extends RawMotion {
 }
 
 /// No motion ([RawMotion.none]): a part lands at its end at once.
+///
+/// {@category Motion & haptics}
 final class RawNoMotion extends RawMotion {
   const RawNoMotion._();
 }

@@ -24,6 +24,8 @@ import 'package:flutter/painting.dart';
 /// How a corner is cut. One style shapes all four corners of a
 /// [RawCornerBorder], whose radii may differ. Every style fills the corner's
 /// square, radius by radius, so a radius is the same extent in each.
+///
+/// {@category Shapes & painting}
 enum RawCornerStyle {
   /// A quarter circle (an ellipse for an elliptical radius), as
   /// [RoundedRectangleBorder]'s.
@@ -261,6 +263,8 @@ List<double>? _mixOrNull(List<double> weights) {
 ///   bottomEnd: RawCornerStyle.notch,
 /// )
 /// ```
+///
+/// {@category Shapes & painting}
 @immutable
 class RawCornerStyles with Diagnosticable {
   /// The corners given; each one left null takes the border's style.
@@ -376,6 +380,8 @@ class RawCornerStyles with Diagnosticable {
 ///   child: SizedBox(width: 120, height: 48),
 /// )
 /// ```
+///
+/// {@category Shapes & painting}
 @immutable
 class RawCornerBorder extends OutlinedBorder {
   /// Corners cut in [style] (or each in its own of [styles]) to
@@ -963,6 +969,8 @@ class RawCornerBorder extends OutlinedBorder {
 ///   child: SizedBox(width: 120, height: 48),
 /// )
 /// ```
+///
+/// {@category Shapes & painting}
 @immutable
 class RawDashedBorder extends OutlinedBorder {
   /// [border] drawn in [dashes].
@@ -1143,6 +1151,8 @@ Path _dashed(Path source, List<double> dashes, double phase) {
 }
 
 /// A step of a [RawCornerScale]: Material 3's corner tokens.
+///
+/// {@category Shapes & painting}
 enum RawCorner {
   /// Square: a radius of 0.
   none,
@@ -1180,6 +1190,8 @@ enum RawCorner {
 /// ```dart
 /// const RawCorners(topEnd: RawCorner.none, bottomStart: RawCorner.none)
 /// ```
+///
+/// {@category Shapes & painting}
 @immutable
 class RawCorners with Diagnosticable {
   /// The corners given; each one left null keeps the part's own.
@@ -1328,6 +1340,8 @@ class RawCorners with Diagnosticable {
 ///   side: const BorderSide(color: Color(0xFF8A8F99)),
 /// )
 /// ```
+///
+/// {@category Shapes & painting}
 @immutable
 class RawCornerScale with Diagnosticable {
   /// Steps in [style].
@@ -1574,6 +1588,8 @@ class RawCornerScale with Diagnosticable {
 ///   0.5,
 /// )
 /// ```
+///
+/// {@category Shapes & painting}
 @immutable
 class RawShapeScheme with Diagnosticable {
   /// A scheme of [corners], [stroke] and [depth].
@@ -1648,6 +1664,8 @@ class RawShapeScheme with Diagnosticable {
 /// ```dart
 /// const RawBand(10, 20).clamp(40)
 /// ```
+///
+/// {@category Shapes & painting}
 @immutable
 class RawBand {
   /// From [min] to [max].
@@ -1718,6 +1736,8 @@ const List<List<RawCornerStyle>> _kin = [
 ///   const RawShapeScheme(corners: RawCornerScale(medium: 40), stroke: 2),
 /// )
 /// ```
+///
+/// {@category Shapes & painting}
 @immutable
 class RawShapeRanges with Diagnosticable {
   /// Ranges for a look's scheme.
@@ -1916,6 +1936,8 @@ class RawShapeRanges with Diagnosticable {
 ///   BoxShadow(color: Color(0x33000000), offset: Offset(0, 4), blurRadius: 8),
 /// ])
 /// ```
+///
+/// {@category Shapes & painting}
 EdgeInsets rawShadowExtent(List<BoxShadow> shadows) {
   var left = 0.0, top = 0.0, right = 0.0, bottom = 0.0;
   for (final s in shadows) {

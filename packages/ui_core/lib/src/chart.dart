@@ -22,6 +22,8 @@ import 'motion.dart';
 
 /// A point of a [RawChartSeries]: [x] and [y], or a gap where [y] is
 /// null.
+///
+/// {@category Data display}
 @immutable
 class RawChartPoint {
   /// A point at [x] (a number, or on a band axis a category's index).
@@ -49,6 +51,8 @@ class RawChartPoint {
 }
 
 /// A named run of points, in order along x.
+///
+/// {@category Data display}
 @immutable
 class RawChartSeries {
   /// A series called [label].
@@ -74,6 +78,8 @@ class RawChartSeries {
 }
 
 /// What a [RawChart]'s x values are.
+///
+/// {@category Data display}
 enum RawChartXAxis {
   /// Numbers ([RawLinearScale]).
   linear,
@@ -86,6 +92,8 @@ enum RawChartXAxis {
 }
 
 /// A point of a chart: the [index]th point of the [series]th series.
+///
+/// {@category Data display}
 @immutable
 class RawChartPointRef {
   /// A reference to a point.
@@ -111,6 +119,8 @@ class RawChartPointRef {
 }
 
 /// A [RawChart] as its look draws it.
+///
+/// {@category Data display}
 @immutable
 class RawChartDetails {
   /// The chart's details.
@@ -182,12 +192,16 @@ class RawChartDetails {
 }
 
 /// Draws a chart from its details.
+///
+/// {@category Data display}
 typedef RawChartBuilder = Widget Function(
   BuildContext context,
   RawChartDetails details,
 );
 
 /// Formats a value for labels, readouts and speech.
+///
+/// {@category Data display}
 typedef RawChartFormat = String Function(double value);
 
 // The smallest step between neighbouring x values: how finely a time axis's
@@ -269,6 +283,8 @@ String _xText(
 ///   builder: (context, chart) => CustomPaint(size: chart.size),
 /// )
 /// ```
+///
+/// {@category Data display}
 class RawChart extends StatefulWidget {
   /// A chart of [series].
   const RawChart({
@@ -1112,6 +1128,8 @@ class _RawChartState extends State<RawChart>
 }
 
 /// A slice of a [RawPieChart]: a [label] and its [value].
+///
+/// {@category Data display}
 @immutable
 class RawPieSlice {
   /// A slice.
@@ -1135,6 +1153,8 @@ class RawPieSlice {
 }
 
 /// A slice as drawn.
+///
+/// {@category Data display}
 @immutable
 class RawPieSliceDetails {
   /// A slice's details.
@@ -1168,6 +1188,8 @@ class RawPieSliceDetails {
 }
 
 /// A [RawPieChart] as its look draws it.
+///
+/// {@category Data display}
 @immutable
 class RawPieChartDetails {
   /// The pie's details.
@@ -1213,6 +1235,8 @@ class RawPieChartDetails {
 }
 
 /// Draws a pie chart from its details.
+///
+/// {@category Data display}
 typedef RawPieChartBuilder = Widget Function(
   BuildContext context,
   RawPieChartDetails details,
@@ -1243,6 +1267,8 @@ typedef RawPieChartBuilder = Widget Function(
 ///   builder: (context, pie) => CustomPaint(size: pie.size),
 /// )
 /// ```
+///
+/// {@category Data display}
 class RawPieChart extends StatefulWidget {
   /// A pie of [slices].
   const RawPieChart({
@@ -1660,6 +1686,8 @@ class _RawPieChartState extends State<RawPieChart>
 }
 
 /// A cell of a [RawChartTable].
+///
+/// {@category Data display}
 @immutable
 class RawChartTableCellDetails {
   /// A cell's details.
@@ -1684,6 +1712,8 @@ class RawChartTableCellDetails {
 }
 
 /// Paints a cell of a [RawChartTable].
+///
+/// {@category Data display}
 typedef RawChartTableCellBuilder = Widget Function(
   BuildContext context,
   RawChartTableCellDetails cell,
@@ -1706,6 +1736,8 @@ typedef RawChartTableCellBuilder = Widget Function(
 ///   cellBuilder: (context, cell) => Text(cell.text),
 /// )
 /// ```
+///
+/// {@category Data display}
 class RawChartTable extends StatelessWidget {
   /// A table of [series]: x values down, series across.
   const RawChartTable({
