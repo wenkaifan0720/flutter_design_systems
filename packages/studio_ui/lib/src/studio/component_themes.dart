@@ -928,7 +928,7 @@ Widget studioPartStyled(
   var out = child;
   final foreground = layered.foregroundBuilder;
   if (foreground != null) out = foreground(context, states, out);
-  final ink = layered.foreground;
+  final ink = layered.foregroundColor;
   final text = layered.textStyle;
   if (ink != null || text != null) {
     out = DefaultTextStyle.merge(
@@ -956,11 +956,13 @@ Widget studioPartStyled(
   if (padding != null) out = Padding(padding: padding, child: out);
   final background = layered.backgroundBuilder;
   if (background != null) out = background(context, states, out);
-  final fill = layered.fill;
+  final fill = layered.backgroundColor;
   final shadows = layered.shadows;
   final side =
       layered.side ??
-      (layered.edge == null ? null : BorderSide(color: layered.edge!));
+      (layered.sideColor == null
+          ? null
+          : BorderSide(color: layered.sideColor!));
   if (fill != null || side != null || shadows != null) {
     final theme = StudioTheme.of(context);
     final corners = layered.corners;
@@ -993,7 +995,7 @@ Widget studioPartStyled(
 }
 
 /// The least tap target a part takes when its style asks for [asked] (`tapTargetSize`): the floor for what reaches
-/// the controls ([RawTapTargets.floorOn]) raised to [asked] on either side, never lowered under it. Null when nothing
+/// the controls ([RawTapTargets.sizeOn]) raised to [asked] on either side, never lowered under it. Null when nothing
 /// is asked, so the part keeps the floor.
 ///
 /// ```dart
@@ -1001,7 +1003,7 @@ Widget studioPartStyled(
 /// ```
 Size? studioTapFloor(BuildContext context, Size? asked) {
   if (asked == null) return null;
-  final floor = RawTapTargets.of(context).floorOn();
+  final floor = RawTapTargets.of(context).sizeOn();
   return Size(
     math.max(floor.width, asked.width),
     math.max(floor.height, asked.height),

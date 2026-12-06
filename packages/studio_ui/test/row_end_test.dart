@@ -63,7 +63,7 @@ void main() {
         onTap: () => opened++,
       ),
     ]);
-    const DesignControlNodesCheck(look: 'Studio')
+    const DesignControlNodesCheck(label: 'Studio')
         .check(tester.element(find.byType(StudioListGroup)))
         .verify();
     expect(find.bySemanticsLabel('More'), findsOneWidget);

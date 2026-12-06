@@ -130,11 +130,13 @@ const _places = [
 final Map<String, DocExample> _examples = {
   // component_themes.dart
   'StudioComponentThemes': (context) => const StudioComponentThemes(
-    button: StudioStyle(fill: WidgetStatePropertyAll(Color(0xFF3A3F45))),
+    button: StudioStyle(
+      backgroundColor: WidgetStatePropertyAll(Color(0xFF3A3F45)),
+    ),
   ),
   'studioPartStyled': (context) {
     const style = StudioStyle(
-      foreground: WidgetStatePropertyAll(Color(0xFF3A3F45)),
+      foregroundColor: WidgetStatePropertyAll(Color(0xFF3A3F45)),
     );
     const timeline = SizedBox();
     return studioPartStyled(

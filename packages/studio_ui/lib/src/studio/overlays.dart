@@ -89,11 +89,13 @@ Future<T?> showStudioDialog<T>({
   final theme = StudioTheme.of(context);
   return Navigator.of(context, rootNavigator: true).push<T>(
     RawModalDialogRoute<T>(
+      motion: RawMotion.spring(
+        dampingRatio: StudioTheme.of(context).motion.overlay.dampingRatio,
+        stiffness: StudioTheme.of(context).motion.overlay.stiffness,
+      ),
       isAlert: isAlert,
       barrierDismissible: barrierDismissible,
       barrierColor: theme.colors.scrim,
-      dampingRatio: StudioTheme.of(context).motion.overlay.dampingRatio,
-      stiffness: StudioTheme.of(context).motion.overlay.stiffness,
       builder: (context, details) => StudioTheme(
         data: theme,
         child: _ClearOfKeyboard(
@@ -235,7 +237,7 @@ class StudioDialog extends StatelessWidget {
                           theme.textTheme.title.copyWith(
                             fontSize: 20,
                             height: 26 / 20,
-                            color: layered.foreground ?? c.legend,
+                            color: layered.foregroundColor ?? c.legend,
                           ),
                         ),
                       ),
@@ -322,11 +324,13 @@ Future<T?> showStudioBottomSheet<T>({
   final theme = StudioTheme.of(context);
   return Navigator.of(context, rootNavigator: true).push<T>(
     RawBottomSheetRoute<T>(
+      motion: RawMotion.spring(
+        dampingRatio: _drawerSpring(context).dampingRatio,
+        stiffness: _drawerSpring(context).stiffness,
+      ),
       barrierColor: theme.colors.scrim,
       barrierDismissible: barrierDismissible,
       semanticLabel: title,
-      dampingRatio: _drawerSpring(context).dampingRatio,
-      stiffness: _drawerSpring(context).stiffness,
       builder: (context, details) => StudioTheme(
         data: theme,
         child: _AtTheFoot(
@@ -471,13 +475,15 @@ class StudioSheetPage<T> extends Page<T> {
       );
     }
     return RawBottomSheetRoute<T>(
+      motion: RawMotion.spring(
+        dampingRatio: _drawerSpring(context).dampingRatio,
+        stiffness: _drawerSpring(context).stiffness,
+      ),
       settings: this,
       // A drawer rests at its content's height; a sheet at nine tenths of
       // the screen.
       snapSizes: drawer ? null : const [0.9],
       barrierColor: theme.colors.scrim,
-      dampingRatio: _drawerSpring(context).dampingRatio,
-      stiffness: _drawerSpring(context).stiffness,
       builder: (context, details) => scoped(
         _AtTheFoot(
           onTap: details.close,
@@ -623,7 +629,8 @@ class StudioSheet extends StatelessWidget {
                                             fontSize: 18,
                                             height: 24 / 18,
                                             color:
-                                                layered.foreground ?? c.legend,
+                                                layered.foregroundColor ??
+                                                c.legend,
                                           ),
                                         ),
                                       ),
@@ -657,7 +664,7 @@ class StudioSheet extends StatelessWidget {
                         child: RawBottomSheetDragHandle(
                           builder: (context, states) => SizedBox.square(
                             dimension: math.max(
-                              RawTapTargets.of(context).floorOn().shortestSide,
+                              RawTapTargets.of(context).sizeOn().shortestSide,
                               _slotWidth,
                             ),
                             child: Align(
@@ -779,9 +786,10 @@ class StudioToaster extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => RawToaster(
-    dampingRatio: StudioTheme.of(context).motion.overlay.dampingRatio,
-    stiffness: StudioTheme.of(context).motion.overlay.stiffness,
-    // A style's sizes are each toast's.
+    motion: RawMotion.spring(
+      dampingRatio: StudioTheme.of(context).motion.overlay.dampingRatio,
+      stiffness: StudioTheme.of(context).motion.overlay.stiffness,
+    ),
     constraints: RawStyleOf([
       style,
       StudioTheme.of(context).components.toast,
@@ -817,7 +825,7 @@ class _Toast extends StatelessWidget {
       theme.radiusDisplay,
       Directionality.of(context),
     );
-    final ink = layered.foreground ?? c.onReadout;
+    final ink = layered.foregroundColor ?? c.onReadout;
     final words = RawWidgetsLocalizations.of(context);
     final opacity = details.animation.drive(
       Animatable<double>.fromCallback((v) => v.clamp(0.0, 1.0)),

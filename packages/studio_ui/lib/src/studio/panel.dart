@@ -62,7 +62,7 @@ class StudioPanel extends StatelessWidget {
                   .add(EdgeInsets.symmetric(horizontal: cheekWidth)),
         child: DefaultTextStyle.merge(
           style: layered.text(
-            TextStyle(color: layered.foreground ?? theme.colors.legend),
+            TextStyle(color: layered.foregroundColor ?? theme.colors.legend),
           ),
           child: child,
         ),

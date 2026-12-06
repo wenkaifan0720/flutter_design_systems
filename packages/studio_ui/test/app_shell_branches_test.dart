@@ -93,7 +93,7 @@ Finder _tab(String label, int at) =>
     find.bySemanticsLabel(RegExp('^$label(\n.*)?Tab $at of 3', dotAll: true));
 
 void _placesReachable(WidgetTester tester) =>
-    const DesignNavigationCheck(look: 'Studio')
+    const DesignNavigationCheck(label: 'Studio')
         .check(
           tester.element(find.byType(_Shell)),
           destinations: ['Books', 'Add', 'Settings'],

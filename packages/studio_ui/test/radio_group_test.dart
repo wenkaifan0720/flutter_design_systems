@@ -419,7 +419,7 @@ void main() {
             expect(_flags(tester, 'B').isChecked, CheckedState.isTrue);
             expect(_flags(tester, 'B').isEnabled, Tristate.isFalse);
           }
-          (await const DesignRadioGroupCheck(look: 'Studio').check(
+          (await const DesignRadioGroupCheck(label: 'Studio').check(
             tester.element(find.byKey(const ValueKey('radios'))),
             before: before,
             sendKeyEvent: tester.sendKeyEvent,
@@ -622,7 +622,7 @@ void main() {
         ),
       ),
     );
-    (await const DesignRadioGroupCheck(look: 'Studio').check(
+    (await const DesignRadioGroupCheck(label: 'Studio').check(
       tester.element(find.byKey(const ValueKey('segments'))),
       before: before,
       sendKeyEvent: tester.sendKeyEvent,

@@ -25,7 +25,7 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(seconds: 3));
       expect(tester.takeException(), isNull);
-      final report = const DesignOverflowCheck(look: 'studio')
+      final report = const DesignOverflowCheck(label: 'studio')
           .check(tester.element(find.byType(Navigator).first));
       expect(report.problems, isEmpty);
     });

@@ -288,7 +288,7 @@ class StudioDataTable<R> extends StatelessWidget {
           ...row.states,
           if (row.selected) WidgetState.selected,
         });
-        final ink = layered.foreground ?? c.onDisplay;
+        final ink = layered.foregroundColor ?? c.onDisplay;
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -353,7 +353,7 @@ class StudioDataTable<R> extends StatelessWidget {
               face: frame.frameOn(
                 c.displayFace.copyWith(
                   radius: StudioTheme.of(context).radiusDisplay,
-                  fill: frame.fill,
+                  fill: frame.backgroundColor,
                 ),
               ),
               child: Padding(
@@ -964,7 +964,7 @@ class StudioReorderableList<T extends Object> extends StatelessWidget {
                     children: [
                       reorder.handle(
                         SizedBox(
-                          width: RawTapTargets.of(context).floorOn().width,
+                          width: RawTapTargets.of(context).sizeOn().width,
                           height: rowHeight,
                           child: const Center(child: _Grip()),
                         ),
@@ -1405,7 +1405,7 @@ class StudioTree<T extends Object> extends StatelessWidget {
                     constraints: BoxConstraints(
                       minHeight: math.max(
                         theme.controlHeight - 4,
-                        RawTapTargets.of(context).floorOn().height,
+                        RawTapTargets.of(context).sizeOn().height,
                       ),
                     ),
                     child: Row(

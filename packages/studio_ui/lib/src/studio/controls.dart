@@ -312,7 +312,7 @@ class _StudioFaderState extends State<StudioFader> {
         axis: widget.axis,
         rtl: rtl,
         light: StudioLight.of(context),
-        lit: layered.fill ?? c.lightInDark,
+        lit: layered.backgroundColor ?? c.lightInDark,
         enabled: enabled,
         held: _held,
         ticks: ticks,
@@ -320,7 +320,7 @@ class _StudioFaderState extends State<StudioFader> {
             ? c.disabled
             : Color.lerp(
                 c.legend,
-                layered.fill ?? c.indicator,
+                layered.backgroundColor ?? c.indicator,
                 _focused
                     ? 0.85
                     : _hovered
@@ -887,7 +887,7 @@ class _StudioKnobState extends State<StudioKnob>
                         t: _shown.value,
                         grip: grip,
                         light: StudioLight.of(context),
-                        lit: layered.fill ?? c.lightInDark,
+                        lit: layered.backgroundColor ?? c.lightInDark,
                         enabled: enabled,
                         ticks: widget.divisions ?? 10,
                         focus: _focused ? c.focusRing : null,
@@ -1343,7 +1343,7 @@ class StudioMeter extends StatelessWidget {
                     clip: clip,
                     axis: axis,
                     rtl: Directionality.of(context) == TextDirection.rtl,
-                    lit: layered.fill ?? c.readoutLit,
+                    lit: layered.backgroundColor ?? c.readoutLit,
                     danger: c.litReadout ? c.dangerLegend : c.danger,
                     off: Color.lerp(c.readout, c.readoutLit, 0.1)!,
                   ),

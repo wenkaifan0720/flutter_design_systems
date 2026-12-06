@@ -71,7 +71,7 @@ void main() {
             reason: 'plain ${plain.ink} and lit ${lit.ink} words',
           );
         }
-        const DesignToneCheck(look: 'Studio').check([
+        const DesignToneCheck(label: 'Studio').check([
           DesignToneSet(
             palette: palette.label,
             brightness: brightness,

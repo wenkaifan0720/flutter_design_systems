@@ -170,7 +170,7 @@ void main() {
           expect(plate, findsOneWidget);
         }
         DesignTapTargetCheck(
-          look: 'Studio',
+          label: 'Studio',
           input: floor.height == 40 ? RawInput.touch : RawInput.pointer,
         ).check(tester.element(find.byType(StudioBreadcrumb))).verify();
       }, variant: on);
@@ -206,7 +206,7 @@ void main() {
           ),
           text: text,
         );
-        final report = await const DesignFaceInsetCheck(look: 'Studio').check(
+        final report = await const DesignFaceInsetCheck(label: 'Studio').check(
           tester.element(find.byType(StudioNavigationBar)),
           runAsync: tester.runAsync,
         );

@@ -71,7 +71,7 @@ class StudioSectionHeader extends StatelessWidget {
             builder: (context, box) {
               final legend = StudioLegend(
                 text,
-                color: layered.foreground,
+                color: layered.foregroundColor,
                 maxLines: null,
               );
               return Row(
@@ -348,7 +348,7 @@ class StudioListTile extends StatelessWidget {
       final pressed = states.contains(WidgetState.pressed);
       final cue = studioControlLight(states);
       final ink =
-          layered.foreground ??
+          layered.foregroundColor ??
           (disabled
               ? c.disabled
               : isDestructiveAction
@@ -360,8 +360,11 @@ class StudioListTile extends StatelessWidget {
       // An app's outline, rim, relief and shadows on the row's slot.
       final slot = layered.frameOn(
         StudioFace(
-          fill: layered.fill ?? Color.lerp(c.displayLow, c.shadow, 0.06)!,
-          fillLow: layered.fill ?? Color.lerp(c.display, c.shadow, 0.03)!,
+          fill:
+              layered.backgroundColor ??
+              Color.lerp(c.displayLow, c.shadow, 0.06)!,
+          fillLow:
+              layered.backgroundColor ?? Color.lerp(c.display, c.shadow, 0.03)!,
           depth: StudioDepth.sunk,
           radius: theme.radiusDisplay - StudioMetrics.recessInset,
           foreground: ink,

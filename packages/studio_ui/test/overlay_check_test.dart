@@ -185,7 +185,7 @@ void main() {
           findsWidgets,
           reason: '$kind opened',
         );
-        final report = const DesignOverlayCheck(look: 'studio')
+        final report = const DesignOverlayCheck(label: 'studio')
             .check(tester.element(find.byType(Navigator).first));
         expect(report.problems, isEmpty);
       });
@@ -210,7 +210,7 @@ void main() {
       );
       await tester.tap(find.text('Open'));
       await tester.pumpAndSettle();
-      final report = const DesignOverlayCheck(look: 'studio')
+      final report = const DesignOverlayCheck(label: 'studio')
           .check(tester.element(find.byType(Navigator).first));
       expect(report.problems, isEmpty);
     });

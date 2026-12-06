@@ -318,7 +318,7 @@ class _StudioTextFieldState extends State<StudioTextField> {
         .text(theme.textTheme.body)
         .copyWith(
           color:
-              layered.foreground ??
+              layered.foregroundColor ??
               // Disabled, the words are in the disabled ink, as its label.
               (widget.enabled ? c.onDisplay : c.disabled),
         );

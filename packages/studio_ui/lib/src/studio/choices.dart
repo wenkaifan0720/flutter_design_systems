@@ -163,7 +163,7 @@ class _CheckKey extends StatelessWidget {
             focused: states.contains(WidgetState.focused),
           ),
     );
-    final light = layered.foreground ?? c.litLegend;
+    final light = layered.foregroundColor ?? c.litLegend;
     // A style's size is the key's; the check scales with it.
     return SizedBox.fromSize(
       size: layered.box(Size.zero).constrain(const Size.square(size)),
@@ -542,7 +542,7 @@ class _RadioKey extends StatelessWidget {
         child: Center(
           child: StudioControlLamp(
             on: chosen && !disabled,
-            color: layered.foreground,
+            color: layered.foregroundColor,
             states: states,
           ),
         ),
@@ -1031,7 +1031,7 @@ class _StudioSwitchState extends State<StudioSwitch>
                       at: _at.value.clamp(0.0, 1.0),
                       rtl: rtl,
                       light: light,
-                      lit: layered.fill ?? c.lightInDark,
+                      lit: layered.backgroundColor ?? c.lightInDark,
                       enabled: enabled,
                       pressed: pressed,
                       cue: cue,
@@ -1549,7 +1549,7 @@ class _StudioSegmentedButtonState<T> extends State<StudioSegmentedButton<T>> {
       final disabled = states.contains(WidgetState.disabled);
       final pressed = states.contains(WidgetState.pressed);
       final ink =
-          layered.foreground ??
+          layered.foregroundColor ??
           (disabled
               ? c.disabled
               : chosen

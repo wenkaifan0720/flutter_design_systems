@@ -207,7 +207,7 @@ class StudioCalendar extends StatefulWidget {
 // A day's row grows with its figure at large text, never under 40, nor under
 // a finger's floor where a finger reaches it.
 double _dayHeight(BuildContext context) => math.max(
-  math.max(40.0, RawTapTargets.of(context).floorOn().height),
+  math.max(40.0, RawTapTargets.of(context).sizeOn().height),
   MediaQuery.textScalerOf(context).scale(15) * 20 / 15 + 12,
 );
 
@@ -372,7 +372,7 @@ class _StudioCalendarState extends State<StudioCalendar> {
                 : c.onDisplay;
           } else {
             figures = day.inMonth
-                ? layered.foreground ?? c.onDisplay
+                ? layered.foregroundColor ?? c.onDisplay
                 : c.onDisplayMuted;
           }
           final band = ColoredBox(
@@ -486,11 +486,11 @@ class _StudioCalendarState extends State<StudioCalendar> {
     );
     // In a date field's popover the bezel is its glass: one frame.
     if (context.getInheritedWidgetOfExactType<_InPopover>() != null) {
-      return frame.fill == null
+      return frame.backgroundColor == null
           ? body
           : DecoratedBox(
               decoration: BoxDecoration(
-                color: frame.fill,
+                color: frame.backgroundColor,
                 borderRadius: BorderRadius.circular(
                   theme.radiusBank - StudioMetrics.recessInset,
                 ),
@@ -504,7 +504,10 @@ class _StudioCalendarState extends State<StudioCalendar> {
       constraints: frame.box(Size.zero),
       child: StudioSurface(
         face: frame.frameOn(
-          c.displayFace.copyWith(radius: theme.radiusBank, fill: frame.fill),
+          c.displayFace.copyWith(
+            radius: theme.radiusBank,
+            fill: frame.backgroundColor,
+          ),
         ),
         child: body,
       ),
@@ -837,10 +840,15 @@ class StudioDatePicker extends StatelessWidget {
           : RawPopover(
               // The calendar's surface is named for its purpose; the field
               // is heard by its label once, on the field.
+              motion: RawMotion.spring(
+                dampingRatio: StudioTheme.of(context)
+                    .motion
+                    .overlay
+                    .dampingRatio,
+                stiffness: StudioTheme.of(context).motion.overlay.stiffness,
+              ),
               semanticLabel: words.datePickerHelpText,
               placement: _calendarPlacement(context),
-              dampingRatio: StudioTheme.of(context).motion.overlay.dampingRatio,
-              stiffness: StudioTheme.of(context).motion.overlay.stiffness,
               anchorBuilder: (context, anchor) => _PickerWindow(
                 anchor: anchor,
                 text: text,
@@ -1011,10 +1019,15 @@ class StudioDateRangePicker extends StatelessWidget {
           : RawPopover(
               // The calendar's surface is named for its purpose; the field
               // is heard by its label once, on the field.
+              motion: RawMotion.spring(
+                dampingRatio: StudioTheme.of(context)
+                    .motion
+                    .overlay
+                    .dampingRatio,
+                stiffness: StudioTheme.of(context).motion.overlay.stiffness,
+              ),
               semanticLabel: words.datePickerHelpText,
               placement: _calendarPlacement(context),
-              dampingRatio: StudioTheme.of(context).motion.overlay.dampingRatio,
-              stiffness: StudioTheme.of(context).motion.overlay.stiffness,
               anchorBuilder: (context, anchor) => _PickerWindow(
                 anchor: anchor,
                 text: text,
@@ -1098,6 +1111,10 @@ Widget _drums(
   final c = theme.colors;
   final enabled = onChanged != null;
   return RawPicker(
+    motion: RawMotion.spring(
+      dampingRatio: StudioTheme.of(context).motion.move.dampingRatio,
+      stiffness: StudioTheme.of(context).motion.move.stiffness,
+    ),
     columns: (_) => columns,
     selection: selection,
     onChanged: onChanged,
@@ -1107,8 +1124,6 @@ Widget _drums(
     diameterRatio: 1.4,
     perspective: 0.004,
     squeeze: 1,
-    dampingRatio: StudioTheme.of(context).motion.move.dampingRatio,
-    stiffness: StudioTheme.of(context).motion.move.stiffness,
     semanticLabel: semanticLabel,
     layoutBuilder:
         layout ??
@@ -1803,7 +1818,7 @@ class StudioRangeFader extends StatelessWidget {
     final c = theme.colors;
     final change = onChanged;
     final frame = RawStyleOf([style, theme.components.fader], const {});
-    final lit = frame.fill ?? c.indicator;
+    final lit = frame.backgroundColor ?? c.indicator;
     const cap = StudioFader.cap;
     // An app's outline, rim, relief and shadows on the slot.
     final framed = frame
@@ -1833,7 +1848,7 @@ class StudioRangeFader extends StatelessWidget {
         semanticFormatterCallback: semanticFormatter,
         thumbSize: Size(
           cap.width + 8,
-          math.max(cap.height, RawTapTargets.of(context).floorOn().height),
+          math.max(cap.height, RawTapTargets.of(context).sizeOn().height),
         ),
         trackBuilder: (context, track) => SizedBox(
           height: StudioFader.slot,
@@ -2093,7 +2108,7 @@ class StudioChip extends StatelessWidget {
       );
       final disabled = states.contains(WidgetState.disabled);
       final ink =
-          layered.foreground ??
+          layered.foregroundColor ??
           (disabled
               ? c.disabled
               : selected
@@ -2203,9 +2218,9 @@ class StudioChip extends StatelessWidget {
     // The chip stands in a row as tall as a finger's floor, and its cross's
     // target is the whole floor-wide square at its end, over the cross and
     // the end of its words.
-    final floor = RawTapTargets.of(context).floorOn();
+    final floor = RawTapTargets.of(context).sizeOn();
     final crossInk =
-        rest.foreground ??
+        rest.foregroundColor ??
         (!enabled
             ? c.disabled
             : selected
@@ -2366,7 +2381,7 @@ class _StudioRatingState extends State<StudioRating> {
     final dead = widget.onChanged == null;
     final frame = RawStyleOf([widget.style, theme.components.rating], const {});
     final side = frame.heightOf(32.0);
-    final light = frame.fill ?? c.indicator;
+    final light = frame.backgroundColor ?? c.indicator;
     Widget lens(int i, Set<WidgetState> states) {
       final on = i < value;
       // One tab stop: the focus ring and a drag's press stand on the lens at
@@ -2587,7 +2602,7 @@ class StudioFileDrop extends StatelessWidget {
                   child: StudioSurface(
                     face: c.displayFace.copyWith(
                       radius: theme.radiusBank,
-                      fill: frame.fill,
+                      fill: frame.backgroundColor,
                       borderRadius: outer,
                       rim: frame.rimLight,
                       relief: frame.depth,
@@ -2750,7 +2765,9 @@ class _FileRow extends StatelessWidget {
                 icon: const StudioGlyph(RawGlyph.close),
                 tooltip: removeLabel,
                 onPressed: onRemove,
-                style: StudioStyle(fill: WidgetStatePropertyAll(c.display)),
+                style: StudioStyle(
+                  backgroundColor: WidgetStatePropertyAll(c.display),
+                ),
               ),
           ],
         ),

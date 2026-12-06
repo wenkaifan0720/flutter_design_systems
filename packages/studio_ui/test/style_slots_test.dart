@@ -318,7 +318,7 @@ void main() {
           onPressed: () {},
           style: const StudioStyle(
             fixedSize: WidgetStatePropertyAll(Size.square(96)),
-            fill: WidgetStatePropertyAll(Color(0x11000000)),
+            backgroundColor: WidgetStatePropertyAll(Color(0x11000000)),
             shadows: WidgetStatePropertyAll([shadow]),
           ),
         ),

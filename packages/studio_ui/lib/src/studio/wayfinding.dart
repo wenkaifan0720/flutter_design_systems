@@ -153,7 +153,7 @@ class StudioBreadcrumb extends StatelessWidget {
                           crumb.label,
                           style: layered.text(
                             theme.textTheme.secondary.copyWith(
-                              color: layered.foreground ?? c.legendMuted,
+                              color: layered.foregroundColor ?? c.legendMuted,
                             ),
                           ),
                         ),

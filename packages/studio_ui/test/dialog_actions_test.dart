@@ -138,7 +138,7 @@ void main() {
           labels: three,
         );
         final report = const DesignDialogActionsCheck(
-          look: 'studio',
+          label: 'studio',
           actions: three,
         ).check(tester.element(find.byType(StudioDialog)));
         expect(report.problems, isEmpty);

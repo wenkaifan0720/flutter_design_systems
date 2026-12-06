@@ -1151,8 +1151,8 @@ class _ActKey extends StatelessWidget {
         style: action.accent
             ? null
             : StudioStyle(
-                fill: WidgetStatePropertyAll(c.key),
-                foreground: WidgetStatePropertyAll(c.onKey),
+                backgroundColor: WidgetStatePropertyAll(c.key),
+                foregroundColor: WidgetStatePropertyAll(c.onKey),
               ),
       ),
     );

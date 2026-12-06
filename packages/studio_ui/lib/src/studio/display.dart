@@ -987,7 +987,7 @@ class StudioTag extends StatelessWidget {
     final c = theme.colors;
     final layered = RawStyleOf([style, theme.components.tag], const {});
     final ink =
-        layered.foreground ??
+        layered.foregroundColor ??
         switch (tone) {
           StudioTagTone.plain => c.onDisplay,
           // The palette's lit legend.
@@ -1005,7 +1005,9 @@ class StudioTag extends StatelessWidget {
     final face = layered.on(glass.copyWith(radius: theme.radiusCap + 1));
     final tag = StudioSurface(
       // A fill of the app's falls to the glass's own foot, as in 2.0.
-      face: layered.fill == null ? face : face.copyWith(fillLow: glass.fillLow),
+      face: layered.backgroundColor == null
+          ? face
+          : face.copyWith(fillLow: glass.fillLow),
       child: Padding(
         padding:
             layered.padding(Directionality.of(context)) ??

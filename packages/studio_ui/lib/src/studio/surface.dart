@@ -1473,8 +1473,8 @@ extension StudioFaces on StudioColors {
 extension StudioStyleFace on RawStyleOf {
   /// [face] in these layers' colours and corners.
   StudioFace on(StudioFace face) {
-    final fill = this.fill;
-    final foreground = this.foreground;
+    final fill = backgroundColor;
+    final foreground = foregroundColor;
     final edge = rimLight;
     final corners = this.corners;
     final shape = this.shape;
@@ -1520,10 +1520,10 @@ extension StudioStyleFace on RawStyleOf {
   /// for every state lights it in every state but an error: there the face keeps its own rim (the danger colour), and
   /// only a colour the style gives the error state itself is drawn.
   Color? get rimLight {
-    final edge = side?.color ?? this.edge;
+    final edge = side?.color ?? sideColor;
     if (edge == null || !states.contains(WidgetState.error)) return edge;
     final calm = RawStyleOf(layers, {...states}..remove(WidgetState.error));
-    return (calm.side?.color ?? calm.edge) == edge ? null : edge;
+    return (calm.side?.color ?? calm.sideColor) == edge ? null : edge;
   }
 
   /// [face]'s outline and relief from these layers, its colours as they are: the `side` (else the `edge`) lights
@@ -1738,7 +1738,7 @@ class _StudioLampState extends State<StudioLamp>
       [widget.style, theme.components.lamp],
       {if (widget.on) WidgetState.selected},
     );
-    final light = widget.color ?? layered.fill ?? colors.indicator;
+    final light = widget.color ?? layered.backgroundColor ?? colors.indicator;
     // A style's sizes hold its diameter; it stays round in any box.
     return SizedBox.fromSize(
       size: layered.box(Size.zero).constrain(Size.square(widget.size)),
@@ -1749,7 +1749,7 @@ class _StudioLampState extends State<StudioLamp>
             light: light,
             off: colors.lampOff,
             edge: colors.edgeLight,
-            bezel: layered.edge ?? colors.lampEdge,
+            bezel: layered.sideColor ?? colors.lampEdge,
             night: colors.brightness == Brightness.dark,
             form: theme.lamp,
           ),
@@ -2049,7 +2049,7 @@ class StudioReadout extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = StudioTheme.of(context);
     final layered = RawStyleOf([style, theme.components.readout], const {});
-    final light = color ?? layered.foreground ?? theme.colors.readoutLit;
+    final light = color ?? layered.foregroundColor ?? theme.colors.readoutLit;
     final base = theme.textTheme.readout
         .merge(layered.textStyle)
         .copyWith(color: light, shadows: theme.readoutGlow(light));
@@ -2244,7 +2244,7 @@ class StudioLegend extends StatelessWidget {
     final capitals = hasCapitals(plain ?? '');
     final layered = RawStyleOf([style, theme.components.legend], const {});
     final base = theme.textTheme.legend.merge(layered.textStyle);
-    final ink = color ?? layered.foreground ?? base.color;
+    final ink = color ?? layered.foregroundColor ?? base.color;
     final print = theme.legend.shadows(
       theme.colors,
       ink ?? theme.colors.legendMuted,

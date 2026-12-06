@@ -104,6 +104,10 @@ class StudioMenu extends StatelessWidget {
   );
 
   Widget _build(BuildContext context) => RawPopover(
+    motion: RawMotion.spring(
+      dampingRatio: StudioTheme.of(context).motion.overlay.dampingRatio,
+      stiffness: StudioTheme.of(context).motion.overlay.stiffness,
+    ),
     arrowKeyNavigation: true,
     semanticLabel: semanticLabel,
     placement: RawPopoverPlacement(
@@ -112,8 +116,6 @@ class StudioMenu extends StatelessWidget {
       margin: StudioSpacing.small,
       matchAnchorWidth: false,
     ),
-    dampingRatio: StudioTheme.of(context).motion.overlay.dampingRatio,
-    stiffness: StudioTheme.of(context).motion.overlay.stiffness,
     anchorBuilder: (context, anchor) => Focus(
       canRequestFocus: false,
       skipTraversal: true,
@@ -220,8 +222,7 @@ class StudioMenuBar extends StatelessWidget {
     // reaches them the bar grows so each title is a finger's floor tall.
     final height = math.max(
       bar.heightOf(40.0),
-      RawTapTargets.of(context).floorOn().height +
-          2 * StudioMetrics.recessInset,
+      RawTapTargets.of(context).sizeOn().height + 2 * StudioMetrics.recessInset,
     );
     // A style's widths hold the bar; its height is the one above.
     final sized = bar.box(Size.zero);
@@ -251,7 +252,7 @@ class StudioMenuBar extends StatelessWidget {
           face: bar.frameOn(
             c.panelFace.copyWith(
               radius: theme.radiusSmall,
-              fill: bar.fill,
+              fill: bar.backgroundColor,
               brushed: true,
             ),
           ),
@@ -289,7 +290,7 @@ class StudioMenuBar extends StatelessWidget {
         final open =
             states.contains(WidgetState.selected) ||
             states.contains(WidgetState.pressed);
-        final ink = open ? c.litLegend : layered.foreground ?? c.legend;
+        final ink = open ? c.litLegend : layered.foregroundColor ?? c.legend;
         return AnimatedStudioSurface(
           style: layered,
           states: states,

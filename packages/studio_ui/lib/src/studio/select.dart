@@ -224,7 +224,7 @@ class _StudioSelectState<T> extends State<StudioSelect<T>> {
             {...states, if (invalid) WidgetState.error},
           );
           final words =
-              layered.foreground ??
+              layered.foregroundColor ??
               (!enabled
                   ? c.onDisplayMuted
                   : chosen == null
@@ -309,6 +309,10 @@ class _StudioSelectState<T> extends State<StudioSelect<T>> {
     final Widget box = !enabled
         ? MergeSemantics(child: window(null))
         : RawPopover(
+            motion: RawMotion.spring(
+              dampingRatio: StudioTheme.of(context).motion.overlay.dampingRatio,
+              stiffness: StudioTheme.of(context).motion.overlay.stiffness,
+            ),
             arrowKeyNavigation: true,
             // The list names itself by its options; the field is heard by
             // its label once, on the field.
@@ -316,8 +320,6 @@ class _StudioSelectState<T> extends State<StudioSelect<T>> {
               gap: StudioSpacing.tight,
               margin: StudioSpacing.small,
             ),
-            dampingRatio: StudioTheme.of(context).motion.overlay.dampingRatio,
-            stiffness: StudioTheme.of(context).motion.overlay.stiffness,
             anchorBuilder: (context, anchor) =>
                 MergeSemantics(child: window(anchor)),
             overlayBuilder: (context, info) => FadeTransition(

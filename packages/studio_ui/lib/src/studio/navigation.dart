@@ -199,7 +199,7 @@ class StudioAppBar extends StatelessWidget {
                                           fontSize: 18,
                                           height: 24 / 18,
                                           color:
-                                              layered.foreground ??
+                                              layered.foregroundColor ??
                                               theme.colors.legend,
                                         ),
                                       ),
@@ -304,7 +304,7 @@ class _BankFace extends StatelessWidget {
       {...states, if (selected) WidgetState.selected},
     );
     final pressed = states.contains(WidgetState.pressed);
-    final ink = layered.foreground ?? (selected ? c.litLegend : c.onKey);
+    final ink = layered.foregroundColor ?? (selected ? c.litLegend : c.onKey);
     final face = layered.on(
       c.keyFace
           .copyWith(
@@ -902,7 +902,7 @@ class _SideFace extends StatelessWidget {
     final pressed = states.contains(WidgetState.pressed);
     // A key of the column: latched in and lit when chosen, as the bank's
     // and the rail's are.
-    final ink = layered.foreground ?? (selected ? c.litLegend : c.onKey);
+    final ink = layered.foregroundColor ?? (selected ? c.litLegend : c.onKey);
     final face = layered.on(
       c.keyFace
           .copyWith(
@@ -1030,11 +1030,13 @@ class _StudioTabBarState extends State<StudioTabBar>
   final ValueNotifier<double> _scrollOffset = ValueNotifier(0);
 
   RawTabController _make() => RawTabController(
+    motion: RawMotion.spring(
+      dampingRatio: StudioTheme.of(context).motion.move.dampingRatio,
+      stiffness: StudioTheme.of(context).motion.move.stiffness,
+    ),
     length: widget.tabs.length,
     initialIndex: widget.selectedIndex,
     vsync: this,
-    dampingRatio: StudioTheme.of(context).motion.move.dampingRatio,
-    stiffness: StudioTheme.of(context).motion.move.stiffness,
   )..addListener(_chosen);
 
   @override
@@ -1087,7 +1089,7 @@ class _StudioTabBarState extends State<StudioTabBar>
     final height = layered.heightOf(theme.controlHeight);
     // The gap from a legend's words to its neighbour's is twice this.
     const half = StudioSpacing.regular;
-    final bar = layered.fill ?? c.indicator;
+    final bar = layered.backgroundColor ?? c.indicator;
     return SizedBox(
       height: height + 2,
       child: NotificationListener<ScrollNotification>(
@@ -1151,7 +1153,7 @@ class _StudioTabBarState extends State<StudioTabBar>
                     } else {
                       ink = pressed
                           ? c.legend
-                          : layered.foreground ?? c.legendMuted;
+                          : layered.foregroundColor ?? c.legendMuted;
                     }
                     return RawTapTargetPadding(
                       minSize: studioTapFloor(
@@ -1609,24 +1611,28 @@ class StudioScaffold extends StatelessWidget {
       color: c.chassis,
       child: branches == null
           ? RawAdaptiveShell(
+              navigationMotion: RawMotion.spring(
+                dampingRatio: StudioTheme.of(context).motion.move.dampingRatio,
+                stiffness: StudioTheme.of(context).motion.move.stiffness,
+              ),
               mode: mode,
               destinations: shellPlaces,
               selectedIndex: selectedIndex,
               onDestinationSelected: onDestinationSelected,
-              dampingRatio: StudioTheme.of(context).motion.move.dampingRatio,
-              stiffness: StudioTheme.of(context).motion.move.stiffness,
               destinationBuilder: destinationBuilder,
               navigationBuilder: navigationBuilder,
               body: pageOf(body!),
             )
           // Each route draws its own screen's panel.
           : RawAdaptiveShell.branches(
+              navigationMotion: RawMotion.spring(
+                dampingRatio: StudioTheme.of(context).motion.move.dampingRatio,
+                stiffness: StudioTheme.of(context).motion.move.stiffness,
+              ),
               mode: mode,
               destinations: shellPlaces,
               selectedIndex: selectedIndex,
               onDestinationSelected: onDestinationSelected,
-              dampingRatio: StudioTheme.of(context).motion.move.dampingRatio,
-              stiffness: StudioTheme.of(context).motion.move.stiffness,
               destinationBuilder: destinationBuilder,
               navigationBuilder: navigationBuilder,
               branches: branches,

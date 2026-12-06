@@ -1,0 +1,2552 @@
+# Written by tool/reexport_fix_data.dart from ui_core's lib/fix_data.yaml: its transforms for the names an app
+# reaches through studio_ui, listed under studio_ui's libraries, and copies for studio_ui's typedefs of the types
+# they are in. dart fix follows no re-export, so an app that imports only studio_ui needs these. Do not edit:
+# run `dart tool/reexport_fix_data.dart packages/studio_ui` after ui_core's fix data changes.
+version: 1
+transforms:
+  - title: "Rename to 'RawShellInsets'"
+    date: 2026-12-04
+    element:
+      uris: ['studio_parts.dart']
+      class: 'ShellInsets'
+    changes:
+      - kind: 'rename'
+        newName: 'RawShellInsets'
+  - title: "Rename to 'sizeFor'"
+    date: 2026-12-05
+    element:
+      uris: ['studio_parts.dart', 'studio_ui.dart']
+      method: 'floorFor'
+      inClass: 'RawTapTargets'
+    changes:
+      - kind: 'rename'
+        newName: 'sizeFor'
+  - title: "Rename to 'sizeOn'"
+    date: 2026-12-05
+    element:
+      uris: ['studio_parts.dart', 'studio_ui.dart']
+      method: 'floorOn'
+      inClass: 'RawTapTargets'
+    changes:
+      - kind: 'rename'
+        newName: 'sizeOn'
+  - title: "Rename to 'visibleRectOf'"
+    date: 2026-12-05
+    element:
+      uris: ['studio_parts.dart', 'studio_ui.dart']
+      method: 'faceRectOf'
+      inClass: 'RenderTapTargetPadding'
+    changes:
+      - kind: 'rename'
+        newName: 'visibleRectOf'
+  - title: "Rename to 'visibleRect'"
+    date: 2026-12-05
+    element:
+      uris: ['studio_parts.dart', 'studio_ui.dart']
+      getter: 'faceRect'
+      inClass: 'RenderTapTargetPadding'
+    changes:
+      - kind: 'rename'
+        newName: 'visibleRect'
+  - title: "Rename to 'chosenNotHighlighted'"
+    date: 2026-12-05
+    element:
+      uris: ['studio_parts.dart', 'studio_ui.dart']
+      constant: 'unlitChosen'
+      inEnum: 'RawSelectOpenPlace'
+    changes:
+      - kind: 'rename'
+        newName: 'chosenNotHighlighted'
+  - title: "Rename to 'foreground'"
+    date: 2026-12-05
+    element:
+      uris: ['studio_parts.dart', 'studio_ui.dart']
+      getter: 'ink'
+      inClass: 'RawAccentFill'
+    changes:
+      - kind: 'rename'
+        newName: 'foreground'
+  - title: "Rename 'ink' to 'foreground'"
+    date: 2026-12-05
+    element:
+      uris: ['studio_parts.dart', 'studio_ui.dart']
+      constructor: ''
+      inClass: 'RawAccentFill'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'ink'
+        newName: 'foreground'
+  - title: "Rename the inks to foregrounds"
+    date: 2026-12-05
+    element:
+      uris: ['studio_parts.dart', 'studio_ui.dart']
+      method: 'accentFill'
+      inClass: 'RawPalette'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'lightInk'
+        newName: 'lightForeground'
+      - kind: 'renameParameter'
+        oldName: 'darkInk'
+        newName: 'darkForeground'
+  - title: "Rename RawStyle's colour slots"
+    date: 2026-12-05
+    element:
+      uris: ['src/studio.dart', 'src/studio/theme.dart', 'studio_parts.dart', 'studio_ui.dart']
+      constructor: ''
+      inClass: 'RawStyle'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'fill'
+        newName: 'backgroundColor'
+      - kind: 'renameParameter'
+        oldName: 'foreground'
+        newName: 'foregroundColor'
+      - kind: 'renameParameter'
+        oldName: 'edge'
+        newName: 'sideColor'
+      - kind: 'renameParameter'
+        oldName: 'overlay'
+        newName: 'overlayColor'
+  - title: "Rename RawStyle's colour slots"
+    date: 2026-12-05
+    element:
+      uris: ['src/studio.dart', 'src/studio/theme.dart', 'studio_parts.dart', 'studio_ui.dart']
+      constructor: ''
+      inClass: 'StudioStyle'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'fill'
+        newName: 'backgroundColor'
+      - kind: 'renameParameter'
+        oldName: 'foreground'
+        newName: 'foregroundColor'
+      - kind: 'renameParameter'
+        oldName: 'edge'
+        newName: 'sideColor'
+      - kind: 'renameParameter'
+        oldName: 'overlay'
+        newName: 'overlayColor'
+  - title: "Rename RawStyle.from's colours"
+    date: 2026-12-05
+    element:
+      uris: ['src/studio.dart', 'src/studio/theme.dart', 'studio_parts.dart', 'studio_ui.dart']
+      constructor: 'from'
+      inClass: 'RawStyle'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'fill'
+        newName: 'backgroundColor'
+      - kind: 'renameParameter'
+        oldName: 'foreground'
+        newName: 'foregroundColor'
+      - kind: 'renameParameter'
+        oldName: 'edge'
+        newName: 'sideColor'
+      - kind: 'renameParameter'
+        oldName: 'disabledFill'
+        newName: 'disabledBackgroundColor'
+      - kind: 'renameParameter'
+        oldName: 'disabledForeground'
+        newName: 'disabledForegroundColor'
+  - title: "Rename RawStyle.from's colours"
+    date: 2026-12-05
+    element:
+      uris: ['src/studio.dart', 'src/studio/theme.dart', 'studio_parts.dart', 'studio_ui.dart']
+      constructor: 'from'
+      inClass: 'StudioStyle'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'fill'
+        newName: 'backgroundColor'
+      - kind: 'renameParameter'
+        oldName: 'foreground'
+        newName: 'foregroundColor'
+      - kind: 'renameParameter'
+        oldName: 'edge'
+        newName: 'sideColor'
+      - kind: 'renameParameter'
+        oldName: 'disabledFill'
+        newName: 'disabledBackgroundColor'
+      - kind: 'renameParameter'
+        oldName: 'disabledForeground'
+        newName: 'disabledForegroundColor'
+  - title: "Rename RawStyle.copyWith's colour slots"
+    date: 2026-12-05
+    element:
+      uris: ['src/studio.dart', 'src/studio/theme.dart', 'studio_parts.dart', 'studio_ui.dart']
+      method: 'copyWith'
+      inClass: 'RawStyle'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'fill'
+        newName: 'backgroundColor'
+      - kind: 'renameParameter'
+        oldName: 'foreground'
+        newName: 'foregroundColor'
+      - kind: 'renameParameter'
+        oldName: 'edge'
+        newName: 'sideColor'
+      - kind: 'renameParameter'
+        oldName: 'overlay'
+        newName: 'overlayColor'
+  - title: "Rename RawStyle.copyWith's colour slots"
+    date: 2026-12-05
+    element:
+      uris: ['src/studio.dart', 'src/studio/theme.dart', 'studio_parts.dart', 'studio_ui.dart']
+      method: 'copyWith'
+      inClass: 'StudioStyle'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'fill'
+        newName: 'backgroundColor'
+      - kind: 'renameParameter'
+        oldName: 'foreground'
+        newName: 'foregroundColor'
+      - kind: 'renameParameter'
+        oldName: 'edge'
+        newName: 'sideColor'
+      - kind: 'renameParameter'
+        oldName: 'overlay'
+        newName: 'overlayColor'
+  - title: "Rename to 'backgroundColor'"
+    date: 2026-12-05
+    element:
+      uris: ['src/studio.dart', 'src/studio/theme.dart', 'studio_parts.dart', 'studio_ui.dart']
+      getter: 'fill'
+      inClass: 'RawStyle'
+    changes:
+      - kind: 'rename'
+        newName: 'backgroundColor'
+  - title: "Rename to 'backgroundColor'"
+    date: 2026-12-05
+    element:
+      uris: ['src/studio.dart', 'src/studio/theme.dart', 'studio_parts.dart', 'studio_ui.dart']
+      getter: 'fill'
+      inClass: 'StudioStyle'
+    changes:
+      - kind: 'rename'
+        newName: 'backgroundColor'
+  - title: "Rename to 'backgroundColor'"
+    date: 2026-12-05
+    element:
+      uris: ['studio_parts.dart', 'studio_ui.dart']
+      getter: 'fill'
+      inClass: 'RawStyleOf'
+    changes:
+      - kind: 'rename'
+        newName: 'backgroundColor'
+  - title: "Rename to 'foregroundColor'"
+    date: 2026-12-05
+    element:
+      uris: ['src/studio.dart', 'src/studio/theme.dart', 'studio_parts.dart', 'studio_ui.dart']
+      getter: 'foreground'
+      inClass: 'RawStyle'
+    changes:
+      - kind: 'rename'
+        newName: 'foregroundColor'
+  - title: "Rename to 'foregroundColor'"
+    date: 2026-12-05
+    element:
+      uris: ['src/studio.dart', 'src/studio/theme.dart', 'studio_parts.dart', 'studio_ui.dart']
+      getter: 'foreground'
+      inClass: 'StudioStyle'
+    changes:
+      - kind: 'rename'
+        newName: 'foregroundColor'
+  - title: "Rename to 'foregroundColor'"
+    date: 2026-12-05
+    element:
+      uris: ['studio_parts.dart', 'studio_ui.dart']
+      getter: 'foreground'
+      inClass: 'RawStyleOf'
+    changes:
+      - kind: 'rename'
+        newName: 'foregroundColor'
+  - title: "Rename to 'sideColor'"
+    date: 2026-12-05
+    element:
+      uris: ['src/studio.dart', 'src/studio/theme.dart', 'studio_parts.dart', 'studio_ui.dart']
+      getter: 'edge'
+      inClass: 'RawStyle'
+    changes:
+      - kind: 'rename'
+        newName: 'sideColor'
+  - title: "Rename to 'sideColor'"
+    date: 2026-12-05
+    element:
+      uris: ['src/studio.dart', 'src/studio/theme.dart', 'studio_parts.dart', 'studio_ui.dart']
+      getter: 'edge'
+      inClass: 'StudioStyle'
+    changes:
+      - kind: 'rename'
+        newName: 'sideColor'
+  - title: "Rename to 'sideColor'"
+    date: 2026-12-05
+    element:
+      uris: ['studio_parts.dart', 'studio_ui.dart']
+      getter: 'edge'
+      inClass: 'RawStyleOf'
+    changes:
+      - kind: 'rename'
+        newName: 'sideColor'
+  - title: "Rename to 'overlayColor'"
+    date: 2026-12-05
+    element:
+      uris: ['src/studio.dart', 'src/studio/theme.dart', 'studio_parts.dart', 'studio_ui.dart']
+      getter: 'overlay'
+      inClass: 'RawStyle'
+    changes:
+      - kind: 'rename'
+        newName: 'overlayColor'
+  - title: "Rename to 'overlayColor'"
+    date: 2026-12-05
+    element:
+      uris: ['src/studio.dart', 'src/studio/theme.dart', 'studio_parts.dart', 'studio_ui.dart']
+      getter: 'overlay'
+      inClass: 'StudioStyle'
+    changes:
+      - kind: 'rename'
+        newName: 'overlayColor'
+  - title: "Rename to 'overlayColor'"
+    date: 2026-12-05
+    element:
+      uris: ['studio_parts.dart', 'studio_ui.dart']
+      getter: 'overlay'
+      inClass: 'RawStyleOf'
+    changes:
+      - kind: 'rename'
+        newName: 'overlayColor'
+# RawMotion in place of the spring pairs. A call that gives one of a pair gets the other's default in the token.
+  - title: "Give 'motion' in place of 'dampingRatio' and 'stiffness'"
+    date: 2026-12-05
+    element:
+      uris: ['studio_parts.dart', 'studio_ui.dart']
+      constructor: ''
+      inClass: 'RawToaster'
+    variables:
+      d:
+        kind: 'fragment'
+        value: 'arguments[dampingRatio]'
+      k:
+        kind: 'fragment'
+        value: 'arguments[stiffness]'
+    oneOf:
+      - if: "d != '' && k != ''"
+        changes:
+          - kind: 'addParameter'
+            index: 0
+            name: 'motion'
+            style: optional_named
+            argumentValue:
+              expression: 'RawMotion.spring(dampingRatio: {% d %}, stiffness: {% k %})'
+              requiredIf: "d != '' && k != ''"
+              variables:
+                d:
+                  kind: 'fragment'
+                  value: 'arguments[dampingRatio]'
+                k:
+                  kind: 'fragment'
+                  value: 'arguments[stiffness]'
+          - kind: 'removeParameter'
+            name: 'dampingRatio'
+          - kind: 'removeParameter'
+            name: 'stiffness'
+      - if: "k != ''"
+        changes:
+          - kind: 'addParameter'
+            index: 0
+            name: 'motion'
+            style: optional_named
+            argumentValue:
+              expression: 'RawMotion.spring(dampingRatio: 1, stiffness: {% k %})'
+              requiredIf: "k != ''"
+              variables:
+                d:
+                  kind: 'fragment'
+                  value: 'arguments[dampingRatio]'
+                k:
+                  kind: 'fragment'
+                  value: 'arguments[stiffness]'
+          - kind: 'removeParameter'
+            name: 'dampingRatio'
+          - kind: 'removeParameter'
+            name: 'stiffness'
+      - if: "d != ''"
+        changes:
+          - kind: 'addParameter'
+            index: 0
+            name: 'motion'
+            style: optional_named
+            argumentValue:
+              expression: 'RawMotion.spring(dampingRatio: {% d %}, stiffness: 700)'
+              requiredIf: "d != ''"
+              variables:
+                d:
+                  kind: 'fragment'
+                  value: 'arguments[dampingRatio]'
+                k:
+                  kind: 'fragment'
+                  value: 'arguments[stiffness]'
+          - kind: 'removeParameter'
+            name: 'dampingRatio'
+          - kind: 'removeParameter'
+            name: 'stiffness'
+  - title: "Give 'motion' in place of 'dampingRatio' and 'stiffness'"
+    date: 2026-12-05
+    element:
+      uris: ['studio_parts.dart', 'studio_ui.dart']
+      constructor: ''
+      inClass: 'RawPopover'
+    variables:
+      d:
+        kind: 'fragment'
+        value: 'arguments[dampingRatio]'
+      k:
+        kind: 'fragment'
+        value: 'arguments[stiffness]'
+    oneOf:
+      - if: "d != '' && k != ''"
+        changes:
+          - kind: 'addParameter'
+            index: 0
+            name: 'motion'
+            style: optional_named
+            argumentValue:
+              expression: 'RawMotion.spring(dampingRatio: {% d %}, stiffness: {% k %})'
+              requiredIf: "d != '' && k != ''"
+              variables:
+                d:
+                  kind: 'fragment'
+                  value: 'arguments[dampingRatio]'
+                k:
+                  kind: 'fragment'
+                  value: 'arguments[stiffness]'
+          - kind: 'removeParameter'
+            name: 'dampingRatio'
+          - kind: 'removeParameter'
+            name: 'stiffness'
+      - if: "k != ''"
+        changes:
+          - kind: 'addParameter'
+            index: 0
+            name: 'motion'
+            style: optional_named
+            argumentValue:
+              expression: 'RawMotion.spring(dampingRatio: 1, stiffness: {% k %})'
+              requiredIf: "k != ''"
+              variables:
+                d:
+                  kind: 'fragment'
+                  value: 'arguments[dampingRatio]'
+                k:
+                  kind: 'fragment'
+                  value: 'arguments[stiffness]'
+          - kind: 'removeParameter'
+            name: 'dampingRatio'
+          - kind: 'removeParameter'
+            name: 'stiffness'
+      - if: "d != ''"
+        changes:
+          - kind: 'addParameter'
+            index: 0
+            name: 'motion'
+            style: optional_named
+            argumentValue:
+              expression: 'RawMotion.spring(dampingRatio: {% d %}, stiffness: 1400)'
+              requiredIf: "d != ''"
+              variables:
+                d:
+                  kind: 'fragment'
+                  value: 'arguments[dampingRatio]'
+                k:
+                  kind: 'fragment'
+                  value: 'arguments[stiffness]'
+          - kind: 'removeParameter'
+            name: 'dampingRatio'
+          - kind: 'removeParameter'
+            name: 'stiffness'
+  - title: "Give 'motion' in place of 'dampingRatio' and 'stiffness'"
+    date: 2026-12-05
+    element:
+      uris: ['studio_parts.dart', 'studio_ui.dart']
+      constructor: ''
+      inClass: 'RawPicker'
+    variables:
+      d:
+        kind: 'fragment'
+        value: 'arguments[dampingRatio]'
+      k:
+        kind: 'fragment'
+        value: 'arguments[stiffness]'
+    oneOf:
+      - if: "d != '' && k != ''"
+        changes:
+          - kind: 'addParameter'
+            index: 0
+            name: 'motion'
+            style: optional_named
+            argumentValue:
+              expression: 'RawMotion.spring(dampingRatio: {% d %}, stiffness: {% k %})'
+              requiredIf: "d != '' && k != ''"
+              variables:
+                d:
+                  kind: 'fragment'
+                  value: 'arguments[dampingRatio]'
+                k:
+                  kind: 'fragment'
+                  value: 'arguments[stiffness]'
+          - kind: 'removeParameter'
+            name: 'dampingRatio'
+          - kind: 'removeParameter'
+            name: 'stiffness'
+      - if: "k != ''"
+        changes:
+          - kind: 'addParameter'
+            index: 0
+            name: 'motion'
+            style: optional_named
+            argumentValue:
+              expression: 'RawMotion.spring(dampingRatio: 1, stiffness: {% k %})'
+              requiredIf: "k != ''"
+              variables:
+                d:
+                  kind: 'fragment'
+                  value: 'arguments[dampingRatio]'
+                k:
+                  kind: 'fragment'
+                  value: 'arguments[stiffness]'
+          - kind: 'removeParameter'
+            name: 'dampingRatio'
+          - kind: 'removeParameter'
+            name: 'stiffness'
+      - if: "d != ''"
+        changes:
+          - kind: 'addParameter'
+            index: 0
+            name: 'motion'
+            style: optional_named
+            argumentValue:
+              expression: 'RawMotion.spring(dampingRatio: {% d %}, stiffness: 700)'
+              requiredIf: "d != ''"
+              variables:
+                d:
+                  kind: 'fragment'
+                  value: 'arguments[dampingRatio]'
+                k:
+                  kind: 'fragment'
+                  value: 'arguments[stiffness]'
+          - kind: 'removeParameter'
+            name: 'dampingRatio'
+          - kind: 'removeParameter'
+            name: 'stiffness'
+  - title: "Give 'motion' in place of 'dampingRatio' and 'stiffness'"
+    date: 2026-12-05
+    element:
+      uris: ['studio_parts.dart', 'studio_ui.dart']
+      constructor: ''
+      inClass: 'RawSwipeActions'
+    variables:
+      d:
+        kind: 'fragment'
+        value: 'arguments[dampingRatio]'
+      k:
+        kind: 'fragment'
+        value: 'arguments[stiffness]'
+    oneOf:
+      - if: "d != '' && k != ''"
+        changes:
+          - kind: 'addParameter'
+            index: 0
+            name: 'motion'
+            style: optional_named
+            argumentValue:
+              expression: 'RawMotion.spring(dampingRatio: {% d %}, stiffness: {% k %})'
+              requiredIf: "d != '' && k != ''"
+              variables:
+                d:
+                  kind: 'fragment'
+                  value: 'arguments[dampingRatio]'
+                k:
+                  kind: 'fragment'
+                  value: 'arguments[stiffness]'
+          - kind: 'removeParameter'
+            name: 'dampingRatio'
+          - kind: 'removeParameter'
+            name: 'stiffness'
+      - if: "k != ''"
+        changes:
+          - kind: 'addParameter'
+            index: 0
+            name: 'motion'
+            style: optional_named
+            argumentValue:
+              expression: 'RawMotion.spring(dampingRatio: 1, stiffness: {% k %})'
+              requiredIf: "k != ''"
+              variables:
+                d:
+                  kind: 'fragment'
+                  value: 'arguments[dampingRatio]'
+                k:
+                  kind: 'fragment'
+                  value: 'arguments[stiffness]'
+          - kind: 'removeParameter'
+            name: 'dampingRatio'
+          - kind: 'removeParameter'
+            name: 'stiffness'
+      - if: "d != ''"
+        changes:
+          - kind: 'addParameter'
+            index: 0
+            name: 'motion'
+            style: optional_named
+            argumentValue:
+              expression: 'RawMotion.spring(dampingRatio: {% d %}, stiffness: 700)'
+              requiredIf: "d != ''"
+              variables:
+                d:
+                  kind: 'fragment'
+                  value: 'arguments[dampingRatio]'
+                k:
+                  kind: 'fragment'
+                  value: 'arguments[stiffness]'
+          - kind: 'removeParameter'
+            name: 'dampingRatio'
+          - kind: 'removeParameter'
+            name: 'stiffness'
+  - title: "Give 'motion' in place of 'dampingRatio' and 'stiffness'"
+    date: 2026-12-05
+    element:
+      uris: ['studio_parts.dart', 'studio_ui.dart']
+      constructor: ''
+      inClass: 'RawChart'
+    variables:
+      d:
+        kind: 'fragment'
+        value: 'arguments[dampingRatio]'
+      k:
+        kind: 'fragment'
+        value: 'arguments[stiffness]'
+    oneOf:
+      - if: "d != '' && k != ''"
+        changes:
+          - kind: 'addParameter'
+            index: 0
+            name: 'motion'
+            style: optional_named
+            argumentValue:
+              expression: 'RawMotion.spring(dampingRatio: {% d %}, stiffness: {% k %})'
+              requiredIf: "d != '' && k != ''"
+              variables:
+                d:
+                  kind: 'fragment'
+                  value: 'arguments[dampingRatio]'
+                k:
+                  kind: 'fragment'
+                  value: 'arguments[stiffness]'
+          - kind: 'removeParameter'
+            name: 'dampingRatio'
+          - kind: 'removeParameter'
+            name: 'stiffness'
+      - if: "k != ''"
+        changes:
+          - kind: 'addParameter'
+            index: 0
+            name: 'motion'
+            style: optional_named
+            argumentValue:
+              expression: 'RawMotion.spring(dampingRatio: 1, stiffness: {% k %})'
+              requiredIf: "k != ''"
+              variables:
+                d:
+                  kind: 'fragment'
+                  value: 'arguments[dampingRatio]'
+                k:
+                  kind: 'fragment'
+                  value: 'arguments[stiffness]'
+          - kind: 'removeParameter'
+            name: 'dampingRatio'
+          - kind: 'removeParameter'
+            name: 'stiffness'
+      - if: "d != ''"
+        changes:
+          - kind: 'addParameter'
+            index: 0
+            name: 'motion'
+            style: optional_named
+            argumentValue:
+              expression: 'RawMotion.spring(dampingRatio: {% d %}, stiffness: 400)'
+              requiredIf: "d != ''"
+              variables:
+                d:
+                  kind: 'fragment'
+                  value: 'arguments[dampingRatio]'
+                k:
+                  kind: 'fragment'
+                  value: 'arguments[stiffness]'
+          - kind: 'removeParameter'
+            name: 'dampingRatio'
+          - kind: 'removeParameter'
+            name: 'stiffness'
+  - title: "Give 'motion' in place of 'dampingRatio' and 'stiffness'"
+    date: 2026-12-05
+    element:
+      uris: ['studio_parts.dart', 'studio_ui.dart']
+      constructor: ''
+      inClass: 'RawPieChart'
+    variables:
+      d:
+        kind: 'fragment'
+        value: 'arguments[dampingRatio]'
+      k:
+        kind: 'fragment'
+        value: 'arguments[stiffness]'
+    oneOf:
+      - if: "d != '' && k != ''"
+        changes:
+          - kind: 'addParameter'
+            index: 0
+            name: 'motion'
+            style: optional_named
+            argumentValue:
+              expression: 'RawMotion.spring(dampingRatio: {% d %}, stiffness: {% k %})'
+              requiredIf: "d != '' && k != ''"
+              variables:
+                d:
+                  kind: 'fragment'
+                  value: 'arguments[dampingRatio]'
+                k:
+                  kind: 'fragment'
+                  value: 'arguments[stiffness]'
+          - kind: 'removeParameter'
+            name: 'dampingRatio'
+          - kind: 'removeParameter'
+            name: 'stiffness'
+      - if: "k != ''"
+        changes:
+          - kind: 'addParameter'
+            index: 0
+            name: 'motion'
+            style: optional_named
+            argumentValue:
+              expression: 'RawMotion.spring(dampingRatio: 1, stiffness: {% k %})'
+              requiredIf: "k != ''"
+              variables:
+                d:
+                  kind: 'fragment'
+                  value: 'arguments[dampingRatio]'
+                k:
+                  kind: 'fragment'
+                  value: 'arguments[stiffness]'
+          - kind: 'removeParameter'
+            name: 'dampingRatio'
+          - kind: 'removeParameter'
+            name: 'stiffness'
+      - if: "d != ''"
+        changes:
+          - kind: 'addParameter'
+            index: 0
+            name: 'motion'
+            style: optional_named
+            argumentValue:
+              expression: 'RawMotion.spring(dampingRatio: {% d %}, stiffness: 400)'
+              requiredIf: "d != ''"
+              variables:
+                d:
+                  kind: 'fragment'
+                  value: 'arguments[dampingRatio]'
+                k:
+                  kind: 'fragment'
+                  value: 'arguments[stiffness]'
+          - kind: 'removeParameter'
+            name: 'dampingRatio'
+          - kind: 'removeParameter'
+            name: 'stiffness'
+  - title: "Give 'motion' in place of 'dampingRatio' and 'stiffness'"
+    date: 2026-12-05
+    element:
+      uris: ['studio_parts.dart', 'studio_ui.dart']
+      constructor: ''
+      inClass: 'RawContextMenu'
+    variables:
+      d:
+        kind: 'fragment'
+        value: 'arguments[dampingRatio]'
+      k:
+        kind: 'fragment'
+        value: 'arguments[stiffness]'
+    oneOf:
+      - if: "d != '' && k != ''"
+        changes:
+          - kind: 'addParameter'
+            index: 0
+            name: 'motion'
+            style: optional_named
+            argumentValue:
+              expression: 'RawMotion.spring(dampingRatio: {% d %}, stiffness: {% k %})'
+              requiredIf: "d != '' && k != ''"
+              variables:
+                d:
+                  kind: 'fragment'
+                  value: 'arguments[dampingRatio]'
+                k:
+                  kind: 'fragment'
+                  value: 'arguments[stiffness]'
+          - kind: 'removeParameter'
+            name: 'dampingRatio'
+          - kind: 'removeParameter'
+            name: 'stiffness'
+      - if: "k != ''"
+        changes:
+          - kind: 'addParameter'
+            index: 0
+            name: 'motion'
+            style: optional_named
+            argumentValue:
+              expression: 'RawMotion.spring(dampingRatio: 1, stiffness: {% k %})'
+              requiredIf: "k != ''"
+              variables:
+                d:
+                  kind: 'fragment'
+                  value: 'arguments[dampingRatio]'
+                k:
+                  kind: 'fragment'
+                  value: 'arguments[stiffness]'
+          - kind: 'removeParameter'
+            name: 'dampingRatio'
+          - kind: 'removeParameter'
+            name: 'stiffness'
+      - if: "d != ''"
+        changes:
+          - kind: 'addParameter'
+            index: 0
+            name: 'motion'
+            style: optional_named
+            argumentValue:
+              expression: 'RawMotion.spring(dampingRatio: {% d %}, stiffness: 1400)'
+              requiredIf: "d != ''"
+              variables:
+                d:
+                  kind: 'fragment'
+                  value: 'arguments[dampingRatio]'
+                k:
+                  kind: 'fragment'
+                  value: 'arguments[stiffness]'
+          - kind: 'removeParameter'
+            name: 'dampingRatio'
+          - kind: 'removeParameter'
+            name: 'stiffness'
+  - title: "Give 'motion' in place of 'dampingRatio' and 'stiffness'"
+    date: 2026-12-05
+    element:
+      uris: ['studio_parts.dart', 'studio_ui.dart']
+      constructor: ''
+      inClass: 'RawSelectPopover'
+    variables:
+      d:
+        kind: 'fragment'
+        value: 'arguments[dampingRatio]'
+      k:
+        kind: 'fragment'
+        value: 'arguments[stiffness]'
+    oneOf:
+      - if: "d != '' && k != ''"
+        changes:
+          - kind: 'addParameter'
+            index: 0
+            name: 'motion'
+            style: optional_named
+            argumentValue:
+              expression: 'RawMotion.spring(dampingRatio: {% d %}, stiffness: {% k %})'
+              requiredIf: "d != '' && k != ''"
+              variables:
+                d:
+                  kind: 'fragment'
+                  value: 'arguments[dampingRatio]'
+                k:
+                  kind: 'fragment'
+                  value: 'arguments[stiffness]'
+          - kind: 'removeParameter'
+            name: 'dampingRatio'
+          - kind: 'removeParameter'
+            name: 'stiffness'
+      - if: "k != ''"
+        changes:
+          - kind: 'addParameter'
+            index: 0
+            name: 'motion'
+            style: optional_named
+            argumentValue:
+              expression: 'RawMotion.spring(dampingRatio: 1, stiffness: {% k %})'
+              requiredIf: "k != ''"
+              variables:
+                d:
+                  kind: 'fragment'
+                  value: 'arguments[dampingRatio]'
+                k:
+                  kind: 'fragment'
+                  value: 'arguments[stiffness]'
+          - kind: 'removeParameter'
+            name: 'dampingRatio'
+          - kind: 'removeParameter'
+            name: 'stiffness'
+      - if: "d != ''"
+        changes:
+          - kind: 'addParameter'
+            index: 0
+            name: 'motion'
+            style: optional_named
+            argumentValue:
+              expression: 'RawMotion.spring(dampingRatio: {% d %}, stiffness: 1400)'
+              requiredIf: "d != ''"
+              variables:
+                d:
+                  kind: 'fragment'
+                  value: 'arguments[dampingRatio]'
+                k:
+                  kind: 'fragment'
+                  value: 'arguments[stiffness]'
+          - kind: 'removeParameter'
+            name: 'dampingRatio'
+          - kind: 'removeParameter'
+            name: 'stiffness'
+  - title: "Give 'motion' in place of 'dampingRatio' and 'stiffness'"
+    date: 2026-12-05
+    element:
+      uris: ['studio_parts.dart', 'studio_ui.dart']
+      constructor: 'popover'
+      inClass: 'RawSelectPresentation'
+    variables:
+      d:
+        kind: 'fragment'
+        value: 'arguments[dampingRatio]'
+      k:
+        kind: 'fragment'
+        value: 'arguments[stiffness]'
+    oneOf:
+      - if: "d != '' && k != ''"
+        changes:
+          - kind: 'addParameter'
+            index: 0
+            name: 'motion'
+            style: optional_named
+            argumentValue:
+              expression: 'RawMotion.spring(dampingRatio: {% d %}, stiffness: {% k %})'
+              requiredIf: "d != '' && k != ''"
+              variables:
+                d:
+                  kind: 'fragment'
+                  value: 'arguments[dampingRatio]'
+                k:
+                  kind: 'fragment'
+                  value: 'arguments[stiffness]'
+          - kind: 'removeParameter'
+            name: 'dampingRatio'
+          - kind: 'removeParameter'
+            name: 'stiffness'
+      - if: "k != ''"
+        changes:
+          - kind: 'addParameter'
+            index: 0
+            name: 'motion'
+            style: optional_named
+            argumentValue:
+              expression: 'RawMotion.spring(dampingRatio: 1, stiffness: {% k %})'
+              requiredIf: "k != ''"
+              variables:
+                d:
+                  kind: 'fragment'
+                  value: 'arguments[dampingRatio]'
+                k:
+                  kind: 'fragment'
+                  value: 'arguments[stiffness]'
+          - kind: 'removeParameter'
+            name: 'dampingRatio'
+          - kind: 'removeParameter'
+            name: 'stiffness'
+      - if: "d != ''"
+        changes:
+          - kind: 'addParameter'
+            index: 0
+            name: 'motion'
+            style: optional_named
+            argumentValue:
+              expression: 'RawMotion.spring(dampingRatio: {% d %}, stiffness: 1400)'
+              requiredIf: "d != ''"
+              variables:
+                d:
+                  kind: 'fragment'
+                  value: 'arguments[dampingRatio]'
+                k:
+                  kind: 'fragment'
+                  value: 'arguments[stiffness]'
+          - kind: 'removeParameter'
+            name: 'dampingRatio'
+          - kind: 'removeParameter'
+            name: 'stiffness'
+  - title: "Give 'motion' in place of 'dampingRatio' and 'stiffness'"
+    date: 2026-12-05
+    element:
+      uris: ['studio_parts.dart', 'studio_ui.dart']
+      constructor: ''
+      inClass: 'RawTabController'
+    variables:
+      d:
+        kind: 'fragment'
+        value: 'arguments[dampingRatio]'
+      k:
+        kind: 'fragment'
+        value: 'arguments[stiffness]'
+    oneOf:
+      - if: "d != '' && k != ''"
+        changes:
+          - kind: 'addParameter'
+            index: 0
+            name: 'motion'
+            style: optional_named
+            argumentValue:
+              expression: 'RawMotion.spring(dampingRatio: {% d %}, stiffness: {% k %})'
+              requiredIf: "d != '' && k != ''"
+              variables:
+                d:
+                  kind: 'fragment'
+                  value: 'arguments[dampingRatio]'
+                k:
+                  kind: 'fragment'
+                  value: 'arguments[stiffness]'
+          - kind: 'removeParameter'
+            name: 'dampingRatio'
+          - kind: 'removeParameter'
+            name: 'stiffness'
+      - if: "k != ''"
+        changes:
+          - kind: 'addParameter'
+            index: 0
+            name: 'motion'
+            style: optional_named
+            argumentValue:
+              expression: 'RawMotion.spring(dampingRatio: 1, stiffness: {% k %})'
+              requiredIf: "k != ''"
+              variables:
+                d:
+                  kind: 'fragment'
+                  value: 'arguments[dampingRatio]'
+                k:
+                  kind: 'fragment'
+                  value: 'arguments[stiffness]'
+          - kind: 'removeParameter'
+            name: 'dampingRatio'
+          - kind: 'removeParameter'
+            name: 'stiffness'
+      - if: "d != ''"
+        changes:
+          - kind: 'addParameter'
+            index: 0
+            name: 'motion'
+            style: optional_named
+            argumentValue:
+              expression: 'RawMotion.spring(dampingRatio: {% d %}, stiffness: 700)'
+              requiredIf: "d != ''"
+              variables:
+                d:
+                  kind: 'fragment'
+                  value: 'arguments[dampingRatio]'
+                k:
+                  kind: 'fragment'
+                  value: 'arguments[stiffness]'
+          - kind: 'removeParameter'
+            name: 'dampingRatio'
+          - kind: 'removeParameter'
+            name: 'stiffness'
+  - title: "Give 'navigationMotion' in place of 'dampingRatio' and 'stiffness'"
+    date: 2026-12-05
+    element:
+      uris: ['studio_parts.dart', 'studio_ui.dart']
+      constructor: ''
+      inClass: 'RawAdaptiveShell'
+    variables:
+      d:
+        kind: 'fragment'
+        value: 'arguments[dampingRatio]'
+      k:
+        kind: 'fragment'
+        value: 'arguments[stiffness]'
+    oneOf:
+      - if: "d != '' && k != ''"
+        changes:
+          - kind: 'addParameter'
+            index: 0
+            name: 'navigationMotion'
+            style: optional_named
+            argumentValue:
+              expression: 'RawMotion.spring(dampingRatio: {% d %}, stiffness: {% k %})'
+              requiredIf: "d != '' && k != ''"
+              variables:
+                d:
+                  kind: 'fragment'
+                  value: 'arguments[dampingRatio]'
+                k:
+                  kind: 'fragment'
+                  value: 'arguments[stiffness]'
+          - kind: 'removeParameter'
+            name: 'dampingRatio'
+          - kind: 'removeParameter'
+            name: 'stiffness'
+      - if: "k != ''"
+        changes:
+          - kind: 'addParameter'
+            index: 0
+            name: 'navigationMotion'
+            style: optional_named
+            argumentValue:
+              expression: 'RawMotion.spring(dampingRatio: 1, stiffness: {% k %})'
+              requiredIf: "k != ''"
+              variables:
+                d:
+                  kind: 'fragment'
+                  value: 'arguments[dampingRatio]'
+                k:
+                  kind: 'fragment'
+                  value: 'arguments[stiffness]'
+          - kind: 'removeParameter'
+            name: 'dampingRatio'
+          - kind: 'removeParameter'
+            name: 'stiffness'
+      - if: "d != ''"
+        changes:
+          - kind: 'addParameter'
+            index: 0
+            name: 'navigationMotion'
+            style: optional_named
+            argumentValue:
+              expression: 'RawMotion.spring(dampingRatio: {% d %}, stiffness: 700)'
+              requiredIf: "d != ''"
+              variables:
+                d:
+                  kind: 'fragment'
+                  value: 'arguments[dampingRatio]'
+                k:
+                  kind: 'fragment'
+                  value: 'arguments[stiffness]'
+          - kind: 'removeParameter'
+            name: 'dampingRatio'
+          - kind: 'removeParameter'
+            name: 'stiffness'
+  - title: "Give 'navigationMotion' in place of 'dampingRatio' and 'stiffness'"
+    date: 2026-12-05
+    element:
+      uris: ['studio_parts.dart', 'studio_ui.dart']
+      constructor: 'branches'
+      inClass: 'RawAdaptiveShell'
+    variables:
+      d:
+        kind: 'fragment'
+        value: 'arguments[dampingRatio]'
+      k:
+        kind: 'fragment'
+        value: 'arguments[stiffness]'
+    oneOf:
+      - if: "d != '' && k != ''"
+        changes:
+          - kind: 'addParameter'
+            index: 0
+            name: 'navigationMotion'
+            style: optional_named
+            argumentValue:
+              expression: 'RawMotion.spring(dampingRatio: {% d %}, stiffness: {% k %})'
+              requiredIf: "d != '' && k != ''"
+              variables:
+                d:
+                  kind: 'fragment'
+                  value: 'arguments[dampingRatio]'
+                k:
+                  kind: 'fragment'
+                  value: 'arguments[stiffness]'
+          - kind: 'removeParameter'
+            name: 'dampingRatio'
+          - kind: 'removeParameter'
+            name: 'stiffness'
+      - if: "k != ''"
+        changes:
+          - kind: 'addParameter'
+            index: 0
+            name: 'navigationMotion'
+            style: optional_named
+            argumentValue:
+              expression: 'RawMotion.spring(dampingRatio: 1, stiffness: {% k %})'
+              requiredIf: "k != ''"
+              variables:
+                d:
+                  kind: 'fragment'
+                  value: 'arguments[dampingRatio]'
+                k:
+                  kind: 'fragment'
+                  value: 'arguments[stiffness]'
+          - kind: 'removeParameter'
+            name: 'dampingRatio'
+          - kind: 'removeParameter'
+            name: 'stiffness'
+      - if: "d != ''"
+        changes:
+          - kind: 'addParameter'
+            index: 0
+            name: 'navigationMotion'
+            style: optional_named
+            argumentValue:
+              expression: 'RawMotion.spring(dampingRatio: {% d %}, stiffness: 700)'
+              requiredIf: "d != ''"
+              variables:
+                d:
+                  kind: 'fragment'
+                  value: 'arguments[dampingRatio]'
+                k:
+                  kind: 'fragment'
+                  value: 'arguments[stiffness]'
+          - kind: 'removeParameter'
+            name: 'dampingRatio'
+          - kind: 'removeParameter'
+            name: 'stiffness'
+  - title: "Give 'motion' in place of 'dampingRatio' and 'stiffness'"
+    date: 2026-12-05
+    element:
+      uris: ['studio_parts.dart', 'studio_ui.dart']
+      constructor: ''
+      inClass: 'RawModalRoute'
+    variables:
+      d:
+        kind: 'fragment'
+        value: 'arguments[dampingRatio]'
+      k:
+        kind: 'fragment'
+        value: 'arguments[stiffness]'
+    oneOf:
+      - if: "d != '' && k != ''"
+        changes:
+          - kind: 'addParameter'
+            index: 0
+            name: 'motion'
+            style: optional_named
+            argumentValue:
+              expression: 'RawMotion.spring(dampingRatio: {% d %}, stiffness: {% k %})'
+              requiredIf: "d != '' && k != ''"
+              variables:
+                d:
+                  kind: 'fragment'
+                  value: 'arguments[dampingRatio]'
+                k:
+                  kind: 'fragment'
+                  value: 'arguments[stiffness]'
+          - kind: 'removeParameter'
+            name: 'dampingRatio'
+          - kind: 'removeParameter'
+            name: 'stiffness'
+      - if: "k != ''"
+        changes:
+          - kind: 'addParameter'
+            index: 0
+            name: 'motion'
+            style: optional_named
+            argumentValue:
+              expression: 'RawMotion.spring(dampingRatio: 1, stiffness: {% k %})'
+              requiredIf: "k != ''"
+              variables:
+                d:
+                  kind: 'fragment'
+                  value: 'arguments[dampingRatio]'
+                k:
+                  kind: 'fragment'
+                  value: 'arguments[stiffness]'
+          - kind: 'removeParameter'
+            name: 'dampingRatio'
+          - kind: 'removeParameter'
+            name: 'stiffness'
+      - if: "d != ''"
+        changes:
+          - kind: 'addParameter'
+            index: 0
+            name: 'motion'
+            style: optional_named
+            argumentValue:
+              expression: 'RawMotion.spring(dampingRatio: {% d %}, stiffness: 1400)'
+              requiredIf: "d != ''"
+              variables:
+                d:
+                  kind: 'fragment'
+                  value: 'arguments[dampingRatio]'
+                k:
+                  kind: 'fragment'
+                  value: 'arguments[stiffness]'
+          - kind: 'removeParameter'
+            name: 'dampingRatio'
+          - kind: 'removeParameter'
+            name: 'stiffness'
+  - title: "Give 'closeMotion' in place of 'closeDampingRatio' and 'closeStiffness'"
+    date: 2026-12-05
+    element:
+      uris: ['studio_parts.dart', 'studio_ui.dart']
+      constructor: ''
+      inClass: 'RawModalRoute'
+    variables:
+      d:
+        kind: 'fragment'
+        value: 'arguments[dampingRatio]'
+      k:
+        kind: 'fragment'
+        value: 'arguments[stiffness]'
+      cd:
+        kind: 'fragment'
+        value: 'arguments[closeDampingRatio]'
+      ck:
+        kind: 'fragment'
+        value: 'arguments[closeStiffness]'
+    oneOf:
+      - if: "cd != '' && ck != ''"
+        changes:
+          - kind: 'addParameter'
+            index: 0
+            name: 'closeMotion'
+            style: optional_named
+            argumentValue:
+              expression: 'RawMotion.spring(dampingRatio: {% cd %}, stiffness: {% ck %})'
+              requiredIf: "cd != '' && ck != ''"
+              variables:
+                d:
+                  kind: 'fragment'
+                  value: 'arguments[dampingRatio]'
+                k:
+                  kind: 'fragment'
+                  value: 'arguments[stiffness]'
+                cd:
+                  kind: 'fragment'
+                  value: 'arguments[closeDampingRatio]'
+                ck:
+                  kind: 'fragment'
+                  value: 'arguments[closeStiffness]'
+          - kind: 'removeParameter'
+            name: 'closeDampingRatio'
+          - kind: 'removeParameter'
+            name: 'closeStiffness'
+      - if: "ck != '' && d != ''"
+        changes:
+          - kind: 'addParameter'
+            index: 0
+            name: 'closeMotion'
+            style: optional_named
+            argumentValue:
+              expression: 'RawMotion.spring(dampingRatio: {% d %}, stiffness: {% ck %})'
+              requiredIf: "ck != '' && d != ''"
+              variables:
+                d:
+                  kind: 'fragment'
+                  value: 'arguments[dampingRatio]'
+                k:
+                  kind: 'fragment'
+                  value: 'arguments[stiffness]'
+                cd:
+                  kind: 'fragment'
+                  value: 'arguments[closeDampingRatio]'
+                ck:
+                  kind: 'fragment'
+                  value: 'arguments[closeStiffness]'
+          - kind: 'removeParameter'
+            name: 'closeDampingRatio'
+          - kind: 'removeParameter'
+            name: 'closeStiffness'
+      - if: "ck != ''"
+        changes:
+          - kind: 'addParameter'
+            index: 0
+            name: 'closeMotion'
+            style: optional_named
+            argumentValue:
+              expression: 'RawMotion.spring(dampingRatio: 1, stiffness: {% ck %})'
+              requiredIf: "ck != ''"
+              variables:
+                d:
+                  kind: 'fragment'
+                  value: 'arguments[dampingRatio]'
+                k:
+                  kind: 'fragment'
+                  value: 'arguments[stiffness]'
+                cd:
+                  kind: 'fragment'
+                  value: 'arguments[closeDampingRatio]'
+                ck:
+                  kind: 'fragment'
+                  value: 'arguments[closeStiffness]'
+          - kind: 'removeParameter'
+            name: 'closeDampingRatio'
+          - kind: 'removeParameter'
+            name: 'closeStiffness'
+      - if: "cd != '' && k != ''"
+        changes:
+          - kind: 'addParameter'
+            index: 0
+            name: 'closeMotion'
+            style: optional_named
+            argumentValue:
+              expression: 'RawMotion.spring(dampingRatio: {% cd %}, stiffness: {% k %})'
+              requiredIf: "cd != '' && k != ''"
+              variables:
+                d:
+                  kind: 'fragment'
+                  value: 'arguments[dampingRatio]'
+                k:
+                  kind: 'fragment'
+                  value: 'arguments[stiffness]'
+                cd:
+                  kind: 'fragment'
+                  value: 'arguments[closeDampingRatio]'
+                ck:
+                  kind: 'fragment'
+                  value: 'arguments[closeStiffness]'
+          - kind: 'removeParameter'
+            name: 'closeDampingRatio'
+          - kind: 'removeParameter'
+            name: 'closeStiffness'
+      - if: "cd != ''"
+        changes:
+          - kind: 'addParameter'
+            index: 0
+            name: 'closeMotion'
+            style: optional_named
+            argumentValue:
+              expression: 'RawMotion.spring(dampingRatio: {% cd %}, stiffness: 1400)'
+              requiredIf: "cd != ''"
+              variables:
+                d:
+                  kind: 'fragment'
+                  value: 'arguments[dampingRatio]'
+                k:
+                  kind: 'fragment'
+                  value: 'arguments[stiffness]'
+                cd:
+                  kind: 'fragment'
+                  value: 'arguments[closeDampingRatio]'
+                ck:
+                  kind: 'fragment'
+                  value: 'arguments[closeStiffness]'
+          - kind: 'removeParameter'
+            name: 'closeDampingRatio'
+          - kind: 'removeParameter'
+            name: 'closeStiffness'
+  - title: "Give 'motion' in place of 'dampingRatio' and 'stiffness'"
+    date: 2026-12-05
+    element:
+      uris: ['studio_parts.dart', 'studio_ui.dart']
+      constructor: ''
+      inClass: 'RawModalDialogRoute'
+    variables:
+      d:
+        kind: 'fragment'
+        value: 'arguments[dampingRatio]'
+      k:
+        kind: 'fragment'
+        value: 'arguments[stiffness]'
+    oneOf:
+      - if: "d != '' && k != ''"
+        changes:
+          - kind: 'addParameter'
+            index: 0
+            name: 'motion'
+            style: optional_named
+            argumentValue:
+              expression: 'RawMotion.spring(dampingRatio: {% d %}, stiffness: {% k %})'
+              requiredIf: "d != '' && k != ''"
+              variables:
+                d:
+                  kind: 'fragment'
+                  value: 'arguments[dampingRatio]'
+                k:
+                  kind: 'fragment'
+                  value: 'arguments[stiffness]'
+          - kind: 'removeParameter'
+            name: 'dampingRatio'
+          - kind: 'removeParameter'
+            name: 'stiffness'
+      - if: "k != ''"
+        changes:
+          - kind: 'addParameter'
+            index: 0
+            name: 'motion'
+            style: optional_named
+            argumentValue:
+              expression: 'RawMotion.spring(dampingRatio: 1, stiffness: {% k %})'
+              requiredIf: "k != ''"
+              variables:
+                d:
+                  kind: 'fragment'
+                  value: 'arguments[dampingRatio]'
+                k:
+                  kind: 'fragment'
+                  value: 'arguments[stiffness]'
+          - kind: 'removeParameter'
+            name: 'dampingRatio'
+          - kind: 'removeParameter'
+            name: 'stiffness'
+      - if: "d != ''"
+        changes:
+          - kind: 'addParameter'
+            index: 0
+            name: 'motion'
+            style: optional_named
+            argumentValue:
+              expression: 'RawMotion.spring(dampingRatio: {% d %}, stiffness: 1400)'
+              requiredIf: "d != ''"
+              variables:
+                d:
+                  kind: 'fragment'
+                  value: 'arguments[dampingRatio]'
+                k:
+                  kind: 'fragment'
+                  value: 'arguments[stiffness]'
+          - kind: 'removeParameter'
+            name: 'dampingRatio'
+          - kind: 'removeParameter'
+            name: 'stiffness'
+  - title: "Give 'closeMotion' in place of 'closeDampingRatio' and 'closeStiffness'"
+    date: 2026-12-05
+    element:
+      uris: ['studio_parts.dart', 'studio_ui.dart']
+      constructor: ''
+      inClass: 'RawModalDialogRoute'
+    variables:
+      d:
+        kind: 'fragment'
+        value: 'arguments[dampingRatio]'
+      k:
+        kind: 'fragment'
+        value: 'arguments[stiffness]'
+      cd:
+        kind: 'fragment'
+        value: 'arguments[closeDampingRatio]'
+      ck:
+        kind: 'fragment'
+        value: 'arguments[closeStiffness]'
+    oneOf:
+      - if: "cd != '' && ck != ''"
+        changes:
+          - kind: 'addParameter'
+            index: 0
+            name: 'closeMotion'
+            style: optional_named
+            argumentValue:
+              expression: 'RawMotion.spring(dampingRatio: {% cd %}, stiffness: {% ck %})'
+              requiredIf: "cd != '' && ck != ''"
+              variables:
+                d:
+                  kind: 'fragment'
+                  value: 'arguments[dampingRatio]'
+                k:
+                  kind: 'fragment'
+                  value: 'arguments[stiffness]'
+                cd:
+                  kind: 'fragment'
+                  value: 'arguments[closeDampingRatio]'
+                ck:
+                  kind: 'fragment'
+                  value: 'arguments[closeStiffness]'
+          - kind: 'removeParameter'
+            name: 'closeDampingRatio'
+          - kind: 'removeParameter'
+            name: 'closeStiffness'
+      - if: "ck != '' && d != ''"
+        changes:
+          - kind: 'addParameter'
+            index: 0
+            name: 'closeMotion'
+            style: optional_named
+            argumentValue:
+              expression: 'RawMotion.spring(dampingRatio: {% d %}, stiffness: {% ck %})'
+              requiredIf: "ck != '' && d != ''"
+              variables:
+                d:
+                  kind: 'fragment'
+                  value: 'arguments[dampingRatio]'
+                k:
+                  kind: 'fragment'
+                  value: 'arguments[stiffness]'
+                cd:
+                  kind: 'fragment'
+                  value: 'arguments[closeDampingRatio]'
+                ck:
+                  kind: 'fragment'
+                  value: 'arguments[closeStiffness]'
+          - kind: 'removeParameter'
+            name: 'closeDampingRatio'
+          - kind: 'removeParameter'
+            name: 'closeStiffness'
+      - if: "ck != ''"
+        changes:
+          - kind: 'addParameter'
+            index: 0
+            name: 'closeMotion'
+            style: optional_named
+            argumentValue:
+              expression: 'RawMotion.spring(dampingRatio: 1, stiffness: {% ck %})'
+              requiredIf: "ck != ''"
+              variables:
+                d:
+                  kind: 'fragment'
+                  value: 'arguments[dampingRatio]'
+                k:
+                  kind: 'fragment'
+                  value: 'arguments[stiffness]'
+                cd:
+                  kind: 'fragment'
+                  value: 'arguments[closeDampingRatio]'
+                ck:
+                  kind: 'fragment'
+                  value: 'arguments[closeStiffness]'
+          - kind: 'removeParameter'
+            name: 'closeDampingRatio'
+          - kind: 'removeParameter'
+            name: 'closeStiffness'
+      - if: "cd != '' && k != ''"
+        changes:
+          - kind: 'addParameter'
+            index: 0
+            name: 'closeMotion'
+            style: optional_named
+            argumentValue:
+              expression: 'RawMotion.spring(dampingRatio: {% cd %}, stiffness: {% k %})'
+              requiredIf: "cd != '' && k != ''"
+              variables:
+                d:
+                  kind: 'fragment'
+                  value: 'arguments[dampingRatio]'
+                k:
+                  kind: 'fragment'
+                  value: 'arguments[stiffness]'
+                cd:
+                  kind: 'fragment'
+                  value: 'arguments[closeDampingRatio]'
+                ck:
+                  kind: 'fragment'
+                  value: 'arguments[closeStiffness]'
+          - kind: 'removeParameter'
+            name: 'closeDampingRatio'
+          - kind: 'removeParameter'
+            name: 'closeStiffness'
+      - if: "cd != ''"
+        changes:
+          - kind: 'addParameter'
+            index: 0
+            name: 'closeMotion'
+            style: optional_named
+            argumentValue:
+              expression: 'RawMotion.spring(dampingRatio: {% cd %}, stiffness: 1400)'
+              requiredIf: "cd != ''"
+              variables:
+                d:
+                  kind: 'fragment'
+                  value: 'arguments[dampingRatio]'
+                k:
+                  kind: 'fragment'
+                  value: 'arguments[stiffness]'
+                cd:
+                  kind: 'fragment'
+                  value: 'arguments[closeDampingRatio]'
+                ck:
+                  kind: 'fragment'
+                  value: 'arguments[closeStiffness]'
+          - kind: 'removeParameter'
+            name: 'closeDampingRatio'
+          - kind: 'removeParameter'
+            name: 'closeStiffness'
+  - title: "Give 'motion' in place of 'dampingRatio' and 'stiffness'"
+    date: 2026-12-05
+    element:
+      uris: ['studio_parts.dart', 'studio_ui.dart']
+      constructor: ''
+      inClass: 'RawBottomSheetRoute'
+    variables:
+      d:
+        kind: 'fragment'
+        value: 'arguments[dampingRatio]'
+      k:
+        kind: 'fragment'
+        value: 'arguments[stiffness]'
+    oneOf:
+      - if: "d != '' && k != ''"
+        changes:
+          - kind: 'addParameter'
+            index: 0
+            name: 'motion'
+            style: optional_named
+            argumentValue:
+              expression: 'RawMotion.spring(dampingRatio: {% d %}, stiffness: {% k %})'
+              requiredIf: "d != '' && k != ''"
+              variables:
+                d:
+                  kind: 'fragment'
+                  value: 'arguments[dampingRatio]'
+                k:
+                  kind: 'fragment'
+                  value: 'arguments[stiffness]'
+          - kind: 'removeParameter'
+            name: 'dampingRatio'
+          - kind: 'removeParameter'
+            name: 'stiffness'
+      - if: "k != ''"
+        changes:
+          - kind: 'addParameter'
+            index: 0
+            name: 'motion'
+            style: optional_named
+            argumentValue:
+              expression: 'RawMotion.spring(dampingRatio: 1, stiffness: {% k %})'
+              requiredIf: "k != ''"
+              variables:
+                d:
+                  kind: 'fragment'
+                  value: 'arguments[dampingRatio]'
+                k:
+                  kind: 'fragment'
+                  value: 'arguments[stiffness]'
+          - kind: 'removeParameter'
+            name: 'dampingRatio'
+          - kind: 'removeParameter'
+            name: 'stiffness'
+      - if: "d != ''"
+        changes:
+          - kind: 'addParameter'
+            index: 0
+            name: 'motion'
+            style: optional_named
+            argumentValue:
+              expression: 'RawMotion.spring(dampingRatio: {% d %}, stiffness: 700)'
+              requiredIf: "d != ''"
+              variables:
+                d:
+                  kind: 'fragment'
+                  value: 'arguments[dampingRatio]'
+                k:
+                  kind: 'fragment'
+                  value: 'arguments[stiffness]'
+          - kind: 'removeParameter'
+            name: 'dampingRatio'
+          - kind: 'removeParameter'
+            name: 'stiffness'
+  - title: "Give 'closeMotion' in place of 'closeDampingRatio' and 'closeStiffness'"
+    date: 2026-12-05
+    element:
+      uris: ['studio_parts.dart', 'studio_ui.dart']
+      constructor: ''
+      inClass: 'RawBottomSheetRoute'
+    variables:
+      d:
+        kind: 'fragment'
+        value: 'arguments[dampingRatio]'
+      k:
+        kind: 'fragment'
+        value: 'arguments[stiffness]'
+      cd:
+        kind: 'fragment'
+        value: 'arguments[closeDampingRatio]'
+      ck:
+        kind: 'fragment'
+        value: 'arguments[closeStiffness]'
+    oneOf:
+      - if: "cd != '' && ck != ''"
+        changes:
+          - kind: 'addParameter'
+            index: 0
+            name: 'closeMotion'
+            style: optional_named
+            argumentValue:
+              expression: 'RawMotion.spring(dampingRatio: {% cd %}, stiffness: {% ck %})'
+              requiredIf: "cd != '' && ck != ''"
+              variables:
+                d:
+                  kind: 'fragment'
+                  value: 'arguments[dampingRatio]'
+                k:
+                  kind: 'fragment'
+                  value: 'arguments[stiffness]'
+                cd:
+                  kind: 'fragment'
+                  value: 'arguments[closeDampingRatio]'
+                ck:
+                  kind: 'fragment'
+                  value: 'arguments[closeStiffness]'
+          - kind: 'removeParameter'
+            name: 'closeDampingRatio'
+          - kind: 'removeParameter'
+            name: 'closeStiffness'
+      - if: "ck != '' && d != ''"
+        changes:
+          - kind: 'addParameter'
+            index: 0
+            name: 'closeMotion'
+            style: optional_named
+            argumentValue:
+              expression: 'RawMotion.spring(dampingRatio: {% d %}, stiffness: {% ck %})'
+              requiredIf: "ck != '' && d != ''"
+              variables:
+                d:
+                  kind: 'fragment'
+                  value: 'arguments[dampingRatio]'
+                k:
+                  kind: 'fragment'
+                  value: 'arguments[stiffness]'
+                cd:
+                  kind: 'fragment'
+                  value: 'arguments[closeDampingRatio]'
+                ck:
+                  kind: 'fragment'
+                  value: 'arguments[closeStiffness]'
+          - kind: 'removeParameter'
+            name: 'closeDampingRatio'
+          - kind: 'removeParameter'
+            name: 'closeStiffness'
+      - if: "ck != ''"
+        changes:
+          - kind: 'addParameter'
+            index: 0
+            name: 'closeMotion'
+            style: optional_named
+            argumentValue:
+              expression: 'RawMotion.spring(dampingRatio: 1, stiffness: {% ck %})'
+              requiredIf: "ck != ''"
+              variables:
+                d:
+                  kind: 'fragment'
+                  value: 'arguments[dampingRatio]'
+                k:
+                  kind: 'fragment'
+                  value: 'arguments[stiffness]'
+                cd:
+                  kind: 'fragment'
+                  value: 'arguments[closeDampingRatio]'
+                ck:
+                  kind: 'fragment'
+                  value: 'arguments[closeStiffness]'
+          - kind: 'removeParameter'
+            name: 'closeDampingRatio'
+          - kind: 'removeParameter'
+            name: 'closeStiffness'
+      - if: "cd != '' && k != ''"
+        changes:
+          - kind: 'addParameter'
+            index: 0
+            name: 'closeMotion'
+            style: optional_named
+            argumentValue:
+              expression: 'RawMotion.spring(dampingRatio: {% cd %}, stiffness: {% k %})'
+              requiredIf: "cd != '' && k != ''"
+              variables:
+                d:
+                  kind: 'fragment'
+                  value: 'arguments[dampingRatio]'
+                k:
+                  kind: 'fragment'
+                  value: 'arguments[stiffness]'
+                cd:
+                  kind: 'fragment'
+                  value: 'arguments[closeDampingRatio]'
+                ck:
+                  kind: 'fragment'
+                  value: 'arguments[closeStiffness]'
+          - kind: 'removeParameter'
+            name: 'closeDampingRatio'
+          - kind: 'removeParameter'
+            name: 'closeStiffness'
+      - if: "cd != ''"
+        changes:
+          - kind: 'addParameter'
+            index: 0
+            name: 'closeMotion'
+            style: optional_named
+            argumentValue:
+              expression: 'RawMotion.spring(dampingRatio: {% cd %}, stiffness: 700)'
+              requiredIf: "cd != ''"
+              variables:
+                d:
+                  kind: 'fragment'
+                  value: 'arguments[dampingRatio]'
+                k:
+                  kind: 'fragment'
+                  value: 'arguments[stiffness]'
+                cd:
+                  kind: 'fragment'
+                  value: 'arguments[closeDampingRatio]'
+                ck:
+                  kind: 'fragment'
+                  value: 'arguments[closeStiffness]'
+          - kind: 'removeParameter'
+            name: 'closeDampingRatio'
+          - kind: 'removeParameter'
+            name: 'closeStiffness'
+  - title: "Give 'motion' in place of 'dampingRatio' and 'stiffness'"
+    date: 2026-12-05
+    element:
+      uris: ['studio_parts.dart', 'studio_ui.dart']
+      constructor: ''
+      inClass: 'RawBottomSheetPage'
+    variables:
+      d:
+        kind: 'fragment'
+        value: 'arguments[dampingRatio]'
+      k:
+        kind: 'fragment'
+        value: 'arguments[stiffness]'
+    oneOf:
+      - if: "d != '' && k != ''"
+        changes:
+          - kind: 'addParameter'
+            index: 0
+            name: 'motion'
+            style: optional_named
+            argumentValue:
+              expression: 'RawMotion.spring(dampingRatio: {% d %}, stiffness: {% k %})'
+              requiredIf: "d != '' && k != ''"
+              variables:
+                d:
+                  kind: 'fragment'
+                  value: 'arguments[dampingRatio]'
+                k:
+                  kind: 'fragment'
+                  value: 'arguments[stiffness]'
+          - kind: 'removeParameter'
+            name: 'dampingRatio'
+          - kind: 'removeParameter'
+            name: 'stiffness'
+      - if: "k != ''"
+        changes:
+          - kind: 'addParameter'
+            index: 0
+            name: 'motion'
+            style: optional_named
+            argumentValue:
+              expression: 'RawMotion.spring(dampingRatio: 1, stiffness: {% k %})'
+              requiredIf: "k != ''"
+              variables:
+                d:
+                  kind: 'fragment'
+                  value: 'arguments[dampingRatio]'
+                k:
+                  kind: 'fragment'
+                  value: 'arguments[stiffness]'
+          - kind: 'removeParameter'
+            name: 'dampingRatio'
+          - kind: 'removeParameter'
+            name: 'stiffness'
+      - if: "d != ''"
+        changes:
+          - kind: 'addParameter'
+            index: 0
+            name: 'motion'
+            style: optional_named
+            argumentValue:
+              expression: 'RawMotion.spring(dampingRatio: {% d %}, stiffness: 700)'
+              requiredIf: "d != ''"
+              variables:
+                d:
+                  kind: 'fragment'
+                  value: 'arguments[dampingRatio]'
+                k:
+                  kind: 'fragment'
+                  value: 'arguments[stiffness]'
+          - kind: 'removeParameter'
+            name: 'dampingRatio'
+          - kind: 'removeParameter'
+            name: 'stiffness'
+  - title: "Give 'closeMotion' in place of 'closeDampingRatio' and 'closeStiffness'"
+    date: 2026-12-05
+    element:
+      uris: ['studio_parts.dart', 'studio_ui.dart']
+      constructor: ''
+      inClass: 'RawBottomSheetPage'
+    variables:
+      d:
+        kind: 'fragment'
+        value: 'arguments[dampingRatio]'
+      k:
+        kind: 'fragment'
+        value: 'arguments[stiffness]'
+      cd:
+        kind: 'fragment'
+        value: 'arguments[closeDampingRatio]'
+      ck:
+        kind: 'fragment'
+        value: 'arguments[closeStiffness]'
+    oneOf:
+      - if: "cd != '' && ck != ''"
+        changes:
+          - kind: 'addParameter'
+            index: 0
+            name: 'closeMotion'
+            style: optional_named
+            argumentValue:
+              expression: 'RawMotion.spring(dampingRatio: {% cd %}, stiffness: {% ck %})'
+              requiredIf: "cd != '' && ck != ''"
+              variables:
+                d:
+                  kind: 'fragment'
+                  value: 'arguments[dampingRatio]'
+                k:
+                  kind: 'fragment'
+                  value: 'arguments[stiffness]'
+                cd:
+                  kind: 'fragment'
+                  value: 'arguments[closeDampingRatio]'
+                ck:
+                  kind: 'fragment'
+                  value: 'arguments[closeStiffness]'
+          - kind: 'removeParameter'
+            name: 'closeDampingRatio'
+          - kind: 'removeParameter'
+            name: 'closeStiffness'
+      - if: "ck != '' && d != ''"
+        changes:
+          - kind: 'addParameter'
+            index: 0
+            name: 'closeMotion'
+            style: optional_named
+            argumentValue:
+              expression: 'RawMotion.spring(dampingRatio: {% d %}, stiffness: {% ck %})'
+              requiredIf: "ck != '' && d != ''"
+              variables:
+                d:
+                  kind: 'fragment'
+                  value: 'arguments[dampingRatio]'
+                k:
+                  kind: 'fragment'
+                  value: 'arguments[stiffness]'
+                cd:
+                  kind: 'fragment'
+                  value: 'arguments[closeDampingRatio]'
+                ck:
+                  kind: 'fragment'
+                  value: 'arguments[closeStiffness]'
+          - kind: 'removeParameter'
+            name: 'closeDampingRatio'
+          - kind: 'removeParameter'
+            name: 'closeStiffness'
+      - if: "ck != ''"
+        changes:
+          - kind: 'addParameter'
+            index: 0
+            name: 'closeMotion'
+            style: optional_named
+            argumentValue:
+              expression: 'RawMotion.spring(dampingRatio: 1, stiffness: {% ck %})'
+              requiredIf: "ck != ''"
+              variables:
+                d:
+                  kind: 'fragment'
+                  value: 'arguments[dampingRatio]'
+                k:
+                  kind: 'fragment'
+                  value: 'arguments[stiffness]'
+                cd:
+                  kind: 'fragment'
+                  value: 'arguments[closeDampingRatio]'
+                ck:
+                  kind: 'fragment'
+                  value: 'arguments[closeStiffness]'
+          - kind: 'removeParameter'
+            name: 'closeDampingRatio'
+          - kind: 'removeParameter'
+            name: 'closeStiffness'
+      - if: "cd != '' && k != ''"
+        changes:
+          - kind: 'addParameter'
+            index: 0
+            name: 'closeMotion'
+            style: optional_named
+            argumentValue:
+              expression: 'RawMotion.spring(dampingRatio: {% cd %}, stiffness: {% k %})'
+              requiredIf: "cd != '' && k != ''"
+              variables:
+                d:
+                  kind: 'fragment'
+                  value: 'arguments[dampingRatio]'
+                k:
+                  kind: 'fragment'
+                  value: 'arguments[stiffness]'
+                cd:
+                  kind: 'fragment'
+                  value: 'arguments[closeDampingRatio]'
+                ck:
+                  kind: 'fragment'
+                  value: 'arguments[closeStiffness]'
+          - kind: 'removeParameter'
+            name: 'closeDampingRatio'
+          - kind: 'removeParameter'
+            name: 'closeStiffness'
+      - if: "cd != ''"
+        changes:
+          - kind: 'addParameter'
+            index: 0
+            name: 'closeMotion'
+            style: optional_named
+            argumentValue:
+              expression: 'RawMotion.spring(dampingRatio: {% cd %}, stiffness: 700)'
+              requiredIf: "cd != ''"
+              variables:
+                d:
+                  kind: 'fragment'
+                  value: 'arguments[dampingRatio]'
+                k:
+                  kind: 'fragment'
+                  value: 'arguments[stiffness]'
+                cd:
+                  kind: 'fragment'
+                  value: 'arguments[closeDampingRatio]'
+                ck:
+                  kind: 'fragment'
+                  value: 'arguments[closeStiffness]'
+          - kind: 'removeParameter'
+            name: 'closeDampingRatio'
+          - kind: 'removeParameter'
+            name: 'closeStiffness'
+  - title: "Give 'motion' in place of 'dampingRatio' and 'stiffness'"
+    date: 2026-12-05
+    element:
+      uris: ['studio_parts.dart', 'studio_ui.dart']
+      constructor: ''
+      inClass: 'RawSideSheetRoute'
+    variables:
+      d:
+        kind: 'fragment'
+        value: 'arguments[dampingRatio]'
+      k:
+        kind: 'fragment'
+        value: 'arguments[stiffness]'
+    oneOf:
+      - if: "d != '' && k != ''"
+        changes:
+          - kind: 'addParameter'
+            index: 0
+            name: 'motion'
+            style: optional_named
+            argumentValue:
+              expression: 'RawMotion.spring(dampingRatio: {% d %}, stiffness: {% k %})'
+              requiredIf: "d != '' && k != ''"
+              variables:
+                d:
+                  kind: 'fragment'
+                  value: 'arguments[dampingRatio]'
+                k:
+                  kind: 'fragment'
+                  value: 'arguments[stiffness]'
+          - kind: 'removeParameter'
+            name: 'dampingRatio'
+          - kind: 'removeParameter'
+            name: 'stiffness'
+      - if: "k != ''"
+        changes:
+          - kind: 'addParameter'
+            index: 0
+            name: 'motion'
+            style: optional_named
+            argumentValue:
+              expression: 'RawMotion.spring(dampingRatio: 1, stiffness: {% k %})'
+              requiredIf: "k != ''"
+              variables:
+                d:
+                  kind: 'fragment'
+                  value: 'arguments[dampingRatio]'
+                k:
+                  kind: 'fragment'
+                  value: 'arguments[stiffness]'
+          - kind: 'removeParameter'
+            name: 'dampingRatio'
+          - kind: 'removeParameter'
+            name: 'stiffness'
+      - if: "d != ''"
+        changes:
+          - kind: 'addParameter'
+            index: 0
+            name: 'motion'
+            style: optional_named
+            argumentValue:
+              expression: 'RawMotion.spring(dampingRatio: {% d %}, stiffness: 700)'
+              requiredIf: "d != ''"
+              variables:
+                d:
+                  kind: 'fragment'
+                  value: 'arguments[dampingRatio]'
+                k:
+                  kind: 'fragment'
+                  value: 'arguments[stiffness]'
+          - kind: 'removeParameter'
+            name: 'dampingRatio'
+          - kind: 'removeParameter'
+            name: 'stiffness'
+  - title: "Give 'closeMotion' in place of 'closeDampingRatio' and 'closeStiffness'"
+    date: 2026-12-05
+    element:
+      uris: ['studio_parts.dart', 'studio_ui.dart']
+      constructor: ''
+      inClass: 'RawSideSheetRoute'
+    variables:
+      d:
+        kind: 'fragment'
+        value: 'arguments[dampingRatio]'
+      k:
+        kind: 'fragment'
+        value: 'arguments[stiffness]'
+      cd:
+        kind: 'fragment'
+        value: 'arguments[closeDampingRatio]'
+      ck:
+        kind: 'fragment'
+        value: 'arguments[closeStiffness]'
+    oneOf:
+      - if: "cd != '' && ck != ''"
+        changes:
+          - kind: 'addParameter'
+            index: 0
+            name: 'closeMotion'
+            style: optional_named
+            argumentValue:
+              expression: 'RawMotion.spring(dampingRatio: {% cd %}, stiffness: {% ck %})'
+              requiredIf: "cd != '' && ck != ''"
+              variables:
+                d:
+                  kind: 'fragment'
+                  value: 'arguments[dampingRatio]'
+                k:
+                  kind: 'fragment'
+                  value: 'arguments[stiffness]'
+                cd:
+                  kind: 'fragment'
+                  value: 'arguments[closeDampingRatio]'
+                ck:
+                  kind: 'fragment'
+                  value: 'arguments[closeStiffness]'
+          - kind: 'removeParameter'
+            name: 'closeDampingRatio'
+          - kind: 'removeParameter'
+            name: 'closeStiffness'
+      - if: "ck != '' && d != ''"
+        changes:
+          - kind: 'addParameter'
+            index: 0
+            name: 'closeMotion'
+            style: optional_named
+            argumentValue:
+              expression: 'RawMotion.spring(dampingRatio: {% d %}, stiffness: {% ck %})'
+              requiredIf: "ck != '' && d != ''"
+              variables:
+                d:
+                  kind: 'fragment'
+                  value: 'arguments[dampingRatio]'
+                k:
+                  kind: 'fragment'
+                  value: 'arguments[stiffness]'
+                cd:
+                  kind: 'fragment'
+                  value: 'arguments[closeDampingRatio]'
+                ck:
+                  kind: 'fragment'
+                  value: 'arguments[closeStiffness]'
+          - kind: 'removeParameter'
+            name: 'closeDampingRatio'
+          - kind: 'removeParameter'
+            name: 'closeStiffness'
+      - if: "ck != ''"
+        changes:
+          - kind: 'addParameter'
+            index: 0
+            name: 'closeMotion'
+            style: optional_named
+            argumentValue:
+              expression: 'RawMotion.spring(dampingRatio: 1, stiffness: {% ck %})'
+              requiredIf: "ck != ''"
+              variables:
+                d:
+                  kind: 'fragment'
+                  value: 'arguments[dampingRatio]'
+                k:
+                  kind: 'fragment'
+                  value: 'arguments[stiffness]'
+                cd:
+                  kind: 'fragment'
+                  value: 'arguments[closeDampingRatio]'
+                ck:
+                  kind: 'fragment'
+                  value: 'arguments[closeStiffness]'
+          - kind: 'removeParameter'
+            name: 'closeDampingRatio'
+          - kind: 'removeParameter'
+            name: 'closeStiffness'
+      - if: "cd != '' && k != ''"
+        changes:
+          - kind: 'addParameter'
+            index: 0
+            name: 'closeMotion'
+            style: optional_named
+            argumentValue:
+              expression: 'RawMotion.spring(dampingRatio: {% cd %}, stiffness: {% k %})'
+              requiredIf: "cd != '' && k != ''"
+              variables:
+                d:
+                  kind: 'fragment'
+                  value: 'arguments[dampingRatio]'
+                k:
+                  kind: 'fragment'
+                  value: 'arguments[stiffness]'
+                cd:
+                  kind: 'fragment'
+                  value: 'arguments[closeDampingRatio]'
+                ck:
+                  kind: 'fragment'
+                  value: 'arguments[closeStiffness]'
+          - kind: 'removeParameter'
+            name: 'closeDampingRatio'
+          - kind: 'removeParameter'
+            name: 'closeStiffness'
+      - if: "cd != ''"
+        changes:
+          - kind: 'addParameter'
+            index: 0
+            name: 'closeMotion'
+            style: optional_named
+            argumentValue:
+              expression: 'RawMotion.spring(dampingRatio: {% cd %}, stiffness: 700)'
+              requiredIf: "cd != ''"
+              variables:
+                d:
+                  kind: 'fragment'
+                  value: 'arguments[dampingRatio]'
+                k:
+                  kind: 'fragment'
+                  value: 'arguments[stiffness]'
+                cd:
+                  kind: 'fragment'
+                  value: 'arguments[closeDampingRatio]'
+                ck:
+                  kind: 'fragment'
+                  value: 'arguments[closeStiffness]'
+          - kind: 'removeParameter'
+            name: 'closeDampingRatio'
+          - kind: 'removeParameter'
+            name: 'closeStiffness'
+  - title: "Give 'motion' in place of 'dampingRatio' and 'stiffness'"
+    date: 2026-12-05
+    element:
+      uris: ['studio_parts.dart', 'studio_ui.dart']
+      constructor: ''
+      inClass: 'RawSheetRoute'
+    variables:
+      d:
+        kind: 'fragment'
+        value: 'arguments[dampingRatio]'
+      k:
+        kind: 'fragment'
+        value: 'arguments[stiffness]'
+    oneOf:
+      - if: "d != '' && k != ''"
+        changes:
+          - kind: 'addParameter'
+            index: 0
+            name: 'motion'
+            style: optional_named
+            argumentValue:
+              expression: 'RawMotion.spring(dampingRatio: {% d %}, stiffness: {% k %})'
+              requiredIf: "d != '' && k != ''"
+              variables:
+                d:
+                  kind: 'fragment'
+                  value: 'arguments[dampingRatio]'
+                k:
+                  kind: 'fragment'
+                  value: 'arguments[stiffness]'
+          - kind: 'removeParameter'
+            name: 'dampingRatio'
+          - kind: 'removeParameter'
+            name: 'stiffness'
+      - if: "k != ''"
+        changes:
+          - kind: 'addParameter'
+            index: 0
+            name: 'motion'
+            style: optional_named
+            argumentValue:
+              expression: 'RawMotion.spring(dampingRatio: 1, stiffness: {% k %})'
+              requiredIf: "k != ''"
+              variables:
+                d:
+                  kind: 'fragment'
+                  value: 'arguments[dampingRatio]'
+                k:
+                  kind: 'fragment'
+                  value: 'arguments[stiffness]'
+          - kind: 'removeParameter'
+            name: 'dampingRatio'
+          - kind: 'removeParameter'
+            name: 'stiffness'
+      - if: "d != ''"
+        changes:
+          - kind: 'addParameter'
+            index: 0
+            name: 'motion'
+            style: optional_named
+            argumentValue:
+              expression: 'RawMotion.spring(dampingRatio: {% d %}, stiffness: 700)'
+              requiredIf: "d != ''"
+              variables:
+                d:
+                  kind: 'fragment'
+                  value: 'arguments[dampingRatio]'
+                k:
+                  kind: 'fragment'
+                  value: 'arguments[stiffness]'
+          - kind: 'removeParameter'
+            name: 'dampingRatio'
+          - kind: 'removeParameter'
+            name: 'stiffness'
+  - title: "Give 'closeMotion' in place of 'closeDampingRatio' and 'closeStiffness'"
+    date: 2026-12-05
+    element:
+      uris: ['studio_parts.dart', 'studio_ui.dart']
+      constructor: ''
+      inClass: 'RawSheetRoute'
+    variables:
+      d:
+        kind: 'fragment'
+        value: 'arguments[dampingRatio]'
+      k:
+        kind: 'fragment'
+        value: 'arguments[stiffness]'
+      cd:
+        kind: 'fragment'
+        value: 'arguments[closeDampingRatio]'
+      ck:
+        kind: 'fragment'
+        value: 'arguments[closeStiffness]'
+    oneOf:
+      - if: "cd != '' && ck != ''"
+        changes:
+          - kind: 'addParameter'
+            index: 0
+            name: 'closeMotion'
+            style: optional_named
+            argumentValue:
+              expression: 'RawMotion.spring(dampingRatio: {% cd %}, stiffness: {% ck %})'
+              requiredIf: "cd != '' && ck != ''"
+              variables:
+                d:
+                  kind: 'fragment'
+                  value: 'arguments[dampingRatio]'
+                k:
+                  kind: 'fragment'
+                  value: 'arguments[stiffness]'
+                cd:
+                  kind: 'fragment'
+                  value: 'arguments[closeDampingRatio]'
+                ck:
+                  kind: 'fragment'
+                  value: 'arguments[closeStiffness]'
+          - kind: 'removeParameter'
+            name: 'closeDampingRatio'
+          - kind: 'removeParameter'
+            name: 'closeStiffness'
+      - if: "ck != '' && d != ''"
+        changes:
+          - kind: 'addParameter'
+            index: 0
+            name: 'closeMotion'
+            style: optional_named
+            argumentValue:
+              expression: 'RawMotion.spring(dampingRatio: {% d %}, stiffness: {% ck %})'
+              requiredIf: "ck != '' && d != ''"
+              variables:
+                d:
+                  kind: 'fragment'
+                  value: 'arguments[dampingRatio]'
+                k:
+                  kind: 'fragment'
+                  value: 'arguments[stiffness]'
+                cd:
+                  kind: 'fragment'
+                  value: 'arguments[closeDampingRatio]'
+                ck:
+                  kind: 'fragment'
+                  value: 'arguments[closeStiffness]'
+          - kind: 'removeParameter'
+            name: 'closeDampingRatio'
+          - kind: 'removeParameter'
+            name: 'closeStiffness'
+      - if: "ck != ''"
+        changes:
+          - kind: 'addParameter'
+            index: 0
+            name: 'closeMotion'
+            style: optional_named
+            argumentValue:
+              expression: 'RawMotion.spring(dampingRatio: 1, stiffness: {% ck %})'
+              requiredIf: "ck != ''"
+              variables:
+                d:
+                  kind: 'fragment'
+                  value: 'arguments[dampingRatio]'
+                k:
+                  kind: 'fragment'
+                  value: 'arguments[stiffness]'
+                cd:
+                  kind: 'fragment'
+                  value: 'arguments[closeDampingRatio]'
+                ck:
+                  kind: 'fragment'
+                  value: 'arguments[closeStiffness]'
+          - kind: 'removeParameter'
+            name: 'closeDampingRatio'
+          - kind: 'removeParameter'
+            name: 'closeStiffness'
+      - if: "cd != '' && k != ''"
+        changes:
+          - kind: 'addParameter'
+            index: 0
+            name: 'closeMotion'
+            style: optional_named
+            argumentValue:
+              expression: 'RawMotion.spring(dampingRatio: {% cd %}, stiffness: {% k %})'
+              requiredIf: "cd != '' && k != ''"
+              variables:
+                d:
+                  kind: 'fragment'
+                  value: 'arguments[dampingRatio]'
+                k:
+                  kind: 'fragment'
+                  value: 'arguments[stiffness]'
+                cd:
+                  kind: 'fragment'
+                  value: 'arguments[closeDampingRatio]'
+                ck:
+                  kind: 'fragment'
+                  value: 'arguments[closeStiffness]'
+          - kind: 'removeParameter'
+            name: 'closeDampingRatio'
+          - kind: 'removeParameter'
+            name: 'closeStiffness'
+      - if: "cd != ''"
+        changes:
+          - kind: 'addParameter'
+            index: 0
+            name: 'closeMotion'
+            style: optional_named
+            argumentValue:
+              expression: 'RawMotion.spring(dampingRatio: {% cd %}, stiffness: 700)'
+              requiredIf: "cd != ''"
+              variables:
+                d:
+                  kind: 'fragment'
+                  value: 'arguments[dampingRatio]'
+                k:
+                  kind: 'fragment'
+                  value: 'arguments[stiffness]'
+                cd:
+                  kind: 'fragment'
+                  value: 'arguments[closeDampingRatio]'
+                ck:
+                  kind: 'fragment'
+                  value: 'arguments[closeStiffness]'
+          - kind: 'removeParameter'
+            name: 'closeDampingRatio'
+          - kind: 'removeParameter'
+            name: 'closeStiffness'

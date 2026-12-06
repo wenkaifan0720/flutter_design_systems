@@ -52,7 +52,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(kind), findsOneWidget);
       DesignTapTargetCheck(
-        look: 'Studio',
+        label: 'Studio',
         input: input,
       ).check(tester.element(find.byType(kind))).verify();
     });
@@ -82,7 +82,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     const DesignTapTargetCheck(
-      look: 'Studio',
+      label: 'Studio',
       input: RawInput.touch,
     ).check(tester.element(find.byType(StudioSheet))).verify();
   });
@@ -102,7 +102,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     const DesignTapTargetCheck(
-      look: 'Studio',
+      label: 'Studio',
       input: RawInput.touch,
     ).check(tester.element(find.byType(StudioRating))).verify();
   });

@@ -151,7 +151,7 @@ void main() {
         );
         await tester.pumpAndSettle();
         final report = DesignFieldWordsCheck(
-          look: 'studio',
+          label: 'studio',
           words: [words],
         ).check(tester.element(find.byType(Column).first));
         expect(report.problems, isEmpty);

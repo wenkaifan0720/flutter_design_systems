@@ -934,7 +934,8 @@ class StudioLink extends StatelessWidget {
       builder: (context, states, _) {
         final layered = RawStyleOf([style, theme.components.link], states);
         final disabled = states.contains(WidgetState.disabled);
-        final ink = layered.foreground ?? (disabled ? c.disabled : c.legend);
+        final ink =
+            layered.foregroundColor ?? (disabled ? c.disabled : c.legend);
         final text = theme.textTheme.body
             .copyWith(
               color: ink,
@@ -1065,7 +1066,7 @@ class StudioKbd extends StatelessWidget {
                       k,
                       style: theme.textTheme.caption
                           .copyWith(
-                            color: layered.foreground ?? c.onKey,
+                            color: layered.foregroundColor ?? c.onKey,
                             fontWeight: FontWeight.w600,
                             height: 1,
                           )

@@ -43,7 +43,7 @@ void main() {
 
   test('by day the readout glass keeps its brightness for a dark light', () {
     final own = const StudioColors.light();
-    for (final p in DesignPalette.briefs) {
+    for (final p in DesignPalette.common) {
       final c = StudioThemeData.from(indicator: p.accent).colors;
       expect(c.litReadout, isTrue, reason: p.name);
       expect(

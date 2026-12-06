@@ -61,7 +61,7 @@ void main() {
       (tester) async {
         await _app(tester, width);
         expect(find.text('The quiet booth'), findsOneWidget);
-        const DesignControlNodesCheck(look: _look)
+        const DesignControlNodesCheck(label: _look)
             .check(tester.element(find.byType(EpisodesPage).first))
             .verify();
         await _tap(tester, find.text('The quiet booth'));
@@ -80,7 +80,7 @@ void main() {
           expect(_place('Settings').hitTestable(), findsOneWidget);
         } else {
           // From a rail's width the places stay, in reach of a screen reader.
-          const DesignNavigationCheck(look: _look)
+          const DesignNavigationCheck(label: _look)
               .check(
                 tester.element(find.byType(TakesApp)),
                 destinations: ['Episodes', 'Editing', 'Settings'],
@@ -96,8 +96,8 @@ void main() {
       await _tap(tester, find.text('Save'));
       expect(find.text('Enter the title'), findsOneWidget);
       final form = tester.element(find.byType(EpisodeForm));
-      const DesignFieldSemanticsCheck(look: _look).check(form).verify();
-      const DesignControlNodesCheck(look: _look).check(form).verify();
+      const DesignFieldSemanticsCheck(label: _look).check(form).verify();
+      const DesignControlNodesCheck(label: _look).check(form).verify();
       await tester.enterText(find.byType(EditableText).at(0), 'Room 4');
       await tester.enterText(find.byType(EditableText).at(1), 'Roomtone');
       await _tap(tester, find.text('Save').first);

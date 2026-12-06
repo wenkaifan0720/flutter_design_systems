@@ -112,14 +112,16 @@ class StudioPopover extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => RawPopover(
+    motion: RawMotion.spring(
+      dampingRatio: StudioTheme.of(context).motion.overlay.dampingRatio,
+      stiffness: StudioTheme.of(context).motion.overlay.stiffness,
+    ),
     semanticLabel: semanticLabel,
     placement: const RawPopoverPlacement(
       gap: StudioSpacing.small,
       margin: StudioSpacing.small,
       matchAnchorWidth: false,
     ),
-    dampingRatio: StudioTheme.of(context).motion.overlay.dampingRatio,
-    stiffness: StudioTheme.of(context).motion.overlay.stiffness,
     anchorBuilder: (context, anchor) =>
         builder(context, anchor.toggle, anchor.isOpen),
     overlayBuilder: (context, info) => FadeTransition(
@@ -172,6 +174,10 @@ class StudioHoverCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => RawPopover(
+    motion: RawMotion.spring(
+      dampingRatio: StudioTheme.of(context).motion.overlay.dampingRatio,
+      stiffness: StudioTheme.of(context).motion.overlay.stiffness,
+    ),
     trigger: RawPopoverTrigger.hover,
     focusOnOpen: false,
     placement: const RawPopoverPlacement(
@@ -179,8 +185,6 @@ class StudioHoverCard extends StatelessWidget {
       margin: StudioSpacing.small,
       matchAnchorWidth: false,
     ),
-    dampingRatio: StudioTheme.of(context).motion.overlay.dampingRatio,
-    stiffness: StudioTheme.of(context).motion.overlay.stiffness,
     anchorBuilder: (context, anchor) => child,
     overlayBuilder: (context, info) => FadeTransition(
       opacity: info.animation,
@@ -277,7 +281,7 @@ class StudioTooltip extends StatelessWidget {
               constraints: layered.within(const BoxConstraints(maxWidth: 240)),
               child: DecoratedBox(
                 decoration: studioShadowed(
-                  color: layered.fill ?? c.readout,
+                  color: layered.backgroundColor ?? c.readout,
                   radii: outer,
                   own: BorderRadius.circular(theme.radiusSmall),
                   side: layered.side,
@@ -300,14 +304,14 @@ class StudioTooltip extends StatelessWidget {
                       ),
                   child: IconTheme.merge(
                     data: IconThemeData(
-                      color: layered.foreground ?? c.onReadout,
+                      color: layered.foregroundColor ?? c.onReadout,
                       size: layered.iconSize ?? StudioIconSizes.small,
                     ),
                     child: StudioWords(
                       content ?? Text(message),
                       style: layered.text(
                         theme.textTheme.caption.copyWith(
-                          color: layered.foreground ?? c.onReadout,
+                          color: layered.foregroundColor ?? c.onReadout,
                         ),
                       ),
                     ),
@@ -359,13 +363,15 @@ Future<T?> showStudioSideSheet<T>({
   final words = RawWidgetsLocalizations.of(context);
   return Navigator.of(context, rootNavigator: true).push<T>(
     RawSideSheetRoute<T>(
+      motion: RawMotion.spring(
+        dampingRatio: StudioTheme.of(context).motion.overlay.dampingRatio,
+        stiffness: StudioTheme.of(context).motion.overlay.stiffness * 0.8,
+      ),
       edge: fromStart ? RawSheetEdge.start : RawSheetEdge.end,
       width: width,
       barrierColor: theme.colors.scrim,
       barrierLabel: words.modalBarrierDismissLabel,
       semanticLabel: title,
-      dampingRatio: StudioTheme.of(context).motion.overlay.dampingRatio,
-      stiffness: StudioTheme.of(context).motion.overlay.stiffness * 0.8,
       builder: (context, sheet) => StudioTheme(
         data: theme,
         child: _SidePanel(

@@ -1866,7 +1866,7 @@ class _Plate extends StatelessWidget {
     final theme = StudioTheme.of(context);
     final c = theme.colors;
     final ink = enabled ? c.onKey : c.disabled;
-    final floor = RawTapTargets.of(context).floorOn();
+    final floor = RawTapTargets.of(context).sizeOn();
     final style = theme.textTheme.secondary.copyWith(
       color: ink,
       fontWeight: FontWeight.w500,
