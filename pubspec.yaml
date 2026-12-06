@@ -31,6 +31,32 @@ workspace:
   - packages/comic_ui/example
   - packages/retro_desktop_ui
   - packages/retro_desktop_ui/example
+  - packages/appliance_ui
+  - packages/appliance_ui/example
+  - packages/carbon_ui
+  - packages/carbon_ui/example
+  - packages/civic_ui
+  - packages/civic_ui/example
+  - packages/fluent2_design_ui
+  - packages/fluent2_design_ui/example
+  - packages/frosted_ui
+  - packages/frosted_ui/example
+  - packages/gloss_ui
+  - packages/gloss_ui/example
+  - packages/lacquer_ui
+  - packages/lacquer_ui/example
+  - packages/ledger_ui
+  - packages/ledger_ui/example
+  - packages/minimal_ui
+  - packages/minimal_ui/example
+  - packages/neumorphism_ui
+  - packages/neumorphism_ui/example
+  - packages/sketch_ui
+  - packages/sketch_ui/example
+  - packages/studio_ui
+  - packages/studio_ui/example
+  - packages/terminal_ui
+  - packages/terminal_ui/example
   # The repository's tools: the layout review, the Raw-name canary, and the skill's samples on the ui_core beside them
   # (a core change that breaks the skill fails CI). These lines stay below the packages.
   - tool/ui_core_review
