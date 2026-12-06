@@ -78,7 +78,10 @@ return navigator.push(
     barrierColor: neumorphicVeil(carried.theme.colors),
     barrierLabel: closeLabel ?? NeumorphicLocalizations.of(context).close,
     barrierDismissible: barrierDismissible,
-    stiffness: neumorphicRouteStiffness(carried.theme.motion.raise),
+    motion: RawMotion.spring(
+      dampingRatio: 1,
+      stiffness: neumorphicRouteStiffness(carried.theme.motion.raise),
+    ),
     builder: (context, details) => carried.wrap(
       // The slab fades in as it rises a step (2.5% of the screen) to its place.
       FadeTransition(
@@ -97,7 +100,7 @@ return navigator.push(
 
 - `RawModalDialogRoute` (here a subclass) carries the barrier, Escape, back,
   focus trap and focus return; the design gives the veil's colour, the
-  stiffness from its motion tokens, and the transition.
+  spring from its motion tokens, and the transition.
 - The opener's themes are carried into the route.
 - The barrier's name comes from the design's localizations.
 
