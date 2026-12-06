@@ -3,6 +3,7 @@
 // beside it, which the package no longer ships. The tests draw every part in
 // each.
 import 'package:lacquer_ui/lacquer_ui.dart';
+import 'package:ui_core/ui_core.dart';
 
 /// The six lacquers' ids, Laque noire first.
 const List<String> lacquerPresets = [

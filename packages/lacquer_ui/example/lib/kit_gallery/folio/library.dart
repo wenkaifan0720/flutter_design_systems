@@ -3,6 +3,7 @@
 /// shelves a book moves between.
 library;
 
+import 'package:ui_core/ui_core.dart';
 import 'package:lacquer_ui/lacquer_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 

@@ -5,13 +5,9 @@
 // `flutter run -t lib/gallery.dart`.
 import 'package:lacquer_ui/lacquer_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:ui_core/ui_core.dart';
 
-Future<void> main() async {
-  WidgetsFlutterBinding.ensureInitialized();
-  // Marcellus and Jost before the first frame, so no word shows in a fallback face.
-  await lacquerLoadFonts();
-  runApp(const ShelfApp());
-}
+void main() => runApp(const ShelfApp());
 
 /// A lacquer of the app's own, beside Laque noire: its first swatch the page's lacquer, its second the brass, its
 /// third the red lacquer of the main action, by day and by night.

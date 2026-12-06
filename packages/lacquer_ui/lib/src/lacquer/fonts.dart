@@ -38,11 +38,14 @@ String lacquerRegisteredFamily(String family) => lacquerFontPackage == null
     ? family
     : 'packages/$lacquerFontPackage/$family';
 
-/// Loads the faces Lacquer bundles, so the first frame is set in them.
-/// Await it before `runApp`.
+/// Loads the faces Lacquer bundles into a widget test.
+///
+/// An app needs no call: Flutter registers a package's fonts as it starts, and
+/// on the web before the first frame. `flutter_test` doesn't, and draws text in
+/// its test font until a test loads them, as a golden does:
 ///
 /// ```dart
-/// Future<void> main() async {WidgetsFlutterBinding.ensureInitialized(); await lacquerLoadFonts(); runApp(const MyApp());}
+/// setUpAll(lacquerLoadFonts);
 /// ```
 Future<void> lacquerLoadFonts() => Future.wait([
   for (final MapEntry(key: family, value: files) in _faces.entries)

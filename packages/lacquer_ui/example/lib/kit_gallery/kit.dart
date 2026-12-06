@@ -3,6 +3,7 @@
 /// every demo is laid out with.
 library;
 
+import 'package:ui_core/ui_core.dart';
 import 'package:lacquer_ui/lacquer_ui.dart';
 
 /// The lacquers the gallery offers: Laque noire and one of an app's own.

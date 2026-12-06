@@ -7,21 +7,16 @@
 // left, `dir=rtl&lang=en` English right to left; `text=200`
 // the words at twice the size; `frame=ribbed|chevron|pearl` the large surfaces' border and `trim=restrained|rich` the
 // small parts' (the border prototype). `?slow=8` runs every animation eight times slower; `?a11y=1` turns the semantics on
-// from the start. The index ends in the Inventory: every component the looks share, live in Lacquer or absent with its
-// reason (`/#/inventory`).
+// from the start.
 import 'package:flutter/scheduler.dart' show timeDilation;
-import 'package:lacquer_ui/lacquer_parts.dart'
-    show LacquerInventory, RawInventory, RawInventoryGallery;
 import 'package:lacquer_ui/lacquer_ui.dart';
 
 import 'gallery_pages.dart';
 import 'kit_gallery/folio/folio.dart';
 import 'kit_gallery/kit.dart' show kitPalettes;
 
-Future<void> main() async {
+void main() {
   WidgetsFlutterBinding.ensureInitialized();
-  // The faces before the first frame: on the web the words never flash in a fallback face.
-  await lacquerLoadFonts();
   final hash = Uri.base.fragment.startsWith('/')
       ? Uri.parse(Uri.base.fragment)
       : null;
@@ -35,7 +30,6 @@ Future<void> main() async {
       FolioScene.values.where((s) => s.name == name).firstOrNull,
       null,
     ),
-    ['inventory', ...] => (null, null, 'inventory'),
     [final id, ...] when galleryPages.any((p) => p.id == id) => (
       null,
       null,
@@ -83,76 +77,11 @@ Future<void> main() async {
       textScale: text == null ? null : (text > 5 ? text / 100 : text),
       parts: [
         for (final page in galleryPages) (title: page.title, build: page.build),
-        (title: 'Inventory', build: (_) => const _InventoryPage()),
       ],
-      initialPart: part == 'inventory'
-          ? galleryPages.length
-          : switch (galleryPages.indexWhere((p) => p.id == part)) {
-              -1 => null,
-              final i => i,
-            },
+      initialPart: switch (galleryPages.indexWhere((p) => p.id == part)) {
+        -1 => null,
+        final i => i,
+      },
     ),
   );
-}
-
-// Every row of the looks' shared inventory, group by group: Lacquer's live
-// part under its name, or the reason Lacquer leaves it out.
-class _InventoryPage extends StatelessWidget {
-  const _InventoryPage();
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = LacquerTheme.of(context);
-    final route = ModalRoute.of(context);
-    return LacquerScreen(
-      scroll: false,
-      topBar: LacquerAppBar(
-        title: Text('Inventory'),
-        onBack: route?.canPop ?? false
-            ? () => Navigator.of(context).maybePop()
-            : null,
-      ),
-      body: RawInventoryGallery(
-        inventory: LacquerInventory.registry,
-        padding: const EdgeInsets.symmetric(vertical: LacquerSpacing.regular),
-        groupBuilder: (context, group, present, total) => Padding(
-          padding: const EdgeInsets.only(top: LacquerSpacing.large),
-          child: LacquerSectionHeader(
-            Text(group),
-            trailing: Text(
-              '$present of $total',
-              style: theme.textTheme.secondary,
-            ),
-          ),
-        ),
-        rowBuilder: (context, row, entry, specimen) => Padding(
-          padding: const EdgeInsets.symmetric(vertical: LacquerSpacing.regular),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(
-                row.name,
-                style: theme.textTheme.label.copyWith(
-                  color: theme.colors.inkMuted,
-                ),
-              ),
-              const SizedBox(height: LacquerSpacing.small),
-              if (specimen != null)
-                Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  child: specimen,
-                )
-              else
-                Text(
-                  entry?.absentReason == null
-                      ? 'Missing'
-                      : RawInventory.absentLabel(entry!.absentReason!),
-                  style: theme.textTheme.secondary,
-                ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
 }

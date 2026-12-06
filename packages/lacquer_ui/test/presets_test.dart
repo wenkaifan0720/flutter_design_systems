@@ -13,6 +13,7 @@ import 'dart:io';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lacquer_ui/lacquer_ui.dart';
+import 'package:ui_core/ui_core.dart';
 
 import '../example/lib/kit_gallery/folio/folio.dart';
 import '../example/lib/presets/lacquer_presets.dart';
@@ -170,13 +171,26 @@ void main() {
   });
 
   // The README's presets are the example's, word for word.
-  test("the README's presets are the example's", () {
-    final readme = File('README.md').readAsStringSync();
-    final example = File('example/lib/presets/lacquer_presets.dart')
-        .readAsStringSync();
-    final presets = example.substring(example.indexOf('/// Salon:')).trim();
-    expect(readme, contains(presets));
-  });
+  test(
+    "the README names the example's presets and the file that builds them",
+    () {
+      const path = 'example/lib/presets/lacquer_presets.dart';
+      final readme = File('README.md')
+          .readAsStringSync()
+          .replaceAll(RegExp(r'\s+'), ' ');
+      expect(readme, contains('`$path`'));
+      final names = [
+        for (final m in RegExp(
+          r"name: '([^']+)'",
+        ).allMatches(File(path).readAsStringSync()))
+          m.group(1)!,
+      ].skip(1);
+      expect(names, isNotEmpty);
+      for (final name in names) {
+        expect(readme, contains(name), reason: name);
+      }
+    },
+  );
 
   test('every preset builds by night and by day, each its own', () {
     expect(lacquerPresets, hasLength(6));

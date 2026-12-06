@@ -8,10 +8,8 @@
 library;
 
 export 'package:ui_core/ui_core.dart';
-export 'package:ui_core/inventory.dart';
 
 export 'lacquer_ui.dart';
-export 'lacquer_host.dart';
 export 'src/lacquer/border.dart';
 export 'src/lacquer/button.dart';
 export 'src/lacquer/button_look.dart';
@@ -22,7 +20,6 @@ export 'src/lacquer/entry_well.dart';
 export 'src/lacquer/focus_lines.dart';
 export 'src/lacquer/fonts.dart';
 export 'src/lacquer/group_radio.dart';
-export 'src/lacquer/inventory.dart';
 export 'src/lacquer/keep_in_view.dart';
 export 'src/lacquer/lists.dart';
 export 'src/lacquer/paint.dart';

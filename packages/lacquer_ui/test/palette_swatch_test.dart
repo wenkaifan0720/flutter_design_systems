@@ -6,6 +6,7 @@ import 'dart:math' as math;
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lacquer_ui/lacquer_ui.dart';
+import 'package:ui_core/ui_core.dart';
 
 import 'palettes.dart';
 import 'support/host.dart';

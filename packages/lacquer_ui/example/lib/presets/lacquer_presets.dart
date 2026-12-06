@@ -9,6 +9,7 @@
 // Between them they reach past the look in every layer (the options sheet
 // shows each option alone). Copy the one nearest your brand and change what
 // you like; none is part of the package's API.
+import 'package:ui_core/ui_core.dart';
 import 'package:lacquer_ui/lacquer_ui.dart';
 
 /// A preset: its [theme] by day or by night.

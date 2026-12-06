@@ -10,6 +10,5 @@ export 'package:flutter/services.dart'
         TextInputAction,
         TextInputType;
 export 'package:flutter/widgets.dart';
-export 'package:ui_core/ui_core.dart';
 
 export 'src/lacquer.dart';
