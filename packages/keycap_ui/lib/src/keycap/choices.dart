@@ -86,7 +86,7 @@ class KeycapCheckbox extends StatelessWidget {
         onPressed: onChanged == null ? null : () => onChanged!(_next),
         focusNode: focusNode,
         autofocus: autofocus,
-        button: false,
+        role: RawButtonRole.checkbox,
         checked: value ?? false,
         mixed: value == null,
         semanticLabel: semanticLabel,
@@ -298,9 +298,8 @@ class KeycapRadio<T> extends StatelessWidget {
       child: RawButton(
         onPressed: onChanged == null ? null : () => onChanged!(value),
         focusNode: focusNode,
-        button: false,
+        role: RawButtonRole.radio,
         checked: chosen,
-        inMutuallyExclusiveGroup: true,
         semanticLabel: semanticLabel,
         excludeSemantics: true,
         builder: (context, states, _) => RawTapTargetPadding(
@@ -569,8 +568,8 @@ class KeycapSwitch extends StatelessWidget {
         onPressed: onChanged == null ? null : () => onChanged!(!value),
         focusNode: focusNode,
         autofocus: autofocus,
-        button: false,
-        toggled: value,
+        role: RawButtonRole.toggleSwitch,
+        checked: value,
         semanticLabel: semanticLabel,
         excludeSemantics: true,
         builder: (context, states, _) {

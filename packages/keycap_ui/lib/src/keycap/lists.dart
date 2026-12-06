@@ -606,6 +606,7 @@ class KeycapListTile extends StatelessWidget {
         ),
       );
     }
+    final rowToggle = KeycapRowToggle.of(context);
     return RawButton(
       mouseCursor: keycapCursor([style, theme.listTileStyle]),
       onPressed: onTap,
@@ -614,7 +615,10 @@ class KeycapListTile extends StatelessWidget {
       semanticLabel: label,
       semanticValue: keycapWordsOf(value),
       // A switch row says it is on or off, not that it is a button.
-      toggled: KeycapRowToggle.of(context),
+      role: rowToggle == null
+          ? RawButtonRole.button
+          : RawButtonRole.toggleSwitch,
+      checked: rowToggle,
       builder: (context, states, _) => floor(states, row(states)),
     );
   }

@@ -76,7 +76,7 @@ void main() {
   }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));
 
   testWidgets('an app\'s floor of 48 stands every day 48', (tester) async {
-    await _show(tester, targets: const RawTapTargets(touch: Size.square(48)));
+    await _show(tester, targets: RawTapTargets.material);
     expect(_dayHeight(tester, '12'), 48);
   }, variant: TargetPlatformVariant.only(TargetPlatform.android));
 

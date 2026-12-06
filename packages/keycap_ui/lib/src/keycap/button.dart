@@ -953,8 +953,7 @@ class KeycapLink extends StatelessWidget {
       onPressed: onPressed,
       focusNode: focusNode,
       semanticLabel: semanticLabel,
-      button: false,
-      link: true,
+      role: RawButtonRole.link,
       builder: (context, states, _) {
         final layered = RawStyleOf([style, theme.linkStyle], states);
         final disabled = states.contains(WidgetState.disabled);

@@ -195,8 +195,7 @@ class _Crumb extends StatelessWidget {
       mouseCursor: keycapCursor([style, theme.breadcrumbStyle]),
       onPressed: onPressed,
       semanticLabel: name,
-      button: false,
-      link: true,
+      role: RawButtonRole.link,
       excludeSemantics: name != null,
       builder: (context, states, _) {
         final pressed = states.contains(WidgetState.pressed);

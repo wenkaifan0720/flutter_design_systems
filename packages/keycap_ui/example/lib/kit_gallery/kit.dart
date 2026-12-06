@@ -136,36 +136,32 @@ class KitSection extends StatelessWidget {
         ],
       ],
     );
-    return RawKeylineRegion(
-      label: title,
-      startAligned: true,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          // In a well the header insets to the rows' words; on the case it
-          // stands flush with the parts below it.
-          KeycapSectionHeader(
-            Text(title),
-            style: well
-                ? null
-                : const KeycapStyle(
-                    padding: WidgetStatePropertyAll(
-                      EdgeInsets.symmetric(vertical: KeycapSpacing.small),
-                    ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        // In a well the header insets to the rows' words; on the case it
+        // stands flush with the parts below it.
+        KeycapSectionHeader(
+          Text(title),
+          style: well
+              ? null
+              : const KeycapStyle(
+                  padding: WidgetStatePropertyAll(
+                    EdgeInsets.symmetric(vertical: KeycapSpacing.small),
                   ),
-          ),
-          if (note != null)
-            Padding(
-              padding: EdgeInsetsDirectional.only(
-                start: well ? KeycapSpacing.regular : 0,
-                end: well ? KeycapSpacing.regular : 0,
-                bottom: KeycapSpacing.medium,
-              ),
-              child: Text(note!, style: theme.textTheme.secondary),
+                ),
+        ),
+        if (note != null)
+          Padding(
+            padding: EdgeInsetsDirectional.only(
+              start: well ? KeycapSpacing.regular : 0,
+              end: well ? KeycapSpacing.regular : 0,
+              bottom: KeycapSpacing.medium,
             ),
-          if (well) KeycapCard(child: body) else body,
-        ],
-      ),
+            child: Text(note!, style: theme.textTheme.secondary),
+          ),
+        if (well) KeycapCard(child: body) else body,
+      ],
     );
   }
 
