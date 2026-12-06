@@ -28,7 +28,7 @@ void main() {
   testWidgets('contextMenuStyle reaches the rows', (tester) async {
     final theme = KeycapThemeData.light().copyWith(
       contextMenuStyle: const KeycapStyle(
-        foreground: WidgetStatePropertyAll(_red),
+        foregroundColor: WidgetStatePropertyAll(_red),
       ),
     );
     await tester.pumpWidget(
@@ -47,7 +47,9 @@ void main() {
 
   testWidgets('scrollAreaStyle reaches the bar', (tester) async {
     final theme = KeycapThemeData.light().copyWith(
-      scrollAreaStyle: const KeycapStyle(fill: WidgetStatePropertyAll(_red)),
+      scrollAreaStyle: const KeycapStyle(
+        backgroundColor: WidgetStatePropertyAll(_red),
+      ),
     );
     final controller = ScrollController();
     addTearDown(controller.dispose);
@@ -82,7 +84,7 @@ void main() {
   testWidgets('pageTitleStyle reaches the title', (tester) async {
     final theme = KeycapThemeData.light().copyWith(
       pageTitleStyle: const KeycapStyle(
-        foreground: WidgetStatePropertyAll(_red),
+        foregroundColor: WidgetStatePropertyAll(_red),
       ),
     );
     await tester.pumpWidget(_app(theme, const KeycapPageTitle(Text('Notes'))));

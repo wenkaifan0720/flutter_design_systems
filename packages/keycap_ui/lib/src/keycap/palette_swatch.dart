@@ -47,7 +47,7 @@ class KeycapPaletteSwatch extends StatelessWidget {
     super.key,
   });
 
-  /// Overrides, over [KeycapThemeData.paletteSwatchStyle]: [RawStyle.edge]
+  /// Overrides, over [KeycapThemeData.paletteSwatchStyle]: [RawStyle.sideColor]
   /// the rim's colour, [RawStyle.side] its width.
   ///
   /// Reads only `edge`, `side`, `shape`, `borderRadius`, `corners`,
@@ -81,7 +81,7 @@ class KeycapPaletteSwatch extends StatelessWidget {
     final corner = BorderRadius.circular(side / 4);
     final colours = palette.swatchesFor(brightness ?? c.brightness);
     final rim = BorderSide(
-      color: layered.edge ?? layered.side?.color ?? c.inkMuted,
+      color: layered.sideColor ?? layered.side?.color ?? c.inkMuted,
       width: layered.side?.width ?? 1,
     );
     final outline = keycapStyledOutline(theme, layered, RawCorner.small);

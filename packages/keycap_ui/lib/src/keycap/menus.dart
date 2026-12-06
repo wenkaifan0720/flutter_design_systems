@@ -132,8 +132,8 @@ class KeycapMenu extends StatelessWidget {
   /// The menu's name, for a screen reader.
   final String? semanticLabel;
 
-  /// Overrides, over [KeycapThemeData.menuStyle]: [RawStyle.fill] the
-  /// panel, [RawStyle.overlay] the lit row's plate, [RawStyle.foreground]
+  /// Overrides, over [KeycapThemeData.menuStyle]: [RawStyle.backgroundColor] the
+  /// panel, [RawStyle.overlayColor] the lit row's plate, [RawStyle.foregroundColor]
   /// and [RawStyle.textStyle] the rows' words, [RawStyle.padding] the
   /// panel's inset.
   ///
@@ -143,6 +143,10 @@ class KeycapMenu extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => RawPopover(
+    motion: RawMotion.spring(
+      dampingRatio: KeycapTheme.of(context).motion.panelSpring.dampingRatio,
+      stiffness: KeycapTheme.of(context).motion.panelSpring.stiffness,
+    ),
     arrowKeyNavigation: true,
     semanticLabel: semanticLabel,
     // It keeps inside the page's margin, as the page's own rows do.
@@ -152,8 +156,6 @@ class KeycapMenu extends StatelessWidget {
       matchAnchorWidth: false,
       maxWidth: 320,
     ),
-    dampingRatio: KeycapTheme.of(context).motion.panelSpring.dampingRatio,
-    stiffness: KeycapTheme.of(context).motion.panelSpring.stiffness,
     // While it is open the key's tooltip stays away: the menu is in sight.
     anchorBuilder: (context, anchor) =>
         _TooltipsHeld(held: anchor.isOpen, child: builder(context, anchor)),
@@ -233,10 +235,12 @@ class KeycapContextMenu extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => RawContextMenu(
+    motion: RawMotion.spring(
+      dampingRatio: KeycapTheme.of(context).motion.panelSpring.dampingRatio,
+      stiffness: KeycapTheme.of(context).motion.panelSpring.stiffness,
+    ),
     menuChildren: entries,
     semanticLabel: semanticLabel,
-    dampingRatio: KeycapTheme.of(context).motion.panelSpring.dampingRatio,
-    stiffness: KeycapTheme.of(context).motion.panelSpring.stiffness,
     itemBuilder: (context, entry, level, states) =>
         _entryRow(context, entry, states),
     surfaceBuilder: (context, info, items) => _panel(
@@ -532,8 +536,8 @@ class KeycapCommandPalette extends StatelessWidget {
   });
 
   /// Overrides for the rows, over [KeycapThemeData.commandPaletteStyle] and
-  /// [KeycapThemeData.menuStyle]: [RawStyle.overlay] the lit row's plate,
-  /// [RawStyle.foreground] and [RawStyle.textStyle] the rows' words.
+  /// [KeycapThemeData.menuStyle]: [RawStyle.overlayColor] the lit row's plate,
+  /// [RawStyle.foregroundColor] and [RawStyle.textStyle] the rows' words.
   ///
   /// Reads only `fill`, `foreground`, `overlay`, `padding`, `minimumSize`,
   /// `maximumSize`, `fixedSize` and `textStyle`.
@@ -658,7 +662,7 @@ class KeycapPopover extends StatelessWidget {
   /// Its width.
   final double width;
 
-  /// Overrides, over [KeycapThemeData.tooltipStyle]: [RawStyle.fill] its
+  /// Overrides, over [KeycapThemeData.tooltipStyle]: [RawStyle.backgroundColor] its
   /// plastic.
   ///
   /// Reads only `fill`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`
@@ -667,6 +671,10 @@ class KeycapPopover extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => RawPopover(
+    motion: RawMotion.spring(
+      dampingRatio: KeycapTheme.of(context).motion.panelSpring.dampingRatio,
+      stiffness: KeycapTheme.of(context).motion.panelSpring.stiffness,
+    ),
     semanticLabel: semanticLabel,
     placement: RawPopoverPlacement(
       gap: KeycapSpacing.small,
@@ -675,8 +683,6 @@ class KeycapPopover extends StatelessWidget {
       maxWidth: width,
       preferredExtent: 240,
     ),
-    dampingRatio: KeycapTheme.of(context).motion.panelSpring.dampingRatio,
-    stiffness: KeycapTheme.of(context).motion.panelSpring.stiffness,
     // While it is open the key's tooltip stays away: the menu is in sight.
     anchorBuilder: (context, anchor) =>
         _TooltipsHeld(held: anchor.isOpen, child: builder(context, anchor)),
@@ -722,7 +728,7 @@ class _Card extends StatelessWidget {
         padding: const EdgeInsets.only(bottom: KeycapSpacing.small),
         child: KeycapPanel(
           radius: BorderRadius.circular(KeycapMenuPanel.radius),
-          color: layered.fill,
+          color: layered.backgroundColor,
           child: ConstrainedBox(
             constraints: keycapConstraints(
               layered,
@@ -782,6 +788,10 @@ class KeycapHoverCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => RawPopover(
+    motion: RawMotion.spring(
+      dampingRatio: KeycapTheme.of(context).motion.panelSpring.dampingRatio,
+      stiffness: KeycapTheme.of(context).motion.panelSpring.stiffness,
+    ),
     trigger: RawPopoverTrigger.hover,
     focusOnOpen: false,
     placement: RawPopoverPlacement(
@@ -790,8 +800,6 @@ class KeycapHoverCard extends StatelessWidget {
       matchAnchorWidth: false,
       maxWidth: width,
     ),
-    dampingRatio: KeycapTheme.of(context).motion.panelSpring.dampingRatio,
-    stiffness: KeycapTheme.of(context).motion.panelSpring.stiffness,
     anchorBuilder: (context, anchor) => child,
     overlayBuilder: (context, info) => KeycapMenuReveal(
       animation: info.animation,
@@ -845,8 +853,8 @@ class KeycapTooltip extends StatelessWidget {
   /// What it names.
   final Widget child;
 
-  /// Overrides, over [KeycapThemeData.tooltipStyle]: [RawStyle.fill] the
-  /// tab, [RawStyle.foreground] its words, [RawStyle.fixedSize],
+  /// Overrides, over [KeycapThemeData.tooltipStyle]: [RawStyle.backgroundColor] the
+  /// tab, [RawStyle.foregroundColor] its words, [RawStyle.fixedSize],
   /// [RawStyle.minimumSize] and [RawStyle.maximumSize] its box.
   ///
   /// `depth` doesn't apply: the tab is flat, with no walls to raise.
@@ -998,14 +1006,14 @@ class _KeycapTooltipState extends State<_KeycapTooltipBody> {
                   ),
               decoration: outline == null && layered.side == null
                   ? BoxDecoration(
-                      color: layered.fill ?? c.toast,
+                      color: layered.backgroundColor ?? c.toast,
                       borderRadius: BorderRadius.circular(
                         theme.radius(RawCorner.extraSmall),
                       ),
                       boxShadow: cast,
                     )
                   : ShapeDecoration(
-                      color: layered.fill ?? c.toast,
+                      color: layered.backgroundColor ?? c.toast,
                       shape:
                           (outline ??
                                   RoundedRectangleBorder(
@@ -1022,7 +1030,7 @@ class _KeycapTooltipState extends State<_KeycapTooltipBody> {
                     .merge(layered.textStyle)
                     .copyWith(
                       color:
-                          layered.foreground ??
+                          layered.foregroundColor ??
                           layered.textStyle?.color ??
                           c.onToast,
                     ),

@@ -84,7 +84,7 @@ class KeycapSideSheet extends StatelessWidget {
       child: keycapSized(
         layered,
         KeycapPanel(
-          color: layered.fill,
+          color: layered.backgroundColor,
           radius: radius,
           child: Padding(
             padding: EdgeInsets.only(
@@ -204,12 +204,14 @@ Future<T?> showKeycapSideSheet<T>({
   final theme = KeycapTheme.of(context);
   return Navigator.of(context, rootNavigator: true).push<T>(
     RawSideSheetRoute<T>(
+      motion: RawMotion.spring(
+        dampingRatio: KeycapTheme.of(context).motion.sheetSpring.dampingRatio,
+        stiffness: KeycapTheme.of(context).motion.sheetSpring.stiffness,
+      ),
       edge: edge,
       width: width,
       barrierColor: theme.colors.scrim,
       semanticLabel: semanticLabel ?? keycapWordsOf(title),
-      dampingRatio: KeycapTheme.of(context).motion.sheetSpring.dampingRatio,
-      stiffness: KeycapTheme.of(context).motion.sheetSpring.stiffness,
       builder: (context, sheet) => KeycapTheme(
         data: theme,
         child: KeycapSideSheet(
@@ -306,7 +308,7 @@ class KeycapActionSheet extends StatelessWidget {
       child: Semantics(
         explicitChildNodes: true,
         child: KeycapPanel(
-          color: layered.fill,
+          color: layered.backgroundColor,
           radius: BorderRadius.only(topLeft: top, topRight: top),
           child: Padding(
             padding:

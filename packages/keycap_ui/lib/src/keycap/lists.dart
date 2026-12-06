@@ -41,7 +41,7 @@ class KeycapSectionHeader extends StatelessWidget {
   /// A text key or a count at its end.
   final Widget? trailing;
 
-  /// Overrides: [RawStyle.foreground], [RawStyle.textStyle],
+  /// Overrides: [RawStyle.foregroundColor], [RawStyle.textStyle],
   /// [RawStyle.padding].
   ///
   /// Reads only `foreground`, `padding`, `minimumSize`, `maximumSize`,
@@ -64,7 +64,7 @@ class KeycapSectionHeader extends StatelessWidget {
         overflow: TextOverflow.ellipsis,
         style: theme.textTheme.legend
             .merge(layered.textStyle)
-            .copyWith(color: layered.foreground),
+            .copyWith(color: layered.foregroundColor),
       ),
     );
     return keycapSized(
@@ -125,7 +125,7 @@ class KeycapDivider extends StatelessWidget {
   /// Whether it stands upright, between columns.
   final bool vertical;
 
-  /// Overrides, over [KeycapThemeData.dividerStyle]: [RawStyle.edge] the
+  /// Overrides, over [KeycapThemeData.dividerStyle]: [RawStyle.sideColor] the
   /// rule's colour, [RawStyle.side] its colour and width.
   ///
   /// Reads only `edge`, `side`, `padding`, `minimumSize`, `maximumSize` and
@@ -140,7 +140,9 @@ class KeycapDivider extends StatelessWidget {
     final contrast = MediaQuery.maybeHighContrastOf(context) ?? false;
     final side = layered.side;
     final color =
-        layered.edge ?? side?.color ?? (contrast ? c.inkMuted : c.hairline);
+        layered.sideColor ??
+        side?.color ??
+        (contrast ? c.inkMuted : c.hairline);
     final width = side?.width ?? 1;
     return Padding(
       padding:
@@ -409,7 +411,7 @@ class KeycapListTile extends StatelessWidget {
       final layered = RawStyleOf([style, theme.listTileStyle], states);
       final off = !enabled;
       final ink =
-          layered.foreground ??
+          layered.foregroundColor ??
           (off
               ? c.inkDisabled
               : isDestructiveAction

@@ -228,7 +228,7 @@ class KeycapSlider extends StatefulWidget {
   /// Whether it takes focus when it first appears.
   final bool autofocus;
 
-  /// Overrides, over [KeycapThemeData.sliderStyle]: [RawStyle.fill] the
+  /// Overrides, over [KeycapThemeData.sliderStyle]: [RawStyle.backgroundColor] the
   /// bar's plastic.
   ///
   /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
@@ -369,7 +369,7 @@ class _KeycapSliderState extends State<KeycapSlider> {
                             end: f,
                             enabled: enabled,
                             rtl: rtl,
-                            fill: layered.fill ?? c.accent.top,
+                            fill: layered.backgroundColor ?? c.accent.top,
                             ticks:
                                 widget.divisions != null &&
                                     widget.divisions! <= 20
@@ -522,7 +522,7 @@ class KeycapRangeSlider extends StatelessWidget {
               end: track.end,
               enabled: track.enabled,
               rtl: rtl,
-              fill: layered.fill ?? c.accent.top,
+              fill: layered.backgroundColor ?? c.accent.top,
               ticks: divisions != null && divisions! <= 20 ? divisions! : 0,
             ),
           ),
@@ -596,7 +596,7 @@ class KeycapRating extends StatelessWidget {
   /// Its name, for a screen reader.
   final String? semanticLabel;
 
-  /// Overrides, over [KeycapThemeData.sliderStyle]: [RawStyle.fill] the
+  /// Overrides, over [KeycapThemeData.sliderStyle]: [RawStyle.backgroundColor] the
   /// filled stars' ink.
   ///
   /// Reads only `fill`, `side`, `shape`, `borderRadius`, `corners`, `padding`,
@@ -608,7 +608,7 @@ class KeycapRating extends StatelessWidget {
     final theme = KeycapTheme.of(context);
     final c = theme.colors;
     final layered = RawStyleOf([style, theme.sliderStyle], const {});
-    final on = layered.fill ?? c.accentInk;
+    final on = layered.backgroundColor ?? c.accentInk;
     final star = keycapFaceSize(layered, Size.square(size));
     final room =
         layered.padding(Directionality.of(context)) ??
@@ -788,9 +788,9 @@ class KeycapWheelPicker extends StatelessWidget {
     this.style,
   });
 
-  /// Overrides, over [KeycapThemeData.wheelPickerStyle]: [RawStyle.fill]
+  /// Overrides, over [KeycapThemeData.wheelPickerStyle]: [RawStyle.backgroundColor]
   /// the plate across the chosen row; per row state (the chosen row is
-  /// selected) [RawStyle.foreground] its ink and [RawStyle.textStyle] its
+  /// selected) [RawStyle.foregroundColor] its ink and [RawStyle.textStyle] its
   /// style.
   ///
   /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
@@ -844,7 +844,7 @@ class KeycapWheelPicker extends StatelessWidget {
       theme.radius(RawCorner.medium) - inset.top,
     );
     final plate =
-        layered.fill ??
+        layered.backgroundColor ??
         Color.lerp(
           c.well,
           c.modifier.top,
@@ -962,7 +962,7 @@ class KeycapWheelPicker extends StatelessWidget {
                               ? FontWeight.w600
                               : s.textStyle?.fontWeight ?? FontWeight.w400,
                           color:
-                              s.foreground ??
+                              s.foregroundColor ??
                               (!d.enabled
                                   ? c.inkDisabled
                                   : d.selected

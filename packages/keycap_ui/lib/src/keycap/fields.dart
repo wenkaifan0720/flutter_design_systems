@@ -502,7 +502,7 @@ class _KeycapInputGroupState extends State<KeycapInputGroup> {
                 : layered.at({...states, WidgetState.error}),
             radius: BorderRadius.circular(theme.radius(RawCorner.small)),
             floor:
-                layered.fill ??
+                layered.backgroundColor ??
                 (widget.enabled ? null : Color.lerp(c.well, c.ground, 0.6)),
             rim: focused
                 ? (wrong ? c.dangerInk : c.focus)
@@ -729,7 +729,7 @@ class KeycapOtpField extends StatelessWidget {
             rimStyle: layered,
             radius: BorderRadius.circular(theme.radius(RawCorner.small)),
             floor:
-                layered.fill ??
+                layered.backgroundColor ??
                 (slot.enabled ? null : Color.lerp(c.well, c.ground, 0.6)),
             rim: here
                 ? (slot.isError ? c.dangerInk : c.focus)
@@ -881,7 +881,7 @@ class KeycapStepper extends StatelessWidget {
                 radius: BorderRadius.circular(theme.radius(RawCorner.small)),
                 style: keycapWellStyle(layered),
                 floor:
-                    layered.fill ??
+                    layered.backgroundColor ??
                     (enabled ? null : Color.lerp(c.well, c.ground, 0.6)),
                 rim: focused ? c.focus : null,
                 rimWidth: KeycapMetrics.focusWidth,

@@ -125,12 +125,12 @@ class KeycapButton extends StatelessWidget {
     Size? tapTargetSize,
     RawMotion? motion,
   }) => RawStyle.from(
-    fill: fill,
-    foreground: foreground,
+    backgroundColor: fill,
+    foregroundColor: foreground,
     iconColor: iconColor,
-    edge: edge,
-    disabledFill: disabledFill,
-    disabledForeground: disabledForeground,
+    sideColor: edge,
+    disabledBackgroundColor: disabledFill,
+    disabledForegroundColor: disabledForeground,
     tones: const KeycapStateTones(),
     side: side,
     shape: shape,
@@ -225,7 +225,7 @@ class KeycapButton extends StatelessWidget {
                   top: theme.profile.walls(height).back,
                   bottom: theme.profile.walls(height).front,
                 ),
-            foreground: layered.foreground,
+            foreground: layered.foregroundColor,
             iconColor: layered.iconColor,
             textStyle: textStyle,
             iconSize: layered.iconSize ?? 18,
@@ -960,7 +960,7 @@ class KeycapLink extends StatelessWidget {
         final disabled = states.contains(WidgetState.disabled);
         final rest = disabled
             ? c.inkDisabled
-            : layered.foreground ?? c.accentInk;
+            : layered.foregroundColor ?? c.accentInk;
         final down = Color.lerp(rest, c.inkMuted, 0.6)!;
         final focused = states.contains(WidgetState.focused);
         final pressed = states.contains(WidgetState.pressed);

@@ -59,7 +59,7 @@ Widget _between(FocusNode before, Widget group) => Column(
 );
 
 Future<void> _check(WidgetTester tester, FocusNode before) async =>
-    (await const DesignRadioGroupCheck(look: 'Keycap').check(
+    (await const DesignRadioGroupCheck(label: 'Keycap').check(
       tester.element(find.byKey(const ValueKey('group'))),
       before: before,
       sendKeyEvent: tester.sendKeyEvent,

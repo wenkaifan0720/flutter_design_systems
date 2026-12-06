@@ -294,7 +294,7 @@ BorderSide? keycapStateSide(
   Color? ground,
 }) {
   final side = style.side;
-  final edge = style.edge;
+  final edge = style.sideColor;
   final ordinary = side?.color ?? edge;
   if (ordinary == null) return null;
   final border = side ?? const BorderSide();
@@ -308,7 +308,9 @@ BorderSide? keycapStateSide(
     style.states.difference(const {WidgetState.error, WidgetState.disabled}),
   );
   if (side != null && side.color != rest.side?.color) return side;
-  if (edge != null && edge != rest.edge) return border.copyWith(color: edge);
+  if (edge != null && edge != rest.sideColor) {
+    return border.copyWith(color: edge);
+  }
   if (error && errorColor != null) return border.copyWith(color: errorColor);
   // A disabled key retains 45 percent of its plastic. Its app rim fades with it.
   final faint = ordinary.withValues(alpha: ordinary.a * .45);
@@ -317,10 +319,10 @@ BorderSide? keycapStateSide(
   );
 }
 
-/// Lays a part's `style:` over a face it computed: [RawStyle.fill]
+/// Lays a part's `style:` over a face it computed: [RawStyle.backgroundColor]
 /// recolours the cap's plastic (its walls shaded from it),
-/// [RawStyle.overlay] tints its top face, [RawStyle.foreground] its legend,
-/// [RawStyle.edge] and [RawStyle.side] its edge, [RawStyle.shape] its
+/// [RawStyle.overlayColor] tints its top face, [RawStyle.foregroundColor] its legend,
+/// [RawStyle.sideColor] and [RawStyle.side] its edge, [RawStyle.shape] its
 /// outline, else [RawStyle.borderRadius] (each corner's radius, in [scale]'s
 /// corner style), else [RawStyle.corners] its corners, each a step of
 /// [scale] (the theme's, [KeycapThemeData.shapeScheme]) over the part's own
@@ -334,7 +336,7 @@ extension KeycapStyleFace on RawStyleOf {
     RawCornerScale? scale,
     RawCorner step = RawCorner.small,
   ]) {
-    final fill = this.fill;
+    final fill = backgroundColor;
     var out = face;
     if (fill != null) {
       final wall = Color.lerp(fill, const Color(0xFF000000), 0.12)!;
@@ -345,11 +347,11 @@ extension KeycapStyleFace on RawStyleOf {
         back: out.back == null ? null : Color.lerp(fill, wall, 0.35),
       );
     }
-    final tint = overlay?.resolve(states);
+    final tint = overlayColor?.resolve(states);
     if (tint != null && tint.a > 0) {
       out = out.copyWith(top: Color.alphaBlend(tint, out.top));
     }
-    final fg = foreground;
+    final fg = foregroundColor;
     if (fg != null) out = out.copyWith(legend: fg);
     final stroke = keycapStateSide(this, errorColor: face.edge);
     if (stroke != null) {
@@ -960,7 +962,7 @@ class KeycapWell extends StatelessWidget {
   /// The room between the well's edge and [child].
   final EdgeInsetsGeometry padding;
 
-  /// Overrides for the well: [RawStyle.fill] its floor, [RawStyle.edge]
+  /// Overrides for the well: [RawStyle.backgroundColor] its floor, [RawStyle.sideColor]
   /// and [RawStyle.side] its edge, [RawStyle.shape] its outline, else
   /// [RawStyle.borderRadius] its corners' radii (over [radius]), else
   /// [RawStyle.corners] its corners (steps of the theme's scale).
@@ -1008,10 +1010,12 @@ class KeycapWell extends StatelessWidget {
           )
         : null;
     final paint = _WellLook(
-      floor: floor ?? layered.fill ?? (page ? c.page : c.well),
+      floor: floor ?? layered.backgroundColor ?? (page ? c.page : c.well),
       shade: c.wellShade,
       lip: c.wellLip,
-      edge: signal == null ? layered.edge ?? side?.color ?? c.edge : c.edge,
+      edge: signal == null
+          ? layered.sideColor ?? side?.color ?? c.edge
+          : c.edge,
       rim: signal?.color ?? rim ?? c.focus.withValues(alpha: 0),
     );
     // The well's own style sets its room over [padding]; the theme's well
@@ -1800,7 +1804,7 @@ KeycapStyle? keycapWellStyle(RawStyleOf style) {
       radius == null &&
       corners == null &&
       side == null &&
-      style.edge == null) {
+      style.sideColor == null) {
     return null;
   }
   return KeycapStyle(
@@ -1810,9 +1814,11 @@ KeycapStyle? keycapWellStyle(RawStyleOf style) {
     side: side == null
         ? null
         : WidgetStateProperty.resolveWith((states) => style.at(states).side),
-    edge: style.edge == null
+    sideColor: style.sideColor == null
         ? null
-        : WidgetStateProperty.resolveWith((states) => style.at(states).edge),
+        : WidgetStateProperty.resolveWith(
+            (states) => style.at(states).sideColor,
+          ),
   );
 }
 

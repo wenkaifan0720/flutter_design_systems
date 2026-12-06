@@ -49,7 +49,7 @@ class KeycapToolbar extends StatelessWidget {
   /// keep their own widths.
   final Widget? trailing;
 
-  /// Overrides, over [KeycapThemeData.toolbarStyle]: [RawStyle.fill] a
+  /// Overrides, over [KeycapThemeData.toolbarStyle]: [RawStyle.backgroundColor] a
   /// plate under the keys (none by default), [RawStyle.padding] the room
   /// round them.
   ///
@@ -62,7 +62,7 @@ class KeycapToolbar extends StatelessWidget {
     final theme = KeycapTheme.of(context);
     final layered = RawStyleOf([style, theme.toolbarStyle], const {});
     final wide = expand ?? MediaQuery.sizeOf(context).width < 600;
-    final plate = layered.fill;
+    final plate = layered.backgroundColor;
     final pad = layered.padding(Directionality.of(context));
     Widget row = Row(
       mainAxisSize: wide || trailing != null

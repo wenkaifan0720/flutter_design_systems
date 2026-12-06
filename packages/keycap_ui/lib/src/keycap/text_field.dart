@@ -289,7 +289,7 @@ class KeycapTextField extends StatefulWidget {
   final int? minLines;
 
   /// Overrides for the well, over [KeycapThemeData.textFieldStyle]:
-  /// [RawStyle.fill] its floor, [RawStyle.foreground] its words,
+  /// [RawStyle.backgroundColor] its floor, [RawStyle.foregroundColor] its words,
   /// [RawStyle.textStyle] their style; [RawStyle.fixedSize], else
   /// [RawStyle.minimumSize] (its height the theme's control height) under
   /// [RawStyle.maximumSize], its size, a well drawn under 40 keeping a
@@ -394,7 +394,9 @@ class _KeycapTextFieldState extends State<KeycapTextField> {
     final words = theme.textTheme.body
         .merge(layered.textStyle)
         .copyWith(
-          color: layered.foreground ?? (widget.enabled ? c.ink : c.inkDisabled),
+          color:
+              layered.foregroundColor ??
+              (widget.enabled ? c.ink : c.inkDisabled),
         );
     final oneLine = widget.maxLines == 1;
     // The entry's height: the style's fixedSize, else its minimumSize (else
@@ -471,7 +473,7 @@ class _KeycapTextFieldState extends State<KeycapTextField> {
               : layered.at({...states, WidgetState.error}),
           radius: BorderRadius.circular(theme.radius(RawCorner.small)),
           floor:
-              layered.fill ??
+              layered.backgroundColor ??
               (widget.enabled ? null : Color.lerp(c.well, c.ground, 0.6)),
           rim: focused
               ? (wrong ? c.dangerInk : c.focus)

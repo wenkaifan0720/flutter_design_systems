@@ -76,7 +76,7 @@ void main() {
             await tester.tap(find.text('Open'));
             await tester.pumpAndSettle();
             expect(tester.takeException(), isNull);
-            DesignDialogActionsCheck(look: 'Keycap', actions: actions)
+            DesignDialogActionsCheck(label: 'Keycap', actions: actions)
                 .check(
                   tester.element(
                     find.byType(sheet ? KeycapSheet : KeycapDialog),

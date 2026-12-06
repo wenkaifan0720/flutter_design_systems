@@ -45,7 +45,7 @@ void main() {
   });
 
   test("a tone's ink stays apart from the others in every colourway, day and night", () {
-    const DesignToneCheck(look: 'Keycap').check([
+    const DesignToneCheck(label: 'Keycap').check([
       for (final palette in testPalettes)
         for (final brightness in Brightness.values)
           DesignToneSet(
@@ -107,6 +107,6 @@ void main() {
         );
       }
     }
-    const DesignToneCheck(look: 'Keycap').check(sets).verify();
+    const DesignToneCheck(label: 'Keycap').check(sets).verify();
   });
 }

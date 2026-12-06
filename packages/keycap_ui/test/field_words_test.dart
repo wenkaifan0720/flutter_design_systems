@@ -66,7 +66,7 @@ void main() {
         await tester.pumpWidget(_app(field(help, error)));
         await tester.pump(const Duration(seconds: 1));
         DesignFieldWordsCheck(
-          look: 'Keycap',
+          label: 'Keycap',
           words: [?help, ?error],
         ).check(tester.element(find.byType(Center).first)).verify();
         semantics.dispose();

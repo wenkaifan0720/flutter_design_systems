@@ -871,7 +871,7 @@ void main() {
                     BorderSide(color: grey, width: 2),
                   )
                 : null,
-            edge: WidgetStateProperty.resolveWith(
+            sideColor: WidgetStateProperty.resolveWith(
               (states) => answering && !states.contains(state) ? grey : value,
             ),
           );

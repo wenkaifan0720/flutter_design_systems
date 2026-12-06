@@ -48,7 +48,7 @@ class KeycapAppBar extends StatelessWidget {
   /// A row under the bar (a tab bar, a search field).
   final Widget? bottom;
 
-  /// Overrides, over [KeycapThemeData.appBarStyle]: [RawStyle.foreground]
+  /// Overrides, over [KeycapThemeData.appBarStyle]: [RawStyle.foregroundColor]
   /// the title's colour, [RawStyle.textStyle] its style,
   /// [RawStyle.padding] the bar's.
   ///
@@ -107,7 +107,7 @@ class KeycapAppBar extends StatelessWidget {
       container: true,
       explicitChildNodes: true,
       child: ColoredBox(
-        color: layered.fill ?? theme.colors.ground,
+        color: layered.backgroundColor ?? theme.colors.ground,
         child: Padding(
           padding:
               layered.padding(Directionality.of(context)) ??
@@ -138,7 +138,7 @@ class KeycapAppBar extends StatelessWidget {
                                       .merge(layered.textStyle)
                                       .copyWith(
                                         fontWeight: FontWeight.w600,
-                                        color: layered.foreground,
+                                        color: layered.foregroundColor,
                                       ),
                                 ),
                               ),
@@ -469,7 +469,7 @@ class KeycapNavigationBar extends StatelessWidget {
   /// Called with the place chosen.
   final ValueChanged<int> onDestinationSelected;
 
-  /// Overrides, over [KeycapThemeData.navigationStyle]: [RawStyle.fill]
+  /// Overrides, over [KeycapThemeData.navigationStyle]: [RawStyle.backgroundColor]
   /// the strip's colour.
   ///
   /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
@@ -515,7 +515,7 @@ class KeycapNavigationBar extends StatelessWidget {
     final room = layered.padding(Directionality.of(context));
     final Widget strip = DecoratedBox(
       decoration: BoxDecoration(
-        color: layered.fill ?? theme.colors.ground,
+        color: layered.backgroundColor ?? theme.colors.ground,
         border: Border(
           top: layered.side ?? BorderSide(color: theme.colors.hairline),
         ),
@@ -602,8 +602,8 @@ class KeycapNavigationRail extends StatelessWidget {
   final Widget? action;
 
   /// Overrides, over [KeycapThemeData.navigationRailStyle] and
-  /// [KeycapThemeData.navigationStyle]: [RawStyle.fill] the rail's ground,
-  /// [RawStyle.edge] the rule at its end.
+  /// [KeycapThemeData.navigationStyle]: [RawStyle.backgroundColor] the rail's ground,
+  /// [RawStyle.sideColor] the rule at its end.
   ///
   /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
   /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
@@ -676,11 +676,11 @@ class KeycapNavigationRail extends StatelessWidget {
     final room = layered.padding(Directionality.of(context));
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: layered.fill ?? theme.colors.ground,
+        color: layered.backgroundColor ?? theme.colors.ground,
         border: BorderDirectional(
           end:
               layered.side ??
-              BorderSide(color: layered.edge ?? theme.colors.hairline),
+              BorderSide(color: layered.sideColor ?? theme.colors.hairline),
         ),
       ),
       child: SizedBox(
@@ -763,8 +763,8 @@ class KeycapSideNavigation extends StatelessWidget {
   final Widget? footer;
 
   /// Overrides, over [KeycapThemeData.sideNavigationStyle] and
-  /// [KeycapThemeData.navigationStyle]: [RawStyle.fill] the column's
-  /// ground, [RawStyle.edge] the rule at its end, [RawStyle.padding] the
+  /// [KeycapThemeData.navigationStyle]: [RawStyle.backgroundColor] the column's
+  /// ground, [RawStyle.sideColor] the rule at its end, [RawStyle.padding] the
   /// room round its keys.
   ///
   /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
@@ -827,11 +827,11 @@ class KeycapSideNavigation extends StatelessWidget {
     final room = layered.padding(Directionality.of(context));
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: layered.fill ?? theme.colors.ground,
+        color: layered.backgroundColor ?? theme.colors.ground,
         border: BorderDirectional(
           end:
               layered.side ??
-              BorderSide(color: layered.edge ?? theme.colors.hairline),
+              BorderSide(color: layered.sideColor ?? theme.colors.hairline),
         ),
       ),
       child: SizedBox(
@@ -1085,13 +1085,15 @@ class KeycapScaffold extends StatelessWidget {
     final branches = this.branches;
     if (branches != null) {
       return RawAdaptiveShell.branches(
+        navigationMotion: RawMotion.spring(
+          dampingRatio: KeycapTheme.of(context).motion.panelSpring.dampingRatio,
+          stiffness: KeycapTheme.of(context).motion.panelSpring.stiffness,
+        ),
         modeForWidth: modeForWidth,
         showNavigation: showNavigation,
         hideBarOnPush: hideBarOnPush,
         backBehavior: backBehavior,
         navigatorKeys: navigatorKeys,
-        dampingRatio: KeycapTheme.of(context).motion.panelSpring.dampingRatio,
-        stiffness: KeycapTheme.of(context).motion.panelSpring.stiffness,
         destinations: destinations,
         selectedIndex: selectedIndex,
         onDestinationSelected: onDestinationSelected,
@@ -1101,10 +1103,12 @@ class KeycapScaffold extends StatelessWidget {
       );
     }
     return RawAdaptiveShell(
+      navigationMotion: RawMotion.spring(
+        dampingRatio: KeycapTheme.of(context).motion.panelSpring.dampingRatio,
+        stiffness: KeycapTheme.of(context).motion.panelSpring.stiffness,
+      ),
       modeForWidth: modeForWidth,
       showNavigation: showNavigation,
-      dampingRatio: KeycapTheme.of(context).motion.panelSpring.dampingRatio,
-      stiffness: KeycapTheme.of(context).motion.panelSpring.stiffness,
       destinations: destinations,
       selectedIndex: selectedIndex,
       onDestinationSelected: onDestinationSelected,
@@ -1166,8 +1170,8 @@ class KeycapScreen extends StatelessWidget {
     this.style,
   });
 
-  /// Overrides, over [KeycapThemeData.screenStyle]: [RawStyle.fill] the
-  /// page's ground, [RawStyle.edge] the rules under its bar and over its
+  /// Overrides, over [KeycapThemeData.screenStyle]: [RawStyle.backgroundColor] the
+  /// page's ground, [RawStyle.sideColor] the rules under its bar and over its
   /// foot.
   ///
   /// `shape`, `borderRadius` and `corners` don't apply: a screen fills its
@@ -1253,11 +1257,11 @@ class KeycapScreen extends StatelessWidget {
           )
         : column;
     return ColoredBox(
-      color: layered.fill ?? theme.colors.ground,
+      color: layered.backgroundColor ?? theme.colors.ground,
       child: Padding(
         padding: EdgeInsets.only(bottom: media.viewInsets.bottom),
         child: _UnderBar(
-          rule: layered.edge ?? theme.colors.hairline,
+          rule: layered.sideColor ?? theme.colors.hairline,
           // The bar's title and keys stand over the content's column.
           bar: bar == null
               ? null
@@ -1285,7 +1289,7 @@ class KeycapScreen extends StatelessWidget {
                         top:
                             layered.side ??
                             BorderSide(
-                              color: layered.edge ?? theme.colors.hairline,
+                              color: layered.sideColor ?? theme.colors.hairline,
                             ),
                       ),
                     ),
@@ -1416,7 +1420,7 @@ class KeycapPageTitle extends StatelessWidget {
     this.style,
   });
 
-  /// Overrides, over [KeycapThemeData.pageTitleStyle]: [RawStyle.foreground]
+  /// Overrides, over [KeycapThemeData.pageTitleStyle]: [RawStyle.foregroundColor]
   /// the title's ink, [RawStyle.textStyle] its style.
   ///
   /// Reads only `foreground`, `padding`, `minimumSize`, `maximumSize`,
@@ -1476,6 +1480,6 @@ class KeycapPageTitle extends StatelessWidget {
 // [base] with a style's text style and foreground over it.
 TextStyle _titled(TextStyle base, RawStyleOf s) {
   final merged = base.merge(s.textStyle);
-  final ink = s.foreground;
+  final ink = s.foregroundColor;
   return ink == null ? merged : merged.copyWith(color: ink);
 }

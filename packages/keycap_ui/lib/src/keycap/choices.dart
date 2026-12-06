@@ -541,8 +541,8 @@ class KeycapSwitch extends StatelessWidget {
   final bool autofocus;
 
   /// Overrides, over [KeycapThemeData.switchStyle] and
-  /// [KeycapThemeData.toggleStyle]: [RawStyle.fill]
-  /// the key's plastic, [RawStyle.edge] the slot's edge.
+  /// [KeycapThemeData.toggleStyle]: [RawStyle.backgroundColor]
+  /// the key's plastic, [RawStyle.sideColor] the slot's edge.
   ///
   /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
   /// `borderRadius`, `corners`, `minimumSize`, `maximumSize`, `fixedSize`,
@@ -1165,11 +1165,13 @@ class _TabStripState<T> extends State<_TabStrip<T>>
   late RawTabController _controller = _make();
 
   RawTabController _make() => RawTabController(
+    motion: RawMotion.spring(
+      dampingRatio: KeycapTheme.of(context).motion.latchSpring.dampingRatio,
+      stiffness: KeycapTheme.of(context).motion.latchSpring.stiffness,
+    ),
     length: widget.tabs.length,
     initialIndex: widget.index,
     vsync: this,
-    dampingRatio: KeycapTheme.of(context).motion.latchSpring.dampingRatio,
-    stiffness: KeycapTheme.of(context).motion.latchSpring.stiffness,
   )..addListener(_chosen);
 
   void _chosen() {

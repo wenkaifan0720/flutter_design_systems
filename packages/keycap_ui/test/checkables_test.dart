@@ -17,7 +17,7 @@ Future<void> _check(WidgetTester tester, Widget app, double width) async {
   final semantics = tester.ensureSemantics();
   await tester.pumpWidget(app);
   await tester.pump(const Duration(milliseconds: 600));
-  const DesignCheckableCheck(look: 'Keycap')
+  const DesignCheckableCheck(label: 'Keycap')
       .check(tester.element(find.byWidget(app)))
       .verify();
   semantics.dispose();

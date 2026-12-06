@@ -114,7 +114,7 @@ class _Well extends StatelessWidget {
       SizedBox(
         height: keycapFaceSize(layered, Size(0, height)).height,
         child: KeycapWell(
-          floor: layered.fill,
+          floor: layered.backgroundColor,
           style: keycapWellStyle(layered),
           rim: focused ? theme.colors.focus : null,
           padding:
@@ -283,6 +283,10 @@ class _SeriesChartState extends State<_SeriesChart> {
       ),
     );
     final chart = RawChart(
+      motion: RawMotion.spring(
+        dampingRatio: KeycapTheme.of(context).motion.panelSpring.dampingRatio,
+        stiffness: KeycapTheme.of(context).motion.panelSpring.stiffness,
+      ),
       semanticLabel: widget.semanticLabel,
       series: [
         for (final s in widget.series)
@@ -318,8 +322,6 @@ class _SeriesChartState extends State<_SeriesChart> {
       ),
       padding: EdgeInsetsDirectional.only(top: line / 2, bottom: foot),
       focusNode: _focus,
-      dampingRatio: KeycapTheme.of(context).motion.panelSpring.dampingRatio,
-      stiffness: KeycapTheme.of(context).motion.panelSpring.stiffness,
       builder: (context, chart) {
         final at = chart.active?.index;
         return Stack(
@@ -961,6 +963,10 @@ class _KeycapDonutChartState extends State<KeycapDonutChart> {
       );
     } else {
       ring = RawPieChart(
+        motion: RawMotion.spring(
+          dampingRatio: KeycapTheme.of(context).motion.panelSpring.dampingRatio,
+          stiffness: KeycapTheme.of(context).motion.panelSpring.stiffness,
+        ),
         semanticLabel: widget.semanticLabel,
         slices: [
           for (final (label, value) in widget.slices)
@@ -970,8 +976,6 @@ class _KeycapDonutChartState extends State<KeycapDonutChart> {
         formatValue: widget.valueText,
         valueFormat: _figures,
         focusNode: _focus,
-        dampingRatio: KeycapTheme.of(context).motion.panelSpring.dampingRatio,
-        stiffness: KeycapTheme.of(context).motion.panelSpring.stiffness,
         onActiveSliceChanged: (i) => setState(() => _at = i),
         builder: (context, pie) {
           final a = pie.active;
@@ -1195,7 +1199,7 @@ class KeycapSparkline extends StatelessWidget {
           child: CustomPaint(
             painter: _SparkPainter(
               values: values,
-              line: look.foreground ?? theme.colors.inkMuted,
+              line: look.foregroundColor ?? theme.colors.inkMuted,
               dot: theme.colors.accentInk,
               rtl: Directionality.of(context) == TextDirection.rtl,
             ),

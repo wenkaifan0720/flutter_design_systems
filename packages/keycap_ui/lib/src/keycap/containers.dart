@@ -119,8 +119,8 @@ class KeycapDisclosure extends StatefulWidget {
     this.style,
   });
 
-  /// Overrides, over [KeycapThemeData.disclosureStyle]: [RawStyle.fill] the
-  /// well's floor, [RawStyle.foreground] the title's ink and the hinge's,
+  /// Overrides, over [KeycapThemeData.disclosureStyle]: [RawStyle.backgroundColor] the
+  /// well's floor, [RawStyle.foregroundColor] the title's ink and the hinge's,
   /// [RawStyle.textStyle] the title's style, [RawStyle.padding] the room
   /// round what opens.
   ///
@@ -177,14 +177,14 @@ class _KeycapDisclosureState extends State<KeycapDisclosure> {
     final c = theme.colors;
     final expanded = _isOpen;
     final layered = RawStyleOf([widget.style, theme.disclosureStyle], const {});
-    final ink = layered.foreground;
+    final ink = layered.foregroundColor;
     final outline = keycapStyledOutline(theme, layered);
     final band = outline == null
         ? null
         : keycapInset(outline, const EdgeInsets.all(KeycapSpacing.hairline));
     return KeycapWell(
       page: true,
-      floor: layered.fill,
+      floor: layered.backgroundColor,
       style: keycapWellStyle(layered),
       child: KeycapSpringValue(
         value: expanded ? 1 : 0,
@@ -355,7 +355,7 @@ class KeycapTable extends StatelessWidget {
   /// (figures in a numeric column at tabular widths).
   final List<List<Widget>> rows;
 
-  /// Overrides, over [KeycapThemeData.tableStyle]: [RawStyle.fill] the
+  /// Overrides, over [KeycapThemeData.tableStyle]: [RawStyle.backgroundColor] the
   /// well's floor.
   ///
   /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
@@ -375,7 +375,7 @@ class KeycapTable extends StatelessWidget {
         );
     return KeycapWell(
       page: true,
-      floor: layered.fill,
+      floor: layered.backgroundColor,
       style: keycapWellStyle(layered),
       padding: const EdgeInsets.symmetric(horizontal: KeycapSpacing.small),
       child: Table(
@@ -535,7 +535,7 @@ class KeycapDataTable<R> extends StatelessWidget {
     );
     return KeycapWell(
       page: true,
-      floor: layered.fill,
+      floor: layered.backgroundColor,
       style: keycapWellStyle(layered),
       padding: const EdgeInsets.all(KeycapSpacing.tight),
       child: RawDataTable<R>(
@@ -801,7 +801,7 @@ class KeycapSplitView extends StatelessWidget {
   });
 
   /// Overrides, over [KeycapThemeData.splitViewStyle], per state: the
-  /// handle as a key's (fill its top, edge, side, shape), [RawStyle.foreground]
+  /// handle as a key's (fill its top, edge, side, shape), [RawStyle.foregroundColor]
   /// the rule between the panes.
   ///
   /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
@@ -872,7 +872,7 @@ class KeycapSplitView extends StatelessWidget {
             SizedBox(
               width: across ? 1 : double.infinity,
               height: across ? double.infinity : 1,
-              child: ColoredBox(color: layered.foreground ?? c.edge),
+              child: ColoredBox(color: layered.foregroundColor ?? c.edge),
             ),
             SizedBox.fromSize(
               size: keycapFaceSize(
@@ -922,8 +922,8 @@ class KeycapCarousel extends StatelessWidget {
     this.style,
   });
 
-  /// Overrides, over [KeycapThemeData.carouselStyle]: [RawStyle.fill] the
-  /// well's floor, [RawStyle.edge] its rim.
+  /// Overrides, over [KeycapThemeData.carouselStyle]: [RawStyle.backgroundColor] the
+  /// well's floor, [RawStyle.sideColor] its rim.
   ///
   /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
   /// `padding`, `minimumSize`, `maximumSize` and `fixedSize`.
@@ -991,8 +991,8 @@ class KeycapCarousel extends StatelessWidget {
             SizedBox(
               height: tall,
               child: KeycapWell(
-                rim: controls.focused ? c.focus : layered.edge,
-                floor: layered.fill,
+                rim: controls.focused ? c.focus : layered.sideColor,
+                floor: layered.backgroundColor,
                 style: keycapWellStyle(layered),
                 padding: pad,
                 child: outline == null
@@ -1110,9 +1110,9 @@ class KeycapReorderableList<T extends Object> extends StatelessWidget {
     this.style,
   });
 
-  /// Overrides, over [KeycapThemeData.reorderableListStyle]: [RawStyle.fill]
-  /// the well's floor, [RawStyle.edge] the rules between rows,
-  /// [RawStyle.foreground] and [RawStyle.textStyle] a row's words.
+  /// Overrides, over [KeycapThemeData.reorderableListStyle]: [RawStyle.backgroundColor]
+  /// the well's floor, [RawStyle.sideColor] the rules between rows,
+  /// [RawStyle.foregroundColor] and [RawStyle.textStyle] a row's words.
   ///
   /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
   /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize` and
@@ -1143,10 +1143,10 @@ class KeycapReorderableList<T extends Object> extends StatelessWidget {
     final layered = RawStyleOf([style, theme.reorderableListStyle], const {});
     final words = theme.textTheme.body
         .merge(layered.textStyle)
-        .copyWith(color: layered.foreground ?? c.ink);
+        .copyWith(color: layered.foregroundColor ?? c.ink);
     return KeycapWell(
       page: true,
-      floor: layered.fill,
+      floor: layered.backgroundColor,
       style: keycapWellStyle(layered),
       child: RawReorderableList<T>(
         items: items,
@@ -1169,7 +1169,9 @@ class KeycapReorderableList<T extends Object> extends StatelessWidget {
               border: reorder.index == reorder.count - 1
                   ? null
                   : Border(
-                      bottom: BorderSide(color: layered.edge ?? c.hairline),
+                      bottom: BorderSide(
+                        color: layered.sideColor ?? c.hairline,
+                      ),
                     ),
             ),
             constraints: keycapConstraints(
@@ -1232,7 +1234,7 @@ class KeycapSwipeActions extends StatelessWidget {
 
   /// Overrides for the action keys, over
   /// [KeycapThemeData.swipeActionsStyle], per state (a destructive action
-  /// is in error): [RawStyle.fill] the key's top, [RawStyle.foreground] its
+  /// is in error): [RawStyle.backgroundColor] the key's top, [RawStyle.foregroundColor] its
   /// words, [RawStyle.textStyle] their style.
   ///
   /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
@@ -1266,7 +1268,7 @@ class KeycapSwipeActions extends StatelessWidget {
             if (action.isDestructiveAction) WidgetState.error,
           },
         );
-        final top = s.fill;
+        final top = s.backgroundColor;
         final colour = top == null
             ? (pressed ? cap.wall : cap.top)
             : (pressed ? Color.lerp(top, const Color(0xFF000000), 0.12)! : top);
@@ -1300,7 +1302,7 @@ class KeycapSwipeActions extends StatelessWidget {
               style: theme.textTheme.label
                   .merge(s.textStyle)
                   .copyWith(
-                    color: s.foreground ?? cap.legend,
+                    color: s.foregroundColor ?? cap.legend,
                     fontWeight: details.armed
                         ? FontWeight.w700
                         : s.textStyle?.fontWeight,
@@ -1339,7 +1341,7 @@ class KeycapRefresh extends StatelessWidget {
   });
 
   /// Overrides, over [KeycapThemeData.refreshStyle]: the key it turns on,
-  /// as a key's (fill its top, edge, side, shape); [RawStyle.foreground]
+  /// as a key's (fill its top, edge, side, shape); [RawStyle.foregroundColor]
   /// the spinner's arc.
   ///
   /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
@@ -1381,7 +1383,7 @@ class KeycapRefresh extends StatelessWidget {
               child: Center(
                 child: KeycapSpinner(
                   size: 22,
-                  color: layered.foreground,
+                  color: layered.foregroundColor,
                   value: turning ? null : details.progress.clamp(0.0, 1.0),
                 ),
               ),
@@ -1434,9 +1436,9 @@ class KeycapTree<T extends Object> extends StatelessWidget {
   /// reader and the type-ahead still read), set in the row's text style.
   final Widget Function(BuildContext context, T node)? itemBuilder;
 
-  /// Overrides, over [KeycapThemeData.treeStyle]: [RawStyle.fill] the
+  /// Overrides, over [KeycapThemeData.treeStyle]: [RawStyle.backgroundColor] the
   /// well's floor; per row state (a chosen row is selected)
-  /// [RawStyle.foreground] the words' ink and [RawStyle.textStyle] their
+  /// [RawStyle.foregroundColor] the words' ink and [RawStyle.textStyle] their
   /// style.
   ///
   /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
@@ -1470,7 +1472,7 @@ class KeycapTree<T extends Object> extends StatelessWidget {
     ).height;
     return KeycapWell(
       page: true,
-      floor: layered.fill,
+      floor: layered.backgroundColor,
       style: keycapWellStyle(layered),
       padding: pad,
       child: RawTree<T>(
@@ -1540,7 +1542,7 @@ class KeycapTree<T extends Object> extends StatelessWidget {
                               .merge(row.textStyle)
                               .copyWith(
                                 color:
-                                    row.foreground ??
+                                    row.foregroundColor ??
                                     (item.selected ? c.latchedLegend : c.ink),
                                 fontWeight: item.selected
                                     ? FontWeight.w600
@@ -1614,9 +1616,9 @@ class KeycapTimeline extends StatelessWidget {
   /// A timeline of [entries].
   const KeycapTimeline({super.key, required this.entries, this.style});
 
-  /// Overrides, over [KeycapThemeData.timelineStyle]: [RawStyle.fill] a
+  /// Overrides, over [KeycapThemeData.timelineStyle]: [RawStyle.backgroundColor] a
   /// done entry's tab and the lane as far as the work has gone,
-  /// [RawStyle.edge] the current entry's ring, [RawStyle.textStyle] the
+  /// [RawStyle.sideColor] the current entry's ring, [RawStyle.textStyle] the
   /// entries' titles.
   ///
   /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
@@ -1633,7 +1635,7 @@ class KeycapTimeline extends StatelessWidget {
     final theme = KeycapTheme.of(context);
     final c = theme.colors;
     final layered = RawStyleOf([style, theme.timelineStyle], const {});
-    final tab = layered.fill ?? c.accent.top;
+    final tab = layered.backgroundColor ?? c.accent.top;
     final mark = keycapFaceSize(layered, const Size.square(22));
     final rail = math.max(_rail, mark.width + 6);
     final outline = keycapStyledOutline(theme, layered, RawCorner.extraSmall);
@@ -1711,7 +1713,7 @@ class KeycapTimeline extends StatelessWidget {
                               KeycapTimelineState.current => KeycapWell(
                                 radius: BorderRadius.circular(6),
                                 style: well,
-                                rim: layered.edge ?? c.accentInk,
+                                rim: layered.sideColor ?? c.accentInk,
                               ),
                               KeycapTimelineState.upcoming => KeycapWell(
                                 radius: BorderRadius.circular(6),

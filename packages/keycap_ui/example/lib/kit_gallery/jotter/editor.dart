@@ -105,7 +105,7 @@ class _EditorState extends State<_Editor> {
         onPressed: () => frame.askDelete(context, note.id),
         style: KeycapStyle(
           minimumSize: bar,
-          foreground: WidgetStatePropertyAll(c.dangerInk),
+          foregroundColor: WidgetStatePropertyAll(c.dangerInk),
         ),
       ),
     ];

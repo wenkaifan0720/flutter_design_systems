@@ -22,7 +22,7 @@ void main() {
           final built = page.build(dark ? Brightness.dark : Brightness.light);
           await tester.pumpWidget(built);
           void noOverflow() =>
-              const DesignOverflowCheck(look: 'Keycap')
+              const DesignOverflowCheck(label: 'Keycap')
                   .check(tester.element(find.byWidget(built)))
                   .verify();
 

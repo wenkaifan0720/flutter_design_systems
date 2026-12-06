@@ -42,7 +42,7 @@ class KeycapDialog extends StatelessWidget {
   /// Its keys, the main one last.
   final List<Widget> actions;
 
-  /// Overrides, over [KeycapThemeData.dialogStyle]: [RawStyle.fill] the
+  /// Overrides, over [KeycapThemeData.dialogStyle]: [RawStyle.backgroundColor] the
   /// panel, [RawStyle.padding] the room inside it.
   ///
   /// Reads only `fill`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`
@@ -78,7 +78,7 @@ class KeycapDialog extends StatelessWidget {
             ? RawWidgetsLocalizations.of(context).dialogLabel
             : null,
         child: KeycapPanel(
-          color: layered.fill,
+          color: layered.backgroundColor,
           child: Padding(
             padding:
                 layered.padding(Directionality.of(context)) ??
@@ -155,11 +155,13 @@ Future<T?> showKeycapDialog<T>({
   final theme = KeycapTheme.of(context);
   return Navigator.of(context, rootNavigator: true).push<T>(
     RawModalDialogRoute<T>(
+      motion: RawMotion.spring(
+        dampingRatio: KeycapTheme.of(context).motion.panelSpring.dampingRatio,
+        stiffness: KeycapTheme.of(context).motion.panelSpring.stiffness,
+      ),
       isAlert: isAlert,
       barrierDismissible: barrierDismissible,
       barrierColor: theme.colors.scrim,
-      dampingRatio: KeycapTheme.of(context).motion.panelSpring.dampingRatio,
-      stiffness: KeycapTheme.of(context).motion.panelSpring.stiffness,
       builder: (context, details) => KeycapTheme(
         data: theme,
         child: _ClearOfKeyboard(
@@ -314,7 +316,7 @@ class KeycapSheet extends StatelessWidget {
       child: Semantics(
         explicitChildNodes: true,
         child: KeycapPanel(
-          color: layered.fill,
+          color: layered.backgroundColor,
           radius: BorderRadius.only(topLeft: top, topRight: top),
           child: Padding(
             padding: EdgeInsets.only(bottom: media.padding.bottom),
@@ -479,11 +481,13 @@ Future<T?> showKeycapSheet<T>({
   final theme = KeycapTheme.of(context);
   return Navigator.of(context, rootNavigator: true).push<T>(
     RawBottomSheetRoute<T>(
+      motion: RawMotion.spring(
+        dampingRatio: KeycapTheme.of(context).motion.sheetSpring.dampingRatio,
+        stiffness: KeycapTheme.of(context).motion.sheetSpring.stiffness,
+      ),
       barrierColor: theme.colors.scrim,
       barrierDismissible: barrierDismissible,
       semanticLabel: semanticLabel,
-      dampingRatio: KeycapTheme.of(context).motion.sheetSpring.dampingRatio,
-      stiffness: KeycapTheme.of(context).motion.sheetSpring.stiffness,
       builder: (context, details) => KeycapTheme(
         data: theme,
         child: _SheetScroll(
@@ -536,8 +540,8 @@ class KeycapToaster extends StatelessWidget {
   /// The app.
   final Widget child;
 
-  /// Overrides, over [KeycapThemeData.toastStyle]: [RawStyle.fill] the
-  /// panel, [RawStyle.foreground] its words.
+  /// Overrides, over [KeycapThemeData.toastStyle]: [RawStyle.backgroundColor] the
+  /// panel, [RawStyle.foregroundColor] its words.
   ///
   /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
   /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize` and
@@ -546,8 +550,10 @@ class KeycapToaster extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => RawToaster(
-    dampingRatio: KeycapTheme.of(context).motion.panelSpring.dampingRatio,
-    stiffness: KeycapTheme.of(context).motion.panelSpring.stiffness,
+    motion: RawMotion.spring(
+      dampingRatio: KeycapTheme.of(context).motion.panelSpring.dampingRatio,
+      stiffness: KeycapTheme.of(context).motion.panelSpring.stiffness,
+    ),
     constraints: keycapConstraints(
       RawStyleOf([style, KeycapTheme.of(context).toastStyle], const {}),
       maxWidth: 440,
@@ -585,11 +591,11 @@ class _Toast extends StatelessWidget {
       ),
     };
     final layered = RawStyleOf([style, theme.toastStyle], const {});
-    final panel = layered.fill ?? c.toast;
+    final panel = layered.backgroundColor ?? c.toast;
     // The style's outline on the toast, its focus band and edge in it.
     final outline = keycapStyledOutline(theme, layered);
     final edge = layered.side;
-    final ink = layered.foreground ?? c.onToast;
+    final ink = layered.foregroundColor ?? c.onToast;
     final words = RawWidgetsLocalizations.of(context);
     // The action in the accent's toast tone ([KeycapColors.toastAction]).
     final action = c.toastAction;

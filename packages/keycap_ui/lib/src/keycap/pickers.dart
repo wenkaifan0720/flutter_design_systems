@@ -46,7 +46,9 @@ Widget _fieldWell(
         : layered,
     radius: BorderRadius.circular(theme.radius(RawCorner.small)),
     style: keycapWellStyle(layered),
-    floor: layered.fill ?? (off ? Color.lerp(c.well, c.ground, 0.6) : null),
+    floor:
+        layered.backgroundColor ??
+        (off ? Color.lerp(c.well, c.ground, 0.6) : null),
     rim: focused
         ? (wrong ? c.dangerInk : c.focus)
         : wrong
@@ -1103,8 +1105,8 @@ class KeycapDropZone extends StatelessWidget {
   });
 
   /// Overrides, over [KeycapThemeData.dropZoneStyle], per state (a file
-  /// held over it is hovered): [RawStyle.fill] the well's floor,
-  /// [RawStyle.edge] its rim, [RawStyle.foreground] the glyph's ink,
+  /// held over it is hovered): [RawStyle.backgroundColor] the well's floor,
+  /// [RawStyle.sideColor] its rim, [RawStyle.foregroundColor] the glyph's ink,
   /// [RawStyle.textStyle] the words, [RawStyle.padding] the room inside.
   ///
   /// Reads only `fill`, `foreground`, `edge`, `padding`, `minimumSize`,
@@ -1143,8 +1145,8 @@ class KeycapDropZone extends StatelessWidget {
       layered,
       KeycapWell(
         rimStyle: layered,
-        floor: layered.fill ?? (active ? c.wellPressed : null),
-        rim: layered.edge ?? (active ? c.focus : null),
+        floor: layered.backgroundColor ?? (active ? c.wellPressed : null),
+        rim: layered.sideColor ?? (active ? c.focus : null),
         padding:
             layered.padding(Directionality.of(context)) ??
             const EdgeInsets.symmetric(
@@ -1159,7 +1161,7 @@ class KeycapDropZone extends StatelessWidget {
                 data: IconThemeData(
                   size: layered.iconSize ?? 28,
                   color:
-                      layered.foreground ??
+                      layered.foregroundColor ??
                       (enabled ? c.inkMuted : c.inkDisabled),
                 ),
                 child: icon ?? keycapGlyph(context, RawGlyph.upload),

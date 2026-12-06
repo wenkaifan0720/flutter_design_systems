@@ -11,10 +11,10 @@ import 'package:keycap_ui/keycap_ui.dart';
 import 'palette_fixtures.dart';
 
 const _loud = KeycapStyle(
-  fill: WidgetStatePropertyAll(Color(0xFFFF00FF)),
-  foreground: WidgetStatePropertyAll(Color(0xFF00C853)),
-  edge: WidgetStatePropertyAll(Color(0xFFFF6D00)),
-  overlay: WidgetStatePropertyAll(Color(0xFF00B0FF)),
+  backgroundColor: WidgetStatePropertyAll(Color(0xFFFF00FF)),
+  foregroundColor: WidgetStatePropertyAll(Color(0xFF00C853)),
+  sideColor: WidgetStatePropertyAll(Color(0xFFFF6D00)),
+  overlayColor: WidgetStatePropertyAll(Color(0xFF00B0FF)),
   side: WidgetStatePropertyAll(BorderSide(color: Color(0xFFFF6D00), width: 3)),
 );
 

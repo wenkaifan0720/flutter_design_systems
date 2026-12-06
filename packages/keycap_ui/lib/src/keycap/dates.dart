@@ -81,7 +81,7 @@ double _dayHeightOf(BuildContext context) {
   )..layout();
   final floor = math.max(
     _dayExtent(context),
-    RawTapTargets.of(context).floorOn().height,
+    RawTapTargets.of(context).sizeOn().height,
   );
   final height = math.max(floor, painter.height + 2 * KeycapSpacing.tight);
   painter.dispose();
@@ -174,7 +174,7 @@ Widget _day(
       ? c.inkOutside
       : pressed
       ? c.inkMuted
-      : layered.foreground ?? c.ink;
+      : layered.foregroundColor ?? c.ink;
   // At a large text size the figures shrink to keep 6 px inside their cell:
   // where a month is narrow a day's touch target overhangs its seventh, and
   // the figures still keep apart, so a row's days never run together.
@@ -479,7 +479,7 @@ class _PickerKeyState extends State<_PickerKey> {
           if (open) face = face.copyWith(focus: c.focus.withValues(alpha: 0));
           if ((error && enabled) ||
               (layered.states.contains(WidgetState.error) &&
-                  (layered.side != null || layered.edge != null))) {
+                  (layered.side != null || layered.sideColor != null))) {
             face = face.copyWith(
               edge: c.dangerInk,
               focus: states.contains(WidgetState.focused) && !open
@@ -547,6 +547,13 @@ class _PickerKeyState extends State<_PickerKey> {
         : MediaQuery.sizeOf(context).width < 600
         ? key(onPressed: _openSheet, open: _sheetOpen)
         : RawPopover(
+            motion: RawMotion.spring(
+              dampingRatio: KeycapTheme.of(context)
+                  .motion
+                  .panelSpring
+                  .dampingRatio,
+              stiffness: KeycapTheme.of(context).motion.panelSpring.stiffness,
+            ),
             semanticLabel: widget.title,
             // The calendar wants its whole month (two, side by side, for a
             // range on a desk) before it picks a side: low on a phone it
@@ -558,11 +565,6 @@ class _PickerKeyState extends State<_PickerKey> {
               matchAnchorWidth: false,
               maxWidth: 340,
             ),
-            dampingRatio: KeycapTheme.of(context)
-                .motion
-                .panelSpring
-                .dampingRatio,
-            stiffness: KeycapTheme.of(context).motion.panelSpring.stiffness,
             anchorBuilder: (context, anchor) =>
                 key(onPressed: anchor.toggle, open: anchor.isOpen),
             overlayBuilder: (context, info) => KeycapMenuReveal(

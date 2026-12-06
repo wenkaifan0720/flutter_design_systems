@@ -192,7 +192,7 @@ void main() {
         }
         await tester.pumpAndSettle();
         expect(tester.takeException(), isNull);
-        const DesignOverlayCheck(look: 'Keycap')
+        const DesignOverlayCheck(label: 'Keycap')
             .check(tester.element(find.byWidget(anchor)))
             .verify();
       });

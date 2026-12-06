@@ -188,7 +188,7 @@ class KeycapProgressBar extends StatelessWidget {
   /// What it is the progress of.
   final String? semanticLabel;
 
-  /// Overrides, over [KeycapThemeData.progressStyle]: [RawStyle.fill]
+  /// Overrides, over [KeycapThemeData.progressStyle]: [RawStyle.backgroundColor]
   /// the bar's plastic, [RawStyle.minimumSize] the slot's height.
   ///
   /// Reads only `fill`, `side`, `shape`, `borderRadius`, `corners`,
@@ -203,7 +203,7 @@ class KeycapProgressBar extends StatelessWidget {
       layered,
       Size(0, layered.minimumSize?.height ?? 8),
     ).height;
-    final color = layered.fill ?? theme.colors.accent.top;
+    final color = layered.backgroundColor ?? theme.colors.accent.top;
     final shape = keycapStyledOutline(theme, layered, RawCorner.full);
     final edge = layered.side;
     final v = value;
@@ -287,8 +287,8 @@ class KeycapSpinner extends StatelessWidget {
   final Color? color;
 
   /// Overrides, over [KeycapThemeData.spinnerStyle] and
-  /// [KeycapThemeData.progressStyle]: [RawStyle.fill] the arc,
-  /// [RawStyle.edge] the track, [RawStyle.side]'s width the stroke.
+  /// [KeycapThemeData.progressStyle]: [RawStyle.backgroundColor] the arc,
+  /// [RawStyle.sideColor] the track, [RawStyle.side]'s width the stroke.
   ///
   /// Reads only `fill`, `edge`, `side`, `minimumSize`, `maximumSize` and
   /// `fixedSize`.
@@ -303,8 +303,8 @@ class KeycapSpinner extends StatelessWidget {
       theme.spinnerStyle,
       theme.progressStyle,
     ], const {});
-    final arc = color ?? layered.fill ?? c.accent.top;
-    final track = layered.edge ?? c.well;
+    final arc = color ?? layered.backgroundColor ?? c.accent.top;
+    final track = layered.sideColor ?? c.well;
     final face = keycapFaceSize(layered, Size.square(size));
     final stroke = layered.side?.width ?? math.max(2.0, face.shortestSide / 8);
     final v = value;
@@ -484,7 +484,9 @@ class KeycapMeter extends StatelessWidget {
                 Size(0, layered.minimumSize?.height ?? 10),
               ).height,
               fill: v,
-              color: over ? c.danger.top : layered.fill ?? c.accent.top,
+              color: over
+                  ? c.danger.top
+                  : layered.backgroundColor ?? c.accent.top,
               shape: keycapStyledOutline(theme, layered, RawCorner.full),
               side: layered.side,
             ),
@@ -546,8 +548,8 @@ class KeycapSkeleton extends StatelessWidget {
   /// Its corners; a third of its height (at most the well's) when null.
   final double? radius;
 
-  /// Overrides, over [KeycapThemeData.skeletonStyle]: [RawStyle.fill] the
-  /// floor it breathes from, [RawStyle.edge] its rim.
+  /// Overrides, over [KeycapThemeData.skeletonStyle]: [RawStyle.backgroundColor] the
+  /// floor it breathes from, [RawStyle.sideColor] its rim.
   ///
   /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
   /// `minimumSize`, `maximumSize` and `fixedSize`.
@@ -558,8 +560,8 @@ class KeycapSkeleton extends StatelessWidget {
     final theme = KeycapTheme.of(context);
     final c = theme.colors;
     final layered = RawStyleOf([style, theme.skeletonStyle], const {});
-    final floor = layered.fill ?? c.well;
-    final rim = layered.edge ?? c.edge;
+    final floor = layered.backgroundColor ?? c.well;
+    final rim = layered.sideColor ?? c.edge;
     final r =
         radius ??
         math.min(height / 3, KeycapTheme.of(context).radius(RawCorner.medium));
@@ -681,7 +683,7 @@ class KeycapBanner extends StatelessWidget {
   /// Puts it away; no close key when null.
   final VoidCallback? onDismissed;
 
-  /// Overrides, over [KeycapThemeData.bannerStyle]: [RawStyle.fill] its
+  /// Overrides, over [KeycapThemeData.bannerStyle]: [RawStyle.backgroundColor] its
   /// floor.
   ///
   /// Reads only `fill`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`
@@ -729,7 +731,7 @@ class KeycapBanner extends StatelessWidget {
       child: keycapSized(
         layered,
         KeycapWell(
-          floor: layered.fill,
+          floor: layered.backgroundColor,
           padding:
               layered.padding(Directionality.of(context)) ??
               const EdgeInsetsDirectional.fromSTEB(
@@ -859,8 +861,8 @@ class KeycapStatusView extends StatelessWidget {
   /// A lesser thing to do: a printed key (`KeycapButton.text`).
   final Widget? secondaryAction;
 
-  /// Overrides, over [KeycapThemeData.statusViewStyle]: [RawStyle.fill] the
-  /// mark's well, [RawStyle.foreground] its glyph, [RawStyle.textStyle] the
+  /// Overrides, over [KeycapThemeData.statusViewStyle]: [RawStyle.backgroundColor] the
+  /// mark's well, [RawStyle.foregroundColor] its glyph, [RawStyle.textStyle] the
   /// headline's, [RawStyle.padding] the room round it all.
   ///
   /// Reads only `fill`, `foreground`, `padding`, `minimumSize`, `maximumSize`,
@@ -885,12 +887,12 @@ class KeycapStatusView extends StatelessWidget {
       KeycapStatus.error => (KeycapGlyph.offline, c.dangerInk),
       KeycapStatus.success => (RawGlyph.success, c.success),
     };
-    final ink = layered.foreground ?? tone;
+    final ink = layered.foregroundColor ?? tone;
     final mark = SizedBox.square(
       dimension: 64,
       child: KeycapWell(
         radius: BorderRadius.circular(theme.radius(RawCorner.large)),
-        floor: layered.fill,
+        floor: layered.backgroundColor,
         child: Center(
           child: status == KeycapStatus.loading && icon == null
               ? KeycapSpinner(size: layered.iconSize ?? 28)

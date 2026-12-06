@@ -64,8 +64,8 @@ class KeycapAvatar extends StatelessWidget {
   /// Its side.
   final double size;
 
-  /// Overrides, over [KeycapThemeData.avatarStyle]: [RawStyle.fill] the
-  /// tile, [RawStyle.foreground] the initials.
+  /// Overrides, over [KeycapThemeData.avatarStyle]: [RawStyle.backgroundColor] the
+  /// tile, [RawStyle.foregroundColor] the initials.
   ///
   /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
   /// `corners`, `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
@@ -101,7 +101,7 @@ class KeycapAvatar extends StatelessWidget {
             .merge(layered.textStyle)
             .copyWith(
               color:
-                  layered.foreground ??
+                  layered.foregroundColor ??
                   layered.textStyle?.color ??
                   c.modifier.legend,
             ),
@@ -126,7 +126,7 @@ class KeycapAvatar extends StatelessWidget {
         child: outline == null
             ? DecoratedBox(
                 decoration: BoxDecoration(
-                  color: layered.fill ?? c.modifier.top,
+                  color: layered.backgroundColor ?? c.modifier.top,
                   borderRadius: r,
                   border: Border.all(color: c.edge, width: 0.5),
                 ),
@@ -134,7 +134,7 @@ class KeycapAvatar extends StatelessWidget {
               )
             : DecoratedBox(
                 decoration: ShapeDecoration(
-                  color: layered.fill ?? c.modifier.top,
+                  color: layered.backgroundColor ?? c.modifier.top,
                   shape: outline.copyWith(
                     side: edge ?? BorderSide(color: c.edge, width: 0.5),
                   ),
@@ -183,7 +183,7 @@ class KeycapAvatarGroup extends StatelessWidget {
   final double? maxTextScale;
 
   /// Overrides for each face, over [KeycapThemeData.avatarStyle]: as
-  /// [KeycapAvatar.style]; [RawStyle.edge] the ring between faces.
+  /// [KeycapAvatar.style]; [RawStyle.sideColor] the ring between faces.
   ///
   /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
   /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize` and
@@ -217,7 +217,7 @@ class KeycapAvatarGroup extends StatelessWidget {
     // that each face's initials stay whole.
     final step = face.width * 0.8;
     final count = shown.length + (rest > 0 ? 1 : 0);
-    final ringInk = layered.edge ?? c.ground;
+    final ringInk = layered.sideColor ?? c.ground;
     // The ring round each face: the style's padding, concentric with the
     // face's outline when the style gives one.
     final around =
@@ -330,8 +330,8 @@ class KeycapBadge extends StatelessWidget {
   /// What a screen reader hears; the figure when null.
   final String? semanticLabel;
 
-  /// Overrides, over [KeycapThemeData.tagStyle]: [RawStyle.fill] the
-  /// tab, [RawStyle.foreground] the figure.
+  /// Overrides, over [KeycapThemeData.tagStyle]: [RawStyle.backgroundColor] the
+  /// tab, [RawStyle.foregroundColor] the figure.
   ///
   /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
   /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize` and
@@ -343,7 +343,7 @@ class KeycapBadge extends StatelessWidget {
     final theme = KeycapTheme.of(context);
     final c = theme.colors;
     final layered = RawStyleOf([style, theme.tagStyle], const {});
-    final fill = layered.fill ?? c.accent.top;
+    final fill = layered.backgroundColor ?? c.accent.top;
     final n = count;
     final edge = layered.side;
     Decoration plate(double radius) {
@@ -397,7 +397,9 @@ class KeycapBadge extends StatelessWidget {
                       fontWeight: FontWeight.w600,
                     )
                     .merge(layered.textStyle)
-                    .copyWith(color: layered.foreground ?? c.accent.legend),
+                    .copyWith(
+                      color: layered.foregroundColor ?? c.accent.legend,
+                    ),
               ),
             ),
           );
@@ -440,8 +442,8 @@ class KeycapTag extends StatelessWidget {
   /// A glyph before the word; a warning's own when null.
   final Widget? icon;
 
-  /// Overrides, over [KeycapThemeData.tagStyle]: [RawStyle.foreground]
-  /// its ink, [RawStyle.fill] its floor.
+  /// Overrides, over [KeycapThemeData.tagStyle]: [RawStyle.foregroundColor]
+  /// its ink, [RawStyle.backgroundColor] its floor.
   ///
   /// Reads only `fill`, `foreground`, `padding`, `minimumSize`, `maximumSize`,
   /// `fixedSize`, `textStyle` and `iconSize`.
@@ -452,7 +454,7 @@ class KeycapTag extends StatelessWidget {
     final theme = KeycapTheme.of(context);
     final c = theme.colors;
     final layered = RawStyleOf([style, theme.tagStyle], const {});
-    final ink = layered.foreground ?? tone?.inkIn(c) ?? c.ink;
+    final ink = layered.foregroundColor ?? tone?.inkIn(c) ?? c.ink;
     // A warning prints in the words' ink, as a tag with no tone does: its
     // glyph tells the two apart.
     final glyph =
@@ -479,7 +481,7 @@ class KeycapTag extends StatelessWidget {
         ).height,
         child: KeycapWell(
           radius: BorderRadius.circular(theme.radius(RawCorner.extraSmall)),
-          floor: layered.fill,
+          floor: layered.backgroundColor,
           padding:
               layered.padding(Directionality.of(context)) ??
               const EdgeInsets.symmetric(horizontal: KeycapSpacing.small),
@@ -545,8 +547,8 @@ class KeycapMedia extends StatelessWidget {
   /// there is none.
   final ImageProvider? image;
 
-  /// Overrides, over [KeycapThemeData.mediaStyle]: [RawStyle.fill] the
-  /// well's floor, [RawStyle.edge] its rim, [RawStyle.padding] the inset
+  /// Overrides, over [KeycapThemeData.mediaStyle]: [RawStyle.backgroundColor] the
+  /// well's floor, [RawStyle.sideColor] its rim, [RawStyle.padding] the inset
   /// round the picture.
   ///
   /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
@@ -597,8 +599,8 @@ class KeycapMedia extends StatelessWidget {
           child: KeycapWell(
             padding: pad,
             style: keycapWellStyle(layered),
-            floor: layered.fill,
-            rim: layered.edge,
+            floor: layered.backgroundColor,
+            rim: layered.sideColor,
             // The picture sits concentric in the well: its radius less the
             // inset.
             child: outline == null
@@ -662,7 +664,7 @@ class KeycapDescriptionList extends StatelessWidget {
     final termStyle = theme.textTheme.secondary.copyWith(color: c.inkMuted);
     final valueStyle = theme.textTheme.body
         .merge(layered.textStyle)
-        .copyWith(color: layered.foreground ?? c.ink);
+        .copyWith(color: layered.foregroundColor ?? c.ink);
     return keycapSized(
       layered,
       Column(

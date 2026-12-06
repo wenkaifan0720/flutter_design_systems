@@ -47,7 +47,7 @@ class KeycapBreadcrumb extends StatelessWidget {
   });
 
   /// Overrides, over [KeycapThemeData.breadcrumbStyle], per state (the
-  /// current place is selected): [RawStyle.foreground] a place's words,
+  /// current place is selected): [RawStyle.foregroundColor] a place's words,
   /// [RawStyle.textStyle] their style.
   ///
   /// Reads only `foreground`, `side`, `shape`, `borderRadius`, `corners`,
@@ -156,7 +156,7 @@ class _Crumb extends StatelessWidget {
             style: theme.textTheme.secondary
                 .merge(s.textStyle)
                 .copyWith(
-                  color: s.foreground ?? color,
+                  color: s.foregroundColor ?? color,
                   fontWeight:
                       s.textStyle?.fontWeight ??
                       (current ? FontWeight.w600 : FontWeight.w500),
@@ -329,7 +329,8 @@ class KeycapPagination extends StatelessWidget {
             style: theme.textTheme.figure
                 .merge(sized.textStyle)
                 .copyWith(
-                  color: sized.foreground ?? sized.textStyle?.color ?? c.ink,
+                  color:
+                      sized.foregroundColor ?? sized.textStyle?.color ?? c.ink,
                 ),
           ),
         ),
@@ -498,9 +499,9 @@ class KeycapStepProgress extends StatelessWidget {
   /// Each step's name: a [Text], or any widget laid out as given.
   final List<Widget> steps;
 
-  /// Overrides, over [KeycapThemeData.stepProgressStyle]: [RawStyle.fill]
+  /// Overrides, over [KeycapThemeData.stepProgressStyle]: [RawStyle.backgroundColor]
   /// a done step's tab and the slot as far as the work has gone,
-  /// [RawStyle.edge] the current step's ring, [RawStyle.textStyle] the
+  /// [RawStyle.sideColor] the current step's ring, [RawStyle.textStyle] the
   /// steps' names.
   ///
   /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
@@ -525,8 +526,8 @@ class KeycapStepProgress extends StatelessWidget {
       layered,
       Size.square(KeycapMetrics.grown(context, 28, theme.textTheme.figure)),
     );
-    final tab = layered.fill ?? c.accent.top;
-    final ring = layered.edge ?? c.accentInk;
+    final tab = layered.backgroundColor ?? c.accent.top;
+    final ring = layered.sideColor ?? c.accentInk;
     // A done step's tab sits in its well, the style's padding in from it;
     // under an outline the style gives, concentric with the well.
     final inset =
@@ -701,8 +702,8 @@ class KeycapPageDots extends StatelessWidget {
   /// Goes to a page; the dots only show when null.
   final ValueChanged<int>? onPageChanged;
 
-  /// Overrides, over [KeycapThemeData.pageDotsStyle]: [RawStyle.fill] the
-  /// page showing, [RawStyle.edge] the rest.
+  /// Overrides, over [KeycapThemeData.pageDotsStyle]: [RawStyle.backgroundColor] the
+  /// page showing, [RawStyle.sideColor] the rest.
   ///
   /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
   /// `padding`, `minimumSize`, `maximumSize` and `fixedSize`.
@@ -717,9 +718,9 @@ class KeycapPageDots extends StatelessWidget {
     // A page not showing is a small well. By night a well is lighter than
     // the case (the plastic's wall shade): a darker one vanished into it.
     final rest =
-        layered.edge ??
+        layered.sideColor ??
         (c.brightness == Brightness.dark ? c.alpha.wall : c.wellPressed);
-    final shown = layered.fill ?? c.accent.top;
+    final shown = layered.backgroundColor ?? c.accent.top;
     final face = keycapFaceSize(layered, const Size.square(8));
     final outline = keycapStyledOutline(theme, layered, RawCorner.full);
     final edge = layered.side;

@@ -250,7 +250,7 @@ class _KeycapSelectState<T> extends State<KeycapSelect<T>> {
             }
             if ((errorText != null && enabled) ||
                 (layered.states.contains(WidgetState.error) &&
-                    (layered.side != null || layered.edge != null))) {
+                    (layered.side != null || layered.sideColor != null))) {
               face = face.copyWith(
                 edge: c.dangerInk,
                 focus: states.contains(WidgetState.focused) && !open
@@ -321,6 +321,13 @@ class _KeycapSelectState<T> extends State<KeycapSelect<T>> {
     final Widget box = !enabled
         ? key(null)
         : RawPopover(
+            motion: RawMotion.spring(
+              dampingRatio: KeycapTheme.of(context)
+                  .motion
+                  .panelSpring
+                  .dampingRatio,
+              stiffness: KeycapTheme.of(context).motion.panelSpring.stiffness,
+            ),
             arrowKeyNavigation: true,
             semanticLabel:
                 widget.semanticLabel ??
@@ -330,11 +337,6 @@ class _KeycapSelectState<T> extends State<KeycapSelect<T>> {
               gap: KeycapSpacing.tight + 2,
               margin: KeycapSpacing.small,
             ),
-            dampingRatio: KeycapTheme.of(context)
-                .motion
-                .panelSpring
-                .dampingRatio,
-            stiffness: KeycapTheme.of(context).motion.panelSpring.stiffness,
             anchorBuilder: (context, anchor) => key(anchor),
             overlayBuilder: (context, info) => KeycapMenuReveal(
               animation: info.animation,
@@ -453,7 +455,7 @@ class KeycapMenuPanel extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: KeycapSpacing.small),
       child: KeycapPanel(
         radius: BorderRadius.circular(radius),
-        color: style.fill,
+        color: style.backgroundColor,
         child: ConstrainedBox(
           constraints: BoxConstraints(maxHeight: maxHeight ?? double.infinity),
           child: scroll
@@ -531,14 +533,14 @@ class KeycapMenuRow extends StatelessWidget {
       },
     );
     final plate =
-        (lit ? style.overlay?.resolve(style.states) : null) ??
+        (lit ? style.overlayColor?.resolve(style.states) : null) ??
         Color.lerp(
           c.panel,
           c.modifier.top,
           c.brightness == Brightness.light ? 0.42 : 0.9,
         )!;
     final words =
-        style.foreground ??
+        style.foregroundColor ??
         (!enabled
             ? c.inkDisabled
             : isDestructiveAction
