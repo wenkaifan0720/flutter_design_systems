@@ -7,6 +7,7 @@ library;
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:ui_core/ui_core.dart';
 import 'package:cyberdeck_ui/cyberdeck_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 

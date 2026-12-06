@@ -2,6 +2,7 @@
 // public API alone: Cyberdeck's (acid) and the five the docs site shows beside it,
 // which the package no longer ships. The tests draw every part in each.
 import 'package:cyberdeck_ui/cyberdeck_ui.dart';
+import 'package:ui_core/ui_core.dart';
 
 // One palette's inks by night and by day, and its status inks where they
 // differ from the shared ones.

@@ -12,7 +12,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:cyberdeck_ui/cyberdeck_parts.dart'
-    show cyberdeckRegisteredFamily;
+    show RawCorner, RawCornerStyle, RawCorners, cyberdeckRegisteredFamily;
 import 'package:cyberdeck_ui/cyberdeck_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';

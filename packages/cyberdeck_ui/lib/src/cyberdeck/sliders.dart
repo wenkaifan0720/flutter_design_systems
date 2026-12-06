@@ -491,11 +491,11 @@ class _DiamondThumbPainter extends CustomPainter {
     final center = Offset(size.width / 2, size.height / 2);
     final r = size.width / 2;
     // Outer solid diamond frame
-    drawDeckDiamond(canvas, center, r, Paint()..color = outer);
+    paintCyberdeckDiamond(canvas, center, r, Paint()..color = outer);
     // Hollow center (6.5 px at rest) closes completely solid while dragged.
     final innerR = 6.5 * (1 - solidProgress);
     if (innerR > 0.25) {
-      drawDeckDiamond(canvas, center, innerR, Paint()..color = core);
+      paintCyberdeckDiamond(canvas, center, innerR, Paint()..color = core);
     }
   }
 
@@ -555,13 +555,13 @@ class _RulerPainter extends CustomPainter {
     // End-cap diamonds anchoring min and max
     final leftLit = rtl ? fraction >= 1 : fraction > 0;
     final rightLit = rtl ? fraction > 0 : fraction >= 1;
-    drawDeckDiamond(
+    paintCyberdeckDiamond(
       canvas,
       Offset(0, mid),
       3.2,
       leftLit ? barPaint : linePaint,
     );
-    drawDeckDiamond(
+    paintCyberdeckDiamond(
       canvas,
       Offset(size.width, mid),
       3.2,

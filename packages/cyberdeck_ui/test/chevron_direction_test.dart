@@ -12,6 +12,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:cyberdeck_ui/cyberdeck_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:ui_core/ui_core.dart';
 
 /// The side a chevron's glyph points to, read from the pixels: the tip is
 /// the extreme edge whose ink is narrowest and most centred (an open end's

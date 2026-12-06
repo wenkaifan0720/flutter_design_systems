@@ -868,7 +868,7 @@ class _DialogDiamondPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    drawDeckDiamond(
+    paintCyberdeckDiamond(
       canvas,
       Offset(size.width / 2, size.height / 2),
       size.width / 2,
@@ -904,8 +904,8 @@ class _DialogDividerPainter extends CustomPainter {
     );
     if (!showNodes) return;
     final node = Paint()..color = nodeColor;
-    drawDeckDiamond(canvas, Offset(3, cy), 2.8, node);
-    drawDeckDiamond(canvas, Offset(size.width - 3, cy), 2.8, node);
+    paintCyberdeckDiamond(canvas, Offset(3, cy), 2.8, node);
+    paintCyberdeckDiamond(canvas, Offset(size.width - 3, cy), 2.8, node);
   }
 
   @override

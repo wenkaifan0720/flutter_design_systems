@@ -17,11 +17,8 @@ import 'package:flutter/scheduler.dart' show timeDilation;
 import 'gallery_pages.dart';
 import 'kit_gallery/shelf/shelf.dart';
 
-Future<void> main() async {
+void main() {
   WidgetsFlutterBinding.ensureInitialized();
-  // The faces before the first frame: on the web the words never flash in
-  // a fallback face.
-  await cyberdeckLoadFonts();
   final hash = Uri.base.fragment.startsWith('/')
       ? Uri.parse(Uri.base.fragment)
       : null;

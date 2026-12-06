@@ -616,8 +616,8 @@ class _DividerPainter extends CustomPainter {
     );
     if (!showNodes) return;
     final p = Paint()..color = nodeColor;
-    drawDeckDiamond(canvas, Offset(2.5, cy), 2.5, p);
-    drawDeckDiamond(canvas, Offset(size.width - 2.5, cy), 2.5, p);
+    paintCyberdeckDiamond(canvas, Offset(2.5, cy), 2.5, p);
+    paintCyberdeckDiamond(canvas, Offset(size.width - 2.5, cy), 2.5, p);
   }
 
   @override
@@ -1445,7 +1445,12 @@ class _TimelineNodePainter extends CustomPainter {
     if (!isLast) {
       canvas.drawLine(Offset(cx, cy + 5), Offset(cx, size.height), rail);
     }
-    drawDeckDiamond(canvas, Offset(cx, cy), 4.5, Paint()..color = nodeColor);
+    paintCyberdeckDiamond(
+      canvas,
+      Offset(cx, cy),
+      4.5,
+      Paint()..color = nodeColor,
+    );
   }
 
   @override

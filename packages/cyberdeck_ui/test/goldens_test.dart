@@ -6,7 +6,7 @@ library;
 import 'dart:convert';
 
 import 'package:cyberdeck_ui/cyberdeck_parts.dart'
-    show cyberdeckRegisteredFamily;
+    show RawWidgetsLocalizations, cyberdeckRegisteredFamily;
 import 'package:cyberdeck_ui/cyberdeck_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';

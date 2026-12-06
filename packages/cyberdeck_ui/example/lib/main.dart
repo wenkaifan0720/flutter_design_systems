@@ -7,14 +7,9 @@
 // `flutter run -t lib/gallery.dart`.
 import 'package:cyberdeck_ui/cyberdeck_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:ui_core/ui_core.dart';
 
-Future<void> main() async {
-  WidgetsFlutterBinding.ensureInitialized();
-  // The faces before the first frame, so the words never show in a
-  // fallback face.
-  await cyberdeckLoadFonts();
-  runApp(const ShelfApp());
-}
+void main() => runApp(const ShelfApp());
 
 /// A palette of the app's own, beside Cyberdeck's: its first swatch the
 /// fill ink (the primary action, a selection), its second the line ink

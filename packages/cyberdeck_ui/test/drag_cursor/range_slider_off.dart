@@ -1,6 +1,7 @@
 // The docs site's range slider example for Cyberdeck, turned off (no onChanged).
 // ignore_for_file: unused_element, unused_field, prefer_final_fields
 import 'package:cyberdeck_ui/cyberdeck_ui.dart';
+import 'package:ui_core/ui_core.dart';
 
 class ChoosePriceRange extends StatefulWidget {
   const ChoosePriceRange({super.key});

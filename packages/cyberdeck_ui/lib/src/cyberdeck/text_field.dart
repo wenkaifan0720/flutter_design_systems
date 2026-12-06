@@ -701,7 +701,7 @@ class _LabelDiamondPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    drawDeckDiamond(
+    paintCyberdeckDiamond(
       canvas,
       Offset(size.width / 2, size.height / 2),
       size.width / 2,
@@ -752,7 +752,7 @@ class _ErrorCapPainter extends CustomPainter {
     final cy = size.height / 2;
     final markPaint = Paint()..color = mark;
     canvas.drawRect(Rect.fromLTWH(cx - 1.25, cy - 7, 2.5, 9), markPaint);
-    drawDeckDiamond(canvas, Offset(cx, cy + 5.5), 2.0, markPaint);
+    paintCyberdeckDiamond(canvas, Offset(cx, cy + 5.5), 2.0, markPaint);
   }
 
   @override

@@ -1,5 +1,6 @@
 // The docs site's color picker example for Cyberdeck (docs/color-picker/cyberdeck/), as it is shown there.
 import 'package:cyberdeck_ui/cyberdeck_ui.dart';
+import 'package:ui_core/ui_core.dart';
 
 class ChooseInk extends StatefulWidget {
   const ChooseInk({super.key});

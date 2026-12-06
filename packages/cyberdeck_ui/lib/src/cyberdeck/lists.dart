@@ -1523,7 +1523,7 @@ class _SolidDiamondPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    drawDeckDiamond(
+    paintCyberdeckDiamond(
       canvas,
       Offset(size.width / 2, size.height / 2),
       size.width / 2,
@@ -1568,7 +1568,12 @@ class _HeroInnerWallPainter extends CustomPainter {
     final rtl = direction == TextDirection.rtl;
     final cut = cyberdeckCornerRadii(border, size, direction).topLeft.x;
     final dx = rtl ? size.width - cut - 10 : cut + 10;
-    drawDeckDiamond(canvas, Offset(dx, 10), 2.8, Paint()..color = accentColor);
+    paintCyberdeckDiamond(
+      canvas,
+      Offset(dx, 10),
+      2.8,
+      Paint()..color = accentColor,
+    );
   }
 
   @override

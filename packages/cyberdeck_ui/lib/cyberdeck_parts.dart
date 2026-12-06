@@ -8,15 +8,12 @@
 library;
 
 export 'package:ui_core/ui_core.dart';
-export 'package:ui_core_inventory/ui_core_inventory.dart';
 
 export 'cyberdeck_ui.dart';
-export 'cyberdeck_host.dart';
 export 'src/cyberdeck/choices.dart';
 export 'src/cyberdeck/cut.dart';
 export 'src/cyberdeck/fonts.dart';
 export 'src/cyberdeck/frame.dart';
 export 'src/cyberdeck/group_radio.dart';
-export 'src/cyberdeck/inventory.dart';
 export 'src/cyberdeck/label.dart';
 export 'src/cyberdeck/navigation.dart';

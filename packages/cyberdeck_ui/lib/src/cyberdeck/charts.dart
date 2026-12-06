@@ -734,7 +734,7 @@ class _CartesianPainter extends CustomPainter {
         final pos = Offset(mapX(pts[i].x), details.y.map(pts[i].y!));
         final active =
             details.active?.series == s && details.active?.index == i;
-        drawDeckDiamond(canvas, pos, active ? 5.0 : 3.2, marker);
+        paintCyberdeckDiamond(canvas, pos, active ? 5.0 : 3.2, marker);
       }
     }
   }
@@ -781,7 +781,7 @@ class _SparklinePainter extends CustomPainter {
         ..strokeWidth = stroke ?? 1.75,
     );
     if (last != null) {
-      drawDeckDiamond(canvas, last, 3.0, Paint()..color = color);
+      paintCyberdeckDiamond(canvas, last, 3.0, Paint()..color = color);
     }
   }
 

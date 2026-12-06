@@ -1590,7 +1590,12 @@ Color cyberdeckRailColor(CyberdeckColors colors, {bool destructive = false}) {
 
 /// Paints a pixel-sharp 4-point diamond centred at [center] with half-width
 /// [radius].
-void drawDeckDiamond(Canvas canvas, Offset center, double radius, Paint paint) {
+void paintCyberdeckDiamond(
+  Canvas canvas,
+  Offset center,
+  double radius,
+  Paint paint,
+) {
   canvas.drawPath(
     Path()
       ..moveTo(center.dx, center.dy - radius)
@@ -2092,7 +2097,12 @@ class CyberdeckRuleTrackPainter extends CustomPainter {
     // Diamond terminal node at the reading end
     if (endDiamond) {
       final dx = rtl ? endInset + 3.5 : size.width - endInset - 3.5;
-      drawDeckDiamond(canvas, Offset(dx, y + ruleWidth / 2), 3.2, mainPaint);
+      paintCyberdeckDiamond(
+        canvas,
+        Offset(dx, y + ruleWidth / 2),
+        3.2,
+        mainPaint,
+      );
     }
   }
 
@@ -2542,7 +2552,7 @@ class CyberdeckBusTapPainter extends CustomPainter {
         ..strokeWidth = strokeWidth
         ..style = PaintingStyle.stroke,
     );
-    drawDeckDiamond(
+    paintCyberdeckDiamond(
       canvas,
       Offset(busX, y),
       nodeRadius,
@@ -2847,13 +2857,13 @@ class CyberdeckHudGridPainter extends CustomPainter {
           ..color = openBayRuleColor
           ..strokeWidth = 1.5,
       );
-      drawDeckDiamond(
+      paintCyberdeckDiamond(
         canvas,
         Offset(bayX, 14),
         3.2,
         Paint()..color = accentColor,
       );
-      drawDeckDiamond(
+      paintCyberdeckDiamond(
         canvas,
         Offset(bayX, size.height - 14),
         3.2,
@@ -2881,7 +2891,7 @@ class CyberdeckHudGridPainter extends CustomPainter {
           );
         }
         // Mid-rail accent diamond datum
-        drawDeckDiamond(
+        paintCyberdeckDiamond(
           canvas,
           Offset(rulerX, size.height / 2),
           3.6,
@@ -3225,8 +3235,8 @@ class CyberdeckViewportFramePainter extends CustomPainter {
         );
         if (!showBrackets) {
           final cap = Paint()..color = bracketColor;
-          drawDeckDiamond(canvas, Offset(busX, topY), 2.4, cap);
-          drawDeckDiamond(canvas, Offset(busX, botY), 2.4, cap);
+          paintCyberdeckDiamond(canvas, Offset(busX, topY), 2.4, cap);
+          paintCyberdeckDiamond(canvas, Offset(busX, botY), 2.4, cap);
         }
         if (showTicks) {
           final tickPaint = Paint()..color = tickColor;
@@ -3300,7 +3310,7 @@ class CyberdeckViewportFramePainter extends CustomPainter {
         Rect.fromLTWH(cx - 24, b - 1, 48, 2),
         Paint()..color = ruleColor,
       );
-      drawDeckDiamond(
+      paintCyberdeckDiamond(
         canvas,
         Offset(cx, b),
         3.0,

@@ -1,5 +1,5 @@
 name: cyberdeck_ui_example
-description: The Cyberdeck gallery, every component in every preset by day and by night.
+description: Cyberdeck examples, a first app and a gallery of every component by day and by night.
 publish_to: none
 
 environment:

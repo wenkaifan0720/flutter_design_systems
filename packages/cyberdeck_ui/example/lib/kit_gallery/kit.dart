@@ -3,6 +3,7 @@
 library;
 
 import 'package:flutter/foundation.dart';
+import 'package:ui_core/ui_core.dart';
 import 'package:cyberdeck_ui/cyberdeck_ui.dart';
 
 /// A palette of an app's own, as the gallery's Shelf offers one beside

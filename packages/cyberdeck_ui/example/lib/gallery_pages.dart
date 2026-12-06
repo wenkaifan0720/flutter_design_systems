@@ -8,7 +8,6 @@ import 'kit_gallery/demos/navigation.dart';
 import 'kit_gallery/demos/lists.dart';
 import 'kit_gallery/demos/overlays.dart';
 import 'kit_gallery/demos/charts.dart';
-import 'kit_gallery/demos/inventory.dart';
 import 'kit_gallery/demos/foundations.dart';
 import 'kit_gallery/demos/states.dart';
 import 'kit_gallery/demos/app.dart';
@@ -37,7 +36,6 @@ const List<GalleryPage> galleryPages = [
   (id: 'lists', title: 'Cards, containers and rows', build: kitListsDemo),
   (id: 'overlays', title: 'Dialogs, sheets and menus', build: kitOverlaysDemo),
   (id: 'charts', title: 'Charts and feedback', build: kitChartsDemo),
-  (id: 'inventory', title: 'Component inventory', build: kitInventoryDemo),
   (
     id: 'foundations',
     title: 'Inks, type and the cut',

@@ -349,7 +349,7 @@ class _TickPainter extends CustomPainter {
     }
     if (progress < 0.5) {
       // Tiny armed center diamond in the unchecked well so it never reads as a plain box.
-      drawDeckDiamond(
+      paintCyberdeckDiamond(
         canvas,
         Offset(square / 2, square / 2),
         2.1 * s,
@@ -1814,7 +1814,12 @@ class _RadioReticlePainter extends CustomPainter {
         paint,
       );
     if (!selected) {
-      drawDeckDiamond(canvas, Offset(cx, cy), 1.8, Paint()..color = color);
+      paintCyberdeckDiamond(
+        canvas,
+        Offset(cx, cy),
+        1.8,
+        Paint()..color = color,
+      );
     }
   }
 
@@ -1850,7 +1855,7 @@ class _SwitchTrackGlyphsPainter extends CustomPainter {
       );
     } else {
       // Crisp hollow diamond "◇" in the open end half.
-      drawDeckDiamond(
+      paintCyberdeckDiamond(
         canvas,
         Offset(endX, cy),
         3.5,
@@ -1882,7 +1887,7 @@ class _ChipDiamondPainter extends CustomPainter {
       ..color = color
       ..style = filled ? PaintingStyle.fill : PaintingStyle.stroke
       ..strokeWidth = 1.5;
-    drawDeckDiamond(
+    paintCyberdeckDiamond(
       canvas,
       Offset(size.width / 2, size.height / 2),
       filled ? 3.2 : 2.8,

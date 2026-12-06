@@ -39,12 +39,14 @@ String cyberdeckRegisteredFamily(String family) => cyberdeckFontPackage == null
     ? family
     : 'packages/$cyberdeckFontPackage/$family';
 
-/// Loads the faces Cyberdeck bundles, so the first frame is set in them.
-/// Await it before `runApp`: on the web a bundled face otherwise arrives
-/// after the first frames, which flash in a fallback face.
+/// Loads the faces Cyberdeck bundles into a widget test.
+///
+/// An app needs no call: Flutter registers a package's fonts as it starts, and
+/// on the web before the first frame. `flutter_test` doesn't, and draws text in
+/// its test font until a test loads them, as a golden does:
 ///
 /// ```dart
-/// Future<void> main() async {WidgetsFlutterBinding.ensureInitialized(); await cyberdeckLoadFonts(); runApp(const MyApp());}
+/// setUpAll(cyberdeckLoadFonts);
 /// ```
 Future<void> cyberdeckLoadFonts() => Future.wait([
   for (final MapEntry(key: family, value: file) in _files.entries)

@@ -2152,7 +2152,7 @@ class _SidebarRailPainter extends CustomPainter {
         Rect.fromLTRB(16, size.height - 26, size.width - 16, size.height - 25),
         Paint()..color = ruleColor,
       );
-      drawDeckDiamond(
+      paintCyberdeckDiamond(
         canvas,
         Offset(rtl ? 16 : size.width - 16, size.height - 25.5),
         2.8,
@@ -2199,8 +2199,8 @@ class _DockTopRailPainter extends CustomPainter {
       ..drawRect(Rect.fromLTWH(0, 0, barW, 3), ap)
       ..drawRect(Rect.fromLTWH(size.width - barW, 0, barW, 3), ap);
     final dp = Paint()..color = partnerColor;
-    drawDeckDiamond(canvas, Offset(barW + 7, 1.5), 2.5, dp);
-    drawDeckDiamond(canvas, Offset(size.width - barW - 7, 1.5), 2.5, dp);
+    paintCyberdeckDiamond(canvas, Offset(barW + 7, 1.5), 2.5, dp);
+    paintCyberdeckDiamond(canvas, Offset(size.width - barW - 7, 1.5), 2.5, dp);
   }
 
   @override
@@ -2261,7 +2261,7 @@ class _TabDiamondPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    drawDeckDiamond(
+    paintCyberdeckDiamond(
       canvas,
       Offset(size.width / 2, size.height / 2),
       filled ? 2.8 : 2.5,

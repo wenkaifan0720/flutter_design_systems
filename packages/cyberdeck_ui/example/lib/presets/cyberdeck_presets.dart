@@ -8,6 +8,7 @@
 // Between them every cut, edge, grid, selection, lettering and focus option
 // that keeps those laws shows. Copy the one nearest your brand and
 // change what you like; none is part of the package's API.
+import 'package:ui_core/ui_core.dart';
 import 'package:cyberdeck_ui/cyberdeck_ui.dart';
 
 /// A preset: a [style] and its own [palette].

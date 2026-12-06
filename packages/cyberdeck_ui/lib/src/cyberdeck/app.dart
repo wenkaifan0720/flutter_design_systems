@@ -9,7 +9,6 @@ import 'package:material_ui/material_ui.dart'
     show DefaultMaterialLocalizations, MaterialLocalizations;
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
-import 'package:ui_core_host/ui_core_host.dart';
 
 import 'fonts.dart';
 import 'overlays.dart';
@@ -60,10 +59,7 @@ class CyberdeckHost extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final wanted =
-        brightness ??
-        PreviewFrame.maybeOf(context)?.brightness ??
-        MediaQuery.platformBrightnessOf(context);
+    final wanted = brightness ?? MediaQuery.platformBrightnessOf(context);
     final data =
         (wanted == Brightness.dark ? darkTheme : theme) ??
         CyberdeckThemeData.fromPalette(

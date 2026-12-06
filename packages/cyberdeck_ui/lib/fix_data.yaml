@@ -30,3 +30,12 @@ transforms:
           field: 'fallback'
           inClass: 'RawTapTargets'
           static: true
+
+  - title: "Rename to 'paintCyberdeckDiamond'"
+    date: 2026-12-06
+    element:
+      uris: ['cyberdeck_parts.dart']
+      function: 'drawDeckDiamond'
+    changes:
+      - kind: 'rename'
+        newName: 'paintCyberdeckDiamond'
