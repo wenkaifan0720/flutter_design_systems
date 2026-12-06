@@ -5,6 +5,7 @@
 // three modes) and CarbonChip (a toggle of its own, one of many).
 import 'package:flutter_test/flutter_test.dart';
 import 'package:carbon_ui/carbon_ui.dart';
+import 'package:ui_core/ui_core.dart';
 
 import 'support/host.dart';
 

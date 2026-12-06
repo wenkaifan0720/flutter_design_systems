@@ -3,6 +3,7 @@
 // two brands on White and Gray 100 with CarbonColors.from (a teal and a
 // purple primary), so the suite proves an app's own palette draws as the
 // default does (the swatch, the charts, the sweeps).
+import 'package:ui_core/ui_core.dart' show RawNamedPalette;
 import 'package:carbon_ui/carbon_ui.dart';
 
 /// The inks' ids, Carbon's default first.

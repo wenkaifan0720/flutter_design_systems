@@ -13,22 +13,15 @@
 // English right to left), `text=200` the words at twice the size,
 // `density=comfortable|compact` that density.
 // `?slow=8` runs every animation eight times slower; `?a11y=1` turns the
-// semantics on from the start. The index ends in the Inventory: every
-// component the looks share, live in Carbon or absent with its reason
-// (`/#/inventory`).
+// semantics on from the start.
 import 'package:flutter/scheduler.dart' show timeDilation;
-import 'package:carbon_ui/carbon_parts.dart'
-    show RawInventory, RawInventoryGallery, CarbonInventory;
 import 'package:carbon_ui/carbon_ui.dart';
 
 import 'gallery_pages.dart';
 import 'kit_gallery/shelf/shelf.dart';
 
-Future<void> main() async {
+void main() {
   WidgetsFlutterBinding.ensureInitialized();
-  // The faces before the first frame: on the web the words never flash in a
-  // fallback face.
-  await carbonLoadFonts();
   final hash = Uri.base.fragment.startsWith('/')
       ? Uri.parse(Uri.base.fragment)
       : null;
@@ -42,9 +35,11 @@ Future<void> main() async {
       ShelfScene.values.where((s) => s.name == name).firstOrNull,
       null,
     ),
-    [final id, ...]
-        when id == 'inventory' || galleryPages.any((p) => p.id == id) =>
-      (null, null, id),
+    [final id, ...] when galleryPages.any((p) => p.id == id) => (
+      null,
+      null,
+      id,
+    ),
     [final name, ...] => (
       ShelfPlace.values.where((p) => p.name == name).firstOrNull,
       null,
@@ -77,83 +72,11 @@ Future<void> main() async {
       textScale: text == null ? null : (text > 5 ? text / 100 : text),
       parts: [
         for (final page in galleryPages) (title: page.title, build: page.build),
-        (title: 'Inventory', build: (_) => const _InventoryPage()),
       ],
-      initialPart: part == 'inventory'
-          ? galleryPages.length
-          : switch (galleryPages.indexWhere((p) => p.id == part)) {
-              -1 => null,
-              final i => i,
-            },
+      initialPart: switch (galleryPages.indexWhere((p) => p.id == part)) {
+        -1 => null,
+        final i => i,
+      },
     ),
   );
-}
-
-// Every row of the looks' shared inventory, group by group: Carbon's live
-// part under its name, or the reason Carbon leaves it out.
-class _InventoryPage extends StatelessWidget {
-  const _InventoryPage();
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = CarbonTheme.of(context);
-    final c = theme.colors;
-    final route = ModalRoute.of(context);
-    return CarbonScreen(
-      scroll: false,
-      topBar: CarbonAppBar(
-        title: Text('Inventory'),
-        onBack: route?.canPop ?? false
-            ? () => Navigator.of(context).maybePop()
-            : null,
-      ),
-      body: RawInventoryGallery(
-        inventory: CarbonInventory.registry,
-        padding: const EdgeInsets.symmetric(vertical: CarbonSpacing.spacing05),
-        groupBuilder: (context, group, present, total) => Padding(
-          padding: const EdgeInsets.only(top: CarbonSpacing.spacing06),
-          child: CarbonSectionHeader(
-            Text(group),
-            trailing: Text(
-              '$present of $total',
-              style: theme.textTheme.helperText01.copyWith(
-                color: c.textSecondary,
-              ),
-            ),
-          ),
-        ),
-        rowBuilder: (context, row, entry, specimen) => Padding(
-          padding: const EdgeInsets.symmetric(
-            vertical: CarbonSpacing.spacing05,
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(
-                row.name,
-                style: theme.textTheme.bodyCompact01.copyWith(
-                  color: c.textSecondary,
-                ),
-              ),
-              const SizedBox(height: CarbonSpacing.spacing03),
-              if (specimen != null)
-                Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  child: specimen,
-                )
-              else
-                Text(
-                  entry?.absentReason == null
-                      ? 'Missing'
-                      : RawInventory.absentLabel(entry!.absentReason!),
-                  style: theme.textTheme.helperText01.copyWith(
-                    color: c.textSecondary,
-                  ),
-                ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
 }

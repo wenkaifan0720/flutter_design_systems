@@ -6,6 +6,7 @@
 // ignore_for_file: avoid_relative_lib_imports
 import 'package:flutter_test/flutter_test.dart';
 import 'package:carbon_ui/carbon_ui.dart';
+import 'package:ui_core/ui_core.dart';
 
 import '../example/lib/everyday_screens.dart';
 

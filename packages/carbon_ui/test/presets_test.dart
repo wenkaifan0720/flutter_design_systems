@@ -10,7 +10,8 @@ import 'dart:io';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:carbon_ui/carbon_parts.dart' show carbonRegisteredFamily;
+import 'package:carbon_ui/carbon_parts.dart'
+    show RawNamedPalette, RawPalette, carbonRegisteredFamily;
 import 'package:carbon_ui/carbon_ui.dart';
 
 import '../example/lib/presets/carbon_presets.dart';

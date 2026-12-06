@@ -1,6 +1,5 @@
 /// Carbon's faces: IBM Plex Sans for every word and number, IBM Plex Mono
-/// for code, IBM Plex Sans Arabic and IBM Plex Sans JP for Arabic and
-/// Japanese, all bundled (OFL 1.1), and
+/// for code and IBM Plex Sans Arabic for Arabic, all bundled (OFL 1.1), and
 /// Carbon's icon font.
 library;
 
@@ -21,18 +20,16 @@ const Map<String, Map<int, String>> _faces = {
     400: 'IBMPlexSansArabic-400.ttf',
     600: 'IBMPlexSansArabic-600.ttf',
   },
-  carbonJapaneseFamily: {
-    400: 'IBMPlexSansJP-400.ttf',
-    600: 'IBMPlexSansJP-600.ttf',
-  },
 };
 
-/// Loads the faces Carbon bundles, so the first frame is set in them. Await
-/// it before `runApp`: on the web a bundled face otherwise arrives after
-/// the first frames, which flash in a fallback face.
+/// Loads the faces Carbon bundles into a widget test.
+///
+/// An app needs no call: Flutter registers a package's fonts as it starts, and
+/// on the web before the first frame. `flutter_test` doesn't, and draws text in
+/// its test font until a test loads them, as a golden does:
 ///
 /// ```dart
-/// Future<void> main() async {WidgetsFlutterBinding.ensureInitialized(); await carbonLoadFonts(); runApp(const MyApp());}
+/// setUpAll(carbonLoadFonts);
 /// ```
 ///
 /// {@category Theme}

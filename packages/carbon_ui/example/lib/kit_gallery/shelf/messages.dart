@@ -3,7 +3,8 @@
 library;
 
 import 'package:flutter/foundation.dart';
-import 'package:carbon_ui/carbon_ui.dart';
+import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart';
 
 import 'data.dart';
 

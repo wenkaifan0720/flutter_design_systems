@@ -1541,88 +1541,86 @@ class _CarbonTabBarState<T> extends State<CarbonTabBar<T>>
             : hovered && !off
             ? c.borderStrongAt(1)
             : c.borderSubtle01;
-        return RawKeylineFace(
-          child: ConstrainedBox(
-            // A long name ends in an ellipsis at most 320 wide (three fifths
-            // of a phone), so the chosen tab and its neighbour show whole.
-            constraints: carbonConstraints(
-              layered,
-              minHeight: theme.density.height(
-                CarbonMetrics.of(context).tabHeight,
-                least: 32,
-              ),
-              maxWidth: math.max(
-                120,
-                math.min(
-                  320,
-                  (MediaQuery.sizeOf(context).width -
-                          2 * CarbonSpacing.spacing05) *
-                      0.6,
-                ),
+        return ConstrainedBox(
+          // A long name ends in an ellipsis at most 320 wide (three fifths
+          // of a phone), so the chosen tab and its neighbour show whole.
+          constraints: carbonConstraints(
+            layered,
+            minHeight: theme.density.height(
+              CarbonMetrics.of(context).tabHeight,
+              least: 32,
+            ),
+            maxWidth: math.max(
+              120,
+              math.min(
+                320,
+                (MediaQuery.sizeOf(context).width -
+                        2 * CarbonSpacing.spacing05) *
+                    0.6,
               ),
             ),
-            child: TweenAnimationBuilder<Color?>(
-              tween: ColorTween(end: foot),
-              duration: rawReduceMotionOf(context)
-                  ? Duration.zero
-                  : CarbonMotion.fast01,
-              curve: CarbonMotion.standardCurve,
-              builder: (context, color, child) => CustomPaint(
-                foregroundPainter: _TabRulePainter(
-                  color: color ?? foot,
-                  width: pen?.width ?? 2,
-                ),
-                child: child,
+          ),
+          child: TweenAnimationBuilder<Color?>(
+            tween: ColorTween(end: foot),
+            duration: rawReduceMotionOf(context)
+                ? Duration.zero
+                : CarbonMotion.fast01,
+            curve: CarbonMotion.standardCurve,
+            builder: (context, color, child) => CustomPaint(
+              foregroundPainter: _TabRulePainter(
+                color: color ?? foot,
+                width: pen?.width ?? 2,
               ),
-              child: CarbonFocusBorder(
-                shown: states.contains(WidgetState.focused) && !off,
-                child: CarbonWash(
-                  color: layered.overlay?.resolve(states),
-                  child: Padding(
-                    // Carbon's padding-inline; Carbon sets no block padding
-                    // (the tab is 40 high), 4 here so larger text grows the
-                    // tab and keeps off its edges.
-                    padding: carbonPadding(
-                      layered,
-                      context,
-                      const EdgeInsets.symmetric(
-                        horizontal: CarbonSpacing.spacing05,
-                        vertical: CarbonSpacing.spacing02,
-                      ),
+              child: child,
+            ),
+            child: CarbonFocusBorder(
+              shown: states.contains(WidgetState.focused) && !off,
+              child: CarbonWash(
+                color: layered.overlay?.resolve(states),
+                child: Padding(
+                  // Carbon's padding-inline; Carbon sets no block padding
+                  // (the tab is 40 high), 4 here so larger text grows the
+                  // tab and keeps off its edges.
+                  padding: carbonPadding(
+                    layered,
+                    context,
+                    const EdgeInsets.symmetric(
+                      horizontal: CarbonSpacing.spacing05,
+                      vertical: CarbonSpacing.spacing02,
                     ),
-                    child: Center(
-                      widthFactor: 1,
-                      heightFactor: 1,
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          if (s.icon != null) ...[
-                            carbonIconAt(
-                              s.icon!,
-                              size: layered.iconSize ?? 16,
-                              color: off ? words : layered.iconColor ?? words,
-                            ),
-                            const SizedBox(width: CarbonSpacing.spacing03),
-                          ],
-                          Flexible(
-                            child: Text(
-                              s.label,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              textDirection: carbonWordsDirection(
-                                s.label,
-                                Directionality.of(context),
-                              ),
-                              style:
-                                  (on
-                                          ? theme.textTheme.headingCompact01
-                                          : theme.textTheme.bodyCompact01)
-                                      .merge(layered.textStyle)
-                                      .copyWith(color: words),
-                            ),
+                  ),
+                  child: Center(
+                    widthFactor: 1,
+                    heightFactor: 1,
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        if (s.icon != null) ...[
+                          carbonIconAt(
+                            s.icon!,
+                            size: layered.iconSize ?? 16,
+                            color: off ? words : layered.iconColor ?? words,
                           ),
+                          const SizedBox(width: CarbonSpacing.spacing03),
                         ],
-                      ),
+                        Flexible(
+                          child: Text(
+                            s.label,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            textDirection: carbonWordsDirection(
+                              s.label,
+                              Directionality.of(context),
+                            ),
+                            style:
+                                (on
+                                        ? theme.textTheme.headingCompact01
+                                        : theme.textTheme.bodyCompact01)
+                                    .merge(layered.textStyle)
+                                    .copyWith(color: words),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 ),

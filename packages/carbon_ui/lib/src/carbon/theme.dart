@@ -244,7 +244,7 @@ class CarbonTextTheme with Diagnosticable {
   static const RawTypeface plexSans = RawTypeface(
     family: carbonTextFamily,
     package: carbonFontPackage,
-    fallback: [_arabicName, _japaneseName],
+    fallback: [_arabicName],
     capHeight: carbonTextCapHeightFactor,
   );
 
@@ -252,13 +252,9 @@ class CarbonTextTheme with Diagnosticable {
   static const RawTypeface plexMono = RawTypeface(
     family: carbonMonoFamily,
     package: carbonFontPackage,
-    fallback: [_arabicName, _japaneseName],
+    fallback: [_arabicName],
     capHeight: carbonTextCapHeightFactor,
   );
-
-  static const String _japaneseName = carbonFontPackage == null
-      ? carbonJapaneseFamily
-      : 'packages/$carbonFontPackage/$carbonJapaneseFamily';
 
   static const String _arabicName = carbonFontPackage == null
       ? carbonArabicFamily

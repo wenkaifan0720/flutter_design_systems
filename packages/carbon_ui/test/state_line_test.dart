@@ -3,6 +3,7 @@
 // and only a value the style gives that state replaces it.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:carbon_ui/carbon_ui.dart';
+import 'package:ui_core/ui_core.dart';
 
 import 'support/host.dart';
 

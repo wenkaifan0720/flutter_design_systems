@@ -10,6 +10,7 @@ import 'dart:async';
 import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:carbon_ui/carbon_ui.dart';
+import 'package:ui_core/ui_core.dart';
 
 Widget _page(String title, {Widget? body, bool scroll = true}) => CarbonScreen(
   topBar: CarbonAppBar(title: Text(title)),

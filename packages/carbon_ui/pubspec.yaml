@@ -1,8 +1,9 @@
 name: carbon_ui
 description: >-
   An independent Flutter implementation of IBM's Carbon Design System: Carbon's four themes, layers, IBM Plex type, icons, sizes, focus and components.
-version: 0.1.2
-homepage: https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/carbon/
+version: 0.2.0
+homepage: https://wenkaifan0720.github.io/flutter_design_systems/carbon/
+documentation: https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/carbon/
 repository: https://github.com/wenkaifan0720/flutter_design_systems/tree/main/packages/carbon_ui
 issue_tracker: https://github.com/wenkaifan0720/flutter_design_systems/issues
 topics:
@@ -30,7 +31,7 @@ resolution: workspace
 dependencies:
   flutter:
     sdk: flutter
-  ui_core: ^2.1.0
+  ui_core: ^3.0.0
   material_ui: ^1.9.0
   cupertino_ui: ^1.0.0
 
@@ -73,12 +74,4 @@ flutter:
         - asset: assets/fonts/IBMPlexSansArabic-400.ttf
           weight: 400
         - asset: assets/fonts/IBMPlexSansArabic-600.ttf
-          weight: 600
-
-
-    - family: IBM Plex Sans JP
-      fonts:
-        - asset: assets/fonts/IBMPlexSansJP-400.ttf
-          weight: 400
-        - asset: assets/fonts/IBMPlexSansJP-600.ttf
           weight: 600

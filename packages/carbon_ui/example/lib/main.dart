@@ -8,14 +8,9 @@
 // the ink, each ink a radio with its swatches. Run the gallery of every part
 // with `flutter run -t lib/gallery.dart`.
 import 'package:carbon_ui/carbon_ui.dart';
+import 'package:ui_core/ui_core.dart';
 
-Future<void> main() async {
-  WidgetsFlutterBinding.ensureInitialized();
-  // The faces before the first frame, so the words never show in a
-  // fallback face.
-  await carbonLoadFonts();
-  runApp(const ShelfApp());
-}
+void main() => runApp(const ShelfApp());
 
 /// Where a book stands.
 enum Status {

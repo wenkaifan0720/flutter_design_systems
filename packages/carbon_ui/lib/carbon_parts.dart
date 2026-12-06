@@ -8,11 +8,8 @@
 library;
 
 export 'package:ui_core/ui_core.dart';
-export 'package:ui_core/inventory.dart';
 
 export 'carbon_ui.dart';
-export 'carbon_host.dart';
-export 'src/carbon/inventory.dart';
 export 'src/carbon/parts/chart_inks.dart';
 export 'src/carbon/parts/choice_faces.dart';
 export 'src/carbon/parts/field_box.dart';

@@ -35,9 +35,7 @@ material_ui in `lib/main.dart`; replace that file with the first app below.
 ```dart
 import 'package:carbon_ui/carbon_ui.dart';
 
-Future<void> main() async {
-  WidgetsFlutterBinding.ensureInitialized();
-  await carbonLoadFonts();
+void main() {
   runApp(
     const CarbonApp(
       home: CarbonScreen(
@@ -55,8 +53,7 @@ routes (push a `CarbonPageRoute` for any other page), its scroll behaviour, the 
 app's language (right to left in Arabic and Hebrew). It takes `CupertinoApp`'s parameters (`routes`,
 `onGenerateRoute`, `locale`, `localizationsDelegates`, `supportedLocales`, `builder`, `title`...) with `theme`,
 `darkTheme` and `brightness`; `CarbonApp.router(routerConfig: ...)` takes a router (go_router's, say), its pages
-`CarbonPage`s. `carbonLoadFonts()` loads the bundled faces before the first frame, so the web never flashes a
-fallback face.
+`CarbonPage`s. Its typefaces come with the package and need no setup; a widget test that draws text in them (a golden, say) calls `setUpAll(carbonLoadFonts)`.
 
 `example/lib/main.dart` grows this into Shelf, a reading list in one file to copy as the start of an app: three places
 in `CarbonScaffold.branches`, a `CarbonListGroup` of swipe rows that each push a book's page, a removal asked in a
@@ -123,10 +120,10 @@ Charts draw their series in Carbon's 14-colour categorical palette, the light or
 ## Type and icons
 
 Words are set in IBM Plex Sans (300, 400 and 600, as Carbon's tokens use), code in IBM Plex Mono, Arabic in IBM Plex
-Sans Arabic and Japanese in IBM Plex Sans JP, all bundled. `CarbonTextTheme` holds Carbon's productive type tokens with
+Sans Arabic, all bundled; another script (Japanese, Chinese, Korean) is set in the platform's font. `CarbonTextTheme` holds Carbon's productive type tokens with
 @carbon/type's sizes, line heights, weights and tracking: `label01`, `label02`, `helperText01`, `helperText02`,
 `legal`, `bodyCompact01`, `bodyCompact02`, `body01`, `body02`, `code`, `headingCompact01`, `headingCompact02` and
-`heading01`..`heading07`. An app that sets its own face (`CarbonThemeData.from(typeface:)`) keeps Carbon's layers,
+`heading01`..`heading07`. An app that sets its own typeface (`CarbonThemeData.from(typeface:)`) keeps Carbon's layers,
 sizes and grid.
 
 `CarbonIcon(CarbonIcons.add)` draws one of Carbon's own icons, from @carbon/icons, at Carbon's sizes (16 and 20,
@@ -168,7 +165,7 @@ final theme = CarbonThemeData.white().copyWith(
 
 For a palette picker, `CarbonThemeData.defaultPalette` is Carbon's own (White by day, Gray 100 by night) as ui_core's
 `RawNamedPalette`, and `CarbonThemeData.fromPalette` builds a theme from it or from an app's own: the first swatch is
-the primary key, with the interactive tokens drawn from it, and the last is the ground, which picks the Carbon theme
+the primary key, with the interactive tokens drawn from it, and the last is the background, which picks the Carbon theme
 underneath (Gray 10 or Gray 90 when it is theirs, else White or Gray 100):
 
 ```dart
@@ -187,10 +184,10 @@ other brightness.
 ## Good to know
 
 - **Imports.** `package:carbon_ui/carbon_ui.dart` carries Flutter's widgets library, as material_ui and cupertino_ui
-  do, so a page needs no import of its own for `Widget` or `Text`. It holds every part and re-exports ui_core
+  do, so a page needs no import of its own for `Widget` or `Text`. It holds every part and re-exports the ui_core types its parts take
   (`RawForm`, `RawStyle`, `RawTapTargetScope`, `RawNamedPalette`, `RawWidgetsLocalizations`, the `Raw*` parts).
-  `package:carbon_ui/carbon_parts.dart` holds the pieces Carbon's parts are built from, and
-  `package:carbon_ui/carbon_host.dart` the host's pieces.
+  `package:carbon_ui/carbon_parts.dart` holds the pieces Carbon's parts are built from; the component checklist is
+  the example's (copy it from `example/lib/shell/`).
 - **On MaterialApp.** An app that keeps `MaterialApp` (or `CupertinoApp`, or `WidgetsApp`) puts `CarbonHost` in its
   `builder` above the navigator: `MaterialApp(builder: (context, child) => CarbonHost(child: child!), home: ...)`. The
   host lays what `CarbonApp` lays itself: the theme for the brightness in force, the layer toasts show in and
@@ -208,12 +205,12 @@ other brightness.
   nothing animates.
 - **Languages and right to left.** Give `CarbonApp` the locales the app speaks (`supportedLocales`): it lays
   ui_core's words, dates and digits in the app's language and reads Arabic, Hebrew, Persian and Urdu right to left.
-  Plex Sans draws Latin, Cyrillic and Greek; Arabic falls back to Plex Sans Arabic and Japanese to Plex Sans JP.
+  Plex Sans draws Latin, Cyrillic and Greek; Arabic falls back to Plex Sans Arabic, and any other script to the platform's font.
 
 ## Platforms and requirements
 
-Flutter 3.47.0 or later (Dart 3.13), on Android, iOS, web, macOS, Windows and Linux. carbon_ui depends on ui_core and
-re-exports it; it builds on material_ui and cupertino_ui for the text field's selection menu and its words (an app
+Flutter 3.47.0 or later (Dart 3.13), on Android, iOS, web, macOS, Windows and Linux. carbon_ui depends on ui_core ^3.0.0 and
+re-exports the ui_core types its parts take; it builds on material_ui and cupertino_ui for the text field's selection menu and its words (an app
 imports neither).
 
 ## Licence and notices
@@ -222,6 +219,6 @@ carbon_ui is an independent Flutter implementation of IBM's Carbon Design System
 IBM, and it carries no IBM logo. The package uses the BSD 3-Clause License. It ports material from Carbon's packages
 (@carbon/themes, @carbon/colors, @carbon/layout, @carbon/type, @carbon/motion, @carbon/styles and @carbon/icons),
 Copyright IBM Corp. and licensed under the Apache License 2.0; Carbon's icons are converted from their SVG files into the
-bundled `CarbonIcons` font. IBM Plex Sans, IBM Plex Mono, IBM Plex Sans Arabic and IBM Plex Sans JP are Copyright IBM
+bundled `CarbonIcons` font. IBM Plex Sans, IBM Plex Mono and IBM Plex Sans Arabic are Copyright IBM
 Corp. with Reserved Font Name "Plex", bundled unmodified under the SIL Open Font License 1.1. The full notices are in
 `THIRD_PARTY_NOTICES/`.

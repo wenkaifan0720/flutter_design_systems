@@ -1,6 +1,5 @@
-IBM Plex Sans 2.0.0, IBM Plex Mono 2.5.0, IBM Plex Sans Arabic 1.1.0 and
-IBM Plex Sans JP 3.0.0 (npm @ibm/plex-sans, @ibm/plex-mono,
-@ibm/plex-sans-arabic, @ibm/plex-sans-jp), bundled unmodified: the TrueType
+IBM Plex Sans 2.0.0, IBM Plex Mono 2.5.0 and IBM Plex Sans Arabic 1.1.0 (npm
+@ibm/plex-sans, @ibm/plex-mono, @ibm/plex-sans-arabic), bundled unmodified: the TrueType
 inside each WOFF file, decoded byte for byte.
 
 Copyright © 2017 IBM Corp. with Reserved Font Name "Plex"

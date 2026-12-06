@@ -2,6 +2,7 @@
 /// quotes, and the keys to read on or remove it.
 library;
 
+import 'package:ui_core/ui_core.dart';
 import 'package:carbon_ui/carbon_ui.dart';
 
 import 'messages.dart';

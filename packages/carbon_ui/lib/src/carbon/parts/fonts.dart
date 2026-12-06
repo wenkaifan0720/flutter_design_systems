@@ -13,9 +13,8 @@ const String? carbonFontPackage = 'carbon_ui';
 
 /// The face for every word and number: IBM Plex Sans (OFL 1.1), Carbon's
 /// own, Light, Regular and SemiBold; Latin, Cyrillic and Greek. Arabic comes
-/// from [carbonArabicFamily], Japanese from [carbonJapaneseFamily]; another
-/// script it lacks (Hebrew, Chinese, Korean) falls back to the platform's
-/// face.
+/// from [carbonArabicFamily]; another script it lacks (Hebrew, Chinese,
+/// Japanese, Korean) falls back to the platform's font.
 const String carbonTextFamily = 'IBM Plex Sans';
 
 /// The face for code: IBM Plex Mono (OFL 1.1), Regular.
@@ -25,11 +24,6 @@ const String carbonMonoFamily = 'IBM Plex Mono';
 /// Sans Arabic (OFL 1.1), Regular and SemiBold. Every Carbon style falls
 /// back to it, so a page in Arabic is set in Plex too.
 const String carbonArabicFamily = 'IBM Plex Sans Arabic';
-
-/// The face for Japanese (kana and kanji), which Plex Sans does not draw:
-/// IBM Plex Sans JP (OFL 1.1), Regular and SemiBold. Every Carbon style
-/// falls back to it after [carbonArabicFamily].
-const String carbonJapaneseFamily = 'IBM Plex Sans JP';
 
 /// IBM Plex Sans's capitals as a fraction of its size (its OS/2 cap
 /// height, 698, over its 1000 units per em): what `RawCapCenter` centres a
