@@ -36,6 +36,8 @@ Run `dart fix --apply` first: it makes every rename in the table at the end. The
 - **The preview and the inventory left the package.** `ComicPreview`, `ComicPresentation` and `comicInventory`
   stood on `ui_core_host` and `ui_core_inventory`; the docs site keeps them as code. An app's navigation is
   `ComicAppShell`.
+- **A `ComicPressable` in a group (`inGroup: true`) given no `checked` is announced as an unchecked radio**, where a
+  screen reader heard it with no checked state before. Pass `checked:` to say which one is chosen.
 
 | 3.x | 4.0.0 |
 |---|---|
