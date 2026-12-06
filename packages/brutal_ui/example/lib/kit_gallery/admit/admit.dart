@@ -7,6 +7,7 @@
 /// so every screen shows them as they are set.
 library;
 
+import 'package:ui_core/ui_core.dart';
 import 'package:brutal_ui/brutal_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 

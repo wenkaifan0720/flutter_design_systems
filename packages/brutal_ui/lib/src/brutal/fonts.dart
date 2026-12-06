@@ -28,14 +28,14 @@ const double brutalCapHeightFactor = 0.7;
 String brutalRegisteredFamily(String family) =>
     brutalFontPackage == null ? family : 'packages/$brutalFontPackage/$family';
 
-/// Loads the fonts Brutal draws with, so the first frame is set in them:
-/// the face it bundles and Lucide, the icon font its parts draw their glyphs
-/// from. Await it before `runApp`: on the web a bundled font otherwise
-/// arrives after the first frames, which flash words in a fallback face and
-/// glyphs as empty boxes.
+/// Loads the fonts Brutal draws with into a widget test.
+///
+/// An app needs no call: Flutter registers a package's fonts as it starts, and
+/// on the web before the first frame. `flutter_test` doesn't, and draws text in
+/// its test font until a test loads them, as a golden does:
 ///
 /// ```dart
-/// Future<void> main() async {WidgetsFlutterBinding.ensureInitialized(); await brutalLoadFonts(); runApp(const MyApp());}
+/// setUpAll(brutalLoadFonts);
 /// ```
 Future<void> brutalLoadFonts() => Future.wait([
   (FontLoader(brutalRegisteredFamily(brutalFontFamily))..addFont(

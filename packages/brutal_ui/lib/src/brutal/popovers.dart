@@ -531,12 +531,9 @@ class _SidePanel extends StatelessWidget {
                 padding:
                     layered.padding(Directionality.of(context)) ??
                     const EdgeInsets.all(BrutalSpacing.large),
-                child: RawKeylineRegion(
-                  label: title,
-                  child: DefaultTextStyle.merge(
-                    style: theme.textTheme.body.copyWith(color: ink0),
-                    child: Builder(builder: builder),
-                  ),
+                child: DefaultTextStyle.merge(
+                  style: theme.textTheme.body.copyWith(color: ink0),
+                  child: Builder(builder: builder),
                 ),
               ),
             ),

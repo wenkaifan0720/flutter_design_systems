@@ -1,6 +1,5 @@
 // The names brutal_ui 0.4.0 renames: brutal_ui.dart calls them as before `dart fix --apply`,
 // brutal_ui.dart.expect as after.
-import 'package:brutal_ui/brutal_host.dart';
 import 'package:brutal_ui/brutal_ui.dart';
 
 void calls(BuildContext context) {
@@ -54,15 +53,6 @@ void calls(BuildContext context) {
   final v15 = BrutalHost(light: null, dark: null, child: const SizedBox());
   print(v15.light);
   print(v15.dark);
-  final v16 = BrutalPreview(
-    child: const SizedBox(),
-    light: null,
-    dark: null,
-    activeIndex: 1,
-  );
-  print(v16.light);
-  print(v16.dark);
-  print(v16.activeIndex);
   final v17 = BrutalAppShell(
     tabs: const [],
     selectedIndex: 1,
@@ -151,7 +141,6 @@ void calls(BuildContext context) {
     v13,
     v14,
     v15,
-    v16,
     v17,
     v18,
     v19,

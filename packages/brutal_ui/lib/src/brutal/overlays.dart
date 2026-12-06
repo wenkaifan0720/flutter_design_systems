@@ -239,82 +239,79 @@ class BrutalDialog extends StatelessWidget {
         constraints: layered.boxOf(const BoxConstraints(maxWidth: maxWidth)),
         child: BrutalSurface(
           face: face,
-          child: RawKeylineRegion(
-            label: 'Dialog',
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Padding(
-                  padding:
-                      layered.padding(Directionality.of(context)) ??
-                      const EdgeInsets.all(BrutalSpacing.large),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      if (icon != null) ...[
-                        IconTheme.merge(
-                          data: IconThemeData(
-                            size: layered.iconSize ?? 28,
-                            color: face.foreground,
-                          ),
-                          child: icon!,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Padding(
+                padding:
+                    layered.padding(Directionality.of(context)) ??
+                    const EdgeInsets.all(BrutalSpacing.large),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    if (icon != null) ...[
+                      IconTheme.merge(
+                        data: IconThemeData(
+                          size: layered.iconSize ?? 28,
+                          color: face.foreground,
                         ),
-                        const SizedBox(height: BrutalSpacing.medium),
-                      ],
-                      Semantics(
-                        header: true,
-                        child: brutalSlot(
-                          title,
-                          layered.text(
-                            theme.textTheme.title.copyWith(
-                              color: face.foreground,
-                            ),
-                          ),
-                          (w, s) => Text(w, style: s),
-                        ),
+                        child: icon!,
                       ),
-                      if (content != null) ...[
-                        const SizedBox(height: BrutalSpacing.medium),
-                        DefaultTextStyle.merge(
-                          style: theme.textTheme.body.copyWith(
+                      const SizedBox(height: BrutalSpacing.medium),
+                    ],
+                    Semantics(
+                      header: true,
+                      child: brutalSlot(
+                        title,
+                        layered.text(
+                          theme.textTheme.title.copyWith(
                             color: face.foreground,
                           ),
-                          child: content!,
                         ),
-                      ],
+                        (w, s) => Text(w, style: s),
+                      ),
+                    ),
+                    if (content != null) ...[
+                      const SizedBox(height: BrutalSpacing.medium),
+                      DefaultTextStyle.merge(
+                        style: theme.textTheme.body.copyWith(
+                          color: face.foreground,
+                        ),
+                        child: content!,
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+              if (actions.isNotEmpty) ...[
+                BrutalRule(color: face.border),
+                // ui_core's action bar lays the cells: side by side in
+                // equal shares while every action's words fit its share,
+                // else one above another, full width, the main one on
+                // top. The rules between them are the dialog's ink
+                // showing through the bar's gaps.
+                ColoredBox(
+                  color: face.border,
+                  child: RawActionBar(
+                    expanded: true,
+                    spacing: theme.borderWidth,
+                    overflowSpacing: theme.borderWidth,
+                    children: [
+                      for (final action in actions)
+                        ColoredBox(
+                          color: face.fill,
+                          child: ConstrainedBox(
+                            constraints: const BoxConstraints(minHeight: 56),
+                            child: action,
+                          ),
+                        ),
                     ],
                   ),
                 ),
-                if (actions.isNotEmpty) ...[
-                  BrutalRule(color: face.border),
-                  // ui_core's action bar lays the cells: side by side in
-                  // equal shares while every action's words fit its share,
-                  // else one above another, full width, the main one on
-                  // top. The rules between them are the dialog's ink
-                  // showing through the bar's gaps.
-                  ColoredBox(
-                    color: face.border,
-                    child: RawActionBar(
-                      expanded: true,
-                      spacing: theme.borderWidth,
-                      overflowSpacing: theme.borderWidth,
-                      children: [
-                        for (final action in actions)
-                          ColoredBox(
-                            color: face.fill,
-                            child: ConstrainedBox(
-                              constraints: const BoxConstraints(minHeight: 56),
-                              child: action,
-                            ),
-                          ),
-                      ],
-                    ),
-                  ),
-                ],
               ],
-            ),
+            ],
           ),
         ),
       ),
@@ -857,10 +854,7 @@ class BrutalSheet extends StatelessWidget {
           Flexible(
             // Given a height, the body takes what the head and foot leave.
             fit: constraints.minHeight > 0 ? FlexFit.tight : FlexFit.loose,
-            child: RawKeylineRegion(
-              label: brutalWordsOf(title) ?? 'Sheet',
-              child: body,
-            ),
+            child: body,
           ),
           if (footer.isNotEmpty)
             Padding(

@@ -3,6 +3,7 @@
 // builds its own. The suite keeps checking them, so a custom palette keeps
 // its contrast, tones and layout.
 import 'package:brutal_ui/brutal_ui.dart';
+import 'package:ui_core/ui_core.dart';
 
 /// One of Brutal's palettes: its [named] id, label and swatches for a picker
 /// (a `BrutalRadioGroup` with `BrutalPaletteSwatch`), and its colours by

@@ -8,10 +8,8 @@
 library;
 
 export 'package:ui_core/ui_core.dart';
-export 'package:ui_core_inventory/ui_core_inventory.dart';
 
 export 'brutal_ui.dart';
-export 'brutal_host.dart';
 export 'src/brutal/shared/drop_mark.dart';
 export 'src/brutal/shared/field_frame.dart';
 export 'src/brutal/shared/glyph_slot.dart';

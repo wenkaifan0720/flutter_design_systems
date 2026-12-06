@@ -98,15 +98,12 @@ class BrutalBlock extends StatelessWidget {
       );
     }
 
-    Widget inside(RawStyleOf layered) => RawKeylineRegion(
-      label: semanticLabel ?? 'Block',
-      child: Padding(
-        padding:
-            padding ??
-            layered.padding(Directionality.of(context)) ??
-            const EdgeInsets.all(BrutalSpacing.regular),
-        child: child,
-      ),
+    Widget inside(RawStyleOf layered) => Padding(
+      padding:
+          padding ??
+          layered.padding(Directionality.of(context)) ??
+          const EdgeInsets.all(BrutalSpacing.regular),
+      child: child,
     );
     final layers = [style, theme.blockStyle];
     if (onTap == null) {

@@ -4,13 +4,9 @@
 // choose the appearance and the palette. Run the gallery of every part with `flutter run -t lib/gallery.dart`.
 import 'package:brutal_ui/brutal_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:ui_core/ui_core.dart';
 
-Future<void> main() async {
-  WidgetsFlutterBinding.ensureInitialized();
-  // Space Grotesk and Lucide before the first frame, so no word shows in a fallback face and no glyph as an empty box.
-  await brutalLoadFonts();
-  runApp(const ShelfApp());
-}
+void main() => runApp(const ShelfApp());
 
 /// The palettes a reader picks from: Brutal's own, then two of Shelf's, each a signal of its own on Brutal's page
 /// (BrutalThemeData.fromPalette builds Brutal round the first swatch, the lead block taking its hue).

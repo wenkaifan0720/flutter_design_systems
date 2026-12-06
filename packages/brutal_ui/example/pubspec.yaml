@@ -1,5 +1,5 @@
 name: brutal_ui_example
-description: The Brutal gallery, every component in every preset by day and by night.
+description: Brutal examples, a first app and a gallery of every component by day and by night.
 publish_to: none
 
 environment:
@@ -16,8 +16,8 @@ dependencies:
     path: ../
   # An example imports the foundation itself too.
   ui_core: ^3.0.0
-  qr: ^3.0.2
   lucide_icons_flutter: ">=3.1.25 <5.0.0"
+  qr: ^3.0.2
 
 dev_dependencies:
   flutter_driver:

@@ -120,76 +120,71 @@ class BrutalListGroup extends StatelessWidget {
     final c = theme.colors;
     final layered = RawStyleOf([style, theme.listGroupStyle], const {});
     final rule = layered.side?.color ?? layered.edge ?? theme.ruleInk;
-    return RawKeylineRegion(
-      label: brutalWordsOf(header) ?? 'List group',
-      indents: const [BrutalListTile.leadingExtent],
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          if (header != null) BrutalSectionHeader(header!),
-          // The group clips to its own square, and its rows run to its sides
-          // under the frame's rule, drawn over them: a pressed row's ink and
-          // the act a swipe uncovers meet the rule on no pixel they share,
-          // and nothing a row moves shows past the frame. A list tile and a
-          // swipe row keep their words clear of the rule with room of their
-          // own; any other row stands inside it.
-          // A style's outline shapes the frame, and the rows' fills take its
-          // corners.
-          brutalClip(
-            theme,
-            shape: layered.outlineIn(theme),
-            child: DecoratedBox(
-              position: DecorationPosition.foreground,
-              decoration: brutalFrame(
-                theme,
-                rule,
-                theme.borderWidth,
-                shape: layered.outlineIn(theme),
-              ),
-              child: ColoredBox(
-                color: layered.fill ?? c.surface,
-                child: Padding(
-                  padding:
-                      layered.padding(Directionality.of(context)) ??
-                      EdgeInsets.symmetric(vertical: theme.borderWidth),
-                  child: IconTheme.merge(
-                    data: IconThemeData(color: c.ink, size: layered.iconSize),
-                    child: DefaultTextStyle.merge(
-                      style: TextStyle(color: c.ink),
-                      // A rule between each two rows; a row that draws
-                      // nothing adds none.
-                      child: BrutalRuledColumn(
-                        gap: theme.borderWidth,
-                        rule: rule,
-                        children: [
-                          for (final row in children)
-                            brutalToSides(
-                              row,
-                              theme.borderWidth,
-                              keepsRoom:
-                                  row is BrutalListTile ||
-                                  row is BrutalSwipeRow,
-                            ),
-                        ],
-                      ),
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (header != null) BrutalSectionHeader(header!),
+        // The group clips to its own square, and its rows run to its sides
+        // under the frame's rule, drawn over them: a pressed row's ink and
+        // the act a swipe uncovers meet the rule on no pixel they share,
+        // and nothing a row moves shows past the frame. A list tile and a
+        // swipe row keep their words clear of the rule with room of their
+        // own; any other row stands inside it.
+        // A style's outline shapes the frame, and the rows' fills take its
+        // corners.
+        brutalClip(
+          theme,
+          shape: layered.outlineIn(theme),
+          child: DecoratedBox(
+            position: DecorationPosition.foreground,
+            decoration: brutalFrame(
+              theme,
+              rule,
+              theme.borderWidth,
+              shape: layered.outlineIn(theme),
+            ),
+            child: ColoredBox(
+              color: layered.fill ?? c.surface,
+              child: Padding(
+                padding:
+                    layered.padding(Directionality.of(context)) ??
+                    EdgeInsets.symmetric(vertical: theme.borderWidth),
+                child: IconTheme.merge(
+                  data: IconThemeData(color: c.ink, size: layered.iconSize),
+                  child: DefaultTextStyle.merge(
+                    style: TextStyle(color: c.ink),
+                    // A rule between each two rows; a row that draws
+                    // nothing adds none.
+                    child: BrutalRuledColumn(
+                      gap: theme.borderWidth,
+                      rule: rule,
+                      children: [
+                        for (final row in children)
+                          brutalToSides(
+                            row,
+                            theme.borderWidth,
+                            keepsRoom:
+                                row is BrutalListTile || row is BrutalSwipeRow,
+                          ),
+                      ],
                     ),
                   ),
                 ),
               ),
             ),
           ),
-          if (footer != null)
-            Padding(
-              padding: const EdgeInsets.only(top: BrutalSpacing.small),
-              child: brutalSlot(
-                footer!,
-                layered.text(theme.textTheme.secondary),
-                (w, s) => Text(w, style: s),
-              ),
+        ),
+        if (footer != null)
+          Padding(
+            padding: const EdgeInsets.only(top: BrutalSpacing.small),
+            child: brutalSlot(
+              footer!,
+              layered.text(theme.textTheme.secondary),
+              (w, s) => Text(w, style: s),
             ),
-        ],
-      ),
+          ),
+      ],
     );
   }
 

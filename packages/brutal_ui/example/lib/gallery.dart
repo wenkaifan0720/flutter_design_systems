@@ -13,10 +13,8 @@ import 'package:flutter/scheduler.dart' show timeDilation;
 import 'gallery_pages.dart';
 import 'kit_gallery/admit/admit.dart';
 
-Future<void> main() async {
+void main() {
   WidgetsFlutterBinding.ensureInitialized();
-  // The face before the first frame: on the web the words never flash in a fallback face.
-  await brutalLoadFonts();
   final hash = Uri.base.fragment.startsWith('/')
       ? Uri.parse(Uri.base.fragment)
       : null;
