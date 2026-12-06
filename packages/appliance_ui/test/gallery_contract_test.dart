@@ -14,6 +14,7 @@ const _builtBy = {
   'ApplianceMenuPlate': 'ApplianceSelect',
   'ApplianceMenuReveal': 'ApplianceSelect',
   'ApplianceMenuRow': 'ApplianceMenu',
+  'ApplianceHost': 'ApplianceApp',
 };
 
 Iterable<File> _dart(String dir) =>
