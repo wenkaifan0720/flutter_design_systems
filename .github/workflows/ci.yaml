@@ -236,6 +236,31 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - run: bash tool/internal_words.sh
 
+  satellites:
+    # ui_core_host and ui_core_inventory are discontinued (1.0.0 was their last release); the documentation site keeps
+    # them under site/packages. Nothing else here depends on them or imports them: an app that takes a look gets the
+    # look and ui_core, and a look's example carries what it used of them as code to copy. Carries W2's look-deps guard
+    # (dependencies, lib/), widened to every pubspec section, the tests, the examples and the tools.
+    name: No discontinued packages
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: No pubspec outside site/ names ui_core_host or ui_core_inventory, and no Dart file imports one
+        run: |
+          bad=0
+          for p in $(git ls-files '*pubspec.yaml' | grep -v '^site/'); do
+            if grep -qE '^  (ui_core_host|ui_core_inventory):' "$p"; then
+              echo "::error file=$p::$p names ui_core_host or ui_core_inventory"
+              bad=1
+            fi
+          done
+          for f in $(git ls-files '*.dart' | grep -v '^site/' | xargs grep -lE "^(import|export) 'package:(ui_core_host|ui_core_inventory)/" || true); do
+            echo "::error file=$f::$f imports ui_core_host or ui_core_inventory"
+            bad=1
+          done
+          exit $bad
+
   downgrade:
     # A package's lowest versions, resolved outside the workspace (which resolves the members to each other):
     # ui_core_test takes ui_core ">=2.0.0 <4.0.0", so it is analyzed on ui_core 2.0.0 as well.
