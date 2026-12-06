@@ -210,11 +210,11 @@ void main() {
         await settle(tester);
         _contours(tester, theme.shapes, built);
         await tester.pumpWidget(
-          ComicPreview(
-            light: theme,
-            dark: theme,
+          ComicApp(
+            theme: theme,
+            darkTheme: theme,
             brightness: mode,
-            child: const ComicScaffold(body: Text('Preview')),
+            home: const ComicScaffold(body: Text('An app')),
           ),
         );
         await settle(tester);

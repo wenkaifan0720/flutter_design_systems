@@ -17,7 +17,8 @@ import '../print.dart';
 import '../rows.dart';
 import '../theme.dart';
 import '../press.dart';
-import '../parts/lettering.dart' show ComicPrintGround, comicLetteringScaler;
+import '../parts/lettering.dart'
+    show ComicPrintBackground, comicLetteringScaler;
 import '../knobs.dart' show ComicSpace;
 
 /// The masthead keeps clear of the cover's figure, which stands at the end of the band: the figure's width and its gap.
@@ -105,7 +106,7 @@ class _Corner extends StatelessWidget {
   }
 }
 
-/// The cover: the look's whole home, once. Action lines and two fading halftones on a process-colour ground; an issue box, a price
+/// The cover: the look's whole home, once. Action lines and two fading halftones on a process-colour background; an issue box, a price
 /// box and a date box in its corners; a big outlined [masthead]; a [subtitle] with its [emphasis] lit; one burst; someone in a
 /// balloon whose tail finds them in the lineup; a cast shoulder to shoulder at its foot. The boxes say any neutral thing: "No. 27,
 /// plans this year". On a phone in a compact panel it's a band of 130 lp: masthead, the issue box, a small burst.
@@ -327,7 +328,9 @@ class ComicCover extends StatelessWidget {
       child: ComicCoverPrint(
         child: LayoutBuilder(
           builder: (context, box) {
-            final w = box.hasBoundedWidth ? box.maxWidth : t.width;
+            final w = box.hasBoundedWidth
+                ? box.maxWidth
+                : MediaQuery.widthOf(context);
             final cell = cast.isEmpty ? w : w / cast.length;
             double tailFor(double left, double width) {
               if (sayer == null || cast.isEmpty) return .6;
@@ -576,7 +579,7 @@ enum ComicSplashLayout {
 /// desktop [compact] keeps all of it at about 380 lp, not 540, so the panels beside it don't end on blank paper.
 ///
 /// ```dart
-/// ComicSplash(title: 'The long weekend', caption: 'Meanwhile, by the lake', art: ComicArtBand(ground: 2, leading: Icon(ComicGlyphs.house)), burst: const ComicCoverBurst('23', over: 'In', under: 'days!'), facts: const [('162 km', 'by road'), ('Sleeps 6', 'three rooms')])
+/// ComicSplash(title: 'The long weekend', caption: 'Meanwhile, by the lake', art: ComicArtBand(background: 2, leading: Icon(ComicGlyphs.house)), burst: const ComicCoverBurst('23', over: 'In', under: 'days!'), facts: const [('162 km', 'by road'), ('Sleeps 6', 'three rooms')])
 /// ```
 class ComicSplash extends StatelessWidget {
   static const double _compactDesk = 380;
@@ -695,7 +698,7 @@ class ComicSplash extends StatelessWidget {
               art ??
               ComicActionLines(
                 color: t.colors.ray,
-                ground: t.dark ? t.colors.card : t.colors.caption,
+                background: t.dark ? t.colors.card : t.colors.caption,
               ),
         ),
         Padding(
@@ -713,7 +716,7 @@ class ComicSplash extends StatelessWidget {
                   start: ComicSpace.near,
                   end: ComicSpace.close,
                 ),
-                child: ComicPrintGround(
+                child: ComicPrintBackground(
                   art != null
                       ? t.colors.sky
                       : t.dark
@@ -784,7 +787,7 @@ class ComicSplash extends StatelessWidget {
                   desk ? 30 : 14,
                   desk ? 26 : 14,
                 ),
-                child: ComicPrintGround(
+                child: ComicPrintBackground(
                   t.colors.sky,
                   child: _title(t, t.type.hero.fontSize!),
                 ),
@@ -882,7 +885,7 @@ class ComicSplash extends StatelessWidget {
     );
     return ComicActionLines(
       color: c.ray,
-      ground: c.dark ? c.card : c.caption,
+      background: c.dark ? c.card : c.caption,
       child: desk
           ? ConstrainedBox(
               constraints: BoxConstraints(

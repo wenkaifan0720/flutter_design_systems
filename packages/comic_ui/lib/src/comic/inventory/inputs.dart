@@ -18,7 +18,7 @@ import 'package:intl/intl.dart' show DateFormat;
 import '../component_themes.dart';
 import '../controls.dart';
 import '../parts/cap_label.dart';
-import '../parts/day_ink.dart';
+import '../parts/day_color.dart';
 import '../parts/field_icon.dart';
 import '../parts/lamp_line.dart';
 import '../parts/list_open.dart';
@@ -46,7 +46,7 @@ Color _inputInk(ComicColors c) => c.dark ? c.text : c.onPaper;
 TextStyle _inputText(ComicThemeData t) =>
     t.type.text(16, 1.3, weight: FontWeight.w600, color: _inputInk(t.colors));
 
-/// The text field's inked frame for [states]: popped off its print while anything inside has focus, the
+/// The text field's drawn frame for [states]: popped off its print while anything inside has focus, the
 /// danger tone when wrong, half strength when disabled. With [bleed] the child spans the frame's width, rim and all,
 /// and keeps its parts off the rim itself (a tag input's editor, which a suggestion list opens from).
 Widget _fieldFrame(
@@ -73,7 +73,7 @@ Widget _fieldFrame(
     child: ComicHighlight(
       states: {if (focused) WidgetState.focused},
       shape: shape,
-      wash: false,
+      tint: false,
       child: DecoratedBox(
         decoration: ShapeDecoration(
           color: look.fill ?? (c.dark ? c.card : c.control),
@@ -603,7 +603,7 @@ class ComicInputGroup extends StatefulWidget {
     this.autofocus = false,
   });
 
-  /// This input group's style, over [ComicComponentThemes.textFieldStyle]: text style and foreground (its words beside the entry); its size slots size the entry's frame, not its label.
+  /// This input group's style, over [ComicComponentThemes.textFieldStyle]: text style and foreground (its words beside the entry); its size properties size the entry's frame, not its label.
   ///
   /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
   /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
@@ -808,7 +808,7 @@ class _ComicInputGroupState extends State<ComicInputGroup>
 }
 
 /// Several values chosen as tags in the text field's frame, with an editor after them that suggests more as you
-/// type, on the menu's raised face. Down or Up opens the suggestions (every option not yet chosen, until words are
+/// type, on the menu's raised part. Down or Up opens the suggestions (every option not yet chosen, until words are
 /// typed), and the keys wrap at their ends; Enter takes the lit suggestion (or, with [onCreate], the typed words);
 /// Backspace on an empty editor steps onto the tags, and Backspace or Delete removes one. The behaviour is the design
 /// kit's `RawTagInput`.
@@ -839,7 +839,7 @@ class ComicMultiSelect<T extends Object> extends StatefulWidget {
     this.autofocus = false,
   });
 
-  /// This multi select's style, over [ComicComponentThemes.textFieldStyle]: its field's fill, rim and words, as a text field reads them; textStyle sets the typed and the chosen words, iconSize each chosen value's cross; its size slots set its width, and a height is the frame's least, its chosen running onto more lines under it.
+  /// This multi select's style, over [ComicComponentThemes.textFieldStyle]: its field's fill, rim and words, as a text field reads them; textStyle sets the typed and the chosen words, iconSize each chosen value's cross; its size properties set its width, and a height is the frame's least, its chosen running onto more lines under it.
   ///
   /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
   /// `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle` and
@@ -887,7 +887,7 @@ class ComicMultiSelect<T extends Object> extends StatefulWidget {
   /// The most tags it takes; null for no limit.
   final int? maxTags;
 
-  /// Whether a suggestion can be taken; null: all can. One that cannot shows in the secondary ink, and the keys, the
+  /// Whether a suggestion can be taken; null: all can. One that cannot shows in the secondary colour, and the keys, the
   /// pointer and Enter pass over it.
   final bool Function(T option)? isOptionEnabled;
 
@@ -1029,7 +1029,7 @@ class _ComicMultiSelectState<T extends Object>
           surfaceBuilder: (_, list) =>
               comicListOnLiftedField(context, ComicRaisedFrame(child: list)),
           // Its options' words start on the field's words.
-          optionBuilder: (context, option, states) => ComicMenuRowFace(
+          optionBuilder: (context, option, states) => ComicMenuRowBox(
             states: states,
             label: Text(_words(option)),
             start: comicFieldListWords(t),
@@ -1128,7 +1128,7 @@ class _ComicMultiSelectState<T extends Object>
   }
 }
 
-/// One chosen value: the chip's inked tab with a cross the pointer takes (the keyboard's Backspace and the screen
+/// One chosen value: the chip's drawn tab with a cross the pointer takes (the keyboard's Backspace and the screen
 /// reader's action are the tag input's own).
 class _ComicTag extends StatelessWidget {
   const _ComicTag({
@@ -1155,7 +1155,7 @@ class _ComicTag extends StatelessWidget {
     return ComicHighlight(
       states: {if (focused) WidgetState.focused},
       shape: shape,
-      wash: false,
+      tint: false,
       child: DecoratedBox(
         decoration: ShapeDecoration(
           color: c.caption,
@@ -1246,7 +1246,7 @@ class ComicRangeSlider extends StatelessWidget {
          'a range slider has at least one division',
        );
 
-  /// This range slider's style, over [ComicComponentThemes.sliderStyle]: fill (the run between the thumbs), side or edge (the rims), text style (its words); its size slots set its length, its height staying its words' and track's.
+  /// This range slider's style, over [ComicComponentThemes.sliderStyle]: fill (the run between the thumbs), side or edge (the rims), text style (its words); its size properties set its length, its height staying its words' and track's.
   ///
   /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
   /// `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
@@ -1404,7 +1404,7 @@ class ComicRangeSlider extends StatelessWidget {
   }
 }
 
-/// The slider's knob: a caption-filled disc inked round, a size larger while it is dragged, popped under the
+/// The slider's knob: a caption-filled disc drawn round, a size larger while it is dragged, popped under the
 /// keyboard's focus.
 class _Knob extends StatelessWidget {
   /// Creates a [_Knob].
@@ -1428,13 +1428,13 @@ class _Knob extends StatelessWidget {
       child: ComicHighlight(
         states: states,
         shape: t.shapes.full,
-        wash: false,
+        tint: false,
         child: SizedBox(
           width: size,
           height: size,
           child: DecoratedBox(
             decoration: ShapeDecoration(
-              color: enabled ? c.caption : c.unlit,
+              color: enabled ? c.caption : c.inactive,
               shape: shape,
             ),
           ),
@@ -1750,7 +1750,7 @@ class _CalendarDay extends StatelessWidget {
     final ink = end
         ? c.onCaption
         : !day.enabled
-        ? comicUnofferedDayInk(c)
+        ? comicUnofferedDayColor(c)
         : day.inMonth
         ? c.text
         : c.textSecondary;
@@ -1759,68 +1759,64 @@ class _CalendarDay extends StatelessWidget {
       child: ComicHighlight(
         states: states,
         shape: shape,
-        // The cell is every day's face, whatever it draws: a plain day's faint rule cannot show it in pixels, and
-        // ui_core's row check read a span's end inside its heavy rim, 2.5 px short of the days beside it.
-        child: RawKeylineFace(
-          child: DecoratedBox(
-            decoration: ShapeDecoration(
-              color: end
-                  ? c.caption
-                  : between
-                  ? c.currentUserTint
-                  : null,
-              shape: shape.copyWith(side: rim),
-            ),
-            child: CustomPaint(
-              foregroundPainter: rules,
-              child: DecoratedBox(
-                position: DecorationPosition.foreground,
-                decoration: ShapeDecoration(
-                  shape: shape.copyWith(
-                    side: end ? comicLampNightLine(c) : BorderSide.none,
-                  ),
+        child: DecoratedBox(
+          decoration: ShapeDecoration(
+            color: end
+                ? c.caption
+                : between
+                ? c.currentUserTint
+                : null,
+            shape: shape.copyWith(side: rim),
+          ),
+          child: CustomPaint(
+            foregroundPainter: rules,
+            child: DecoratedBox(
+              position: DecorationPosition.foreground,
+              decoration: ShapeDecoration(
+                shape: shape.copyWith(
+                  side: end ? comicLampNightLine(c) : BorderSide.none,
                 ),
-                child: Container(
-                  constraints: const BoxConstraints(
-                    minHeight: ComicDatePicker.dayWidth,
-                  ),
+              ),
+              child: Container(
+                constraints: const BoxConstraints(
+                  minHeight: ComicDatePicker.dayWidth,
+                ),
+                alignment: Alignment.center,
+                padding: EdgeInsets.all(2.5 - reserve + 4),
+                // The number alone sets the cell, its capitals on the middle, so today (and its dot, laid over the
+                // cell under the number) stands as tall as every day beside it (ui_core's DesignRowCheck).
+                child: Stack(
+                  clipBehavior: Clip.none,
                   alignment: Alignment.center,
-                  padding: EdgeInsets.all(2.5 - reserve + 4),
-                  // The number alone sets the cell, its capitals on the middle, so today (and its dot, laid over the
-                  // cell under the number) stands as tall as every day beside it (ui_core's DesignRowCheck).
-                  child: Stack(
-                    clipBehavior: Clip.none,
-                    alignment: Alignment.center,
-                    children: [
-                      // A number never breaks: large text that outgrows the cell shrinks it whole.
-                      FittedBox(
-                        fit: BoxFit.scaleDown,
-                        child: ComicCapLabel(
-                          display: false,
-                          child: Text(
-                            day.label,
-                            maxLines: 1,
-                            softWrap: false,
-                            style: t.type.body.copyWith(
-                              color: ink,
-                              fontWeight: end ? FontWeight.w800 : null,
-                            ),
+                  children: [
+                    // A number never breaks: large text that outgrows the cell shrinks it whole.
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: ComicCapLabel(
+                        display: false,
+                        child: Text(
+                          day.label,
+                          maxLines: 1,
+                          softWrap: false,
+                          style: t.type.body.copyWith(
+                            color: ink,
+                            fontWeight: end ? FontWeight.w800 : null,
                           ),
                         ),
                       ),
-                      if (day.isToday)
-                        Positioned(
-                          bottom: -3,
-                          child: DecoratedBox(
-                            decoration: ShapeDecoration(
-                              color: ink,
-                              shape: t.shapes.full,
-                            ),
-                            child: const SizedBox(width: 4, height: 4),
+                    ),
+                    if (day.isToday)
+                      Positioned(
+                        bottom: -3,
+                        child: DecoratedBox(
+                          decoration: ShapeDecoration(
+                            color: ink,
+                            shape: t.shapes.full,
                           ),
+                          child: const SizedBox(width: 4, height: 4),
                         ),
-                    ],
-                  ),
+                      ),
+                  ],
                 ),
               ),
             ),
@@ -2272,7 +2268,7 @@ class _ComicWheelPickerState<T> extends State<ComicWheelPicker<T>>
             if (column.states.contains(state)) state,
         },
         shape: frame,
-        wash: false,
+        tint: false,
         child: DecoratedBox(
           position: DecorationPosition.foreground,
           decoration: ShapeDecoration(
@@ -2355,7 +2351,7 @@ class _ComicWheelPickerState<T> extends State<ComicWheelPicker<T>>
   }
 }
 
-/// A one-time code, one inked box a digit, with the platform's one-time-code autofill. A paste fills it, a long press or
+/// A one-time code, one drawn box a digit, with the platform's one-time-code autofill. A paste fills it, a long press or
 /// a secondary click offers Paste, and a screen reader hears one field.
 ///
 /// ```dart
@@ -2434,7 +2430,7 @@ class ComicInputOtp extends StatefulWidget {
 
   /// {@macro comic.style}
   ///
-  /// Its size slots size the row of boxes, each box as tall as asked; the label and the error line stand outside it.
+  /// Its size properties size the row of boxes, each box as tall as asked; the label and the error line stand outside it.
   ///
   /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
   /// `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
@@ -2591,7 +2587,7 @@ class _ComicInputOtpState extends State<ComicInputOtp> {
       child: ComicHighlight(
         states: {if (live) WidgetState.focused},
         shape: shape,
-        wash: false,
+        tint: false,
         child: DecoratedBox(
           decoration: ShapeDecoration(
             color: look.fill ?? (c.dark ? c.card : c.control),

@@ -24,7 +24,7 @@ bool comicTouchEditing(TargetPlatform platform) => switch (platform) {
   TargetPlatform.linux => false,
 };
 
-/// Comic's selection handles: a square ink mark on a stem, under the selection's ends. On a desktop there are
+/// Comic's selection handles: a square solid mark on a stem, under the selection's ends. On a desktop there are
 /// none, as a pointer selects by dragging.
 ///
 /// ```dart
@@ -90,7 +90,7 @@ class _HandlePainter extends CustomPainter {
   bool shouldRepaint(_HandlePainter o) => o.color != color;
 }
 
-/// The menu over a selection: Cut, Copy, Paste, Select all and what else the platform offers, as an inked caption on a
+/// The menu over a selection: Cut, Copy, Paste, Select all and what else the platform offers, as a drawn caption on a
 /// phone and a card of rows by a desktop's pointer. Its words are `ComicLocalizations`'.
 ///
 /// ```dart
@@ -193,7 +193,7 @@ class ComicTextContextMenu extends StatelessWidget {
           look: look,
           onPressed: item.onPressed,
           semanticLabel: labelOf(context, item),
-          washColor: touch ? c.onPaper : c.text,
+          tintColor: touch ? c.onPaper : c.text,
           child: ConstrainedBox(
             constraints: BoxConstraints(
               minHeight: comicTargetOf(context),

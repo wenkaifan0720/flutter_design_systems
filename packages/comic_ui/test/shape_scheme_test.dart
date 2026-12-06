@@ -5,6 +5,7 @@ import 'package:comic_ui/comic_ui.dart';
 import 'package:comic_ui/src/comic/parts/pop.dart';
 import 'package:comic_ui/src/comic/press.dart';
 import 'package:comic_ui/src/comic/raised.dart';
+import 'package:ui_core/ui_core.dart';
 
 double _radius(OutlinedBorder shape) => shape is RoundedRectangleBorder
     ? shape.borderRadius.resolve(TextDirection.ltr).topLeft.x

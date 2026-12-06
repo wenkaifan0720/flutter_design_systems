@@ -1,4 +1,4 @@
-/// Containers and disclosure in the vocabulary of inked panels and ruled rows.
+/// Containers and disclosure in the vocabulary of drawn panels and ruled rows.
 library;
 
 import 'package:ui_core/ui_core.dart' show RawCorner;
@@ -25,7 +25,7 @@ import 'parts/glyph.dart';
 
 import 'package:ui_core/ui_core.dart' show RawGlyph;
 
-/// An inked card with a title and a stack of content. Given a height (cards sharing a row), a child wrapped in
+/// A drawn card with a title and a stack of content. Given a height (cards sharing a row), a child wrapped in
 /// [ComicGrow] takes the slack, so what follows it (an action) stands on the card's foot, on one line across the row.
 ///
 /// ```dart

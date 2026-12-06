@@ -21,11 +21,11 @@ class ComicPreset {
   /// One line on what it is.
   final String description;
 
-  /// Its own colours: its act, its captions, its group ink and its page, by day and by night.
+  /// Its own colours: its act, its captions, its group colour and its page, by day and by night.
   final RawNamedPalette palette;
 
-  /// Its style over a theme in any palette: shapes, strokes, effects, type, density and motion. Where it names an ink
-  /// (a plate, a focus ink) it takes it from the theme's colours.
+  /// Its style over a theme in any palette: shapes, strokes, effects, type, density and motion. Where it names a colour
+  /// (a plate, a focus colour) it takes it from the theme's colours.
   final ComicThemeData Function(ComicThemeData base) style;
 
   /// The preset at [brightness], in [palette] (its own unless given).

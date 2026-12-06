@@ -12,10 +12,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:comic_ui/comic_ui.dart';
-import 'package:comic_ui/comic_host.dart';
+import 'package:ui_core/ui_core.dart';
 import 'package:comic_ui/src/comic/press.dart'
-    show comicTargetOf, ComicPressFace;
+    show comicTargetOf, ComicPressMarks;
+import 'package:comic_ui/comic_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'pages/agenda_page.dart';
@@ -309,11 +309,11 @@ final _parts = <String, _Part>{
     ),
   ),
   'ComicListTile': _Part(
-    (hit) => ComicListTile(title: const Text('Issue'), onPressed: hit),
+    (hit) => ComicListTile(title: const Text('Issue'), onTap: hit),
   ),
   'ComicPictureCard': _Part(
     (hit) => ComicPictureCard(
-      slotId: 'missing',
+      image: const AssetImage('missing'),
       title: const Text('Issue'),
       onPressed: hit,
     ),
@@ -554,7 +554,7 @@ final _parts = <String, _Part>{
     (hit) => ComicSwipeActions(
       endActions: [RawSwipeAction(label: 'Delete', onPressed: () {})],
       onOpenChanged: _on(hit),
-      child: ComicListTile(title: const Text('Issue 12'), onPressed: hit),
+      child: ComicListTile(title: const Text('Issue 12'), onTap: hit),
     ),
   ),
   'ComicSheet': _Part(
@@ -780,14 +780,16 @@ int _pops(WidgetTester tester) =>
 Finder get _presses =>
     find.byWidgetPredicate((w) => w is RawButton || w is RawRadio);
 
-/// The states [press] hands its face: a pressable's own, a radio's those it gives its [ComicPressFace].
+/// The states [press] hands its face: a pressable's own, a radio's those it gives its [ComicPressMarks].
 Set<WidgetState> _statesOf(WidgetTester tester, Finder press) {
   if (tester.widget(press) is RawButton) {
     return tester.state<RawButtonState>(press).states;
   }
   return tester
-      .widget<ComicPressFace>(
-        find.descendant(of: press, matching: find.byType(ComicPressFace)).first,
+      .widget<ComicPressMarks>(
+        find
+            .descendant(of: press, matching: find.byType(ComicPressMarks))
+            .first,
       )
       .states;
 }

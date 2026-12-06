@@ -224,7 +224,7 @@ class _ArtPainter extends CustomPainter {
   final bool onNight;
   final Rect? clip;
 
-  /// No face halftone: what a small head wants, which at that size is only mud.
+  /// No part halftone: what a small head wants, which at that size is only mud.
   final bool flat;
   @override
   void paint(Canvas canvas, Size size) {
@@ -283,7 +283,7 @@ class _ArtPainter extends CustomPainter {
 }
 
 /// A drawing from its compact string, to the box it is given. [fit] `contain` shows it all and `cover` crops, as an SVG's
-/// `slice` does. [onNight] lets its loose lines read on a night ground. A page doesn't write these strings: use `ComicMark`.
+/// `slice` does. [onNight] lets its loose lines read on a night background. A page doesn't write these strings: use `ComicMark`.
 ///
 /// ```dart
 /// ComicDrawing(comicMarkData(ComicMarks.mug))
@@ -309,13 +309,13 @@ class ComicDrawing extends StatelessWidget {
   /// Where content stands within its available space.
   final AlignmentGeometry alignment;
 
-  /// Uses light loose-line ink against a night ground.
+  /// Uses light loose-line colour against a night background.
   final bool onNight;
 
   /// A part of the drawing to frame, in its own units.
   final Rect? viewBox;
 
-  /// Leave off the fine halftone on a face.
+  /// Leave off the fine halftone on a part.
   final bool flat;
   @override
   Widget build(BuildContext context) => RepaintBoundary(
@@ -454,7 +454,7 @@ const Map<ComicMarks, String> _marks = {
 /// The string behind a mark, for a band that draws it to its own box.
 String comicMarkData(ComicMarks mark) => _marks[mark]!;
 
-/// An object drawn in ink at [size] by [size]. It keeps its size and stands at its column's start. It has no data: choose
+/// An object drawn in colour at [size] by [size]. It keeps its size and stands at its column's start. It has no data: choose
 /// it by what the thing is.
 ///
 /// ```dart
@@ -475,7 +475,7 @@ class ComicMark extends StatelessWidget {
   /// Its height. A drawing wider than it's tall, a step's scene, takes the width that goes with it.
   final double size;
 
-  /// It stands on a night ground (`ComicArtBand`'s fourth): its loose lines take paper.
+  /// It stands on a night background (`ComicArtBand`'s fourth): its loose lines take paper.
   final bool onNight;
   @override
   Widget build(BuildContext context) => comicOwnSize(
@@ -542,7 +542,7 @@ const Map<ComicBust, String> _busts = {
 /// The string behind a bust.
 String comicBustData(ComicBust bust) => _busts[bust]!;
 
-/// A fictional portrait supplied by the gallery, usable in any widget picture slot.
+/// A fictional portrait supplied by the gallery, usable in any widget picture property.
 ///
 /// ```dart
 /// ComicPerson(portrait: ComicPortrait(ComicBust.bob, cropped: true))

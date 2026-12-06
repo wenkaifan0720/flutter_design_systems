@@ -7,7 +7,7 @@ import 'package:comic_ui/comic_ui.dart';
 import 'package:ui_core_test/ui_core_test.dart';
 
 // ignore_for_file: avoid_relative_lib_imports
-import '../example/lib/main.dart';
+import '../example/lib/shelf.dart';
 import 'gallery_support.dart';
 import 'support.dart';
 

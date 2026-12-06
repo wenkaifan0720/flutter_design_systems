@@ -103,7 +103,7 @@ OutlinedBorder comicPlacedShape(
     ? shape.copyWith(borderRadius: shape.borderRadius.resolve(direction))
     : shape;
 
-/// [comicPartShape] at each state, as a press reads its outline for its ring and wash.
+/// [comicPartShape] at each state, as a press reads its outline for its ring and tint.
 WidgetStateProperty<OutlinedBorder?> comicPartShapes(
   ComicThemeData t,
   RawStyleOf look,

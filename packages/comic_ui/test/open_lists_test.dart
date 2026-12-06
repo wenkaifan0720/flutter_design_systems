@@ -10,7 +10,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:comic_ui/comic_ui.dart';
 import 'package:comic_ui/src/comic/raised.dart'
-    show ComicMenuRowFace, ComicRaisedFrame;
+    show ComicMenuRowBox, ComicRaisedFrame;
 
 import 'support.dart';
 
@@ -140,7 +140,7 @@ Future<void> _type(WidgetTester tester, String letters) async {
 /// Two lit rows would read as two current options, so there is never more than one.
 ({List<String> rows, String? lit}) _open(WidgetTester tester) {
   final rows = tester
-      .widgetList<ComicMenuRowFace>(find.byType(ComicMenuRowFace))
+      .widgetList<ComicMenuRowBox>(find.byType(ComicMenuRowBox))
       .map((f) => (f.label as Text).data!)
       .toList();
   final lit = [
@@ -148,7 +148,7 @@ Future<void> _type(WidgetTester tester, String letters) async {
       if (_row(
         tester,
         find.descendant(
-          of: find.byType(ComicMenuRowFace),
+          of: find.byType(ComicMenuRowBox),
           matching: find.text(words),
         ),
       ).shade.contains(WidgetState.hovered))
@@ -166,11 +166,11 @@ void _shows(WidgetTester tester, List<String> rows, String? lit) {
 }
 
 /// The face of the row [words] stand in.
-ComicMenuRowFace _face(WidgetTester tester, String words) =>
-    tester.widget<ComicMenuRowFace>(
+ComicMenuRowBox _face(WidgetTester tester, String words) =>
+    tester.widget<ComicMenuRowBox>(
       find.ancestor(
         of: find.text(words),
-        matching: find.byType(ComicMenuRowFace),
+        matching: find.byType(ComicMenuRowBox),
       ),
     );
 
@@ -261,7 +261,7 @@ void main() {
         ),
       );
       Finder item(String words) => find.descendant(
-        of: find.byType(ComicMenuRowFace),
+        of: find.byType(ComicMenuRowBox),
         matching: find.text(words),
       );
       await tester.showKeyboard(find.byType(EditableText));
@@ -314,7 +314,7 @@ void main() {
       await tester.testTextInput.receiveAction(TextInputAction.done);
       await tester.pumpAndSettle();
       expect(taken, ['Porto']);
-      expect(find.byType(ComicMenuRowFace), findsNothing);
+      expect(find.byType(ComicMenuRowBox), findsNothing);
       _keptItsInput(tester);
       expect(
         tester
@@ -494,7 +494,7 @@ void main() {
       // The field offers every option as it takes the focus; Escape closes the list and leaves the words alone.
       _shows(tester, ['Paris', 'Porto', 'Prague', 'Lisbon'], 'Paris');
       await _press(tester, LogicalKeyboardKey.escape);
-      expect(find.byType(ComicMenuRowFace), findsNothing);
+      expect(find.byType(ComicMenuRowBox), findsNothing);
       expect(_hasFocus(tester), isTrue);
       // Closed, Down only opens the list: on its first option, not the second.
       await _press(tester, LogicalKeyboardKey.arrowDown);
@@ -513,7 +513,7 @@ void main() {
       expect(_open(tester).lit, 'Lisbon', reason: 'Up did not wrap');
       await _press(tester, LogicalKeyboardKey.arrowUp);
       expect(_open(tester).lit, 'Porto');
-      // The option that cannot be taken prints in the secondary ink, unlit, and a press passes it by.
+      // The option that cannot be taken prints in the secondary ink, inactive, and a press passes it by.
       final c = ComicTheme.of(tester.element(find.text('Prague'))).colors;
       expect(_face(tester, 'Prague').states, contains(WidgetState.disabled));
       expect(
@@ -527,7 +527,7 @@ void main() {
       await tester.testTextInput.receiveAction(TextInputAction.done);
       await tester.pumpAndSettle();
       expect(taken, ['Porto']);
-      expect(find.byType(ComicMenuRowFace), findsNothing);
+      expect(find.byType(ComicMenuRowBox), findsNothing);
       expect(_hasFocus(tester), isTrue);
       // Typed on after a take, the list opens on the matches; back on the taken words, every option, the taken lit.
       await tester.enterText(find.byType(EditableText), 'Port');
@@ -537,7 +537,7 @@ void main() {
       await tester.pumpAndSettle();
       _shows(tester, ['Paris', 'Porto', 'Prague', 'Lisbon'], 'Porto');
       await _press(tester, LogicalKeyboardKey.escape);
-      expect(find.byType(ComicMenuRowFace), findsNothing);
+      expect(find.byType(ComicMenuRowBox), findsNothing);
       // Opened again on its words: every option, the highlight on the one taken, printed chosen.
       await _press(tester, LogicalKeyboardKey.arrowDown);
       _shows(tester, ['Paris', 'Porto', 'Prague', 'Lisbon'], 'Porto');
@@ -639,7 +639,7 @@ void main() {
       final list = tester.getRect(find.byType(ComicRaisedFrame));
       bool inView(String city) {
         final row = find.descendant(
-          of: find.byType(ComicMenuRowFace),
+          of: find.byType(ComicMenuRowBox),
           matching: find.text(city),
         );
         if (row.evaluate().isEmpty) return false;
@@ -647,7 +647,7 @@ void main() {
         return r.top >= list.top && r.bottom <= list.bottom;
       }
 
-      expect(find.byType(ComicMenuRowFace), findsWidgets);
+      expect(find.byType(ComicMenuRowBox), findsWidgets);
       expect(
         inView('Amsterdam') && inView('Vienna'),
         isFalse,
@@ -707,7 +707,7 @@ void main() {
       // It suggests as it takes the focus; Escape closes the list.
       _shows(tester, ['Western', 'Horror', 'Romance', 'Satire'], 'Western');
       await _press(tester, LogicalKeyboardKey.escape);
-      expect(find.byType(ComicMenuRowFace), findsNothing);
+      expect(find.byType(ComicMenuRowBox), findsNothing);
       await _press(tester, LogicalKeyboardKey.arrowDown);
       _shows(tester, ['Western', 'Horror', 'Romance', 'Satire'], 'Western');
       await _press(tester, LogicalKeyboardKey.arrowDown);
@@ -732,7 +732,7 @@ void main() {
       // Still open after the pick, its highlight back on the first suggestion; closed, Down opens it there again.
       _shows(tester, ['Western', 'Horror', 'Romance'], 'Western');
       await _press(tester, LogicalKeyboardKey.escape);
-      expect(find.byType(ComicMenuRowFace), findsNothing);
+      expect(find.byType(ComicMenuRowBox), findsNothing);
       await _press(tester, LogicalKeyboardKey.arrowDown);
       _shows(tester, ['Western', 'Horror', 'Romance'], 'Western');
     },
@@ -969,7 +969,7 @@ void main() {
       await _press(tester, LogicalKeyboardKey.arrowUp);
       expect(_open(tester).lit, 'Open');
       await _press(tester, LogicalKeyboardKey.escape);
-      expect(find.byType(ComicMenuRowFace), findsNothing);
+      expect(find.byType(ComicMenuRowBox), findsNothing);
 
       // The split button's menu, opened by the pointer: no row lit; Down lights its first.
       await mouse.moveTo(Offset.zero);
@@ -1021,7 +1021,7 @@ void main() {
     "a menu row face: chosen is the caption's yellow and a check; keyboard and pointer use the same tint",
     (tester) async {
       Widget face(Set<WidgetState> states, {bool checked = false}) =>
-          ComicMenuRowFace(
+          ComicMenuRowBox(
             states: states,
             label: const Text('Row'),
             checked: checked,

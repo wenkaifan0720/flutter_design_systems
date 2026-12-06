@@ -31,7 +31,7 @@ import 'parts/style_guard.dart';
 import 'knobs.dart' show ComicSpace;
 import 'parts/corners.dart';
 import 'parts/content.dart';
-import 'parts/glyph_slot.dart';
+import 'parts/glyph_box.dart';
 import 'parts/glyph.dart';
 
 // Marks retain a four-pixel reading gutter within the caller's outline.
@@ -59,7 +59,7 @@ double _markExtent(
   return math.max(base, 2 * (needed / 2 - 1e-6).ceilToDouble());
 }
 
-/// A button's visual scale. Its tap target stays at least the floor ([comicTargetOf]).
+/// A button's visual scale. Its tap target stays at least the smallest target ([comicTargetOf]).
 enum ComicButtonSize {
   /// Small type and compact padding.
   small,
@@ -88,7 +88,7 @@ class ComicButton extends StatelessWidget {
     this.size = ComicButtonSize.medium,
     this.busy = false,
     this.showBusy,
-    this.wide = false,
+    this.expand = false,
     this.focusNode,
     this.autofocus = false,
     this.style,
@@ -105,7 +105,7 @@ class ComicButton extends StatelessWidget {
     this.size = ComicButtonSize.medium,
     this.busy = false,
     this.showBusy,
-    this.wide = false,
+    this.expand = false,
     this.focusNode,
     this.autofocus = false,
     this.style,
@@ -122,7 +122,7 @@ class ComicButton extends StatelessWidget {
     this.size = ComicButtonSize.medium,
     this.busy = false,
     this.showBusy,
-    this.wide = false,
+    this.expand = false,
     this.focusNode,
     this.autofocus = false,
     this.style,
@@ -147,14 +147,14 @@ class ComicButton extends StatelessWidget {
   /// The button's scale: its lettering and, for [ComicButtonSize.large], its height.
   final ComicButtonSize size;
 
-  /// Takes no press while keeping its focus and face, and shows progress in the icon's place.
+  /// Takes no press while keeping its focus and part, and shows progress in the icon's place.
   final bool busy;
 
   /// Whether the progress shows; null follows [busy] (a host that delays the progress sets it).
   final bool? showBusy;
 
   /// Whether the button fills the width it is given.
-  final bool wide;
+  final bool expand;
 
   /// The caller's focus node.
   final FocusNode? focusNode;
@@ -215,11 +215,11 @@ class ComicButton extends StatelessWidget {
       onPressed: onPressed,
       busy: busy,
       size: size,
-      wide: wide,
+      expand: expand,
       showBusy: showBusy,
       focusNode: focusNode,
       autofocus: autofocus,
-      destructive: isDestructiveAction,
+      isDestructiveAction: isDestructiveAction,
     ),
     _ButtonVariant.outlined when !isDestructiveAction => _Outlined(
       child,
@@ -229,7 +229,7 @@ class ComicButton extends StatelessWidget {
       onPressed: onPressed,
       busy: busy,
       size: size,
-      wide: wide,
+      expand: expand,
       showBusy: showBusy,
       focusNode: focusNode,
       autofocus: autofocus,
@@ -242,11 +242,11 @@ class ComicButton extends StatelessWidget {
       leading: leading,
       busy: busy,
       showBusy: showBusy,
-      wide: wide,
+      expand: expand,
       focusNode: focusNode,
       autofocus: autofocus,
       size: size,
-      danger: isDestructiveAction,
+      isDestructiveAction: isDestructiveAction,
       boxed: _variant == _ButtonVariant.outlined,
     ),
   };
@@ -270,7 +270,12 @@ class ComicButton extends StatelessWidget {
       )
       ..add(DiagnosticsProperty<bool>('showBusy', showBusy, defaultValue: null))
       ..add(
-        FlagProperty('wide', value: wide, ifTrue: 'wide', defaultValue: false),
+        FlagProperty(
+          'expand',
+          value: expand,
+          ifTrue: 'expand',
+          defaultValue: false,
+        ),
       )
       ..add(
         DiagnosticsProperty<FocusNode>(
@@ -312,18 +317,18 @@ class _Filled extends StatelessWidget {
     this.onPressed,
     required this.busy,
     required this.size,
-    required this.wide,
+    required this.expand,
     this.showBusy,
     this.focusNode,
     this.autofocus = false,
-    required this.destructive,
+    required this.isDestructiveAction,
   });
 
   /// Suppresses input while preserving focus and showing progress.
   final bool busy;
 
   /// Whether to fill the available width.
-  final bool wide;
+  final bool expand;
 
   /// Overrides the busy indicator, for hosts that delay progress.
   final bool? showBusy;
@@ -339,7 +344,7 @@ class _Filled extends StatelessWidget {
   final Widget? icon;
   final Widget? leading;
   final VoidCallback? onPressed;
-  final bool destructive;
+  final bool isDestructiveAction;
   final ComicStyle? style;
   @override
   Widget build(BuildContext context) {
@@ -359,7 +364,8 @@ class _Filled extends StatelessWidget {
       plate: true,
       builder: (context, states) {
         final look = comicStyleOf(layers, states);
-        final ink = look.foreground ?? (destructive ? c.card : c.onPrimary);
+        final ink =
+            look.foreground ?? (isDestructiveAction ? c.card : c.onPrimary);
         final text = comicDisplayFor(
           (comicWordsOf(label) ?? ''),
           small ? t.type.buttonSmall : t.type.button,
@@ -378,7 +384,7 @@ class _Filled extends StatelessWidget {
                 vertical: ComicSpace.near,
               ),
             );
-        final rim = comicInkFilledRim(t, look, c.nightLine);
+        final rim = comicFilledRim(t, look, c.nightLine);
         return AnimatedComicShape(
           shape: comicPartShape(t, look, RawCorner.small),
           builder: (context, shape) {
@@ -408,7 +414,7 @@ class _Filled extends StatelessWidget {
                       else if (leading != null)
                         ExcludeSemantics(child: leading!)
                       else if (icon != null)
-                        ComicGlyphSlot(
+                        ComicGlyphBox(
                           icon!,
                           size: look.iconSize ?? (small ? 17 : 20),
                           color: look.iconColor ?? ink,
@@ -429,7 +435,9 @@ class _Filled extends StatelessWidget {
             );
             return ComicStateDecoration(
               decoration: ShapeDecoration(
-                color: look.fill ?? (destructive ? c.tones.danger : c.primary),
+                color:
+                    look.fill ??
+                    (isDestructiveAction ? c.tones.danger : c.primary),
                 shape: (shape ?? const RoundedRectangleBorder()).copyWith(
                   side: rim,
                 ),
@@ -441,7 +449,7 @@ class _Filled extends StatelessWidget {
       },
     );
     return ComicButtonRoom(
-      child: wide ? SizedBox(width: double.infinity, child: drawn) : drawn,
+      child: expand ? SizedBox(width: double.infinity, child: drawn) : drawn,
     );
   }
 }
@@ -457,7 +465,7 @@ class _Outlined extends StatelessWidget {
     this.leading,
     required this.busy,
     required this.size,
-    required this.wide,
+    required this.expand,
     this.showBusy,
     this.focusNode,
     this.autofocus = false,
@@ -467,7 +475,7 @@ class _Outlined extends StatelessWidget {
   final bool busy;
 
   /// Whether to fill the available width.
-  final bool wide;
+  final bool expand;
 
   /// Overrides the busy indicator, for hosts that delay progress.
   final bool? showBusy;
@@ -491,7 +499,7 @@ class _Outlined extends StatelessWidget {
   /// {@macro comic.onPressed}
   final VoidCallback? onPressed;
 
-  /// Per-state face style, above the component theme and the look.
+  /// Per-state style, above the component theme and the look.
   final ComicStyle? style;
   @override
   Widget build(BuildContext context) {
@@ -556,7 +564,7 @@ class _Outlined extends StatelessWidget {
                   ? BoxConstraints(
                       minWidth: minimum?.width ?? 0,
                       minHeight: minimum?.height ?? height,
-                      maxWidth: wide ? double.infinity : measure,
+                      maxWidth: expand ? double.infinity : measure,
                     )
                   : comicSizeBox(
                       look,
@@ -584,7 +592,7 @@ class _Outlined extends StatelessWidget {
                       else if (leading != null)
                         ExcludeSemantics(child: leading!)
                       else if (icon != null)
-                        ComicGlyphSlot(
+                        ComicGlyphBox(
                           icon!,
                           size: look.iconSize ?? (small ? 17 : 20),
                           color: look.iconColor ?? ink,
@@ -617,7 +625,7 @@ class _Outlined extends StatelessWidget {
       },
     );
     return ComicButtonRoom(
-      child: wide ? SizedBox(width: double.infinity, child: drawn) : drawn,
+      child: expand ? SizedBox(width: double.infinity, child: drawn) : drawn,
     );
   }
 }
@@ -673,7 +681,7 @@ class ComicIconButton extends StatelessWidget {
   /// The spoken description of the destination badge.
   final String? badgeLabel;
 
-  /// Per-state face style, above the component theme and the look.
+  /// Per-state style, above the component theme and the look.
   ///
   /// `padding` doesn't apply: the icon stands on the middle of its square, which `fixedSize` or `minimumSize` sizes.
   ///
@@ -685,8 +693,8 @@ class ComicIconButton extends StatelessWidget {
   /// {@macro comic.autofocus}
   final bool autofocus;
 
-  /// Where the face stands in its tap target when the target is larger than the face: centred, or on the edges named,
-  /// the target growing away from them ([AlignmentDirectional.centerStart] for a face on its column's start keyline, a
+  /// Where the part stands in its tap target when the target is larger than the part: centred, or on the edges named,
+  /// the target growing away from them ([AlignmentDirectional.centerStart] for a part on its column's start keyline, a
   /// month's back arrow; [AlignmentDirectional.centerEnd] for a field's trailing key).
   final AlignmentGeometry targetAlignment;
 
@@ -713,7 +721,7 @@ class ComicIconButton extends StatelessWidget {
           final fill = look.fill;
           final rim =
               fill != null && fill.a == 1 && fill != c.card && fill != c.control
-              ? comicInkFilledRim(t, look, c.nightLine)
+              ? comicFilledRim(t, look, c.nightLine)
               : comicRim(t, look, c.nightLine);
           return AnimatedComicShape(
             shape: comicPartShape(t, look, RawCorner.small),
@@ -761,7 +769,7 @@ class ComicIconButton extends StatelessWidget {
                       Center(
                         child: Padding(
                           padding: shape?.dimensions ?? EdgeInsets.zero,
-                          child: ComicGlyphSlot(
+                          child: ComicGlyphBox(
                             icon,
                             size: look.iconSize ?? 20,
                             color:
@@ -1264,7 +1272,7 @@ class ComicTextField extends StatelessWidget {
       builder: (context, shape) => ComicHighlight(
         states: {if (effectiveFocus.hasFocus) WidgetState.focused},
         shape: shape ?? const RoundedRectangleBorder(),
-        wash: false,
+        tint: false,
         child: ComicStateDecoration(
           decoration: ShapeDecoration(
             color:
@@ -2031,7 +2039,7 @@ class ComicChip extends StatelessWidget {
   /// Whether this choice is selected.
   final bool selected;
 
-  /// Per-state face style, above the component theme and the look.
+  /// Per-state style, above the component theme and the look.
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
   /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
@@ -2118,7 +2126,7 @@ class ComicChip extends StatelessWidget {
                   : Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        ComicGlyphSlot(
+                        ComicGlyphBox(
                           icon!,
                           size: look.iconSize ?? 18,
                           color:
@@ -2244,7 +2252,7 @@ class ComicChip extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     if (icon != null) ...[
-                      ComicGlyphSlot(
+                      ComicGlyphBox(
                         icon!,
                         size: look.iconSize ?? 18,
                         color: look.iconColor ?? ink,
@@ -2413,7 +2421,7 @@ class ComicCheckbox extends StatelessWidget {
   /// Whether validation failed, announced and exposed as WidgetState.error.
   final bool isError;
 
-  /// Per-state face style, above the component theme and the look.
+  /// Per-state style, above the component theme and the look.
   ///
   /// `padding` doesn't apply: the box is a mark, with no room inside it.
   ///
@@ -2457,7 +2465,7 @@ class ComicCheckbox extends StatelessWidget {
         // A bare box stands on its column's start keyline, its target growing toward the end.
         targetAlignment: AlignmentDirectional.centerStart,
         // The marks are the box's own: drawn below, on the mark, not on its larger target.
-        wash: false,
+        tint: false,
         ring: false,
         builder: (context, states) {
           final look = comicStyleOf(layers, states);
@@ -2493,7 +2501,7 @@ class ComicCheckbox extends StatelessWidget {
               child: ComicHighlight(
                 states: states,
                 shape: shape ?? box,
-                wash: onChanged != null,
+                tint: onChanged != null,
                 overlay: onChanged == null
                     ? null
                     : base.overlay?.resolve(states),
@@ -2632,7 +2640,7 @@ class ComicChoiceBox extends StatelessWidget {
   /// Additional keys handled by a grouped choice.
   final KeyEventResult Function(FocusNode, KeyEvent)? onKeyEvent;
 
-  /// Per-state face style, above the component theme and the look.
+  /// Per-state style, above the component theme and the look.
   ///
   /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
   /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
@@ -2842,7 +2850,7 @@ class ComicChoices extends StatelessWidget {
         final pad = comicFieldWordsAt(t);
         const gap = ComicSpace.close;
         // From 600 up a tile keeps to its words, side by side as chips are (no button or segmented control
-        // stretches to its column), a tile with a note too, its name over its note (the design kit's checks holds a group
+        // stretches to its column), a tile with a note too, its name over its note (ui_core's checks holds a group
         // of choices to what its tiles take); on a phone they share the column in a grid.
         if (t.width >= 600) {
           // Tiles stand gap apart face to face, their targets reaching into the room between (ui_core's RawChipGroup).
@@ -3108,7 +3116,7 @@ class ComicNumberField extends StatelessWidget {
       semanticLabel: more
           ? moreLabel ?? ComicLocalizations.of(context).more
           : lessLabel ?? ComicLocalizations.of(context).less,
-      wash: false,
+      tint: false,
       ring: false,
       sink: false,
       onPressed: more ? _step(step) : _step(-step),
@@ -3120,7 +3128,7 @@ class ComicNumberField extends StatelessWidget {
         child: Center(
           child: SizedBox.square(
             dimension: side,
-            child: ComicTrackFace(
+            child: ComicTrackCell(
               states: states,
               shape: inner,
               overlay: look.overlay?.resolve(states),
@@ -3312,7 +3320,7 @@ class _SwitchPainter extends CustomPainter {
       o.rtl != rtl;
 }
 
-/// An animated lever on an outlined track, lit by the caption ink while on.
+/// An animated lever on an outlined track, lit by the caption colour while on.
 ///
 /// ```dart
 /// ComicSwitch(value: on, onChanged: (v) => setState(() => on = v))
@@ -3372,7 +3380,7 @@ class ComicSwitch extends StatelessWidget {
         semanticLabel: semanticLabel,
         toggled: value,
         // The marks are the track's own: drawn below, on the track, not on its taller target.
-        wash: false,
+        tint: false,
         ring: false,
         builder: (context, states) {
           final look = comicStyleOf([style, t.components.switchStyle], states);
@@ -3385,7 +3393,7 @@ class ComicSwitch extends StatelessWidget {
                 child: ComicHighlight(
                   states: states,
                   shape: shape ?? t.shapes.capsule,
-                  wash: onChanged != null,
+                  tint: onChanged != null,
                   overlay: onChanged == null
                       ? null
                       : base.overlay?.resolve(states),
@@ -3468,22 +3476,22 @@ class _Action extends StatelessWidget {
     this.leading,
     required this.busy,
     this.showBusy,
-    this.wide = false,
+    this.expand = false,
     this.focusNode,
     this.autofocus = false,
     required this.size,
-    this.danger = false,
+    this.isDestructiveAction = false,
     bool? boxed,
-  }) : boxed = boxed ?? danger;
+  }) : boxed = boxed ?? isDestructiveAction;
   final Widget label;
   final VoidCallback? onPressed;
   final Widget? icon;
 
-  /// Per-state face style above the component theme.
+  /// Per-state style above the component theme.
   final ComicStyle? style;
 
   final Widget? leading;
-  final bool busy, danger, wide;
+  final bool busy, isDestructiveAction, expand;
 
   // Boxed at a field's height in a rim, as the outlined button (the destructive outlined button); else quiet words.
   final bool boxed;
@@ -3508,7 +3516,7 @@ class _Action extends StatelessWidget {
       busy: busy,
       focusNode: focusNode,
       autofocus: autofocus,
-      // The danger button is boxed at a field's height, as the act and line buttons: it takes the width its row or
+      // The destructive button is boxed at a field's height, as the act and line buttons: it takes the width its row or
       // column gives it, as they do (a sheet's stacked actions, full width). Only the quiet words stand centred in a
       // least target of their own.
       target: !boxed,
@@ -3519,7 +3527,7 @@ class _Action extends StatelessWidget {
         final look = comicStyleOf(layers, states);
         final ink =
             look.foreground ??
-            (danger ? t.colors.tones.danger : t.colors.shadeText);
+            (isDestructiveAction ? t.colors.tones.danger : t.colors.shadeText);
         final rim = comicRim(t, look, ink);
         final letters = comicDisplayFor(
           (comicWordsOf(label) ?? ''),
@@ -3583,7 +3591,7 @@ class _Action extends StatelessWidget {
                       else if (leading != null)
                         ExcludeSemantics(child: leading!)
                       else if (icon != null)
-                        ComicGlyphSlot(
+                        ComicGlyphBox(
                           icon!,
                           color: ink,
                           size: look.iconSize ?? 20,
@@ -3642,7 +3650,7 @@ class _Action extends StatelessWidget {
             ),
           );
     return ComicButtonRoom(
-      child: wide ? SizedBox(width: double.infinity, child: placed) : placed,
+      child: expand ? SizedBox(width: double.infinity, child: placed) : placed,
     );
   }
 }

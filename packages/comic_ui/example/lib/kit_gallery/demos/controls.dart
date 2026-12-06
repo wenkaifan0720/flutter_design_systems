@@ -125,7 +125,7 @@ Widget kitSpecimenChoices() => kitState(
   ),
 );
 
-// A box of one line keeps to its words, as a button does (ui_core's DesignWidthCheck).
+// A box of one line keeps to its words, as a button does.
 Widget kitSpecimenChoiceBox() => kitState(
   true,
   (context, value, change) => Align(
@@ -221,7 +221,7 @@ Widget kitPressTile() => Builder(
   builder: (context) => Builder(
     builder: (context) {
       final t = ComicTheme.of(context);
-      // A tile of one line keeps to its words, as a button does (ui_core's DesignWidthCheck).
+      // A tile of one line keeps to its words, as a button does.
       return Align(
         alignment: AlignmentDirectional.centerStart,
         child: ComicPressable(

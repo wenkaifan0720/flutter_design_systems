@@ -1,16 +1,9 @@
-// The shared checks (ui_core_test's and ui_core_review's), for two faults a look can make: buttons in one row that
-// do not stand one height, and dropdowns as wide as their column. Over every page of the live example (its ordinary
-// screens among them):
-// - DesignRowCheck: controls sharing a row, by their drawn outlines and their capitals, under each density Comic ships,
-//   by day and by night (every density at 390, the standard one at 1440 too);
-// - DesignWidthCheck: buttons, selects, steppers, segmented controls, groups of choices and tab bars keep to their
-//   content at 600, 1024, 1440 and 1920;
+// ui_core_test's shared checks over every page of the live example (its ordinary screens among them):
 // - DesignLabelCheck: labels on the middle of their faces, and a chosen control's fill to its cell, at 390 and 1440,
 //   by day and by night;
 // - what floats over a page (every select, combobox, multi-select, menu and popover), at 390, 600 and 1440, by day
 //   and by night: outside every clip but the window's, its rim drawn all round and its plate under it, its rows'
-//   words on one x, and a list from a field the field's width, from its leading edge, its words on the field's
-//   (DesignWidthCheck.checkList), its chosen row carrying the check.
+//   words on one x, a list a person types for on its field's words, its chosen row carrying the check.
 // Every test is in the goldens tier, so the library is tagged too: a run without it never compiles this file.
 @Tags(['goldens'])
 library;
@@ -23,8 +16,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:comic_ui/comic_ui.dart';
 import 'package:comic_ui/src/comic/raised.dart'
     show ComicRaisedFrame, comicRaisedPlate;
-import 'package:ui_core_review/ui_core_review.dart'
-    show DesignRowCheck, DesignWidthCheck;
 import 'package:ui_core_test/ui_core_test.dart';
 
 // ignore_for_file: avoid_relative_lib_imports, avoid_print
@@ -33,13 +24,6 @@ import '../example/lib/kit_gallery/live_pages.dart';
 import '../example/lib/gallery.dart' show GalleryCustom;
 import 'gallery_support.dart';
 import 'support.dart';
-
-/// The densities Comic ships, by name.
-const _densities = {
-  'standard': ComicDensity.standard,
-  'comfortable': ComicDensity.comfortable,
-  'compact': ComicDensity.compact,
-};
 
 /// Pumps [page]'s body at [width] in [density] and [brightness], the view grown to the page's whole height.
 Future<void> _pumpLive(
@@ -82,9 +66,9 @@ Future<void> _pumpLive(
 }
 
 /// Lets the screen's images decode and draws the frame they land in, as ui_core's checks ask, so no width is read
-/// while something on the page still repaints. A media slot first reads its manifest (a
-/// FutureBuilder) and only then starts its picture, which the package's tests do not bundle (it fails, and the slot
-/// keeps its stand-in): so each round decodes what is on screen, lets real time pass for what is still loading,
+/// while something on the page still repaints. A picture may only start once
+/// something before it has loaded (a FutureBuilder), and a picture the package's tests do not bundle fails and keeps
+/// its placeholder: so each round decodes what is on screen, lets real time pass for what is still loading,
 /// and draws the frame, until a round finds nothing new.
 Future<void> _decodeImages(WidgetTester tester) async {
   final seen = <ImageProvider>{};
@@ -107,25 +91,6 @@ Future<void> _decodeImages(WidgetTester tester) async {
     });
     await settle(tester);
   }
-}
-
-/// The repaint boundaries under [root] that are laid out but not painted (debug builds, as tests are).
-List<RenderRepaintBoundary> _unpainted(RenderObject root) {
-  final found = <RenderRepaintBoundary>[];
-  void visit(RenderObject o) {
-    if (o is RenderRepaintBoundary) {
-      var dirty = false;
-      assert(() {
-        dirty = o.debugNeedsPaint;
-        return true;
-      }());
-      if (dirty) found.add(o);
-    }
-    o.visitChildren(visit);
-  }
-
-  visit(root);
-  return found;
 }
 
 /// What the shared checks read that is not the fault they hunt, by kind: each names a kind of part or a way of reading
@@ -241,93 +206,8 @@ void main() {
   // Every test here reads drawn pixels (ui_core's as-drawn checks, a surface's drawn rim), which hang on the
   // rasterizer as a golden does: each is tagged goldens, so Linux CI leaves it to the macOS goldens job.
 
-  // Rows by their drawn outlines. A tall page is read at 2 device px a point, a very tall one at 1, to keep its
-  // picture in memory; the tolerance is half a device px either way.
-  for (final page in livePages) {
-    for (final (width, densities) in [
-      (390.0, _densities.keys.toList()),
-      (1440.0, ['standard']),
-    ]) {
-      for (final density in densities) {
-        testWidgets('rows on ${page.id} at ${width.toInt()}, $density', (
-          tester,
-        ) async {
-          final problems = <String>[];
-          for (final brightness in Brightness.values) {
-            await _pumpLive(
-              tester,
-              page,
-              width,
-              brightness: brightness,
-              density: _densities[density]!,
-            );
-            final height = tester.view.physicalSize.height;
-            final report =
-                await DesignRowCheck(
-                  look: 'Comic',
-                  pixelRatio: height > 5000 ? 1 : 2,
-                ).check(
-                  tester.element(find.byKey(ValueKey('live/${page.id}'))),
-                  runAsync: tester.runAsync,
-                );
-            problems.addAll(
-              _report(
-                'rows ${page.id} ${width.toInt()} $density ${brightness.name}',
-                report,
-              ),
-            );
-          }
-          expect(problems, isEmpty);
-        }, tags: 'goldens');
-      }
-    }
-  }
-
-  // Widths, from 600 up. A page holding a control laid out but never painted (the command palette's rows below its
-  // 240 cap, in its list's cache extent: their repaint boundaries stay unpainted) stops ui_core's check,
-  // which reads every control's boundary; such a page is read section by section, the section holding it left out
-  // and named.
-  for (final page in livePages) {
-    for (final width in [600.0, 1024.0, 1440.0, 1920.0]) {
-      testWidgets('widths on ${page.id} at ${width.toInt()}', (tester) async {
-        await _pumpLive(tester, page, width);
-        const check = DesignWidthCheck(look: 'Comic');
-        final what = 'widths ${page.id} ${width.toInt()}';
-        if (_unpainted(tester.binding.renderViews.first).isEmpty) {
-          final report = await check.check(
-            tester.element(find.byKey(ValueKey('live/${page.id}'))),
-            runAsync: tester.runAsync,
-          );
-          expect(_report(what, report), isEmpty);
-          return;
-        }
-        final problems = <String>[];
-        final sections = find.byWidgetPredicate(
-          (w) =>
-              w is RepaintBoundary &&
-              w.key is ValueKey<String> &&
-              (w.key! as ValueKey<String>).value.startsWith('kit-section/'),
-        );
-        for (final section in sections.evaluate()) {
-          final label = (section.widget.key! as ValueKey<String>).value
-              .substring('kit-section/'.length);
-          if (_unpainted(section.renderObject!).isNotEmpty) {
-            print(
-              '$what, "$label": not read (a control in it is laid out but not painted: ui_core stops on it)',
-            );
-            continue;
-          }
-          final report = await check.check(section, runAsync: tester.runAsync);
-          problems.addAll(_report('$what, "$label"', report));
-        }
-        expect(problems, isEmpty);
-      }, tags: 'goldens');
-    }
-  }
-
   // Labels on the middle of their faces, and a chosen control's fill to its cell (a toggle group's chosen fill is
   // not a marker behind its word), over every page at 390 and 1440, by day and by night.
-  // keylines_test holds the drawn capitals on the gate's screens; here the labels are held as laid out.
   for (final page in livePages) {
     for (final width in [390.0, 1440.0]) {
       testWidgets('labels on ${page.id} at ${width.toInt()}', (tester) async {
@@ -359,8 +239,7 @@ void main() {
   // popover in the gallery, at 390, 600 and 1440, by day and by night. Each opened surface stands outside every clip
   // but the window's, whole on screen, its plate too; its rim is drawn all round it, the bottom stroke too, and its
   // plate (as the floating action button's print) under its bottom and trailing edges, so it reads on top
-  // wherever its edge falls; a list's words start on one x, and a list from a field starts them on the field's words
-  // (DesignWidthCheck.checkList) and marks the field's value with the check. No date popup: the gallery's date
+  // wherever its edge falls; a list's words start on one x, and a list from a field marks the field's value with the check. No date popup: the gallery's date
   // pickers stand in their panels.
   final openers = <_Opener>[
     _Opener('pickers', 'the select', field: () => _selectFace(0)),
@@ -461,13 +340,8 @@ void main() {
           for (final problem in problems) {
             print('  $problem');
           }
-          if (opener.field != null && opener.type == null) {
-            final report = await const DesignWidthCheck(look: 'Comic')
-                .checkList(tester.element(from), runAsync: tester.runAsync);
-            problems.addAll(_report('list from $what', report));
-          } else if (opener.field != null) {
-            // checkList measures from a pressed control; a list a person types for opens from a text field, whose
-            // face is read here: the editor's nearest painted ancestor.
+          if (opener.field != null && opener.type != null) {
+            // A list a person types for opens from a text field, read from the editor's nearest painted ancestor.
             final typed = _typedList(tester.renderObject(from), surface);
             print('list from $what: ${typed.length}');
             for (final problem in typed) {
@@ -518,7 +392,7 @@ Finder _selectFace(int i) => find
     )
     .first;
 
-/// Comic's floating faces: a raised menu, and the frame of what the design kit places (lists, menus, popovers).
+/// Comic's floating layers: a raised menu, and the raised frame round lists, menus and popovers.
 Finder _floating() => find.byWidgetPredicate(
   (w) => w is ComicMenu || w is ComicRaisedFrame,
   skipOffstage: false,

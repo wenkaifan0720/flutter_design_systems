@@ -133,7 +133,7 @@ void main() {
             scaleEnd: '330 to go',
             scaleNote: note,
             parts: const [
-              ComicShare('The first', 540, ink: ComicShareFill.lamp),
+              ComicShare('The first', 540, fill: ComicShareFill.lamp),
               ComicShare('The second', 200),
               ComicShare('The third', 130),
             ],

@@ -33,7 +33,7 @@ class PresetPage extends StatelessWidget {
               ),
             ),
             ComicPanel(
-              ground: ComicPanelFill.lamp,
+              fill: ComicPanelFill.lamp,
               child: SizedBox(
                 height: tall,
                 child: const Center(child: ComicPop('3')),
@@ -46,7 +46,7 @@ class PresetPage extends StatelessWidget {
           gap: 12,
           children: [
             ComicPanel(
-              ground: ComicPanelFill.inset,
+              fill: ComicPanelFill.inset,
               padding: EdgeInsets.zero,
               child: SizedBox(
                 height: low,
@@ -95,7 +95,7 @@ class PresetPage extends StatelessWidget {
                 subtitle: Text(about),
                 selected: on,
                 isFirst: title == 'Issue 12',
-                onPressed: () {},
+                onTap: () {},
               ),
           ],
         ),

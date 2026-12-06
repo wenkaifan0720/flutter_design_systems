@@ -149,8 +149,7 @@ final _cases = <String, _Case>{
   ),
   'picture card': _Case(
     (s) => ComicPictureCard(
-      slotId: 'unused-with-supplied-image',
-      image: const SizedBox.expand(),
+      placeholder: const SizedBox.expand(),
       title: const Text('Issue'),
       style: s,
     ),
@@ -185,7 +184,7 @@ final _cases = <String, _Case>{
     const Offset(0.02, 0.5),
   ),
   'tooltip': _Case(
-    (s) => ComicTooltipFace(message: 'Save this issue', style: s),
+    (s) => ComicTooltipBox(message: 'Save this issue', style: s),
     () => _painted('_BalloonPainter'),
     (t, s) => t.copyWith(components: ComicComponentThemes(tooltipStyle: s)),
     const Offset(0.5, 0.15),

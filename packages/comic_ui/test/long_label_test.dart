@@ -55,7 +55,7 @@ void main() {
         await _app(
           tester,
           ComicListSection(
-            children: [ComicListTile(title: Text(label), onPressed: () {})],
+            children: [ComicListTile(title: Text(label), onTap: () {})],
           ),
           direction: direction,
         );

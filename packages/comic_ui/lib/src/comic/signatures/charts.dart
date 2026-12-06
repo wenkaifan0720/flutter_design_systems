@@ -18,16 +18,16 @@ import '../theme.dart';
 import '../component_themes.dart';
 import '../parts/style_guard.dart';
 import '../styled.dart';
-import '../parts/glyph_slot.dart';
+import '../parts/glyph_box.dart';
 import '../knobs.dart' show ComicSpace;
 import '../parts/corners.dart';
 
-/// Which ink fills a bar. `dots` the group's halftone, `lead` the lamp with drama dots, `you` the flat act.
+/// Which colour fills a bar. `dots` the group's halftone, `lead` the lamp with drama dots, `you` the flat act.
 enum ComicBarFill {
   /// Halftone dots on the secondary tint.
   dots,
 
-  /// The emphasized solid ink.
+  /// The emphasized solid colour.
   leading,
 
   /// The viewer's action color.
@@ -123,7 +123,7 @@ class _BarPainter extends CustomPainter {
 /// at the end, read together.
 ///
 /// ```dart
-/// ComicBar(value: 5, of: 6, ink: ComicBarFill.leading, label: 'Pages inked', figure: '5 of 6')
+/// ComicBar(value: 5, of: 6, fill: ComicBarFill.leading, label: 'Pages drawn', figure: '5 of 6')
 /// ```
 class ComicBar extends StatelessWidget {
   /// Creates a [ComicBar].
@@ -132,7 +132,7 @@ class ComicBar extends StatelessWidget {
     this.style,
     required this.value,
     required this.of,
-    this.ink = ComicBarFill.dots,
+    this.fill = ComicBarFill.dots,
     this.height = 22,
     this.stamp,
     this.label,
@@ -157,8 +157,8 @@ class ComicBar extends StatelessWidget {
   /// The total used to normalize the displayed value.
   final num of;
 
-  /// The ink treatment used by this figure.
-  final ComicBarFill ink;
+  /// The fill treatment used by this figure.
+  final ComicBarFill fill;
 
   /// The allocated height in logical pixels.
   final double height;
@@ -170,14 +170,14 @@ class ComicBar extends StatelessWidget {
     final t = ComicTheme.of(context);
     final look = comicStyleOf([style, t.components.chartStyle], const {});
     final c = t.colors;
-    final (fill, dot) = _barInks(ink, c);
+    final (barFill, dot) = _barInks(fill, c);
     final share = of <= 0 ? 0.0 : (value / of).clamp(0.0, 1.0).toDouble();
     final dense = height <= 18;
     final big = height >= 28;
     final bar = CustomPaint(
       painter: _BarPainter(
         share: share,
-        fill: fill,
+        fill: barFill,
         dot: dot,
         track: look.fill ?? c.track,
         line: (look.edge ?? look.side?.color ?? c.nightLine),
@@ -233,7 +233,7 @@ class ComicBar extends StatelessWidget {
                 style: style,
                 value: value,
                 of: of,
-                ink: ink,
+                fill: fill,
                 height: height,
                 stamp: stamp,
               ),
@@ -286,7 +286,11 @@ class ComicBar extends StatelessWidget {
       ..add(DiagnosticsProperty<num>('value', value))
       ..add(DiagnosticsProperty<num>('of', of))
       ..add(
-        EnumProperty<ComicBarFill>('ink', ink, defaultValue: ComicBarFill.dots),
+        EnumProperty<ComicBarFill>(
+          'fill',
+          fill,
+          defaultValue: ComicBarFill.dots,
+        ),
       )
       ..add(DoubleProperty('height', height, defaultValue: 22))
       ..add(StringProperty('stamp', stamp, defaultValue: null));
@@ -440,7 +444,7 @@ class ComicBarList extends StatelessWidget {
                     value: e.value,
                     of: whole,
                     height: 18,
-                    ink: e.isCurrentUser
+                    fill: e.isCurrentUser
                         ? ComicBarFill.currentUser
                         : e.isLeading
                         ? ComicBarFill.leading
@@ -629,7 +633,7 @@ class ComicTally extends StatelessWidget {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         if (yoursIcon != null) ...[
-                          ComicGlyphSlot(
+                          ComicGlyphBox(
                             yoursIcon!,
                             size: 14,
                             color: c.primaryText,
@@ -777,7 +781,7 @@ class _Option extends StatelessWidget {
                   value: o.count,
                   of: of,
                   height: 28,
-                  ink: o.isLeading ? ComicBarFill.leading : ComicBarFill.dots,
+                  fill: o.isLeading ? ComicBarFill.leading : ComicBarFill.dots,
                   stamp: o.stamp,
                 ),
               ),
@@ -898,7 +902,7 @@ class ComicFlow extends StatelessWidget {
     this.perUnit,
   });
 
-  /// This flow's style, over [ComicComponentThemes.chartStyle]: side or edge (the ink line), text style and foreground (its words).
+  /// This flow's style, over [ComicComponentThemes.chartStyle]: side or edge (the colour line), text style and foreground (its words).
   ///
   /// Reads only `foreground`, `edge`, `side`, `minimumSize`, `maximumSize`,
   /// `fixedSize` and `textStyle`.
@@ -1132,7 +1136,7 @@ class _ThreeCells extends StatelessWidget {
   );
 }
 
-/// Which ink fills a share: `lamp` paid or done, `dots` an estimate, `denseDots` a heavier one, `dramaDots` the odd one out.
+/// Which colour fills a share: `lamp` paid or done, `dots` an estimate, `denseDots` a heavier one, `dramaDots` the odd one out.
 enum ComicShareFill {
   /// The warm narration fill.
   lamp,
@@ -1143,14 +1147,20 @@ enum ComicShareFill {
   /// A denser halftone pattern.
   denseDots,
 
-  /// The dramatic ink in halftone dots.
+  /// The dramatic colour in halftone dots.
   dramaDots,
 }
 
 /// One part of a [ComicShares].
 class ComicShare {
   /// Creates a [ComicShare].
-  const ComicShare(this.label, this.amount, {this.figure, this.note, this.ink});
+  const ComicShare(
+    this.label,
+    this.amount, {
+    this.figure,
+    this.note,
+    this.fill,
+  });
 
   /// {@macro comic.label}
   final String label;
@@ -1164,8 +1174,8 @@ class ComicShare {
   /// Secondary explanatory text.
   final String? note;
 
-  /// Its ink. Left out, it takes the next one by order, so parts never look alike by accident.
-  final ComicShareFill? ink;
+  /// Its fill. Left out, it takes the next one by order, so parts never look alike by accident.
+  final ComicShareFill? fill;
 
   @override
   bool operator ==(Object other) =>
@@ -1174,14 +1184,14 @@ class ComicShare {
       other.amount == amount &&
       other.figure == figure &&
       other.note == note &&
-      other.ink == ink;
+      other.fill == fill;
 
   @override
-  int get hashCode => Object.hash(label, amount, figure, note, ink);
+  int get hashCode => Object.hash(label, amount, figure, note, fill);
 }
 
 ComicShareFill _shareInk(List<ComicShare> parts, int i) =>
-    parts[i].ink ?? ComicShareFill.values[i % ComicShareFill.values.length];
+    parts[i].fill ?? ComicShareFill.values[i % ComicShareFill.values.length];
 
 class _SharesPainter extends CustomPainter {
   _SharesPainter(this.parts, this.c, this.dpr, this.rtl, this.screen);
@@ -1276,7 +1286,7 @@ class _SwatchPainter extends CustomPainter {
 /// part's words. The first part is what the scale marks as done. A budget, a schedule, a storage meter. No parts draws nothing.
 ///
 /// ```dart
-/// ComicShares(stamp: 'Paid', parts: const [ComicShare('Rent', 540, figure: '€540', ink: ComicShareFill.lamp), ComicShare('Food', 156, figure: '€156')])
+/// ComicShares(stamp: 'Paid', parts: const [ComicShare('Rent', 540, figure: '€540', fill: ComicShareFill.lamp), ComicShare('Food', 156, figure: '€156')])
 /// ```
 class ComicShares extends StatelessWidget {
   /// Creates a [ComicShares].
@@ -1534,7 +1544,7 @@ class _UnitPainter extends CustomPainter {
       o.screen != screen;
 }
 
-/// Counts drawn as stacks of little inked boxes, one a thing: how many plans a month, how many cups a day. Up to about 14 columns
+/// Counts drawn as stacks of little drawn boxes, one a thing: how many plans a month, how many cups a day. Up to about 14 columns
 /// at 390. The stacks scale so the tallest fits. An empty list draws nothing.
 ///
 /// ```dart
@@ -1544,7 +1554,7 @@ class ComicUnits extends StatelessWidget {
   /// Creates a [ComicUnits].
   const ComicUnits(this.columns, {super.key, this.style});
 
-  /// This chart's style, over [ComicComponentThemes.chartStyle]: side or edge (the ink line), text style and
+  /// This chart's style, over [ComicComponentThemes.chartStyle]: side or edge (the colour line), text style and
   /// foreground (its words).
   ///
   /// Reads only `foreground`, `edge`, `side`, `minimumSize`, `maximumSize`,
@@ -1741,8 +1751,8 @@ class _PiePainter extends CustomPainter {
       !listEquals(o.slices, slices) || o.c != c || o.dpr != dpr;
 }
 
-/// An inked pie with its largest slice pulled out, a figure in the middle, and a key of what each slice is. It keeps its size and
-/// stands at its column's start on a phone. Four slices read best; up to six get their own inks. All zero draws an empty ring.
+/// A drawn pie with its largest slice pulled out, a figure in the middle, and a key of what each slice is. It keeps its size and
+/// stands at its column's start on a phone. Four slices read best; up to six get their own colours. All zero draws an empty ring.
 ///
 /// ```dart
 /// ComicPieChart(centre: '417', unit: 'kcal', slices: const [ComicSlice('Carbs', 200, figure: '200', share: '48%'), ComicSlice('Fat', 99, figure: '99', share: '24%')])
@@ -1757,7 +1767,7 @@ class ComicPieChart extends StatelessWidget {
     this.unit,
   });
 
-  /// This pie chart's style, over [ComicComponentThemes.chartStyle]: fill (the plate), side or edge (the ink line), text style and foreground (its words).
+  /// This pie chart's style, over [ComicComponentThemes.chartStyle]: fill (the plate), side or edge (the colour line), text style and foreground (its words).
   ///
   /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
   /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize` and
@@ -1999,7 +2009,7 @@ class ComicSegments extends StatelessWidget {
     this.scaleNote,
   });
 
-  /// This segments's style, over [ComicComponentThemes.chartStyle]: fill (the unlit segments), side or edge (the ink line), text style and foreground (its scale).
+  /// This segments's style, over [ComicComponentThemes.chartStyle]: fill (the inactive segments), side or edge (the colour line), text style and foreground (its scale).
   ///
   /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
   /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize` and
@@ -2111,7 +2121,7 @@ class ComicSegments extends StatelessWidget {
                 ),
                 height: 30,
                 decoration: ShapeDecoration(
-                  color: (look.fill ?? c.unlit),
+                  color: (look.fill ?? c.inactive),
                   shape:
                       comicShapeOr(
                         look,
@@ -2197,7 +2207,7 @@ class ComicSegments extends StatelessWidget {
                               decoration: ShapeDecoration(
                                 color: i == long
                                     ? c.caption
-                                    : (look.fill ?? c.unlit),
+                                    : (look.fill ?? c.inactive),
                                 shape:
                                     comicShapeOr(
                                       look,
@@ -2262,7 +2272,7 @@ class _Segment extends StatelessWidget {
     return Container(
       alignment: Alignment.center,
       decoration: BoxDecoration(
-        color: lit ? c.caption : c.unlit,
+        color: lit ? c.caption : c.inactive,
         border: first
             ? null
             : BorderDirectional(
@@ -2380,7 +2390,7 @@ class ComicProgressCells extends StatelessWidget {
                         ? look.fill ?? c.caption
                         : i < completed + started
                         ? c.shadeTint
-                        : c.unlit,
+                        : c.inactive,
                     i >= completed && i < completed + started ? c.shade : null,
                     dpr,
                     ComicTheme.of(context).screen,

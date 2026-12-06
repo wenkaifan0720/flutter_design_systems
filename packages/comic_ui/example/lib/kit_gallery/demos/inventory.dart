@@ -716,7 +716,7 @@ Widget kitSpecimenSideSheet() => Builder(
           // The modal's screen: Ben-Day dots over the page, as a live modal draws it.
           ComicScreenScrim(
             animation: kAlwaysCompleteAnimation,
-            ink: ComicTheme.of(context).colors.scrim,
+            color: ComicTheme.of(context).colors.scrim,
           ),
           Align(
             alignment: AlignmentDirectional.centerEnd,

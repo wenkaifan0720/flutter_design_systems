@@ -1,44 +1,42 @@
-// Comic's part of the host library: the router's pages and sheets, the router shell's action, the scope its chrome reads,
-// and the preview frame. The package exports it from its host library, not the main one: an app mounts `ComicHost`
-// and `ComicAppShell` and draws its screens from the main library, which needs none of this.
+// Comic's router pages and sheets, the shell's act and the scope its chrome reads: an app's, in the main library. The
+// preview (one page alone, as the app stands it) is the example's (preview.dart, design.shell).
 import 'package:flutter/foundation.dart';
 import 'package:ui_core/ui_core.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:ui_core_host/ui_core_host.dart';
 
 import 'app.dart' show ComicPageRoute;
-import 'app_host.dart';
 import 'chrome.dart';
 import 'nav.dart';
 import 'raised.dart' show ComicBottomSheetRoute, ComicDialogRoute;
 import 'theme.dart';
 
-ComicBrand _brand(String? name) => ComicBrand(name: name ?? '');
-
-// [action], a router's act, as the bar draws it; it runs with [context], under the router.
-ComicAppAction? _appAction(ShellAction? action, BuildContext context) =>
-    action == null
-    ? null
-    : ComicAppAction(
-        icon: Icon(action.icon),
-        label: action.label ?? '',
-        accent: action.accent,
-        key: action.key,
-        onPressed: () => action.onPressed(context),
-      );
-
 /// The app-level act beside the tabs: a small balloon in the tab bar's middle on a phone, at the masthead's end on a desktop.
-/// Quieter (a plain square) when [accent] is off.
-class ComicShellAction extends ShellAction {
+/// Quieter (a plain square) when [accent] is off. A [ComicChromeScope] carries it to the chrome.
+@immutable
+class ComicShellAction {
   /// Creates a [ComicShellAction].
-  // The lab's ShellAction keeps a deprecated alias in its initializer, so only the package's can be const.
   const ComicShellAction({
-    required super.icon,
-    required super.onPressed,
-    super.label,
-    super.accent = true,
-    super.key,
+    required this.icon,
+    required this.onPressed,
+    this.label,
+    this.accent = true,
+    this.key,
   });
+
+  /// The glyph the act wears.
+  final IconData icon;
+
+  /// What the act does, run with a context under the app's navigator (or router).
+  final void Function(BuildContext context) onPressed;
+
+  /// What the act does, announced for an icon-only control, and printed beside the glyph on a desktop's masthead.
+  final String? label;
+
+  /// Whether the act is the app's standing invitation, drawn filled rather than as a plain square.
+  final bool accent;
+
+  /// A key set on the act's hit target, so a test or a driver can find and tap it; null sets none.
+  final Key? key;
 }
 
 /// What every page under the app's shell reads: the app's name and its places. [ComicAppShell] mounts it.
@@ -68,7 +66,7 @@ class ComicChromeScope extends InheritedWidget {
   final int active;
 
   /// The optional action beside this content.
-  final ShellAction? action;
+  final ComicShellAction? action;
 
   /// Whether the app's shell draws its places and its act ([ComicAppShell]): a page's top bar leaves them out.
   final bool shellDrawn;
@@ -92,7 +90,11 @@ class ComicChromeScope extends InheritedWidget {
       ..add(IterableProperty<ComicNavItem>('nav', nav))
       ..add(IntProperty('active', active))
       ..add(
-        DiagnosticsProperty<ShellAction>('action', action, defaultValue: null),
+        DiagnosticsProperty<ComicShellAction>(
+          'action',
+          action,
+          defaultValue: null,
+        ),
       )
       ..add(
         FlagProperty(
@@ -105,9 +107,9 @@ class ComicChromeScope extends InheritedWidget {
   }
 }
 
-/// The router's page for a route pushed off a root, on the theme's ground.
+/// The router's page for a route pushed off a root, on the theme's background.
 class ComicPage<T> extends Page<T> {
-  /// Creates a page on Comic's page ground.
+  /// Creates a page on Comic's page background.
   const ComicPage({required this.child, super.key, super.name});
 
   /// Page content, kept by the navigator when the page updates.
@@ -202,7 +204,7 @@ class ComicSheetPage<T> extends Page<T> {
     }
     if (t.desk) {
       return ComicDialogRoute<T>(
-        screenInk: t.colors.scrim,
+        screenColor: t.colors.scrim,
         settings: this,
         barrierDismissible: true,
         barrierLabel: RawWidgetsLocalizations.of(context).closeButtonLabel,
@@ -220,7 +222,7 @@ class ComicSheetPage<T> extends Page<T> {
     }
     // The route stands the panel above the keyboard.
     return ComicBottomSheetRoute<T>(
-      screenInk: t.colors.scrim,
+      screenColor: t.colors.scrim,
       settings: this,
       builder: (sheetContext, _) => ConstrainedBox(
         constraints: BoxConstraints(maxHeight: most(sheetContext)),
@@ -230,199 +232,5 @@ class ComicSheetPage<T> extends Page<T> {
         ),
       ),
     );
-  }
-}
-
-/// How a page stands in its preview.
-enum ComicPresentation {
-  /// A navigation root.
-  root,
-
-  /// A page pushed above a root.
-  pushed,
-
-  /// A raised sheet.
-  sheet,
-}
-
-/// One page's isolated preview: the same host, tab bar, route and sheet the app gives it live, without the router.
-///
-/// ```dart
-/// ComicPreview(child: ComicScaffold(body: Text('Preview')))
-/// ```
-class ComicPreview extends StatelessWidget {
-  /// Creates a [ComicPreview].
-  const ComicPreview({
-    super.key,
-    required this.child,
-    this.light,
-    this.dark,
-    this.presentation = ComicPresentation.root,
-    this.tabs = const [],
-    this.activeIndex = 0,
-    this.action,
-    this.brand,
-    this.drawer = false,
-    this.platform = PreviewPlatform.android,
-    this.brightness = Brightness.light,
-  });
-
-  /// Content placed inside this widget.
-  final Widget child;
-
-  /// The theme for the light appearance.
-  final ComicThemeData? light;
-
-  /// The theme or flag for the dark appearance.
-  final ComicThemeData? dark;
-
-  /// Whether the preview is a root, pushed page or sheet.
-  final ComicPresentation presentation;
-
-  /// Destinations represented by the shell.
-  final List<ComicNavItem> tabs;
-
-  /// The active destination index.
-  final int activeIndex;
-
-  /// The optional action beside this content.
-  final ShellAction? action;
-
-  /// The application identity shown by its chrome.
-  final String? brand;
-
-  /// Sizes the sheet to its content rather than the usual height.
-  final bool drawer;
-
-  /// The platform simulated by the preview.
-  final PreviewPlatform platform;
-
-  /// The requested light or dark appearance.
-  final Brightness brightness;
-  @override
-  Widget build(BuildContext context) {
-    final nav = [
-      for (final tab in tabs)
-        ComicNavItem(
-          label: tab.label,
-          short: tab.short,
-          icon: tab.icon,
-          selectedIcon: tab.selectedIcon,
-          key: tab.key,
-          badge: tab.badge,
-          badgeLabel: tab.badgeLabel,
-          onPressed: () {},
-        ),
-    ];
-    Widget scoped(Widget page) => tabs.isEmpty
-        ? page
-        : ComicChromeScope(
-            brand: _brand(brand),
-            nav: nav,
-            active: activeIndex,
-            action: action,
-            child: page,
-          );
-    return PreviewFrame(
-      platform: platform,
-      brightness: brightness,
-      // A preview is an app nested in a page. Its own semantics container keeps the page readable: material_ui's
-      // MaterialApp puts none round its Navigator, and the home route's barrier would hide from a screen reader
-      // all the page paints before it.
-      child: Semantics(
-        container: true,
-        child: MaterialApp(
-          key: ValueKey<Object>((presentation, drawer)),
-          debugShowCheckedModeBanner: false,
-          builder: (context, app) => ComicHost(
-            light: light,
-            dark: dark,
-            brightness: brightness,
-            child: app ?? const SizedBox.shrink(),
-          ),
-          home: switch (presentation) {
-            ComicPresentation.root => Builder(
-              builder: (context) => tabs.isEmpty
-                  ? child
-                  : Column(
-                      children: [
-                        Expanded(child: scoped(child)),
-                        if (!ComicTheme.of(context).desk)
-                          ComicNavigationBar(
-                            destinations: nav,
-                            selectedIndex: activeIndex,
-                            action: _appAction(action, context),
-                          ),
-                      ],
-                    ),
-            ),
-            ComicPresentation.pushed => PreviewStage(
-              route: (context, page) => ComicPage<void>(
-                key: const ValueKey<String>('comic-preview'),
-                child: page,
-              ).createRoute(context),
-              child: scoped(child),
-            ),
-            ComicPresentation.sheet => PreviewStage(
-              route: (context, page) => ComicSheetPage<void>(
-                key: const ValueKey<String>('comic-preview'),
-                drawer: drawer,
-                child: page,
-              ).createRoute(context),
-              child: child,
-            ),
-          },
-        ),
-      ),
-    );
-  }
-
-  @override
-  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
-    super.debugFillProperties(properties);
-    properties
-      ..add(
-        DiagnosticsProperty<ComicThemeData>('light', light, defaultValue: null),
-      )
-      ..add(
-        DiagnosticsProperty<ComicThemeData>('dark', dark, defaultValue: null),
-      )
-      ..add(
-        EnumProperty<ComicPresentation>(
-          'presentation',
-          presentation,
-          defaultValue: ComicPresentation.root,
-        ),
-      )
-      ..add(
-        IterableProperty<ComicNavItem>('tabs', tabs, defaultValue: const []),
-      )
-      ..add(IntProperty('activeIndex', activeIndex, defaultValue: 0))
-      ..add(
-        DiagnosticsProperty<ShellAction>('action', action, defaultValue: null),
-      )
-      ..add(StringProperty('brand', brand, defaultValue: null))
-      ..add(
-        FlagProperty(
-          'drawer',
-          value: drawer,
-          ifTrue: 'drawer',
-          defaultValue: false,
-        ),
-      )
-      ..add(
-        EnumProperty<PreviewPlatform>(
-          'platform',
-          platform,
-          defaultValue: PreviewPlatform.android,
-        ),
-      )
-      ..add(
-        EnumProperty<Brightness>(
-          'brightness',
-          brightness,
-          defaultValue: Brightness.light,
-        ),
-      );
   }
 }

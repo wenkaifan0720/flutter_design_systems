@@ -88,26 +88,24 @@ Widget kitSpecimenGroupChip() => Builder(
   ),
 );
 
-Widget kitSpecimenPhoto() => const ComicMedia(
-  slotId: 'kit-picture',
-  aspect: 16 / 9,
-  semanticLabel: 'A picture',
-);
+Widget kitSpecimenPhoto() =>
+    const ComicMedia(aspect: 16 / 9, semanticLabel: 'A picture');
 
 Widget kitSpecimenPictureCard() => Builder(
   builder: (context) => ComicRow(
     spans: [6, 6],
     children: [
       ComicPictureCard(
-        slotId: 'kit-picture',
-        image: ComicArtBand(leading: ComicMark(ComicMarks.mug)),
+        placeholder: ComicArtBand(leading: ComicMark(ComicMarks.mug)),
         title: Text(kitSay(context, 'A piece')),
         subtitle: Text(kitSay(context, 'A kind')),
         figure: Text('42'),
       ),
       ComicPictureCard(
-        slotId: 'kit-picture-2',
-        image: ComicArtBand(ground: 4, leading: ComicMark(ComicMarks.peak)),
+        placeholder: ComicArtBand(
+          background: 4,
+          leading: ComicMark(ComicMarks.peak),
+        ),
         title: Text(kitSay(context, 'Another')),
         subtitle: Text(kitSay(context, 'A kind')),
         figure: Text('38'),

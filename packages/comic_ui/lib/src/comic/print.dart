@@ -8,7 +8,7 @@ import 'package:flutter/widgets.dart';
 
 import 'parts/geometry.dart';
 import 'parts/lettering.dart'
-    show ComicPrintGround, comicMarkedPitch, comicRightToLeftScript;
+    show ComicPrintBackground, comicMarkedPitch, comicRightToLeftScript;
 import 'theme.dart';
 import 'ink.dart' show ComicDots, ComicScreen;
 import 'knobs.dart';
@@ -167,7 +167,7 @@ class ComicBenDay extends StatelessWidget {
     this.child,
   });
 
-  /// The ink color used by this drawing.
+  /// The colour used by this drawing.
   final Color color;
 
   /// The screen it is printed in; null: the theme's.
@@ -241,7 +241,7 @@ class ComicDotFade {
   /// The maximum dot radius.
   final double most;
 
-  /// The ink color used by this drawing.
+  /// The colour used by this drawing.
   final Color color;
 
   @override
@@ -404,7 +404,7 @@ class ComicCoverPrint extends StatelessWidget {
         ),
         child: child == null
             ? _empty
-            : ComicPrintGround(c.cover, child: child!),
+            : ComicPrintBackground(c.cover, child: child!),
       ),
     );
   }
@@ -442,7 +442,7 @@ class ComicActionLines extends StatelessWidget {
   const ComicActionLines({
     super.key,
     this.color,
-    this.ground,
+    this.background,
     this.origin = const Offset(520, 330),
     this.wedges = 30,
     this.child,
@@ -451,8 +451,8 @@ class ComicActionLines extends StatelessWidget {
   /// The lines; `ray` if left out.
   final Color? color;
 
-  /// The ground under them, if any.
-  final Color? ground;
+  /// The background under them, if any.
+  final Color? background;
 
   /// The origin of the radiating print pattern.
   final Offset origin;
@@ -467,7 +467,7 @@ class ComicActionLines extends StatelessWidget {
     child: CustomPaint(
       isComplex: true,
       painter: _CoverPainter(
-        ground,
+        background,
         color ?? ComicTheme.of(context).colors.ray,
         origin,
         const [],
@@ -477,8 +477,8 @@ class ComicActionLines extends StatelessWidget {
       ),
       child: child == null
           ? _empty
-          : ComicPrintGround(
-              ground ?? ComicTheme.of(context).colors.card,
+          : ComicPrintBackground(
+              background ?? ComicTheme.of(context).colors.card,
               child: child!,
             ),
     ),
@@ -489,7 +489,7 @@ class ComicActionLines extends StatelessWidget {
     super.debugFillProperties(properties);
     properties
       ..add(ColorProperty('color', color, defaultValue: null))
-      ..add(ColorProperty('ground', ground, defaultValue: null))
+      ..add(ColorProperty('background', background, defaultValue: null))
       ..add(
         DiagnosticsProperty<Offset>(
           'origin',
@@ -512,7 +512,7 @@ class ComicLetteringStyle {
   /// The contour's width outside the glyph.
   final double outline;
 
-  /// Each (x, y, width of the layer's own stroke, ink name) behind the glyph: `line`, `drama` or `act`.
+  /// Each (x, y, width of the layer's own stroke, colour name) behind the glyph: `line`, `drama` or `act`.
   final List<(double, double, double, String)> layers;
 
   /// A masthead's extrude: contour, a drama plate, a line.
@@ -590,7 +590,7 @@ class ComicLettering extends LeafRenderObjectWidget {
   /// The text rendered by this object.
   final String text;
 
-  /// The contour round the glyphs: its width outside them and its ink, in place of [style]'s; [BorderSide.none] draws
+  /// The contour round the glyphs: its width outside them and its colour, in place of [style]'s; [BorderSide.none] draws
   /// none. Null: [style]'s, in the theme's line.
   final BorderSide? outline;
 
@@ -628,13 +628,13 @@ class ComicLettering extends LeafRenderObjectWidget {
     ComicTheme.of(context).colors,
     Directionality.of(context),
     ComicTheme.of(context).typeface,
-  ).._printGround = ComicPrintGround.of(context);
+  ).._printGround = ComicPrintBackground.of(context);
   @override
   void updateRenderObject(
     BuildContext context,
     RenderComicLettering renderObject,
   ) {
-    renderObject._printGround = ComicPrintGround.of(context);
+    renderObject._printGround = ComicPrintBackground.of(context);
     renderObject.update(
       this,
       ComicTheme.of(context).colors,
@@ -674,7 +674,7 @@ class ComicLettering extends LeafRenderObjectWidget {
 }
 
 /// Lays out and paints the [ComicLettering] widget. It lays out again when the system's fonts change, as a paragraph
-/// does: on the web a glyph the faces lack (Arabic in the lettering) comes from a fallback font that arrives after the
+/// does: on the web a glyph the parts lack (Arabic in the lettering) comes from a fallback font that arrives after the
 /// first frame, and painters laid out before it would keep its boxes.
 class RenderComicLettering extends RenderBox
     with RelayoutWhenSystemFontsChangeMixin {
@@ -962,8 +962,8 @@ class RenderComicLettering extends RenderBox
   }
 }
 
-/// A sound effect: lettered, tilted, sitting on art. It paints outside its box as lettering does. Colour it by the art ground
-/// under it: `t.colors.sfxOn(ground)`.
+/// A sound effect: lettered, tilted, sitting on art. It paints outside its box as lettering does. Colour it by the art background
+/// under it: `t.colors.sfxOn(background)`.
 ///
 /// ```dart
 /// ComicSfx('Krash!', size: 32, fill: t.colors.sfxOn(2))

@@ -105,7 +105,7 @@ void main() {
           ),
           (
             'Splash title over illustrated art',
-            const ComicSplash(title: spaced, art: ComicArtBand(ground: 2)),
+            const ComicSplash(title: spaced, art: ComicArtBand(background: 2)),
             (c) => c.sky,
             (c) => c.paper,
           ),
@@ -115,7 +115,7 @@ void main() {
               const ComicSplash(
                 title: spaced,
                 compact: true,
-                art: ComicArtBand(ground: 2),
+                art: ComicArtBand(background: 2),
               ),
               (c) => c.sky,
               (c) => c.paper,
@@ -126,14 +126,14 @@ void main() {
               width: 240,
               height: 160,
               child: ComicArtBand(
-                ground: 2,
+                background: 2,
                 leading: Text(
                   spaced,
                   style: TextStyle(fontSize: 24, color: Color(0xff080808)),
                 ),
               ),
             ),
-            (c) => c.artGround(2),
+            (c) => c.artBackground(2),
             (c) => const Color(0xff080808),
           ),
           (
@@ -141,10 +141,10 @@ void main() {
             const ComicStepPanel(
               number: '1',
               words: 'First step',
-              ground: 2,
+              background: 2,
               sfx: spaced,
             ),
-            (c) => c.artGround(2),
+            (c) => c.artBackground(2),
             (c) => c.sfxOn(2),
           ),
         ]) {
@@ -222,7 +222,7 @@ void main() {
               width: 240,
               height: 140,
               child: ComicArtBand(
-                ground: 2,
+                background: 2,
                 markSize: 80,
                 leading: SizedBox(
                   key: graphic,
@@ -272,7 +272,7 @@ void main() {
               title: const Text('Route change'),
               subtitle: Text(read ? 'Read' : 'Unread'),
               note: const Text('Platform 2'),
-              onPressed: () => update(() => read = !read),
+              onTap: () => update(() => read = !read),
             ),
           ),
         ),
@@ -290,7 +290,7 @@ void main() {
             title: const Text('Route change'),
             subtitle: const Text('Read'),
             semanticLabel: 'Open route details',
-            onPressed: () {},
+            onTap: () {},
           ),
         ),
       );

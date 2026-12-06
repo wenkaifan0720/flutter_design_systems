@@ -289,7 +289,7 @@ void main() {
       }
     }
 
-    testWidgets('a second burst on a screen falls to a flat stamp', (
+    testWidgets('a second burst on a screen falls to a flat stamp, quietly', (
       tester,
     ) async {
       final said = <String>[];
@@ -311,7 +311,8 @@ void main() {
       debugPrint = was;
       expect(tester.takeException(), isNull);
       expect(find.byType(ComicStamp), findsOneWidget);
-      expect(said.join(), contains('ComicBurst'));
+      // The stamp is the answer; nothing prints in an app's log.
+      expect(said, isEmpty);
     });
 
     testWidgets('a page takes one on its own: ComicScaffold keeps the ledger', (

@@ -6,7 +6,7 @@ import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:comic_ui/comic_ui.dart';
 // ignore: implementation_imports
-import 'package:comic_ui/src/comic/parts/track.dart' show ComicTrackFace;
+import 'package:comic_ui/src/comic/parts/track.dart' show ComicTrackCell;
 
 Future<void> _settings(
   WidgetTester tester,
@@ -69,7 +69,7 @@ RenderParagraph _words(WidgetTester tester, String label) =>
 
 Rect _cell(WidgetTester tester, String label) => tester.getRect(
   find
-      .ancestor(of: find.text(label), matching: find.byType(ComicTrackFace))
+      .ancestor(of: find.text(label), matching: find.byType(ComicTrackCell))
       .first,
 );
 

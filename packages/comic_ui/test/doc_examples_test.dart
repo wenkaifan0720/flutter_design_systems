@@ -12,13 +12,13 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart' show FontLoader, LogicalKeyboardKey;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:comic_ui/comic_ui.dart';
-import 'package:comic_ui/comic_host.dart';
 // The parts library's own (kept out of the barrel), which its docs show.
 import 'package:comic_ui/src/comic/balloons.dart';
 import 'package:comic_ui/src/comic/frames.dart';
 import 'package:comic_ui/src/comic/layout.dart';
 import 'package:comic_ui/src/comic/press.dart';
 import 'package:comic_ui/src/comic/styled.dart';
+import 'package:ui_core/ui_core.dart';
 
 import 'doc_examples.dart';
 
@@ -39,20 +39,11 @@ class IssuePage extends StatelessWidget {
   Widget build(BuildContext context) => const SizedBox();
 }
 
-/// The app a fenced example runs.
-class MyApp extends StatelessWidget {
-  /// The app.
-  const MyApp({super.key});
-
-  @override
-  Widget build(BuildContext context) => const SizedBox();
-}
-
 class IssueRoute<T> extends RawDialogRoute<T> with ComicScreenedRoute<T> {
   IssueRoute({required super.pageBuilder})
     : super(barrierColor: null, barrierLabel: 'Close');
   @override
-  Color? get screenInk => const Color(0x99000000);
+  Color? get screenColor => const Color(0x99000000);
 }
 
 final Map<String, DocExample> _examples = {
@@ -260,12 +251,12 @@ final Map<String, DocExample> _examples = {
     ],
   ),
   'ComicMedia': (context) => const ComicMedia(
-    slotId: 'item-1',
+    image: AssetImage('images/first.png'),
     aspect: 1,
     semanticLabel: 'First piece',
   ),
   'ComicPictureCard': (context) => ComicPictureCard(
-    slotId: 'item-1',
+    image: const AssetImage('images/first.png'),
     title: const Text('First piece'),
     subtitle: const Text('Kind A'),
     trailing: const ComicTag(Text('New')),
@@ -436,13 +427,11 @@ final Map<String, DocExample> _examples = {
     return example;
   },
   'Future': (context) {
-    Future<void> main() async {
-      WidgetsFlutterBinding.ensureInitialized();
-      await comicLoadFonts();
-      runApp(const MyApp());
+    void tests() {
+      setUpAll(comicLoadFonts);
     }
 
-    return main;
+    return tests;
   },
   'ComicCaption': (context) => const ComicCaption(
     Text('Meanwhile, by the lake'),
@@ -558,8 +547,6 @@ final Map<String, DocExample> _examples = {
     const page = Text('A page');
     return ComicHost(light: ComicThemeData.offset(), child: page);
   },
-  'ComicPreview': (context) =>
-      const ComicPreview(child: ComicScaffold(body: Text('Preview'))),
   'ComicButtonGroup': (context) {
     void copy([Object? a, Object? b]) {}
     void paste([Object? a, Object? b]) {}
@@ -713,7 +700,7 @@ final Map<String, DocExample> _examples = {
     entries: [
       ComicTimelineEntry(Text('Pencilled'), time: Text('Mon')),
       ComicTimelineEntry(
-        Text('Inked'),
+        Text('Coloured'),
         time: Text('Today'),
         step: ComicTimelineStatus.current,
       ),
@@ -1078,12 +1065,12 @@ final Map<String, DocExample> _examples = {
     return example;
   },
   'ComicStateLerp': (context) {
-    const ink = Color(0xFF000000);
+    const colour = Color(0xFF000000);
     const icon = ComicGlyphs.house;
     return ComicStateLerp<Color?>(
-      value: ink,
+      value: colour,
       lerp: Color.lerp,
-      builder: (context, ink, _) => Icon(icon, color: ink),
+      builder: (context, colour, _) => Icon(icon, color: colour),
     );
   },
   'ComicStateDecoration': (context) {
@@ -1116,12 +1103,12 @@ final Map<String, DocExample> _examples = {
   },
   'ComicPlated': (context) {
     final theme = ComicTheme.of(context);
-    const face = SizedBox(width: 40, height: 24);
+    const part = SizedBox(width: 40, height: 24);
     const states = <WidgetState>{};
     return ComicPlated(
       down: states.pressed,
       shape: theme.shapes.small,
-      child: face,
+      child: part,
     );
   },
   'ComicScreened': (context) {
@@ -1235,8 +1222,8 @@ final Map<String, DocExample> _examples = {
     builder: (context, open) =>
         ComicButton.filled(onPressed: open, child: const Text('More')),
   ),
-  'ComicTooltipFace': (context) =>
-      const ComicTooltipFace(message: 'Save this issue'),
+  'ComicTooltipBox': (context) =>
+      const ComicTooltipBox(message: 'Save this issue'),
   'showComicTooltip': (context) {
     void example() {
       const rect = Rect.fromLTWH(100, 100, 40, 40);
@@ -1293,13 +1280,13 @@ final Map<String, DocExample> _examples = {
     const animation = AlwaysStoppedAnimation<double>(1);
     return ComicScreenScrim(
       animation: animation,
-      ink: ComicTheme.of(context).colors.scrim,
+      color: ComicTheme.of(context).colors.scrim,
     );
   },
   'ComicRuled': (context) => const ComicRuled(child: Text('A row')),
   'ComicList': (context) => const ComicList(
     children: [
-      ComicKvRow(Text('Fat'), Text('12 g'), isFirst: true),
+      ComicKvRow(Text('Fat'), Text('12 g')),
       ComicKvRow(Text('Salt'), Text('1 g')),
     ],
   ),
@@ -1353,8 +1340,8 @@ final Map<String, DocExample> _examples = {
     return example;
   },
   'ComicAvatarGroup': (context) => const ComicAvatarGroup([
-    ComicFace('NW'),
-    ComicFace('AK'),
+    ComicAvatarGroupMember('NW'),
+    ComicAvatarGroupMember('AK'),
   ], semanticLabel: 'Contributors'),
   'ComicMeter': (context) => const ComicMeter(
     label: Text('Capacity'),
@@ -1363,12 +1350,14 @@ final Map<String, DocExample> _examples = {
     unit: 'pages',
   ),
   'ComicCarouselView': (context) {
-    final picks = [(slotId: 'item-1', title: 'First piece')];
+    final picks = [
+      (image: const AssetImage('images/first.png'), title: 'First piece'),
+    ];
     return ComicCarouselView(
       semanticLabel: 'This week',
       children: [
         for (final p in picks)
-          ComicPictureCard(slotId: p.slotId, title: Text(p.title)),
+          ComicPictureCard(image: p.image, title: Text(p.title)),
       ],
     );
   },
@@ -1383,8 +1372,8 @@ final Map<String, DocExample> _examples = {
   'ComicBar': (context) => const ComicBar(
     value: 5,
     of: 6,
-    ink: ComicBarFill.leading,
-    label: 'Pages inked',
+    fill: ComicBarFill.leading,
+    label: 'Pages drawn',
     figure: '5 of 6',
   ),
   'ComicBarList': (context) => const ComicBarList(
@@ -1417,7 +1406,7 @@ final Map<String, DocExample> _examples = {
   'ComicShares': (context) => const ComicShares(
     stamp: 'Paid',
     parts: [
-      ComicShare('Rent', 540, figure: '€540', ink: ComicShareFill.lamp),
+      ComicShare('Rent', 540, figure: '€540', fill: ComicShareFill.lamp),
       ComicShare('Food', 156, figure: '€156'),
     ],
   ),
@@ -1447,7 +1436,7 @@ final Map<String, DocExample> _examples = {
   'ComicSplash': (context) => const ComicSplash(
     title: 'The long weekend',
     caption: 'Meanwhile, by the lake',
-    art: ComicArtBand(ground: 2, leading: Icon(ComicGlyphs.house)),
+    art: ComicArtBand(background: 2, leading: Icon(ComicGlyphs.house)),
     burst: ComicCoverBurst('23', over: 'In', under: 'days!'),
     facts: [('162 km', 'by road'), ('Sleeps 6', 'three rooms')],
   ),
@@ -1456,7 +1445,7 @@ final Map<String, DocExample> _examples = {
     body: Text('No new messages.'),
   ),
   'ComicArtBand': (context) => const ComicArtBand(
-    ground: 2,
+    background: 2,
     leading: Icon(ComicGlyphs.house),
     sfx: 'Crunch!',
   ),
@@ -1490,15 +1479,8 @@ final Map<String, DocExample> _examples = {
   'ComicChapterPanel': (context) => const ComicChapterPanel(
     caption: 'Chapter 1',
     title: 'The drive',
-    art: ComicArtBand(ground: 2, leading: Icon(ComicGlyphs.house)),
-    children: [
-      ComicTimedRow(
-        Text('16:00'),
-        title: Text('Leave'),
-        isFirst: true,
-        inset: 14,
-      ),
-    ],
+    art: ComicArtBand(background: 2, leading: Icon(ComicGlyphs.house)),
+    children: [ComicTimedRow(Text('16:00'), title: Text('Leave'), inset: 14)],
   ),
   'ComicSpeech': (context) => const ComicSpeech(
     person: ComicPerson(initials: 'AB', size: 48),
@@ -1779,8 +1761,14 @@ void main() {
         : 'lib',
     // art.dart and shell.dart stay with the vendored copy (the package leaves
     // them out), so their examples can't be written out in the package's copy
-    // of this file.
-    skip: const {'comic_parts.dart', 'art.dart', 'shell.dart'},
+    // of this file. media_slot.dart is the package's private copy of the slot
+    // resolver, whose example is ui_core_host's.
+    skip: const {
+      'comic_parts.dart',
+      'art.dart',
+      'shell.dart',
+      'media_slot.dart',
+    },
     wrap: (child) => TickerMode(
       enabled: false,
       child: MaterialApp(

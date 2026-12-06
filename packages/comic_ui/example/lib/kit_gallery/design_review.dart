@@ -217,7 +217,7 @@ Widget reviewCorners(Brightness brightness) => _screen(
                       isFirst: i == 0,
                       selected: i == value,
                       trailing: const Icon(ComicGlyphs.forward),
-                      onPressed: () => change(i),
+                      onTap: () => change(i),
                     ),
                 ],
               ),

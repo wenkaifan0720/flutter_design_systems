@@ -19,10 +19,7 @@ Widget _list({bool open = false}) => Padding(
             onPressed: () {},
           ),
         ],
-        child: ComicListTile(
-          title: const Text('Middlemarch'),
-          onPressed: () {},
-        ),
+        child: ComicListTile(title: const Text('Middlemarch'), onTap: () {}),
       ),
       const ComicListTile(title: Text('Gilead')),
     ],

@@ -48,9 +48,9 @@ final _fixed = <String, _Fixed>{
   'ComicAvatarGroup': _Fixed(
     const Size(90, 36),
     () => const ComicAvatarGroup([
-      ComicFace('NW'),
-      ComicFace('AK'),
-      ComicFace('JR'),
+      ComicAvatarGroupMember('NW'),
+      ComicAvatarGroupMember('AK'),
+      ComicAvatarGroupMember('JR'),
     ]),
   ),
   'ComicCircularProgressIndicator': _Fixed(
@@ -123,7 +123,7 @@ final _fills = <String, _Fill>{
   // A picture crops to the box it is given, so a stretched cell can't distort it.
   'ComicMedia': _Fill(
     1200,
-    () => const ComicMedia(slotId: 'nothing-here'),
+    () => const ComicMedia(image: AssetImage('nothing-here')),
     aspect: null,
   ),
 };
@@ -145,7 +145,7 @@ const _flows = <String, String>{
       'the full height of its column, at the rail\'s own width',
   'ComicHighlight':
       'paints the wash and ring to the part it wraps, at that part\'s size',
-  'ComicMenuRowFace': 'a row the width it is given; a lit row\'s rule paints down its start, at the row\'s height',
+  'ComicMenuRowBox': 'a row the width it is given; a lit row\'s rule paints down its start, at the row\'s height',
   'ComicRating':
       'a row of stars, each in its own target, standing at the start',
   'ComicTier': 'its panels share a row the width it is given',
@@ -229,7 +229,7 @@ Set<String> _drawnParts() {
 /// In `_fixed` though their source shows no size: it's held by the private class or the part they're built from.
 // ComicChart's plot is painted by its State, which the source scan doesn't attribute to the widget; support.dart's
 // `check` and painting_test hold it. The tab bar's and the rail's places are drawn by the faces ComicAppShell shares
-// (parts/nav_faces.dart).
+// (parts/nav_items.dart).
 const _heldElsewhere = {
   'ComicBackButton',
   'ComicBurst',

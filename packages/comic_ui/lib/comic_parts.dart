@@ -8,10 +8,8 @@
 library;
 
 export 'package:ui_core/ui_core.dart';
-export 'package:ui_core_inventory/ui_core_inventory.dart';
 
 export 'comic_ui.dart';
-export 'comic_host.dart';
 export 'src/comic/balloons.dart';
 export 'src/comic/component_themes.dart';
 export 'src/comic/frames.dart';
@@ -22,14 +20,13 @@ export 'src/comic/layout.dart';
 export 'src/comic/parts/cap_label.dart';
 export 'src/comic/parts/content.dart';
 export 'src/comic/parts/corners.dart';
-export 'src/comic/parts/day_ink.dart';
+export 'src/comic/parts/day_color.dart';
 export 'src/comic/parts/field_icon.dart';
 export 'src/comic/parts/field_label.dart';
 export 'src/comic/parts/footer_clear.dart';
 export 'src/comic/parts/geometry.dart';
 export 'src/comic/parts/glyph.dart';
-export 'src/comic/parts/glyph_slot.dart';
-export 'src/comic/parts/key_focus.dart';
+export 'src/comic/parts/glyph_box.dart';
 export 'src/comic/parts/lamp_line.dart';
 export 'src/comic/parts/lettered.dart';
 export 'src/comic/parts/lettering.dart';
@@ -37,7 +34,8 @@ export 'src/comic/parts/list_open.dart';
 export 'src/comic/parts/menu_open.dart';
 export 'src/comic/parts/menu_rows.dart';
 export 'src/comic/parts/message_line.dart';
-export 'src/comic/parts/nav_faces.dart';
+export 'src/comic/parts/nav_items.dart';
+export 'src/comic/parts/picture.dart';
 export 'src/comic/parts/platform_words.dart';
 export 'src/comic/parts/pop.dart';
 export 'src/comic/parts/reach.dart';

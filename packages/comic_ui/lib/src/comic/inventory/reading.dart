@@ -19,7 +19,7 @@ import '../theme.dart';
 import '../parts/content.dart';
 import '../knobs.dart' show ComicSpace;
 
-/// An inked rule between parts of a page: across ([Axis.horizontal]) or down a row. With [label] the words stand in
+/// A drawn rule between parts of a page: across ([Axis.horizontal]) or down a row. With [label] the words stand in
 /// the middle of the rule, in the lettering ("or", a date).
 ///
 /// ```dart
@@ -116,7 +116,7 @@ class ComicDivider extends StatelessWidget {
 
 /// Where a [ComicTimelineEntry] stands.
 enum ComicTimelineStatus {
-  /// Done: an inked disc.
+  /// Done: a drawn disc.
   done,
 
   /// Now: the caption disc, a size larger.
@@ -150,11 +150,11 @@ class ComicTimelineEntry {
   final ComicTimelineStatus step;
 }
 
-/// Events down an inked rail, oldest first: each a disc on the rail (inked when done, the caption's when now, open
+/// Events down a drawn rail, oldest first: each a disc on the rail (drawn when done, the caption's when now, open
 /// when to come) with its title, time and words beside it. The rail is solid up to now and broken after.
 ///
 /// ```dart
-/// ComicTimeline(entries: const [ComicTimelineEntry(Text('Pencilled'), time: Text('Mon')), ComicTimelineEntry(Text('Inked'), time: Text('Today'), step: ComicTimelineStatus.current)])
+/// ComicTimeline(entries: const [ComicTimelineEntry(Text('Pencilled'), time: Text('Mon')), ComicTimelineEntry(Text('Coloured'), time: Text('Today'), step: ComicTimelineStatus.current)])
 /// ```
 class ComicTimeline extends StatelessWidget {
   /// Creates a [ComicTimeline].
@@ -599,7 +599,7 @@ class ComicSheetAction<T> {
   final bool enabled;
 }
 
-/// A short list of choices raised from the page's foot on the bottom sheet's face, each a full-width row, with a cancel
+/// A short list of choices raised from the page's foot on the bottom sheet's surface, each a full-width row, with a cancel
 /// under them. [showComicActionSheet] raises it and returns the chosen value.
 ///
 /// ```dart
@@ -672,15 +672,15 @@ class ComicActionSheet<T> extends StatelessWidget {
                     : null,
                 // The rows stand free on the sheet, over its cancel: the control step, the cancel's own corner.
                 outline: WidgetStatePropertyAll(t.shapes.small),
-                wash: false,
+                tint: false,
                 ring: false,
                 sink: false,
-                builder: (context, states) => ComicMenuRowFace(
+                builder: (context, states) => ComicMenuRowBox(
                   style: (t.components.sheetStyle).merge(style),
                   states: states,
                   label: action.labelWidget ?? Text(action.label),
                   icon: action.icon,
-                  danger: action.isDestructiveAction,
+                  isDestructiveAction: action.isDestructiveAction,
                   shape: t.shapes.small,
                 ),
               ),
@@ -712,8 +712,8 @@ class ComicActionSheet<T> extends StatelessWidget {
   }
 }
 
-/// An action sheet's row reaching into the sheet's margin by its words' inset ([ComicMenuRowFace]'s 12) on either
-/// side, so its words start on the title's and the cancel's edge while its lit face keeps that room round them. The
+/// An action sheet's row reaching into the sheet's margin by its words' inset ([ComicMenuRowBox]'s 12) on either
+/// side, so its words start on the title's and the cancel's edge while its lit part keeps that room round them. The
 /// room is painted only ([ComicOutward]): a tap and a screen reader reach the row's box in the column.
 class _SheetRowReach extends StatelessWidget {
   const _SheetRowReach({required this.child});

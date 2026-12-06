@@ -148,7 +148,7 @@ void main() {
       final scrim = tester.widget<ComicScreenScrim>(
         find.byType(ComicScreenScrim),
       );
-      expect(scrim.ink, theme.colors.scrim);
+      expect(scrim.color, theme.colors.scrim);
     });
   }
 

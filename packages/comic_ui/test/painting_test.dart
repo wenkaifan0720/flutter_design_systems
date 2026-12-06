@@ -151,9 +151,9 @@ void main() {
           ComicSlice('Pages', 5, figure: '5', share: '50%'),
         ),
         (
-          ComicShare('Pages', 4, ink: ComicShareFill.dots),
-          ComicShare('Pages', 4, ink: ComicShareFill.dots),
-          ComicShare('Pages', 4, ink: ComicShareFill.lamp),
+          ComicShare('Pages', 4, fill: ComicShareFill.dots),
+          ComicShare('Pages', 4, fill: ComicShareFill.dots),
+          ComicShare('Pages', 4, fill: ComicShareFill.lamp),
         ),
       ];
       for (final (a, b, c) in cases) {

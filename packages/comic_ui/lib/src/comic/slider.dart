@@ -1,4 +1,4 @@
-/// A value along an inked track, with a circular drag handle.
+/// A value along a drawn track, with a circular drag handle.
 library;
 
 import 'package:ui_core/ui_core.dart';
@@ -45,7 +45,7 @@ class ComicSlider extends StatefulWidget {
        assert(value >= min && value <= max),
        assert(divisions == null || divisions > 0);
 
-  /// Per-state track and handle appearance: its size slots set the slider's length; its height stays its words' and
+  /// Per-state track and handle appearance: its size properties set the slider's length; its height stays its words' and
   /// track's.
   ///
   /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
@@ -533,7 +533,7 @@ class _SliderInk extends CustomPainter {
       knobPath,
       paint
         ..style = PaintingStyle.fill
-        ..color = foreground ?? (enabled ? colors.caption : colors.unlit),
+        ..color = foreground ?? (enabled ? colors.caption : colors.inactive),
     );
     canvas.drawPath(
       knobPath,

@@ -76,7 +76,7 @@ void main() {
         await tester.pumpAndSettle();
         final ink = tester
             .widget<ComicScreenScrim>(find.byType(ComicScreenScrim))
-            .ink;
+            .color;
         expect(ink, c.scrim);
         if (dark) {
           // A quiet screen at night: the dots stand 1.2 to 1.4:1 off the page's ground.

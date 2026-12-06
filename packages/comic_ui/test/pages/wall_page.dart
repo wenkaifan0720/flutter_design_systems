@@ -65,7 +65,7 @@ class _WallPageState extends State<WallPage> {
               ComicMarkPanel(
                 date: 'Sat 7',
                 leading: ComicMark(ComicMarks.dice),
-                ground: 2,
+                background: 2,
                 sfx: 'Clack!',
                 title: 'A game night',
                 words: 'Nine hours, one champion.',
@@ -73,7 +73,7 @@ class _WallPageState extends State<WallPage> {
               ComicMarkPanel(
                 date: 'Sun 1',
                 leading: ComicMark(ComicMarks.pumpkin),
-                ground: 3,
+                background: 3,
                 sfx: 'Scoop!',
                 title: 'A bit of carving',
                 words: 'Six tries at one face.',
@@ -88,7 +88,7 @@ class _WallPageState extends State<WallPage> {
               ComicMarkPanel(
                 date: '21–23',
                 leading: ComicMark(ComicMarks.tent, onNight: true),
-                ground: 4,
+                background: 4,
                 sfx: 'Snap!',
                 title: 'A night outdoors',
                 words: 'Slept under the stars anyway.',
@@ -96,7 +96,7 @@ class _WallPageState extends State<WallPage> {
               ComicMarkPanel(
                 date: 'Sat 25',
                 leading: ComicMark(ComicMarks.guitar),
-                ground: 3,
+                background: 3,
                 sfx: 'Boom boom',
                 title: 'A loud evening',
                 words: 'Front row, all of us.',
@@ -111,20 +111,20 @@ class _WallPageState extends State<WallPage> {
             phone: ComicTierLayout.strip,
             children: [
               ComicPictureCard(
-                slotId: 'wall-1',
+                image: const AssetImage('wall-1'),
                 title: const Text('The first one'),
                 subtitle: const Text('Saved in June'),
                 trailing: const ComicTag(Text('New')),
                 onPressed: () {},
               ),
               ComicPictureCard(
-                slotId: 'wall-2',
+                image: const AssetImage('wall-2'),
                 title: const Text('The second one'),
                 subtitle: const Text('Saved in May'),
                 onPressed: () {},
               ),
               ComicPictureCard(
-                slotId: 'wall-3',
+                image: const AssetImage('wall-3'),
                 title: const Text('The third one'),
                 subtitle: const Text('Saved in April'),
                 onPressed: () {},

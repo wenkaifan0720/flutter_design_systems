@@ -145,14 +145,9 @@ class _VisitedPage {
   Widget child;
 }
 
-Future<void> main() async {
-  WidgetsFlutterBinding.ensureInitialized();
-  // The faces before the first frame: on the web the words never flash in a fallback face.
-  await comicLoadFonts();
-  runApp(const GalleryApp());
-}
+void main() => runApp(const GalleryApp());
 
-/// Three printing inks for `ComicThemeData.from`: act, caption and shade.
+/// Three colours for `ComicThemeData.from`: act, caption and shade.
 typedef GalleryColours = ({String name, Color act, Color caption, Color shade});
 
 /// The colour pairs the panel offers in place of a preset.

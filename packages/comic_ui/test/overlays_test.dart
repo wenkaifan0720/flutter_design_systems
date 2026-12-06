@@ -39,17 +39,17 @@ void main() {
       await mouse.addPointer(location: Offset.zero);
       await mouse.moveTo(tester.getCenter(find.byKey(_control)));
       await tester.pump(const Duration(milliseconds: 350));
-      expect(find.byType(ComicTooltipFace), findsNothing);
+      expect(find.byType(ComicTooltipBox), findsNothing);
       await tester.pump(const Duration(milliseconds: 100));
       await tester.pumpAndSettle();
-      expect(find.byType(ComicTooltipFace), findsOneWidget);
+      expect(find.byType(ComicTooltipBox), findsOneWidget);
       final control = tester.getRect(find.byKey(_control));
-      final tip = tester.getRect(find.byType(ComicTooltipFace));
+      final tip = tester.getRect(find.byType(ComicTooltipBox));
       expect(tip.top, moreOrLessEquals(control.bottom + 6, epsilon: .5));
       expect(tip.center.dx, moreOrLessEquals(control.center.dx, epsilon: .5));
       await tester.sendKeyEvent(LogicalKeyboardKey.escape);
       await tester.pumpAndSettle();
-      expect(find.byType(ComicTooltipFace), findsNothing);
+      expect(find.byType(ComicTooltipBox), findsNothing);
     },
   );
 

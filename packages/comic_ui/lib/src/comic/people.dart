@@ -7,7 +7,8 @@ import 'parts/style_guard.dart';
 import 'dart:math' as math;
 
 import 'package:flutter/widgets.dart';
-import 'package:ui_core_host/ui_core_host.dart';
+
+import 'parts/picture.dart';
 
 import 'layout.dart';
 import 'press.dart' show ComicScreened;
@@ -44,7 +45,7 @@ class _RingPainter extends CustomPainter {
       o.color != color || o.width != width || o.dashed != dashed;
 }
 
-/// A person in a ring: a picture from a media slot if you have one, a portrait widget if you supply one, or else their initials. Any
+/// A person in a ring: their picture ([image]) if you have one, a portrait widget if you supply one, or else their initials. Any
 /// name goes in [semanticLabel], for a screen reader. [isCurrentUser] is the viewer, marked in the act colour. [out] is someone who isn't coming: a dashed ghost.
 /// It keeps its size at its column's start, grown with the reader's text as the name beside it is ([sizeIn]).
 /// Use `ComicPerson.seeded('Sam Doe')` to derive the initials from a name.
@@ -59,7 +60,7 @@ class ComicPerson extends StatelessWidget {
     this.style,
     this.initials,
     this.portrait,
-    this.slotId,
+    this.image,
     this.isCurrentUser = false,
     this.out = false,
     this.size = 36,
@@ -98,8 +99,9 @@ class ComicPerson extends StatelessWidget {
   /// Letters shown when no portrait is supplied.
   final String? initials;
 
-  /// The host image slot supplying this picture.
-  final String? slotId;
+  /// The person's picture, such as an `AssetImage` or a `NetworkImage`; their initials show until it loads, and if it
+  /// never does.
+  final ImageProvider? image;
 
   /// The person's name, for a screen reader; the ring draws only their picture or initials.
   final String? semanticLabel;
@@ -171,11 +173,11 @@ class ComicPerson extends StatelessWidget {
         ),
       ),
     );
-    final Widget inside = slotId != null
-        ? MediaSlotImage(
-            slotId: slotId!,
-            fit: BoxFit.cover,
-            fallback: ColoredBox(color: monoFill, child: monogram),
+    final picture = image;
+    final Widget inside = picture != null
+        ? comicPicture(
+            picture,
+            placeholder: ColoredBox(color: monoFill, child: monogram),
           )
         : portrait != null
         ? ColoredBox(color: fill, child: portrait!)
@@ -211,7 +213,9 @@ class ComicPerson extends StatelessWidget {
     properties
       ..add(DiagnosticsProperty<ComicStyle>('style', style, defaultValue: null))
       ..add(StringProperty('initials', initials, defaultValue: null))
-      ..add(StringProperty('slotId', slotId, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<ImageProvider>('image', image, defaultValue: null),
+      )
       ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))
       ..add(
         FlagProperty(
@@ -245,7 +249,7 @@ class ComicPeople extends StatelessWidget {
 
   /// This people's style, over [ComicComponentThemes.avatarStyle]: text style and foreground (the count of the rest).
   ///
-  /// `padding` doesn't apply: its faces overlap in a row, with no room of the row's own.
+  /// `padding` doesn't apply: its surfaces overlap in a row, with no room of the row's own.
   ///
   /// Reads only `foreground` and `textStyle`.
   final ComicStyle? style;
@@ -320,13 +324,13 @@ class ComicPeople extends StatelessWidget {
   }
 }
 
-/// One of a lineup: a name, a portrait widget, or a picture from a media slot, and whether it's you.
+/// One of a lineup: a name, a portrait widget or a picture, and whether it's you.
 class ComicCast {
   /// Creates a [ComicCast].
   const ComicCast(
     this.name, {
     this.portrait,
-    this.slotId,
+    this.image,
     this.isCurrentUser = false,
   });
 
@@ -336,8 +340,8 @@ class ComicCast {
   /// An optional caller-supplied portrait widget.
   final Widget? portrait;
 
-  /// The host image slot supplying this picture.
-  final String? slotId;
+  /// Their picture, such as an `AssetImage` or a `NetworkImage`, in place of [portrait].
+  final ImageProvider? image;
 
   /// Marks content that belongs to the current viewer.
   final bool isCurrentUser;
@@ -348,13 +352,10 @@ class _Figure extends StatelessWidget {
   final ComicCast who;
   @override
   Widget build(BuildContext context) {
-    if (who.slotId != null) {
+    final picture = who.image;
+    if (picture != null) {
       final c = ComicTheme.of(context).colors;
-      return MediaSlotImage(
-        slotId: who.slotId!,
-        fit: BoxFit.cover,
-        fallback: ColoredBox(color: c.head),
-      );
+      return comicPicture(picture, placeholder: ColoredBox(color: c.head));
     }
     return who.portrait ??
         Center(

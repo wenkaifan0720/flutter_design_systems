@@ -48,7 +48,7 @@ class LedgerPage extends StatelessWidget {
                 caption: const Text('Where you stand'),
                 captionIcon: const Icon(LucideIcons.wallet),
                 captionTone: ComicSpeaker.currentUser,
-                ground: ComicPanelFill.currentUserDots,
+                fill: ComicPanelFill.currentUserDots,
                 child: ComicColumn(
                   gap: 12,
                   children: [
@@ -129,13 +129,13 @@ class LedgerPage extends StatelessWidget {
                       'Food',
                       190,
                       figure: '€190',
-                      ink: ComicShareFill.dots,
+                      fill: ComicShareFill.dots,
                     ),
                     ComicShare(
                       'Getting there',
                       140,
                       figure: '€140',
-                      ink: ComicShareFill.denseDots,
+                      fill: ComicShareFill.denseDots,
                     ),
                   ],
                 ),

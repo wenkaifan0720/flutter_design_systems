@@ -99,7 +99,7 @@ class AgendaPage extends StatelessWidget {
                 caption: 'This afternoon',
                 title: 'The main event',
                 art: ComicArtBand(
-                  ground: 2,
+                  background: 2,
                   leading: ComicMark(ComicMarks.clapper),
                   markSize: 90,
                 ),
@@ -123,7 +123,7 @@ class AgendaPage extends StatelessWidget {
                 caption: 'Tonight',
                 title: 'And home',
                 art: ComicArtBand(
-                  ground: 4,
+                  background: 4,
                   leading: ComicMark(ComicMarks.moon, onNight: true),
                   markSize: 90,
                 ),

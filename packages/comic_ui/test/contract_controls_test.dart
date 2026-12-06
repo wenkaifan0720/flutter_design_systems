@@ -160,7 +160,7 @@ void main() {
                 child: ComicListTile(
                   title: const Text('Dropped pin'),
                   subtitle: const Text('A saved location'),
-                  onPressed: () {},
+                  onTap: () {},
                   trailing: const Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
@@ -523,7 +523,7 @@ void main() {
           width: 320,
           child: ComicListTile(
             title: const Text('Issue twelve'),
-            onPressed: () => opened++,
+            onTap: () => opened++,
             action: ComicButton.text(
               onPressed: () => removed++,
               child: const Text('Remove issue'),

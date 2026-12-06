@@ -3,7 +3,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:ui_core/ui_core.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:ui_core_host/ui_core_host.dart';
 
 import 'host.dart';
 import 'nav.dart';
@@ -14,7 +13,7 @@ import 'controls.dart';
 import 'component_themes.dart';
 import 'frames.dart';
 import 'parts/footer_clear.dart';
-import 'parts/nav_faces.dart';
+import 'parts/nav_items.dart';
 import 'parts/geometry.dart';
 import 'layout.dart';
 import 'people.dart';
@@ -24,7 +23,8 @@ import 'theme.dart';
 import 'localizations.dart';
 import 'press.dart';
 import 'parts/cap_label.dart';
-import 'parts/glyph_slot.dart';
+import 'parts/picture.dart';
+import 'parts/glyph_box.dart';
 import 'parts/lettering.dart' show comicDisplayFor;
 import 'parts/content.dart';
 import 'knobs.dart' show ComicSpace;
@@ -44,7 +44,7 @@ class _NavTap extends StatelessWidget {
   final bool on;
   final Widget? child;
 
-  /// A face that puts the press's marks on its own indicator ([ComicHighlight]).
+  /// A part that puts the press's marks on its own indicator ([ComicHighlight]).
   final Widget Function(BuildContext, Set<WidgetState>)? builder;
   final VoidCallback? onPressed;
   @override
@@ -55,7 +55,7 @@ class _NavTap extends StatelessWidget {
     value: item.badgeLabel,
     selected: on,
     outline: WidgetStatePropertyAll(ComicTheme.of(context).shapes.small),
-    wash: builder == null,
+    tint: builder == null,
     ring: builder == null,
     builder: builder ?? (_, _) => child!,
   );
@@ -249,7 +249,7 @@ class _NavLink extends StatelessWidget {
   Widget build(BuildContext context) => _NavTap(
     item: item,
     on: on,
-    child: comicLinkFace(context, item, on: on),
+    child: comicLinkItem(context, item, on: on),
   );
 }
 
@@ -311,7 +311,7 @@ class ComicNavigationBar extends StatelessWidget {
               : () => onDestinationSelected!(i),
           on: on,
           builder: (context, states) =>
-              comicTabFace(context, destinations[i], on: on, states: states),
+              comicTabItem(context, destinations[i], on: on, states: states),
         ),
       );
     }
@@ -395,7 +395,7 @@ class _TabAct extends StatelessWidget {
       key: action.key,
       onPressed: action.onPressed,
       semanticLabel: action.label,
-      wash: false,
+      tint: false,
       ring: false,
       // The tab face's geometry, a little wider: its glyph on the tabs' glyph line and its words on theirs.
       builder: (context, states) => Padding(
@@ -406,7 +406,7 @@ class _TabAct extends StatelessWidget {
             ComicHighlight(
               states: states,
               shape: t.shapes.small,
-              washColor: action.accent ? c.onPrimary : null,
+              tintColor: action.accent ? c.onPrimary : null,
               child: ComicStateDecoration.box(
                 width: 56,
                 height: 32,
@@ -420,7 +420,7 @@ class _TabAct extends StatelessWidget {
                     side: BorderSide(color: c.nightLine, width: t.rim(3)),
                   ),
                 ),
-                child: ComicGlyphSlot(
+                child: ComicGlyphBox(
                   action.icon,
                   size: 23,
                   color: action.accent
@@ -621,7 +621,7 @@ class ComicAppShell extends StatefulWidget {
       return KeyedSubtree(
         key: item.key,
         child: switch (details.mode) {
-          RawNavigationMode.bar => comicTabFace(
+          RawNavigationMode.bar => comicTabItem(
             context,
             item,
             on: on,
@@ -630,9 +630,9 @@ class ComicAppShell extends StatefulWidget {
           RawNavigationMode.top => ComicHighlight(
             states: details.states,
             shape: t.shapes.small,
-            child: comicLinkFace(context, item, on: on),
+            child: comicLinkItem(context, item, on: on),
           ),
-          RawNavigationMode.rail => comicRailFace(
+          RawNavigationMode.rail => comicRailItem(
             context,
             item,
             on: on,
@@ -641,7 +641,7 @@ class ComicAppShell extends StatefulWidget {
           RawNavigationMode.sidebar => ComicHighlight(
             states: details.states,
             shape: t.shapes.small,
-            child: comicDrawerFace(context, item, on: on),
+            child: comicDrawerItem(context, item, on: on),
           ),
         },
       );
@@ -1027,7 +1027,7 @@ class ComicScaffold extends StatelessWidget {
     this.scrollController,
   });
 
-  /// This scaffold's style, over [ComicComponentThemes.scaffoldStyle]: fill (the page's ground), padding (the page's inset), side or edge (the footer's rule).
+  /// This scaffold's style, over [ComicComponentThemes.scaffoldStyle]: fill (the page's background), padding (the page's inset), side or edge (the footer's rule).
   ///
   /// `depth` doesn't apply: its footer band stands flat in the page, with no plate to scale.
   ///
@@ -1143,11 +1143,8 @@ class ComicScaffold extends StatelessWidget {
     final measure = fullBleed || sheet
         ? double.infinity
         : (maxWidth + inset.horizontal).clamp(0.0, _pageMeasure);
-    // The page body is one keyline region: its panels and words hold the page's margins.
-    final Widget region = RawKeylineRegion(
-      label: 'Page',
-      child: Padding(padding: inset, child: inner),
-    );
+    // The page body holds the page's margins; its panels and words keep to them.
+    final Widget region = Padding(padding: inset, child: inner);
     final Widget column = fullBleed
         ? inner
         : _OnMeasure(measure: measure, child: region);
@@ -1650,39 +1647,40 @@ class _NoPicturePainter extends CustomPainter {
       o.fill != fill || o.line != line || o.small != small;
 }
 
-/// A picture from a declared media slot, in a square contour. Until it loads, or if it never does, a screen of dots a step off
-/// the panel and an empty burst on them: at night that stays dark, so a shelf of them isn't a wall of lit blocks. It takes the
+/// A picture, in a square contour. Until it loads, or if it never does, a screen of dots a step off the panel and an empty
+/// burst on them ([placeholder] stands in for them): at night that stays dark, so a shelf of them isn't a wall of lit blocks. It takes the
 /// width it's given and sets its height by [aspect].
 ///
 /// ```dart
-/// ComicMedia(slotId: 'item-1', aspect: 1, semanticLabel: 'First piece')
+/// ComicMedia(image: AssetImage('images/first.png'), aspect: 1, semanticLabel: 'First piece')
 /// ```
 class ComicMedia extends StatelessWidget {
   /// Creates a [ComicMedia].
   const ComicMedia({
     super.key,
     this.style,
-    required this.slotId,
+    this.image,
+    this.placeholder,
     this.aspect = 4 / 3,
     this.semanticLabel,
     this.fit = BoxFit.cover,
     this.width,
     this.bare = false,
-    this.image,
   });
 
-  /// This media's own style (it has no part theme): `fill` is the ground shown until the picture loads, `side` the
+  /// This media's own style (it has no part theme): `fill` is the background shown until the picture loads, `side` the
   /// contour's line, and `shape`, `borderRadius` or `corners` its outline (the medium step unless given).
   ///
   /// Reads only `fill`, `side`, `shape`, `borderRadius`, `corners`,
   /// `minimumSize`, `maximumSize` and `fixedSize`.
   final ComicStyle? style;
 
-  /// The host image slot supplying this picture.
-  final String slotId;
+  /// The picture, such as an `AssetImage` or a `NetworkImage`; null shows [placeholder] alone.
+  final ImageProvider? image;
 
-  /// Caller-supplied content instead of a media slot, such as an asset image.
-  final Widget? image;
+  /// What stands in until [image] loads, and in its place if it never does or is null. Null draws a screen of dots and
+  /// an empty burst.
+  final Widget? placeholder;
 
   /// The width divided by the height of the picture.
   final double aspect;
@@ -1705,18 +1703,20 @@ class ComicMedia extends StatelessWidget {
     final look = comicStyleOf([style], const {});
     final small = width != null && width! < 72;
     final outline = comicPartShape(t, look, RawCorner.medium);
-    final fallback = ColoredBox(
-      color: look.fill ?? c.inset,
-      child: ComicBenDay(
-        color: c.dotTint,
-        pitch: 10,
-        radius: 2,
-        child: CustomPaint(
-          painter: _NoPicturePainter(c.card, c.textSecondary, small),
-          child: const SizedBox.expand(),
-        ),
-      ),
-    );
+    final fallback =
+        placeholder ??
+        ColoredBox(
+          color: look.fill ?? c.inset,
+          child: ComicBenDay(
+            color: c.dotTint,
+            pitch: 10,
+            radius: 2,
+            child: CustomPaint(
+              painter: _NoPicturePainter(c.card, c.textSecondary, small),
+              child: const SizedBox.expand(),
+            ),
+          ),
+        );
     final picture = Semantics(
       image: semanticLabel != null,
       label: semanticLabel,
@@ -1743,9 +1743,14 @@ class ComicMedia extends StatelessWidget {
             clipper: ShapeBorderClipper(
               shape: bare ? const RoundedRectangleBorder() : outline,
             ),
-            child:
-                image ??
-                MediaSlotImage(slotId: slotId, fallback: fallback, fit: fit),
+            child: switch (image) {
+              final picture? => comicPicture(
+                picture,
+                placeholder: fallback,
+                fit: fit,
+              ),
+              null => fallback,
+            },
           ),
         ),
       ),
@@ -1763,7 +1768,9 @@ class ComicMedia extends StatelessWidget {
     super.debugFillProperties(properties);
     properties
       ..add(DiagnosticsProperty<ComicStyle>('style', style, defaultValue: null))
-      ..add(StringProperty('slotId', slotId))
+      ..add(
+        DiagnosticsProperty<ImageProvider>('image', image, defaultValue: null),
+      )
       ..add(DoubleProperty('aspect', aspect, defaultValue: 4 / 3))
       ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))
       ..add(EnumProperty<BoxFit>('fit', fit, defaultValue: BoxFit.cover))
@@ -1774,34 +1781,34 @@ class ComicMedia extends StatelessWidget {
   }
 }
 
-/// A picture over its words, bleeding to its panel's contour: one piece of a collection, a place, a person. The picture is your
-/// media slot. Lay them out in a `ComicTier`.
+/// A picture over its words, bleeding to its panel's contour: one piece of a collection, a place, a person. Lay them out in a
+/// `ComicTier`.
 ///
 /// ```dart
-/// ComicPictureCard(slotId: 'item-1', title: Text('First piece'), subtitle: Text('Kind A'), trailing: const ComicTag(Text('New')), onPressed: () {})
+/// ComicPictureCard(image: AssetImage('images/first.png'), title: Text('First piece'), subtitle: Text('Kind A'), trailing: const ComicTag(Text('New')), onPressed: () {})
 /// ```
 class ComicPictureCard extends StatelessWidget {
   /// Creates a [ComicPictureCard].
   const ComicPictureCard({
     super.key,
-    required this.slotId,
+    this.image,
+    this.placeholder,
     required this.title,
     this.subtitle,
     this.figure,
     this.trailing,
     this.aspect = 4 / 3,
     this.onPressed,
-    this.image,
     this.style,
     this.focusNode,
     this.autofocus = false,
   });
 
-  /// A declared media slot.
-  final String slotId;
+  /// The picture, such as an `AssetImage` or a `NetworkImage`.
+  final ImageProvider? image;
 
-  /// Caller-supplied content instead of the named media slot.
-  final Widget? image;
+  /// What stands in until [image] loads, and in its place if it never does or is null ([ComicMedia.placeholder]).
+  final Widget? placeholder;
 
   /// Appearance above the shared card component theme.
   ///
@@ -1847,8 +1854,8 @@ class ComicPictureCard extends StatelessWidget {
       child: ComicColumn(
         children: [
           ComicMedia(
-            slotId: slotId,
             image: image,
+            placeholder: placeholder,
             aspect: aspect,
             semanticLabel: comicWordsOf(title),
             bare: true,
@@ -1892,7 +1899,9 @@ class ComicPictureCard extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('slotId', slotId))
+      ..add(
+        DiagnosticsProperty<ImageProvider>('image', image, defaultValue: null),
+      )
       ..add(DiagnosticsProperty<ComicStyle>('style', style, defaultValue: null))
       ..add(DiagnosticsProperty<Widget>('title', title))
       ..add(

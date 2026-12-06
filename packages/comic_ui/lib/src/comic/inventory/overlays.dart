@@ -1,4 +1,4 @@
-// The raised rows the shared inventory adds: a side sheet, a popover and a hover card. The design kit runs
+// The raised rows the shared inventory adds: a side sheet, a popover and a hover card. ui_core runs
 // the route and the anchoring; each surface is a Comic panel, inked in the shape family's corners.
 import 'package:flutter/foundation.dart';
 import 'package:ui_core/ui_core.dart';
@@ -44,7 +44,7 @@ Future<T?> showComicSheet<T>(
     RawSideSheetRoute<T>(
       barrierBuilder: (context, animation) => ComicScreenScrim(
         animation: animation,
-        ink: ComicTheme.of(context).colors.scrim,
+        color: ComicTheme.of(context).colors.scrim,
       ),
       edge: edge,
       width: width,
@@ -57,14 +57,14 @@ Future<T?> showComicSheet<T>(
   );
 }
 
-/// The inked panel a side sheet holds: a title and a close at its head, words that scroll, and actions along its foot.
+/// The drawn panel a side sheet holds: a title and a close at its head, words that scroll, and actions along its foot.
 /// It stands clear of the screen's edges so every corner of the shape family shows.
 ///
 /// ```dart
 /// ComicSheet(title: Text('Filters'), child: Text('Only unread'))
 /// ```
 class ComicSheet extends StatelessWidget {
-  /// Creates a side sheet's face.
+  /// Creates a side sheet's surface.
   const ComicSheet({
     super.key,
     this.style,

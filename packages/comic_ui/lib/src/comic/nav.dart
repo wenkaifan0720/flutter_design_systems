@@ -39,7 +39,7 @@ class ComicNavItem {
   /// The destination's shorter name under its icon in the tab bar.
   final String short;
 
-  /// Its icon (an [Icon] or any widget), drawn at the place's glyph size in its ink.
+  /// Its icon (an [Icon] or any widget), drawn at the place's glyph size in its colour.
   final Widget icon;
 
   /// Its icon while it is the place shown; null keeps [icon].

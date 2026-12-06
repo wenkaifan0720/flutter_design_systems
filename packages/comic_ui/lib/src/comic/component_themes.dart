@@ -2,28 +2,28 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-/// How one part looks, as Material's `ButtonStyle` is: every slot resolves for the part's states
+/// How one part looks, as Material's `ButtonStyle` is: every property resolves for the part's states
 /// ([WidgetState.disabled], [WidgetState.hovered], [WidgetState.focused], [WidgetState.pressed],
 /// [WidgetState.selected], [WidgetState.error]).
 ///
-/// A part reads each slot from its own `style:` first, then from its component theme on `ComicThemeData`, then
-/// from the theme-wide knobs (`shapes`, `strokes`, `density`, `typeface`), then from the look's own default. A slot
+/// A part reads each property from its own `style:` first, then from its component theme on `ComicThemeData`, then
+/// from the theme-wide knobs (`shapes`, `strokes`, `density`, `typeface`), then from the look's own default. A property
 /// that is null, or resolves to null for the states at hand, falls through to the next.
 ///
-/// | slot | what it sets |
+/// | property | what it sets |
 /// |---|---|
-/// | [fill] | the face or plate |
+/// | [fill] | the part or plate |
 /// | [foreground] | the words and icons on it |
 /// | [edge] | the rim's colour, at the look's width |
-/// | [overlay] | the wash over the face in the states it names; the look draws one only under a press, so give one for [WidgetState.hovered] to style hover |
+/// | [overlay] | the tint over the part in the states it names; the look draws one only under a press, so give one for [WidgetState.hovered] to style hover |
 /// | [side] | the whole rim, colour and width; it wins over [edge] |
 /// | [shape] | the outline: Comic's panel, balloon or burst borders, or any [OutlinedBorder] |
 /// | [padding] | the room between the rim and what stands inside |
-/// | [minimumSize] | the least the face stands; the tap target stays the floor in force ([comicTargetOf]) |
+/// | [minimumSize] | the least the part stands; the tap target stays the smallest target in force ([comicTargetOf]) |
 /// | [textStyle] | the words' style, merged over the look's (its colour comes from [foreground]) |
 /// | [iconSize] | an icon's size |
 ///
-/// Each part's doc says which slots it reads. Its shape animates when a state changes it, as a Material 3 button's
+/// Each part's doc says which properties it reads. Its shape animates when a state changes it, as a Material 3 button's
 /// does.
 ///
 /// ```dart
@@ -45,8 +45,8 @@ import 'package:ui_core/ui_core.dart';
 typedef ComicStyle = RawStyle;
 
 /// Every part theme in one, as `ThemeData` holds Material's: what `ComicThemeData.components` carries and lerps. Each
-/// slot is a [ComicStyle] that the parts it names read below their own `style:` and above the theme-wide knobs; every
-/// slot left empty draws the look's own.
+/// property is a [ComicStyle] that the parts it names read below their own `style:` and above the theme-wide knobs; every
+/// property left empty draws the look's own.
 ///
 /// ```dart
 /// final theme = ComicThemeData(
@@ -175,7 +175,7 @@ class ComicComponentThemes with Diagnosticable {
   /// An avatar's (`ComicAvatar`, `ComicAvatarGroup`, `ComicPerson`).
   final ComicStyle avatarStyle;
 
-  /// An option's and a time slot's (`ComicChoiceBox`, a picker's cells).
+  /// An option's and a time's (`ComicChoiceBox`, a picker's cells).
   final ComicStyle optionStyle;
 
   /// A number stepper's (`ComicNumberField`'s buttons).
@@ -580,7 +580,7 @@ class ComicComponentThemes with Diagnosticable {
     ratingStyle: ratingStyle ?? this.ratingStyle,
   );
 
-  /// This with each of [other]'s part themes merged over this one's, slot by slot ([ComicStyle.merge]): what
+  /// This with each of [other]'s part themes merged over this one's, property by property ([ComicStyle.merge]): what
   /// [other] sets wins, what it leaves null falls through to this.
   ComicComponentThemes merge(ComicComponentThemes? other) {
     if (other == null) return this;

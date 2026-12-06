@@ -43,7 +43,7 @@ Widget kitSpecimenBar() => Builder(
       ComicBar(
         value: 5,
         of: 6,
-        ink: ComicBarFill.leading,
+        fill: ComicBarFill.leading,
         height: 28,
         stamp: kitSay(context, 'Leads'),
         label: kitSay(context, 'Pages inked'),
@@ -52,7 +52,7 @@ Widget kitSpecimenBar() => Builder(
       ComicBar(
         value: 3,
         of: 6,
-        ink: ComicBarFill.currentUser,
+        fill: ComicBarFill.currentUser,
         height: 18,
         label: kitSay(context, 'Your pages'),
         figure: kitSay(context, '3 of 6'),
@@ -143,7 +143,7 @@ Widget kitSpecimenShares() => Builder(
         kitSay(context, 'The first'),
         540,
         note: kitSay(context, 'Done on the 10th'),
-        ink: ComicShareFill.lamp,
+        fill: ComicShareFill.lamp,
       ),
       ComicShare(
         kitSay(context, 'The second'),
@@ -153,12 +153,12 @@ Widget kitSpecimenShares() => Builder(
       ComicShare(
         kitSay(context, 'The third'),
         90,
-        ink: ComicShareFill.dramaDots,
+        fill: ComicShareFill.dramaDots,
       ),
       ComicShare(
         kitSay(context, 'The fourth'),
         84,
-        ink: ComicShareFill.denseDots,
+        fill: ComicShareFill.denseDots,
       ),
     ],
   ),

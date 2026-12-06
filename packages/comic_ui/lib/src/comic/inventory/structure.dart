@@ -1,5 +1,5 @@
 // The structural rows the shared inventory adds: the menu bar, the command palette, the data table, the
-// scroll area, a resizable split, a reorderable list, swipe actions, pull to refresh and a tree. The design kit keeps
+// scroll area, a resizable split, a reorderable list, swipe actions, pull to refresh and a tree. ui_core keeps
 // the behaviour; every part here is Comic's ink: a rim, a caption fill for what is lit, a ring for the keyboard.
 import 'package:flutter/foundation.dart';
 import 'package:ui_core/ui_core.dart';
@@ -30,7 +30,7 @@ import '../parts/menu_rows.dart';
 import 'action_rows.dart' show comicRaisedSurface;
 import 'inputs.dart' show ComicBareEditor;
 import '../parts/corners.dart';
-import '../parts/glyph_slot.dart' show ComicGlyphSlot;
+import '../parts/glyph_box.dart' show ComicGlyphBox;
 import '../parts/glyph.dart';
 
 bool _lit(Set<WidgetState> states) =>
@@ -115,12 +115,12 @@ class ComicMenuBar extends StatelessWidget {
           if (level == RawMenuLevel.menu) {
             return comicMenuRow(
               states,
-              (states) => ComicMenuRowFace(
+              (states) => ComicMenuRowBox(
                 states: states,
                 label: Text(entry.label),
                 icon: _glyphOf(entry.data),
                 checked: entry.checked == true,
-                danger: entry.isDestructiveAction,
+                isDestructiveAction: entry.isDestructiveAction,
                 trailing: entry.isSubmenu
                     ? ComicGlyph(RawGlyph.chevronEnd, size: look.iconSize ?? 18)
                     : entry.shortcut == null
@@ -245,7 +245,7 @@ RawCommandPalette _palette(
     ),
   ),
   // The keyboard's row is the lit one; a resting pointer must not light a second.
-  itemBuilder: (context, command, states) => ComicMenuRowFace(
+  itemBuilder: (context, command, states) => ComicMenuRowBox(
     states: states.difference(const {WidgetState.hovered}),
     label: Text(command.label),
     icon: _glyphAt(_glyphOf(command.data), iconSize),
@@ -310,7 +310,7 @@ class _FocusWithinState extends State<_FocusWithin> {
     child: ComicHighlight(
       states: _focus ? _focused : _none,
       shape: widget.shape,
-      wash: false,
+      tint: false,
       child: widget.child,
     ),
   );
@@ -459,7 +459,7 @@ Future<void> showComicCommand(
     // Screened with dots (law 1), over an overprint of the ground at night.
     barrierBuilder: (context, animation) => ComicScreenScrim(
       animation: animation,
-      ink: ComicTheme.of(context).colors.scrim,
+      color: ComicTheme.of(context).colors.scrim,
     ),
     barrierLabel: RawWidgetsLocalizations.of(context)
         .commandPaletteBarrierLabel,
@@ -644,7 +644,7 @@ class ComicDataTable<R> extends StatelessWidget {
         states: row.states,
         shape: rowShape,
         // A Container, so the rule under a row is room of its own: the row's words stand on the middle of what is above
-        // it, not on the middle of the row and its rule (the design kit's checks: 0.8 px low at 1440).
+        // it, not on the middle of the row and its rule (ui_core's checks: 0.8 px low at 1440).
         child: Container(
           decoration: BoxDecoration(
             color: row.selected
@@ -738,7 +738,7 @@ class ComicDataTable<R> extends StatelessWidget {
   }
 }
 
-/// A scrolling region whose bar is drawn in Comic's ink and stays out of the way until it is wanted. Give [child] a
+/// A scrolling region whose bar is drawn in Comic's colour and stays out of the way until it is wanted. Give [child] a
 /// scroll view on [controller]; arrow keys scroll it when it has a [semanticLabel].
 ///
 /// ```dart
@@ -824,7 +824,7 @@ class ComicScrollArea extends StatelessWidget {
       frameBuilder: (context, states, area) => ComicHighlight(
         states: states.contains(WidgetState.focused) ? _focused : _none,
         shape: t.shapes.small,
-        wash: false,
+        tint: false,
         child: area,
       ),
       child: child,
@@ -864,7 +864,7 @@ class ComicScrollArea extends StatelessWidget {
   }
 }
 
-/// Two panes with an inked rule between them that drags to share the room; arrow keys move it when it has the focus.
+/// Two panes with a drawn rule between them that drags to share the room; arrow keys move it when it has the focus.
 ///
 /// ```dart
 /// ComicResizable(first: list, second: detail, minFirst: 200, minSecond: 280)
@@ -1062,7 +1062,7 @@ class ComicReorderableListView<T extends Object> extends StatelessWidget {
     this.padding,
   });
 
-  /// This reorderable list view's style, over [ComicComponentThemes.listTileStyle]: fill (the rows' ground), side or edge (the rim and the rules).
+  /// This reorderable list view's style, over [ComicComponentThemes.listTileStyle]: fill (the rows' background), side or edge (the rim and the rules).
   ///
   /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
   /// `padding`, `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
@@ -1215,7 +1215,7 @@ class ComicReorderableListView<T extends Object> extends StatelessWidget {
 }
 
 /// A row with commands hidden behind its edge: slide it to show them, press one, or slide all the way to run the first.
-/// A destructive one is inked in the danger tone. An action's `data`, a widget (an `Icon`, an image) or an `IconData`, is drawn over its words.
+/// A destructive one is drawn in the danger tone. An action's `data`, a widget (an `Icon`, an image) or an `IconData`, is drawn over its words.
 /// In a `ComicListSection` the row slides up to the section's rim and its commands run to the rim. Keep every action
 /// reachable another way.
 ///
@@ -1388,7 +1388,7 @@ class _ComicSwipeActionsState extends State<ComicSwipeActions> {
             final face = ComicHighlight(
               states: state.states,
               shape: plate,
-              washColor: ink,
+              tintColor: ink,
               ring: false,
               child: DecoratedBox(
                 decoration: ShapeDecoration(
@@ -1405,7 +1405,7 @@ class _ComicSwipeActionsState extends State<ComicSwipeActions> {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           if (_glyphOf(action.data) case final glyph?)
-                            ComicGlyphSlot(
+                            ComicGlyphBox(
                               glyph,
                               size: look.iconSize ?? 20,
                               color: ink,
@@ -1441,7 +1441,7 @@ class _ComicSwipeActionsState extends State<ComicSwipeActions> {
                     child: ComicHighlight(
                       states: state.states,
                       shape: plate,
-                      wash: false,
+                      tint: false,
                       ringGap: c.card,
                       child: const SizedBox.expand(),
                     ),
@@ -1615,7 +1615,7 @@ class ComicTreeView<T extends Object> extends StatelessWidget {
   /// Draws a row's words as a widget in place of [labelOf]'s string, which stays what a screen reader and type-ahead read.
   final Widget Function(BuildContext context, T node)? labelBuilder;
 
-  /// This tree view's style, over [ComicComponentThemes.treeStyle]: shape (a row's face), foreground and textStyle (the rows' words).
+  /// This tree view's style, over [ComicComponentThemes.treeStyle]: shape (a row's surface), foreground and textStyle (the rows' words).
   ///
   /// `side` doesn't apply: a row is a flat band under a pointer or a choice, with no rim.
   ///
@@ -1649,7 +1649,7 @@ class ComicTreeView<T extends Object> extends StatelessWidget {
       // and the keyboard's row wears the ring: lit by focus as a menu's row is, it could not be told from a pointer's.
       rowBuilder: (context, item) => Stack(
         children: [
-          ComicMenuRowFace(
+          ComicMenuRowBox(
             states: item.states.difference(const {
               WidgetState.hovered,
               WidgetState.focused,
@@ -1676,7 +1676,7 @@ class ComicTreeView<T extends Object> extends StatelessWidget {
                 child: ComicHighlight(
                   states: _focused,
                   shape: comicShapeOr(look, comicMenuRowShape(t), t),
-                  wash: false,
+                  tint: false,
                   // On a picked row the print stands on the fill: a band of the card's colour keeps it apart.
                   ringGap: t.colors.card,
                   child: const SizedBox.expand(),

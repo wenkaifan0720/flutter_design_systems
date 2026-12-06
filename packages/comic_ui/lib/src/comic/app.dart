@@ -10,7 +10,7 @@ import 'localizations.dart';
 import 'theme.dart';
 
 /// A Comic app: Flutter's [WidgetsApp] with what Comic asks of it, as `CupertinoApp` is Cupertino's. It hosts the app in
-/// [ComicHost] (the theme for the brightness in force, the toaster, the page's ground and its text), raises each route
+/// [ComicHost] (the theme for the brightness in force, the toaster, the page's background and its text), raises each route
 /// and named route in Comic's panel wipe ([ComicPageRoute], the iOS swipe back included), gives Hero flights their
 /// controller, scrolls with Comic's bar ([ComicScrollBehavior], which the theme installs), and gives the parts their
 /// words: ui_core's [RawWidgetsLocalizations] and [ComicLocalizations] in the reader's language, and the Material and
@@ -169,7 +169,7 @@ class ComicApp extends StatefulWidget {
   final GenerateAppTitle? onGenerateTitle;
 
   /// The app's colour in the operating system's task switcher; null, the
-  /// act's ink by day.
+  /// act's colour by day.
   final Color? color;
 
   /// The theme by day; null, [palette] by day.
@@ -398,7 +398,7 @@ class _ComicAppState extends State<ComicApp> {
 }
 
 /// A Comic page pushed with `Navigator.push`, as `MaterialPageRoute` is a Material app's: an opaque page on Comic's
-/// ground, turned in by [ComicPageTransitionsBuilder]'s panel wipe (with the swipe back from the leading edge on iOS)
+/// background, turned in by [ComicPageTransitionsBuilder]'s panel wipe (with the swipe back from the leading edge on iOS)
 /// whatever an app's Material theme says. [ComicApp] raises its home and its named routes in it, and a [ComicPage] is
 /// its page in a router's list.
 ///

@@ -2,7 +2,7 @@
 // Save never reads as a failure; and each speaker's tag from every other, by its fill or by its letters.
 import 'dart:math' as math;
 
-import 'package:comic_ui/comic_parts.dart' show comicToneInks;
+import 'package:comic_ui/comic_parts.dart' show comicToneColors;
 import 'package:comic_ui/comic_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -115,8 +115,8 @@ void main() {
         const speakers = ComicSpeaker.values;
         for (var i = 0; i < speakers.length; i++) {
           for (var j = i + 1; j < speakers.length; j++) {
-            final (fillA, inkA) = comicToneInks(speakers[i], c);
-            final (fillB, inkB) = comicToneInks(speakers[j], c);
+            final (fillA, inkA) = comicToneColors(speakers[i], c);
+            final (fillB, inkB) = comicToneColors(speakers[j], c);
             expect(
               _apart(fillA, fillB) || _apart(inkA, inkB),
               isTrue,

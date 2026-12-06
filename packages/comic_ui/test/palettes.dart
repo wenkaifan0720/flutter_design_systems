@@ -74,7 +74,7 @@ const _reprintDayColors = ComicColors(
   control: Color(0xFFFBFDFA),
   hint: Color(0xFF55676F),
   track: Color(0xFFDBF3ED),
-  unlit: Color(0xFFDBF3ED),
+  inactive: Color(0xFFDBF3ED),
   dotTint: Color(0xFFBDE5E4),
   lampDot: Color(0xFFD3147C),
   cover: Color(0xFF007C8A),
@@ -131,7 +131,7 @@ const _reprintDayColors = ComicColors(
     Color(0xFFFF7A1F),
     Color(0xFF475A63),
   ],
-  scene: ComicSceneInks(
+  scene: ComicSceneColors(
     skyDot: Color(0xFFBDE5E4),
     sun: Color(0xFFFFC48A),
     sunDot: Color.from(
@@ -219,7 +219,7 @@ const _reprintNightColors = ComicColors(
     green: 0.11450980392156863,
     blue: 0.14431372549019608,
   ),
-  unlit: Color.from(
+  inactive: Color.from(
     alpha: 1,
     red: 0.5466666666666666,
     green: 0.5809803921568628,
@@ -326,7 +326,7 @@ const _reprintNightColors = ComicColors(
     Color.from(alpha: 1, red: 1, green: 0.7705882352941176, blue: 0.6),
     Color(0xFFFBFDFA),
   ],
-  scene: ComicSceneInks(
+  scene: ComicSceneColors(
     skyDot: Color.from(
       alpha: 1,
       red: 0.09607843137254901,
@@ -450,7 +450,7 @@ const _newsstandDayColors = ComicColors(
   control: Color(0xFFFFFFFF),
   hint: Color(0xFF66666E),
   track: Color(0xFFF4F4EE),
-  unlit: Color(0xFFF4F4EE),
+  inactive: Color(0xFFF4F4EE),
   dotTint: Color(0xFFCBEAD7),
   lampDot: Color(0xFF6B2BC4),
   cover: Color(0xFF0B7F43),
@@ -507,7 +507,7 @@ const _newsstandDayColors = ComicColors(
     Color(0xFFFF3B3F),
     Color(0xFF55555C),
   ],
-  scene: ComicSceneInks(
+  scene: ComicSceneColors(
     skyDot: Color(0xFFCBEAD7),
     sun: Color(0xFF7FD8F2),
     sunDot: Color.from(
@@ -601,7 +601,7 @@ const _newsstandNightColors = ComicColors(
     green: 0.06352941176470589,
     blue: 0.08313725490196079,
   ),
-  unlit: Color.from(
+  inactive: Color.from(
     alpha: 1,
     red: 0.5658823529411765,
     green: 0.5658823529411765,
@@ -708,7 +708,7 @@ const _newsstandNightColors = ComicColors(
     ),
     Color(0xFFFFFFFF),
   ],
-  scene: ComicSceneInks(
+  scene: ComicSceneColors(
     skyDot: Color.from(
       alpha: 1,
       red: 0.13999999999999999,
@@ -822,7 +822,7 @@ const _pulpDayColors = ComicColors(
   control: Color(0xFFFFF6E0),
   hint: Color(0xFF6A5040),
   track: Color(0xFFEFDFB9),
-  unlit: Color(0xFFEFDFB9),
+  inactive: Color(0xFFEFDFB9),
   dotTint: Color(0xFFC0D5C3),
   lampDot: Color(0xFF7D1F11),
   cover: Color(0xFF2B5A4C),
@@ -879,7 +879,7 @@ const _pulpDayColors = ComicColors(
     Color(0xFFBE2F1A),
     Color(0xFF5B4131),
   ],
-  scene: ComicSceneInks(
+  scene: ComicSceneColors(
     skyDot: Color(0xFFC0D5C3),
     sun: Color(0xFFF0AE2E),
     sunDot: Color.from(
@@ -973,7 +973,7 @@ const _pulpNightColors = ComicColors(
     green: 0.06352941176470589,
     blue: 0.03607843137254902,
   ),
-  unlit: Color.from(
+  inactive: Color.from(
     alpha: 1,
     red: 0.581764705882353,
     green: 0.55,
@@ -1085,7 +1085,7 @@ const _pulpNightColors = ComicColors(
     ),
     Color(0xFFFFF6E0),
   ],
-  scene: ComicSceneInks(
+  scene: ComicSceneColors(
     skyDot: Color.from(
       alpha: 1,
       red: 0.23254901960784313,
@@ -1203,7 +1203,7 @@ const _sundayDayColors = ComicColors(
   control: Color(0xFFFFFEFA),
   hint: Color(0xFF5E6380),
   track: Color(0xFFE0F0FE),
-  unlit: Color(0xFFE0F0FE),
+  inactive: Color(0xFFE0F0FE),
   dotTint: Color(0xFFDDD6F8),
   lampDot: Color(0xFFDB3F32),
   cover: Color(0xFF5F47C4),
@@ -1260,7 +1260,7 @@ const _sundayDayColors = ComicColors(
     Color(0xFF5CCB8A),
     Color(0xFF50556F),
   ],
-  scene: ComicSceneInks(
+  scene: ComicSceneColors(
     skyDot: Color(0xFFDDD6F8),
     sun: Color(0xFFFFE26A),
     sunDot: Color.from(
@@ -1348,7 +1348,7 @@ const _sundayNightColors = ComicColors(
     green: 0.08392156862745098,
     blue: 0.17176470588235293,
   ),
-  unlit: Color.from(
+  inactive: Color.from(
     alpha: 1,
     red: 0.5800000000000001,
     green: 0.5743137254901961,
@@ -1460,7 +1460,7 @@ const _sundayNightColors = ComicColors(
     ),
     Color(0xFFFFFEFA),
   ],
-  scene: ComicSceneInks(
+  scene: ComicSceneColors(
     skyDot: Color.from(
       alpha: 1,
       red: 0.2964705882352941,
@@ -1578,7 +1578,7 @@ const _cosmicDayColors = ComicColors(
   control: Color(0xFFFFFEFB),
   hint: Color(0xFF625878),
   track: Color(0xFFF6F2FA),
-  unlit: Color(0xFFF6F2FA),
+  inactive: Color(0xFFF6F2FA),
   dotTint: Color(0xFFC8EEF5),
   lampDot: Color(0xFFCF2A63),
   cover: Color(0xFF00A3C4),
@@ -1635,7 +1635,7 @@ const _cosmicDayColors = ComicColors(
     Color(0xFF7B3FF2),
     Color(0xFF54496A),
   ],
-  scene: ComicSceneInks(
+  scene: ComicSceneColors(
     skyDot: Color(0xFFC8EEF5),
     sun: Color(0xFFD9F25A),
     sunDot: Color.from(
@@ -1723,7 +1723,7 @@ const _cosmicNightColors = ComicColors(
     green: 0.047843137254901955,
     blue: 0.1419607843137255,
   ),
-  unlit: Color.from(
+  inactive: Color.from(
     alpha: 1,
     red: 0.5694117647058824,
     green: 0.5601960784313725,
@@ -1835,7 +1835,7 @@ const _cosmicNightColors = ComicColors(
     ),
     Color(0xFFFFFEFB),
   ],
-  scene: ComicSceneInks(
+  scene: ComicSceneColors(
     skyDot: Color.from(
       alpha: 1,
       red: 0.13960784313725488,

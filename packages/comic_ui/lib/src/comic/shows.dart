@@ -1,4 +1,4 @@
-/// People and quantities in the comic's inked frames.
+/// People and quantities in the comic's drawn frames.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -66,12 +66,12 @@ Size _avatarSize(double size, ComicStyleOf look) {
 
 /// The scale (at most 1) at which centred initials, measured by [_measure],
 /// keep 4 px clear of [shape]'s inner contour, [rim] inside an outline drawn
-/// round a [face]-sized box: with the line box at that scale and the height
+/// round a [box]-sized box: with the line box at that scale and the height
 /// their glyphs then paint. Null for an outline other than a circle, capsule
 /// or rounded rectangle.
 (double, Size, double)? _initialsScale(
   OutlinedBorder shape,
-  Size face,
+  Size box,
   (Size, Size) text,
   double rim,
   TextDirection direction,
@@ -79,7 +79,7 @@ Size _avatarSize(double size, ComicStyleOf look) {
   // The glyph box grown by 4 px on every side must stay inside the contour.
   const gap = ComicSpace.tight;
   final (line, reach) = text;
-  final half = face.shortestSide / 2;
+  final half = box.shortestSide / 2;
   final double outer;
   if (shape is CircleBorder || shape is StadiumBorder) {
     outer = half + rim;
@@ -101,7 +101,7 @@ Size _avatarSize(double size, ComicStyleOf look) {
   } else {
     return null;
   }
-  final width = face.width / 2, height = face.height / 2;
+  final width = box.width / 2, height = box.height / 2;
   final radius = math.max(0.0, outer - rim);
   if (width <= gap || height <= gap || reach.isEmpty) {
     return (0, Size.zero, 0);
@@ -151,7 +151,7 @@ class ComicAvatar extends StatelessWidget {
   /// Initials visible until a photo is available.
   /// Appearance above the avatar component theme.
   ///
-  /// `padding` doesn't apply: the face fills its frame, its letters on its middle.
+  /// `padding` doesn't apply: the part fills its frame, its letters on its middle.
   ///
   /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
   /// `corners`, `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
@@ -169,7 +169,7 @@ class ComicAvatar extends StatelessWidget {
   /// Preferred frame size. Component styles can supply a larger minimum.
   final double size;
 
-  /// Emphasizes the frame with the caption ink.
+  /// Emphasizes the frame with the caption colour.
   final bool selected;
   @override
   Widget build(BuildContext context) {
@@ -196,14 +196,14 @@ class ComicAvatar extends StatelessWidget {
               : c.dark
               ? c.card
               : c.control);
-      // The face keeps its own fill inside a filled ground (a chosen row's caption), whose rescoped inks are
-      // for that ground, not this face: the letters read on the face itself.
+      // The box keeps its own fill inside a filled ground (a chosen row's caption), whose rescoped inks are
+      // for that ground, not this box: the letters read on the box itself.
       final ink = t.type.title
           .merge(look.textStyle)
           .copyWith(
             color:
                 look.foreground ??
-                comicInkOn(
+                comicColorOn(
                   fill,
                   selected
                       ? c.onCaption
@@ -214,12 +214,12 @@ class ComicAvatar extends StatelessWidget {
                 ),
           );
       // Initials take the largest size, up to the title's, at which their
-      // glyphs keep 4 px clear of the face's own outline: measured against
+      // glyphs keep 4 px clear of the box's own outline: measured against
       // the circle or rounded rectangle itself rather than a square inscribed
       // in it, which shrank a small avatar's letters to a speck. Where two
       // letters would stand under 10 px, the first stands alone, larger.
       final outline = shape ?? t.shapes.full;
-      final face = Size(
+      final box = Size(
         frame.width - rim.width * 2,
         frame.height - rim.width * 2,
       );
@@ -227,7 +227,7 @@ class ComicAvatar extends StatelessWidget {
       var shown = initials;
       var scale = _initialsScale(
         outline,
-        face,
+        box,
         _measure(shown, ink, scaler, direction),
         rim.width,
         direction,
@@ -236,7 +236,7 @@ class ComicAvatar extends StatelessWidget {
         shown = shown.characters.first;
         scale = _initialsScale(
           outline,
-          face,
+          box,
           _measure(shown, ink, scaler, direction),
           rim.width,
           direction,
@@ -343,11 +343,11 @@ class ComicAvatar extends StatelessWidget {
   }
 }
 
-/// Data for a face pile.
+/// Data for an avatar group.
 @immutable
-class ComicFace {
-  /// Creates a face with initials and an optional photo.
-  const ComicFace(this.initials, {this.image, this.name});
+class ComicAvatarGroupMember {
+  /// Creates a member with initials and an optional photo.
+  const ComicAvatarGroupMember(this.initials, {this.image, this.name});
 
   /// Fallback initials.
   final String initials;
@@ -359,7 +359,7 @@ class ComicFace {
   final String? name;
   @override
   bool operator ==(Object other) =>
-      other is ComicFace &&
+      other is ComicAvatarGroupMember &&
       other.initials == initials &&
       other.image == image &&
       other.name == name;
@@ -367,15 +367,15 @@ class ComicFace {
   int get hashCode => Object.hash(initials, image, name);
 }
 
-/// Overlapping framed faces, followed by the number of remaining people.
+/// Overlapping framed parts, followed by the number of remaining people.
 ///
 /// ```dart
-/// ComicAvatarGroup([ComicFace('NW'), ComicFace('AK')], semanticLabel: 'Contributors')
+/// ComicAvatarGroup([ComicAvatarGroupMember('NW'), ComicAvatarGroupMember('AK')], semanticLabel: 'Contributors')
 /// ```
 class ComicAvatarGroup extends StatelessWidget {
-  /// Creates a face pile.
+  /// Creates an avatar group.
   const ComicAvatarGroup(
-    this.faces, {
+    this.members, {
     super.key,
     this.style,
     this.max = 4,
@@ -384,18 +384,18 @@ class ComicAvatarGroup extends StatelessWidget {
   }) : assert(max >= 0),
        assert(size > 0);
 
-  /// This avatar group's style, over [ComicComponentThemes.avatarStyle]: handed to its [ComicAvatar], which reads it over its part theme; each face takes its size slots and the faces overlap by a quarter of that size.
+  /// This avatar group's style, over [ComicComponentThemes.avatarStyle]: handed to its [ComicAvatar], which reads it over its part theme; each avatar takes its size properties and the members overlap by a quarter of that size.
   ///
-  /// `padding`, `depth` and `shadows` don't apply: its faces overlap flat in a row, each a [ComicAvatar] reading this style, with no room or relief of the row's own.
+  /// `padding`, `depth` and `shadows` don't apply: its members overlap flat in a row, each a [ComicAvatar] reading this style, with no room or relief of the row's own.
   ///
   /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
   /// `corners`, `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
   final ComicStyle? style;
 
   /// People in reading order.
-  final List<ComicFace> faces;
+  final List<ComicAvatarGroupMember> members;
 
-  /// Maximum visible faces before the remaining count.
+  /// Maximum visible members before the remaining count.
   final int max;
 
   /// Preferred frame size. Custom marks and the avatar theme may enlarge it.
@@ -410,13 +410,13 @@ class ComicAvatarGroup extends StatelessWidget {
       size,
       comicStyleOf([style, t.components.avatarStyle], const {}),
     );
-    final shown = faces.take(max).toList(),
-        rest = faces.length - faces.take(max).length;
+    final shown = members.take(max).toList(),
+        rest = members.length - members.take(max).length;
     final n = shown.length + (rest > 0 ? 1 : 0), step = frame.width * .75;
     return Semantics(
       label:
           semanticLabel ??
-          faces.map((face) => face.name ?? face.initials).join(', '),
+          members.map((box) => box.name ?? box.initials).join(', '),
       child: ExcludeSemantics(
         child: comicOwnSize(
           width: n == 0 ? 0 : frame.width + step * (n - 1),
@@ -451,7 +451,7 @@ class ComicAvatarGroup extends StatelessWidget {
     super.debugFillProperties(properties);
     properties
       ..add(DiagnosticsProperty<ComicStyle>('style', style, defaultValue: null))
-      ..add(IterableProperty<ComicFace>('faces', faces))
+      ..add(IterableProperty<ComicAvatarGroupMember>('members', members))
       ..add(IntProperty('max', max, defaultValue: 4))
       ..add(DoubleProperty('size', size, defaultValue: 36))
       ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null));
@@ -550,7 +550,7 @@ class ComicMeter extends StatelessWidget {
 /// as a card does, cut to the medium corner, so pictures follow the shape theme and run to the panel's rim.
 ///
 /// ```dart
-/// ComicCarouselView(semanticLabel: 'This week', children: [for (final p in picks) ComicPictureCard(slotId: p.slotId, title: Text(p.title))])
+/// ComicCarouselView(semanticLabel: 'This week', children: [for (final p in picks) ComicPictureCard(image: p.image, title: Text(p.title))])
 /// ```
 class ComicCarouselView extends StatefulWidget {
   /// Creates a carousel.
@@ -573,7 +573,7 @@ class ComicCarouselView extends StatefulWidget {
        );
 
   /// This carousel view's style, over [ComicComponentThemes.cardStyle]: each item's panel, as a card's (`fill` its
-  /// ground, `side` or `edge` its rim, `foreground` and `textStyle` its lettering), and its shape (each item's cut
+  /// background, `side` or `edge` its rim, `foreground` and `textStyle` its lettering), and its shape (each item's cut
   /// and the focus round the view).
   ///
   /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
@@ -737,7 +737,7 @@ class _ComicCarouselState extends State<ComicCarouselView> {
                       t,
                       RawCorner.medium,
                     ),
-                    wash: false,
+                    tint: false,
                     child: ClipRect(
                       child: OverflowBox(
                         alignment: AlignmentDirectional.centerEnd,
@@ -789,7 +789,7 @@ class _ComicCarouselState extends State<ComicCarouselView> {
     );
   }
 
-  /// One item on Comic's panel, drawn as a card's: the card's ground behind it and the panel's rim over its edge, both
+  /// One item on Comic's panel, drawn as a card's: the card's background behind it and the panel's rim over its edge, both
   /// on the item's cut. The item runs to the rim, as a picture card's picture does, so an item that is a panel already
   /// (a card, a picture with its contour) keeps its one rim, the carousel's lying on its own.
   Widget _slide(ComicThemeData t, ComicStyleOf look, Widget item) {

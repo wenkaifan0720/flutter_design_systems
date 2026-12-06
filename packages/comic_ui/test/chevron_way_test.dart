@@ -165,7 +165,7 @@ void main() {
           _page(
             ComicListSection(
               children: [
-                ComicListTile(title: const Text('Settings'), onPressed: () {}),
+                ComicListTile(title: const Text('Settings'), onTap: () {}),
               ],
             ),
           ),

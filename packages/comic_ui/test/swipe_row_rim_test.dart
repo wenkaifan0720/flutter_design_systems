@@ -34,7 +34,7 @@ Widget _list(bool start) => Padding(
             subtitle: const Text('Susanna Clarke'),
             leading: const Icon(ComicGlyphs.heart),
             trailing: const ComicTag(Text('Done')),
-            onPressed: () {},
+            onTap: () {},
           ),
         ),
     ],

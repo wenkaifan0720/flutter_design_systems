@@ -3,7 +3,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart' show RawNamedPalette;
-import 'package:ui_core_host/ui_core_host.dart' show PreviewFrame;
 
 import 'knobs.dart' show ComicDensity;
 import 'press.dart' show comicStateCurve;
@@ -11,7 +10,7 @@ import 'raised.dart' show ComicAppToaster;
 import 'theme.dart';
 
 /// The app's host, mounted once around the navigator: Comic's theme by day and by night (the platform's, or
-/// [brightness]), [palette]'s print run, the page's ground, the text defaults and the app's one toaster. A new
+/// [brightness]), [palette]'s print run, the page's background, the text defaults and the app's one toaster. A new
 /// appearance or palette moves: every colour of the page lerps to it. A snack bar or a toast raised anywhere under it
 /// (`showComicSnackBar`, `showComicToast`) stands in its toaster, above the navigator: it stays in sight when the app's
 /// place changes, and stands above the shell's tab bar, a page's footer and the keyboard.
@@ -58,10 +57,7 @@ class ComicHost extends StatelessWidget {
   final Widget child;
   @override
   Widget build(BuildContext context) {
-    final wanted =
-        brightness ??
-        PreviewFrame.maybeOf(context)?.brightness ??
-        MediaQuery.platformBrightnessOf(context);
+    final wanted = brightness ?? MediaQuery.platformBrightnessOf(context);
     final theme =
         (wanted == Brightness.dark ? dark : light) ??
         ComicThemeData(palette: palette, brightness: wanted, density: density);

@@ -7,7 +7,7 @@ import '../nav.dart';
 import '../press.dart';
 import '../theme.dart';
 import 'cap_label.dart';
-import 'glyph_slot.dart';
+import 'glyph_box.dart';
 import 'content.dart';
 import '../knobs.dart' show ComicSpace;
 
@@ -30,7 +30,7 @@ Widget comicTabWord(
 
 /// A place in the phone's tab bar: its glyph in the indicator (the lamp's square while it is [on]), a count on the
 /// indicator's top end corner, its short name under it. The press's marks sit on the indicator.
-Widget comicTabFace(
+Widget comicTabItem(
   BuildContext context,
   ComicNavItem item, {
   required bool on,
@@ -66,7 +66,7 @@ Widget comicTabFace(
                   child: ComicStateLerp<Color?>(
                     value: on ? c.onCaption : c.textSecondary,
                     lerp: Color.lerp,
-                    builder: (context, ink, _) => ComicGlyphSlot(
+                    builder: (context, ink, _) => ComicGlyphBox(
                       on ? item.selectedIcon ?? item.icon : item.icon,
                       size: 23,
                       color: ink,
@@ -122,9 +122,9 @@ Widget comicTabFace(
   );
 }
 
-/// A place in the desktop's masthead: its glyph and name in the lettering, the lit one on the lamp's ground, the
+/// A place in the desktop's masthead: its glyph and name in the lettering, the lit one on the lamp's background, the
 /// cell its press's whole height.
-Widget comicLinkFace(
+Widget comicLinkItem(
   BuildContext context,
   ComicNavItem item, {
   required bool on,
@@ -156,7 +156,7 @@ Widget comicLinkFace(
     child: Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        ComicGlyphSlot(
+        ComicGlyphBox(
           on ? item.selectedIcon ?? item.icon : item.icon,
           size: 19,
           color: ink,
@@ -177,7 +177,7 @@ Widget comicLinkFace(
 
 /// A place on the rail: its glyph in the indicator over its short name, lit as the tab bar lights it. The press's marks
 /// sit on the indicator.
-Widget comicRailFace(
+Widget comicRailItem(
   BuildContext context,
   ComicNavItem item, {
   required bool on,
@@ -209,7 +209,7 @@ Widget comicRailFace(
               child: ComicStateLerp<Color?>(
                 value: on ? c.onCaption : c.textSecondary,
                 lerp: Color.lerp,
-                builder: (context, ink, _) => ComicGlyphSlot(
+                builder: (context, ink, _) => ComicGlyphBox(
                   on ? item.selectedIcon ?? item.icon : item.icon,
                   size: 20,
                   color: ink,
@@ -240,8 +240,8 @@ Widget comicRailFace(
   );
 }
 
-/// A place in the drawer: its glyph and whole name in a row, the current one on the lamp's ground.
-Widget comicDrawerFace(
+/// A place in the drawer: its glyph and whole name in a row, the current one on the lamp's background.
+Widget comicDrawerItem(
   BuildContext context,
   ComicNavItem item, {
   required bool on,
@@ -256,7 +256,7 @@ Widget comicDrawerFace(
       padding: const EdgeInsets.all(ComicSpace.near),
       child: Row(
         children: [
-          ComicGlyphSlot(
+          ComicGlyphBox(
             on ? item.selectedIcon ?? item.icon : item.icon,
             color: on ? t.colors.onCaption : t.colors.text,
           ),

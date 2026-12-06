@@ -37,7 +37,7 @@ import 'parts/style_guard.dart';
 import 'knobs.dart' show ComicSpace;
 import 'parts/corners.dart';
 import 'parts/content.dart';
-import 'parts/glyph_slot.dart';
+import 'parts/glyph_box.dart';
 import 'parts/glyph.dart';
 
 class _Carried {
@@ -115,7 +115,7 @@ class _ComicRoute<T> extends PopupRoute<T> with ComicScreenedRoute<T> {
   Color? get barrierColor => null;
 
   @override
-  Color? get screenInk => dimBackground ? carried.scrim : null;
+  Color? get screenColor => dimBackground ? carried.scrim : null;
   @override
   Duration get transitionDuration =>
       drawer ? carried.motion.travel : carried.motion.raise;
@@ -277,7 +277,7 @@ Future<T?> showComicDialog<T>(
   final carry = comicCarryTo(context, navigator);
   return navigator.push<T>(
     ComicDialogRoute<T>(
-      screenInk: ComicTheme.of(context).colors.scrim,
+      screenColor: ComicTheme.of(context).colors.scrim,
       barrierDismissible: barrierDismissible,
       barrierLabel:
           closeLabel ?? RawWidgetsLocalizations.of(context).closeButtonLabel,
@@ -286,13 +286,13 @@ Future<T?> showComicDialog<T>(
   );
 }
 
-/// A square inked panel with a lettered title and wrapping action row.
+/// A square drawn panel with a lettered title and wrapping action row.
 ///
 /// ```dart
 /// ComicDialog(title: Text('Remove issue?'), message: Text('This cannot be undone.'), actions: [ComicButton.filled(onPressed: remove, child: Text('Remove'))])
 /// ```
 class ComicDialog extends StatelessWidget {
-  /// Creates a dialog face, raised with [showComicDialog].
+  /// Creates a dialog, raised with [showComicDialog].
   const ComicDialog({
     super.key,
     this.style,
@@ -458,7 +458,7 @@ Future<T?> showComicBottomSheet<T>(
   final carry = comicCarryTo(context, navigator);
   return navigator.push<T>(
     ComicBottomSheetRoute<T>(
-      screenInk: ComicTheme.of(context).colors.scrim,
+      screenColor: ComicTheme.of(context).colors.scrim,
       barrierDismissible: barrierDismissible,
       barrierLabel:
           closeLabel ?? RawWidgetsLocalizations.of(context).closeButtonLabel,
@@ -502,9 +502,9 @@ class _SheetScope extends InheritedWidget {
 /// A dialog that springs into view over a [ComicScreenScrim].
 /// The dialog appears immediately when reduced motion is enabled.
 class ComicDialogRoute<T> extends RawModalDialogRoute<T> {
-  /// Creates a [ComicDialogRoute] whose face [builder] builds.
+  /// Creates a [ComicDialogRoute] whose part [builder] builds.
   ComicDialogRoute({
-    required Color screenInk,
+    required Color screenColor,
     required WidgetBuilder builder,
     super.barrierDismissible,
     super.barrierLabel,
@@ -513,7 +513,7 @@ class ComicDialogRoute<T> extends RawModalDialogRoute<T> {
          dampingRatio: .6,
          stiffness: 900,
          barrierBuilder: (context, animation) =>
-             ComicScreenScrim(animation: animation, ink: screenInk),
+             ComicScreenScrim(animation: animation, color: screenColor),
          builder: (context, dialog) =>
              _Pop(animation: dialog.animation, child: builder(context)),
        );
@@ -549,7 +549,7 @@ class _Pop extends StatelessWidget {
 class ComicBottomSheetRoute<T> extends RawBottomSheetRoute<T> {
   /// Creates a [ComicBottomSheetRoute] whose panel [builder] builds.
   ComicBottomSheetRoute({
-    required Color screenInk,
+    required Color screenColor,
     required super.builder,
     super.barrierDismissible,
     super.barrierLabel,
@@ -559,7 +559,7 @@ class ComicBottomSheetRoute<T> extends RawBottomSheetRoute<T> {
          dampingRatio: .75,
          stiffness: 600,
          barrierBuilder: (context, animation) =>
-             ComicScreenScrim(animation: animation, ink: screenInk),
+             ComicScreenScrim(animation: animation, color: screenColor),
        );
 
   /// The panel's widest.
@@ -587,13 +587,13 @@ class ComicBottomSheetRoute<T> extends RawBottomSheetRoute<T> {
   ) => child;
 }
 
-/// A scrollable inked sheet, with a close control and optional actions.
+/// A scrollable drawn sheet, with a close control and optional actions.
 ///
 /// ```dart
 /// ComicBottomSheet(title: Text('Details'), child: Text('Issue 12'))
 /// ```
 class ComicBottomSheet extends StatelessWidget {
-  /// Creates a sheet face.
+  /// Creates a sheet.
   const ComicBottomSheet({
     super.key,
     this.style,
@@ -742,7 +742,7 @@ class ComicBottomSheet extends StatelessWidget {
                             14 + safe,
                           ),
                           // On a phone the actions stack, each across the sheet; from 600 wide they keep to their
-                          // words in one line, as a dialog's (the design kit's checks: a sheet's spanning acts are a fault).
+                          // words in one line, as a dialog's (ui_core's checks: a sheet's spanning acts are a fault).
                           child: t.width >= 600
                               ? OverflowBar(
                                   spacing: ComicSpace.close,
@@ -798,7 +798,7 @@ class ComicBottomSheet extends StatelessWidget {
   }
 }
 
-/// One option in an inked menu. Disabled options remain readable.
+/// One option in a drawn menu. Disabled options remain readable.
 @immutable
 class ComicMenuItem<T> {
   /// Creates an option with the value returned when selected.
@@ -842,7 +842,7 @@ class ComicMenuItem<T> {
 /// ComicMenu<String>(items: const [ComicMenuItem('save', 'Save')], onSelected: save)
 /// ```
 class ComicMenu<T> extends StatefulWidget {
-  /// Creates a menu face. [showComicMenu] owns placement and dismissal.
+  /// Creates a menu. [showComicMenu] owns placement and dismissal.
   const ComicMenu({
     super.key,
     this.style,
@@ -1152,7 +1152,7 @@ class _ComicMenuState<T> extends State<ComicMenu<T>> {
                 // The active row's shade and the keyboard's print are the menu's own, below: the shade follows the
                 // keys as well as the pointer, and the print marks the keys' row inside its outline, since a row
                 // lifted over the next would cover it.
-                wash: false,
+                tint: false,
                 ring: false,
                 builder: (context, states) {
                   final lit = _active == i && states.enabled;
@@ -1172,7 +1172,7 @@ class _ComicMenuState<T> extends State<ComicMenu<T>> {
                     },
                     shape: row,
                     ring: false,
-                    washColor: chosen ? t.colors.onCaption : null,
+                    tintColor: chosen ? t.colors.onCaption : null,
                     child: ConstrainedBox(
                       constraints: BoxConstraints(
                         minHeight: comicTargetOf(context),
@@ -1198,7 +1198,7 @@ class _ComicMenuState<T> extends State<ComicMenu<T>> {
                             child: Row(
                               children: [
                                 if (widget.items[i].icon != null) ...[
-                                  ComicGlyphSlot(
+                                  ComicGlyphBox(
                                     widget.items[i].icon!,
                                     size: look.iconSize ?? 20,
                                   ),
@@ -1240,7 +1240,7 @@ class _ComicMenuState<T> extends State<ComicMenu<T>> {
                           child: ComicHighlight(
                             states: keys ? _keysRow : const <WidgetState>{},
                             shape: row,
-                            wash: false,
+                            tint: false,
                             ringGap: t.colors.card,
                             child: const SizedBox.expand(),
                           ),
@@ -1467,7 +1467,7 @@ class _MenuAnchorHostState<T> extends State<_MenuAnchorHost<T>> {
     final room = anchorContext.findRenderObject();
     if (room is! RenderBox || !room.hasSize) return;
     // A dropdown's face may stand narrower than the room it is given (comicDropdownWidth): open from the face.
-    final box = comicAnchorFaceOf(room);
+    final box = comicAnchorBoxOf(room);
     final anchor = widget.anchor;
     setState(() => _open = true);
     final result =
@@ -1600,11 +1600,11 @@ class _OverlayMotionState extends State<_OverlayMotion>
 /// The balloon drawn by a tooltip, also useful in a static specimen.
 ///
 /// ```dart
-/// ComicTooltipFace(message: 'Save this issue')
+/// ComicTooltipBox(message: 'Save this issue')
 /// ```
-class ComicTooltipFace extends StatelessWidget {
-  /// Creates a tooltip face.
-  const ComicTooltipFace({super.key, required this.message, this.style});
+class ComicTooltipBox extends StatelessWidget {
+  /// Creates a tooltip.
+  const ComicTooltipBox({super.key, required this.message, this.style});
 
   /// Its short explanation.
   final String message;
@@ -1690,7 +1690,7 @@ ComicRaised showComicTooltip(
             motion: carried.motion,
             child: CustomSingleChildLayout(
               delegate: _AnchorLayout(local, carried.direction, tooltip: true),
-              child: ComicTooltipFace(style: style, message: message),
+              child: ComicTooltipBox(style: style, message: message),
             ),
           ),
         ),
@@ -1748,7 +1748,7 @@ class _RenderSaidOnce extends RenderMergeSemantics {
 }
 
 /// Explains its child on hover, keyboard focus or long press: Flutter's [RawTooltip] in Comic's balloon
-/// ([ComicTooltipFace]), under the child, centred on it.
+/// ([ComicTooltipBox]), under the child, centred on it.
 ///
 /// It shows when a pointer rests on the child for [waitDuration], at once when the keyboard's focus reaches it
 /// (ui_core's [RawTooltipFocusTrigger]), and after a long press. The pointer may move onto the balloon and it stays; Escape
@@ -1830,7 +1830,7 @@ class ComicTooltip extends StatelessWidget {
                             : .92 + .08 * presence.value.clamp(0, 1),
                         child: face,
                       ),
-                child: ComicTooltipFace(message: message, style: style),
+                child: ComicTooltipBox(message: message, style: style),
               ),
             ),
           ),
@@ -1947,7 +1947,7 @@ class _TipPresenceState extends State<_TipPresence>
 /// ComicSnackBar(Text('Saved to your collection'), actionLabel: 'Undo', onAction: undo)
 /// ```
 class ComicSnackBar extends StatelessWidget {
-  /// Creates an announcement face. [showComicSnackBar] owns its lifetime.
+  /// Creates an announcement. [showComicSnackBar] owns its lifetime.
   const ComicSnackBar._toasted(
     this.message, {
     this.style,
@@ -1959,7 +1959,7 @@ class ComicSnackBar extends StatelessWidget {
     this.dismissLabel,
   }) : _live = false;
 
-  /// Creates an announcement face. [showComicSnackBar] gives it its timing.
+  /// Creates an announcement. [showComicSnackBar] gives it its timing.
   const ComicSnackBar(
     this.message, {
     super.key,
@@ -2462,11 +2462,11 @@ class _Toasted implements ComicRaised {
 /// ComicToast(Text('Link copied'), tone: ComicTone.success)
 /// ```
 class ComicToast extends StatelessWidget {
-  /// Creates a toast face.
+  /// Creates a toast.
   const ComicToast(this.message, {super.key, this.tone, this.icon, this.style})
     : _live = true;
 
-  /// A toast face in the app's toaster, which speaks for it.
+  /// A toast part in the app's toaster, which speaks for it.
   const ComicToast._toasted(this.message, {this.tone, this.icon, this.style})
     : _live = false;
 
@@ -2520,7 +2520,7 @@ class ComicToast extends StatelessWidget {
               ComicToneMark(tone!),
               const SizedBox(width: ComicSpace.close),
             ] else if (icon != null) ...[
-              ComicGlyphSlot(icon!, size: 20, color: t.colors.text),
+              ComicGlyphBox(icon!, size: 20, color: t.colors.text),
               const SizedBox(width: ComicSpace.close),
             ],
             Flexible(
@@ -2668,7 +2668,7 @@ ComicRaised showComicToast(
   return handle;
 }
 
-/// The offset of the solid ink shadow under a raised surface, in logical pixels.
+/// The offset of the solid hard shadow under a raised surface, in logical pixels.
 const double comicRaisedPlate = 4;
 
 class _RaisedFrame extends StatelessWidget {
@@ -2763,7 +2763,7 @@ class _RaisedFrame extends StatelessWidget {
 }
 
 /// Paints a surface's plate behind it: its outline, [plate] down and to the end ([comicRaisedPlate] at a theme's depth
-/// of 1), in its rim's ink (the line by day, the lit line by night, so it reads on either ground).
+/// of 1), in its rim's colour (the line by day, the lit line by night, so it reads on either background).
 class _PlatePainter extends CustomPainter {
   const _PlatePainter(this.outline, this.ink, this.direction, this.plate);
   final ShapeBorder outline;
@@ -2882,9 +2882,9 @@ OutlinedBorder comicMenuRowShape(ComicThemeData t) {
 
 /// A menu row with a solid tint for hover and a check beside a selected label.
 /// The row grows to fit large text and the configured touch target.
-class ComicMenuRowFace extends StatelessWidget {
-  /// Creates a [ComicMenuRowFace].
-  const ComicMenuRowFace({
+class ComicMenuRowBox extends StatelessWidget {
+  /// Creates a [ComicMenuRowBox].
+  const ComicMenuRowBox({
     super.key,
     required this.states,
     required this.label,
@@ -2894,7 +2894,7 @@ class ComicMenuRowFace extends StatelessWidget {
     this.mark = true,
     this.lead,
     this.start,
-    this.danger = false,
+    this.isDestructiveAction = false,
     this.shape,
     this.style,
     this.foreground,
@@ -2906,7 +2906,7 @@ class ComicMenuRowFace extends StatelessWidget {
   final double? start;
 
   /// A destructive row: its words in the danger tone until lit.
-  final bool danger;
+  final bool isDestructiveAction;
 
   /// The lit fill's outline: [comicMenuRowShape] (concentric with a menu's rim) when null. A row standing free on a
   /// sheet, beside buttons, takes their control step instead.
@@ -2915,11 +2915,11 @@ class ComicMenuRowFace extends StatelessWidget {
   /// The row's style, above the menu's component style.
   final ComicStyle? style;
 
-  /// The words' and the glyphs' ink at rest, where the row is neither chosen nor destructive: the theme's text when
+  /// The words' and the glyphs' colour at rest, where the row is neither chosen nor destructive: the theme's text when
   /// null.
   final Color? foreground;
 
-  /// Merged over the words' style (the body face); their ink stays [foreground]'s.
+  /// Merged over the words' style (the body typeface); their colour stays [foreground]'s.
   final TextStyle? textStyle;
 
   /// The active hover, focus, press and disabled states for this row.
@@ -2956,7 +2956,9 @@ class ComicMenuRowFace extends StatelessWidget {
     final ink = checked
         ? t.colors.onCaption
         : enabled
-        ? (danger ? t.colors.tones.danger : (foreground ?? t.colors.text))
+        ? (isDestructiveAction
+              ? t.colors.tones.danger
+              : (foreground ?? t.colors.text))
         : t.colors.textSecondary;
     final outline = shape ?? comicMenuRowShape(t);
     final side = comicDisabledRowSide(
@@ -2983,7 +2985,7 @@ class ComicMenuRowFace extends StatelessWidget {
           child: Row(
             children: [
               if (icon != null) ...[
-                ComicGlyphSlot(icon!, size: 20),
+                ComicGlyphBox(icon!, size: 20),
                 const SizedBox(width: ComicSpace.close),
               ],
               Expanded(
@@ -3029,7 +3031,7 @@ class ComicMenuRowFace extends StatelessWidget {
       },
       shape: outline,
       ring: false,
-      washColor: checked ? t.colors.onCaption : null,
+      tintColor: checked ? t.colors.onCaption : null,
       child: ConstrainedBox(
         constraints: BoxConstraints(minHeight: comicTargetOf(context)),
         child: side == null
@@ -3047,9 +3049,9 @@ class ComicMenuRowFace extends StatelessWidget {
       ..add(DoubleProperty('start', start, defaultValue: null))
       ..add(
         FlagProperty(
-          'danger',
-          value: danger,
-          ifTrue: 'danger',
+          'isDestructiveAction',
+          value: isDestructiveAction,
+          ifTrue: 'isDestructiveAction',
           defaultValue: false,
         ),
       )
@@ -3129,7 +3131,7 @@ class ComicCombobox<T extends Object> extends StatefulWidget {
   /// How long typing rests before [search] runs: one search a pause, not one a letter. Null runs it at every change.
   final Duration? debounceDuration;
 
-  /// Whether an option can be taken; null: all can. One that cannot shows in the secondary ink, and the keys, the
+  /// Whether an option can be taken; null: all can. One that cannot shows in the secondary colour, and the keys, the
   /// pointer and Enter pass over it.
   final bool Function(T option)? isOptionEnabled;
 
@@ -3296,7 +3298,7 @@ class _ComicComboboxState<T extends Object> extends State<ComicCombobox<T>> {
       ),
       // Its options' words start on the field's words. The kit marks the value selected; Comic prints the chosen option yellow and checked while the field holds its
       // words, so the face takes the keys' and the pointer's states alone.
-      optionBuilder: (context, option, states) => ComicMenuRowFace(
+      optionBuilder: (context, option, states) => ComicMenuRowBox(
         states: states.difference(const {WidgetState.selected}),
         label: Text(_words(option)),
         checked: _chosen(option),
@@ -3345,7 +3347,7 @@ class _ComicComboboxState<T extends Object> extends State<ComicCombobox<T>> {
   );
 }
 
-/// A line in a field's list that is no option, in the secondary ink where the options' words start: nothing matches,
+/// A line in a field's list that is no option, in the secondary colour where the options' words start: nothing matches,
 /// a search is looking, or it failed.
 ///
 /// [style] reads only `edge` and `side`.
@@ -3391,7 +3393,7 @@ Widget comicSearchFailed(
       RawButton(
         onPressed: failure.retry,
         semanticLabel: words.retryButtonLabel,
-        builder: (context, states, _) => ComicMenuRowFace(
+        builder: (context, states, _) => ComicMenuRowBox(
           states: {
             if (failure.focused || states.contains(WidgetState.hovered))
               WidgetState.focused,
@@ -3404,31 +3406,31 @@ Widget comicSearchFailed(
   );
 }
 
-/// The page behind a modal, screened back in Ben-Day dots of [ink]: the dots cover as much of the page as [ink]'s alpha
+/// The page behind a modal, screened back in Ben-Day dots of [color]: the dots cover as much of the page as [color]'s alpha
 /// would darken it (0x40, a quarter), so the page recedes while its colours between the dots stay its own. The dots
 /// swell in with the route and shrink away with it.
 ///
 /// By day the dots only darken what lies under them, so a dot that lands on a letter darker than it leaves it whole.
-/// Under a night [ComicTheme] the page is first dimmed under an overprint of its own ground ink, as process inks
+/// Under a night [ComicTheme] the page is first dimmed under an overprint of its own background colour, as process colours
 /// overprint, and the dots only lighten what lies under them: the page behind sits darker than the panel open over it,
 /// and a dot that lands on dimmed lettering leaves it whole.
 ///
 /// ```dart
-/// ComicScreenScrim(animation: animation, ink: ComicTheme.of(context).colors.scrim)
+/// ComicScreenScrim(animation: animation, color: ComicTheme.of(context).colors.scrim)
 /// ```
 class ComicScreenScrim extends StatelessWidget {
   /// Creates a [ComicScreenScrim].
   const ComicScreenScrim({
     super.key,
     required this.animation,
-    required this.ink,
+    required this.color,
   });
 
   /// The route progress, from a clear page to the full screen.
   final Animation<double> animation;
 
-  /// The screen's ink: the dots print it solid, its alpha the share of the page they cover.
-  final Color ink;
+  /// The screen's color: the dots print it solid, its alpha the share of the page they cover.
+  final Color color;
 
   @override
   Widget build(BuildContext context) {
@@ -3438,7 +3440,7 @@ class ComicScreenScrim extends StatelessWidget {
         ? colors.background
         : null;
     // Staggered rows half a pitch apart put two dots in each pitch square: they cover 2 pi r^2 / pitch^2 of it.
-    final full = comicScrimPitch * math.sqrt(ink.a / (2 * math.pi));
+    final full = comicScrimPitch * math.sqrt(color.a / (2 * math.pi));
     return RepaintBoundary(
       child: AnimatedBuilder(
         animation: animation,
@@ -3447,7 +3449,7 @@ class ComicScreenScrim extends StatelessWidget {
             // The night's dots blend with the page under them: a cached picture of them alone would lose it.
             willChange: ground != null,
             painter: _ScrimPainter(
-              ink.withValues(alpha: 1),
+              color.withValues(alpha: 1),
               ComicTheme.maybeOf(context)?.screen ?? const ComicDots(),
               // The tone grows with the dots' area, so evenly with the route.
               full * math.sqrt(animation.value.clamp(0.0, 1.0)),
@@ -3467,7 +3469,7 @@ class ComicScreenScrim extends StatelessWidget {
     super.debugFillProperties(properties);
     properties
       ..add(DiagnosticsProperty<Animation<double>>('animation', animation))
-      ..add(ColorProperty('ink', ink));
+      ..add(ColorProperty('color', color));
   }
 }
 
@@ -3522,25 +3524,25 @@ class _ScrimPainter extends CustomPainter {
 }
 
 /// A modal route whose page behind is screened in Ben-Day dots (and, at night, dimmed under them): a [ComicScreenScrim]
-/// of [screenInk] under its barrier, which still takes the presses. Give the route no barrier colour of its own.
+/// of [screenColor] under its barrier, which still takes the presses. Give the route no barrier colour of its own.
 ///
 /// ```dart
-/// class IssueRoute<T> extends RawDialogRoute<T> with ComicScreenedRoute<T> { IssueRoute({required super.pageBuilder}) : super(barrierColor: null, barrierLabel: 'Close'); @override Color? get screenInk => const Color(0x99000000); }
+/// class IssueRoute<T> extends RawDialogRoute<T> with ComicScreenedRoute<T> { IssueRoute({required super.pageBuilder}) : super(barrierColor: null, barrierLabel: 'Close'); @override Color? get screenColor => const Color(0x99000000); }
 /// ```
 mixin ComicScreenedRoute<T> on ModalRoute<T> {
-  /// The screen's ink; null leaves the page as it is.
-  Color? get screenInk;
+  /// The screen's colour; null leaves the page as it is.
+  Color? get screenColor;
 
   @override
   Widget buildModalBarrier() {
     final barrier = super.buildModalBarrier();
-    final ink = screenInk;
+    final ink = screenColor;
     if (ink == null || offstage) return barrier;
     return Stack(
       fit: StackFit.expand,
       children: [
         IgnorePointer(
-          child: ComicScreenScrim(animation: animation!, ink: ink),
+          child: ComicScreenScrim(animation: animation!, color: ink),
         ),
         barrier,
       ],
@@ -3548,7 +3550,7 @@ mixin ComicScreenedRoute<T> on ModalRoute<T> {
   }
 }
 
-/// The modal screen's dot pitch, and the dot radius of a screen a quarter of the page in ink, for artwork that
+/// The modal screen's dot pitch, and the dot radius of a screen a quarter of the page in colour, for artwork that
 /// matches it.
 const double comicScrimPitch = 6, comicScrimRadius = 1.25;
 

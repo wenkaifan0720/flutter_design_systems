@@ -14,7 +14,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:comic_ui/comic_ui.dart';
 import 'package:comic_ui/src/comic/parts/track.dart'
-    show ComicTrack, ComicTrackFace;
+    show ComicTrack, ComicTrackCell;
 
 // ignore_for_file: avoid_relative_lib_imports
 import '../example/lib/kit_gallery/kit.dart' show kitShownPreset, kitShownTheme;
@@ -279,12 +279,12 @@ void main() {
         final lit = find.descendant(
           of: find.byWidgetPredicate((w) => w is ComicToggleGroup),
           matching: find.byWidgetPredicate(
-            (w) => w is ComicTrackFace && w.fill != null,
+            (w) => w is ComicTrackCell && w.fill != null,
           ),
         );
         expect(lit, findsWidgets);
         for (final e in lit.evaluate()) {
-          final face = e.widget as ComicTrackFace;
+          final face = e.widget as ComicTrackCell;
           final cell = tester.getRect(find.byElementPredicate((x) => x == e));
           final fill = tester.getRect(
             find

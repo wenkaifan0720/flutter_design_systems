@@ -31,7 +31,7 @@ List<double> _radii(WidgetTester tester, Finder part, Type kind) {
       find.descendant(
         of: part,
         matching: find.byWidgetPredicate(
-          (w) => w.runtimeType.toString() == 'ComicTrackFace',
+          (w) => w.runtimeType.toString() == 'ComicTrackCell',
         ),
       ),
     ))

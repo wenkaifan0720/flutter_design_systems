@@ -26,7 +26,7 @@ Widget _list(_Kind kind, List<FocusNode> nodes) {
         title: Text(_titles[i]),
         subtitle: const Text('Susanna Clarke'),
         trailing: const ComicTag(Text('Done')),
-        onPressed: () => Navigator.of(context).push(
+        onTap: () => Navigator.of(context).push(
           PageRouteBuilder<void>(
             pageBuilder: (context, _, _) => Scaffold(
               body: Center(

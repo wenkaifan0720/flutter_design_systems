@@ -15,7 +15,7 @@ RawStyleOf comicStyleOf(List<RawStyle?> layers, Set<WidgetState> states) =>
 TextStyle comicWordsStyle(TextStyle base, RawStyleOf look) =>
     base.merge(look.textStyle).copyWith(color: look.foreground);
 
-/// The box a part's face takes: at least [least] (the style's `minimumSize` where it gives one, else the part's own),
+/// The box a part's surface takes: at least [least] (the style's `minimumSize` where it gives one, else the part's own),
 /// at most the style's `maximumSize`, and its `fixedSize` on each finite side, within those.
 BoxConstraints comicSizeBox(RawStyleOf look, Size least) {
   final most = look.maximumSize ?? Size.infinite;
@@ -58,7 +58,7 @@ bool comicAsksSize(RawStyleOf look) =>
     look.minimumSize != null ||
     look.maximumSize != null;
 
-/// [child] in the box [look]'s size slots ask ([comicSizeBox] from its `minimumSize`); [child] as it is when none is
+/// [child] in the box [look]'s size properties ask ([comicSizeBox] from its `minimumSize`); [child] as it is when none is
 /// given.
 Widget comicSized(RawStyleOf look, Widget child) => comicAsksSize(look)
     ? ConstrainedBox(
@@ -67,7 +67,7 @@ Widget comicSized(RawStyleOf look, Widget child) => comicAsksSize(look)
       )
     : child;
 
-/// [child] at the width [look]'s size slots ask (the widths of its `fixedSize`, `minimumSize` and `maximumSize`), its
+/// [child] at the width [look]'s size properties ask (the widths of its `fixedSize`, `minimumSize` and `maximumSize`), its
 /// height its own: for a part whose height is its words and its track (a slider). [child] as it is when none is given.
 Widget comicWidthSized(RawStyleOf look, Widget child) {
   if (!comicAsksSize(look)) return child;

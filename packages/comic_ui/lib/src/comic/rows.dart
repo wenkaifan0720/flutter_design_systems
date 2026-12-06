@@ -71,7 +71,7 @@ class ComicRuled extends StatelessWidget {
   /// Whether to draw a separating rule.
   final bool rule;
 
-  /// Uses the emphasized rule or ink treatment.
+  /// Uses the emphasized rule or colour treatment.
   final bool strong;
   @override
   Widget build(BuildContext context) {
@@ -247,7 +247,7 @@ class _RenderRuled extends RenderShiftedBox {
 /// `ComicGrow` when it should take that slack.
 ///
 /// ```dart
-/// ComicList(children: [ComicKvRow(Text('Fat'), Text('12 g'), isFirst: true), ComicKvRow(Text('Salt'), Text('1 g'))])
+/// ComicList(children: [ComicKvRow(Text('Fat'), Text('12 g')), ComicKvRow(Text('Salt'), Text('1 g'))])
 /// ```
 class ComicList extends StatelessWidget {
   /// Creates a [ComicList].
@@ -261,7 +261,12 @@ class ComicList extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ComicColumn(
     gap: gap,
-    children: [for (final c in children) ComicGrow(child: c)],
+    children: [
+      for (final (i, c) in children.indexed)
+        ComicGrow(
+          child: ComicListPosition(first: i == 0, child: c),
+        ),
+    ],
   );
 
   @override
@@ -272,7 +277,7 @@ class ComicList extends StatelessWidget {
 }
 
 /// A label at the start, a value at the end, on one baseline, and [share] if there's a third figure, in the lettering or the
-/// number face by its size. Neither word crushes the other.
+/// number part by its size. Neither word crushes the other.
 ///
 /// ```dart
 /// ComicKvRow(Text('Protein'), Text('26 g'), share: Text('52%'))
@@ -286,7 +291,7 @@ class ComicKvRow extends StatelessWidget {
     this.style,
     this.note,
     this.share,
-    this.isFirst = false,
+    this.isFirst,
     this.quiet = false,
     this.selected = false,
   });
@@ -309,8 +314,9 @@ class ComicKvRow extends StatelessWidget {
   /// The amount or share represented by this entry.
   final Widget? share;
 
-  /// Omits a separating rule before the first entry.
-  final bool isFirst;
+  /// No rule above: the first row of a list. Null (the default) asks the list ([ComicListPosition]): [ComicList] and
+  /// [ComicListSection] tell their first child, through any wrapper around it. True or false overrides it.
+  final bool? isFirst;
 
   /// A part of the row above: indented and quiet.
   final bool quiet;
@@ -319,6 +325,7 @@ class ComicKvRow extends StatelessWidget {
   final bool selected;
   @override
   Widget build(BuildContext context) {
+    final first = ComicListPosition.isFirst(context, isFirst);
     final t = ComicTheme.of(context);
     final c = t.colors;
     final look = comicStyleOf(
@@ -328,7 +335,7 @@ class ComicKvRow extends StatelessWidget {
     return comicSized(
       look,
       ComicRuled(
-        rule: !isFirst,
+        rule: !first,
         child: Padding(
           padding:
               look.padding(Directionality.of(context)) ??
@@ -554,8 +561,8 @@ class ComicListTile extends StatelessWidget {
     this.leading,
     this.trailing,
     this.action,
-    this.onPressed,
-    this.isFirst = false,
+    this.onTap,
+    this.isFirst,
     this.semanticLabel,
     this.selected = false,
     this.isDestructiveAction = false,
@@ -574,7 +581,7 @@ class ComicListTile extends StatelessWidget {
   /// The primary heading.
   final Widget title;
 
-  /// False: a row that opens something can't be pressed for now, its words faded. A row with no [onPressed] is a
+  /// False: a row that opens something can't be pressed for now, its words faded. A row with no [onTap] is a
   /// plain row of words, not a disabled one.
   final bool enabled;
 
@@ -651,7 +658,7 @@ class ComicListTile extends StatelessWidget {
     subtitle: subtitle,
     note: note,
     leading: leading,
-    onPressed: onPressed,
+    onTap: onTap,
     isFirst: isFirst,
     semanticLabel: semanticLabel,
     selected: selected,
@@ -679,7 +686,7 @@ class ComicListTile extends StatelessWidget {
     leading: leading,
     trailing: _ShownPart(part),
     action: action,
-    onPressed: onPressed,
+    onTap: onTap,
     isFirst: isFirst,
     semanticLabel: semanticLabel,
     selected: selected,
@@ -690,11 +697,11 @@ class ComicListTile extends StatelessWidget {
   );
 
   /// The whole row opens something.
-  final VoidCallback? onPressed;
+  final VoidCallback? onTap;
 
-  /// No rule above: the first row of a list. Its list can't tell: a row often stands wrapped (in a swipe action, a key
-  /// of its own), so the first row says so.
-  final bool isFirst;
+  /// No rule above: the first row of a list. Null (the default) asks the list ([ComicListPosition]): [ComicList] and
+  /// [ComicListSection] tell their first child, through any wrapper around it. True or false overrides it.
+  final bool? isFirst;
 
   /// {@macro comic.focusNode}
   final FocusNode? focusNode;
@@ -704,6 +711,7 @@ class ComicListTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final first = ComicListPosition.isFirst(context, isFirst);
     final t = ComicTheme.of(context);
     final look = comicStyleOf(
       [style, t.components.listTileStyle],
@@ -712,11 +720,11 @@ class ComicListTile extends StatelessWidget {
     // A control in the trailing slot of a row that presses stands beside it, as an action does, so it keeps its node. An
     // app's own widget is sorted by what it holds.
     final part = trailing;
-    if (onPressed != null && part != null && !_shows(part)) {
+    if (onTap != null && part != null && !_shows(part)) {
       return _controls(part) ? _beside(part) : _TrailingSort(tile: this);
     }
     // Keep nested actions outside the row's named activation node.
-    if (onPressed != null && action != null) {
+    if (onTap != null && action != null) {
       // The row and its action share one line: inside a group the row keeps a fill of its own beside the action.
       final main = ComicListTile(
         style: style,
@@ -725,8 +733,8 @@ class ComicListTile extends StatelessWidget {
         note: note,
         leading: leading,
         trailing: trailing,
-        onPressed: onPressed,
-        isFirst: isFirst,
+        onTap: onTap,
+        isFirst: first,
         semanticLabel: semanticLabel,
         selected: selected,
         isDestructiveAction: isDestructiveAction,
@@ -736,7 +744,7 @@ class ComicListTile extends StatelessWidget {
       );
       // One rule over the row and its action, so the rules of a list reach its action column.
       return ComicRuled(
-        rule: !isFirst,
+        rule: !first,
         child: _ListActionRow(
           minimumContent:
               (leading == null ? 144 : 212) *
@@ -807,7 +815,7 @@ class ComicListTile extends StatelessWidget {
       padding:
           look.padding(Directionality.of(context))?.add(ends) ??
           EdgeInsets.only(
-            top: (isFirst && grouped == null ? 2 : 11) + ends.top,
+            top: (first && grouped == null ? 2 : 11) + ends.top,
             bottom: 11 + ends.bottom,
           ),
       child: LayoutBuilder(
@@ -925,13 +933,13 @@ class ComicListTile extends StatelessWidget {
         child: row,
       );
     }
-    if (onPressed != null) {
+    if (onTap != null) {
       final face = ComicScreened(on: !enabled, child: row);
       row = ComicPressable(
         look: look,
         focusNode: focusNode,
         autofocus: autofocus,
-        onPressed: enabled ? onPressed : null,
+        onPressed: enabled ? onTap : null,
         semanticLabel: merged
             ? null
             : semanticLabel ??
@@ -966,7 +974,7 @@ class ComicListTile extends StatelessWidget {
                 child: ComicHighlight(
                   states: {if (states.focused) WidgetState.focused},
                   shape: grouped ?? t.shapes.small,
-                  wash: false,
+                  tint: false,
                   ringGap: t.colors.card,
                   child: const SizedBox.expand(),
                 ),
@@ -1008,7 +1016,7 @@ class ComicListTile extends StatelessWidget {
               ],
             );
     }
-    if (plateFill == null && disabledSide != null && isFirst) {
+    if (plateFill == null && disabledSide != null && first) {
       row = DecoratedBox(
         position: DecorationPosition.foreground,
         decoration: ShapeDecoration(
@@ -1023,7 +1031,7 @@ class ComicListTile extends StatelessWidget {
       comicIconSized(
         look,
         ComicRuled(
-          rule: !isFirst && !_RuleHeld.on(context),
+          rule: !first && !_RuleHeld.on(context),
           style: _disabledRuleStyle(t, look),
           child: row,
         ),
@@ -1066,7 +1074,7 @@ class ComicListTile extends StatelessWidget {
         DiagnosticsProperty<Widget>('subtitle', subtitle, defaultValue: null),
       )
       ..add(DiagnosticsProperty<Widget>('note', note, defaultValue: null))
-      ..add(ObjectFlagProperty<VoidCallback>.has('onPressed', onPressed))
+      ..add(ObjectFlagProperty<VoidCallback>.has('onTap', onTap))
       ..add(
         FlagProperty(
           'isFirst',
@@ -1273,7 +1281,7 @@ class ComicTimedRow extends StatelessWidget {
     this.subtitle,
     this.below,
     this.trailing,
-    this.isFirst = false,
+    this.isFirst,
     this.selected = false,
     this.inset = 0,
   });
@@ -1299,8 +1307,9 @@ class ComicTimedRow extends StatelessWidget {
   /// Content after the main words.
   final Widget? trailing;
 
-  /// Omits a separating rule before the first entry.
-  final bool isFirst;
+  /// No rule above: the first row of a list. Null (the default) asks the list ([ComicListPosition]): [ComicList] and
+  /// [ComicListSection] tell their first child, through any wrapper around it. True or false overrides it.
+  final bool? isFirst;
 
   /// Whether this row is emphasized, and said as selected.
   final bool selected;
@@ -1309,6 +1318,7 @@ class ComicTimedRow extends StatelessWidget {
   final double inset;
   @override
   Widget build(BuildContext context) {
+    final first = ComicListPosition.isFirst(context, isFirst);
     final t = ComicTheme.of(context);
     final c = t.colors;
     final desk = t.desk;
@@ -1362,7 +1372,7 @@ class ComicTimedRow extends StatelessWidget {
     return comicSized(
       look,
       ComicRuled(
-        rule: !isFirst,
+        rule: !first,
         child: switch (look.fill ?? (selected ? c.inset : null)) {
           final fill? => ColoredBox(color: fill, child: row),
           null => row,
@@ -1415,12 +1425,12 @@ class ComicSwitchRow extends StatelessWidget {
     this.note,
     required this.value,
     this.onChanged,
-    this.isFirst = false,
+    this.isFirst,
     this.focusNode,
     this.autofocus = false,
   });
 
-  /// Per-state appearance of the inner switch: its size slots size the switch, not the row.
+  /// Per-state appearance of the inner switch: its size properties size the switch, not the row.
   ///
   /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
   /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
@@ -1436,9 +1446,9 @@ class ComicSwitchRow extends StatelessWidget {
   /// Whether the switch is on.
   final bool value;
 
-  /// Whether the row draws no rule above itself: true for the first row of a run, and for a row that stands alone (in a
-  /// form, say), which otherwise draws a hairline above it.
-  final bool isFirst;
+  /// No rule above: the first row of a list. Null (the default) asks the list ([ComicListPosition]): [ComicList] and
+  /// [ComicListSection] tell their first child, through any wrapper around it. True or false overrides it.
+  final bool? isFirst;
 
   /// Reports a new value; null disables changes.
   final ValueChanged<bool>? onChanged;
@@ -1451,6 +1461,7 @@ class ComicSwitchRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final first = ComicListPosition.isFirst(context, isFirst);
     final t = ComicTheme.of(context);
     final look = comicStyleOf([style, t.components.switchStyle], const {});
     // Its size slots size the switch, not the row.
@@ -1464,7 +1475,7 @@ class ComicSwitchRow extends StatelessWidget {
       onPressed: onChanged == null ? null : () => onChanged!(!value),
       overlay: look.overlay,
       builder: (context, states) => ComicRuled(
-        rule: !isFirst,
+        rule: !first,
         style: _disabledRuleStyle(t, look.at(states)),
         child: Padding(
           padding:
@@ -1613,7 +1624,9 @@ class ComicFacts extends StatelessWidget {
               comicWidestWord(e.$2, word, textScaler: scaler),
             );
           }
-          final w = box.hasBoundedWidth ? box.maxWidth : t.width;
+          final w = box.hasBoundedWidth
+              ? box.maxWidth
+              : MediaQuery.widthOf(context);
           final across = items.length > 2 && need + 22 > w / items.length
               ? 2
               : items.length;

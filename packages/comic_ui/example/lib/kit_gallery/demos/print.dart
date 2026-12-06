@@ -49,7 +49,7 @@ Widget kitSpecimenActionLines() => Builder(
       height: 140,
       child: ComicActionLines(
         color: c.ray,
-        ground: c.caption,
+        background: c.caption,
         origin: const Offset(320, 80),
       ),
     );

@@ -68,7 +68,7 @@ class ComicRowFrame extends InheritedWidget {
       reach = EdgeInsets.zero,
       lights = null;
 
-  /// The outline a row's fill, wash and ring take; null outside a group.
+  /// The outline a row's fill, tint and ring take; null outside a group.
   final OutlinedBorder? shape;
 
   /// How far a row reaches past the group's padding, left and right; its words keep the padding.
@@ -105,6 +105,33 @@ class ComicRowFrame extends InheritedWidget {
   @override
   bool updateShouldNotify(ComicRowFrame old) =>
       shape != old.shape || reach != old.reach || lights != old.lights;
+}
+
+/// Where a row stands in its list. [ComicList], [ComicListSection] and a chapter's rows tell each child, through any
+/// wrapper around it (a swipe action, a key of its own), so the first row draws no rule above it.
+///
+/// A row's own `isFirst` overrides it. Rows that stand together inside one child of a list (a column of rows in one
+/// panel) all hear that child's place: make them a list of their own.
+class ComicListPosition extends InheritedWidget {
+  /// Tells [child] whether it is the [first] of its list.
+  const ComicListPosition({
+    super.key,
+    required this.first,
+    required super.child,
+  });
+
+  /// Whether the child is the first of its list.
+  final bool first;
+
+  /// Whether the row at [context] is the first of its list: [own] when the row says, else what its list says, else
+  /// false (a row on its own keeps its rule).
+  static bool isFirst(BuildContext context, [bool? own]) =>
+      own ??
+      context.dependOnInheritedWidgetOfExactType<ComicListPosition>()?.first ??
+      false;
+
+  @override
+  bool updateShouldNotify(ComicListPosition old) => first != old.first;
 }
 
 /// A group's rows, one under another at the full width, drawing into the [reach] past their own edges.
@@ -160,8 +187,10 @@ class _RowGroupState extends State<ComicRowGroup> {
             ),
             // The first and last keep the group's padding; a row among them reaches into it.
             child: Builder(
-              builder: (context) =>
-                  Padding(padding: ComicRowFrame.endsOf(context), child: child),
+              builder: (context) => Padding(
+                padding: ComicRowFrame.endsOf(context),
+                child: ComicListPosition(first: i == 0, child: child),
+              ),
             ),
           ),
       ],
@@ -315,7 +344,7 @@ class _RenderRowColumn extends RenderBox
 }
 
 /// A row that reaches [reach] past its own edges, left and right, in what it draws (its fill, its press's shade); it
-/// lays out as wide as its slot, and a tap and a screen reader reach that slot, the one box.
+/// lays out as wide as its place, and a tap and a screen reader reach that place, the one box.
 class ComicRowReach extends SingleChildRenderObjectWidget {
   /// Lets [child] reach [reach] past the row's edges.
   const ComicRowReach({super.key, required this.reach, required super.child});

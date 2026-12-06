@@ -79,7 +79,7 @@ void main() {
                 title: const Text('Dune'),
                 subtitle: const Text('Frank Herbert'),
                 trailing: const _Status('To read'),
-                onPressed: () {},
+                onTap: () {},
               ),
             ],
           ),
@@ -118,7 +118,7 @@ void main() {
             title: const Text('Dune'),
             subtitle: const Text('Frank Herbert'),
             trailing: _More(onPressed: () => menus++),
-            onPressed: () => opened++,
+            onTap: () => opened++,
           ),
           width: width,
         );
@@ -164,7 +164,7 @@ void main() {
                 key: boundary,
                 child: ComicScreenScrim(
                   animation: kAlwaysCompleteAnimation,
-                  ink: colors.scrim,
+                  color: colors.scrim,
                 ),
               ),
             ),

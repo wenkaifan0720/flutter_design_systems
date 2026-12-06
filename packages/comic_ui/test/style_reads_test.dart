@@ -82,7 +82,7 @@ void main() {
     await tester.pumpWidget(
       _app(
         const ComicMedia(
-          slotId: 'cover',
+          image: AssetImage('cover'),
           width: 200,
           style: ComicStyle(
             side: WidgetStatePropertyAll(BorderSide(color: _red, width: 5)),

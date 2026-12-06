@@ -192,8 +192,8 @@ BorderSide comicRim(
   double own = 2.5,
 ]) => _comicRim(theme, look, fallback, own, comicDisabledScreen);
 
-/// The rim on an ink-filled action. Its disabled line screens back like the fill beneath it.
-BorderSide comicInkFilledRim(
+/// The rim on an solid-filled action. Its disabled line screens back like the fill beneath it.
+BorderSide comicFilledRim(
   ComicThemeData theme,
   ComicStyleOf look,
   Color fallback,

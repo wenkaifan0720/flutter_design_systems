@@ -1,5 +1,5 @@
-/// Studio press: a small press's art print. Stipple shading, a light pen, a plate in the act's ink printed a touch off
-/// register, the group ink for focus, cloud balloons and roomy rows, in violet and pink on cream.
+/// Studio press: a small press's art print. Stipple shading, a light pen, a plate in the act's colour printed a touch off
+/// register, the group colour for focus, cloud balloons and roomy rows, in violet and pink on cream.
 library;
 
 import 'package:comic_ui/comic_ui.dart';
@@ -44,7 +44,7 @@ ComicThemeData _style(ComicThemeData base) => base.copyWith(
   print: ComicPrint(
     plate: base.colors.primary,
     misregister: const Offset(-1, 1),
-    focusInk: base.colors.shade,
+    focusColor: base.colors.shade,
   ),
   components: base.components.copyWith(
     filledButtonStyle: const ComicStyle(

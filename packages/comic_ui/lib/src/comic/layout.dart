@@ -227,7 +227,7 @@ class ComicColumn extends MultiChildRenderObjectWidget {
   /// edge: the shaft through a list of medallions.
   final double? spineX;
 
-  /// The ink used by the page spine.
+  /// The colour used by the page spine.
   final Color? spineColor;
 
   @override

@@ -9,7 +9,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 import 'parts/field_icon.dart';
-import 'parts/key_focus.dart';
 import 'parts/reach.dart';
 import 'parts/track.dart';
 
@@ -27,7 +26,7 @@ import 'knobs.dart' show ComicSpace;
 import 'parts/field_label.dart';
 import 'parts/corners.dart';
 import 'parts/content.dart';
-import 'parts/glyph_slot.dart';
+import 'parts/glyph_box.dart';
 import 'parts/glyph.dart';
 
 /// A multiline field, using Flutter's editor and Comic's selection menu.
@@ -716,7 +715,7 @@ class ComicRadio<T> {
   final bool enabled;
 }
 
-/// A group of exclusive choices, drawn as small inked caption boxes.
+/// A group of exclusive choices, drawn as small drawn caption boxes.
 ///
 /// The group is Flutter's [RadioGroup], each option a `RawRadio`, with ui_core's [RawRadioGroupTraversal] round them:
 /// Tab stops once, on the chosen option (on the first that can be chosen while none is, or while the chosen one is
@@ -751,7 +750,7 @@ class ComicRadioGroup<T> extends StatefulWidget {
 
   /// {@macro comic.style}
   ///
-  /// Its size slots size each option's ring, not the group.
+  /// Its size properties size each option's ring, not the group.
   ///
   /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
   /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
@@ -782,23 +781,26 @@ class _ComicRadioGroupState<T> extends State<ComicRadioGroup<T>> {
   // The option under the pointer: Flutter's RawRadio shows hover only while the highlight mode is traditional, and a
   // Comic option shows it whatever the mode, as its pressable did.
   T? _over;
-
-  @override
-  void initState() {
-    super.initState();
-    ComicKeyFocus.addListener(_inputChanged);
-  }
+  // Whether the focused option shows its focus: Flutter's RawRadio shows it whenever the highlight mode is
+  // traditional, after a mouse click too; ui_core's word hides it after a pointer's press, as a pressable's.
+  late final RawFocusShown _focus = RawFocusShown((_) => setState(() {}));
 
   @override
   void dispose() {
-    ComicKeyFocus.removeListener(_inputChanged);
+    _focus.dispose();
     for (final node in _nodes.values) {
       node.dispose();
     }
     super.dispose();
   }
 
-  void _inputChanged() => setState(() {});
+  FocusNode _node(T value) {
+    if (_nodes[value] case final node?) return node;
+    return _nodes[value] = FocusNode()..addListener(_focusMoved);
+  }
+
+  void _focusMoved() =>
+      _focus.onFocusChange(_nodes.values.any((node) => node.hasFocus));
 
   void _choose(T? value) {
     final onChanged = widget.onChanged;
@@ -888,7 +890,7 @@ class _ComicRadioGroupState<T> extends State<ComicRadioGroup<T>> {
       value: o.value,
       mouseCursor: WidgetStateMouseCursor.clickable,
       toggleable: false,
-      focusNode: _nodes[o.value] ??= FocusNode(),
+      focusNode: _node(o.value),
       autofocus: false,
       groupRegistry: registry,
       enabled: enabled,
@@ -905,11 +907,11 @@ class _ComicRadioGroupState<T> extends State<ComicRadioGroup<T>> {
               // The whole row takes the press, its gaps too, as the pressable's did.
               child: MetaData(
                 behavior: HitTestBehavior.opaque,
-                child: ComicPressFace(
+                child: ComicPressMarks(
                   states: {
                     // The keys' pop shows after a key only, as a pressable's does.
                     for (final s in radio.states)
-                      if (s != WidgetState.focused || ComicKeyFocus.shown) s,
+                      if (s != WidgetState.focused || _focus.value) s,
                     if (_over == o.value && enabled) WidgetState.hovered,
                     if (radio.downPosition != null) WidgetState.pressed,
                   },
@@ -1305,7 +1307,7 @@ class _ComicSegmentedState<T> extends State<ComicSegmentedButton<T>> {
       inGroup: true,
       focusNode: _nodes[i],
       keys: (_, event) => _keys(i, event),
-      wash: false,
+      tint: false,
       ring: false,
       sink: false,
       onPressed: widget.onChanged == null
@@ -1325,7 +1327,7 @@ class _ComicSegmentedState<T> extends State<ComicSegmentedButton<T>> {
                 : c.dark
                 ? c.text
                 : c.onPaper);
-        return ComicTrackFace(
+        return ComicTrackCell(
           states: states,
           shape: inner,
           wrap: true,
@@ -1338,7 +1340,7 @@ class _ComicSegmentedState<T> extends State<ComicSegmentedButton<T>> {
             mainAxisSize: MainAxisSize.min,
             children: [
               if (segment.icon != null) ...[
-                ComicGlyphSlot(
+                ComicGlyphBox(
                   segment.icon!,
                   size: look.iconSize ?? 18,
                   color: look.iconColor ?? ink,

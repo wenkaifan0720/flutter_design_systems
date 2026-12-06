@@ -3,7 +3,6 @@
 library;
 
 import 'package:comic_ui/comic_ui.dart';
-import 'package:comic_ui/comic_host.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'design_review.dart';
@@ -617,7 +616,7 @@ class _Across extends StatelessWidget {
       ComicColumn(gap: 32, children: children);
 }
 
-// One under another: three sizes side by side would be a row of three heights (ui_core's DesignRowCheck).
+// One under another: three sizes side by side would be a row of three heights.
 // One under another: large is a step taller than small and medium, so side by side their tops and bottoms would miss
 // each other (the shared row check).
 Widget _sizes() => Builder(
@@ -857,7 +856,7 @@ Widget _easing() => kitState<bool>(
 );
 
 /// The eased page in small. Its frame is drawn in the line of the page it stands on (black by day, cream at night), so
-/// it closes on either ground; the sample's own line would vanish into a night gutter.
+/// it closes on either background; the sample's own line would vanish into a night gutter.
 Widget _eased(bool night, Color pageLine) => Builder(
   builder: (context) => AnimatedComicTheme(
     data: kitTheme(night ? Brightness.dark : Brightness.light),
@@ -913,7 +912,7 @@ Widget _lines() => Builder(
         ),
         // The words stand on a dotted panel, as the scope says they do.
         ComicPanel(
-          ground: ComicPanelFill.dots,
+          fill: ComicPanelFill.dots,
           shrinkWrap: true,
           child: ComicDotsScope(
             child: ComicLetteringScope(

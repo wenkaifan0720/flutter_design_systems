@@ -46,7 +46,7 @@ Widget _rows(void Function(BuildContext) seen) => Builder(
     return ComicListSection(
       children: [
         for (final (i, title) in ['Piranesi', 'Stoner'].indexed)
-          ComicListTile(isFirst: i == 0, title: Text(title), onPressed: () {}),
+          ComicListTile(isFirst: i == 0, title: Text(title), onTap: () {}),
       ],
     );
   },

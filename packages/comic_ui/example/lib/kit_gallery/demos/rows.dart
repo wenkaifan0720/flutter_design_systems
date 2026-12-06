@@ -32,7 +32,7 @@ Widget kitSpecimenSwitchRow() => kitState(
   ),
 );
 
-/// Pressable rows in a group, one selected: the wash and the ring take the row's own step, inside the group's frame.
+/// Pressable rows in a group, one selected: the tint and the ring take the row's own step, inside the group's frame.
 Widget kitOpenRows() => Builder(
   builder: (context) => kitState(
     1,
@@ -58,7 +58,7 @@ Widget kitOpenRows() => Builder(
             isFirst: i == 0,
             selected: i == value,
             trailing: const Icon(ComicGlyphs.forward),
-            onPressed: () => change(i),
+            onTap: () => change(i),
           ),
       ],
     ),

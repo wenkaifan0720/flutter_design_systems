@@ -60,7 +60,7 @@ void main() {
             title: 'And the other',
             date: 'A date',
             leading: ComicMark(ComicMarks.dice),
-            ground: 2,
+            background: 2,
             sfx: 'Clack!',
             words: 'A few words',
           ),
@@ -84,7 +84,7 @@ void main() {
       check(
         g.name,
         () => ComicPanel(
-          ground: g,
+          fill: g,
           caption: const Text('A caption'),
           child: const Text('Words'),
         ),
@@ -198,7 +198,10 @@ void main() {
     }
     check('initials', () => const ComicPerson(initials: 'ABC'));
     check('nothing', () => const ComicPerson());
-    check('a picture', () => const ComicPerson(slotId: 'nothing-here'));
+    check(
+      'a picture',
+      () => const ComicPerson(image: AssetImage('nothing-here')),
+    );
     check('seeded', () => ComicPerson.seeded(long));
     check('none', () => const ComicPeople([]));
     check('forty', () => ComicPeople(_heads(40)));
@@ -223,11 +226,11 @@ void main() {
     for (final ink in ComicBarFill.values) {
       check(
         '${ink.name} with a stamp',
-        () => ComicBar(value: 3, of: 6, ink: ink, height: 28, stamp: 'Leads'),
+        () => ComicBar(value: 3, of: 6, fill: ink, height: 28, stamp: 'Leads'),
       );
       check(
         '${ink.name} full with a long stamp',
-        () => ComicBar(value: 6, of: 6, ink: ink, height: 28, stamp: long),
+        () => ComicBar(value: 6, of: 6, fill: ink, height: 28, stamp: long),
       );
     }
     check('no rows', () => const ComicBarList(entries: []));
@@ -419,7 +422,7 @@ void main() {
               i + 1,
               figure: '1,234,567',
               note: longLine,
-              ink: ComicShareFill.values[i % ComicShareFill.values.length],
+              fill: ComicShareFill.values[i % ComicShareFill.values.length],
             ),
         ],
       ),
@@ -581,7 +584,7 @@ void main() {
         () => SizedBox(
           height: 128,
           child: ComicArtBand(
-            ground: g,
+            background: g,
             leading: const ComicMark(ComicMarks.peak),
             sfx: 'Crunch!',
             caption: 'A date',
@@ -621,7 +624,7 @@ void main() {
         count: '23',
         countWord: 'days to go',
         leading: ComicMark(ComicMarks.cabin, onNight: true),
-        ground: 4,
+        background: 4,
         people: [_head],
         trailing: ComicTag(Text('Open')),
       ),
@@ -672,7 +675,7 @@ void main() {
           ComicMarkPanel(
             title: 'Three',
             leading: ComicMark(ComicMarks.moon, onNight: true),
-            ground: 4,
+            background: 4,
           ),
         ],
       ),
@@ -699,7 +702,7 @@ void main() {
         words: longLine,
         sfx: 'Blub… blub…',
         leading: ComicMark(ComicMarks.simmer, onNight: true),
-        ground: 4,
+        background: 4,
       ),
     );
   });
@@ -879,7 +882,7 @@ void main() {
           caption: 'Meanwhile…',
           note: 'A note',
           art: const ComicArtBand(
-            ground: 2,
+            background: 2,
             leading: ComicMark(ComicMarks.cabin),
           ),
           figure: const ComicMark(ComicMarks.tins),

@@ -16,7 +16,7 @@ final _parts = <String, Widget Function()>{
     child: const Text('Save'),
   ),
   'wide act': () => ComicButton.filled(
-    wide: true,
+    expand: true,
     icon: const Icon(ComicGlyphs.plus),
     onPressed: () {},
     child: const Text('Save issue'),
@@ -80,7 +80,10 @@ final _parts = <String, Widget Function()>{
   'avatar': () => const ComicColumn(
     children: [
       ComicAvatar('AB'),
-      ComicAvatarGroup([ComicFace('NW'), ComicFace('AK')]),
+      ComicAvatarGroup([
+        ComicAvatarGroupMember('NW'),
+        ComicAvatarGroupMember('AK'),
+      ]),
     ],
   ),
   'grouped key values': () => const ComicListSection(
@@ -124,7 +127,7 @@ final _parts = <String, Widget Function()>{
     onSelected: (_) {},
   ),
   'snack': () => const ComicSnackBar(Text('Issue saved')),
-  'tooltip': () => const ComicTooltipFace(message: 'Save this issue'),
+  'tooltip': () => const ComicTooltipBox(message: 'Save this issue'),
   'date': () => ComicDatePicker(
     value: DateTime(2026, 11, 6),
     currentDate: DateTime(2026, 11, 6),

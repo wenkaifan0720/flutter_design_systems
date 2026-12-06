@@ -91,7 +91,7 @@ class ComicBanner extends StatelessWidget {
   /// Optional heading.
   final Widget? title;
 
-  /// The meaning, expressed by ink and mark.
+  /// The meaning, expressed by colour and mark.
   final ComicTone tone;
 
   /// Optional action below the words.
@@ -171,7 +171,7 @@ class ComicBanner extends StatelessWidget {
   }
 }
 
-/// A twelve-point burst whose ink advances with progress, or turns while waiting.
+/// A twelve-point burst whose colour advances with progress, or turns while waiting.
 ///
 /// ```dart
 /// ComicCircularProgressIndicator(value: .6, semanticLabel: 'Uploading')
@@ -188,7 +188,7 @@ class ComicCircularProgressIndicator extends StatefulWidget {
   }) : assert(value == null || value >= 0 && value <= 1),
        assert(size > 0);
 
-  /// This circular progress indicator's style, over [ComicComponentThemes.progressStyle]: foreground (the ink), fill (the track), side or edge (the contour).
+  /// This circular progress indicator's style, over [ComicComponentThemes.progressStyle]: foreground (the colour), fill (the track), side or edge (the contour).
   ///
   /// Reads only `fill`, `foreground`, `edge` and `side`.
   final ComicStyle? style;
@@ -202,7 +202,7 @@ class ComicCircularProgressIndicator extends StatefulWidget {
   /// Overrides the localized loading label.
   final String? semanticLabel;
 
-  /// Overrides the ink.
+  /// Overrides the colour.
   final Color? color;
   @override
   State<ComicCircularProgressIndicator> createState() =>
@@ -275,7 +275,7 @@ class _ComicCircularProgressState extends State<ComicCircularProgressIndicator>
                 widget.color ?? look.foreground ?? c.primaryText,
                 look.fill ?? c.track,
                 // The line's colour, cream at night: the hero burst keeps black because its fill is lit, but this star's
-                // unlit track is navy, and a black contour would sink it into the night ground.
+                // inactive track is navy, and a black contour would sink it into the night ground.
                 look.side?.color ?? look.edge ?? c.nightLine,
                 t.rim(1.5),
               ),
@@ -307,7 +307,7 @@ class _BurstProgress extends CustomPainter {
             radius =
             math.min(size.width, size.height) / 2 - lineWidth / 2;
     // The star's one contour, round every ray's tip and the notches between them: a burst is printed with its
-    // outline, so the unlit rays read as paper inside it rather than a pale smudge on the ground.
+    // outline, so the inactive rays read as paper inside it rather than a pale smudge on the ground.
     final outline = Path();
     var first = true;
     for (var i = 0; i < 12; i++) {
@@ -367,7 +367,7 @@ class _BurstProgress extends CustomPainter {
       old.lineWidth != lineWidth;
 }
 
-/// A ruled progress strip. Unknown progress advances a small inked segment.
+/// A ruled progress strip. Unknown progress advances a small drawn segment.
 ///
 /// ```dart
 /// ComicLinearProgressIndicator(value: .4, semanticLabel: 'Reading progress')

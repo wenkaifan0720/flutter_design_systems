@@ -256,7 +256,7 @@ Widget _chosen(ComicThemeData Function(Brightness) preset, Brightness b) =>
                     title: Text(words),
                     selected: on,
                     isFirst: words == 'Issue one',
-                    onPressed: () {},
+                    onTap: () {},
                   ),
               ],
             ),
@@ -403,16 +403,16 @@ Widget _parts(ComicThemeData Function(Brightness) theme, Brightness b) =>
                       ComicListTile(
                         title: const Text('Issue one'),
                         isFirst: true,
-                        onPressed: () {},
+                        onTap: () {},
                       ),
                       ComicListTile(
                         title: const Text('Issue two'),
                         selected: true,
-                        onPressed: () {},
+                        onTap: () {},
                       ),
                       ComicListTile(
                         title: const Text('Issue three'),
-                        onPressed: () {},
+                        onTap: () {},
                       ),
                     ],
                   ),

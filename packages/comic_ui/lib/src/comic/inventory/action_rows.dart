@@ -1,5 +1,5 @@
 // The action rows the shared inventory adds: the floating action button, a button group, a toggle group
-// and a split button on the design kit's behaviour, and a keyboard key. Each stands on the look's own parts: the act
+// and a split button on ui_core's behaviour, and a keyboard key. Each stands on the look's own parts: the act
 // button's face, the segmented control's trough, the menu's raised face.
 import 'package:flutter/foundation.dart';
 
@@ -23,7 +23,7 @@ import '../parts/style_guard.dart';
 import '../knobs.dart' show ComicSpace;
 import '../parts/corners.dart';
 import '../parts/content.dart';
-import '../parts/glyph_slot.dart';
+import '../parts/glyph_box.dart';
 import '../parts/glyph.dart';
 
 /// One action in a [ComicButtonGroup].
@@ -54,7 +54,7 @@ class ComicButtonGroupItem {
   final bool iconOnly;
 }
 
-/// Related actions joined in one trough, the segmented control's: each its own press, its wash and ring concentric
+/// Related actions joined in one trough, the segmented control's: each its own press, its tint and ring concentric
 /// with the trough, none chosen (for one that stays on, a [ComicToggleGroup]). Each takes its own width.
 ///
 /// ```dart
@@ -69,7 +69,7 @@ class ComicButtonGroup extends StatelessWidget {
     this.semanticLabel,
   });
 
-  /// This button group's style, over [ComicComponentThemes.segmentedButtonStyle]: fill (the track), side or edge (its rim), and for each item its face.
+  /// This button group's style, over [ComicComponentThemes.segmentedButtonStyle]: fill (the track), side or edge (its rim), and for each item its surface.
   ///
   /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
   /// `minimumSize`, `maximumSize`, `fixedSize`, `textStyle` and
@@ -116,10 +116,10 @@ class ComicButtonGroup extends StatelessWidget {
                   look: look,
                   semanticLabel: item.label,
                   onPressed: item.onPressed,
-                  wash: false,
+                  tint: false,
                   ring: false,
                   sink: false,
-                  builder: (context, states) => ComicTrackFace(
+                  builder: (context, states) => ComicTrackCell(
                     states: states,
                     shape: inner,
                     side: comicDisabledRowSide(t, look.at(states)),
@@ -167,7 +167,7 @@ Widget _words(
   return Row(
     mainAxisSize: MainAxisSize.min,
     children: [
-      if (icon != null) ComicGlyphSlot(icon, size: 18, color: ink),
+      if (icon != null) ComicGlyphBox(icon, size: 18, color: ink),
       if (icon != null && !iconOnly) const SizedBox(width: ComicSpace.close),
       if (!iconOnly || icon == null)
         ComicCapLabel(
@@ -207,7 +207,7 @@ class ComicToggleGroup<T> extends StatelessWidget {
     this.semanticLabel,
   });
 
-  /// This toggle group's style, over [ComicComponentThemes.segmentedButtonStyle]: fill (the track), side or edge (its rim), and for each item its face.
+  /// This toggle group's style, over [ComicComponentThemes.segmentedButtonStyle]: fill (the track), side or edge (its rim), and for each item its surface.
   ///
   /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
   /// `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
@@ -288,7 +288,7 @@ class ComicToggleGroup<T> extends StatelessWidget {
         itemBuilder: (context, value, states) {
           final on = states.contains(WidgetState.selected);
           final ink = on ? c.onCaption : (c.dark ? c.text : c.onPaper);
-          final face = ComicTrackFace(
+          final face = ComicTrackCell(
             states: states.difference({WidgetState.selected}),
             shape: inner,
             side: comicDisabledRowSide(t, look.at(states)),
@@ -435,7 +435,7 @@ class ComicSplitButton extends StatelessWidget {
       {if (onPressed == null) WidgetState.disabled},
     );
     final outer = comicPartShape(t, look, RawCorner.small);
-    final rim = comicInkFilledRim(t, look, c.nightLine);
+    final rim = comicFilledRim(t, look, c.nightLine);
     final inner = comicInsetShape(outer, rim.width + 3);
     final height = t.density.height(48);
     return comicSized(
@@ -491,7 +491,7 @@ class ComicSplitButton extends StatelessWidget {
               child: ComicHighlight(
                 states: states,
                 shape: inner,
-                washColor: ink,
+                tintColor: ink,
                 // A half pops on the act face, where its words were written.
                 ringGap: look.fill ?? c.primary,
                 child: Padding(
@@ -530,7 +530,7 @@ class ComicSplitButton extends StatelessWidget {
         },
         itemBuilder: (context, action, states) => comicMenuRow(
           states,
-          (states) => ComicMenuRowFace(
+          (states) => ComicMenuRowBox(
             states: states,
             label: action.labelWidget ?? Text(action.label),
             icon: action.leading,
@@ -554,7 +554,7 @@ class ComicSplitButton extends StatelessWidget {
   }
 }
 
-/// The menu's raised face around design-kit rows, fading in on [presence] and scrolling past [maxSize].
+/// The menu's raised part around ui_core's rows, fading in on [presence] and scrolling past [maxSize].
 Widget comicRaisedSurface(
   BuildContext context,
   Animation<double> presence,
@@ -609,7 +609,7 @@ class ComicKbd extends StatelessWidget {
   final ComicStyle? style;
 
   /// Creates a [ComicKbd] for the keys of [shortcut]: ui_core's `rawShortcutKeys`, spelled in words on every
-  /// platform (Ctrl, Shift, Command, Enter), as Comic's faces draw none of Apple's ⌃ ⌥ ⇧ ⌘ ↵.
+  /// platform (Ctrl, Shift, Command, Enter), as Comic's surfaces draw none of Apple's ⌃ ⌥ ⇧ ⌘ ↵.
   const ComicKbd.shortcut(
     MenuSerializableShortcut this.shortcut, {
     super.key,

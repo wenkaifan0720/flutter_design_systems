@@ -6,7 +6,7 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:comic_ui/comic_ui.dart';
-import 'package:comic_ui/src/comic/raised.dart' show ComicMenuRowFace;
+import 'package:comic_ui/src/comic/raised.dart' show ComicMenuRowBox;
 
 import 'support.dart';
 
@@ -68,7 +68,7 @@ void main() {
         reason: 'no row rings under the keyboard',
       );
       final faces = tester
-          .widgetList<ComicMenuRowFace>(find.byType(ComicMenuRowFace))
+          .widgetList<ComicMenuRowBox>(find.byType(ComicMenuRowBox))
           .toList();
       expect(
         faces.where((f) => f.states.contains(WidgetState.focused)),

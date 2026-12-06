@@ -5,7 +5,7 @@ import 'dart:ui' as ui;
 
 import 'package:comic_ui/comic_ui.dart';
 import 'package:comic_ui/src/comic/raised.dart'
-    show ComicRaisedFrame, ComicMenuRowFace;
+    show ComicRaisedFrame, ComicMenuRowBox;
 import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
@@ -468,7 +468,7 @@ void main() {
         Rect row(String label) => tester.getRect(
           find.byWidgetPredicate(
             (w) =>
-                w is ComicMenuRowFace &&
+                w is ComicMenuRowBox &&
                 w.label is Text &&
                 (w.label as Text).data == label,
           ),

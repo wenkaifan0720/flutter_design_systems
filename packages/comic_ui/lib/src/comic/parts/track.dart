@@ -20,7 +20,7 @@ import 'pop.dart';
 /// The trough: [shape] filled with [fill] and ringed by [rim], holding [cells] in reading order.
 ///
 /// The trough stands exactly a field's height. A cell gets the trough's whole height, the rim's bands above and below
-/// it included (the rim is drawn over the cells), so its press is the trough's full target and the tap floor
+/// it included (the rim is drawn over the cells), so its press is the trough's full target and the smallest tap target
 /// never makes the trough taller than the field beside it; what a cell draws stands the rim and [gap] in from the
 /// trough's outline, in [cellShape] ([shape] inset by the rim and [gap]). With [lit] set, the thumb, [thumb]-filled
 /// in [cellShape], sits under that cell and slides when [lit] changes (a cut under Reduce Motion).
@@ -64,14 +64,14 @@ class ComicTrack extends StatelessWidget {
   /// The chosen cell, from zero; null draws no thumb.
   final int? lit;
 
-  /// The room between the rim and a cell's face.
+  /// The room between the rim and a cell's surface.
   final double gap;
 
   /// Whether every cell takes one width.
   final bool equal;
 
   /// Whether choices stack when their labels would otherwise shrink: when even with the room beside each label at its
-  /// least ([ComicTrackFace.leastPadding]) the labels don't fit side by side.
+  /// least ([ComicTrackCell.leastPadding]) the labels don't fit side by side.
   final bool stackWhenNarrow;
 
   /// Whether the cells share the whole width a bounded row offers, as they share a least width they are given; a
@@ -90,7 +90,7 @@ class ComicTrack extends StatelessWidget {
   /// The cells, in reading order.
   final List<Widget> cells;
 
-  /// The outline a cell's face, wash and focus print take inside a trough of [shape] with [rim].
+  /// The outline a cell's surface, tint and focus print take inside a trough of [shape] with [rim].
   static OutlinedBorder cellShape(
     OutlinedBorder shape,
     BorderSide rim, [
@@ -213,7 +213,7 @@ class ComicTrough extends StatelessWidget {
   }
 }
 
-/// The rim's width, for the faces of a trough's cells: a cell spans the rim's bands, its face stands inside them.
+/// The rim's width, for the parts of a trough's cells: a cell spans the rim's bands, its surface stands inside them.
 class _TrackRim extends InheritedWidget {
   const _TrackRim({
     required this.rim,
@@ -238,12 +238,12 @@ class _TrackRim extends InheritedWidget {
       rim != old.rim || fill != old.fill || thumb != old.thumb;
 }
 
-/// A cell's face inside a trough: [child] centred [gap] inside the cell, with the press's marks in [shape], so its
-/// wash and its focus print are concentric with the trough and the thumb. Where the row is too narrow for a cell's words they
+/// A cell's surface inside a trough: [child] centred [gap] inside the cell, with the press's marks in [shape], so its
+/// tint and its focus print are concentric with the trough and the thumb. Where the row is too narrow for a cell's words they
 /// shrink on one line rather than break, so every cell keeps one height and its words their place.
-class ComicTrackFace extends StatelessWidget {
-  /// Creates a cell face.
-  const ComicTrackFace({
+class ComicTrackCell extends StatelessWidget {
+  /// Creates a cell.
+  const ComicTrackCell({
     super.key,
     required this.states,
     required this.shape,
@@ -262,7 +262,7 @@ class ComicTrackFace extends StatelessWidget {
   /// track that stacks ([ComicTrack.stackWhenNarrow]) reads to keep a row while only the room is short.
   final double? leastPadding;
 
-  /// A styled part's wash for these states, drawn as given.
+  /// A styled part's tint for these states, drawn as given.
   final Color? overlay;
 
   /// The cell's own fill in [shape], under its marks: a cell lit on its own where several can be on at once (a toggle
@@ -281,13 +281,13 @@ class ComicTrackFace extends StatelessWidget {
   /// What the cell says.
   final Widget child;
 
-  /// The room between the rim and the face.
+  /// The room between the rim and the part.
   final double gap;
 
   /// Whether the label can use more than one line.
   final bool wrap;
 
-  /// The room inside the face: by default 14, so with the trough's 2.5 rim and the 2 px [gap] an end cell's words
+  /// The room inside the part: by default 14, so with the trough's 2.5 rim and the 2 px [gap] an end cell's words
   /// stand on a text field's keyline ([comicFieldWords]) from the trough's outline.
   final EdgeInsetsGeometry padding;
 
@@ -851,30 +851,29 @@ EdgeInsetsDirectional comicFieldInset(ComicThemeData t) {
 /// The width from which a button stretched by its parent keeps its content's width ([ComicButtonRoom]) at 600 up.
 const double comicDropdownMost = 320;
 
-/// [face], a dropdown's closed face with its label, taking the width its column gives it at every size, as a text
+/// [field], a dropdown's closed part with its label, taking the width its column gives it at every size, as a text
 /// field beside it does (Material's form fields do the same); a form that wants it narrower gives it a narrower box.
-/// The face is marked ([ComicAnchorFace]) so a menu anchored on the room around it opens from the face.
-Widget comicDropdownWidth(BuildContext context, Widget face) =>
-    ComicAnchorFace(child: face);
+/// The part is marked ([ComicAnchorBox]) so a menu anchored on the room around it opens from the part.
+Widget comicDropdownWidth(BuildContext context, Widget field) =>
+    ComicAnchorBox(child: field);
 
-/// Marks a dropdown's drawn face inside the room [comicDropdownWidth] gives it; [comicAnchorFaceOf] finds it.
-class ComicAnchorFace extends SingleChildRenderObjectWidget {
-  /// Creates a [ComicAnchorFace].
-  const ComicAnchorFace({super.key, super.child});
+/// Marks a dropdown's drawn surface inside the room [comicDropdownWidth] gives it; [comicAnchorBoxOf] finds it.
+class ComicAnchorBox extends SingleChildRenderObjectWidget {
+  /// Creates a [ComicAnchorBox].
+  const ComicAnchorBox({super.key, super.child});
 
   @override
-  RenderProxyBox createRenderObject(BuildContext context) =>
-      _RenderAnchorFace();
+  RenderProxyBox createRenderObject(BuildContext context) => _RenderAnchorBox();
 }
 
-class _RenderAnchorFace extends RenderProxyBox {}
+class _RenderAnchorBox extends RenderProxyBox {}
 
-/// The box a menu opens from when anchored on [root]: the one marked face under [root] (a labelled field's box,
+/// The box a menu opens from when anchored on [root]: the one marked part under [root] (a labelled field's box,
 /// not its label), or [root] itself when there is none or more than one.
-RenderBox comicAnchorFaceOf(RenderBox root) {
+RenderBox comicAnchorBoxOf(RenderBox root) {
   final faces = <RenderBox>[];
   void find(RenderObject at) {
-    if (at is _RenderAnchorFace) {
+    if (at is _RenderAnchorBox) {
       faces.add(at);
       return;
     }
@@ -971,7 +970,7 @@ TextStyle comicFieldText(ComicThemeData t) =>
 /// The height a one-line part takes for its words in [style], at the text size in force at [context], to keep their
 /// glyphs [ComicSpace.tight] clear of an outline [rim] wide, with their capitals ([capHeight] of the size) on its
 /// middle as a label's are, and their ends on the field keyline ([comicFieldWords]) clear of a capsule's round end.
-/// Shantell Sans's glyphs stand taller than its line: at 130% text a 40 field (compact density, the floor) cut into
+/// Shantell Sans's glyphs stand taller than its line: at 130% text a 40 field (compact density, the smallest) cut into
 /// its words' room.
 double comicWordsRoom(
   BuildContext context,

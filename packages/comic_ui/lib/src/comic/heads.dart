@@ -14,7 +14,7 @@ import 'localizations.dart';
 import 'press.dart';
 import 'parts/cap_label.dart';
 import 'parts/field_label.dart';
-import 'parts/glyph_slot.dart';
+import 'parts/glyph_box.dart';
 import 'parts/lettering.dart' show comicDisplayFor, comicMarkedLeading;
 import 'component_themes.dart' show ComicStyle;
 import 'parts/content.dart';
@@ -86,7 +86,7 @@ class ComicSectionHeader extends StatelessWidget {
   /// Creates a [ComicSectionHeader].
   const ComicSectionHeader(this.title, {super.key, this.note, this.style});
 
-  /// The primary heading: a Text is lettered in capitals in the section face; any other widget is laid out as given.
+  /// The primary heading: a Text is lettered in capitals in the section typeface; any other widget is laid out as given.
   final Widget title;
 
   /// Secondary explanatory text, in small capitals after the title.
@@ -212,7 +212,7 @@ class ComicPanelHead extends StatelessWidget {
     this.gapBelow = 12,
   });
 
-  /// The primary heading: a Text is lettered in the panel face; any other widget is laid out as given.
+  /// The primary heading: a Text is lettered in the panel part; any other widget is laid out as given.
   final Widget title;
 
   /// The secondary line under the main heading.
@@ -429,7 +429,7 @@ class _StarPainter extends CustomPainter {
       o.fill != fill || o.line != line || o.width != width;
 }
 
-/// A way to more: a word and an arrow in the group's colour. A small tap target of its own: the floor tall.
+/// A way to more: a word and an arrow in the group's colour. A small tap target of its own: the smallest target tall.
 ///
 /// ```dart
 /// ComicMoreLink(Text('See all'), onPressed: () {})
@@ -445,7 +445,7 @@ class ComicMoreLink extends StatelessWidget {
     this.autofocus = false,
   });
 
-  /// This more link's own style (it has no part theme): `foreground` inks its word and its arrow, and `textStyle`
+  /// This more link's own style (it has no part theme): `foreground` colours its word and its arrow, and `textStyle`
   /// merges over its word's.
   ///
   /// Reads only `foreground`, `minimumSize`, `maximumSize`, `fixedSize` and
@@ -534,7 +534,7 @@ class ComicLabel extends StatelessWidget {
   /// The label's words: a Text is set in small capitals; any other widget is laid out as given.
   final Widget label;
 
-  /// Uses the quieter ink treatment.
+  /// Uses the quieter colour treatment.
   final bool quiet;
 
   /// The label's style over [ComicComponentThemes.tagStyle]: its foreground and text style.
@@ -630,7 +630,7 @@ class ComicTag extends StatelessWidget {
     final plain = c.dark ? c.inset : c.card;
     final (toneFill, toneLetters) = tone == null
         ? (plain, c.text)
-        : comicToneInks(tone!, c);
+        : comicToneColors(tone!, c);
     final fill = look.fill ?? toneFill,
         letters = look.foreground ?? toneLetters;
     final iconSize = look.iconSize ?? 14;
@@ -668,7 +668,7 @@ class ComicTag extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               if (icon != null && !iconEnd) ...[
-                ComicGlyphSlot(
+                ComicGlyphBox(
                   icon!,
                   size: iconSize,
                   color: letters,
@@ -695,7 +695,7 @@ class ComicTag extends StatelessWidget {
               ),
               if (icon != null && iconEnd) ...[
                 const SizedBox(width: ComicSpace.tight),
-                ComicGlyphSlot(
+                ComicGlyphBox(
                   icon!,
                   size: iconSize,
                   color: letters,
@@ -740,7 +740,7 @@ class ComicIndicia extends StatelessWidget {
   /// Creates a [ComicIndicia].
   const ComicIndicia(this.child, {super.key, this.style, this.lead});
 
-  /// This indicia's own style (it has no part theme): `foreground` inks the small print and `textStyle` merges over it.
+  /// This indicia's own style (it has no part theme): `foreground` colours the small print and `textStyle` merges over it.
   ///
   /// Reads only `foreground`, `padding` and `textStyle`.
   final ComicStyle? style;
@@ -818,7 +818,7 @@ InlineSpan _span(Widget slot, TextStyle? span, TextStyle base, String after) =>
     };
 
 /// A score the reader gives: a row of stars to press, lit up to the one chosen. Pressing the chosen star again clears
-/// it when [clearable]. Each star is its own target, the floor square, with a round mark of its own size; [ComicStars] shows a score
+/// it when [clearable]. Each star is its own target, the smallest target square, with a round mark of its own size; [ComicStars] shows a score
 /// that isn't asked for.
 ///
 /// ```dart
@@ -881,7 +881,7 @@ class ComicRating extends StatelessWidget {
     final name =
         semanticLabel ??
         (inField ? null : RawWidgetsLocalizations.of(context).ratingLabel);
-    // Each star's press stands at its floor (the design kit's tap target), the star itself on its slot's start, so the
+    // Each star's press stands at its floor (ui_core's tap target), the star itself on its slot's start, so the
     // first inks on the column's keyline as the read-only stars do; the stars sit a floor apart. The marks of a press
     // (the dots under the pointer, the chosen disc) fill the star's own round face, which pops under the keyboard.
     return comicSized(

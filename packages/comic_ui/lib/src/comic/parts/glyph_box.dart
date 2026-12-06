@@ -9,9 +9,9 @@ import 'package:flutter/widgets.dart';
 /// of that side (grown with the reader's text size when
 /// [applyTextScaling]), so an image or a glyph of the app's own takes the
 /// room an [Icon] takes.
-class ComicGlyphSlot extends StatelessWidget {
+class ComicGlyphBox extends StatelessWidget {
   /// [icon] at [size], in [color] when given.
-  const ComicGlyphSlot(
+  const ComicGlyphBox(
     this.icon, {
     super.key,
     this.size,

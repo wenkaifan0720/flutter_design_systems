@@ -2,17 +2,17 @@
 // does so for a Text child, and lays out any other widget as given under the same text style.
 import 'package:flutter/widgets.dart';
 
-/// The words [slot] spells: a Text's own, a rich Text's plain text, or null for any other widget.
-String? comicWordsOf(Widget? slot) => switch (slot) {
+/// The words [child] spells: a Text's own, a rich Text's plain text, or null for any other widget.
+String? comicWordsOf(Widget? child) => switch (child) {
   Text(data: final data?) => data,
   Text(textSpan: final span?) => span.toPlainText(),
   _ => null,
 };
 
-/// [slot] set in [style]. A Text keeps its words as the part sets them ([transform], say upper case) with the part's
+/// [child] set in [style]. A Text keeps its words as the part sets them ([transform], say upper case) with the part's
 /// line rules under the Text's own; any other widget is laid out as given under [style] and the same rules.
 Widget comicText(
-  Widget slot,
+  Widget child,
   TextStyle? style, {
   String Function(String words)? transform,
   int? maxLines,
@@ -23,26 +23,26 @@ Widget comicText(
   TextScaler? textScaler,
   String? semanticsLabel,
 }) {
-  if (slot is Text && slot.data != null) {
-    final words = slot.data!;
+  if (child is Text && child.data != null) {
+    final words = child.data!;
     return Text(
       transform == null ? words : transform(words),
-      key: slot.key,
-      style: style == null || slot.style == null
-          ? style ?? slot.style
-          : style.merge(slot.style),
-      strutStyle: slot.strutStyle,
-      textAlign: slot.textAlign ?? textAlign,
-      textDirection: slot.textDirection,
-      locale: slot.locale,
-      softWrap: slot.softWrap ?? softWrap,
-      overflow: slot.overflow ?? overflow,
-      textScaler: slot.textScaler ?? textScaler,
-      maxLines: slot.maxLines ?? maxLines,
-      semanticsLabel: slot.semanticsLabel ?? semanticsLabel,
-      textWidthBasis: slot.textWidthBasis,
-      textHeightBehavior: slot.textHeightBehavior ?? textHeightBehavior,
-      selectionColor: slot.selectionColor,
+      key: child.key,
+      style: style == null || child.style == null
+          ? style ?? child.style
+          : style.merge(child.style),
+      strutStyle: child.strutStyle,
+      textAlign: child.textAlign ?? textAlign,
+      textDirection: child.textDirection,
+      locale: child.locale,
+      softWrap: child.softWrap ?? softWrap,
+      overflow: child.overflow ?? overflow,
+      textScaler: child.textScaler ?? textScaler,
+      maxLines: child.maxLines ?? maxLines,
+      semanticsLabel: child.semanticsLabel ?? semanticsLabel,
+      textWidthBasis: child.textWidthBasis,
+      textHeightBehavior: child.textHeightBehavior ?? textHeightBehavior,
+      selectionColor: child.selectionColor,
     );
   }
   return DefaultTextStyle.merge(
@@ -51,7 +51,7 @@ Widget comicText(
     softWrap: softWrap,
     overflow: overflow,
     maxLines: maxLines,
-    child: slot,
+    child: child,
   );
 }
 

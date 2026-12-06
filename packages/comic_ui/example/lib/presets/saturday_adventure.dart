@@ -1,5 +1,5 @@
 /// Saturday adventure: the weekend's big colour pages. A fat marker, flat colour with no dots, a deep print that drops
-/// straight down, rounder corners, shouted balloons and the hand-lettered face for titles too, in ocean blue.
+/// straight down, rounder corners, shouted balloons and the hand-lettered typeface for titles too, in ocean blue.
 library;
 
 import 'package:comic_ui/comic_ui.dart';

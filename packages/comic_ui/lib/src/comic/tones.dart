@@ -1,11 +1,11 @@
-/// Semantic inks kept separate from the comic's dramatic accent.
+/// Semantic colours kept separate from the comic's dramatic accent.
 library;
 
 import 'package:flutter/widgets.dart';
 
 import 'theme.dart' show comicLightTones, comicDarkTones;
 
-/// Meaning expressed by both an ink and a distinct mark.
+/// Meaning expressed by both a colour and a distinct mark.
 enum ComicTone {
   /// Information.
   info,
@@ -20,10 +20,10 @@ enum ComicTone {
   danger,
 }
 
-/// Four semantic inks, each legible on the current panel ground.
+/// Four semantic colours, each legible on the current panel background.
 @immutable
 class ComicTones {
-  /// Creates semantic inks.
+  /// Creates semantic colours.
   const ComicTones({
     required this.info,
     required this.success,
@@ -31,25 +31,25 @@ class ComicTones {
     required this.danger,
   });
 
-  /// Information ink.
+  /// Information colour.
   final Color info;
 
-  /// Success ink.
+  /// Success colour.
   final Color success;
 
-  /// Warning ink.
+  /// Warning colour.
   final Color warning;
 
-  /// Danger ink.
+  /// Danger colour.
   final Color danger;
 
-  /// Inks for light newsprint.
+  /// Colours for light newsprint.
   static const light = comicLightTones;
 
-  /// Inks for dark panels.
+  /// Colours for dark panels.
   static const dark = comicDarkTones;
 
-  /// The ink corresponding to a meaning.
+  /// The colour corresponding to a meaning.
   Color of(ComicTone tone) => switch (tone) {
     ComicTone.info => info,
     ComicTone.success => success,
@@ -57,7 +57,7 @@ class ComicTones {
     ComicTone.danger => danger,
   };
 
-  /// Changes only the supplied inks.
+  /// Changes only the supplied colours.
   ComicTones copyWith({
     Color? info,
     Color? success,
@@ -70,7 +70,7 @@ class ComicTones {
     danger: danger ?? this.danger,
   );
 
-  /// Blends all four inks.
+  /// Blends all four colours.
   static ComicTones lerp(ComicTones a, ComicTones b, double t) => ComicTones(
     info: Color.lerp(a.info, b.info, t)!,
     success: Color.lerp(a.success, b.success, t)!,

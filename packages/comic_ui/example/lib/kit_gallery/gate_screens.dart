@@ -34,7 +34,7 @@ Widget _act(BuildContext context, String label, String done) {
     alignment: AlignmentDirectional.centerStart,
     child: Builder(
       builder: (context) => ComicButton.filled(
-        wide: phone,
+        expand: phone,
         onPressed: () {
           final errors = Form.of(context).validateGranularly();
           if (errors.isEmpty) {
@@ -154,7 +154,7 @@ Widget _firstCell(BuildContext context, Widget child) {
 }
 
 /// A panel beside a taller one keeps its own height (a card in a row hugs its content): a tier shares
-/// its height with the column, and the panel stands at the column's top with the page's ground below it.
+/// its height with the column, and the panel stands at the column's top with the page's background below it.
 Widget _hug(Widget panel) => ComicPanelStack(grow: false, children: [panel]);
 
 /// Account: where the shop sends things, as one captioned panel, and what it has on file beside it.
@@ -339,10 +339,9 @@ Widget gateLibrary() => kitState(0, (context, tab, change) {
   final covers = <Widget>[
     for (final (title, number, state, mark) in shown)
       ComicPictureCard(
-        slotId: 'library-$number',
         // The fourth ground is the navy issue by day too: its mark is inked for a dark ground, so the cup's steam reads.
-        image: ComicArtBand(
-          ground: number,
+        placeholder: ComicArtBand(
+          background: number,
           leading: ComicMark(mark, onNight: number == 4),
         ),
         title: Text(say(title)),

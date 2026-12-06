@@ -31,7 +31,7 @@ Widget kitSpecimenArtBand() => Builder(
   builder: (context) => SizedBox(
     height: 128,
     child: ComicArtBand(
-      ground: 2,
+      background: 2,
       leading: ComicMark(ComicMarks.peak),
       sfx: kitSay(context, 'Crunch!'),
       caption: kitSay(context, 'A date'),
@@ -49,7 +49,7 @@ Widget kitSpecimenEventPanel() => Builder(
         // A no-break space keeps the duration whole.
         where: kitSay(context, 'From the station · about 4 hours'),
         leading: ComicMark(ComicMarks.peak),
-        ground: 2,
+        background: 2,
         people: [
           ComicPerson(initials: 'AB', size: 24),
           ComicPerson(initials: 'CD', size: 24, fillIndex: 1),
@@ -63,7 +63,7 @@ Widget kitSpecimenEventPanel() => Builder(
         countWord: kitSay(context, 'days to go'),
         big: true,
         leading: ComicMark(ComicMarks.cabin, onNight: true),
-        ground: 4,
+        background: 4,
       ),
     ],
   ),
@@ -82,7 +82,7 @@ Widget kitSpecimenMarkPanel() => Builder(
       ComicMarkPanel(
         date: kitSay(context, 'Sat 7 Nov'),
         leading: ComicMark(ComicMarks.pumpkin),
-        ground: 3,
+        background: 3,
         sfx: kitSay(context, 'Scoop!'),
         title: kitSay(context, 'Something in the kitchen'),
         words: kitSay(context, 'Six tries, five faces.'),
@@ -129,7 +129,7 @@ Widget kitSpecimenChapterPanel() => Builder(
   builder: (context) => ComicChapterPanel(
     caption: kitSay(context, 'Chapter 1'),
     title: kitSay(context, 'The drive north'),
-    art: ComicArtBand(ground: 2, leading: ComicMark(ComicMarks.cabin)),
+    art: ComicArtBand(background: 2, leading: ComicMark(ComicMarks.cabin)),
     children: [
       ComicTimedRow(
         Text('16:00'),

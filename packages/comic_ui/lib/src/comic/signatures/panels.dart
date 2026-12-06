@@ -18,7 +18,8 @@ import '../layout.dart';
 import '../people.dart';
 import '../print.dart';
 import '../component_themes.dart';
-import '../parts/lettering.dart' show ComicPrintGround, comicDisplayFor;
+import '../parts/lettering.dart' show ComicPrintBackground, comicDisplayFor;
+import '../parts/row_frame.dart' show ComicListPosition;
 import '../parts/track.dart';
 import '../theme.dart';
 import '../localizations.dart';
@@ -26,18 +27,18 @@ import '../knobs.dart' show ComicSpace;
 
 /// An illustrated band with an optional caption and sound effect.
 ///
-/// [ground] selects one of four ink colours. Supply [leading] for a centred
-/// graphic or [child] for a full-size illustration. Lettering has a solid ground.
+/// [background] selects one of four colours. Supply [leading] for a centred
+/// graphic or [child] for a full-size illustration. Lettering has a solid background.
 ///
 /// ```dart
-/// ComicArtBand(ground: 2, leading: Icon(ComicGlyphs.house), sfx: 'Crunch!')
+/// ComicArtBand(background: 2, leading: Icon(ComicGlyphs.house), sfx: 'Crunch!')
 /// ```
 class ComicArtBand extends StatelessWidget {
   /// Creates a [ComicArtBand].
   const ComicArtBand({
     super.key,
     this.style,
-    this.ground = 1,
+    this.background = 1,
     this.leading,
     this.markSize = 104,
     this.sfx,
@@ -55,7 +56,7 @@ class ComicArtBand extends StatelessWidget {
   final ComicStyle? style;
 
   /// The background treatment behind this content.
-  final int ground;
+  final int background;
 
   /// An optional caller-supplied graphic.
   final Widget? leading;
@@ -82,16 +83,16 @@ class ComicArtBand extends StatelessWidget {
     final t = ComicTheme.of(context);
     final c = t.colors;
     final (slantStart, slantEnd) = comicSlantInset(context);
-    final background = c.artGround(ground);
+    final artColor = c.artBackground(background);
     return ColoredBox(
-      color: background,
+      color: artColor,
       child: Stack(
         fit: StackFit.expand,
         clipBehavior: Clip.hardEdge,
         children: [
           if (child == null)
             ComicBenDay(
-              color: ground == 4 ? c.art4Dot : c.artDot,
+              color: background == 4 ? c.art4Dot : c.artDot,
               pitch: 10,
               radius: 2,
             ),
@@ -103,10 +104,10 @@ class ComicArtBand extends StatelessWidget {
                 child: SizedBox(
                   height: markSize,
                   child: FittedBox(
-                    child: ComicPrintGround(
-                      background,
+                    child: ComicPrintBackground(
+                      artColor,
                       child: DefaultTextStyle.merge(
-                        style: TextStyle(backgroundColor: background),
+                        style: TextStyle(backgroundColor: artColor),
                         child: leading!,
                       ),
                     ),
@@ -127,9 +128,9 @@ class ComicArtBand extends StatelessWidget {
             PositionedDirectional(
               end: (t.desk ? 12 : 7) + slantEnd,
               bottom: t.desk ? 10 : 6,
-              child: ComicPrintGround(
-                background,
-                child: ComicSfx(sfx!, size: sfxSize, fill: c.sfxOn(ground)),
+              child: ComicPrintBackground(
+                artColor,
+                child: ComicSfx(sfx!, size: sfxSize, fill: c.sfxOn(background)),
               ),
             ),
         ],
@@ -142,7 +143,7 @@ class ComicArtBand extends StatelessWidget {
     super.debugFillProperties(properties);
     properties
       ..add(DiagnosticsProperty<ComicStyle>('style', style, defaultValue: null))
-      ..add(IntProperty('ground', ground, defaultValue: 1))
+      ..add(IntProperty('background', background, defaultValue: 1))
       ..add(DoubleProperty('markSize', markSize, defaultValue: 104))
       ..add(DoubleProperty('sfxSize', sfxSize, defaultValue: 22))
       ..add(StringProperty('sfx', sfx, defaultValue: null))
@@ -159,7 +160,7 @@ class ComicArtBand extends StatelessWidget {
 
 /// Something coming up: a date in its caption, a title, where, who's in, a count. Its drawing or picture stands in a cell at its
 /// end on a phone and a band on top on a desktop. [big] is the one that's the star of the row: it counts down with [count] in
-/// the lettering, on a tinted ground. Lay them in `ComicTier(phone: ComicTierLayout.stack)`.
+/// the lettering, on a tinted background. Lay them in `ComicTier(phone: ComicTierLayout.stack)`.
 ///
 /// ```dart
 /// ComicEventPanel(when: 'Sat 14 Nov', title: 'Morning walk', where: 'From the station', leading: Icon(ComicGlyphs.house), people: const [ComicPerson(initials: 'AB', size: 24)], tally: '5 in')
@@ -175,7 +176,7 @@ class ComicEventPanel extends StatelessWidget {
     this.where,
     this.leading,
     this.art,
-    this.ground = 1,
+    this.background = 1,
     this.people = const [],
     this.tally,
     this.big = false,
@@ -222,7 +223,7 @@ class ComicEventPanel extends StatelessWidget {
   final Widget? art;
 
   /// The background treatment behind this content.
-  final int ground;
+  final int background;
 
   /// People displayed beside this content.
   final List<ComicPerson> people;
@@ -335,7 +336,7 @@ class ComicEventPanel extends StatelessWidget {
     );
     final picture = art != null || leading != null
         ? ComicArtBand(
-            ground: ground,
+            background: background,
             leading: leading,
             markSize: markSize,
             markInset: desk
@@ -402,7 +403,7 @@ class ComicEventPanel extends StatelessWidget {
       focusNode: focusNode,
       autofocus: autofocus,
       bleed: true,
-      ground: big ? ComicPanelFill.dots : ComicPanelFill.plain,
+      fill: big ? ComicPanelFill.dots : ComicPanelFill.plain,
       onPressed: onPressed,
       semanticLabel: title,
       child: body,
@@ -423,7 +424,7 @@ class ComicEventPanel extends StatelessWidget {
       ..add(StringProperty('tally', tally, defaultValue: null))
       ..add(StringProperty('count', count, defaultValue: null))
       ..add(StringProperty('countWord', countWord, defaultValue: null))
-      ..add(IntProperty('ground', ground, defaultValue: 1))
+      ..add(IntProperty('background', background, defaultValue: 1))
       ..add(
         IterableProperty<ComicPerson>('people', people, defaultValue: const []),
       )
@@ -477,7 +478,7 @@ class _CellAtEnd extends StatelessWidget {
 }
 
 /// A memory or a past thing: a band of colour with a drawn object and a sound effect, then a lettered line and a few words on
-/// paper. [ground] is 1 to 4. Keep the words short: this is a panel of a strip. In a `ComicTier(phone: ComicTierLayout.strip)` these
+/// paper. [background] is 1 to 4. Keep the words short: this is a panel of a strip. In a `ComicTier(phone: ComicTierLayout.strip)` these
 /// make a wall; give two in a `ComicTier(slanted: true)` the page's one lean.
 ///
 /// ```dart
@@ -491,7 +492,7 @@ class ComicMarkPanel extends StatelessWidget {
     required this.title,
     this.date,
     this.leading,
-    this.ground = 1,
+    this.background = 1,
     this.sfx,
     this.words,
     this.art,
@@ -523,7 +524,7 @@ class ComicMarkPanel extends StatelessWidget {
   final Widget? leading;
 
   /// The background treatment behind this content.
-  final int ground;
+  final int background;
 
   /// A picture or a scene behind the mark.
   final Widget? art;
@@ -555,7 +556,7 @@ class ComicMarkPanel extends StatelessWidget {
           SizedBox(
             height: desk ? 158 : 128,
             child: ComicArtBand(
-              ground: ground,
+              background: background,
               leading: leading,
               markSize: desk ? 130 : 104,
               sfx: sfx,
@@ -625,7 +626,7 @@ class ComicMarkPanel extends StatelessWidget {
       ..add(StringProperty('date', date, defaultValue: null))
       ..add(StringProperty('sfx', sfx, defaultValue: null))
       ..add(StringProperty('words', words, defaultValue: null))
-      ..add(IntProperty('ground', ground, defaultValue: 1))
+      ..add(IntProperty('background', background, defaultValue: 1))
       ..add(ObjectFlagProperty<VoidCallback>.has('onPressed', onPressed))
       ..add(
         DiagnosticsProperty<FocusNode>(
@@ -660,7 +661,7 @@ class ComicStepPanel extends StatelessWidget {
     required this.number,
     required this.words,
     this.leading,
-    this.ground = 1,
+    this.background = 1,
     this.sfx,
     this.action,
     this.long = false,
@@ -683,7 +684,7 @@ class ComicStepPanel extends StatelessWidget {
   final Widget? leading;
 
   /// The background treatment behind this content.
-  final int ground;
+  final int background;
 
   /// The optional printed sound effect.
   final String? sfx;
@@ -723,7 +724,7 @@ class ComicStepPanel extends StatelessWidget {
       fit: StackFit.expand,
       children: [
         ComicArtBand(
-          ground: ground,
+          background: background,
           leading: leading,
           markSize: desk ? 100 : (long ? 100 : 92),
           markInset: const EdgeInsets.only(top: ComicSpace.near),
@@ -735,12 +736,12 @@ class ComicStepPanel extends StatelessWidget {
             bottom: long ? 8 : null,
             start: long ? 12 : null,
             end: long ? null : (desk ? 10 : 6),
-            child: ComicPrintGround(
-              c.artGround(ground),
+            child: ComicPrintBackground(
+              c.artBackground(background),
               child: ComicSfx(
                 sfx!,
                 size: long ? (desk ? 34 : 26) : (desk ? 26 : 20),
-                fill: c.sfxOn(ground),
+                fill: c.sfxOn(background),
               ),
             ),
           ),
@@ -798,7 +799,7 @@ class ComicStepPanel extends StatelessWidget {
       ..add(DiagnosticsProperty<ComicStyle>('style', style, defaultValue: null))
       ..add(StringProperty('number', number))
       ..add(StringProperty('words', words))
-      ..add(IntProperty('ground', ground, defaultValue: 1))
+      ..add(IntProperty('background', background, defaultValue: 1))
       ..add(StringProperty('sfx', sfx, defaultValue: null))
       ..add(
         FlagProperty('long', value: long, ifTrue: 'long', defaultValue: false),
@@ -841,7 +842,7 @@ class ComicVoicePanel extends StatelessWidget {
     required this.name,
     this.time,
     this.portrait,
-    this.slotId,
+    this.image,
     this.warm = false,
   });
 
@@ -861,13 +862,13 @@ class ComicVoicePanel extends StatelessWidget {
   /// The time printed with this content.
   final String? time;
 
-  /// The host image slot supplying this picture.
-  final String? slotId;
+  /// The speaker's picture, such as an `AssetImage` or a `NetworkImage`, in place of [portrait].
+  final ImageProvider? image;
 
   /// An optional caller-supplied portrait widget.
   final Widget? portrait;
 
-  /// The alternate ground for this panel in a strip.
+  /// The alternate background for this panel in a strip.
   final bool warm;
   @override
   Widget build(BuildContext context) {
@@ -878,7 +879,7 @@ class ComicVoicePanel extends StatelessWidget {
     return ComicPanel(
       style: style,
       bleed: true,
-      ground: warm ? ComicPanelFill.currentUserDots : ComicPanelFill.dots,
+      fill: warm ? ComicPanelFill.currentUserDots : ComicPanelFill.dots,
       child: ConstrainedBox(
         constraints: BoxConstraints(minHeight: desk ? 334 : 294),
         child: ComicColumn(
@@ -905,9 +906,9 @@ class ComicVoicePanel extends StatelessWidget {
                 width: figure,
                 height: figure,
                 alignment: AlignmentDirectional.center,
-                child: slotId != null
+                child: image != null
                     ? ComicPerson(
-                        slotId: slotId,
+                        image: image,
                         size: figure,
                         semanticLabel: name,
                       )
@@ -955,7 +956,9 @@ class ComicVoicePanel extends StatelessWidget {
       ..add(StringProperty('words', words))
       ..add(StringProperty('name', name))
       ..add(StringProperty('time', time, defaultValue: null))
-      ..add(StringProperty('slotId', slotId, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<ImageProvider>('image', image, defaultValue: null),
+      )
       ..add(
         FlagProperty('warm', value: warm, ifTrue: 'warm', defaultValue: false),
       );
@@ -966,7 +969,7 @@ class ComicVoicePanel extends StatelessWidget {
 /// Three of these side by side read as a book of days.
 ///
 /// ```dart
-/// ComicChapterPanel(caption: 'Chapter 1', title: 'The drive', art: ComicArtBand(ground: 2, leading: Icon(ComicGlyphs.house)), children: [ComicTimedRow(Text('16:00'), title: Text('Leave'), isFirst: true, inset: 14)])
+/// ComicChapterPanel(caption: 'Chapter 1', title: 'The drive', art: ComicArtBand(background: 2, leading: Icon(ComicGlyphs.house)), children: [ComicTimedRow(Text('16:00'), title: Text('Leave'), inset: 14)])
 /// ```
 class ComicChapterPanel extends StatelessWidget {
   /// Creates a [ComicChapterPanel].
@@ -1048,7 +1051,10 @@ class ComicChapterPanel extends StatelessWidget {
               child: ComicLetters(title),
             ),
           ),
-          for (final row in children) ComicGrow(child: row),
+          for (final (i, row) in children.indexed)
+            ComicGrow(
+              child: ComicListPosition(first: i == 0, child: row),
+            ),
         ],
       ),
     );
@@ -1562,7 +1568,7 @@ class ComicAmountRow extends StatelessWidget {
     super.key,
     this.style,
     this.note,
-    this.isFirst = false,
+    this.isFirst,
   });
 
   /// This amount row's style, over [ComicComponentThemes.listTileStyle]: side or edge (the rule above), text style and foreground (its words).
@@ -1582,10 +1588,12 @@ class ComicAmountRow extends StatelessWidget {
   /// Secondary explanatory text.
   final String? note;
 
-  /// Omits a separating rule before the first entry.
-  final bool isFirst;
+  /// No rule above: the first row of a list. Null (the default) asks the list ([ComicListPosition]): [ComicList] and
+  /// [ComicListSection] tell their first child, through any wrapper around it. True or false overrides it.
+  final bool? isFirst;
   @override
   Widget build(BuildContext context) {
+    final first = ComicListPosition.isFirst(context, isFirst);
     final t = ComicTheme.of(context);
     final look = comicStyleOf([style, t.components.listTileStyle], const {});
     final c = t.colors;
@@ -1593,7 +1601,7 @@ class ComicAmountRow extends StatelessWidget {
       look,
       DecoratedBox(
         decoration: BoxDecoration(
-          border: isFirst
+          border: first
               ? null
               : Border(
                   top:
@@ -1681,7 +1689,7 @@ class ComicLedgerRow extends StatelessWidget {
     required this.value,
     this.date,
     this.subtitle,
-    this.isFirst = false,
+    this.isFirst,
     this.isCurrentUser = false,
   });
 
@@ -1705,13 +1713,15 @@ class ComicLedgerRow extends StatelessWidget {
   /// Secondary information printed with the entry.
   final String? subtitle;
 
-  /// Omits a separating rule before the first entry.
-  final bool isFirst;
+  /// No rule above: the first row of a list. Null (the default) asks the list ([ComicListPosition]): [ComicList] and
+  /// [ComicListSection] tell their first child, through any wrapper around it. True or false overrides it.
+  final bool? isFirst;
 
   /// Its meta is about you, in the act's words.
   final bool isCurrentUser;
   @override
   Widget build(BuildContext context) {
+    final first = ComicListPosition.isFirst(context, isFirst);
     final t = ComicTheme.of(context);
     final look = comicStyleOf([style, t.components.listTileStyle], const {});
     final c = t.colors;
@@ -1719,7 +1729,7 @@ class ComicLedgerRow extends StatelessWidget {
       look,
       DecoratedBox(
         decoration: BoxDecoration(
-          border: isFirst
+          border: first
               ? null
               : Border(
                   top:
@@ -1734,7 +1744,7 @@ class ComicLedgerRow extends StatelessWidget {
           padding:
               look.padding(Directionality.of(context)) ??
               EdgeInsets.only(
-                top: isFirst ? ComicSpace.nib : ComicSpace.near,
+                top: first ? ComicSpace.nib : ComicSpace.near,
                 bottom: ComicSpace.near,
               ),
           child: Row(

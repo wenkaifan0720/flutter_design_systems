@@ -42,7 +42,7 @@ void main() {
             subtitle: const Text('Susanna Clarke'),
             leading: const ComicPerson(initials: 'PI', size: 28),
             trailing: const ComicTag(Text('Done')),
-            onPressed: () {},
+            onTap: () {},
           ),
           width: width,
         );
@@ -70,7 +70,7 @@ void main() {
               semanticLabel: 'Actions for Piranesi',
               onPressed: () => menus++,
             ),
-            onPressed: () => opened++,
+            onTap: () => opened++,
           ),
           width: width,
         );
@@ -102,13 +102,13 @@ void main() {
             children: [
               ComicListTile(
                 title: const Text('First'),
-                onPressed: () {},
+                onTap: () {},
                 isFirst: true,
               ),
               ComicListTile(
                 title: const Text('Bring the tent'),
                 subtitle: const Text('Sat 09:00'),
-                onPressed: () {},
+                onTap: () {},
                 action: ComicButton(
                   key: action,
                   size: ComicButtonSize.small,

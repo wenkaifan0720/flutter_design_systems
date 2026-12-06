@@ -180,11 +180,7 @@ final List<_Family> _families = [
     // Chosen, so its fill shows at rest.
     const SizedBox(
       width: 400,
-      child: ComicListTile(
-        title: Text('Issue'),
-        selected: true,
-        onPressed: _none,
-      ),
+      child: ComicListTile(title: Text('Issue'), selected: true, onTap: _none),
     ),
     const Size(360, 104),
   ),
@@ -319,7 +315,10 @@ void main() {
       ),
       (
         'ComicAvatarGroup',
-        const ComicAvatarGroup([ComicFace('AO'), ComicFace('KM')]),
+        const ComicAvatarGroup([
+          ComicAvatarGroupMember('AO'),
+          ComicAvatarGroupMember('KM'),
+        ]),
       ),
     ];
     for (final (name, part) in parts) {

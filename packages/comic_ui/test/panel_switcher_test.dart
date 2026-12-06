@@ -5,7 +5,7 @@ import 'package:comic_ui/comic_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 // ignore_for_file: avoid_relative_lib_imports
-import '../example/lib/main.dart';
+import '../example/lib/shelf.dart';
 
 Widget _pane(String name) => SizedBox.expand(key: ValueKey(name));
 

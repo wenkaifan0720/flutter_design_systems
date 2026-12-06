@@ -104,7 +104,7 @@ class HomePage extends StatelessWidget {
                     caption: const Text('Where you stand'),
                     captionIcon: const Icon(LucideIcons.wallet),
                     captionTone: ComicSpeaker.currentUser,
-                    ground: ComicPanelFill.currentUserDots,
+                    fill: ComicPanelFill.currentUserDots,
                     child: ComicColumn(
                       gap: 20,
                       children: [
@@ -180,7 +180,7 @@ class HomePage extends StatelessWidget {
                 title: 'A long walk',
                 where: 'From the station · 11 km',
                 leading: ComicMark(ComicMarks.peak),
-                ground: 2,
+                background: 2,
                 people: _group,
                 tally: '4 in · one maybe',
               ),
@@ -189,7 +189,7 @@ class HomePage extends StatelessWidget {
                 title: 'A film',
                 where: 'Whichever wins the vote',
                 leading: ComicMark(ComicMarks.clapper),
-                ground: 3,
+                background: 3,
                 people: _group,
                 tally: 'All in',
               ),
@@ -209,7 +209,7 @@ class HomePage extends StatelessWidget {
                 title: 'The long weekend',
                 where: 'A cabin by the water, two nights',
                 leading: const ComicMark(ComicMarks.cabin, onNight: true),
-                ground: 4,
+                background: 4,
                 people: _group,
                 trailing: const ComicTag(
                   Text('Open it'),
@@ -311,7 +311,7 @@ class HomePage extends StatelessWidget {
               ComicMarkPanel(
                 date: 'Sat 7',
                 leading: ComicMark(ComicMarks.dice),
-                ground: 2,
+                background: 2,
                 sfx: 'Clack!',
                 title: 'A game night',
                 words: 'Nine hours, one champion.',
@@ -319,7 +319,7 @@ class HomePage extends StatelessWidget {
               ComicMarkPanel(
                 date: 'Sun 1',
                 leading: ComicMark(ComicMarks.pumpkin),
-                ground: 3,
+                background: 3,
                 sfx: 'Scoop!',
                 title: 'A bit of carving',
                 words: 'Six tries at one face.',

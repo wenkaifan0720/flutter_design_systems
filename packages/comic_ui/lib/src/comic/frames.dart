@@ -1,11 +1,12 @@
 // The comic page: square inked panels, narration captions, and the tiers they stand in. Nothing here has a lip shadow; a
 // panel is a 3 px contour on a flat fill, and the white between panels is the gutter.
+import 'package:ui_core/ui_core.dart' show RawCorner;
+import 'package:ui_core/ui_core.dart' show RawWindowSizeClass;
 import 'package:flutter/foundation.dart';
 
 import 'dart:math' as math;
 
 import 'package:flutter/widgets.dart';
-import 'package:ui_core/ui_core.dart';
 
 import 'layout.dart';
 import 'theme.dart';
@@ -17,31 +18,31 @@ import 'parts/style_guard.dart';
 import 'knobs.dart' show ComicSpace;
 import 'parts/corners.dart';
 import 'parts/content.dart';
-import 'parts/glyph_slot.dart';
+import 'parts/glyph_box.dart';
 
 /// Who a filled label belongs to: [narrator] is the narrator and today, [fact] a fact in full contour, [currentUser] is
 /// yours, [group] the group, [plain] a plain box. Each brings its own letters, and each follows the print run: the
-/// palette's captions, act and group ink.
+/// palette's captions, act and group colour.
 enum ComicSpeaker {
   /// The narrator's caption fill (`ComicColors.caption`).
   narrator,
 
-  /// A full-ink label: the contour's ink, lettered in paper, by day and by
+  /// A full-colour label: the contour's colour, lettered in paper, by day and by
   /// night (a lit control by night read as plain paper).
   fact,
 
   /// Yours: the act's fill (`ComicColors.primary`).
   currentUser,
 
-  /// The group's ink (`ComicColors.shade`).
+  /// The group's colour (`ComicColors.shade`).
   group,
 
-  /// Plain paper and its reading ink.
+  /// Plain paper and its reading colour.
   plain,
 }
 
-/// The background and foreground inks for [tone].
-(Color, Color) comicToneInks(ComicSpeaker tone, ComicColors c) =>
+/// The background and foreground colours for [tone].
+(Color, Color) comicToneColors(ComicSpeaker tone, ComicColors c) =>
     switch (tone) {
       ComicSpeaker.narrator => (c.caption, c.onCaption),
       ComicSpeaker.fact => (c.outline, c.paper),
@@ -97,7 +98,7 @@ class ComicCaption extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = ComicTheme.of(context);
-    final (fill, letters) = comicToneInks(tone, t.colors);
+    final (fill, letters) = comicToneColors(tone, t.colors);
     final look = comicStyleOf([
       style,
       t.components.captionStyle,
@@ -163,7 +164,7 @@ class ComicCaption extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   if (icon != null) ...[
-                    ComicGlyphSlot(
+                    ComicGlyphBox(
                       icon!,
                       size: look.iconSize ?? 15,
                       color: look.iconColor ?? look.foreground ?? letters,
@@ -222,12 +223,12 @@ class ComicCaption extends StatelessWidget {
   }
 }
 
-/// Backgrounds for [ComicPanel]. The tinted fills use full-strength text ink.
+/// Backgrounds for [ComicPanel]. The tinted fills use full-strength text colour.
 enum ComicPanelFill {
-  /// The panel ground.
+  /// The panel background.
   plain,
 
-  /// A recessed tonal ground.
+  /// A recessed tonal background.
   inset,
 
   /// The secondary print tint.
@@ -332,7 +333,7 @@ class ComicPanel extends StatelessWidget {
     this.caption,
     this.captionIcon,
     this.captionTone = ComicSpeaker.narrator,
-    this.ground = ComicPanelFill.plain,
+    this.fill = ComicPanelFill.plain,
     this.bleed = false,
     this.padding,
     this.compact = false,
@@ -364,7 +365,7 @@ class ComicPanel extends StatelessWidget {
   final ComicSpeaker captionTone;
 
   /// The background treatment behind this content.
-  final ComicPanelFill ground;
+  final ComicPanelFill fill;
 
   /// Allows content to reach the frame's inside edges.
   final bool bleed;
@@ -457,15 +458,12 @@ class ComicPanel extends StatelessWidget {
         ? null
         : bleed
         ? child
-        // The panel's words hold one keyline at its inset; the caption is the frame's corner tag, outside it.
-        : RawKeylineRegion(
-            label: comicWordsOf(caption) ?? 'Panel',
-            child: Padding(
-              padding: inset.add(
-                EdgeInsetsDirectional.only(start: slantStart, end: slantEnd),
-              ),
-              child: child,
+        // The panel's words keep to its inset; the caption is the frame's corner tag, outside it.
+        : Padding(
+            padding: inset.add(
+              EdgeInsetsDirectional.only(start: slantStart, end: slantEnd),
             ),
+            child: child,
           );
     Widget inner = shrinkWrap && caption == null
         ? body ?? const SizedBox.shrink()
@@ -487,15 +485,15 @@ class ComicPanel extends StatelessWidget {
             ],
           );
     if (compact) inner = ComicCompactScope(on: true, child: inner);
-    inner = switch (ground) {
+    inner = switch (fill) {
       ComicPanelFill.dots ||
       ComicPanelFill.currentUserDots => ComicDotsScope(child: inner),
       ComicPanelFill.lamp => ComicLetteringScope(c.onCaption, child: inner),
       _ => inner,
     };
-    final fill =
+    final panelColor =
         look.fill ??
-        switch (ground) {
+        switch (fill) {
           ComicPanelFill.inset => c.inset,
           ComicPanelFill.dots => c.shadeTint,
           ComicPanelFill.currentUserDots => c.currentUserTint,
@@ -519,7 +517,7 @@ class ComicPanel extends StatelessWidget {
         if (shape != null) {
           final outline = shape.copyWith(side: rim);
           box = ComicStateDecoration(
-            decoration: ShapeDecoration(color: fill, shape: outline),
+            decoration: ShapeDecoration(color: panelColor, shape: outline),
             child: Padding(
               padding: EdgeInsets.all(rim.width),
               child: ClipPath(
@@ -551,7 +549,7 @@ class ComicPanel extends StatelessWidget {
                 child: ClipPath(
                   clipper: clip,
                   child: ColoredBox(
-                    color: fill,
+                    color: panelColor,
                     child: ComicRingInClip(child: inner),
                   ),
                 ),
@@ -561,7 +559,7 @@ class ComicPanel extends StatelessWidget {
         } else {
           box = ComicStateDecoration(
             decoration: BoxDecoration(
-              color: fill,
+              color: panelColor,
               border: Border.fromBorderSide(rim),
             ),
             child: Padding(
@@ -597,8 +595,8 @@ class ComicPanel extends StatelessWidget {
       )
       ..add(
         EnumProperty<ComicPanelFill>(
-          'ground',
-          ground,
+          'fill',
+          fill,
           defaultValue: ComicPanelFill.plain,
         ),
       )
@@ -742,7 +740,9 @@ class ComicTier extends StatelessWidget {
     final least = MediaQuery.textScalerOf(context).scale(_least);
     return LayoutBuilder(
       builder: (context, box) {
-        final w = box.hasBoundedWidth ? box.maxWidth : t.width;
+        final w = box.hasBoundedWidth
+            ? box.maxWidth
+            : MediaQuery.widthOf(context);
         final sum = flex.fold<int>(0, (a, b) => a + b);
         final smallest = flex.reduce(math.min);
         final fits = (w + gap) * smallest / sum - gap >= least;

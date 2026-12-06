@@ -3,6 +3,7 @@
 // bar, the page's footer and the keyboard.
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ui_core/ui_core.dart';
 import 'package:comic_ui/comic_ui.dart';
 
 import 'support.dart';

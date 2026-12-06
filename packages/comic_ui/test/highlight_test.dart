@@ -168,7 +168,7 @@ void main() {
           await pumpGalleryPage(tester, page, 'offset', Brightness.light);
           final marks = find.byType(ComicHighlight).evaluate().where((e) {
             final h = e.widget as ComicHighlight;
-            return h.wash || h.ring;
+            return h.tint || h.ring;
           }).toList();
           final mouse = await tester.createGesture(
             kind: PointerDeviceKind.mouse,
@@ -220,7 +220,7 @@ void main() {
               await tester.pump(const Duration(milliseconds: 400));
             }
             // Hover and press: the wash fills this outline.
-            if (widget.wash && highlight.mounted && box.attached) {
+            if (widget.tint && highlight.mounted && box.attached) {
               final centre = box.localToGlobal(size.center(Offset.zero));
               final view =
                   tester.view.physicalSize / tester.view.devicePixelRatio;
@@ -257,7 +257,7 @@ void main() {
               await finger.cancel();
               await tester.pump(const Duration(milliseconds: 400));
             }
-            if (widget.wash) checked++;
+            if (widget.tint) checked++;
           }
           debugPrint(
             'highlights ${corners.name}/${page.id}: $checked parts, '

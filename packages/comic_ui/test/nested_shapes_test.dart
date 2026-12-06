@@ -284,14 +284,10 @@ List<_Part> _parts() {
         title: const Text('One'),
         isFirst: true,
         selected: first,
-        onPressed: () {},
+        onTap: () {},
       ),
       const ComicListTile(title: Text('Two')),
-      ComicListTile(
-        title: const Text('Three'),
-        selected: !first,
-        onPressed: () {},
-      ),
+      ComicListTile(title: const Text('Three'), selected: !first, onTap: () {}),
     ],
   );
   return [

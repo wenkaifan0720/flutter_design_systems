@@ -3,6 +3,7 @@
 // still takes a page back.
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ui_core/ui_core.dart' show SwipeBackPageTransitionsBuilder;
 import 'package:comic_ui/comic_ui.dart';
 
 Widget _app(GlobalKey<NavigatorState> navigator) => MaterialApp(

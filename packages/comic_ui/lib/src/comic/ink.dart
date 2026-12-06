@@ -11,7 +11,7 @@ import 'package:ui_core/ui_core.dart' show RawPattern, RawPatternKind;
 
 import 'print.dart' show ComicScreenGrid;
 
-/// The kinds of pen [ComicPen] inks with.
+/// The kinds of pen [ComicPen] colours with.
 enum ComicPenKind {
   /// An even line, the same weight all round: Comic's own.
   technical,
@@ -26,7 +26,7 @@ enum ComicPenKind {
   nib,
 }
 
-/// How every rim, balloon and burst is inked: the kind of pen and its weight.
+/// How every rim, balloon and burst is drawn: the kind of pen and its weight.
 ///
 /// Comic's own is [ComicPen.technical], an even line at the shape scheme's stroke. [weight] sets the line's weight in
 /// logical pixels (null: the theme's `shapeScheme.stroke`, 2.5 unless an app sets it); every rim and rule follows it in
@@ -97,7 +97,7 @@ class ComicPen with Diagnosticable {
     );
   }
 
-  /// Inks [path] in [color] at [width] (a rim's or a rule's own width), as this pen draws: every contour of it, closed
+  /// Colours [path] in [color] at [width] (a rim's or a rule's own width), as this pen draws: every contour of it, closed
   /// or open. A technical pen strokes it plainly.
   void paintPath(Canvas canvas, Path path, Color color, double width) {
     if (width <= 0 || color.a == 0) return;
@@ -242,7 +242,7 @@ class ComicPen with Diagnosticable {
   }
 }
 
-/// Any [OutlinedBorder] inked with a [ComicPen]: [border]'s outline and side, drawn in the pen's hand. An app can put
+/// Any [OutlinedBorder] drawn with a [ComicPen]: [border]'s outline and side, drawn in the pen's hand. An app can put
 /// one on any shape (a [ShapeDecoration], a style's `shape`); Comic's parts wear one when the theme's pen is not the
 /// technical one.
 ///
@@ -257,14 +257,14 @@ class ComicPen with Diagnosticable {
 /// )
 /// ```
 class ComicPenBorder extends OutlinedBorder {
-  /// [border] inked with [pen].
+  /// [border] drawn with [pen].
   const ComicPenBorder({required this.border, this.pen = ComicPen.brush})
     : super(side: BorderSide.none);
 
   /// The outline and its side.
   final OutlinedBorder border;
 
-  /// The pen its side is inked with.
+  /// The pen its side is drawn with.
   final ComicPen pen;
 
   @override
@@ -361,11 +361,11 @@ class ComicPenBorder extends OutlinedBorder {
   String toString() => 'ComicPenBorder($border, $pen)';
 }
 
-/// How a ground is tinted: the dots, lines or flat tone Comic prints a lighter shade in.
+/// How a background is tinted: the dots, lines or flat tone Comic prints a lighter shade in.
 ///
 /// A part asks for a tone in Comic's own dots (a pitch and a dot's radius: 9 and 2.2 for a panel's tint, finer for a
 /// chart's), and the theme's screen prints that tone its own way: [ComicDots] as dots at its scale, [ComicLines] and
-/// [ComicCrosshatch] as ruled lines of the same weight of ink, [ComicStipple] as scattered dots, [ComicScreen.flat] as a
+/// [ComicCrosshatch] as ruled lines of the same weight of colour, [ComicStipple] as scattered dots, [ComicScreen.flat] as a
 /// flat tint. Comic's own is `ComicDots()`.
 ///
 /// ```dart
@@ -376,7 +376,7 @@ class ComicPenBorder extends OutlinedBorder {
 sealed class ComicScreen with Diagnosticable {
   const ComicScreen();
 
-  /// No screen: a lighter shade is a flat tint of the ink, as strong as the dots it stands for.
+  /// No screen: a lighter shade is a flat tint of the colour, as strong as the dots it stands for.
   static const ComicScreen flat = ComicFlatScreen();
 
   /// Prints the tone a part asks for ([pitch] and [radius] of Comic's own dots, rows [rowFactor] of the pitch apart,
@@ -419,7 +419,7 @@ sealed class ComicScreen with Diagnosticable {
     canvas.restore();
   }
 
-  /// How much of the ground the tone a part asks for covers, 0 to 1: a dot's area over its cell's.
+  /// How much of the background the tone a part asks for covers, 0 to 1: a dot's area over its cell's.
   static double coverage(double pitch, double radius, double rowFactor) =>
       math.min(
         .95,
@@ -697,7 +697,7 @@ class ComicStipple extends ComicScreen {
   }
 }
 
-/// No screen ([ComicScreen.flat]): a lighter shade is a flat tint of the ink, as strong as the dots it stands for.
+/// No screen ([ComicScreen.flat]): a lighter shade is a flat tint of the colour, as strong as the dots it stands for.
 class ComicFlatScreen extends ComicScreen {
   /// The flat tint.
   const ComicFlatScreen();
@@ -730,11 +730,11 @@ class ComicFlatScreen extends ComicScreen {
   int get hashCode => (ComicFlatScreen).hashCode;
 }
 
-/// The plate a part stands on and how it is printed: [toward] where the plate falls from the face (down and to the end:
+/// The plate a part stands on and how it is printed: [toward] where the plate falls from the part (down and to the end:
 /// Comic's own, mirrored right to left), [depth] how far (null: the theme's `shapeScheme.depth`; 0, no plate), [plate]
-/// its ink (null: the line that reads on any ground), [misregister] how far a part's colour plate stands off its line (a
-/// cheap press's slip; none by default), and [focusInk] the ink a focused part's print takes where the plate's would not
-/// show (null: Comic's pick for the ground).
+/// its colour (null: the line that reads on any background), [misregister] how far a part's colour plate stands off its line (a
+/// cheap press's slip; none by default), and [focusColor] the colour a focused part's print takes where the plate's would not
+/// show (null: Comic's pick for the background).
 ///
 /// ```dart
 /// final pulp = ComicThemeData(print: const ComicPrint(depth: 1.4, misregister: Offset(1.5, -1)));
@@ -747,23 +747,23 @@ class ComicPrint with Diagnosticable {
     this.depth,
     this.plate,
     this.misregister = Offset.zero,
-    this.focusInk,
+    this.focusColor,
   });
 
-  /// Where the plate falls from the face: x along the line (end positive), y down.
+  /// Where the plate falls from the part: x along the line (end positive), y down.
   final AlignmentDirectional toward;
 
   /// How far the plate stands off, as a share of Comic's own; null: the theme's shape scheme's depth.
   final double? depth;
 
-  /// The plate's ink; null: the line that reads on any ground (`colors.nightLine`).
+  /// The plate's colour; null: the line that reads on any background (`colors.nightLine`).
   final Color? plate;
 
   /// How far a part's colour stands off its line, in logical pixels (x toward the end).
   final Offset misregister;
 
-  /// A focused part's print ink; null: Comic's pick for the ground it stands on.
-  final Color? focusInk;
+  /// A focused part's print colour; null: Comic's pick for the background it stands on.
+  final Color? focusColor;
 
   /// The offset [amount] of plate falls at, in [direction].
   Offset step(double amount, TextDirection direction) => Offset(
@@ -777,13 +777,13 @@ class ComicPrint with Diagnosticable {
     double? depth,
     Color? plate,
     Offset? misregister,
-    Color? focusInk,
+    Color? focusColor,
   }) => ComicPrint(
     toward: toward ?? this.toward,
     depth: depth ?? this.depth,
     plate: plate ?? this.plate,
     misregister: misregister ?? this.misregister,
-    focusInk: focusInk ?? this.focusInk,
+    focusColor: focusColor ?? this.focusColor,
   );
 
   /// Between [a] and [b].
@@ -797,7 +797,7 @@ class ComicPrint with Diagnosticable {
           : ui.lerpDouble(a.depth, b.depth, t),
       plate: Color.lerp(a.plate, b.plate, t),
       misregister: Offset.lerp(a.misregister, b.misregister, t)!,
-      focusInk: Color.lerp(a.focusInk, b.focusInk, t),
+      focusColor: Color.lerp(a.focusColor, b.focusColor, t),
     );
   }
 
@@ -808,10 +808,11 @@ class ComicPrint with Diagnosticable {
       other.depth == depth &&
       other.plate == plate &&
       other.misregister == misregister &&
-      other.focusInk == focusInk;
+      other.focusColor == focusColor;
 
   @override
-  int get hashCode => Object.hash(toward, depth, plate, misregister, focusInk);
+  int get hashCode =>
+      Object.hash(toward, depth, plate, misregister, focusColor);
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
@@ -833,7 +834,7 @@ class ComicPrint with Diagnosticable {
           defaultValue: Offset.zero,
         ),
       )
-      ..add(ColorProperty('focusInk', focusInk, defaultValue: null));
+      ..add(ColorProperty('focusColor', focusColor, defaultValue: null));
   }
 }
 
@@ -842,13 +843,13 @@ enum ComicFocusForm {
   /// It pops: lifts toward the start and the head off a hard print of its outline. Comic's own.
   pop,
 
-  /// A ring of the focus ink round it, a gap away, the part where it stands.
+  /// A ring of the focus colour round it, a gap away, the part where it stands.
   ring,
 }
 
-/// [decoration] as the theme inks it: its rim in [pen]'s hand and its colour [misregister] off its line. With Comic's
+/// [decoration] as the theme colours it: its rim in [pen]'s hand and its colour [misregister] off its line. With Comic's
 /// own (a technical pen, no slip) it is [decoration] itself.
-Decoration comicInked(
+Decoration comicPenDecoration(
   Decoration decoration,
   ComicPen pen,
   Offset misregister,

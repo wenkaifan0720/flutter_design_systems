@@ -30,7 +30,7 @@ class _OrderStopsState extends State<OrderStops> {
           title: Text(stop),
           subtitle: const Text('Make first'),
           semanticLabel: '$stop, make first',
-          onPressed: () => move(stops.indexOf(stop), 0),
+          onTap: () => move(stops.indexOf(stop), 0),
         ),
       ),
     ),

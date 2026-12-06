@@ -42,7 +42,7 @@ void main() {
       () => ComicListTile(
         title: const Text(longLine),
         leading: const ComicMedia(
-          slotId: 'x',
+          image: AssetImage('x'),
           aspect: 1,
           width: 56,
           semanticLabel: 'x',
@@ -67,23 +67,20 @@ void main() {
   });
 
   group('ComicMedia with no picture', () {
-    check('on a page', () => const ComicMedia(slotId: 'x', aspect: 16 / 9));
-    check(
-      'in a panel',
-      () => const ComicPanel(child: ComicMedia(slotId: 'x', aspect: 1)),
-    );
+    check('on a page', () => const ComicMedia(aspect: 16 / 9));
+    check('in a panel', () => const ComicPanel(child: ComicMedia(aspect: 1)));
     check(
       'bare in a band',
       () => const SizedBox(
         height: 120,
-        child: ComicArtBand(child: ComicMedia(slotId: 'x', bare: true)),
+        child: ComicArtBand(child: ComicMedia(bare: true)),
       ),
     );
     check(
       'on dots',
       () => const ComicPanel(
-        ground: ComicPanelFill.dots,
-        child: ComicMedia(slotId: 'x', aspect: 1),
+        fill: ComicPanelFill.dots,
+        child: ComicMedia(aspect: 1),
       ),
     );
   });
@@ -91,12 +88,15 @@ void main() {
   group('ComicPictureCard', () {
     check(
       'plain',
-      () => const ComicPictureCard(slotId: 'x', title: Text('A piece')),
+      () => const ComicPictureCard(
+        image: AssetImage('x'),
+        title: Text('A piece'),
+      ),
     );
     check(
       'long',
       () => ComicPictureCard(
-        slotId: 'x',
+        image: const AssetImage('x'),
         title: const Text(long),
         subtitle: const Text(longLine),
         figure: const Text('1,000,000'),
@@ -113,7 +113,7 @@ void main() {
         children: [
           for (var i = 0; i < 3; i++)
             ComicPictureCard(
-              slotId: 'p$i',
+              image: AssetImage('p$i'),
               title: Text('Piece $i'),
               figure: Text('$i'),
               trailing: const ComicTag(Text('New')),

@@ -1,5 +1,5 @@
 /// Noir pulp: a dime-store crime magazine. Crosshatched shadows, a heavy brush, a print thrown toward the start in the
-/// act's ink and printed off register. Its aged paper and blood red carry much of it: shown first in its own colours.
+/// act's colour and printed off register. Its aged paper and blood red carry much of it: shown first in its own colours.
 library;
 
 import 'package:comic_ui/comic_ui.dart';

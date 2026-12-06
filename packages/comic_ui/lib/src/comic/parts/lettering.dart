@@ -39,14 +39,14 @@ TextScaler comicLetteringScaler(BuildContext context, TextStyle style) {
 }
 
 /// Whether [text] holds a letter of a right-to-left script (Hebrew, Arabic and their presentation forms). The
-/// lettering face has none of their letters, and its slanted punctuation, drawn to follow a capital, sat over the
-/// script's last letter: words in such a script are set in the text face.
+/// lettering typeface has none of their letters, and its slanted punctuation, drawn to follow a capital, sat over the
+/// script's last letter: words in such a script are set in the text typeface.
 bool comicRightToLeftScript(String text) => _rightToLeft.hasMatch(text);
 
-/// [style] for [words]. A right-to-left word is set in the text face (the style's first fallback) at a bold weight, which
-/// keeps the visual weight of Bangers, with the font's own spacing for its connected letters; the lettering face leaves
-/// its family list, as with it first an engine draws the script's letters as its missing-glyph boxes, and the text face's
-/// own fallbacks (the platform's fonts) give letters the text face lacks. Lettering whose marks reach past a plain
+/// [style] for [words]. A right-to-left word is set in the text typeface (the style's first fallback) at a bold weight, which
+/// keeps the visual weight of Bangers, with the font's own spacing for its connected letters; the lettering typeface leaves
+/// its family list, as with it first an engine draws the script's letters as its missing-glyph boxes, and the text typeface's
+/// own fallbacks (the platform's fonts) give letters the text typeface lacks. Lettering whose marks reach past a plain
 /// capital gets the leading they need ([comicMarkedLeading]).
 TextStyle comicDisplayFor(String words, TextStyle style) =>
     comicRightToLeftScript(words)
@@ -81,7 +81,7 @@ double? comicMarkedPitch(String words) {
   return marked ? (top + bottom) / 100 + _hair : null;
 }
 
-/// [style] with the leading [words]' marks need ([comicMarkedPitch]) when it is set in the look's own lettering face
+/// [style] with the leading [words]' marks need ([comicMarkedPitch]) when it is set in the look's own lettering typeface
 /// and its own leading is tighter; else [style].
 TextStyle comicMarkedLeading(String words, TextStyle style) {
   if (style.fontFamily != comicFontFamily('Bangers')) return style;
@@ -104,37 +104,37 @@ Map<int, (int, int)> _byRune(List<(int, int, String)> table) => {
 
 final RegExp _rightToLeft = RegExp('[\u0590-\u08FF\uFB1D-\uFDFF\uFE70-\uFEFF]');
 
-/// Letters drawn on a face of their own (an avatar's), which keeps its own fill
-/// where a filled ground around it rescopes the theme's inks: of [wanted] and
-/// [inks], the one that reads best on [ground], unless [wanted] stands on that
-/// one's side of the ground (nearer it than the ground), when [wanted] stays.
-Color comicInkOn(Color ground, Color wanted, Iterable<Color> inks) {
+/// Letters drawn on a surface of their own (an avatar's), which keeps its own fill
+/// where a filled background around it rescopes the theme's colours: of [wanted] and
+/// [colors], the one that reads best on [background], unless [wanted] stands on that
+/// one's side of the background (nearer it than the background), when [wanted] stays.
+Color comicColorOn(Color background, Color wanted, Iterable<Color> colors) {
   var best = wanted;
-  for (final ink in inks) {
-    if (RawPalette.contrastRatio(ink, ground) >
-        RawPalette.contrastRatio(best, ground)) {
-      best = ink;
+  for (final color in colors) {
+    if (RawPalette.contrastRatio(color, background) >
+        RawPalette.contrastRatio(best, background)) {
+      best = color;
     }
   }
   return RawPalette.contrastRatio(wanted, best) <
-          RawPalette.contrastRatio(wanted, ground)
+          RawPalette.contrastRatio(wanted, background)
       ? wanted
       : best;
 }
 
 /// Supplies the solid colour painted behind each line of display lettering.
-class ComicPrintGround extends InheritedWidget {
+class ComicPrintBackground extends InheritedWidget {
   /// Gives [child] a solid background for its lettering.
-  const ComicPrintGround(this.color, {super.key, required super.child});
+  const ComicPrintBackground(this.color, {super.key, required super.child});
 
   /// The colour behind each line of type.
   final Color color;
 
   /// The nearest solid lettering background.
   static Color? of(BuildContext context) =>
-      context.dependOnInheritedWidgetOfExactType<ComicPrintGround>()?.color;
+      context.dependOnInheritedWidgetOfExactType<ComicPrintBackground>()?.color;
 
   @override
-  bool updateShouldNotify(ComicPrintGround oldWidget) =>
+  bool updateShouldNotify(ComicPrintBackground oldWidget) =>
       color != oldWidget.color;
 }

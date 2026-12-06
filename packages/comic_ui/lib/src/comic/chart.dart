@@ -1,4 +1,4 @@
-/// Data plotted as inked lines, areas and square bars, with no animated distortion, and an inline sparkline.
+/// Data plotted as drawn lines, areas and square bars, with no animated distortion, and an inline sparkline.
 library;
 
 import 'package:ui_core/ui_core.dart';
@@ -70,17 +70,17 @@ class ComicChartBand {
 
 /// What a [ComicChart] draws its series as.
 enum ComicChartType {
-  /// Inked lines with square point marks.
+  /// Drawn lines with square point marks.
   line,
 
-  /// Lines with the ground under each filled in its ink.
+  /// Lines with the background under each filled in its colour.
   area,
 
   /// Grouped bars.
   bar,
 }
 
-/// A chart of one or more series, drawn as its [type]: inked lines with square point marks, an area filled under
+/// A chart of one or more series, drawn as its [type]: drawn lines with square point marks, an area filled under
 /// them, or grouped bars, over a zero baseline with gaps, an optional target band, a value axis, the x labels and a legend. Hover, a
 /// touch or the arrow keys show a point's values in a plate. With no values it says so; [loading] holds its place.
 ///
@@ -88,7 +88,7 @@ enum ComicChartType {
 /// ComicChart(semanticLabel: 'Weekly pages', series: [ComicChartSeries('Pages', [12, 18, 16])])
 /// ```
 class ComicChart extends StatefulWidget {
-  /// Creates an inked plot; labels and legend stand outside the plot height.
+  /// Creates a drawn plot; labels and legend stand outside the plot height.
   const ComicChart({
     super.key,
     this.style,
@@ -186,7 +186,7 @@ class ComicChart extends StatefulWidget {
   }
 }
 
-/// The chart row's three names (the shared stems): a [ComicChart] of inked lines, of an area under them, or of grouped
+/// The chart row's three names (the shared stems): a [ComicChart] of drawn lines, of an area under them, or of grouped
 /// bars. Each takes [ComicChart]'s own arguments, the form aside.
 ///
 /// ```dart
@@ -630,7 +630,7 @@ class _ComicChartState extends State<ComicChart> {
       ComicHighlight(
         states: _focused ? const {WidgetState.focused} : const <WidgetState>{},
         shape: t.shapes.small,
-        wash: false,
+        tint: false,
         // In a box of fixed height the plot gives up what its labels and key need; unbounded, it keeps its own height.
         child: LayoutBuilder(
           builder: (context, room) => Column(
@@ -699,7 +699,7 @@ List<double> _roundGuides(double low, double high, {required bool whole}) {
 }
 
 /// Where point or group [i] of [count] stands across the plot: 0 at its start, 1 at its end. Lines run end to end; bars
-/// stand in the middle of equal slots.
+/// stand in the middle of equal bands.
 double _across(int i, int count, bool bars) => bars
     ? (i + .5) / math.max(1, count)
     : count < 2
@@ -1072,7 +1072,7 @@ class _ChartInk extends CustomPainter {
       old.textScaler != textScaler;
 }
 
-/// A trend in a line's height, inline beside a figure: no axes, an inked line over its first series colour, the last
+/// A trend in a line's height, inline beside a figure: no axes, a drawn line over its first series colour, the last
 /// value marked. [values] may hold gaps; a run of continuous values reads best (120 x 32 is a legible size).
 ///
 /// ```dart
@@ -1199,10 +1199,10 @@ class _SparkInk extends CustomPainter {
     this.rule,
   ]);
 
-  /// The line's ink, over the first series ink.
+  /// The line's colour, over the first series colour.
   final Color? lineInk;
 
-  /// The baseline's ink, over the divider.
+  /// The baseline's colour, over the divider.
   final Color? rule;
 
   /// The device's pixels per logical pixel: the area's dots land on whole ones.

@@ -42,7 +42,7 @@ Finder _row(String label) => find
         matching: find.byType(ComicHighlight),
       ),
     );
-    if (marks.any((h) => h.wash && h.states.contains(WidgetState.hovered))) {
+    if (marks.any((h) => h.tint && h.states.contains(WidgetState.hovered))) {
       shaded.add(item.label);
     }
     if (marks.any((h) => h.ring && h.states.contains(WidgetState.focused))) {

@@ -247,11 +247,11 @@ Widget kitSpecimenAvatar() => const Wrap(
 );
 Widget kitSpecimenPile() => Builder(
   builder: (context) => ComicAvatarGroup(const [
-    ComicFace('NW'),
-    ComicFace('AK'),
-    ComicFace('JR'),
-    ComicFace('AM'),
-    ComicFace('LT'),
+    ComicAvatarGroupMember('NW'),
+    ComicAvatarGroupMember('AK'),
+    ComicAvatarGroupMember('JR'),
+    ComicAvatarGroupMember('AM'),
+    ComicAvatarGroupMember('LT'),
   ], semanticLabel: kitSay(context, 'Five contributors')),
 );
 Widget kitSpecimenMeter() => Builder(

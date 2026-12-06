@@ -376,7 +376,7 @@ void main() {
                 title: const Text('Issue 12'),
                 leading: const Icon(ComicGlyphs.bell),
                 trailing: const Icon(ComicGlyphs.more),
-                onPressed: () {},
+                onTap: () {},
               ),
               ComicSwitchRow(
                 label: const Text('Sound'),

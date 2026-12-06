@@ -3,7 +3,7 @@
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:comic_ui/comic_ui.dart';
-import 'package:comic_ui/src/comic/parts/day_ink.dart';
+import 'package:comic_ui/src/comic/parts/day_color.dart';
 
 import 'support.dart';
 
@@ -59,8 +59,8 @@ void main() {
         final calendar = find.byType(ComicDatePicker);
         final c = ComicTheme.of(tester.element(calendar)).colors;
         expect(_ink(tester, calendar, '12'), c.text);
-        expect(_ink(tester, calendar, '25'), comicUnofferedDayInk(c));
-        expect(_ink(tester, calendar, '3'), comicUnofferedDayInk(c));
+        expect(_ink(tester, calendar, '25'), comicUnofferedDayColor(c));
+        expect(_ink(tester, calendar, '3'), comicUnofferedDayColor(c));
       },
     );
   }

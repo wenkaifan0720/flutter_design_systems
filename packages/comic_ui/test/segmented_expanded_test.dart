@@ -6,7 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:comic_ui/comic_ui.dart';
 // ignore: implementation_imports
 import 'package:comic_ui/src/comic/parts/track.dart'
-    show ComicTrack, ComicTrackFace;
+    show ComicTrack, ComicTrackCell;
 
 const _mode = ['System', 'Light', 'Dark'];
 const _density = ['Compact', 'Comfortable', 'Standard'];
@@ -78,7 +78,7 @@ Rect _trough(WidgetTester tester, int i) => tester.getRect(
 
 Rect _cell(WidgetTester tester, String label) => tester.getRect(
   find
-      .ancestor(of: find.text(label), matching: find.byType(ComicTrackFace))
+      .ancestor(of: find.text(label), matching: find.byType(ComicTrackCell))
       .first,
 );
 

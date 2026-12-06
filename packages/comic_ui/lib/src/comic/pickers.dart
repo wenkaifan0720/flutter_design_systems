@@ -21,7 +21,7 @@ import 'theme.dart';
 import 'component_themes.dart';
 import 'styled.dart';
 import 'parts/cap_label.dart';
-import 'parts/day_ink.dart';
+import 'parts/day_color.dart';
 import 'parts/lamp_line.dart';
 import 'parts/lettering.dart' show comicCalendarScaleMost, comicTimeScaleMost;
 import 'knobs.dart' show ComicSpace;
@@ -108,7 +108,7 @@ class ComicDatePicker extends StatefulWidget {
   /// `textStyle` and `tapTargetSize`.
   final ComicStyle? style;
 
-  /// A day's cell, wide and tall, above the tap floor. Every month Comic draws ([ComicCalendar], the range picker)
+  /// A day's cell, wide and tall, above the smallest tap target. Every month Comic draws ([ComicCalendar], the range picker)
   /// takes it, so two calendars on one screen share their grid. Where a month has less than seven of them across
   /// (a phone's dialog), its columns narrow, as Material's calendar's, down to 40 or the width that keeps each number
   /// 4 clear of its outline, and keep this height; narrower still, the month scrolls sideways.
@@ -430,7 +430,7 @@ class _ComicDatePickerState extends State<ComicDatePicker> {
                                         // from the days that can be chosen as Material's disabled day.
                                         : _can(date)
                                         ? t.colors.text
-                                        : comicUnofferedDayInk(t.colors)),
+                                        : comicUnofferedDayColor(t.colors)),
                               ),
                         ),
                       ),
@@ -443,7 +443,7 @@ class _ComicDatePickerState extends State<ComicDatePicker> {
                                   ? t.colors.onCaption
                                   : _can(date)
                                   ? t.colors.text
-                                  : comicUnofferedDayInk(t.colors),
+                                  : comicUnofferedDayColor(t.colors),
                               shape: t.shapes.full,
                             ),
                             child: const SizedBox(width: 4, height: 4),
@@ -891,7 +891,7 @@ class ComicTimePicker extends StatelessWidget {
 /// The narrowest a day's column gets before the month scrolls sideways: Material's calendar's day.
 const double _narrowestDay = 40;
 
-/// The least room between a day's number and its outline, as every Comic face keeps round its content.
+/// The least room between a day's number and its outline, as every Comic part keeps round its content.
 const double _dayClearance = 4;
 
 /// A date in a field's box, under its label: the day as the reader's `formatMediumDate` writes it ("Mar 14, 2026" in

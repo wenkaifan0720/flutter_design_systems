@@ -20,7 +20,7 @@ import 'press.dart';
 import 'theme.dart';
 import 'styled.dart' show comicRim;
 import 'parts/cap_label.dart';
-import 'parts/nav_faces.dart';
+import 'parts/nav_items.dart';
 import 'knobs.dart' show ComicSpace;
 
 import 'parts/content.dart';
@@ -145,7 +145,7 @@ class ComicNavigationDrawer extends StatelessWidget {
                                     ? destinations[i].onPressed
                                     : () => onDestinationSelected!(i),
                                 outline: WidgetStatePropertyAll(t.shapes.small),
-                                child: comicDrawerFace(
+                                child: comicDrawerItem(
                                   context,
                                   destinations[i],
                                   on: i == selectedIndex,
@@ -211,7 +211,7 @@ class ComicTabBar extends StatefulWidget {
   /// The tabs as widgets, one for each of [tabs], drawn in their place: a [Text] is lettered as the string is; any other widget is laid out as given. The strings stay what a screen reader reads and what sizes a tab.
   final List<Widget>? tabWidgets;
 
-  /// This tab bar's style, over [ComicComponentThemes.tabBarStyle]: fill (the trough; at selected, the thumb), side or edge (its rim), shape, foreground and textStyle (the tabs' words); its size slots set the tabs' height, never under the tap floor.
+  /// This tab bar's style, over [ComicComponentThemes.tabBarStyle]: fill (the trough; at selected, the thumb), side or edge (its rim), shape, foreground and textStyle (the tabs' words); its size properties set the tabs' height, never under the smallest tap target.
   ///
   /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
   /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize` and
@@ -355,7 +355,7 @@ class _ComicTabBarState extends State<ComicTabBar>
       vertical: true,
     ).clamp(comicTargetOf(context), double.infinity);
     // On a phone, across the width it is given, tabs of one width; from 600 up each tab keeps to its words, as a tab
-    // bar on a wide screen does (the design kit's checks holds a tab bar to what its tabs take). It scrolls sideways only
+    // bar on a wide screen does (ui_core's checks holds a tab bar to what its tabs take). It scrolls sideways only
     // when they need more.
     final wide = t.width >= 600;
     // A tab's own width: its words at the reader's text size, the face's padding, and the inset each side.
@@ -415,7 +415,7 @@ class _ComicTabBarState extends State<ComicTabBar>
                     on: at.states.contains(WidgetState.disabled),
                     child: SizedBox(
                       height: height,
-                      child: ComicTrackFace(
+                      child: ComicTrackCell(
                         states: at.states,
                         shape: inner,
                         padding:
@@ -732,7 +732,7 @@ class _ChoosingDotsState extends State<_ChoosingDots> {
             child: ComicHighlight(
               states: {if (_focused) WidgetState.focused},
               shape: t.shapes.full,
-              wash: false,
+              tint: false,
               child: ExcludeSemantics(
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
@@ -951,13 +951,13 @@ class ComicNavigationRail extends StatelessWidget {
         semanticLabel: item.label,
         value: item.badgeLabel,
         selected: on,
-        wash: false,
+        tint: false,
         ring: false,
         onPressed: onDestinationSelected == null
             ? item.onPressed
             : () => onDestinationSelected!(i),
         builder: (context, states) =>
-            comicRailFace(context, item, on: on, states: states),
+            comicRailItem(context, item, on: on, states: states),
       );
     }
 
@@ -1058,7 +1058,7 @@ class ComicBreadcrumb extends StatelessWidget {
     this.semanticLabel,
   });
 
-  /// This breadcrumb's style, over [ComicComponentThemes.breadcrumbStyle]: foreground and textStyle (the steps; links keep the group ink).
+  /// This breadcrumb's style, over [ComicComponentThemes.breadcrumbStyle]: foreground and textStyle (the steps; links keep the group colour).
   ///
   /// `side` doesn't apply: a crumb is a link, with no rim.
   ///
@@ -1252,11 +1252,11 @@ class ComicPagination extends StatelessWidget {
       look: look,
       semanticLabel: label,
       selected: on ? true : null,
-      wash: false,
+      tint: false,
       ring: false,
       sink: false,
       onPressed: onPressed,
-      builder: (context, states) => ComicTrackFace(
+      builder: (context, states) => ComicTrackCell(
         states: states,
         shape: inner,
         padding:
@@ -1280,7 +1280,7 @@ class ComicPagination extends StatelessWidget {
         onPressed: onPageChanged == null
             ? null
             : () => on ? null : onPageChanged!(i),
-        // Its capitals on the cell's middle, as the arrows' glyphs are (the design kit's checks read them 0.2 px apart).
+        // Its capitals on the cell's middle, as the arrows' glyphs are (ui_core's checks read them 0.2 px apart).
         child: ComicCapLabel(
           child: Text(
             '${i + 1}',

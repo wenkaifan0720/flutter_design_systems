@@ -64,13 +64,13 @@ Widget kitSpecimenSplash() => Builder(
     // cabin stands smaller, up and toward the start, between the note and the title. Centred, the title covered it.
     art: ComicTheme.of(context).desk
         ? ComicArtBand(
-            ground: 2,
+            background: 2,
             leading: ComicMark(ComicMarks.cabin),
             markSize: 120,
             markInset: const EdgeInsetsDirectional.only(end: 200, bottom: 130),
           )
         : ComicArtBand(
-            ground: 2,
+            background: 2,
             leading: ComicMark(ComicMarks.cabin),
             markSize: 180,
           ),

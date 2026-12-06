@@ -63,7 +63,7 @@ void main() {
         subtitle: const Text('Twelve pages'),
         leading: const Icon(ComicGlyphs.house),
         trailing: const Text('New'),
-        onPressed: () {},
+        onTap: () {},
       ),
       [find.text('Issue 12'), find.byIcon(ComicGlyphs.house), find.text('New')],
     ),

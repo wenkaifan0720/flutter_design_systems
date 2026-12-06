@@ -10,7 +10,6 @@
 library;
 
 import 'package:comic_ui/comic_ui.dart';
-import 'package:comic_ui/comic_host.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'kit_words.dart';
@@ -170,7 +169,7 @@ enum _KitPlace { bottom, top, band, screen }
 
 /// The stage a specimen renders on: the host themed by [style] (a
 /// preset resolved at runtime, so one compile draws every preset) in
-/// [brightness], on the page's ground, with [child] placed by [frame]. A
+/// [brightness], on the page's background, with [child] placed by [frame]. A
 /// specimen builder never names a style: the stage decides it.
 Widget kitSpecimenStage({
   required String style,

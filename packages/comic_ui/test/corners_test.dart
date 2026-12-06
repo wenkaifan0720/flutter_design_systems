@@ -173,7 +173,7 @@ final _parts = <String, _Part>{
   ),
   'tooltip': _Part(
     RawCorner.medium,
-    (s) => ComicTooltipFace(message: 'Save this issue', style: s),
+    (s) => ComicTooltipBox(message: 'Save this issue', style: s),
   ),
   'badge': _Part(RawCorner.extraSmall, (s) => ComicBadge(5, style: s)),
   'choice box': _Part(

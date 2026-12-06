@@ -398,7 +398,7 @@ List<MatrixRow> matrixRows() {
                   isFirst: true,
                   selected: f.selected,
                   enabled: !f.disabled,
-                  onPressed: _tap,
+                  onTap: _tap,
                 ),
               ],
             ),

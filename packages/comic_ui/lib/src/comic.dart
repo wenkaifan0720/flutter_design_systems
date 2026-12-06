@@ -1,4 +1,4 @@
-/// Inked panels, speech balloons and accessible controls for Flutter.
+/// Comic-book panels, speech balloons and accessible controls for Flutter.
 library;
 
 export 'comic/balloons.dart'
@@ -7,13 +7,14 @@ export 'comic/chrome.dart';
 export 'comic/nav.dart';
 export 'comic/app.dart';
 export 'comic/app_host.dart';
+export 'comic/host.dart';
 export 'comic/controls.dart';
 export 'comic/frames.dart'
     hide
         ComicCompactScope,
         comicCompactHere,
         comicSlantInset,
-        comicToneInks,
+        comicToneColors,
         comicPanelInset;
 export 'comic/heads.dart';
 export 'comic/layout.dart' hide comicWidestWord, comicOwnSize, ComicFill;
@@ -25,11 +26,11 @@ export 'comic/press.dart'
         ComicStateLerp,
         comicStateCurve,
         ComicPlated,
-        ComicPressFace,
+        ComicPressMarks,
         ComicScreened;
 export 'comic/print.dart'
     hide ComicScreenGrid, ComicDotFade, RenderComicLettering;
-export 'comic/ink.dart' hide comicInked;
+export 'comic/ink.dart' hide comicPenDecoration;
 export 'comic/rows.dart';
 export 'comic/signatures/charts.dart';
 export 'comic/signatures/cover.dart';
@@ -50,7 +51,7 @@ export 'comic/localizations.dart';
 export 'comic/raised.dart'
     hide
         ComicRaisedFrame,
-        ComicMenuRowFace,
+        ComicMenuRowBox,
         comicMenuRowShape,
         comicCarryTo,
         ComicBottomSheetRoute,
@@ -82,6 +83,8 @@ export 'comic/actions.dart';
 
 export 'comic/glyphs.dart';
 
+export 'comic/chrome_metrics.dart';
+
 export 'comic/chart.dart';
 
 export 'comic/inventory/action_rows.dart' hide comicRaisedSurface;
@@ -90,7 +93,7 @@ export 'comic/inventory/overlays.dart';
 export 'comic/inventory/reading.dart';
 export 'comic/inventory/structure.dart';
 
-// The design kit's value types a Comic row takes or gives.
+// ui_core's value types a Comic row takes or gives.
 export 'package:ui_core/ui_core.dart'
     show RawPopoverAlign, RawOverlayAnchor, RawPopoverSide;
 export 'package:ui_core/ui_core.dart'

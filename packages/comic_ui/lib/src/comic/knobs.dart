@@ -12,7 +12,7 @@ import 'fonts.dart';
 
 /// How compact the controls stand, as Material's `VisualDensity`: each step of [vertical] takes 4 from a control's
 /// height and each step of [horizontal] 2 from its padding at either side, from -4 (tightest) to 4 (roomiest). The tap
-/// target does not move: the floor in force ([comicTargetOf]) whatever the density, so a compact face stands
+/// target does not move: the smallest target in force ([comicTargetOf]) whatever the density, so a compact part stands
 /// in the same target with room around it.
 ///
 /// The presets run from the roomiest to the tightest: [standard] (the look's own, no step), [comfortable] (one step in)
@@ -103,8 +103,8 @@ class ComicDensity with Diagnosticable {
   }
 }
 
-/// The two faces the type is set in, each a ui_core `RawTypeface`: [display] for heads, numerals and the balance (the
-/// look's Bangers), [text] for everything read (the look's Shantell Sans). A face names its family, the package that
+/// The two parts the type is set in, each a ui_core `RawTypeface`: [display] for heads, numerals and the balance (the
+/// look's Bangers), [text] for everything read (the look's Shantell Sans). A part names its family, the package that
 /// bundles it (null for the app's own fonts) and its cap height, which sets its capitals on a control's middle; the
 /// theme puts both in a `RawTypefaceScope`. An app's own fonts work when it declares them in its pubspec and loads them
 /// before the first frame (`RawTypeface.fromAsset` reads the cap height from the file). Sizes follow the platform's
@@ -117,7 +117,7 @@ class ComicDensity with Diagnosticable {
 /// ```
 @immutable
 class ComicTypeface with Diagnosticable {
-  /// The look's faces unless named: [display] letters titles, buttons and tabs, [text] sets the rest.
+  /// The look's typefaces unless named: [display] letters titles, buttons and tabs, [text] sets the rest.
   const ComicTypeface({this.display = bangers, this.text = shantellSans});
 
   /// Bangers, bundled with Comic: capitals 0.721 of its size (its OS/2 `sCapHeight` over `unitsPerEm`).
@@ -137,20 +137,20 @@ class ComicTypeface with Diagnosticable {
   /// The look's: Bangers over Shantell Sans.
   static const ComicTypeface look = ComicTypeface();
 
-  /// The display face: titles, buttons, tabs and lettering. Its cap height centres a control's one-line label.
+  /// The display typeface: titles, buttons, tabs and lettering. Its cap height centres a control's one-line label.
   final RawTypeface display;
 
-  /// The text face: body, fields and rows; a glyph the display face lacks comes from it when both share a package.
+  /// The text typeface: body, fields and rows; a glyph the display typeface lacks comes from it when both share a package.
   final RawTypeface text;
 
-  /// [display] and [text], for a `RawTypefaceScope`: every label below centres by its own face's capitals.
-  List<RawTypeface> get faces => [display, text];
+  /// [display] and [text], for a `RawTypefaceScope`: every label below centres by its own typeface's capitals.
+  List<RawTypeface> get typefaces => [display, text];
 
-  /// This with the named faces changed.
+  /// This with the named typefaces changed.
   ComicTypeface copyWith({RawTypeface? display, RawTypeface? text}) =>
       ComicTypeface(display: display ?? this.display, text: text ?? this.text);
 
-  /// Between [a] and [b]: the faces change at the middle.
+  /// Between [a] and [b]: the typefaces change at the middle.
   static ComicTypeface lerp(ComicTypeface a, ComicTypeface b, double t) {
     if (identical(a, b) || t == 0) return a;
     if (t == 1) return b;

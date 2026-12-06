@@ -415,12 +415,12 @@ void main() {
     await tester.sendKeyEvent(LogicalKeyboardKey.enter);
     await tester.pumpAndSettle();
     expect(focus.hasFocus, isTrue);
-    expect(find.byType(ComicTooltipFace), findsOneWidget);
+    expect(find.byType(ComicTooltipBox), findsOneWidget);
     handle!.dismiss();
     handle!.dismiss();
     await tester.pumpAndSettle();
     await handle!.closed;
-    expect(find.byType(ComicTooltipFace), findsNothing);
+    expect(find.byType(ComicTooltipBox), findsNothing);
     expect(tester.takeException(), isNull);
   });
 

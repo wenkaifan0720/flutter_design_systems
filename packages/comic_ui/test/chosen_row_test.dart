@@ -27,7 +27,7 @@ void main() {
                       title: const Text('Proof the studio map'),
                       subtitle: const Text('Open studio'),
                       selected: true,
-                      onPressed: () {},
+                      onTap: () {},
                       action: ComicIconButton(
                         const Icon(ComicGlyphs.more),
                         semanticLabel: 'More',
@@ -37,7 +37,7 @@ void main() {
                     ComicListTile(
                       title: const Text('Edit the walking route'),
                       subtitle: const Text('Field guide'),
-                      onPressed: () {},
+                      onTap: () {},
                       action: ComicIconButton(
                         const Icon(ComicGlyphs.more),
                         semanticLabel: 'More',

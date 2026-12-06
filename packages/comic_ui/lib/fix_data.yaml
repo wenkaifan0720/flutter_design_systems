@@ -2907,3 +2907,701 @@ transforms:
     changes:
       - kind: 'rename'
         newName: 'none'
+
+  # 4.0.0: plain words in names (a face, ink, ground or wash in a name is its box, colour, background or tint).
+  - title: "Rename to 'ComicPressMarks'"
+    date: 2026-12-05
+    element:
+      uris: ['comic_parts.dart']
+      class: 'ComicPressFace'
+    changes:
+      - kind: 'rename'
+        newName: 'ComicPressMarks'
+
+  - title: "Rename to 'ComicSceneColors'"
+    date: 2026-12-05
+    element:
+      uris: ['comic_ui.dart']
+      class: 'ComicSceneInks'
+    changes:
+      - kind: 'rename'
+        newName: 'ComicSceneColors'
+
+  - title: "Rename to 'ComicTooltipBox'"
+    date: 2026-12-05
+    element:
+      uris: ['comic_ui.dart']
+      class: 'ComicTooltipFace'
+    changes:
+      - kind: 'rename'
+        newName: 'ComicTooltipBox'
+
+  - title: "Rename to 'ComicMenuRowBox'"
+    date: 2026-12-05
+    element:
+      uris: ['comic_parts.dart']
+      class: 'ComicMenuRowFace'
+    changes:
+      - kind: 'rename'
+        newName: 'ComicMenuRowBox'
+
+  - title: "Rename to 'ComicTrackCell'"
+    date: 2026-12-05
+    element:
+      uris: ['comic_parts.dart']
+      class: 'ComicTrackFace'
+    changes:
+      - kind: 'rename'
+        newName: 'ComicTrackCell'
+
+  - title: "Rename to 'ComicAnchorBox'"
+    date: 2026-12-05
+    element:
+      uris: ['comic_parts.dart']
+      class: 'ComicAnchorFace'
+    changes:
+      - kind: 'rename'
+        newName: 'ComicAnchorBox'
+
+  - title: "Rename to 'ComicPrintBackground'"
+    date: 2026-12-05
+    element:
+      uris: ['comic_parts.dart']
+      class: 'ComicPrintGround'
+    changes:
+      - kind: 'rename'
+        newName: 'ComicPrintBackground'
+
+  - title: "Rename to 'ComicAvatarGroupMember'"
+    date: 2026-12-05
+    element:
+      uris: ['comic_ui.dart']
+      class: 'ComicFace'
+    changes:
+      - kind: 'rename'
+        newName: 'ComicAvatarGroupMember'
+
+  - title: "Rename to 'comicPenDecoration'"
+    date: 2026-12-05
+    element:
+      uris: ['comic_parts.dart']
+      function: 'comicInked'
+    changes:
+      - kind: 'rename'
+        newName: 'comicPenDecoration'
+
+  - title: "Rename to 'comicFilledRim'"
+    date: 2026-12-05
+    element:
+      uris: ['comic_ui.dart']
+      function: 'comicInkFilledRim'
+    changes:
+      - kind: 'rename'
+        newName: 'comicFilledRim'
+
+  - title: "Rename to 'comicAnchorBoxOf'"
+    date: 2026-12-05
+    element:
+      uris: ['comic_parts.dart']
+      function: 'comicAnchorFaceOf'
+    changes:
+      - kind: 'rename'
+        newName: 'comicAnchorBoxOf'
+
+  - title: "Rename to 'comicTabItem'"
+    date: 2026-12-05
+    element:
+      uris: ['comic_parts.dart']
+      function: 'comicTabFace'
+    changes:
+      - kind: 'rename'
+        newName: 'comicTabItem'
+
+  - title: "Rename to 'comicLinkItem'"
+    date: 2026-12-05
+    element:
+      uris: ['comic_parts.dart']
+      function: 'comicLinkFace'
+    changes:
+      - kind: 'rename'
+        newName: 'comicLinkItem'
+
+  - title: "Rename to 'comicRailItem'"
+    date: 2026-12-05
+    element:
+      uris: ['comic_parts.dart']
+      function: 'comicRailFace'
+    changes:
+      - kind: 'rename'
+        newName: 'comicRailItem'
+
+  - title: "Rename to 'comicDrawerItem'"
+    date: 2026-12-05
+    element:
+      uris: ['comic_parts.dart']
+      function: 'comicDrawerFace'
+    changes:
+      - kind: 'rename'
+        newName: 'comicDrawerItem'
+
+  - title: "Rename to 'comicColorOn'"
+    date: 2026-12-05
+    element:
+      uris: ['comic_parts.dart']
+      function: 'comicInkOn'
+    changes:
+      - kind: 'rename'
+        newName: 'comicColorOn'
+
+  - title: "Rename to 'comicUnofferedDayColor'"
+    date: 2026-12-05
+    element:
+      uris: ['comic_parts.dart']
+      function: 'comicUnofferedDayInk'
+    changes:
+      - kind: 'rename'
+        newName: 'comicUnofferedDayColor'
+
+  - title: "Rename to 'comicToneColors'"
+    date: 2026-12-05
+    element:
+      uris: ['comic_parts.dart']
+      function: 'comicToneInks'
+    changes:
+      - kind: 'rename'
+        newName: 'comicToneColors'
+
+  - title: "Rename to 'inactive'"
+    date: 2026-12-05
+    element:
+      uris: ['comic_ui.dart']
+      constructor: ''
+      inClass: 'ComicColors'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'unlit'
+        newName: 'inactive'
+
+  - title: "Rename to 'inactive'"
+    date: 2026-12-05
+    element:
+      uris: ['comic_ui.dart']
+      method: 'copyWith'
+      inClass: 'ComicColors'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'unlit'
+        newName: 'inactive'
+
+  - title: "Rename to 'inactive'"
+    date: 2026-12-05
+    element:
+      uris: ['comic_ui.dart']
+      field: 'unlit'
+      inClass: 'ComicColors'
+    changes:
+      - kind: 'rename'
+        newName: 'inactive'
+
+  - title: "Rename to 'artBackground'"
+    date: 2026-12-05
+    element:
+      uris: ['comic_ui.dart']
+      method: 'artGround'
+      inClass: 'ComicColors'
+    changes:
+      - kind: 'rename'
+        newName: 'artBackground'
+
+  - title: "Rename to 'focusColor'"
+    date: 2026-12-05
+    element:
+      uris: ['comic_ui.dart']
+      constructor: ''
+      inClass: 'ComicPrint'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'focusInk'
+        newName: 'focusColor'
+
+  - title: "Rename to 'focusColor'"
+    date: 2026-12-05
+    element:
+      uris: ['comic_ui.dart']
+      method: 'copyWith'
+      inClass: 'ComicPrint'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'focusInk'
+        newName: 'focusColor'
+
+  - title: "Rename to 'focusColor'"
+    date: 2026-12-05
+    element:
+      uris: ['comic_ui.dart']
+      field: 'focusInk'
+      inClass: 'ComicPrint'
+    changes:
+      - kind: 'rename'
+        newName: 'focusColor'
+
+  - title: "Rename to 'tint'"
+    date: 2026-12-05
+    element:
+      uris: ['comic_ui.dart']
+      constructor: ''
+      inClass: 'ComicPressable'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'wash'
+        newName: 'tint'
+
+  - title: "Rename to 'tint'"
+    date: 2026-12-05
+    element:
+      uris: ['comic_ui.dart']
+      field: 'wash'
+      inClass: 'ComicPressable'
+    changes:
+      - kind: 'rename'
+        newName: 'tint'
+
+  - title: "Rename to 'tintColor'"
+    date: 2026-12-05
+    element:
+      uris: ['comic_ui.dart']
+      constructor: ''
+      inClass: 'ComicPressable'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'washColor'
+        newName: 'tintColor'
+
+  - title: "Rename to 'tintColor'"
+    date: 2026-12-05
+    element:
+      uris: ['comic_ui.dart']
+      field: 'washColor'
+      inClass: 'ComicPressable'
+    changes:
+      - kind: 'rename'
+        newName: 'tintColor'
+
+  - title: "Rename to 'tint'"
+    date: 2026-12-05
+    element:
+      uris: ['comic_ui.dart']
+      constructor: ''
+      inClass: 'ComicHighlight'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'wash'
+        newName: 'tint'
+
+  - title: "Rename to 'tint'"
+    date: 2026-12-05
+    element:
+      uris: ['comic_ui.dart']
+      field: 'wash'
+      inClass: 'ComicHighlight'
+    changes:
+      - kind: 'rename'
+        newName: 'tint'
+
+  - title: "Rename to 'tintColor'"
+    date: 2026-12-05
+    element:
+      uris: ['comic_ui.dart']
+      constructor: ''
+      inClass: 'ComicHighlight'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'washColor'
+        newName: 'tintColor'
+
+  - title: "Rename to 'tintColor'"
+    date: 2026-12-05
+    element:
+      uris: ['comic_ui.dart']
+      field: 'washColor'
+      inClass: 'ComicHighlight'
+    changes:
+      - kind: 'rename'
+        newName: 'tintColor'
+
+  - title: "Rename to 'tint'"
+    date: 2026-12-05
+    element:
+      uris: ['comic_parts.dart']
+      constructor: ''
+      inClass: 'ComicPressMarks'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'wash'
+        newName: 'tint'
+
+  - title: "Rename to 'tint'"
+    date: 2026-12-05
+    element:
+      uris: ['comic_parts.dart']
+      field: 'wash'
+      inClass: 'ComicPressMarks'
+    changes:
+      - kind: 'rename'
+        newName: 'tint'
+
+  - title: "Rename to 'tintColor'"
+    date: 2026-12-05
+    element:
+      uris: ['comic_parts.dart']
+      constructor: ''
+      inClass: 'ComicPressMarks'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'washColor'
+        newName: 'tintColor'
+
+  - title: "Rename to 'tintColor'"
+    date: 2026-12-05
+    element:
+      uris: ['comic_parts.dart']
+      field: 'washColor'
+      inClass: 'ComicPressMarks'
+    changes:
+      - kind: 'rename'
+        newName: 'tintColor'
+
+  - title: "Rename to 'color'"
+    date: 2026-12-05
+    element:
+      uris: ['comic_ui.dart']
+      constructor: ''
+      inClass: 'ComicScreenScrim'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'ink'
+        newName: 'color'
+
+  - title: "Rename to 'color'"
+    date: 2026-12-05
+    element:
+      uris: ['comic_ui.dart']
+      field: 'ink'
+      inClass: 'ComicScreenScrim'
+    changes:
+      - kind: 'rename'
+        newName: 'color'
+
+  - title: "Rename to 'fill'"
+    date: 2026-12-05
+    element:
+      uris: ['comic_ui.dart']
+      constructor: ''
+      inClass: 'ComicBar'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'ink'
+        newName: 'fill'
+
+  - title: "Rename to 'fill'"
+    date: 2026-12-05
+    element:
+      uris: ['comic_ui.dart']
+      field: 'ink'
+      inClass: 'ComicBar'
+    changes:
+      - kind: 'rename'
+        newName: 'fill'
+
+  - title: "Rename to 'fill'"
+    date: 2026-12-05
+    element:
+      uris: ['comic_ui.dart']
+      constructor: ''
+      inClass: 'ComicShare'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'ink'
+        newName: 'fill'
+
+  - title: "Rename to 'fill'"
+    date: 2026-12-05
+    element:
+      uris: ['comic_ui.dart']
+      field: 'ink'
+      inClass: 'ComicShare'
+    changes:
+      - kind: 'rename'
+        newName: 'fill'
+
+  - title: "Rename to 'background'"
+    date: 2026-12-05
+    element:
+      uris: ['comic_ui.dart']
+      constructor: ''
+      inClass: 'ComicActionLines'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'ground'
+        newName: 'background'
+
+  - title: "Rename to 'background'"
+    date: 2026-12-05
+    element:
+      uris: ['comic_ui.dart']
+      field: 'ground'
+      inClass: 'ComicActionLines'
+    changes:
+      - kind: 'rename'
+        newName: 'background'
+
+  - title: "Rename to 'background'"
+    date: 2026-12-05
+    element:
+      uris: ['comic_ui.dart']
+      constructor: ''
+      inClass: 'ComicArtBand'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'ground'
+        newName: 'background'
+
+  - title: "Rename to 'background'"
+    date: 2026-12-05
+    element:
+      uris: ['comic_ui.dart']
+      field: 'ground'
+      inClass: 'ComicArtBand'
+    changes:
+      - kind: 'rename'
+        newName: 'background'
+
+  - title: "Rename to 'background'"
+    date: 2026-12-05
+    element:
+      uris: ['comic_ui.dart']
+      constructor: ''
+      inClass: 'ComicEventPanel'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'ground'
+        newName: 'background'
+
+  - title: "Rename to 'background'"
+    date: 2026-12-05
+    element:
+      uris: ['comic_ui.dart']
+      field: 'ground'
+      inClass: 'ComicEventPanel'
+    changes:
+      - kind: 'rename'
+        newName: 'background'
+
+  - title: "Rename to 'background'"
+    date: 2026-12-05
+    element:
+      uris: ['comic_ui.dart']
+      constructor: ''
+      inClass: 'ComicMarkPanel'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'ground'
+        newName: 'background'
+
+  - title: "Rename to 'background'"
+    date: 2026-12-05
+    element:
+      uris: ['comic_ui.dart']
+      field: 'ground'
+      inClass: 'ComicMarkPanel'
+    changes:
+      - kind: 'rename'
+        newName: 'background'
+
+  - title: "Rename to 'background'"
+    date: 2026-12-05
+    element:
+      uris: ['comic_ui.dart']
+      constructor: ''
+      inClass: 'ComicStepPanel'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'ground'
+        newName: 'background'
+
+  - title: "Rename to 'background'"
+    date: 2026-12-05
+    element:
+      uris: ['comic_ui.dart']
+      field: 'ground'
+      inClass: 'ComicStepPanel'
+    changes:
+      - kind: 'rename'
+        newName: 'background'
+
+  - title: "Rename to 'fill'"
+    date: 2026-12-05
+    element:
+      uris: ['comic_ui.dart']
+      constructor: ''
+      inClass: 'ComicPanel'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'ground'
+        newName: 'fill'
+
+  - title: "Rename to 'fill'"
+    date: 2026-12-05
+    element:
+      uris: ['comic_ui.dart']
+      field: 'ground'
+      inClass: 'ComicPanel'
+    changes:
+      - kind: 'rename'
+        newName: 'fill'
+
+  - title: "Rename to 'members'"
+    date: 2026-12-05
+    element:
+      uris: ['comic_ui.dart']
+      field: 'faces'
+      inClass: 'ComicAvatarGroup'
+    changes:
+      - kind: 'rename'
+        newName: 'members'
+
+  - title: "Rename to 'typefaces'"
+    date: 2026-12-05
+    element:
+      uris: ['comic_ui.dart']
+      getter: 'faces'
+      inClass: 'ComicTypeface'
+    changes:
+      - kind: 'rename'
+        newName: 'typefaces'
+
+  - title: "Rename to 'onTap'"
+    date: 2026-12-05
+    element:
+      uris: ['comic_ui.dart']
+      constructor: ''
+      inClass: 'ComicListTile'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'onPressed'
+        newName: 'onTap'
+
+  - title: "Rename to 'onTap'"
+    date: 2026-12-05
+    element:
+      uris: ['comic_ui.dart']
+      field: 'onPressed'
+      inClass: 'ComicListTile'
+    changes:
+      - kind: 'rename'
+        newName: 'onTap'
+
+  - title: "Rename to 'expand'"
+    date: 2026-12-05
+    element:
+      uris: ['comic_ui.dart']
+      constructor: ''
+      inClass: 'ComicButton'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'wide'
+        newName: 'expand'
+
+  - title: "Rename to 'expand'"
+    date: 2026-12-05
+    element:
+      uris: ['comic_ui.dart']
+      constructor: 'filled'
+      inClass: 'ComicButton'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'wide'
+        newName: 'expand'
+
+  - title: "Rename to 'expand'"
+    date: 2026-12-05
+    element:
+      uris: ['comic_ui.dart']
+      constructor: 'text'
+      inClass: 'ComicButton'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'wide'
+        newName: 'expand'
+
+  - title: "Rename to 'expand'"
+    date: 2026-12-05
+    element:
+      uris: ['comic_ui.dart']
+      field: 'wide'
+      inClass: 'ComicButton'
+    changes:
+      - kind: 'rename'
+        newName: 'expand'
+
+  - title: "Rename to 'isDestructiveAction'"
+    date: 2026-12-05
+    element:
+      uris: ['comic_parts.dart']
+      constructor: ''
+      inClass: 'ComicMenuRowBox'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'danger'
+        newName: 'isDestructiveAction'
+
+  - title: "Rename to 'isDestructiveAction'"
+    date: 2026-12-05
+    element:
+      uris: ['comic_parts.dart']
+      field: 'danger'
+      inClass: 'ComicMenuRowBox'
+    changes:
+      - kind: 'rename'
+        newName: 'isDestructiveAction'
+
+  - title: "Rename to 'ComicGlyphBox'"
+    date: 2026-12-05
+    element:
+      uris: ['comic_parts.dart']
+      class: 'ComicGlyphSlot'
+    changes:
+      - kind: 'rename'
+        newName: 'ComicGlyphBox'
+
+  - title: "Rename to 'screenColor'"
+    date: 2026-12-05
+    element:
+      uris: ['comic_parts.dart']
+      constructor: ''
+      inClass: 'ComicDialogRoute'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'screenInk'
+        newName: 'screenColor'
+
+  - title: "Rename to 'screenColor'"
+    date: 2026-12-05
+    element:
+      uris: ['comic_parts.dart']
+      constructor: ''
+      inClass: 'ComicBottomSheetRoute'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'screenInk'
+        newName: 'screenColor'
+
+  - title: "Rename to 'screenColor'"
+    date: 2026-12-05
+    element:
+      uris: ['comic_parts.dart']
+      getter: 'screenInk'
+      inMixin: 'ComicScreenedRoute'
+    changes:
+      - kind: 'rename'
+        newName: 'screenColor'

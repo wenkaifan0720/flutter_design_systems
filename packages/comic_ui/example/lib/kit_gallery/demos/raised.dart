@@ -176,7 +176,7 @@ Widget _raised(
           Positioned.fill(
             child: ComicScreenScrim(
               animation: kAlwaysCompleteAnimation,
-              ink: ComicTheme.of(context).colors.scrim,
+              color: ComicTheme.of(context).colors.scrim,
             ),
           ),
           child,
@@ -283,7 +283,7 @@ Widget kitSpecimenMenu() => Builder(
 );
 Widget kitSpecimenTooltip() => Builder(
   builder: (context) =>
-      ComicTooltipFace(message: kitSay(context, 'Save this issue')),
+      ComicTooltipBox(message: kitSay(context, 'Save this issue')),
 );
 Widget kitSpecimenSnackBar() => Builder(
   builder: (context) => kitState(

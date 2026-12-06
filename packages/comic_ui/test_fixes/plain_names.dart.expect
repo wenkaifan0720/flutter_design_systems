@@ -1,0 +1,33 @@
+// The names comic_ui 4.0.0 says in plain words: a face, ink, ground or wash in a name is its box, colour, background or
+// tint. plain_names.dart calls them as before `dart fix --apply`, plain_names.dart.expect as after.
+// ignore_for_file: avoid_print, unused_local_variable, not_enough_positional_arguments, missing_required_argument
+import 'package:comic_ui/comic_ui.dart';
+
+void calls(
+  ComicColors colors,
+  ComicTypeface typeface,
+  Animation<double> animation,
+  ComicHighlight highlight,
+) {
+  const member = ComicAvatarGroupMember(initials: 'AB');
+  final group = ComicAvatarGroup([member]);
+  print(group.members);
+  final tip = ComicTooltipBox(message: 'Save');
+  final ComicSceneColors scene = colors.scene;
+  print(colors.inactive);
+  print(colors.artBackground(1));
+  final copy = colors.copyWith(inactive: colors.paper);
+  final panel = ComicPanel(fill: ComicPanelFill.dots);
+  print(panel.fill);
+  final band = ComicArtBand(background: 2);
+  final lines = ComicActionLines(background: colors.paper);
+  final bar = ComicBar(value: 1, of: 2, fill: ComicBarFill.dots);
+  print(bar.fill);
+  final scrim = ComicScreenScrim(animation: animation, color: colors.scrim);
+  final press = ComicPressable(tint: false, tintColor: colors.text);
+  print(press.tint);
+  print(highlight.tintColor);
+  const print_ = ComicPrint(focusColor: Color(0xFF000000));
+  print(print_.focusColor);
+  print(typeface.typefaces);
+}

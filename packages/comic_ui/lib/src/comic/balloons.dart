@@ -5,7 +5,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
-import 'package:ui_core/ui_core.dart';
+import 'package:ui_core/ui_core.dart' show RawCorner;
 
 import 'parts/geometry.dart';
 import 'parts/lettering.dart' show comicRightToLeftScript;
@@ -207,7 +207,7 @@ Path comicBalloonPath(
 }
 
 /// A speech balloon's outline as a shape, for a style's `shape` or any [ShapeDecoration]: [form]'s body with [tail]'s
-/// pointer, one path, inked along [side]. The tail takes its room inside the box, as [dimensions] says, so a child
+/// pointer, one path, drawn along [side]. The tail takes its room inside the box, as [dimensions] says, so a child
 /// padded by them stands in the body.
 ///
 /// ```dart
@@ -704,7 +704,7 @@ class ComicThought extends StatelessWidget {
   final bool trail;
 
   /// This thought's style, over [ComicComponentThemes.balloonStyle]: fill (the cloud), side or edge (its outline), text
-  /// style and foreground (its words: three dots in the lettering face, say).
+  /// style and foreground (its words: three dots in the lettering typeface, say).
   ///
   /// Reads only `fill`, `foreground`, `edge`, `side`, `padding`, `minimumSize`,
   /// `maximumSize`, `fixedSize` and `textStyle`.
@@ -872,7 +872,7 @@ class ComicBurstFit {
     return ComicBurstFit._(lines, y, fit._fit(star, centre), clear);
   }
 
-  /// Whether every line's ink, at [k], stands inside [star], [clear] in from its edge.
+  /// Whether every line's colour, at [k], stands inside [star], [clear] in from its edge.
   bool holds(Path star, Offset centre, double k) {
     bool inside(double x, double y) {
       final at = Offset(x, y) * k;
@@ -1160,12 +1160,8 @@ class _ComicBurstState extends State<ComicBurst> {
     super.dispose();
   }
 
-  // A jagged star's ink never reaches its box's edges: the keyline check takes the figure by its box.
   @override
-  Widget build(BuildContext context) =>
-      RawKeylineFace(child: Builder(builder: _figure));
-
-  Widget _figure(BuildContext context) {
+  Widget build(BuildContext context) {
     _claim();
     final w = widget;
     final t = ComicTheme.of(context);
@@ -1175,12 +1171,8 @@ class _ComicBurstState extends State<ComicBurst> {
     ], const {});
     final c = t.colors;
     final words = [w.over, w.number, w.under].whereType<String>().join(' ');
-    if (_flat) {
-      debugPrint(
-        'ComicBurst: "$words" is a second burst on this screen, so it draws as a stamp. One per screen: use ComicPop for a small count.',
-      );
-      return ComicStamp(words);
-    }
+    // One burst a screen: a second draws as a stamp.
+    if (_flat) return ComicStamp(words);
     final bw =
         w.width ??
         (w.large ? (t.desk ? 262.0 : 142.0) : (t.desk ? 214.0 : 146.0));
