@@ -33,7 +33,7 @@ import 'package:ui_core/ui_core.dart';
 /// the highlight.
 ///
 /// ```dart
-/// RetroDesktopStyle(fill: WidgetStatePropertyAll(Color(0xFFE0E0E0)))
+/// RetroDesktopStyle(backgroundColor: WidgetStatePropertyAll(Color(0xFFE0E0E0)))
 /// ```
 typedef RetroDesktopStyle = RawStyle;
 
