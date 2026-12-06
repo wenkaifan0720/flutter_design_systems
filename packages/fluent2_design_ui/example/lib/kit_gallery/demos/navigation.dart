@@ -38,6 +38,13 @@ Widget kitSpecimenAppShell() {
         destinations: kitTabs,
         selectedIndex: at,
         onDestinationSelected: (i) => set(() => at = i),
+        // The page's main action: a floating button over the tab bar's page
+        // on a phone, a button at the head of the rail or pane wider.
+        action: Fluent2ShellAction(
+          icon: const Fluent2Icon(Fluent2Icons.edit),
+          label: 'New message',
+          onPressed: (_) {},
+        ),
         body: Fluent2Scaffold(
           topBar: Fluent2AppBar(title: Text(kitTabs[at].label)),
           body: const SizedBox(height: 120),

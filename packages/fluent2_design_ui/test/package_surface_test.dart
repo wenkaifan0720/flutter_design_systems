@@ -121,7 +121,7 @@ void main() {
       expect(_full(_red, 2), a);
       expect(_full(_red, 2).hashCode, a.hashCode);
       expect(a == b, isFalse);
-      expect(a.toDiagnosticsNode().toStringDeep(), contains('fill'));
+      expect(a.toDiagnosticsNode().toStringDeep(), contains('backgroundColor'));
     });
 
     test('fluent2States names each state asked for', () {

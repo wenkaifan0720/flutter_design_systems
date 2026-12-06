@@ -243,7 +243,7 @@ class _ShapeTween extends Tween<ShapeBorder?> {
 ///
 /// ```dart
 /// final look = Fluent2StyleOf([style, Fluent2Theme.of(context).tagTheme], states);
-/// final fill = look.fill ?? surface;
+/// final fill = look.backgroundColor ?? surface;
 /// ```
 typedef Fluent2StyleOf = RawStyleOf;
 
@@ -255,7 +255,7 @@ typedef Fluent2StyleOf = RawStyleOf;
 /// ```dart
 /// final look = Fluent2StyleOf([style, theme.cardTheme], const {});
 /// Fluent2Plate(
-///   fill: look.fill ?? theme.colors.neutralBackground1,
+///   fill: look.backgroundColor ?? theme.colors.neutralBackground1,
 ///   side: fluent2Rim(theme, look, theme.colors.neutralStroke2),
 ///   radius: BorderRadius.circular(theme.radiusXLarge),
 ///   shape: look.shape,
