@@ -646,8 +646,7 @@ class CyberdeckLink extends StatelessWidget {
         onPressed: onPressed,
         focusNode: focusNode,
         autofocus: autofocus,
-        link: true,
-        button: false,
+        role: RawButtonRole.link,
         semanticLabel: semanticLabel ?? cyberdeckWordsOf(label),
         builder: (context, states, _) {
           final off = states.contains(WidgetState.disabled);

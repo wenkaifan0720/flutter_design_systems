@@ -457,7 +457,7 @@ class CyberdeckRadio<T> extends StatelessWidget {
       autofocus: autofocus,
       semanticLabel: semanticLabel,
       checked: chosen,
-      inMutuallyExclusiveGroup: true,
+      role: RawButtonRole.radio,
       selected: chosen,
       statesController: statesController,
       builder: (context, states, _) => RawTapTargetPadding(
@@ -823,7 +823,8 @@ class CyberdeckSwitch extends StatelessWidget {
       focusNode: focusNode,
       autofocus: autofocus,
       semanticLabel: semanticLabel,
-      toggled: value,
+      role: RawButtonRole.toggleSwitch,
+      checked: value,
       selected: value,
       statesController: statesController,
       builder: (context, states, _) => RawTapTargetPadding(
@@ -1087,7 +1088,8 @@ class CyberdeckSwitchListTile extends StatelessWidget {
         CyberdeckTheme.of(context).listTileStyle,
       ]),
       onPressed: change == null ? null : () => change(!value),
-      toggled: value,
+      role: RawButtonRole.toggleSwitch,
+      checked: value,
       selected: value,
       builder: (context, states, _) => _ToggleRow(
         states: states,
