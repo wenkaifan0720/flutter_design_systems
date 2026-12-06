@@ -9,8 +9,8 @@ const _red = Color(0xFFD02020);
 const _blue = Color(0xFF2040D0);
 
 GlossStyle _glaze(Color colour) => GlossStyle(
-  fill: WidgetStatePropertyAll(colour),
-  edge: WidgetStatePropertyAll(colour),
+  backgroundColor: WidgetStatePropertyAll(colour),
+  sideColor: WidgetStatePropertyAll(colour),
 );
 
 GlossSurfaceDecoration _decorationOf(Widget widget) => switch (widget) {

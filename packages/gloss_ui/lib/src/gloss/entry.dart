@@ -290,8 +290,8 @@ class _GlossSearchFieldState extends State<GlossSearchField>
               glossEntryDecoration(
                 theme,
                 states,
-                fill: layered.fill,
-                edge: layered.edge,
+                fill: layered.backgroundColor,
+                edge: layered.sideColor,
                 radius: theme.controlHeight / 2,
               ).copyWith(
                 shape: glossMould(layered, theme),
@@ -466,8 +466,8 @@ class _GlossPasswordFieldState extends State<GlossPasswordField>
                   glossEntryDecoration(
                     theme,
                     states,
-                    fill: layered.fill,
-                    edge: layered.edge,
+                    fill: layered.backgroundColor,
+                    edge: layered.sideColor,
                   ).copyWith(
                     shape: glossMould(layered, theme),
                     side: glossStateSide(layered, theme.colors.danger),
@@ -675,8 +675,8 @@ class _GlossInputGroupState extends State<GlossInputGroup>
                   glossEntryDecoration(
                     theme,
                     states,
-                    fill: layered.fill,
-                    edge: layered.edge,
+                    fill: layered.backgroundColor,
+                    edge: layered.sideColor,
                   ).copyWith(
                     shape: glossMould(layered, theme),
                     side: glossStateSide(layered, theme.colors.danger),
@@ -897,8 +897,8 @@ class GlossOtpField extends StatelessWidget {
                   glossEntryDecoration(
                     theme,
                     states,
-                    fill: layered.fill,
-                    edge: layered.edge,
+                    fill: layered.backgroundColor,
+                    edge: layered.sideColor,
                   ).copyWith(
                     shape: glossMould(layered, theme),
                     side: glossStateSide(layered, theme.colors.danger),
@@ -1241,8 +1241,8 @@ class GlossCombobox<T extends Object> extends StatelessWidget {
                   glossEntryDecoration(
                     theme,
                     states,
-                    fill: layered.fill,
-                    edge: layered.edge,
+                    fill: layered.backgroundColor,
+                    edge: layered.sideColor,
                   ).copyWith(
                     shape: glossMould(layered, theme),
                     side: glossStateSide(layered, theme.colors.danger),
@@ -1554,8 +1554,8 @@ class _TagWellState extends State<_TagWell> {
                 glossEntryDecoration(
                   theme,
                   states,
-                  fill: layered.fill,
-                  edge: layered.edge,
+                  fill: layered.backgroundColor,
+                  edge: layered.sideColor,
                 ).copyWith(
                   shape: glossMould(layered, theme),
                   side: glossStateSide(layered, theme.colors.danger),

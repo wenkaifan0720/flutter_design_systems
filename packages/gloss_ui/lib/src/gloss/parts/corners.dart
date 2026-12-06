@@ -250,8 +250,8 @@ Size glossBodySize(RawStyleOf styles, Size own) =>
 Size glossHitSize(BuildContext context, RawStyleOf styles) {
   final targets = RawTapTargets.of(context);
   final input = targets.inputOn();
-  final floor = targets.floorFor(input);
-  final standard = RawTapTargets.fallback.floorFor(input);
+  final floor = targets.sizeFor(input);
+  final standard = RawTapTargets.fallback.sizeFor(input);
   final requested = styles.tapTargetSize ?? Size.zero;
   return Size(
     math.max(standard.width, math.max(floor.width, requested.width)),
@@ -291,8 +291,8 @@ BorderSide? glossStateSide(RawStyleOf styles, Color errorInk) {
   if (side == null || !styles.states.contains(WidgetState.error)) return side;
   final normal = styles.at({...styles.states}..remove(WidgetState.error));
   if (normal.side != side) return side;
-  final edge = styles.edge;
+  final edge = styles.sideColor;
   return side.copyWith(
-    color: edge != normal.edge ? edge ?? errorInk : errorInk,
+    color: edge != normal.sideColor ? edge ?? errorInk : errorInk,
   );
 }

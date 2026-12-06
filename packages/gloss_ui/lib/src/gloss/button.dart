@@ -142,7 +142,7 @@ class GlossButton extends StatelessWidget {
         final pressed = states.contains(WidgetState.pressed);
         final focused = states.contains(WidgetState.focused);
         final colour =
-            layered.foreground ??
+            layered.foregroundColor ??
             (disabled
                 ? c.textDisabled
                 : isDestructiveAction
@@ -399,7 +399,7 @@ class GlossIconButton extends StatelessWidget {
         final glyph = layered.iconSize ?? 20;
         if (_kind == _IconButtonKind.plain) {
           final colour =
-              layered.foreground ??
+              layered.foregroundColor ??
               (disabled
                   ? c.textDisabled
                   : on
@@ -463,13 +463,15 @@ class GlossIconButton extends StatelessWidget {
           face = GlossSurfaceDecoration.pearl(c)
               .copyWith(travel: pressed ? 1 : 0);
         }
-        if (layered.fill != null) face = face.glazed(layered.fill!);
+        if (layered.backgroundColor != null) {
+          face = face.glazed(layered.backgroundColor!);
+        }
         face = face.copyWith(
           side: layered.side,
           shape: glossMould(layered, theme),
           depth: layered.depth,
           shadows: layered.shadows,
-          foreground: layered.foreground,
+          foreground: layered.foregroundColor,
           focus: focus,
           // An app's corners for the bead, else its circle.
           corners: glossCornersOf(

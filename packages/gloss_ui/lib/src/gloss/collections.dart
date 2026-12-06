@@ -316,8 +316,8 @@ class GlossDataTable<R> extends StatelessWidget {
                 keyed: keyed ? 1 : 0,
                 radius: glossCorner(theme, RawCorner.medium, 10),
               );
-        if (row.selected && layered.fill != null) {
-          plate = plate.glazed(layered.fill!);
+        if (row.selected && layered.backgroundColor != null) {
+          plate = plate.glazed(layered.backgroundColor!);
         }
         if (row.selected && keyed && !pressed) {
           plate = plate.copyWith(edge: c.focus, glow: glossFocusGlow(c));
@@ -336,7 +336,7 @@ class GlossDataTable<R> extends StatelessWidget {
               ),
               child: AnimatedGlossSurface(
                 decoration: plate.copyWith(
-                  foreground: layered.foreground ?? c.text,
+                  foreground: layered.foregroundColor ?? c.text,
                 ),
                 child: IntrinsicHeight(
                   child: Row(
@@ -386,7 +386,9 @@ class GlossDataTable<R> extends StatelessWidget {
       c,
       radius: glossCorner(theme, RawCorner.medium),
     );
-    if (frame.fill != null) card = card.glazed(frame.fill!);
+    if (frame.backgroundColor != null) {
+      card = card.glazed(frame.backgroundColor!);
+    }
     return ListenableBuilder(
       listenable: controller,
       builder: (context, _) => Column(
@@ -529,7 +531,7 @@ class GlossScrollArea extends StatelessWidget {
           travel: held ? 1 : 0,
           focus: glossGlazeOf(c, thumb.states),
         );
-        final fill = RawStyleOf(layers, thumb.states).fill;
+        final fill = RawStyleOf(layers, thumb.states).backgroundColor;
         if (fill != null) bead = bead.glazed(fill);
         return AnimatedOpacity(
           opacity: thumb.visible ? 1 : 0,
@@ -672,7 +674,9 @@ class GlossSplitView extends StatelessWidget {
         final held = states.contains(WidgetState.pressed);
         var grip = GlossSurfaceDecoration.pearl(c)
             .copyWith(lift: held ? 0.5 : 1, focus: glossGlazeOf(c, states));
-        if (layered.fill != null) grip = grip.glazed(layered.fill!);
+        if (layered.backgroundColor != null) {
+          grip = grip.glazed(layered.backgroundColor!);
+        }
         // A finger needs the bead to find the line; under a pointer the
         // line and the cursor say it, and the bead comes up only while the
         // pointer is over it, the keys hold it or it is held.
@@ -1120,13 +1124,13 @@ class GlossSwipeRow extends StatelessWidget {
     return ClipRect(
       clipper: const _InsideTheWall(),
       child: RawSwipeActions(
+        motion: RawMotion.spring(
+          dampingRatio: GlossTheme.of(context).motion.panelSpring.dampingRatio,
+          stiffness: GlossTheme.of(context).motion.panelSpring.stiffness,
+        ),
         startActions: [for (final a in startActions) wrap(a)],
         endActions: [for (final a in endActions) wrap(a)],
         actionExtent: 88,
-        // The row opens and settles on Gloss's panel spring; a scroll of
-        // the list round it closes it (ui_core's).
-        dampingRatio: GlossTheme.of(context).motion.panelSpring.dampingRatio,
-        stiffness: GlossTheme.of(context).motion.panelSpring.stiffness,
         actionBuilder: (context, action, details) {
           final a = action.data! as GlossSwipeAction;
           final pressed = details.states.contains(WidgetState.pressed);
@@ -1426,8 +1430,8 @@ class GlossTree<T extends Object> extends StatelessWidget {
                 keyed: keyed ? 1 : 0,
                 radius: glossCorner(theme, RawCorner.medium, 10),
               );
-        if (item.selected && layered.fill != null) {
-          plate = plate.glazed(layered.fill!);
+        if (item.selected && layered.backgroundColor != null) {
+          plate = plate.glazed(layered.backgroundColor!);
         }
         if (item.selected && keyed && !pressed) {
           plate = plate.copyWith(edge: c.focus, glow: glossFocusGlow(c));
@@ -1445,7 +1449,8 @@ class GlossTree<T extends Object> extends StatelessWidget {
             Directionality.of(context),
           ),
         );
-        final ink = layered.foreground ?? (item.selected ? c.jadeText : c.text);
+        final ink =
+            layered.foregroundColor ?? (item.selected ? c.jadeText : c.text);
         final icon = iconOf?.call(item.row.node);
         // A row is 40 at least (its disclosure a 40 square), grows with
         // its words at a large text size, and follows a roomier density.

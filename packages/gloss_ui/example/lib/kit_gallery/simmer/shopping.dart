@@ -257,7 +257,7 @@ class _ItemRow extends StatelessWidget {
             )
           : null,
       style: GlossStyle(
-        foreground: WidgetStatePropertyAll(
+        foregroundColor: WidgetStatePropertyAll(
           item.bought ? c.textSecondary : null,
         ),
       ),

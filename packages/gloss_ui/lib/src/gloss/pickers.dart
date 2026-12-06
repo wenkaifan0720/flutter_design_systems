@@ -392,7 +392,9 @@ class _GlossCalendarState extends State<GlossCalendar> {
             bottom: c.jadeTop,
             shade: const Color(0x80002814),
           );
-          if (layered.fill != null) lit = lit.glazed(layered.fill!);
+          if (layered.backgroundColor != null) {
+            lit = lit.glazed(layered.backgroundColor!);
+          }
           final clear = c.page.withValues(alpha: 0);
           final face = end
               ? lit.copyWith(
@@ -560,7 +562,9 @@ class _PickerField extends StatelessWidget {
           focus: glossGlazeOf(c, {...states, if (open) WidgetState.focused}),
           travel: states.contains(WidgetState.pressed) ? 1 : 0,
         );
-        if (layers.fill != null) well = well.glazed(layers.fill!);
+        if (layers.backgroundColor != null) {
+          well = well.glazed(layers.backgroundColor!);
+        }
         final bead = math.max(0.0, height - 14);
         // Its height is a floor: a date on two lines makes the well taller.
         return ConstrainedBox(
@@ -874,6 +878,10 @@ class GlossDatePicker extends StatelessWidget {
       );
     }
     return RawPopover(
+      motion: RawMotion.spring(
+        dampingRatio: GlossTheme.of(context).motion.panelSpring.dampingRatio,
+        stiffness: GlossTheme.of(context).motion.panelSpring.stiffness,
+      ),
       semanticLabel: labelText,
       // The calendar opens where its whole month fits: below while below
       // holds it, else above; it shrinks and scrolls only where neither
@@ -886,8 +894,6 @@ class GlossDatePicker extends StatelessWidget {
         matchAnchorWidth: false,
         fit: RawPopoverFit.whole,
       ),
-      dampingRatio: GlossTheme.of(context).motion.panelSpring.dampingRatio,
-      stiffness: GlossTheme.of(context).motion.panelSpring.stiffness,
       anchorBuilder: (context, anchor) => field(anchor.toggle, anchor.isOpen),
       overlayBuilder: (context, info) => glossPanelArrival(
         info,
@@ -1042,6 +1048,10 @@ class GlossDateRangePicker extends StatelessWidget {
       );
     }
     return RawPopover(
+      motion: RawMotion.spring(
+        dampingRatio: GlossTheme.of(context).motion.panelSpring.dampingRatio,
+        stiffness: GlossTheme.of(context).motion.panelSpring.stiffness,
+      ),
       semanticLabel: labelText,
       // The calendar opens where its whole month fits: below while below
       // holds it, else above; it shrinks and scrolls only where neither
@@ -1054,8 +1064,6 @@ class GlossDateRangePicker extends StatelessWidget {
         matchAnchorWidth: false,
         fit: RawPopoverFit.whole,
       ),
-      dampingRatio: GlossTheme.of(context).motion.panelSpring.dampingRatio,
-      stiffness: GlossTheme.of(context).motion.panelSpring.stiffness,
       anchorBuilder: (context, anchor) => field(anchor.toggle, anchor.isOpen),
       overlayBuilder: (context, info) => glossPanelArrival(
         info,

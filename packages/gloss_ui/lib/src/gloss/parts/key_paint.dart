@@ -71,7 +71,7 @@ GlossSurfaceDecoration glossKeyDecoration(
       top: dim(clouded.top),
       middle: dim(clouded.middle),
       bottom: dim(clouded.bottom),
-      foreground: layered.foreground ?? c.textDisabled,
+      foreground: layered.foregroundColor ?? c.textDisabled,
       edge: rest.edge,
       lens: night ? 0 : 0.25,
       lift: 0.3,
@@ -85,11 +85,11 @@ GlossSurfaceDecoration glossKeyDecoration(
           : GlossSurfaceDecoration.gel(c),
     _ => _pearlKey(c, destructive: destructive),
   };
-  final fill = layered.fill;
+  final fill = layered.backgroundColor;
   if (fill != null) face = face.glazed(fill);
-  final edge = layered.edge ?? layered.side?.color;
+  final edge = layered.sideColor ?? layered.side?.color;
   return face.copyWith(
-    foreground: layered.foreground,
+    foreground: layered.foregroundColor,
     edge: edge,
     travel: pressed ? 1 : 0,
     focus: focus,

@@ -134,7 +134,7 @@ void main() {
           await tester.pumpAndSettle();
           await open(tester);
           await tester.pumpAndSettle();
-          final report = const DesignOverlayCheck(look: 'gloss')
+          final report = const DesignOverlayCheck(label: 'gloss')
               .check(tester.element(find.byWidget(anchor)));
           expect(report.problems, isEmpty, reason: _said(report));
         });
@@ -186,7 +186,7 @@ void main() {
         );
         unawaited(show(page));
         await tester.pumpAndSettle();
-        final report = const DesignOverlayCheck(look: 'gloss').check(page);
+        final report = const DesignOverlayCheck(label: 'gloss').check(page);
         expect(report.problems, isEmpty, reason: _said(report));
       });
     }
@@ -211,7 +211,7 @@ void main() {
       for (var i = 0; i < 3; i++) {
         await tester.pump(const Duration(seconds: 1));
       }
-      final report = const DesignOverflowCheck(look: 'gloss')
+      final report = const DesignOverflowCheck(label: 'gloss')
           .check(tester.element(find.byType(SimmerApp)));
       problems.addAll(report.problems.map((p) => '${page.id}: $p'));
     }
@@ -255,7 +255,7 @@ void main() {
           );
           await tester.pumpAndSettle();
           final report = const DesignDialogActionsCheck(
-            look: 'gloss',
+            label: 'gloss',
             actions: ['Cancel', 'Discard changes', 'Save the changes'],
           ).check(tester.element(find.byType(GlossDialog)));
           expect(report.problems, isEmpty, reason: _said(report));
@@ -315,7 +315,7 @@ void main() {
           );
           await tester.pump(const Duration(seconds: 1));
           final report = DesignFieldWordsCheck(
-            look: 'gloss',
+            label: 'gloss',
             words: [?h, ?e],
           ).check(tester.element(find.byType(Center).first));
           expect(report.problems, isEmpty, reason: _said(report));

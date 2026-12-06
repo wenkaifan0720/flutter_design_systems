@@ -134,7 +134,7 @@ class GlossBreadcrumb extends StatelessWidget {
       // As tall as a link's target, so wrapped rows stand evenly apart.
       child: ConstrainedBox(
         constraints: BoxConstraints(
-          minHeight: RawTapTargets.of(context).floorOn().height,
+          minHeight: RawTapTargets.of(context).sizeOn().height,
         ),
         child: Align(
           widthFactor: 1,
@@ -192,7 +192,7 @@ class _CrumbLink extends StatelessWidget {
         final layered = RawStyleOf([style, theme.breadcrumbStyle], states);
         final pressed = states.contains(WidgetState.pressed);
         final ink =
-            layered.foreground ??
+            layered.foregroundColor ??
             (pressed ? Color.lerp(c.jadeText, c.text, 0.45)! : c.jadeText);
         final clear = c.page.withValues(alpha: 0);
         return RawTapTargetPadding(
@@ -366,7 +366,9 @@ class GlossPagination extends StatelessWidget {
                 foreground: c.text,
                 radius: corner - inset,
               );
-        if (current && layered.fill != null) face = face.glazed(layered.fill!);
+        if (current && layered.backgroundColor != null) {
+          face = face.glazed(layered.backgroundColor!);
+        }
         // A page's tap is the trough's whole height (a control's); its plate
         // stands inset 4 in it.
         return RawTapTargetPadding(
@@ -387,7 +389,7 @@ class GlossPagination extends StatelessWidget {
                             ends: ends,
                           ),
                     foreground:
-                        layered.foreground ??
+                        layered.foregroundColor ??
                         (disabled
                             ? c.textDisabled
                             : current && c.brightness == Brightness.light
@@ -608,7 +610,7 @@ class GlossStepProgress extends StatelessWidget {
                   here: i == currentStep,
                   showLabel: !narrow || i == currentStep,
                   size: bead,
-                  tint: layered.fill,
+                  tint: layered.backgroundColor,
                 ),
             ],
           ),
@@ -753,7 +755,9 @@ class GlossPageDots extends StatelessWidget {
     Widget dot(int i, [Set<WidgetState> states = const {}]) {
       final on = i == page;
       var gel = GlossSurfaceDecoration.gel(c).copyWith(lift: 0.3, lens: 0.6);
-      if (layered.fill != null) gel = gel.glazed(layered.fill!);
+      if (layered.backgroundColor != null) {
+        gel = gel.glazed(layered.backgroundColor!);
+      }
       // A page not shown is an empty socket that reads at 3:1 on the page,
       // day and night, so the dots are found at a glance: its floor a
       // little past that, for the rim's shade over it.
@@ -895,7 +899,7 @@ class GlossMenuBar extends StatelessWidget {
       foreground: c.text,
       radius: glossCorner(theme, RawCorner.small),
     );
-    if (bar.fill != null) strip = strip.glazed(bar.fill!);
+    if (bar.backgroundColor != null) strip = strip.glazed(bar.backgroundColor!);
     return RawMenuBar(
       menus: [
         for (final menu in menus)
@@ -920,7 +924,7 @@ class GlossMenuBar extends StatelessWidget {
       barBuilder: (context, items) => SizedBox(
         height: math.max(
           bar.minimumSize?.height ?? 40,
-          RawTapTargets.of(context).floorOn().height + 6,
+          RawTapTargets.of(context).sizeOn().height + 6,
         ),
         child: GlossSurface(
           decoration: strip,
@@ -955,7 +959,7 @@ class GlossMenuBar extends StatelessWidget {
         );
         return AnimatedGlossSurface(
           decoration: plate.copyWith(
-            foreground: layered.foreground ?? c.text,
+            foreground: layered.foregroundColor ?? c.text,
             focus: glossGlazeOf(c, states),
             corners: glossCornersOf(
               theme,
@@ -1222,7 +1226,9 @@ Widget _palettePanel(BuildContext context, GlossStyle? style, Widget child) {
           Directionality.of(context),
         ),
       );
-  if (layered.fill != null) face = face.glazed(layered.fill!);
+  if (layered.backgroundColor != null) {
+    face = face.glazed(layered.backgroundColor!);
+  }
   return ConstrainedBox(
     constraints: glossConstraints(
       layered,

@@ -57,10 +57,10 @@ GlossStyle glossStyleFrom({
   Size? tapTargetSize,
   RawMotion? motion,
 }) => RawStyle.from(
-  fill: fill,
-  foreground: foreground,
+  backgroundColor: fill,
+  foregroundColor: foreground,
   iconColor: iconColor,
-  edge: edge,
+  sideColor: edge,
   side: side,
   shape: shape,
   borderRadius: borderRadius,

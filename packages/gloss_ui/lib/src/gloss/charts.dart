@@ -673,7 +673,7 @@ class GlossLineChart extends StatelessWidget {
           for (final (i, s) in series.indexed) (s.label, _gelAt(c, s.color, i)),
         ],
         height: height,
-        fill: layered.fill,
+        fill: layered.backgroundColor,
         corners: glossCornersOf(
           theme,
           layered,
@@ -805,7 +805,7 @@ class GlossBarChart extends StatelessWidget {
           for (final (i, s) in series.indexed) (s.label, _gelAt(c, s.color, i)),
         ],
         height: height,
-        fill: layered.fill,
+        fill: layered.backgroundColor,
         corners: glossCornersOf(
           theme,
           layered,

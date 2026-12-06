@@ -187,11 +187,13 @@ class _GroupKey extends StatelessWidget {
         final layered = RawStyleOf([style, theme.buttonGroupStyle], states);
         final disabled = states.contains(WidgetState.disabled);
         var face = GlossSurfaceDecoration.pearl(c, radius: corner);
-        if (layered.fill != null) face = face.glazed(layered.fill!);
+        if (layered.backgroundColor != null) {
+          face = face.glazed(layered.backgroundColor!);
+        }
         face = face.copyWith(
           corners: corners,
           foreground:
-              layered.foreground ?? (disabled ? c.textDisabled : c.text),
+              layered.foregroundColor ?? (disabled ? c.textDisabled : c.text),
           lens: disabled ? 0.25 : null,
           lift: disabled ? 0.3 : null,
           travel: states.contains(WidgetState.pressed) ? 1 : 0,
@@ -415,7 +417,9 @@ class GlossToggleGroup<T> extends StatelessWidget {
                       foreground: c.textSecondary,
                       radius: corner - _troughInset,
                     );
-              if (on && layered.fill != null) face = face.glazed(layered.fill!);
+              if (on && layered.backgroundColor != null) {
+                face = face.glazed(layered.backgroundColor!);
+              }
               final at = toggles.indexWhere((t) => t.value == value);
               face = face.copyWith(
                 corners: ends == null
@@ -427,7 +431,7 @@ class GlossToggleGroup<T> extends StatelessWidget {
                         ends: at == toggles.length - 1,
                       ),
                 foreground:
-                    layered.foreground ??
+                    layered.foregroundColor ??
                     (disabled
                         ? c.textDisabled
                         : on
@@ -602,10 +606,12 @@ class GlossSplitButton extends StatelessWidget {
           var face = filled && !disabled
               ? GlossSurfaceDecoration.gel(c)
               : GlossSurfaceDecoration.pearl(c);
-          if (layered.fill != null) face = face.glazed(layered.fill!);
+          if (layered.backgroundColor != null) {
+            face = face.glazed(layered.backgroundColor!);
+          }
           face = face.copyWith(
             foreground:
-                layered.foreground ??
+                layered.foregroundColor ??
                 (disabled
                     ? c.textDisabled
                     : filled
@@ -772,7 +778,7 @@ class GlossLink extends StatelessWidget {
         final disabled = states.contains(WidgetState.disabled);
         final pressed = states.contains(WidgetState.pressed);
         final ink =
-            layered.foreground ??
+            layered.foregroundColor ??
             (disabled
                 ? c.textDisabled
                 : pressed
@@ -895,11 +901,13 @@ class GlossKbd extends StatelessWidget {
             Directionality.of(context),
           ),
         );
-    if (layered.fill != null) face = face.glazed(layered.fill!);
+    if (layered.backgroundColor != null) {
+      face = face.glazed(layered.backgroundColor!);
+    }
     // By night the cap's letters take the ink: the quiet ink stood at 3.7:1
     // on the night pearl, 3:1 at its lit top.
     final ink =
-        layered.foreground ??
+        layered.foregroundColor ??
         (c.brightness == Brightness.dark ? c.text : c.textSecondary);
     return Semantics(
       label: semanticLabel ?? label,

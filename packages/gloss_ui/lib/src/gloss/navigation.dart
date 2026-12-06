@@ -661,7 +661,8 @@ class _PocketFace extends StatelessWidget {
       {...states, if (chosen) WidgetState.selected},
     );
     final pressed = states.contains(WidgetState.pressed);
-    final words = layered.foreground ?? (chosen ? c.jadeText : c.textSecondary);
+    final words =
+        layered.foregroundColor ?? (chosen ? c.jadeText : c.textSecondary);
     final pocket = GlossSurfaceDecoration.well(c).copyWith(
       lift: chosen ? -1 : (pressed ? -0.5 : 0),
       top: chosen || pressed ? null : c.well.withValues(alpha: 0),
@@ -771,7 +772,7 @@ class _SideFace extends StatelessWidget {
         shade: c.shadow,
       );
     }
-    final words = layered.foreground ?? c.text;
+    final words = layered.foregroundColor ?? c.text;
     return RawTapTargetPadding(
       child: SizedBox(
         height: math.max(40, theme.controlHeight - 4),
@@ -1838,11 +1839,10 @@ class _GlossTabBarState extends State<GlossTabBar>
 
   // The thumb's spring is Gloss's (a little give as it lands).
   RawTabController _controller() => RawTabController(
+    motion: const RawMotion.spring(dampingRatio: 0.8, stiffness: 600),
     length: widget.tabs.length,
     initialIndex: widget.selectedIndex,
     vsync: this,
-    dampingRatio: 0.8,
-    stiffness: 600,
   )..addListener(_chosen);
 
   void _chosen() {
@@ -1906,11 +1906,13 @@ class _GlossTabBarState extends State<GlossTabBar>
       corners: outer,
       shape: mould,
       side: styles.side,
-      edge: styles.edge,
+      edge: styles.sideColor,
       depth: styles.depth,
       shadows: styles.shadows,
     );
-    if (styles.fill != null) trough = trough.glazed(styles.fill!);
+    if (styles.backgroundColor != null) {
+      trough = trough.glazed(styles.backgroundColor!);
+    }
     final label = theme.textTheme.label.copyWith(fontSize: 15);
     final painter = TextPainter(textDirection: TextDirection.ltr);
     var widest = 0.0;
@@ -2023,7 +2025,7 @@ class _GlossTabBarState extends State<GlossTabBar>
                     style: label
                         .copyWith(
                           color:
-                              layered.foreground ??
+                              layered.foregroundColor ??
                               (chosen ? c.text : c.textSecondary),
                           fontWeight: weight,
                           fontVariations: glossWeightAxis(weight),

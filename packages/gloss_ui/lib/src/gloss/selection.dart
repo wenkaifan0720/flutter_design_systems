@@ -148,7 +148,7 @@ class GlossRangeSlider extends StatelessWidget {
       style,
       theme.rangeSliderStyle,
       theme.sliderStyle,
-    ], const {}).fill;
+    ], const {}).backgroundColor;
     final high = MediaQuery.maybeHighContrastOf(context) ?? false;
     final rtl = Directionality.of(context) == TextDirection.rtl;
     // Each bead keeps a finger's square to press (the touch floor), but it

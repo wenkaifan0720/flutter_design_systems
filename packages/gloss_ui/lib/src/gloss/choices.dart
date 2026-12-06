@@ -199,7 +199,7 @@ class GlossCheckbox extends StatelessWidget {
                 pressed: pressed,
                 disabled: disabled,
                 error: isError,
-                fill: layered.fill,
+                fill: layered.backgroundColor,
                 focus: light,
                 highContrast: MediaQuery.maybeHighContrastOf(context) ?? false,
               ),
@@ -366,7 +366,7 @@ class _RadioSocket extends StatelessWidget {
             mixed: false,
             pressed: states.contains(WidgetState.pressed),
             disabled: states.contains(WidgetState.disabled),
-            fill: layered.fill,
+            fill: layered.backgroundColor,
             focus: light,
             highContrast: MediaQuery.maybeHighContrastOf(context) ?? false,
           ),
@@ -1070,7 +1070,7 @@ class _GlossSwitchState extends State<GlossSwitch>
                       rtl: _rtl,
                       pressed: pressed || _dragging,
                       disabled: disabled,
-                      light: layered.fill,
+                      light: layered.backgroundColor,
                       focus: light,
                       highContrast:
                           MediaQuery.maybeHighContrastOf(context) ?? false,
@@ -1446,16 +1446,16 @@ class GlossSegmentedButton<T> extends StatelessWidget {
               Positioned.fill(
                 child: GlossSurface(
                   decoration:
-                      (group.fill == null
+                      (group.backgroundColor == null
                               ? GlossSurfaceDecoration.well(c)
                               : GlossSurfaceDecoration.well(c)
-                                    .glazed(group.fill!))
+                                    .glazed(group.backgroundColor!))
                           .copyWith(
                             lift: onChanged == null ? -0.5 : -1,
                             corners: outer,
                             shape: glossMould(group, theme),
                             side: group.side,
-                            edge: group.edge,
+                            edge: group.sideColor,
                             depth: group.depth,
                             shadows: group.shadows,
                           ),
@@ -1637,7 +1637,7 @@ class _SegmentState<T> extends State<_Segment<T>> {
     );
     final disabled = !widget.enabled;
     final colour =
-        styles.foreground ??
+        styles.foregroundColor ??
         (disabled
             ? c.textDisabled
             : chosen
@@ -2164,7 +2164,7 @@ class _GlossSliderState extends State<GlossSlider> {
                         light: RawStyleOf([
                           widget.style,
                           theme.sliderStyle,
-                        ], const {}).fill,
+                        ], const {}).backgroundColor,
                         highContrast:
                             MediaQuery.maybeHighContrastOf(context) ?? false,
                       ),
@@ -2368,7 +2368,7 @@ class GlossChip extends StatelessWidget {
         final disabled = states.contains(WidgetState.disabled);
         final pressed = states.contains(WidgetState.pressed);
         final colour =
-            layered.foreground ??
+            layered.foregroundColor ??
             (disabled
                 ? c.textDisabled
                 : selected
@@ -2381,7 +2381,9 @@ class GlossChip extends StatelessWidget {
           face = GlossSurfaceDecoration.pearlOff(c)
               .copyWith(foreground: c.text);
         }
-        if (layered.fill != null) face = face.glazed(layered.fill!);
+        if (layered.backgroundColor != null) {
+          face = face.glazed(layered.backgroundColor!);
+        }
         face = face.copyWith(
           foreground: colour,
           focus: glossGlazeOf(c, states),

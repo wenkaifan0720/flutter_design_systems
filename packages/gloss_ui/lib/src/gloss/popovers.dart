@@ -126,7 +126,7 @@ class GlossMenuRow extends StatelessWidget {
     ], states);
     final disabled = states.contains(WidgetState.disabled);
     final ink =
-        layered.foreground ??
+        layered.foregroundColor ??
         (disabled
             ? c.textDisabled
             : isDestructiveAction
@@ -156,7 +156,9 @@ class GlossMenuRow extends StatelessWidget {
         glossPanelInset,
       ),
     );
-    if (layered.fill != null) plate = plate.glazed(layered.fill!);
+    if (layered.backgroundColor != null) {
+      plate = plate.glazed(layered.backgroundColor!);
+    }
     return ConstrainedBox(
       constraints: BoxConstraints(
         minHeight: layered.minimumSize?.height ?? theme.controlHeight - 4,
@@ -510,6 +512,10 @@ class GlossMenu extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => RawPopover(
+    motion: RawMotion.spring(
+      dampingRatio: GlossTheme.of(context).motion.panelSpring.dampingRatio,
+      stiffness: GlossTheme.of(context).motion.panelSpring.stiffness,
+    ),
     arrowKeyNavigation: true,
     semanticLabel: semanticLabel,
     placement: RawPopoverPlacement(
@@ -518,8 +524,6 @@ class GlossMenu extends StatelessWidget {
       margin: GlossSpacing.small,
       matchAnchorWidth: false,
     ),
-    dampingRatio: GlossTheme.of(context).motion.panelSpring.dampingRatio,
-    stiffness: GlossTheme.of(context).motion.panelSpring.stiffness,
     anchorBuilder: (context, anchor) => Focus(
       canRequestFocus: false,
       skipTraversal: true,
@@ -603,6 +607,10 @@ class GlossPopover extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => RawPopover(
+    motion: RawMotion.spring(
+      dampingRatio: GlossTheme.of(context).motion.panelSpring.dampingRatio,
+      stiffness: GlossTheme.of(context).motion.panelSpring.stiffness,
+    ),
     semanticLabel: semanticLabel,
     placement: RawPopoverPlacement(
       side: side,
@@ -610,8 +618,6 @@ class GlossPopover extends StatelessWidget {
       margin: GlossSpacing.small,
       matchAnchorWidth: false,
     ),
-    dampingRatio: GlossTheme.of(context).motion.panelSpring.dampingRatio,
-    stiffness: GlossTheme.of(context).motion.panelSpring.stiffness,
     anchorBuilder: (context, anchor) =>
         builder(context, anchor.toggle, anchor.isOpen),
     overlayBuilder: (context, info) => glossPanelArrival(
@@ -677,6 +683,10 @@ class GlossHoverCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => RawPopover(
+    motion: RawMotion.spring(
+      dampingRatio: GlossTheme.of(context).motion.panelSpring.dampingRatio,
+      stiffness: GlossTheme.of(context).motion.panelSpring.stiffness,
+    ),
     trigger: RawPopoverTrigger.hover,
     focusOnOpen: false,
     semanticLabel: semanticLabel,
@@ -685,8 +695,6 @@ class GlossHoverCard extends StatelessWidget {
       margin: GlossSpacing.small,
       matchAnchorWidth: false,
     ),
-    dampingRatio: GlossTheme.of(context).motion.panelSpring.dampingRatio,
-    stiffness: GlossTheme.of(context).motion.panelSpring.stiffness,
     anchorBuilder: (context, anchor) => child,
     overlayBuilder: (context, info) => glossPanelArrival(
       info,
@@ -740,13 +748,17 @@ class _Card extends StatelessWidget {
             Directionality.of(context),
           ),
         );
-    if (layered.fill != null) face = face.glazed(layered.fill!);
+    if (layered.backgroundColor != null) {
+      face = face.glazed(layered.backgroundColor!);
+    }
     return ConstrainedBox(
       constraints: glossConstraints(layered),
       child: SizedBox(
         width: width,
         child: GlossSurface(
-          decoration: face.copyWith(foreground: layered.foreground ?? c.text),
+          decoration: face.copyWith(
+            foreground: layered.foregroundColor ?? c.text,
+          ),
           child: Padding(
             padding:
                 layered.padding(Directionality.of(context)) ??
@@ -877,7 +889,9 @@ class _Smoke extends StatelessWidget {
         Directionality.of(context),
       ),
     );
-    if (layered.fill != null) face = face.glazed(layered.fill!);
+    if (layered.backgroundColor != null) {
+      face = face.glazed(layered.backgroundColor!);
+    }
     return ConstrainedBox(
       constraints: glossConstraints(
         layered,
@@ -896,7 +910,7 @@ class _Smoke extends StatelessWidget {
             message,
             style: theme.textTheme.caption
                 .copyWith(
-                  color: layered.foreground ?? face.foreground,
+                  color: layered.foregroundColor ?? face.foreground,
                   fontWeight: FontWeight.w500,
                 )
                 .merge(layered.textStyle),

@@ -181,7 +181,9 @@ class GlossBanner extends StatelessWidget {
       middle: Color.lerp(porcelain.middle, ink, glaze),
       bottom: Color.lerp(porcelain.bottom, ink, glaze),
     );
-    if (layered.fill != null) plate = plate.glazed(layered.fill!);
+    if (layered.backgroundColor != null) {
+      plate = plate.glazed(layered.backgroundColor!);
+    }
     final bead = _toneBead(c, tone);
     final speaks =
         live ??
@@ -658,7 +660,9 @@ class GlossProgressBar extends StatelessWidget {
     final inner = glossCornersInset(groove, GlossMetrics.rimRoom);
     var gel = GlossSurfaceDecoration.gel(c)
         .copyWith(lift: 0, lens: 0.65, corners: inner);
-    if (layered.fill != null) gel = gel.glazed(layered.fill!);
+    if (layered.backgroundColor != null) {
+      gel = gel.glazed(layered.backgroundColor!);
+    }
     final known = value?.clamp(0.0, 1.0);
     return Semantics(
       label: semanticLabel ?? RawWidgetsLocalizations.of(context).loadingLabel,

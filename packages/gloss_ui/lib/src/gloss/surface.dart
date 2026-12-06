@@ -640,12 +640,14 @@ GlossSurfaceDecoration glossStyledDecoration(
   TextDirection direction, {
   RawCorner step = RawCorner.full,
 }) {
-  if (styles.fill != null) face = face.glazed(styles.fill!);
+  if (styles.backgroundColor != null) {
+    face = face.glazed(styles.backgroundColor!);
+  }
   return face.copyWith(
     corners: glossCornersOf(theme, styles, step, direction),
     shape: glossMould(styles, theme),
     side: styles.side,
-    edge: styles.edge,
+    edge: styles.sideColor,
     depth: styles.depth,
     shadows: styles.shadows,
   );

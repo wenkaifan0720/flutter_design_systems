@@ -166,7 +166,9 @@ class GlossSelect<T> extends StatelessWidget {
                 Directionality.of(context),
               ),
             );
-        if (layered.fill != null) well = well.glazed(layered.fill!);
+        if (layered.backgroundColor != null) {
+          well = well.glazed(layered.backgroundColor!);
+        }
         // Focused by the keys, the well lights jade from inside, as a
         // text field's does: that one mark, no reflection along its floor
         // as well.
@@ -176,7 +178,7 @@ class GlossSelect<T> extends StatelessWidget {
           lift: enabled ? -1 : -0.45,
           edge: error != null || errorText != null
               ? c.danger
-              : layered.edge ?? (keyed ? c.focus : null),
+              : layered.sideColor ?? (keyed ? c.focus : null),
           glow: lit ? glossFocusGlow(c) : null,
           focus: lit
               ? c.focus.withValues(alpha: 0)
@@ -240,14 +242,16 @@ class GlossSelect<T> extends StatelessWidget {
     final box = !enabled
         ? anchorField(null, false)
         : RawPopover(
+            motion: RawMotion.spring(
+              dampingRatio: GlossTheme.of(context)
+                  .motion
+                  .panelSpring
+                  .dampingRatio,
+              stiffness: GlossTheme.of(context).motion.panelSpring.stiffness,
+            ),
             arrowKeyNavigation: true,
             semanticLabel: labelText,
             placement: const RawPopoverPlacement(margin: GlossSpacing.small),
-            dampingRatio: GlossTheme.of(context)
-                .motion
-                .panelSpring
-                .dampingRatio,
-            stiffness: GlossTheme.of(context).motion.panelSpring.stiffness,
             anchorBuilder: (context, anchor) =>
                 anchorField(anchor.toggle, anchor.isOpen),
             overlayBuilder: (context, info) {

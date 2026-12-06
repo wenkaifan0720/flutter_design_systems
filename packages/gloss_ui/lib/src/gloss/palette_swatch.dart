@@ -109,11 +109,11 @@ class GlossPaletteSwatch extends StatelessWidget {
       size: extent,
       child: DecoratedBox(
         decoration: ShapeDecoration(
-          color: layers.fill ?? page,
+          color: layers.backgroundColor ?? page,
           shape: outer.copyWith(
             side:
                 layers.side ??
-                BorderSide(color: layers.edge ?? c.textSecondary),
+                BorderSide(color: layers.sideColor ?? c.textSecondary),
           ),
         ),
         child: Padding(

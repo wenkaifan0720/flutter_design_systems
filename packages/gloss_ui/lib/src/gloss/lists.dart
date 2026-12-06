@@ -161,9 +161,11 @@ class GlossWell extends StatelessWidget {
       side: styleOf.side,
       depth: styleOf.depth,
       shadows: styleOf.shadows,
-      edge: styleOf.edge,
+      edge: styleOf.sideColor,
     );
-    if (styleOf.fill != null) face = face.glazed(styleOf.fill!);
+    if (styleOf.backgroundColor != null) {
+      face = face.glazed(styleOf.backgroundColor!);
+    }
     final first = children.isEmpty ? null : children.first;
     final indent =
         dividerIndent ??
@@ -348,7 +350,7 @@ class GlossListTile extends StatelessWidget {
       final disabled = !enabled;
       final pressed = states.contains(WidgetState.pressed);
       final ink =
-          layered.foreground ??
+          layered.foregroundColor ??
           (disabled
               ? c.textDisabled
               : isDestructiveAction
@@ -948,7 +950,9 @@ class GlossCard extends StatelessWidget {
         c,
         radius: glossCorner(theme, RawCorner.large),
       );
-      if (layered.fill != null) face = face.glazed(layered.fill!);
+      if (layered.backgroundColor != null) {
+        face = face.glazed(layered.backgroundColor!);
+      }
       final pressed = states.contains(WidgetState.pressed);
       final direction = Directionality.of(context);
       // An app's corners for the card, its clip following them.
@@ -957,7 +961,7 @@ class GlossCard extends StatelessWidget {
       // shadow deepening; the keys' tile also catches the sharp reflection
       // of a focused glaze; a press settles it.
       face = face.copyWith(
-        edge: layered.edge,
+        edge: layered.sideColor,
         lift: pressed
             ? 0.1
             : states.contains(WidgetState.hovered)

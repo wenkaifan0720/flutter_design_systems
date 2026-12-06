@@ -473,7 +473,9 @@ class GlossTable extends StatelessWidget {
       c,
       radius: glossCorner(theme, RawCorner.medium),
     );
-    if (layered.fill != null) card = card.glazed(layered.fill!);
+    if (layered.backgroundColor != null) {
+      card = card.glazed(layered.backgroundColor!);
+    }
     card = card.copyWith(
       shape: glossMould(layered, theme),
       side: layered.side,
@@ -966,7 +968,9 @@ class GlossAvatar extends StatelessWidget {
     final corners = glossCornersOf(theme, layered, RawCorner.full, direction);
     var face = GlossSurfaceDecoration.pearl(c)
         .copyWith(lift: 0, lens: 0, corners: corners);
-    if (layered.fill != null) face = face.glazed(layered.fill!);
+    if (layered.backgroundColor != null) {
+      face = face.glazed(layered.backgroundColor!);
+    }
     return Semantics(
       label: name,
       image: image != null,
@@ -981,7 +985,7 @@ class GlossAvatar extends StatelessWidget {
             : image == null
             ? GlossSurface(
                 decoration: face.copyWith(
-                  foreground: layered.foreground ?? c.text,
+                  foreground: layered.foregroundColor ?? c.text,
                 ),
                 // The initials are the disc's picture, sized to the disc as
                 // it is laid out (a row's leading slot may hold it smaller
@@ -996,7 +1000,7 @@ class GlossAvatar extends StatelessWidget {
                       style: theme.textTheme.label.copyWith(
                         fontSize: math.min(box.maxWidth, box.maxHeight) * 0.38,
                         height: 1,
-                        color: layered.foreground ?? c.text,
+                        color: layered.foregroundColor ?? c.text,
                       ),
                     ),
                   ),
@@ -1223,7 +1227,9 @@ class GlossBadge extends StatelessWidget {
     final c = theme.colors;
     final layered = RawStyleOf([style, theme.badgeStyle], const {});
     var face = GlossSurfaceDecoration.ruby(c).copyWith(lift: 0.6);
-    if (layered.fill != null) face = face.glazed(layered.fill!);
+    if (layered.backgroundColor != null) {
+      face = face.glazed(layered.backgroundColor!);
+    }
     face = face.copyWith(
       shape: glossMould(layered, theme),
       side: layered.side,
@@ -1247,7 +1253,7 @@ class GlossBadge extends StatelessWidget {
         constraints: glossConstraints(layered, minimum: const Size.square(20)),
         child: GlossSurface(
           decoration: face.copyWith(
-            foreground: layered.foreground ?? c.onDanger,
+            foreground: layered.foregroundColor ?? c.onDanger,
           ),
           child: Padding(
             padding:
@@ -1262,7 +1268,7 @@ class GlossBadge extends StatelessWidget {
                 words,
                 style: theme.textTheme.caption
                     .copyWith(
-                      color: layered.foreground ?? c.onDanger,
+                      color: layered.foregroundColor ?? c.onDanger,
                       fontWeight: FontWeight.w700,
                       fontVariations: glossWeightAxis(FontWeight.w700),
                       height: 20 / 13,
@@ -1490,7 +1496,9 @@ class GlossTag extends StatelessWidget {
       ).glazed(glossSuccessPlate(c)),
       _ => GlossSurfaceDecoration.pearl(c).glazed(glossAccentPlate(c)),
     };
-    if (layered.fill != null) face = face.glazed(layered.fill!);
+    if (layered.backgroundColor != null) {
+      face = face.glazed(layered.backgroundColor!);
+    }
     face = face.copyWith(
       shape: glossMould(layered, theme),
       side: layered.side,
@@ -1504,7 +1512,7 @@ class GlossTag extends StatelessWidget {
       ),
     );
     final ink =
-        layered.foreground ??
+        layered.foregroundColor ??
         switch (tone) {
           GlossTagTone.neutral => c.textSecondary,
           GlossTagTone.danger => c.danger,
@@ -1871,7 +1879,9 @@ class GlossMeter extends StatelessWidget {
     var gel =
         (over ? GlossSurfaceDecoration.ruby(c) : GlossSurfaceDecoration.gel(c))
             .copyWith(corners: inner);
-    if (layered.fill != null) gel = gel.glazed(layered.fill!);
+    if (layered.backgroundColor != null) {
+      gel = gel.glazed(layered.backgroundColor!);
+    }
     return Semantics(
       label: glossLabelText(label),
       value: glossLabelText(said),

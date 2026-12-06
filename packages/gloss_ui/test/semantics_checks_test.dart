@@ -8,8 +8,8 @@ import 'package:ui_core_test/ui_core_test.dart';
 import '../example/lib/gallery_pages.dart';
 import '../example/lib/main.dart';
 
-const _nodes = DesignControlNodesCheck(look: 'Gloss');
-const _fields = DesignFieldSemanticsCheck(look: 'Gloss');
+const _nodes = DesignControlNodesCheck(label: 'Gloss');
+const _fields = DesignFieldSemanticsCheck(label: 'Gloss');
 
 Future<void> _shelf(WidgetTester t, double width) async {
   t.view.physicalSize = Size(width, width < 600 ? 844 : 900);
@@ -79,7 +79,7 @@ void main() {
         await _shelf(t, width);
         await t.tap(find.text('Middlemarch'));
         await t.pumpAndSettle();
-        const DesignNavigationCheck(look: 'Gloss')
+        const DesignNavigationCheck(label: 'Gloss')
             .check(
               t.element(find.byType(ShelfApp)),
               destinations: ['Books', 'Reading', 'Settings'],

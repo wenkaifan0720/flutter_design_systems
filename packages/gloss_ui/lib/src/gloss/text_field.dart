@@ -356,7 +356,8 @@ class _GlossTextFieldState extends State<GlossTextField> {
         .merge(layered.textStyle)
         .copyWith(
           color:
-              layered.foreground ?? (widget.enabled ? c.text : c.textDisabled),
+              layered.foregroundColor ??
+              (widget.enabled ? c.text : c.textDisabled),
         );
     final oneLine = widget.maxLines == 1;
     // The well every Gloss field is typed in: lit jade from inside when
@@ -366,8 +367,8 @@ class _GlossTextFieldState extends State<GlossTextField> {
         glossEntryDecoration(
           theme,
           states,
-          fill: layered.fill,
-          edge: layered.edge,
+          fill: layered.backgroundColor,
+          edge: layered.sideColor,
           radius: glossCorner(theme, RawCorner.small),
         ).copyWith(
           // An app's corners for the well, else its own small step.

@@ -42,9 +42,9 @@ Widget glossPartBody(
   }
   final direction = Directionality.of(context);
   if (typography) {
-    if (style.textStyle != null || style.foreground != null) {
+    if (style.textStyle != null || style.foregroundColor != null) {
       child = DefaultTextStyle.merge(
-        style: TextStyle(color: style.foreground).merge(style.textStyle),
+        style: TextStyle(color: style.foregroundColor).merge(style.textStyle),
         child: child,
       );
     }
@@ -89,7 +89,9 @@ Widget glossPartBody(
         );
     final border =
         style.side ??
-        (style.edge != null ? BorderSide(color: style.edge!) : shape.side);
+        (style.sideColor != null
+            ? BorderSide(color: style.sideColor!)
+            : shape.side);
     final shadows =
         style.shadows ??
         (style.depth == null || style.depth! <= 0
@@ -111,11 +113,11 @@ Widget glossPartBody(
         child: child,
       );
     }
-    if (style.fill != null || shadows != null) {
+    if (style.backgroundColor != null || shadows != null) {
       child = DecoratedBox(
         decoration: ShapeDecoration(
           shape: shape.copyWith(side: BorderSide.none),
-          color: style.fill,
+          color: style.backgroundColor,
           shadows: shadows,
         ),
         child: child,

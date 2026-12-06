@@ -227,8 +227,10 @@ GlossSurfaceDecoration _panel(GlossThemeData theme, [GlossStyle? style]) {
             : const Color(0xFF272B31),
         lift: 1,
       );
-  if (layered.fill != null) face = face.glazed(layered.fill!);
-  if (layered.edge != null) face = face.copyWith(edge: layered.edge);
+  if (layered.backgroundColor != null) {
+    face = face.glazed(layered.backgroundColor!);
+  }
+  if (layered.sideColor != null) face = face.copyWith(edge: layered.sideColor);
   return face;
 }
 
@@ -250,17 +252,21 @@ Future<T?> showGlossDialog<T>({
   final theme = GlossTheme.of(context);
   return Navigator.of(context, rootNavigator: true).push<T>(
     RawModalDialogRoute<T>(
+      motion: RawMotion.spring(
+        dampingRatio: theme.motion.panelSpring.dampingRatio,
+        stiffness: theme.motion.panel == GlossMotion.standard.panel
+            ? _riseStiffness(320)
+            : theme.motion.panelSpring.stiffness,
+      ),
+      closeMotion: RawMotion.spring(
+        dampingRatio: _fallDamping,
+        stiffness: _fallStiffness(320),
+      ),
       isAlert: isAlert,
       barrierDismissible: barrierDismissible,
       barrierLabel: RawWidgetsLocalizations.of(context)
           .modalBarrierDismissLabel,
       barrierBuilder: _scrim(theme.colors.scrim, 320),
-      dampingRatio: theme.motion.panelSpring.dampingRatio,
-      stiffness: theme.motion.panel == GlossMotion.standard.panel
-          ? _riseStiffness(320)
-          : theme.motion.panelSpring.stiffness,
-      closeDampingRatio: _fallDamping,
-      closeStiffness: _fallStiffness(320),
       builder: (context, details) => GlossTheme(
         data: theme,
         child: _Rise(
@@ -1365,8 +1371,10 @@ class GlossToaster extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => RawToaster(
-    dampingRatio: GlossTheme.of(context).motion.panelSpring.dampingRatio,
-    stiffness: GlossTheme.of(context).motion.panelSpring.stiffness,
+    motion: RawMotion.spring(
+      dampingRatio: GlossTheme.of(context).motion.panelSpring.dampingRatio,
+      stiffness: GlossTheme.of(context).motion.panelSpring.stiffness,
+    ),
     constraints: const BoxConstraints(maxWidth: 480),
     padding: const EdgeInsets.fromLTRB(
       GlossSpacing.regular,
@@ -1398,8 +1406,12 @@ class _Toast extends StatelessWidget {
       lens: c.brightness == Brightness.light ? 0.55 : 0.2,
       focus: glossFocusOf(c, focused: details.focused),
     );
-    if (layered.fill != null) face = face.glazed(layered.fill!);
-    if (layered.edge != null) face = face.copyWith(edge: layered.edge);
+    if (layered.backgroundColor != null) {
+      face = face.glazed(layered.backgroundColor!);
+    }
+    if (layered.sideColor != null) {
+      face = face.copyWith(edge: layered.sideColor);
+    }
     return FadeTransition(
       opacity: opacity,
       child: AnimatedBuilder(
@@ -1457,7 +1469,7 @@ class _Toast extends StatelessWidget {
                         // Jade on the pearl, as light as it must be by
                         // night to read there.
                         style: GlossStyle(
-                          foreground: WidgetStatePropertyAll(
+                          foregroundColor: WidgetStatePropertyAll(
                             _readableOn(face, c.jadeText),
                           ),
                         ),
