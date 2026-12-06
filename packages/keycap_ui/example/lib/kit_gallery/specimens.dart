@@ -1,6 +1,5 @@
 /// Keycap's live specimens, one for each part the shared component list
-/// (ui_core's rows) names: the gallery's pages show them, and drip's
-/// inventory lists the same ones.
+/// (ui_core's rows) names: the gallery's pages show them.
 library;
 
 import 'package:flutter/foundation.dart';
