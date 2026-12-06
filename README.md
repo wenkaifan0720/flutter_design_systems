@@ -92,8 +92,8 @@ python3 site/tool/serve.py
 ```
 
 [site/README.md](site/README.md) says what is where, and [site/CONTRIBUTING.md](site/CONTRIBUTING.md) how to add a
-component. The site's shells use `ui_core_host` and `ui_core_inventory`, which live here for it and are no longer
-developed as packages.
+component. The site's shells use `ui_core_host` and `ui_core_inventory`, which live in `site/packages/` for it and
+are no longer published.
 
 ## License
 

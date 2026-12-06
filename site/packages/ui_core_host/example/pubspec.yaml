@@ -1,17 +1,15 @@
-name: ui_core_inventory_example
-description: What ui_core_inventory offers, in a bare app.
+name: ui_core_host_example
+description: What ui_core_host offers, in a bare app.
 publish_to: none
 
 environment:
   sdk: ">=3.13.0 <4.0.0"
   flutter: ">=3.47.0"
 
-resolution: workspace
-
 dependencies:
   flutter:
     sdk: flutter
-  ui_core_inventory:
+  ui_core_host:
     path: ../
 
 dev_dependencies:

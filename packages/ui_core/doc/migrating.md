@@ -51,11 +51,13 @@ Each break, and what to write instead. `dart fix --apply` makes the one marked "
   `package:ui_core_host/ui_core_host.dart`: `NavTab`, `ShellAction`, `ChromeGround`, `ChromeGroundScope`,
   `PreviewPlatform`, `PreviewDevice`, `PreviewFrameData`, `PreviewFrame`, `PreviewStage`, `PreviewPlatformDevice`
   and `MediaSlotImage` keep their names and behaviour. A design system's host library re-exports it, as
-  it re-exported `host.dart`.
+  it re-exported `host.dart`. 1.0.0 is its last release: it is discontinued, and the looks' examples carry what they
+  used of it as code to copy.
 - **`package:ui_core/inventory.dart` is the `ui_core_inventory` package.** Add `ui_core_inventory: ^1.0.0` and import
   `package:ui_core_inventory/ui_core_inventory.dart`: `RawInventory`, `RawInventoryRow`, `RawInventoryEntry`,
   `RawInventoryError`, `RawInventoryGallery`, `RawInventoryRowBuilder` and `RawInventoryGroupBuilder` keep their names
-  and behaviour. A design system's parts library re-exports it.
+  and behaviour. A design system's parts library re-exports it. 1.0.0 is its last release: it is discontinued, as
+  `ui_core_host` is.
 - **`ShellInsets` is `RawShellInsets`, in `package:ui_core/ui_core.dart`.** The bottom inset a shell's bar asks its
   pages to keep clear is ui_core's own, beside `RawAdaptiveShell`: a design system's shell publishes it over its pages,
   and its screens and toasts spend it. `RawShellInsets(bottomInset: 80, child: page)` and

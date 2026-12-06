@@ -1,10 +1,12 @@
-name: ui_core_host
+name: ui_core_inventory
 description: >-
-  The data a Flutter design system's app shell is drawn from (tabs, its main action, the ground a page stands on) and a frame that previews a screen as a phone shows it.
+  The checklist of components an app expects from a Flutter design system, and a gallery that lists a design system's answers: a live specimen or the reason it is left out.
 version: 1.0.0
+# Discontinued on pub.dev after 1.0.0; the documentation site in this repository builds on it by path.
+publish_to: none
 homepage: https://wenkaifan0720.github.io/flutter_design_systems/
 documentation: https://wenkaifan0720.github.io/flutter_design_systems/docs/
-repository: https://github.com/wenkaifan0720/flutter_design_systems/tree/main/packages/ui_core_host
+repository: https://github.com/wenkaifan0720/flutter_design_systems/tree/main/site/packages/ui_core_inventory
 issue_tracker: https://github.com/wenkaifan0720/flutter_design_systems/issues
 topics:
   - design-system
@@ -14,17 +16,12 @@ environment:
   sdk: ">=3.13.0 <4.0.0"
   flutter: ">=3.47.0"
 
-resolution: workspace
-
 dependencies:
   flutter:
     sdk: flutter
 
 dev_dependencies:
-  material_ui: ^1.9.0
   flutter_lints: ^6.0.0
   flutter_test:
     sdk: flutter
   leak_tracker_flutter_testing: any
-  # A test reads what the foundation does with the package's parts (a page the preview raises is pushed).
-  ui_core: ^3.0.0

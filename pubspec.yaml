@@ -11,10 +11,6 @@ environment:
 workspace:
   - packages/ui_core
   - packages/ui_core/example
-  - packages/ui_core_host
-  - packages/ui_core_host/example
-  - packages/ui_core_inventory
-  - packages/ui_core_inventory/example
   - packages/ui_core_test
   - packages/ui_core_test/example
   - packages/material_expressive_ui
