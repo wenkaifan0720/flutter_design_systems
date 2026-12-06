@@ -55,7 +55,7 @@ typedef LedgerStyle = RawStyle;
 ///
 /// ```dart
 /// final look = LedgerStyleOf([style, t.components.chip], states);
-/// final paper = look.fill ?? t.surface;
+/// final paper = look.backgroundColor ?? t.surface;
 /// ```
 typedef LedgerStyleOf = RawStyleOf;
 
