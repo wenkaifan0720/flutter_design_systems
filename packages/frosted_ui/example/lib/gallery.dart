@@ -9,18 +9,13 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/scheduler.dart' show timeDilation;
 import 'package:frosted_ui/frosted_ui.dart';
+import 'package:ui_core/ui_core.dart';
 
 import 'gallery_pages.dart';
 import 'kit_gallery/kit.dart';
 import 'kit_gallery/arabic.dart';
 
-Future<void> main() async {
-  WidgetsFlutterBinding.ensureInitialized();
-  // The faces before the first frame: on the web the words never flash in a
-  // fallback face.
-  await frostedLoadFonts();
-  runApp(const GalleryApp());
-}
+void main() => runApp(const GalleryApp());
 
 /// An accent for `FrostedThemeData.from`, by name.
 typedef GalleryAccent = ({String name, Color accent});

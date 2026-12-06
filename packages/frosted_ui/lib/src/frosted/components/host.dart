@@ -1,7 +1,7 @@
 import 'package:flutter/foundation.dart';
+import 'package:material_ui/material_ui.dart' show Theme;
 import 'package:flutter/widgets.dart';
 import 'package:flutter/services.dart';
-import 'package:ui_core/host.dart';
 
 import '../parts/light_frame.dart';
 import '../parts/toaster.dart';
@@ -19,8 +19,9 @@ import 'toast.dart';
 /// preview in its own.
 ///
 /// The host follows the ambient platform for behaviour (scroll physics, text
-/// selection, back gestures) and never pins one; inside a preview frame it
-/// follows the frame's register.
+/// selection, back gestures), the one of the Material theme round it, unless
+/// given a [platform]: a preview drawing one platform's screen on another
+/// device passes the one it draws.
 ///
 /// ```dart
 /// MaterialApp.router(routerConfig: router, builder: (context, child) => FrostedHost(child: child!))
@@ -36,6 +37,7 @@ class FrostedHost extends StatelessWidget {
     this.theme,
     this.darkTheme,
     this.brightness,
+    this.platform,
     this.density,
     super.key,
   });
@@ -61,8 +63,13 @@ class FrostedHost extends StatelessWidget {
   /// ```
   final FrostedDensity? density;
 
-  /// Pins the appearance; null follows the platform (or the preview frame).
+  /// Pins the appearance; null follows the platform.
   final Brightness? brightness;
+
+  /// The platform whose behaviour the app follows (scroll physics, text
+  /// selection, back gestures), set on the Material theme the look builds on;
+  /// null follows the ambient one.
+  final TargetPlatform? platform;
 
   /// The app.
   final Widget child;
@@ -104,10 +111,7 @@ class FrostedHost extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final wanted =
-        brightness ??
-        PreviewFrame.maybeOf(context)?.brightness ??
-        MediaQuery.platformBrightnessOf(context);
+    final wanted = brightness ?? MediaQuery.platformBrightnessOf(context);
     final dense = density;
     FrostedThemeData packed(FrostedThemeData t) =>
         dense == null ? t : t.copyWith(density: dense);
@@ -124,7 +128,7 @@ class FrostedHost extends StatelessWidget {
     // Day to night (or one theme to another) eases through
     // FrostedThemeData.lerp over the look's base timing; a cut under Reduce
     // Motion.
-    return MediaQuery.withClampedTextScaling(
+    final themed = MediaQuery.withClampedTextScaling(
       maxScaleFactor: maxTextScale,
       child: AnimatedFrostedTheme(
         data: t,
@@ -156,6 +160,15 @@ class FrostedHost extends StatelessWidget {
         ),
       ),
     );
+    // A given platform (a preview's) is the one the app behaves as: the
+    // Material theme round the look carries it to FrostedTheme's own.
+    final platform = this.platform;
+    return platform == null
+        ? themed
+        : Theme(
+            data: Theme.of(context).copyWith(platform: platform),
+            child: themed,
+          );
   }
 
   @override
@@ -178,6 +191,9 @@ class FrostedHost extends StatelessWidget {
       )
       ..add(
         EnumProperty<Brightness>('brightness', brightness, defaultValue: null),
+      )
+      ..add(
+        EnumProperty<TargetPlatform>('platform', platform, defaultValue: null),
       )
       ..add(
         DiagnosticsProperty<FrostedDensity>(

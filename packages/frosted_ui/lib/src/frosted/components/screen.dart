@@ -3,7 +3,6 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart' show Material, MaterialType;
 import 'package:flutter/widgets.dart';
-import 'package:ui_core/host.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../chrome_metrics.dart';
@@ -207,7 +206,7 @@ class _FrostedScaffoldState extends State<FrostedScaffold> {
       return _onCard(context, bar);
     }
     final footer = widget.footer;
-    final shellAllowance = ShellInsets.of(context);
+    final shellAllowance = RawShellInsets.of(context);
     assert(
       shellAllowance == 0 || footer == null,
       'a nav root never owns the bottom edge: the shell\'s tab bar stands '
@@ -318,19 +317,16 @@ class _FrostedScaffoldState extends State<FrostedScaffold> {
                     FrostedBleedRoom(
                       // The page's content holds its cards to the page's
                       // margins; the shared keyline check reads it.
-                      child: RawKeylineRegion(
-                        label: 'screen',
-                        child: Padding(
-                          padding: room
-                              .copyWith(
-                                top: room.top + barRoom + (pinned ? barGap : 0),
-                                bottom: room.bottom + reserve,
-                              )
-                              .add(measured),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [...head, widget.body],
-                          ),
+                      child: Padding(
+                        padding: room
+                            .copyWith(
+                              top: room.top + barRoom + (pinned ? barGap : 0),
+                              bottom: room.bottom + reserve,
+                            )
+                            .add(measured),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [...head, widget.body],
                         ),
                       ),
                     ),
@@ -348,25 +344,22 @@ class _FrostedScaffoldState extends State<FrostedScaffold> {
           Positioned.fill(
             child: page(
               FrostedBleedRoom(
-                child: RawKeylineRegion(
-                  label: 'screen',
-                  child: Padding(
-                    padding: EdgeInsets.only(
-                      top: barRoom + room.top + (pinned ? barGap : 0),
-                      left: room.left,
-                      right: room.right,
-                    ).add(measured),
-                    child: MediaQuery(
-                      data: mq.copyWith(
-                        padding: mq.padding.copyWith(top: 0, bottom: reserve),
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          ...head,
-                          Expanded(child: widget.body),
-                        ],
-                      ),
+                child: Padding(
+                  padding: EdgeInsets.only(
+                    top: barRoom + room.top + (pinned ? barGap : 0),
+                    left: room.left,
+                    right: room.right,
+                  ).add(measured),
+                  child: MediaQuery(
+                    data: mq.copyWith(
+                      padding: mq.padding.copyWith(top: 0, bottom: reserve),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        ...head,
+                        Expanded(child: widget.body),
+                      ],
                     ),
                   ),
                 ),

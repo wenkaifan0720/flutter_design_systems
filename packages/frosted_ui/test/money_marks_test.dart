@@ -10,7 +10,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'palette_fixtures.dart';
 
 import 'package:frosted_ui/frosted_ui.dart';
-import 'package:frosted_ui/frosted_host.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 /// Pumps [child] across a phone's page (or a window of [size]), 20 in from

@@ -3,6 +3,7 @@
 // page route to. The shell's top-level switch, in place: chrome_test.
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ui_core/ui_core.dart';
 import 'package:frosted_ui/frosted_ui.dart';
 
 const _under = Key('under');

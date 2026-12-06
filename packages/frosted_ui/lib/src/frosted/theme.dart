@@ -8,7 +8,6 @@ import 'package:flutter/gestures.dart'
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:ui_core/ui_core.dart';
-import 'package:ui_core/host.dart';
 
 import 'baked_tokens.dart';
 import 'component_themes.dart';
@@ -2803,7 +2802,7 @@ class FrostedThemeData with Diagnosticable {
     String id = 'custom',
     List<String> fontFamilyFallback = const [],
   }) {
-    const base = platinumTokens;
+    const base = frostedPlatinumTokens;
     const white = Color(0xFFFFFFFF);
     // The words on a fill: white or the day's ink, whichever reads better.
     final darkInk = base.light.textPrimary.withValues(alpha: 1);
@@ -6091,8 +6090,10 @@ class _FrostedInstall extends StatelessWidget {
     if (RawSpacing.maybeOf(context) == null) {
       under = RawSpacingScope(spacing: const RawSpacing(grid: 2), child: under);
     }
+    // Behaviour follows the platform of the Material theme round the look: the
+    final platform = Theme.of(context).platform;
     return Theme(
-      data: _materialUnder(data, PreviewFrame.targetPlatformOf(context)),
+      data: _materialUnder(data, platform),
       child: ScrollConfiguration(
         behavior: FrostedScrollBehavior(
           thumb: data.colorScheme.textTertiary.withValues(alpha: .45),

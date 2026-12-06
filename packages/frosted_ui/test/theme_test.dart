@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'palette_fixtures.dart';
 
+import 'package:ui_core/ui_core.dart';
 import 'package:frosted_ui/frosted_ui.dart';
 import 'package:frosted_ui/src/frosted/components/lights.dart'
     show FrostedLightPainter;
@@ -168,7 +169,10 @@ void main() {
 
     test('quartz is the platinum theme, baked, through the same roles', () {
       final preset = testTheme('quartz', Brightness.light);
-      expect(preset.colorScheme.background, platinumTokens.light.background);
+      expect(
+        preset.colorScheme.background,
+        frostedPlatinumTokens.light.background,
+      );
       // Its corners are the look's (one family since the settings cut), not
       // platinum's 22.
       expect(

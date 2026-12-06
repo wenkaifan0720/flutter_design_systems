@@ -9,7 +9,7 @@ transforms:
   - title: "Move the label to a Text child"
     date: 2026-12-01
     element:
-      uris: ['frosted_ui.dart', 'package:frosted_ui/frosted_parts.dart', 'package:frosted_ui/frosted_host.dart']
+      uris: ['frosted_ui.dart', 'package:frosted_ui/frosted_parts.dart']
       constructor: ''
       inClass: 'FrostedButton'
     oneOf:
@@ -27,3 +27,12 @@ transforms:
       words:
         kind: 'fragment'
         value: 'arguments[0]'
+
+  - title: "Rename to 'frostedPlatinumTokens'"
+    date: 2026-12-06
+    element:
+      uris: ['frosted_parts.dart']
+      variable: 'platinumTokens'
+    changes:
+      - kind: 'rename'
+        newName: 'frostedPlatinumTokens'

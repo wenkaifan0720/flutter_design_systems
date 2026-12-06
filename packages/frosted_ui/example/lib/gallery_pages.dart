@@ -2,7 +2,6 @@
 import 'package:flutter/widgets.dart';
 
 import 'kit_gallery/demos/foundations.dart';
-import 'kit_gallery/demos/preview.dart';
 import 'kit_gallery/demos/top_bar.dart';
 import 'kit_gallery/demos/sheet.dart';
 import 'kit_gallery/demos/menu.dart';
@@ -42,7 +41,6 @@ import 'kit_gallery/demos/popover.dart';
 import 'kit_gallery/demos/command.dart';
 import 'kit_gallery/demos/data.dart';
 import 'kit_gallery/demos/scroll.dart';
-import 'kit_gallery/demos/inventory.dart';
 
 /// One page of the gallery: its title and the screen it shows, by day or by night.
 typedef GalleryPage = ({
@@ -54,7 +52,6 @@ typedef GalleryPage = ({
 /// Every page, in the gallery's order.
 const List<GalleryPage> galleryPages = [
   (id: 'foundations', title: 'Foundations', build: kitFoundationsDemo),
-  (id: 'preview', title: 'App host and preview', build: kitPreviewDemo),
   (id: 'top-bar', title: 'Top bar and screen', build: kitTopBarDemo),
   (id: 'sheet', title: 'Bottom sheets', build: kitSheetDemo),
   (id: 'menu', title: 'Menus', build: kitMenuDemo),
@@ -118,5 +115,4 @@ const List<GalleryPage> galleryPages = [
     title: 'Scrolling, split view, carousel, reorder and refresh',
     build: kitScrollDemo,
   ),
-  (id: 'inventory', title: 'Inventory', build: kitInventoryDemo),
 ];

@@ -7,7 +7,7 @@ import 'tokens.dart';
 
 /// The `platinum` catalog theme, baked: both appearances, the type slots and
 /// the shape, as ThemeTokens v2 records them.
-const FrostedTokens platinumTokens = FrostedTokens(
+const FrostedTokens frostedPlatinumTokens = FrostedTokens(
   light: FrostedTokenColors(
     background: Color(0xFFF4F4F6),
     surface: Color(0xFFFFFFFF),

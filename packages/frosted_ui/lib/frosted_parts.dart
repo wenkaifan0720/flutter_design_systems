@@ -8,10 +8,8 @@
 library;
 
 export 'package:ui_core/ui_core.dart';
-export 'package:ui_core/inventory.dart';
 
 export 'frosted_ui.dart';
-export 'frosted_host.dart';
 export 'src/frosted/baked_tokens.dart';
 export 'src/frosted/component_themes.dart';
 export 'src/frosted/components/glass.dart';

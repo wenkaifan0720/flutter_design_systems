@@ -6,6 +6,7 @@
 // and a toast work, under a Navigator or a Router.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:frosted_ui/frosted_ui.dart';
+import 'package:ui_core/ui_core.dart';
 
 FrostedThemeData _theme(WidgetTester tester, Finder at) =>
     FrostedTheme.of(tester.element(at));

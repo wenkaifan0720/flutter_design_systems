@@ -1,7 +1,8 @@
 // The page sheet as a [Page]: what an app's router raises a sheet with.
 // Part of the host layer, exported from the host library, not the main one.
 import 'package:material_ui/material_ui.dart';
-import 'package:ui_core/host.dart';
+import 'package:ui_core/ui_core.dart'
+    show RawRoutePresentation, RawRoutePresentationScope;
 
 import '../theme.dart';
 import 'sheet.dart';

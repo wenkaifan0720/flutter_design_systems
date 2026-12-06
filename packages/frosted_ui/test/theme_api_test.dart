@@ -11,6 +11,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'palette_fixtures.dart';
 
+import 'package:ui_core/ui_core.dart';
 import 'package:frosted_ui/frosted_ui.dart';
 
 void main() {

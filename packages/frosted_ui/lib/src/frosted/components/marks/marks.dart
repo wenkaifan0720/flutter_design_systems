@@ -872,24 +872,22 @@ class FrostedCheckbox extends StatelessWidget {
 
                 // The bead is read by its box: by day its lit top lip is
                 // near the page's light, so its drawn top is not its edge.
-                child: RawKeylineFace(
-                  child: FrostedKeyFocus(
-                    focusNode: focusNode,
-                    autofocus: autofocus,
-                    enabled: live,
-                    radius: round,
-                    keys: {
-                      if (live) ...{
-                        LogicalKeyboardKey.enter: flip,
-                        LogicalKeyboardKey.space: flip,
-                      },
+                child: FrostedKeyFocus(
+                  focusNode: focusNode,
+                  autofocus: autofocus,
+                  enabled: live,
+                  radius: round,
+                  keys: {
+                    if (live) ...{
+                      LogicalKeyboardKey.enter: flip,
+                      LogicalKeyboardKey.space: flip,
                     },
-                    child: FrostedPressedFace(
-                      child: Builder(
-                        builder: (context) => FrostedDim(
-                          off: !live,
-                          child: disc(FrostedPressArea.isDown(context)),
-                        ),
+                  },
+                  child: FrostedPressedFace(
+                    child: Builder(
+                      builder: (context) => FrostedDim(
+                        off: !live,
+                        child: disc(FrostedPressArea.isDown(context)),
                       ),
                     ),
                   ),

@@ -15,6 +15,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:frosted_ui/frosted_ui.dart';
 import 'package:leak_tracker_flutter_testing/leak_tracker_flutter_testing.dart';
+import 'package:ui_core/ui_core.dart';
 
 // ignore_for_file: avoid_relative_lib_imports
 import '../example/lib/presets/frosted_showcase.dart';

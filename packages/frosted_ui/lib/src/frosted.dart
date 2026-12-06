@@ -3,6 +3,8 @@
 /// of pastel hues.
 library;
 
+export 'frosted/chrome_metrics.dart';
+export 'frosted/components/account.dart';
 export 'frosted/components/action_bar/action_bar.dart';
 export 'frosted/components/actions/actions.dart';
 export 'frosted/components/app.dart';
@@ -48,6 +50,7 @@ export 'frosted/components/routes.dart';
 export 'frosted/components/screen.dart';
 export 'frosted/components/scroll/scroll.dart';
 export 'frosted/components/sheet.dart';
+export 'frosted/components/sheet_page.dart';
 export 'frosted/components/side_bar.dart';
 export 'frosted/components/slider/range_slider.dart';
 export 'frosted/components/slider/slider.dart';

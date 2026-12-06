@@ -59,6 +59,7 @@ class FrostedApp extends StatefulWidget {
     this.theme,
     this.darkTheme,
     this.brightness,
+    this.platform,
     this.density,
     this.locale,
     this.localizationsDelegates,
@@ -95,6 +96,7 @@ class FrostedApp extends StatefulWidget {
     this.theme,
     this.darkTheme,
     this.brightness,
+    this.platform,
     this.density,
     this.locale,
     this.localizationsDelegates,
@@ -191,6 +193,10 @@ class FrostedApp extends StatefulWidget {
 
   /// Pins the appearance; null follows the platform's.
   final Brightness? brightness;
+
+  /// The platform whose behaviour the app follows, as [FrostedHost.platform];
+  /// null follows the ambient one.
+  final TargetPlatform? platform;
 
   /// How compact the controls stand, as [FrostedHost.density].
   final FrostedDensity? density;
@@ -346,6 +352,9 @@ class FrostedApp extends StatefulWidget {
         EnumProperty<Brightness>('brightness', brightness, defaultValue: null),
       )
       ..add(
+        EnumProperty<TargetPlatform>('platform', platform, defaultValue: null),
+      )
+      ..add(
         DiagnosticsProperty<FrostedDensity>(
           'density',
           density,
@@ -465,6 +474,7 @@ class _FrostedAppState extends State<FrostedApp> {
       theme: widget.theme,
       darkTheme: widget.darkTheme,
       brightness: widget.brightness,
+      platform: widget.platform,
       density: widget.density,
       child: app,
     );

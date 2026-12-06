@@ -21,7 +21,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'palette_fixtures.dart';
 
 import 'package:frosted_ui/frosted_ui.dart';
-import 'package:frosted_ui/frosted_host.dart';
 import 'package:frosted_ui/src/frosted/parts/well.dart';
 
 void _drop(Object? _) {}

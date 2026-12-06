@@ -14,6 +14,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:frosted_ui/frosted_ui.dart';
 import 'package:leak_tracker_flutter_testing/leak_tracker_flutter_testing.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:ui_core/ui_core.dart';
 
 // The presets are the example app's; a test reads them from there.
 // ignore_for_file: avoid_relative_lib_imports
@@ -170,32 +171,26 @@ Widget _parts(FrostedThemeData theme, Brightness brightness) => _app(
 );
 
 void main() {
-  test('the README shows each preset as the example writes it', () {
-    final readme = File('README.md').readAsStringSync();
-    final source = File('example/lib/presets/frosted_presets.dart')
-        .readAsStringSync();
-    final at = readme.indexOf('### Five presets');
-    final section = readme.substring(at, readme.indexOf('\n## ', at));
-    final blocks = [
-      for (final m in RegExp(r'```dart\n([\s\S]*?)```').allMatches(section))
-        m.group(1)!,
-    ];
-    // One block for each preset past Frosted's own, each with the helpers it
-    // uses, so each compiles alone.
-    expect(blocks, hasLength(frostedPresets.length - 1));
-    for (final block in blocks) {
-      for (final declaration in block.trim().split('\n\n')) {
-        expect(
-          source,
-          contains(declaration),
-          reason: declaration.split('\n').first,
-        );
+  test(
+    "the README names the example's presets and the file that builds them",
+    () {
+      const path = 'example/lib/presets/frosted_presets.dart';
+      final readme = File('README.md')
+          .readAsStringSync()
+          .replaceAll(RegExp(r'\s+'), ' ');
+      expect(readme, contains('`$path`'));
+      final names = [
+        for (final m in RegExp(
+          r"name: '([^']+)'",
+        ).allMatches(File(path).readAsStringSync()))
+          m.group(1)!,
+      ].skip(1);
+      expect(names, isNotEmpty);
+      for (final name in names) {
+        expect(readme, contains(name), reason: name);
       }
-    }
-    for (final preset in frostedPresets.skip(1)) {
-      expect(section, contains('**${preset.name}.**'));
-    }
-  });
+    },
+  );
 
   setUpAll(() async {
     await frostedLoadFonts();

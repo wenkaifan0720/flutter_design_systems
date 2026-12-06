@@ -486,7 +486,7 @@ class FrostedFacedCard extends StatelessWidget {
               )
             : child,
       );
-      inside = RawKeylineRegion(label: semanticLabel ?? 'card', child: inside);
+      inside = inside;
       if (rim) {
         // The rim lies over the content, which keeps the tile's width: a
         // loose Stack would let a centred hero shrink to its words and stand

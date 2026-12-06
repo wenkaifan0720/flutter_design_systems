@@ -4,7 +4,6 @@
 // alone or in a button row, in an app shell or on a page of its own. The acts
 // never stray to the window's far corner.
 import 'package:flutter_test/flutter_test.dart';
-import 'package:frosted_ui/frosted_host.dart' show FrostedChromeMetrics;
 import 'package:frosted_ui/frosted_parts.dart' show FrostedFootSlab;
 import 'package:frosted_ui/frosted_ui.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp;
