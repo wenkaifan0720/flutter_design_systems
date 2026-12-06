@@ -930,7 +930,7 @@ class StudioLink extends StatelessWidget {
       onPressed: onPressed,
       semanticLabel: studioPlainText(label),
       excludeSemantics: true,
-      link: true,
+      role: RawButtonRole.link,
       builder: (context, states, _) {
         final layered = RawStyleOf([style, theme.components.link], states);
         final disabled = states.contains(WidgetState.disabled);

@@ -384,7 +384,7 @@ void main() {
     tester,
   ) async {
     const quick = RawSpringMotion(dampingRatio: 0.8, stiffness: 1400);
-    const targets = RawTapTargets(touch: Size.square(48));
+    const targets = RawTapTargets.material;
     final theme = StudioThemeData.dark().copyWith(
       motion: const StudioMotion(press: quick),
       tapTargets: targets,

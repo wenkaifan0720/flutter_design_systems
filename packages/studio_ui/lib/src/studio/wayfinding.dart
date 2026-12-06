@@ -119,7 +119,7 @@ class StudioBreadcrumb extends StatelessWidget {
                 onPressed: crumb.onPressed,
                 semanticLabel: studioPlainText(crumb.label),
                 excludeSemantics: true,
-                link: true,
+                role: RawButtonRole.link,
                 builder: (context, states, _) {
                   final layered = RawStyleOf([
                     style,

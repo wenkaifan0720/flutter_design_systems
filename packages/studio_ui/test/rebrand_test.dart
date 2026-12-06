@@ -56,7 +56,7 @@ StudioThemeData orchard(Brightness brightness) {
     motion: const StudioMotion(
       press: RawSpringMotion(dampingRatio: 0.7, stiffness: 900),
     ),
-    tapTargets: const RawTapTargets(touch: Size.square(48)),
+    tapTargets: RawTapTargets.material,
   );
 }
 

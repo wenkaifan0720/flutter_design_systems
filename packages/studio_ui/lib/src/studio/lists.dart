@@ -560,7 +560,8 @@ class StudioListTile extends StatelessWidget {
       onPressed: action,
       selected: selected,
       semanticSelected: selected ? true : null,
-      toggled: toggle ? value : null,
+      role: toggle ? RawButtonRole.toggleSwitch : RawButtonRole.button,
+      checked: toggle ? value : null,
       semanticLabel: label,
       // A control at the end keeps its own node beside the row's.
       excludeSemantics: exclude,

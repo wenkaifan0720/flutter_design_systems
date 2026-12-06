@@ -85,7 +85,7 @@ class StudioCheckbox extends StatelessWidget {
     focusNode: focusNode,
     autofocus: autofocus,
     // A checkbox, not a button, as Flutter's Checkbox reads.
-    button: false,
+    role: RawButtonRole.checkbox,
     checked: value,
     isError: isError,
     semanticLabel: semanticLabel,
@@ -252,7 +252,7 @@ class StudioCheckRow extends StatelessWidget {
       onPressed: off ? null : () => onChanged!(!value),
       focusNode: focusNode,
       autofocus: autofocus,
-      button: false,
+      role: RawButtonRole.checkbox,
       checked: value,
       isError: isError,
       semanticLabel: note == null
@@ -473,9 +473,8 @@ class StudioRadio<T> extends StatelessWidget {
       focusNode: focusNode,
       autofocus: autofocus,
       // A radio, not a button, as Flutter's Radio reads.
-      button: false,
+      role: RawButtonRole.radio,
       checked: chosen,
-      inMutuallyExclusiveGroup: true,
       semanticLabel: semanticLabel,
       builder: (context, states, _) => RawTapTargetPadding(
         minSize: studioTapFloor(
@@ -967,7 +966,8 @@ class _StudioSwitchState extends State<StudioSwitch>
         onPressed: enabled ? () => widget.onChanged!(!widget.value) : null,
         focusNode: widget.focusNode,
         autofocus: widget.autofocus,
-        toggled: widget.value,
+        role: RawButtonRole.toggleSwitch,
+        checked: widget.value,
         semanticLabel: widget.semanticLabel,
         builder: (context, states, _) {
           final layered = RawStyleOf(

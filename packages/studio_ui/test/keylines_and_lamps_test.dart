@@ -115,9 +115,16 @@ void main() {
           );
           await tester.tap(find.text('Open'));
           await tester.pumpAndSettle();
-          // The body's keylines: its content column, where the region
-          // the keyline check reads stands.
-          final body = tester.getRect(find.byType(RawKeylineRegion));
+          // The body's keylines: its content column, inside the sheet's
+          // scrolling padding.
+          final body = tester.getRect(
+            find
+                .descendant(
+                  of: find.byType(SingleChildScrollView),
+                  matching: find.byType(DefaultTextStyle),
+                )
+                .first,
+          );
           final title = _words(tester, find.text('Sort and filter'));
           final close = _face(tester, find.byType(StudioIconButton));
           expect(

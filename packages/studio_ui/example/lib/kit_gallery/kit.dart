@@ -151,34 +151,30 @@ class KitSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = StudioTheme.of(context);
-    return RawKeylineRegion(
-      label: title,
-      startAligned: true,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          StudioSectionHeader(Text(title)),
-          if (note != null)
-            Padding(
-              padding: const EdgeInsets.only(bottom: StudioSpacing.regular),
-              child: Text(
-                note!,
-                // The gallery's descriptions are English in both layout directions.
-                textDirection: TextDirection.ltr,
-                textAlign: Directionality.of(context) == TextDirection.rtl
-                    ? TextAlign.right
-                    : TextAlign.left,
-                style: theme.textTheme.secondary.copyWith(
-                  color: theme.colors.legendMuted,
-                ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        StudioSectionHeader(Text(title)),
+        if (note != null)
+          Padding(
+            padding: const EdgeInsets.only(bottom: StudioSpacing.regular),
+            child: Text(
+              note!,
+              // The gallery's descriptions are English in both layout directions.
+              textDirection: TextDirection.ltr,
+              textAlign: Directionality.of(context) == TextDirection.rtl
+                  ? TextAlign.right
+                  : TextAlign.left,
+              style: theme.textTheme.secondary.copyWith(
+                color: theme.colors.legendMuted,
               ),
             ),
-          for (final (i, child) in children.indexed) ...[
-            if (i > 0) SizedBox(height: gap),
-            child,
-          ],
+          ),
+        for (final (i, child) in children.indexed) ...[
+          if (i > 0) SizedBox(height: gap),
+          child,
         ],
-      ),
+      ],
     );
   }
 }
