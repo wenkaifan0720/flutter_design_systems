@@ -4,13 +4,9 @@
 // removes it; the form checks its fields and takes a date; settings choose the appearance and the palette. Run the
 // gallery of every part with `flutter run -t lib/gallery.dart`.
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
+import 'package:ui_core/ui_core.dart';
 
-Future<void> main() async {
-  WidgetsFlutterBinding.ensureInitialized();
-  // The faces before the first frame, so the words never show in a fallback face.
-  await retroDesktopLoadFonts();
-  runApp(const ShelfApp());
-}
+void main() => runApp(const ShelfApp());
 
 /// Day or night: the device's, or one the reader picks.
 enum Appearance {

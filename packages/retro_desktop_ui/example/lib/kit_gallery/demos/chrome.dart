@@ -64,11 +64,8 @@ Widget kitSpecimenDeskMarks() => const KitDesk(
 
 Widget kitSpecimenMark() => const RetroDesktopSystemMark();
 
-Widget kitSpecimenPhoto() => const RetroDesktopMedia(
-  slotId: 'kit-picture',
-  aspect: 16 / 9,
-  semanticLabel: 'A picture',
-);
+Widget kitSpecimenPhoto() =>
+    const RetroDesktopMedia(aspect: 16 / 9, semanticLabel: 'A picture');
 
 Widget kitSpecimenPictureCard() => const KitGrid(
   columns: 2,

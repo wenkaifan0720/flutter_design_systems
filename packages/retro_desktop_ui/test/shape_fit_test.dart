@@ -192,7 +192,12 @@ String _asPublished(String source) => source
       '',
     )
     .replaceAllMapped(
-      RegExp(r'^(\s*)// published: (.+)$', multiLine: true),
+      // The mark split in two, so the package's export doesn't read this line as one.
+      RegExp(
+        r'^(\s*)// '
+        r'published: (.+)$',
+        multiLine: true,
+      ),
       (m) => '${m[1]}${m[2]}',
     );
 

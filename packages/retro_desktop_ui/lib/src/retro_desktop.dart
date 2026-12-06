@@ -5,6 +5,7 @@ export 'retro_desktop/app.dart';
 export 'retro_desktop/palette_swatch.dart';
 export 'retro_desktop/chrome.dart';
 export 'retro_desktop/places.dart';
+export 'retro_desktop/host.dart';
 export 'retro_desktop/controls.dart'
     hide retroDesktopFillHeight, retroDesktopCheckFace;
 export 'retro_desktop/frames.dart'
@@ -57,6 +58,8 @@ export 'retro_desktop/wayfinding.dart';
 export 'retro_desktop/fonts.dart';
 
 export 'retro_desktop/format.dart';
+
+export 'retro_desktop/chrome_metrics.dart';
 
 export 'retro_desktop/acts_more.dart';
 export 'retro_desktop/chart_set.dart';

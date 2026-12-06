@@ -3,7 +3,8 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter/rendering.dart';
-import 'package:ui_core/ui_core.dart';
+import 'package:ui_core/ui_core.dart' show RawMotion, rawReduceMotionOf;
+import 'package:ui_core/ui_core.dart' show RawStyleWidgetBuilder;
 
 import '../behavior.dart';
 import '../component_themes.dart';
@@ -826,7 +827,7 @@ class _Face extends StatelessWidget {
         ),
       ),
     );
-    final drawn = raisedChisel ? RawKeylineFace(child: face) : face;
+    final drawn = raisedChisel ? face : face;
     // A style's cursor stands over the press's own.
     final cursor = slot((s) => s.mouseCursor);
     return cursor == null ? drawn : MouseRegion(cursor: cursor, child: drawn);

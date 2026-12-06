@@ -4,7 +4,6 @@ import 'dart:ui' as ui;
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
-import 'package:retro_desktop_ui/retro_desktop_host.dart';
 
 import '../example/lib/kit_gallery/demos/ordinary.dart';
 import '../example/lib/kit_gallery/kit.dart';

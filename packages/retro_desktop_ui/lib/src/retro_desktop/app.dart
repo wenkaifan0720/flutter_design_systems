@@ -9,7 +9,6 @@ import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ui_core/ui_core.dart' show RawWidgetsLocalizations;
 import 'package:ui_core/ui_core.dart' show RawNamedPalette;
-import 'package:ui_core_host/ui_core_host.dart';
 
 import 'behavior.dart' show RetroDesktopPageRoute;
 import 'localizations.dart' show RetroDesktopLocalizations;
@@ -46,6 +45,7 @@ class RetroDesktopHost extends StatelessWidget {
     this.theme,
     this.darkTheme,
     this.brightness,
+    this.platform,
     this.duration = Duration.zero,
     this.density,
     required this.child,
@@ -64,6 +64,11 @@ class RetroDesktopHost extends StatelessWidget {
   /// Day or night, whatever the platform says; by the platform when null.
   final Brightness? brightness;
 
+  /// The platform whose behaviour the app follows (scroll physics, text selection, back gestures), as
+  /// `ThemeData.platform` does; null follows the device's. A preview that draws one platform's screen on another
+  /// device passes the platform it draws.
+  final TargetPlatform? platform;
+
   /// The app.
   final Widget child;
 
@@ -75,15 +80,13 @@ class RetroDesktopHost extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final wanted =
-        brightness ??
-        PreviewFrame.maybeOf(context)?.brightness ??
-        MediaQuery.platformBrightnessOf(context);
+    final wanted = brightness ?? MediaQuery.platformBrightnessOf(context);
     final data =
         (wanted == Brightness.dark ? darkTheme : theme) ?? _built(wanted);
+    // Behaviour follows the device's platform unless the host is given one (a preview's).
+    final platform = this.platform ?? defaultTargetPlatform;
     return Theme(
-      data: Theme.of(context)
-          .copyWith(platform: PreviewFrame.targetPlatformOf(context)),
+      data: Theme.of(context).copyWith(platform: platform),
       child: AnimatedRetroDesktopTheme(
         data: data,
         duration: duration,
@@ -157,6 +160,9 @@ class RetroDesktopHost extends StatelessWidget {
       )
       ..add(
         EnumProperty<Brightness>('brightness', brightness, defaultValue: null),
+      )
+      ..add(
+        EnumProperty<TargetPlatform>('platform', platform, defaultValue: null),
       )
       ..add(
         DiagnosticsProperty<Duration>(
@@ -238,6 +244,7 @@ class RetroDesktopApp extends StatefulWidget {
     this.darkTheme,
     this.palette,
     this.brightness,
+    this.platform,
     this.density,
     this.duration = Duration.zero,
     this.locale,
@@ -277,6 +284,7 @@ class RetroDesktopApp extends StatefulWidget {
     this.darkTheme,
     this.palette,
     this.brightness,
+    this.platform,
     this.density,
     this.duration = Duration.zero,
     this.locale,
@@ -373,6 +381,9 @@ class RetroDesktopApp extends StatefulWidget {
   /// Day or night, whatever the device says; by the device when null.
   final Brightness? brightness;
 
+  /// The platform whose behaviour the app follows, as [RetroDesktopHost.platform]; null follows the device's.
+  final TargetPlatform? platform;
+
   /// How much room the parts take in the themes built from [palette]; by the platform when null.
   final RetroDesktopDensity? density;
 
@@ -451,6 +462,9 @@ class RetroDesktopApp extends StatefulWidget {
       )
       ..add(
         EnumProperty<Brightness>('brightness', brightness, defaultValue: null),
+      )
+      ..add(
+        EnumProperty<TargetPlatform>('platform', platform, defaultValue: null),
       )
       ..add(
         DiagnosticsProperty<RetroDesktopDensity>(
@@ -667,6 +681,7 @@ class _RetroDesktopAppState extends State<RetroDesktopApp> {
       darkTheme: widget.darkTheme,
       palette: widget.palette,
       brightness: widget.brightness,
+      platform: widget.platform,
       density: widget.density,
       duration: widget.duration,
       child: own == null

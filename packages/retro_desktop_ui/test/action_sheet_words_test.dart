@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart'
     show GlobalMaterialLocalizations, MaterialApp;
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
+import 'package:ui_core/ui_core.dart';
 
 Future<void> _open(
   WidgetTester t, {

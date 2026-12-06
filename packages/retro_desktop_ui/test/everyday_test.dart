@@ -44,7 +44,6 @@ void main() {
       () => RetroDesktopListTile(
         title: const Text(longLine),
         leading: const RetroDesktopMedia(
-          slotId: 'x',
           aspect: 1,
           width: 56,
           semanticLabel: 'x',
@@ -80,26 +79,19 @@ void main() {
   });
 
   group('RetroDesktopMedia, with no picture', () {
-    check('whole', () => const RetroDesktopMedia(slotId: 'nothing-here'));
-    check(
-      'a thumbnail',
-      () =>
-          const RetroDesktopMedia(slotId: 'nothing-here', width: 56, aspect: 1),
-    );
+    check('whole', () => const RetroDesktopMedia());
+    check('a thumbnail', () => const RetroDesktopMedia(width: 56, aspect: 1));
     check(
       'in a window',
       () => const RetroDesktopWindow(
         title: Text('A window'),
-        child: RetroDesktopMedia(slotId: 'nothing-here'),
+        child: RetroDesktopMedia(),
       ),
     );
     testWidgets('stays dark at night', (tester) async {
       await tester.pumpWidget(
         retroDesktopApp(
-          const SizedBox(
-            width: 200,
-            child: RetroDesktopMedia(slotId: 'nothing-here'),
-          ),
+          const SizedBox(width: 200, child: RetroDesktopMedia()),
           dark: true,
         ),
       );
@@ -115,14 +107,10 @@ void main() {
   });
 
   group('RetroDesktopPictureCard', () {
-    check(
-      'plain',
-      () => const RetroDesktopPictureCard(slotId: 'x', title: Text('A piece')),
-    );
+    check('plain', () => const RetroDesktopPictureCard(title: Text('A piece')));
     check(
       'long',
       () => RetroDesktopPictureCard(
-        slotId: 'x',
         title: const Text(long),
         subtitle: const Text(longLine),
         figure: const Text('1,000,000'),
@@ -139,7 +127,6 @@ void main() {
         children: [
           for (var i = 0; i < 3; i++)
             RetroDesktopPictureCard(
-              slotId: 'p$i',
               title: Text('Piece $i'),
               figure: Text('$i'),
               trailing: const RetroDesktopFlag(Text('New')),

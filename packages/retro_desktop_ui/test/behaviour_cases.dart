@@ -11,9 +11,11 @@ import 'dart:ui' as ui;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:retro_desktop_ui/retro_desktop_ui.dart';
+import 'package:ui_core/ui_core.dart';
 
 import 'interactive_samples.dart';
+
+import 'package:retro_desktop_ui/retro_desktop_ui.dart';
 
 import 'support.dart';
 

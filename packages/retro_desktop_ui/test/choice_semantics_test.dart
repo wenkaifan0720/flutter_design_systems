@@ -4,6 +4,7 @@
 // one-or-none and its many, and RetroDesktopChip (a filter, one of many). RetroDesktopRadioGroup is RawRadio's.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
+import 'package:ui_core/ui_core.dart';
 
 Widget _host(Widget child) => RetroDesktopApp(
   home: Center(child: SizedBox(width: 360, child: child)),

@@ -7,6 +7,7 @@ import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoLocalizations;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
+import 'package:ui_core/ui_core.dart';
 
 void main() {
   for (final (locale, direction, copy) in const [

@@ -13,7 +13,6 @@ import 'parts/caps.dart';
 import 'parts/face.dart';
 
 import 'package:ui_core/ui_core.dart';
-import 'package:ui_core_host/ui_core_host.dart';
 
 import 'glyphs.dart';
 
@@ -1935,19 +1934,20 @@ class _PhotoEdge extends RetroDesktopPixelPainter {
       o.color != color || o.onlyBottom != onlyBottom;
 }
 
-/// A picture from a declared media slot, in a hairline frame; until it loads, or if it never does, a panel with the
-/// system's mark, one step off the machine by day and dark at night, so pictures read as a set. It takes the width it's
+/// A picture from [image], in a hairline frame; until it loads, or if it never does, a panel with the system's mark
+/// ([placeholder] stands in for it), one step off the machine by day and dark at night, so pictures read as a set. It takes the width it's
 /// given and sets its height by [aspect].
 ///
 /// ```dart
-/// RetroDesktopMedia(slotId: 'workshop-bench', aspect: 4 / 3, semanticLabel: 'The bench')
+/// RetroDesktopMedia(image: AssetImage('images/bench.png'), aspect: 4 / 3, semanticLabel: 'The bench')
 /// ```
 class RetroDesktopMedia extends StatelessWidget {
   /// Creates a [RetroDesktopMedia].
   const RetroDesktopMedia({
     super.key,
     this.style,
-    required this.slotId,
+    this.image,
+    this.placeholder,
     this.aspect = 4 / 3,
     this.semanticLabel,
     this.fit = BoxFit.cover,
@@ -1961,8 +1961,12 @@ class RetroDesktopMedia extends StatelessWidget {
   /// `minimumSize`, `maximumSize` and `fixedSize`.
   final RetroDesktopStyle? style;
 
-  /// The stable identity used to match this chrome slot.
-  final String slotId;
+  /// The picture, such as an `AssetImage` or a `NetworkImage`; null shows [placeholder] alone.
+  final ImageProvider? image;
+
+  /// What stands in until [image] loads, and in its place if it never does or is null. Null draws a panel with the
+  /// system's mark.
+  final Widget? placeholder;
 
   /// The width-to-height ratio of the content.
   final double aspect;
@@ -2000,10 +2004,12 @@ class RetroDesktopMedia extends StatelessWidget {
         )
         .copyWith(side: border);
     final small = width != null && width! < 72;
-    final fallback = ColoredBox(
-      color: c.platinumDark,
-      child: Center(child: RetroDesktopSystemMark(size: small ? 16 : 32)),
-    );
+    final fallback =
+        placeholder ??
+        ColoredBox(
+          color: c.platinumDark,
+          child: Center(child: RetroDesktopSystemMark(size: small ? 16 : 32)),
+        );
     final picture = Semantics(
       image: semanticLabel != null,
       label: semanticLabel,
@@ -2026,7 +2032,18 @@ class RetroDesktopMedia extends StatelessWidget {
                     )
                   : shape,
             ),
-            child: MediaSlotImage(slotId: slotId, fallback: fallback, fit: fit),
+            child: switch (image) {
+              final picture? => Image(
+                image: picture,
+                fit: fit,
+                excludeFromSemantics: true,
+                gaplessPlayback: true,
+                frameBuilder: (context, child, frame, synchronous) =>
+                    synchronous || frame != null ? child : fallback,
+                errorBuilder: (context, error, stackTrace) => fallback,
+              ),
+              null => fallback,
+            },
           ),
         ),
       ),
@@ -2052,7 +2069,9 @@ class RetroDesktopMedia extends StatelessWidget {
           defaultValue: null,
         ),
       )
-      ..add(StringProperty('slotId', slotId))
+      ..add(
+        DiagnosticsProperty<ImageProvider>('image', image, defaultValue: null),
+      )
       ..add(DoubleProperty('aspect', aspect, defaultValue: 4 / 3))
       ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))
       ..add(EnumProperty<BoxFit>('fit', fit, defaultValue: BoxFit.cover))
@@ -2062,18 +2081,18 @@ class RetroDesktopMedia extends StatelessWidget {
 }
 
 /// A picture over its words, the picture bleeding to a small raised frame: one piece of a collection, a place, a
-/// person. The picture is your media slot. A piece with no picture of its own takes an [art] instead, drawn large in
+/// person. The picture is [image]. A piece with no picture of its own takes an [art] instead, drawn large in
 /// the picture's place: never a shelf of missing pictures. Lay them out in `RetroDesktopGridOf`, inside a window.
 ///
 /// ```dart
-/// RetroDesktopPictureCard(slotId: 'item-1', title: Text('First piece'), subtitle: Text('Oak'), trailing: const RetroDesktopFlag(Text('new')), onPressed: open)
+/// RetroDesktopPictureCard(image: AssetImage('images/first.png'), title: Text('First piece'), subtitle: Text('Oak'), trailing: const RetroDesktopFlag(Text('new')), onPressed: open)
 /// ```
 class RetroDesktopPictureCard extends StatelessWidget {
   /// Creates a [RetroDesktopPictureCard].
   const RetroDesktopPictureCard({
     super.key,
     this.style,
-    this.slotId,
+    this.image,
     this.art,
     required this.title,
     this.subtitle,
@@ -2083,10 +2102,10 @@ class RetroDesktopPictureCard extends StatelessWidget {
     this.onPressed,
     this.focusNode,
     this.autofocus = false,
-  }) : assert(slotId != null || art != null, 'a media slot or an art widget');
+  });
 
-  /// A declared media slot.
-  final String? slotId;
+  /// The picture, such as an `AssetImage` or a `NetworkImage`; with no [art] either, the system's mark stands in.
+  final ImageProvider? image;
 
   /// Any image, SVG or drawing supplied by the app.
   final Widget? art;
@@ -2163,7 +2182,7 @@ class RetroDesktopPictureCard extends StatelessWidget {
               )
             else
               RetroDesktopMedia(
-                slotId: slotId!,
+                image: image,
                 aspect: aspect,
                 semanticLabel: retroDesktopPlainText(title),
                 bare: true,
@@ -2222,7 +2241,9 @@ class RetroDesktopPictureCard extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('slotId', slotId, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<ImageProvider>('image', image, defaultValue: null),
+      )
       ..add(
         DiagnosticsProperty<RetroDesktopStyle>(
           'style',

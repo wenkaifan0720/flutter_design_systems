@@ -1,7 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
-import 'package:ui_core/ui_core.dart';
 
 import 'component_themes.dart';
 import 'controls.dart';
@@ -494,20 +493,17 @@ class RetroDesktopCard extends StatelessWidget {
         child ?? RetroDesktopColumn(gap: 8, children: children ?? const []);
     return RetroDesktopSurface(
       style: style,
-      child: RawKeylineRegion(
-        label: retroDesktopPlainText(title),
-        child: RetroDesktopColumn(
-          gap: 12,
-          children: [
-            if (title != null)
-              Semantics(
-                container: true,
-                header: true,
-                child: RetroDesktopWords(title!, style: t.textTheme.sub),
-              ),
-            body,
-          ],
-        ),
+      child: RetroDesktopColumn(
+        gap: 12,
+        children: [
+          if (title != null)
+            Semantics(
+              container: true,
+              header: true,
+              child: RetroDesktopWords(title!, style: t.textTheme.sub),
+            ),
+          body,
+        ],
       ),
     );
   }
@@ -584,23 +580,20 @@ class RetroDesktopListSection extends StatelessWidget {
         RetroDesktopSurface(
           style: style,
           padding: EdgeInsets.zero,
-          child: RawKeylineRegion(
-            label: retroDesktopPlainText(title),
-            child: _GroupedRows(
-              children: [
-                for (var i = 0; i < children.length; i++) ...[
-                  if (i > 0) const RetroDesktopDivider(),
-                  RetroDesktopRowPlace(
-                    key: children[i].key == null
-                        ? null
-                        : ValueKey<Key?>(children[i].key),
-                    first: i == 0,
-                    last: i == children.length - 1,
-                    child: RetroDesktopList(children: [children[i]]),
-                  ),
-                ],
+          child: _GroupedRows(
+            children: [
+              for (var i = 0; i < children.length; i++) ...[
+                if (i > 0) const RetroDesktopDivider(),
+                RetroDesktopRowPlace(
+                  key: children[i].key == null
+                      ? null
+                      : ValueKey<Key?>(children[i].key),
+                  first: i == 0,
+                  last: i == children.length - 1,
+                  child: RetroDesktopList(children: [children[i]]),
+                ),
               ],
-            ),
+            ],
           ),
         ),
         if (footer != null)

@@ -3168,59 +3168,56 @@ class RetroDesktopGroupBox extends StatelessWidget {
       Directionality.of(context),
     );
     // To the window the group is its frame; inside, its name and its rows share keylines (ui_core's alignment.dart).
-    return RawKeylineRegion(
-      label: retroDesktopPlainText(title),
-      child: ConstrainedBox(
-        constraints: retroDesktopStyleSizes([
-          style,
-          t.groupBoxTheme,
-          t.cardTheme,
-        ], const {}),
-        child: _GroupFrame(
+    return ConstrainedBox(
+      constraints: retroDesktopStyleSizes([
+        style,
+        t.groupBoxTheme,
+        t.cardTheme,
+      ], const {}),
+      child: _GroupFrame(
+        c: c,
+        shape: outline,
+        fill: slot((s) => s.fill),
+        child: _GroupLayout(
           c: c,
-          shape: outline,
-          fill: slot((s) => s.fill),
-          child: _GroupLayout(
-            c: c,
-            padding: padding,
-            children: [
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  if (icon != null) ...[
-                    retroDesktopGlyph(
-                      icon,
-                      size: slot((s) => s.iconSize) ?? 16,
-                      color: slot((s) => s.foreground) ?? c.text,
-                    ),
-                    const SizedBox(width: RetroDesktopSpacing.s8),
-                  ],
-                  Flexible(
-                    child: RetroDesktopWords(
-                      title,
-                      style: text,
-                      maxLines: 1,
-                      softWrap: false,
-                      overflow: TextOverflow.ellipsis,
-                    ),
+          padding: padding,
+          children: [
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (icon != null) ...[
+                  retroDesktopGlyph(
+                    icon,
+                    size: slot((s) => s.iconSize) ?? 16,
+                    color: slot((s) => s.foreground) ?? c.text,
                   ),
-                  if (count != null) ...[
-                    const SizedBox(width: RetroDesktopSpacing.s8),
-                    RetroDesktopWords(
-                      count!,
-                      // A count is a fact about the group, not a selection:
-                      // quiet ink, the accent kept for what is chosen or now.
-                      style: text.copyWith(
-                        color: slot((s) => s.foreground) ?? c.textSecondary,
-                      ),
-                      maxLines: 1,
-                    ),
-                  ],
+                  const SizedBox(width: RetroDesktopSpacing.s8),
                 ],
-              ),
-              child,
-            ],
-          ),
+                Flexible(
+                  child: RetroDesktopWords(
+                    title,
+                    style: text,
+                    maxLines: 1,
+                    softWrap: false,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+                if (count != null) ...[
+                  const SizedBox(width: RetroDesktopSpacing.s8),
+                  RetroDesktopWords(
+                    count!,
+                    // A count is a fact about the group, not a selection:
+                    // quiet ink, the accent kept for what is chosen or now.
+                    style: text.copyWith(
+                      color: slot((s) => s.foreground) ?? c.textSecondary,
+                    ),
+                    maxLines: 1,
+                  ),
+                ],
+              ],
+            ),
+            child,
+          ],
         ),
       ),
     );
@@ -3616,72 +3613,68 @@ class _TabBarState extends State<RetroDesktopTabBar>
                 ),
                 // The tab's own face, not the panel's rule that shows
                 // under a closed tab, is what its label is centred on.
-                child: RawKeylineFace(
-                  // Tabs stand side by side: the ring keeps inside the
-                  // tab's rim, clear of the next tab and the panel.
-                  child: retroDesktopJoinedRing(
-                    shape: tabShape ?? const RoundedRectangleBorder(),
-                    rim: retroDesktopFaceRim(t),
-                    child: retroDesktopFace(
-                      openBottom: selected && widget.child != null,
-                      openDepth: join - rule,
-                      states: details.states,
-                      component: t.tabBarTheme.over(
-                        RetroDesktopStyle(
-                          fill: WidgetStatePropertyAll(
-                            selected ? selectedFill : t.colors.platinumDark,
-                          ),
-                          shape: tabShape == null
-                              ? null
-                              : WidgetStatePropertyAll(tabShape),
-                          // A closed tab's words in full ink, as the
-                          // period's were: grey type means
-                          // unavailable (the state law).
-                          foreground: WidgetStatePropertyAll(t.colors.text),
-                          textStyle: WidgetStatePropertyAll(t.textTheme.chrome),
+                child: retroDesktopJoinedRing(
+                  shape: tabShape ?? const RoundedRectangleBorder(),
+                  rim: retroDesktopFaceRim(t),
+                  child: retroDesktopFace(
+                    openBottom: selected && widget.child != null,
+                    openDepth: join - rule,
+                    states: details.states,
+                    component: t.tabBarTheme.over(
+                      RetroDesktopStyle(
+                        fill: WidgetStatePropertyAll(
+                          selected ? selectedFill : t.colors.platinumDark,
                         ),
+                        shape: tabShape == null
+                            ? null
+                            : WidgetStatePropertyAll(tabShape),
+                        // A closed tab's words in full ink, as the
+                        // period's were: grey type means
+                        // unavailable (the state law).
+                        foreground: WidgetStatePropertyAll(t.colors.text),
+                        textStyle: WidgetStatePropertyAll(t.textTheme.chrome),
                       ),
-                      style: widget.style,
-                      // The chosen tab stands 4 taller, all of it above
-                      // its words: every label keeps one centre line.
-                      padding: EdgeInsets.fromLTRB(
-                        12,
-                        selected ? 10 : 6,
-                        12,
-                        selected && widget.child != null ? 6 + join : 6,
-                      ),
-                      // A tab stands no wider than the strip: a label longer than its room ends in an
-                      // ellipsis (a screen reader hears it whole, the tab's label), never cut mid-word at the
-                      // strip's edge.
-                      child: ValueListenableBuilder<double?>(
-                        valueListenable: _room,
-                        builder: (context, room, row) => ConstrainedBox(
-                          constraints: BoxConstraints(
-                            maxWidth: math.max(
-                              0,
-                              (room ?? MediaQuery.sizeOf(context).width) - 32,
-                            ),
+                    ),
+                    style: widget.style,
+                    // The chosen tab stands 4 taller, all of it above
+                    // its words: every label keeps one centre line.
+                    padding: EdgeInsets.fromLTRB(
+                      12,
+                      selected ? 10 : 6,
+                      12,
+                      selected && widget.child != null ? 6 + join : 6,
+                    ),
+                    // A tab stands no wider than the strip: a label longer than its room ends in an
+                    // ellipsis (a screen reader hears it whole, the tab's label), never cut mid-word at the
+                    // strip's edge.
+                    child: ValueListenableBuilder<double?>(
+                      valueListenable: _room,
+                      builder: (context, room, row) => ConstrainedBox(
+                        constraints: BoxConstraints(
+                          maxWidth: math.max(
+                            0,
+                            (room ?? MediaQuery.sizeOf(context).width) - 32,
                           ),
-                          child: row,
                         ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Flexible(
-                              child: RetroDesktopCaps(
-                                RetroDesktopWords(
-                                  widget.tabs[i],
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                ),
+                        child: row,
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Flexible(
+                            child: RetroDesktopCaps(
+                              RetroDesktopWords(
+                                widget.tabs[i],
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
                               ),
                             ),
-                            if (count != null) ...[
-                              const SizedBox(width: RetroDesktopSpacing.s6),
-                              RetroDesktopCaps(Text(count)),
-                            ],
+                          ),
+                          if (count != null) ...[
+                            const SizedBox(width: RetroDesktopSpacing.s6),
+                            RetroDesktopCaps(Text(count)),
                           ],
-                        ),
+                        ],
                       ),
                     ),
                   ),
@@ -3763,38 +3756,22 @@ class _TabBarState extends State<RetroDesktopTabBar>
       ),
     );
     // For ui_core's keyline check: the row of tabs is one item to what holds it, and the panel is a section of its own.
-    final strip = RawKeylineRegion(
-      label: widget.semanticLabel ?? RetroDesktopLocalizations.of(context).tabs,
-      mixedHeights:
-          'the open tab stands taller than the others and joins its panel, '
-          'as a folder tab does',
-      child: tabs,
-    );
+    final strip = tabs;
     if (widget.child == null) return strip;
     return _JoinedTabPanel(
       overlap: widget.tabs.isEmpty ? 0 : join,
       header: strip,
       // The panel, its frame included, is the section: its frame stands on
       // the holder's keyline, its contents on the frame's own.
-      panel: RawKeylineRegion(
-        label: widget.tabs.isEmpty
-            ? null
-            : retroDesktopPlainText(
-                widget.tabs[widget.selectedIndex.clamp(
-                  0,
-                  widget.tabs.length - 1,
-                )],
-              ),
-        child: retroDesktopFace(
-          states: const {},
-          component: t.cardTheme,
-          style: RetroDesktopStyle(fill: WidgetStatePropertyAll(selectedFill)),
-          scale: RetroDesktopFaceScale.surface,
-          padding: const EdgeInsets.all(
-            RetroDesktopSpacing.s8 + RetroDesktopSpacing.px,
-          ),
-          child: widget.child!,
+      panel: retroDesktopFace(
+        states: const {},
+        component: t.cardTheme,
+        style: RetroDesktopStyle(fill: WidgetStatePropertyAll(selectedFill)),
+        scale: RetroDesktopFaceScale.surface,
+        padding: const EdgeInsets.all(
+          RetroDesktopSpacing.s8 + RetroDesktopSpacing.px,
         ),
+        child: widget.child!,
       ),
     );
   }

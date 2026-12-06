@@ -2,6 +2,7 @@
 // that give none derive five hues at one tone, so each reads as well as the next.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
+import 'package:ui_core/ui_core.dart';
 
 import 'palettes.dart';
 

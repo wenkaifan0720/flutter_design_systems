@@ -196,7 +196,6 @@ class ShelfPage extends StatelessWidget {
                       onPressed: onOpen,
                     ),
                     RetroDesktopPictureCard(
-                      slotId: 'shelf-f',
                       title: const Text('The sixth thing'),
                       subtitle: const Text('Third kind'),
                       figure: const Text('17'),

@@ -8,13 +8,10 @@ void constructors() {
   RetroDesktopInput(hintText: any, onChanged: any);
 }
 
-void hosts(RetroDesktopHost host, RetroDesktopPreview preview) {
+void hosts(RetroDesktopHost host) {
   RetroDesktopHost(light: any, dark: any, child: any);
-  RetroDesktopPreview(light: any, dark: any, child: any);
   any = host.light;
   any = host.dark;
-  any = preview.light;
-  any = preview.dark;
 }
 
 void getters(RetroDesktopRangeSlider range, RetroDesktopInput input) {

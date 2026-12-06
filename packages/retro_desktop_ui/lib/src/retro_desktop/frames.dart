@@ -1088,12 +1088,7 @@ class RetroDesktopWindow extends StatelessWidget {
               RetroDesktopGrow(
                 fills: fills,
                 // A window's content shares its keylines (the check in ui_core's alignment.dart).
-                child: _InsideWindow(
-                  child: RawKeylineRegion(
-                    label: retroDesktopPlainText(title),
-                    child: body,
-                  ),
-                ),
+                child: _InsideWindow(child: body),
               ),
               if (status.isNotEmpty || statusAction != null)
                 _Status(status: status, action: statusAction, inset: words),
@@ -1432,18 +1427,16 @@ class RetroDesktopWell extends StatelessWidget implements RetroDesktopFlush {
     final t = RetroDesktopTheme.of(context);
     // To ui_core's keyline check the well is one item at its frame, whatever
     // it holds (a table's heads and rows have the well's own keylines).
-    return RawKeylineFace(
-      child: retroDesktopFace(
-        states: const {},
-        component: t.wellTheme.over(
-          RetroDesktopStyle(fill: WidgetStatePropertyAll(t.colors.paper)),
-        ),
-        scale: RetroDesktopFaceScale.surface,
-        sunken: true,
-        style: style,
-        padding: padding ?? EdgeInsets.zero,
-        child: child,
+    return retroDesktopFace(
+      states: const {},
+      component: t.wellTheme.over(
+        RetroDesktopStyle(fill: WidgetStatePropertyAll(t.colors.paper)),
       ),
+      scale: RetroDesktopFaceScale.surface,
+      sunken: true,
+      style: style,
+      padding: padding ?? EdgeInsets.zero,
+      child: child,
     );
   }
 

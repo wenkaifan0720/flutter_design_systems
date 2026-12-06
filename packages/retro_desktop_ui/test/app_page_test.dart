@@ -3,6 +3,7 @@
 // page's group headings in one face, and a form's reset taking its fields back for the next entry.
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ui_core/ui_core.dart';
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
 
 import 'support.dart';

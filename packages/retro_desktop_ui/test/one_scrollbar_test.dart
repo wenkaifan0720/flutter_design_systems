@@ -9,6 +9,7 @@ import 'package:flutter/rendering.dart' show RenderAbstractViewport;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
+import 'package:ui_core/ui_core.dart';
 
 Widget _host(String host, Widget home) => host == 'RetroDesktopApp'
     ? RetroDesktopApp(

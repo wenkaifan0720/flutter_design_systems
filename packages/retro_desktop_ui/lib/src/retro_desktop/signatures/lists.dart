@@ -1523,10 +1523,7 @@ class RetroDesktopFolderGrid extends StatelessWidget
       // A tile has no face of its own (a picture, its name, a note), so to
       // the shared checks it is its cell: the chosen one's lit name is not
       // its outline, nor is the others' picture.
-      final held = KeyedSubtree(
-        key: f.key,
-        child: retroDesktopFillHeight(RawKeylineFace(child: box)),
-      );
+      final held = KeyedSubtree(key: f.key, child: retroDesktopFillHeight(box));
       if (f.onPressed == null) return held;
       return RetroDesktopPressable(
         button: true,
@@ -1769,10 +1766,7 @@ class RetroDesktopFileGrid extends StatelessWidget
       // A tile has no face of its own (a picture, its name, a note), so to
       // the shared checks it is its cell: the chosen one's lit name is not
       // its outline, nor is the others' picture.
-      final held = KeyedSubtree(
-        key: f.key,
-        child: retroDesktopFillHeight(RawKeylineFace(child: box)),
-      );
+      final held = KeyedSubtree(key: f.key, child: retroDesktopFillHeight(box));
       if (f.onPressed == null) return held;
       return RetroDesktopPressable(
         button: true,
@@ -2245,7 +2239,7 @@ class RetroDesktopChecklist extends StatelessWidget {
       checked: item.value,
       label: item.text,
       onPressed: () => toggle(!item.value),
-      child: RawKeylineFace(child: drawn),
+      child: drawn,
     );
   }
 

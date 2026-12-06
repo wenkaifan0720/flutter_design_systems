@@ -9,7 +9,7 @@ transforms:
   - title: "Use RetroDesktopCheckRow's new parameter names"
     date: 2026-11-23
     element:
-      uris: &uris ['retro_desktop_ui.dart', 'retro_desktop_parts.dart', 'retro_desktop_host.dart']
+      uris: &uris ['retro_desktop_ui.dart', 'retro_desktop_parts.dart']
       constructor: ''
       inClass: 'RetroDesktopCheckRow'
     changes:
@@ -1286,37 +1286,6 @@ transforms:
       uris: *uris
       field: 'dark'
       inClass: 'RetroDesktopHost'
-    changes:
-      - kind: 'rename'
-        newName: 'darkTheme'
-  - title: "Use RetroDesktopPreview's new parameter names"
-    date: 2026-11-29
-    element:
-      uris: *uris
-      constructor: ''
-      inClass: 'RetroDesktopPreview'
-    changes:
-      - kind: 'renameParameter'
-        oldName: 'light'
-        newName: 'theme'
-      - kind: 'renameParameter'
-        oldName: 'dark'
-        newName: 'darkTheme'
-  - title: "Rename to 'theme'"
-    date: 2026-11-29
-    element:
-      uris: *uris
-      field: 'light'
-      inClass: 'RetroDesktopPreview'
-    changes:
-      - kind: 'rename'
-        newName: 'theme'
-  - title: "Rename to 'darkTheme'"
-    date: 2026-11-29
-    element:
-      uris: *uris
-      field: 'dark'
-      inClass: 'RetroDesktopPreview'
     changes:
       - kind: 'rename'
         newName: 'darkTheme'

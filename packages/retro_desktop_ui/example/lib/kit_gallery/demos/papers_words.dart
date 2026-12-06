@@ -6,7 +6,8 @@
 library;
 
 import 'package:flutter/foundation.dart';
-import 'package:retro_desktop_ui/retro_desktop_ui.dart';
+import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart';
 
 /// Papers' words in the language its reading direction asks for.
 extension KitPapersWords on BuildContext {

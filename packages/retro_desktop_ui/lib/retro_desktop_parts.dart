@@ -8,10 +8,8 @@
 library;
 
 export 'package:ui_core/ui_core.dart';
-export 'package:ui_core_inventory/ui_core_inventory.dart';
 
 export 'retro_desktop_ui.dart';
-export 'retro_desktop_host.dart';
 export 'src/retro_desktop/component_themes.dart';
 export 'src/retro_desktop/controls.dart';
 export 'src/retro_desktop/editing.dart';

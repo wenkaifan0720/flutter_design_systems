@@ -2,6 +2,7 @@
 // takes the focus; an error changes the field's edge as well as the note under it. The date field holds a nullable day,
 // opens the date dialog, shows the day in the one medium date, and checks itself in the form too.
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ui_core/ui_core.dart' show RawForm, RawFormState;
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
 
 import 'support.dart';

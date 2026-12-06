@@ -7,7 +7,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
-import 'package:retro_desktop_ui/retro_desktop_host.dart';
 
 // ignore_for_file: avoid_relative_lib_imports — the presets are the example's; example/ is not a dependency of the package.
 import '../example/lib/presets/presets.dart';

@@ -1,6 +1,6 @@
 // The README's first Dart block is the minimal app: example/lib/minimal.dart
 // word for word, which the example's analysis compiles; 12 lines or fewer,
-// on RetroDesktopApp. Loading the faces before runApp is told in the prose.
+// on RetroDesktopApp. The README asks for no font loading before runApp.
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -19,6 +19,6 @@ void main() {
     );
     expect(block, contains('runApp('));
     expect(block, contains('RetroDesktopApp('));
-    expect(readme, contains('retroDesktopLoadFonts()'));
+    expect(readme, isNot(contains('await retroDesktopLoadFonts()')));
   });
 }

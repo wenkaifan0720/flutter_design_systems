@@ -34,16 +34,14 @@ const Map<String, List<String>> _faces = {
   'AtkinsonMono': ['AtkinsonMono-400', 'AtkinsonMono-600', 'AtkinsonMono-700'],
 };
 
-/// Loads the faces Retro Desktop bundles, and its icon face, so the first frame is set in them. Await it before
-/// `runApp`: on the web a bundled face otherwise arrives after the first frames, which flash in a fallback face. Each
-/// file is fetched up to three times and a face that still fails is skipped, never thrown: the engine itself never
-/// retries a face, so one dropped request on a slow or busy server would otherwise leave every icon an empty box until
-/// the page reloads. An app that names its own faces (`RetroDesktopTypeface`) loads those itself, the same way, with a
-/// `FontLoader`.
+/// Loads the faces Retro Desktop bundles, and its icon face into a widget test.
+///
+/// An app needs no call: Flutter registers a package's fonts as it starts, and
+/// on the web before the first frame. `flutter_test` doesn't, and draws text in
+/// its test font until a test loads them, as a golden does:
 ///
 /// ```dart
-/// void main() async { WidgetsFlutterBinding.ensureInitialized(); await retroDesktopLoadFonts(); runApp(const MyApp());
-/// }
+/// setUpAll(retroDesktopLoadFonts);
 /// ```
 Future<void> retroDesktopLoadFonts() async {
   await Future.wait([

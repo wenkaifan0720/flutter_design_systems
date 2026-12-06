@@ -4,6 +4,8 @@ import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ui_core/ui_core.dart'
+    show RawCorner, RawCornerBorder, RawCornerStyle, RawCorners;
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
 
 Widget host(Widget child, {TextDirection direction = TextDirection.ltr}) =>

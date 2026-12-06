@@ -1,8 +1,7 @@
 import 'package:flutter/scheduler.dart' show timeDilation;
 import 'package:retro_desktop_ui/retro_desktop_parts.dart'
-    show RetroDesktopPressable;
+    show RawWidgetsLocalizations, RetroDesktopPressable;
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
-import 'package:retro_desktop_ui/retro_desktop_host.dart';
 
 import 'kit_gallery/demos/charts.dart';
 import 'kit_gallery/demos/chrome.dart';
@@ -20,11 +19,7 @@ import 'kit_gallery/demos/raised.dart';
 import 'kit_gallery/demos/rows.dart';
 import 'kit_gallery/kit.dart';
 
-Future<void> main() async {
-  WidgetsFlutterBinding.ensureInitialized();
-  await retroDesktopLoadFonts();
-  runApp(const GalleryApp());
-}
+void main() => runApp(const GalleryApp());
 
 /// One page of the example: its plain name, its glyph in the side nav, and
 /// the screen it shows by day or by night.
@@ -357,7 +352,6 @@ final List<ExamplePage> examplePages = [
       ('A strip on the desk', () => [kitSpecimenDeskStrip()]),
       ('Marks on the desk', () => [kitSpecimenDeskMarks()]),
       ('The mark', () => [kitSpecimenMark()]),
-      ('One page on its own', () => [const _PagePreview()]),
     ]),
   ),
   (
@@ -496,39 +490,6 @@ class _ThemeChangeState extends State<_ThemeChange> {
           ),
           const Text('Changes at once'),
         ],
-      ),
-    );
-  }
-}
-
-/// One page as an app hosts it, framed on its own: the host, the route and
-/// the sheet it gets live, without the router.
-class _PagePreview extends StatelessWidget {
-  const _PagePreview();
-  @override
-  Widget build(BuildContext context) {
-    final t = RetroDesktopTheme.of(context);
-    return SizedBox(
-      height: 420,
-      child: RetroDesktopPreview(
-        theme: kitTheme(Brightness.light),
-        darkTheme: kitTheme(Brightness.dark),
-        brightness: t.colors.brightness,
-        child: const RetroDesktopScaffold(
-          appBar: RetroDesktopAppBar(title: Text('Notes')),
-          body: Column(
-            children: [
-              RetroDesktopListTile(
-                title: Text('Project notes'),
-                subtitle: Text('Today'),
-              ),
-              RetroDesktopListTile(
-                title: Text('Reading list'),
-                subtitle: Text('Monday'),
-              ),
-            ],
-          ),
-        ),
       ),
     );
   }

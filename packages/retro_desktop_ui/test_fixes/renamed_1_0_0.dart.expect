@@ -8,13 +8,10 @@ void constructors() {
   RetroDesktopTextField(hintText: any, onChanged: any);
 }
 
-void hosts(RetroDesktopHost host, RetroDesktopPreview preview) {
+void hosts(RetroDesktopHost host) {
   RetroDesktopHost(theme: any, darkTheme: any, child: any);
-  RetroDesktopPreview(theme: any, darkTheme: any, child: any);
   any = host.theme;
   any = host.darkTheme;
-  any = preview.theme;
-  any = preview.darkTheme;
 }
 
 void getters(RetroDesktopRangeSlider range, RetroDesktopTextField input) {

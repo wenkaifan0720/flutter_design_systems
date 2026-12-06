@@ -1,6 +1,7 @@
 // A colour picker's hue and alpha strips reach as every control does: on a phone ui_core's touch floor high, on a
 // desk the desk's 40. Each strip draws 14 high in the middle of its reach either way.
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ui_core/ui_core.dart';
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
 
 import 'support.dart';

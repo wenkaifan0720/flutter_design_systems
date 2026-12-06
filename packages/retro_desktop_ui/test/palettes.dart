@@ -5,6 +5,7 @@
 // Not every library this suite builds against carries Brightness and Color; the package's does.
 // ignore: unnecessary_import
 import 'package:flutter/widgets.dart' show Brightness, Color;
+import 'package:ui_core/ui_core.dart' show RawNamedPalette;
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
 
 /// One of Retro Desktop's palettes: its [named] id, label and swatches (the desk, the highlight and the platinum, what

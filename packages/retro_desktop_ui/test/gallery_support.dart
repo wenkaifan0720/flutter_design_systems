@@ -5,7 +5,7 @@ import 'dart:convert';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:retro_desktop_ui/retro_desktop_parts.dart'
-    show RetroDesktopPressable;
+    show RawButton, RawCalendarDatePicker, RawTapTargets, RetroDesktopPressable;
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
 
 // ignore_for_file: avoid_relative_lib_imports — the example app's pages are what this test checks; example/ is not a dependency of the package.

@@ -1,5 +1,5 @@
 name: retro_desktop_ui_example
-description: The Retro Desktop gallery, every component in every preset by day and by night.
+description: Retro Desktop examples, a first app and a gallery of every component by day and by night.
 publish_to: none
 
 environment:
