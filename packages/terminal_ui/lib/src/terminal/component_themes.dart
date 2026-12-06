@@ -15,7 +15,7 @@ import 'theme.dart';
 /// ```dart
 /// final theme = TermThemeData.dark().copyWith(
 ///   components: const TermComponentThemes(
-///     button: TermStyle(foreground: WidgetStatePropertyAll(Color(0xFFE3C46F))),
+///     button: TermStyle(foregroundColor: WidgetStatePropertyAll(Color(0xFFE3C46F))),
 ///   ),
 /// );
 /// ```
