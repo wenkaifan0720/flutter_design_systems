@@ -360,6 +360,9 @@ jobs:
         run: |
           for p in packages/*/; do
             if [ -f "$p/dart_test.yaml" ] && grep -q goldens "$p/dart_test.yaml"; then
-              (cd "$p" && flutter test --tags goldens) || exit 1
+              # A package that declares the tag but has no golden test left (carbon_ui) exits 79, "no tests ran".
+              rc=0
+              (cd "$p" && flutter test --tags goldens) || rc=$?
+              [ "$rc" -eq 0 ] || [ "$rc" -eq 79 ] || exit 1
             fi
           done
