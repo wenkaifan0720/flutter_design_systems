@@ -7,6 +7,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:studio_ui/studio_ui.dart';
+import 'package:ui_core/ui_core.dart';
 
 /// The goldens are kept beside the catalog and laid here by the package build; a published copy compares nothing.
 final bool _recorded =

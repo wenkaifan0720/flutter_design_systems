@@ -6,12 +6,9 @@
 // and settings choose the appearance and the finish, each finish a radio
 // with its StudioPaletteSwatch. Copy it, rename it, and grow it.
 import 'package:studio_ui/studio_ui.dart';
+import 'package:ui_core/ui_core.dart';
 
-Future<void> main() async {
-  WidgetsFlutterBinding.ensureInitialized();
-  await studioLoadFonts(); // the bundled faces, before the first frame
-  runApp(TakesApp());
-}
+void main() => runApp(TakesApp());
 
 /// Every screen's measure: on a wide window each page (the list, an episode,
 /// the form, settings) stands in the same centred column, so moving between

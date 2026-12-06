@@ -4,6 +4,7 @@
 // right to left). The C1 lines are the READY's rects.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:studio_ui/studio_ui.dart';
+import 'package:ui_core/ui_core.dart';
 
 const _children = <String, List<String>>{
   'src': ['lib', 'test'],

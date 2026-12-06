@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:studio_ui/studio_ui.dart';
+import 'package:ui_core/ui_core.dart';
 
 // The gallery's theme; a test reads it from the example.
 // ignore_for_file: avoid_relative_lib_imports

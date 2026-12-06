@@ -9,7 +9,6 @@ library;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:ui_core/host.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'component_themes.dart';
@@ -521,10 +520,7 @@ class StudioHost extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final wanted =
-        brightness ??
-        PreviewFrame.maybeOf(context)?.brightness ??
-        MediaQuery.platformBrightnessOf(context);
+    final wanted = brightness ?? MediaQuery.platformBrightnessOf(context);
     final built =
         (wanted == Brightness.dark ? darkTheme : theme) ??
         StudioThemeData.anodised(wanted);
@@ -664,7 +660,7 @@ class StudioScreen extends StatelessWidget {
               margin,
               StudioSpacing.large + top,
               margin,
-              StudioSpacing.huge + ShellInsets.of(context) + bottom,
+              StudioSpacing.huge + RawShellInsets.of(context) + bottom,
             ),
             child: body,
           );
@@ -1116,7 +1112,7 @@ class _ActOverRoot extends StatelessWidget {
     return Stack(
       children: [
         Positioned.fill(
-          child: ShellInsets(
+          child: RawShellInsets(
             bottomInset: act == null ? 0 : _ActKey.side + StudioSpacing.regular,
             child: child,
           ),

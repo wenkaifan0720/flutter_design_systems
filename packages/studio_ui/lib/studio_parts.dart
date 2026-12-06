@@ -8,10 +8,8 @@
 library;
 
 export 'package:ui_core/ui_core.dart';
-export 'package:ui_core/inventory.dart';
 
 export 'studio_ui.dart';
-export 'studio_host.dart';
 export 'src/studio/parts/brush.dart';
 export 'src/studio/parts/control_light.dart';
 export 'src/studio/parts/corners.dart';

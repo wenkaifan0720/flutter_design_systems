@@ -14,13 +14,15 @@ const List<(String, int)> _faces = [
   ('Barlow-Bold.ttf', 700),
 ];
 
-/// Loads Barlow, the Arabic chart face and Lucide, the glyphs every part
-/// draws ([LucideIcons]), for the first frame. Await it before `runApp`: on
-/// the web a bundled face otherwise arrives after the first frames, which
-/// flash in a fallback face and draw the glyphs as empty boxes.
+/// Loads Barlow, the Arabic chart face and Lucide, the glyphs every part draws
+/// ([LucideIcons]), for the first frame into a widget test.
+///
+/// An app needs no call: Flutter registers a package's fonts as it starts, and
+/// on the web before the first frame. `flutter_test` doesn't, and draws text in
+/// its test font until a test loads them, as a golden does:
 ///
 /// ```dart
-/// Future<void> main() async {WidgetsFlutterBinding.ensureInitialized(); await studioLoadFonts(); runApp(const MyApp());}
+/// setUpAll(studioLoadFonts);
 /// ```
 Future<void> studioLoadFonts() async {
   final assets = studioFontPackage == null

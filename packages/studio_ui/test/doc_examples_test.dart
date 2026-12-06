@@ -172,13 +172,11 @@ final Map<String, DocExample> _examples = {
       Text.rich(studioSpanOf(const Text('dB'), prefix: ' ')),
   // fonts.dart
   'studioLoadFonts': (context) {
-    Future<void> main() async {
-      WidgetsFlutterBinding.ensureInitialized();
-      await studioLoadFonts();
-      runApp(const MyApp());
+    void tests() {
+      setUpAll(studioLoadFonts);
     }
 
-    return main;
+    return tests;
   },
   // text_field.dart
   'StudioFieldLabel': (context) =>

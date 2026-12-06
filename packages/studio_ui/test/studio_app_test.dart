@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter/foundation.dart' show SynchronousFuture;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:studio_ui/studio_ui.dart';
+import 'package:ui_core/ui_core.dart';
 
 class _Page extends StatelessWidget {
   const _Page(this.title);

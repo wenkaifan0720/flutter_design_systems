@@ -454,12 +454,9 @@ class _SidePanel extends StatelessWidget {
               Expanded(
                 child: SingleChildScrollView(
                   padding: body,
-                  child: RawKeylineRegion(
-                    label: title,
-                    child: DefaultTextStyle.merge(
-                      style: theme.textTheme.body.copyWith(color: c.legend),
-                      child: Builder(builder: builder),
-                    ),
+                  child: DefaultTextStyle.merge(
+                    style: theme.textTheme.body.copyWith(color: c.legend),
+                    child: Builder(builder: builder),
                   ),
                 ),
               ),

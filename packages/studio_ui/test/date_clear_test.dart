@@ -6,6 +6,7 @@
 import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:studio_ui/studio_ui.dart';
+import 'package:ui_core/ui_core.dart';
 
 final DateTime _day = DateTime(2026, 11, 20);
 final StudioDateRange _span = StudioDateRange(

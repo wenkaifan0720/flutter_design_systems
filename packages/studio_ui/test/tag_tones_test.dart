@@ -5,6 +5,7 @@
 // Graphite has no hue: its lit tag is told by its lamp.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:studio_ui/studio_ui.dart';
+import 'package:ui_core/ui_core.dart';
 import 'package:ui_core_test/ui_core_test.dart';
 
 import 'palettes.dart';

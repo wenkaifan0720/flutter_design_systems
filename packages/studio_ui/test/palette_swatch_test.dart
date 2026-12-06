@@ -3,6 +3,7 @@
 // at its size, silent to a screen reader beside the row that names it.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:studio_ui/studio_ui.dart';
+import 'package:ui_core/ui_core.dart';
 
 final _teal = (
   StudioThemeData.from(

@@ -7,6 +7,7 @@
 // the destructive key) as the default does. The docs site carries the same
 // five as code to copy. Drip's own presets differ in one place an app's
 // cannot reach: moss by day stands two tones lighter there.
+import 'package:ui_core/ui_core.dart' show RawNamedPalette;
 import 'package:studio_ui/studio_ui.dart';
 
 /// The six palettes' ids, Studio's own first.
