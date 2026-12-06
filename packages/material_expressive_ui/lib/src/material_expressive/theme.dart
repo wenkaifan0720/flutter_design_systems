@@ -2134,9 +2134,8 @@ class AnimatedExpressiveTheme extends StatelessWidget {
 }
 
 /// The text and icon colour an [ExpressiveTheme] sets, annotated over the scope's
-/// bounds: what a preview's drawn system bars (the example's preview, in
-/// `example/lib/shell/`) wear over a scope
-/// whose page asks for no overlay style, as the real bars adapt to what is
+/// bounds: what a preview's drawn system bars wear over a scope whose page
+/// asks for no overlay style, as the real bars adapt to what is
 /// under them — a page in a show's scheme gets the scheme's colour, not the
 /// app theme's.
 @immutable

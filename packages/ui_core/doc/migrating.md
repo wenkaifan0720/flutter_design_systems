@@ -47,16 +47,12 @@ these by hand; left at the default role, the old flags still decide.
 Each break, and what to write instead. `dart fix --apply` makes the one marked "dart fix" (`lib/fix_data.yaml`;
 `test_fixes/` holds it, before and after).
 
-- **`package:ui_core/host.dart` is the `ui_core_host` package.** Add `ui_core_host: ^1.0.0` and import
-  `package:ui_core_host/ui_core_host.dart`: `NavTab`, `ShellAction`, `ChromeGround`, `ChromeGroundScope`,
-  `PreviewPlatform`, `PreviewDevice`, `PreviewFrameData`, `PreviewFrame`, `PreviewStage`, `PreviewPlatformDevice`
-  and `MediaSlotImage` keep their names and behaviour. A design system's host library re-exports it, as
-  it re-exported `host.dart`. 1.0.0 is its last release: it is discontinued.
-- **`package:ui_core/inventory.dart` is the `ui_core_inventory` package.** Add `ui_core_inventory: ^1.0.0` and import
-  `package:ui_core_inventory/ui_core_inventory.dart`: `RawInventory`, `RawInventoryRow`, `RawInventoryEntry`,
-  `RawInventoryError`, `RawInventoryGallery`, `RawInventoryRowBuilder` and `RawInventoryGroupBuilder` keep their names
-  and behaviour. A design system's parts library re-exports it. 1.0.0 is its last release: it is discontinued, as
-  `ui_core_host` is.
+- **`package:ui_core/host.dart` is gone.** `NavTab`, `ShellAction`, `ChromeGround`, `ChromeGroundScope`,
+  `PreviewPlatform`, `PreviewDevice`, `PreviewFrameData`, `PreviewFrame`, `PreviewStage`, `PreviewPlatformDevice` and
+  `MediaSlotImage` have no replacement in ui_core: a design system keeps what it needs of them as its own code.
+- **`package:ui_core/inventory.dart` is gone.** `RawInventory`, `RawInventoryRow`, `RawInventoryEntry`,
+  `RawInventoryError`, `RawInventoryGallery`, `RawInventoryRowBuilder` and `RawInventoryGroupBuilder` have no
+  replacement.
 - **`ShellInsets` is `RawShellInsets`, in `package:ui_core/ui_core.dart`.** The bottom inset a shell's bar asks its
   pages to keep clear is ui_core's own, beside `RawAdaptiveShell`: a design system's shell publishes it over its pages,
   and its screens and toasts spend it. `RawShellInsets(bottomInset: 80, child: page)` and

@@ -337,8 +337,7 @@ class _SplashSourceState extends State<ExpressiveSplashScreenSource> {
 /// (a library shape) or else the corner step [corner], filled with [color]
 /// (the widget's own container colour: `primaryContainer` for a FAB,
 /// `primary` for a filled button). The mark morphs into it, then [child]
-/// fades in over it. Wrap one widget of the page the app opens on: a FAB
-/// (the example's shell action, in `example/lib/shell/`, anchors itself), a
+/// fades in over it. Wrap one widget of the page the app opens on: a FAB, a
 /// button (`full`), a search bar, a tile.
 /// Outside an [ExpressiveSplashScreen], or once it is gone, it is only [child].
 ///

@@ -11,10 +11,10 @@ load them.
 
 Run `dart fix --apply` first: it makes every rename in the table at the end. Then:
 
-- **One import, ui_core only.** The package depends on `ui_core` ^3.1.0, no longer on `ui_core_host` or
-  `ui_core_inventory`. `comic_host.dart` is gone: `ComicChromeMetrics`, `ComicShellAction`, `ComicChromeScope`,
-  `ComicPage` and `ComicSheetPage` come from `package:comic_ui/comic_ui.dart`. `ComicShellAction` no longer
-  extends ui_core_host's `ShellAction`, and `ComicChromeScope.action` takes a `ComicShellAction`.
+- **One import, ui_core only.** The package depends on `ui_core` ^3.1.0 alone. `comic_host.dart` is gone:
+  `ComicChromeMetrics`, `ComicShellAction`, `ComicChromeScope`, `ComicPage` and `ComicSheetPage` come from
+  `package:comic_ui/comic_ui.dart`. `ComicShellAction` stands alone, and `ComicChromeScope.action` takes a
+  `ComicShellAction`.
 - **The main library exports the ui_core types the look's API takes** (`RawForm`, `RawGlyph`, `RawMotionScope`,
   `RawNamedPalette`, `RawShapeScheme`, `RawTapTargetScope`, `RawThemeExtensions`, `RawTypeface`,
   `RawWidgetsLocalizations` and their kin), not all of ui_core. For another `Raw*` name, add `ui_core` to your
@@ -33,9 +33,8 @@ Run `dart fix --apply` first: it makes every rename in the table at the end. The
   tiles.
 - **Focus from ui_core.** `ComicKeyFocus` is gone: a part of your own shows its focus by ui_core's
   `RawFocusShown`, as Comic's radio group now does.
-- **The preview and the inventory left the package.** `ComicPreview`, `ComicPresentation` and `comicInventory`
-  stood on `ui_core_host` and `ui_core_inventory`; the docs site keeps them as code. An app's navigation is
-  `ComicAppShell`.
+- **`ComicPreview`, `ComicPresentation` and `comicInventory` are gone.** An app's navigation is `ComicAppShell`; the
+  preview and the component checklist have no replacement.
 - **A `ComicPressable` in a group (`inGroup: true`) given no `checked` is announced as an unchecked radio**, where a
   screen reader heard it with no checked state before. Pass `checked:` to say which one is chosen.
 

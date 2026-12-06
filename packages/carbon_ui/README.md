@@ -186,8 +186,7 @@ other brightness.
 - **Imports.** `package:carbon_ui/carbon_ui.dart` carries Flutter's widgets library, as material_ui and cupertino_ui
   do, so a page needs no import of its own for `Widget` or `Text`. It holds every part and re-exports the ui_core types its parts take
   (`RawForm`, `RawStyle`, `RawTapTargetScope`, `RawNamedPalette`, `RawWidgetsLocalizations`, the `Raw*` parts).
-  `package:carbon_ui/carbon_parts.dart` holds the pieces Carbon's parts are built from; the component checklist is
-  the example's (copy it from `example/lib/shell/`).
+  `package:carbon_ui/carbon_parts.dart` holds the pieces Carbon's parts are built from.
 - **On MaterialApp.** An app that keeps `MaterialApp` (or `CupertinoApp`, or `WidgetsApp`) puts `CarbonHost` in its
   `builder` above the navigator: `MaterialApp(builder: (context, child) => CarbonHost(child: child!), home: ...)`. The
   host lays what `CarbonApp` lays itself: the theme for the brightness in force, the layer toasts show in and

@@ -14,12 +14,11 @@ they load them.
 
 Run `dart fix --apply` first: it makes every rename in the table at the end. Then:
 
-- **One import, ui_core only.** The package depends on `ui_core` ^3.1.0, no longer on `ui_core_host` or
-  `ui_core_inventory`. `material_expressive_host.dart` is gone: `ExpressiveHost`, `ExpressivePage`,
-  `ExpressivePageRoute`, `ExpressivePageTransitionsBuilder`, `ExpressivePredictiveBackRoute`,
-  `ExpressivePredictiveBackTransition`, `predictiveBackGeometry`, `ExpressiveSheetPage`,
-  `ExpressiveFullScreenDialogPage`, `ExpressiveShellInsets` and `ExpressiveChromeMetrics` come from
-  `package:material_expressive_ui/material_expressive_ui.dart`.
+- **One import, ui_core only.** The package depends on `ui_core` ^3.1.0 alone. `material_expressive_host.dart` is
+  gone: `ExpressiveHost`, `ExpressivePage`, `ExpressivePageRoute`, `ExpressivePageTransitionsBuilder`,
+  `ExpressivePredictiveBackRoute`, `ExpressivePredictiveBackTransition`, `predictiveBackGeometry`,
+  `ExpressiveSheetPage`, `ExpressiveFullScreenDialogPage`, `ExpressiveShellInsets` and `ExpressiveChromeMetrics` come
+  from `package:material_expressive_ui/material_expressive_ui.dart`.
 - **The main library exports the ui_core types the look's API takes** (`RawForm`, `RawGlyph`, `RawMotion`,
   `RawNamedPalette`, `RawShapeScheme`, `RawTapTargetScope`, `RawThemeExtensions`, `RawTypeface` and their kin), not
   all of ui_core. For another `Raw*` name, add `ui_core` to your dependencies and import it. A copied component
@@ -37,13 +36,12 @@ Run `dart fix --apply` first: it makes every rename in the table at the end. The
   `ExpressiveExpression` and the theme's `expression`, the `isHero` getters of the button, icon button and split
   button sizes, `ExpressiveFabMenu.countOn` and `ExpressivePressable(markFace:)` drew nothing an app sees. The
   illustration colours `ExpressiveArtwork` and `ExpressiveArtworkScheme` served only the gallery's drawings.
-- **The preview, the shell and the inventory left the package.** `ExpressivePreview`, `ExpressiveShellScaffold`,
-  `ExpressiveShellAction`, `ExpressiveNavigationMode`, `ExpressiveInventoryGallery` and `expressiveInventory` stood
-  on `ui_core_host` and `ui_core_inventory`; the docs site keeps them as code. An app's navigation is
-  `ExpressiveAppShell`.
-- **A page on media.** `ExpressiveScaffold` no longer reads ui_core_host's `ChromeGround`: wrap a page that stands
-  on media (a feed's root, a player) in `ExpressiveMediaTheme`, which draws it, its app bar and its back arrow in the
-  host's dark theme.
+- **`ExpressivePreview`, `ExpressiveShellScaffold`, `ExpressiveShellAction`, `ExpressiveNavigationMode`,
+  `ExpressiveInventoryGallery` and `expressiveInventory` are gone.** An app's navigation is `ExpressiveAppShell`; the
+  preview and the component checklist have no replacement.
+- **A page on media.** `ExpressiveScaffold` no longer reads the shell's media state: wrap a page that stands on media
+  (a feed's root, a player) in `ExpressiveMediaTheme`, which draws it, its app bar and its back arrow in the host's dark
+  theme.
 
 | 3.x | 4.0.0 |
 |---|---|
