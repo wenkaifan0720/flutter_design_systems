@@ -16,7 +16,7 @@ import 'theme.dart';
 /// the part's states, falls through.
 ///
 /// ```dart
-/// StudioComponentThemes(button: StudioStyle(fill: WidgetStatePropertyAll(Color(0xFF3A3F45))))
+/// StudioComponentThemes(button: StudioStyle(backgroundColor: WidgetStatePropertyAll(Color(0xFF3A3F45))))
 /// ```
 @immutable
 class StudioComponentThemes with Diagnosticable {
