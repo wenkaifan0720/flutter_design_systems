@@ -592,7 +592,7 @@ class SketchDataTable<R> extends StatelessWidget {
                           ? null
                           : controller.togglePage,
                       semanticLabel: words.selectedLabel,
-                      button: false,
+                      role: RawButtonRole.checkbox,
                       checked: page == RawDataTableSelection.all,
                       mixed: page == RawDataTableSelection.some,
                       builder: (context, states, _) => SizedBox(

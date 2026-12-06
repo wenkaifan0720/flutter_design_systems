@@ -502,7 +502,8 @@ class SketchSwitch extends StatelessWidget {
     return RawButton(
       onPressed: change == null ? null : () => change(!value),
       focusNode: focusNode,
-      toggled: value,
+      role: RawButtonRole.toggleSwitch,
+      checked: value,
       semanticLabel: semanticLabel,
       mouseCursor: sketchCursor(layers),
       builder: (context, states, _) {
