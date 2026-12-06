@@ -2,9 +2,24 @@
 // app's style makes 40 high (or 36), centred in it, as a text field's words do; nothing is cut at the face's foot.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
-import 'package:ui_core/ui_core.dart';
 
 import 'support.dart';
+
+import 'package:neumorphism_ui/src/neumorphism/controls.dart'
+    show NeumorphicTapFace;
+import 'package:neumorphism_ui/src/neumorphism/helpers/cell_bank.dart'
+    show NeumorphicCellFace;
+
+// What draws a face: the widgets the look casts its relief around (a
+// tab's face is the tab bar's own, private one).
+bool _isFace(Widget w) =>
+    w is NeumorphicTapFace ||
+    w is NeumorphicSurface ||
+    w is NeumorphicWell ||
+    w is NeumorphicCellFace ||
+    w.runtimeType.toString() == '_TabFace';
+
+Finder _faces() => find.byWidgetPredicate(_isFace);
 
 /// A face [h] high, with a plain side [side] wide when given.
 NeumorphicStyle _height(double h, [double side = 0]) => NeumorphicStyle(
@@ -73,9 +88,7 @@ void main() {
             await tester.pumpAndSettle();
             expect(tester.takeException(), isNull);
             final text = find.textContaining(words).first;
-            final face = find
-                .ancestor(of: text, matching: find.byType(NeumorphicSurface))
-                .first;
+            final face = find.ancestor(of: text, matching: _faces()).first;
             final faceBox = tester.getRect(face);
             final textBox = tester.getRect(text);
             expect(faceBox.height, closeTo(height, .01));
@@ -125,9 +138,7 @@ void main() {
           await tester.pumpAndSettle();
           expect(tester.takeException(), isNull);
           final text = find.text('Devices');
-          final cell = find
-              .ancestor(of: text, matching: find.byType(RawKeylineFace))
-              .first;
+          final cell = find.ancestor(of: text, matching: _faces()).first;
           final cellBox = tester.getRect(cell);
           final textBox = tester.getRect(text);
           expect(

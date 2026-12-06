@@ -10,12 +10,27 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core/ui_core.dart'
     show RawCalendarDatePicker, RawCalendarController;
-import 'package:ui_core/ui_core.dart' show RawKeylineFace;
 import 'package:neumorphism_ui/neumorphism_ui.dart';
 import 'package:neumorphism_ui/src/neumorphism/helpers/reach.dart'
     show NeumorphicTallTarget;
 
 import 'support.dart';
+
+import 'package:neumorphism_ui/src/neumorphism/controls.dart'
+    show NeumorphicTapFace;
+import 'package:neumorphism_ui/src/neumorphism/helpers/cell_bank.dart'
+    show NeumorphicCellFace;
+
+// What draws a face: the widgets the look casts its relief around (a
+// tab's face is the tab bar's own, private one).
+bool _isFace(Widget w) =>
+    w is NeumorphicTapFace ||
+    w is NeumorphicSurface ||
+    w is NeumorphicWell ||
+    w is NeumorphicCellFace ||
+    w.runtimeType.toString() == '_TabFace';
+
+Finder _faces() => find.byWidgetPredicate(_isFace);
 
 const _column = 720.0;
 
@@ -76,10 +91,7 @@ void main() {
     final face = _rect(
       tester,
       find
-          .descendant(
-            of: find.byType(NeumorphicChip).at(2),
-            matching: find.byType(NeumorphicSurface),
-          )
+          .descendant(of: find.byType(NeumorphicChip).at(2), matching: _faces())
           .first,
     );
     final t = NeumorphicTheme.of(tester.element(find.byType(Wrap)));
@@ -161,10 +173,7 @@ void main() {
       (NeumorphicSnackBar, 560.0),
       (NeumorphicActionSheet<String>, 560.0),
     ]) {
-      final face = find.descendant(
-        of: find.byType(type),
-        matching: find.byType(NeumorphicSurface),
-      );
+      final face = find.descendant(of: find.byType(type), matching: _faces());
       final box = _rect(tester, face.first);
       expect(box.width, lessThanOrEqualTo(most + 0.5), reason: '$type');
       expect(box.left, 48, reason: "$type starts on the column's edge");
@@ -363,9 +372,7 @@ void main() {
     );
     final fields = find.byType(NeumorphicTextField);
     Rect groove(int i) => tester.getRect(
-      find
-          .descendant(of: fields.at(i), matching: find.byType(RawKeylineFace))
-          .first,
+      find.descendant(of: fields.at(i), matching: _faces()).first,
     );
     Rect words(int i) => tester.getRect(
       find.descendant(of: fields.at(i), matching: find.byType(EditableText)),
@@ -405,10 +412,7 @@ void main() {
     );
     final bar = tester.getRect(
       find
-          .descendant(
-            of: find.byType(NeumorphicTabBar),
-            matching: find.byType(RawKeylineFace),
-          )
+          .descendant(of: find.byType(NeumorphicTabBar), matching: _faces())
           .first,
     );
     expect(bar.left, 48, reason: "the bar starts on the column's edge");

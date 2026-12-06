@@ -271,7 +271,10 @@ Future<T?> showNeumorphicDialog<T>(
       barrierColor: neumorphicVeil(carried.theme.colors),
       barrierLabel: closeLabel ?? NeumorphicLocalizations.of(context).close,
       barrierDismissible: barrierDismissible,
-      stiffness: neumorphicRouteStiffness(carried.theme.motion.raise),
+      motion: RawMotion.spring(
+        dampingRatio: 1,
+        stiffness: neumorphicRouteStiffness(carried.theme.motion.raise),
+      ),
       builder: (context, details) => carried.wrap(
         // The slab fades in as it rises a step (2.5% of the screen) to its place.
         FadeTransition(
@@ -297,7 +300,7 @@ class _NeumorphicDialogRoute<T> extends RawModalDialogRoute<T>
     required super.barrierColor,
     super.barrierLabel,
     super.barrierDismissible,
-    super.stiffness,
+    super.motion,
   });
 }
 
@@ -511,8 +514,14 @@ class _SheetRoute<T> extends RawBottomSheetRoute<T> with _EscapeCloses<T> {
        _leave = carried.motion.leave,
        super(
          useSafeArea: true,
-         stiffness: neumorphicRouteStiffness(carried.motion.raise),
-         closeStiffness: neumorphicRouteStiffness(carried.motion.leave),
+         motion: RawMotion.spring(
+           dampingRatio: 1,
+           stiffness: neumorphicRouteStiffness(carried.motion.raise),
+         ),
+         closeMotion: RawMotion.spring(
+           dampingRatio: 1,
+           stiffness: neumorphicRouteStiffness(carried.motion.leave),
+         ),
          barrierColor: neumorphicVeil(carried.theme.colors),
          builder: (context, details) => carried.wrap(
            FadeTransition(

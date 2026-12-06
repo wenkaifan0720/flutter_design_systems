@@ -319,6 +319,15 @@ class _NeumorphicTapState extends State<NeumorphicTap> {
     widget.onDown?.call(now);
   }
 
+  // What a screen reader hears it as: a switch, one of a group, a checkbox,
+  // else a button ([NeumorphicTap.button] false: nothing of its own).
+  RawButtonRole get _buttonRole {
+    if (widget.toggled != null) return RawButtonRole.toggleSwitch;
+    if (widget.inMutuallyExclusiveGroup) return RawButtonRole.radio;
+    if (widget.checked != null || widget.mixed) return RawButtonRole.checkbox;
+    return widget.button ? RawButtonRole.button : RawButtonRole.none;
+  }
+
   @override
   Widget build(BuildContext context) {
     // A face that runs past the target (a grouped list's band of its card) is the control a person sees, so the
@@ -347,14 +356,12 @@ class _NeumorphicTapState extends State<NeumorphicTap> {
           ? null
           : widget.selected,
       expanded: widget.expanded,
-      checked: widget.checked,
-      toggled: widget.toggled,
-      mixed: widget.mixed,
-      inMutuallyExclusiveGroup: widget.inMutuallyExclusiveGroup,
+      role: _buttonRole,
+      checked: widget.toggled ?? widget.checked,
+      mixed: _buttonRole == RawButtonRole.checkbox && widget.mixed,
       selected: widget.selected ?? false,
       focusNode: widget.focusNode,
       autofocus: widget.autofocus,
-      button: widget.button,
       onKeyEvent: widget.onKeyEvent,
       enableFeedback: false,
       mouseCursor: WidgetStateMouseCursor.resolveWith(

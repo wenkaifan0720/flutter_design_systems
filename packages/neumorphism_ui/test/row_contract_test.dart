@@ -8,11 +8,26 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:ui_core/ui_core.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
 
 import 'palettes.dart';
 import 'support.dart';
+
+import 'package:neumorphism_ui/src/neumorphism/controls.dart'
+    show NeumorphicTapFace;
+import 'package:neumorphism_ui/src/neumorphism/helpers/cell_bank.dart'
+    show NeumorphicCellFace;
+
+// What draws a face: the widgets the look casts its relief around (a
+// tab's face is the tab bar's own, private one).
+bool _isFace(Widget w) =>
+    w is NeumorphicTapFace ||
+    w is NeumorphicSurface ||
+    w is NeumorphicWell ||
+    w is NeumorphicCellFace ||
+    w.runtimeType.toString() == '_TabFace';
+
+Finder _faces() => find.byWidgetPredicate(_isFace);
 
 const _densities = {
   'standard': NeumorphicDensity.standard,
@@ -35,9 +50,8 @@ Widget _host(NeumorphicDensity density, Brightness brightness, Widget child) =>
       home: Scaffold(body: child),
     );
 
-Rect _face(WidgetTester tester, Finder control) => tester.getRect(
-  find.descendant(of: control, matching: find.byType(RawKeylineFace)).first,
-);
+Rect _face(WidgetTester tester, Finder control) =>
+    tester.getRect(find.descendant(of: control, matching: _faces()).first);
 
 // The open list: the outermost painted box around [option] that is narrower than the window.
 Rect _panel(WidgetTester tester, Finder option, double window) {
@@ -128,12 +142,7 @@ void main() {
         await tester.tap(
           open != null && entry.evaluate().isNotEmpty
               ? entry
-              : find
-                    .descendant(
-                      of: control,
-                      matching: find.byType(RawKeylineFace),
-                    )
-                    .first,
+              : find.descendant(of: control, matching: _faces()).first,
         );
         await tester.pumpAndSettle();
         if (open != null) {
