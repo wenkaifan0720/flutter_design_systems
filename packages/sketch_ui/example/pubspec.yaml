@@ -1,5 +1,5 @@
 name: sketch_ui_example
-description: The Sketch gallery, every component in every preset by day and by night.
+description: Sketch examples, a first app and a gallery of every component by day and by night.
 publish_to: none
 
 environment:
@@ -14,8 +14,8 @@ dependencies:
     sdk: flutter
   sketch_ui:
     path: ../
-  # An example imports the foundation itself too (its inventory, say).
-  ui_core: ^2.1.0
+  # An example imports the foundation itself too.
+  ui_core: ^3.0.0
   lucide_icons_flutter: ">=3.1.25 <5.0.0"
 
 dev_dependencies:

@@ -5,6 +5,7 @@
 // three modes) and SketchChip (a toggle of its own, one of many).
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sketch_ui/sketch_ui.dart';
+import 'package:ui_core/ui_core.dart';
 
 import 'support/host.dart';
 

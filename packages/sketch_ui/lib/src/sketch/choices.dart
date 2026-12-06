@@ -1440,88 +1440,86 @@ class _SketchTabBarState<T> extends State<SketchTabBar<T>>
                 : c.inkMuted);
         // The tab's face is its cell over the rule, which only the chosen
         // tab's rule draws: marked, so the checks centre on the cell.
-        return RawKeylineFace(
-          child: ConstrainedBox(
-            constraints: sketchConstraints(
-              layered,
-              minHeight: SketchMetrics.of(context).tabHeight,
-            ),
-            child: SketchSpringValue(
-              value: on ? 1 : 0,
-              spring:
-                  sketchSpring(layered) ?? SketchMotion.of(context).stateSpring,
-              builder: (context, t, child) => CustomPaint(
-                foregroundPainter: _DoubleRulePainter(
-                  t: t,
-                  color: pen?.style == BorderStyle.none
-                      ? const Color(0x00000000)
-                      : pen?.color ??
-                            layered.edge ??
-                            (off ? c.inkFaint : c.accent),
-                  width: pen?.width ?? 2.2,
-                  seed: sketchSeed('tab${s.label}'),
-                  effects: theme.effects,
-                ),
-                child: child,
+        return ConstrainedBox(
+          constraints: sketchConstraints(
+            layered,
+            minHeight: SketchMetrics.of(context).tabHeight,
+          ),
+          child: SketchSpringValue(
+            value: on ? 1 : 0,
+            spring:
+                sketchSpring(layered) ?? SketchMotion.of(context).stateSpring,
+            builder: (context, t, child) => CustomPaint(
+              foregroundPainter: _DoubleRulePainter(
+                t: t,
+                color: pen?.style == BorderStyle.none
+                    ? const Color(0x00000000)
+                    : pen?.color ??
+                          layered.edge ??
+                          (off ? c.inkFaint : c.accent),
+                width: pen?.width ?? 2.2,
+                seed: sketchSeed('tab${s.label}'),
+                effects: theme.effects,
               ),
-              child: SketchHandWash(
-                color:
-                    layered.overlay?.resolve(states) ??
-                    sketchChoiceWash(c, states),
-                seed: sketchSeed('tabwash${s.label}'),
-                child: Padding(
-                  padding: sketchPadding(
-                    layered,
-                    context,
-                    EdgeInsets.symmetric(
-                      horizontal: math.max(
-                        SketchSpacing.small,
-                        14 + theme.density.paddingDelta / 2,
-                      ),
-                      vertical: SketchMetrics.of(context).labelInset,
+              child: child,
+            ),
+            child: SketchHandWash(
+              color:
+                  layered.overlay?.resolve(states) ??
+                  sketchChoiceWash(c, states),
+              seed: sketchSeed('tabwash${s.label}'),
+              child: Padding(
+                padding: sketchPadding(
+                  layered,
+                  context,
+                  EdgeInsets.symmetric(
+                    horizontal: math.max(
+                      SketchSpacing.small,
+                      14 + theme.density.paddingDelta / 2,
                     ),
+                    vertical: SketchMetrics.of(context).labelInset,
                   ),
-                  child: Center(
-                    widthFactor: 1,
-                    heightFactor: 1,
-                    // The scribble runs under the glyph and the words, above
-                    // the chosen tab's double rule.
-                    child: SketchScribble(
-                      shown: states.contains(WidgetState.focused),
-                      seed: sketchSeed(s.label),
-                      gap: 0.5,
-                      band: 3,
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          if (s.icon != null) ...[
-                            sketchIconAt(
-                              s.icon!,
-                              size: layered.iconSize ?? 18,
-                              color: off ? words : layered.iconColor ?? words,
-                            ),
-                            const SizedBox(width: 6),
-                          ],
-                          Flexible(
-                            child: RawCapCenter(
-                              capHeightFactor:
-                                  theme.textTheme.handCapHeightFactor,
-                              child: Text(
+                ),
+                child: Center(
+                  widthFactor: 1,
+                  heightFactor: 1,
+                  // The scribble runs under the glyph and the words, above
+                  // the chosen tab's double rule.
+                  child: SketchScribble(
+                    shown: states.contains(WidgetState.focused),
+                    seed: sketchSeed(s.label),
+                    gap: 0.5,
+                    band: 3,
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        if (s.icon != null) ...[
+                          sketchIconAt(
+                            s.icon!,
+                            size: layered.iconSize ?? 18,
+                            color: off ? words : layered.iconColor ?? words,
+                          ),
+                          const SizedBox(width: 6),
+                        ],
+                        Flexible(
+                          child: RawCapCenter(
+                            capHeightFactor:
+                                theme.textTheme.handCapHeightFactor,
+                            child: Text(
+                              s.label,
+                              textDirection: RawTabBar.labelDirectionOf(
+                                context,
                                 s.label,
-                                textDirection: RawTabBar.labelDirectionOf(
-                                  context,
-                                  s.label,
-                                ),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: theme.textTheme.label
-                                    .merge(layered.textStyle)
-                                    .copyWith(color: words),
                               ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: theme.textTheme.label
+                                  .merge(layered.textStyle)
+                                  .copyWith(color: words),
                             ),
                           ),
-                        ],
-                      ),
+                        ),
+                      ],
                     ),
                   ),
                 ),

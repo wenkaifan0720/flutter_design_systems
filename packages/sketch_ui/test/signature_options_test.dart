@@ -9,7 +9,8 @@ import 'dart:io';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sketch_ui/sketch_parts.dart' show sketchRegisteredFamily;
+import 'package:sketch_ui/sketch_parts.dart'
+    show RawCornerScale, RawDensity, sketchRegisteredFamily;
 import 'package:sketch_ui/sketch_ui.dart';
 
 final bool _recorded =

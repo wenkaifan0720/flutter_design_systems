@@ -4,6 +4,7 @@
 /// and the index of every part's page.
 library;
 
+import 'package:ui_core/ui_core.dart';
 import 'package:sketch_ui/sketch_ui.dart';
 
 import 'data.dart';

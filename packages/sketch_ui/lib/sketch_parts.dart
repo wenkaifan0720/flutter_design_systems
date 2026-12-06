@@ -8,11 +8,8 @@
 library;
 
 export 'package:ui_core/ui_core.dart';
-export 'package:ui_core/inventory.dart';
 
 export 'sketch_ui.dart';
-export 'sketch_host.dart';
-export 'src/sketch/inventory.dart';
 export 'src/sketch/parts/chart_inks.dart';
 export 'src/sketch/parts/choice_faces.dart';
 export 'src/sketch/parts/field_box.dart';

@@ -17,6 +17,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:sketch_ui/sketch_parts.dart'
     show
+        RawWidgetsLocalizations,
         SketchPickerBox,
         SketchRadioFace,
         sketchArabicFamily,

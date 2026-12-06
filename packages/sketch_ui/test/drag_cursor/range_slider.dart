@@ -1,5 +1,6 @@
 // The docs site's range slider example for Sketch (docs/range-slider/sketch/), as it is shown there.
 import 'package:sketch_ui/sketch_ui.dart';
+import 'package:ui_core/ui_core.dart';
 
 class ChoosePriceRange extends StatefulWidget {
   const ChoosePriceRange({super.key});

@@ -2,6 +2,7 @@
 /// as the app's locale writes a day), and a reminder before then.
 library;
 
+import 'package:ui_core/ui_core.dart';
 import 'package:sketch_ui/sketch_ui.dart';
 
 import 'data.dart';

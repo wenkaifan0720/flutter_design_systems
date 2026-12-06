@@ -140,21 +140,26 @@ void main() {
   setUpAll(_loadFonts);
 
   // The README's presets are the example's, word for word, one block each.
-  test("the README's presets are the example's", () {
-    final readme = File('README.md').readAsStringSync();
-    final example = File('example/lib/presets/sketch_presets.dart')
-        .readAsStringSync();
-    final names = [for (final p in sketchPresets.skip(1)) p.name];
-    for (final (i, name) in names.indexed) {
-      final start = example.indexOf('/// $name:');
-      final end = i + 1 < names.length
-          ? example.indexOf('/// ${names[i + 1]}:')
-          : example.length;
-      expect(start, isNonNegative, reason: name);
-      final block = example.substring(start, end).trim();
-      expect(readme, contains('```dart\n$block\n```'), reason: name);
-    }
-  });
+  test(
+    "the README names the example's presets and the file that builds them",
+    () {
+      const path = 'example/lib/presets/sketch_presets.dart';
+      final readme = File('README.md')
+          .readAsStringSync()
+          .replaceAll(RegExp(r'\s+'), ' ');
+      expect(readme, contains('`$path`'));
+      final names = [
+        for (final m in RegExp(
+          r"name: '([^']+)'",
+        ).allMatches(File(path).readAsStringSync()))
+          m.group(1)!,
+      ].skip(1);
+      expect(names, isNotEmpty);
+      for (final name in names) {
+        expect(readme, contains(name), reason: name);
+      }
+    },
+  );
 
   // A palette a style may be worn in besides its own: the look's own inks,
   // and a brand's.

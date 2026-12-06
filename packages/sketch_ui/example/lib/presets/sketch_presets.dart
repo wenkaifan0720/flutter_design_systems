@@ -9,6 +9,7 @@
 // from the words to read, focus inside the part and the 40 dp touch floor.
 // Copy the one nearest your brand and change what you like; none is part of
 // the package's API.
+import 'package:ui_core/ui_core.dart';
 import 'package:sketch_ui/sketch_ui.dart';
 
 /// A preset: a [style] and its own [palette].

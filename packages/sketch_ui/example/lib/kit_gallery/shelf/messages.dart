@@ -3,7 +3,8 @@
 library;
 
 import 'package:flutter/foundation.dart';
-import 'package:sketch_ui/sketch_ui.dart';
+import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart';
 
 import 'data.dart';
 

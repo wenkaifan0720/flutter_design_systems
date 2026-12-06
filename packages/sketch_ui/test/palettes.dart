@@ -5,6 +5,7 @@
 // suite proves an app's own palette draws as the default does (the swatch,
 // the charts, the sweeps).
 // The docs site carries the same five as code to copy.
+import 'package:ui_core/ui_core.dart' show RawNamedPalette;
 import 'package:sketch_ui/sketch_ui.dart';
 
 /// The six inks' ids, Sketch's own first.
