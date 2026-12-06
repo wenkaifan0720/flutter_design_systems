@@ -12,8 +12,10 @@ class MinimalCentredSheetRoute<T> extends RawModalDialogRoute<T> {
     super.barrierLabel,
     super.settings,
   }) : super(
-         dampingRatio: _damping,
-         stiffness: _stiffness,
+         motion: const RawMotion.spring(
+           dampingRatio: _damping,
+           stiffness: _stiffness,
+         ),
          barrierDismissible: true,
        );
 

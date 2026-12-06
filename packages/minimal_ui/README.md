@@ -175,7 +175,7 @@ Widget saveButton(VoidCallback onSave) => MinimalButton(
 
 ## Platforms and requirements
 
-Flutter 3.47.0 or later (Dart 3.13), on Android, iOS, web, macOS, Windows and Linux. It depends on ui_core ^3.0.0 and
+Flutter 3.47.0 or later (Dart 3.13), on Android, iOS, web, macOS, Windows and Linux. It depends on ui_core ^3.1.0 and
 builds on material_ui, cupertino_ui and lucide_icons_flutter.
 
 ## Licence and notices
