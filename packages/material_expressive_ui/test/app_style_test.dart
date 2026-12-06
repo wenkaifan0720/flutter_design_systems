@@ -19,6 +19,10 @@ import 'package:material_expressive_ui/material_expressive_ui.dart';
 
 import 'gallery_support.dart' show loadExpressiveFonts;
 
+/// Compare reference images when they are available in the test bundle.
+final bool _recorded =
+    autoUpdateGoldenFiles || Directory('test/goldens').existsSync();
+
 /// The app's one style: 12 corners, a 2 px side, and a size where given.
 ExpressiveComponentThemeData _app(ExpressiveThemeData t, {Size? size}) =>
     ExpressiveComponentThemeData(
@@ -365,7 +369,7 @@ void main() {
             'test/goldens/app_style/rects_${name}_${brightness.name}.json',
           ).writeAsStringSync(jsonEncode(_rects(tester, app: name == 'app')));
         }
-      });
+      }, skip: !_recorded);
     }
   }
 }

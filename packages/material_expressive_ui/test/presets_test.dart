@@ -21,6 +21,10 @@ import '../example/lib/kit_gallery/trip.dart';
 import '../example/lib/presets/expressive_presets.dart';
 import 'gallery_support.dart' show loadExpressiveFonts, settle;
 
+/// Compare reference images when they are available in the test bundle.
+final bool _recorded =
+    autoUpdateGoldenFiles || Directory('test/goldens').existsSync();
+
 /// The chosen parts among their neighbours.
 Widget _chosen() => Column(
   crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -236,28 +240,34 @@ void main() {
           );
         },
         tags: const ['goldens'],
+        skip: !_recorded,
       );
       for (final width in const [390.0, 1440.0]) {
         final shot = '${preset.id}_${width.toInt()}_${brightness.name}';
-        testWidgets('${preset.name}: the trip planner at ${width.toInt()} by '
-            '${brightness.name} matches its golden', (tester) async {
-          tester.view.physicalSize = Size(width, width < 600 ? 844 : 900) * 2;
-          tester.view.devicePixelRatio = 2;
-          addTearDown(tester.view.reset);
-          await tester.pumpWidget(
-            GalleryApp(
-              initialPage: TripScreens.home,
-              initialBrightness: brightness,
-              theme: preset.theme,
-            ),
-          );
-          await settle(tester);
-          expect(tester.takeException(), isNull);
-          await expectLater(
-            find.byType(WidgetsApp).first,
-            matchesGoldenFile('goldens/presets/$shot.png'),
-          );
-        }, tags: const ['goldens']);
+        testWidgets(
+          '${preset.name}: the trip planner at ${width.toInt()} by '
+          '${brightness.name} matches its golden',
+          (tester) async {
+            tester.view.physicalSize = Size(width, width < 600 ? 844 : 900) * 2;
+            tester.view.devicePixelRatio = 2;
+            addTearDown(tester.view.reset);
+            await tester.pumpWidget(
+              GalleryApp(
+                initialPage: TripScreens.home,
+                initialBrightness: brightness,
+                theme: preset.theme,
+              ),
+            );
+            await settle(tester);
+            expect(tester.takeException(), isNull);
+            await expectLater(
+              find.byType(WidgetsApp).first,
+              matchesGoldenFile('goldens/presets/$shot.png'),
+            );
+          },
+          tags: const ['goldens'],
+          skip: !_recorded,
+        );
       }
     }
   }
@@ -268,59 +278,64 @@ void main() {
     for (final (id, palette) in _palettes) {
       for (final brightness in Brightness.values) {
         final shot = '${preset.id}_on_${id}_${brightness.name}';
-        testWidgets('${preset.name} on $id by ${brightness.name}: chosen '
-            'parts and the trip planner match their goldens', (tester) async {
-          tester.view.physicalSize = const Size(390, 600) * 2;
-          tester.view.devicePixelRatio = 2;
-          addTearDown(tester.view.reset);
-          final theme = preset.style(palette(brightness));
-          await tester.pumpWidget(
-            ExpressiveApp(
-              debugShowCheckedModeBanner: false,
-              theme: theme,
-              darkTheme: theme,
-              brightness: brightness,
-              home: ExpressiveScaffold(body: _chosen()),
-            ),
-          );
-          await settle(tester);
-          await expectLater(
-            find.byType(WidgetsApp).first,
-            matchesGoldenFile('goldens/presets/chosen_$shot.png'),
-          );
-          tester.view.physicalSize = const Size(390, 844) * 2;
-          await tester.pumpWidget(
-            GalleryApp(
-              initialPage: TripScreens.home,
-              initialBrightness: brightness,
-              theme: (b) => preset.style(palette(b)),
-            ),
-          );
-          await settle(tester);
-          expect(tester.takeException(), isNull);
-          await expectLater(
-            find.byType(WidgetsApp).first,
-            matchesGoldenFile('goldens/presets/$shot.png'),
-          );
-          if (id != 'baseline') return;
-          // Over Baseline, at a desktop's width too.
-          tester.view.physicalSize = const Size(1440, 900) * 2;
-          await tester.pumpWidget(
-            GalleryApp(
-              initialPage: TripScreens.home,
-              initialBrightness: brightness,
-              theme: (b) => preset.style(palette(b)),
-            ),
-          );
-          await settle(tester);
-          expect(tester.takeException(), isNull);
-          await expectLater(
-            find.byType(WidgetsApp).first,
-            matchesGoldenFile(
-              'goldens/presets/${preset.id}_on_baseline_1440_${brightness.name}.png',
-            ),
-          );
-        }, tags: const ['goldens']);
+        testWidgets(
+          '${preset.name} on $id by ${brightness.name}: chosen '
+          'parts and the trip planner match their goldens',
+          (tester) async {
+            tester.view.physicalSize = const Size(390, 600) * 2;
+            tester.view.devicePixelRatio = 2;
+            addTearDown(tester.view.reset);
+            final theme = preset.style(palette(brightness));
+            await tester.pumpWidget(
+              ExpressiveApp(
+                debugShowCheckedModeBanner: false,
+                theme: theme,
+                darkTheme: theme,
+                brightness: brightness,
+                home: ExpressiveScaffold(body: _chosen()),
+              ),
+            );
+            await settle(tester);
+            await expectLater(
+              find.byType(WidgetsApp).first,
+              matchesGoldenFile('goldens/presets/chosen_$shot.png'),
+            );
+            tester.view.physicalSize = const Size(390, 844) * 2;
+            await tester.pumpWidget(
+              GalleryApp(
+                initialPage: TripScreens.home,
+                initialBrightness: brightness,
+                theme: (b) => preset.style(palette(b)),
+              ),
+            );
+            await settle(tester);
+            expect(tester.takeException(), isNull);
+            await expectLater(
+              find.byType(WidgetsApp).first,
+              matchesGoldenFile('goldens/presets/$shot.png'),
+            );
+            if (id != 'baseline') return;
+            // Over Baseline, at a desktop's width too.
+            tester.view.physicalSize = const Size(1440, 900) * 2;
+            await tester.pumpWidget(
+              GalleryApp(
+                initialPage: TripScreens.home,
+                initialBrightness: brightness,
+                theme: (b) => preset.style(palette(b)),
+              ),
+            );
+            await settle(tester);
+            expect(tester.takeException(), isNull);
+            await expectLater(
+              find.byType(WidgetsApp).first,
+              matchesGoldenFile(
+                'goldens/presets/${preset.id}_on_baseline_1440_${brightness.name}.png',
+              ),
+            );
+          },
+          tags: const ['goldens'],
+          skip: !_recorded,
+        );
       }
     }
   }

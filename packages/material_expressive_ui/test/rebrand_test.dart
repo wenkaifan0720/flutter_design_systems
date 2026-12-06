@@ -7,6 +7,8 @@
 // ignore_for_file: avoid_relative_lib_imports
 library;
 
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core/ui_core.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
@@ -14,6 +16,10 @@ import 'package:material_expressive_ui/material_expressive_ui.dart';
 import '../example/lib/gallery.dart';
 import '../example/lib/kit_gallery/trip.dart';
 import 'gallery_support.dart' show loadExpressiveFonts, settle;
+
+/// Compare reference images when they are available in the test bundle.
+final bool _recorded =
+    autoUpdateGoldenFiles || Directory('test/goldens').existsSync();
 
 /// Harbour: the brand.
 ExpressiveThemeData harbour(Brightness brightness) {
@@ -74,26 +80,29 @@ void main() {
     for (final width in const [390.0, 1440.0]) {
       for (final brightness in Brightness.values) {
         final name = '${id}_${width.toInt()}_${brightness.name}';
-        testWidgets('$id at ${width.toInt()} by ${brightness.name} builds', (
-          tester,
-        ) async {
-          tester.view.physicalSize = Size(width, width < 600 ? 844 : 900) * 2;
-          tester.view.devicePixelRatio = 2;
-          addTearDown(tester.view.reset);
-          await tester.pumpWidget(
-            GalleryApp(
-              initialPage: page,
-              initialBrightness: brightness,
-              theme: harbour,
-            ),
-          );
-          await settle(tester);
-          expect(tester.takeException(), isNull);
-          await expectLater(
-            find.byType(WidgetsApp).first,
-            matchesGoldenFile('goldens/rebrand/$name.png'),
-          );
-        }, tags: const ['goldens']);
+        testWidgets(
+          '$id at ${width.toInt()} by ${brightness.name} builds',
+          (tester) async {
+            tester.view.physicalSize = Size(width, width < 600 ? 844 : 900) * 2;
+            tester.view.devicePixelRatio = 2;
+            addTearDown(tester.view.reset);
+            await tester.pumpWidget(
+              GalleryApp(
+                initialPage: page,
+                initialBrightness: brightness,
+                theme: harbour,
+              ),
+            );
+            await settle(tester);
+            expect(tester.takeException(), isNull);
+            await expectLater(
+              find.byType(WidgetsApp).first,
+              matchesGoldenFile('goldens/rebrand/$name.png'),
+            );
+          },
+          tags: const ['goldens'],
+          skip: !_recorded,
+        );
       }
     }
   }

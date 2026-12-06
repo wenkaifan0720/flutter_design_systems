@@ -4,6 +4,8 @@
 // merge, layering and lerp. Also the theme's glyphs, extensions and faces.
 library;
 
+import 'dart:io';
+
 import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -11,6 +13,10 @@ import 'package:ui_core/ui_core.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 
 import 'gallery_support.dart' show loadExpressiveFonts, settle;
+
+/// Compare reference images when they are available in the test bundle.
+final bool _recorded =
+    autoUpdateGoldenFiles || Directory('test/goldens').existsSync();
 
 const _red = Color(0xFFB3261E);
 
@@ -422,34 +428,39 @@ void main() {
     );
   });
 
-  testWidgets('a styled button, by day (goldens/style_slots)', (tester) async {
-    tester.view.physicalSize = const Size(320, 160) * 2;
-    tester.view.devicePixelRatio = 2;
-    addTearDown(tester.view.reset);
-    await tester.pumpWidget(
-      _app(
-        _button(
-          ExpressiveComponentThemeData(
-            iconColor: full.iconColor,
-            borderRadius: full.borderRadius,
-            fixedSize: full.fixedSize,
-            alignment: full.alignment,
-            shadows: full.shadows,
-            backgroundBuilder: (context, states, child) => const DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [Color(0x00FFFFFF), Color(0x40FFFFFF)],
+  testWidgets(
+    'a styled button, by day (goldens/style_slots)',
+    (tester) async {
+      tester.view.physicalSize = const Size(320, 160) * 2;
+      tester.view.devicePixelRatio = 2;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        _app(
+          _button(
+            ExpressiveComponentThemeData(
+              iconColor: full.iconColor,
+              borderRadius: full.borderRadius,
+              fixedSize: full.fixedSize,
+              alignment: full.alignment,
+              shadows: full.shadows,
+              backgroundBuilder: (context, states, child) => const DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    colors: [Color(0x00FFFFFF), Color(0x40FFFFFF)],
+                  ),
                 ),
               ),
             ),
           ),
         ),
-      ),
-    );
-    await settle(tester);
-    await expectLater(
-      find.byType(WidgetsApp).first,
-      matchesGoldenFile('goldens/style_slots/button_day.png'),
-    );
-  }, tags: const ['goldens']);
+      );
+      await settle(tester);
+      await expectLater(
+        find.byType(WidgetsApp).first,
+        matchesGoldenFile('goldens/style_slots/button_day.png'),
+      );
+    },
+    tags: const ['goldens'],
+    skip: !_recorded,
+  );
 }

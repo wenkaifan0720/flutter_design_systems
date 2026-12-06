@@ -7,11 +7,17 @@
 // cover them.
 library;
 
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core/ui_core.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 
 import 'gallery_support.dart' show loadExpressiveFonts, settle;
+
+/// Compare reference images when they are available in the test bundle.
+final bool _recorded =
+    autoUpdateGoldenFiles || Directory('test/goldens').existsSync();
 
 /// What a golden shows the option in: at rest, or the first button held.
 enum _Shown { rest, pressed }
@@ -290,35 +296,40 @@ void main() {
   for (final option in _options) {
     for (final brightness in Brightness.values) {
       final name = '${option.id}_${brightness.name}';
-      testWidgets('${option.id} by ${brightness.name} matches its golden', (
-        tester,
-      ) async {
-        tester.view.physicalSize = const Size(390, 520) * 2;
-        tester.view.devicePixelRatio = 2;
-        addTearDown(tester.view.reset);
-        final theme = option.apply(ExpressiveThemeData.baseline(brightness));
-        await tester.pumpWidget(
-          ExpressiveApp(
-            debugShowCheckedModeBanner: false,
-            theme: theme,
-            darkTheme: theme,
-            brightness: brightness,
-            home: ExpressiveScaffold(body: _specimen()),
-          ),
-        );
-        await settle(tester);
-        TestGesture? held;
-        if (option.shown == _Shown.pressed) {
-          held = await tester.startGesture(tester.getCenter(find.text('Book')));
+      testWidgets(
+        '${option.id} by ${brightness.name} matches its golden',
+        (tester) async {
+          tester.view.physicalSize = const Size(390, 520) * 2;
+          tester.view.devicePixelRatio = 2;
+          addTearDown(tester.view.reset);
+          final theme = option.apply(ExpressiveThemeData.baseline(brightness));
+          await tester.pumpWidget(
+            ExpressiveApp(
+              debugShowCheckedModeBanner: false,
+              theme: theme,
+              darkTheme: theme,
+              brightness: brightness,
+              home: ExpressiveScaffold(body: _specimen()),
+            ),
+          );
           await settle(tester);
-        }
-        await expectLater(
-          find.byType(WidgetsApp).first,
-          matchesGoldenFile('goldens/options/$name.png'),
-        );
-        await held?.up();
-        await settle(tester);
-      }, tags: const ['goldens']);
+          TestGesture? held;
+          if (option.shown == _Shown.pressed) {
+            held = await tester.startGesture(
+              tester.getCenter(find.text('Book')),
+            );
+            await settle(tester);
+          }
+          await expectLater(
+            find.byType(WidgetsApp).first,
+            matchesGoldenFile('goldens/options/$name.png'),
+          );
+          await held?.up();
+          await settle(tester);
+        },
+        tags: const ['goldens'],
+        skip: !_recorded,
+      );
     }
   }
 
