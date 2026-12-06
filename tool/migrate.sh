@@ -1,0 +1,116 @@
+#!/usr/bin/env bash
+# Moves packages onto this workspace's ui_core and ui_core_test, as far as dart fix can, and reports the rest.
+#
+#   tool/migrate.sh [--report <dir>] <package>...
+#
+# For each package (a name under packages/, or a directory):
+#   1. Its ui_core and ui_core_test constraints, and its example's, become ^ the workspace's versions.
+#   2. tool/reexport_fix_data.dart writes the fix data for the names the package re-exports (kept), and for one run
+#      over the package's own files, every library of the package (removed after the run).
+#   3. dart fix --apply, then dart format.
+#   4. dart analyze: each use of a name ui_core or ui_core_test deprecates that is still there goes into
+#      <dir>/<package>.md (default build/migrate) with the file, the line, the deprecation's message and what to do,
+#      and one summary line is printed per package.
+set -euo pipefail
+
+root="$(git rev-parse --show-toplevel)"
+report="$root/build/migrate"
+dirs=()
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    --report)
+      report="$2"
+      shift 2
+      ;;
+    -*)
+      echo "usage: tool/migrate.sh [--report <dir>] <package>..." >&2
+      exit 2
+      ;;
+    *)
+      if [[ -f "$1/pubspec.yaml" ]]; then dirs+=("$(cd "$1" && pwd)"); else dirs+=("$root/packages/$1"); fi
+      shift
+      ;;
+  esac
+done
+[[ ${#dirs[@]} -gt 0 ]] || {
+  echo "usage: tool/migrate.sh [--report <dir>] <package>..." >&2
+  exit 2
+}
+mkdir -p "$report"
+
+version_of() { sed -n 's/^version: *//p' "$root/packages/$1/pubspec.yaml"; }
+core="$(version_of ui_core)"
+checks="$(version_of ui_core_test)"
+
+# 1. The constraints (a hosted constraint only; a path or a workspace member stays as it is).
+for dir in "${dirs[@]}"; do
+  [[ -f "$dir/pubspec.yaml" ]] || {
+    echo "migrate: no package at $dir" >&2
+    exit 1
+  }
+  for spec in "$dir/pubspec.yaml" "$dir/example/pubspec.yaml"; do
+    [[ -f "$spec" ]] || continue
+    sed -E -e "s/^  ui_core: [\"'^>=<0-9].*$/  ui_core: ^$core/" \
+      -e "s/^  ui_core_test: [\"'^>=<0-9].*$/  ui_core_test: ^$checks/" "$spec" >"$spec.tmp"
+    mv "$spec.tmp" "$spec"
+  done
+done
+flutter pub get --directory="$root" >/dev/null
+
+# What to do about a deprecated name dart fix leaves, beyond its own message.
+hint() {
+  case "$1" in
+    button | link | tab | toggled | inMutuallyExclusiveGroup)
+      echo "No dart fix: a fix cannot read the flag's value. Give role: (doc/migrating.md, the RawButton table)." ;;
+    RawKeylineRegion) echo "Take the marker out: a keyline review finds regions by their widget type." ;;
+    RawKeylineFace) echo "Take the marker out; pass the widget type that draws the face to ui_core_test's checks (faces:)." ;;
+    knownCapHeights) echo "Declare the face's cap height in its RawTypeface." ;;
+    stiffness | dampingRatio)
+      echo "Fold the pair into motion: RawMotion.spring(...): dart fix cannot merge two arguments into one." ;;
+    *) echo "" ;;
+  esac
+}
+
+for dir in "${dirs[@]}"; do
+  name="$(sed -n 's/^name: *//p' "$dir/pubspec.yaml")"
+
+  # 2. The fix data: the package's own (kept) and one for this run over its own files.
+  dart "$root/tool/reexport_fix_data.dart" "$dir" >/dev/null
+  dart "$root/tool/reexport_fix_data.dart" --all-libraries "$dir" >/dev/null
+
+  # 3. dart fix, then dart format.
+  fixed="$(dart fix --apply "$dir" 2>&1 | sed -nE 's/^([0-9]+) fix(es)? made.*/\1/p' | tail -1)"
+  rm -f "$dir"/lib/fix_data/migrate_*.yaml
+  rmdir "$dir/lib/fix_data" 2>/dev/null || true
+  dart format "$dir" >/dev/null
+
+  # 4. What is left.
+  machine="$(dart analyze --format=machine "$dir" 2>&1 || true)"
+  left="$(printf '%s\n' "$machine" | awk -F'|' '$3 == "DEPRECATED_MEMBER_USE" && $8 ~ /ui_core(_test)? [0-9]+\.[0-9]+\.[0-9]+/')"
+  errors="$(printf '%s\n' "$machine" | grep -c '^ERROR|' || true)"
+  warnings="$(printf '%s\n' "$machine" | grep -c '^WARNING|' || true)"
+  others="$(printf '%s\n' "$machine" | grep '^INFO|' | grep -vc '|DEPRECATED_MEMBER_USE|' || true)"
+  count="$(printf '%s' "$left" | grep -c . || true)"
+  out="$report/$name.md"
+  {
+    echo "# $name on ui_core $core, ui_core_test $checks"
+    echo
+    echo "dart fix made ${fixed:-0} fixes. Left for hand edits: $count uses of deprecated names."
+    echo "dart analyze: $errors errors, $warnings warnings, $others other infos."
+    if [[ $count -gt 0 ]]; then
+      echo
+      echo "| Where | Name | Message | What to do |"
+      echo "|---|---|---|---|"
+      printf '%s\n' "$left" | while IFS='|' read -r _ _ _ file line _ _ message; do
+        rel="${file#"$dir/"}"
+        member="$(printf '%s' "$message" | sed -nE "s/^'([^']+)' is deprecated.*/\1/p")"
+        why="$(printf '%s' "$message" | sed -E "s/^'[^']+' is deprecated and shouldn't be used\. //; s/\|/\\|/g")"
+        code="$(sed -n "${line}p" "$file" | sed -E 's/^ +//; s/\|/\\|/g' | cut -c1-100)"
+        todo="$(hint "$member")"
+        [[ -n "$todo" ]] || ! grep -q 'super' <<<"$code" || todo="A super-constructor call: dart fix does not rewrite these."
+        echo "| \`$rel:$line\` <br> \`$code\` | \`$member\` | $why | $todo |"
+      done
+    fi
+  } >"$out"
+  echo "$name: dart fix made ${fixed:-0} fixes; $count deprecated uses left; analyze $errors errors, $warnings warnings, $others other infos: $out"
+done
