@@ -42,6 +42,11 @@ Future<T?> showCivicDialog<T>({
   final t = CivicTheme.of(context);
   return Navigator.of(context, rootNavigator: useRootNavigator).push(
     RawModalDialogRoute<T>(
+      motion: RawMotion.spring(
+        dampingRatio: civicSpringOf(context.civicTheme.motion.panel)
+            .dampingRatio,
+        stiffness: civicSpringOf(context.civicTheme.motion.panel).stiffness,
+      ),
       isAlert: !barrierDismissible,
       barrierDismissible: barrierDismissible,
       // By night the scrim is black and deeper, so the page behind falls
@@ -49,10 +54,6 @@ Future<T?> showCivicDialog<T>({
       barrierColor: t.isDark
           ? const Color(0xFF000000).withValues(alpha: 0.85)
           : const Color(0xFF0C1116).withValues(alpha: 0.6),
-      // The scrim comes up on Civic's panel spring; the dialog itself does
-      // not move.
-      dampingRatio: civicSpringOf(context.civicTheme.motion.panel).dampingRatio,
-      stiffness: civicSpringOf(context.civicTheme.motion.panel).stiffness,
       builder: (context, _) => CivicTheme(
         data: t,
         // One that must be answered: neither Escape nor back closes it.
@@ -116,11 +117,11 @@ class CivicDialog extends StatelessWidget {
     final narrow = size.width < CivicLayout.medium;
     final body = content;
     final so = RawStyleOf([style, t.dialogStyle], const {});
-    final words = text.body.copyWith(color: so.foreground);
+    final words = text.body.copyWith(color: so.foregroundColor);
     // By night it stands on the raised band, and what it holds takes that
     // band for its page, as a popover's content does: a calendar's days and
     // a field's well sit on the dialog, not on the darker page under it.
-    final face = so.fill ?? (t.isDark ? t.surface : t.background);
+    final face = so.backgroundColor ?? (t.isDark ? t.surface : t.background);
     return SafeArea(
       child: Center(
         child: Padding(
@@ -143,7 +144,7 @@ class CivicDialog extends StatelessWidget {
                   // stands on the raised band, apart from the page under it.
                   decoration: civicFloating(
                     face: face,
-                    hairline: so.edge ?? t.floatingEdge,
+                    hairline: so.sideColor ?? t.floatingEdge,
                     dark: t.isDark,
                     shape: civicShape(t, so, RawCorner.medium),
                     shadows: so.shadows,
@@ -180,7 +181,7 @@ class CivicDialog extends StatelessWidget {
                               child: civicText(
                                 title,
                                 text.headingM
-                                    .copyWith(color: so.foreground)
+                                    .copyWith(color: so.foregroundColor)
                                     .merge(so.textStyle),
                               ),
                             ),

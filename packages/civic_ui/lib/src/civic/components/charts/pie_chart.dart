@@ -207,7 +207,7 @@ class _CivicPieChartState extends State<CivicPieChart> {
     final words = text.body
         .merge(so.textStyle)
         .copyWith(
-          color: so.foreground ?? t.textPrimary,
+          color: so.foregroundColor ?? t.textPrimary,
           fontFeatures: const [ui.FontFeature.tabularFigures()],
         );
     final firstLine = scaler.scale(words.fontSize!) * (words.height ?? 1.2);

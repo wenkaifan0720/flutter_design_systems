@@ -148,7 +148,7 @@ class CivicCarousel extends StatelessWidget {
                   ClipPath.shape(
                     shape: shape,
                     child: ColoredBox(
-                      color: so.fill ?? t.surface,
+                      color: so.backgroundColor ?? t.surface,
                       child: viewport,
                     ),
                   ),

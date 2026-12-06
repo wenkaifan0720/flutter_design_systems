@@ -123,15 +123,21 @@ void main() {
       expect(
         await tagInk(
           tester,
-          slot: const CivicStyle(foreground: WidgetStatePropertyAll(theirs)),
+          slot: const CivicStyle(
+            foregroundColor: WidgetStatePropertyAll(theirs),
+          ),
         ),
         theirs,
       );
       expect(
         await tagInk(
           tester,
-          slot: const CivicStyle(foreground: WidgetStatePropertyAll(theirs)),
-          style: const CivicStyle(foreground: WidgetStatePropertyAll(mine)),
+          slot: const CivicStyle(
+            foregroundColor: WidgetStatePropertyAll(theirs),
+          ),
+          style: const CivicStyle(
+            foregroundColor: WidgetStatePropertyAll(mine),
+          ),
         ),
         mine,
       );
@@ -320,10 +326,10 @@ void main() {
         tester,
       ) async {
         const theirs = CivicStyle(
-          fill: WidgetStatePropertyAll(Color(0xFF654321)),
+          backgroundColor: WidgetStatePropertyAll(Color(0xFF654321)),
         );
         const mine = CivicStyle(
-          fill: WidgetStatePropertyAll(Color(0xFF123456)),
+          backgroundColor: WidgetStatePropertyAll(Color(0xFF123456)),
         );
         final base = CivicThemeData.light();
         const stage = ValueKey('stage');
@@ -493,8 +499,10 @@ void main() {
           await tester.pumpAndSettle();
         }
 
-        const slotted = CivicStyle(foreground: WidgetStatePropertyAll(theirs));
-        const own = CivicStyle(foreground: WidgetStatePropertyAll(mine));
+        const slotted = CivicStyle(
+          foregroundColor: WidgetStatePropertyAll(theirs),
+        );
+        const own = CivicStyle(foregroundColor: WidgetStatePropertyAll(mine));
         await show(base, null);
         expect(inked(theirs), findsNothing);
         await show(slot(base, slotted), null);
@@ -518,8 +526,8 @@ void main() {
             _ => false,
           },
     );
-    const fill = CivicStyle(fill: WidgetStatePropertyAll(theirs));
-    const own = CivicStyle(fill: WidgetStatePropertyAll(mine));
+    const fill = CivicStyle(backgroundColor: WidgetStatePropertyAll(theirs));
+    const own = CivicStyle(backgroundColor: WidgetStatePropertyAll(mine));
 
     for (final (name, slot, open)
         in <
@@ -611,10 +619,12 @@ void main() {
   // The waits, the charts and the action bar read their slots as the
   // inputs do. Each stands still (Reduce Motion), so its picture holds.
   group('the waits and the charts read their slots', () {
-    CivicStyle fill(Color c) => CivicStyle(fill: WidgetStatePropertyAll(c));
+    CivicStyle fill(Color c) =>
+        CivicStyle(backgroundColor: WidgetStatePropertyAll(c));
     CivicStyle ink(Color c) =>
-        CivicStyle(foreground: WidgetStatePropertyAll(c));
-    CivicStyle edge(Color c) => CivicStyle(edge: WidgetStatePropertyAll(c));
+        CivicStyle(foregroundColor: WidgetStatePropertyAll(c));
+    CivicStyle edge(Color c) =>
+        CivicStyle(sideColor: WidgetStatePropertyAll(c));
     for (final (name, slot, part, style)
         in <
           (

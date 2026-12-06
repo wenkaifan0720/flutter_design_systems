@@ -92,5 +92,5 @@ class CivicSectionBreak extends StatelessWidget {
 /// [style] reads only `edge`.
 Color civicRuleInk(BuildContext context, CivicStyle? style) {
   final t = context.civicTheme;
-  return RawStyleOf([style, t.dividerStyle], const {}).edge ?? t.rule;
+  return RawStyleOf([style, t.dividerStyle], const {}).sideColor ?? t.rule;
 }

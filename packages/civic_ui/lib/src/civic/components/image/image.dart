@@ -86,8 +86,8 @@ class CivicImage extends StatelessWidget {
     final t = context.civicTheme;
     final text = context.civicText;
     final so = RawStyleOf([style, t.imageStyle], const {});
-    final ground = so.fill ?? t.surface;
-    final quiet = so.foreground ?? t.textSecondary;
+    final ground = so.backgroundColor ?? t.surface;
+    final quiet = so.foregroundColor ?? t.textSecondary;
     final missing = ColoredBox(
       color: ground,
       child: Center(

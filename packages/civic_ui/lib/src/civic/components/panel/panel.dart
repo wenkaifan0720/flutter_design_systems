@@ -59,14 +59,14 @@ class CivicConfirmationPanel extends StatelessWidget {
     // By night the block keeps a deep green under white words, as by day,
     // rather than the light green the night's success words take: a result,
     // not the brightest thing on the screen.
-    final night = t.isDark && so.fill == null;
+    final night = t.isDark && so.backgroundColor == null;
     final fill =
-        so.fill ??
+        so.backgroundColor ??
         (night
             ? HSLColor.fromColor(t.success).withLightness(0.24).toColor()
             : t.success);
     final words =
-        so.foreground ?? (night ? const Color(0xFFFFFFFF) : t.onSuccess);
+        so.foregroundColor ?? (night ? const Color(0xFFFFFFFF) : t.onSuccess);
     // An app's outline and side as given; Civic's square block without.
     final outline = civicGivenOutline(t, so);
     return Semantics(
@@ -199,8 +199,8 @@ class CivicNotificationBanner extends StatelessWidget {
       CivicTone.error => (t.danger, t.onDanger),
       CivicTone.info || CivicTone.neutral => (t.action, t.onAction),
     };
-    final band = so.fill ?? fill;
-    final onBand = so.foreground ?? words;
+    final band = so.backgroundColor ?? fill;
+    final onBand = so.foregroundColor ?? words;
     // An app's outline as given: the frame takes it, and the well inside
     // follows it, concentric.
     final outline = civicGivenOutline(t, so);

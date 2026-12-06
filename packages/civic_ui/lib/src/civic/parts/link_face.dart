@@ -51,7 +51,7 @@ class CivicLinkFace extends StatelessWidget {
     final ink = disabled
         ? t.textDisabled
         : textStyle?.color ??
-              so.foreground ??
+              so.foregroundColor ??
               (quiet ? t.textPrimary : t.action);
     // A pointer over it thickens the line under the words and deepens
     // their colour; a press takes them the rest of the way to the ink, as

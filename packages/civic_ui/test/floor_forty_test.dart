@@ -52,7 +52,7 @@ void main() {
         },
       ),
     );
-    expect(RawTapTargets.of(page).floorOn().height, 40);
+    expect(RawTapTargets.of(page).sizeOn().height, 40);
   }, variant: TargetPlatformVariant.only(TargetPlatform.android));
 
   testWidgets("a multi-select's chosen answers stand 8 apart face to face, "

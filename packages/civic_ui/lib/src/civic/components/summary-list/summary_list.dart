@@ -88,7 +88,7 @@ class CivicSummaryList extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.civicTheme;
     final so = RawStyleOf([style, t.summaryListStyle], const {});
-    final words = so.foreground;
+    final words = so.foregroundColor;
     final own = so.textStyle;
     final text = words == null && own == null
         ? context.civicText
@@ -103,7 +103,7 @@ class CivicSummaryList extends StatelessWidget {
     final line =
         MediaQuery.textScalerOf(context).scale(text.body.fontSize ?? 19) *
         (text.body.height ?? 1.25);
-    final floor = RawTapTargets.of(context).floorOn().height;
+    final floor = RawTapTargets.of(context).sizeOn().height;
     final half = ((floor - line - CivicMetrics.bar) / 2).clamp(0.0, floor);
     final pad =
         so.padding(Directionality.of(context)) ??
@@ -127,7 +127,7 @@ class CivicSummaryList extends StatelessWidget {
                       : Border(
                           bottom: BorderSide(
                             color:
-                                so.edge ??
+                                so.sideColor ??
                                 so.side?.color ??
                                 (card ? t.hairline : t.rule),
                             width: so.side?.width ?? 1,
@@ -330,7 +330,7 @@ class CivicSummaryCard extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               ColoredBox(
-                color: so.fill ?? t.surface,
+                color: so.backgroundColor ?? t.surface,
                 child: Padding(
                   padding:
                       so.padding(Directionality.of(context)) ??

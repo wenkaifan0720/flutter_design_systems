@@ -118,7 +118,7 @@ void main() {
           );
           await open(tester);
           await tester.pumpAndSettle();
-          final report = const DesignOverlayCheck(look: 'civic')
+          final report = const DesignOverlayCheck(label: 'civic')
               .check(_page(tester));
           expect(report.problems, isEmpty, reason: _said(report));
         });
@@ -163,7 +163,7 @@ void main() {
         );
         unawaited(show(_page(tester)));
         await tester.pumpAndSettle();
-        final report = const DesignOverlayCheck(look: 'civic')
+        final report = const DesignOverlayCheck(label: 'civic')
             .check(_page(tester));
         expect(report.problems, isEmpty, reason: _said(report));
       });
@@ -182,7 +182,7 @@ void main() {
         height: 12000,
         text: 2,
       );
-      final report = const DesignOverflowCheck(look: 'civic')
+      final report = const DesignOverflowCheck(label: 'civic')
           .check(_page(tester));
       expect(report.problems, isEmpty, reason: _said(report));
     });
@@ -222,7 +222,7 @@ void main() {
             text: text,
           );
           final report = const DesignDialogActionsCheck(
-            look: 'civic',
+            label: 'civic',
             actions: ['Cancel', 'Discard changes', 'Save the changes'],
           ).check(_page(tester));
           expect(report.problems, isEmpty, reason: _said(report));
@@ -288,7 +288,7 @@ void main() {
             height: 844,
           );
           final report = DesignFieldWordsCheck(
-            look: 'civic',
+            label: 'civic',
             words: [?h, ?e],
           ).check(_page(tester));
           expect(report.problems, isEmpty, reason: _said(report));

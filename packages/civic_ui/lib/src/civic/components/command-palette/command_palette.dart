@@ -155,8 +155,8 @@ Future<void> showCivicCommandPalette({
               constraints: const BoxConstraints(maxWidth: 560),
               child: DecoratedBox(
                 decoration: civicFloating(
-                  face: so.fill ?? t.background,
-                  hairline: so.edge ?? t.floatingEdge,
+                  face: so.backgroundColor ?? t.background,
+                  hairline: so.sideColor ?? t.floatingEdge,
                   dark: t.isDark,
                   shape: shape,
                   shadows: so.shadows,

@@ -132,7 +132,7 @@ class CivicIconButton extends StatelessWidget {
           // colour.
           final ink = disabled
               ? t.textDisabled
-              : so.foreground ??
+              : so.foregroundColor ??
                     (on ? t.onAction : null) ??
                     IconTheme.of(context).color ??
                     t.textPrimary;
@@ -175,14 +175,16 @@ class CivicIconButton extends StatelessWidget {
                     // The veil is the glyph's colour, so it shows on the page
                     // and on the top bar's band alike.
                     fill: Color.lerp(
-                      so.fill ??
+                      so.backgroundColor ??
                           (on && !disabled
                               ? t.action
                               : ink.withValues(alpha: 0)),
                       ink.withValues(alpha: 0.16),
                       press,
                     )!,
-                    edgeColor: depth > 0 ? (so.edge ?? t.border) : t.onFocus,
+                    edgeColor: depth > 0
+                        ? (so.sideColor ?? t.border)
+                        : t.onFocus,
                     edgeHeight: depth,
                     press: depth > 0 ? press.clamp(0.0, 1.0) : 0,
                     focus: focus,

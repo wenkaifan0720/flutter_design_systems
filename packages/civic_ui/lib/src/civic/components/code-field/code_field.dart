@@ -154,7 +154,7 @@ class _CivicCodeFieldState extends State<CivicCodeField> {
               .merge(so.textStyle)
               .copyWith(
                 color:
-                    so.foreground ??
+                    so.foregroundColor ??
                     (widget.enabled ? t.textPrimary : t.textDisabled),
               );
           return RawOtpField(
@@ -185,11 +185,11 @@ class _CivicCodeFieldState extends State<CivicCodeField> {
                 so,
                 CivicWell(
                   fill:
-                      so.fill ??
+                      so.backgroundColor ??
                       (widget.enabled ? t.background : t.disabledFill),
                   stateSide: civicSignalSide(t, so),
                   edgeColor:
-                      so.edge ??
+                      so.sideColor ??
                       (hasError
                           ? t.danger
                           : widget.enabled

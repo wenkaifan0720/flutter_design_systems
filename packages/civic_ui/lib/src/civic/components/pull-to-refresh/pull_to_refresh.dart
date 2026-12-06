@@ -161,7 +161,7 @@ class CivicPullToRefreshState extends State<CivicPullToRefresh> {
             child: ClipRect(
               child: DecoratedBox(
                 decoration: BoxDecoration(
-                  color: so.fill ?? t.surface,
+                  color: so.backgroundColor ?? t.surface,
                   border: Border(bottom: so.side ?? BorderSide(color: t.rule)),
                 ),
                 child: OverflowBox(
@@ -178,7 +178,7 @@ class CivicPullToRefreshState extends State<CivicPullToRefresh> {
                           if (pull.mode != RawRefreshIndicatorMode.done)
                             CivicSpinnerArc(
                               size: scaler.scale(20),
-                              color: so.foreground ?? t.action,
+                              color: so.foregroundColor ?? t.action,
                               ring: t.rule,
                               filled: turning
                                   ? null

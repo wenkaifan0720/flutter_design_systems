@@ -81,7 +81,7 @@ class CivicStepIndicator extends StatelessWidget {
             line,
             style: text.body
                 .merge(so.textStyle)
-                .copyWith(color: so.foreground ?? t.textSecondary),
+                .copyWith(color: so.foregroundColor ?? t.textSecondary),
           ),
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -93,7 +93,7 @@ class CivicStepIndicator extends StatelessWidget {
                     words: wide ? step : null,
                     done: i < at,
                     current: i == at,
-                    fill: so.fill ?? t.action,
+                    fill: so.backgroundColor ?? t.action,
                     so: so,
                   ),
                 ),

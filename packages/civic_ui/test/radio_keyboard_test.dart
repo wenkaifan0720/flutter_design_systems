@@ -104,7 +104,7 @@ void main() {
   }
 
   Future<void> verifyGroup(WidgetTester tester) async {
-    final report = await const DesignRadioGroupCheck(look: 'Civic').check(
+    final report = await const DesignRadioGroupCheck(label: 'Civic').check(
       tester.element(find.byKey(_group)),
       before: before,
       sendKeyEvent: tester.sendKeyEvent,

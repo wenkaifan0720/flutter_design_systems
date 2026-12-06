@@ -23,8 +23,8 @@ Future<void> _open(WidgetTester tester, double width) async {
 
 void _check(WidgetTester tester) {
   final app = tester.element(find.byType(ShelfShell));
-  const DesignControlNodesCheck(look: 'Civic').check(app).verify();
-  const DesignFieldSemanticsCheck(look: 'Civic').check(app).verify();
+  const DesignControlNodesCheck(label: 'Civic').check(app).verify();
+  const DesignFieldSemanticsCheck(label: 'Civic').check(app).verify();
 }
 
 void main() {
@@ -34,7 +34,7 @@ void main() {
       final semantics = tester.ensureSemantics();
       await _open(tester, width);
       _check(tester);
-      const DesignNavigationCheck(look: 'Civic')
+      const DesignNavigationCheck(label: 'Civic')
           .check(tester.element(find.byType(ShelfShell)), destinations: _places)
           .verify();
       // From a desk's width the first book, Middlemarch, already stands open
@@ -46,7 +46,7 @@ void main() {
       }
       _check(tester);
       if (width >= 600) {
-        const DesignNavigationCheck(look: 'Civic')
+        const DesignNavigationCheck(label: 'Civic')
             .check(
               tester.element(find.byType(ShelfShell)),
               destinations: _places,

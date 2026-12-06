@@ -138,6 +138,11 @@ class CivicSwipeActions extends StatelessWidget {
   Widget build(BuildContext context) {
     final all = [...endActions, ...startActions];
     final swiped = RawSwipeActions(
+      motion: RawMotion.spring(
+        dampingRatio: civicSpringOf(context.civicTheme.motion.panel)
+            .dampingRatio,
+        stiffness: civicSpringOf(context.civicTheme.motion.panel).stiffness,
+      ),
       startActions: [for (final a in startActions) _design(a)],
       endActions: [for (final a in endActions) _design(a)],
       actionExtent: 88,
@@ -145,8 +150,6 @@ class CivicSwipeActions extends StatelessWidget {
       initiallyOpen: initiallyOpen,
       onOpenChanged: onOpenChanged,
       controller: controller,
-      dampingRatio: civicSpringOf(context.civicTheme.motion.panel).dampingRatio,
-      stiffness: civicSpringOf(context.civicTheme.motion.panel).stiffness,
       actionBuilder: (context, action, details) => _Ground(
         action: action.data! as CivicSwipeAction,
         details: details,
@@ -277,7 +280,7 @@ class _Ground extends StatelessWidget {
     final (Color ground, Color words) = danger
         ? (t.danger, t.onDanger)
         : details.index.isEven
-        ? (so.fill ?? t.action, so.foreground ?? t.onAction)
+        ? (so.backgroundColor ?? t.action, so.foregroundColor ?? t.onAction)
         : (t.textSecondary, t.background);
     final wash = states.contains(WidgetState.pressed)
         ? 1.0

@@ -251,7 +251,7 @@ class CivicBackLink extends StatelessWidget {
       onPressed: onPressed,
       focusNode: focusNode,
       textStyle: context.civicText.bodySmall
-          .copyWith(color: so.foreground ?? t.textPrimary)
+          .copyWith(color: so.foregroundColor ?? t.textPrimary)
           .merge(so.textStyle),
       semanticLabel: civicWordsOf(words),
       child: Row(

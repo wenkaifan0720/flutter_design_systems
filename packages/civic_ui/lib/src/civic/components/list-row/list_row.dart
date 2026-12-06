@@ -149,7 +149,7 @@ class CivicListRow extends StatelessWidget {
     Widget body(Set<WidgetState> states, double focus) {
       final so = RawStyleOf([style, t.listRowStyle], states);
       final titleInk = Color.lerp(
-        so.foreground ?? t.textPrimary,
+        so.foregroundColor ?? t.textPrimary,
         t.onFocus,
         focus,
       )!;
@@ -429,7 +429,7 @@ class CivicListGroup extends StatelessWidget {
         child: ClipPath.shape(
           shape: shape,
           child: ColoredBox(
-            color: so.fill ?? t.background,
+            color: so.backgroundColor ?? t.background,
             child: _GroupScope(
               child: CivicCardScope(
                 child: _Ruled(color: t.hairline, children: children),

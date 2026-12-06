@@ -71,6 +71,11 @@ Future<T?> showCivicBottomSheet<T>({
   final t = CivicTheme.of(context);
   return Navigator.of(context, rootNavigator: useRootNavigator).push(
     RawBottomSheetRoute<T>(
+      motion: RawMotion.spring(
+        dampingRatio: civicSpringOf(context.civicTheme.motion.panel)
+            .dampingRatio,
+        stiffness: civicSpringOf(context.civicTheme.motion.panel).stiffness,
+      ),
       snapSizes: snapSizes,
       initialSize: initialSize,
       enableDrag: enableDrag,
@@ -78,8 +83,6 @@ Future<T?> showCivicBottomSheet<T>({
       barrierDismissible: isDismissible,
       barrierColor: _scrim(t),
       semanticLabel: semanticLabel ?? civicWordsOf(title),
-      dampingRatio: civicSpringOf(context.civicTheme.motion.panel).dampingRatio,
-      stiffness: civicSpringOf(context.civicTheme.motion.panel).stiffness,
       builder: (sheetContext, details) => CivicTheme(
         data: t,
         child: PopScope<T>(
@@ -147,14 +150,17 @@ Future<T?> showCivicSideSheet<T>({
       CivicLayout.medium;
   return Navigator.of(context, rootNavigator: useRootNavigator).push(
     RawSideSheetRoute<T>(
+      motion: RawMotion.spring(
+        dampingRatio: civicSpringOf(context.civicTheme.motion.panel)
+            .dampingRatio,
+        stiffness: civicSpringOf(context.civicTheme.motion.panel).stiffness,
+      ),
       edge: edge,
       width: phone ? double.infinity : width,
       minGap: phone ? 0 : 56,
       barrierDismissible: isDismissible,
       barrierColor: _scrim(t),
       semanticLabel: semanticLabel ?? civicWordsOf(title),
-      dampingRatio: civicSpringOf(context.civicTheme.motion.panel).dampingRatio,
-      stiffness: civicSpringOf(context.civicTheme.motion.panel).stiffness,
       builder: (sheetContext, info) => CivicTheme(
         data: t,
         child: PopScope<T>(
@@ -388,7 +394,7 @@ class _Head extends StatelessWidget {
                       heading,
                       text.headingM
                           .merge(so.textStyle)
-                          .copyWith(color: so.foreground ?? t.textPrimary),
+                          .copyWith(color: so.foregroundColor ?? t.textPrimary),
                     ),
                   ),
                 ),
@@ -480,11 +486,11 @@ class _BottomPanel extends StatelessWidget {
       ),
       bottom: false,
     );
-    final face = so.fill ?? t.background;
+    final face = so.backgroundColor ?? t.background;
     final sheet = DecoratedBox(
       decoration: civicFloating(
         face: face,
-        hairline: so.edge ?? t.floatingEdge,
+        hairline: so.sideColor ?? t.floatingEdge,
         dark: t.isDark,
         shape: shape,
         shadows: so.shadows,
@@ -607,10 +613,10 @@ class _SidePanel extends StatelessWidget {
     final so = RawStyleOf([style, t.sheetStyle], const {});
     final padding = MediaQuery.paddingOf(context);
     const margin = CivicSpacing.s24;
-    final hairline = BorderSide(color: so.edge ?? t.rule);
+    final hairline = BorderSide(color: so.sideColor ?? t.rule);
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: so.fill ?? t.background,
+        color: so.backgroundColor ?? t.background,
         border: Border(
           right: left ? hairline : BorderSide.none,
           left: left ? BorderSide.none : hairline,

@@ -99,9 +99,9 @@ class CivicChoiceFace extends StatelessWidget {
         : selected
         ? (t.action, t.onAction, t.actionEdge)
         : (t.secondaryFill, t.onSecondary, t.secondaryEdge);
-    final fill = so.fill ?? restFill;
-    final ink = so.foreground ?? restInk;
-    final under = so.edge ?? restEdge;
+    final fill = so.backgroundColor ?? restFill;
+    final ink = so.foregroundColor ?? restInk;
+    final under = so.sideColor ?? restEdge;
     final hovered = !disabled && states.contains(WidgetState.hovered);
     final pressed = !disabled && states.contains(WidgetState.pressed);
     final focused = states.contains(WidgetState.focused);

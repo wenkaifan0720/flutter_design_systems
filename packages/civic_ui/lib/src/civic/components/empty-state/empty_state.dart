@@ -80,7 +80,7 @@ class CivicEmptyState extends StatelessWidget {
       child: civicFitSlot(
         title,
         style: (isPageHeading ? text.headingXL : text.headingM)
-            .copyWith(color: so.foreground)
+            .copyWith(color: so.foregroundColor)
             .merge(so.textStyle),
         // A section's heading grows as far as the reader's words do.
         most: isPageHeading ? CivicLayout.headingScaleMost : double.infinity,

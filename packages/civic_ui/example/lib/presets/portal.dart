@@ -42,8 +42,8 @@ CivicThemeData _style(CivicThemeData base) => base
       cardStyle: CivicStyle.from(side: BorderSide(color: base.rule)),
       // A light header: the page's colour, the words' ink, a thin rule.
       topBarStyle: CivicStyle.from(
-        fill: base.background,
-        foreground: base.textPrimary,
+        backgroundColor: base.background,
+        foregroundColor: base.textPrimary,
         side: BorderSide(color: base.rule),
       ),
       edge: const CivicEdge(depth: 2),

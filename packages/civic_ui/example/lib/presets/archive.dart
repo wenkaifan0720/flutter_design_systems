@@ -54,7 +54,7 @@ CivicThemeData _style(CivicThemeData base) => base
       radioStyle: _box,
       // A card on the page's own ground, drawn in a hairline.
       cardStyle: CivicStyle.from(
-        fill: const Color(0x00000000),
+        backgroundColor: const Color(0x00000000),
         side: BorderSide(color: base.rule),
       ),
       edge: const CivicEdge(depth: 2),

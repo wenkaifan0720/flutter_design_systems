@@ -125,8 +125,9 @@ class _CivicToastView extends StatelessWidget {
     // toast stands on the raised band inside the floating hairline instead,
     // so it reads as its own surface over the page.
     final night = t.isDark;
-    final band = so.fill ?? (night ? t.surface : CivicTopBar.bandOf(t));
-    final onBand = so.foreground ?? CivicTopBar.onBandOf(t);
+    final band =
+        so.backgroundColor ?? (night ? t.surface : CivicTopBar.bandOf(t));
+    final onBand = so.foregroundColor ?? CivicTopBar.onBandOf(t);
     final words = text.label.merge(so.textStyle).copyWith(color: onBand);
     final a = details.animation.drive(
       Animatable<double>.fromCallback((v) => v.clamp(0.0, 1.0)),
@@ -141,7 +142,7 @@ class _CivicToastView extends StatelessWidget {
           decoration: night
               ? civicFloating(
                   face: band,
-                  hairline: so.edge ?? t.floatingEdge,
+                  hairline: so.sideColor ?? t.floatingEdge,
                   dark: true,
                   shape: civicShape(t, so, RawCorner.none),
                   shadows: so.shadows,

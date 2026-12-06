@@ -305,10 +305,10 @@ class _Divider extends StatelessWidget {
           effects: true,
           builder: (context, focus, _) {
             final ink =
-                so.foreground ??
+                so.foregroundColor ??
                 Color.lerp(t.textSecondary, t.textPrimary, edge)!;
             final face = Color.lerp(
-              Color.lerp(so.fill ?? t.background, ink, fill)!,
+              Color.lerp(so.backgroundColor ?? t.background, ink, fill)!,
               t.focus,
               focus,
             )!;

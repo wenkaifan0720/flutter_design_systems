@@ -157,15 +157,16 @@ class CivicButtonFace extends StatelessWidget {
             // A pointer over it deepens its face (by night, lifts it):
             // a solid face a clear step darker, a tinted one a step
             // toward its edge.
-            final rest = so.fill ?? fill;
+            final rest = so.backgroundColor ?? fill;
             // A face under light words deepens; one under dark words (a
             // light face an app chose) lifts, so the words keep their
             // contrast either way.
-            final deepens = (so.foreground ?? ink).computeLuminance() > 0.5;
+            final deepens =
+                (so.foregroundColor ?? ink).computeLuminance() > 0.5;
             final over = secondary
                 ? Color.lerp(
                     rest,
-                    so.edge ?? t.edge.color ?? edge,
+                    so.sideColor ?? t.edge.color ?? edge,
                     _hoverStep(t.isDark, destructive),
                   )!
                 : deepens
@@ -178,11 +179,11 @@ class CivicButtonFace extends StatelessWidget {
             final face = disabled ? rest : Color.lerp(rest, over, hover)!;
             // A deepening face's edge deepens with it, so the deeper face
             // still stands on a darker edge.
-            final base = so.edge ?? t.edge.color ?? edge;
+            final base = so.sideColor ?? t.edge.color ?? edge;
             final under = disabled || secondary || !deepens
                 ? base
                 : Color.lerp(base, const Color(0xFF000000), 0.5 * hover)!;
-            final fg = Color.lerp(so.foreground ?? ink, t.onFocus, focus)!;
+            final fg = Color.lerp(so.foregroundColor ?? ink, t.onFocus, focus)!;
             final label = Row(
               mainAxisSize: MainAxisSize.min,
               mainAxisAlignment: MainAxisAlignment.center,

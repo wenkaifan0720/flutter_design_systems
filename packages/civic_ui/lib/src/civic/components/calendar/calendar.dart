@@ -277,7 +277,7 @@ class _Day extends StatelessWidget {
     final (fill, ink) = !enabled
         ? (t.background, t.textDisabled)
         : end
-        ? (so.fill ?? t.action, so.foreground ?? t.onAction)
+        ? (so.backgroundColor ?? t.action, so.foregroundColor ?? t.onAction)
         : between
         ? (
             day.inPreview && !day.inRange
@@ -285,7 +285,10 @@ class _Day extends StatelessWidget {
                 : t.secondaryFill,
             t.onSecondary,
           )
-        : (so.fill ?? t.background, so.foreground ?? t.textPrimary);
+        : (
+            so.backgroundColor ?? t.background,
+            so.foregroundColor ?? t.textPrimary,
+          );
     final touched = end
         ? (t.isDark
               ? Color.lerp(fill, const Color(0xFFFFFFFF), 0.2)!
@@ -317,7 +320,7 @@ class _Day extends StatelessWidget {
             constraints: BoxConstraints(
               minHeight: math.max(
                 RawTapTargets.of(context).touch.height,
-                RawTapTargets.of(context).floorOn().height,
+                RawTapTargets.of(context).sizeOn().height,
               ),
             ),
             child: Padding(

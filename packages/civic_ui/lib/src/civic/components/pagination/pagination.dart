@@ -264,10 +264,10 @@ class _PageNumber extends StatelessWidget {
         selected: true,
         excludeSemantics: true,
         child: square(
-          fill: so.fill ?? t.action,
+          fill: so.backgroundColor ?? t.action,
           child: Text(
             '$number',
-            style: text.label.copyWith(color: so.foreground ?? t.onAction),
+            style: text.label.copyWith(color: so.foregroundColor ?? t.onAction),
           ),
         ),
       );
@@ -299,9 +299,9 @@ class _PageNumber extends StatelessWidget {
                   builder: (context, focus, _) {
                     final so = RawStyleOf(styles, states);
                     final ink = disabled
-                        ? so.foreground ?? t.textDisabled
+                        ? so.foregroundColor ?? t.textDisabled
                         : Color.lerp(
-                            so.foreground ?? t.action,
+                            so.foregroundColor ?? t.action,
                             t.onFocus,
                             focus,
                           )!;
@@ -331,7 +331,7 @@ class _PageNumber extends StatelessWidget {
                                 ? ink
                                 : Color.lerp(
                                     t.underline.colorAt(
-                                      so.foreground ?? t.action,
+                                      so.foregroundColor ?? t.action,
                                       press,
                                     ),
                                     t.onFocus.withValues(alpha: 0),

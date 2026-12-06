@@ -97,7 +97,7 @@ class CivicPageDots extends StatelessWidget {
                     states: states,
                     shown: i == at,
                     live: change != null,
-                    fill: so.fill ?? t.textPrimary,
+                    fill: so.backgroundColor ?? t.textPrimary,
                     so: so,
                   ),
                 ),
@@ -109,7 +109,7 @@ class CivicPageDots extends StatelessWidget {
             words.positionLabel(at + 1, pageCount),
             style: context.civicText.bodySmall
                 .merge(so.textStyle)
-                .copyWith(color: so.foreground ?? t.textSecondary),
+                .copyWith(color: so.foregroundColor ?? t.textSecondary),
           ),
         ),
       ],

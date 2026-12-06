@@ -62,7 +62,10 @@ CivicThemeData _style(CivicThemeData base) => base
       // night Civic's deep band, which never outshines the page.
       topBarStyle: base.isDark
           ? null
-          : CivicStyle.from(fill: base.action, foreground: base.onAction),
+          : CivicStyle.from(
+              backgroundColor: base.action,
+              foregroundColor: base.onAction,
+            ),
       edge: const CivicEdge(depth: 2),
       underline: const CivicUnderline(
         thickness: 1.6,

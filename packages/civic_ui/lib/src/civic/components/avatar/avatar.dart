@@ -74,7 +74,7 @@ class CivicAvatar extends StatelessWidget {
             style: context.civicText.label
                 .copyWith(fontSize: dimension * 0.4, height: 1)
                 .merge(so.textStyle)
-                .copyWith(color: so.foreground ?? t.textPrimary),
+                .copyWith(color: so.foregroundColor ?? t.textPrimary),
           ),
         ),
       ),
@@ -90,7 +90,7 @@ class CivicAvatar extends StatelessWidget {
           context,
           so,
           ColoredBox(
-            color: so.fill ?? Color.lerp(t.surface, t.action, 0.14)!,
+            color: so.backgroundColor ?? Color.lerp(t.surface, t.action, 0.14)!,
             child: picture == null
                 ? initials
                 : Image(
@@ -210,7 +210,7 @@ class CivicAvatarGroup extends StatelessWidget {
             dimension: size,
             child: ClipOval(
               child: ColoredBox(
-                color: so.fill ?? t.textPrimary,
+                color: so.backgroundColor ?? t.textPrimary,
                 child: Center(
                   child: FittedBox(
                     fit: BoxFit.scaleDown,
@@ -222,7 +222,7 @@ class CivicAvatarGroup extends StatelessWidget {
                         style: context.civicText.label.copyWith(
                           fontSize: size * 0.38,
                           height: 1,
-                          color: so.foreground ?? t.background,
+                          color: so.foregroundColor ?? t.background,
                         ),
                       ),
                     ),

@@ -139,7 +139,7 @@ class _CivicDetailsState extends State<CivicDetails> {
             final over = held || states.contains(WidgetState.hovered);
             final ink = Color.lerp(
               Color.lerp(
-                so.foreground ?? t.action,
+                so.foregroundColor ?? t.action,
                 t.textPrimary,
                 held ? 1 : (over ? 0.45 : 0),
               ),

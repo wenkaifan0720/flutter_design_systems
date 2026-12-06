@@ -157,7 +157,9 @@ class CivicWheelPicker extends StatelessWidget {
               child: CustomPaint(
                 painter: _Band(
                   extent: column.itemExtent,
-                  fill: so.fill ?? (disabled ? t.surface : t.secondaryFill),
+                  fill:
+                      so.backgroundColor ??
+                      (disabled ? t.surface : t.secondaryFill),
                   rule: disabled ? t.textDisabled : t.action,
                   direction: Directionality.of(context),
                 ),
@@ -184,7 +186,7 @@ class CivicWheelPicker extends StatelessWidget {
                       ? (RawStyleOf(
                               [style, t.wheelPickerStyle],
                               const {WidgetState.selected},
-                            ).foreground ??
+                            ).foregroundColor ??
                             t.textPrimary)
                       : t.textSecondary,
                   fontFeatures: const [FontFeature.tabularFigures()],

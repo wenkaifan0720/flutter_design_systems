@@ -179,7 +179,8 @@ class CivicOptionFace extends StatelessWidget {
         : states.contains(WidgetState.hovered)
         ? 1.0
         : 0.0;
-    final ink = so.foreground ?? (disabled ? t.textDisabled : t.textPrimary);
+    final ink =
+        so.foregroundColor ?? (disabled ? t.textDisabled : t.textPrimary);
     final box = CivicSpringValue(
       value: touch,
       role: CivicMotionRole.press,
@@ -205,10 +206,12 @@ class CivicOptionFace extends StatelessWidget {
             builder: (context, on, _) => CustomPaint(
               size: boxSize,
               painter: CivicWellPainter(
-                fill: so.fill ?? (disabled ? t.disabledFill : t.background),
+                fill:
+                    so.backgroundColor ??
+                    (disabled ? t.disabledFill : t.background),
                 stateSide: civicSignalSide(t, so),
                 edgeColor:
-                    so.edge ??
+                    so.sideColor ??
                     (disabled
                         ? t.rule
                         : so.side?.color ?? civicFieldEdgeColor(t)),
@@ -243,7 +246,7 @@ class CivicOptionFace extends StatelessWidget {
           // small an app's box or control height.
           minHeight: math.max(
             card ? t.density.height(56) : t.controlHeight,
-            RawTapTargets.of(context).floorOn().height,
+            RawTapTargets.of(context).sizeOn().height,
           ),
         ),
         child: Padding(

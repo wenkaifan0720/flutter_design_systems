@@ -175,7 +175,7 @@ void main() {
         {true, false},
       );
       expect(
-        {for (final t in themes) t.topBarStyle?.fill != null},
+        {for (final t in themes) t.topBarStyle?.backgroundColor != null},
         {true, false},
       );
       expect(

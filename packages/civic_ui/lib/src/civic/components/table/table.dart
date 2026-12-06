@@ -329,9 +329,9 @@ class CivicTable<R> extends StatelessWidget {
             [style, t.tableStyle],
             {...row.states, if (row.selected) WidgetState.selected},
           );
-          final words = so.foreground ?? t.textPrimary;
+          final words = so.foregroundColor ?? t.textPrimary;
           final rest =
-              so.fill ??
+              so.backgroundColor ??
               (row.selected || hovered
                   ? t.surface
                   : t.surface.withValues(alpha: 0));
@@ -364,10 +364,9 @@ class CivicTable<R> extends StatelessWidget {
                       border: Border(
                         bottom: BorderSide(
                           color: Color.lerp(
-                            so.edge ?? so.side?.color ?? t.rule,
-                            (so.edge ?? so.side?.color ?? t.rule).withValues(
-                              alpha: 0,
-                            ),
+                            so.sideColor ?? so.side?.color ?? t.rule,
+                            (so.sideColor ?? so.side?.color ?? t.rule)
+                                .withValues(alpha: 0),
                             focus,
                           )!,
                           width: so.side?.width ?? 1,

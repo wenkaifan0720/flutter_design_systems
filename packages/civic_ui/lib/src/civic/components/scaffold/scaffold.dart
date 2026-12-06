@@ -415,7 +415,7 @@ class CivicPageBody extends StatelessWidget {
     final room = math.max(
       0.0,
       (RawTapTargets.of(context).touch.height -
-              RawTapTargets.of(context).floorOn().height) /
+              RawTapTargets.of(context).sizeOn().height) /
           2,
     );
     final foot = act != null && app;

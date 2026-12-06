@@ -51,8 +51,8 @@ CivicThemeData _style(CivicThemeData base) => base
       topBarStyle: base.isDark
           ? null
           : CivicStyle.from(
-              fill: base.textPrimary,
-              foreground: base.background,
+              backgroundColor: base.textPrimary,
+              foregroundColor: base.background,
             ),
       edge: const CivicEdge(depth: 6, sinks: false),
       tabForm: CivicTabForm.boxed,

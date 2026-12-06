@@ -363,7 +363,7 @@ class CivicRadioDivider extends StatelessWidget {
           child: civicText(
             label,
             context.civicText.body
-                .copyWith(color: so.foreground)
+                .copyWith(color: so.foregroundColor)
                 .merge(so.textStyle),
             textAlign: TextAlign.center,
           ),

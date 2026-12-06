@@ -61,8 +61,8 @@ class CivicSpinner extends StatelessWidget {
         children: [
           CivicSpinnerArc(
             size: across,
-            color: so.foreground ?? t.action,
-            ring: so.edge ?? t.rule,
+            color: so.foregroundColor ?? t.action,
+            ring: so.sideColor ?? t.rule,
           ),
           Flexible(
             child: civicText(

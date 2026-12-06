@@ -19,12 +19,12 @@ import 'paint.dart';
 BorderSide? civicSignalSide(CivicThemeData t, RawStyleOf so) {
   const signals = {WidgetState.error, WidgetState.disabled};
   if (!so.states.any(signals.contains)) return null;
-  final side = so.side, edge = so.edge;
+  final side = so.side, edge = so.sideColor;
   if (side == null && edge == null) return null;
   final rest = so.at(so.states.difference(signals));
   final rim = side ?? BorderSide(width: civicFieldEdge(t));
   if (side != null && side.color != rest.side?.color) return side;
-  if (edge != null && edge != rest.edge) return rim.copyWith(color: edge);
+  if (edge != null && edge != rest.sideColor) return rim.copyWith(color: edge);
   if (so.states.contains(WidgetState.error)) {
     return rim.copyWith(color: t.danger);
   }
@@ -300,7 +300,7 @@ double civicIconSize(RawStyleOf so, double own) => so.iconSize ?? own;
 Size? civicTapTarget(BuildContext context, RawStyleOf so) {
   final asked = so.tapTargetSize;
   if (asked == null) return null;
-  final floor = RawTapTargets.of(context).floorOn();
+  final floor = RawTapTargets.of(context).sizeOn();
   return Size(
     math.max(asked.width, floor.width),
     math.max(asked.height, floor.height),

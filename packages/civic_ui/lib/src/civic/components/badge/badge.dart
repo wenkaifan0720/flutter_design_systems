@@ -85,14 +85,17 @@ class CivicBadge extends StatelessWidget {
           )
           .merge(so.textStyle)
           .copyWith(
-            color: so.foreground ?? (needsAction ? t.onDanger : t.background),
+            color:
+                so.foregroundColor ?? (needsAction ? t.onDanger : t.background),
           ),
     );
     final plate = count == 0
         ? null
         : DecoratedBox(
             decoration: ShapeDecoration(
-              color: so.fill ?? (needsAction ? t.danger : t.textPrimary),
+              color:
+                  so.backgroundColor ??
+                  (needsAction ? t.danger : t.textPrimary),
               shape: civicShape(
                 t,
                 so,

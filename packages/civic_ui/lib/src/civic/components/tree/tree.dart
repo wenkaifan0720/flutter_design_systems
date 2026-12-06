@@ -111,7 +111,7 @@ class CivicTree<T extends Object> extends StatelessWidget {
               effects: true,
               builder: (context, focus, _) {
                 final rest =
-                    so.fill ??
+                    so.backgroundColor ??
                     Color.lerp(
                       t.background,
                       t.action.withValues(alpha: 0.12),
@@ -126,7 +126,7 @@ class CivicTree<T extends Object> extends StatelessWidget {
                   focus,
                 )!;
                 final ink = Color.lerp(
-                  so.foreground ?? t.textPrimary,
+                  so.foregroundColor ?? t.textPrimary,
                   t.onFocus,
                   focus,
                 )!;

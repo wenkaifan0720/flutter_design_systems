@@ -206,10 +206,10 @@ class CivicButton extends StatelessWidget {
     WidgetStateProperty<T?>? all<T>(T? value) =>
         value == null ? null : WidgetStatePropertyAll<T?>(value);
     return CivicStyle(
-      fill: all(fill),
-      foreground: all(foreground),
+      backgroundColor: all(fill),
+      foregroundColor: all(foreground),
       iconColor: all(iconColor),
-      edge: all(edge),
+      sideColor: all(edge),
       side: all(side),
       depth: all(depth),
       shape: all(shape),

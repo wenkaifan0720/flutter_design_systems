@@ -72,8 +72,8 @@ class CivicProgressBar extends StatelessWidget {
     final v = value?.clamp(0.0, 1.0);
     final share = v == null ? null : l.formatPercent(v);
     final under = valueLabel ?? share;
-    final track = so.fill ?? t.secondaryFill;
-    final bar = so.foreground ?? t.action;
+    final track = so.backgroundColor ?? t.secondaryFill;
+    final bar = so.foregroundColor ?? t.action;
     final outline = civicShape(t, so, RawCorner.extraSmall);
     // A progress bar's share is a number from 0 to 100, as the platforms
     // read it; the words go with its name.

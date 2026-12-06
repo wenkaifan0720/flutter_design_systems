@@ -87,7 +87,7 @@ class CivicScrollArea extends StatelessWidget {
       semanticLabel: semanticLabel,
       trackBuilder: (context, thumb) {
         final so = RawStyleOf([style, t.scrollAreaStyle], thumb.states);
-        return ColoredBox(color: so.edge ?? t.surface);
+        return ColoredBox(color: so.sideColor ?? t.surface);
       },
       thumbBuilder: (context, thumb) {
         final so = RawStyleOf([style, t.scrollAreaStyle], thumb.states);
@@ -106,13 +106,15 @@ class CivicScrollArea extends StatelessWidget {
               final outline? => DecoratedBox(
                 decoration: ShapeDecoration(
                   color:
-                      so.fill ?? Color.lerp(t.textSecondary, t.textPrimary, w)!,
+                      so.backgroundColor ??
+                      Color.lerp(t.textSecondary, t.textPrimary, w)!,
                   shape: outline,
                 ),
               ),
               null => ColoredBox(
                 color:
-                    so.fill ?? Color.lerp(t.textSecondary, t.textPrimary, w)!,
+                    so.backgroundColor ??
+                    Color.lerp(t.textSecondary, t.textPrimary, w)!,
               ),
             },
           ),

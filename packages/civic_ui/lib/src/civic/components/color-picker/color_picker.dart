@@ -440,8 +440,8 @@ class _SwatchState extends State<_Swatch> {
             spacing: CivicSpacing.s8,
             children: [
               CivicWell(
-                fill: so.fill ?? swatch.color,
-                edgeColor: so.edge ?? so.side?.color ?? t.border,
+                fill: so.backgroundColor ?? swatch.color,
+                edgeColor: so.sideColor ?? so.side?.color ?? t.border,
                 edge: so.side?.width,
                 shape: civicGivesOutline(so)
                     ? civicShape(t, so, RawCorner.none)

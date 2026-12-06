@@ -6,7 +6,7 @@ import 'package:civic_ui/civic_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 const _red = Color(0xFFD02020);
-const _inked = CivicStyle(foreground: WidgetStatePropertyAll(_red));
+const _inked = CivicStyle(foregroundColor: WidgetStatePropertyAll(_red));
 
 Widget _app(CivicThemeData Function(CivicThemeData own) theme, Widget child) =>
     CivicApp(
@@ -72,7 +72,7 @@ void main() {
       final own = await heightWith(null);
       final padded = await heightWith(
         const CivicStyle(
-          foreground: WidgetStatePropertyAll(_red),
+          foregroundColor: WidgetStatePropertyAll(_red),
           padding: WidgetStatePropertyAll(EdgeInsets.all(40)),
         ),
       );
@@ -119,7 +119,9 @@ void main() {
     await tester.pumpWidget(
       _app(
         (own) => own.copyWith(
-          listGroupStyle: const CivicStyle(fill: WidgetStatePropertyAll(_red)),
+          listGroupStyle: const CivicStyle(
+            backgroundColor: WidgetStatePropertyAll(_red),
+          ),
         ),
         const CivicListGroup(
           children: [CivicListRow(title: Text('Visitor permits'))],
@@ -179,7 +181,9 @@ void main() {
     await tester.pumpWidget(
       _app(
         (own) => own.copyWith(
-          fieldsetStyle: const CivicStyle(fill: WidgetStatePropertyAll(_red)),
+          fieldsetStyle: const CivicStyle(
+            backgroundColor: WidgetStatePropertyAll(_red),
+          ),
         ),
         CivicFieldset(
           labelText: 'How should we contact you?',
@@ -200,8 +204,8 @@ void main() {
       _app(
         (own) => own.copyWith(
           dividerStyle: const CivicStyle(
-            edge: WidgetStatePropertyAll(_red),
-            foreground: WidgetStatePropertyAll(_red),
+            sideColor: WidgetStatePropertyAll(_red),
+            foregroundColor: WidgetStatePropertyAll(_red),
           ),
         ),
         const Column(
@@ -227,7 +231,7 @@ void main() {
         (own) => own.copyWith(
           startButtonStyle: _inked,
           destructiveButtonStyle: const CivicStyle(
-            foreground: WidgetStatePropertyAll(Color(0xFF2020D0)),
+            foregroundColor: WidgetStatePropertyAll(Color(0xFF2020D0)),
           ),
         ),
         Column(

@@ -93,7 +93,7 @@ class CivicReorderableList<T extends Object> extends StatelessWidget {
       ClipPath.shape(
         shape: civicShape(t, so, RawCorner.medium),
         child: ColoredBox(
-          color: so.fill ?? t.background,
+          color: so.backgroundColor ?? t.background,
           child: RawReorderableList<T>(
             items: items,
             onReorder: onReorder,
@@ -112,7 +112,10 @@ class CivicReorderableList<T extends Object> extends StatelessWidget {
                       ),
                 ),
               ),
-              child: ColoredBox(color: so.fill ?? t.background, child: child),
+              child: ColoredBox(
+                color: so.backgroundColor ?? t.background,
+                child: child,
+              ),
             ),
             itemBuilder: (context, item, reorder) {
               final label = labelOf(item);
@@ -287,7 +290,7 @@ class _GripState extends State<_Grip> {
                           painter: _Dots(
                             Color.lerp(
                               Color.lerp(
-                                so.foreground ?? t.textSecondary,
+                                so.foregroundColor ?? t.textSecondary,
                                 t.textPrimary,
                                 over,
                               ),

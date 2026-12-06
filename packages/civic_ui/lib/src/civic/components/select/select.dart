@@ -268,10 +268,10 @@ class _CivicSelectState<T> extends State<CivicSelect<T>> {
                 final so = RawStyleOf([widget.style, t.selectStyle], states);
                 final disabled = states.contains(WidgetState.disabled);
                 final ink =
-                    so.foreground ??
+                    so.foregroundColor ??
                     (disabled ? t.textDisabled : t.textPrimary);
                 final edge =
-                    so.edge ??
+                    so.sideColor ??
                     (disabled
                         ? t.rule
                         : wrong
@@ -294,7 +294,7 @@ class _CivicSelectState<T> extends State<CivicSelect<T>> {
                     CustomPaint(
                       painter: CivicWellPainter(
                         fill:
-                            so.fill ??
+                            so.backgroundColor ??
                             (disabled ? t.disabledFill : t.background),
                         edgeColor: edge,
                         stateSide: civicSignalSide(t, so),

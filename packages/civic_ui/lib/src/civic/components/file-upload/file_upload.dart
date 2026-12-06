@@ -139,7 +139,7 @@ class CivicFileUpload extends StatelessWidget {
         final frame =
             stateSide ??
             BorderSide(
-              color: so.edge ?? so.side?.color ?? t.danger,
+              color: so.sideColor ?? so.side?.color ?? t.danger,
               width: so.side?.width ?? CivicMetrics.edge * 2,
             );
         final control = !wrong && stateSide == null
@@ -198,7 +198,7 @@ class CivicFileUpload extends StatelessWidget {
             Text(
               emptyLabel,
               style: text.body
-                  .copyWith(color: so.foreground ?? t.textSecondary)
+                  .copyWith(color: so.foregroundColor ?? t.textSecondary)
                   .merge(so.textStyle),
             )
           else
@@ -220,7 +220,7 @@ class CivicFileUpload extends StatelessWidget {
                       child: Text(
                         name,
                         style: text.label
-                            .copyWith(color: so.foreground)
+                            .copyWith(color: so.foregroundColor)
                             .merge(so.textStyle),
                       ),
                     ),

@@ -55,14 +55,14 @@ class CivicTag extends StatelessWidget {
       context.civicText.bodySmall
           .copyWith(fontWeight: FontWeight.w700, height: 1.25)
           .merge(so.textStyle)
-          .copyWith(color: so.foreground ?? ink),
+          .copyWith(color: so.foregroundColor ?? ink),
     );
     // An app's size as given, its words in the middle.
     return civicSized(
       so,
       DecoratedBox(
         decoration: ShapeDecoration(
-          color: so.fill ?? fill,
+          color: so.backgroundColor ?? fill,
           shape: civicShape(
             t,
             so,

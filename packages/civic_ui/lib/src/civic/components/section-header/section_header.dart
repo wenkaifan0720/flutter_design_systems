@@ -51,7 +51,7 @@ class CivicSectionHeader extends StatelessWidget {
       child: civicFitSlot(
         title,
         style: (isLarge ? text.headingL : text.headingM)
-            .copyWith(color: so.foreground)
+            .copyWith(color: so.foregroundColor)
             .merge(so.textStyle),
         most: isLarge ? CivicLayout.headingScaleMost : double.infinity,
       ),
@@ -130,7 +130,7 @@ class CivicPageHeading extends StatelessWidget {
       child: civicFitSlot(
         title,
         style: text.headingXL
-            .copyWith(color: so.foreground)
+            .copyWith(color: so.foregroundColor)
             .merge(so.textStyle),
         most: CivicLayout.headingScaleMost,
       ),

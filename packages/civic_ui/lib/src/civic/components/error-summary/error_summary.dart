@@ -245,7 +245,7 @@ class _CivicErrorSummaryState extends State<CivicErrorSummary> {
       [widget.style, t.errorSummaryStyle],
       {if (_focused) WidgetState.focused},
     );
-    final edge = so.edge ?? so.side?.color ?? t.danger;
+    final edge = so.sideColor ?? so.side?.color ?? t.danger;
     final frame = so.side?.width ?? CivicMetrics.bar;
     // An app's outline as given; Civic's square box without. The focus ring
     // follows it.
@@ -263,7 +263,7 @@ class _CivicErrorSummaryState extends State<CivicErrorSummary> {
     // finger's target leaves the room itself, a pointer's shorter one not.
     final line =
         scaler.scale(text.label.fontSize ?? 19) * (text.label.height ?? 1.25);
-    final floor = RawTapTargets.of(context).floorOn().height;
+    final floor = RawTapTargets.of(context).sizeOn().height;
     final gap = math.max(
       math.max(0.0, CivicSpacing.s8 - (floor - line)),
       CivicSpacing.s12 * grown.clamp(0.0, 1.0),
@@ -318,12 +318,12 @@ class _CivicErrorSummaryState extends State<CivicErrorSummary> {
             DecoratedBox(
               decoration: switch (outline) {
                 final shape? => ShapeDecoration(
-                  color: so.fill ?? t.background,
+                  color: so.backgroundColor ?? t.background,
                   shape: shape,
                   shadows: so.shadows,
                 ),
                 null => BoxDecoration(
-                  color: so.fill ?? t.background,
+                  color: so.backgroundColor ?? t.background,
                   border: Border.all(color: edge, width: frame),
                   boxShadow: so.shadows,
                 ),

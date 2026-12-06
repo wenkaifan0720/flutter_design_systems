@@ -91,8 +91,8 @@ class CivicTimeline extends StatelessWidget {
                 child: CustomPaint(
                   painter: _Gutter(
                     last: i == entries.length - 1,
-                    rule: so.edge ?? t.rule,
-                    mark: so.fill ?? t.action,
+                    rule: so.sideColor ?? t.rule,
+                    mark: so.backgroundColor ?? t.action,
                     direction: direction,
                     // The mark sits on the title's first line.
                     markCentre: MediaQuery.textScalerOf(

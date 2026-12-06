@@ -84,7 +84,7 @@ class CivicMenuRow extends StatelessWidget {
         : 0.0;
     final rest = disabled
         ? t.textDisabled
-        : so.foreground ?? (destructive ? t.danger : t.textPrimary);
+        : so.foregroundColor ?? (destructive ? t.danger : t.textPrimary);
     final quiet = disabled ? t.textDisabled : t.textSecondary;
     return CivicSpringValue(
       value: wash,
@@ -196,7 +196,7 @@ class CivicMenuPanel extends StatelessWidget {
     final t = context.civicTheme;
     final so = RawStyleOf([style, t.menuStyle], const {});
     const inset = 1.0;
-    final face = so.fill ?? (t.isDark ? t.surface : t.background);
+    final face = so.backgroundColor ?? (t.isDark ? t.surface : t.background);
     final shape = civicShape(t, so, RawCorner.small);
     final room =
         so.padding(Directionality.of(context)) ??
@@ -215,7 +215,7 @@ class CivicMenuPanel extends StatelessWidget {
         DecoratedBox(
           decoration: civicFloating(
             face: face,
-            hairline: so.edge ?? t.floatingEdge,
+            hairline: so.sideColor ?? t.floatingEdge,
             dark: t.isDark,
             shape: shape,
             shadows: so.shadows,

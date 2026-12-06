@@ -151,7 +151,11 @@ class CivicCard extends StatelessWidget {
       builder: (context, w, _) => DecoratedBox(
         decoration: ShapeDecoration(
           // A pointer greys the face toward the ground it stands on.
-          color: Color.lerp(so.fill ?? t.background, t.surface, 0.6 * w),
+          color: Color.lerp(
+            so.backgroundColor ?? t.background,
+            t.surface,
+            0.6 * w,
+          ),
           shape: shape,
           shadows: so.shadows,
         ),

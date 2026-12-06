@@ -92,11 +92,13 @@ class CivicPopover extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => RawPopover(
+    motion: RawMotion.spring(
+      dampingRatio: civicSpringOf(context.civicTheme.motion.state).dampingRatio,
+      stiffness: civicSpringOf(context.civicTheme.motion.state).stiffness,
+    ),
     controller: controller,
     semanticLabel: semanticLabel ?? civicWordsOf(title),
     onOpenChanged: onOpenChanged,
-    dampingRatio: civicSpringOf(context.civicTheme.motion.state).dampingRatio,
-    stiffness: civicSpringOf(context.civicTheme.motion.state).stiffness,
     placement: RawPopoverPlacement(
       side: side,
       align: align,
@@ -113,10 +115,10 @@ class CivicPopover extends StatelessWidget {
       final text = context.civicText;
       final so = RawStyleOf([style, t.popoverStyle], const {});
       final heading = title;
-      final ink = so.foreground ?? t.textPrimary;
+      final ink = so.foregroundColor ?? t.textPrimary;
       // By night what floats stands on the raised band, and what it holds
       // takes that band for its page.
-      final face = so.fill ?? (t.isDark ? t.surface : t.background);
+      final face = so.backgroundColor ?? (t.isDark ? t.surface : t.background);
       // Its width: an app's, else [width]; never past the room it has.
       final asked = civicAskedSize(so, Size(width, 0));
       return civicRise(
@@ -131,7 +133,7 @@ class CivicPopover extends StatelessWidget {
               DecoratedBox(
                 decoration: civicFloating(
                   face: face,
-                  hairline: so.edge ?? t.floatingEdge,
+                  hairline: so.sideColor ?? t.floatingEdge,
                   dark: t.isDark,
                   shape: civicShape(t, so, RawCorner.small),
                   shadows: so.shadows,

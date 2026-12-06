@@ -158,8 +158,8 @@ class CivicTopBar extends StatelessWidget {
     final t = context.civicTheme;
     final text = context.civicText;
     final so = RawStyleOf([style, t.topBarStyle], const {});
-    final band = so.fill ?? bandOf(t);
-    final onBand = so.foreground ?? onBandOf(t);
+    final band = so.backgroundColor ?? bandOf(t);
+    final onBand = so.foregroundColor ?? onBandOf(t);
     final heading = text.headingS.merge(so.textStyle);
     final top = MediaQuery.paddingOf(context).top;
     final inset = civicHeaderInset(context, heading);
@@ -350,7 +350,7 @@ class CivicTopBar extends StatelessWidget {
               child: ColoredBox(
                 color:
                     so.side?.color ??
-                    so.edge ??
+                    so.sideColor ??
                     (t.isDark ? t.actionEdge : t.action),
               ),
             ),

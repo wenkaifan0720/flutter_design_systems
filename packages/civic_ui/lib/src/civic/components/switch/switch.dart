@@ -98,7 +98,7 @@ class CivicSwitch extends StatelessWidget {
         final disabled = states.contains(WidgetState.disabled);
         final focused = states.contains(WidgetState.focused);
         final ink =
-            so.foreground ?? (disabled ? t.textDisabled : t.textPrimary);
+            so.foregroundColor ?? (disabled ? t.textDisabled : t.textPrimary);
         // An app's size and outline as given; the knob follows the outline,
         // concentric.
         final size = civicAskedSize(so, trackSize);
@@ -119,7 +119,7 @@ class CivicSwitch extends StatelessWidget {
                 fill: civicPointerFill(
                   Color.lerp(
                     disabled ? t.disabledFill : t.background,
-                    disabled ? t.rule : (so.fill ?? t.action),
+                    disabled ? t.rule : (so.backgroundColor ?? t.action),
                     on.clamp(0, 1),
                   )!,
                   Color.lerp(t.textPrimary, t.onAction, on.clamp(0, 1))!,
@@ -130,7 +130,7 @@ class CivicSwitch extends StatelessWidget {
                     ? t.rule
                     : Color.lerp(
                         so.side?.color ?? t.border,
-                        so.fill ?? t.action,
+                        so.backgroundColor ?? t.action,
                         on.clamp(0, 1),
                       )!,
                 edge: so.side?.width ?? CivicMetrics.edge,
@@ -147,7 +147,7 @@ class CivicSwitch extends StatelessWidget {
                   disabled ? t.disabledFill : t.onAction,
                   on.clamp(0, 1),
                 )!,
-                tick: disabled ? t.rule : (so.fill ?? t.action),
+                tick: disabled ? t.rule : (so.backgroundColor ?? t.action),
                 cross: disabled ? t.disabledFill : t.background,
                 direction: direction,
                 outline: outline,
@@ -155,7 +155,7 @@ class CivicSwitch extends StatelessWidget {
             ),
           ),
         );
-        final floor = RawTapTargets.of(context).floorOn();
+        final floor = RawTapTargets.of(context).sizeOn();
         if (label == null) {
           // An app's track smaller than the floor keeps the floor's room to
           // a tap.

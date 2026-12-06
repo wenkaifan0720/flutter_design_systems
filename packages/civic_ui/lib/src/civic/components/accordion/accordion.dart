@@ -497,7 +497,7 @@ class _Toggle extends StatelessWidget {
         builder: (context, focus, _) {
           final ink = Color.lerp(
             Color.lerp(
-              so.foreground ?? t.action,
+              so.foregroundColor ?? t.action,
               t.textPrimary,
               held ? 1 : 0.45 * press,
             ),

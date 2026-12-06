@@ -69,7 +69,7 @@ class CivicPlacesBand extends StatelessWidget {
       explicitChildNodes: true,
       child: DecoratedBox(
         decoration: BoxDecoration(
-          color: RawStyleOf(styles, const {}).fill ?? t.background,
+          color: RawStyleOf(styles, const {}).backgroundColor ?? t.background,
           border: Border(top: BorderSide(color: t.rule)),
         ),
         child: Padding(
@@ -194,7 +194,7 @@ class CivicPlacesRail extends StatelessWidget {
       explicitChildNodes: true,
       child: DecoratedBox(
         decoration: BoxDecoration(
-          color: RawStyleOf(styles, const {}).fill ?? t.background,
+          color: RawStyleOf(styles, const {}).backgroundColor ?? t.background,
           border: BorderDirectional(end: BorderSide(color: t.rule)),
         ),
         child: SizedBox(
@@ -270,7 +270,7 @@ class CivicPlacesSide extends StatelessWidget {
       container: true,
       explicitChildNodes: true,
       child: ColoredBox(
-        color: RawStyleOf(styles, const {}).fill ?? t.ground,
+        color: RawStyleOf(styles, const {}).backgroundColor ?? t.ground,
         child: _WordsWide(
           least: CivicChromeMetrics.sideNavigation,
           most: MediaQuery.sizeOf(context).width / 3,
@@ -470,7 +470,7 @@ class CivicBarPlace extends StatelessWidget {
               if (selected) WidgetState.selected,
             });
             final ink = Color.lerp(
-              so.foreground ??
+              so.foregroundColor ??
                   Color.lerp(t.textSecondary, t.textPrimary, on.clamp(0, 1)),
               t.onFocus,
               focus,
@@ -488,7 +488,7 @@ class CivicBarPlace extends StatelessWidget {
               foregroundPainter: _PlaceBar(
                 // The focus plate's ink bar says it while the keys are on it.
                 amount: on * (1 - focus.clamp(0.0, 1.0)),
-                color: so.edge ?? t.action,
+                color: so.sideColor ?? t.action,
                 start: rail ? Directionality.of(context) : null,
               ),
               // A press greys the place under the band's rule, never over
@@ -646,7 +646,7 @@ class CivicSidePlace extends StatelessWidget {
           alpha: selected || held ? 1 : (over ? 0.6 : 0),
         );
         final ink = Color.lerp(
-          so.foreground ?? t.textPrimary,
+          so.foregroundColor ?? t.textPrimary,
           t.onFocus,
           focus,
         )!;
@@ -670,7 +670,7 @@ class CivicSidePlace extends StatelessWidget {
               ),
               foregroundPainter: _StartRule(
                 width: rule,
-                color: so.edge ?? t.action,
+                color: so.sideColor ?? t.action,
                 direction: Directionality.of(context),
               ),
               child: ConstrainedBox(

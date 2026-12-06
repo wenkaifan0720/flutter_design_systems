@@ -46,7 +46,7 @@ class CivicInset extends StatelessWidget {
       CustomPaint(
         painter: CivicRulePainter(
           width: so.side?.width ?? t.noticeRule,
-          color: so.edge ?? so.side?.color ?? t.textSecondary,
+          color: so.sideColor ?? so.side?.color ?? t.textSecondary,
           direction: Directionality.of(context),
         ),
         child: Padding(
@@ -60,7 +60,7 @@ class CivicInset extends StatelessWidget {
           child: DefaultTextStyle(
             style: context.civicText.body
                 .merge(so.textStyle)
-                .copyWith(color: so.foreground),
+                .copyWith(color: so.foregroundColor),
             child: child,
           ),
         ),
@@ -117,7 +117,7 @@ class CivicWarning extends StatelessWidget {
     final t = context.civicTheme;
     final text = context.civicText;
     final so = RawStyleOf([style, t.insetStyle], const {});
-    final mark = so.fill ?? t.textPrimary;
+    final mark = so.backgroundColor ?? t.textPrimary;
     // The mark: Civic's circle, or an app's outline, its side round it.
     final outline = civicGivesOutline(so)
         ? civicShape(t, so, RawCorner.none, side: so.side ?? BorderSide.none)
@@ -155,7 +155,7 @@ class CivicWarning extends StatelessWidget {
             child: DefaultTextStyle(
               style: text.label
                   .merge(so.textStyle)
-                  .copyWith(color: so.foreground),
+                  .copyWith(color: so.foregroundColor),
               child: child,
             ),
           ),

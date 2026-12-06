@@ -126,13 +126,13 @@ class CivicMeter extends StatelessWidget {
                     painter: _Gauge(
                       at: at.clamp(0.0, 1.0),
                       high: mark == null ? null : share(mark),
-                      track: so.fill ?? t.secondaryFill,
+                      track: so.backgroundColor ?? t.secondaryFill,
                       bar: Color.lerp(
-                        so.foreground ?? t.action,
+                        so.foregroundColor ?? t.action,
                         t.danger,
                         warn,
                       )!,
-                      mark: so.edge ?? t.textPrimary,
+                      mark: so.sideColor ?? t.textPrimary,
                       rule: so.side ?? BorderSide(color: t.rule),
                       outline: civicShape(t, so, RawCorner.extraSmall),
                       rtl: Directionality.of(context) == TextDirection.rtl,

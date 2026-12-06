@@ -274,7 +274,7 @@ class _Customise extends StatelessWidget {
         CivicButton.secondary(
           onPressed: () {},
           expand: false,
-          style: CivicStyle(fill: WidgetStatePropertyAll(t.surface)),
+          style: CivicStyle(backgroundColor: WidgetStatePropertyAll(t.surface)),
           child: const Text('One button on the grey'),
         ),
       ],

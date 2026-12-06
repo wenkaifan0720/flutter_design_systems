@@ -18,7 +18,7 @@ import 'screens_matrix.dart';
 /// never needs a hidden keyboard shortcut) and keeps its node for a screen
 /// reader, which the check reads as a box past a tap's reach
 /// ([CivicScaffold.skipLinkLabel]).
-void _verify(DesignReport report) => DesignReport(report.look, [
+void _verify(DesignReport report) => DesignReport(report.label, [
   for (final problem in report.problems)
     if (!problem.startsWith('a link "Skip to main content"')) problem,
 ]).verify();
@@ -39,9 +39,9 @@ void main() {
           // The app's navigator, under Civic's theme (where its floors are):
           // the checks pass over a page under a pushed one.
           final page = tester.element(find.byType(Navigator).first);
-          _verify(const DesignTapTargetCheck(look: 'Civic').check(page));
+          _verify(const DesignTapTargetCheck(label: 'Civic').check(page));
           if (!phone) {
-            _verify(const DesignCursorCheck(look: 'Civic').check(page));
+            _verify(const DesignCursorCheck(label: 'Civic').check(page));
           }
         },
         variant: TargetPlatformVariant.only(

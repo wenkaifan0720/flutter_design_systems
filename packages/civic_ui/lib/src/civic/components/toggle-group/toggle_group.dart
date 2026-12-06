@@ -193,7 +193,7 @@ class _CivicChoiceGroup<T> extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.civicTheme;
     // Each segment's least target: the tap floor where it stands.
-    final floor = RawTapTargets.of(context).floorOn();
+    final floor = RawTapTargets.of(context).sizeOn();
     final byValue = {for (final s in segments) s.value: s};
     final change = onSelectionChanged;
     String labelOf(T v) =>

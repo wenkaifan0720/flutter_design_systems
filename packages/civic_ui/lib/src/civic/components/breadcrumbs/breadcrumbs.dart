@@ -76,7 +76,7 @@ class CivicBreadcrumbs extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.civicTheme;
     final so = RawStyleOf([style, t.breadcrumbsStyle], const {});
-    final ink = so.foreground;
+    final ink = so.foregroundColor;
     final small = context.civicText.bodySmall.merge(so.textStyle);
     return Semantics(
       container: true,

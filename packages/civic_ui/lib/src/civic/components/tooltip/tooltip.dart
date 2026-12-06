@@ -117,7 +117,7 @@ class CivicTooltip extends StatelessWidget {
     final t = context.civicTheme;
     final text = context.civicText;
     final so = RawStyleOf([style, t.tooltipStyle], const {});
-    final plate = so.fill ?? t.textPrimary;
+    final plate = so.backgroundColor ?? t.textPrimary;
     return civicRise(
       animation: presence,
       fromAbove: RawTooltipPlacement.sideOf(context) == RawPopoverSide.below,
@@ -147,7 +147,7 @@ class CivicTooltip extends StatelessWidget {
                 message,
                 style: text.bodySmall
                     .merge(so.textStyle)
-                    .copyWith(color: so.foreground ?? t.background),
+                    .copyWith(color: so.foregroundColor ?? t.background),
               ),
             ),
           ),

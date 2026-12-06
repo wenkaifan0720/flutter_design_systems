@@ -416,12 +416,14 @@ class _CivicTextFieldState extends State<CivicTextField> {
             .merge(so.textStyle)
             .copyWith(
               color:
-                  so.foreground ?? (enabled ? t.textPrimary : t.textDisabled),
+                  so.foregroundColor ??
+                  (enabled ? t.textPrimary : t.textDisabled),
             );
-        final fill = so.fill ?? (enabled ? t.background : t.disabledFill);
+        final fill =
+            so.backgroundColor ?? (enabled ? t.background : t.disabledFill);
         final stateSide = civicSignalSide(t, so);
         final edge =
-            so.edge ??
+            so.sideColor ??
             (!enabled
                 ? t.rule
                 : hasError
@@ -535,7 +537,7 @@ class _CivicTextFieldState extends State<CivicTextField> {
         .merge(so.textStyle)
         .copyWith(
           color:
-              so.foreground ??
+              so.foregroundColor ??
               (widget.enabled ? t.textPrimary : t.textDisabled),
         );
     final editable = Semantics(

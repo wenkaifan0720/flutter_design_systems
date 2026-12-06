@@ -76,7 +76,7 @@ class CivicKeyFigure extends StatelessWidget {
             text.headingXL
                 .copyWith(
                   fontFeatures: const [FontFeature.tabularFigures()],
-                  color: so.foreground ?? t.textPrimary,
+                  color: so.foregroundColor ?? t.textPrimary,
                 )
                 .merge(so.textStyle),
           ),

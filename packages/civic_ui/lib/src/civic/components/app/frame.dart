@@ -296,12 +296,14 @@ class CivicAppShell extends StatelessWidget {
       besideNavigation: mode != RawNavigationMode.bar,
       child: pages == null
           ? RawAdaptiveShell(
+              navigationMotion: RawMotion.spring(
+                dampingRatio: civicSpringOf(context.civicTheme.motion.panel)
+                    .dampingRatio,
+                stiffness: civicSpringOf(context.civicTheme.motion.panel)
+                    .stiffness,
+              ),
               modeForWidth: modeFor,
               showNavigation: showPlaces,
-              dampingRatio: civicSpringOf(context.civicTheme.motion.panel)
-                  .dampingRatio,
-              stiffness: civicSpringOf(context.civicTheme.motion.panel)
-                  .stiffness,
               selectedIndex: selectedIndex,
               onDestinationSelected: onDestinationSelected,
               destinations: raw,
@@ -310,15 +312,17 @@ class CivicAppShell extends StatelessWidget {
               body: child!,
             )
           : RawAdaptiveShell.branches(
+              navigationMotion: RawMotion.spring(
+                dampingRatio: civicSpringOf(context.civicTheme.motion.panel)
+                    .dampingRatio,
+                stiffness: civicSpringOf(context.civicTheme.motion.panel)
+                    .stiffness,
+              ),
               modeForWidth: modeFor,
               showNavigation: showPlaces,
               hideBarOnPush: hideBarOnPush,
               backBehavior: backBehavior,
               navigatorKeys: navigatorKeys,
-              dampingRatio: civicSpringOf(context.civicTheme.motion.panel)
-                  .dampingRatio,
-              stiffness: civicSpringOf(context.civicTheme.motion.panel)
-                  .stiffness,
               selectedIndex: selectedIndex,
               onDestinationSelected: onDestinationSelected,
               destinations: raw,
@@ -395,8 +399,8 @@ class _Act extends StatelessWidget {
         semanticLabel: words ?? '',
         onPressed: press,
         style: CivicStyle(
-          fill: WidgetStatePropertyAll(fill),
-          foreground: WidgetStatePropertyAll(ink),
+          backgroundColor: WidgetStatePropertyAll(fill),
+          foregroundColor: WidgetStatePropertyAll(ink),
         ),
       ),
     );

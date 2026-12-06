@@ -256,8 +256,8 @@ class _Mark extends StatelessWidget {
     });
     final side = civicSignalSide(t, so) ?? so.side;
     final disabled = !live;
-    final on = disabled ? t.textDisabled : (so.fill ?? t.action);
-    final onInk = disabled ? t.background : (so.foreground ?? t.onAction);
+    final on = disabled ? t.textDisabled : (so.backgroundColor ?? t.action);
+    final onInk = disabled ? t.background : (so.foregroundColor ?? t.onAction);
     final off = disabled ? t.disabledFill : t.secondaryFill;
     final offInk = disabled ? t.textDisabled : t.onSecondary;
     final preview = item.isPreview;
@@ -271,7 +271,7 @@ class _Mark extends StatelessWidget {
         ? civicAskedSize(so, Size.square(own))
         : Size.square(own);
     final shape = civicShape(t, so, RawCorner.small);
-    final floor = RawTapTargets.of(context).floorOn();
+    final floor = RawTapTargets.of(context).sizeOn();
     final figure = RawWidgetsLocalizations.of(context)
         .formatDecimal(item.index + 1);
     Widget number(Color color) => Center(

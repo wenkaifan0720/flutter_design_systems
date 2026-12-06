@@ -235,7 +235,7 @@ class _SearchButton extends StatelessWidget {
             builder: (context, focus, _) => CustomPaint(
               painter: CivicFacePainter(
                 fill:
-                    so.fill ??
+                    so.backgroundColor ??
                     (disabled
                         ? t.disabledFill
                         : Color.lerp(t.action, t.actionEdge, press)!),
@@ -253,7 +253,8 @@ class _SearchButton extends StatelessWidget {
                   RawGlyph.search,
                   size: so.iconSize ?? _glyph,
                   color: Color.lerp(
-                    so.foreground ?? (disabled ? t.textDisabled : t.onAction),
+                    so.foregroundColor ??
+                        (disabled ? t.textDisabled : t.onAction),
                     t.onFocus,
                     disabled ? 0 : focus,
                   ),

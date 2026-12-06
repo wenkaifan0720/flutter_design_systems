@@ -93,7 +93,7 @@ class CivicFieldset extends StatelessWidget {
       [style, t.fieldsetStyle],
       {if (errorText != null || error != null) WidgetState.error},
     );
-    final fill = so.fill, edge = so.edge;
+    final fill = so.backgroundColor, edge = so.sideColor;
     final inset = so.padding(Directionality.of(context));
     final controls = direction == Axis.vertical
         ? children.isNotEmpty &&

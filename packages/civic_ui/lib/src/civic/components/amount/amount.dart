@@ -162,7 +162,7 @@ class CivicAmount extends StatelessWidget {
         // order in right-to-left words.
         '\u2068$shown\u2069',
         style: const TextStyle(fontFeatures: [FontFeature.tabularFigures()])
-            .copyWith(color: so.foreground)
+            .copyWith(color: so.foregroundColor)
             .merge(so.textStyle)
             .merge(textStyle),
       ),

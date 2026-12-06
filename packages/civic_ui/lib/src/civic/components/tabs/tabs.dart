@@ -113,13 +113,15 @@ class _CivicTabBarState extends State<CivicTabBar>
   late RawTabController _controller = _make();
 
   RawTabController _make() => RawTabController(
+    motion: RawMotion.spring(
+      dampingRatio: civicSpringOf(context.civicTheme.motion.state).dampingRatio,
+      stiffness: civicSpringOf(context.civicTheme.motion.state).stiffness,
+    ),
     length: widget.tabs.length,
     initialIndex: widget.tabs.isEmpty
         ? 0
         : widget.selectedIndex.clamp(0, widget.tabs.length - 1),
     vsync: this,
-    dampingRatio: civicSpringOf(context.civicTheme.motion.state).dampingRatio,
-    stiffness: civicSpringOf(context.civicTheme.motion.state).stiffness,
   )..addListener(_chosen);
 
   // The bar chose a tab (a press, or the arrows reaching it): the caller's
@@ -368,7 +370,7 @@ class _Tab extends StatelessWidget {
       effects: true,
       builder: (context, focus, _) {
         final rest =
-            so.foreground ??
+            so.foregroundColor ??
             (boxed
                 ? Color.lerp(t.action, t.onAction, selection)!
                 : selected
@@ -469,7 +471,8 @@ class _Tab extends StatelessWidget {
         );
     return DecoratedBox(
       decoration: ShapeDecoration(
-        color: so.fill ?? Color.lerp(t.background, t.action, selection),
+        color:
+            so.backgroundColor ?? Color.lerp(t.background, t.action, selection),
         shape: civicShape(t, so, RawCorner.small, side: side),
         shadows: so.shadows,
       ),

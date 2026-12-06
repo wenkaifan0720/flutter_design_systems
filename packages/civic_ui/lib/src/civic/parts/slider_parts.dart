@@ -56,8 +56,8 @@ class CivicSliderThumb extends StatelessWidget {
     final t = context.civicTheme;
     final so = RawStyleOf(styles, states);
     final disabled = states.contains(WidgetState.disabled);
-    final fill = disabled ? t.disabledFill : (so.fill ?? t.action);
-    final edge = disabled ? t.rule : (so.edge ?? t.actionEdge);
+    final fill = disabled ? t.disabledFill : (so.backgroundColor ?? t.action);
+    final edge = disabled ? t.rule : (so.sideColor ?? t.actionEdge);
     final hovered = !disabled && states.contains(WidgetState.hovered);
     final pressed = !disabled && states.contains(WidgetState.pressed);
     final focused = states.contains(WidgetState.focused);

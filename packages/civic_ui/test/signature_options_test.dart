@@ -438,12 +438,12 @@ void main() {
               'bordered cards, a light band',
               (t) => t.copyWith(
                 cardStyle: CivicStyle.from(
-                  fill: const Color(0x00000000),
+                  backgroundColor: const Color(0x00000000),
                   side: BorderSide(color: t.rule),
                 ),
                 topBarStyle: CivicStyle.from(
-                  fill: t.background,
-                  foreground: t.textPrimary,
+                  backgroundColor: t.background,
+                  foregroundColor: t.textPrimary,
                   side: BorderSide(color: t.rule),
                 ),
               ),

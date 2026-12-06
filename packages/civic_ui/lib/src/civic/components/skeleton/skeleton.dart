@@ -107,7 +107,7 @@ class _CivicSkeletonState extends State<CivicSkeleton>
           RawWidgetsLocalizations.of(context).loadingLabel,
       excludeSemantics: true,
       child: _SkeletonFill(
-        color: so.fill ?? _wash(t),
+        color: so.backgroundColor ?? _wash(t),
         child: FadeTransition(opacity: _opacity, child: widget.child),
       ),
     );

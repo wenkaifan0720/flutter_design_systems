@@ -26,7 +26,7 @@ class CivicDateSegment extends StatelessWidget {
   /// The room either side of a segment's figures in [style]: what brings one
   /// figure up to the tap floor's width, and never less than 4.
   static double gapFor(BuildContext context, TextStyle style) {
-    final floor = RawTapTargets.of(context).floorOn().width;
+    final floor = RawTapTargets.of(context).sizeOn().width;
     final zero = RawWidgetsLocalizations.of(context).formatDecimal(0);
     final painter = TextPainter(
       text: TextSpan(text: zero, style: style),
@@ -117,10 +117,10 @@ Widget civicSegmentWell(
     ConstrainedBox(
       constraints: BoxConstraints(minHeight: height),
       child: CivicWell(
-        fill: so.fill ?? (disabled ? t.disabledFill : t.background),
+        fill: so.backgroundColor ?? (disabled ? t.disabledFill : t.background),
         stateSide: civicSignalSide(t, so),
         edgeColor:
-            so.edge ??
+            so.sideColor ??
             (error
                 ? t.danger
                 : disabled

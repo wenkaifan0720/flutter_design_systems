@@ -141,12 +141,14 @@ class CivicMenu<T> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => RawPopover(
+    motion: RawMotion.spring(
+      dampingRatio: civicSpringOf(context.civicTheme.motion.state).dampingRatio,
+      stiffness: civicSpringOf(context.civicTheme.motion.state).stiffness,
+    ),
     controller: controller,
     arrowKeyNavigation: true,
     semanticLabel: semanticLabel,
     onOpenChanged: onOpenChanged,
-    dampingRatio: civicSpringOf(context.civicTheme.motion.state).dampingRatio,
-    stiffness: civicSpringOf(context.civicTheme.motion.state).stiffness,
     placement: RawPopoverPlacement(
       gap: CivicSpacing.s8,
       align: align,

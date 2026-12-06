@@ -552,7 +552,7 @@ Widget _record(
       (text.body.height ?? 1.25);
   final room = math.max(
     0.0,
-    (RawTapTargets.of(context).floorOn().height - line) / 2,
+    (RawTapTargets.of(context).sizeOn().height - line) / 2,
   );
   final actions = Column(
     crossAxisAlignment: CrossAxisAlignment.start,

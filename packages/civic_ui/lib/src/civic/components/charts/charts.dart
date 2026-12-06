@@ -441,7 +441,7 @@ class _Cartesian extends StatelessWidget {
     final small = text.bodySmall
         .merge(so.textStyle)
         .copyWith(
-          color: so.foreground ?? t.textSecondary,
+          color: so.foregroundColor ?? t.textSecondary,
           fontFeatures: const [ui.FontFeature.tabularFigures()],
         );
     final looks = [
@@ -492,7 +492,7 @@ class _Cartesian extends StatelessWidget {
             small: small,
             bold: text.label.copyWith(color: t.textPrimary),
             plain: text.bodySmall.copyWith(color: t.textPrimary),
-            rule: so.edge ?? t.rule,
+            rule: so.sideColor ?? t.rule,
             scaler: scaler,
             direction: direction,
             say: say,
@@ -1084,7 +1084,7 @@ class CivicSparkline extends StatelessWidget {
             size: Size(width, tall),
             painter: _Spark(
               values: values,
-              color: so.foreground ?? t.action,
+              color: so.foregroundColor ?? t.action,
               ground: t.background,
               rtl: Directionality.of(context) == TextDirection.rtl,
             ),

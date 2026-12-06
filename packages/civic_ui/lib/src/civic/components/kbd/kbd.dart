@@ -113,8 +113,8 @@ class _Cap extends StatelessWidget {
     final cap = Color.lerp(t.surface, t.rule, 0.25)!;
     return CustomPaint(
       painter: CivicFacePainter(
-        fill: so.fill ?? cap,
-        edgeColor: so.edge ?? t.rule,
+        fill: so.backgroundColor ?? cap,
+        edgeColor: so.sideColor ?? t.rule,
         edgeHeight: edge,
         press: 0,
         focus: 0,
@@ -141,7 +141,7 @@ class _Cap extends StatelessWidget {
                 color: t.textPrimary,
               )
               .merge(so.textStyle)
-              .copyWith(color: so.foreground ?? t.textPrimary),
+              .copyWith(color: so.foregroundColor ?? t.textPrimary),
         ),
       ),
     );
