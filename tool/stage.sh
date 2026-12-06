@@ -4,12 +4,15 @@
 #   tool/stage.sh [--out <dir>] [--coming] <package>...
 #
 # For each package (packages/<package>):
-#   1. `dart pub publish --dry-run` reports 0 warnings.
+#   1. `dart pub publish --dry-run` reports 0 warnings (a hint, such as a version that is not the next one, is shown).
 #   2. `dart pub publish --to-archive` writes the archive pub would upload, and it is unpacked into <dir>/<package>: the
 #      stage. Its pubspec.yaml files lose `resolution: workspace`, so the package and its example resolve after a
 #      download (pub get fails in a workspace member with no workspace root above it). tool/release.sh publishes the
 #      stage; pub leaves the files a check adds (pubspec.lock, pubspec_overrides.yaml, .dart_tool) out of the upload.
 #   3. A copy of the stage resolves from pub.dev alone, its example beside it, and `dart analyze --fatal-infos` passes.
+#      A dev dependency on a package of this repository that is not published (publish_to: none, such as the layout
+#      review) is left out of the copy, as pub.dev leaves it out (brutal_ui 3.0.0 has one and scores 160/160): the
+#      copy is analyzed without its tests, which need the repository.
 #
 # A dependency on another package of this repository whose version is not on pub.dev yet (one the same release
 # publishes first) fails the stage, unless --coming is given: then the copy resolves it from that package's own stage,
@@ -69,6 +72,29 @@ deps_of() {
 # Whether $1 names a package of this repository (packages/$1, named so in its pubspec).
 in_repo() { [[ -f "$root/packages/$1/pubspec.yaml" ]] && grep -qx "name: $1" "$root/packages/$1/pubspec.yaml"; }
 
+# Whether $1 names a package of this repository that is not published (packages/$1 or tool/$1, publish_to: none).
+repo_only() {
+  local spec
+  for spec in "$root/packages/$1/pubspec.yaml" "$root/tool/$1/pubspec.yaml"; do
+    [[ -f "$spec" ]] && grep -qx "name: $1" "$spec" && grep -q '^publish_to: none' "$spec" && return 0
+  done
+  return 1
+}
+
+# The names under dev_dependencies: in the pubspec.yaml in $1.
+dev_deps_of() {
+  awk '/^[a-z_]+:/ { section = $1 } section == "dev_dependencies:" && /^  [a-z0-9_]+:/ { sub(/^  /, ""); sub(/:.*/, ""); print }' "$1/pubspec.yaml"
+}
+
+# The pubspec.yaml in $1 without the dev dependencies named in $2 (" a b "), each with the lines under it.
+drop_dev_deps() {
+  awk -v drop="$2" '
+    /^[a-z_]+:/ { section = $1; skip = 0 }
+    section == "dev_dependencies:" && /^  [a-z0-9_]+:/ { n = $1; sub(/:$/, "", n); skip = index(drop, " " n " ") > 0 }
+    !skip { print }' "$1/pubspec.yaml" >"$1/pubspec.yaml.tmp"
+  mv "$1/pubspec.yaml.tmp" "$1/pubspec.yaml"
+}
+
 staged=" "
 stage() {
   local name="$1" dir="$root/packages/$1"
@@ -84,10 +110,12 @@ stage() {
     echo "$dry"
     fail "$name: the dry run failed"
   }
-  [[ "$dry" == *"Package has 0 warnings."* ]] || {
+  [[ "$dry" == *"Package has 0 warnings."* || "$dry" == *"Package has 0 warnings and "* ]] || {
     echo "$dry"
     fail "$name: the dry run has warnings"
   }
+  local hints
+  hints="$(printf '%s\n' "$dry" | awk '/^Package validation found the following hint/ { on = 1; next } on && /^\* / { sub(/^\* /, ""); printf "%s%s", sep, $0; sep = " " }')"
 
   # 2. The archive, unpacked, without the workspace lines.
   local archive="$out/$name-$version.tar.gz" stage="$out/$name" log
@@ -107,9 +135,13 @@ stage() {
   files="$(tar -tzf "$archive" | grep -cv '/$')"
 
   # 3. A copy resolves from pub.dev alone (and from the stages of what this release publishes first, with --coming).
-  local check="$out/.check/$name" overrides="" note="" dep v
+  local check="$out/.check/$name" overrides="" note="" tests="" local_only=" " dep v
+  for dep in $(dev_deps_of "$stage"); do
+    ! repo_only "$dep" || local_only+="$dep "
+  done
   for dep in $( (deps_of "$stage" && deps_of "$stage/example") | sort -u); do
     [[ "$dep" != "$name" ]] && in_repo "$dep" || continue
+    [[ "$local_only" != *" $dep "* ]] || continue
     v="$(version_of "$root/packages/$dep")"
     on_pub_dev "$dep" "$v" && continue
     [[ $coming == 1 ]] || fail "$name depends on $dep, whose version $v is not on pub.dev yet: publish $dep first, or stage with --coming"
@@ -120,6 +152,11 @@ stage() {
   rm -rf "${check:?}"
   mkdir -p "$out/.check"
   cp -R "$stage" "$check"
+  if [[ "$local_only" != " " ]]; then
+    drop_dev_deps "$check" "$local_only"
+    rm -rf "${check:?}/test"
+    tests=" (its tests need the repository's${local_only% })"
+  fi
   if [[ -n "$overrides" ]]; then
     printf 'dependency_overrides:\n%s' "$overrides" >"$check/pubspec_overrides.yaml"
     [[ ! -d "$check/example" ]] || cp "$check/pubspec_overrides.yaml" "$check/example/pubspec_overrides.yaml"
@@ -140,7 +177,7 @@ stage() {
   }
   rm -rf "${check:?}"
   staged+="$name "
-  echo "$name $version: $files files, 0 warnings, resolves alone${note:+ (beside the stages of$note)}, analyzes clean: $stage"
+  echo "$name $version: $files files, 0 warnings, resolves alone${note:+ (beside the stages of$note)}, analyzes clean${tests}${hints:+; pub hints: $hints}: $stage"
 }
 
 for name in "${names[@]}"; do
