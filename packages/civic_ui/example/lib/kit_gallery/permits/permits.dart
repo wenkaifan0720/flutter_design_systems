@@ -7,6 +7,7 @@
 library;
 
 import 'package:material_ui/material_ui.dart';
+import 'package:ui_core/ui_core.dart';
 import 'package:civic_ui/civic_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 

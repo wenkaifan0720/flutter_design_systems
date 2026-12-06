@@ -26,7 +26,6 @@ import 'kit_gallery/demos/people.dart';
 import 'kit_gallery/demos/menus.dart';
 import 'kit_gallery/demos/overlays.dart';
 import 'kit_gallery/demos/permits.dart';
-import 'kit_gallery/demos/inventory.dart';
 
 /// One page of the gallery: its title and the screen it shows, by day or by night.
 typedef GalleryPage = ({
@@ -90,5 +89,4 @@ const List<GalleryPage> galleryPages = [
     build: kitOverlaysDemo,
   ),
   (id: 'permits', title: 'Brindlemere parking permits', build: kitPermitsDemo),
-  (id: 'inventory', title: 'The component inventory', build: kitInventoryDemo),
 ];

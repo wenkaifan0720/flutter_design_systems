@@ -8,10 +8,8 @@
 library;
 
 export 'package:ui_core/ui_core.dart';
-export 'package:ui_core/inventory.dart';
 
 export 'civic_ui.dart';
-export 'civic_host.dart';
 export 'src/civic/knobs.dart';
 export 'src/civic/parts/announce.dart';
 export 'src/civic/parts/bidi.dart';

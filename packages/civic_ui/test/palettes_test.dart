@@ -4,6 +4,7 @@
 // gives, its label and id its own, and an app's stored id finds it again.
 import 'package:civic_ui/civic_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ui_core/ui_core.dart';
 
 import 'palettes.dart';
 

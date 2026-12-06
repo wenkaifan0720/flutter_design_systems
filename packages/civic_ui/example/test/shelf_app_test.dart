@@ -8,6 +8,7 @@ import 'package:civic_ui_example/main.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:ui_core/ui_core.dart';
 
 Future<void> _open(WidgetTester tester, {double width = 390}) async {
   tester.view.physicalSize = Size(width, 900);

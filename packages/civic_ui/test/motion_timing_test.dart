@@ -5,6 +5,7 @@
 import 'package:civic_ui/civic_ui.dart';
 import 'package:flutter/physics.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ui_core/ui_core.dart';
 
 void main() {
   for (final (name, motion) in [

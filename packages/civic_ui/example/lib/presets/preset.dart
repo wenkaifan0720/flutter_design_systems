@@ -2,6 +2,7 @@
 // The style dresses a theme in any palette (CivicThemeData.fromPalette), so a preset can wear its own colours or
 // another's.
 import 'package:civic_ui/civic_ui.dart';
+import 'package:ui_core/ui_core.dart';
 
 /// One of Civic's presets.
 class CivicPreset {

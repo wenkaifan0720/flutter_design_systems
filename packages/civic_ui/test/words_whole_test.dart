@@ -7,6 +7,7 @@
 // ignore_for_file: avoid_relative_lib_imports
 import 'package:civic_ui/civic_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ui_core/ui_core.dart';
 
 import '../example/lib/gallery_pages.dart';
 import 'screens_matrix.dart';

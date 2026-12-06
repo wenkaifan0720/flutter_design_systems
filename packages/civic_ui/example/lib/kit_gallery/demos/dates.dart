@@ -1,6 +1,7 @@
 // Calendar, dates and times: a date typed or chosen from a calendar, a
 // range of days, a time typed, a month's calendar on its own, and a time
 // chosen from a flat wheel.
+import 'package:ui_core/ui_core.dart';
 import 'package:civic_ui/civic_ui.dart';
 
 import '../kit.dart';

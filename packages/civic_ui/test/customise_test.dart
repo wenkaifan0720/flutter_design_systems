@@ -6,6 +6,7 @@ import 'package:civic_ui/civic_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ui_core/ui_core.dart';
 
 void main() {
   group('the brand factory', () {

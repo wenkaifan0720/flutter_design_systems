@@ -3,7 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
-import 'package:ui_core/host.dart';
+import 'package:ui_core/ui_core.dart' show RawShellInsets;
 
 import '../../parts/frame_scope.dart';
 import '../../theme.dart';
@@ -73,7 +73,7 @@ class CivicScreen extends StatelessWidget {
     // Under a bar the page starts at the bar's foot; with none, under the
     // device's top edge.
     final top = bar == null ? insets.top : 0.0;
-    final foot = math.max(insets.bottom, ShellInsets.of(context));
+    final foot = math.max(insets.bottom, RawShellInsets.of(context));
     Widget column(Widget child) => Align(
       alignment: AlignmentDirectional.topStart,
       child: ConstrainedBox(
@@ -83,7 +83,10 @@ class CivicScreen extends StatelessWidget {
     );
     final Widget content = fullBleed
         ? Padding(
-            padding: EdgeInsets.only(top: top, bottom: ShellInsets.of(context)),
+            padding: EdgeInsets.only(
+              top: top,
+              bottom: RawShellInsets.of(context),
+            ),
             child: body,
           )
         : scroll

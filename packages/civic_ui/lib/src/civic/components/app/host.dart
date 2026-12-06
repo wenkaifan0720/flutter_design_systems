@@ -3,7 +3,6 @@ import 'package:material_ui/material_ui.dart' show PageTransitionsTheme, Theme;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
-import 'package:ui_core/host.dart';
 
 import '../../theme.dart';
 import '../toast/toast.dart';
@@ -26,7 +25,7 @@ import 'routes.dart';
 /// Mount it once, above the app's Navigator, so every page, dialog and menu
 /// stands inside it: [CivicApp] does, and an app on another app widget puts
 /// it in that widget's `builder:`. Behaviour (scrolling, selection, the way
-/// back) follows the platform, or inside a preview frame the frame's.
+/// back) follows the app's platform, or [platform] when given.
 ///
 /// ```dart
 /// WidgetsApp.router(
@@ -44,6 +43,7 @@ class CivicHost extends StatelessWidget {
     this.darkTheme,
     this.palette,
     this.brightness,
+    this.platform,
   });
 
   /// The app.
@@ -60,8 +60,14 @@ class CivicHost extends StatelessWidget {
   /// stored choice); null is Civic's blue.
   final RawNamedPalette? palette;
 
-  /// Pins the appearance; null follows the platform, or a preview frame.
+  /// Pins the appearance; null follows the platform.
   final Brightness? brightness;
+
+  /// The platform whose behaviour the app follows (scrolling, selection, the
+  /// way back), as `ThemeData.platform` does; null keeps the app's own. A
+  /// preview that draws one platform's screen on another device passes the
+  /// platform it draws.
+  final TargetPlatform? platform;
 
   // Civic's own themes, made once; an app's own palette's are made as it is
   // given.
@@ -81,16 +87,12 @@ class CivicHost extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final frame = PreviewFrame.maybeOf(context);
-    final wanted =
-        brightness ??
-        frame?.brightness ??
-        MediaQuery.platformBrightnessOf(context);
+    final wanted = brightness ?? MediaQuery.platformBrightnessOf(context);
     final t = wanted == Brightness.dark
         ? darkTheme ?? _themeFor(palette, Brightness.dark)
         : theme ?? _themeFor(palette, Brightness.light);
-    // The platform the app's own Material theme behaves as.
-    final platform = Theme.of(context).platform;
+    // The platform behaved as: [platform] when given (a preview's), else the
+    final platform = this.platform ?? Theme.of(context).platform;
     return AnimatedCivicTheme(
       data: t,
       child: CivicToaster(
@@ -110,8 +112,7 @@ class CivicHost extends StatelessWidget {
                   pageTransitionsTheme: const PageTransitionsTheme(
                     builders: civicPageTransitions,
                   ),
-                  // In a preview, the frame's platform is the one behaved as.
-                  platform: frame?.platform.targetPlatform ?? platform,
+                  platform: platform,
                 ),
                 child: child,
               ),
@@ -135,6 +136,9 @@ class CivicHost extends StatelessWidget {
       )
       ..add(
         EnumProperty<Brightness>('brightness', brightness, defaultValue: null),
+      )
+      ..add(
+        EnumProperty<TargetPlatform>('platform', platform, defaultValue: null),
       );
   }
 }

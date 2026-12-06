@@ -94,6 +94,5 @@ export 'civic/components/wheel-picker/wheel_picker.dart';
 export 'civic/fonts.dart';
 export 'civic/format.dart';
 export 'civic/localizations.dart';
-export 'civic/inventory.dart';
 export 'civic/material.dart';
 export 'civic/theme.dart';

@@ -1,5 +1,5 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:civic_ui/civic_ui.dart';
+import 'package:ui_core/ui_core.dart';
 
 /// The gallery's words, as an ordinary app gives them: ui_core's in its 30
 /// languages, so a device in one of them hears the parts' shared words

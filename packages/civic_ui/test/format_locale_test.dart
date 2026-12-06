@@ -12,6 +12,7 @@ import 'package:civic_ui/src/civic/parts/segment_well.dart'
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart'
     show GlobalMaterialLocalizations, MaterialApp;
+import 'package:ui_core/ui_core.dart';
 
 final _day = DateTime(2026, 11, 14);
 final _start = DateTime(2026, 11, 3);

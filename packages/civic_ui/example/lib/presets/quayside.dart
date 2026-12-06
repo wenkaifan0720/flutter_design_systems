@@ -2,6 +2,7 @@
 // allow: checks in rounded boxes, round fields, selects and buttons, a soft 2-point edge under a button. The band in
 // its own colour, lighter headings (regular weight, more line room), a dotted link line.
 import 'package:civic_ui/civic_ui.dart';
+import 'package:ui_core/ui_core.dart';
 
 import 'preset.dart';
 

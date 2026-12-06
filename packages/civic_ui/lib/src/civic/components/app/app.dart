@@ -53,6 +53,7 @@ class CivicApp extends StatefulWidget {
     this.darkTheme,
     this.palette,
     this.brightness,
+    this.platform,
     this.locale,
     this.localizationsDelegates,
     this.localeListResolutionCallback,
@@ -91,6 +92,7 @@ class CivicApp extends StatefulWidget {
     this.darkTheme,
     this.palette,
     this.brightness,
+    this.platform,
     this.locale,
     this.localizationsDelegates,
     this.localeListResolutionCallback,
@@ -187,6 +189,10 @@ class CivicApp extends StatefulWidget {
   /// The brightness to draw in; null follows the device.
   final Brightness? brightness;
 
+  /// The platform whose behaviour the app follows (scrolling, selection, the
+  /// way back), as [CivicHost.platform]; null follows the app's own.
+  final TargetPlatform? platform;
+
   /// {@macro flutter.widgets.widgetsApp.locale}
   final Locale? locale;
 
@@ -260,6 +266,9 @@ class CivicApp extends StatefulWidget {
       )
       ..add(
         EnumProperty<Brightness>('brightness', brightness, defaultValue: null),
+      )
+      ..add(
+        EnumProperty<TargetPlatform>('platform', platform, defaultValue: null),
       );
   }
 }
@@ -311,6 +320,7 @@ class _CivicAppState extends State<CivicApp> {
       darkTheme: widget.darkTheme,
       palette: widget.palette,
       brightness: widget.brightness,
+      platform: widget.platform,
       child: own == null
           ? app
           : Builder(builder: (context) => own(context, app)),

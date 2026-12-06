@@ -1,6 +1,5 @@
 // The names civic_ui 0.5.0 and 0.8.0 rename: civic_ui.dart calls them as before `dart fix --apply`,
 // civic_ui.dart.expect as after.
-import 'package:civic_ui/civic_host.dart';
 import 'package:civic_ui/civic_ui.dart';
 
 void calls(BuildContext context) {
@@ -15,15 +14,6 @@ void calls(BuildContext context) {
   final v3 = CivicHost(child: const SizedBox(), light: null, dark: null);
   print(v3.light);
   print(v3.dark);
-  final v4 = CivicPreview(
-    child: const SizedBox(),
-    light: null,
-    dark: null,
-    activeIndex: 1,
-  );
-  print(v4.light);
-  print(v4.dark);
-  print(v4.activeIndex);
   final v5 = CivicPageDots(count: 1, index: 1, onChanged: (_) {});
   print(v5.count);
   print(v5.index);
@@ -45,5 +35,5 @@ void calls(BuildContext context) {
   );
   final v10 = CivicSkeleton(label: 'Text', child: const SizedBox());
   print(v10.label);
-  print([v2, v3, v4, v5, v6, v7, v8, v9, v10]);
+  print([v2, v3, v5, v6, v7, v8, v9, v10]);
 }

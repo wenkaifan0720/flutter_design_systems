@@ -19,11 +19,8 @@ import 'package:flutter/scheduler.dart' show timeDilation;
 import 'gallery_pages.dart';
 import 'kit_gallery/permits/permits.dart';
 
-Future<void> main() async {
+void main() {
   WidgetsFlutterBinding.ensureInitialized();
-  // The faces before the first frame: on the web the words never flash in
-  // a fallback face.
-  await civicLoadFonts();
   final hash = Uri.base.fragment.startsWith('/')
       ? Uri.parse(Uri.base.fragment)
       : null;

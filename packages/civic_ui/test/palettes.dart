@@ -4,6 +4,7 @@
 // action). The suite keeps checking them, so a custom palette keeps its
 // contrast, its tones and its meaning.
 import 'package:civic_ui/civic_ui.dart';
+import 'package:ui_core/ui_core.dart';
 
 /// `harbour`: a deep sea teal.
 const RawNamedPalette harbour = RawNamedPalette(

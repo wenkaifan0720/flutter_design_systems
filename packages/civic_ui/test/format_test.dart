@@ -4,6 +4,7 @@
 // time.
 import 'package:civic_ui/civic_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ui_core/ui_core.dart';
 
 // A context under [locale]'s words, on the device's 12-hour clock unless
 // [twentyFour].

@@ -12,6 +12,7 @@ import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoPageTransition;
 import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ui_core/ui_core.dart';
 
 // An app on Flutter's MaterialApp, its ThemeData carrying [transitions],
 // Civic's theme over it, with a page that pushes a MaterialPageRoute.
