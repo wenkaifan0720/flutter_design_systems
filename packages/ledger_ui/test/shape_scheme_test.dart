@@ -2,6 +2,7 @@
 // constructors taking one.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ledger_ui/ledger_ui.dart';
+import 'package:ui_core/ui_core.dart';
 
 void main() {
   test("Ledger's own scheme: corners of 3, 6, 6, 6 and 12, controls round, "

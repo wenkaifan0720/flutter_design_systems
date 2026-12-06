@@ -15,10 +15,8 @@ import 'package:ledger_ui/ledger_ui.dart';
 import 'gallery_pages.dart';
 import 'kit_gallery/quill/quill.dart';
 
-Future<void> main() async {
+void main() {
   WidgetsFlutterBinding.ensureInitialized();
-  // The faces before the first frame: on the web the words never flash in a fallback face.
-  await ledgerLoadFonts();
   // The shared link's page and settings ride in the hash (`/#/inputs?theme=dark`); the older ones in the query.
   final hash = Uri.base.fragment.startsWith('/')
       ? Uri.parse(Uri.base.fragment)

@@ -8,14 +8,11 @@
 library;
 
 export 'package:ui_core/ui_core.dart';
-export 'package:ui_core/inventory.dart';
 
 export 'ledger_ui.dart';
-export 'ledger_host.dart';
 export 'src/ledger/components/pressable/pressable.dart';
 export 'src/ledger/components/structure/structure.dart';
 export 'src/ledger/fonts.dart';
-export 'src/ledger/inventory.dart';
 export 'src/ledger/parts/bar_slot.dart';
 export 'src/ledger/parts/button_ends.dart';
 export 'src/ledger/parts/cap_center.dart';

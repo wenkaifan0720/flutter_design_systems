@@ -2,6 +2,7 @@
 // rows and fields: 32 at standard, 4 off each step; the tap floor holds.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ledger_ui/ledger_ui.dart';
+import 'package:ui_core/ui_core.dart';
 
 Future<double> _face(WidgetTester t, Widget part, LedgerDensity d) async {
   await t.pumpWidget(

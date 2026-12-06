@@ -11,6 +11,7 @@
 import 'dart:math' as math;
 
 import 'package:ledger_ui/ledger_ui.dart';
+import 'package:ui_core/ui_core.dart';
 
 /// A preset: its name, a line on what it is, its style and its own colours.
 class LedgerPreset {

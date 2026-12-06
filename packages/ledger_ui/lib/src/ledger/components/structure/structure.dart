@@ -466,20 +466,14 @@ class LedgerSection extends StatelessWidget {
   // Its rows start on its edge and end on its other, so the
   // keyline check reads it as one region, named by its head.
   @override
-  Widget build(BuildContext context) => RawKeylineRegion(
-    label: switch (head) {
-      final LedgerHead h => ledgerWordsOf(h.label),
-      _ => null,
-    },
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        head,
-        if (!(head is LedgerHead && (head as LedgerHead)._takesAfter(context)))
-          const SizedBox(height: LedgerChromeMetrics.headAfter),
-        child,
-      ],
-    ),
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      head,
+      if (!(head is LedgerHead && (head as LedgerHead)._takesAfter(context)))
+        const SizedBox(height: LedgerChromeMetrics.headAfter),
+      child,
+    ],
   );
 }
 

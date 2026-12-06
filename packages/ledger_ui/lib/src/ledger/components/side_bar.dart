@@ -233,57 +233,50 @@ class LedgerSideBar extends StatelessWidget {
           ),
       // A region for the keyline check: faces on the column, the mark, the
       // glyphs, the avatar and the profile's chevron on the inner keyline.
-      child: RawKeylineRegion(
-        label: 'side bar',
-        indents: const [LedgerChromeMetrics.navPad],
-        trailingIndents: const [LedgerChromeMetrics.navPad],
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: LedgerChromeMetrics.sideGap,
-          children: [
-            if (name != null)
-              Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: LedgerChromeMetrics.sideBrandInset,
-                ),
-                child: Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  child: LedgerWordmark(
-                    name,
-                    size: LedgerWordmarkSize.large,
-                    onTap: items.isEmpty
-                        ? null
-                        : () => onDestinationSelected(0),
-                  ),
-                ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: LedgerChromeMetrics.sideGap,
+        children: [
+          if (name != null)
+            Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: LedgerChromeMetrics.sideBrandInset,
               ),
-            ?green,
-            Semantics(
-              container: true,
-              explicitChildNodes: true,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                spacing: LedgerChromeMetrics.navGap,
-                children: [
-                  for (final (i, item) in items.indexed)
-                    if (i != disc)
-                      dest(
-                        i,
-                        _Link(
-                          style: style,
-                          item: item,
-                          current: i == current,
-                          onTap: () => onDestinationSelected(i),
-                        ),
-                      ),
-                ],
+              child: Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: LedgerWordmark(
+                  name,
+                  size: LedgerWordmarkSize.large,
+                  onTap: items.isEmpty ? null : () => onDestinationSelected(0),
+                ),
               ),
             ),
-            const Spacer(),
-            if (account != null)
-              _Foot(account: account, current: profileSelected),
-          ],
-        ),
+          ?green,
+          Semantics(
+            container: true,
+            explicitChildNodes: true,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: LedgerChromeMetrics.navGap,
+              children: [
+                for (final (i, item) in items.indexed)
+                  if (i != disc)
+                    dest(
+                      i,
+                      _Link(
+                        style: style,
+                        item: item,
+                        current: i == current,
+                        onTap: () => onDestinationSelected(i),
+                      ),
+                    ),
+              ],
+            ),
+          ),
+          const Spacer(),
+          if (account != null)
+            _Foot(account: account, current: profileSelected),
+        ],
       ),
     );
   }

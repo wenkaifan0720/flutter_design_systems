@@ -3,7 +3,6 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart' show Material, MaterialType;
 import 'package:flutter/widgets.dart';
-import 'package:ui_core/host.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../chrome_metrics.dart';
@@ -28,7 +27,7 @@ import '../parts/rules.dart';
 /// desktop), 28 under the masthead ([LedgerScreen.form]'s column 24 under
 /// a phone's bar), 40 under its last section (48 on a
 /// pushed page, 72 on the desktop), and over the tab bar the shell reserves
-/// ([ShellInsets]). A [footer] (a review's send) stands in a band at the
+/// ([RawShellInsets]). A [footer] (a review's send) stands in a band at the
 /// page's foot, never on a nav root: the tab bar owns that edge. [scrollable]
 /// false hands the body the room to scroll itself. Unset, the [topBar] is
 /// derived ([LedgerTopBar] with the route's own exit); [LedgerTopBar.none]
@@ -136,7 +135,7 @@ class LedgerScreen extends StatelessWidget {
         LedgerSheetShell.around(context)) {
       return _onCard(context, bar);
     }
-    final shellAllowance = ShellInsets.of(context);
+    final shellAllowance = RawShellInsets.of(context);
     assert(
       shellAllowance == 0 || footer == null,
       'a nav root never owns the bottom edge: the shell\'s tab bar stands '
@@ -203,17 +202,14 @@ class LedgerScreen extends StatelessWidget {
                   ),
                 // The page for the keyline check: its masthead and its
                 // sections on the gutter.
-                RawKeylineRegion(
-                  label: 'page',
-                  child: Padding(
-                    padding: room.copyWith(
-                      top: room.top + top - under,
-                      bottom: room.bottom + reserve,
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [?masthead, ?firstGap, column],
-                    ),
+                Padding(
+                  padding: room.copyWith(
+                    top: room.top + top - under,
+                    bottom: room.bottom + reserve,
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [?masthead, ?firstGap, column],
                   ),
                 ),
               ],

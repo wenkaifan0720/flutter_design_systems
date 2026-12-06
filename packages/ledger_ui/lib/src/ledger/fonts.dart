@@ -29,17 +29,15 @@ const Map<String, List<String>> _faces = {
   'PlexMono': ['PlexMono-Regular', 'PlexMono-Medium'],
 };
 
-/// Loads the faces Ledger bundles and the Lucide icon font its parts draw
-/// their glyphs from, so the first frame is set in them. Await it before
-/// `runApp`: on the web a bundled font otherwise arrives after the first
-/// frames, which flash in a fallback face, and a glyph shows as an empty box.
+/// Loads the faces Ledger bundles and the Lucide icon font its parts draw their
+/// glyphs from into a widget test.
+///
+/// An app needs no call: Flutter registers a package's fonts as it starts, and
+/// on the web before the first frame. `flutter_test` doesn't, and draws text in
+/// its test font until a test loads them, as a golden does:
 ///
 /// ```dart
-/// Future<void> main() async {
-///   WidgetsFlutterBinding.ensureInitialized();
-///   await ledgerLoadFonts();
-///   runApp(const MyApp());
-/// }
+/// setUpAll(ledgerLoadFonts);
 /// ```
 Future<void> ledgerLoadFonts() => Future.wait([
   for (final MapEntry(key: family, value: files) in _faces.entries)

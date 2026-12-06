@@ -8,12 +8,9 @@
 // `flutter run -t lib/gallery.dart`.
 import 'package:ledger_ui/ledger_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:ui_core/ui_core.dart';
 
-Future<void> main() async {
-  WidgetsFlutterBinding.ensureInitialized();
-  await ledgerLoadFonts();
-  runApp(ShelfApp(shelf: Shelf.sample()));
-}
+void main() => runApp(ShelfApp(shelf: Shelf.sample()));
 
 /// The shelf's count in the app's English: "1 book", "12 books".
 String _bookCount(int n) => n == 1 ? '1 book' : '$n books';

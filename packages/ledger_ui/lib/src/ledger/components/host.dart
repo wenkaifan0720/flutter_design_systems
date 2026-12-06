@@ -1,7 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
-import 'package:ui_core/host.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../density.dart';
@@ -25,9 +24,9 @@ import 'toast.dart';
 /// Navigator, so every page, dialog and menu stands inside it. A bare [LedgerTheme] gives a
 /// subtree the theme alone: no toasts, no ground, no fade.
 ///
-/// The host follows the ambient platform for behaviour (scroll physics, text
-/// selection, back gestures) and never pins one; inside a preview frame it
-/// follows the frame's register.
+/// The host follows the device's platform for behaviour (scroll physics, text
+/// selection, back gestures) unless given a [platform]: a preview drawing one
+/// platform's screen on another device passes the one it draws.
 ///
 /// How its settings combine: [brightness] (or the platform) picks day or
 /// night. By day the theme is [theme]; by night it is [darkTheme]. Either
@@ -52,6 +51,7 @@ class LedgerHost extends StatelessWidget {
     this.theme,
     this.darkTheme,
     this.brightness,
+    this.platform,
     this.density,
     super.key,
   });
@@ -64,8 +64,13 @@ class LedgerHost extends StatelessWidget {
   /// [LedgerThemeData.dark].
   final LedgerThemeData? darkTheme;
 
-  /// Pins the appearance; null follows the platform (or the preview frame).
+  /// Pins the appearance; null follows the platform.
   final Brightness? brightness;
+
+  /// The platform whose behaviour the app follows (scroll physics, text
+  /// selection, back gestures), as `ThemeData.platform` does; null follows the
+  /// device's.
+  final TargetPlatform? platform;
 
   /// How tightly controls and rows are set, by day and by night; null keeps
   /// the theme's own (a palette's follows the platform: compact on a
@@ -183,6 +188,9 @@ class LedgerHost extends StatelessWidget {
         ),
       )
       ..add(
+        EnumProperty<TargetPlatform>('platform', platform, defaultValue: null),
+      )
+      ..add(
         DiagnosticsProperty<LedgerDensity>(
           'density',
           density,
@@ -193,10 +201,7 @@ class LedgerHost extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final wanted =
-        brightness ??
-        PreviewFrame.maybeOf(context)?.brightness ??
-        MediaQuery.platformBrightnessOf(context);
+    final wanted = brightness ?? MediaQuery.platformBrightnessOf(context);
     final tight = density;
     LedgerThemeData dense(LedgerThemeData t) =>
         tight == null ? t : t.copyWith(density: tight);
@@ -204,7 +209,8 @@ class LedgerHost extends StatelessWidget {
     final t = wanted == Brightness.dark
         ? night
         : dense(theme ?? _base(Brightness.light));
-    final platform = PreviewFrame.targetPlatformOf(context);
+    // Behaviour follows the device's platform unless the host is given one (a
+    final platform = this.platform ?? defaultTargetPlatform;
     final scaled = MediaQuery.withClampedTextScaling(
       maxScaleFactor: maxTextScale,
       child: AnimatedLedgerTheme(

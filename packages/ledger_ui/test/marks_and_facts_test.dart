@@ -4,6 +4,7 @@
 // a desktop column with room and stand one under another in a side column.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ledger_ui/ledger_ui.dart';
+import 'package:ui_core/ui_core.dart';
 
 Future<void> _pump(
   WidgetTester t,

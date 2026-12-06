@@ -3,7 +3,6 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart' show Material, MaterialType;
 import 'package:flutter/widgets.dart';
-import 'package:ui_core/host.dart' show ShellInsets;
 import 'package:ui_core/ui_core.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -81,7 +80,7 @@ abstract final class LedgerToast {
     if (wide) return const _Place(LedgerChromeMetrics.toastEdgeWide, true);
     final box = toaster?.context.findRenderObject();
     final stands = math.max(
-      ShellInsets.of(context),
+      RawShellInsets.of(context),
       box is RenderBox ? LedgerBottomStand.reachOf(context, box) : 0.0,
     );
     // Ledger stands it 96 over a tab's foot, 12 clear of the 84 bar,

@@ -54,6 +54,7 @@ class LedgerApp extends StatefulWidget {
     this.theme,
     this.darkTheme,
     this.brightness,
+    this.platform,
     this.density,
     this.locale,
     this.localizationsDelegates,
@@ -95,6 +96,7 @@ class LedgerApp extends StatefulWidget {
     this.theme,
     this.darkTheme,
     this.brightness,
+    this.platform,
     this.density,
     this.locale,
     this.localizationsDelegates,
@@ -194,6 +196,10 @@ class LedgerApp extends StatefulWidget {
 
   /// Pins the appearance; null follows the platform's light or dark.
   final Brightness? brightness;
+
+  /// The platform whose behaviour the app follows, as [LedgerHost.platform];
+  /// null follows the device's.
+  final TargetPlatform? platform;
 
   /// How tightly controls and rows are set, by day and by night; null keeps
   /// each theme's own (compact on a desktop).
@@ -348,6 +354,9 @@ class LedgerApp extends StatefulWidget {
         EnumProperty<Brightness>('brightness', brightness, defaultValue: null),
       )
       ..add(
+        EnumProperty<TargetPlatform>('platform', platform, defaultValue: null),
+      )
+      ..add(
         DiagnosticsProperty<LedgerDensity>(
           'density',
           density,
@@ -473,6 +482,7 @@ class _LedgerAppState extends State<LedgerApp> {
       theme: widget.theme,
       darkTheme: widget.darkTheme,
       brightness: widget.brightness,
+      platform: widget.platform,
       density: widget.density,
       child: app,
     );

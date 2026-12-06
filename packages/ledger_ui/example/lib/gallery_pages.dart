@@ -2,10 +2,7 @@
 import 'package:flutter/widgets.dart';
 
 import 'kit_gallery/demos/foundations.dart';
-import 'kit_gallery/demos/inventory.dart';
-import 'kit_gallery/demos/preview.dart';
 import 'kit_gallery/demos/wayfinding.dart';
-import 'kit_gallery/demos/top_bar.dart';
 import 'kit_gallery/demos/acts.dart';
 import 'kit_gallery/demos/sheet.dart';
 import 'kit_gallery/demos/asides.dart';
@@ -43,14 +40,11 @@ typedef GalleryPage = ({
 /// Every page, in the gallery's order.
 const List<GalleryPage> galleryPages = [
   (id: 'foundations', title: 'Foundations', build: kitFoundationsDemo),
-  (id: 'inventory', title: 'Inventory', build: kitInventoryDemo),
-  (id: 'preview', title: 'Host & preview', build: kitPreviewDemo),
   (
     id: 'wayfinding',
     title: 'Breadcrumbs, pages, steps & the palette',
     build: kitWayfindingDemo,
   ),
-  (id: 'top-bar', title: 'Top bar & screen', build: kitTopBarDemo),
   (
     id: 'acts',
     title: 'Toggle groups, split buttons & keys',

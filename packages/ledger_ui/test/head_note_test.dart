@@ -2,6 +2,7 @@
 // the note turns onto more lines at the end, never runs past the page.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ledger_ui/ledger_ui.dart';
+import 'package:ui_core/ui_core.dart';
 
 void main() {
   testWidgets('a long note wraps beside the rubric at a phone width', (

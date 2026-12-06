@@ -5,7 +5,6 @@ dynamic d;
 
 void constructors() {
   LedgerHost(currency: 'USD', child: d, light: d, dark: d);
-  LedgerPreview(currency: 'USD', child: d, light: d, dark: d, activeIndex: d);
   LedgerTheme(data: d, child: d, dark: d);
   AnimatedLedgerTheme(data: d, child: d, dark: d);
   LedgerTextInput(style: d, placeholderStyle: d, placeholder: d);
@@ -59,9 +58,6 @@ void constructors() {
 void fields(
   LedgerHost a0,
   LedgerHost a1,
-  LedgerPreview a2,
-  LedgerPreview a3,
-  LedgerPreview a4,
   LedgerTheme a5,
   AnimatedLedgerTheme a6,
   LedgerTextInput a7,
@@ -123,9 +119,6 @@ void fields(
 ) {
   a0.light;
   a1.dark;
-  a2.light;
-  a3.dark;
-  a4.activeIndex;
   a5.dark;
   a6.dark;
   a7.placeholder;

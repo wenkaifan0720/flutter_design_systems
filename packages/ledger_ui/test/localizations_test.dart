@@ -8,6 +8,7 @@ import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoLocalizations;
 import 'package:material_ui/material_ui.dart'
     show MaterialApp, MaterialLocalizations;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ui_core/ui_core.dart';
 import 'package:ledger_ui/ledger_ui.dart';
 
 Widget _app(Locale locale, TextDirection direction, Widget page) => WidgetsApp(

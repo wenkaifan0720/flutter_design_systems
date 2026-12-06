@@ -6,6 +6,7 @@
 /// in and this device's settings remain.
 library;
 
+import 'package:ui_core/ui_core.dart';
 import 'package:ledger_ui/ledger_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 

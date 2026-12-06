@@ -5,7 +5,7 @@ transforms:
   - title: "Rename to 'theme'"
     date: 2026-11-22
     element:
-      uris: &uris ['ledger_ui.dart', 'package:ledger_ui/ledger_parts.dart', 'package:ledger_ui/ledger_host.dart']
+      uris: &uris ['ledger_ui.dart', 'package:ledger_ui/ledger_parts.dart']
       constructor: ''
       inClass: 'LedgerHost'
     changes:
@@ -40,63 +40,6 @@ transforms:
     changes:
       - kind: 'rename'
         newName: 'darkTheme'
-  - title: "Rename to 'theme'"
-    date: 2026-11-22
-    element:
-      uris: *uris
-      constructor: ''
-      inClass: 'LedgerPreview'
-    changes:
-      - kind: 'renameParameter'
-        oldName: 'light'
-        newName: 'theme'
-  - title: "Rename to 'theme'"
-    date: 2026-11-22
-    element:
-      uris: *uris
-      field: 'light'
-      inClass: 'LedgerPreview'
-    changes:
-      - kind: 'rename'
-        newName: 'theme'
-  - title: "Rename to 'darkTheme'"
-    date: 2026-11-22
-    element:
-      uris: *uris
-      constructor: ''
-      inClass: 'LedgerPreview'
-    changes:
-      - kind: 'renameParameter'
-        oldName: 'dark'
-        newName: 'darkTheme'
-  - title: "Rename to 'darkTheme'"
-    date: 2026-11-22
-    element:
-      uris: *uris
-      field: 'dark'
-      inClass: 'LedgerPreview'
-    changes:
-      - kind: 'rename'
-        newName: 'darkTheme'
-  - title: "Rename to 'selectedIndex'"
-    date: 2026-11-22
-    element:
-      uris: *uris
-      constructor: ''
-      inClass: 'LedgerPreview'
-    changes:
-      - kind: 'renameParameter'
-        oldName: 'activeIndex'
-        newName: 'selectedIndex'
-  - title: "Rename to 'selectedIndex'"
-    date: 2026-11-22
-    element:
-      uris: *uris
-      field: 'activeIndex'
-      inClass: 'LedgerPreview'
-    changes:
-      - kind: 'rename'
-        newName: 'selectedIndex'
   - title: "Rename to 'darkData'"
     date: 2026-11-22
     element:

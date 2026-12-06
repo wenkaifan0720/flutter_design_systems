@@ -2,6 +2,7 @@
 /// engraved serif figures, mono amounts and a green seal.
 library;
 
+export 'ledger/chrome_metrics.dart';
 export 'ledger/components/action-bar/action_bar.dart';
 export 'ledger/components/action-sheet/action_sheet.dart';
 export 'ledger/components/app.dart';
@@ -58,12 +59,14 @@ export 'ledger/components/range-slider/range_slider.dart';
 export 'ledger/components/receipt/receipt.dart';
 export 'ledger/components/register/register.dart';
 export 'ledger/components/reorderable-list/reorderable_list.dart';
+export 'ledger/components/routes.dart';
 export 'ledger/components/screen.dart';
 export 'ledger/components/scroll-area/scroll_area.dart';
 export 'ledger/components/seal/seal.dart';
 export 'ledger/components/search-entry/search_entry.dart';
 export 'ledger/components/select/select.dart';
 export 'ledger/components/sheet.dart';
+export 'ledger/components/sheet_page.dart';
 export 'ledger/components/side-sheet/side_sheet.dart';
 export 'ledger/components/side_bar.dart';
 export 'ledger/components/slider/slider.dart';
@@ -88,13 +91,6 @@ export 'ledger/density.dart';
 export 'ledger/faces.dart';
 export 'ledger/fonts.dart' show ledgerLoadFonts;
 export 'ledger/format.dart';
-// The inventory is the gallery's and the checks': ledger_parts.dart exports it.
-export 'ledger/inventory.dart'
-    hide
-        LedgerInventoryGallery,
-        ledgerInventory,
-        ledgerInventoryFills,
-        ledgerInventoryParts;
 export 'ledger/localizations.dart';
 export 'ledger/page_motion.dart';
 export 'ledger/style.dart';

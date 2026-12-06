@@ -4,6 +4,7 @@
 // day in the reader's digits. And an action bar needs its act's words or a composed act.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ledger_ui/ledger_ui.dart';
+import 'package:ui_core/ui_core.dart';
 
 Future<void> _pump(WidgetTester t, Locale locale, Widget part) async {
   t.view.physicalSize = const Size(390, 844);

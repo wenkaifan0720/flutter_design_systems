@@ -68,16 +68,13 @@ class LedgerSlip extends StatelessWidget {
     );
     // A card for the keyline check: what is printed on it starts and ends
     // on its side room.
-    return RawKeylineRegion(
-      label: 'slip',
-      child: Container(
-        constraints: so.sized(const BoxConstraints()),
-        padding: padding ?? so.padding(Directionality.of(context)),
-        decoration: paper,
-        child: _SlipCorners(
-          corners: paper.borderRadius ?? BorderRadius.zero,
-          child: child,
-        ),
+    return Container(
+      constraints: so.sized(const BoxConstraints()),
+      padding: padding ?? so.padding(Directionality.of(context)),
+      decoration: paper,
+      child: _SlipCorners(
+        corners: paper.borderRadius ?? BorderRadius.zero,
+        child: child,
       ),
     );
   }

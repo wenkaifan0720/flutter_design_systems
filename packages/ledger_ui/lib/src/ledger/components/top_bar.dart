@@ -684,7 +684,7 @@ class LedgerTopBar extends StatelessWidget {
               height: LedgerChromeMetrics.topBarHeight,
             ),
           ),
-          child: RawKeylineRegion(label: 'top bar', child: row),
+          child: row,
         ),
       ),
     );

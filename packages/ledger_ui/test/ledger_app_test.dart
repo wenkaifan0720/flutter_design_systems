@@ -6,6 +6,7 @@
 // other, and a dialog and a toast work, under a Navigator or a Router.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ledger_ui/ledger_ui.dart';
+import 'package:ui_core/ui_core.dart';
 
 LedgerThemeData _theme(WidgetTester tester, Finder at) =>
     LedgerTheme.of(tester.element(at));

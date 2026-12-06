@@ -4,6 +4,7 @@
 // 640), at the start of the page.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ledger_ui/ledger_ui.dart';
+import 'package:ui_core/ui_core.dart';
 
 Future<void> _pump(WidgetTester t, double width) async {
   t.view.physicalSize = Size(width, 900);
