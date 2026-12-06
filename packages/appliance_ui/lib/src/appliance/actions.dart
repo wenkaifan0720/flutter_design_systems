@@ -659,8 +659,7 @@ class ApplianceLink extends StatelessWidget {
       focusNode: focusNode,
       semanticLabel: applianceWordsOf(label),
       excludeSemantics: applianceWordsOf(label) != null,
-      button: false,
-      link: true,
+      role: RawButtonRole.link,
       builder: (context, states, _) {
         final layered = RawStyleOf([style, theme.linkStyle], states);
         final disabled = states.contains(WidgetState.disabled);

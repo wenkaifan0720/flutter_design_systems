@@ -137,8 +137,7 @@ class ApplianceBreadcrumb extends StatelessWidget {
             else
               RawButton(
                 onPressed: crumb.onPressed,
-                button: false,
-                link: true,
+                role: RawButtonRole.link,
                 semanticLabel: applianceWordsOf(crumb.label),
                 excludeSemantics: applianceWordsOf(crumb.label) != null,
                 builder: (context, states, _) {

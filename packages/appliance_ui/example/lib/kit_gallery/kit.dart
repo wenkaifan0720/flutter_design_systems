@@ -162,25 +162,21 @@ class KitSection extends StatelessWidget {
         ],
       ],
     );
-    return RawKeylineRegion(
-      label: title,
-      startAligned: true,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          ApplianceSectionHeader(Text(title)),
-          if (note != null)
-            Padding(
-              padding: const EdgeInsetsDirectional.only(
-                start: ApplianceSpacing.regular,
-                end: ApplianceSpacing.regular,
-                bottom: ApplianceSpacing.medium,
-              ),
-              child: Text(note!, style: theme.textTheme.secondary),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        ApplianceSectionHeader(Text(title)),
+        if (note != null)
+          Padding(
+            padding: const EdgeInsetsDirectional.only(
+              start: ApplianceSpacing.regular,
+              end: ApplianceSpacing.regular,
+              bottom: ApplianceSpacing.medium,
             ),
-          if (plate) AppliancePanel(child: body) else body,
-        ],
-      ),
+            child: Text(note!, style: theme.textTheme.secondary),
+          ),
+        if (plate) AppliancePanel(child: body) else body,
+      ],
     );
   }
 }

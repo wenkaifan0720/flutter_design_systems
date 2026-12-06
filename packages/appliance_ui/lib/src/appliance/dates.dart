@@ -1444,7 +1444,7 @@ class _Meridiem extends StatelessWidget {
         // One choice of two: a radio in a group, checked when chosen, as a
         // toggle group's one choice reads.
         checked: on,
-        inMutuallyExclusiveGroup: true,
+        role: RawButtonRole.radio,
         semanticLabel: label,
         excludeSemantics: true,
         builder: (context, states, _) {

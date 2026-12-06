@@ -989,7 +989,7 @@ class ApplianceThemeData with Diagnosticable {
   /// unless given. Every key's legend, field's words and bar's title is
   /// centred by its capitals (`RawCapCenter`); a face of the app's own gives
   /// its `capHeight` (or `RawTypeface.fromAsset` reads it from the font),
-  /// else ui_core's table of known faces, else Barlow's 0.7.
+  /// else Barlow's 0.7 stands.
   ///
   /// ```dart
   /// ApplianceThemeData.from(brightness: Brightness.light, typeface: const RawTypeface(family: 'Inter', capHeight: 0.727))
@@ -1004,13 +1004,10 @@ class ApplianceThemeData with Diagnosticable {
   );
 
   /// The capitals of [typeface] as a fraction of its size: its own
-  /// `capHeight`, else ui_core's known height for its family, else Barlow's.
+  /// `capHeight`, else Barlow's.
   /// What centres a key's legend, a field's words and a bar's title on their
   /// capitals.
-  double get capHeightFactor =>
-      typeface.capHeight ??
-      RawCapCenter.knownCapHeights[typeface.family] ??
-      applianceCapHeightFactor;
+  double get capHeightFactor => typeface.capHeight ?? applianceCapHeightFactor;
 
   /// What the housing is moulded with: Appliance's fine grain
   /// ([ApplianceTexture.grain]) unless given; [ApplianceTexture.none] for

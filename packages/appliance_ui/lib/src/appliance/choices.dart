@@ -90,7 +90,7 @@ class ApplianceCheckbox extends StatelessWidget {
       onPressed: onChanged == null ? null : () => onChanged!(_next),
       focusNode: focusNode,
       // A checkbox, not a button, as Flutter's Checkbox reads.
-      button: false,
+      role: RawButtonRole.checkbox,
       checked: value ?? false,
       mixed: value == null,
       semanticLabel: semanticLabel,
@@ -781,7 +781,8 @@ class ApplianceSwitch extends StatelessWidget {
       child: RawButton(
         onPressed: onChanged == null ? null : () => onChanged!(!value),
         focusNode: focusNode,
-        toggled: value,
+        role: RawButtonRole.toggleSwitch,
+        checked: value,
         semanticLabel: semanticLabel,
         excludeSemantics: true,
         builder: (context, states, _) {

@@ -71,7 +71,7 @@ void main() {
   });
 
   testWidgets("under an app's floor of 48 a day is 48 tall", (tester) async {
-    await _show(tester, targets: const RawTapTargets(touch: Size.square(48)));
+    await _show(tester, targets: RawTapTargets.material);
     expect(_dayHeight(tester, '20'), 48);
   });
 

@@ -37,7 +37,7 @@ void fields(
 
 void moves(ApplianceColors colors) {
   const time = RawTimeOfDay(hour: 9, minute: 30);
-  time.replacing(hour: 10);
+  time.copyWith(hour: 10);
   ApplianceThemeData.from(brightness: Brightness.dark, density: any);
   ApplianceTextTheme.from(colors);
   // 2.0.0: the tap floors are the theme's.
