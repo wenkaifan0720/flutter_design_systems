@@ -730,7 +730,6 @@ class _SelectListState<T> extends State<_SelectList<T>> {
                     return SizedBox(
                       height: rowHeight,
                       child: AnimatedApplianceSurface(
-                        control: false,
                         face: row.fill == null ? face : row.on(face, colors: c),
                         child: Padding(
                           padding:

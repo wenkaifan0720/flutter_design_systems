@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'palettes.dart';
 
 import 'package:material_ui/material_ui.dart' show MaterialApp;
+import 'package:ui_core/ui_core.dart';
 
 const _rounder = RawShapeScheme(
   corners: RawCornerScale(

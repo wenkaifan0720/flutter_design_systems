@@ -5,12 +5,9 @@
 // palettes: Appliance's own and two of the app's. Copy it, rename it, and
 // grow it.
 import 'package:appliance_ui/appliance_ui.dart';
+import 'package:ui_core/ui_core.dart';
 
-Future<void> main() async {
-  WidgetsFlutterBinding.ensureInitialized();
-  await applianceLoadFonts(); // Barlow and Lucide's glyphs, before the first frame
-  runApp(ShelfApp());
-}
+void main() => runApp(ShelfApp());
 
 // ── The data ────────────────────────────────────────────────────────────────
 

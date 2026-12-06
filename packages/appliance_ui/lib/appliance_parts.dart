@@ -8,10 +8,8 @@
 library;
 
 export 'package:ui_core/ui_core.dart';
-export 'package:ui_core/inventory.dart';
 
 export 'appliance_ui.dart';
-export 'appliance_host.dart';
 export 'src/appliance/actions.dart';
 export 'src/appliance/fonts.dart';
 export 'src/appliance/lists.dart';

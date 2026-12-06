@@ -5,6 +5,7 @@
 import 'package:appliance_ui/appliance_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp;
+import 'package:ui_core/ui_core.dart';
 
 void _size(WidgetTester tester, double width) {
   tester.view

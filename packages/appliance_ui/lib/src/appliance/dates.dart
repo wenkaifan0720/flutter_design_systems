@@ -1212,7 +1212,6 @@ class _TimeDigits extends StatelessWidget {
           builder: (context, states) => SizedBox.fromSize(
             size: cell,
             child: AnimatedApplianceSurface(
-              control: false,
               face: ApplianceFace(
                 top: fill,
                 bottom: fill,

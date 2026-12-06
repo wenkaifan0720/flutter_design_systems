@@ -675,7 +675,6 @@ class ApplianceLink extends StatelessWidget {
           context,
           layered,
           child: AnimatedApplianceSurface(
-            control: false,
             face: ApplianceFace(
               top: c.face.withValues(alpha: 0),
               bottom: c.face.withValues(alpha: 0),

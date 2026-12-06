@@ -160,7 +160,6 @@ class _ApplianceDisclosureState extends State<ApplianceDisclosure> {
                   BoxConstraints(minHeight: theme.controlHeight + 8),
                 ),
                 child: AnimatedApplianceSurface(
-                  control: false,
                   face: layered.on(
                     ApplianceFace(
                       top: pressed
@@ -616,7 +615,6 @@ class ApplianceDataTable<R> extends StatelessWidget {
             border: Border(bottom: BorderSide(color: c.hairline)),
           ),
           child: AnimatedApplianceSurface(
-            control: false,
             face: layered.on(
               ApplianceFace(
                 top: lit ? c.keyDownTop : c.keyDownTop.withValues(alpha: 0),
@@ -1575,7 +1573,6 @@ class ApplianceTree<T extends Object> extends StatelessWidget {
         return Padding(
           padding: const EdgeInsets.symmetric(vertical: ApplianceSpacing.hair),
           child: AnimatedApplianceSurface(
-            control: false,
             // A style's corners, rim and relief on each row's highlight.
             face: applianceCornersOn(
               look.rimOn(

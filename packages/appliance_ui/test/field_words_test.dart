@@ -4,6 +4,7 @@
 import 'package:appliance_ui/appliance_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ui_core/ui_core.dart';
 import 'package:ui_core_test/ui_core_test.dart';
 
 const _help = 'We ring before we come';

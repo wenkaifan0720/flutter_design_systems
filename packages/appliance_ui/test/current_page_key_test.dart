@@ -7,6 +7,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:appliance_ui/appliance_ui.dart';
+import 'package:ui_core/ui_core.dart';
 
 Widget _app(Widget child) => ApplianceApp(
   home: Center(

@@ -929,21 +929,10 @@ Color _scaled(Color c, double by) =>
 /// ```
 class AnimatedApplianceSurface extends StatefulWidget {
   /// [child] on a face that moves to [face].
-  const AnimatedApplianceSurface({
-    super.key,
-    required this.face,
-    this.child,
-    this.control = true,
-  });
+  const AnimatedApplianceSurface({super.key, required this.face, this.child});
 
   /// The face to arrive at.
   final ApplianceFace face;
-
-  /// Whether it is a control's face (a key, a well) or a surface whose
-  /// contents are read on their own (a faceplate, a row). A control's face
-  /// is marked as one item ([RawKeylineFace]) for the layout checks in
-  /// `package:ui_core_test`; the mark lays out and paints nothing.
-  final bool control;
 
   /// What stands on the face.
   final Widget? child;
@@ -1028,7 +1017,7 @@ class _AnimatedApplianceSurfaceState extends State<AnimatedApplianceSurface>
         ),
         child: child,
       );
-      return widget.control ? RawKeylineFace(child: surface) : surface;
+      return surface;
     },
     child: widget.child,
   );

@@ -103,7 +103,6 @@ class ApplianceMenuRow extends StatelessWidget {
     return ConstrainedBox(
       constraints: row.boxOf(BoxConstraints(minHeight: theme.controlHeight)),
       child: AnimatedApplianceSurface(
-        control: false,
         // In a menu's plate, concentric with the plate's corners. The menu
         // style dresses the row where it gives it a fill; else only the
         // row's own style does.

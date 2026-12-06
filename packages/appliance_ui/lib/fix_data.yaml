@@ -144,26 +144,6 @@ transforms:
     changes:
       - kind: 'rename'
         newName: 'semanticFormatterCallback'
-  - title: "Use AppliancePreview's new parameter names"
-    date: 2026-11-23
-    element:
-      # 1.0.0: AppliancePreview is the host library's.
-      uris: &hostUris ['appliance_host.dart', 'appliance_parts.dart']
-      constructor: ''
-      inClass: 'AppliancePreview'
-    changes:
-      - kind: 'renameParameter'
-        oldName: 'activeIndex'
-        newName: 'selectedIndex'
-  - title: "Rename to 'selectedIndex'"
-    date: 2026-11-23
-    element:
-      uris: *hostUris
-      field: 'activeIndex'
-      inClass: 'AppliancePreview'
-    changes:
-      - kind: 'rename'
-        newName: 'selectedIndex'
   - title: "Migrate to 'RawTimeOfDay'"
     date: 2026-11-23
     element:
@@ -263,3 +243,13 @@ transforms:
       - kind: 'renameParameter'
         oldName: 'onSubmit'
         newName: 'onSubmitted'
+  # 4.0.0: AnimatedApplianceSurface's control marked a face for layout checks the package no longer has.
+  - title: "Remove 'control'"
+    date: 2026-12-06
+    element:
+      uris: ['appliance_ui.dart', 'appliance_parts.dart']
+      constructor: ''
+      inClass: 'AnimatedApplianceSurface'
+    changes:
+      - kind: 'removeParameter'
+        name: 'control'

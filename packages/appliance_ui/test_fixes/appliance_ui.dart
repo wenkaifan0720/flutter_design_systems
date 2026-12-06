@@ -1,7 +1,6 @@
 // Each name appliance_ui renamed or moved since 0.3.0, used once; dart fix makes the change
 // (appliance_ui.dart.expect). 0.3.0's label, hint, helper and error on the fields are not here: from 2.0.0 those
 // names are the fields' widget slots.
-import 'package:appliance_ui/appliance_host.dart';
 import 'package:appliance_ui/appliance_ui.dart';
 
 dynamic any;
@@ -13,9 +12,10 @@ void constructors() {
   ApplianceSearchField(hint: any);
   ApplianceCommandPalette(commands: any, hint: any);
   ApplianceSlider(value: any, onChanged: any, valueText: any);
-  AppliancePreview(child: any, activeIndex: any);
   // 1.0.0: ApplianceForm is RawForm, whose onSubmit is onSubmitted.
   ApplianceForm(onSubmit: any, child: any);
+  // 4.0.0: control marked a face for layout checks the package no longer has.
+  AnimatedApplianceSurface(face: any, control: false);
 }
 
 void fields(
@@ -25,7 +25,6 @@ void fields(
   ApplianceSearchField searchField,
   ApplianceCommandPalette commandPalette,
   ApplianceSlider slider,
-  AppliancePreview preview,
 ) {
   listTile.destructive;
   menuRow.destructive;
@@ -34,7 +33,6 @@ void fields(
   searchField.hint;
   commandPalette.hint;
   slider.valueText;
-  preview.activeIndex;
 }
 
 void moves(ApplianceColors colors) {

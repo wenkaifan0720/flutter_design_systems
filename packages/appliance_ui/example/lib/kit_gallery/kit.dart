@@ -12,6 +12,7 @@ library;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
+import 'package:ui_core/ui_core.dart';
 import 'package:appliance_ui/appliance_ui.dart';
 
 /// A live theme override, for a test or the example.

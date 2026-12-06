@@ -107,7 +107,7 @@ class AppliancePanel extends StatelessWidget {
           child: inner,
         );
       }
-      return AnimatedApplianceSurface(face: face, control: false, child: inner);
+      return AnimatedApplianceSurface(face: face, child: inner);
     }
 
     if (onTap == null) return plate(const {});
@@ -603,7 +603,6 @@ class ApplianceListTile extends StatelessWidget {
         // Room for the bezel inside the row.
         padding: const EdgeInsets.all(keyInset),
         child: AnimatedApplianceSurface(
-          control: false,
           face: face,
           child: _UnderWords(
             under: under,

@@ -4,6 +4,7 @@
 // colours' print.
 import 'package:appliance_ui/appliance_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ui_core/ui_core.dart';
 
 void main() {
   test('copyWith(colors:) keeps the family set through from(typeface:)', () {

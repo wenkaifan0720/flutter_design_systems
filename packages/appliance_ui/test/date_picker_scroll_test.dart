@@ -5,6 +5,7 @@ import 'package:appliance_ui/appliance_ui.dart';
 import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ui_core/ui_core.dart';
 
 Future<void> _show(
   WidgetTester tester,

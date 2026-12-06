@@ -3,6 +3,7 @@
 // chosen, the print says out of use. A part out of use that is not chosen
 // keeps its lamp out. By day and by night.
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ui_core/ui_core.dart';
 import 'package:appliance_ui/appliance_ui.dart';
 
 Future<void> _show(
