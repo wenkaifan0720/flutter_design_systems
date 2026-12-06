@@ -6,7 +6,6 @@ library;
 
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:ui_core_host/ui_core_host.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'shared/platform_words.dart';
@@ -63,10 +62,7 @@ class ClayHost extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final wanted =
-        brightness ??
-        PreviewFrame.maybeOf(context)?.brightness ??
-        MediaQuery.platformBrightnessOf(context);
+    final wanted = brightness ?? MediaQuery.platformBrightnessOf(context);
     final chosen =
         (wanted == Brightness.dark ? darkTheme : theme) ??
         ClayThemeData.fromPalette(

@@ -38,64 +38,7 @@ transforms:
     changes:
       - kind: 'rename'
         newName: 'hintText'
-  - title: "Rename to 'selectedIndex'"
-    date: 2026-11-22
-    element:
-      uris: ['clay_host.dart', 'clay_parts.dart']
-      constructor: ''
-      inClass: 'ClayPreview'
-    changes:
-      - kind: 'renameParameter'
-        oldName: 'activeIndex'
-        newName: 'selectedIndex'
-  - title: "Rename to 'selectedIndex'"
-    date: 2026-11-22
-    element:
-      uris: ['clay_host.dart', 'clay_parts.dart']
-      field: 'activeIndex'
-      inClass: 'ClayPreview'
-    changes:
-      - kind: 'rename'
-        newName: 'selectedIndex'
   # 0.3.0: MaterialApp's theme and darkTheme.
-  - title: "Rename to 'theme'"
-    date: 2026-11-22
-    element:
-      uris: ['clay_host.dart', 'clay_parts.dart']
-      constructor: ''
-      inClass: 'ClayPreview'
-    changes:
-      - kind: 'renameParameter'
-        oldName: 'light'
-        newName: 'theme'
-  - title: "Rename to 'theme'"
-    date: 2026-11-22
-    element:
-      uris: ['clay_host.dart', 'clay_parts.dart']
-      field: 'light'
-      inClass: 'ClayPreview'
-    changes:
-      - kind: 'rename'
-        newName: 'theme'
-  - title: "Rename to 'darkTheme'"
-    date: 2026-11-22
-    element:
-      uris: ['clay_host.dart', 'clay_parts.dart']
-      constructor: ''
-      inClass: 'ClayPreview'
-    changes:
-      - kind: 'renameParameter'
-        oldName: 'dark'
-        newName: 'darkTheme'
-  - title: "Rename to 'darkTheme'"
-    date: 2026-11-22
-    element:
-      uris: ['clay_host.dart', 'clay_parts.dart']
-      field: 'dark'
-      inClass: 'ClayPreview'
-    changes:
-      - kind: 'rename'
-        newName: 'darkTheme'
   - title: "Rename to 'theme'"
     date: 2026-11-22
     element:
@@ -262,25 +205,6 @@ transforms:
         oldName: 'hint'
         newName: 'hintText'
   # 0.3.0: the shells' and the navigation's onDestinationSelected, as on NavigationBar.
-  - title: "Rename to 'onDestinationSelected'"
-    date: 2026-11-22
-    element:
-      uris: ['clay_host.dart', 'clay_parts.dart']
-      constructor: ''
-      inClass: 'ClayAppShell'
-    changes:
-      - kind: 'renameParameter'
-        oldName: 'onSelected'
-        newName: 'onDestinationSelected'
-  - title: "Rename to 'onDestinationSelected'"
-    date: 2026-11-22
-    element:
-      uris: ['clay_host.dart', 'clay_parts.dart']
-      field: 'onSelected'
-      inClass: 'ClayAppShell'
-    changes:
-      - kind: 'rename'
-        newName: 'onDestinationSelected'
   - title: "Rename to 'onDestinationSelected'"
     date: 2026-11-22
     element:

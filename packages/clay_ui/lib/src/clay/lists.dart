@@ -149,62 +149,58 @@ class ClayGroup extends StatelessWidget {
     final inner = pad == null
         ? slab
         : clayNestedIn(ClayFace.raised(c), slab, pad);
-    return RawKeylineRegion(
-      label: clayWordsOf(header) ?? 'Group',
-      indents: [indent],
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          if (header != null)
-            ClaySectionHeader(header!, trailing: headerTrailing),
-          ClaySurface(
-            face: slab,
-            // The rows stand to the slab's edge and are clipped at its round
-            // outline: an open swipe row's words and actions stay on it.
-            child: Padding(
-              padding: pad ?? EdgeInsets.zero,
-              child: ClaySlabCorner(
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (header != null)
+          ClaySectionHeader(header!, trailing: headerTrailing),
+        ClaySurface(
+          face: slab,
+          // The rows stand to the slab's edge and are clipped at its round
+          // outline: an open swipe row's words and actions stay on it.
+          child: Padding(
+            padding: pad ?? EdgeInsets.zero,
+            child: ClaySlabCorner(
+              radius: inner.radius,
+              shape: inner.shape,
+              child: ClayCornerClip(
                 radius: inner.radius,
                 shape: inner.shape,
-                child: ClayCornerClip(
-                  radius: inner.radius,
-                  shape: inner.shape,
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      for (final (i, row) in children.indexed) ...[
-                        // Inset at both ends, so no groove runs into the slab's
-                        // rounded edge.
-                        if (i > 0)
-                          ClayGroove(
-                            indent: indent,
-                            endIndent: ClayListTile.inset,
-                          ),
-                        row,
-                      ],
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    for (final (i, row) in children.indexed) ...[
+                      // Inset at both ends, so no groove runs into the slab's
+                      // rounded edge.
+                      if (i > 0)
+                        ClayGroove(
+                          indent: indent,
+                          endIndent: ClayListTile.inset,
+                        ),
+                      row,
                     ],
-                  ),
+                  ],
                 ),
               ),
             ),
           ),
-          if (footer != null)
-            Padding(
-              padding: const EdgeInsetsDirectional.only(
-                start: ClayListTile.inset,
-                end: ClayListTile.inset,
-                top: ClaySpacing.small,
-              ),
-              child: claySlot(
-                footer!,
-                theme.textTheme.secondary.merge(layered.textStyle),
-                (w, s) => Text(w, style: s),
-              ),
+        ),
+        if (footer != null)
+          Padding(
+            padding: const EdgeInsetsDirectional.only(
+              start: ClayListTile.inset,
+              end: ClayListTile.inset,
+              top: ClaySpacing.small,
             ),
-        ],
-      ),
+            child: claySlot(
+              footer!,
+              theme.textTheme.secondary.merge(layered.textStyle),
+              (w, s) => Text(w, style: s),
+            ),
+          ),
+      ],
     );
   }
 

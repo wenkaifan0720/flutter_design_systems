@@ -9,13 +9,9 @@
 // `flutter run -t lib/gallery.dart`.
 import 'package:clay_ui/clay_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:ui_core/ui_core.dart';
 
-Future<void> main() async {
-  WidgetsFlutterBinding.ensureInitialized();
-  // The face before the first frame, so the words never flash in another.
-  await clayLoadFonts();
-  runApp(ShelfApp(shelf: Shelf.sample()));
-}
+void main() => runApp(ShelfApp(shelf: Shelf.sample()));
 
 /// The palettes a reader picks from: Clay's own, then two of Shelf's, each a
 /// key of its own on Clay's ground (ClayThemeData.fromPalette builds Clay

@@ -12,6 +12,7 @@ import 'dart:ui' show CheckedState;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core_test/ui_core_test.dart';
+import 'package:ui_core/ui_core.dart';
 import 'package:clay_ui/clay_ui.dart';
 // Parts helpers, which the package's main library keeps back.
 import 'package:clay_ui/src/clay/choices.dart' show ClayRadioMark;

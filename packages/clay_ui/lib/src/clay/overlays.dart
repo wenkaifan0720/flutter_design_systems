@@ -156,14 +156,11 @@ class ClayDialog extends StatelessWidget {
           layered,
           RawCorner.extraLarge,
         ),
-        child: RawKeylineRegion(
-          label: 'Dialog',
-          child: Padding(
-            padding:
-                layered.padding(Directionality.of(context)) ??
-                const EdgeInsets.all(ClaySpacing.large),
-            child: child,
-          ),
+        child: Padding(
+          padding:
+              layered.padding(Directionality.of(context)) ??
+              const EdgeInsets.all(ClaySpacing.large),
+          child: child,
         ),
       ),
       actionBuilder: (context, action, details) {
@@ -480,12 +477,9 @@ class _Sheet extends StatelessWidget {
                   ? ClaySpacing.regular
                   : ClaySpacing.large + (framed ? 0 : pad.bottom),
             ),
-            child: RawKeylineRegion(
-              label: title ?? 'Sheet',
-              child: DefaultTextStyle.merge(
-                style: theme.textTheme.body.copyWith(color: c.ink),
-                child: Builder(builder: builder),
-              ),
+            child: DefaultTextStyle.merge(
+              style: theme.textTheme.body.copyWith(color: c.ink),
+              child: Builder(builder: builder),
             ),
           ),
         ),
@@ -860,12 +854,9 @@ class _SidePanel extends StatelessWidget {
                   ClaySpacing.large,
                   ClaySpacing.large,
                 ),
-                child: RawKeylineRegion(
-                  label: title ?? 'Side sheet',
-                  child: DefaultTextStyle.merge(
-                    style: theme.textTheme.body.copyWith(color: c.ink),
-                    child: Builder(builder: builder),
-                  ),
+                child: DefaultTextStyle.merge(
+                  style: theme.textTheme.body.copyWith(color: c.ink),
+                  child: Builder(builder: builder),
                 ),
               ),
             ),

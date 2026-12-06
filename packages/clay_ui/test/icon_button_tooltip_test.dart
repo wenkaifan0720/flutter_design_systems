@@ -6,6 +6,7 @@ import 'package:clay_ui/clay_ui.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp;
+import 'package:ui_core/ui_core.dart';
 
 void main() {
   testWidgets('an icon button shows its tooltip and is found by it', (

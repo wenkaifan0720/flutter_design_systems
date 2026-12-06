@@ -6,6 +6,7 @@
 import 'package:clay_ui/clay_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp;
+import 'package:ui_core/ui_core.dart';
 
 /// Shows [part] by day in a 390 phone, under a declared [touch] floor (or
 /// ui_core's own when null) and [input].

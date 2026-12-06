@@ -4,6 +4,7 @@
 import 'package:clay_ui/clay_ui.dart';
 import 'package:clay_ui/src/clay/shared/corners.dart' show clayCornerBetween;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ui_core/ui_core.dart';
 
 RawShapeScheme _scheme({
   RawCornerStyle style = RawCornerStyle.continuous,

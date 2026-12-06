@@ -3,6 +3,7 @@
 // built on the public API as an app builds its own. The suite keeps checking
 // them, so a custom palette keeps its contrast, tones and layout.
 import 'package:clay_ui/clay_ui.dart';
+import 'package:ui_core/ui_core.dart';
 
 /// One of Clay's palettes: its [named] id, label and swatches for a picker
 /// (a `ClayRadioGroup` with `ClayPaletteSwatch`), and its colours by

@@ -9,6 +9,7 @@ import 'package:clay_ui/clay_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart'
     show MaterialApp, MaterialLocalizations;
+import 'package:ui_core/ui_core.dart';
 
 void main() {
   testWidgets("the README's date call writes what the date field shows", (

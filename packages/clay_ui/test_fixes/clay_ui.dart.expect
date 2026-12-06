@@ -1,20 +1,10 @@
 // The names clay_ui 0.3.0 renames: clay_ui.dart calls them as before `dart fix --apply`,
 // clay_ui.dart.expect as after.
-import 'package:clay_ui/clay_host.dart';
 import 'package:clay_ui/clay_ui.dart';
 
 void calls(BuildContext context) {
   final v13 = const ClayCommandPalette(commands: [], hintText: 'Text');
   print(v13.hintText);
-  final v15 = ClayPreview(
-    selectedIndex: 1,
-    theme: ClayThemeData.clay(Brightness.light),
-    darkTheme: ClayThemeData.clay(Brightness.light),
-    child: const SizedBox(),
-  );
-  print(v15.selectedIndex);
-  print(v15.theme);
-  print(v15.darkTheme);
   final v16 = ClayHost(
     theme: ClayThemeData.clay(Brightness.light),
     darkTheme: ClayThemeData.clay(Brightness.light),
@@ -35,13 +25,6 @@ void calls(BuildContext context) {
   final v19 = const ClayListTile(title: 'Text', isDestructiveAction: true);
   print(v19.isDestructiveAction);
   showClayCommandPalette(context, commands: const [], hintText: 'Text');
-  final v101 = ClayAppShell(
-    tabs: const [],
-    selectedIndex: 1,
-    child: const SizedBox(),
-    onDestinationSelected: (_) {},
-  );
-  print(v101.onDestinationSelected);
   final v102 = ClayScaffold(body: const SizedBox(), onDestinationSelected: (_) {});
   print(v102.onDestinationSelected);
   final v103 = ClayNavigationBar(
