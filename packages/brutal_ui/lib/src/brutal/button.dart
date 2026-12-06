@@ -1029,7 +1029,7 @@ void _stay() {}
 /// wash, not Brutal's); disabled, both fade to 38 %.
 ///
 /// ```dart
-/// RawStyle.from(fill: const Color(0xFFFFD23F), tones: const BrutalStateTones())
+/// RawStyle.from(backgroundColor: const Color(0xFFFFD23F), tones: const BrutalStateTones())
 /// ```
 class BrutalStateTones extends RawStateTones {
   /// Brutal's tones.
