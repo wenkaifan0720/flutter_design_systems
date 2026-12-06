@@ -138,7 +138,7 @@ BorderSide? claySignalSide(
   final disabled = style.states.contains(WidgetState.disabled);
   if (!error && !disabled) return null;
   final side = claySideOf(style);
-  final edge = style.edge;
+  final edge = style.sideColor;
   final global = theme.edge.style == BorderStyle.none ? null : theme.edge;
   if (side == null && edge == null && global == null) return null;
   final stroke = side ?? global ?? BorderSide(width: error ? 2 : 1);
@@ -146,7 +146,9 @@ BorderSide? claySignalSide(
     style.states.difference(const {WidgetState.error, WidgetState.disabled}),
   );
   if (side != null && side.color != claySideOf(rest)?.color) return side;
-  if (edge != null && edge != rest.edge) return stroke.copyWith(color: edge);
+  if (edge != null && edge != rest.sideColor) {
+    return stroke.copyWith(color: edge);
+  }
   final ordinary = side?.color ?? edge ?? stroke.color;
   // A disabled well retains forty percent of its relief.
   if (error) return stroke.copyWith(color: theme.colors.danger);
@@ -329,7 +331,7 @@ Widget clayTapTarget(
   if (asked == null) {
     return RawTapTargetPadding(alignment: alignment, child: child);
   }
-  final floor = RawTapTargets.of(context).floorOn();
+  final floor = RawTapTargets.of(context).sizeOn();
   return RawTapTargetPadding(
     minSize: Size(
       math.max(asked.width, floor.width),

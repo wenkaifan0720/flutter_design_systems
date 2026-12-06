@@ -371,7 +371,7 @@ class _Swatch extends StatelessWidget {
     onPressed: onPressed,
     isSelected: chosen,
     tooltip: label,
-    style: ClayStyle(fill: WidgetStatePropertyAll(color)),
+    style: ClayStyle(backgroundColor: WidgetStatePropertyAll(color)),
     icon: chosen
         ? const Icon(LucideIcons.check)
         : const SizedBox.square(dimension: 20),

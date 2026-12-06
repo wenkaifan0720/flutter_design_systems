@@ -58,7 +58,7 @@ class ClayProgressBar extends StatelessWidget {
     final theme = ClayTheme.of(context);
     final c = theme.colors;
     final layered = RawStyleOf([style, theme.progressStyle], const {});
-    final fill = color ?? layered.fill ?? c.accent;
+    final fill = color ?? layered.backgroundColor ?? c.accent;
     final v = value.clamp(0.0, 1.0);
     final size = layered.sizeOf(Size(double.infinity, height));
     // The groove halfway to an off control's: its length reads by day and
@@ -167,7 +167,7 @@ class ClayProgressRing extends StatelessWidget {
     final theme = ClayTheme.of(context);
     final c = theme.colors;
     final layered = RawStyleOf([style, theme.progressStyle], const {});
-    final fill = color ?? layered.fill ?? c.accent;
+    final fill = color ?? layered.backgroundColor ?? c.accent;
     final v = value.clamp(0.0, 1.0);
     final size = layered.squareOf(this.size);
     return Semantics(
@@ -389,7 +389,7 @@ class _ClaySpinnerState extends State<ClaySpinner>
           dimension: s,
           child: ClaySurface(
             face: clayStyledFace(
-              ClayFace.well(c, color: layered.edge, radius: s / 2),
+              ClayFace.well(c, color: layered.sideColor, radius: s / 2),
               theme,
               layered,
               RawCorner.full,
@@ -413,7 +413,7 @@ class _ClaySpinnerState extends State<ClaySpinner>
                         child: ClaySurface(
                           face: ClayFace.raised(
                             c,
-                            color: layered.fill ?? c.accent,
+                            color: layered.backgroundColor ?? c.accent,
                             radius: ball,
                           ).copyWith(shadowOpacity: 0),
                         ),

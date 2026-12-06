@@ -70,7 +70,7 @@ class ClayFieldLabel extends StatelessWidget {
             .merge(layered.textStyle)
             .copyWith(
               color: enabled
-                  ? layered.foreground ?? theme.colors.ink
+                  ? layered.foregroundColor ?? theme.colors.ink
                   : theme.colors.inkDisabled,
             ),
         (w, s) => Text(w, style: s),
@@ -167,9 +167,9 @@ class ClayFieldMessage extends StatelessWidget {
         padding: pad,
         child: claySlot(
           shown,
-          layered.foreground == null
+          layered.foregroundColor == null
               ? style
-              : style.copyWith(color: layered.foreground),
+              : style.copyWith(color: layered.foregroundColor),
           (w, s) => Text(w, style: s),
         ),
       );
@@ -431,11 +431,11 @@ class _ClayTextFieldState extends State<ClayTextField> {
         .copyWith(color: widget.enabled ? c.ink : c.inkDisabled);
     final oneLine = widget.maxLines == 1;
     final radius = clayCornerRadius(theme, layered, RawCorner.medium);
-    var face = ClayFace.well(c, color: layered.fill, radius: radius);
+    var face = ClayFace.well(c, color: layered.backgroundColor, radius: radius);
     face = face.copyWith(
       // Off, the well fills nearly level with the ground.
       shadeOpacity: widget.enabled ? null : face.shadeOpacity * 0.4,
-      focusColor: errorText ? c.danger : (layered.edge ?? c.focus),
+      focusColor: errorText ? c.danger : (layered.sideColor ?? c.focus),
       focus: focused || errorText ? 1 : 0,
     );
     face = clayStyledFace(face, theme, layered, RawCorner.medium);

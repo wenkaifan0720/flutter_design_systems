@@ -154,7 +154,7 @@ class ClayDataTable<R> extends StatelessWidget {
     final slab = clayStyledFace(
       ClayFace.raised(
         c,
-        color: frame.fill,
+        color: frame.backgroundColor,
         radius: clayCornerRadius(theme, frame, RawCorner.large),
       ),
       theme,
@@ -332,7 +332,7 @@ class ClayDataTable<R> extends StatelessWidget {
                   row.states,
                   chosen: row.selected,
                   radius: rowCorner?.radius ?? clayCornerBetween(theme, 12),
-                  fill: row.selected ? layered.fill : null,
+                  fill: row.selected ? layered.backgroundColor : null,
                 ).copyWith(shape: rowCorner?.shape),
                 child: IntrinsicHeight(
                   child: Row(
@@ -573,7 +573,7 @@ class ClayScrollArea extends StatelessWidget {
               face: clayStyledFace(
                 ClayFace.raised(
                   c,
-                  color: layered.fill,
+                  color: layered.backgroundColor,
                   radius: 4,
                 ).copyWith(elevation: 0.5),
                 theme,
@@ -751,7 +751,7 @@ class ClaySplitView extends StatelessWidget {
                         clayStyledFace(
                           ClayFace.raised(
                             c,
-                            color: layered.fill,
+                            color: layered.backgroundColor,
                             radius: 6,
                           ).copyWith(elevation: 0.6),
                           theme,
@@ -849,7 +849,7 @@ class ClayCarousel extends StatelessWidget {
     final layered = RawStyleOf([style, theme.carouselStyle], const {});
     final radius = clayCornerRadius(theme, layered, RawCorner.large);
     final well = clayStyledFace(
-      ClayFace.well(c, color: layered.fill, radius: radius),
+      ClayFace.well(c, color: layered.backgroundColor, radius: radius),
       theme,
       layered,
       RawCorner.large,
@@ -986,7 +986,7 @@ class ClayReorderableList<T extends Object> extends StatelessWidget {
     return layered.constrain(
       ClaySurface(
         face: clayStyledFace(
-          ClayFace.raised(c, color: layered.fill, radius: radius),
+          ClayFace.raised(c, color: layered.backgroundColor, radius: radius),
           theme,
           layered,
           RawCorner.large,
@@ -1007,7 +1007,7 @@ class ClayReorderableList<T extends Object> extends StatelessWidget {
                 child: ClaySurface(
                   face: ClayFace.floating(
                     c,
-                    color: layered.fill,
+                    color: layered.backgroundColor,
                     radius: theme.shapeScheme.corners.medium,
                   ),
                   child: child,
@@ -1022,7 +1022,7 @@ class ClayReorderableList<T extends Object> extends StatelessWidget {
                 DefaultTextStyle.merge(
                   style: theme.textTheme.body
                       .merge(layered.textStyle)
-                      .copyWith(color: layered.foreground ?? c.ink),
+                      .copyWith(color: layered.foregroundColor ?? c.ink),
                   child: ConstrainedBox(
                     constraints: BoxConstraints(minHeight: rowHeight),
                     child: Row(
@@ -1136,20 +1136,22 @@ class ClaySwipeRow extends StatelessWidget {
       data: a,
     );
     return RawSwipeActions(
+      motion: RawMotion.spring(
+        dampingRatio: ClayTheme.of(context).motion.panelSpring.dampingRatio,
+        stiffness: ClayTheme.of(context).motion.panelSpring.stiffness,
+      ),
       startActions: [for (final a in startActions) wrap(a)],
       endActions: [for (final a in endActions) wrap(a)],
       actionExtent: 88,
-      dampingRatio: ClayTheme.of(context).motion.panelSpring.dampingRatio,
-      stiffness: ClayTheme.of(context).motion.panelSpring.stiffness,
       actionBuilder: (context, action, details) {
         final a = action.data! as ClaySwipeAction;
         final pressed = details.states.contains(WidgetState.pressed);
         final fill = a.isDestructiveAction
             ? c.danger
-            : layered.fill ?? c.accent;
+            : layered.backgroundColor ?? c.accent;
         final ink = a.isDestructiveAction
             ? c.onColor(fill)
-            : layered.foreground ?? c.onColor(fill);
+            : layered.foregroundColor ?? c.onColor(fill);
         // A plate of clay level with the row, so it casts nothing for the
         // row's edges to cut; a press dents it. On a group's slab its
         // corners keep concentric with the slab's, as a row's plate does.
@@ -1258,7 +1260,7 @@ class ClayPullToRefresh extends StatelessWidget {
     final theme = ClayTheme.of(context);
     final c = theme.colors;
     final layered = RawStyleOf([style, theme.pullToRefreshStyle], const {});
-    final warm = layered.fill ?? c.accent;
+    final warm = layered.backgroundColor ?? c.accent;
     final side = layered.squareOf(40);
     return RawRefreshIndicator(
       onRefresh: onRefresh,
@@ -1268,7 +1270,7 @@ class ClayPullToRefresh extends StatelessWidget {
         final turning = details.mode == RawRefreshIndicatorMode.refresh;
         final coral = armed || done;
         final ink = coral
-            ? layered.foreground ?? c.onColor(warm)
+            ? layered.foregroundColor ?? c.onColor(warm)
             : c.inkSecondary;
         return SizedBox(
           height: details.extent,
@@ -1393,7 +1395,7 @@ class ClayTree<T extends Object> extends StatelessWidget {
           ...states,
           if (item.selected) WidgetState.selected,
         });
-        final ink = layered.foreground ?? c.ink;
+        final ink = layered.foregroundColor ?? c.ink;
         final icon = iconOf?.call(item.row.node);
         // Every row a top row's height (taller at a large text size), its
         // highlight the row's whole height at any depth: the indent moves
@@ -1428,7 +1430,7 @@ class ClayTree<T extends Object> extends StatelessWidget {
                         states,
                         chosen: item.selected,
                         radius: clayCornerBetween(theme, 12),
-                        fill: item.selected ? layered.fill : null,
+                        fill: item.selected ? layered.backgroundColor : null,
                       ),
                       theme,
                       layered,

@@ -107,7 +107,7 @@ class _ClayDisclosureState extends State<ClayDisclosure> {
         clayStyledFace(
           ClayFace.raised(
             c,
-            color: layered.fill,
+            color: layered.backgroundColor,
             radius: clayCornerRadius(theme, layered, RawCorner.large),
           ),
           theme,
@@ -167,7 +167,7 @@ class _ClayDisclosureState extends State<ClayDisclosure> {
                                 widget.title,
                                 theme.textTheme.label
                                     .copyWith(
-                                      color: layered.foreground ?? c.ink,
+                                      color: layered.foregroundColor ?? c.ink,
                                     )
                                     .merge(layered.textStyle),
                                 (w, s) => Text(w, style: s),
@@ -292,7 +292,7 @@ class ClayDisclosureGroup extends StatelessWidget {
     final slab = clayStyledFace(
       ClayFace.raised(
         theme.colors,
-        color: layered.fill,
+        color: layered.backgroundColor,
         radius: clayCornerRadius(theme, layered, RawCorner.large),
       ),
       theme,
@@ -466,7 +466,7 @@ class ClayTable extends StatelessWidget {
         face: clayStyledFace(
           ClayFace.raised(
             c,
-            color: layered.fill,
+            color: layered.backgroundColor,
             radius: clayCornerRadius(theme, layered, RawCorner.large),
           ),
           theme,
@@ -567,7 +567,7 @@ class ClayDescriptionList extends StatelessWidget {
     final layered = RawStyleOf([style, theme.descriptionListStyle], const {});
     final said = theme.textTheme.body
         .merge(layered.textStyle)
-        .copyWith(color: layered.foreground ?? c.ink);
+        .copyWith(color: layered.foregroundColor ?? c.ink);
     final pad =
         layered.padding(Directionality.of(context)) ??
         const EdgeInsets.symmetric(vertical: ClaySpacing.medium);
@@ -692,7 +692,7 @@ class ClayTimeline extends StatelessWidget {
     final theme = ClayTheme.of(context);
     final c = theme.colors;
     final layered = RawStyleOf([style, theme.timelineStyle], const {});
-    final fill = layered.fill ?? c.accent;
+    final fill = layered.backgroundColor ?? c.accent;
     final ball = layered.squareOf(20);
     final pad = layered.padding(Directionality.of(context));
     return Column(
@@ -868,7 +868,7 @@ class ClayAvatar extends StatelessWidget {
         tint ??
         ClayTint.values[name.codeUnits.fold<int>(0, (a, b) => a + b) %
             ClayTint.values.length];
-    final fill = layered.fill ?? c.tint(picked);
+    final fill = layered.backgroundColor ?? c.tint(picked);
     final side = layered.squareOf(size);
     final face = clayStyledFace(
       ClayFace.raised(
@@ -918,7 +918,7 @@ class ClayAvatar extends StatelessWidget {
                       softWrap: false,
                       style: theme.textTheme.label
                           .copyWith(
-                            color: layered.foreground ?? c.onColor(fill),
+                            color: layered.foregroundColor ?? c.onColor(fill),
                             fontSize: side * 0.38,
                             height: 1,
                           )
@@ -1020,7 +1020,7 @@ class ClayAvatarGroup extends StatelessWidget {
           null => ringShape,
           final side => ringShape.copyWith(side: side),
         },
-        color: layered.edge ?? c.ground,
+        color: layered.sideColor ?? c.ground,
       ),
       child: child,
     );
@@ -1059,7 +1059,7 @@ class ClayAvatarGroup extends StatelessWidget {
                     child: ClaySurface(
                       face: clayNestedIn(
                         clayReliefOf(
-                          ClayFace.raised(c, color: layered.fill),
+                          ClayFace.raised(c, color: layered.backgroundColor),
                           layered,
                         ),
                         ringFace,
@@ -1074,7 +1074,7 @@ class ClayAvatarGroup extends StatelessWidget {
                             softWrap: false,
                             style: theme.textTheme.caption
                                 .copyWith(
-                                  color: layered.foreground ?? c.ink,
+                                  color: layered.foregroundColor ?? c.ink,
                                   fontWeight: FontWeight.w600,
                                   fontVariations: clayWeight(FontWeight.w600),
                                 )
@@ -1135,7 +1135,7 @@ class ClayBadge extends StatelessWidget {
     final theme = ClayTheme.of(context);
     final c = theme.colors;
     final layered = RawStyleOf([style, theme.badgeStyle], const {});
-    final fill = layered.fill ?? c.accent;
+    final fill = layered.backgroundColor ?? c.accent;
     final words = count > maxCount ? '$maxCount+' : '$count';
     final box = layered.boxOf(
       const BoxConstraints(minWidth: 20, minHeight: 20, maxHeight: 20),
@@ -1173,7 +1173,7 @@ class ClayBadge extends StatelessWidget {
                         .clamp(maxScaleFactor: 1.3),
                     style: theme.textTheme.caption
                         .copyWith(
-                          color: layered.foreground ?? c.onColor(fill),
+                          color: layered.foregroundColor ?? c.onColor(fill),
                           fontWeight: FontWeight.w600,
                           fontVariations: clayWeight(FontWeight.w600),
                           fontSize: 11,
@@ -1443,7 +1443,7 @@ class ClayTag extends StatelessWidget {
     final c = theme.colors;
     final layered = RawStyleOf([style, theme.tagStyle], const {});
     final fills = _tagFills(c);
-    final fill = layered.fill ?? fills[tone]!;
+    final fill = layered.backgroundColor ?? fills[tone]!;
     final glyph =
         icon ??
         (_statusGlyphs.containsKey(tone) &&
@@ -1452,7 +1452,7 @@ class ClayTag extends StatelessWidget {
             ? clayGlyph(context, _statusGlyphs[tone]!)
             : null);
     // The word in its tone's ink ([ClayColors.tagInks]).
-    final words = layered.foreground ?? c.tagInks[tone]!;
+    final words = layered.foregroundColor ?? c.tagInks[tone]!;
     // 26 high, and taller with a large text size, as Material's chips grow:
     // the word is never cut. Any height is a pill.
     return ConstrainedBox(
@@ -1574,7 +1574,7 @@ class ClayMedia extends StatelessWidget {
       own: this.radius,
     );
     final face = clayStyledFace(
-      ClayFace.well(c, color: layered.fill, radius: radius),
+      ClayFace.well(c, color: layered.backgroundColor, radius: radius),
       theme,
       layered,
       RawCorner.large,
@@ -1589,7 +1589,7 @@ class ClayMedia extends StatelessWidget {
         context,
         ClayGlyph.image,
         size: 28,
-        color: layered.foreground ?? c.inkDisabled,
+        color: layered.foregroundColor ?? c.inkDisabled,
       ),
     );
     return Semantics(
@@ -1692,7 +1692,7 @@ class _ClaySkeletonState extends State<ClaySkeleton>
     final theme = ClayTheme.of(context);
     final c = theme.colors;
     final layered = RawStyleOf([widget.style, theme.skeletonStyle], const {});
-    final base = layered.fill ?? Color.lerp(c.well, c.track, 0.25)!;
+    final base = layered.backgroundColor ?? Color.lerp(c.well, c.track, 0.25)!;
     final size = layered.sizeOf(
       Size(widget.width ?? double.infinity, widget.height),
     );
@@ -1772,7 +1772,7 @@ class ClayMeter extends StatelessWidget {
     final layered = RawStyleOf([style, theme.meterStyle], const {});
     final share = max <= 0 ? 0.0 : (value / max).clamp(0.0, 1.0);
     final over = high != null && value > high!;
-    final fill = over ? c.danger : (layered.fill ?? c.accent);
+    final fill = over ? c.danger : (layered.backgroundColor ?? c.accent);
     final said =
         valueText ?? RawWidgetsLocalizations.of(context).formatPercent(share);
     final track = layered.sizeOf(const Size(double.infinity, 12));
@@ -1935,7 +1935,7 @@ class ClayBanner extends StatelessWidget {
           face: clayStyledFace(
             ClayFace.raised(
               c,
-              color: layered.fill ?? Color.lerp(c.clay, hue, 0.12),
+              color: layered.backgroundColor ?? Color.lerp(c.clay, hue, 0.12),
               radius: clayCornerRadius(theme, layered, RawCorner.large),
             ),
             theme,
@@ -2093,22 +2093,22 @@ class ClayStateView extends StatelessWidget {
     final face = switch (state) {
       ClayState.empty => ClayFace.well(
         c,
-        color: layered.fill,
+        color: layered.backgroundColor,
         radius: ball / 2,
       ),
       ClayState.error => ClayFace.raised(
         c,
-        color: layered.fill ?? c.tint(ClayTint.rose),
+        color: layered.backgroundColor ?? c.tint(ClayTint.rose),
         radius: ball / 2,
       ),
       ClayState.loading => ClayFace.raised(
         c,
-        color: layered.fill,
+        color: layered.backgroundColor,
         radius: ball / 2,
       ),
       ClayState.success => ClayFace.raised(
         c,
-        color: layered.fill ?? c.accent,
+        color: layered.backgroundColor ?? c.accent,
         radius: ball / 2,
       ),
     };

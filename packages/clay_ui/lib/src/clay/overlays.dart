@@ -149,7 +149,7 @@ class ClayDialog extends StatelessWidget {
         face: clayStyledFace(
           ClayFace.floating(
             c,
-            color: layered.fill,
+            color: layered.backgroundColor,
             radius: clayCornerRadius(theme, layered, RawCorner.extraLarge),
           ),
           theme,
@@ -273,15 +273,16 @@ Future<T?> showClayDialog<T>({
   final theme = ClayTheme.of(context);
   return Navigator.of(context, rootNavigator: true).push<T>(
     RawModalDialogRoute<T>(
+      motion: RawMotion.spring(
+        dampingRatio: ClayTheme.of(context).motion.panelSpring.dampingRatio,
+        stiffness: ClayTheme.of(context).motion.panelSpring.stiffness,
+      ),
+      closeMotion: const RawMotion.spring(dampingRatio: 1, stiffness: 900),
       isAlert: isAlert,
       barrierDismissible: barrierDismissible,
       barrierLabel: RawWidgetsLocalizations.of(context)
           .modalBarrierDismissLabel,
       barrierBuilder: _scrim(theme.colors.scrim),
-      dampingRatio: ClayTheme.of(context).motion.panelSpring.dampingRatio,
-      stiffness: ClayTheme.of(context).motion.panelSpring.stiffness,
-      closeDampingRatio: 1,
-      closeStiffness: 900,
       builder: (context, details) => ClayTheme(
         data: theme,
         child: _Inflate(
@@ -496,7 +497,11 @@ class _Sheet extends StatelessWidget {
       ],
     );
     final sheet = ClaySurface(
-      face: ClayFace.floating(c, color: layered.fill, radius: radius),
+      face: ClayFace.floating(
+        c,
+        color: layered.backgroundColor,
+        radius: radius,
+      ),
       child: framed
           ? panel
           : Padding(
@@ -664,7 +669,7 @@ class _PageSheet extends StatelessWidget {
     final sheet = ClaySurface(
       face: ClayFace.floating(
         c,
-        color: RawStyleOf([theme.sheetStyle], const {}).fill,
+        color: RawStyleOf([theme.sheetStyle], const {}).backgroundColor,
         radius: radius,
       ),
       child: framed
@@ -801,7 +806,7 @@ class _SidePanel extends StatelessWidget {
       child: ClaySurface(
         face: ClayFace.floating(
           c,
-          color: layered.fill,
+          color: layered.backgroundColor,
           radius: theme.shapeScheme.corners.extraLarge,
         ),
         child: Column(
@@ -1071,8 +1076,10 @@ class ClayToaster extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => RawToaster(
-    dampingRatio: ClayTheme.of(context).motion.panelSpring.dampingRatio,
-    stiffness: ClayTheme.of(context).motion.panelSpring.stiffness,
+    motion: RawMotion.spring(
+      dampingRatio: ClayTheme.of(context).motion.panelSpring.dampingRatio,
+      stiffness: ClayTheme.of(context).motion.panelSpring.stiffness,
+    ),
     constraints: const BoxConstraints(maxWidth: 480),
     padding: const EdgeInsets.fromLTRB(
       ClaySpacing.regular,
@@ -1107,7 +1114,7 @@ class _Toast extends StatelessWidget {
     final face = clayStyledFace(
       ClayFace.floating(
         c,
-        color: layered.fill,
+        color: layered.backgroundColor,
         radius: theme.shapeScheme.corners.large,
       ),
       theme,

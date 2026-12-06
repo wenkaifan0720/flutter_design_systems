@@ -190,7 +190,7 @@ void main() {
         }
         await tester.pumpAndSettle();
         expect(tester.takeException(), isNull);
-        final report = const DesignOverlayCheck(look: 'Clay')
+        final report = const DesignOverlayCheck(label: 'Clay')
             .check(tester.element(find.byWidget(anchor)));
         // A phone's sheet runs its slab a corner's height past the screen's
         // foot, cut there, so only its top corners show; the check reads the

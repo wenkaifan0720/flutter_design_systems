@@ -28,7 +28,7 @@ void main() {
         // At 200% text nothing overflows its row or column, down the page.
         void noOverflow() {
           if (c.scale < 2) return;
-          const DesignOverflowCheck(look: 'Clay')
+          const DesignOverflowCheck(label: 'Clay')
               .check(tester.element(find.byWidget(built)))
               .verify();
         }

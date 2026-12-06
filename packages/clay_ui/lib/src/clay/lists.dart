@@ -47,7 +47,7 @@ class ClaySectionHeader extends StatelessWidget {
           height: 20 / 14,
           fontWeight: FontWeight.w600,
           fontVariations: clayWeight(FontWeight.w600),
-          color: layered.foreground ?? theme.colors.inkSecondary,
+          color: layered.foregroundColor ?? theme.colors.inkSecondary,
         )
         .merge(layered.textStyle);
     return Semantics(
@@ -138,7 +138,7 @@ class ClayGroup extends StatelessWidget {
             : ClayListTile.inset);
     final radius = clayCornerRadius(theme, layered, RawCorner.large);
     final slab = clayStyledFace(
-      ClayFace.raised(c, color: layered.fill, radius: radius),
+      ClayFace.raised(c, color: layered.backgroundColor, radius: radius),
       theme,
       layered,
       RawCorner.large,
@@ -256,7 +256,7 @@ class ClayGroove extends StatelessWidget {
     final side = layered.side;
     // A cut whose lower lip catches the light: by day as a well's lit edge,
     // by night faintly, where a dark line alone would sink into the ground.
-    final lip = side == null && layered.edge == null;
+    final lip = side == null && layered.sideColor == null;
     // The lip as deep as the style's depth (none at 0), or its own shadows.
     final depth = layered.depth ?? 1;
     return Padding(
@@ -268,7 +268,7 @@ class ClayGroove extends StatelessWidget {
         decoration: BoxDecoration(
           color:
               side?.color ??
-              layered.edge ??
+              layered.sideColor ??
               (night ? c.well.withValues(alpha: 0.7) : c.well),
           boxShadow:
               layered.shadows ??
@@ -408,7 +408,7 @@ class ClayListTile extends StatelessWidget {
       final hovered = states.contains(WidgetState.hovered);
       final focused = states.contains(WidgetState.focused);
       final ink =
-          layered.foreground ??
+          layered.foregroundColor ??
           (disabled
               ? c.inkDisabled
               : isDestructiveAction
@@ -822,7 +822,8 @@ class ClayIconTile extends StatelessWidget {
     final theme = ClayTheme.of(context);
     final c = theme.colors;
     final layered = RawStyleOf([style, theme.iconTileStyle], const {});
-    final fill = layered.fill ?? color ?? c.tint(_tint ?? c.paletteTint);
+    final fill =
+        layered.backgroundColor ?? color ?? c.tint(_tint ?? c.paletteTint);
     final side = layered.squareOf(size);
     return SizedBox.square(
       dimension: side,
@@ -837,7 +838,7 @@ class ClayIconTile extends StatelessWidget {
           child: IconTheme.merge(
             data: IconThemeData(
               size: layered.iconSize ?? side * 0.5,
-              color: layered.foreground ?? c.onColor(fill),
+              color: layered.foregroundColor ?? c.onColor(fill),
             ),
             child: child,
           ),
@@ -900,7 +901,7 @@ class ClayCard extends StatelessWidget {
     final c = theme.colors;
     Widget face(Set<WidgetState> states) {
       final layered = RawStyleOf([style, theme.cardStyle], states);
-      final fill = color ?? layered.fill ?? c.clay;
+      final fill = color ?? layered.backgroundColor ?? c.clay;
       final radius = clayCornerRadius(theme, layered, RawCorner.large);
       return AnimatedClaySurface(
         face:

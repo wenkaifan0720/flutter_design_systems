@@ -74,7 +74,7 @@ Future<void> _check(
     ),
   );
   await tester.pumpAndSettle();
-  (await const DesignRadioGroupCheck(look: 'Clay').check(
+  (await const DesignRadioGroupCheck(label: 'Clay').check(
     tester.element(find.byKey(const ValueKey('radios'))),
     before: before,
     sendKeyEvent: tester.sendKeyEvent,

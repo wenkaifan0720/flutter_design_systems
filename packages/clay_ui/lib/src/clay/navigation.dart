@@ -126,7 +126,7 @@ class ClayTopBar extends StatelessWidget {
     final margin = ClaySpacing.pageMargin(width);
     final own = ClayPageColumn.maxWidthOf(context);
     final large = this.large && width < ClayMetrics.sidebarBreakpoint;
-    final ink = layered.foreground ?? c.ink;
+    final ink = layered.foregroundColor ?? c.ink;
     final lead =
         leading ??
         (onBack == null
@@ -194,7 +194,7 @@ class ClayTopBar extends StatelessWidget {
       ),
     );
     return ColoredBox(
-      color: layered.fill ?? c.ground,
+      color: layered.backgroundColor ?? c.ground,
       child: Padding(
         padding: EdgeInsets.only(top: top),
         // On a tablet and a desk the bar stands on the page's column
@@ -348,9 +348,9 @@ class _DockFace extends StatelessWidget {
     final c = theme.colors;
     final chosen = states.contains(WidgetState.selected);
     final layered = RawStyleOf([style, theme.navigationBarStyle], states);
-    final ink = chosen ? (layered.foreground ?? c.ink) : c.inkSecondary;
+    final ink = chosen ? (layered.foregroundColor ?? c.ink) : c.inkSecondary;
     final weight = chosen ? FontWeight.w600 : FontWeight.w500;
-    final pill = layered.fill ?? clayChosenFill(c);
+    final pill = layered.backgroundColor ?? clayChosenFill(c);
     // The pill in the style's outline, line, depth and shadows.
     return RawTapTargetPadding(
       child: Padding(
@@ -440,7 +440,7 @@ class _RailFace extends StatelessWidget {
     final c = theme.colors;
     final chosen = states.contains(WidgetState.selected);
     final layered = RawStyleOf([style, theme.navigationRailStyle], states);
-    final ink = chosen ? (layered.foreground ?? c.ink) : c.inkSecondary;
+    final ink = chosen ? (layered.foregroundColor ?? c.ink) : c.inkSecondary;
     final weight = chosen ? FontWeight.w600 : FontWeight.w500;
     final hovered = states.contains(WidgetState.hovered);
     final rest = ClayFace.well(c, radius: 18).copyWith(
@@ -452,7 +452,11 @@ class _RailFace extends StatelessWidget {
     final face =
         clayStyledFace(
           chosen
-              ? ClayFace.raised(c, color: layered.fill ?? c.risen, radius: 18)
+              ? ClayFace.raised(
+                  c,
+                  color: layered.backgroundColor ?? c.risen,
+                  radius: 18,
+                )
               : states.contains(WidgetState.pressed)
               ? ClayFace.well(c, radius: 18)
               : rest,
@@ -529,7 +533,7 @@ class _SideFace extends StatelessWidget {
     final c = theme.colors;
     final chosen = states.contains(WidgetState.selected);
     final layered = RawStyleOf([style, theme.sidebarStyle], states);
-    final ink = chosen ? (layered.foreground ?? c.ink) : c.inkSecondary;
+    final ink = chosen ? (layered.foregroundColor ?? c.ink) : c.inkSecondary;
     final weight = chosen ? FontWeight.w600 : FontWeight.w500;
     final hovered = states.contains(WidgetState.hovered);
     final rest = ClayFace.well(c, radius: theme.shapeScheme.corners.medium)
@@ -544,7 +548,7 @@ class _SideFace extends StatelessWidget {
           chosen
               ? ClayFace.raised(
                   c,
-                  color: layered.fill ?? c.risen,
+                  color: layered.backgroundColor ?? c.risen,
                   radius: theme.shapeScheme.corners.medium,
                 )
               : states.contains(WidgetState.pressed)
@@ -1147,7 +1151,7 @@ class ClayScaffold extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = ClayTheme.of(context);
     final ground =
-        RawStyleOf([style, theme.scaffoldStyle], const {}).fill ??
+        RawStyleOf([style, theme.scaffoldStyle], const {}).backgroundColor ??
         theme.colors.ground;
     final open = body;
     final places = destinations.isNotEmpty && onDestinationSelected != null;
@@ -1456,11 +1460,13 @@ class _ClayTabBarState extends State<ClayTabBar> with TickerProviderStateMixin {
   late int _reported = widget.selectedIndex;
 
   RawTabController _controller() => RawTabController(
+    motion: RawMotion.spring(
+      dampingRatio: ClayTheme.of(context).motion.slideSpring.dampingRatio,
+      stiffness: ClayTheme.of(context).motion.slideSpring.stiffness,
+    ),
     length: widget.tabs.length,
     initialIndex: widget.selectedIndex,
     vsync: this,
-    dampingRatio: ClayTheme.of(context).motion.slideSpring.dampingRatio,
-    stiffness: ClayTheme.of(context).motion.slideSpring.stiffness,
   )..addListener(_chosen);
 
   void _chosen() {
@@ -1509,7 +1515,11 @@ class _ClayTabBarState extends State<ClayTabBar> with TickerProviderStateMixin {
         .sizeOf(Size(double.infinity, theme.controlHeight - 4))
         .height;
     final pill = clayStyledFace(
-      ClayFace.raised(c, color: layered.fill ?? c.risen, radius: height / 2),
+      ClayFace.raised(
+        c,
+        color: layered.backgroundColor ?? c.risen,
+        radius: height / 2,
+      ),
       theme,
       layered,
       RawCorner.full,
@@ -1598,7 +1608,7 @@ class _ClayTabBarState extends State<ClayTabBar> with TickerProviderStateMixin {
                   theme.textTheme.label
                       .copyWith(
                         color:
-                            layered.foreground ??
+                            layered.foregroundColor ??
                             (chosen ? c.ink : c.inkSecondary),
                         fontWeight: weight,
                         fontVariations: clayWeight(weight),

@@ -95,6 +95,10 @@ class ClayMenu extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = ClayTheme.of(context);
     return RawPopover(
+      motion: RawMotion.spring(
+        dampingRatio: ClayTheme.of(context).motion.panelSpring.dampingRatio,
+        stiffness: ClayTheme.of(context).motion.panelSpring.stiffness,
+      ),
       arrowKeyNavigation: true,
       semanticLabel: semanticLabel,
       placement: RawPopoverPlacement(
@@ -103,8 +107,6 @@ class ClayMenu extends StatelessWidget {
         margin: ClaySpacing.small,
         matchAnchorWidth: false,
       ),
-      dampingRatio: ClayTheme.of(context).motion.panelSpring.dampingRatio,
-      stiffness: ClayTheme.of(context).motion.panelSpring.stiffness,
       anchorBuilder: (context, anchor) => Focus(
         canRequestFocus: false,
         skipTraversal: true,
@@ -209,9 +211,11 @@ class ClayContextMenu extends StatelessWidget {
   Widget build(BuildContext context) {
     final layered = _layers(context);
     return RawContextMenu(
+      motion: RawMotion.spring(
+        dampingRatio: ClayTheme.of(context).motion.panelSpring.dampingRatio,
+        stiffness: ClayTheme.of(context).motion.panelSpring.stiffness,
+      ),
       semanticLabel: semanticLabel,
-      dampingRatio: ClayTheme.of(context).motion.panelSpring.dampingRatio,
-      stiffness: ClayTheme.of(context).motion.panelSpring.stiffness,
       menuChildren: [
         for (final item in items)
           RawMenuEntry(
@@ -239,7 +243,7 @@ class ClayContextMenu extends StatelessWidget {
           context,
           rows,
           maxHeight: info.maxSize.height.clamp(120.0, 420.0),
-          fill: layered.fill,
+          fill: layered.backgroundColor,
           style: layered,
         ),
       ),
@@ -272,7 +276,7 @@ class _Card extends StatelessWidget {
       child: ClaySurface(
         face: clayStyledFace(
           clayMenuFace(theme).copyWith(
-            color: layered.fill,
+            color: layered.backgroundColor,
             radius: clayCornerRadius(theme, layered, RawCorner.large),
           ),
           theme,
@@ -285,7 +289,7 @@ class _Card extends StatelessWidget {
               const EdgeInsets.all(ClaySpacing.regular),
           child: DefaultTextStyle.merge(
             style: theme.textTheme.body
-                .copyWith(color: layered.foreground ?? c.ink)
+                .copyWith(color: layered.foregroundColor ?? c.ink)
                 .merge(layered.textStyle),
             child: child,
           ),
@@ -339,6 +343,10 @@ class ClayPopover extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => RawPopover(
+    motion: RawMotion.spring(
+      dampingRatio: ClayTheme.of(context).motion.panelSpring.dampingRatio,
+      stiffness: ClayTheme.of(context).motion.panelSpring.stiffness,
+    ),
     semanticLabel: semanticLabel,
     placement: RawPopoverPlacement(
       side: side,
@@ -346,8 +354,6 @@ class ClayPopover extends StatelessWidget {
       margin: ClaySpacing.small,
       matchAnchorWidth: false,
     ),
-    dampingRatio: ClayTheme.of(context).motion.panelSpring.dampingRatio,
-    stiffness: ClayTheme.of(context).motion.panelSpring.stiffness,
     anchorBuilder: (context, anchor) => _Opened(
       open: anchor.isOpen,
       child: builder(context, anchor.toggle, anchor.isOpen),
@@ -409,6 +415,10 @@ class ClayHoverCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => RawPopover(
+    motion: RawMotion.spring(
+      dampingRatio: ClayTheme.of(context).motion.panelSpring.dampingRatio,
+      stiffness: ClayTheme.of(context).motion.panelSpring.stiffness,
+    ),
     trigger: RawPopoverTrigger.hover,
     focusOnOpen: false,
     semanticLabel: semanticLabel,
@@ -417,8 +427,6 @@ class ClayHoverCard extends StatelessWidget {
       margin: ClaySpacing.small,
       matchAnchorWidth: false,
     ),
-    dampingRatio: ClayTheme.of(context).motion.panelSpring.dampingRatio,
-    stiffness: ClayTheme.of(context).motion.panelSpring.stiffness,
     anchorBuilder: (context, anchor) => child,
     overlayBuilder: (context, info) => ClayMenuReveal(
       info: info,
@@ -653,7 +661,7 @@ class _Tip extends StatelessWidget {
     final theme = ClayTheme.of(context);
     final c = theme.colors;
     final layered = RawStyleOf([style, theme.tooltipStyle], const {});
-    final fill = layered.fill ?? c.inverse;
+    final fill = layered.backgroundColor ?? c.inverse;
     return ConstrainedBox(
       constraints: layered.boxOf(const BoxConstraints(maxWidth: 260)),
       child: ClaySurface(
@@ -678,7 +686,7 @@ class _Tip extends StatelessWidget {
             message,
             style: theme.textTheme.caption
                 .copyWith(
-                  color: layered.foreground ?? c.onColor(fill),
+                  color: layered.foregroundColor ?? c.onColor(fill),
                   fontWeight: FontWeight.w500,
                   fontVariations: clayWeight(FontWeight.w500),
                 )

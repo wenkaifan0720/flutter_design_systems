@@ -460,9 +460,9 @@ class ClayFieldDecorator extends StatelessWidget {
             child: DefaultTextStyle(
               style: error
                   ? face.copyWith(color: c.dangerInk)
-                  : layered.foreground == null
+                  : layered.foregroundColor == null
                   ? face
-                  : face.copyWith(color: layered.foreground),
+                  : face.copyWith(color: layered.foregroundColor),
               child: words,
             ),
           );

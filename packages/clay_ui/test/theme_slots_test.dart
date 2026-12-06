@@ -336,7 +336,9 @@ void main() {
 
     testWidgets("the theme's menu style tints the open panel", (tester) async {
       final data = ClayThemeData.light().copyWith(
-        menuStyle: const ClayStyle(fill: WidgetStatePropertyAll(_gold)),
+        menuStyle: const ClayStyle(
+          backgroundColor: WidgetStatePropertyAll(_gold),
+        ),
       );
       await tester.pumpWidget(_app(data, menu()));
       expect(await openPanels(tester), contains(_gold));
@@ -344,12 +346,18 @@ void main() {
 
     testWidgets("a menu's own style wins over the theme's", (tester) async {
       final data = ClayThemeData.light().copyWith(
-        menuStyle: const ClayStyle(fill: WidgetStatePropertyAll(_gold)),
+        menuStyle: const ClayStyle(
+          backgroundColor: WidgetStatePropertyAll(_gold),
+        ),
       );
       await tester.pumpWidget(
         _app(
           data,
-          menu(style: const ClayStyle(fill: WidgetStatePropertyAll(_navy))),
+          menu(
+            style: const ClayStyle(
+              backgroundColor: WidgetStatePropertyAll(_navy),
+            ),
+          ),
         ),
       );
       final panels = await openPanels(tester);

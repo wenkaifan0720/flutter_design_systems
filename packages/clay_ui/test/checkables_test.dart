@@ -17,7 +17,7 @@ Future<void> _check(WidgetTester tester, Widget page, double width) async {
   // A skeleton breathes and a spinner turns for ever: a second lays
   // everything out without waiting for them to settle.
   await tester.pump(const Duration(seconds: 1));
-  const DesignCheckableCheck(look: 'Clay')
+  const DesignCheckableCheck(label: 'Clay')
       .check(tester.element(find.byType(Overlay).first))
       .verify();
 }

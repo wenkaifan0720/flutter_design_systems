@@ -165,7 +165,7 @@ void main() {
         await tester.pumpWidget(_app(brightness, direction));
         await _settle(tester);
         await _open(tester, _rows[1].$1, direction);
-        final report = await const DesignShadowClipCheck(look: 'Clay').check(
+        final report = await const DesignShadowClipCheck(label: 'Clay').check(
           tester.element(find.byType(ClayGroup)),
           runAsync: tester.runAsync,
         );

@@ -233,7 +233,7 @@ class _ClaySliderState extends State<ClaySlider> {
       [widget.style, theme.sliderStyle],
       {if (!enabled) WidgetState.disabled},
     );
-    final fill = layered.fill ?? c.accent;
+    final fill = layered.backgroundColor ?? c.accent;
     final fraction = ((widget.value - widget.min) / (widget.max - widget.min))
         .clamp(0.0, 1.0);
     return LayoutBuilder(
@@ -327,7 +327,7 @@ class _ClaySliderState extends State<ClaySlider> {
                             states,
                             dragging: _dragging,
                             fill: fill,
-                            ball: layered.foreground,
+                            ball: layered.foregroundColor,
                           ),
                         ),
                       ),
@@ -422,7 +422,7 @@ class ClayRangeSlider extends StatelessWidget {
       [style, theme.sliderStyle],
       {if (!enabled) WidgetState.disabled},
     );
-    final fill = layered.fill ?? c.accent;
+    final fill = layered.backgroundColor ?? c.accent;
     final g = layered.sizeOf(const Size(double.infinity, _groove)).height;
     return RawRangeSlider(
       values: values,
@@ -475,7 +475,7 @@ class ClayRangeSlider extends StatelessWidget {
                 states,
                 dragging: false,
                 fill: fill,
-                ball: layered.foreground,
+                ball: layered.foregroundColor,
               ),
             ),
           ),
@@ -610,7 +610,9 @@ class _ClayRatingState extends State<ClayRating> {
           widget.style,
           theme.ratingStyle,
         ], item.states);
-        final fill = enabled ? (layered.fill ?? c.accent) : c.inkDisabled;
+        final fill = enabled
+            ? (layered.backgroundColor ?? c.accent)
+            : c.inkDisabled;
         return SizedBox(
           width: widget.readOnly ? size + 4 : slot,
           height: widget.readOnly ? size + 4 : slot,
@@ -862,7 +864,7 @@ class ClayFileDrop extends StatelessWidget {
             face: clayStyledFace(
               ClayFace.well(
                 c,
-                color: layered.fill,
+                color: layered.backgroundColor,
                 radius: clayCornerRadius(theme, layered, RawCorner.large),
               ),
               theme,

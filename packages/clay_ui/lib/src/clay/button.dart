@@ -147,10 +147,10 @@ class ClayButton extends StatelessWidget {
     Size? tapTargetSize,
     RawMotion? motion,
   }) => RawStyle.from(
-    fill: fill,
-    foreground: foreground,
+    backgroundColor: fill,
+    foregroundColor: foreground,
     iconColor: iconColor,
-    disabledForeground: disabledForeground,
+    disabledForegroundColor: disabledForeground,
     tones: const _ClayTones(),
     side: side,
     shape: shape,
@@ -282,10 +282,10 @@ class ClayButtonFace extends StatelessWidget {
     ], states);
     final disabled = states.contains(WidgetState.disabled);
     final fill =
-        layered.fill ??
+        layered.backgroundColor ??
         (filled ? (isDestructiveAction ? c.danger : c.accent) : c.clay);
     final words =
-        layered.foreground ??
+        layered.foregroundColor ??
         (disabled
             ? c.inkDisabled
             : filled
@@ -299,7 +299,7 @@ class ClayButtonFace extends StatelessWidget {
     var face = disabled
         ? ClayFace.flat(
             c,
-            color: layered.fill,
+            color: layered.backgroundColor,
             radius: radius,
           ).copyWith(shadowOpacity: 0)
         : ClayFace.raised(c, color: fill, radius: radius);
@@ -347,7 +347,7 @@ class ClayButtonFace extends StatelessWidget {
     final layered = RawStyleOf([style, theme.textButtonStyle], states);
     final disabled = states.contains(WidgetState.disabled);
     final colour =
-        layered.foreground ??
+        layered.foregroundColor ??
         (disabled
             ? c.inkDisabled
             : isDestructiveAction
@@ -665,7 +665,7 @@ class ClayIconButton extends StatelessWidget {
           final glyph = layered.iconSize ?? 20;
           if (_kind == _IconKind.plain) {
             final colour =
-                layered.foreground ??
+                layered.foregroundColor ??
                 (disabled
                     ? c.inkDisabled
                     : on
@@ -698,7 +698,7 @@ class ClayIconButton extends StatelessWidget {
             );
           }
           final filled = _kind == _IconKind.filled;
-          final fill = layered.fill ?? (filled ? c.accent : c.clay);
+          final fill = layered.backgroundColor ?? (filled ? c.accent : c.clay);
           ClayFace face;
           if (disabled) {
             face = ClayFace.flat(
@@ -710,7 +710,7 @@ class ClayIconButton extends StatelessWidget {
             // fill): what is chosen takes colour and stands up.
             face = ClayFace.raised(
               c,
-              color: layered.fill ?? clayChosenFill(c),
+              color: layered.backgroundColor ?? clayChosenFill(c),
               radius: side / 2,
             );
           } else {
@@ -729,11 +729,11 @@ class ClayIconButton extends StatelessWidget {
                 focus: focused ? 1 : 0,
               );
           final colour =
-              layered.foreground ??
+              layered.foregroundColor ??
               (disabled
                   ? c.inkDisabled
                   : on
-                  ? c.onColor(layered.fill ?? clayChosenFill(c))
+                  ? c.onColor(layered.backgroundColor ?? clayChosenFill(c))
                   : filled
                   ? c.onColor(fill)
                   : c.ink);

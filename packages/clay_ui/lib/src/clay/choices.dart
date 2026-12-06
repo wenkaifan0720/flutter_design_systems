@@ -155,7 +155,7 @@ class ClayCheckMark extends StatelessWidget {
     final on = value != false;
     final layered = style ?? const RawStyleOf(<RawStyle?>[], <WidgetState>{});
     final side = layered.squareOf(24);
-    final fill = layered.fill ?? c.accent;
+    final fill = layered.backgroundColor ?? c.accent;
     final radius = clayCornerRadius(
       theme,
       layered,
@@ -179,7 +179,7 @@ class ClayCheckMark extends StatelessWidget {
     );
     face = clayStyledFace(face, theme, layered, RawCorner.small, own: radius);
     final mark =
-        layered.foreground ?? (disabled ? c.inkDisabled : c.onColor(fill));
+        layered.foregroundColor ?? (disabled ? c.inkDisabled : c.onColor(fill));
     return SizedBox.square(
       dimension: side,
       child: AnimatedClaySurface(
@@ -464,7 +464,7 @@ class ClayRadioMark extends StatelessWidget {
     final layered = RawStyleOf([style, theme.radioStyle], states);
     final side = layered.squareOf(24);
     final disabled = states.contains(WidgetState.disabled);
-    final fill = layered.fill ?? c.accent;
+    final fill = layered.backgroundColor ?? c.accent;
     final pad = layered.padding(Directionality.of(context));
     final well =
         clayStyledFace(
@@ -821,7 +821,7 @@ class _ClaySwitchState extends State<ClaySwitch>
         final disabled = states.contains(WidgetState.disabled);
         final pressed = states.contains(WidgetState.pressed) || _dragging;
         final focused = states.contains(WidgetState.focused);
-        final onFill = layered.fill ?? c.accent;
+        final onFill = layered.backgroundColor ?? c.accent;
         final size = layered.sizeOf(const Size(_width, _height));
         final pad =
             layered.padding(Directionality.of(context)) ??
@@ -873,7 +873,7 @@ class _ClaySwitchState extends State<ClaySwitch>
                           focusColor: t > 0.5 ? c.onColor(onFill) : c.focus,
                           shadeOpacity: disabled ? 0.1 : null,
                         );
-                    final ballFill = layered.foreground ?? c.knob;
+                    final ballFill = layered.foregroundColor ?? c.knob;
                     final rolled = disabled
                         ? ClayFace.flat(c, color: c.knobDisabled, radius: _ball)
                         : ClayFace.raised(
@@ -1089,7 +1089,7 @@ class ClaySegmentedButton<T> extends StatelessWidget {
                             enabled
                                 ? ClayFace.raised(
                                     c,
-                                    color: layered.fill ?? c.risen,
+                                    color: layered.backgroundColor ?? c.risen,
                                   )
                                 : ClayFace.flat(c),
                             layered,
@@ -1194,7 +1194,7 @@ class _Segment<T> extends StatelessWidget {
     final words = disabled
         ? c.inkDisabled
         : chosen
-        ? (layered.foreground ?? c.ink)
+        ? (layered.foregroundColor ?? c.ink)
         : c.inkSecondary;
     final weight = chosen ? FontWeight.w600 : FontWeight.w500;
     final focused = states.contains(WidgetState.focused);
@@ -1388,7 +1388,8 @@ class ClayChip extends StatelessWidget {
         final layered = RawStyleOf([style, theme.chipStyle], states);
         final disabled = states.contains(WidgetState.disabled);
         final on = filter && selected;
-        final fill = layered.fill ?? (on ? clayChosenFill(c) : c.clay);
+        final fill =
+            layered.backgroundColor ?? (on ? clayChosenFill(c) : c.clay);
         // A tight height (36, or the style's sizes), the width the content's.
         final box = layered.boxOf(
           const BoxConstraints.tightFor(height: height),
@@ -1409,7 +1410,8 @@ class ClayChip extends StatelessWidget {
               lift: states.contains(WidgetState.hovered) ? 0.6 : 0,
               focus: states.contains(WidgetState.focused) ? 1 : 0,
             );
-        final words = layered.foreground ?? (disabled ? c.inkDisabled : c.ink);
+        final words =
+            layered.foregroundColor ?? (disabled ? c.inkDisabled : c.ink);
         final weight = on ? FontWeight.w600 : FontWeight.w500;
         final glyph = layered.iconSize ?? 16;
         final lead = on

@@ -372,7 +372,7 @@ class _ClayCalendarState extends State<ClayCalendar> {
           final bandTo =
               (day.isRangeEnd && finished) ||
               (day.isPreviewEnd && !day.isRangeStart);
-          final fill = layered.fill ?? c.accent;
+          final fill = layered.backgroundColor ?? c.accent;
           final ink = end
               ? c.onColor(fill)
               : !day.enabled
@@ -572,8 +572,8 @@ class _PickerField extends StatelessWidget {
               if (open) WidgetState.focused,
               if (error) WidgetState.error,
             },
-            fill: layered.fill,
-            edge: layered.edge,
+            fill: layered.backgroundColor,
+            edge: layered.sideColor,
             radius: clayCornerRadius(theme, layered, RawCorner.medium),
           ),
           theme,
@@ -620,7 +620,7 @@ class _PickerField extends StatelessWidget {
                                     ? c.inkDisabled
                                     : text == null
                                     ? c.inkSecondary
-                                    : layered.foreground ?? c.ink,
+                                    : layered.foregroundColor ?? c.ink,
                               ),
                         ),
                       ),
@@ -783,6 +783,10 @@ class ClayDatePicker extends StatelessWidget {
       box: RawPopover(
         // The open month is named for what it is, not with the field's
         // label: the field already says its label.
+        motion: RawMotion.spring(
+          dampingRatio: ClayTheme.of(context).motion.panelSpring.dampingRatio,
+          stiffness: ClayTheme.of(context).motion.panelSpring.stiffness,
+        ),
         semanticLabel: words.datePickerHelpText,
         // The calendar wants its whole month before it picks a side: low on
         // a phone it opens above the field rather than below in a sliver.
@@ -792,8 +796,6 @@ class ClayDatePicker extends StatelessWidget {
           fit: RawPopoverFit.whole,
           matchAnchorWidth: false,
         ),
-        dampingRatio: ClayTheme.of(context).motion.panelSpring.dampingRatio,
-        stiffness: ClayTheme.of(context).motion.panelSpring.stiffness,
         anchorBuilder: (context, anchor) => _PickerField(
           anchor: anchor,
           // The day as the app's locale writes it ("Oct 2, 2026" in English),
@@ -931,6 +933,10 @@ class ClayDateRangePicker extends StatelessWidget {
       box: RawPopover(
         // The open month is named for what it is, not with the field's
         // label: the field already says its label.
+        motion: RawMotion.spring(
+          dampingRatio: ClayTheme.of(context).motion.panelSpring.dampingRatio,
+          stiffness: ClayTheme.of(context).motion.panelSpring.stiffness,
+        ),
         semanticLabel: words.datePickerHelpText,
         // The calendar wants its whole month before it picks a side: low on
         // a phone it opens above the field rather than below in a sliver.
@@ -940,8 +946,6 @@ class ClayDateRangePicker extends StatelessWidget {
           fit: RawPopoverFit.whole,
           matchAnchorWidth: false,
         ),
-        dampingRatio: ClayTheme.of(context).motion.panelSpring.dampingRatio,
-        stiffness: ClayTheme.of(context).motion.panelSpring.stiffness,
         anchorBuilder: (context, anchor) => _PickerField(
           anchor: anchor,
           text: value == null
@@ -1028,7 +1032,7 @@ Widget _drums(
               color: !row.enabled
                   ? c.inkDisabled
                   : row.selected
-                  ? layered?.foreground ?? c.ink
+                  ? layered?.foregroundColor ?? c.ink
                   : c.inkSecondary,
               fontFeatures: const [FontFeature.tabularFigures()],
             ),
@@ -1064,7 +1068,7 @@ Widget _drums(
                       : _styledPill(
                           theme,
                           layered,
-                          _pill(c, column.states, layered?.fill),
+                          _pill(c, column.states, layered?.backgroundColor),
                         ),
                 ),
               ),
@@ -1289,14 +1293,20 @@ class ClayTimePicker extends StatelessWidget {
     final h24 = MediaQuery.maybeAlwaysUse24HourFormatOf(context) ?? false;
     final minutes = [for (var m = 0; m < 60; m += minuteInterval) m];
     final minuteAt = math.max(0, minutes.indexWhere((m) => m >= value.minute));
-    final pill = _styledPill(theme, layered, _pill(c, const {}, layered.fill));
+    final pill = _styledPill(
+      theme,
+      layered,
+      _pill(c, const {}, layered.backgroundColor),
+    );
     // The colon is read with the time: secondary words on the risen pill.
     final colon = Text(
       ':',
       style: theme.textTheme.title
           .merge(layered.textStyle)
           .copyWith(
-            color: layered.fill == null ? c.risenInkSecondary : c.inkSecondary,
+            color: layered.backgroundColor == null
+                ? c.risenInkSecondary
+                : c.inkSecondary,
           ),
     );
     final words = RawWidgetsLocalizations.of(context);
@@ -1538,8 +1548,8 @@ class ClayTimeField extends StatelessWidget {
                     ...states,
                     if ((errorText != null || error != null)) WidgetState.error,
                   },
-                  fill: layered.fill,
-                  edge: layered.edge,
+                  fill: layered.backgroundColor,
+                  edge: layered.sideColor,
                 ),
                 theme,
                 layered,
@@ -1804,7 +1814,7 @@ class _ClayColorPickerState extends State<ClayColorPicker> {
           c,
           area.states,
           area.color.toColor().withValues(alpha: 1),
-          clay: layered.fill,
+          clay: layered.backgroundColor,
         ),
         trackBuilder: (context, channel, color) => Center(
           child: SizedBox(
@@ -1828,7 +1838,7 @@ class _ClayColorPickerState extends State<ClayColorPicker> {
           c,
           states,
           _controller.color.withValues(alpha: 1),
-          clay: layered.fill,
+          clay: layered.backgroundColor,
         ),
         layoutBuilder: (context, parts) => Column(
           mainAxisSize: MainAxisSize.min,
@@ -1859,7 +1869,7 @@ class _ClayColorPickerState extends State<ClayColorPicker> {
                     style: theme.textTheme.body
                         .merge(layered.textStyle)
                         .copyWith(
-                          color: layered.foreground ?? c.ink,
+                          color: layered.foregroundColor ?? c.ink,
                           fontFeatures: const [FontFeature.tabularFigures()],
                         ),
                   ),

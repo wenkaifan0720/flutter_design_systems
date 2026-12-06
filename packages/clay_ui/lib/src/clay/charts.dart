@@ -146,8 +146,8 @@ List<Color> _palette(
   bool pastel = false,
 }) => [
   for (var i = 0; i < count; i++)
-    i == 0 && layered.fill != null
-        ? layered.fill!
+    i == 0 && layered.backgroundColor != null
+        ? layered.backgroundColor!
         : (pastel ? claySliceColor(c, i) : claySeriesColor(c, i)),
 ];
 
@@ -833,6 +833,10 @@ class _Cartesian extends StatelessWidget {
       width: size.width.isFinite ? size.width : null,
       height: size.height,
       child: RawChart(
+        motion: RawMotion.spring(
+          dampingRatio: 1,
+          stiffness: ClayTheme.of(context).motion.panelSpring.stiffness,
+        ),
         series: series,
         semanticLabel: semanticLabel,
         semanticSummary: semanticSummary,
@@ -850,7 +854,6 @@ class _Cartesian extends StatelessWidget {
               ClaySpacing.medium,
               ClaySpacing.extraLarge,
             ),
-        stiffness: ClayTheme.of(context).motion.panelSpring.stiffness,
         builder: (context, d) {
           final a = d.active;
           final at = d.activePosition;
@@ -998,7 +1001,7 @@ class ClayLineChart extends StatelessWidget {
       formatY: formatY,
       height: height,
       palette: palette,
-      labelColor: layered.foreground,
+      labelColor: layered.foregroundColor,
       yIncludesZero: yIncludesZero,
       onActivePointChanged: onActivePointChanged,
       paint: (d, labels, direction) => _LinePainter(
@@ -1125,7 +1128,7 @@ class ClayBarChart extends StatelessWidget {
       formatY: formatY,
       height: height,
       palette: palette,
-      labelColor: layered.foreground,
+      labelColor: layered.foregroundColor,
       onActivePointChanged: onActivePointChanged,
       paint: (d, labels, direction) => _BarPainter(
         corner: clayCornerRadius(theme, layered, RawCorner.medium),
@@ -1486,13 +1489,16 @@ class ClayPieChart extends StatelessWidget {
           child: SizedBox.square(
             dimension: side,
             child: RawPieChart(
+              motion: RawMotion.spring(
+                dampingRatio: 1,
+                stiffness: ClayTheme.of(context).motion.panelSpring.stiffness,
+              ),
               slices: slices,
               semanticLabel: semanticLabel,
               semanticSummary: semanticSummary,
               formatValue: formatValue,
               holeRadius: holeRadius,
               onActiveSliceChanged: onActiveSliceChanged,
-              stiffness: ClayTheme.of(context).motion.panelSpring.stiffness,
               builder: (context, d) {
                 final a = d.active;
                 final big = a == null ? centerLabel : share(slices[a].value);
@@ -1696,12 +1702,16 @@ class ClaySparkline extends StatelessWidget {
     final theme = ClayTheme.of(context);
     final c = theme.colors;
     final layered = RawStyleOf([style, theme.sparklineStyle], const {});
-    final color = layered.fill ?? c.accent;
+    final color = layered.backgroundColor ?? c.accent;
     final size = layered.sizeOf(Size(width ?? double.infinity, height));
     return SizedBox(
       width: size.width.isFinite ? size.width : null,
       height: size.height,
       child: RawChart(
+        motion: RawMotion.spring(
+          dampingRatio: 1,
+          stiffness: ClayTheme.of(context).motion.panelSpring.stiffness,
+        ),
         semanticLabel: semanticLabel,
         series: [
           RawChartSeries(
@@ -1717,7 +1727,6 @@ class ClaySparkline extends StatelessWidget {
         padding:
             layered.padding(Directionality.of(context)) ??
             const EdgeInsets.all(ClaySpacing.tight),
-        stiffness: ClayTheme.of(context).motion.panelSpring.stiffness,
         builder: (context, d) => CustomPaint(
           size: d.size,
           painter: _SparkPainter(

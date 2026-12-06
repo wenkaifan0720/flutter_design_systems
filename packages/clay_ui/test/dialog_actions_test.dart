@@ -55,7 +55,7 @@ void main() {
           await tester.pumpAndSettle();
           expect(tester.takeException(), isNull);
           DesignDialogActionsCheck(
-            look: 'Clay',
+            label: 'Clay',
             actions: actions,
           ).check(tester.element(find.byType(ClayDialog))).verify();
         });

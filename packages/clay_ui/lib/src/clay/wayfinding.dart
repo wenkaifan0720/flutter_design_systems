@@ -88,7 +88,7 @@ class ClayBreadcrumb extends StatelessWidget {
                   crumb.label,
                   theme.textTheme.body
                       .copyWith(
-                        color: layered.foreground ?? c.ink,
+                        color: layered.foregroundColor ?? c.ink,
                         fontWeight: FontWeight.w600,
                         fontVariations: clayWeight(FontWeight.w600),
                       )
@@ -329,7 +329,7 @@ class _PageKey extends StatelessWidget {
         final face = current
             ? ClayFace.raised(
                 c,
-                color: layered.fill ?? c.risen,
+                color: layered.backgroundColor ?? c.risen,
                 radius: side / 2,
               ).copyWith(elevation: 0.7, focus: focus, focusColor: c.focus)
             : ClayFace.well(c, radius: side / 2).copyWith(
@@ -374,7 +374,7 @@ class _PageKey extends StatelessWidget {
                       theme.textTheme.body
                           .merge(layered.textStyle)
                           .copyWith(
-                            color: layered.foreground ?? c.ink,
+                            color: layered.foregroundColor ?? c.ink,
                             fontWeight: weight,
                             fontVariations: clayWeight(weight),
                             fontFeatures: const [FontFeature.tabularFigures()],
@@ -427,7 +427,7 @@ class ClayStepProgress extends StatelessWidget {
     final theme = ClayTheme.of(context);
     final c = theme.colors;
     final layered = RawStyleOf([style, theme.stepProgressStyle], const {});
-    final done = layered.fill ?? c.accent;
+    final done = layered.backgroundColor ?? c.accent;
     final ball = layered.squareOf(32);
     // Each ball in the style's outline, line, depth and shadows.
     ClayFace styled(ClayFace face) =>
@@ -663,7 +663,7 @@ class ClayPageDots extends StatelessWidget {
     final theme = ClayTheme.of(context);
     final c = theme.colors;
     final layered = RawStyleOf([style, theme.pageDotsStyle], const {});
-    final fill = layered.fill ?? c.accent;
+    final fill = layered.backgroundColor ?? c.accent;
     // Each dot's padding.
     final pad =
         layered.padding(Directionality.of(context)) ??
@@ -791,7 +791,7 @@ class ClayMenuBar extends StatelessWidget {
     final slab = clayStyledFace(
       ClayFace.raised(
         c,
-        color: bar.fill,
+        color: bar.backgroundColor,
         radius: theme.shapeScheme.corners.medium,
       ).copyWith(elevation: 0.6),
       theme,
@@ -825,7 +825,7 @@ class ClayMenuBar extends StatelessWidget {
           BoxConstraints.tightFor(
             height: math.max(
               bar.minimumSize?.height ?? RawTapTargets.of(context).touch.height,
-              RawTapTargets.of(context).floorOn().height + 2 * inset,
+              RawTapTargets.of(context).sizeOn().height + 2 * inset,
             ),
           ),
         ),
@@ -881,7 +881,7 @@ class ClayMenuBar extends StatelessWidget {
                   _ => Text(entry.label),
                 },
                 theme.textTheme.label
-                    .copyWith(color: layered.foreground ?? c.ink)
+                    .copyWith(color: layered.foregroundColor ?? c.ink)
                     .merge(layered.textStyle),
                 (w, s) => RawCapCenter(
                   capHeightFactor: ClayTheme.of(context).capHeightFactor,
@@ -1114,7 +1114,7 @@ class ClayCommandPalette extends StatelessWidget {
 ClayFace _paletteFace(ClayThemeData theme, RawStyleOf layered) =>
     clayStyledFace(
       clayMenuFace(theme).copyWith(
-        color: layered.fill,
+        color: layered.backgroundColor,
         radius: clayCornerRadius(theme, layered, RawCorner.extraLarge),
       ),
       theme,

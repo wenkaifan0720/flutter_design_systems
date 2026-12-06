@@ -283,8 +283,8 @@ class _ClaySearchFieldState extends State<ClaySearchField>
             clayEntryFace(
               theme,
               states,
-              fill: layered.fill,
-              edge: layered.edge,
+              fill: layered.backgroundColor,
+              edge: layered.sideColor,
               radius: theme.controlHeight / 2,
             ),
             theme,
@@ -445,8 +445,8 @@ class _ClayPasswordFieldState extends State<ClayPasswordField>
                 clayEntryFace(
                   theme,
                   states,
-                  fill: layered.fill,
-                  edge: layered.edge,
+                  fill: layered.backgroundColor,
+                  edge: layered.sideColor,
                 ),
                 theme,
                 layered,
@@ -693,8 +693,8 @@ class _ClayInputGroupState extends State<ClayInputGroup>
                 clayEntryFace(
                   theme,
                   states,
-                  fill: layered.fill,
-                  edge: layered.edge,
+                  fill: layered.backgroundColor,
+                  edge: layered.sideColor,
                   radius: clayCornerRadius(theme, layered, RawCorner.medium),
                 ),
                 theme,
@@ -901,8 +901,8 @@ class ClayOtpField extends StatelessWidget {
                 clayEntryFace(
                   theme,
                   states,
-                  fill: layered.fill,
-                  edge: layered.edge,
+                  fill: layered.backgroundColor,
+                  edge: layered.sideColor,
                   radius: clayCornerRadius(
                     theme,
                     layered,
@@ -1051,8 +1051,8 @@ class ClayNumberField extends StatelessWidget {
                     clayEntryFace(
                       theme,
                       field.states,
-                      fill: layered.fill,
-                      edge: layered.edge,
+                      fill: layered.backgroundColor,
+                      edge: layered.sideColor,
                       radius: clayCornerRadius(
                         theme,
                         layered,
@@ -1126,7 +1126,7 @@ class ClayNumberField extends StatelessWidget {
                       size: layered.iconSize ?? 20,
                       color: off
                           ? c.inkDisabled
-                          : (layered.foreground ?? c.ink),
+                          : (layered.foregroundColor ?? c.ink),
                     ),
                   ),
                 ),
@@ -1379,8 +1379,8 @@ class ClayCombobox<T extends Object> extends StatelessWidget {
                 clayEntryFace(
                   theme,
                   states,
-                  fill: layered.fill,
-                  edge: layered.edge,
+                  fill: layered.backgroundColor,
+                  edge: layered.sideColor,
                 ),
                 theme,
                 layered,
@@ -1709,8 +1709,8 @@ class _TagWellState extends State<_TagWell> {
               clayEntryFace(
                 theme,
                 states,
-                fill: layered.fill,
-                edge: layered.edge,
+                fill: layered.backgroundColor,
+                edge: layered.sideColor,
               ),
               theme,
               layered,
@@ -1961,7 +1961,9 @@ class ClayFormField extends StatelessWidget {
     final labelStyle = theme.textTheme.label
         .copyWith(fontSize: 14, height: 20 / 14)
         .merge(layered.textStyle)
-        .copyWith(color: enabled ? layered.foreground ?? c.ink : c.inkDisabled);
+        .copyWith(
+          color: enabled ? layered.foregroundColor ?? c.ink : c.inkDisabled,
+        );
     final side = inset ? ClayMetrics.fieldInset : 0.0;
     // The label's and the message's padding.
     final pad = layered.padding(Directionality.of(context));

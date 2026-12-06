@@ -144,7 +144,7 @@ class _ClayMenuListState<T> extends State<ClayMenuList<T>> {
     // off the page it covers without a glow ([clayMenuFace]); an app's fill
     // tints it as a context menu's.
     final layered = RawStyleOf([widget.style, theme.menuStyle], const {});
-    final fill = layered.fill;
+    final fill = layered.backgroundColor;
     final panel = clayStyledFace(
       fill == null ? clayMenuFace(theme) : clayMenuFace(theme).tinted(c, fill),
       theme,

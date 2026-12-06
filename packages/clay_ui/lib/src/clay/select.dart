@@ -138,7 +138,7 @@ class ClaySelect<T> extends StatelessWidget {
           },
         );
         final radius = clayCornerRadius(theme, layered, RawCorner.medium);
-        final fill = layered.fill ?? c.clay;
+        final fill = layered.backgroundColor ?? c.clay;
         var face = enabled
             ? ClayFace.raised(c, color: fill, radius: radius)
             : ClayFace.flat(c, color: fill, radius: radius);
@@ -157,7 +157,7 @@ class ClaySelect<T> extends StatelessWidget {
             ? c.inkDisabled
             : chosen == null
             ? c.inkSecondary
-            : (layered.foreground ?? c.ink);
+            : (layered.foregroundColor ?? c.ink);
         final glyph = layered.iconSize ?? 20;
         return ConstrainedBox(
           constraints: layered.boxOf(BoxConstraints.tightFor(height: height)),
@@ -241,14 +241,19 @@ class ClaySelect<T> extends StatelessWidget {
     final box = !enabled
         ? anchorKey(null, false)
         : RawPopover(
+            motion: RawMotion.spring(
+              dampingRatio: ClayTheme.of(context)
+                  .motion
+                  .panelSpring
+                  .dampingRatio,
+              stiffness: ClayTheme.of(context).motion.panelSpring.stiffness,
+            ),
             arrowKeyNavigation: true,
             semanticLabel: labelText ?? clayWordsOf(label),
             placement: const RawPopoverPlacement(
               gap: ClaySpacing.small,
               margin: ClaySpacing.small,
             ),
-            dampingRatio: ClayTheme.of(context).motion.panelSpring.dampingRatio,
-            stiffness: ClayTheme.of(context).motion.panelSpring.stiffness,
             anchorBuilder: (context, anchor) =>
                 anchorKey(anchor.toggle, anchor.isOpen),
             overlayBuilder: (context, info) => ClayMenuReveal(

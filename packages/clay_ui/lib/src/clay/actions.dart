@@ -81,7 +81,7 @@ class ClayButtonGroup extends StatelessWidget {
     final layered = RawStyleOf([style, theme.buttonGroupStyle], const {});
     final radius = clayCornerRadius(theme, layered, RawCorner.medium);
     final slab = clayStyledFace(
-      ClayFace.raised(c, color: layered.fill, radius: radius),
+      ClayFace.raised(c, color: layered.backgroundColor, radius: radius),
       theme,
       layered,
       RawCorner.medium,
@@ -225,14 +225,15 @@ class _DentKey extends StatelessWidget {
       builder: (context, states, _) {
         final layered = RawStyleOf([style, themeStyle], states);
         final disabled = states.contains(WidgetState.disabled);
-        final words = layered.foreground ?? (disabled ? c.inkDisabled : c.ink);
+        final words =
+            layered.foregroundColor ?? (disabled ? c.inkDisabled : c.ink);
         return clayTapTarget(
           context,
           layered,
           child: _inSlab(
             AnimatedClaySurface(
               face: claySignalFace(
-                _dent(c, states, radius, layered.fill, shape: shape),
+                _dent(c, states, radius, layered.backgroundColor, shape: shape),
                 theme,
                 layered,
               ),
@@ -467,7 +468,7 @@ class ClayToggleGroup<T> extends StatelessWidget {
                         ? ClayFace.flat(c, radius: inner)
                         : ClayFace.raised(
                             c,
-                            color: layered.fill ?? c.risen,
+                            color: layered.backgroundColor ?? c.risen,
                             radius: inner,
                           ))
                   : rest)
@@ -477,7 +478,7 @@ class ClayToggleGroup<T> extends StatelessWidget {
                 focus: states.contains(WidgetState.focused) ? 1 : 0,
               );
       final words =
-          layered.foreground ??
+          layered.foregroundColor ??
           (disabled
               ? c.inkDisabled
               : on
@@ -635,9 +636,9 @@ class ClaySplitButton extends StatelessWidget {
     final c = theme.colors;
     final height = theme.controlHeight;
     final layered = RawStyleOf([style, theme.splitButtonStyle], const {});
-    final fill = layered.fill ?? (filled ? c.accent : c.clay);
+    final fill = layered.backgroundColor ?? (filled ? c.accent : c.clay);
     final radius = clayCornerRadius(theme, layered, RawCorner.medium);
-    final words = layered.foreground ?? (filled ? c.onColor(fill) : c.ink);
+    final words = layered.foregroundColor ?? (filled ? c.onColor(fill) : c.ink);
     final slab = clayStyledFace(
       ClayFace.raised(c, color: fill, radius: radius),
       theme,
@@ -787,7 +788,7 @@ class ClayLink extends StatelessWidget {
         final pressed = states.contains(WidgetState.pressed);
         final hovered = states.contains(WidgetState.hovered);
         final ink =
-            layered.foreground ??
+            layered.foregroundColor ??
             (disabled
                 ? c.inkDisabled
                 : pressed
@@ -884,7 +885,7 @@ class ClayKbd extends StatelessWidget {
     final theme = ClayTheme.of(context);
     final c = theme.colors;
     final layered = RawStyleOf([style, theme.kbdStyle], const {});
-    final ink = layered.foreground ?? c.inkSecondary;
+    final ink = layered.foregroundColor ?? c.inkSecondary;
     return Semantics(
       label: semanticLabel ?? label,
       excludeSemantics: true,
@@ -896,7 +897,7 @@ class ClayKbd extends StatelessWidget {
           face: clayStyledFace(
             ClayFace.raised(
               c,
-              color: layered.fill,
+              color: layered.backgroundColor,
               radius: clayCornerBetween(theme, 7),
             ).copyWith(elevation: 0.6),
             theme,
