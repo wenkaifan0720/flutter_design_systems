@@ -592,7 +592,7 @@ List<Widget> _placeKeys(
         onPressed: () => onDestinationSelected(i),
         semanticLabel: lacquerWordsOf(d.label),
         semanticSelected: i == selectedIndex,
-        tab: true,
+        role: RawButtonRole.tab,
         excludeSemantics: lacquerWordsOf(d.label) != null,
         builder: (context, states, _) => switch (mode) {
           RawNavigationMode.bar => RawTapTargetPadding(

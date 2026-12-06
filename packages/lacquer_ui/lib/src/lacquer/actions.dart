@@ -775,8 +775,7 @@ class LacquerLink extends StatelessWidget {
       onPressed: onPressed,
       focusNode: focusNode,
       autofocus: autofocus,
-      button: false,
-      link: true,
+      role: RawButtonRole.link,
       builder: (context, states, _) => LacquerStateSprings(
         states: states,
         builder: (context, v, _) {

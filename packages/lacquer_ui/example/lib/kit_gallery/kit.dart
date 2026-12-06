@@ -140,33 +140,29 @@ class KitSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = LacquerTheme.of(context);
-    return RawKeylineRegion(
-      label: title,
-      startAligned: true,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          LacquerSectionHeader(Text(title)),
-          if (note != null)
-            Padding(
-              padding: const EdgeInsets.only(bottom: LacquerSpacing.regular),
-              child: Text(note!, style: theme.textTheme.secondary),
-            ),
-          for (final (i, child) in children.indexed) ...[
-            if (i > 0) SizedBox(height: gap),
-            if (maxWidth.isFinite)
-              Align(
-                alignment: AlignmentDirectional.topStart,
-                child: ConstrainedBox(
-                  constraints: BoxConstraints(maxWidth: maxWidth),
-                  child: child,
-                ),
-              )
-            else
-              child,
-          ],
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        LacquerSectionHeader(Text(title)),
+        if (note != null)
+          Padding(
+            padding: const EdgeInsets.only(bottom: LacquerSpacing.regular),
+            child: Text(note!, style: theme.textTheme.secondary),
+          ),
+        for (final (i, child) in children.indexed) ...[
+          if (i > 0) SizedBox(height: gap),
+          if (maxWidth.isFinite)
+            Align(
+              alignment: AlignmentDirectional.topStart,
+              child: ConstrainedBox(
+                constraints: BoxConstraints(maxWidth: maxWidth),
+                child: child,
+              ),
+            )
+          else
+            child,
         ],
-      ),
+      ],
     );
   }
 }

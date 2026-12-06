@@ -81,7 +81,7 @@ class LacquerCheckbox extends StatelessWidget {
     return RawButton(
       onPressed: change == null ? null : () => change(_next),
       focusNode: focusNode,
-      button: false,
+      role: RawButtonRole.checkbox,
       checked: value ?? false,
       mixed: value == null,
       semanticLabel: semanticLabel,
@@ -372,9 +372,8 @@ class LacquerRadio<T> extends StatelessWidget {
     return RawButton(
       onPressed: onChanged == null ? null : () => onChanged!(value),
       focusNode: focusNode,
-      button: false,
+      role: RawButtonRole.radio,
       checked: chosen,
-      inMutuallyExclusiveGroup: true,
       semanticLabel: semanticLabel,
       excludeSemantics: true,
       builder: (context, states, _) => RawTapTargetPadding(
@@ -781,8 +780,8 @@ class LacquerSwitch extends StatelessWidget {
   Widget build(BuildContext context) => RawButton(
     onPressed: onChanged == null ? null : () => onChanged!(!value),
     focusNode: focusNode,
-    button: false,
-    toggled: value,
+    role: RawButtonRole.toggleSwitch,
+    checked: value,
     semanticLabel: semanticLabel,
     excludeSemantics: true,
     builder: (context, states, _) => RawTapTargetPadding(
@@ -1116,8 +1115,8 @@ class LacquerSwitchListTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) => RawButton(
     onPressed: onChanged == null ? null : () => onChanged!(!value),
-    button: false,
-    toggled: value,
+    role: RawButtonRole.toggleSwitch,
+    checked: value,
     builder: (context, states, _) => _ToggleRow(
       title: title,
       subtitle: subtitle,
@@ -1186,7 +1185,7 @@ class LacquerCheckboxListTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) => RawButton(
     onPressed: onChanged == null ? null : () => onChanged!(!value),
-    button: false,
+    role: RawButtonRole.checkbox,
     checked: value,
     builder: (context, states, _) => _ToggleRow(
       title: title,
