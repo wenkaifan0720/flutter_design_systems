@@ -117,7 +117,7 @@ void main() {
               : find.byWidget(field),
         );
         await tester.pumpAndSettle();
-        const DesignOverlayCheck(look: 'Appliance')
+        const DesignOverlayCheck(label: 'Appliance')
             .check(tester.element(find.byWidget(field)))
             .verify();
       });

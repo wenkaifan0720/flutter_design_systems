@@ -84,7 +84,7 @@ class ApplianceMenuRow extends StatelessWidget {
     final lamp = on && !choice ? applianceControlLight(states) : 0.0;
     final row = RawStyleOf([style, theme.menuStyle], states);
     final words =
-        row.foreground ??
+        row.foregroundColor ??
         (!on
             ? c.printDisabled
             : isDestructiveAction
@@ -109,7 +109,7 @@ class ApplianceMenuRow extends StatelessWidget {
         face: applianceNestedFace(
           context,
           ApplianceNested.menuRow,
-          row.fill == null ? RawStyleOf(const [], states) : row,
+          row.backgroundColor == null ? RawStyleOf(const [], states) : row,
           face,
           own: style,
           states: states,

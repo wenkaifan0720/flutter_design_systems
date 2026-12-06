@@ -892,7 +892,7 @@ class ApplianceSplitView extends StatelessWidget {
             states.contains(WidgetState.pressed) ||
             states.contains(WidgetState.dragged);
         final look = RawStyleOf([style, theme.splitViewStyle], states);
-        final seam = look.edge ?? c.seamShade;
+        final seam = look.sideColor ?? c.seamShade;
         return Stack(
           alignment: Alignment.center,
           children: [
@@ -1047,7 +1047,7 @@ class ApplianceCarousel extends StatelessWidget {
                   .rimOn(
                     ApplianceFace.well(
                       c,
-                      fill: look.fill ?? c.trough,
+                      fill: look.backgroundColor ?? c.trough,
                       radius: theme.radiusWell,
                     ),
                   )
@@ -1228,7 +1228,7 @@ class ApplianceReorderableList<T extends Object> extends StatelessWidget {
     final look = RawStyleOf([style, theme.reorderableListStyle], const {});
     final words = look
         .text(theme.textTheme.body)
-        .copyWith(color: look.foreground ?? c.print);
+        .copyWith(color: look.foregroundColor ?? c.print);
     return RawReorderableList<T>(
       items: items,
       onReorder: onReorder,
@@ -1249,12 +1249,13 @@ class ApplianceReorderableList<T extends Object> extends StatelessWidget {
         final sub = itemBuilder == null ? subtitle?.call(item) : null;
         return Container(
           decoration: BoxDecoration(
-            color: look.fill,
+            color: look.backgroundColor,
             border: reorder.index == reorder.count - 1
                 ? null
                 : Border(
                     bottom:
-                        look.side ?? BorderSide(color: look.edge ?? c.hairline),
+                        look.side ??
+                        BorderSide(color: look.sideColor ?? c.hairline),
                   ),
           ),
           constraints: look.boxOf(
@@ -1384,11 +1385,13 @@ class ApplianceSwipeActions extends StatelessWidget {
           style,
           theme.swipeActionsStyle,
         ], details.states);
-        final top = destructive ? c.danger : look.fill ?? c.keyDownTop;
+        final top = destructive
+            ? c.danger
+            : look.backgroundColor ?? c.keyDownTop;
         final bottom = destructive
             ? Color.lerp(c.danger, c.shade, 0.12)!
-            : look.fill ?? c.keyDownBottom;
-        final ink = destructive ? c.onDanger : look.foreground ?? c.print;
+            : look.backgroundColor ?? c.keyDownBottom;
+        final ink = destructive ? c.onDanger : look.foregroundColor ?? c.print;
         return AnimatedApplianceSurface(
           // A style's corners, rim and relief on each action's face.
           face: applianceCornersOn(
@@ -1495,7 +1498,7 @@ class ApplianceRefresh extends StatelessWidget {
                         6,
                         26 - 2 * 3 - 2 * ApplianceSpacing.tight,
                       ),
-                      color: look.foreground,
+                      color: look.foregroundColor,
                     ),
                   ],
                 ),
@@ -1583,7 +1586,7 @@ class ApplianceTree<T extends Object> extends StatelessWidget {
                       : c.keyDownBottom.withValues(alpha: 0),
                   lift: lit ? -0.5 : 0,
                   radius: BorderRadius.circular(theme.radiusSmallKey),
-                  foreground: look.foreground ?? c.print,
+                  foreground: look.foregroundColor ?? c.print,
                   focus: item.states.contains(WidgetState.focused)
                       ? c.focus
                       : c.focus.withValues(alpha: 0),

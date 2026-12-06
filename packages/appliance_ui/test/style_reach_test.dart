@@ -47,7 +47,9 @@ void main() {
             key: key,
             child: ApplianceAppBar(
               title: Text('Kitchen'),
-              style: ApplianceStyle(fill: WidgetStatePropertyAll(tint)),
+              style: ApplianceStyle(
+                backgroundColor: WidgetStatePropertyAll(tint),
+              ),
             ),
           ),
           body: SizedBox(),

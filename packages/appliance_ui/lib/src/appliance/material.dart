@@ -1662,7 +1662,7 @@ extension ApplianceStyleFace on RawStyleOf {
   // that normally has only moulded relief.
   (Color?, double?) _rule(ApplianceFace face, ApplianceColors? colors) {
     final line = side?.color;
-    final rim = edge;
+    final rim = sideColor;
     if (line == null && rim == null) return (null, null);
     final error = states.contains(WidgetState.error);
     final disabled = states.contains(WidgetState.disabled);
@@ -1673,7 +1673,7 @@ extension ApplianceStyleFace on RawStyleOf {
     if (line != null && line != rest.side?.color) {
       return (line, disabled && !error ? 0 : null);
     }
-    if (rim != null && rim != rest.edge) {
+    if (rim != null && rim != rest.sideColor) {
       return (rim, disabled && !error ? 0 : null);
     }
     if (error) return (colors.danger, null);
@@ -1699,8 +1699,8 @@ extension ApplianceStyleFace on RawStyleOf {
     bool corners = true,
     ApplianceColors? colors,
   }) {
-    final fill = this.fill;
-    final foreground = this.foreground;
+    final fill = backgroundColor;
+    final foreground = foregroundColor;
     final side = this.side;
     final (edge, rimWidth) = _rule(face, colors);
     final own = corners ? this.corners : null;
@@ -1866,7 +1866,7 @@ Widget applianceTapTarget(
   if (asked == null) {
     return RawTapTargetPadding(alignment: alignment, child: child);
   }
-  final floor = RawTapTargets.of(context).floorOn();
+  final floor = RawTapTargets.of(context).sizeOn();
   return RawTapTargetPadding(
     minSize: Size(
       math.max(asked.width, floor.width),

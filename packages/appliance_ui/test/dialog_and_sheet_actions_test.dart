@@ -76,7 +76,7 @@ void main() {
           await tester.pumpAndSettle();
           expect(tester.takeException(), isNull);
           DesignDialogActionsCheck(
-            look: 'Appliance',
+            label: 'Appliance',
             actions: actions,
           ).check(tester.element(find.byType(ApplianceDialog))).verify();
           _wordsWhole(tester, actions);
@@ -100,7 +100,7 @@ void main() {
           await tester.pumpAndSettle();
           expect(tester.takeException(), isNull);
           DesignDialogActionsCheck(
-            look: 'Appliance',
+            label: 'Appliance',
             actions: actions,
           ).check(tester.element(find.byType(ApplianceSheet))).verify();
           _wordsWhole(tester, actions);
@@ -124,7 +124,7 @@ void main() {
           await tester.pumpAndSettle();
           expect(tester.takeException(), isNull);
           DesignDialogActionsCheck(
-            look: 'Appliance',
+            label: 'Appliance',
             actions: actions,
           ).check(tester.element(find.byType(ApplianceSideSheet))).verify();
           _wordsWhole(tester, actions);

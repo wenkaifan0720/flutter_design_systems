@@ -135,7 +135,7 @@ class ApplianceAppBar extends StatelessWidget {
       explicitChildNodes: true,
       child: ApplianceHousing(
         seam: AxisDirection.down,
-        color: layered.fill,
+        color: layered.backgroundColor,
         child: Padding(
           padding:
               layered.padding(Directionality.of(context)) ??
@@ -171,7 +171,7 @@ class ApplianceAppBar extends StatelessWidget {
                               layered.text(
                                 theme.textTheme.heading.copyWith(
                                   fontWeight: FontWeight.w600,
-                                  color: layered.foreground,
+                                  color: layered.foregroundColor,
                                 ),
                               ),
                               (words, style) => RawCapCenter(
@@ -328,7 +328,11 @@ class ApplianceBadge extends StatelessWidget {
         face: applianceWindowFace(
           theme,
           look.on(
-            ApplianceFace.well(c, fill: look.fill ?? c.display, radius: 5),
+            ApplianceFace.well(
+              c,
+              fill: look.backgroundColor ?? c.display,
+              radius: 5,
+            ),
           ),
         ),
         child: applianceWindowFigures(
@@ -345,7 +349,7 @@ class ApplianceBadge extends StatelessWidget {
                 theme.textTheme.figure.copyWith(
                   fontSize: 12,
                   height: 16 / 12,
-                  color: look.foreground ?? c.onDisplay,
+                  color: look.foregroundColor ?? c.onDisplay,
                 ),
               ),
               (words, style) => Text(words, style: style),

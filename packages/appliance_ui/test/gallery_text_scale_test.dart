@@ -51,7 +51,7 @@ void main() {
       for (var n = 0; n < 4; n++) {
         await tester.pump(const Duration(milliseconds: 500));
       }
-      const DesignOverflowCheck(look: 'Appliance')
+      const DesignOverflowCheck(label: 'Appliance')
           .check(tester.element(find.byType(LarderApp)))
           .verify();
     });

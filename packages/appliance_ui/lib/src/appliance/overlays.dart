@@ -91,7 +91,7 @@ class ApplianceDialog extends StatelessWidget {
             ? RawWidgetsLocalizations.of(context).dialogLabel
             : null,
         child: _Lid(
-          fill: layered.fill,
+          fill: layered.backgroundColor,
           look: layered,
           child: Padding(
             padding:
@@ -253,13 +253,15 @@ Future<T?> showApplianceDialog<T>({
   final theme = ApplianceTheme.of(context);
   return Navigator.of(context, rootNavigator: true).push<T>(
     RawModalDialogRoute<T>(
+      motion: RawMotion.spring(
+        dampingRatio: applianceSpringOf(ApplianceTheme.of(context).motion.lid)
+            .dampingRatio,
+        stiffness: applianceSpringOf(ApplianceTheme.of(context).motion.lid)
+            .stiffness,
+      ),
       isAlert: isAlert,
       barrierDismissible: barrierDismissible,
       barrierColor: theme.colors.scrim,
-      dampingRatio: applianceSpringOf(ApplianceTheme.of(context).motion.lid)
-          .dampingRatio,
-      stiffness: applianceSpringOf(ApplianceTheme.of(context).motion.lid)
-          .stiffness,
       builder: (context, details) => ApplianceTheme(
         data: theme,
         child: _ClearOfKeyboard(
@@ -435,7 +437,7 @@ class ApplianceSheet extends StatelessWidget {
         explicitChildNodes: true,
         child: _Lid(
           top: false,
-          fill: layered.fill,
+          fill: layered.backgroundColor,
           look: layered,
           child: Padding(
             padding: EdgeInsets.only(bottom: media.padding.bottom),
@@ -604,13 +606,15 @@ Future<T?> showApplianceSheet<T>({
   final theme = ApplianceTheme.of(context);
   return Navigator.of(context, rootNavigator: true).push<T>(
     RawBottomSheetRoute<T>(
+      motion: RawMotion.spring(
+        dampingRatio: applianceSpringOf(ApplianceTheme.of(context).motion.slide)
+            .dampingRatio,
+        stiffness: applianceSpringOf(ApplianceTheme.of(context).motion.slide)
+            .stiffness,
+      ),
       barrierColor: theme.colors.scrim,
       barrierDismissible: barrierDismissible,
       semanticLabel: semanticLabel,
-      dampingRatio: applianceSpringOf(ApplianceTheme.of(context).motion.slide)
-          .dampingRatio,
-      stiffness: applianceSpringOf(ApplianceTheme.of(context).motion.slide)
-          .stiffness,
       builder: (context, details) => ApplianceTheme(
         data: theme,
         child: _SheetScroll(
@@ -678,11 +682,12 @@ class ApplianceToaster extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => RawToaster(
-    dampingRatio: applianceSpringOf(ApplianceTheme.of(context).motion.lid)
-        .dampingRatio,
-    stiffness: applianceSpringOf(ApplianceTheme.of(context).motion.lid)
-        .stiffness,
-    // A style's sizes hold each toast.
+    motion: RawMotion.spring(
+      dampingRatio: applianceSpringOf(ApplianceTheme.of(context).motion.lid)
+          .dampingRatio,
+      stiffness: applianceSpringOf(ApplianceTheme.of(context).motion.lid)
+          .stiffness,
+    ),
     constraints: RawStyleOf([
       style,
       ApplianceTheme.of(context).toastStyle,
@@ -712,8 +717,8 @@ class _Toast extends StatelessWidget {
     final c = theme.colors;
     final t = details.toast;
     final layered = RawStyleOf([style, theme.toastStyle], const {});
-    final glass = layered.fill ?? c.display;
-    final legend = layered.foreground ?? c.onDisplay;
+    final glass = layered.backgroundColor ?? c.display;
+    final legend = layered.foregroundColor ?? c.onDisplay;
     final words = RawWidgetsLocalizations.of(context);
     // The lamp and the action light in the signal: bright on the night's
     // glass, its words' deep ink on the day's LCD.
@@ -1001,8 +1006,8 @@ class ApplianceSideSheet extends StatelessWidget {
           // A style's rim and relief; its shadows cast by the face.
           face: layered.rimOn(
             ApplianceFace(
-              top: layered.fill ?? c.keyTop,
-              bottom: layered.fill ?? c.face,
+              top: layered.backgroundColor ?? c.keyTop,
+              bottom: layered.backgroundColor ?? c.face,
               lift: 1,
               radius: radius,
               borderRadius: radii,
@@ -1115,14 +1120,16 @@ Future<T?> showApplianceSideSheet<T>({
   final theme = ApplianceTheme.of(context);
   return Navigator.of(context, rootNavigator: true).push<T>(
     RawSideSheetRoute<T>(
+      motion: RawMotion.spring(
+        dampingRatio: applianceSpringOf(ApplianceTheme.of(context).motion.slide)
+            .dampingRatio,
+        stiffness: applianceSpringOf(ApplianceTheme.of(context).motion.slide)
+            .stiffness,
+      ),
       edge: edge,
       width: width,
       barrierColor: theme.colors.scrim,
       semanticLabel: applianceWordsOf(title),
-      dampingRatio: applianceSpringOf(ApplianceTheme.of(context).motion.slide)
-          .dampingRatio,
-      stiffness: applianceSpringOf(ApplianceTheme.of(context).motion.slide)
-          .stiffness,
       builder: (context, sheet) => ApplianceTheme(
         data: theme,
         child: ApplianceSideSheet(
@@ -1377,6 +1384,12 @@ class ApplianceSheetPage<T> extends Page<T> {
   Route<T> createRoute(BuildContext context) {
     final theme = ApplianceTheme.of(context);
     return RawBottomSheetRoute<T>(
+      motion: RawMotion.spring(
+        dampingRatio: applianceSpringOf(ApplianceTheme.of(context).motion.slide)
+            .dampingRatio,
+        stiffness: applianceSpringOf(ApplianceTheme.of(context).motion.slide)
+            .stiffness,
+      ),
       settings: this,
       snapSizes: [
         switch (size) {
@@ -1386,10 +1399,6 @@ class ApplianceSheetPage<T> extends Page<T> {
         },
       ],
       barrierColor: theme.colors.scrim,
-      dampingRatio: applianceSpringOf(ApplianceTheme.of(context).motion.slide)
-          .dampingRatio,
-      stiffness: applianceSpringOf(ApplianceTheme.of(context).motion.slide)
-          .stiffness,
       builder: (sheetContext, details) {
         // Read as it builds: a page the router replaces, or a window that
         // grows, takes the sheet with it.

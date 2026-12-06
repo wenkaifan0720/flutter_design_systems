@@ -117,8 +117,8 @@ class _ApplianceProgressBarState extends State<ApplianceProgressBar>
           animation: _sweep,
           builder: (context, _) => CustomPaint(
             painter: _SlotBarPainter(
-              slot: layered.fill ?? c.slot,
-              light: layered.foreground ?? c.signal,
+              slot: layered.backgroundColor ?? c.slot,
+              light: layered.foregroundColor ?? c.signal,
               shade: c.highlight,
               from: value == null
                   ? (_still(context) ? 0 : _sweep.value * 1.4 - 0.4)
@@ -297,8 +297,8 @@ class _ApplianceProgressRingState extends State<ApplianceProgressRing>
           animation: _turn,
           builder: (context, _) => CustomPaint(
             painter: _RingPainter(
-              slot: layered.fill ?? c.slot,
-              light: layered.foreground ?? c.signal,
+              slot: layered.backgroundColor ?? c.slot,
+              light: layered.foregroundColor ?? c.signal,
               stroke: widget.stroke,
               start: value == null ? _turn.value * 2 * math.pi : 0,
               sweep: value == null ? math.pi / 2 : value * 2 * math.pi,
@@ -427,7 +427,7 @@ class _ApplianceSkeletonState extends State<ApplianceSkeleton>
     final theme = ApplianceTheme.of(context);
     final c = theme.colors;
     final look = RawStyleOf([widget.style, theme.progressStyle], const {});
-    final plate = look.fill ?? c.trough;
+    final plate = look.backgroundColor ?? c.trough;
     // A style's corners, or the plate's own: a small key's tightest, or a
     // disc.
     final outer = applianceOuterCorners(
@@ -535,7 +535,7 @@ class ApplianceStatusView extends StatelessWidget {
     final t = theme.textTheme;
     final layered = RawStyleOf([style, theme.displayStyle], const {});
     final lamp =
-        layered.foreground ??
+        layered.foregroundColor ??
         switch (status) {
           ApplianceStatus.success => c.ready,
           ApplianceStatus.error => c.danger,
@@ -556,7 +556,7 @@ class ApplianceStatusView extends StatelessWidget {
               face: layered.on(
                 ApplianceFace.well(
                   c,
-                  fill: layered.fill ?? c.trough,
+                  fill: layered.backgroundColor ?? c.trough,
                   radius: theme.radiusWell,
                 ).copyWith(radius: BorderRadius.circular(side / 2)),
               ),
@@ -689,7 +689,7 @@ class ApplianceMeter extends StatelessWidget {
                   applianceCornersOn(
                     ApplianceFace.well(
                       c,
-                      fill: layered.fill ?? c.well,
+                      fill: layered.backgroundColor ?? c.well,
                       radius: theme.radiusWell,
                     ),
                     layered,
@@ -711,7 +711,7 @@ class ApplianceMeter extends StatelessWidget {
                         print: c.print,
                         muted: c.printMuted,
                         danger: c.danger,
-                        needle: layered.foreground ?? c.signal,
+                        needle: layered.foregroundColor ?? c.signal,
                         hub: c.metalDark,
                       ),
                       child: const SizedBox.expand(),

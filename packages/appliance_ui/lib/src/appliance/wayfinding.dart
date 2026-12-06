@@ -144,7 +144,7 @@ class ApplianceBreadcrumb extends StatelessWidget {
                 builder: (context, states, _) {
                   final layered = RawStyleOf([style, theme.linkStyle], states);
                   final ink =
-                      layered.foreground ??
+                      layered.foregroundColor ??
                       (states.contains(WidgetState.pressed)
                           ? c.print
                           : c.printMuted);
@@ -609,7 +609,7 @@ class ApplianceStepProgress extends StatelessWidget {
                   width: cell * current,
                   child: Container(
                     height: 2,
-                    color: look.foreground ?? c.signal,
+                    color: look.foregroundColor ?? c.signal,
                   ),
                 ),
                 Row(
@@ -707,7 +707,10 @@ class AppliancePageDots extends StatelessWidget {
                   const EdgeInsets.symmetric(
                     horizontal: ApplianceSpacing.tight,
                   ),
-              child: ApplianceLamp(lit: i == index, color: look.foreground),
+              child: ApplianceLamp(
+                lit: i == index,
+                color: look.foregroundColor,
+              ),
             )
           else
             RawButton(
@@ -738,7 +741,7 @@ class AppliancePageDots extends StatelessWidget {
                     ),
                     child: ApplianceLamp(
                       lit: i == index,
-                      color: look.foreground,
+                      color: look.foregroundColor,
                     ),
                   ),
                 );
@@ -809,7 +812,7 @@ class ApplianceMenuBar extends StatelessWidget {
           ApplianceFace.well(
             c,
             radius: theme.radiusTrough,
-            fill: look.fill ?? c.trough,
+            fill: look.backgroundColor ?? c.trough,
           ),
           look,
         ),

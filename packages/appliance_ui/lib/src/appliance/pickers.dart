@@ -1149,7 +1149,7 @@ class ApplianceDropZone extends StatelessWidget {
                 ApplianceFace.well(
                   c,
                   radius: theme.radiusPanel,
-                  fill: look.fill ?? c.trough,
+                  fill: look.backgroundColor ?? c.trough,
                 ),
                 colors: c,
               )
@@ -1478,7 +1478,7 @@ class _ApplianceColorPickerState extends State<ApplianceColorPicker> {
               ApplianceFace.well(
                 c,
                 radius: theme.radiusWell,
-                fill: look.fill ?? c.display,
+                fill: look.backgroundColor ?? c.display,
               ),
             )
             .copyWith(

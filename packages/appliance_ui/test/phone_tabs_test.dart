@@ -50,7 +50,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    const DesignNavigationCheck(look: 'Appliance')
+    const DesignNavigationCheck(label: 'Appliance')
         .check(
           tester.element(find.byType(ApplianceScaffold)),
           destinations: ['Lists', 'Basket', 'Settings'],

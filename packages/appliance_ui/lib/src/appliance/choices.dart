@@ -1405,7 +1405,7 @@ class ApplianceSegmentedButton<T> extends StatelessWidget {
     final layered = RawStyleOf(layers, states);
     final disabled = states.contains(WidgetState.disabled);
     final ink =
-        layered.foreground ??
+        layered.foregroundColor ??
         (disabled
             ? c.printDisabled
             : chosen
@@ -1631,13 +1631,15 @@ class _TabStripState<T> extends State<_TabStrip<T>>
   late RawTabController _controller = _make();
 
   RawTabController _make() => RawTabController(
+    motion: RawMotion.spring(
+      dampingRatio: applianceSpringOf(ApplianceTheme.of(context).motion.snap)
+          .dampingRatio,
+      stiffness: applianceSpringOf(ApplianceTheme.of(context).motion.snap)
+          .stiffness,
+    ),
     length: widget.segments.length,
     initialIndex: widget.index,
     vsync: this,
-    dampingRatio: applianceSpringOf(ApplianceTheme.of(context).motion.snap)
-        .dampingRatio,
-    stiffness: applianceSpringOf(ApplianceTheme.of(context).motion.snap)
-        .stiffness,
   )..addListener(_chosen);
 
   void _chosen() {
@@ -1944,7 +1946,7 @@ class ApplianceStepper extends StatelessWidget {
               .rimOn(disabled ? base.asDisabled(c) : base, colors: c)
               .copyWith(
                 foreground:
-                    layered.foreground ??
+                    layered.foregroundColor ??
                     (disabled ? c.printDisabled : c.print),
                 focus: states.contains(WidgetState.focused)
                     ? c.focus
@@ -1989,7 +1991,7 @@ class ApplianceStepper extends StatelessWidget {
       theme,
       ApplianceFace.well(
         c,
-        fill: frame.fill ?? c.display,
+        fill: frame.backgroundColor ?? c.display,
         radius: theme.radiusSmallKey + 2,
       ),
     );

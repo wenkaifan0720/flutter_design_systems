@@ -99,8 +99,8 @@ class ApplianceToolbar extends StatelessWidget {
                 radius: BorderRadius.circular(
                   theme.radiusKey + ApplianceMetrics.capInset,
                 ),
-                top: look.fill,
-                bottom: look.fill,
+                top: look.backgroundColor,
+                bottom: look.backgroundColor,
                 borderRadius: outer,
               ),
           child: Padding(
@@ -665,7 +665,7 @@ class ApplianceLink extends StatelessWidget {
         final layered = RawStyleOf([style, theme.linkStyle], states);
         final disabled = states.contains(WidgetState.disabled);
         final ink =
-            layered.foreground ??
+            layered.foregroundColor ??
             (disabled
                 ? c.printDisabled
                 : states.contains(WidgetState.pressed)
@@ -814,7 +814,7 @@ class ApplianceKbd extends StatelessWidget {
                 look
                     .text(t.legend)
                     .copyWith(
-                      color: look.foreground ?? theme.colors.print,
+                      color: look.foregroundColor ?? theme.colors.print,
                       letterSpacing: 0,
                     ),
                 (words, style) => Text(words, style: style),

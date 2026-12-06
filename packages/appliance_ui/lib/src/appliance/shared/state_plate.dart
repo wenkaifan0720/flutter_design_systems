@@ -65,7 +65,7 @@ class ApplianceStatePlate extends StatelessWidget {
     final t = theme.textTheme;
     final heading = applianceSlot(
       title,
-      look.text(t.heading).copyWith(color: look.foreground ?? c.print),
+      look.text(t.heading).copyWith(color: look.foregroundColor ?? c.print),
       (words, style) => Text(words, textAlign: TextAlign.center, style: style),
     );
     return AppliancePanel(
@@ -84,7 +84,7 @@ class ApplianceStatePlate extends StatelessWidget {
                   look.on(
                     ApplianceFace.well(
                       c,
-                      fill: look.fill ?? c.display,
+                      fill: look.backgroundColor ?? c.display,
                       radius: theme.radiusWell,
                     ),
                   ),

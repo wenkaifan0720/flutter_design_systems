@@ -108,6 +108,12 @@ class AppliancePopover extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => RawPopover(
+    motion: RawMotion.spring(
+      dampingRatio: applianceSpringOf(ApplianceTheme.of(context).motion.lid)
+          .dampingRatio,
+      stiffness: applianceSpringOf(ApplianceTheme.of(context).motion.lid)
+          .stiffness,
+    ),
     semanticLabel: semanticLabel,
     placement: RawPopoverPlacement(
       gap: ApplianceSpacing.small,
@@ -116,10 +122,6 @@ class AppliancePopover extends StatelessWidget {
       maxWidth: width,
       preferredExtent: 240,
     ),
-    dampingRatio: applianceSpringOf(ApplianceTheme.of(context).motion.lid)
-        .dampingRatio,
-    stiffness: applianceSpringOf(ApplianceTheme.of(context).motion.lid)
-        .stiffness,
     anchorBuilder: builder,
     overlayBuilder: (context, info) => ApplianceMenuReveal(
       animation: info.animation,
@@ -176,6 +178,12 @@ class ApplianceHoverCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => RawPopover(
+    motion: RawMotion.spring(
+      dampingRatio: applianceSpringOf(ApplianceTheme.of(context).motion.lid)
+          .dampingRatio,
+      stiffness: applianceSpringOf(ApplianceTheme.of(context).motion.lid)
+          .stiffness,
+    ),
     trigger: RawPopoverTrigger.hover,
     focusOnOpen: false,
     placement: RawPopoverPlacement(
@@ -184,10 +192,6 @@ class ApplianceHoverCard extends StatelessWidget {
       matchAnchorWidth: false,
       maxWidth: width,
     ),
-    dampingRatio: applianceSpringOf(ApplianceTheme.of(context).motion.lid)
-        .dampingRatio,
-    stiffness: applianceSpringOf(ApplianceTheme.of(context).motion.lid)
-        .stiffness,
     anchorBuilder: (context, anchor) => child,
     overlayBuilder: (context, info) => ApplianceMenuReveal(
       animation: info.animation,
@@ -276,7 +280,7 @@ class ApplianceTooltip extends StatelessWidget {
                     ),
                 decoration: _tooltipGlass(
                   c,
-                  layered.fill ?? c.display,
+                  layered.backgroundColor ?? c.display,
                   theme.radiusSmallKey - 2,
                   applianceOuterCorners(
                     theme,
@@ -293,7 +297,7 @@ class ApplianceTooltip extends StatelessWidget {
                     message,
                     style: layered.text(
                       theme.textTheme.secondary.copyWith(
-                        color: layered.foreground ?? c.onDisplay,
+                        color: layered.foregroundColor ?? c.onDisplay,
                       ),
                     ),
                   ),
@@ -459,6 +463,12 @@ class ApplianceMenu extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => RawPopover(
+    motion: RawMotion.spring(
+      dampingRatio: applianceSpringOf(ApplianceTheme.of(context).motion.lid)
+          .dampingRatio,
+      stiffness: applianceSpringOf(ApplianceTheme.of(context).motion.lid)
+          .stiffness,
+    ),
     arrowKeyNavigation: true,
     semanticLabel: semanticLabel,
     placement: const RawPopoverPlacement(
@@ -467,10 +477,6 @@ class ApplianceMenu extends StatelessWidget {
       matchAnchorWidth: false,
       maxWidth: 320,
     ),
-    dampingRatio: applianceSpringOf(ApplianceTheme.of(context).motion.lid)
-        .dampingRatio,
-    stiffness: applianceSpringOf(ApplianceTheme.of(context).motion.lid)
-        .stiffness,
     anchorBuilder: builder,
     overlayBuilder: (context, info) =>
         _MenuRows(entries: entries, info: info, style: style),
@@ -521,12 +527,14 @@ class ApplianceContextMenu extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => RawContextMenu(
+    motion: RawMotion.spring(
+      dampingRatio: applianceSpringOf(ApplianceTheme.of(context).motion.lid)
+          .dampingRatio,
+      stiffness: applianceSpringOf(ApplianceTheme.of(context).motion.lid)
+          .stiffness,
+    ),
     menuChildren: entries,
     semanticLabel: semanticLabel,
-    dampingRatio: applianceSpringOf(ApplianceTheme.of(context).motion.lid)
-        .dampingRatio,
-    stiffness: applianceSpringOf(ApplianceTheme.of(context).motion.lid)
-        .stiffness,
     itemBuilder: (context, entry, level, states) =>
         applianceMenuEntryRow(context, entry, states, style: style),
     surfaceBuilder: (context, info, items) =>

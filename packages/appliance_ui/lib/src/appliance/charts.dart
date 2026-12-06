@@ -1202,7 +1202,7 @@ class ApplianceSparkline extends StatelessWidget {
           child: CustomPaint(
             painter: _SparkPainter(
               values: values,
-              line: look.foreground ?? c.printMuted,
+              line: look.foregroundColor ?? c.printMuted,
               lamp: c.signal,
               rtl: Directionality.of(context) == TextDirection.rtl,
             ),

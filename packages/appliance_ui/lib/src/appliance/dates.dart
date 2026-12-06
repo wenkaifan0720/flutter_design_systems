@@ -77,7 +77,7 @@ double _dayHeightOf(BuildContext context) {
     maxLines: 1,
   )..layout();
   final height = math.max(
-    math.max(_dayHeight, RawTapTargets.of(context).floorOn().height),
+    math.max(_dayHeight, RawTapTargets.of(context).sizeOn().height),
     painter.height + 2 * ApplianceSpacing.tight + 2 * ApplianceSpacing.hair,
   );
   painter.dispose();
@@ -698,6 +698,12 @@ class _PickerKeyState extends State<_PickerKey> {
       return face(onPressed: _openSheet, expanded: _sheetOpen);
     }
     return RawPopover(
+      motion: RawMotion.spring(
+        dampingRatio: applianceSpringOf(ApplianceTheme.of(context).motion.lid)
+            .dampingRatio,
+        stiffness: applianceSpringOf(ApplianceTheme.of(context).motion.lid)
+            .stiffness,
+      ),
       semanticLabel: semanticLabel,
       placement: const RawPopoverPlacement(
         gap: ApplianceSpacing.tight + 2,
@@ -707,10 +713,6 @@ class _PickerKeyState extends State<_PickerKey> {
         maxWidth: 340,
         fit: RawPopoverFit.whole,
       ),
-      dampingRatio: applianceSpringOf(ApplianceTheme.of(context).motion.lid)
-          .dampingRatio,
-      stiffness: applianceSpringOf(ApplianceTheme.of(context).motion.lid)
-          .stiffness,
       // The label and the key are what the plate opens from: above, it
       // stands clear of the label; below, it hangs from the key, over the help.
       anchorBuilder: (context, anchor) =>
@@ -1319,7 +1321,7 @@ class ApplianceTimePicker extends StatelessWidget {
           look.on(
             ApplianceFace.well(
               c,
-              fill: look.fill ?? c.display,
+              fill: look.backgroundColor ?? c.display,
               radius: theme.radiusWell,
             ),
             colors: c,
@@ -1345,7 +1347,7 @@ class ApplianceTimePicker extends StatelessWidget {
                       ? two(value.hour)
                       : words.formatDecimal(hour12),
                   semanticLabel: words.timePickerHourLabel,
-                  fill: look.fill ?? c.display,
+                  fill: look.backgroundColor ?? c.display,
                   onChanged: change == null
                       ? null
                       : (h) => change(value.replacing(hour: h)),
@@ -1355,7 +1357,7 @@ class ApplianceTimePicker extends StatelessWidget {
                     ':',
                     style: look
                         .text(theme.textTheme.display)
-                        .copyWith(color: look.foreground ?? c.onDisplay),
+                        .copyWith(color: look.foregroundColor ?? c.onDisplay),
                   ),
                 ),
                 _TimeDigits(
@@ -1364,7 +1366,7 @@ class ApplianceTimePicker extends StatelessWidget {
                   step: minuteStep,
                   shown: two(value.minute),
                   semanticLabel: words.timePickerMinuteLabel,
-                  fill: look.fill ?? c.display,
+                  fill: look.backgroundColor ?? c.display,
                   onChanged: change == null
                       ? null
                       : (m) => change(value.replacing(minute: m)),

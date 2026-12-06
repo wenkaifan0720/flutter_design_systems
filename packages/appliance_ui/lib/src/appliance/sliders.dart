@@ -834,7 +834,7 @@ class _ApplianceKnobState<T> extends State<ApplianceKnob<T>> {
                                 color: !enabled
                                     ? c.printDisabled
                                     : i == _index
-                                    ? look.foreground ?? c.print
+                                    ? look.foregroundColor ?? c.print
                                     : c.printMuted,
                                 fontWeight: i == _index
                                     ? FontWeight.w600
@@ -1086,7 +1086,9 @@ class _ApplianceRatingState extends State<ApplianceRating> {
             lit: item.fill,
             colors: c,
             // A preview under the pointer lights brighter.
-            ink: look.foreground ?? (item.isPreview ? c.signalTop : c.signal),
+            ink:
+                look.foregroundColor ??
+                (item.isPreview ? c.signalTop : c.signal),
           ),
         ),
       ),

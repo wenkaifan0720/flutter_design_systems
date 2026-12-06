@@ -219,9 +219,12 @@ class ApplianceAvatarGroup extends StatelessWidget {
     Widget ringed(Widget child) => Container(
       padding: const EdgeInsets.all(ApplianceSpacing.nudge),
       decoration: outer == null
-          ? BoxDecoration(color: look.fill ?? c.face, shape: BoxShape.circle)
+          ? BoxDecoration(
+              color: look.backgroundColor ?? c.face,
+              shape: BoxShape.circle,
+            )
           : ShapeDecoration(
-              color: look.fill ?? c.face,
+              color: look.backgroundColor ?? c.face,
               shape: ApplianceCornerShape(
                 applianceNestedCorners(outer, inset: -ApplianceSpacing.nudge),
               ),
@@ -361,13 +364,13 @@ class ApplianceTag extends StatelessWidget {
             Directionality.of(context),
           )) {
             null => BoxDecoration(
-              color: layered.fill ?? c.well,
+              color: layered.backgroundColor ?? c.well,
               borderRadius: BorderRadius.circular(theme.radiusSmallKey / 2),
               border: Border.fromBorderSide(rule),
               boxShadow: layered.shadows,
             ),
             final radii => ShapeDecoration(
-              color: layered.fill ?? c.well,
+              color: layered.backgroundColor ?? c.well,
               shape: ApplianceCornerShape(radii, side: rule),
               shadows: layered.shadows,
             ),
@@ -496,7 +499,7 @@ class ApplianceMedia extends StatelessWidget {
                 .rimOn(
                   ApplianceFace.well(
                     c,
-                    fill: look.fill ?? c.trough,
+                    fill: look.backgroundColor ?? c.trough,
                     radius: theme.radiusWell,
                   ),
                 )
@@ -639,7 +642,7 @@ class ApplianceDescriptionList extends StatelessWidget {
         final rule = look.side ?? BorderSide(color: c.hairline);
         final valueStyle = look
             .text(t.body)
-            .copyWith(color: look.foreground ?? c.print);
+            .copyWith(color: look.foregroundColor ?? c.print);
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [

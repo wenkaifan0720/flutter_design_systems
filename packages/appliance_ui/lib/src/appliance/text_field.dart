@@ -64,7 +64,7 @@ class ApplianceFieldLabel extends StatelessWidget {
             )
             .copyWith(
               color: enabled
-                  ? look.foreground ?? theme.colors.print
+                  ? look.foregroundColor ?? theme.colors.print
                   : theme.colors.printDisabled,
             ),
         (words, style) => Text(words, style: style),
@@ -130,9 +130,9 @@ class ApplianceFieldMessage extends StatelessWidget {
     final theme = ApplianceTheme.of(context);
     final look = RawStyleOf([this.style], const {});
     final base = look.text(theme.textTheme.secondary);
-    final style = look.foreground == null
+    final style = look.foregroundColor == null
         ? base
-        : base.copyWith(color: look.foreground);
+        : base.copyWith(color: look.foregroundColor);
     final error = applianceFieldWords(this.error, parts.error);
     if (parts.errorText != null) {
       if ((parts.errorText!.isEmpty && this.error == null) || error == null) {
@@ -401,7 +401,7 @@ class _ApplianceTextFieldState extends State<ApplianceTextField> {
         .text(theme.textTheme.body)
         .copyWith(
           color:
-              layered.foreground ??
+              layered.foregroundColor ??
               (widget.enabled ? c.print : c.printDisabled),
         );
     final oneLine = widget.maxLines == 1;

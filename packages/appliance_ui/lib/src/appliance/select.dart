@@ -356,6 +356,14 @@ class _ApplianceSelectState<T> extends State<ApplianceSelect<T>> {
     final Widget box = !enabled
         ? face(null)
         : RawPopover(
+            motion: RawMotion.spring(
+              dampingRatio: applianceSpringOf(
+                ApplianceTheme.of(context).motion.lid,
+              ).dampingRatio,
+              stiffness: applianceSpringOf(
+                ApplianceTheme.of(context).motion.lid,
+              ).stiffness,
+            ),
             arrowKeyNavigation: true,
             semanticLabel:
                 widget.semanticLabel ?? labelText ?? applianceWordsOf(label),
@@ -363,11 +371,6 @@ class _ApplianceSelectState<T> extends State<ApplianceSelect<T>> {
               gap: ApplianceSpacing.tight + 2,
               margin: ApplianceSpacing.small,
             ),
-            dampingRatio: applianceSpringOf(
-              ApplianceTheme.of(context).motion.lid,
-            ).dampingRatio,
-            stiffness: applianceSpringOf(ApplianceTheme.of(context).motion.lid)
-                .stiffness,
             anchorBuilder: (context, anchor) => face(anchor),
             overlayBuilder: (context, info) => ApplianceMenuReveal(
               animation: info.animation,
@@ -710,7 +713,7 @@ class _SelectListState<T> extends State<_SelectList<T>> {
                         item.enabled &&
                         (_lit == i || states.contains(WidgetState.pressed));
                     final words =
-                        row.foreground ??
+                        row.foregroundColor ??
                         (item.enabled ? c.print : c.printDisabled);
                     final face = ApplianceFace(
                       top: lit
@@ -730,7 +733,9 @@ class _SelectListState<T> extends State<_SelectList<T>> {
                     return SizedBox(
                       height: rowHeight,
                       child: AnimatedApplianceSurface(
-                        face: row.fill == null ? face : row.on(face, colors: c),
+                        face: row.backgroundColor == null
+                            ? face
+                            : row.on(face, colors: c),
                         child: Padding(
                           padding:
                               row.padding(Directionality.of(context)) ??

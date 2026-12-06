@@ -181,7 +181,7 @@ class ApplianceSectionHeader extends StatelessWidget {
       child: applianceSlot(
         text,
         layered.text(
-          theme.textTheme.legend.copyWith(color: layered.foreground),
+          theme.textTheme.legend.copyWith(color: layered.foregroundColor),
         ),
         (words, style) => Text(
           words.toUpperCase(),
@@ -376,7 +376,7 @@ class ApplianceDivider extends StatelessWidget {
     ], const {});
     final c = ApplianceTheme.of(context).colors;
     final contrast = MediaQuery.maybeHighContrastOf(context) ?? false;
-    final dark = look.foreground ?? (contrast ? c.printMuted : c.hairline);
+    final dark = look.foregroundColor ?? (contrast ? c.printMuted : c.hairline);
     Widget line(Color color) => vertical
         ? SizedBox(width: 1, child: ColoredBox(color: color))
         : SizedBox(height: 1, child: ColoredBox(color: color));
@@ -569,7 +569,7 @@ class ApplianceListTile extends StatelessWidget {
       final down =
           !disabled && (selected || states.contains(WidgetState.pressed));
       final ink =
-          layered.foreground ??
+          layered.foregroundColor ??
           (disabled
               ? c.printDisabled
               : isDestructiveAction
