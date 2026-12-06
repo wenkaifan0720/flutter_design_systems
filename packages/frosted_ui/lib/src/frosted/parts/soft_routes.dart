@@ -73,7 +73,10 @@ class FrostedSoftDialogRoute<T> extends RawModalDialogRoute<T> {
     super.isAlert,
     super.settings,
   }) : super(
-         stiffness: frostedRouteStiffness,
+         motion: const RawMotion.spring(
+           dampingRatio: 1,
+           stiffness: frostedRouteStiffness,
+         ),
          barrierBuilder: _softBelow(barrierColor, soften),
          builder: (context, details) =>
              _Grow(presence: details.animation, child: builder(context)),
@@ -107,7 +110,10 @@ class FrostedSoftBottomSheetRoute<T> extends RawBottomSheetRoute<T> {
     super.semanticLabel,
     super.settings,
   }) : super(
-         stiffness: frostedRouteStiffness,
+         motion: const RawMotion.spring(
+           dampingRatio: 1,
+           stiffness: frostedRouteStiffness,
+         ),
          barrierBuilder: _softBelow(barrierColor, soften),
        );
 
@@ -138,7 +144,10 @@ class FrostedSoftSideSheetRoute<T> extends RawSideSheetRoute<T> {
     super.barrierLabel,
     super.semanticLabel,
   }) : super(
-         stiffness: frostedRouteStiffness,
+         motion: const RawMotion.spring(
+           dampingRatio: 1,
+           stiffness: frostedRouteStiffness,
+         ),
          barrierBuilder: _softBelow(barrierColor, soften),
        );
 

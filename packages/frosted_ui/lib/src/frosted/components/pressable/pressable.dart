@@ -167,6 +167,19 @@ class FrostedPressable extends StatelessWidget {
     );
   }
 
+  // What a screen reader hears it as: a link, a tab, a switch, one of a
+  // group, a checkbox, else a button.
+  RawButtonRole _buttonRole(bool oneChoice) {
+    if (role == FrostedPressRole.link) return RawButtonRole.link;
+    if (role == FrostedPressRole.tab) return RawButtonRole.tab;
+    if (toggled != null) return RawButtonRole.toggleSwitch;
+    if (inMutuallyExclusiveGroup || oneChoice) return RawButtonRole.radio;
+    if (checked != null) return RawButtonRole.checkbox;
+    return role == FrostedPressRole.button
+        ? RawButtonRole.button
+        : RawButtonRole.none;
+  }
+
   Widget _pressable({required bool oneChoice}) => RawButton(
     onPressed: onPressed,
     onLongPress: onLongPress,
@@ -175,14 +188,10 @@ class FrostedPressable extends StatelessWidget {
     selected: selected ?? toggled ?? checked ?? false,
     semanticLabel: semanticLabel,
     semanticValue: value,
-    button: role == FrostedPressRole.button && !oneChoice,
-    link: role == FrostedPressRole.link,
-    tab: role == FrostedPressRole.tab,
+    role: _buttonRole(oneChoice),
     semanticSelected: oneChoice ? null : selected,
-    toggled: toggled,
-    checked: oneChoice ? selected : checked,
+    checked: toggled ?? (oneChoice ? selected : checked),
     expanded: expanded,
-    inMutuallyExclusiveGroup: inMutuallyExclusiveGroup || oneChoice,
     excludeSemantics: excludeChild && semanticLabel != null,
     builder: (context, states, child) => frostedPressableFace(
       context,
