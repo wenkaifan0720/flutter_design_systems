@@ -124,7 +124,7 @@ class LedgerToggleGroup<T> extends StatelessWidget {
     final change = onSelectionChanged;
     final rest = LedgerStyleOf([style, t.components.toggleGroup], const {});
     final minimumSize =
-        rest.tapTargetSize ?? RawTapTargets.of(context).floorOn();
+        rest.tapTargetSize ?? RawTapTargets.of(context).sizeOn();
     Widget layout(BuildContext context, List<Widget> items) =>
         Wrap(spacing: _gap, children: items);
     Widget pill(BuildContext context, T value, Set<WidgetState> states) {

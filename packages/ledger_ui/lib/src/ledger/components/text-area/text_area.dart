@@ -264,7 +264,7 @@ class _LedgerTextAreaState extends State<LedgerTextArea> {
         decoration: null,
         style: so.words(
           words,
-          so.foreground ?? (enabled ? t.textPrimary : t.textTertiary),
+          so.foregroundColor ?? (enabled ? t.textPrimary : t.textTertiary),
         ),
         cursorColor: t.textPrimary,
         cursorWidth: 1.5,

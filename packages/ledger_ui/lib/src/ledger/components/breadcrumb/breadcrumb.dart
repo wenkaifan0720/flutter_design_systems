@@ -85,7 +85,7 @@ class LedgerBreadcrumb extends StatelessWidget {
                   ),
                   child: Text(
                     '/',
-                    style: so.words(t.meta, so.edge ?? t.textFaint),
+                    style: so.words(t.meta, so.sideColor ?? t.textFaint),
                   ),
                 ),
               ),
@@ -100,7 +100,7 @@ class LedgerBreadcrumb extends StatelessWidget {
                   c.label.toUpperCase(),
                   style: so.words(
                     t.meta.medium,
-                    so.foreground ?? t.textPrimary,
+                    so.foregroundColor ?? t.textPrimary,
                   ),
                 ),
               )
@@ -121,7 +121,7 @@ class LedgerBreadcrumb extends StatelessWidget {
                         style: LedgerFaceStyle(
                           ink: hot
                               ? t.textPrimary
-                              : so.foreground ?? t.textSecondary,
+                              : so.foregroundColor ?? t.textSecondary,
                         ),
                         builder: (context, s, _) => Text(
                           c.label.toUpperCase(),

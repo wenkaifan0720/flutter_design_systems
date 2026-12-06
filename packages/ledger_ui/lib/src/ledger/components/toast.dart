@@ -298,7 +298,7 @@ class LedgerToastCard extends StatelessWidget {
     // its height is the least it stands.
     final larger = MediaQuery.textScalerOf(context).scale(1) > 1;
     final so = LedgerStyleOf([style, t.components.toast], const {});
-    final ink = so.foreground ?? t.onToast;
+    final ink = so.foregroundColor ?? t.onToast;
     return Material(
       type: MaterialType.transparency,
       child: Container(

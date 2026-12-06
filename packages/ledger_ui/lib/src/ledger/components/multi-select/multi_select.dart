@@ -162,9 +162,9 @@ class _LedgerMultiSelectState<T extends Object>
     );
     final words = so.words(
       LedgerTextField.wordsOf(t),
-      so.foreground ?? t.textPrimary,
+      so.foregroundColor ?? t.textPrimary,
     );
-    final floor = RawTapTargets.of(context).floorOn();
+    final floor = RawTapTargets.of(context).sizeOn();
     // A tag's run: the pill, or the floor where it is taller.
     final row = math.max(floor.height, _Tag._pill);
     final input = RawTagInput<T>(
@@ -323,12 +323,13 @@ class _Tag extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.ledgerTheme;
-    final floor = RawTapTargets.of(context).floorOn();
+    final floor = RawTapTargets.of(context).sizeOn();
     final so = LedgerStyleOf(
       [t.components.chip],
       {if (focused) WidgetState.focused, if (!enabled) WidgetState.disabled},
     );
-    final ink = so.foreground ?? (enabled ? t.textPrimary : t.textTertiary);
+    final ink =
+        so.foregroundColor ?? (enabled ? t.textPrimary : t.textTertiary);
     final remove = RawWidgetsLocalizations.of(context).deleteButtonTooltip;
     final pill = so.paper(
       BoxDecoration(

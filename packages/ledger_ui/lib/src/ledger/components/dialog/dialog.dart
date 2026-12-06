@@ -434,7 +434,7 @@ class LedgerDialog extends StatelessWidget {
                         words,
                         style: so.words(
                           t.body,
-                          so.foreground ?? t.textSecondary,
+                          so.foregroundColor ?? t.textSecondary,
                         ),
                       ),
                     for (final child in children) ...[

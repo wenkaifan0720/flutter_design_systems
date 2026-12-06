@@ -348,7 +348,7 @@ class _BlankPage extends StatelessWidget {
           );
     final act = this.act;
     final corners = ledgerRadius(t, so, RawCorner.medium);
-    final paper = so.fill ?? t.surface;
+    final paper = so.backgroundColor ?? t.surface;
     return so.bounded(
       DecoratedBox(
         decoration: BoxDecoration(
@@ -374,7 +374,7 @@ class _BlankPage extends StatelessWidget {
             // One ink where the margin crosses the rules, as a printed
             // margin is: its wash laid on the paper first, never over a rule.
             margin: Color.alphaBlend(
-              so.edge ?? (failed ? t.danger : t.accentRule),
+              so.sideColor ?? (failed ? t.danger : t.accentRule),
               paper,
             ),
             textDirection: direction,

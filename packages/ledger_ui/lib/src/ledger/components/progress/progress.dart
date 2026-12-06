@@ -92,8 +92,8 @@ class _LedgerProgressBarState extends State<LedgerProgressBar>
     final v = widget.value;
     final rtl = Directionality.of(context) == TextDirection.rtl;
     final so = LedgerStyleOf([widget.style, t.components.progress], const {});
-    final track = so.edge ?? t.border;
-    final ink = so.foreground ?? t.textPrimary;
+    final track = so.sideColor ?? t.border;
+    final ink = so.foregroundColor ?? t.textPrimary;
     return Semantics(
       label: ledgerWordsOf(widget.label),
       value: v == null ? null : '${(v * 100).round()}%',
@@ -282,8 +282,8 @@ class _LedgerProgressRingState extends State<LedgerProgressRing>
       painter: _Ring(
         start: start,
         sweep: sweep,
-        track: so.edge ?? t.border,
-        ink: so.foreground ?? t.textPrimary,
+        track: so.sideColor ?? t.border,
+        ink: so.foregroundColor ?? t.textPrimary,
       ),
     );
     return Semantics(
@@ -312,7 +312,10 @@ class _LedgerProgressRingState extends State<LedgerProgressRing>
               Text(
                 '${(v * 100).round()}',
                 textScaler: TextScaler.noScaling,
-                style: so.words(t.meta.medium, so.foreground ?? t.textPrimary),
+                style: so.words(
+                  t.meta.medium,
+                  so.foregroundColor ?? t.textPrimary,
+                ),
               ),
           ],
         ),
@@ -448,7 +451,7 @@ class _LedgerSkeletonState extends State<LedgerSkeleton>
     _sync();
     final t = context.ledgerTheme;
     final so = LedgerStyleOf([widget.style, t.components.progress], const {});
-    final wash = so.fill ?? t.selectedFill;
+    final wash = so.backgroundColor ?? t.selectedFill;
     Widget bar(double widthFactor, double height) => FractionallySizedBox(
       alignment: AlignmentDirectional.centerStart,
       widthFactor: widthFactor,

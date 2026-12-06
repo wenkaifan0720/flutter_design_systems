@@ -47,7 +47,7 @@ void main() {
           ...over,
         ].join('\n'),
       );
-      const DesignOverflowCheck(look: 'Ledger')
+      const DesignOverflowCheck(label: 'Ledger')
           .check(tester.binding.rootElement!)
           .verify();
     });

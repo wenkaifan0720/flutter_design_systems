@@ -178,7 +178,7 @@ class _LedgerDateRangePickerState extends State<LedgerDateRangePicker> {
         RawCalendarDatePicker(
           controller: _controller,
           months: widget.months,
-          minDayWidth: RawTapTargets.of(context).floorOn().width,
+          minDayWidth: RawTapTargets.of(context).sizeOn().width,
           onChanged: widget.onChanged == null ? null : _chosen,
           monthsBuilder: (context, months) => Row(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -373,7 +373,7 @@ class _Day extends StatelessWidget {
         final mark = cell.minHeight;
         return SizedBox(
           height: math.max(
-            (so.tapTargetSize ?? RawTapTargets.of(context).floorOn()).height,
+            (so.tapTargetSize ?? RawTapTargets.of(context).sizeOn()).height,
             mark + 4,
           ),
           child: Stack(

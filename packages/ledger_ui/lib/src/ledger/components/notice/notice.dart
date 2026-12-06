@@ -138,7 +138,7 @@ class LedgerNoteRow extends StatelessWidget {
           .line(20)
           .copyWith(
             fontWeight: unread ? FontWeight.w500 : FontWeight.w400,
-            color: so.edge ?? (unread ? t.accent : t.textTertiary),
+            color: so.sideColor ?? (unread ? t.accent : t.textTertiary),
           ),
     );
     final row = Row(
@@ -182,11 +182,11 @@ class LedgerNoteRow extends StatelessWidget {
                     horizontal: LedgerSpacing.s12,
                   )
                 : const EdgeInsets.symmetric(vertical: LedgerSpacing.s14)),
-        decoration: unread || so.fill != null || so.side != null
+        decoration: unread || so.backgroundColor != null || so.side != null
             ? BoxDecoration(
-                color: so.fill,
+                color: so.backgroundColor,
                 borderRadius: ledgerRadius(t, so, RawCorner.small),
-                gradient: so.fill != null || !unread
+                gradient: so.backgroundColor != null || !unread
                     ? null
                     : LinearGradient(
                         colors: [
@@ -290,7 +290,7 @@ class LedgerEffect extends StatelessWidget {
                   ledgerText(
                     title,
                     style: words.semibold.colored(
-                      so.foreground ?? t.textPrimary,
+                      so.foregroundColor ?? t.textPrimary,
                     ),
                   ),
                   ledgerText(text, style: words),
@@ -351,7 +351,7 @@ class LedgerEffects extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.ledgerTheme;
     final so = LedgerStyleOf([style, t.components.notice], const {});
-    final rule = so.side ?? BorderSide(color: so.edge ?? t.hairline);
+    final rule = so.side ?? BorderSide(color: so.sideColor ?? t.hairline);
     return Padding(
       // `.effects`: margin-top 6px.
       padding:

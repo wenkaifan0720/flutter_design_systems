@@ -201,9 +201,9 @@ class _LedgerInputGroupState extends State<LedgerInputGroup> {
           focusNode: _focus,
           decoration: null,
           style: words.colored(
-            so.foreground ?? (enabled ? t.textPrimary : t.textTertiary),
+            so.foregroundColor ?? (enabled ? t.textPrimary : t.textTertiary),
           ),
-          cursorColor: so.foreground ?? t.textPrimary,
+          cursorColor: so.foregroundColor ?? t.textPrimary,
           cursorWidth: 1.5,
           enabled: enabled,
           maxLines: 1,
@@ -219,7 +219,7 @@ class _LedgerInputGroupState extends State<LedgerInputGroup> {
     // [_share] of the line, set smaller past it (at a large text size on a
     // phone), never cut, so the typed words keep their room.
     final mono = t.amount.copyWith(fontWeight: FontWeight.w400).tracked(0);
-    final rule = so.edge ?? t.hairline;
+    final rule = so.sideColor ?? t.hairline;
     Widget addOn(Widget text, Color ink, double most) => ExcludeSemantics(
       child: ConstrainedBox(
         constraints: BoxConstraints(maxWidth: most),

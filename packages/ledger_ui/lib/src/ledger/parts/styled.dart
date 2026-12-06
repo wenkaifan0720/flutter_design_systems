@@ -37,12 +37,12 @@ extension LedgerStyled on RawStyleOf {
     return _plainIn((s) => s.side) ? given.copyWith(color: own) : given;
   }
 
-  /// [edge] over [own], a rim's colour in the present state: in an error or
+  /// [sideColor] over [own], a rim's colour in the present state: in an error or
   /// disabled state a plain edge (one the style gives at rest too) leaves
   /// [own]; an edge the style gives for that state wins.
   Color edgeOver(Color own) {
-    final given = edge;
-    if (given == null || _plainIn((s) => s.edge)) return own;
+    final given = sideColor;
+    if (given == null || _plainIn((s) => s.sideColor)) return own;
     return given;
   }
 
@@ -65,14 +65,14 @@ extension LedgerStyled on RawStyleOf {
     final rule = own != null && side != null
         ? sideOver(own)
         : side ?? shapeSide;
-    final ink = own != null && edge != null ? edgeOver(own) : edge;
+    final ink = own != null && sideColor != null ? edgeOver(own) : sideColor;
     final BoxBorder? border = rule != null
         ? Border.fromBorderSide(rule)
         : ink != null
         ? Border.all(color: ink, width: width)
         : g.border;
-    final paper = fill ?? g.color;
-    final wash = overlay?.resolve(states);
+    final paper = backgroundColor ?? g.color;
+    final wash = overlayColor?.resolve(states);
     final circle = !nested && corners is CircleBorder;
     final radius = nested
         ? null
@@ -80,9 +80,9 @@ extension LedgerStyled on RawStyleOf {
         ? given
         : ledgerCorners(corners);
     return LedgerFaceStyle(
-      ink: foreground ?? face.ink,
+      ink: foregroundColor ?? face.ink,
       quiet: face.quiet,
-      rule: face.rule == null ? null : (foreground ?? face.rule),
+      rule: face.rule == null ? null : (foregroundColor ?? face.rule),
       ground: BoxDecoration(
         color: wash == null
             ? paper
@@ -172,7 +172,7 @@ extension LedgerStyled on RawStyleOf {
   /// when it gives one: words that keep their own ink otherwise.
   TextStyle wordsOver(TextStyle base) {
     final over = textStyle;
-    final ink = foreground;
+    final ink = foregroundColor;
     final merged = over == null ? base : base.merge(over);
     return ink == null ? merged : merged.copyWith(color: ink);
   }
@@ -184,11 +184,14 @@ extension LedgerStyled on RawStyleOf {
   }
 
   /// [t] with this style's inks, for a part that draws in the theme's
-  /// colours (a chart): [foreground] its ink, [edge] its rules, [fill] its
+  /// colours (a chart): [foregroundColor] its ink, [sideColor] its rules, [backgroundColor] its
   /// paper and [textStyle] over its labels' type. With none of them given it
   /// is [t] itself.
   LedgerThemeData inked(LedgerThemeData t) {
-    final ink = foreground, rule = edge, paper = fill, words = textStyle;
+    final ink = foregroundColor,
+        rule = sideColor,
+        paper = backgroundColor,
+        words = textStyle;
     if (ink == null && rule == null && paper == null && words == null) {
       return t;
     }
@@ -216,10 +219,13 @@ extension LedgerStyled on RawStyleOf {
     }
     final cornered = ledgerGivesCorners(this);
     final edgeLine = side;
-    if (fill != null || edgeLine != null || shadows != null || cornered) {
+    if (backgroundColor != null ||
+        edgeLine != null ||
+        shadows != null ||
+        cornered) {
       out = DecoratedBox(
         decoration: BoxDecoration(
-          color: fill,
+          color: backgroundColor,
           borderRadius: cornered ? ledgerRadius(t, this, RawCorner.none) : null,
           border: edgeLine == null ? null : Border.fromBorderSide(edgeLine),
           boxShadow: lift(null),

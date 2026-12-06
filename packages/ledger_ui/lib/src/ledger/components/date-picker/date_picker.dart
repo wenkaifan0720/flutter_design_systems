@@ -589,7 +589,7 @@ class _Pill extends StatelessWidget {
               textAlign: TextAlign.center,
               style: so.words(
                 t.pill.sized(_words),
-                so.foreground ?? (unset ? t.textSecondary : t.textPrimary),
+                so.foregroundColor ?? (unset ? t.textSecondary : t.textPrimary),
               ),
             ),
           ),
@@ -750,7 +750,7 @@ class _CalendarState extends State<_Calendar> {
   }
 
   Widget _cell(LedgerThemeData t, _Dates dates, int n, int length) {
-    final floor = RawTapTargets.of(context).floorOn().height;
+    final floor = RawTapTargets.of(context).sizeOn().height;
     if (n < 1 || n > length) return SizedBox(height: floor);
     final d = DateTime(_month.year, _month.month, n);
     final chosen = widget.chosen && _same(d, widget.value);

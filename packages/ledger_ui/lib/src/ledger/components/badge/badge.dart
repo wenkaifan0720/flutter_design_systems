@@ -75,9 +75,9 @@ class LedgerBadge extends StatelessWidget {
       [style, t.components.badge],
       {if (urgent) WidgetState.error},
     );
-    final fill = so.fill ?? (urgent ? t.danger : t.moneyIn);
+    final fill = so.backgroundColor ?? (urgent ? t.danger : t.moneyIn);
     final rim =
-        so.side ?? BorderSide(color: so.edge ?? t.background, width: _rim);
+        so.side ?? BorderSide(color: so.sideColor ?? t.background, width: _rim);
     final cornered = ledgerGivesCorners(so);
     final mark = LedgerEase(
       value: shown ? 1 : 0,
@@ -124,7 +124,10 @@ class LedgerBadge extends StatelessWidget {
                   child: Text(
                     words,
                     textScaler: TextScaler.noScaling,
-                    style: so.words(t.meta.medium, so.foreground ?? t.onAccent),
+                    style: so.words(
+                      t.meta.medium,
+                      so.foregroundColor ?? t.onAccent,
+                    ),
                   ),
                 ),
         ),

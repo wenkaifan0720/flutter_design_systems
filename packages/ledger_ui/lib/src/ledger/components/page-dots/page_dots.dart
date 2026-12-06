@@ -85,8 +85,8 @@ class LedgerPageDots extends StatelessWidget {
           constraints: box,
           decoration: BoxDecoration(
             color: Color.lerp(
-              so.edge ?? (hot ? t.textSecondary : t.border),
-              picked.foreground ?? t.textPrimary,
+              so.sideColor ?? (hot ? t.textSecondary : t.border),
+              picked.foregroundColor ?? t.textPrimary,
               at.clamp(0.0, 1.0),
             ),
             borderRadius: ledgerGivesCorners(so)

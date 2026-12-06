@@ -65,7 +65,7 @@ List<double> _underGaps(List<Rect> faces) {
 
 void _expectTight(WidgetTester t, Finder group) {
   final faces = _faces(t, group);
-  final floor = RawTapTargets.of(t.element(group)).floorOn().height;
+  final floor = RawTapTargets.of(t.element(group)).sizeOn().height;
   final face = faces.map((f) => f.height).reduce(math.max);
   final under = _underGaps(faces);
   expect(under, isNotEmpty, reason: 'the group wraps');

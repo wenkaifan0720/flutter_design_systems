@@ -77,7 +77,7 @@ class LedgerReorderableList<T extends Object> extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.ledgerTheme;
     final so = LedgerStyleOf([style, t.components.row], const {});
-    final rule = so.side ?? BorderSide(color: so.edge ?? t.hairline);
+    final rule = so.side ?? BorderSide(color: so.sideColor ?? t.hairline);
     return RawReorderableList<T>(
       items: items,
       onReorder: onReorder,
@@ -87,7 +87,7 @@ class LedgerReorderableList<T extends Object> extends StatelessWidget {
       itemBuilder: (context, item, reorder) => so.bounded(
         DecoratedBox(
           decoration: BoxDecoration(
-            color: so.fill ?? t.background,
+            color: so.backgroundColor ?? t.background,
             borderRadius: ledgerGivesCorners(so)
                 ? ledgerRadius(t, so, RawCorner.none)
                 : null,
@@ -111,7 +111,7 @@ class LedgerReorderableList<T extends Object> extends StatelessWidget {
                     RawGlyph.dragHandle,
                     LucideIcons.gripVertical,
                     size: so.iconSize ?? LedgerIconSize.i18,
-                    color: so.foreground ?? t.textTertiary,
+                    color: so.foregroundColor ?? t.textTertiary,
                   ),
                 ),
               ),
@@ -121,7 +121,7 @@ class LedgerReorderableList<T extends Object> extends StatelessWidget {
       ),
       proxyDecorator: (child, index, animation) => DecoratedBox(
         decoration: BoxDecoration(
-          color: so.fill ?? t.surface,
+          color: so.backgroundColor ?? t.surface,
           borderRadius: ledgerGivesCorners(so)
               ? ledgerRadius(t, so, RawCorner.none)
               : null,

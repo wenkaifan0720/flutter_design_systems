@@ -186,7 +186,7 @@ class LedgerBanner extends StatelessWidget {
                                   title,
                                   style: so.words(
                                     t.rowTitle,
-                                    so.foreground ?? t.textPrimary,
+                                    so.foregroundColor ?? t.textPrimary,
                                   ),
                                 ),
                                 if (text case final line?)

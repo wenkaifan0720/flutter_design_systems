@@ -207,7 +207,7 @@ class LedgerAccountMarks extends StatelessWidget {
     // target growing toward the start: the last face stands on the keyline,
     // and the room the avatar's target takes before its disc already parts
     // the two, so their targets meet rather than reach into each other.
-    final floor = RawTapTargets.of(context).floorOn().width;
+    final floor = RawTapTargets.of(context).sizeOn().width;
     final room = showAvatar && showBell
         ? math.max(0.0, floor - LedgerChromeMetrics.avatar)
         : 0.0;
@@ -383,7 +383,7 @@ class LedgerBack extends StatelessWidget {
           close ? RawGlyph.close : RawGlyph.back,
           glyph,
           size: so.iconSize ?? LedgerChromeMetrics.crumbGlyph,
-          color: so.foreground ?? t.textSecondary,
+          color: so.foregroundColor ?? t.textSecondary,
         ),
         Flexible(
           child: ledgerCapCenter(
@@ -393,7 +393,7 @@ class LedgerBack extends StatelessWidget {
               upper: true,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: so.words(t.meta, so.foreground ?? t.textSecondary),
+              style: so.words(t.meta, so.foregroundColor ?? t.textSecondary),
             ),
           ),
         ),
@@ -661,7 +661,7 @@ class LedgerTopBar extends StatelessWidget {
       // 16 down), as the browser's snapped paint shows them.
       child: Container(
         decoration: BoxDecoration(
-          color: so.fill ?? t.topBarFill,
+          color: so.backgroundColor ?? t.topBarFill,
           borderRadius: ledgerGivesCorners(so)
               ? ledgerRadius(t, so, RawCorner.none)
               : null,
@@ -672,7 +672,7 @@ class LedgerTopBar extends StatelessWidget {
               ? ledgerRadius(t, so, RawCorner.none)
               : null,
           border: Border(
-            bottom: so.side ?? BorderSide(color: so.edge ?? t.hairline),
+            bottom: so.side ?? BorderSide(color: so.sideColor ?? t.hairline),
           ),
         ),
         padding: EdgeInsets.only(top: top),

@@ -80,12 +80,15 @@ class LedgerPopover extends StatelessWidget {
     final reduced = LedgerMotion.isReduced(context);
     final so = LedgerStyleOf([style, t.components.popover], const {});
     return RawPopover(
+      motion: RawMotion.spring(
+        dampingRatio: 1,
+        stiffness: reduced ? 1e6 : 1400,
+      ),
       semanticLabel: semanticLabel,
       placement: const RawPopoverPlacement(
         gap: LedgerSpacing.s6,
         matchAnchorWidth: false,
       ),
-      stiffness: reduced ? 1e6 : 1400,
       anchorBuilder: anchor,
       overlayBuilder: (context, info) => FadeTransition(
         opacity: info.animation,
@@ -119,7 +122,7 @@ class LedgerPopover extends StatelessWidget {
                       head,
                       style: so.words(
                         t.rowTitle,
-                        so.foreground ?? t.textPrimary,
+                        so.foregroundColor ?? t.textPrimary,
                       ),
                     ),
                   DefaultTextStyle.merge(

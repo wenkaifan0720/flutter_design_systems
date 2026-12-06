@@ -412,7 +412,8 @@ class _LedgerTextFieldState extends State<LedgerTextField> {
         if (errorText != null) WidgetState.error,
       },
     );
-    final ink = so.foreground ?? (enabled ? t.textPrimary : t.textTertiary);
+    final ink =
+        so.foregroundColor ?? (enabled ? t.textPrimary : t.textTertiary);
     final oneLine = widget.maxLines == 1 || widget.obscureText;
     final editable = Material(
       type: MaterialType.transparency,

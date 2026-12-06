@@ -149,7 +149,7 @@ class LedgerFileUpload extends StatelessWidget {
               return LedgerFace(
                 style: LedgerFaceStyle(
                   ink:
-                      so.foreground ??
+                      so.foregroundColor ??
                       (!live
                           ? t.textTertiary
                           : hot
@@ -157,7 +157,7 @@ class LedgerFileUpload extends StatelessWidget {
                           : t.textSecondary),
                   rule:
                       so.side?.color ??
-                      so.edge ??
+                      so.sideColor ??
                       (!live
                           ? t.border
                           : hot
@@ -167,7 +167,7 @@ class LedgerFileUpload extends StatelessWidget {
                 builder: (context, s, _) => Container(
                   constraints: so.sized(const BoxConstraints()),
                   decoration: BoxDecoration(
-                    color: so.fill,
+                    color: so.backgroundColor,
                     borderRadius: corners,
                     boxShadow: so.lift(null),
                   ),

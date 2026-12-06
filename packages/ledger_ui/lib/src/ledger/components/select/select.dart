@@ -233,7 +233,7 @@ class _LedgerSelectState<T> extends State<LedgerSelect<T>> {
                               )
                             : so.words(
                                 words,
-                                so.foreground ??
+                                so.foregroundColor ??
                                     (enabled ? t.textPrimary : t.textTertiary),
                               ),
                       ),
@@ -247,7 +247,7 @@ class _LedgerSelectState<T> extends State<LedgerSelect<T>> {
                       role: RawGlyph.dropdown,
                       size: so.iconSize ?? _chevron,
                       color:
-                          so.foreground ??
+                          so.foregroundColor ??
                           (enabled ? t.textSecondary : t.textTertiary),
                     ),
                   ),
@@ -455,7 +455,7 @@ class _SelectListState<T> extends State<_SelectList<T>> {
                                     },
                                     style: mo.words(
                                       words,
-                                      mo.foreground ??
+                                      mo.foregroundColor ??
                                           (item.enabled
                                               ? t.textPrimary
                                               : t.textTertiary),

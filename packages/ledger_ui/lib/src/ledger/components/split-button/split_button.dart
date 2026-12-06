@@ -105,7 +105,7 @@ class LedgerSplitButton extends StatelessWidget {
       {if (onPressed == null) WidgetState.disabled},
     );
     final direction = Directionality.of(context);
-    final floor = so.tapTargetSize ?? RawTapTargets.of(context).floorOn();
+    final floor = so.tapTargetSize ?? RawTapTargets.of(context).sizeOn();
     final height = so
         .sized(
           BoxConstraints(
@@ -113,12 +113,12 @@ class LedgerSplitButton extends StatelessWidget {
           ),
         )
         .minHeight;
-    final fill = so.fill ?? (filled ? t.accent : t.surface);
-    final ink = so.foreground ?? (filled ? t.onAccent : t.textPrimary);
+    final fill = so.backgroundColor ?? (filled ? t.accent : t.surface);
+    final ink = so.foregroundColor ?? (filled ? t.onAccent : t.textPrimary);
     final ring =
         so.side ??
         BorderSide(
-          color: so.edge ?? (filled ? t.accent : t.borderStrong),
+          color: so.sideColor ?? (filled ? t.accent : t.borderStrong),
           width: _rule,
         );
     final words = so
@@ -178,11 +178,11 @@ class LedgerSplitButton extends StatelessWidget {
             ? BorderRadiusDirectional.horizontal(start: inner)
             : BorderRadiusDirectional.horizontal(end: inner);
         final half = LedgerStyleOf([style, theme], states);
-        final own = half.fill ?? fill;
+        final own = half.backgroundColor ?? fill;
         final face = LedgerFace(
           style: LedgerFaceStyle(
             ink:
-                half.foreground ??
+                half.foregroundColor ??
                 (off ? (filled ? ink : t.textTertiary) : ink),
             ground: BoxDecoration(
               color: held ? Color.lerp(own, t.textPrimary, _impression) : own,

@@ -82,13 +82,13 @@ class LedgerTooltip extends StatelessWidget {
               child: DecoratedBox(
                 decoration: corners != null
                     ? ShapeDecoration(
-                        color: so.fill ?? t.toast,
+                        color: so.backgroundColor ?? t.toast,
                         shape: so.side == null
                             ? corners
                             : corners.copyWith(side: so.side),
                       )
                     : BoxDecoration(
-                        color: so.fill ?? t.toast,
+                        color: so.backgroundColor ?? t.toast,
                         borderRadius: ledgerRadius(t, so, RawCorner.small),
                         border: so.side == null
                             ? null
@@ -106,7 +106,7 @@ class LedgerTooltip extends StatelessWidget {
                     heightFactor: 1,
                     child: Text(
                       message,
-                      style: so.words(t.meta, so.foreground ?? t.onToast),
+                      style: so.words(t.meta, so.foregroundColor ?? t.onToast),
                     ),
                   ),
                 ),

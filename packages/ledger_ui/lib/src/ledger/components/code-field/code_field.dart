@@ -203,7 +203,7 @@ class _LedgerCodeFieldState extends State<LedgerCodeField> {
         final ring = so.sideOver(own);
         final boxed =
             ring != null ||
-            so.fill != null ||
+            so.backgroundColor != null ||
             so.shadows != null ||
             ledgerGivesCorners(so);
         final shown = slot.obscured && slot.character.isNotEmpty
@@ -216,7 +216,7 @@ class _LedgerCodeFieldState extends State<LedgerCodeField> {
           padding: so.padding(Directionality.of(context)),
           decoration: boxed
               ? BoxDecoration(
-                  color: so.fill,
+                  color: so.backgroundColor,
                   borderRadius: ledgerRadius(t, so, RawCorner.none),
                   border: ring == null ? null : Border.fromBorderSide(ring),
                   boxShadow: so.lift(null),
@@ -232,7 +232,7 @@ class _LedgerCodeFieldState extends State<LedgerCodeField> {
                   shown,
                   style: so.words(
                     figure,
-                    so.foreground ??
+                    so.foregroundColor ??
                         (slot.enabled ? t.textPrimary : t.textTertiary),
                   ),
                 ),

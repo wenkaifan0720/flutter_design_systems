@@ -217,9 +217,9 @@ class LedgerSideBar extends StatelessWidget {
     // does: the column's room ends 20 inside the rule.
     return Container(
       decoration: BoxDecoration(
-        color: so.fill ?? t.sideBarFill,
+        color: so.backgroundColor ?? t.sideBarFill,
         border: BorderDirectional(
-          end: so.side ?? BorderSide(color: so.edge ?? t.border),
+          end: so.side ?? BorderSide(color: so.sideColor ?? t.border),
         ),
         boxShadow: so.lift(null),
       ),
@@ -295,9 +295,9 @@ class LedgerSideBar extends StatelessWidget {
     return Container(
       width: railWidth,
       decoration: BoxDecoration(
-        color: so.fill ?? t.sideBarFill,
+        color: so.backgroundColor ?? t.sideBarFill,
         border: BorderDirectional(
-          end: so.side ?? BorderSide(color: so.edge ?? t.border),
+          end: so.side ?? BorderSide(color: so.sideColor ?? t.border),
         ),
         boxShadow: so.lift(null),
       ),
@@ -501,7 +501,7 @@ class _SideAct extends StatelessWidget {
       {...?shell, if (current) WidgetState.selected},
     );
     final corners = ledgerRadius(t, so, RawCorner.full);
-    final ink = so.foreground ?? t.onAccent;
+    final ink = so.foregroundColor ?? t.onAccent;
     Widget press(Widget face) => shell != null
         ? LedgerStateFace(states: shell, borderRadius: corners, child: face)
         : LedgerPressable(
@@ -517,7 +517,7 @@ class _SideAct extends StatelessWidget {
           const BoxConstraints.tightFor(height: LedgerChromeMetrics.sideAct),
         ),
         decoration: BoxDecoration(
-          color: so.fill ?? t.accent,
+          color: so.backgroundColor ?? t.accent,
           borderRadius: corners,
           // `.btn-move.is-on`: `0 0 0 3px paper-lo, 0 0 0
           // 4px green`. CSS paints its first shadow on top, Flutter its
@@ -624,8 +624,9 @@ class _Link extends StatelessWidget {
       LedgerFace(
         duration: Duration.zero,
         style: LedgerFaceStyle(
-          ink: so.foreground ?? (current ? t.textPrimary : t.textSecondary),
-          quiet: so.foreground ?? (current ? t.accent : t.textSecondary),
+          ink:
+              so.foregroundColor ?? (current ? t.textPrimary : t.textSecondary),
+          quiet: so.foregroundColor ?? (current ? t.accent : t.textSecondary),
           ground: BoxDecoration(
             color: current ? t.selectedFill : null,
             borderRadius: corners,
@@ -640,8 +641,7 @@ class _Link extends StatelessWidget {
             BoxConstraints.tightFor(
               height: math.max(
                 LedgerChromeMetrics.navLink,
-                (so.tapTargetSize ?? RawTapTargets.of(context).floorOn())
-                    .height,
+                (so.tapTargetSize ?? RawTapTargets.of(context).sizeOn()).height,
               ),
             ),
           ),
@@ -710,7 +710,7 @@ class _Foot extends StatelessWidget {
         selected: current,
         child: ConstrainedBox(
           constraints: BoxConstraints(
-            minHeight: RawTapTargets.of(context).floorOn().height,
+            minHeight: RawTapTargets.of(context).sizeOn().height,
           ),
           child: Align(
             alignment: AlignmentDirectional.centerStart,

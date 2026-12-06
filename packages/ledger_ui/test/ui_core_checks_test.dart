@@ -100,7 +100,7 @@ void main() {
           );
           await tester.pumpAndSettle();
           DesignFieldWordsCheck(
-            look: _look,
+            label: _look,
             words: [?h, ?e],
           ).check(tester.element(find.byType(Center).first)).verify();
           semantics.dispose();
@@ -214,7 +214,7 @@ void main() {
             );
             await tester.pumpAndSettle();
             DesignDialogActionsCheck(
-              look: _look,
+              label: _look,
               actions: actions,
             ).check(tester.element(find.byType(LedgerDialog))).verify();
             semantics.dispose();
@@ -348,7 +348,7 @@ void main() {
           await tester.pumpAndSettle();
           await tester.tap(find.byKey(anchor));
           await tester.pumpAndSettle();
-          const DesignOverlayCheck(look: _look)
+          const DesignOverlayCheck(label: _look)
               .check(tester.element(find.byKey(anchor)))
               .verify();
         });

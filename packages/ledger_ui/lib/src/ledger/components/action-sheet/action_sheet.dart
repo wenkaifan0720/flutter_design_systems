@@ -123,7 +123,7 @@ class LedgerActionSheet<T> extends StatelessWidget {
                   },
                 );
                 final ink =
-                    so.foreground ??
+                    so.foregroundColor ??
                     (a.isDestructiveAction ? t.danger : t.textPrimary);
                 return Container(
                   constraints: so.sized(
@@ -140,7 +140,9 @@ class LedgerActionSheet<T> extends StatelessWidget {
                         ? ledgerRadius(t, so, RawCorner.none)
                         : null,
                     border: Border(
-                      top: so.side ?? BorderSide(color: so.edge ?? t.hairline),
+                      top:
+                          so.side ??
+                          BorderSide(color: so.sideColor ?? t.hairline),
                     ),
                   ),
                   child: Row(

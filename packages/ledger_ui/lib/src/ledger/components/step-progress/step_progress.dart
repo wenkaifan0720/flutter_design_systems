@@ -96,7 +96,7 @@ class LedgerStepProgress extends StatelessWidget {
                       right: each / 2,
                       top: tall / 2 - .5,
                       height: 1,
-                      child: ColoredBox(color: so.edge ?? t.border),
+                      child: ColoredBox(color: so.sideColor ?? t.border),
                     ),
                     PositionedDirectional(
                       start: each / 2,
@@ -109,7 +109,7 @@ class LedgerStepProgress extends StatelessWidget {
                           alignment: AlignmentDirectional.centerStart,
                           widthFactor: at.clamp(0.0, 1.0),
                           child: ColoredBox(
-                            color: so.foreground ?? t.textPrimary,
+                            color: so.foregroundColor ?? t.textPrimary,
                           ),
                         ),
                       ),

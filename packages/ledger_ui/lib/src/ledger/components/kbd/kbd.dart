@@ -113,11 +113,14 @@ class LedgerKbd extends StatelessWidget {
                       so.padding(Directionality.of(context)) ??
                       const EdgeInsets.symmetric(horizontal: _pad),
                   decoration: BoxDecoration(
-                    color: so.fill ?? t.surface,
+                    color: so.backgroundColor ?? t.surface,
                     borderRadius: corners,
                     border: Border.fromBorderSide(
                       so.side ??
-                          BorderSide(color: so.edge ?? t.border, width: _rule),
+                          BorderSide(
+                            color: so.sideColor ?? t.border,
+                            width: _rule,
+                          ),
                     ),
                   ),
                   child: Center(
@@ -128,7 +131,10 @@ class LedgerKbd extends StatelessWidget {
                       Text(
                         k.toUpperCase(),
                         softWrap: false,
-                        style: so.words(words, so.foreground ?? t.textPrimary),
+                        style: so.words(
+                          words,
+                          so.foregroundColor ?? t.textPrimary,
+                        ),
                       ),
                     ),
                   ),

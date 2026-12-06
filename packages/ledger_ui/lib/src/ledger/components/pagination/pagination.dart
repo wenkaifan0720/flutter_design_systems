@@ -115,7 +115,7 @@ class LedgerPagination extends StatelessWidget {
       builder: (context, box) {
         final shown = _shown();
         final cell =
-            (so.tapTargetSize ?? RawTapTargets.of(context).floorOn()).width;
+            (so.tapTargetSize ?? RawTapTargets.of(context).sizeOn()).width;
         final scale = MediaQuery.textScalerOf(context).scale(1);
         // The row as it lays out: the two ways at the floor, each figure a
         // target (wider with larger text), each gap mark half one, 8 apart.
@@ -143,7 +143,7 @@ class LedgerPagination extends StatelessWidget {
                             '…',
                             style: so.words(
                               t.amount,
-                              so.foreground ?? t.textTertiary,
+                              so.foregroundColor ?? t.textTertiary,
                             ),
                           ),
                         ),
@@ -170,7 +170,7 @@ class LedgerPagination extends StatelessWidget {
                     textAlign: TextAlign.center,
                     style: so.words(
                       t.meta.medium,
-                      so.foreground ?? t.textPrimary,
+                      so.foregroundColor ?? t.textPrimary,
                     ),
                   ),
                 ),
@@ -225,12 +225,12 @@ class _Figure extends StatelessWidget {
                 if (shown) WidgetState.selected,
               },
             );
-            final rule = so.side?.color ?? so.edge ?? t.textPrimary;
+            final rule = so.side?.color ?? so.sideColor ?? t.textPrimary;
             return LedgerFace(
               style: so.dress(
                 LedgerFaceStyle(
                   ink:
-                      so.foreground ??
+                      so.foregroundColor ??
                       (shown || hot ? t.textPrimary : t.textSecondary),
                   ground: const BoxDecoration(),
                 ),

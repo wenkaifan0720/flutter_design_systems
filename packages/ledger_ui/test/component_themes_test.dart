@@ -8,7 +8,7 @@ import 'package:ledger_ui/ledger_ui.dart';
 void main() {
   const a = LedgerStyle(padding: WidgetStatePropertyAll(EdgeInsets.all(4)));
   const b = LedgerStyle(
-    fill: WidgetStatePropertyAll(Color(0xFF123456)),
+    backgroundColor: WidgetStatePropertyAll(Color(0xFF123456)),
     padding: WidgetStatePropertyAll(EdgeInsets.all(8)),
   );
   final themes =
@@ -197,7 +197,10 @@ void main() {
         expect(get(const LedgerComponentThemes().merge(over)), b);
         final both = get(under.merge(over))!;
         expect(both.padding?.resolve(const {}), const EdgeInsets.all(8));
-        expect(both.fill?.resolve(const {}), const Color(0xFF123456));
+        expect(
+          both.backgroundColor?.resolve(const {}),
+          const Color(0xFF123456),
+        );
       });
 
       test('lerp lands on its ends', () {

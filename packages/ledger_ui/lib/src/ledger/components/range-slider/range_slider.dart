@@ -140,7 +140,7 @@ class LedgerRangeSlider extends StatelessWidget {
       [style, t.components.slider],
       {if (!live) WidgetState.disabled},
     );
-    final floor = so.tapTargetSize ?? RawTapTargets.of(context).floorOn();
+    final floor = so.tapTargetSize ?? RawTapTargets.of(context).sizeOn();
     final side = floor.height;
     final rtl = Directionality.of(context) == TextDirection.rtl;
     return Opacity(
@@ -170,7 +170,10 @@ class LedgerRangeSlider extends StatelessWidget {
                     text:
                         '${_figure(values.start)} – '
                         '${_figure(values.end)}',
-                    style: so.words(t.amount, so.foreground ?? t.textPrimary),
+                    style: so.words(
+                      t.amount,
+                      so.foregroundColor ?? t.textPrimary,
+                    ),
                     children: [
                       if (unit != null)
                         TextSpan(
@@ -210,8 +213,8 @@ class LedgerRangeSlider extends StatelessWidget {
                     end: track.end,
                     rtl: rtl,
                     divisions: divisions,
-                    rule: so.foreground ?? t.textPrimary,
-                    dots: so.edge ?? t.textTertiary,
+                    rule: so.foregroundColor ?? t.textPrimary,
+                    dots: so.sideColor ?? t.textTertiary,
                     tick: so.side?.color ?? t.borderStrong,
                   ),
                 ),

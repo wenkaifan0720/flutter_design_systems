@@ -246,18 +246,18 @@ class _Tab extends StatelessWidget {
     // A tab's words narrower than the tap floor stand centred in it.
     final least = math.max(
       0.0,
-      (so.tapTargetSize ?? RawTapTargets.of(context).floorOn()).width -
+      (so.tapTargetSize ?? RawTapTargets.of(context).sizeOn()).width -
           before -
           after,
     );
     final ink = Color.lerp(
-      off.foreground ?? t.textSecondary,
-      picked.foreground ?? t.textPrimary,
+      off.foregroundColor ?? t.textSecondary,
+      picked.foregroundColor ?? t.textPrimary,
       on,
     )!;
     final rule =
         picked.side ??
-        BorderSide(color: picked.edge ?? t.textPrimary, width: _rule);
+        BorderSide(color: picked.sideColor ?? t.textPrimary, width: _rule);
     final corners = ledgerRadius(t, so, RawCorner.small);
     final face = so.dress(
       LedgerFaceStyle(

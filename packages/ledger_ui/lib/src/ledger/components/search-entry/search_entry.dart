@@ -153,7 +153,7 @@ class LedgerSearchEntry extends StatelessWidget {
                     Icon(
                       LucideIcons.slidersHorizontal,
                       size: so.iconSize ?? LedgerChromeMetrics.searchGlyph,
-                      color: so.foreground ?? t.textPrimary,
+                      color: so.foregroundColor ?? t.textPrimary,
                     ),
                     if (filterCount > 0)
                       PositionedDirectional(

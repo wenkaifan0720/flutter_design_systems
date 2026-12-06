@@ -140,7 +140,7 @@ class LedgerSeal extends StatelessWidget {
     };
     final mark = stamp ?? t.marks.stamp;
     final so = LedgerStyleOf([style, t.components.seal], const {});
-    final ink = so.foreground ?? mark.ink ?? toneInk;
+    final ink = so.foregroundColor ?? mark.ink ?? toneInk;
     final turn = mark.tilt ?? toneTurn;
     // Pressed into the paper: each line laid over what is under it in the
     // paper's own press ([LedgerThemeData.pressBlend]). A copy, so the face

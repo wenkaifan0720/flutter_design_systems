@@ -181,12 +181,12 @@ class LedgerActionBar extends StatelessWidget {
             )
           : DecoratedBox(
               decoration: BoxDecoration(
-                color: so.fill ?? t.background,
+                color: so.backgroundColor ?? t.background,
                 borderRadius: ledgerGivesCorners(so)
                     ? ledgerRadius(t, so, RawCorner.none)
                     : null,
                 border: Border(
-                  top: so.side ?? BorderSide(color: so.edge ?? t.hairline),
+                  top: so.side ?? BorderSide(color: so.sideColor ?? t.hairline),
                 ),
                 boxShadow: so.lift(null),
               ),

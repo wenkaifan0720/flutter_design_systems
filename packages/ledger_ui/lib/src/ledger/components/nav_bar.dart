@@ -362,11 +362,13 @@ class LedgerNavBar extends StatelessWidget {
     }
     final ground = DecoratedBox(
       decoration: BoxDecoration(
-        color: so.fill ?? t.tabBarFill,
+        color: so.backgroundColor ?? t.tabBarFill,
         borderRadius: ledgerGivesCorners(so)
             ? ledgerRadius(t, so, RawCorner.none)
             : null,
-        border: Border(top: so.side ?? BorderSide(color: so.edge ?? t.border)),
+        border: Border(
+          top: so.side ?? BorderSide(color: so.sideColor ?? t.border),
+        ),
         boxShadow: so.lift(null),
       ),
     );
@@ -486,7 +488,8 @@ class _Tab extends StatelessWidget {
       {...?states, if (selected) WidgetState.selected},
     );
     final ink =
-        so.foreground ?? (selected || disc ? t.textPrimary : t.textTertiary);
+        so.foregroundColor ??
+        (selected || disc ? t.textPrimary : t.textTertiary);
     final glyph = so.iconSize ?? LedgerChromeMetrics.tabGlyph;
     final Widget? mark;
     if (disc) {

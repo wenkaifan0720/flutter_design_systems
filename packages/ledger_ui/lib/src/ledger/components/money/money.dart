@@ -145,7 +145,7 @@ class LedgerFigure extends StatelessWidget {
     };
     final so = LedgerStyleOf([this.style, t.components.figure], const {});
     final hung =
-        so.foreground ??
+        so.foregroundColor ??
         (tone == LedgerTone.moneyIn ? t.moneyIn : t.textSecondary);
     final style = so.wordsOver(
       size.styleIn(t, wide: LedgerLayout.isWide(context)).colored(ink),
@@ -377,7 +377,7 @@ class LedgerAmount extends StatelessWidget {
             TextSpan(
               text: '${parts.decimalSeparator}${parts.cents}',
               style: TextStyle(
-                color: so.foreground ?? inks.cents,
+                color: so.foregroundColor ?? inks.cents,
                 fontWeight: FontWeight.w400,
               ),
             ),
@@ -570,7 +570,7 @@ class LedgerLeaderLine extends StatelessWidget {
           LedgerStyleOf([
             style,
             context.ledgerTheme.components.leader,
-          ], LedgerPressStates.of(context)).foreground ??
+          ], LedgerPressStates.of(context)).foregroundColor ??
           (LedgerPressStates.isHot(context)
               ? context.ledgerTheme.textPrimary
               : context.ledgerTheme.textFaint),

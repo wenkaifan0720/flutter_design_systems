@@ -194,7 +194,7 @@ class LedgerHead extends StatelessWidget {
             linkKey: linkKey,
             headBox: _takesAfter(context)
                 ? (
-                    box: RawTapTargets.of(context).floorOn().height,
+                    box: RawTapTargets.of(context).sizeOn().height,
                     top: LedgerChromeMetrics.headTop,
                   )
                 : null,
@@ -210,7 +210,7 @@ class LedgerHead extends StatelessWidget {
     return Container(
       constraints: so.sized(const BoxConstraints()),
       decoration: BoxDecoration(
-        color: so.fill,
+        color: so.backgroundColor,
         borderRadius: ledgerGivesCorners(so)
             ? ledgerRadius(t, so, RawCorner.none)
             : null,
@@ -218,7 +218,9 @@ class LedgerHead extends StatelessWidget {
         border: Border(
           top:
               so.side ??
-              BorderSide(color: so.edge ?? (faintRule ? t.border : t.headRule)),
+              BorderSide(
+                color: so.sideColor ?? (faintRule ? t.border : t.headRule),
+              ),
         ),
       ),
       // A link that takes the head's room starts its press at the rule and
@@ -278,7 +280,7 @@ class LedgerHead extends StatelessWidget {
       note != null &&
       onTap != null &&
       MediaQuery.textScalerOf(context).scale(1) <= 1 &&
-      RawTapTargets.of(context).floorOn().height >
+      RawTapTargets.of(context).sizeOn().height >
           LedgerChromeMetrics.headTop + _line + LedgerChromeMetrics.headAfter;
 
   // The rubric's and the note's line, held to a whole pixel.
@@ -412,7 +414,7 @@ class LedgerMoreLink extends StatelessWidget {
           LucideIcons.chevronRight,
           role: RawGlyph.chevronEnd,
           size: so.iconSize ?? LedgerChromeMetrics.linkGlyph,
-          color: so.foreground ?? t.accentText,
+          color: so.foregroundColor ?? t.accentText,
         ),
       ],
     );
@@ -522,7 +524,7 @@ class LedgerRows extends StatelessWidget {
       style,
       context.ledgerTheme.components.row,
     ], const {});
-    final rule = so.side?.color ?? so.edge ?? context.ledgerTheme.hairline;
+    final rule = so.side?.color ?? so.sideColor ?? context.ledgerTheme.hairline;
     final thick = so.side?.width ?? LedgerLayout.hairline;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -681,7 +683,8 @@ class LedgerRow extends StatelessWidget {
       startTone: subtitleTone,
       endTone: trailingSubtitleTone,
     );
-    final given = so.fill != null || so.side != null || so.shadows != null;
+    final given =
+        so.backgroundColor != null || so.side != null || so.shadows != null;
     final row = Container(
       constraints: so.sized(const BoxConstraints()),
       // 52 at the standard density, 4 off a step.
@@ -692,7 +695,7 @@ class LedgerRow extends StatelessWidget {
           ),
       decoration: given || ledgerGivesCorners(so)
           ? BoxDecoration(
-              color: so.fill,
+              color: so.backgroundColor,
               borderRadius: ledgerGivesCorners(so)
                   ? ledgerRadius(t, so, RawCorner.none)
                   : null,
@@ -704,10 +707,10 @@ class LedgerRow extends StatelessWidget {
         spacing: _gap,
         children: [
           if (lead != null)
-            so.iconSize == null && so.edge == null
+            so.iconSize == null && so.sideColor == null
                 ? lead
                 : IconTheme.merge(
-                    data: IconThemeData(size: so.iconSize, color: so.edge),
+                    data: IconThemeData(size: so.iconSize, color: so.sideColor),
                     child: lead,
                   ),
           Expanded(
@@ -1033,7 +1036,7 @@ class LedgerKeyValue extends StatelessWidget {
     final own = monospace
         ? t.amount.sized(_monoSize).tracked(0).line(_line)
         : words;
-    final figure = switch (so.foreground) {
+    final figure = switch (so.foregroundColor) {
       final ink? => own.colored(ink),
       null => own,
     };
@@ -1050,7 +1053,7 @@ class LedgerKeyValue extends StatelessWidget {
           overflow: TextOverflow.ellipsis,
           style: words
               .copyWith(fontWeight: FontWeight.w400)
-              .colored(so.edge ?? t.textSecondary),
+              .colored(so.sideColor ?? t.textSecondary),
         ),
         // A value of words wraps whole beside its key, its first line on
         // the key's (under its key at a large text size), rather than run
@@ -1242,7 +1245,7 @@ class LedgerFacts extends StatelessWidget {
       _ => (28.0, 30.0, 18.0),
     };
     final so = LedgerStyleOf([style, t.components.figure], const {});
-    final rule = so.side ?? BorderSide(color: so.edge ?? t.border);
+    final rule = so.side ?? BorderSide(color: so.sideColor ?? t.border);
     Widget cell(int i) {
       final at = i % across;
       final last = at == across - 1;
@@ -1312,7 +1315,7 @@ class LedgerFacts extends StatelessWidget {
       decoration: topRule
           ? BoxDecoration(
               border: Border(
-                top: so.side ?? BorderSide(color: so.edge ?? t.headRule),
+                top: so.side ?? BorderSide(color: so.sideColor ?? t.headRule),
               ),
             )
           : null,
@@ -1357,7 +1360,7 @@ class _Fact extends StatelessWidget {
     final ink = switch (fact.tone) {
       LedgerTone.moneyIn => t.moneyIn,
       LedgerTone.over => t.over,
-      _ => so.foreground ?? t.textPrimary,
+      _ => so.foregroundColor ?? t.textPrimary,
     };
     final figure = so.words(
       t.figureSmall.sized(size).line(line).tracked(0),
@@ -1482,7 +1485,7 @@ class LedgerNotes extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.ledgerTheme;
     final so = LedgerStyleOf([style, t.components.notice], const {});
-    final words = so.words(t.bodySmall, so.foreground ?? t.textSecondary);
+    final words = so.words(t.bodySmall, so.foregroundColor ?? t.textSecondary);
     final notesColumn = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: _gap,
@@ -1691,13 +1694,13 @@ class LedgerMonthRule extends StatelessWidget {
     return Container(
       constraints: so.sized(const BoxConstraints()),
       decoration: BoxDecoration(
-        color: so.fill,
+        color: so.backgroundColor,
         borderRadius: ledgerGivesCorners(so)
             ? ledgerRadius(t, so, RawCorner.none)
             : null,
         boxShadow: so.lift(null),
         border: Border(
-          top: so.side ?? BorderSide(color: so.edge ?? t.headRule),
+          top: so.side ?? BorderSide(color: so.sideColor ?? t.headRule),
         ),
       ),
       padding:
@@ -1776,16 +1779,16 @@ class LedgerFlag extends StatelessWidget {
       [style, t.components.notice],
       {WidgetState.error, if (onTap == null) WidgetState.disabled},
     );
-    final words = so.words(t.bodySmall, so.foreground ?? t.textSecondary);
+    final words = so.words(t.bodySmall, so.foregroundColor ?? t.textSecondary);
     return Container(
       decoration: BoxDecoration(
-        color: so.fill,
+        color: so.backgroundColor,
         borderRadius: ledgerGivesCorners(so)
             ? ledgerRadius(t, so, RawCorner.none)
             : null,
         boxShadow: so.lift(null),
         border: Border(
-          top: so.side ?? BorderSide(color: so.edge ?? t.hairline),
+          top: so.side ?? BorderSide(color: so.sideColor ?? t.hairline),
         ),
       ),
       // The whole line is the link, from its hairline down to the tap
@@ -1799,7 +1802,7 @@ class LedgerFlag extends StatelessWidget {
             constraints: so.sized(
               BoxConstraints(
                 minHeight:
-                    (so.tapTargetSize ?? RawTapTargets.of(context).floorOn())
+                    (so.tapTargetSize ?? RawTapTargets.of(context).sizeOn())
                         .height,
               ),
             ),
@@ -1906,15 +1909,15 @@ class LedgerQuickActions extends StatelessWidget {
     final t = context.ledgerTheme;
     final so = LedgerStyleOf([style, t.components.quickActions], const {});
     final room = so.padding(Directionality.of(context));
-    final rule = so.side ?? BorderSide(color: so.edge ?? t.hairline);
+    final rule = so.side ?? BorderSide(color: so.sideColor ?? t.hairline);
     final wide = LedgerLayout.isWide(context);
     Widget ring(Widget icon, double round, double glyph) {
       final face = so.dress(
         LedgerFaceStyle(
-          ink: so.foreground ?? t.textPrimary,
+          ink: so.foregroundColor ?? t.textPrimary,
           ground: BoxDecoration(
             shape: BoxShape.circle,
-            border: Border.all(color: so.edge ?? t.textPrimary),
+            border: Border.all(color: so.sideColor ?? t.textPrimary),
           ),
         ),
       );
@@ -1985,8 +1988,8 @@ class LedgerQuickActions extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         border: Border(
-          top: so.side ?? BorderSide(color: so.edge ?? t.border),
-          bottom: so.side ?? BorderSide(color: so.edge ?? t.border),
+          top: so.side ?? BorderSide(color: so.sideColor ?? t.border),
+          bottom: so.side ?? BorderSide(color: so.sideColor ?? t.border),
         ),
       ),
       child: IntrinsicHeight(
@@ -2093,7 +2096,7 @@ class LedgerDelta extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.ledgerTheme;
     final so = LedgerStyleOf([style, t.components.figure], const {});
-    final base = so.words(t.body, so.foreground ?? t.textSecondary);
+    final base = so.words(t.body, so.foregroundColor ?? t.textSecondary);
     final line = Wrap(
       spacing: _gap,
       runSpacing: _runGap,
@@ -2168,7 +2171,7 @@ class LedgerLeaderFill extends StatelessWidget {
       ),
       child: CustomPaint(
         painter: LedgerLeaderPainter(
-          so.foreground ?? t.textFaint,
+          so.foregroundColor ?? t.textFaint,
           leader ?? t.marks.leader,
         ),
         size: Size.infinite,

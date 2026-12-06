@@ -224,7 +224,7 @@ class _LedgerComposerState extends State<LedgerComposer> {
             _padEnd - 1,
             math.max(
               0.0,
-              (RawTapTargets.of(context).floorOn().height -
+              (RawTapTargets.of(context).sizeOn().height -
                       LedgerChromeMetrics.ringButton) /
                   2,
             ),
@@ -247,7 +247,7 @@ class _LedgerComposerState extends State<LedgerComposer> {
           final inner = assistant || !box.maxHeight.isFinite
               ? null
               : math.max(0.0, box.maxHeight - pad.vertical);
-          final type = so.words(t.body, so.foreground ?? t.textPrimary);
+          final type = so.words(t.body, so.foregroundColor ?? t.textPrimary);
           final line =
               MediaQuery.textScalerOf(context).scale(type.fontSize ?? 16) *
               (type.height ?? 1.2);

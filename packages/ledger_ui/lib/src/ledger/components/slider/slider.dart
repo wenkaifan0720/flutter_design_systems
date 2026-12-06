@@ -292,9 +292,8 @@ class _LedgerSliderState extends State<LedgerSlider> {
           child: ConstrainedBox(
             constraints: so.sized(
               BoxConstraints.tightFor(
-                height:
-                    (so.tapTargetSize ?? RawTapTargets.of(context).floorOn())
-                        .height,
+                height: (so.tapTargetSize ?? RawTapTargets.of(context).sizeOn())
+                    .height,
                 width: double.infinity,
               ),
             ),
@@ -306,10 +305,10 @@ class _LedgerSliderState extends State<LedgerSlider> {
                     fraction: fraction,
                     rtl: rtl,
                     divisions: widget.divisions,
-                    rule: so.foreground ?? t.textPrimary,
-                    dots: so.edge ?? t.textTertiary,
+                    rule: so.foregroundColor ?? t.textPrimary,
+                    dots: so.sideColor ?? t.textTertiary,
                     tick: so.side?.color ?? t.borderStrong,
-                    paper: so.fill ?? t.surface,
+                    paper: so.backgroundColor ?? t.surface,
                     focus: _keyboard ? t.textPrimary : null,
                   ),
                 ),
@@ -394,7 +393,7 @@ class _LedgerSliderState extends State<LedgerSlider> {
                           text: _figure(value),
                           style: so.words(
                             t.amount,
-                            so.foreground ?? t.textPrimary,
+                            so.foregroundColor ?? t.textPrimary,
                           ),
                           children: [
                             if (widget.unit != null)

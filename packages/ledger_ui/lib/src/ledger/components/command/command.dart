@@ -114,7 +114,7 @@ class LedgerCommandPalette extends StatelessWidget {
               const EdgeInsets.symmetric(horizontal: LedgerSpacing.s16),
           decoration: BoxDecoration(
             border: Border(
-              bottom: so.side ?? BorderSide(color: so.edge ?? t.headRule),
+              bottom: so.side ?? BorderSide(color: so.sideColor ?? t.headRule),
             ),
           ),
           child: Row(
@@ -160,8 +160,10 @@ class LedgerCommandPalette extends StatelessWidget {
                         focusNode: field.focusNode,
                         decoration: null,
                         maxLines: 1,
-                        style: words.colored(so.foreground ?? t.textPrimary),
-                        cursorColor: so.foreground ?? t.textPrimary,
+                        style: words.colored(
+                          so.foregroundColor ?? t.textPrimary,
+                        ),
+                        cursorColor: so.foregroundColor ?? t.textPrimary,
                         cursorWidth: 1.5,
                         // Enter runs the lit act and the search keeps the
                         // focus: in onEditingComplete, never onSubmitted,

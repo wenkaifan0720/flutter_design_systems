@@ -146,16 +146,18 @@ class _LedgerDisclosureState extends State<LedgerDisclosure> {
                 constraints: so.sized(
                   BoxConstraints(minHeight: t.density.height(_line, least: 24)),
                 ),
-                decoration: so.fill == null && so.shadows == null
+                decoration: so.backgroundColor == null && so.shadows == null
                     ? null
                     : BoxDecoration(
-                        color: so.fill,
+                        color: so.backgroundColor,
                         borderRadius: ledgerRadius(t, so, RawCorner.none),
                         boxShadow: so.lift(null),
                       ),
                 foregroundDecoration: BoxDecoration(
                   border: Border(
-                    bottom: so.side ?? BorderSide(color: so.edge ?? t.hairline),
+                    bottom:
+                        so.side ??
+                        BorderSide(color: so.sideColor ?? t.hairline),
                   ),
                 ),
                 child: Row(
@@ -165,7 +167,7 @@ class _LedgerDisclosureState extends State<LedgerDisclosure> {
                       child: LedgerFace(
                         style: LedgerFaceStyle(
                           ink:
-                              so.foreground ??
+                              so.foregroundColor ??
                               (hot || _open ? t.textPrimary : t.textSecondary),
                         ),
                         builder: (context, s, _) => ledgerCapCenter(
@@ -190,7 +192,7 @@ class _LedgerDisclosureState extends State<LedgerDisclosure> {
                           ? LucideIcons.chevronDown
                           : LucideIcons.chevronRight,
                       size: so.iconSize ?? _glyph,
-                      color: so.foreground ?? t.textSecondary,
+                      color: so.foregroundColor ?? t.textSecondary,
                     ),
                   ],
                 ),

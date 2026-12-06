@@ -64,7 +64,7 @@ void main() {
           ),
         );
         await t.pumpAndSettle();
-        final report = await const DesignFaceInsetCheck(look: 'Ledger').check(
+        final report = await const DesignFaceInsetCheck(label: 'Ledger').check(
           t.element(find.byType(LedgerToggleGroup<String>)),
           runAsync: t.runAsync,
         );

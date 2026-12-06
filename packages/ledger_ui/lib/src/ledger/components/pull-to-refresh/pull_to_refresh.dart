@@ -75,7 +75,9 @@ class LedgerPullToRefresh extends StatelessWidget {
                     SizedBox(
                       width: rule.maxWidth * at,
                       height: rule.maxHeight,
-                      child: ColoredBox(color: so.foreground ?? t.textPrimary),
+                      child: ColoredBox(
+                        color: so.foregroundColor ?? t.textPrimary,
+                      ),
                     ),
                   Text(
                     (fetching

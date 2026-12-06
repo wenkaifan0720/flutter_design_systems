@@ -233,7 +233,7 @@ class LedgerRegister extends StatelessWidget {
         } else if (showDay) {
           items.add(
             ColoredBox(
-              color: so.side?.color ?? so.edge ?? t.hairline,
+              color: so.side?.color ?? so.sideColor ?? t.hairline,
               child: SizedBox(height: so.side?.width ?? LedgerLayout.hairline),
             ),
           );
@@ -436,13 +436,13 @@ class LedgerDayGroup extends StatelessWidget {
             bottom: wide ? _headFootWide : _headFoot,
           ),
       decoration: BoxDecoration(
-        color: so.fill,
+        color: so.backgroundColor,
         borderRadius: ledgerGivesCorners(so)
             ? ledgerRadius(t, so, RawCorner.none)
             : null,
         boxShadow: so.lift(null),
         border: Border(
-          bottom: so.side ?? BorderSide(color: so.edge ?? t.border),
+          bottom: so.side ?? BorderSide(color: so.sideColor ?? t.border),
         ),
       ),
       child: Row(
@@ -814,13 +814,13 @@ class LedgerTransactionRow extends StatelessWidget {
       child: Container(
         constraints: so.sized(const BoxConstraints()),
         decoration:
-            so.fill == null &&
+            so.backgroundColor == null &&
                 so.side == null &&
                 so.shadows == null &&
                 !ledgerGivesCorners(so)
             ? null
             : BoxDecoration(
-                color: so.fill,
+                color: so.backgroundColor,
                 borderRadius: ledgerGivesCorners(so)
                     ? ledgerRadius(t, so, RawCorner.none)
                     : null,

@@ -80,12 +80,12 @@ class LedgerSheetHead extends StatelessWidget {
     return Container(
       constraints: so.sized(const BoxConstraints()),
       decoration: BoxDecoration(
-        color: so.fill,
+        color: so.backgroundColor,
         borderRadius: ledgerGivesCorners(so)
             ? ledgerRadius(t, so, RawCorner.none)
             : null,
         border: Border(
-          bottom: so.side ?? BorderSide(color: so.edge ?? t.headRule),
+          bottom: so.side ?? BorderSide(color: so.sideColor ?? t.headRule),
         ),
       ),
       padding:

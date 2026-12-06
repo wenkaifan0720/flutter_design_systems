@@ -112,9 +112,9 @@ class LedgerCheck extends StatelessWidget {
         child: CustomPaint(
           painter: _CheckPainter(
             done: done,
-            ring: rest.side?.color ?? rest.edge ?? t.borderStrong,
-            fill: on.fill ?? t.accent,
-            tick: on.foreground ?? t.onAccent,
+            ring: rest.side?.color ?? rest.sideColor ?? t.borderStrong,
+            fill: on.backgroundColor ?? t.accent,
+            tick: on.foregroundColor ?? t.onAccent,
             turn: LedgerChromeMetrics.sealTurn * math.pi / 180,
           ),
         ),

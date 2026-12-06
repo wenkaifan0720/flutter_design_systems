@@ -223,7 +223,7 @@ class LedgerDataTable<R> extends StatelessWidget {
                               ? LucideIcons.arrowUp
                               : LucideIcons.arrowDown,
                           size: so.iconSize ?? LedgerIconSize.i14,
-                          color: so.foreground ?? t.textPrimary,
+                          color: so.foregroundColor ?? t.textPrimary,
                         ),
                     ],
                   ),
@@ -235,7 +235,7 @@ class LedgerDataTable<R> extends StatelessWidget {
                 border: Border(
                   bottom:
                       so.side ??
-                      BorderSide(color: so.edge ?? t.headRule, width: 1.5),
+                      BorderSide(color: so.sideColor ?? t.headRule, width: 1.5),
                 ),
               ),
               child: Row(
@@ -281,7 +281,7 @@ class LedgerDataTable<R> extends StatelessWidget {
                   textAlign: column.numeric
                       ? (rtl ? TextAlign.left : TextAlign.right)
                       : null,
-                  style: so.words(style, so.foreground ?? t.textPrimary),
+                  style: so.words(style, so.foregroundColor ?? t.textPrimary),
                 ),
               );
             },
@@ -305,7 +305,7 @@ class LedgerDataTable<R> extends StatelessWidget {
                     : null,
                 decoration: BoxDecoration(
                   color:
-                      line.fill ??
+                      line.backgroundColor ??
                       (row.selected
                           ? t.selectedFill
                           : hot
@@ -315,7 +315,7 @@ class LedgerDataTable<R> extends StatelessWidget {
                       ? ledgerRadius(t, line, RawCorner.none)
                       : null,
                   border: Border(
-                    bottom: BorderSide(color: line.edge ?? t.hairline),
+                    bottom: BorderSide(color: line.sideColor ?? t.hairline),
                   ),
                 ),
                 child: Row(

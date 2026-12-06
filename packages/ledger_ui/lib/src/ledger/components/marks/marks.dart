@@ -157,7 +157,7 @@ class LedgerGlyph extends StatelessWidget {
                     RawCorner.full,
                     BorderRadius.circular(round / 2),
                   ).resolve(Directionality.of(context)),
-                  color: so.side?.color ?? so.edge ?? ring,
+                  color: so.side?.color ?? so.sideColor ?? ring,
                 ),
                 child: Center(child: glyph),
               )
@@ -452,7 +452,7 @@ class LedgerDashedFrame extends StatelessWidget {
           so,
           RawCorner.medium,
         ).resolve(Directionality.of(context)),
-        color: so.side?.color ?? so.edge ?? t.textFaint,
+        color: so.side?.color ?? so.sideColor ?? t.textFaint,
       ),
       child: Padding(
         padding: so.padding(Directionality.of(context)) ?? padding,
@@ -532,7 +532,10 @@ class LedgerDateTab extends StatelessWidget {
               LedgerFormat.month(context, date, short: true).toUpperCase(),
               style: so.textStyle == null
                   ? month
-                  : so.words(month, so.foreground ?? month.color ?? face.ink),
+                  : so.words(
+                      month,
+                      so.foregroundColor ?? month.color ?? face.ink,
+                    ),
             ),
             Text(
               RawWidgetsLocalizations.of(context).formatDecimal(date.day),

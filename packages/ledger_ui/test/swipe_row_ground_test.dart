@@ -85,7 +85,7 @@ void main() {
           ),
           findsNothing,
         );
-        final report = await const DesignFaceInsetCheck(look: 'Ledger').check(
+        final report = await const DesignFaceInsetCheck(label: 'Ledger').check(
           t.element(find.byType(LedgerSwipeActions)),
           runAsync: t.runAsync,
         );

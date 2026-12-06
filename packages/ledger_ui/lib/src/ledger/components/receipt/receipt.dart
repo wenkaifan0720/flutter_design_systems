@@ -157,7 +157,9 @@ class LedgerSlipBand extends StatelessWidget {
             : _SlipCorners.topOf(context, t),
         child: Opacity(
           opacity: .5,
-          child: so.bounded(LedgerGuillocheBand(color: so.fill ?? t.accent)),
+          child: so.bounded(
+            LedgerGuillocheBand(color: so.backgroundColor ?? t.accent),
+          ),
         ),
       ),
     );

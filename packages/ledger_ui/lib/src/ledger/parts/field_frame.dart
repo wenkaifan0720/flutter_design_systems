@@ -99,7 +99,7 @@ class LedgerFieldFrame extends StatelessWidget {
     // A line that rules its own parts draws the style on them.
     final own = !this.ruled;
     final room = own ? null : so.padding(Directionality.of(context));
-    final paper = own ? null : so.fill;
+    final paper = own ? null : so.backgroundColor;
     // A ring in the style's side takes the rule's place. A plain one keeps
     // its width in an error's or a disabled field's own colour; a side given
     // for those states is drawn as given.

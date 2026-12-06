@@ -124,8 +124,8 @@ class LedgerTimeline extends StatelessWidget {
                                   : 1,
                               child: ColoredBox(
                                 color: e.state == LedgerTimelineState.done
-                                    ? so.foreground ?? t.textPrimary
-                                    : so.edge ?? t.border,
+                                    ? so.foregroundColor ?? t.textPrimary
+                                    : so.sideColor ?? t.border,
                               ),
                             ),
                           ),

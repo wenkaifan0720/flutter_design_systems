@@ -145,7 +145,7 @@ class LedgerCarousel extends StatelessWidget {
             ),
         child: DecoratedBox(
           decoration: BoxDecoration(
-            color: so.fill,
+            color: so.backgroundColor,
             borderRadius: corners,
             boxShadow: so.lift(null),
           ),
@@ -165,7 +165,7 @@ class LedgerCarousel extends StatelessWidget {
             decoration: BoxDecoration(
               borderRadius: corners,
               border: controls.focused
-                  ? Border.all(color: so.edge ?? t.textPrimary, width: 1.5)
+                  ? Border.all(color: so.sideColor ?? t.textPrimary, width: 1.5)
                   : so.side == null
                   ? null
                   : Border.fromBorderSide(so.side!),

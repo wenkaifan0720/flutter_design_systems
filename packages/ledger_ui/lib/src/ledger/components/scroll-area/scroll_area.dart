@@ -89,7 +89,8 @@ class LedgerScrollArea extends StatelessWidget {
               width: axis == Axis.vertical ? across : null,
               height: axis == Axis.horizontal ? across : null,
               decoration: BoxDecoration(
-                color: so.fill ?? (hot ? t.textSecondary : t.textFaint),
+                color:
+                    so.backgroundColor ?? (hot ? t.textSecondary : t.textFaint),
                 borderRadius: ledgerOwnRadius(
                   t,
                   so,
@@ -114,7 +115,7 @@ class LedgerScrollArea extends StatelessWidget {
             borderRadius: ledgerRadius(t, so, RawCorner.small),
             border: focused
                 ? Border.all(
-                    color: so.edge ?? t.textPrimary,
+                    color: so.sideColor ?? t.textPrimary,
                     width: LedgerChromeMetrics.focusRing,
                   )
                 : null,

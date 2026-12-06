@@ -464,7 +464,7 @@ void main() {
             nodes['Week']!.requestFocus();
             await t.pump();
             expect(FocusManager.instance.primaryFocus, same(nodes['Week']));
-            (await const DesignRadioGroupCheck(look: 'Ledger').check(
+            (await const DesignRadioGroupCheck(label: 'Ledger').check(
               t.element(find.byKey(const ValueKey('radios'))),
               before: before,
               sendKeyEvent: t.sendKeyEvent,
@@ -501,7 +501,7 @@ void main() {
           ),
         );
         await t.pumpAndSettle();
-        (await const DesignRadioGroupCheck(look: 'Ledger').check(
+        (await const DesignRadioGroupCheck(label: 'Ledger').check(
           t.element(find.byKey(const ValueKey('radios'))),
           before: before,
           sendKeyEvent: t.sendKeyEvent,
@@ -546,7 +546,7 @@ void main() {
             ),
           );
           await t.pumpAndSettle();
-          (await const DesignRadioGroupCheck(look: 'Ledger').check(
+          (await const DesignRadioGroupCheck(label: 'Ledger').check(
             t.element(find.byKey(const ValueKey('radios'))),
             before: before,
             sendKeyEvent: t.sendKeyEvent,
@@ -601,7 +601,7 @@ void main() {
             continue;
           }
           seen.add(name);
-          final report = await const DesignRadioGroupCheck(look: 'Ledger')
+          final report = await const DesignRadioGroupCheck(label: 'Ledger')
               .check(
                 t.element(group),
                 before: before,

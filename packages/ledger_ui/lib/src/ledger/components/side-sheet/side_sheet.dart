@@ -82,7 +82,7 @@ class LedgerSideSheet extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.ledgerTheme;
     final so = LedgerStyleOf([style, t.components.sideSheet], const {});
-    final rule = so.side ?? BorderSide(color: so.edge ?? t.border);
+    final rule = so.side ?? BorderSide(color: so.sideColor ?? t.border);
     // Its open edge meets the screen's: only the inner corners round.
     final inner = side == AxisDirection.right
         ? const RawCorners.only(
@@ -96,7 +96,7 @@ class LedgerSideSheet extends StatelessWidget {
     return so.bounded(
       DecoratedBox(
         decoration: BoxDecoration(
-          color: so.fill ?? t.surface,
+          color: so.backgroundColor ?? t.surface,
           borderRadius: ledgerGivesCorners(so)
               ? ledgerRadiusOf(t, so, inner)
               : null,

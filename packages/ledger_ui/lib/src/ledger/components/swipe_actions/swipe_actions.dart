@@ -203,7 +203,7 @@ class _Cell extends StatelessWidget {
       LedgerSwipeTone.accent => (t.accent, t.onAccent),
       LedgerSwipeTone.destructive => (t.danger, t.onDanger),
     };
-    final fill = so.fill ?? own, ink = so.foreground ?? ownInk;
+    final fill = so.backgroundColor ?? own, ink = so.foregroundColor ?? ownInk;
     final room = so.padding(Directionality.of(context));
     return DecoratedBox(
       decoration: BoxDecoration(

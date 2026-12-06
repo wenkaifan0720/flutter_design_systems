@@ -126,8 +126,8 @@ class LedgerWeekStrip extends StatelessWidget {
                         : CustomPaint(
                             painter: _MarkPainter(
                               days[i],
-                              ring: so.edge ?? t.borderStrong,
-                              ink: so.foreground ?? t.textPrimary,
+                              ring: so.sideColor ?? t.borderStrong,
+                              ink: so.foregroundColor ?? t.textPrimary,
                               faint: t.textTertiary,
                             ),
                           ),

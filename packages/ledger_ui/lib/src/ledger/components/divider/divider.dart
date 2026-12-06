@@ -68,7 +68,7 @@ class LedgerDivider extends StatelessWidget {
     final so = LedgerStyleOf([style, t.components.divider], const {});
     final ink =
         so.side?.color ??
-        so.edge ??
+        so.sideColor ??
         (strong || total ? t.headRule : t.hairline);
     final thick = so.side?.width ?? 1;
     if (vertical) {
@@ -120,7 +120,7 @@ class LedgerDivider extends StatelessWidget {
             ledgerText(
               words,
               upper: true,
-              style: so.words(t.meta, so.foreground ?? t.textSecondary),
+              style: so.words(t.meta, so.foregroundColor ?? t.textSecondary),
             ),
             Expanded(child: rule),
           ],

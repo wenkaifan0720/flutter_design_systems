@@ -969,7 +969,7 @@ class LedgerWays extends StatelessWidget {
     final band = Container(
       decoration: BoxDecoration(
         border: Border(
-          top: so.side ?? BorderSide(color: so.edge ?? t.headRule),
+          top: so.side ?? BorderSide(color: so.sideColor ?? t.headRule),
         ),
       ),
       child: Column(
@@ -1019,10 +1019,10 @@ class LedgerWays extends StatelessWidget {
     final ring = wide ? _deskRing : _ring;
     final face = so.dress(
       LedgerFaceStyle(
-        ink: so.foreground ?? t.textPrimary,
+        ink: so.foregroundColor ?? t.textPrimary,
         ground: BoxDecoration(
           shape: BoxShape.circle,
-          border: Border.all(color: so.edge ?? t.textPrimary),
+          border: Border.all(color: so.sideColor ?? t.textPrimary),
         ),
       ),
     );
@@ -1042,7 +1042,7 @@ class LedgerWays extends StatelessWidget {
       style: so.wordsOver(t.barTitle.line(_titleLine)),
     );
     final words = Text(w.text, style: t.bodySmall.colored(t.textTertiary));
-    final rule = so.side ?? BorderSide(color: so.edge ?? t.border);
+    final rule = so.side ?? BorderSide(color: so.sideColor ?? t.border);
     final room = so.padding(Directionality.of(context));
     // Start and end, not left and right: in a right-to-left page the rule
     // between two ways still parts them rather than close the row.
@@ -1198,13 +1198,13 @@ class LedgerAllocationRow extends StatelessWidget {
       child: Container(
         constraints: so.sized(const BoxConstraints()),
         decoration:
-            so.fill == null &&
+            so.backgroundColor == null &&
                 so.side == null &&
                 so.shadows == null &&
                 !ledgerGivesCorners(so)
             ? null
             : BoxDecoration(
-                color: so.fill,
+                color: so.backgroundColor,
                 borderRadius: ledgerGivesCorners(so)
                     ? ledgerRadius(t, so, RawCorner.none)
                     : null,

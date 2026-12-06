@@ -89,12 +89,12 @@ class LedgerMedia extends StatelessWidget {
         decoration: BoxDecoration(
           borderRadius: corners,
           border: Border.fromBorderSide(
-            so.side ?? BorderSide(color: so.edge ?? t.border),
+            so.side ?? BorderSide(color: so.sideColor ?? t.border),
           ),
         ),
         child: DecoratedBox(
           decoration: BoxDecoration(
-            color: so.fill,
+            color: so.backgroundColor,
             borderRadius: corners,
             boxShadow: so.lift(null),
           ),

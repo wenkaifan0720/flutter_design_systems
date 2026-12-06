@@ -542,7 +542,7 @@ class LedgerBeforeRow extends StatelessWidget {
               child: CustomPaint(
                 painter: LedgerDashedOutline(
                   radius: radius,
-                  color: so.side?.color ?? so.edge ?? t.textFaint,
+                  color: so.side?.color ?? so.sideColor ?? t.textFaint,
                 ),
                 child: ConstrainedBox(
                   constraints: mark,
@@ -567,7 +567,7 @@ class LedgerBeforeRow extends StatelessWidget {
                       title,
                       style: so.words(
                         t.rowTitle.medium,
-                        so.foreground ?? t.textSecondary,
+                        so.foregroundColor ?? t.textSecondary,
                       ),
                     ),
                     end: value,
