@@ -14,20 +14,20 @@ class _Probe extends RawStyle {
   final reads = <String>{};
 
   @override
-  WidgetStateProperty<Color?>? get fill {
-    reads.add('fill');
+  WidgetStateProperty<Color?>? get backgroundColor {
+    reads.add('backgroundColor');
     return null;
   }
 
   @override
-  WidgetStateProperty<Color?>? get edge {
-    reads.add('edge');
+  WidgetStateProperty<Color?>? get sideColor {
+    reads.add('sideColor');
     return null;
   }
 
   @override
-  WidgetStateProperty<Color?>? get foreground {
-    reads.add('foreground');
+  WidgetStateProperty<Color?>? get foregroundColor {
+    reads.add('foregroundColor');
     return null;
   }
 
@@ -66,7 +66,10 @@ void main() {
         ],
       ),
     );
-    expect(got, containsAll(['fill', 'edge', 'foreground']));
+    expect(
+      got,
+      containsAll(['backgroundColor', 'sideColor', 'foregroundColor']),
+    );
   });
 
   testWidgets('splitButtonStyle reaches the split button', (tester) async {
@@ -79,7 +82,10 @@ void main() {
         actions: [CarbonSplitAction(label: 'Save a copy', onPressed: () {})],
       ),
     );
-    expect(got, containsAll(['fill', 'edge', 'foreground']));
+    expect(
+      got,
+      containsAll(['backgroundColor', 'sideColor', 'foregroundColor']),
+    );
   });
 
   testWidgets('linkStyle reaches the link', (tester) async {
@@ -88,7 +94,7 @@ void main() {
       (t, p) => t.copyWith(linkStyle: p),
       CarbonLink(const Text('Forgot your password?'), onPressed: () {}),
     );
-    expect(got, containsAll(['foreground', 'textStyle']));
+    expect(got, containsAll(['foregroundColor', 'textStyle']));
   });
 
   testWidgets('checkboxStyle reaches the checkbox', (tester) async {
@@ -101,7 +107,15 @@ void main() {
         label: const Text('Remember me'),
       ),
     );
-    expect(got, containsAll(['fill', 'edge', 'foreground', 'textStyle']));
+    expect(
+      got,
+      containsAll([
+        'backgroundColor',
+        'sideColor',
+        'foregroundColor',
+        'textStyle',
+      ]),
+    );
   });
 
   testWidgets('switchStyle reaches the switch and a switch row', (
@@ -121,7 +135,7 @@ void main() {
         ],
       ),
     );
-    expect(got, containsAll(['fill', 'edge']));
+    expect(got, containsAll(['backgroundColor', 'sideColor']));
   });
 
   testWidgets('sheetStyle reaches the sheet', (tester) async {
@@ -130,7 +144,15 @@ void main() {
       (t, p) => t.copyWith(sheetStyle: p),
       const CarbonSheet(title: Text('Sort by'), child: Text('Title')),
     );
-    expect(got, containsAll(['fill', 'edge', 'foreground', 'textStyle']));
+    expect(
+      got,
+      containsAll([
+        'backgroundColor',
+        'sideColor',
+        'foregroundColor',
+        'textStyle',
+      ]),
+    );
   });
 
   testWidgets('actionSheetStyle reaches the action sheet', (tester) async {
@@ -153,7 +175,10 @@ void main() {
     );
     await tester.tap(find.text('Open'));
     await tester.pumpAndSettle();
-    expect(probe.reads, containsAll(['fill', 'edge', 'foreground']));
+    expect(
+      probe.reads,
+      containsAll(['backgroundColor', 'sideColor', 'foregroundColor']),
+    );
   });
 
   testWidgets('a key takes the fixed size its style gives', (tester) async {
