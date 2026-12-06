@@ -152,24 +152,20 @@ class KitSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = BrutalTheme.of(context);
-    return RawKeylineRegion(
-      label: title,
-      startAligned: true,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          BrutalSectionHeader(Text(title)),
-          if (note != null)
-            Padding(
-              padding: const EdgeInsets.only(bottom: BrutalSpacing.regular),
-              child: Text(note!, style: theme.textTheme.secondary),
-            ),
-          for (final (i, child) in children.indexed) ...[
-            if (i > 0) SizedBox(height: gap),
-            child,
-          ],
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        BrutalSectionHeader(Text(title)),
+        if (note != null)
+          Padding(
+            padding: const EdgeInsets.only(bottom: BrutalSpacing.regular),
+            child: Text(note!, style: theme.textTheme.secondary),
+          ),
+        for (final (i, child) in children.indexed) ...[
+          if (i > 0) SizedBox(height: gap),
+          child,
         ],
-      ),
+      ],
     );
   }
 }

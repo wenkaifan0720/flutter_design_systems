@@ -580,7 +580,8 @@ class BrutalSwitch extends StatelessWidget {
       onPressed: onChanged == null ? null : () => onChanged!(!value),
       focusNode: focusNode,
       autofocus: autofocus,
-      toggled: value,
+      role: RawButtonRole.toggleSwitch,
+      checked: value,
       semanticLabel: semanticLabel,
       builder: (context, states, _) {
         final layered = RawStyleOf(

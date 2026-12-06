@@ -2,5 +2,5 @@ import 'package:brutal_ui/brutal_ui.dart';
 
 // 2.0.0 takes ui_core's typeface: BrutalTypeface is RawTypeface.
 const RawTypeface face = RawTypeface(family: 'A', capHeight: 0.7);
-const RawTypeface own = BrutalThemeData.spaceGrotesk;
-final double? cap = face.capHeight;
+const RawTypeface own = RawTypeface.spaceGrotesk;
+final double? cap = face.capHeightFactor;

@@ -513,8 +513,7 @@ class BrutalLink extends StatelessWidget {
         onPressed: onPressed,
         focusNode: focusNode,
         autofocus: autofocus,
-        link: true,
-        button: false,
+        role: RawButtonRole.link,
         semanticLabel: brutalWordsOf(label),
         excludeSemantics: brutalWordsOf(label) != null,
         builder: (context, states, _) {
