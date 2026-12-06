@@ -71,8 +71,8 @@ class _ChevronPainter extends CustomPainter {
 
 /// The ink of a chevron on a pearl bead in [c]: supporting grey by day; by
 /// night the pearl's own ink, as the grey melts into the slate bead.
-Color glossBeadInk(GlossColors c) =>
-    c.brightness == Brightness.dark ? c.ink : c.inkSecondary;
+Color glossBeadColor(GlossColors c) =>
+    c.brightness == Brightness.dark ? c.text : c.textSecondary;
 
 /// The choices on a porcelain panel rounded 16; a lit row is a plate
 /// inset 4 px, its corners 12, concentric with the panel's.
@@ -108,18 +108,19 @@ class GlossDialBead extends StatelessWidget {
     return SizedBox.square(
       dimension: size,
       child: AnimatedGlossSurface(
-        face: enabled
-            ? GlossFace.pearl(c).copyWith(travel: pressed || open ? 1 : 0)
-            : GlossFace.pearl(c).copyWith(
+        decoration: enabled
+            ? GlossSurfaceDecoration.pearl(c)
+                  .copyWith(travel: pressed || open ? 1 : 0)
+            : GlossSurfaceDecoration.pearl(c).copyWith(
                 lens: 0,
                 lift: 0,
                 glow: const Color(0x00000000),
-                foreground: c.inkDisabled,
+                foreground: c.textDisabled,
               ),
         child: Center(
           child: GlossChevron(
             open: open,
-            color: enabled ? glossBeadInk(c) : c.inkDisabled,
+            color: enabled ? glossBeadColor(c) : c.textDisabled,
           ),
         ),
       ),

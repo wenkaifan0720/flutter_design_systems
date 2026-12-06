@@ -2,6 +2,7 @@
 // (GlossFormat.mediumDate: in English its month short, the day, the year,
 // as Material writes it), not the day's name in full.
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ui_core/ui_core.dart';
 import 'package:gloss_ui/gloss_ui.dart';
 
 import 'palette_fixtures.dart';

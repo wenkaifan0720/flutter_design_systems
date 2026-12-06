@@ -130,7 +130,7 @@ class SimmerSettings extends StatelessWidget {
               _ => 'Grams, millilitres and °C in every recipe.',
             },
             style: glossLetterpress(
-              t.secondary.copyWith(color: theme.colors.inkSecondary),
+              t.secondary.copyWith(color: theme.colors.textSecondary),
               theme.colors,
             ),
           ),

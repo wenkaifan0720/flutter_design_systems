@@ -128,12 +128,12 @@ class GlossMenuRow extends StatelessWidget {
     final ink =
         layered.foreground ??
         (disabled
-            ? c.inkDisabled
+            ? c.textDisabled
             : isDestructiveAction
             ? c.danger
             : checked
-            ? c.jadeInk
-            : c.ink);
+            ? c.jadeText
+            : c.text);
     final focused = !disabled && states.contains(WidgetState.focused);
     var plate = glossRowPlate(
       c,
@@ -163,7 +163,7 @@ class GlossMenuRow extends StatelessWidget {
       ),
       child: AnimatedGlossSurface(
         // The lit plate alone: no streak of light across the row.
-        face: plate.copyWith(foreground: ink),
+        decoration: plate.copyWith(foreground: ink),
         child: Padding(
           padding: const EdgeInsets.symmetric(
             horizontal: GlossSpacing.medium,
@@ -202,10 +202,10 @@ class GlossMenuRow extends StatelessWidget {
                 const SizedBox(width: GlossSpacing.large),
                 DefaultTextStyle(
                   style: theme.textTheme.secondary.copyWith(
-                    color: disabled ? c.inkDisabled : c.inkSecondary,
+                    color: disabled ? c.textDisabled : c.textSecondary,
                   ),
                   child: IconTheme.merge(
-                    data: IconThemeData(size: 16, color: c.inkSecondary),
+                    data: IconThemeData(size: 16, color: c.textSecondary),
                     child: trailing!,
                   ),
                 ),
@@ -302,7 +302,7 @@ class GlossMenuPanel extends StatelessWidget {
   Widget _buildPart(BuildContext context) {
     final c = GlossTheme.of(context).colors;
     return GlossSurface(
-      face: glossPanelFace(
+      decoration: glossPanelDecoration(
         c,
         radius: glossCorner(GlossTheme.of(context), RawCorner.medium),
       ),
@@ -725,7 +725,7 @@ class _Card extends StatelessWidget {
     final c = theme.colors;
     final layered = RawStyleOf([style, styleOf(theme)], const {});
     var face =
-        glossPanelFace(
+        glossPanelDecoration(
           c,
           radius: glossCorner(GlossTheme.of(context), RawCorner.medium),
         ).copyWith(
@@ -746,7 +746,7 @@ class _Card extends StatelessWidget {
       child: SizedBox(
         width: width,
         child: GlossSurface(
-          face: face.copyWith(foreground: layered.foreground ?? c.ink),
+          decoration: face.copyWith(foreground: layered.foreground ?? c.text),
           child: Padding(
             padding:
                 layered.padding(Directionality.of(context)) ??
@@ -856,7 +856,7 @@ class _Smoke extends StatelessWidget {
     final c = theme.colors;
     final layered = RawStyleOf([style, theme.tooltipStyle], const {});
     final light = c.brightness == Brightness.light;
-    var face = GlossFace(
+    var face = GlossSurfaceDecoration(
       top: light ? const Color(0xF2505A64) : const Color(0xF25E6872),
       middle: light ? const Color(0xF2363E46) : const Color(0xF2434B53),
       bottom: light ? const Color(0xF22B3238) : const Color(0xF2383F46),
@@ -884,7 +884,7 @@ class _Smoke extends StatelessWidget {
         maximum: const Size(260, double.infinity),
       ),
       child: GlossSurface(
-        face: face,
+        decoration: face,
         child: Padding(
           padding:
               layered.padding(Directionality.of(context)) ??

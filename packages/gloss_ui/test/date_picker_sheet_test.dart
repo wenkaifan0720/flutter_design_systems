@@ -7,6 +7,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gloss_ui/gloss_ui.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp;
+import 'package:ui_core/ui_core.dart';
 
 Widget _app(Widget picker, {TextDirection direction = TextDirection.ltr}) =>
     MaterialApp(

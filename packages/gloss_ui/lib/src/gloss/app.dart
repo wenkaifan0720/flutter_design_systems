@@ -11,7 +11,6 @@ import 'parts/part_style.dart';
 
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:ui_core/host.dart';
 
 import 'display.dart';
 import 'navigation.dart';
@@ -615,10 +614,7 @@ class GlossHost extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final wanted =
-        brightness ??
-        PreviewFrame.maybeOf(context)?.brightness ??
-        MediaQuery.platformBrightnessOf(context);
+    final wanted = brightness ?? MediaQuery.platformBrightnessOf(context);
     final chosen =
         (wanted == Brightness.dark ? darkTheme : theme) ??
         GlossThemeData.jade(wanted);
@@ -638,7 +634,7 @@ class GlossHost extends StatelessWidget {
             return eased.pageTexture.page(
               eased.colors.page,
               DefaultTextStyle(
-                style: eased.textTheme.body.copyWith(color: eased.colors.ink),
+                style: eased.textTheme.body.copyWith(color: eased.colors.text),
                 child: child,
               ),
             );
@@ -772,7 +768,7 @@ class GlossScreen extends StatelessWidget {
               margin,
               GlossSpacing.large + top,
               margin,
-              GlossSpacing.extraLarge + ShellInsets.of(context) + bottom,
+              GlossSpacing.extraLarge + RawShellInsets.of(context) + bottom,
             ),
             child: body,
           );

@@ -17,7 +17,7 @@ import 'corners.dart';
 
 /// The well a field is typed in, for its [states] (focused, disabled,
 /// error), glazed by [fill] and rimmed by [edge] when a style gives them.
-GlossFace glossEntryFace(
+GlossSurfaceDecoration glossEntryDecoration(
   GlossThemeData theme,
   Set<WidgetState> states, {
   Color? fill,
@@ -28,13 +28,13 @@ GlossFace glossEntryFace(
   final error = states.contains(WidgetState.error);
   final enabled = !states.contains(WidgetState.disabled);
   final focused = states.contains(WidgetState.focused);
-  var face = GlossFace.well(
+  var face = GlossSurfaceDecoration.well(
     c,
     radius: radius ?? glossCorner(theme, RawCorner.small),
   );
   if (fill != null) face = face.glazed(fill);
   return face.copyWith(
-    foreground: enabled ? c.ink : c.inkDisabled,
+    foreground: enabled ? c.text : c.textDisabled,
     // Focused, the well lights jade from inside, as a switch's slot does:
     // its rim and a glow up from its foot, so the field with the keys is
     // found at a glance; the one mark, no streak of reflected light along
@@ -146,7 +146,7 @@ class GlossEntryText extends StatelessWidget {
     final c = theme.colors;
     final words = theme.textTheme.body
         .merge(textStyle)
-        .copyWith(color: enabled ? c.ink : c.inkDisabled);
+        .copyWith(color: enabled ? c.text : c.textDisabled);
     return RawCapCenter(
       capHeightFactor: glossCapHeightFactor,
       child: RawTextEntryBox(
@@ -155,7 +155,7 @@ class GlossEntryText extends StatelessWidget {
         hint: hintWidget != null
             ? glossContent(
                 hintWidget!,
-                style: words.copyWith(color: c.inkSecondary),
+                style: words.copyWith(color: c.textSecondary),
               )
             : hint == null
             ? null
@@ -163,7 +163,7 @@ class GlossEntryText extends StatelessWidget {
                 hint!,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: words.copyWith(color: c.inkSecondary),
+                style: words.copyWith(color: c.textSecondary),
               ),
         child: Semantics(
           label: semanticLabel,
@@ -176,7 +176,7 @@ class GlossEntryText extends StatelessWidget {
               focusNode: focusNode,
               decoration: null,
               style: words,
-              cursorColor: c.jadeInk,
+              cursorColor: c.jadeText,
               cursorWidth: 2,
               cursorRadius: const Radius.circular(1),
               obscureText: obscureText,
@@ -205,7 +205,7 @@ class GlossEntryWell extends StatelessWidget {
   /// A well around [child].
   const GlossEntryWell({
     super.key,
-    required this.face,
+    required this.decoration,
     this.styles = const RawStyleOf([], {}),
     required this.child,
     this.focusNode,
@@ -216,7 +216,7 @@ class GlossEntryWell extends StatelessWidget {
   });
 
   /// How the well is painted.
-  final GlossFace face;
+  final GlossSurfaceDecoration decoration;
 
   /// Resolved field styles.
   final RawStyleOf styles;
@@ -259,7 +259,7 @@ class GlossEntryWell extends StatelessWidget {
               : null,
           child: GlossGlazePointerSurface(
             enabled: enabled,
-            face: face,
+            decoration: decoration,
             child: Row(
               children: [
                 if (leading != null)
@@ -270,7 +270,7 @@ class GlossEntryWell extends StatelessWidget {
                     child: IconTheme.merge(
                       data: IconThemeData(
                         size: styles.iconSize ?? 20,
-                        color: enabled ? c.inkSecondary : c.inkDisabled,
+                        color: enabled ? c.textSecondary : c.textDisabled,
                       ),
                       child: leading!,
                     ),

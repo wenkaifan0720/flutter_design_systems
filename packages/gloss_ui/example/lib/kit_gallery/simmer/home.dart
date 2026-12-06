@@ -60,7 +60,7 @@ class SimmerHome extends StatelessWidget {
                     children: [
                       Text(
                         'Tonight · ${simmerDays[simmerToday]}',
-                        style: t.caption.copyWith(color: c.jadeInk),
+                        style: t.caption.copyWith(color: c.jadeText),
                       ),
                       const SizedBox(height: GlossSpacing.small),
                       Text(tonight.name, style: t.headline),
@@ -199,7 +199,7 @@ class _Fact extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(icon, size: 16, color: theme.colors.inkSecondary),
+        Icon(icon, size: 16, color: theme.colors.textSecondary),
         const SizedBox(width: GlossSpacing.tight + 2),
         Text(text, style: theme.textTheme.secondary),
       ],
@@ -222,14 +222,14 @@ class _DayBead extends StatelessWidget {
     return SizedBox.square(
       dimension: 24,
       child: GlossSurface(
-        face: GlossFace.well(c).copyWith(lift: -0.7),
+        decoration: GlossSurfaceDecoration.well(c).copyWith(lift: -0.7),
         child: Center(
           child: Text(
             day.substring(0, 2),
             style: theme.textTheme.caption.copyWith(
               fontSize: 11,
               height: 1,
-              color: today ? c.jadeInk : c.inkSecondary,
+              color: today ? c.jadeText : c.textSecondary,
             ),
           ),
         ),

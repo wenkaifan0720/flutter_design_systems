@@ -138,8 +138,8 @@ class _GlossDisclosureState extends State<GlossDisclosure> {
             return ConstrainedBox(
               constraints: BoxConstraints(minHeight: theme.controlHeight + 4),
               child: AnimatedGlossSurface(
-                face: pressed
-                    ? GlossFace.well(
+                decoration: pressed
+                    ? GlossSurfaceDecoration.well(
                         c,
                         radius: radius,
                       ).copyWith(lift: -0.6, corners: corners)
@@ -167,7 +167,7 @@ class _GlossDisclosureState extends State<GlossDisclosure> {
                             glossContent(
                               widget.title,
                               style: theme.textTheme.label
-                                  .copyWith(color: c.ink)
+                                  .copyWith(color: c.text)
                                   .merge(layered.textStyle),
                             ),
                             if (widget.subtitle != null)
@@ -182,7 +182,7 @@ class _GlossDisclosureState extends State<GlossDisclosure> {
                       SizedBox.square(
                         dimension: 28,
                         child: AnimatedGlossSurface(
-                          face: GlossFace.pearl(c).copyWith(
+                          decoration: GlossSurfaceDecoration.pearl(c).copyWith(
                             travel: states.contains(WidgetState.pressed)
                                 ? 1
                                 : 0,
@@ -190,7 +190,7 @@ class _GlossDisclosureState extends State<GlossDisclosure> {
                           child: Center(
                             child: GlossChevron(
                               open: _open,
-                              color: glossBeadInk(c),
+                              color: glossBeadColor(c),
                             ),
                           ),
                         ),
@@ -223,7 +223,9 @@ class _GlossDisclosureState extends State<GlossDisclosure> {
                     GlossSpacing.regular,
                   ),
                   child: DefaultTextStyle.merge(
-                    style: theme.textTheme.body.copyWith(color: c.inkSecondary),
+                    style: theme.textTheme.body.copyWith(
+                      color: c.textSecondary,
+                    ),
                     child: widget.child,
                   ),
                 ),
@@ -271,7 +273,10 @@ class GlossDisclosureGroup extends StatelessWidget {
     final c = theme.colors;
     // A group sits in a well below the page (law 3), not on a raised card.
     return GlossSurface(
-      face: GlossFace.well(c, radius: glossCorner(theme, RawCorner.medium)),
+      decoration: GlossSurfaceDecoration.well(
+        c,
+        radius: glossCorner(theme, RawCorner.medium),
+      ),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: GlossSpacing.medium),
         child: Column(
@@ -464,7 +469,10 @@ class GlossTable extends StatelessWidget {
     final c = theme.colors;
     final layered = RawStyleOf([style, theme.tableStyle], const {});
     // The rows sit in a well below the page (law 3), not on a raised card.
-    var card = GlossFace.well(c, radius: glossCorner(theme, RawCorner.medium));
+    var card = GlossSurfaceDecoration.well(
+      c,
+      radius: glossCorner(theme, RawCorner.medium),
+    );
     if (layered.fill != null) card = card.glazed(layered.fill!);
     card = card.copyWith(
       shape: glossMould(layered, theme),
@@ -493,14 +501,14 @@ class GlossTable extends StatelessWidget {
               style: head
                   ? glossLetterpress(
                       theme.textTheme.caption.copyWith(
-                        color: c.inkSecondary,
+                        color: c.textSecondary,
                         fontWeight: FontWeight.w600,
                       ),
                       c,
                     )
                   : theme.textTheme.body
                         .copyWith(
-                          color: c.ink,
+                          color: c.text,
                           fontFeatures: col.numeric
                               ? const [FontFeature.tabularFigures()]
                               : null,
@@ -518,7 +526,7 @@ class GlossTable extends StatelessWidget {
         final table = SizedBox(
           width: width,
           child: GlossSurface(
-            face: card,
+            decoration: card,
             child: Padding(
               padding: const EdgeInsets.symmetric(vertical: GlossSpacing.tight),
               child: Column(
@@ -626,7 +634,10 @@ class GlossDescriptionList extends StatelessWidget {
     // The facts are a group, so they sit in a well, the lines between them
     // engraved in its floor.
     return GlossSurface(
-      face: GlossFace.well(c, radius: glossCorner(theme, RawCorner.medium)),
+      decoration: GlossSurfaceDecoration.well(
+        c,
+        radius: glossCorner(theme, RawCorner.medium),
+      ),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: GlossSpacing.medium),
         child: LayoutBuilder(
@@ -661,7 +672,7 @@ class GlossDescriptionList extends StatelessWidget {
                                   child: glossContent(
                                     e.detail,
                                     style: theme.textTheme.body.copyWith(
-                                      color: c.ink,
+                                      color: c.text,
                                     ),
                                   ),
                                 ),
@@ -678,7 +689,7 @@ class GlossDescriptionList extends StatelessWidget {
                                 glossContent(
                                   e.detail,
                                   style: theme.textTheme.body.copyWith(
-                                    color: c.ink,
+                                    color: c.text,
                                   ),
                                 ),
                               ],
@@ -807,7 +818,7 @@ class GlossTimeline extends StatelessWidget {
                           fit: StackFit.expand,
                           children: [
                             GlossSurface(
-                              face: GlossFace.well(c)
+                              decoration: GlossSurfaceDecoration.well(c)
                                   .copyWith(edge: glossSocketRim(c)),
                             ),
                             if (e.done)
@@ -816,7 +827,8 @@ class GlossTimeline extends StatelessWidget {
                                   GlossSpacing.tight,
                                 ),
                                 child: GlossSurface(
-                                  face: GlossFace.gel(c).copyWith(lift: 0.2),
+                                  decoration: GlossSurfaceDecoration.gel(c)
+                                      .copyWith(lift: 0.2),
                                 ),
                               ),
                           ],
@@ -843,7 +855,7 @@ class GlossTimeline extends StatelessWidget {
                                 child: glossContent(
                                   e.title,
                                   style: theme.textTheme.label.copyWith(
-                                    color: e.done ? c.inkSecondary : c.ink,
+                                    color: e.done ? c.textSecondary : c.text,
                                   ),
                                 ),
                               ),
@@ -851,7 +863,7 @@ class GlossTimeline extends StatelessWidget {
                                 glossContent(
                                   e.time!,
                                   style: theme.textTheme.caption.copyWith(
-                                    color: c.inkSecondary,
+                                    color: c.textSecondary,
                                     fontFeatures: const [
                                       FontFeature.tabularFigures(),
                                     ],
@@ -952,7 +964,8 @@ class GlossAvatar extends StatelessWidget {
     // An app's corners for the disc (a picture clipped to them), else round.
     final direction = Directionality.of(context);
     final corners = glossCornersOf(theme, layered, RawCorner.full, direction);
-    var face = GlossFace.pearl(c).copyWith(lift: 0, lens: 0, corners: corners);
+    var face = GlossSurfaceDecoration.pearl(c)
+        .copyWith(lift: 0, lens: 0, corners: corners);
     if (layered.fill != null) face = face.glazed(layered.fill!);
     return Semantics(
       label: name,
@@ -962,12 +975,14 @@ class GlossAvatar extends StatelessWidget {
         dimension: size,
         child: child != null
             ? GlossSurface(
-                face: face,
+                decoration: face,
                 child: Center(child: child),
               )
             : image == null
             ? GlossSurface(
-                face: face.copyWith(foreground: layered.foreground ?? c.ink),
+                decoration: face.copyWith(
+                  foreground: layered.foreground ?? c.text,
+                ),
                 // The initials are the disc's picture, sized to the disc as
                 // it is laid out (a row's leading slot may hold it smaller
                 // than [size]): they do not grow with the reader's text size
@@ -981,7 +996,7 @@ class GlossAvatar extends StatelessWidget {
                       style: theme.textTheme.label.copyWith(
                         fontSize: math.min(box.maxWidth, box.maxHeight) * 0.38,
                         height: 1,
-                        color: layered.foreground ?? c.ink,
+                        color: layered.foreground ?? c.text,
                       ),
                     ),
                   ),
@@ -997,19 +1012,19 @@ class GlossAvatar extends StatelessWidget {
                       image: image!,
                       fit: BoxFit.cover,
                       errorBuilder: (context, _, _) => GlossSurface(
-                        face: GlossFace.pearl(c)
+                        decoration: GlossSurfaceDecoration.pearl(c)
                             .copyWith(lift: 0, lens: 0, corners: corners),
                       ),
                     ),
                   ),
                   // The lens: clear glass over the picture, rim and sheen.
                   GlossSurface(
-                    face: GlossFace(
+                    decoration: GlossSurfaceDecoration(
                       top: const Color(0x00FFFFFF),
                       middle: const Color(0x00FFFFFF),
                       bottom: const Color(0x00FFFFFF),
                       edge: c.pearlEdge,
-                      foreground: c.ink,
+                      foreground: c.text,
                       lens: 0.55,
                       corners: corners,
                     ),
@@ -1123,13 +1138,14 @@ class GlossAvatarGroup extends StatelessWidget {
                 // Level, as the faces it follows.
                 child: ringed(
                   GlossSurface(
-                    face: GlossFace.pearl(c).copyWith(lift: 0, lens: 0),
+                    decoration: GlossSurfaceDecoration.pearl(c)
+                        .copyWith(lift: 0, lens: 0),
                     child: Center(
                       child: Text(
                         '+${RawWidgetsLocalizations.of(context).formatDecimal(rest)}',
                         textScaler: TextScaler.noScaling,
                         style: theme.textTheme.caption.copyWith(
-                          color: c.inkSecondary,
+                          color: c.textSecondary,
                           fontWeight: FontWeight.w600,
                         ),
                       ),
@@ -1206,7 +1222,7 @@ class GlossBadge extends StatelessWidget {
     final theme = GlossTheme.of(context);
     final c = theme.colors;
     final layered = RawStyleOf([style, theme.badgeStyle], const {});
-    var face = GlossFace.ruby(c).copyWith(lift: 0.6);
+    var face = GlossSurfaceDecoration.ruby(c).copyWith(lift: 0.6);
     if (layered.fill != null) face = face.glazed(layered.fill!);
     face = face.copyWith(
       shape: glossMould(layered, theme),
@@ -1230,7 +1246,9 @@ class GlossBadge extends StatelessWidget {
       child: ConstrainedBox(
         constraints: glossConstraints(layered, minimum: const Size.square(20)),
         child: GlossSurface(
-          face: face.copyWith(foreground: layered.foreground ?? c.onDanger),
+          decoration: face.copyWith(
+            foreground: layered.foreground ?? c.onDanger,
+          ),
           child: Padding(
             padding:
                 layered.padding(Directionality.of(context)) ??
@@ -1376,7 +1394,7 @@ bool _successIsLeaf(GlossColors c) {
 
 Color _successInk(GlossColors c) => _successIsLeaf(c)
     ? (c.brightness == Brightness.light ? _leafInk : _leafInkNight)
-    : glossToneInk(c, GlossBannerTone.success);
+    : glossToneColor(c, GlossBannerTone.success);
 
 double _hueGap(double a, double b) {
   final gap = (a - b).abs() % 360;
@@ -1461,14 +1479,16 @@ class GlossTag extends StatelessWidget {
     var face = switch (tone) {
       // A plain tag is enamel in the page's own grey, as the toned ones are
       // in theirs: never a pearl, which a finger would reach for.
-      GlossTagTone.neutral => GlossFace.pearl(
+      GlossTagTone.neutral => GlossSurfaceDecoration.pearl(
         c,
       ).glazed(light ? _plainPlateDay : const Color(0xFF2B3036)),
-      GlossTagTone.danger => GlossFace.pearl(
+      GlossTagTone.danger => GlossSurfaceDecoration.pearl(
         c,
       ).glazed(light ? _dangerPlateDay : const Color(0xFF55282A)),
-      GlossTagTone.success => GlossFace.pearl(c).glazed(glossSuccessPlate(c)),
-      _ => GlossFace.pearl(c).glazed(glossAccentPlate(c)),
+      GlossTagTone.success => GlossSurfaceDecoration.pearl(
+        c,
+      ).glazed(glossSuccessPlate(c)),
+      _ => GlossSurfaceDecoration.pearl(c).glazed(glossAccentPlate(c)),
     };
     if (layered.fill != null) face = face.glazed(layered.fill!);
     face = face.copyWith(
@@ -1486,10 +1506,10 @@ class GlossTag extends StatelessWidget {
     final ink =
         layered.foreground ??
         switch (tone) {
-          GlossTagTone.neutral => c.inkSecondary,
+          GlossTagTone.neutral => c.textSecondary,
           GlossTagTone.danger => c.danger,
           GlossTagTone.success => _successInk(c),
-          _ => c.jadeInk,
+          _ => c.jadeText,
         };
     // A tag is read, not pressed: a level enamel label on the surface, no
     // lift and no shine across its words (only what a finger meets stands
@@ -1498,7 +1518,7 @@ class GlossTag extends StatelessWidget {
     return ConstrainedBox(
       constraints: const BoxConstraints(minHeight: 26),
       child: GlossSurface(
-        face: face.copyWith(foreground: ink, lift: 0, lens: 0),
+        decoration: face.copyWith(foreground: ink, lift: 0, lens: 0),
         child: Padding(
           padding: const EdgeInsets.symmetric(
             vertical: 2,
@@ -1607,7 +1627,7 @@ class GlossMedia extends StatelessWidget {
       child: Icon(
         LucideIcons.image,
         size: 28,
-        color: c.inkSecondary.withValues(alpha: 0.6),
+        color: c.textSecondary.withValues(alpha: 0.6),
         shadows: [
           Shadow(
             color: c.letterpress,
@@ -1623,7 +1643,7 @@ class GlossMedia extends StatelessWidget {
       child: AspectRatio(
         aspectRatio: aspectRatio,
         child: GlossSurface(
-          face: GlossFace.well(c, radius: corner),
+          decoration: GlossSurfaceDecoration.well(c, radius: corner),
           child: Padding(
             padding: const EdgeInsets.all(GlossMetrics.frameRim),
             child: ClipRRect(
@@ -1740,7 +1760,10 @@ class _GlossSkeletonState extends State<GlossSkeleton>
 
   Widget _buildPart(BuildContext context) {
     final c = GlossTheme.of(context).colors;
-    final well = GlossFace.well(c, radius: widget.radius).copyWith(lift: -0.5);
+    final well = GlossSurfaceDecoration.well(
+      c,
+      radius: widget.radius,
+    ).copyWith(lift: -0.5);
     final light = c.brightness == Brightness.light;
     return Semantics(
       label: RawWidgetsLocalizations.of(context).loadingLabel,
@@ -1749,7 +1772,7 @@ class _GlossSkeletonState extends State<GlossSkeleton>
         width: widget.width,
         height: widget.height,
         child: GlossSurface(
-          face: well,
+          decoration: well,
           child: ClipRRect(
             borderRadius: BorderRadius.circular(
               widget.radius ?? widget.height / 2,
@@ -1845,9 +1868,9 @@ class GlossMeter extends StatelessWidget {
       Directionality.of(context),
     );
     final inner = glossCornersInset(groove, GlossMetrics.rimRoom);
-    var gel = (over ? GlossFace.ruby(c) : GlossFace.gel(c)).copyWith(
-      corners: inner,
-    );
+    var gel =
+        (over ? GlossSurfaceDecoration.ruby(c) : GlossSurfaceDecoration.gel(c))
+            .copyWith(corners: inner);
     if (layered.fill != null) gel = gel.glazed(layered.fill!);
     return Semantics(
       label: glossLabelText(label),
@@ -1862,13 +1885,13 @@ class GlossMeter extends StatelessWidget {
               Expanded(
                 child: glossContent(
                   label,
-                  style: theme.textTheme.label.copyWith(color: c.ink),
+                  style: theme.textTheme.label.copyWith(color: c.text),
                 ),
               ),
               glossContent(
                 said,
                 style: theme.textTheme.secondary.copyWith(
-                  color: over ? c.danger : c.inkSecondary,
+                  color: over ? c.danger : c.textSecondary,
                   fontFeatures: const [FontFeature.tabularFigures()],
                 ),
               ),
@@ -1878,7 +1901,8 @@ class GlossMeter extends StatelessWidget {
           SizedBox(
             height: 14,
             child: GlossSurface(
-              face: GlossFace.well(c).copyWith(corners: groove),
+              decoration: GlossSurfaceDecoration.well(c)
+                  .copyWith(corners: groove),
               child: Padding(
                 padding: const EdgeInsets.all(GlossMetrics.rimRoom),
                 child: LayoutBuilder(
@@ -1896,7 +1920,7 @@ class GlossMeter extends StatelessWidget {
                             : AnimatedGlossSurface(
                                 // Short of the groove's end, the gel's tip
                                 // keeps its own round end.
-                                face: gel.copyWith(
+                                decoration: gel.copyWith(
                                   lift: 0,
                                   lens: 0.65,
                                   corners: glossFillCorners(

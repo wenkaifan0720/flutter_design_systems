@@ -150,7 +150,7 @@ class GlossSelect<T> extends StatelessWidget {
         );
         final pressed = states.contains(WidgetState.pressed);
         var well =
-            GlossFace.well(
+            GlossSurfaceDecoration.well(
               c,
               radius: glossCorner(theme, RawCorner.small),
             ).copyWith(
@@ -189,7 +189,7 @@ class GlossSelect<T> extends StatelessWidget {
           width: body.width > 0 ? body.width : null,
           height: body.height,
           child: AnimatedGlossSurface(
-            face: well,
+            decoration: well,
             child: Row(
               children: [
                 Expanded(
@@ -210,10 +210,10 @@ class GlossSelect<T> extends StatelessWidget {
                             .merge(layered.textStyle)
                             .copyWith(
                               color: !enabled
-                                  ? c.inkDisabled
+                                  ? c.textDisabled
                                   : chosen == null
-                                  ? c.inkSecondary
-                                  : c.ink,
+                                  ? c.textSecondary
+                                  : c.text,
                             ),
                       ),
                     ),
@@ -347,8 +347,11 @@ class _SelectListState<T> extends State<_SelectList<T>> {
     final c = theme.colors;
     final light = c.brightness == Brightness.light;
     return GlossSurface(
-      face: GlossFace.porcelain(c, radius: glossCorner(theme, RawCorner.medium))
-          .copyWith(
+      decoration:
+          GlossSurfaceDecoration.porcelain(
+            c,
+            radius: glossCorner(theme, RawCorner.medium),
+          ).copyWith(
             lift: 1,
             top: light ? const Color(0xFFFFFFFF) : const Color(0xFF343A41),
             middle: light ? const Color(0xFFF8F9FA) : const Color(0xFF2C3137),
@@ -420,15 +423,15 @@ class _SelectListState<T> extends State<_SelectList<T>> {
             radius: glossCorner(theme, RawCorner.medium) - _inset,
           );
           final words = !item.enabled
-              ? c.inkDisabled
+              ? c.textDisabled
               : isChosen
-              ? c.jadeInk
-              : c.ink;
+              ? c.jadeText
+              : c.text;
           return ConstrainedBox(
             constraints: BoxConstraints(minHeight: widget.rowHeight),
             child: AnimatedGlossSurface(
               // The lit plate alone: no streak of light across the row.
-              face: plate.copyWith(foreground: words),
+              decoration: plate.copyWith(foreground: words),
               child: Padding(
                 padding: const EdgeInsets.symmetric(
                   horizontal: GlossSpacing.medium,

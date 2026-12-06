@@ -129,7 +129,7 @@ class _SimmerSearchState extends State<SimmerSearch> {
               other: '${recipes.length} recipes',
             ),
             style: glossLetterpress(
-              t.caption.copyWith(color: c.inkSecondary),
+              t.caption.copyWith(color: c.textSecondary),
               c,
             ),
           ),

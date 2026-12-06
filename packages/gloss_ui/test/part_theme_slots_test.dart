@@ -13,10 +13,10 @@ GlossStyle _glaze(Color colour) => GlossStyle(
   edge: WidgetStatePropertyAll(colour),
 );
 
-GlossFace _faceOf(Widget widget) => switch (widget) {
-  GlossSurface(:final face) => face,
-  AnimatedGlossSurface(:final face) => face,
-  GlossGlazePointerSurface(:final face) => face,
+GlossSurfaceDecoration _decorationOf(Widget widget) => switch (widget) {
+  GlossSurface(:final decoration) => decoration,
+  AnimatedGlossSurface(:final decoration) => decoration,
+  GlossGlazePointerSurface(:final decoration) => decoration,
   _ => throw StateError('not a surface: ${widget.runtimeType}'),
 };
 
@@ -27,7 +27,7 @@ final _surface = find.byWidgetPredicate(
       w is GlossGlazePointerSurface,
 );
 
-Future<GlossFace> _dialogFace(
+Future<GlossSurfaceDecoration> _dialogFace(
   WidgetTester tester,
   GlossThemeData theme, {
   GlossStyle? style,
@@ -45,7 +45,7 @@ Future<GlossFace> _dialogFace(
       ),
     ),
   );
-  return _faceOf(
+  return _decorationOf(
     tester.widget(
       find.descendant(of: find.byType(GlossDialog), matching: _surface).first,
     ),
@@ -77,7 +77,7 @@ void main() {
   testWidgets("the theme's toastStyle glazes and rims the toast", (
     tester,
   ) async {
-    Future<GlossFace> toastFace(GlossThemeData theme) async {
+    Future<GlossSurfaceDecoration> toastFace(GlossThemeData theme) async {
       await tester.pumpWidget(
         GlossApp(
           key: UniqueKey(),
@@ -95,7 +95,7 @@ void main() {
       );
       await tester.tap(find.text('Save'));
       await tester.pump(const Duration(milliseconds: 400));
-      final face = _faceOf(
+      final face = _decorationOf(
         tester.widget(
           find
               .ancestor(

@@ -146,12 +146,12 @@ class _SimmerShoppingState extends State<SimmerShopping> {
           crossAxisAlignment: CrossAxisAlignment.baseline,
           textBaseline: TextBaseline.alphabetic,
           children: [
-            Text('$bought', style: t.display.copyWith(color: c.jadeInk)),
+            Text('$bought', style: t.display.copyWith(color: c.jadeText)),
             const SizedBox(width: GlossSpacing.small),
             Expanded(
               child: Text(
                 'of ${_items.length} in the basket',
-                style: t.body.copyWith(color: c.inkSecondary),
+                style: t.body.copyWith(color: c.textSecondary),
               ),
             ),
           ],
@@ -253,11 +253,13 @@ class _ItemRow extends StatelessWidget {
       titleStyle: item.bought
           ? TextStyle(
               decoration: TextDecoration.lineThrough,
-              decorationColor: c.inkSecondary,
+              decorationColor: c.textSecondary,
             )
           : null,
       style: GlossStyle(
-        foreground: WidgetStatePropertyAll(item.bought ? c.inkSecondary : null),
+        foreground: WidgetStatePropertyAll(
+          item.bought ? c.textSecondary : null,
+        ),
       ),
     );
   }
@@ -272,13 +274,13 @@ class _GroovePainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final rect = Offset.zero & size;
-    paintGlossFace(canvas, rect, GlossFace.well(colors));
+    paintGlossSurface(canvas, rect, GlossSurfaceDecoration.well(colors));
     final lit = (done.clamp(0.0, 1.05)) * size.width;
     if (lit > 1) {
-      paintGlossFace(
+      paintGlossSurface(
         canvas,
         Rect.fromLTWH(0, 0, math.max(size.height, lit), size.height),
-        GlossFace.well(colors).copyWith(
+        GlossSurfaceDecoration.well(colors).copyWith(
           top: colors.jadeBottom,
           middle: colors.jade,
           bottom: colors.jadeTop,

@@ -137,18 +137,20 @@ void _none() {}
 
 // Find the visible surface, including parts painted inside a larger tap target.
 (Rect, double?) _outline(WidgetTester tester, _Part part) {
-  bool lit(GlossFace face) => face.focus.a > 0;
+  bool lit(GlossSurfaceDecoration face) => face.focus.a > 0;
   final face = find.descendant(
     of: find.byKey(_frame),
     matching: find.byWidgetPredicate(
       (w) =>
-          (w is AnimatedGlossSurface && lit(w.face)) ||
-          (w is GlossSurface && lit(w.face)),
+          (w is AnimatedGlossSurface && lit(w.decoration)) ||
+          (w is GlossSurface && lit(w.decoration)),
     ),
   );
   if (face.evaluate().isNotEmpty) {
     final w = tester.widget(face.first);
-    final f = w is AnimatedGlossSurface ? w.face : (w as GlossSurface).face;
+    final f = w is AnimatedGlossSurface
+        ? w.decoration
+        : (w as GlossSurface).decoration;
     return (tester.getRect(face.first), f.corners?.topLeft.x ?? f.radius);
   }
   final glaze = find.descendant(
@@ -208,7 +210,7 @@ void main() {
           390,
           TextDirection.ltr,
         );
-        GlossFace face() => tester
+        GlossSurfaceDecoration face() => tester
             .widget<AnimatedGlossSurface>(
               find
                   .descendant(
@@ -217,7 +219,7 @@ void main() {
                   )
                   .first,
             )
-            .face;
+            .decoration;
         final ruby = brightness == Brightness.light
             ? GlossThemeData.light().colors.danger
             : GlossThemeData.dark().colors.danger;
@@ -273,7 +275,7 @@ void main() {
               matching: find.byType(GlossSurface),
             ),
           )
-          .face
+          .decoration
           .focus
           .a;
       expect(reflection(), 0);

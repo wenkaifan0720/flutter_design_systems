@@ -1,0 +1,34 @@
+// The names gloss_ui 4.0.0 says in plain words: a face is a surface's decoration, ink is a text colour.
+// plain_names.dart calls them as before `dart fix --apply`, plain_names.dart.expect as after.
+// ignore_for_file: avoid_print, unused_local_variable, not_enough_positional_arguments, missing_required_argument
+import 'package:gloss_ui/gloss_parts.dart';
+
+void calls(GlossColors colors, GlossThemeData theme, Canvas canvas, Rect rect) {
+  final GlossSurfaceDecoration pearl = GlossSurfaceDecoration.pearl(colors);
+  final surface = GlossSurface(decoration: pearl);
+  print(surface.decoration);
+  final moving = AnimatedGlossSurface(decoration: pearl);
+  print(moving.decoration);
+  final well = GlossEntryWell(
+    decoration: glossEntryDecoration(theme, {}),
+    child: const SizedBox(),
+  );
+  print(well.decoration);
+  final lit = GlossGlazePointerSurface(
+    decoration: glossPanelDecoration(colors),
+    enabled: true,
+  );
+  print(lit.decoration);
+  print(glossKeyDecoration);
+  print(glossStyledDecoration);
+  print(paintGlossSurface);
+  print(glossToneColor);
+  print(glossBeadColor(colors));
+  print([colors.text, colors.textSecondary, colors.textDisabled, colors.jadeText]);
+  final copy = colors.copyWith(
+    text: colors.jade,
+    textSecondary: colors.jade,
+    textDisabled: colors.jade,
+    jadeText: colors.jade,
+  );
+}

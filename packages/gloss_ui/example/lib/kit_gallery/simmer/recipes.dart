@@ -157,7 +157,7 @@ class _SimmerRecipesState extends State<SimmerRecipes> {
           other: '${shown.length} recipes',
         ),
         style: glossLetterpress(
-          t.caption.copyWith(color: theme.colors.inkSecondary),
+          t.caption.copyWith(color: theme.colors.textSecondary),
           theme.colors,
         ),
       ),
@@ -392,7 +392,7 @@ class _SimmerRecipePageState extends State<SimmerRecipePage> {
           ),
         ),
         const SizedBox(height: GlossSpacing.large),
-        Text(_r.cuisine, style: t.caption.copyWith(color: c.jadeInk)),
+        Text(_r.cuisine, style: t.caption.copyWith(color: c.jadeText)),
         const SizedBox(height: GlossSpacing.small),
         Semantics(
           header: true,
@@ -406,7 +406,7 @@ class _SimmerRecipePageState extends State<SimmerRecipePage> {
           ),
         ),
         const SizedBox(height: GlossSpacing.small),
-        Text(_r.blurb, style: t.body.copyWith(color: c.inkSecondary)),
+        Text(_r.blurb, style: t.body.copyWith(color: c.textSecondary)),
         const SizedBox(height: GlossSpacing.regular),
         Wrap(
           spacing: GlossSpacing.small,
@@ -550,7 +550,8 @@ class _Tag extends StatelessWidget {
     return ConstrainedBox(
       constraints: const BoxConstraints(minHeight: 28),
       child: GlossSurface(
-        face: GlossFace.well(theme.colors).copyWith(lift: -0.6),
+        decoration: GlossSurfaceDecoration.well(theme.colors)
+            .copyWith(lift: -0.6),
         child: Padding(
           padding: const EdgeInsets.symmetric(
             horizontal: GlossSpacing.medium,
@@ -562,7 +563,7 @@ class _Tag extends StatelessWidget {
             child: Text(
               text,
               style: theme.textTheme.caption.copyWith(
-                color: theme.colors.inkSecondary,
+                color: theme.colors.textSecondary,
               ),
             ),
           ),
@@ -591,11 +592,11 @@ class _Step extends StatelessWidget {
         SizedBox.square(
           dimension: 32,
           child: GlossSurface(
-            face: GlossFace.well(c).copyWith(lift: -0.8),
+            decoration: GlossSurfaceDecoration.well(c).copyWith(lift: -0.8),
             child: Center(
               child: Text(
                 '$number',
-                style: t.label.copyWith(fontSize: 14, color: c.jadeInk),
+                style: t.label.copyWith(fontSize: 14, color: c.jadeText),
               ),
             ),
           ),
@@ -678,7 +679,7 @@ class _SimmerTimerState extends State<SimmerTimer> {
         SizedBox(
           height: 40,
           child: GlossSurface(
-            face: GlossFace.well(c, radius: 10),
+            decoration: GlossSurfaceDecoration.well(c, radius: 10),
             child: Padding(
               padding: const EdgeInsets.symmetric(
                 horizontal: GlossSpacing.medium,
@@ -689,7 +690,7 @@ class _SimmerTimerState extends State<SimmerTimer> {
                   Icon(
                     LucideIcons.timer,
                     size: 16,
-                    color: _running ? c.jadeInk : c.inkSecondary,
+                    color: _running ? c.jadeText : c.textSecondary,
                   ),
                   const SizedBox(width: GlossSpacing.small),
                   Semantics(
@@ -702,7 +703,7 @@ class _SimmerTimerState extends State<SimmerTimer> {
                         style: theme.textTheme.label.copyWith(
                           fontSize: 15,
                           fontFeatures: const [FontFeature.tabularFigures()],
-                          color: _running ? c.jadeInk : c.ink,
+                          color: _running ? c.jadeText : c.text,
                         ),
                       ),
                     ),
@@ -749,9 +750,9 @@ class _ProgressPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final rect = Offset.zero & size;
-    paintGlossFace(canvas, rect, GlossFace.well(colors));
+    paintGlossSurface(canvas, rect, GlossSurfaceDecoration.well(colors));
     if (done > 0) {
-      paintGlossFace(
+      paintGlossSurface(
         canvas,
         Rect.fromLTWH(
           0,
@@ -759,7 +760,7 @@ class _ProgressPainter extends CustomPainter {
           math.max(size.height, size.width * done),
           size.height,
         ),
-        GlossFace.well(colors).copyWith(
+        GlossSurfaceDecoration.well(colors).copyWith(
           top: colors.jadeBottom,
           middle: colors.jade,
           bottom: colors.jadeTop,

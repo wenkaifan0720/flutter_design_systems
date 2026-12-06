@@ -138,7 +138,7 @@ class _SimmerPlannerState extends State<SimmerPlanner> {
                     subtitle: Text(simmerMinutes(r.minutes)),
                     trailing: Icon(
                       LucideIcons.gripVertical,
-                      color: c.inkSecondary,
+                      color: c.textSecondary,
                     ),
                     showChevron: false,
                   ),
@@ -331,7 +331,8 @@ class _Puck extends StatelessWidget {
     return SizedBox(
       height: 48,
       child: GlossSurface(
-        face: GlossFace.pearl(theme.colors).copyWith(lift: lifted ? 1 : 0.6),
+        decoration: GlossSurfaceDecoration.pearl(theme.colors)
+            .copyWith(lift: lifted ? 1 : 0.6),
         child: Padding(
           padding: const EdgeInsetsDirectional.fromSTEB(
             6,
@@ -349,7 +350,7 @@ class _Puck extends StatelessWidget {
                 maxLines: 1,
                 style: theme.textTheme.label.copyWith(
                   fontSize: 14,
-                  color: theme.colors.ink,
+                  color: theme.colors.text,
                   decoration: TextDecoration.none,
                 ),
               ),

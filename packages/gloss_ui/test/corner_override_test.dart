@@ -14,6 +14,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:gloss_ui/gloss_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp;
+import 'package:ui_core/ui_core.dart';
 
 const _shotKey = ValueKey('shot');
 
@@ -450,8 +451,8 @@ List<BorderRadius> _given(WidgetTester tester) => [
           .byWidgetPredicate((w) => _isSurface(w) || w is GlossGlazeHighlight)
           .evaluate())
     ?switch (e.widget) {
-      final GlossSurface w => w.face.corners,
-      final AnimatedGlossSurface w => w.face.corners,
+      final GlossSurface w => w.decoration.corners,
+      final AnimatedGlossSurface w => w.decoration.corners,
       final GlossGlazeHighlight w => w.corners,
       _ => null,
     },
@@ -794,8 +795,9 @@ void main() {
         ),
         direction,
       );
-      final trough =
-          (tester.widget(_surfaces().first) as GlossSurface).face.corners!;
+      final trough = (tester.widget(
+        _surfaces().first,
+      ) as GlossSurface).decoration.corners!;
       // Each key a face that moves (it draws itself as a surface inside).
       final keys = [
         for (final e
@@ -805,7 +807,7 @@ void main() {
                   matching: find.byType(AnimatedGlossSurface),
                 )
                 .evaluate())
-          (e.widget as AnimatedGlossSurface).face,
+          (e.widget as AnimatedGlossSurface).decoration,
       ];
       expect(keys, hasLength(3));
       final first = keys[0].corners!, middle = keys[1], last = keys[2].corners!;
@@ -862,8 +864,9 @@ void main() {
           style: _cut(const RawCorners.all(RawCorner.none)),
         ),
       );
-      BorderRadius thumb() =>
-          (tester.widget(_surfaces().at(1)) as GlossSurface).face.corners!;
+      BorderRadius thumb() => (tester.widget(
+        _surfaces().at(1),
+      ) as GlossSurface).decoration.corners!;
       await _show(tester, control(0), TextDirection.ltr);
       expect(thumb().topLeft, Radius.zero);
       expect(thumb().topRight, Radius.zero);
@@ -891,17 +894,28 @@ void main() {
 
   test("a face moves between its own corners and an app's with no snap", () {
     final c = const GlossColors.light();
-    final round = GlossFace.pearl(c, radius: 12);
+    final round = GlossSurfaceDecoration.pearl(c, radius: 12);
     final square = round.copyWith(corners: BorderRadius.zero);
-    final mid = GlossFace.lerp(round, square, 0.5).corners!;
+    final mid = GlossSurfaceDecoration.lerp(round, square, 0.5).corners!;
     expect(mid.topLeft.x, greaterThan(0));
     expect(mid.topLeft.x, lessThan(12));
-    expect(GlossFace.lerp(round, square, 0).corners!.topLeft.x, 12);
+    expect(
+      GlossSurfaceDecoration.lerp(round, square, 0).corners!.topLeft.x,
+      12,
+    );
     // From a capsule: past a control's half height, still a pill, then in.
-    final pill = GlossFace.pearl(c);
+    final pill = GlossSurfaceDecoration.pearl(c);
     final nine = pill.copyWith(corners: BorderRadius.circular(9));
-    final early = GlossFace.lerp(pill, nine, 0.2).corners!.topLeft.x;
-    final late = GlossFace.lerp(pill, nine, 0.8).corners!.topLeft.x;
+    final early = GlossSurfaceDecoration.lerp(
+      pill,
+      nine,
+      0.2,
+    ).corners!.topLeft.x;
+    final late = GlossSurfaceDecoration.lerp(
+      pill,
+      nine,
+      0.8,
+    ).corners!.topLeft.x;
     expect(early, greaterThan(24));
     expect(early, lessThan(glossFullCorner));
     expect(late, greaterThan(9));

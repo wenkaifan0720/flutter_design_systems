@@ -4,6 +4,7 @@
 /// from 1024).
 library;
 
+import 'package:ui_core/ui_core.dart';
 import 'package:gloss_ui/gloss_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -666,7 +667,7 @@ class SimmerAvatar extends StatelessWidget {
       child: SizedBox.square(
         dimension: size,
         child: GlossSurface(
-          face: GlossFace.pearl(theme.colors),
+          decoration: GlossSurfaceDecoration.pearl(theme.colors),
           child: Center(
             child: Text(
               // The owner's initials.
@@ -674,7 +675,7 @@ class SimmerAvatar extends StatelessWidget {
               textScaler: TextScaler.noScaling,
               style: theme.textTheme.label.copyWith(
                 fontSize: size * 0.36,
-                color: theme.colors.jadeInk,
+                color: theme.colors.jadeText,
               ),
             ),
           ),

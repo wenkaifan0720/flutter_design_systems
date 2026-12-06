@@ -3,6 +3,7 @@
 // pops the page. An app on another app widget gives its routes a GlossPageRoute for the same push.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gloss_ui/gloss_ui.dart';
+import 'package:ui_core/ui_core.dart';
 
 // The Cupertino push, Flutter's own or cupertino_ui's.
 final _cupertinoPush = find.byWidgetPredicate(

@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gloss_ui/gloss_ui.dart';
+import 'package:ui_core/ui_core.dart';
 
 GlossThemeData rebrand(Brightness mode) =>
     GlossThemeData.from(
@@ -151,9 +152,9 @@ void main() {
           matching: find.byType(GlossSurface),
         ),
       );
-      expect(surface.face.corners, BorderRadius.circular(16));
-      expect(surface.face.side!.width, 2);
-      expect(surface.face.shadows, const [
+      expect(surface.decoration.corners, BorderRadius.circular(16));
+      expect(surface.decoration.side!.width, 2);
+      expect(surface.decoration.shadows, const [
         BoxShadow(color: Color(0x88442c44), offset: Offset(3, 3)),
       ]);
     });

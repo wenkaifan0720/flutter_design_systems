@@ -3,6 +3,7 @@
 /// only then every part's page.
 library;
 
+import 'package:ui_core/ui_core.dart';
 import 'package:gloss_ui/gloss_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -30,7 +31,7 @@ class SimmerOverview extends StatelessWidget {
     final pitch = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text('gloss_ui', style: t.caption.copyWith(color: c.jadeInk)),
+        Text('gloss_ui', style: t.caption.copyWith(color: c.jadeText)),
         const SizedBox(height: GlossSpacing.small),
         Semantics(
           header: true,
@@ -43,7 +44,7 @@ class SimmerOverview extends StatelessWidget {
           'handle, groups in wells pressed into a porcelain page. Every part '
           'is raised, level or sunken under the same light, and moves '
           'between them when you press it.',
-          style: t.body.copyWith(color: c.inkSecondary),
+          style: t.body.copyWith(color: c.textSecondary),
         ),
         const SizedBox(height: GlossSpacing.large),
         Wrap(
@@ -231,12 +232,12 @@ class _OwnCorners extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text('Lemon risotto', style: t.title.copyWith(color: c.ink)),
+                  Text('Lemon risotto', style: t.title.copyWith(color: c.text)),
                   const SizedBox(height: GlossSpacing.tight),
                   Text(
                     "A style's corners round this card's top a step more "
                     "and its foot a step less, and its key's the same.",
-                    style: t.secondary.copyWith(color: c.inkSecondary),
+                    style: t.secondary.copyWith(color: c.textSecondary),
                   ),
                   const SizedBox(height: GlossSpacing.regular),
                   GlossButton.filled(

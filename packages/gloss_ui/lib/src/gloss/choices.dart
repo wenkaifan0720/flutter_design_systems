@@ -680,7 +680,7 @@ class _GlossRadioRow<T> extends StatelessWidget {
                             child: Text(
                               label,
                               style: theme.textTheme.body.copyWith(
-                                color: off ? c.inkDisabled : c.ink,
+                                color: off ? c.textDisabled : c.text,
                               ),
                             ),
                           ),
@@ -773,7 +773,7 @@ class _SocketPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final rect = Offset.zero & size;
     final radius = round ? null : corner;
-    var socket = GlossFace.well(colors, radius: radius).copyWith(
+    var socket = GlossSurfaceDecoration.well(colors, radius: radius).copyWith(
       corners: corners,
       shape: glossMould(styles, theme),
       side: glossStateSide(styles, colors.danger),
@@ -789,12 +789,12 @@ class _SocketPainter extends CustomPainter {
       focus: t < 0.01 || round ? focus : null,
       travel: pressed ? 0.7 : 0,
     );
-    if (highContrast) socket = socket.copyWith(edge: colors.ink);
+    if (highContrast) socket = socket.copyWith(edge: colors.text);
     _fromStart(
       canvas,
       rect,
       rtl,
-      () => paintGlossFace(
+      () => paintGlossSurface(
         canvas,
         rect,
         socket,
@@ -817,8 +817,8 @@ class _SocketPainter extends CustomPainter {
       height: full.height * scale,
     );
     var gel = disabled
-        ? GlossFace.pearlOff(colors).copyWith(lift: 0.2)
-        : GlossFace.gel(
+        ? GlossSurfaceDecoration.pearlOff(colors).copyWith(lift: 0.2)
+        : GlossSurfaceDecoration.gel(
             colors,
             radius: round ? null : math.max(0, corner - inset),
           );
@@ -839,7 +839,7 @@ class _SocketPainter extends CustomPainter {
       canvas,
       seat,
       rtl,
-      () => paintGlossFace(
+      () => paintGlossSurface(
         canvas,
         seat,
         gel,
@@ -855,7 +855,7 @@ class _SocketPainter extends CustomPainter {
         ..strokeWidth = 2.2
         ..strokeCap = StrokeCap.round
         ..strokeJoin = StrokeJoin.round
-        ..color = disabled ? colors.inkDisabled : colors.onJade;
+        ..color = disabled ? colors.textDisabled : colors.onJade;
       final c = seat.center;
       final s = seat.width / 16;
       if (mixed) {
@@ -1123,17 +1123,17 @@ class _SwitchPainter extends CustomPainter {
       canvas,
       rect,
       rtl,
-      () => paintGlossFace(
+      () => paintGlossSurface(
         canvas,
         rect,
-        GlossFace.well(colors).copyWith(
+        GlossSurfaceDecoration.well(colors).copyWith(
           corners: corners,
           shape: glossMould(styles, theme),
           side: styles.side,
           depth: styles.depth,
           shadows: styles.shadows,
           lift: disabled ? -0.5 : -1,
-          edge: highContrast ? colors.ink : const Color(0x00000000),
+          edge: highContrast ? colors.text : const Color(0x00000000),
         ),
         brightness: colors.brightness,
         glaze: theme.glaze,
@@ -1143,20 +1143,20 @@ class _SwitchPainter extends CustomPainter {
     );
     // The gel moulded into it: smoke when off, jade when on, one glossy
     // tube whose colour runs between the two as the bead travels.
-    final smoke = GlossFace(
+    final smoke = GlossSurfaceDecoration(
       top: day ? const Color(0xFFBCC5CE) : const Color(0xFF3C434A),
       middle: day ? const Color(0xFF9BA6B2) : const Color(0xFF2B3137),
       bottom: day ? const Color(0xFF8995A2) : const Color(0xFF22272C),
-      foreground: colors.ink,
+      foreground: colors.text,
       edge: day ? const Color(0xFF6E7B88) : const Color(0xFF0C0E10),
       glow: day ? const Color(0x59FFFFFF) : const Color(0x14FFFFFF),
       shade: colors.shadow,
       lens: day ? 0.75 : 0.3,
       lift: 0,
     );
-    var jade = GlossFace.gel(colors).copyWith(lift: 0, lens: 0.7);
+    var jade = GlossSurfaceDecoration.gel(colors).copyWith(lift: 0, lens: 0.7);
     if (light != null) jade = jade.glazed(light!);
-    var gel = GlossFace.lerp(smoke, jade, on);
+    var gel = GlossSurfaceDecoration.lerp(smoke, jade, on);
     if (disabled) {
       gel = gel.copyWith(
         top: Color.lerp(gel.top, colors.page, 0.55),
@@ -1171,13 +1171,13 @@ class _SwitchPainter extends CustomPainter {
       canvas,
       rect.deflate(2),
       rtl,
-      () => paintGlossFace(
+      () => paintGlossSurface(
         canvas,
         rect.deflate(2),
         gel.copyWith(
           corners: glossCornersInset(corners, 2),
           shape: glossInsetMould(glossMould(styles, theme), 2),
-          edge: highContrast ? colors.ink : null,
+          edge: highContrast ? colors.text : null,
           focus: focus,
         ),
         brightness: colors.brightness,
@@ -1204,7 +1204,7 @@ class _SwitchPainter extends CustomPainter {
         : disabled
         ? Color.lerp(Color(tone), colors.page, 0.5)
         : Color(tone);
-    final pearl = GlossFace.pearl(colors).copyWith(
+    final pearl = GlossSurfaceDecoration.pearl(colors).copyWith(
       corners: glossCornersInset(corners, 2),
       shape: glossInsetMould(glossMould(styles, theme), 2),
       focus: focus,
@@ -1213,7 +1213,7 @@ class _SwitchPainter extends CustomPainter {
       bottom: moonlit(0xFFA5ADB5),
       travel: pressed ? 0.6 : 0,
       lens: disabled ? (day ? 0.3 : 0) : (day ? null : 0.55),
-      foreground: colors.ink,
+      foreground: colors.text,
     );
     // A pressed bead widens a little toward the slot's middle, as a finger
     // flattens it.
@@ -1228,7 +1228,7 @@ class _SwitchPainter extends CustomPainter {
       canvas,
       shaped,
       rtl,
-      () => paintGlossFace(
+      () => paintGlossSurface(
         canvas,
         shaped,
         pearl,
@@ -1445,10 +1445,11 @@ class GlossSegmentedButton<T> extends StatelessWidget {
             children: [
               Positioned.fill(
                 child: GlossSurface(
-                  face:
+                  decoration:
                       (group.fill == null
-                              ? GlossFace.well(c)
-                              : GlossFace.well(c).glazed(group.fill!))
+                              ? GlossSurfaceDecoration.well(c)
+                              : GlossSurfaceDecoration.well(c)
+                                    .glazed(group.fill!))
                           .copyWith(
                             lift: onChanged == null ? -0.5 : -1,
                             corners: outer,
@@ -1468,11 +1469,12 @@ class GlossSegmentedButton<T> extends StatelessWidget {
                 builder: (context, t) {
                   final at = rtl ? segments.length - 1 - t : t;
                   final thumb = GlossSurface(
-                    face:
+                    decoration:
                         (onChanged == null
-                                ? GlossFace.pearlOff(c)
-                                      .copyWith(foreground: c.ink)
-                                : GlossFace.pearl(c).copyWith(lift: 0.7))
+                                ? GlossSurfaceDecoration.pearlOff(c)
+                                      .copyWith(foreground: c.text)
+                                : GlossSurfaceDecoration.pearl(c)
+                                      .copyWith(lift: 0.7))
                             .copyWith(
                               corners: ends,
                               shape: glossInsetMould(
@@ -1547,9 +1549,9 @@ class GlossSegmentedButton<T> extends StatelessWidget {
 // on the pearl's crown, the lightest of its glaze, behind the tops of the
 // words.
 Color _jadeOnPearl(GlossColors c) =>
-    c.jadeInk == const GlossColors.dark().jadeInk
+    c.jadeText == const GlossColors.dark().jadeText
     ? const Color(0xff94ffd2)
-    : c.jadeInk;
+    : c.jadeText;
 
 // A slot of a GlossSegmentedButton: a radio of the control's group, checked
 // when chosen, not a button. The chosen slot keeps its focus; a press on it
@@ -1637,10 +1639,10 @@ class _SegmentState<T> extends State<_Segment<T>> {
     final colour =
         styles.foreground ??
         (disabled
-            ? c.inkDisabled
+            ? c.textDisabled
             : chosen
             ? _jadeOnPearl(c)
-            : c.ink);
+            : c.text);
     final focused = states.contains(WidgetState.focused);
     final pressed = states.contains(WidgetState.pressed);
     return RawTapTargetPadding(
@@ -1775,7 +1777,7 @@ class GlossStepper extends StatelessWidget {
     final digits = RawWidgetsLocalizations.of(context);
     final words = format?.call(value) ?? digits.formatDecimal(value);
     final figure = theme.textTheme.label.copyWith(
-      color: enabled ? c.ink : c.inkDisabled,
+      color: enabled ? c.text : c.textDisabled,
       fontFeatures: const [FontFeature.tabularFigures()],
     );
     // The beads and the window are one height: the control's, or taller as
@@ -1803,12 +1805,12 @@ class GlossStepper extends StatelessWidget {
               child: SizedBox.square(
                 dimension: height,
                 child: AnimatedGlossSurface(
-                  face: can
-                      ? GlossFace.pearl(c).copyWith(
+                  decoration: can
+                      ? GlossSurfaceDecoration.pearl(c).copyWith(
                           focus: glossGlazeOf(c, states),
                           travel: states.contains(WidgetState.pressed) ? 1 : 0,
                         )
-                      : GlossFace.pearlOff(c),
+                      : GlossSurfaceDecoration.pearlOff(c),
                   child: Center(child: GlossRoleIcon(glyph, size: 18)),
                 ),
               ),
@@ -1845,8 +1847,8 @@ class GlossStepper extends StatelessWidget {
                 child: SizedBox(
                   height: height,
                   child: AnimatedGlossSurface(
-                    face:
-                        GlossFace.well(
+                    decoration:
+                        GlossSurfaceDecoration.well(
                           c,
                           radius: glossCorner(theme, RawCorner.small),
                         ).copyWith(
@@ -2088,8 +2090,8 @@ class _GlossSliderState extends State<GlossSlider> {
     ], const {});
     final bead = glossBodySize(thumb, const Size.square(28));
     final grooveHeight = glossBodySize(trackStyleOf, const Size(0, 10)).height;
-    final trackFace = glossStyledFace(
-      GlossFace.well(c),
+    final trackFace = glossStyledDecoration(
+      GlossSurfaceDecoration.well(c),
       theme,
       trackStyleOf,
       direction,
@@ -2192,9 +2194,9 @@ class _GlossSliderState extends State<GlossSlider> {
                         size: bead,
                         child: AnimatedGlossSurface(
                           motion: thumb.at(states).motion,
-                          face:
-                              glossStyledFace(
-                                GlossFace.pearl(c),
+                          decoration:
+                              glossStyledDecoration(
+                                GlossSurfaceDecoration.pearl(c),
                                 theme,
                                 thumb.at(states),
                                 direction,
@@ -2231,7 +2233,7 @@ class _GroovePainter extends CustomPainter {
   });
 
   final GlossColors colors;
-  final GlossFace groove;
+  final GlossSurfaceDecoration groove;
   final double beadWidth;
   final double fraction;
   final bool rtl;
@@ -2246,12 +2248,12 @@ class _GroovePainter extends CustomPainter {
       canvas,
       rect,
       rtl,
-      () => paintGlossFace(
+      () => paintGlossSurface(
         canvas,
         rect,
         groove.copyWith(
           lift: enabled ? -1 : -0.5,
-          edge: highContrast ? colors.ink : const Color(0x00000000),
+          edge: highContrast ? colors.text : const Color(0x00000000),
         ),
         highContrast: highContrast,
       ),
@@ -2271,16 +2273,17 @@ class _GroovePainter extends CustomPainter {
     if (light != null) face = face.glazed(light!);
     if (!enabled) {
       face = face.copyWith(
-        top: colors.inkDisabled,
-        middle: colors.inkDisabled,
-        bottom: colors.inkDisabled,
+        top: colors.textDisabled,
+        middle: colors.textDisabled,
+        bottom: colors.textDisabled,
       );
     }
     _fromStart(
       canvas,
       litRect,
       rtl,
-      () => paintGlossFace(canvas, litRect, face, highContrast: highContrast),
+      () =>
+          paintGlossSurface(canvas, litRect, face, highContrast: highContrast),
     );
   }
 
@@ -2367,15 +2370,16 @@ class GlossChip extends StatelessWidget {
         final colour =
             layered.foreground ??
             (disabled
-                ? c.inkDisabled
+                ? c.textDisabled
                 : selected
-                ? c.jadeInk
-                : c.ink);
+                ? c.jadeText
+                : c.text);
         var face = selected
-            ? GlossFace.well(c).copyWith(lift: pressed ? -1 : -0.8)
-            : GlossFace.pearl(c).copyWith(travel: pressed ? 1 : 0);
+            ? GlossSurfaceDecoration.well(c).copyWith(lift: pressed ? -1 : -0.8)
+            : GlossSurfaceDecoration.pearl(c).copyWith(travel: pressed ? 1 : 0);
         if (disabled) {
-          face = GlossFace.pearlOff(c).copyWith(foreground: c.ink);
+          face = GlossSurfaceDecoration.pearlOff(c)
+              .copyWith(foreground: c.text);
         }
         if (layered.fill != null) face = face.glazed(layered.fill!);
         face = face.copyWith(
@@ -2396,7 +2400,7 @@ class GlossChip extends StatelessWidget {
           child: ConstrainedBox(
             constraints: BoxConstraints(minHeight: height),
             child: AnimatedGlossSurface(
-              face: face,
+              decoration: face,
               child: Padding(
                 padding: const EdgeInsets.symmetric(
                   vertical: 4,

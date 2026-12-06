@@ -936,69 +936,6 @@ transforms:
       - kind: 'rename'
         newName: 'darkTheme'
 
-  - title: "Rename to 'theme'"
-    date: 2026-11-22
-    element:
-      uris: ['gloss_ui.dart']
-      constructor: ''
-      inClass: 'GlossPreview'
-    changes:
-      - kind: 'renameParameter'
-        oldName: 'light'
-        newName: 'theme'
-
-  - title: "Rename to 'theme'"
-    date: 2026-11-22
-    element:
-      uris: ['gloss_ui.dart']
-      field: 'light'
-      inClass: 'GlossPreview'
-    changes:
-      - kind: 'rename'
-        newName: 'theme'
-
-  - title: "Rename to 'darkTheme'"
-    date: 2026-11-22
-    element:
-      uris: ['gloss_ui.dart']
-      constructor: ''
-      inClass: 'GlossPreview'
-    changes:
-      - kind: 'renameParameter'
-        oldName: 'dark'
-        newName: 'darkTheme'
-
-  - title: "Rename to 'darkTheme'"
-    date: 2026-11-22
-    element:
-      uris: ['gloss_ui.dart']
-      field: 'dark'
-      inClass: 'GlossPreview'
-    changes:
-      - kind: 'rename'
-        newName: 'darkTheme'
-
-  - title: "Rename to 'selectedIndex'"
-    date: 2026-11-22
-    element:
-      uris: ['gloss_ui.dart']
-      constructor: ''
-      inClass: 'GlossPreview'
-    changes:
-      - kind: 'renameParameter'
-        oldName: 'activeIndex'
-        newName: 'selectedIndex'
-
-  - title: "Rename to 'selectedIndex'"
-    date: 2026-11-22
-    element:
-      uris: ['gloss_ui.dart']
-      field: 'activeIndex'
-      inClass: 'GlossPreview'
-    changes:
-      - kind: 'rename'
-        newName: 'selectedIndex'
-
   - title: "Rename to 'onDestinationSelected'"
     date: 2026-11-22
     element:
@@ -1377,50 +1314,6 @@ transforms:
       - kind: 'rename'
         newName: 'groupValue'
 
-  - title: "Import 'package:gloss_ui/gloss_host.dart'"
-    date: 2026-11-27
-    element:
-      uris: ['gloss_ui.dart']
-      class: 'GlossTab'
-    changes:
-      - kind: 'replacedBy'
-        newElement:
-          uris: ['package:gloss_ui/gloss_host.dart']
-          class: 'GlossTab'
-
-  - title: "Import 'package:gloss_ui/gloss_host.dart'"
-    date: 2026-11-27
-    element:
-      uris: ['gloss_ui.dart']
-      class: 'GlossShellAction'
-    changes:
-      - kind: 'replacedBy'
-        newElement:
-          uris: ['package:gloss_ui/gloss_host.dart']
-          class: 'GlossShellAction'
-
-  - title: "Import 'package:gloss_ui/gloss_host.dart'"
-    date: 2026-11-27
-    element:
-      uris: ['gloss_ui.dart']
-      class: 'GlossPreview'
-    changes:
-      - kind: 'replacedBy'
-        newElement:
-          uris: ['package:gloss_ui/gloss_host.dart']
-          class: 'GlossPreview'
-
-  - title: "Import 'package:gloss_ui/gloss_host.dart'"
-    date: 2026-11-27
-    element:
-      uris: ['gloss_ui.dart']
-      enum: 'GlossPresentation'
-    changes:
-      - kind: 'replacedBy'
-        newElement:
-          uris: ['package:gloss_ui/gloss_host.dart']
-          enum: 'GlossPresentation'
-
   # 1.0.0: GlossFocusHalo, the old name of GlossGlazeHighlight, leaves.
   - title: "Rename to 'GlossGlazeHighlight'"
     date: 2026-11-29
@@ -1430,7 +1323,6 @@ transforms:
     changes:
       - kind: 'rename'
         newName: 'GlossGlazeHighlight'
-
 
   - title: "Migrate GlossButton. to a Text child"
     date: 2026-12-01
@@ -1536,7 +1428,7 @@ transforms:
   - title: "Rename to 'RawRadioGroupTraversal'"
     date: 2026-11-29
     element:
-      uris: ['gloss_ui.dart', 'gloss_parts.dart', 'gloss_host.dart']
+      uris: ['gloss_ui.dart', 'gloss_parts.dart']
       class: 'RadioGroupKeyboardFix'
     changes:
       - kind: 'rename'
@@ -1544,7 +1436,7 @@ transforms:
   - title: "Rename to 'RawTooltipFocusTrigger'"
     date: 2026-11-29
     element:
-      uris: ['gloss_ui.dart', 'gloss_parts.dart', 'gloss_host.dart']
+      uris: ['gloss_ui.dart', 'gloss_parts.dart']
       class: 'RawTooltipFocusFix'
     changes:
       - kind: 'rename'
@@ -1552,7 +1444,7 @@ transforms:
   - title: "Rename to 'RawTapTargetPadding'"
     date: 2026-11-29
     element:
-      uris: ['gloss_ui.dart', 'gloss_parts.dart', 'gloss_host.dart']
+      uris: ['gloss_ui.dart', 'gloss_parts.dart']
       class: 'TapTargetPadding'
     changes:
       - kind: 'rename'
@@ -1560,7 +1452,7 @@ transforms:
   - title: "Rename to 'RawRoutePresentation'"
     date: 2026-11-29
     element:
-      uris: ['gloss_ui.dart', 'gloss_parts.dart', 'gloss_host.dart']
+      uris: ['gloss_ui.dart', 'gloss_parts.dart']
       class: 'RoutePresentation'
     changes:
       - kind: 'rename'
@@ -1568,7 +1460,7 @@ transforms:
   - title: "Rename to 'RawRoutePresentationScope'"
     date: 2026-11-29
     element:
-      uris: ['gloss_ui.dart', 'gloss_parts.dart', 'gloss_host.dart']
+      uris: ['gloss_ui.dart', 'gloss_parts.dart']
       class: 'RoutePresentationScope'
     changes:
       - kind: 'rename'
@@ -1576,7 +1468,7 @@ transforms:
   - title: "Rename to 'onSubmitted'"
     date: 2026-11-29
     element:
-      uris: ['gloss_ui.dart', 'gloss_parts.dart', 'gloss_host.dart']
+      uris: ['gloss_ui.dart', 'gloss_parts.dart']
       constructor: ''
       inClass: 'RawForm'
     changes:
@@ -1586,9 +1478,293 @@ transforms:
   - title: "Rename to 'onFocusChange'"
     date: 2026-11-29
     element:
-      uris: ['gloss_ui.dart', 'gloss_parts.dart', 'gloss_host.dart']
+      uris: ['gloss_ui.dart', 'gloss_parts.dart']
       method: 'focused'
       inClass: 'RawFocusShown'
     changes:
       - kind: 'rename'
         newName: 'onFocusChange'
+
+  - title: "Rename to 'GlossSurfaceDecoration'"
+    date: 2026-12-06
+    element:
+      uris: ['gloss_parts.dart', 'gloss_ui.dart']
+      class: 'GlossFace'
+    changes:
+      - kind: 'rename'
+        newName: 'GlossSurfaceDecoration'
+
+  - title: "Rename to 'glossEntryDecoration'"
+    date: 2026-12-06
+    element:
+      uris: ['gloss_parts.dart']
+      function: 'glossEntryFace'
+    changes:
+      - kind: 'rename'
+        newName: 'glossEntryDecoration'
+
+  - title: "Rename to 'glossKeyDecoration'"
+    date: 2026-12-06
+    element:
+      uris: ['gloss_parts.dart']
+      function: 'glossKeyFace'
+    changes:
+      - kind: 'rename'
+        newName: 'glossKeyDecoration'
+
+  - title: "Rename to 'glossPanelDecoration'"
+    date: 2026-12-06
+    element:
+      uris: ['gloss_parts.dart']
+      function: 'glossPanelFace'
+    changes:
+      - kind: 'rename'
+        newName: 'glossPanelDecoration'
+
+  - title: "Rename to 'glossStyledDecoration'"
+    date: 2026-12-06
+    element:
+      uris: ['gloss_parts.dart', 'gloss_ui.dart']
+      function: 'glossStyledFace'
+    changes:
+      - kind: 'rename'
+        newName: 'glossStyledDecoration'
+
+  - title: "Rename to 'paintGlossSurface'"
+    date: 2026-12-06
+    element:
+      uris: ['gloss_parts.dart', 'gloss_ui.dart']
+      function: 'paintGlossFace'
+    changes:
+      - kind: 'rename'
+        newName: 'paintGlossSurface'
+
+  - title: "Rename to 'glossToneColor'"
+    date: 2026-12-06
+    element:
+      uris: ['gloss_parts.dart']
+      function: 'glossToneInk'
+    changes:
+      - kind: 'rename'
+        newName: 'glossToneColor'
+
+  - title: "Rename to 'glossBeadColor'"
+    date: 2026-12-06
+    element:
+      uris: ['gloss_parts.dart']
+      function: 'glossBeadInk'
+    changes:
+      - kind: 'rename'
+        newName: 'glossBeadColor'
+
+  - title: "Rename to 'jadeText'"
+    date: 2026-12-06
+    element:
+      uris: ['gloss_ui.dart', 'gloss_parts.dart']
+      field: 'jadeInk'
+      inClass: 'GlossColors'
+    changes:
+      - kind: 'rename'
+        newName: 'jadeText'
+
+  - title: "Rename to 'jadeText'"
+    date: 2026-12-06
+    element:
+      uris: ['gloss_ui.dart', 'gloss_parts.dart']
+      constructor: ''
+      inClass: 'GlossColors'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'jadeInk'
+        newName: 'jadeText'
+
+  - title: "Rename to 'jadeText'"
+    date: 2026-12-06
+    element:
+      uris: ['gloss_ui.dart', 'gloss_parts.dart']
+      method: 'copyWith'
+      inClass: 'GlossColors'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'jadeInk'
+        newName: 'jadeText'
+
+  - title: "Rename to 'text'"
+    date: 2026-12-06
+    element:
+      uris: ['gloss_ui.dart', 'gloss_parts.dart']
+      field: 'ink'
+      inClass: 'GlossColors'
+    changes:
+      - kind: 'rename'
+        newName: 'text'
+
+  - title: "Rename to 'text'"
+    date: 2026-12-06
+    element:
+      uris: ['gloss_ui.dart', 'gloss_parts.dart']
+      constructor: ''
+      inClass: 'GlossColors'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'ink'
+        newName: 'text'
+
+  - title: "Rename to 'text'"
+    date: 2026-12-06
+    element:
+      uris: ['gloss_ui.dart', 'gloss_parts.dart']
+      method: 'copyWith'
+      inClass: 'GlossColors'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'ink'
+        newName: 'text'
+
+  - title: "Rename to 'textSecondary'"
+    date: 2026-12-06
+    element:
+      uris: ['gloss_ui.dart', 'gloss_parts.dart']
+      field: 'inkSecondary'
+      inClass: 'GlossColors'
+    changes:
+      - kind: 'rename'
+        newName: 'textSecondary'
+
+  - title: "Rename to 'textSecondary'"
+    date: 2026-12-06
+    element:
+      uris: ['gloss_ui.dart', 'gloss_parts.dart']
+      constructor: ''
+      inClass: 'GlossColors'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'inkSecondary'
+        newName: 'textSecondary'
+
+  - title: "Rename to 'textSecondary'"
+    date: 2026-12-06
+    element:
+      uris: ['gloss_ui.dart', 'gloss_parts.dart']
+      method: 'copyWith'
+      inClass: 'GlossColors'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'inkSecondary'
+        newName: 'textSecondary'
+
+  - title: "Rename to 'textDisabled'"
+    date: 2026-12-06
+    element:
+      uris: ['gloss_ui.dart', 'gloss_parts.dart']
+      field: 'inkDisabled'
+      inClass: 'GlossColors'
+    changes:
+      - kind: 'rename'
+        newName: 'textDisabled'
+
+  - title: "Rename to 'textDisabled'"
+    date: 2026-12-06
+    element:
+      uris: ['gloss_ui.dart', 'gloss_parts.dart']
+      constructor: ''
+      inClass: 'GlossColors'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'inkDisabled'
+        newName: 'textDisabled'
+
+  - title: "Rename to 'textDisabled'"
+    date: 2026-12-06
+    element:
+      uris: ['gloss_ui.dart', 'gloss_parts.dart']
+      method: 'copyWith'
+      inClass: 'GlossColors'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'inkDisabled'
+        newName: 'textDisabled'
+
+  - title: "Rename to 'decoration'"
+    date: 2026-12-06
+    element:
+      uris: ['gloss_parts.dart', 'gloss_ui.dart']
+      field: 'face'
+      inClass: 'GlossSurface'
+    changes:
+      - kind: 'rename'
+        newName: 'decoration'
+
+  - title: "Rename to 'decoration'"
+    date: 2026-12-06
+    element:
+      uris: ['gloss_parts.dart', 'gloss_ui.dart']
+      constructor: ''
+      inClass: 'GlossSurface'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'face'
+        newName: 'decoration'
+
+  - title: "Rename to 'decoration'"
+    date: 2026-12-06
+    element:
+      uris: ['gloss_parts.dart', 'gloss_ui.dart']
+      field: 'face'
+      inClass: 'AnimatedGlossSurface'
+    changes:
+      - kind: 'rename'
+        newName: 'decoration'
+
+  - title: "Rename to 'decoration'"
+    date: 2026-12-06
+    element:
+      uris: ['gloss_parts.dart', 'gloss_ui.dart']
+      constructor: ''
+      inClass: 'AnimatedGlossSurface'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'face'
+        newName: 'decoration'
+
+  - title: "Rename to 'decoration'"
+    date: 2026-12-06
+    element:
+      uris: ['gloss_parts.dart']
+      field: 'face'
+      inClass: 'GlossEntryWell'
+    changes:
+      - kind: 'rename'
+        newName: 'decoration'
+
+  - title: "Rename to 'decoration'"
+    date: 2026-12-06
+    element:
+      uris: ['gloss_parts.dart']
+      constructor: ''
+      inClass: 'GlossEntryWell'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'face'
+        newName: 'decoration'
+
+  - title: "Rename to 'decoration'"
+    date: 2026-12-06
+    element:
+      uris: ['gloss_parts.dart']
+      field: 'face'
+      inClass: 'GlossGlazePointerSurface'
+    changes:
+      - kind: 'rename'
+        newName: 'decoration'
+
+  - title: "Rename to 'decoration'"
+    date: 2026-12-06
+    element:
+      uris: ['gloss_parts.dart']
+      constructor: ''
+      inClass: 'GlossGlazePointerSurface'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'face'
+        newName: 'decoration'

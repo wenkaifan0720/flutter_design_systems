@@ -66,9 +66,12 @@ Widget _tick(
 }) => SizedBox.square(
   dimension: 20,
   child: AnimatedGlossSurface(
-    face: on || some
-        ? GlossFace.gel(c, radius: corner).copyWith(lift: 0.4)
-        : GlossFace.well(c, radius: corner).copyWith(edge: glossSocketRim(c)),
+    decoration: on || some
+        ? GlossSurfaceDecoration.gel(c, radius: corner).copyWith(lift: 0.4)
+        : GlossSurfaceDecoration.well(
+            c,
+            radius: corner,
+          ).copyWith(edge: glossSocketRim(c)),
     child: on
         ? GlossRoleIcon(LucideIcons.check, size: 14, color: c.onJade)
         : some
@@ -191,7 +194,7 @@ class GlossDataTable<R> extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       style: glossLetterpress(
                         t.caption.copyWith(
-                          color: sort == null ? c.inkSecondary : c.ink,
+                          color: sort == null ? c.textSecondary : c.text,
                           fontWeight: FontWeight.w600,
                         ),
                         c,
@@ -209,7 +212,7 @@ class GlossDataTable<R> extends StatelessWidget {
                         RawSortDirection.descending => LucideIcons.arrowDown,
                       },
                       size: 14,
-                      color: c.jadeInk,
+                      color: c.jadeText,
                     ),
                   ],
                 ],
@@ -293,16 +296,16 @@ class GlossDataTable<R> extends StatelessWidget {
           if (row.selected) WidgetState.selected,
         });
         var plate = pressed
-            ? GlossFace.well(
+            ? GlossSurfaceDecoration.well(
                 c,
                 radius: glossCorner(theme, RawCorner.medium, 10),
               ).copyWith(lift: -0.6)
             : row.selected
-            ? GlossFace(
+            ? GlossSurfaceDecoration(
                 top: glaze,
                 middle: glaze,
                 bottom: glaze,
-                foreground: c.ink,
+                foreground: c.text,
                 radius: glossCorner(theme, RawCorner.medium, 10),
               )
             // Under the pointer the whole row glazes evenly; the keys' row
@@ -332,7 +335,9 @@ class GlossDataTable<R> extends StatelessWidget {
                 vertical: GlossMetrics.rimRoom,
               ),
               child: AnimatedGlossSurface(
-                face: plate.copyWith(foreground: layered.foreground ?? c.ink),
+                decoration: plate.copyWith(
+                  foreground: layered.foreground ?? c.text,
+                ),
                 child: IntrinsicHeight(
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -377,7 +382,10 @@ class GlossDataTable<R> extends StatelessWidget {
       },
     );
     // The rows sit in a well below the page (law 3), not on a raised card.
-    var card = GlossFace.well(c, radius: glossCorner(theme, RawCorner.medium));
+    var card = GlossSurfaceDecoration.well(
+      c,
+      radius: glossCorner(theme, RawCorner.medium),
+    );
     if (frame.fill != null) card = card.glazed(frame.fill!);
     return ListenableBuilder(
       listenable: controller,
@@ -386,7 +394,7 @@ class GlossDataTable<R> extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           GlossSurface(
-            face: card,
+            decoration: card,
             child: Padding(
               padding: const EdgeInsets.symmetric(vertical: GlossSpacing.tight),
               child: Column(
@@ -509,12 +517,14 @@ class GlossScrollArea extends StatelessWidget {
         duration: const Duration(milliseconds: 160),
         child: Padding(
           padding: const EdgeInsets.all(GlossMetrics.rimRoom),
-          child: GlossSurface(face: GlossFace.well(c).copyWith(lift: -0.6)),
+          child: GlossSurface(
+            decoration: GlossSurfaceDecoration.well(c).copyWith(lift: -0.6),
+          ),
         ),
       ),
       thumbBuilder: (context, thumb) {
         final held = thumb.states.contains(WidgetState.pressed);
-        var bead = GlossFace.pearl(c).copyWith(
+        var bead = GlossSurfaceDecoration.pearl(c).copyWith(
           lift: held ? 0.4 : 0.8,
           travel: held ? 1 : 0,
           focus: glossGlazeOf(c, thumb.states),
@@ -526,7 +536,7 @@ class GlossScrollArea extends StatelessWidget {
           duration: const Duration(milliseconds: 160),
           child: Padding(
             padding: const EdgeInsets.all(GlossMetrics.rimRoom),
-            child: AnimatedGlossSurface(face: bead),
+            child: AnimatedGlossSurface(decoration: bead),
           ),
         );
       },
@@ -660,7 +670,7 @@ class GlossSplitView extends StatelessWidget {
         final along = axis == Axis.horizontal;
         final layered = RawStyleOf(layers, states);
         final held = states.contains(WidgetState.pressed);
-        var grip = GlossFace.pearl(c)
+        var grip = GlossSurfaceDecoration.pearl(c)
             .copyWith(lift: held ? 0.5 : 1, focus: glossGlazeOf(c, states));
         if (layered.fill != null) grip = grip.glazed(layered.fill!);
         // A finger needs the bead to find the line; under a pointer the
@@ -690,7 +700,7 @@ class GlossSplitView extends StatelessWidget {
                 child: SizedBox(
                   width: along ? 10 : 40,
                   height: along ? 40 : 10,
-                  child: AnimatedGlossSurface(face: grip),
+                  child: AnimatedGlossSurface(decoration: grip),
                 ),
               ),
             ),
@@ -798,7 +808,7 @@ class GlossCarousel extends StatelessWidget {
             aspectRatio: aspectRatio,
             child: GlossGlazePointerSurface(
               enabled: itemCount > 0,
-              face: GlossFace.well(
+              decoration: GlossSurfaceDecoration.well(
                 c,
                 radius: glossCorner(theme, RawCorner.large),
               ).copyWith(focus: glossFocusOf(c, focused: controls.focused)),
@@ -920,7 +930,10 @@ class GlossReorderableList<T extends Object> extends StatelessWidget {
     final c = theme.colors;
     final rowHeight = theme.controlHeight + 8;
     return GlossSurface(
-      face: GlossFace.well(c, radius: glossCorner(theme, RawCorner.medium)),
+      decoration: GlossSurfaceDecoration.well(
+        c,
+        radius: glossCorner(theme, RawCorner.medium),
+      ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(
           glossCorner(theme, RawCorner.medium),
@@ -935,7 +948,7 @@ class GlossReorderableList<T extends Object> extends StatelessWidget {
             builder: (context, _) => Transform.scale(
               scale: 1 + 0.02 * animation.value,
               child: GlossSurface(
-                face: GlossFace.porcelain(
+                decoration: GlossSurfaceDecoration.porcelain(
                   c,
                   radius: glossCorner(theme, RawCorner.medium, 14),
                 ).copyWith(lift: 1),
@@ -949,7 +962,7 @@ class GlossReorderableList<T extends Object> extends StatelessWidget {
               if (reorder.index > 0)
                 const GlossEngravedLine(indent: 48, endIndent: 2),
               DefaultTextStyle.merge(
-                style: theme.textTheme.body.copyWith(color: c.ink),
+                style: theme.textTheme.body.copyWith(color: c.text),
                 child: ConstrainedBox(
                   constraints: BoxConstraints(minHeight: rowHeight),
                   child: Row(
@@ -963,7 +976,7 @@ class GlossReorderableList<T extends Object> extends StatelessWidget {
                             child: GlossRoleIcon(
                               LucideIcons.gripVertical,
                               size: 20,
-                              color: c.inkSecondary,
+                              color: c.textSecondary,
                               shadows: [
                                 Shadow(
                                   color: c.letterpress,
@@ -1118,7 +1131,9 @@ class GlossSwipeRow extends StatelessWidget {
           final a = action.data! as GlossSwipeAction;
           final pressed = details.states.contains(WidgetState.pressed);
           final face =
-              (a.isDestructiveAction ? GlossFace.ruby(c) : GlossFace.gel(c))
+              (a.isDestructiveAction
+                      ? GlossSurfaceDecoration.ruby(c)
+                      : GlossSurfaceDecoration.gel(c))
                   .copyWith(
                     radius: corner,
                     // A full swipe that will run it brightens its lens.
@@ -1135,7 +1150,7 @@ class GlossSwipeRow extends StatelessWidget {
           return Padding(
             padding: const EdgeInsets.all(_keyInset),
             child: AnimatedGlossSurface(
-              face: face,
+              decoration: face,
               // Its words stay on the key while the strip opens round them.
               child: ClipRect(
                 child: Center(
@@ -1263,8 +1278,9 @@ class GlossPullToRefresh extends StatelessWidget {
         final done = details.mode == RawRefreshIndicatorMode.done;
         final turning = details.mode == RawRefreshIndicatorMode.refresh;
         final face = armed || done
-            ? GlossFace.gel(c).copyWith(foreground: c.onJade)
-            : GlossFace.pearl(c).copyWith(foreground: c.inkSecondary);
+            ? GlossSurfaceDecoration.gel(c).copyWith(foreground: c.onJade)
+            : GlossSurfaceDecoration.pearl(c)
+                  .copyWith(foreground: c.textSecondary);
         return SizedBox(
           height: details.extent,
           child: ClipRect(
@@ -1273,11 +1289,11 @@ class GlossPullToRefresh extends StatelessWidget {
                 dimension: 40,
                 child: turning
                     ? GlossSurface(
-                        face: GlossFace.pearl(c),
+                        decoration: GlossSurfaceDecoration.pearl(c),
                         child: const Center(child: GlossSpinner(size: 24)),
                       )
                     : AnimatedGlossSurface(
-                        face: face,
+                        decoration: face,
                         child: Center(
                           child: Transform.rotate(
                             angle: done
@@ -1390,16 +1406,16 @@ class GlossTree<T extends Object> extends StatelessWidget {
         final keyed = states.contains(WidgetState.focused);
         final lit = states.contains(WidgetState.hovered);
         var plate = pressed
-            ? GlossFace.well(
+            ? GlossSurfaceDecoration.well(
                 c,
                 radius: glossCorner(theme, RawCorner.medium, 10),
               ).copyWith(lift: -0.6)
             : item.selected
-            ? GlossFace(
+            ? GlossSurfaceDecoration(
                 top: glaze,
                 middle: glaze,
                 bottom: glaze,
-                foreground: c.jadeInk,
+                foreground: c.jadeText,
                 radius: glossCorner(theme, RawCorner.medium, 10),
               )
             // Under the pointer the whole row glazes evenly; the keys' row
@@ -1429,7 +1445,7 @@ class GlossTree<T extends Object> extends StatelessWidget {
             Directionality.of(context),
           ),
         );
-        final ink = layered.foreground ?? (item.selected ? c.jadeInk : c.ink);
+        final ink = layered.foreground ?? (item.selected ? c.jadeText : c.text);
         final icon = iconOf?.call(item.row.node);
         // A row is 40 at least (its disclosure a 40 square), grows with
         // its words at a large text size, and follows a roomier density.
@@ -1467,7 +1483,7 @@ class GlossTree<T extends Object> extends StatelessWidget {
                 ),
               Expanded(
                 child: AnimatedGlossSurface(
-                  face: plate.copyWith(foreground: ink),
+                  decoration: plate.copyWith(foreground: ink),
                   child: Row(
                     children: [
                       SizedBox(
@@ -1499,7 +1515,7 @@ class GlossTree<T extends Object> extends StatelessWidget {
                                       curve: Curves.easeOutCubic,
                                       child: GlossChevron(
                                         open: false,
-                                        color: c.inkSecondary,
+                                        color: c.textSecondary,
                                       ),
                                     ),
                                   ),

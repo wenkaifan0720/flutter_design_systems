@@ -36,7 +36,7 @@ void main() {
       expect(shape.color, jade.swatchesFor(b)[1]);
       expect(
         (shape.shape as CircleBorder).side.color,
-        testTheme('jade', b).colors.inkSecondary,
+        testTheme('jade', b).colors.textSecondary,
       );
       final bead = tester.widget<GlossSurface>(
         find.descendant(
@@ -44,7 +44,7 @@ void main() {
           matching: find.byType(GlossSurface),
         ),
       );
-      expect(bead.face.middle, jade.swatchesFor(b).first);
+      expect(bead.decoration.middle, jade.swatchesFor(b).first);
     }
   });
 

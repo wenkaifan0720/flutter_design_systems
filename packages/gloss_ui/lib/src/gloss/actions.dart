@@ -111,7 +111,7 @@ class GlossButtonGroup extends StatelessWidget {
       child: SizedBox(
         height: height,
         child: GlossSurface(
-          face: GlossFace.well(
+          decoration: GlossSurfaceDecoration.well(
             c,
             radius: corner,
           ).copyWith(corners: glossCornersInset(keys, -_troughInset)),
@@ -186,11 +186,12 @@ class _GroupKey extends StatelessWidget {
       builder: (context, states, _) {
         final layered = RawStyleOf([style, theme.buttonGroupStyle], states);
         final disabled = states.contains(WidgetState.disabled);
-        var face = GlossFace.pearl(c, radius: corner);
+        var face = GlossSurfaceDecoration.pearl(c, radius: corner);
         if (layered.fill != null) face = face.glazed(layered.fill!);
         face = face.copyWith(
           corners: corners,
-          foreground: layered.foreground ?? (disabled ? c.inkDisabled : c.ink),
+          foreground:
+              layered.foreground ?? (disabled ? c.textDisabled : c.text),
           lens: disabled ? 0.25 : null,
           lift: disabled ? 0.3 : null,
           travel: states.contains(WidgetState.pressed) ? 1 : 0,
@@ -204,7 +205,7 @@ class _GroupKey extends StatelessWidget {
               );
         return RawTapTargetPadding(
           child: AnimatedGlossSurface(
-            face: face,
+            decoration: face,
             child: SizedBox(
               height: double.infinity,
               child: Padding(
@@ -361,7 +362,7 @@ class GlossToggleGroup<T> extends StatelessWidget {
     return SizedBox(
       height: theme.controlHeight,
       child: GlossSurface(
-        face: GlossFace.well(
+        decoration: GlossSurfaceDecoration.well(
           c,
           radius: corner,
         ).copyWith(corners: glossCornersInset(ends, -_troughInset)),
@@ -403,12 +404,15 @@ class GlossToggleGroup<T> extends StatelessWidget {
               final disabled = states.contains(WidgetState.disabled);
               final clear = c.well.withValues(alpha: 0);
               var face = on
-                  ? GlossFace.pearl(c, radius: corner - _troughInset)
-                  : GlossFace(
+                  ? GlossSurfaceDecoration.pearl(
+                      c,
+                      radius: corner - _troughInset,
+                    )
+                  : GlossSurfaceDecoration(
                       top: clear,
                       middle: clear,
                       bottom: clear,
-                      foreground: c.inkSecondary,
+                      foreground: c.textSecondary,
                       radius: corner - _troughInset,
                     );
               if (on && layered.fill != null) face = face.glazed(layered.fill!);
@@ -425,17 +429,17 @@ class GlossToggleGroup<T> extends StatelessWidget {
                 foreground:
                     layered.foreground ??
                     (disabled
-                        ? c.inkDisabled
+                        ? c.textDisabled
                         : on
-                        ? c.ink
-                        : c.inkSecondary),
+                        ? c.text
+                        : c.textSecondary),
                 lens: disabled && on ? 0.25 : null,
                 travel: states.contains(WidgetState.pressed) ? 1 : 0,
                 focus: glossGlazeOf(c, states),
               );
               final only = iconsOnly && toggle.icon != null;
               return AnimatedGlossSurface(
-                face: face,
+                decoration: face,
                 child: SizedBox(
                   height: double.infinity,
                   child: ConstrainedBox(
@@ -596,17 +600,17 @@ class GlossSplitButton extends StatelessWidget {
           final disabled = states.contains(WidgetState.disabled);
           final main = part == RawSplitPart.main;
           var face = filled && !disabled
-              ? GlossFace.gel(c)
-              : GlossFace.pearl(c);
+              ? GlossSurfaceDecoration.gel(c)
+              : GlossSurfaceDecoration.pearl(c);
           if (layered.fill != null) face = face.glazed(layered.fill!);
           face = face.copyWith(
             foreground:
                 layered.foreground ??
                 (disabled
-                    ? c.inkDisabled
+                    ? c.textDisabled
                     : filled
                     ? c.onJade
-                    : c.ink),
+                    : c.text),
             lens: disabled ? 0.25 : null,
             lift: disabled ? 0.3 : null,
             travel: states.contains(WidgetState.pressed) || (!main && open)
@@ -670,7 +674,7 @@ class GlossSplitButton extends StatelessWidget {
             ),
             child: RawTapTargetPadding(
               child: AnimatedGlossSurface(
-                face: face.copyWith(corners: shape),
+                decoration: face.copyWith(corners: shape),
                 child: SizedBox(height: height, child: child),
               ),
             ),
@@ -681,7 +685,7 @@ class GlossSplitButton extends StatelessWidget {
           states: states,
         ),
         surfaceBuilder: (context, info, items) => GlossSurface(
-          face: glossPanelFace(
+          decoration: glossPanelDecoration(
             c,
             radius: glossCorner(GlossTheme.of(context), RawCorner.medium),
           ),
@@ -770,10 +774,10 @@ class GlossLink extends StatelessWidget {
         final ink =
             layered.foreground ??
             (disabled
-                ? c.inkDisabled
+                ? c.textDisabled
                 : pressed
-                ? Color.lerp(c.jadeInk, c.ink, 0.45)!
-                : c.jadeInk);
+                ? Color.lerp(c.jadeText, c.text, 0.45)!
+                : c.jadeText);
         final clear = c.page.withValues(alpha: 0);
         // An app's corners for the light beneath the letters.
         final corners = glossCornersOf(
@@ -792,7 +796,7 @@ class GlossLink extends StatelessWidget {
             corners: corners,
             tint: true,
             child: AnimatedGlossSurface(
-              face: GlossFace(
+              decoration: GlossSurfaceDecoration(
                 top: clear,
                 middle: clear,
                 bottom: clear,
@@ -876,7 +880,7 @@ class GlossKbd extends StatelessWidget {
     final c = theme.colors;
     final layered = RawStyleOf([style, theme.kbdStyle], const {});
     var face =
-        GlossFace.pearl(
+        GlossSurfaceDecoration.pearl(
           c,
           radius: glossCorner(theme, RawCorner.extraSmall, 6),
         ).copyWith(
@@ -896,14 +900,14 @@ class GlossKbd extends StatelessWidget {
     // on the night pearl, 3:1 at its lit top.
     final ink =
         layered.foreground ??
-        (c.brightness == Brightness.dark ? c.ink : c.inkSecondary);
+        (c.brightness == Brightness.dark ? c.text : c.textSecondary);
     return Semantics(
       label: semanticLabel ?? label,
       excludeSemantics: true,
       child: ConstrainedBox(
         constraints: const BoxConstraints(minWidth: 26, minHeight: 26),
         child: GlossSurface(
-          face: face.copyWith(foreground: ink),
+          decoration: face.copyWith(foreground: ink),
           child: Padding(
             padding: const EdgeInsets.fromLTRB(
               GlossSpacing.small,

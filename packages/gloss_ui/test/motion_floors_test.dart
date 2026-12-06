@@ -5,6 +5,7 @@
 import 'package:flutter/physics.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gloss_ui/gloss_ui.dart';
+import 'package:ui_core/ui_core.dart';
 
 int _settleMs(double ratio, double stiffness) {
   final spring = SpringSimulation(

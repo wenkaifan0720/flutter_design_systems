@@ -128,8 +128,10 @@ void main() {
                   matching: find.byType(AnimatedGlossSurface),
                 )
                 .first;
-            final face = tester.widget<AnimatedGlossSurface>(key).face;
-            final gel = end ? GlossFace.ruby(c) : GlossFace.gel(c);
+            final face = tester.widget<AnimatedGlossSurface>(key).decoration;
+            final gel = end
+                ? GlossSurfaceDecoration.ruby(c)
+                : GlossSurfaceDecoration.gel(c);
             // The key's own gel, rim and lens, raised as a key is.
             expect(face.top, gel.top, reason: 'its gel');
             expect(face.middle, gel.middle, reason: 'its gel');

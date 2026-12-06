@@ -34,7 +34,7 @@ GlossStyle? glossKeyTheme(GlossThemeData theme, GlossKeyKind kind) =>
 /// or pearl, [style] over its part theme.
 ///
 /// [style] reads only `fill`, `foreground`, `edge` and `side`.
-GlossFace glossKeyFace(
+GlossSurfaceDecoration glossKeyDecoration(
   GlossThemeData theme,
   Set<WidgetState> states, {
   required GlossKeyKind kind,
@@ -53,11 +53,13 @@ GlossFace glossKeyFace(
   if (disabled) {
     // Clouded, not lit: a gel key off keeps a faint cast of its gel, so
     // it still reads as the screen's action and apart from a pearl key.
-    final rest = GlossFace.pearl(c);
+    final rest = GlossSurfaceDecoration.pearl(c);
     final clouded = kind == GlossKeyKind.gel
-        ? GlossFace.lerp(
+        ? GlossSurfaceDecoration.lerp(
             rest,
-            destructive ? GlossFace.ruby(c) : GlossFace.gel(c),
+            destructive
+                ? GlossSurfaceDecoration.ruby(c)
+                : GlossSurfaceDecoration.gel(c),
             0.2,
           )
         : rest;
@@ -69,7 +71,7 @@ GlossFace glossKeyFace(
       top: dim(clouded.top),
       middle: dim(clouded.middle),
       bottom: dim(clouded.bottom),
-      foreground: layered.foreground ?? c.inkDisabled,
+      foreground: layered.foreground ?? c.textDisabled,
       edge: rest.edge,
       lens: night ? 0 : 0.25,
       lift: 0.3,
@@ -77,7 +79,10 @@ GlossFace glossKeyFace(
     );
   }
   var face = switch (kind) {
-    GlossKeyKind.gel => destructive ? GlossFace.ruby(c) : GlossFace.gel(c),
+    GlossKeyKind.gel =>
+      destructive
+          ? GlossSurfaceDecoration.ruby(c)
+          : GlossSurfaceDecoration.gel(c),
     _ => _pearlKey(c, destructive: destructive),
   };
   final fill = layered.fill;
@@ -97,9 +102,9 @@ GlossFace glossKeyFace(
 // its tones most of the way to the page's, so rose words read on it and it
 // stays plainly a pearl beside the ruby gel, raised and lit from above as
 // every pearl, with a pearl's lustre and not the gel's lens.
-GlossFace _pearlKey(GlossColors c, {required bool destructive}) {
-  final pearl = GlossFace.pearl(c);
-  if (!destructive) return pearl.copyWith(foreground: c.ink);
+GlossSurfaceDecoration _pearlKey(GlossColors c, {required bool destructive}) {
+  final pearl = GlossSurfaceDecoration.pearl(c);
+  if (!destructive) return pearl.copyWith(foreground: c.text);
   if (c.brightness == Brightness.light) {
     return pearl.copyWith(foreground: c.danger);
   }
@@ -137,7 +142,7 @@ Widget glossKeyPaint(
     style,
     partStyle ?? glossKeyTheme(theme, kind),
   ], states);
-  final face = glossKeyFace(
+  final face = glossKeyDecoration(
     theme,
     states,
     kind: kind,
@@ -191,7 +196,7 @@ Widget glossKeyPaint(
         motion: layered.motion,
         // An app's corners for the key (its style's `corners`, or a `shape`
         // as given), else the pill.
-        face: face.copyWith(
+        decoration: face.copyWith(
           shape: glossMould(layered, theme),
           side:
               layered.side ??

@@ -15,7 +15,7 @@ import 'theme.dart';
 /// gel as a glazed bead set in a dish of the page, as they show by day or by
 /// night.
 ///
-/// The dish is ringed in the theme's quieter ink ([GlossColors.inkSecondary],
+/// The dish is ringed in the theme's quieter ink ([GlossColors.textSecondary],
 /// the ink of the words beside it), so the swatch keeps its edge on every
 /// ground it stands on (the page, a well, a pearl key, a menu's porcelain),
 /// by day and by night, whatever its own colours: a pale page on a pale
@@ -88,7 +88,7 @@ class GlossPaletteSwatch extends StatelessWidget {
         (radius == null
             ? const CircleBorder()
             : RoundedRectangleBorder(borderRadius: radius));
-    final bead = GlossFace.gel(c)
+    final bead = GlossSurfaceDecoration.gel(c)
         .glazed(gel)
         .copyWith(
           edge: hsl
@@ -112,12 +112,13 @@ class GlossPaletteSwatch extends StatelessWidget {
           color: layers.fill ?? page,
           shape: outer.copyWith(
             side:
-                layers.side ?? BorderSide(color: layers.edge ?? c.inkSecondary),
+                layers.side ??
+                BorderSide(color: layers.edge ?? c.textSecondary),
           ),
         ),
         child: Padding(
           padding: padding,
-          child: GlossSurface(face: bead),
+          child: GlossSurface(decoration: bead),
         ),
       ),
     );

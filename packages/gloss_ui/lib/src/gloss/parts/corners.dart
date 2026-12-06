@@ -18,7 +18,7 @@ double glossCorner(GlossThemeData theme, RawCorner step, [double? at]) {
   return r * at / GlossThemeData.defaultShapeScheme.corners.radius(step);
 }
 
-/// A corner of a face's [GlossFace.corners] that reaches half the face's
+/// A corner of a face's [GlossSurfaceDecoration.corners] that reaches half the face's
 /// shorter side, as the face is laid out: a [RawCorner.full] step.
 const double glossFullCorner = 1e6;
 

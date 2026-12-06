@@ -38,20 +38,23 @@ class _Depths extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = GlossTheme.of(context).colors;
     final t = GlossTheme.of(context).textTheme;
-    Widget swatch(String name, GlossFace face) => Column(
+    Widget swatch(String name, GlossSurfaceDecoration face) => Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        SizedBox(width: 120, height: 64, child: GlossSurface(face: face)),
+        SizedBox(width: 120, height: 64, child: GlossSurface(decoration: face)),
         const SizedBox(height: GlossSpacing.small),
         Text(name, style: t.secondary),
       ],
     );
     return KitRow(
       children: [
-        swatch('Gel, raised', GlossFace.gel(c, radius: 16)),
-        swatch('Pearl, raised', GlossFace.pearl(c, radius: 16)),
-        swatch('Porcelain, level', GlossFace.porcelain(c, radius: 16)),
-        swatch('Well, sunken', GlossFace.well(c, radius: 16)),
+        swatch('Gel, raised', GlossSurfaceDecoration.gel(c, radius: 16)),
+        swatch('Pearl, raised', GlossSurfaceDecoration.pearl(c, radius: 16)),
+        swatch(
+          'Porcelain, level',
+          GlossSurfaceDecoration.porcelain(c, radius: 16),
+        ),
+        swatch('Well, sunken', GlossSurfaceDecoration.well(c, radius: 16)),
       ],
     );
   }
@@ -80,12 +83,12 @@ class _Glazes extends StatelessWidget {
     );
     return KitRow(
       children: [
-        chip('Page', c.page, c.ink),
-        chip('Well', c.well, c.ink),
+        chip('Page', c.page, c.text),
+        chip('Well', c.well, c.text),
         chip('Jade', c.jade, c.onJade),
-        chip('Ink', c.ink, c.page),
-        chip('Jade ink', c.jadeInk, c.page),
-        chip('Second ink', c.inkSecondary, c.page),
+        chip('Ink', c.text, c.page),
+        chip('Jade ink', c.jadeText, c.page),
+        chip('Second ink', c.textSecondary, c.page),
         chip('Ruby', c.dangerFill, c.onDanger),
       ],
     );
@@ -101,21 +104,22 @@ class _Gels extends StatelessWidget {
   Widget build(BuildContext context) {
     final page = GlossTheme.of(context);
     final brightness = page.colors.brightness;
-    Widget key(GlossFace face, String words, TextStyle style) => Expanded(
-      child: SizedBox(
-        height: 32,
-        child: GlossSurface(
-          face: face,
-          child: Center(
-            child: Text(
-              words,
-              maxLines: 1,
-              style: style.copyWith(color: face.foreground),
+    Widget key(GlossSurfaceDecoration face, String words, TextStyle style) =>
+        Expanded(
+          child: SizedBox(
+            height: 32,
+            child: GlossSurface(
+              decoration: face,
+              child: Center(
+                child: Text(
+                  words,
+                  maxLines: 1,
+                  style: style.copyWith(color: face.foreground),
+                ),
+              ),
             ),
           ),
-        ),
-      ),
-    );
+        );
     return LayoutBuilder(
       builder: (context, box) {
         // Six, three or two across, so the rows come out even.
@@ -147,18 +151,25 @@ class _Gels extends StatelessWidget {
                             fontSize: 13,
                           );
                           return GlossSurface(
-                            face: GlossFace.porcelain(c, radius: 12),
+                            decoration: GlossSurfaceDecoration.porcelain(
+                              c,
+                              radius: 12,
+                            ),
                             child: Padding(
                               padding: const EdgeInsets.all(GlossSpacing.small),
                               child: Row(
                                 children: [
                                   key(
-                                    GlossFace.pearl(c, radius: 16),
+                                    GlossSurfaceDecoration.pearl(c, radius: 16),
                                     'Back',
                                     s,
                                   ),
                                   const SizedBox(width: 6),
-                                  key(GlossFace.gel(c, radius: 16), 'Save', s),
+                                  key(
+                                    GlossSurfaceDecoration.gel(c, radius: 16),
+                                    'Save',
+                                    s,
+                                  ),
                                 ],
                               ),
                             ),

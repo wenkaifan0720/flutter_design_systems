@@ -77,7 +77,7 @@ class GlossSectionHeader extends StatelessWidget {
               child: glossContent(
                 child,
                 style: glossLetterpress(
-                  theme.textTheme.caption.copyWith(color: c.inkSecondary),
+                  theme.textTheme.caption.copyWith(color: c.textSecondary),
                   c,
                 ),
               ),
@@ -155,7 +155,7 @@ class GlossWell extends StatelessWidget {
     final corners = glossCornersOf(theme, styleOf, RawCorner.medium, direction);
     final outer = corners ?? BorderRadius.circular(radius);
     final shape = glossMould(styleOf, theme);
-    var face = GlossFace.well(c, radius: radius).copyWith(
+    var face = GlossSurfaceDecoration.well(c, radius: radius).copyWith(
       corners: corners,
       shape: shape,
       side: styleOf.side,
@@ -170,62 +170,54 @@ class GlossWell extends StatelessWidget {
         (first is GlossListTile && first.leading != null
             ? GlossListTile.leadingExtent
             : GlossSpacing.regular);
-    return RawKeylineRegion(
-      label: header ?? 'Well',
-      indents: [indent],
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          if (header != null) GlossSectionHeader(child: Text(header!)),
-          GlossSurface(
-            face: face,
-            child: GlossGroupMould(
-              corners: outer,
-              shape: shape,
-              child: ClipPath(
-                clipper: shape == null
-                    ? ShapeBorderClipper(
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadiusDirectional.only(
-                            topStart: outer.topLeft,
-                            topEnd: outer.topRight,
-                            bottomStart: outer.bottomLeft,
-                            bottomEnd: outer.bottomRight,
-                          ),
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (header != null) GlossSectionHeader(child: Text(header!)),
+        GlossSurface(
+          decoration: face,
+          child: GlossGroupMould(
+            corners: outer,
+            shape: shape,
+            child: ClipPath(
+              clipper: shape == null
+                  ? ShapeBorderClipper(
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadiusDirectional.only(
+                          topStart: outer.topLeft,
+                          topEnd: outer.topRight,
+                          bottomStart: outer.bottomLeft,
+                          bottomEnd: outer.bottomRight,
                         ),
-                        textDirection: direction,
-                      )
-                    : ShapeBorderClipper(
-                        shape: shape,
-                        textDirection: direction,
                       ),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    for (final (i, row) in children.indexed) ...[
-                      // The line stops at the well's wall, not across it.
-                      if (i > 0)
-                        GlossEngravedLine(indent: indent, endIndent: 2),
-                      row,
-                    ],
+                      textDirection: direction,
+                    )
+                  : ShapeBorderClipper(shape: shape, textDirection: direction),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (final (i, row) in children.indexed) ...[
+                    // The line stops at the well's wall, not across it.
+                    if (i > 0) GlossEngravedLine(indent: indent, endIndent: 2),
+                    row,
                   ],
-                ),
+                ],
               ),
             ),
           ),
-          if (footer != null)
-            Padding(
-              padding: const EdgeInsetsDirectional.only(
-                start: GlossSpacing.regular,
-                end: GlossSpacing.regular,
-                top: GlossSpacing.small,
-              ),
-              child: Text(footer!, style: theme.textTheme.secondary),
+        ),
+        if (footer != null)
+          Padding(
+            padding: const EdgeInsetsDirectional.only(
+              start: GlossSpacing.regular,
+              end: GlossSpacing.regular,
+              top: GlossSpacing.small,
             ),
-        ],
-      ),
+            child: Text(footer!, style: theme.textTheme.secondary),
+          ),
+      ],
     );
   }
 
@@ -358,22 +350,23 @@ class GlossListTile extends StatelessWidget {
       final ink =
           layered.foreground ??
           (disabled
-              ? c.inkDisabled
+              ? c.textDisabled
               : isDestructiveAction
               ? c.danger
-              : c.ink);
+              : c.text);
       final muted = disabled
-          ? c.inkDisabled
-          : selected && c.inkSecondary == const GlossColors.dark().inkSecondary
+          ? c.textDisabled
+          : selected &&
+                c.textSecondary == const GlossColors.dark().textSecondary
           ? const Color(0xffdae2ec)
-          : c.inkSecondary;
+          : c.textSecondary;
       final glyph = disabled
-          ? c.inkDisabled
+          ? c.textDisabled
           : selected
-          ? c.jadeInk
+          ? c.jadeText
           : isDestructiveAction
           ? c.danger
-          : c.inkSecondary;
+          : c.textSecondary;
       final chevron = showChevron ?? (onTap != null && trailing == null);
       final light = c.brightness == Brightness.light;
       // The floor under the row darkens as a finger presses it.
@@ -514,7 +507,7 @@ class GlossListTile extends StatelessWidget {
                         height: 14,
                         child: CustomPaint(
                           painter: GlossChevronPainter(
-                            disabled ? c.inkDisabled : c.inkSecondary,
+                            disabled ? c.textDisabled : c.textSecondary,
                           ),
                         ),
                       ),
@@ -794,12 +787,12 @@ class _RowPainter extends CustomPainter {
         canvas,
         plate,
         rtl,
-        () => paintGlossFace(
+        () => paintGlossSurface(
           canvas,
           plate,
           // A plate that carries words: by night no band of light across
           // its crown, where it would run behind the title.
-          GlossFace.pearl(colors).copyWith(
+          GlossSurfaceDecoration.pearl(colors).copyWith(
             corners: plateCorners,
             shape: plateShape,
             lift: 0.45,
@@ -823,7 +816,7 @@ class _RowPainter extends CustomPainter {
       canvas,
       plate,
       rtl,
-      () => paintGlossFace(
+      () => paintGlossSurface(
         canvas,
         plate,
         glossRowGlaze(
@@ -951,7 +944,7 @@ class GlossCard extends StatelessWidget {
     final c = theme.colors;
     Widget tile(Set<WidgetState> states) {
       final layered = RawStyleOf([style, theme.cardStyle], states);
-      var face = GlossFace.porcelain(
+      var face = GlossSurfaceDecoration.porcelain(
         c,
         radius: glossCorner(theme, RawCorner.large),
       );
@@ -977,7 +970,7 @@ class GlossCard extends StatelessWidget {
         corners: radii,
       );
       return AnimatedGlossSurface(
-        face: face,
+        decoration: face,
         child: ClipRRect(
           borderRadius: BorderRadius.circular(
             glossCorner(theme, RawCorner.large),

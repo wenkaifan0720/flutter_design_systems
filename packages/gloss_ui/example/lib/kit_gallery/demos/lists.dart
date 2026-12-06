@@ -263,7 +263,7 @@ class _CollectionsState extends State<_Collections> {
           SizedBox(
             height: 5 * (context.glossTheme.controlHeight - 4),
             child: GlossSurface(
-              face: GlossFace.well(
+              decoration: GlossSurfaceDecoration.well(
                 context.glossTheme.colors,
                 radius: context.glossTheme.shapeScheme.corners.medium,
               ),

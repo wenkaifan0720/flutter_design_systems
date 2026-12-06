@@ -2,7 +2,7 @@
 /// light from the top, the grained chrome bar, letterpressed words and the
 /// engraved line. Every Gloss part is drawn with [GlossSurface]; a part that
 /// changes with its states draws [AnimatedGlossSurface], which moves from
-/// one [GlossFace] to the next on a spring.
+/// one [GlossSurfaceDecoration] to the next on a spring.
 library;
 
 import 'package:ui_core/ui_core.dart';
@@ -32,9 +32,9 @@ const Color _clear = Color(0x00000000);
 /// (a well, a slot: the rim's shade along its top, a light [lip] along its
 /// foot). [travel] is how far a raised face is pressed home.
 @immutable
-class GlossFace with Diagnosticable {
+class GlossSurfaceDecoration with Diagnosticable {
   /// A face glazed [top] to [bottom] through [middle].
-  const GlossFace({
+  const GlossSurfaceDecoration({
     required this.top,
     required this.middle,
     required this.bottom,
@@ -58,64 +58,70 @@ class GlossFace with Diagnosticable {
        assert(lens >= 0 && lens <= 1);
 
   /// The jade gel key in [colors]: raised, glossy, lit from inside.
-  factory GlossFace.gel(GlossColors colors, {double? radius}) => GlossFace(
-    top: colors.jadeTop,
-    middle: colors.jade,
-    bottom: colors.jadeBottom,
-    foreground: colors.onJade,
-    edge: colors.jadeEdge,
-    glow: colors.jadeGlow,
-    shade: colors.shadow,
-    lens: 0.62,
-    lift: 1,
-    radius: radius,
-  );
+  factory GlossSurfaceDecoration.gel(GlossColors colors, {double? radius}) =>
+      GlossSurfaceDecoration(
+        top: colors.jadeTop,
+        middle: colors.jade,
+        bottom: colors.jadeBottom,
+        foreground: colors.onJade,
+        edge: colors.jadeEdge,
+        glow: colors.jadeGlow,
+        shade: colors.shadow,
+        lens: 0.62,
+        lift: 1,
+        radius: radius,
+      );
 
   /// The ruby gel of a destructive confirm in [colors].
-  factory GlossFace.ruby(GlossColors colors, {double? radius}) => GlossFace(
-    top: colors.dangerTop,
-    middle: colors.dangerFill,
-    bottom: colors.dangerBottom,
-    foreground: colors.onDanger,
-    edge: colors.dangerEdge,
-    glow: const Color(0x66FFB4B8),
-    shade: colors.shadow,
-    lens: 0.55,
-    lift: 1,
-    radius: radius,
-  );
+  factory GlossSurfaceDecoration.ruby(GlossColors colors, {double? radius}) =>
+      GlossSurfaceDecoration(
+        top: colors.dangerTop,
+        middle: colors.dangerFill,
+        bottom: colors.dangerBottom,
+        foreground: colors.onDanger,
+        edge: colors.dangerEdge,
+        glow: const Color(0x66FFB4B8),
+        shade: colors.shadow,
+        lens: 0.55,
+        lift: 1,
+        radius: radius,
+      );
 
   /// A pearl key or bead in [colors]: raised, white-glazed.
-  factory GlossFace.pearl(GlossColors colors, {double? radius}) => GlossFace(
-    top: colors.pearlTop,
-    middle: Color.lerp(colors.pearlTop, colors.pearlBottom, 0.45)!,
-    bottom: colors.pearlBottom,
-    foreground: colors.ink,
-    edge: colors.pearlEdge,
-    // By night no band of light across its crown (on a dark bead it reads
-    // as a bevel): its lustre is the soft cool light in its foot and the
-    // fall of its glaze from crown to foot.
-    glow: colors.brightness == Brightness.light
-        ? const Color(0xB3FFFFFF)
-        : const Color(0x26DCE8F5),
-    shade: colors.shadow,
-    lens: colors.brightness == Brightness.light ? 0.9 : 0,
-    lift: 1,
-    radius: radius,
-  );
+  factory GlossSurfaceDecoration.pearl(GlossColors colors, {double? radius}) =>
+      GlossSurfaceDecoration(
+        top: colors.pearlTop,
+        middle: Color.lerp(colors.pearlTop, colors.pearlBottom, 0.45)!,
+        bottom: colors.pearlBottom,
+        foreground: colors.text,
+        edge: colors.pearlEdge,
+        // By night no band of light across its crown (on a dark bead it reads
+        // as a bevel): its lustre is the soft cool light in its foot and the
+        // fall of its glaze from crown to foot.
+        glow: colors.brightness == Brightness.light
+            ? const Color(0xB3FFFFFF)
+            : const Color(0x26DCE8F5),
+        shade: colors.shadow,
+        lens: colors.brightness == Brightness.light ? 0.9 : 0,
+        lift: 1,
+        radius: radius,
+      );
 
   /// A pearl part that is off in [colors]: lower, its words clouded, no
   /// band of light; by night sunk halfway to the page, so it never reads as
   /// a grey twin of a lit pearl.
-  factory GlossFace.pearlOff(GlossColors colors, {double? radius}) {
+  factory GlossSurfaceDecoration.pearlOff(
+    GlossColors colors, {
+    double? radius,
+  }) {
     final day = colors.brightness == Brightness.light;
-    final pearl = GlossFace.pearl(colors, radius: radius);
+    final pearl = GlossSurfaceDecoration.pearl(colors, radius: radius);
     Color dim(Color v) => day ? v : Color.lerp(v, colors.page, 0.5)!;
     return pearl.copyWith(
       top: dim(pearl.top),
       middle: dim(pearl.middle),
       bottom: dim(pearl.bottom),
-      foreground: colors.inkDisabled,
+      foreground: colors.textDisabled,
       lens: day ? 0.25 : 0,
       lift: 0.3,
     );
@@ -123,29 +129,33 @@ class GlossFace with Diagnosticable {
 
   /// A well pressed into the porcelain in [colors]: a field, a group's
   /// floor, a slot, a socket.
-  factory GlossFace.well(GlossColors colors, {double? radius}) => GlossFace(
-    // A floor below the page: in the rim's shadow at the top, catching a
-    // little of the light toward its foot.
-    top: Color.lerp(colors.well, colors.shadow, 0.035)!,
-    middle: colors.well,
-    bottom: Color.lerp(colors.well, colors.page, 0.4)!,
-    foreground: colors.ink,
-    shade: colors.wellShade,
-    lip: colors.lip,
-    lift: -1,
-    radius: radius,
-  );
+  factory GlossSurfaceDecoration.well(GlossColors colors, {double? radius}) =>
+      GlossSurfaceDecoration(
+        // A floor below the page: in the rim's shadow at the top, catching a
+        // little of the light toward its foot.
+        top: Color.lerp(colors.well, colors.shadow, 0.035)!,
+        middle: colors.well,
+        bottom: Color.lerp(colors.well, colors.page, 0.4)!,
+        foreground: colors.text,
+        shade: colors.wellShade,
+        lip: colors.lip,
+        lift: -1,
+        radius: radius,
+      );
 
   /// A level porcelain tile in [colors]: a card, a panel. A glazed rim and a
   /// soft shadow under it, a light line along its top.
-  factory GlossFace.porcelain(GlossColors colors, {double? radius}) {
+  factory GlossSurfaceDecoration.porcelain(
+    GlossColors colors, {
+    double? radius,
+  }) {
     final light = colors.brightness == Brightness.light;
     final face = light ? const Color(0xFFF8F9FA) : const Color(0xFF2A2F35);
-    return GlossFace(
+    return GlossSurfaceDecoration(
       top: light ? const Color(0xFFFFFFFF) : const Color(0xFF30363C),
       middle: face,
       bottom: face,
-      foreground: colors.ink,
+      foreground: colors.text,
       edge: light ? const Color(0x24283C50) : const Color(0x99000000),
       shade: colors.shadow,
       lip: light ? const Color(0xFFFFFFFF) : const Color(0x1AFFFFFF),
@@ -216,7 +226,7 @@ class GlossFace with Diagnosticable {
   final BorderRadius? corners;
 
   /// A copy with the given fields replaced.
-  GlossFace copyWith({
+  GlossSurfaceDecoration copyWith({
     Color? top,
     Color? middle,
     Color? bottom,
@@ -235,7 +245,7 @@ class GlossFace with Diagnosticable {
     List<BoxShadow>? shadows,
     double? depth,
     BorderRadius? corners,
-  }) => GlossFace(
+  }) => GlossSurfaceDecoration(
     top: top ?? this.top,
     middle: middle ?? this.middle,
     bottom: bottom ?? this.bottom,
@@ -258,7 +268,7 @@ class GlossFace with Diagnosticable {
 
   /// This face glazed all over in [fill] (a part's `style.fill`), keeping
   /// its light: the top a little lighter, the foot a little darker.
-  GlossFace glazed(Color fill) {
+  GlossSurfaceDecoration glazed(Color fill) {
     final hsl = HSLColor.fromColor(fill);
     Color by(double d) =>
         hsl.withLightness((hsl.lightness + d).clamp(0.0, 1.0)).toColor();
@@ -266,11 +276,15 @@ class GlossFace with Diagnosticable {
   }
 
   /// Between [a] and [b] at [t].
-  static GlossFace lerp(GlossFace a, GlossFace b, double t) {
+  static GlossSurfaceDecoration lerp(
+    GlossSurfaceDecoration a,
+    GlossSurfaceDecoration b,
+    double t,
+  ) {
     if (identical(a, b)) return a;
     Color c(Color x, Color y) => Color.lerp(x, y, t)!;
     double d(double x, double y) => x + (y - x) * t;
-    return GlossFace(
+    return GlossSurfaceDecoration(
       top: c(a.top, b.top),
       middle: c(a.middle, b.middle),
       bottom: c(a.bottom, b.bottom),
@@ -298,7 +312,7 @@ class GlossFace with Diagnosticable {
 
   @override
   bool operator ==(Object other) =>
-      other is GlossFace &&
+      other is GlossSurfaceDecoration &&
       other.top == top &&
       other.middle == middle &&
       other.bottom == bottom &&
@@ -372,25 +386,27 @@ class GlossFace with Diagnosticable {
 /// Leave 4 px below a raised face for its cast shadow.
 ///
 /// ```dart
-/// GlossSurface(face: GlossFace.pearl(colors), child: const Padding(padding: EdgeInsets.all(12), child: Text('Pearl')))
+/// GlossSurface(decoration: GlossSurfaceDecoration.pearl(colors), child: const Padding(padding: EdgeInsets.all(12), child: Text('Pearl')))
 /// ```
 class GlossSurface extends StatelessWidget {
-  /// [child] on [face].
-  const GlossSurface({super.key, required this.face, this.child});
+  /// [child] on [decoration].
+  const GlossSurface({super.key, required this.decoration, this.child});
 
   /// How it looks.
-  final GlossFace face;
+  final GlossSurfaceDecoration decoration;
 
-  /// What stands on the face.
+  /// What stands on the surface.
   final Widget? child;
 
   @override
   Widget build(BuildContext context) {
-    final travel = face.lift > 0 ? face.travel * GlossMetrics.keyTravel : 0.0;
+    final travel = decoration.lift > 0
+        ? decoration.travel * GlossMetrics.keyTravel
+        : 0.0;
     final highContrast = MediaQuery.maybeHighContrastOf(context) ?? false;
     return CustomPaint(
       painter: _FacePainter(
-        face,
+        decoration,
         GlossTheme.of(context),
         highContrast: highContrast,
         rtl: Directionality.maybeOf(context) == TextDirection.rtl,
@@ -400,9 +416,9 @@ class GlossSurface extends StatelessWidget {
         child: child == null
             ? null
             : IconTheme.merge(
-                data: IconThemeData(color: face.foreground),
+                data: IconThemeData(color: decoration.foreground),
                 child: DefaultTextStyle.merge(
-                  style: TextStyle(color: face.foreground),
+                  style: TextStyle(color: decoration.foreground),
                   child: child!,
                 ),
               ),
@@ -413,7 +429,9 @@ class GlossSurface extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
-    properties.add(DiagnosticsProperty<GlossFace>('face', face));
+    properties.add(
+      DiagnosticsProperty<GlossSurfaceDecoration>('decoration', decoration),
+    );
   }
 }
 
@@ -427,7 +445,7 @@ RRect glossOutline(Rect rect, double? radius) => RRect.fromRectAndRadius(
 );
 
 // [face]'s outline in [rect]: its own corners, else its radius.
-RRect _outlineOf(Rect rect, GlossFace face) {
+RRect _outlineOf(Rect rect, GlossSurfaceDecoration face) {
   final corners = face.corners;
   if (corners == null) return glossOutline(rect, face.radius);
   return _cornersOutline(rect, corners);
@@ -449,7 +467,11 @@ RRect _mirrored(RRect shape) => RRect.fromRectAndCorners(
 // with none takes its radius (a capsule's a full corner), and a full corner
 // eases into a finite one through the radii a part of a control's height
 // shows, not from a million down.
-BorderRadius? _lerpCorners(GlossFace a, GlossFace b, double t) {
+BorderRadius? _lerpCorners(
+  GlossSurfaceDecoration a,
+  GlossSurfaceDecoration b,
+  double t,
+) {
   if (a.corners == null && b.corners == null) return null;
   if (t <= 0) return a.corners ?? _cornersOfRadius(a.radius);
   if (t >= 1) return b.corners ?? _cornersOfRadius(b.radius);
@@ -484,7 +506,7 @@ class _FacePainter extends CustomPainter {
 
   final GlossThemeData theme;
 
-  final GlossFace face;
+  final GlossSurfaceDecoration face;
   final bool highContrast;
   final bool rtl;
 
@@ -502,7 +524,7 @@ class _FacePainter extends CustomPainter {
                     face.corners ?? BorderRadius.circular(face.radius ?? 0),
               ));
     if (mould != null) {
-      paintGlossFace(
+      paintGlossSurface(
         canvas,
         Offset.zero & size,
         face.copyWith(shape: mould),
@@ -518,7 +540,7 @@ class _FacePainter extends CustomPainter {
       canvas,
       Offset.zero & size,
       rtl,
-      () => paintGlossFace(
+      () => paintGlossSurface(
         canvas,
         Offset.zero & size,
         face,
@@ -541,7 +563,7 @@ class _FacePainter extends CustomPainter {
 void _paintMould(
   Canvas canvas,
   Rect rect,
-  GlossFace face,
+  GlossSurfaceDecoration face,
   OutlinedBorder shape,
   GlossGlaze glaze,
   double wellDepth,
@@ -583,7 +605,7 @@ void _paintMould(
   }
   canvas.save();
   canvas.clipPath(inside);
-  final fill = GlossFace(
+  final fill = GlossSurfaceDecoration(
     top: face.top,
     middle: face.middle,
     bottom: face.bottom,
@@ -598,7 +620,7 @@ void _paintMould(
     depth: face.depth,
     shadows: const [],
   );
-  paintGlossFace(
+  paintGlossSurface(
     canvas,
     inside.getBounds(),
     fill,
@@ -611,8 +633,8 @@ void _paintMould(
 }
 
 /// Applies the outline, rim, depth, shadows and pigment of a styled face.
-GlossFace glossStyledFace(
-  GlossFace face,
+GlossSurfaceDecoration glossStyledDecoration(
+  GlossSurfaceDecoration face,
   GlossThemeData theme,
   RawStyleOf styles,
   TextDirection direction, {
@@ -631,10 +653,10 @@ GlossFace glossStyledFace(
 
 /// Paints [face] in [rect] on [canvas]: what [GlossSurface] draws, for a
 /// painter of one's own (a slider's groove, a switch's slot).
-void paintGlossFace(
+void paintGlossSurface(
   Canvas canvas,
   Rect rect,
-  GlossFace face, {
+  GlossSurfaceDecoration face, {
   Brightness brightness = Brightness.light,
   bool highContrast = false,
   GlossGlaze glaze = GlossGlaze.glossy,
@@ -1118,7 +1140,7 @@ class GlossGlazeHighlight extends StatelessWidget {
   final double? radius;
 
   /// Each corner's own radius, over [radius], laid from the reading start
-  /// as a [GlossFace.corners] is: the corners a part's style gives it.
+  /// as a [GlossSurfaceDecoration.corners] is: the corners a part's style gives it.
   final BorderRadius? corners;
 
   /// An inset from the edges of the box. Negative values use the full box.
@@ -1237,13 +1259,13 @@ class _GlazePainter extends CustomPainter {
 /// without overshoot. Reduce Motion shows the new face immediately.
 ///
 /// ```dart
-/// AnimatedGlossSurface(face: pressed ? resting.copyWith(travel: 1) : resting, child: const Text('Save'))
+/// AnimatedGlossSurface(decoration: pressed ? resting.copyWith(travel: 1) : resting, child: const Text('Save'))
 /// ```
 class AnimatedGlossSurface extends StatefulWidget {
-  /// [child] on a face that moves to [face].
+  /// [child] on a face that moves to [decoration].
   const AnimatedGlossSurface({
     super.key,
-    required this.face,
+    required this.decoration,
     this.child,
     this.motion,
   });
@@ -1252,7 +1274,7 @@ class AnimatedGlossSurface extends StatefulWidget {
   final RawMotion? motion;
 
   /// The face to arrive at.
-  final GlossFace face;
+  final GlossSurfaceDecoration decoration;
 
   /// What stands on the face.
   final Widget? child;
@@ -1268,14 +1290,14 @@ class _AnimatedGlossSurfaceState extends State<AnimatedGlossSurface>
     vsync: this,
     value: 1,
   );
-  late GlossFace _from = widget.face;
-  late GlossFace _to = widget.face;
+  late GlossSurfaceDecoration _from = widget.decoration;
+  late GlossSurfaceDecoration _to = widget.decoration;
 
-  GlossFace get _now {
+  GlossSurfaceDecoration get _now {
     final t = _controller.value;
     if (t >= 1 && t <= 1) return _to;
     // Glazes do not overshoot; the press's travel and lift may, a little.
-    final colours = GlossFace.lerp(_from, _to, t.clamp(0.0, 1.0));
+    final colours = GlossSurfaceDecoration.lerp(_from, _to, t.clamp(0.0, 1.0));
     double d(double a, double b) => a + (b - a) * t;
     return colours.copyWith(
       travel: d(_from.travel, _to.travel).clamp(0.0, 1.0),
@@ -1286,10 +1308,10 @@ class _AnimatedGlossSurfaceState extends State<AnimatedGlossSurface>
   @override
   void didUpdateWidget(AnimatedGlossSurface old) {
     super.didUpdateWidget(old);
-    if (widget.face == _to) return;
-    final pressChanged = widget.face.travel != _to.travel;
+    if (widget.decoration == _to) return;
+    final pressChanged = widget.decoration.travel != _to.travel;
     _from = _now;
-    _to = widget.face;
+    _to = widget.decoration;
     final policy = RawMotionPolicy.of(context);
     if (policy.reduceMotion) {
       _controller.value = 1;
@@ -1315,7 +1337,7 @@ class _AnimatedGlossSurfaceState extends State<AnimatedGlossSurface>
   Widget build(BuildContext context) => AnimatedBuilder(
     animation: _controller,
     builder: (context, child) => GlossSurface(
-      face: RawMotionPolicy.of(context).reduceMotion ? _to : _now,
+      decoration: RawMotionPolicy.of(context).reduceMotion ? _to : _now,
       child: child,
     ),
     child: widget.child,

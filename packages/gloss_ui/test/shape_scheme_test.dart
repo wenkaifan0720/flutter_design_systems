@@ -3,6 +3,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gloss_ui/gloss_ui.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:ui_core/ui_core.dart';
 
 import 'palette_fixtures.dart';
 
@@ -48,8 +49,8 @@ double? _radius(WidgetTester tester, Finder of) {
       .first;
   final w = tester.widget(surface);
   return w is GlossSurface
-      ? w.face.radius
-      : (w as AnimatedGlossSurface).face.radius;
+      ? w.decoration.radius
+      : (w as AnimatedGlossSurface).decoration.radius;
 }
 
 void main() {

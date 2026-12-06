@@ -300,10 +300,10 @@ class GlossColors with Diagnosticable {
     required this.jadeEdge,
     required this.jadeGlow,
     required this.onJade,
-    required this.jadeInk,
-    required this.ink,
-    required this.inkSecondary,
-    required this.inkDisabled,
+    required this.jadeText,
+    required this.text,
+    required this.textSecondary,
+    required this.textDisabled,
     required this.danger,
     required this.dangerTop,
     required this.dangerFill,
@@ -339,10 +339,10 @@ class GlossColors with Diagnosticable {
       jadeEdge = const Color(0xFF054B33),
       jadeGlow = const Color(0x8070F0C3),
       onJade = const Color(0xFFFFFFFF),
-      jadeInk = const Color(0xFF0A6A48),
-      ink = const Color(0xFF1F2830),
-      inkSecondary = const Color(0xFF505B66),
-      inkDisabled = const Color(0xFF8C96A0),
+      jadeText = const Color(0xFF0A6A48),
+      text = const Color(0xFF1F2830),
+      textSecondary = const Color(0xFF505B66),
+      textDisabled = const Color(0xFF8C96A0),
       danger = const Color(0xFFB4232D),
       dangerTop = const Color(0xFFCF4A52),
       dangerFill = const Color(0xFFAA2C35),
@@ -382,10 +382,10 @@ class GlossColors with Diagnosticable {
       jadeEdge = const Color(0xFF02301F),
       jadeGlow = const Color(0x7360E0B0),
       onJade = const Color(0xFFFFFFFF),
-      jadeInk = const Color(0xFF5DD7A9),
-      ink = const Color(0xFFE7EBEF),
-      inkSecondary = const Color(0xFFBAC2CC),
-      inkDisabled = const Color(0xFF6C747D),
+      jadeText = const Color(0xFF5DD7A9),
+      text = const Color(0xFFE7EBEF),
+      textSecondary = const Color(0xFFBAC2CC),
+      textDisabled = const Color(0xFF6C747D),
       danger = const Color(0xFFFF7D84),
       dangerTop = const Color(0xFFCF4A52),
       dangerFill = const Color(0xFFAA2C35),
@@ -456,18 +456,18 @@ class GlossColors with Diagnosticable {
   /// Words and glyphs on jade.
   final Color onJade;
 
-  /// Jade as words and glyphs on a well or the page: a chosen row's glyph, a
-  /// link, a current place.
-  final Color jadeInk;
+  /// Jade for text and icons on a well or the page: a selected row's icon, a
+  /// link, the current destination.
+  final Color jadeText;
 
-  /// Words.
-  final Color ink;
+  /// The colour of text and icons on the page and on wells.
+  final Color text;
 
-  /// Supporting words: a row's second line, a value, a caption.
-  final Color inkSecondary;
+  /// The colour of supporting text: a row's second line, a value, a caption.
+  final Color textSecondary;
 
-  /// Words and glyphs of a part that is off.
-  final Color inkDisabled;
+  /// The colour of text and icons on a disabled part.
+  final Color textDisabled;
 
   /// Words of what destroys or is wrong.
   final Color danger;
@@ -524,10 +524,10 @@ class GlossColors with Diagnosticable {
     Color? jadeEdge,
     Color? jadeGlow,
     Color? onJade,
-    Color? jadeInk,
-    Color? ink,
-    Color? inkSecondary,
-    Color? inkDisabled,
+    Color? jadeText,
+    Color? text,
+    Color? textSecondary,
+    Color? textDisabled,
     Color? danger,
     Color? dangerTop,
     Color? dangerFill,
@@ -558,10 +558,10 @@ class GlossColors with Diagnosticable {
     jadeEdge: jadeEdge ?? this.jadeEdge,
     jadeGlow: jadeGlow ?? this.jadeGlow,
     onJade: onJade ?? this.onJade,
-    jadeInk: jadeInk ?? this.jadeInk,
-    ink: ink ?? this.ink,
-    inkSecondary: inkSecondary ?? this.inkSecondary,
-    inkDisabled: inkDisabled ?? this.inkDisabled,
+    jadeText: jadeText ?? this.jadeText,
+    text: text ?? this.text,
+    textSecondary: textSecondary ?? this.textSecondary,
+    textDisabled: textDisabled ?? this.textDisabled,
     danger: danger ?? this.danger,
     dangerTop: dangerTop ?? this.dangerTop,
     dangerFill: dangerFill ?? this.dangerFill,
@@ -593,10 +593,10 @@ class GlossColors with Diagnosticable {
     jadeEdge,
     jadeGlow,
     onJade,
-    jadeInk,
-    ink,
-    inkSecondary,
-    inkDisabled,
+    jadeText,
+    text,
+    textSecondary,
+    textDisabled,
     danger,
     dangerTop,
     dangerFill,
@@ -628,10 +628,10 @@ class GlossColors with Diagnosticable {
     'jadeEdge',
     'jadeGlow',
     'onJade',
-    'jadeInk',
-    'ink',
-    'inkSecondary',
-    'inkDisabled',
+    'jadeText',
+    'text',
+    'textSecondary',
+    'textDisabled',
     'danger',
     'dangerTop',
     'dangerFill',
@@ -670,10 +670,10 @@ class GlossColors with Diagnosticable {
       jadeEdge: c(15),
       jadeGlow: c(16),
       onJade: c(17),
-      jadeInk: c(18),
-      ink: c(19),
-      inkSecondary: c(20),
-      inkDisabled: c(21),
+      jadeText: c(18),
+      text: c(19),
+      textSecondary: c(20),
+      textDisabled: c(21),
       danger: c(22),
       dangerTop: c(23),
       dangerFill: c(24),
@@ -765,7 +765,7 @@ class GlossTextTheme with Diagnosticable {
       fontWeight: weight,
       letterSpacing: tracking,
       fontVariations: glossWeightAxis(weight),
-      color: color ?? colors.ink,
+      color: color ?? colors.text,
       leadingDistribution: TextLeadingDistribution.even,
       decoration: TextDecoration.none,
       textBaseline: TextBaseline.alphabetic,
@@ -776,7 +776,7 @@ class GlossTextTheme with Diagnosticable {
       title: face(18, 24, FontWeight.w600, tracking: -0.1),
       body: face(16, 24, FontWeight.w400),
       label: face(16, 20, FontWeight.w600),
-      secondary: face(14, 20, FontWeight.w400, color: colors.inkSecondary),
+      secondary: face(14, 20, FontWeight.w400, color: colors.textSecondary),
       caption: face(13, 16, FontWeight.w600, tracking: 0.2),
     );
   }
@@ -1087,10 +1087,10 @@ class GlossThemeData with Diagnosticable {
       jadeEdge: shade(-15),
       jadeGlow: middle.withTone(80).toColor().withValues(alpha: .5),
       onJade: RawPalette.mostReadable(
-        [const Color(0xffffffff), colors.ink],
+        [const Color(0xffffffff), colors.text],
         on: [gel],
       ),
-      jadeInk: middle
+      jadeText: middle
           .withTone(brightness == Brightness.light ? 37 : 85)
           .toColor(),
       focus: gel,
@@ -2316,10 +2316,10 @@ class GlossTheme extends StatelessWidget {
           child: RawTapTargetScope(
             targets: data.tapTargets,
             child: DefaultSelectionStyle(
-              cursorColor: colors.jadeInk,
+              cursorColor: colors.jadeText,
               selectionColor: colors.jadeTop.withValues(alpha: 0.32),
               child: IconTheme(
-                data: IconThemeData(color: colors.ink, size: 20),
+                data: IconThemeData(color: colors.text, size: 20),
                 child: DefaultTextStyle(
                   style: data.textTheme.body,
                   child: child,
@@ -2390,16 +2390,16 @@ class GlossTheme extends StatelessWidget {
       colorScheme: ColorScheme.fromSeed(
         seedColor: colors.jade,
         brightness: colors.brightness,
-        primary: colors.jadeInk,
+        primary: colors.jadeText,
         onPrimary: colors.onJade,
         surface: colors.page,
-        onSurface: colors.ink,
+        onSurface: colors.text,
         error: colors.danger,
       ),
       textSelectionTheme: TextSelectionThemeData(
-        cursorColor: colors.jadeInk,
+        cursorColor: colors.jadeText,
         selectionColor: colors.jadeTop.withValues(alpha: 0.32),
-        selectionHandleColor: colors.jadeInk,
+        selectionHandleColor: colors.jadeText,
       ),
     );
   }

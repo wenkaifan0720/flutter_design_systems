@@ -307,7 +307,7 @@ class _GlossCalendarState extends State<GlossCalendar> {
                   ),
                   child: Text(
                     header.label,
-                    style: theme.textTheme.label.copyWith(color: c.ink),
+                    style: theme.textTheme.label.copyWith(color: c.text),
                   ),
                 ),
               ),
@@ -338,7 +338,7 @@ class _GlossCalendarState extends State<GlossCalendar> {
               label,
               style: glossLetterpress(
                 theme.textTheme.caption.copyWith(
-                  color: c.inkSecondary,
+                  color: c.textSecondary,
                   fontWeight: FontWeight.w600,
                 ),
                 c,
@@ -386,7 +386,7 @@ class _GlossCalendarState extends State<GlossCalendar> {
           // does: the chosen day (a range's two ends) is a well lit jade,
           // never a raised gel bead, the key a screen keeps for its one
           // action.
-          var lit = GlossFace.well(c).copyWith(
+          var lit = GlossSurfaceDecoration.well(c).copyWith(
             top: c.jadeBottom,
             middle: c.jade,
             bottom: c.jadeTop,
@@ -398,11 +398,11 @@ class _GlossCalendarState extends State<GlossCalendar> {
               ? lit.copyWith(
                   lift: states.contains(WidgetState.pressed) ? -1 : -0.8,
                 )
-              : GlossFace(
+              : GlossSurfaceDecoration(
                   top: clear,
                   middle: clear,
                   bottom: clear,
-                  foreground: c.ink,
+                  foreground: c.text,
                 );
           // A day of the months either side is a control (a press picks it):
           // its figure is secondary words, at 4.5:1 like every secondary
@@ -410,12 +410,12 @@ class _GlossCalendarState extends State<GlossCalendar> {
           final ink = end
               ? c.onJade
               : disabled
-              ? c.inkDisabled
+              ? c.textDisabled
               : !day.inMonth
-              ? c.inkSecondary
+              ? c.textSecondary
               : day.isToday
-              ? c.jadeInk
-              : c.ink;
+              ? c.jadeText
+              : c.text;
           return SizedBox(
             height: dayHeight,
             child: Stack(
@@ -441,7 +441,7 @@ class _GlossCalendarState extends State<GlossCalendar> {
                     child: AspectRatio(
                       aspectRatio: 1,
                       child: AnimatedGlossSurface(
-                        face: face.copyWith(
+                        decoration: face.copyWith(
                           foreground: ink,
                           focus: glossGlazeOf(c, states),
                         ),
@@ -478,7 +478,7 @@ class _GlossCalendarState extends State<GlossCalendar> {
                       child: DecoratedBox(
                         decoration: ShapeDecoration(
                           shape: const CircleBorder(),
-                          color: c.jadeInk,
+                          color: c.jadeText,
                         ),
                       ),
                     ),
@@ -539,7 +539,7 @@ class _PickerField extends StatelessWidget {
           {...states, if (error) WidgetState.error},
         );
         final keyed = states.contains(WidgetState.focused);
-        var well = GlossFace.well(
+        var well = GlossSurfaceDecoration.well(
           c,
           radius: glossCorner(theme, RawCorner.small),
         );
@@ -566,7 +566,7 @@ class _PickerField extends StatelessWidget {
         return ConstrainedBox(
           constraints: glossConstraints(layers, minimum: Size(0, height)),
           child: AnimatedGlossSurface(
-            face: well,
+            decoration: well,
             child: Row(
               children: [
                 Expanded(
@@ -594,10 +594,10 @@ class _PickerField extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         style: theme.textTheme.body.copyWith(
                           color: !enabled
-                              ? c.inkDisabled
+                              ? c.textDisabled
                               : text == null
-                              ? c.inkSecondary
-                              : c.ink,
+                              ? c.textSecondary
+                              : c.text,
                         ),
                       ),
                     ),
@@ -608,15 +608,15 @@ class _PickerField extends StatelessWidget {
                   child: SizedBox.square(
                     dimension: bead,
                     child: AnimatedGlossSurface(
-                      face: enabled
-                          ? GlossFace.pearl(c).copyWith(
+                      decoration: enabled
+                          ? GlossSurfaceDecoration.pearl(c).copyWith(
                               travel:
                                   states.contains(WidgetState.pressed) || open
                                   ? 1
                                   : 0,
-                              foreground: open ? c.jadeInk : c.inkSecondary,
+                              foreground: open ? c.jadeText : c.textSecondary,
                             )
-                          : GlossFace.pearlOff(c),
+                          : GlossSurfaceDecoration.pearlOff(c),
                       child: Center(
                         child: GlossRoleIcon(icon, size: layers.iconSize ?? 18),
                       ),
@@ -672,7 +672,7 @@ Widget _calendarPanel(
         : double.infinity,
   ),
   child: GlossSurface(
-    face: glossPanelFace(
+    decoration: glossPanelDecoration(
       GlossTheme.of(context).colors,
       radius: glossCorner(GlossTheme.of(context), RawCorner.extraLarge, 20),
     ),
@@ -1080,18 +1080,18 @@ class GlossDateRangePicker extends StatelessWidget {
 /// row under a clear lens across its middle.
 /// The lens over a drum's chosen row: clear, its rim and the top light's
 /// sheen (by night a faint crown light, not a bar).
-GlossFace _drumLens(
+GlossSurfaceDecoration _drumLens(
   GlossColors c, {
   required double radius,
   Set<WidgetState> states = const {},
 }) {
   final light = c.brightness == Brightness.light;
-  return GlossFace(
+  return GlossSurfaceDecoration(
     top: light ? const Color(0x2EFFFFFF) : const Color(0x14FFFFFF),
     middle: const Color(0x00FFFFFF),
     bottom: light ? const Color(0x0F000000) : const Color(0x1A000000),
     edge: light ? const Color(0x33000000) : const Color(0xFF15191D),
-    foreground: c.ink,
+    foreground: c.text,
     lens: light ? 0.7 : 0.3,
     radius: radius,
     focus: glossGlazeOf(c, states),
@@ -1136,10 +1136,10 @@ Widget _drums(
         maxLines: 1,
         style: theme.textTheme.title.copyWith(
           color: !row.enabled
-              ? c.inkDisabled
+              ? c.textDisabled
               : row.selected
-              ? c.ink
-              : c.inkSecondary,
+              ? c.text
+              : c.textSecondary,
           fontFeatures: const [FontFeature.tabularFigures()],
         ),
       ),
@@ -1164,14 +1164,14 @@ Widget _drums(
                       horizontal: GlossSpacing.tight,
                     ),
                     child: AnimatedGlossSurface(
-                      face: sharedLens
+                      decoration: sharedLens
                           // Under a shared lens, the drum keeps its own
                           // reflection.
-                          ? GlossFace(
+                          ? GlossSurfaceDecoration(
                               top: const Color(0x00FFFFFF),
                               middle: const Color(0x00FFFFFF),
                               bottom: const Color(0x00FFFFFF),
-                              foreground: c.ink,
+                              foreground: c.text,
                               radius: glossCorner(theme, RawCorner.small, 10),
                               focus: glossGlazeOf(c, column.states),
                             )
@@ -1197,7 +1197,7 @@ Widget _drums(
 }
 
 Widget _drumWell(GlossThemeData theme, Widget child) => GlossSurface(
-  face: GlossFace.well(
+  decoration: GlossSurfaceDecoration.well(
     theme.colors,
     radius: glossCorner(theme, RawCorner.large),
   ),
@@ -1365,7 +1365,7 @@ class GlossTimePicker extends StatelessWidget {
     final morning = value.hour < 12;
     final colon = Text(
       ':',
-      style: theme.textTheme.title.copyWith(color: c.inkSecondary),
+      style: theme.textTheme.title.copyWith(color: c.textSecondary),
     );
     // Each drum named in the reader's words ("Hour", "Minute", "AM/PM"),
     // its figures in the reader's digits (Arabic-Indic in Arabic), as
@@ -1450,7 +1450,7 @@ class GlossTimePicker extends StatelessWidget {
                         horizontal: GlossSpacing.tight,
                       ),
                       child: GlossSurface(
-                        face: _drumLens(
+                        decoration: _drumLens(
                           c,
                           radius: glossCorner(
                             GlossTheme.of(context),
@@ -1556,18 +1556,18 @@ class _GlossColorPickerState extends State<GlossColorPicker> {
     child: SizedBox.square(
       dimension: 22,
       child: GlossSurface(
-        face: GlossFace.pearl(c).copyWith(
+        decoration: GlossSurfaceDecoration.pearl(c).copyWith(
           lift: states.contains(WidgetState.pressed) ? 0.5 : 1,
           focus: glossGlazeOf(c, states),
         ),
         child: Padding(
           padding: const EdgeInsets.all(GlossSpacing.tight),
           child: GlossSurface(
-            face: GlossFace(
+            decoration: GlossSurfaceDecoration(
               top: fill,
               middle: fill,
               bottom: fill,
-              foreground: c.ink,
+              foreground: c.text,
               lens: 0.6,
             ),
           ),
@@ -1594,7 +1594,7 @@ class _GlossColorPickerState extends State<GlossColorPicker> {
       showAlpha: widget.showAlpha,
       areaHeight: 180,
       areaBuilder: (context, area) => GlossSurface(
-        face: GlossFace.well(
+        decoration: GlossSurfaceDecoration.well(
           c,
           radius: glossCorner(theme, RawCorner.medium, 14),
         ),
@@ -1617,7 +1617,7 @@ class _GlossColorPickerState extends State<GlossColorPicker> {
         child: SizedBox(
           height: 16,
           child: GlossSurface(
-            face: GlossFace.well(c),
+            decoration: GlossSurfaceDecoration.well(c),
             child: Padding(
               padding: const EdgeInsets.all(GlossMetrics.rimRoom),
               child: ClipRRect(
@@ -1651,12 +1651,12 @@ class _GlossColorPickerState extends State<GlossColorPicker> {
                 SizedBox.square(
                   dimension: 36,
                   child: GlossSurface(
-                    face: GlossFace(
+                    decoration: GlossSurfaceDecoration(
                       top: hsv.toColor(),
                       middle: hsv.toColor(),
                       bottom: hsv.toColor(),
                       edge: c.pearlEdge,
-                      foreground: c.ink,
+                      foreground: c.text,
                       lens: 0.7,
                       lift: 0.6,
                     ),
@@ -1666,7 +1666,7 @@ class _GlossColorPickerState extends State<GlossColorPicker> {
                 Text(
                   _controller.hex,
                   style: theme.textTheme.body.copyWith(
-                    color: c.ink,
+                    color: c.text,
                     fontFeatures: const [FontFeature.tabularFigures()],
                   ),
                 ),

@@ -127,7 +127,7 @@ class GlossDialog extends StatelessWidget {
           : Padding(
               padding: const EdgeInsets.only(top: GlossSpacing.small),
               child: DefaultTextStyle.merge(
-                style: theme.textTheme.body.copyWith(color: c.inkSecondary),
+                style: theme.textTheme.body.copyWith(color: c.textSecondary),
                 child: content!,
               ),
             ),
@@ -152,7 +152,7 @@ class GlossDialog extends StatelessWidget {
         child: child,
       ),
       frameBuilder: (context, details, child) => GlossSurface(
-        face: _panel(theme, style).copyWith(
+        decoration: _panel(theme, style).copyWith(
           shape: glossMould(layered, theme),
           side: layered.side,
           depth: layered.depth,
@@ -164,14 +164,11 @@ class GlossDialog extends StatelessWidget {
             direction,
           ),
         ),
-        child: RawKeylineRegion(
-          label: 'Dialog',
-          child: Padding(
-            padding:
-                layered.padding(direction) ??
-                const EdgeInsets.all(GlossSpacing.large),
-            child: child,
-          ),
+        child: Padding(
+          padding:
+              layered.padding(direction) ??
+              const EdgeInsets.all(GlossSpacing.large),
+          child: child,
         ),
       ),
       // A stacked key takes the panel's width.
@@ -211,11 +208,11 @@ class GlossDialog extends StatelessWidget {
 
 /// A raised porcelain panel: a dialog's, a sheet's, glazed and rimmed as
 /// [style] and the theme's [GlossThemeData.dialogStyle] say.
-GlossFace _panel(GlossThemeData theme, [GlossStyle? style]) {
+GlossSurfaceDecoration _panel(GlossThemeData theme, [GlossStyle? style]) {
   final c = theme.colors;
   final layered = RawStyleOf([style, theme.dialogStyle], const {});
   var face =
-      GlossFace.porcelain(
+      GlossSurfaceDecoration.porcelain(
         c,
         radius: glossCorner(theme, RawCorner.extraLarge),
       ).copyWith(
@@ -743,7 +740,7 @@ class _Sheet extends StatelessWidget {
             child: SizedBox(
               width: 40,
               height: 6,
-              child: GlossSurface(face: GlossFace.well(c)),
+              child: GlossSurface(decoration: GlossSurfaceDecoration.well(c)),
             ),
           ),
         ),
@@ -795,12 +792,9 @@ class _Sheet extends StatelessWidget {
                   ? GlossSpacing.regular
                   : GlossSpacing.large + (framed ? 0 : pad.bottom),
             ),
-            child: RawKeylineRegion(
-              label: title == null ? 'Sheet' : glossLabelText(title),
-              child: DefaultTextStyle.merge(
-                style: theme.textTheme.body,
-                child: Builder(builder: builder),
-              ),
+            child: DefaultTextStyle.merge(
+              style: theme.textTheme.body,
+              child: Builder(builder: builder),
             ),
           ),
         ),
@@ -819,7 +813,7 @@ class _Sheet extends StatelessWidget {
     // A phone's panel stands on the screen's foot, round at its top corners
     // only.
     final sheet = GlossSurface(
-      face: framed
+      decoration: framed
           ? _panel(theme)
           : _panel(theme).copyWith(
               corners: BorderRadius.vertical(
@@ -970,7 +964,7 @@ class _PageSheet extends StatelessWidget {
             child: SizedBox(
               width: 40,
               height: 6,
-              child: GlossSurface(face: GlossFace.well(c)),
+              child: GlossSurface(decoration: GlossSurfaceDecoration.well(c)),
             ),
           ),
         ),
@@ -980,7 +974,7 @@ class _PageSheet extends StatelessWidget {
     // A phone's panel stands on the screen's foot, round at its top corners
     // only.
     final sheet = GlossSurface(
-      face: framed
+      decoration: framed
           ? _panel(theme)
           : _panel(theme).copyWith(
               corners: BorderRadius.vertical(
@@ -1094,7 +1088,7 @@ class _SidePanel extends StatelessWidget {
     // rounded one would show the window's own top bar through it.
     final face = _panel(theme).copyWith(corners: BorderRadius.zero);
     return GlossSurface(
-      face: face,
+      decoration: face,
       child: Padding(
         padding: EdgeInsets.only(top: pad.top, bottom: pad.bottom),
         child: Column(
@@ -1147,12 +1141,9 @@ class _SidePanel extends StatelessWidget {
                   GlossSpacing.large,
                   GlossSpacing.large,
                 ),
-                child: RawKeylineRegion(
-                  label: title == null ? 'Side sheet' : glossLabelText(title),
-                  child: DefaultTextStyle.merge(
-                    style: theme.textTheme.body,
-                    child: Builder(builder: builder),
-                  ),
+                child: DefaultTextStyle.merge(
+                  style: theme.textTheme.body,
+                  child: Builder(builder: builder),
                 ),
               ),
             ),
@@ -1288,7 +1279,7 @@ class _ActionSheet<T> extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               GlossSurface(
-                face: _panel(theme),
+                decoration: _panel(theme),
                 child: Padding(
                   padding: const EdgeInsets.all(GlossSpacing.regular),
                   child: Column(
@@ -1302,7 +1293,7 @@ class _ActionSheet<T> extends StatelessWidget {
                             title!,
                             textAlign: TextAlign.center,
                             style: theme.textTheme.label.copyWith(
-                              color: c.inkSecondary,
+                              color: c.textSecondary,
                             ),
                           ),
                         ),
@@ -1333,7 +1324,7 @@ class _ActionSheet<T> extends StatelessWidget {
               ),
               const SizedBox(height: GlossSpacing.small),
               GlossSurface(
-                face: _panel(theme),
+                decoration: _panel(theme),
                 child: Padding(
                   padding: const EdgeInsets.all(GlossSpacing.small),
                   child: GlossButton.text(
@@ -1354,8 +1345,10 @@ class _ActionSheet<T> extends StatelessWidget {
 // the light where words stand on [face] (from its crown's fall to its
 // middle): by night a coloured word on the moonlit pearl. Words that read are
 // kept.
-Color _readableOn(GlossFace face, Color words) =>
-    words == const GlossColors.dark().jadeInk ? const Color(0xff7ff8c7) : words;
+Color _readableOn(GlossSurfaceDecoration face, Color words) =>
+    words == const GlossColors.dark().jadeText
+    ? const Color(0xff7ff8c7)
+    : words;
 
 /// Where Gloss's toasts float: put it once under [GlossTheme], above the
 /// navigator, and call [showGlossToast].
@@ -1401,7 +1394,7 @@ class _Toast extends StatelessWidget {
       Animatable<double>.fromCallback((v) => v.clamp(0.0, 1.0)),
     );
     final layered = RawStyleOf([theme.toastStyle], const {});
-    var face = GlossFace.pearl(c, radius: 26).copyWith(
+    var face = GlossSurfaceDecoration.pearl(c, radius: 26).copyWith(
       lens: c.brightness == Brightness.light ? 0.55 : 0.2,
       focus: glossFocusOf(c, focused: details.focused),
     );
@@ -1420,7 +1413,7 @@ class _Toast extends StatelessWidget {
           container: true,
           child: GlossGlazePointerSurface(
             enabled: true,
-            face: face,
+            decoration: face,
             child: ConstrainedBox(
               constraints: const BoxConstraints(minHeight: 52),
               child: Padding(
@@ -1465,7 +1458,7 @@ class _Toast extends StatelessWidget {
                         // night to read there.
                         style: GlossStyle(
                           foreground: WidgetStatePropertyAll(
-                            _readableOn(face, c.jadeInk),
+                            _readableOn(face, c.jadeText),
                           ),
                         ),
                         child: t.actionWidget ?? Text(t.actionLabel!),

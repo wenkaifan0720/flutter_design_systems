@@ -26,7 +26,7 @@ List<_Seat> _seats(WidgetTester tester, Finder part) {
         final rect = tester.getRect(
           find.byElementPredicate((x) => identical(x, e)),
         );
-        final face = (e.widget as GlossSurface).face;
+        final face = (e.widget as GlossSurface).decoration;
         return (
           rect: rect,
           radius: math.min(

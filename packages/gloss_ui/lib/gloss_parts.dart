@@ -8,10 +8,8 @@
 library;
 
 export 'package:ui_core/ui_core.dart';
-export 'package:ui_core/inventory.dart';
 
 export 'gloss_ui.dart';
-export 'gloss_host.dart';
 export 'src/gloss/display.dart';
 export 'src/gloss/feedback.dart';
 export 'src/gloss/finish.dart';

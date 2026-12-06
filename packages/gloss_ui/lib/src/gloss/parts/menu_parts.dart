@@ -14,9 +14,12 @@ const double glossPanelInset = 4;
 /// The raised porcelain a floating list stands on, in [c], its corner
 /// [radius]: a floating list's is the theme's medium step
 /// (`glossCorner(theme, RawCorner.medium)`); left out, Gloss's own, 16.
-GlossFace glossPanelFace(GlossColors c, {double radius = 16}) {
+GlossSurfaceDecoration glossPanelDecoration(
+  GlossColors c, {
+  double radius = 16,
+}) {
   final light = c.brightness == Brightness.light;
-  return GlossFace.porcelain(c, radius: radius).copyWith(
+  return GlossSurfaceDecoration.porcelain(c, radius: radius).copyWith(
     lift: 1,
     top: light ? const Color(0xFFFFFFFF) : const Color(0xFF343A41),
     middle: light ? const Color(0xFFF8F9FA) : const Color(0xFF2C3137),
@@ -29,7 +32,7 @@ GlossFace glossPanelFace(GlossColors c, {double radius = 16}) {
 /// enough to tell from the rows beside it at a glance; pressed into a well
 /// under a press. Concentric with the panel: its corner [radius] is the
 /// panel's less [glossPanelInset]; left out, Gloss's own panel's, 12.
-GlossFace glossRowPlate(
+GlossSurfaceDecoration glossRowPlate(
   GlossColors c, {
   required bool lit,
   required bool pressed,
@@ -37,23 +40,23 @@ GlossFace glossRowPlate(
 }) {
   final light = c.brightness == Brightness.light;
   if (pressed) {
-    return GlossFace.well(c, radius: radius).copyWith(lift: -0.8);
+    return GlossSurfaceDecoration.well(c, radius: radius).copyWith(lift: -0.8);
   }
   if (lit) {
-    return GlossFace(
+    return GlossSurfaceDecoration(
       top: light ? const Color(0xFFDFE5EA) : const Color(0xFF4E545C),
       middle: light ? const Color(0xFFDBE2E8) : const Color(0xFF4A5058),
       bottom: light ? const Color(0xFFD7DEE4) : const Color(0xFF464C54),
-      foreground: c.ink,
+      foreground: c.text,
       radius: radius,
     );
   }
   final clear = c.well.withValues(alpha: 0);
-  return GlossFace(
+  return GlossSurfaceDecoration(
     top: clear,
     middle: clear,
     bottom: clear,
-    foreground: c.ink,
+    foreground: c.text,
     radius: radius,
   );
 }
@@ -66,7 +69,7 @@ GlossFace glossRowPlate(
 /// (the keys' row) its rim lights in the gel's colour with the gel's glow at
 /// its foot, as a recessed field's does. Concentric with what holds it: its
 /// corner [radius], or its [corners].
-GlossFace glossRowGlaze(
+GlossSurfaceDecoration glossRowGlaze(
   GlossColors c, {
   required double lit,
   double keyed = 0,
@@ -78,13 +81,13 @@ GlossFace glossRowGlaze(
   final rim = keyed.clamp(0.0, 1.0);
   Color glazed(Color color) => color.withValues(alpha: shown);
   final glow = glossFocusGlow(c);
-  return GlossFace(
+  return GlossSurfaceDecoration(
     top: glazed(day ? const Color(0xFFF8FAFB) : const Color(0xFF383E45)),
     middle: glazed(day ? const Color(0xFFF2F5F7) : const Color(0xFF32373E)),
     bottom: glazed(day ? const Color(0xFFEDF0F3) : const Color(0xFF2D3238)),
     edge: c.focus.withValues(alpha: c.focus.a * rim),
     glow: glow.withValues(alpha: glow.a * rim),
-    foreground: c.ink,
+    foreground: c.text,
     radius: radius,
     corners: corners,
   );

@@ -30,16 +30,16 @@ Widget glossAnimatedGlazePaint(
 /// A glazed face whose child handles the actual pointer gestures. Observing
 /// the pointer here leaves editing, selection and dragging with the child.
 class GlossGlazePointerSurface extends StatelessWidget {
-  /// Places [child] on the interactive [face].
+  /// Places [child] on the interactive [decoration].
   const GlossGlazePointerSurface({
     super.key,
-    required this.face,
+    required this.decoration,
     required this.enabled,
     this.child,
   });
 
   /// The surface with its current keyboard and selection state.
-  final GlossFace face;
+  final GlossSurfaceDecoration decoration;
 
   /// Whether the part responds to the pointer.
   final bool enabled;
@@ -55,11 +55,14 @@ class GlossGlazePointerSurface extends StatelessWidget {
         if (over) WidgetState.hovered,
         if (pressed) WidgetState.pressed,
       });
-      final light = enabled && (pressed || pointer.a > face.focus.a)
+      final light = enabled && (pressed || pointer.a > decoration.focus.a)
           ? pointer
-          : face.focus;
+          : decoration.focus;
       return AnimatedGlossSurface(
-        face: face.copyWith(focus: light, travel: pressed ? 1 : face.travel),
+        decoration: decoration.copyWith(
+          focus: light,
+          travel: pressed ? 1 : decoration.travel,
+        ),
         child: child,
       );
     },

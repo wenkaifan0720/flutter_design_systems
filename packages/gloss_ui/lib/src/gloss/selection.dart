@@ -136,8 +136,8 @@ class GlossRangeSlider extends StatelessWidget {
     ], const {});
     final bead = glossBodySize(thumb, const Size.square(28));
     final grooveHeight = glossBodySize(trackStyleOf, const Size(0, 10)).height;
-    final trackFace = glossStyledFace(
-      GlossFace.well(c),
+    final trackFace = glossStyledDecoration(
+      GlossSurfaceDecoration.well(c),
       theme,
       trackStyleOf,
       direction,
@@ -202,9 +202,9 @@ class GlossRangeSlider extends StatelessWidget {
                   size: bead,
                   child: AnimatedGlossSurface(
                     motion: thumb.at(states).motion,
-                    face:
-                        glossStyledFace(
-                          GlossFace.pearl(c),
+                    decoration:
+                        glossStyledDecoration(
+                          GlossSurfaceDecoration.pearl(c),
                           theme,
                           thumb.at(states),
                           direction,
@@ -266,7 +266,7 @@ class _RangeGroove extends CustomPainter {
   });
 
   final GlossColors c;
-  final GlossFace grooveFace;
+  final GlossSurfaceDecoration grooveFace;
   final double beadWidth;
   final double start;
   final double end;
@@ -287,12 +287,12 @@ class _RangeGroove extends CustomPainter {
       canvas,
       groove,
       rtl,
-      () => paintGlossFace(
+      () => paintGlossSurface(
         canvas,
         groove,
         grooveFace.copyWith(
           lift: enabled ? -1 : -0.5,
-          edge: highContrast ? c.ink : const Color(0x00000000),
+          edge: highContrast ? c.text : const Color(0x00000000),
         ),
         highContrast: highContrast,
       ),
@@ -312,16 +312,16 @@ class _RangeGroove extends CustomPainter {
     if (fill != null) face = face.glazed(fill!);
     if (!enabled) {
       face = face.copyWith(
-        top: c.inkDisabled,
-        middle: c.inkDisabled,
-        bottom: c.inkDisabled,
+        top: c.textDisabled,
+        middle: c.textDisabled,
+        bottom: c.textDisabled,
       );
     }
     _fromStart(
       canvas,
       lit,
       rtl,
-      () => paintGlossFace(canvas, lit, face, highContrast: highContrast),
+      () => paintGlossSurface(canvas, lit, face, highContrast: highContrast),
     );
   }
 
@@ -491,7 +491,7 @@ class _StarPainter extends CustomPainter {
     final bounds = star.getBounds();
     final day = c.brightness == Brightness.light;
     // A given star is on, so jade gel (law 1); one not given is engraved.
-    final gel = GlossFace.gel(c);
+    final gel = GlossSurfaceDecoration.gel(c);
     if (on) {
       canvas
         ..drawPath(
@@ -556,7 +556,9 @@ class _StarPainter extends CustomPainter {
             ..strokeJoin = StrokeJoin.round
             // By night the cut's shade sinks into the dark page; its rim
             // catches a little light instead, so the star still reads.
-            ..color = day ? c.wellShade : c.inkSecondary.withValues(alpha: 0.5),
+            ..color = day
+                ? c.wellShade
+                : c.textSecondary.withValues(alpha: 0.5),
         );
     }
     if (light.a > 0) {
@@ -676,7 +678,10 @@ class GlossFileDrop extends StatelessWidget {
       children: [
         if (labelText != null) GlossFieldLabel(labelText!, enabled: enabled),
         GlossSurface(
-          face: GlossFace.well(c, radius: glossCorner(theme, RawCorner.medium)),
+          decoration: GlossSurfaceDecoration.well(
+            c,
+            radius: glossCorner(theme, RawCorner.medium),
+          ),
           child: Padding(
             padding: const EdgeInsets.all(GlossSpacing.large),
             child: Column(
@@ -685,7 +690,7 @@ class GlossFileDrop extends StatelessWidget {
                 GlossRoleIcon(
                   LucideIcons.upload,
                   size: 28,
-                  color: enabled ? c.inkSecondary : c.inkDisabled,
+                  color: enabled ? c.textSecondary : c.textDisabled,
                   shadows: [
                     Shadow(
                       color: c.letterpress,
@@ -731,7 +736,7 @@ class GlossFileDrop extends StatelessWidget {
                       GlossRoleIcon(
                         LucideIcons.file,
                         size: 18,
-                        color: c.inkSecondary,
+                        color: c.textSecondary,
                       ),
                       const SizedBox(width: GlossSpacing.medium),
                       Expanded(
@@ -743,7 +748,7 @@ class GlossFileDrop extends StatelessWidget {
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: theme.textTheme.body.copyWith(
-                                color: c.ink,
+                                color: c.text,
                                 fontWeight: FontWeight.w500,
                                 fontVariations: glossWeightAxis(
                                   FontWeight.w500,

@@ -3,6 +3,7 @@
 // Gloss's bands, and arrives; under Reduce Motion at once.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gloss_ui/gloss_ui.dart';
+import 'package:ui_core/ui_core.dart';
 
 const _roundest = RawShapeScheme(
   corners: RawCornerScale(
@@ -51,8 +52,8 @@ void main() {
                 .first,
           );
           return (w is GlossSurface
-              ? w.face.radius
-              : (w as AnimatedGlossSurface).face.radius)!;
+              ? w.decoration.radius
+              : (w as AnimatedGlossSurface).decoration.radius)!;
         }
 
         await tester.pumpWidget(host(GlossThemeData.defaultShapeScheme));

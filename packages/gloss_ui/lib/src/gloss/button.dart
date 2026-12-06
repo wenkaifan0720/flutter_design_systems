@@ -144,10 +144,10 @@ class GlossButton extends StatelessWidget {
         final colour =
             layered.foreground ??
             (disabled
-                ? c.inkDisabled
+                ? c.textDisabled
                 : isDestructiveAction
                 ? c.danger
-                : c.jadeInk);
+                : c.jadeText);
         final padding =
             layered.padding(Directionality.of(context)) ?? EdgeInsets.zero;
         final large = MediaQuery.textScalerOf(context).scale(10) >= 15;
@@ -197,7 +197,7 @@ class GlossButton extends StatelessWidget {
                             overflow: TextOverflow.ellipsis,
                             style: glossLetterpress(
                               theme.textTheme.label.copyWith(
-                                color: Color.lerp(colour, c.ink, 0.25 * depth),
+                                color: Color.lerp(colour, c.text, 0.25 * depth),
                               ),
                               c.copyWith(
                                 letterpress: c.letterpress.withValues(
@@ -401,10 +401,10 @@ class GlossIconButton extends StatelessWidget {
           final colour =
               layered.foreground ??
               (disabled
-                  ? c.inkDisabled
+                  ? c.textDisabled
                   : on
-                  ? c.jadeInk
-                  : c.ink);
+                  ? c.jadeText
+                  : c.text);
           return RawTapTargetPadding(
             minSize: glossHitSize(context, layered),
             child: SizedBox.fromSize(
@@ -449,16 +449,19 @@ class GlossIconButton extends StatelessWidget {
             ),
           );
         }
-        GlossFace face;
+        GlossSurfaceDecoration face;
         if (disabled) {
-          face = GlossFace.pearlOff(c);
+          face = GlossSurfaceDecoration.pearlOff(c);
         } else if (_kind == _IconButtonKind.gel) {
-          face = GlossFace.gel(c).copyWith(travel: pressed ? 1 : 0);
+          face = GlossSurfaceDecoration.gel(c)
+              .copyWith(travel: pressed ? 1 : 0);
         } else if (on) {
           // Latched in: sunk into its seat, its glyph lit.
-          face = GlossFace.well(c).copyWith(foreground: c.jadeInk, lift: -0.7);
+          face = GlossSurfaceDecoration.well(c)
+              .copyWith(foreground: c.jadeText, lift: -0.7);
         } else {
-          face = GlossFace.pearl(c).copyWith(travel: pressed ? 1 : 0);
+          face = GlossSurfaceDecoration.pearl(c)
+              .copyWith(travel: pressed ? 1 : 0);
         }
         if (layered.fill != null) face = face.glazed(layered.fill!);
         face = face.copyWith(
@@ -482,7 +485,7 @@ class GlossIconButton extends StatelessWidget {
             size: size,
             child: AnimatedGlossSurface(
               motion: layered.motion,
-              face: face,
+              decoration: face,
               child: Center(
                 child: IconTheme.merge(
                   data: IconThemeData(size: glyph, color: layered.iconColor),

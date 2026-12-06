@@ -10,7 +10,7 @@ export 'gloss/choices.dart';
 export 'gloss/collections.dart';
 export 'gloss/display.dart' hide glossAccentPlate, glossSuccessPlate;
 export 'gloss/entry.dart';
-export 'gloss/feedback.dart' hide glossToneInk;
+export 'gloss/feedback.dart' hide glossToneColor;
 export 'gloss/fonts.dart' hide glossRegisteredFamily;
 export 'gloss/lists.dart' hide GlossChevronPainter;
 export 'gloss/navigation.dart';

@@ -43,10 +43,13 @@ void main() {
             .widgetList<GlossSurface>(
               find.descendant(of: control, matching: find.byType(GlossSurface)),
             )
-            .map((s) => s.face);
+            .map((s) => s.decoration);
         expect(faces.where((f) => f.middle == colors.jade), isEmpty);
         expect(
-          faces.where((f) => f == GlossFace.pearl(colors).copyWith(lift: 0.7)),
+          faces.where(
+            (f) =>
+                f == GlossSurfaceDecoration.pearl(colors).copyWith(lift: 0.7),
+          ),
           hasLength(1),
         );
         final chosen = tester.widget<Text>(find.text('High')).style!;
@@ -59,7 +62,7 @@ void main() {
         // Jade: the jade ink's hue, lifted or deepened only.
         expect(
           HSLColor.fromColor(words).hue,
-          closeTo(HSLColor.fromColor(colors.jadeInk).hue, 4),
+          closeTo(HSLColor.fromColor(colors.jadeText).hue, 4),
         );
       },
     );

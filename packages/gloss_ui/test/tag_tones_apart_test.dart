@@ -5,6 +5,7 @@
 // done. In jade 0.7.0's accent and success were one green.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gloss_ui/gloss_ui.dart';
+import 'package:ui_core/ui_core.dart';
 import 'package:ui_core_test/ui_core_test.dart';
 
 import 'palette_fixtures.dart';
@@ -14,7 +15,7 @@ double _hueApart(Color a, Color b) {
   return d > 180 ? 360 - d : d;
 }
 
-Future<Map<GlossTagTone, GlossFace>> _faces(
+Future<Map<GlossTagTone, GlossSurfaceDecoration>> _faces(
   WidgetTester tester,
   GlossThemeData data,
 ) async {
@@ -43,7 +44,7 @@ Future<Map<GlossTagTone, GlossFace>> _faces(
                 )
                 .first,
           )
-          .face,
+          .decoration,
   };
 }
 

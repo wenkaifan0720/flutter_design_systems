@@ -12,14 +12,14 @@ TextStyle glossFieldLabelStyle(GlossThemeData theme, {required bool enabled}) =>
     theme.textTheme.label.copyWith(
       fontSize: 14,
       height: 20 / 14,
-      color: enabled ? theme.colors.ink : theme.colors.inkDisabled,
+      color: enabled ? theme.colors.text : theme.colors.textDisabled,
     );
 
 /// The words beside a value (a unit, an add-on): the value's size in
 /// secondary ink, as Material's suffix text takes the input's style.
 TextStyle glossAffixStyle(GlossThemeData theme, {required bool enabled}) =>
     theme.textTheme.body.copyWith(
-      color: enabled ? theme.colors.inkSecondary : theme.colors.inkDisabled,
+      color: enabled ? theme.colors.textSecondary : theme.colors.textDisabled,
     );
 
 /// A label over [child] and its help or error under it, as Gloss's fields

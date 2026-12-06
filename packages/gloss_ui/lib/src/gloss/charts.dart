@@ -66,11 +66,11 @@ Color _gelAt(GlossColors c, Color? given, int i) =>
 
 /// A gel face for [color]: lighter at the top, deeper at the foot, the
 /// lens's sheen on it.
-GlossFace _gelOf(Color color, {double? radius}) {
+GlossSurfaceDecoration _gelOf(Color color, {double? radius}) {
   final hsl = HSLColor.fromColor(color);
   Color by(double d) =>
       hsl.withLightness((hsl.lightness + d).clamp(0.0, 1.0)).toColor();
-  return GlossFace(
+  return GlossSurfaceDecoration(
     top: by(0.16),
     middle: color,
     bottom: by(-0.06),
@@ -117,7 +117,7 @@ class _Legend extends StatelessWidget {
               children: [
                 SizedBox.square(
                   dimension: 12,
-                  child: GlossSurface(face: _gelOf(color)),
+                  child: GlossSurface(decoration: _gelOf(color)),
                 ),
                 const SizedBox(width: GlossSpacing.small),
                 Flexible(child: Text(label, style: theme.textTheme.caption)),
@@ -155,7 +155,7 @@ class _Framed extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = GlossTheme.of(context);
     final c = theme.colors;
-    var tray = GlossFace.well(
+    var tray = GlossSurfaceDecoration.well(
       c,
       radius: glossCorner(theme, RawCorner.medium),
     ).copyWith(lift: -0.55, corners: corners);
@@ -171,7 +171,7 @@ class _Framed extends StatelessWidget {
           SizedBox(
             height: height,
             child: GlossSurface(
-              face: tray,
+              decoration: tray,
               child: Padding(
                 // The figures' side (the start) and the far side, mirrored
                 // on a right-to-left page.
@@ -495,7 +495,7 @@ class _LinePainter extends _AxesPainter {
         );
       if (n <= 14) {
         for (final p in points) {
-          paintGlossFace(
+          paintGlossSurface(
             canvas,
             Rect.fromCircle(center: p, radius: 4.5),
             _gelOf(color),
@@ -557,7 +557,7 @@ class _BarPainter extends _AxesPainter {
             ? centre - offset - bar
             : centre + offset;
         final rect = Rect.fromLTWH(x, plot.bottom - h, bar, h + 3);
-        paintGlossFace(
+        paintGlossSurface(
           canvas,
           rect,
           _gelOf(_gelAt(c, s.color, si)).copyWith(
@@ -682,7 +682,7 @@ class GlossLineChart extends StatelessWidget {
         ),
         painter: _LinePainter(
           c: c,
-          text: theme.textTheme.caption.copyWith(color: c.inkSecondary),
+          text: theme.textTheme.caption.copyWith(color: c.textSecondary),
           labels: labels,
           series: series,
           direction: Directionality.of(context),
@@ -815,7 +815,7 @@ class GlossBarChart extends StatelessWidget {
         painter: _BarPainter(
           c: c,
           corner: glossCorner(theme, RawCorner.extraSmall),
-          text: theme.textTheme.caption.copyWith(color: c.inkSecondary),
+          text: theme.textTheme.caption.copyWith(color: c.textSecondary),
           labels: labels,
           series: series,
           direction: Directionality.of(context),
@@ -1196,7 +1196,7 @@ class _SparkPainter extends CustomPainter {
           ..strokeJoin = StrokeJoin.round
           ..color = color,
       );
-    paintGlossFace(
+    paintGlossSurface(
       canvas,
       Rect.fromCircle(center: at(values.length - 1), radius: 4),
       _gelOf(color),

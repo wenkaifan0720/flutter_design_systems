@@ -8,12 +8,9 @@
 
 import 'package:gloss_ui/gloss_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:ui_core/ui_core.dart';
 
-Future<void> main() async {
-  WidgetsFlutterBinding.ensureInitialized();
-  await glossLoadFonts(); // the bundled face, before the first frame
-  runApp(ShelfApp());
-}
+void main() => runApp(ShelfApp());
 
 // The data
 

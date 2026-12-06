@@ -43,17 +43,17 @@ enum GlossBannerTone {
 /// news or a warning.
 ///
 /// ```dart
-/// final ink = glossToneInk(GlossTheme.of(context).colors, GlossBannerTone.success);
+/// final ink = glossToneColor(GlossTheme.of(context).colors, GlossBannerTone.success);
 /// ```
-Color glossToneInk(GlossColors colors, GlossBannerTone tone) =>
+Color glossToneColor(GlossColors colors, GlossBannerTone tone) =>
     _toneInk(colors, tone);
 
 Color _toneInk(GlossColors c, GlossBannerTone tone) => switch (tone) {
-  GlossBannerTone.info => c.inkSecondary,
+  GlossBannerTone.info => c.textSecondary,
   GlossBannerTone.success =>
     c.brightness == Brightness.light
-        ? const GlossColors.light().jadeInk
-        : const GlossColors.dark().jadeInk,
+        ? const GlossColors.light().jadeText
+        : const GlossColors.dark().jadeText,
   GlossBannerTone.warning =>
     c.brightness == Brightness.light
         ? const Color(0xFF8A5A00)
@@ -64,8 +64,8 @@ Color _toneInk(GlossColors c, GlossBannerTone tone) => switch (tone) {
 /// A sunken socket holding a status glyph: a sign is read, not pressed, so
 /// it sinks into the surface (nothing stands up glossy that a finger does
 /// not meet); its floor glows faintly in [ink], the glyph in it.
-GlossFace _socket(GlossColors c, Color ink, {bool tinted = true}) {
-  final well = GlossFace.well(c);
+GlossSurfaceDecoration _socket(GlossColors c, Color ink, {bool tinted = true}) {
+  final well = GlossSurfaceDecoration.well(c);
   if (!tinted) return well.copyWith(foreground: ink);
   final t = c.brightness == Brightness.light ? 0.10 : 0.16;
   return well.copyWith(
@@ -76,7 +76,7 @@ GlossFace _socket(GlossColors c, Color ink, {bool tinted = true}) {
   );
 }
 
-GlossFace _toneBead(GlossColors c, GlossBannerTone tone) =>
+GlossSurfaceDecoration _toneBead(GlossColors c, GlossBannerTone tone) =>
     _socket(c, _toneInk(c, tone), tinted: tone != GlossBannerTone.info);
 
 IconData _toneGlyph(GlossBannerTone tone) => switch (tone) {
@@ -155,7 +155,7 @@ class GlossBanner extends StatelessWidget {
     // glazed faintly in its tone, its rim in the tone too.
     final ink = _toneInk(c, tone);
     final porcelain =
-        GlossFace.porcelain(
+        GlossSurfaceDecoration.porcelain(
           c,
           radius: glossCorner(theme, RawCorner.large),
         ).copyWith(
@@ -190,8 +190,8 @@ class GlossBanner extends StatelessWidget {
       container: true,
       liveRegion: speaks,
       child: GlossSurface(
-        face: plate.copyWith(
-          foreground: c.ink,
+        decoration: plate.copyWith(
+          foreground: c.text,
           edge: tone == GlossBannerTone.info
               ? null
               : ink.withValues(alpha: 0.4),
@@ -204,7 +204,7 @@ class GlossBanner extends StatelessWidget {
               SizedBox.square(
                 dimension: 32,
                 child: GlossSurface(
-                  face: bead,
+                  decoration: bead,
                   child: Center(
                     child: IconTheme.merge(
                       data: IconThemeData(size: 18, color: bead.foreground),
@@ -223,7 +223,7 @@ class GlossBanner extends StatelessWidget {
                       child: glossContent(
                         title,
                         style: theme.textTheme.label
-                            .copyWith(color: c.ink)
+                            .copyWith(color: c.text)
                             .merge(layered.textStyle),
                       ),
                     ),
@@ -338,10 +338,10 @@ class GlossStateView extends StatelessWidget {
     final theme = GlossTheme.of(context);
     final c = theme.colors;
     final bead = switch (state) {
-      GlossState.empty => _socket(c, c.inkSecondary, tinted: false),
+      GlossState.empty => _socket(c, c.textSecondary, tinted: false),
       GlossState.error => _socket(c, c.danger),
-      GlossState.success => _socket(c, c.jadeInk),
-      GlossState.loading => GlossFace.well(c),
+      GlossState.success => _socket(c, c.jadeText),
+      GlossState.loading => GlossSurfaceDecoration.well(c),
     };
     final glyph = switch (state) {
       GlossState.empty => LucideIcons.inbox,
@@ -365,7 +365,7 @@ class GlossStateView extends StatelessWidget {
                   child: state == GlossState.loading
                       ? const Center(child: GlossSpinner(size: 40))
                       : GlossSurface(
-                          face: bead,
+                          decoration: bead,
                           child: Center(
                             child: IconTheme.merge(
                               data: IconThemeData(
@@ -391,7 +391,9 @@ class GlossStateView extends StatelessWidget {
                   glossContent(
                     message!,
                     textAlign: TextAlign.center,
-                    style: theme.textTheme.body.copyWith(color: c.inkSecondary),
+                    style: theme.textTheme.body.copyWith(
+                      color: c.textSecondary,
+                    ),
                   ),
                 ],
                 if (actions.isNotEmpty) ...[
@@ -654,7 +656,8 @@ class GlossProgressBar extends StatelessWidget {
       Directionality.of(context),
     );
     final inner = glossCornersInset(groove, GlossMetrics.rimRoom);
-    var gel = GlossFace.gel(c).copyWith(lift: 0, lens: 0.65, corners: inner);
+    var gel = GlossSurfaceDecoration.gel(c)
+        .copyWith(lift: 0, lens: 0.65, corners: inner);
     if (layered.fill != null) gel = gel.glazed(layered.fill!);
     final known = value?.clamp(0.0, 1.0);
     return Semantics(
@@ -666,7 +669,7 @@ class GlossProgressBar extends StatelessWidget {
       child: SizedBox(
         height: height,
         child: GlossSurface(
-          face: GlossFace.well(c).copyWith(corners: groove),
+          decoration: GlossSurfaceDecoration.well(c).copyWith(corners: groove),
           child: Padding(
             padding: const EdgeInsets.all(GlossMetrics.rimRoom),
             child: known != null
@@ -685,7 +688,7 @@ class GlossProgressBar extends StatelessWidget {
                               : GlossSurface(
                                   // Short of the groove's end, the gel's tip
                                   // keeps its own round end.
-                                  face: gel.copyWith(
+                                  decoration: gel.copyWith(
                                     corners: glossFillCorners(
                                       inner,
                                       box.maxHeight,
@@ -721,7 +724,7 @@ class GlossProgressBar extends StatelessWidget {
                                 top: 0,
                                 bottom: 0,
                                 width: slug,
-                                child: GlossSurface(face: gel),
+                                child: GlossSurface(decoration: gel),
                               ),
                             ],
                           ),

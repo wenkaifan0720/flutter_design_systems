@@ -25,8 +25,8 @@ void main() {
         );
         final face = tester
             .widgetList<GlossSurface>(find.byType(GlossSurface))
-            .firstWhere((surface) => surface.face.lift < 0)
-            .face;
+            .firstWhere((surface) => surface.decoration.lift < 0)
+            .decoration;
         expect(face.side!.width, 2);
         expect(face.side!.color, base.colors.danger);
         expect(face.corners!.topLeft, const Radius.circular(12));
@@ -56,8 +56,8 @@ void main() {
     );
     final face = tester
         .widgetList<GlossSurface>(find.byType(GlossSurface))
-        .firstWhere((surface) => surface.face.lift < 0)
-        .face;
+        .firstWhere((surface) => surface.decoration.lift < 0)
+        .decoration;
     expect(face.side, invalid);
     await tester.pumpWidget(const SizedBox());
     await tester.pumpAndSettle();

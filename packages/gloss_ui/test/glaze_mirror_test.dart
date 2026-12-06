@@ -73,11 +73,14 @@ int _unmirrored(List<int> a, List<int> b, {int width = 240}) {
 void main() {
   final parts = <String, Widget Function(GlossColors c)>{
     'a lit row': (c) => GlossSurface(
-      face: GlossFace.pearl(c, radius: 12).copyWith(focus: c.focus),
+      decoration: GlossSurfaceDecoration.pearl(
+        c,
+        radius: 12,
+      ).copyWith(focus: c.focus),
     ),
     "a focused field's lip": (c) => GlossSurface(
-      face:
-          GlossFace.well(
+      decoration:
+          GlossSurfaceDecoration.well(
             c,
             radius: GlossThemeData.defaultShapeScheme.corners.small,
           ).copyWith(

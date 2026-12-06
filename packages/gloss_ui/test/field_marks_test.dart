@@ -57,11 +57,15 @@ Rect _bead(WidgetTester tester, Finder field) {
 }
 
 // The faces a field's well is drawn with, settled.
-Iterable<GlossFace> _faces(WidgetTester tester, Finder field) => tester
-    .widgetList<AnimatedGlossSurface>(
-      find.descendant(of: field, matching: find.byType(AnimatedGlossSurface)),
-    )
-    .map((s) => s.face);
+Iterable<GlossSurfaceDecoration> _faces(WidgetTester tester, Finder field) =>
+    tester
+        .widgetList<AnimatedGlossSurface>(
+          find.descendant(
+            of: field,
+            matching: find.byType(AnimatedGlossSurface),
+          ),
+        )
+        .map((s) => s.decoration);
 
 void main() {
   setUpAll(glossLoadFonts);

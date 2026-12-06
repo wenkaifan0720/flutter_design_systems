@@ -53,7 +53,7 @@ class _AllState extends State<_All> {
           child: Text(
             label,
             style: off
-                ? t.body.copyWith(color: context.glossTheme.colors.inkDisabled)
+                ? t.body.copyWith(color: context.glossTheme.colors.textDisabled)
                 : t.body,
           ),
         ),

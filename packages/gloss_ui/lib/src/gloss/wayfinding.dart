@@ -97,7 +97,7 @@ class GlossBreadcrumb extends StatelessWidget {
                             ? LucideIcons.chevronLeft
                             : LucideIcons.chevronRight,
                         size: 14,
-                        color: c.inkSecondary,
+                        color: c.textSecondary,
                         shadows: [
                           Shadow(
                             color: c.letterpress,
@@ -149,7 +149,7 @@ class GlossBreadcrumb extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
               style: theme.textTheme.secondary
                   .copyWith(
-                    color: theme.colors.ink,
+                    color: theme.colors.text,
                     fontWeight: FontWeight.w600,
                     fontVariations: glossWeightAxis(FontWeight.w600),
                   )
@@ -193,11 +193,11 @@ class _CrumbLink extends StatelessWidget {
         final pressed = states.contains(WidgetState.pressed);
         final ink =
             layered.foreground ??
-            (pressed ? Color.lerp(c.jadeInk, c.ink, 0.45)! : c.jadeInk);
+            (pressed ? Color.lerp(c.jadeText, c.text, 0.45)! : c.jadeText);
         final clear = c.page.withValues(alpha: 0);
         return RawTapTargetPadding(
           child: AnimatedGlossSurface(
-            face: GlossFace(
+            decoration: GlossSurfaceDecoration(
               top: clear,
               middle: clear,
               bottom: clear,
@@ -358,12 +358,12 @@ class GlossPagination extends StatelessWidget {
         final disabled = states.contains(WidgetState.disabled);
         final clear = c.well.withValues(alpha: 0);
         var face = current
-            ? GlossFace.pearl(c, radius: corner - inset)
-            : GlossFace(
+            ? GlossSurfaceDecoration.pearl(c, radius: corner - inset)
+            : GlossSurfaceDecoration(
                 top: clear,
                 middle: clear,
                 bottom: clear,
-                foreground: c.ink,
+                foreground: c.text,
                 radius: corner - inset,
               );
         if (current && layered.fill != null) face = face.glazed(layered.fill!);
@@ -377,7 +377,7 @@ class GlossPagination extends StatelessWidget {
               child: ConstrainedBox(
                 constraints: BoxConstraints(minWidth: key),
                 child: AnimatedGlossSurface(
-                  face: face.copyWith(
+                  decoration: face.copyWith(
                     corners: keys == null
                         ? null
                         : glossEndCorners(
@@ -389,10 +389,10 @@ class GlossPagination extends StatelessWidget {
                     foreground:
                         layered.foreground ??
                         (disabled
-                            ? c.inkDisabled
+                            ? c.textDisabled
                             : current && c.brightness == Brightness.light
-                            ? c.jadeInk
-                            : c.ink),
+                            ? c.jadeText
+                            : c.text),
                     travel: states.contains(WidgetState.pressed) ? 1 : 0,
                     focus: glossGlazeOf(c, states),
                   ),
@@ -425,7 +425,7 @@ class GlossPagination extends StatelessWidget {
       child: SizedBox(
         height: theme.controlHeight,
         child: GlossSurface(
-          face: GlossFace.well(
+          decoration: GlossSurfaceDecoration.well(
             c,
             radius: corner,
           ).copyWith(corners: glossCornersInset(keys, -inset)),
@@ -455,7 +455,7 @@ class GlossPagination extends StatelessWidget {
                             child: Text(
                               '…',
                               style: theme.textTheme.label.copyWith(
-                                color: c.inkSecondary,
+                                color: c.textSecondary,
                               ),
                             ),
                           ),
@@ -566,7 +566,7 @@ class GlossStepProgress extends StatelessWidget {
               child: Stack(
                 fit: StackFit.expand,
                 children: [
-                  GlossSurface(face: GlossFace.well(c)),
+                  GlossSurface(decoration: GlossSurfaceDecoration.well(c)),
                   TweenAnimationBuilder<double>(
                     tween: Tween(
                       end: (currentStep / (steps.length - 1)).clamp(0.0, 1.0),
@@ -583,11 +583,12 @@ class GlossStepProgress extends StatelessWidget {
                                 GlossMetrics.hairline,
                               ),
                               child: GlossSurface(
-                                face: GlossFace.gel(c).copyWith(
-                                  lift: 0,
-                                  lens: 0.5,
-                                  glow: c.jadeGlow,
-                                ),
+                                decoration: GlossSurfaceDecoration.gel(c)
+                                    .copyWith(
+                                      lift: 0,
+                                      lens: 0.5,
+                                      glow: c.jadeGlow,
+                                    ),
                               ),
                             ),
                     ),
@@ -652,8 +653,8 @@ class _StepBead extends StatelessWidget {
     final theme = GlossTheme.of(context);
     final c = theme.colors;
     var face = done || here
-        ? GlossFace.gel(c).copyWith(lift: here ? 0.8 : 0.4)
-        : GlossFace.well(c);
+        ? GlossSurfaceDecoration.gel(c).copyWith(lift: here ? 0.8 : 0.4)
+        : GlossSurfaceDecoration.well(c);
     if ((done || here) && tint != null) face = face.glazed(tint!);
     return SizedBox(
       width: GlossStepProgress._slot,
@@ -663,8 +664,8 @@ class _StepBead extends StatelessWidget {
           SizedBox.square(
             dimension: size,
             child: AnimatedGlossSurface(
-              face: face.copyWith(
-                foreground: done || here ? c.onJade : c.inkSecondary,
+              decoration: face.copyWith(
+                foreground: done || here ? c.onJade : c.textSecondary,
               ),
               child: Center(
                 child: done
@@ -675,7 +676,7 @@ class _StepBead extends StatelessWidget {
                         style: theme.textTheme.caption.copyWith(
                           fontWeight: FontWeight.w700,
                           fontVariations: glossWeightAxis(FontWeight.w700),
-                          color: here ? c.onJade : c.inkSecondary,
+                          color: here ? c.onJade : c.textSecondary,
                         ),
                       ),
               ),
@@ -689,7 +690,7 @@ class _StepBead extends StatelessWidget {
               textAlign: TextAlign.center,
               overflow: TextOverflow.ellipsis,
               style: theme.textTheme.caption.copyWith(
-                color: here ? c.ink : c.inkSecondary,
+                color: here ? c.text : c.textSecondary,
                 fontWeight: here ? FontWeight.w600 : null,
               ),
             ),
@@ -751,12 +752,12 @@ class GlossPageDots extends StatelessWidget {
     final layered = RawStyleOf([style, theme.pageDotsStyle], const {});
     Widget dot(int i, [Set<WidgetState> states = const {}]) {
       final on = i == page;
-      var gel = GlossFace.gel(c).copyWith(lift: 0.3, lens: 0.6);
+      var gel = GlossSurfaceDecoration.gel(c).copyWith(lift: 0.3, lens: 0.6);
       if (layered.fill != null) gel = gel.glazed(layered.fill!);
       // A page not shown is an empty socket that reads at 3:1 on the page,
       // day and night, so the dots are found at a glance: its floor a
       // little past that, for the rim's shade over it.
-      final socket = GlossFace.well(c);
+      final socket = GlossSurfaceDecoration.well(c);
       final floor = c.brightness == Brightness.light
           ? const Color(0xff767b80)
           : const Color(0xff707376);
@@ -766,7 +767,7 @@ class GlossPageDots extends StatelessWidget {
         width: on ? 22 : 8,
         height: 8,
         child: AnimatedGlossSurface(
-          face:
+          decoration:
               (on
                       ? gel
                       : socket.copyWith(
@@ -886,12 +887,12 @@ class GlossMenuBar extends StatelessWidget {
     final bar = RawStyleOf(layers, const {});
     // The strip is chrome, as a bar is: level, in the bars' glaze, edged by
     // a hairline; only the menu a pointer is on rises as a plate.
-    var strip = GlossFace(
+    var strip = GlossSurfaceDecoration(
       top: c.barTop,
       middle: c.barMiddle,
       bottom: c.barBottom,
       edge: c.hairline,
-      foreground: c.ink,
+      foreground: c.text,
       radius: glossCorner(theme, RawCorner.small),
     );
     if (bar.fill != null) strip = strip.glazed(bar.fill!);
@@ -922,7 +923,7 @@ class GlossMenuBar extends StatelessWidget {
           RawTapTargets.of(context).floorOn().height + 6,
         ),
         child: GlossSurface(
-          face: strip,
+          decoration: strip,
           child: Padding(
             padding: const EdgeInsets.all(GlossMetrics.frameRim),
             child: Row(
@@ -953,8 +954,8 @@ class GlossMenuBar extends StatelessWidget {
           radius: glossCorner(theme, RawCorner.small, 11),
         );
         return AnimatedGlossSurface(
-          face: plate.copyWith(
-            foreground: layered.foreground ?? c.ink,
+          decoration: plate.copyWith(
+            foreground: layered.foreground ?? c.text,
             focus: glossGlazeOf(c, states),
             corners: glossCornersOf(
               theme,
@@ -1118,7 +1119,7 @@ class GlossCommandPalette extends StatelessWidget {
           container: true,
           child: GlossEntryWell(
             focusNode: field.focusNode,
-            face: glossEntryFace(theme, {
+            decoration: glossEntryDecoration(theme, {
               if (field.focusNode.hasFocus) WidgetState.focused,
             }),
             leading: const GlossRoleIcon(LucideIcons.search),
@@ -1156,7 +1157,7 @@ class GlossCommandPalette extends StatelessWidget {
           group,
           style: glossLetterpress(
             theme.textTheme.caption.copyWith(
-              color: c.inkSecondary,
+              color: c.textSecondary,
               fontWeight: FontWeight.w600,
             ),
             c,
@@ -1206,7 +1207,7 @@ Widget _palettePanel(BuildContext context, GlossStyle? style, Widget child) {
   final c = theme.colors;
   final layered = RawStyleOf([style, theme.commandPaletteStyle], const {});
   var face =
-      glossPanelFace(
+      glossPanelDecoration(
         c,
         radius: glossCorner(theme, RawCorner.extraLarge, 20),
       ).copyWith(
@@ -1228,7 +1229,7 @@ Widget _palettePanel(BuildContext context, GlossStyle? style, Widget child) {
       maximum: const Size(560, double.infinity),
     ),
     child: GlossSurface(
-      face: face,
+      decoration: face,
       child: Padding(
         padding:
             layered.padding(Directionality.of(context)) ??

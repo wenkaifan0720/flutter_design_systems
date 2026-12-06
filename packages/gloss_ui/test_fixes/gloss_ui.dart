@@ -17,15 +17,6 @@ void calls(BuildContext context) {
   final v15 = GlossHost(light: null, dark: null, child: const SizedBox());
   print(v15.light);
   print(v15.dark);
-  final v16 = GlossPreview(
-    child: const SizedBox(),
-    light: null,
-    dark: null,
-    activeIndex: 1,
-  );
-  print(v16.light);
-  print(v16.dark);
-  print(v16.activeIndex);
   final v17 = GlossAppShell(
     destinations: const [],
     branches: const [],
@@ -116,7 +107,6 @@ void calls(BuildContext context) {
     v13,
     v14,
     v15,
-    v16,
     v17,
     v18,
     v19,

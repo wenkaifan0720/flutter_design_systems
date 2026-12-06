@@ -661,8 +661,8 @@ class _PocketFace extends StatelessWidget {
       {...states, if (chosen) WidgetState.selected},
     );
     final pressed = states.contains(WidgetState.pressed);
-    final words = layered.foreground ?? (chosen ? c.jadeInk : c.inkSecondary);
-    final pocket = GlossFace.well(c).copyWith(
+    final words = layered.foreground ?? (chosen ? c.jadeText : c.textSecondary);
+    final pocket = GlossSurfaceDecoration.well(c).copyWith(
       lift: chosen ? -1 : (pressed ? -0.5 : 0),
       top: chosen || pressed ? null : c.well.withValues(alpha: 0),
       middle: chosen || pressed ? null : c.well.withValues(alpha: 0),
@@ -686,7 +686,7 @@ class _PocketFace extends StatelessWidget {
             width: 56,
             height: 32,
             child: AnimatedGlossSurface(
-              face: pocket,
+              decoration: pocket,
               child: Center(
                 child: IconTheme.merge(
                   data: const IconThemeData(size: 22),
@@ -754,29 +754,29 @@ class _SideFace extends StatelessWidget {
     final clear = c.pearlTop.withValues(alpha: 0);
     final light = c.brightness == Brightness.light;
     final shade = light ? const Color(0x0F183048) : const Color(0x14FFFFFF);
-    final GlossFace face;
+    final GlossSurfaceDecoration face;
     if (chosen) {
-      face = GlossFace.pearl(
+      face = GlossSurfaceDecoration.pearl(
         c,
         radius: glossCorner(theme, RawCorner.small),
       ).copyWith(lens: light ? 0.55 : 0.25, lift: 0.6, travel: pressed ? 1 : 0);
     } else {
       final tint = pressed ? shade : clear;
-      face = GlossFace(
+      face = GlossSurfaceDecoration(
         top: tint,
         middle: tint,
         bottom: tint,
-        foreground: c.ink,
+        foreground: c.text,
         radius: glossCorner(theme, RawCorner.small),
         shade: c.shadow,
       );
     }
-    final words = layered.foreground ?? c.ink;
+    final words = layered.foreground ?? c.text;
     return RawTapTargetPadding(
       child: SizedBox(
         height: math.max(40, theme.controlHeight - 4),
         child: AnimatedGlossSurface(
-          face: face.copyWith(
+          decoration: face.copyWith(
             foreground: words,
             focus: glossGlazeOf(c, states),
             corners: glossCornersOf(
@@ -795,7 +795,7 @@ class _SideFace extends StatelessWidget {
                 IconTheme.merge(
                   data: IconThemeData(
                     size: 20,
-                    color: chosen ? c.jadeInk : c.inkSecondary,
+                    color: chosen ? c.jadeText : c.textSecondary,
                   ),
                   child: chosen
                       ? destination.selectedIcon ?? destination.icon
@@ -1902,7 +1902,7 @@ class _GlossTabBarState extends State<GlossTabBar>
       Directionality.of(context),
     );
     final mould = glossMould(styles, theme);
-    var trough = GlossFace.well(c).copyWith(
+    var trough = GlossSurfaceDecoration.well(c).copyWith(
       corners: outer,
       shape: mould,
       side: styles.side,
@@ -1945,7 +1945,7 @@ class _GlossTabBarState extends State<GlossTabBar>
                 RawTab(label: glossLabelText(t), labelWidget: t),
             ],
             indicatorBuilder: (context, details) => GlossSurface(
-              face: GlossFace.pearl(c).copyWith(
+              decoration: GlossSurfaceDecoration.pearl(c).copyWith(
                 lift: .75,
                 corners: glossCornersInset(outer, inset),
                 shape: glossInsetMould(mould, inset),
@@ -1961,7 +1961,7 @@ class _GlossTabBarState extends State<GlossTabBar>
           child: Stack(
             alignment: Alignment.center,
             children: [
-              Positioned.fill(child: GlossSurface(face: trough)),
+              Positioned.fill(child: GlossSurface(decoration: trough)),
               if (natural) strip else Positioned.fill(child: strip),
             ],
           ),
@@ -2024,7 +2024,7 @@ class _GlossTabBarState extends State<GlossTabBar>
                         .copyWith(
                           color:
                               layered.foreground ??
-                              (chosen ? c.ink : c.inkSecondary),
+                              (chosen ? c.text : c.textSecondary),
                           fontWeight: weight,
                           fontVariations: glossWeightAxis(weight),
                         )

@@ -286,8 +286,8 @@ class _GlossSearchFieldState extends State<GlossSearchField>
           styles: layered,
           focusNode: focusNode,
           enabled: widget.enabled,
-          face:
-              glossEntryFace(
+          decoration:
+              glossEntryDecoration(
                 theme,
                 states,
                 fill: layered.fill,
@@ -462,8 +462,8 @@ class _GlossPasswordFieldState extends State<GlossPasswordField>
               styles: layered,
               focusNode: focusNode,
               enabled: widget.enabled,
-              face:
-                  glossEntryFace(
+              decoration:
+                  glossEntryDecoration(
                     theme,
                     states,
                     fill: layered.fill,
@@ -671,8 +671,8 @@ class _GlossInputGroupState extends State<GlossInputGroup>
             ),
             child: GlossGlazePointerSurface(
               enabled: widget.enabled,
-              face:
-                  glossEntryFace(
+              decoration:
+                  glossEntryDecoration(
                     theme,
                     states,
                     fill: layered.fill,
@@ -711,7 +711,7 @@ class _GlossInputGroupState extends State<GlossInputGroup>
                 child: IconTheme.merge(
                   data: IconThemeData(
                     size: 20,
-                    color: theme.colors.inkSecondary,
+                    color: theme.colors.textSecondary,
                   ),
                   child: widget.leading!,
                 ),
@@ -893,8 +893,8 @@ class GlossOtpField extends StatelessWidget {
             height: theme.controlHeight + 4,
             child: GlossGlazePointerSurface(
               enabled: slot.enabled,
-              face:
-                  glossEntryFace(
+              decoration:
+                  glossEntryDecoration(
                     theme,
                     states,
                     fill: layered.fill,
@@ -918,7 +918,7 @@ class GlossOtpField extends StatelessWidget {
                       : slot.character,
                   style: theme.textTheme.title
                       .copyWith(
-                        color: slot.enabled ? c.ink : c.inkDisabled,
+                        color: slot.enabled ? c.text : c.textDisabled,
                         fontFeatures: const [FontFeature.tabularFigures()],
                       )
                       .merge(layered.textStyle),
@@ -956,17 +956,17 @@ class _OptionRow extends StatelessWidget {
     final chosen = states.contains(WidgetState.selected);
     final disabled = states.contains(WidgetState.disabled);
     final ink = disabled
-        ? c.inkDisabled
+        ? c.textDisabled
         : chosen
-        ? c.jadeInk
-        : c.ink;
+        ? c.jadeText
+        : c.text;
     final focused = !disabled && states.contains(WidgetState.focused);
     return ConstrainedBox(
       constraints: BoxConstraints(minHeight: theme.controlHeight - 4),
       child: AnimatedGlossSurface(
         // Lit under the keys or the pointer, as a menu's row is: the plate
         // alone, no streak of light across the row.
-        face: glossRowPlate(
+        decoration: glossRowPlate(
           c,
           lit: focused || (!disabled && states.contains(WidgetState.hovered)),
           pressed: states.contains(WidgetState.pressed),
@@ -1007,7 +1007,7 @@ class _OptionRow extends StatelessWidget {
 }
 
 Widget _panel(BuildContext context, Widget list) => GlossSurface(
-  face: glossPanelFace(
+  decoration: glossPanelDecoration(
     GlossTheme.of(context).colors,
     radius: glossCorner(GlossTheme.of(context), RawCorner.medium),
   ),
@@ -1237,8 +1237,8 @@ class GlossCombobox<T extends Object> extends StatelessWidget {
               styles: layered,
               focusNode: field.focusNode,
               enabled: enabled,
-              face:
-                  glossEntryFace(
+              decoration:
+                  glossEntryDecoration(
                     theme,
                     states,
                     fill: layered.fill,
@@ -1497,7 +1497,7 @@ class GlossTagInput<T extends Object> extends StatelessWidget {
       errorText: errorText,
       enabled: enabled,
       child: DefaultTextStyle.merge(
-        style: TextStyle(color: c.ink),
+        style: TextStyle(color: c.text),
         child: input,
       ),
     );
@@ -1550,8 +1550,8 @@ class _TagWellState extends State<_TagWell> {
           ),
           child: GlossGlazePointerSurface(
             enabled: widget.enabled,
-            face:
-                glossEntryFace(
+            decoration:
+                glossEntryDecoration(
                   theme,
                   states,
                   fill: layered.fill,
@@ -1631,8 +1631,8 @@ class _Tag extends StatelessWidget {
             height: _tagHeight(theme),
             child: GlossGlazePointerSurface(
               enabled: enabled,
-              face: GlossFace.pearl(c).copyWith(
-                foreground: enabled ? c.ink : c.inkDisabled,
+              decoration: GlossSurfaceDecoration.pearl(c).copyWith(
+                foreground: enabled ? c.text : c.textDisabled,
                 lens: enabled ? null : 0.25,
                 focus: glossFocusOf(c, focused: tag.focused),
               ),
@@ -1651,7 +1651,7 @@ class _Tag extends StatelessWidget {
                     child: Text(
                       label,
                       style: theme.textTheme.secondary.copyWith(
-                        color: enabled ? c.ink : c.inkDisabled,
+                        color: enabled ? c.text : c.textDisabled,
                       ),
                     ),
                   ),
@@ -1678,7 +1678,7 @@ class _Tag extends StatelessWidget {
                       child: GlossRoleIcon(
                         LucideIcons.x,
                         size: 14,
-                        color: enabled ? c.inkSecondary : c.inkDisabled,
+                        color: enabled ? c.textSecondary : c.textDisabled,
                       ),
                     ),
                   ),
@@ -1816,7 +1816,7 @@ class GlossFormField extends StatelessWidget {
                         style: glossFieldLabelStyle(
                           theme,
                           enabled: enabled,
-                        ).copyWith(color: c.jadeInk),
+                        ).copyWith(color: c.jadeText),
                       ),
                   ],
                 ),

@@ -29,15 +29,15 @@ const double glossCapHeightFactor = 0.745;
 String glossRegisteredFamily(String family) =>
     glossFontPackage == null ? family : 'packages/$glossFontPackage/$family';
 
-/// Loads the face Gloss bundles and Lucide's glyphs, which its parts draw
-/// with, so the first frame is set in them. Await it before `runApp`: on the
-/// web a font otherwise arrives after the first frames, which flash in a
-/// fallback face and draw every icon as an empty box. Each file is fetched
-/// up to three times, and one that still fails is skipped, never thrown: the
-/// engine then loads it as it would have.
+/// Loads the face Gloss bundles and Lucide's glyphs, which its parts draw with
+/// into a widget test.
+///
+/// An app needs no call: Flutter registers a package's fonts as it starts, and
+/// on the web before the first frame. `flutter_test` doesn't, and draws text in
+/// its test font until a test loads them, as a golden does:
 ///
 /// ```dart
-/// Future<void> main() async {WidgetsFlutterBinding.ensureInitialized(); await glossLoadFonts(); runApp(const Placeholder());}
+/// setUpAll(glossLoadFonts);
 /// ```
 Future<void> glossLoadFonts() async {
   await Future.wait([

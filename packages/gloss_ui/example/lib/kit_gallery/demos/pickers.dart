@@ -124,7 +124,7 @@ Widget _captioned(String caption, Widget calendar) => Builder(
         const SizedBox(height: GlossSpacing.small),
         // On a page the calendar sits in a well, as every group does.
         GlossSurface(
-          face: GlossFace.well(
+          decoration: GlossSurfaceDecoration.well(
             context.glossTheme.colors,
             radius: context.glossTheme.shapeScheme.corners.medium,
           ),

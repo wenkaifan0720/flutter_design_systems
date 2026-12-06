@@ -39,7 +39,7 @@ void main() {
     );
     final faces = tester
         .widgetList<GlossSurface>(find.byType(GlossSurface))
-        .map((w) => w.face);
+        .map((w) => w.decoration);
     final well = faces.firstWhere((f) => f.lift < 0);
     expect(well.corners!.topLeft, const Radius.circular(1));
     expect(well.corners!.topRight, const Radius.circular(12));
@@ -62,8 +62,8 @@ void main() {
     );
     final well = tester
         .widgetList<GlossSurface>(find.byType(GlossSurface))
-        .firstWhere((s) => s.face.lift < 0);
-    expect(well.face.corners?.topLeft, const Radius.circular(12));
+        .firstWhere((s) => s.decoration.lift < 0);
+    expect(well.decoration.corners?.topLeft, const Radius.circular(12));
     final painters = tester
         .widgetList<CustomPaint>(find.byType(CustomPaint))
         .map((p) => p.painter);
@@ -109,7 +109,7 @@ void main() {
     );
     final faces = tester
         .widgetList<GlossSurface>(find.byType(GlossSurface))
-        .map((w) => w.face);
+        .map((w) => w.decoration);
     expect(
       faces.firstWhere((f) => f.lift > 0).corners,
       const BorderRadius.only(

@@ -355,14 +355,15 @@ class _GlossTextFieldState extends State<GlossTextField> {
     final words = theme.textTheme.body
         .merge(layered.textStyle)
         .copyWith(
-          color: layered.foreground ?? (widget.enabled ? c.ink : c.inkDisabled),
+          color:
+              layered.foreground ?? (widget.enabled ? c.text : c.textDisabled),
         );
     final oneLine = widget.maxLines == 1;
     // The well every Gloss field is typed in: lit jade from inside when
     // focused, rimmed in ruby while its error shows (as the search,
     // password and other fields are).
     final face =
-        glossEntryFace(
+        glossEntryDecoration(
           theme,
           states,
           fill: layered.fill,
@@ -391,7 +392,7 @@ class _GlossTextFieldState extends State<GlossTextField> {
       hint: widget.hint != null
           ? glossContent(
               widget.hint!,
-              style: words.copyWith(color: c.inkSecondary),
+              style: words.copyWith(color: c.textSecondary),
             )
           : widget.hintText == null
           ? null
@@ -400,7 +401,7 @@ class _GlossTextFieldState extends State<GlossTextField> {
               // A field of several lines wraps its hint as it wraps words.
               maxLines: widget.maxLines == 1 ? 1 : null,
               overflow: widget.maxLines == 1 ? TextOverflow.ellipsis : null,
-              style: words.copyWith(color: c.inkSecondary),
+              style: words.copyWith(color: c.textSecondary),
             ),
       child: Semantics(
         label: widget.semanticLabel ?? widget.labelText,
@@ -412,7 +413,7 @@ class _GlossTextFieldState extends State<GlossTextField> {
             focusNode: _focus,
             decoration: null,
             style: words,
-            cursorColor: c.jadeInk,
+            cursorColor: c.jadeText,
             cursorWidth: 2,
             cursorRadius: const Radius.circular(1),
             obscureText: widget.obscureText,
@@ -442,7 +443,7 @@ class _GlossTextFieldState extends State<GlossTextField> {
         onTap: widget.enabled ? _focus.requestFocus : null,
         child: GlossGlazePointerSurface(
           enabled: widget.enabled,
-          face: face,
+          decoration: face,
           child: Row(
             crossAxisAlignment: oneLine
                 ? CrossAxisAlignment.center
@@ -459,7 +460,7 @@ class _GlossTextFieldState extends State<GlossTextField> {
                       size: layered.iconSize ?? 20,
                       color:
                           layered.iconColor ??
-                          (widget.enabled ? c.inkSecondary : c.inkDisabled),
+                          (widget.enabled ? c.textSecondary : c.textDisabled),
                     ),
                     child: widget.prefixIcon!,
                   ),

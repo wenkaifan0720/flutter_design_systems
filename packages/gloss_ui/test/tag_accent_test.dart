@@ -2,6 +2,7 @@
 // and its glyph grows with the words.
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ui_core/ui_core.dart';
 import 'package:gloss_ui/gloss_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -17,7 +18,10 @@ final _accent = GlossTagTone.values.firstWhere(
   (v) => v.name == 'accent' || v.name == 'jade',
 );
 
-Future<GlossFace> _plate(WidgetTester t, GlossThemeData data) async {
+Future<GlossSurfaceDecoration> _plate(
+  WidgetTester t,
+  GlossThemeData data,
+) async {
   await t.pumpWidget(
     Directionality(
       textDirection: TextDirection.ltr,
@@ -34,7 +38,7 @@ Future<GlossFace> _plate(WidgetTester t, GlossThemeData data) async {
           matching: find.byType(GlossSurface),
         ),
       )
-      .face;
+      .decoration;
 }
 
 void main() {
