@@ -325,7 +325,7 @@ class _ComicDatePickerState extends State<ComicDatePicker> {
         overlay: comicStyleOf([
           widget.style,
           t.components.datePickerStyle,
-        ], const {}).overlay,
+        ], const {}).overlayColor,
         outline: comicPartShapes(
           t,
           comicStyleOf([widget.style, t.components.datePickerStyle], const {}),
@@ -365,7 +365,9 @@ class _ComicDatePickerState extends State<ComicDatePicker> {
             shape: comicPartShape(t, look, RawCorner.small),
             builder: (context, shape) => ComicStateDecoration(
               decoration: ShapeDecoration(
-                color: look.fill ?? (selected ? t.colors.caption : null),
+                color:
+                    look.backgroundColor ??
+                    (selected ? t.colors.caption : null),
                 shape: (shape ?? const RoundedRectangleBorder()).copyWith(
                   // A resting day leaves its edges to the month's rules; the chosen day and one under the keys, the
                   // pointer or a press draw their own, which lifts with the day.
@@ -423,7 +425,7 @@ class _ComicDatePickerState extends State<ComicDatePicker> {
                                 selected: selected,
                               ).copyWith(
                                 color:
-                                    look.foreground ??
+                                    look.foregroundColor ??
                                     (selected
                                         ? t.colors.onCaption
                                         // A day the calendar doesn't offer is a tint of the words' ink, as far

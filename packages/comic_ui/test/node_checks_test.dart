@@ -20,8 +20,8 @@ Finder _words(String text) => find.byWidgetPredicate(
 void _nodes(WidgetTester tester, String where) {
   final context = tester.element(find.byType(ShelfApp));
   final failed = [
-    ...const DesignControlNodesCheck(look: 'Comic').check(context).problems,
-    ...const DesignFieldSemanticsCheck(look: 'Comic').check(context).problems,
+    ...const DesignControlNodesCheck(label: 'Comic').check(context).problems,
+    ...const DesignFieldSemanticsCheck(label: 'Comic').check(context).problems,
   ];
   expect(failed, isEmpty, reason: '$where:\n${failed.join('\n')}');
 }
@@ -49,7 +49,7 @@ void main() {
           _nodes(tester, 'a book');
           // On a phone the tab bar steps away from a pushed page (back pops it); the rail and the masthead stay.
           if (width >= 600) {
-            const DesignNavigationCheck(look: 'Comic')
+            const DesignNavigationCheck(label: 'Comic')
                 .check(
                   tester.element(find.byType(ShelfApp)),
                   destinations: ['Books', 'Add a book', 'Settings'],
@@ -89,10 +89,10 @@ void main() {
             await pumpGalleryPage(tester, page, 'offset', brightness);
             final context = tester.element(find.byType(Directionality).first);
             final failed = [
-              ...const DesignControlNodesCheck(look: 'Comic')
+              ...const DesignControlNodesCheck(label: 'Comic')
                   .check(context)
                   .problems,
-              ...const DesignFieldSemanticsCheck(look: 'Comic')
+              ...const DesignFieldSemanticsCheck(label: 'Comic')
                   .check(context)
                   .problems,
             ];

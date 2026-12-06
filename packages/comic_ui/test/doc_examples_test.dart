@@ -1562,7 +1562,7 @@ final Map<String, DocExample> _examples = {
         style,
         ComicTheme.of(context).components.chipStyle,
       ], states);
-      final fill = look.fill ?? colors.card;
+      final fill = look.backgroundColor ?? colors.card;
     }
 
     return example;

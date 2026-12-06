@@ -91,7 +91,10 @@ class ComicMenuBar extends StatelessWidget {
         semanticLabel:
             semanticLabel ?? RawWidgetsLocalizations.of(context).menuBarLabel,
         barBuilder: (context, items) => DecoratedBox(
-          decoration: ShapeDecoration(color: look.fill ?? c.card, shape: shape),
+          decoration: ShapeDecoration(
+            color: look.backgroundColor ?? c.card,
+            shape: shape,
+          ),
           child: Padding(
             padding:
                 (look.padding(Directionality.of(context)) ??
@@ -603,7 +606,10 @@ class ComicDataTable<R> extends StatelessWidget {
           border: Border(
             bottom:
                 look.side ??
-                BorderSide(color: look.edge ?? c.nightLine, width: t.rim(3)),
+                BorderSide(
+                  color: look.sideColor ?? c.nightLine,
+                  width: t.rim(3),
+                ),
           ),
         ),
         child: Row(
@@ -648,8 +654,9 @@ class ComicDataTable<R> extends StatelessWidget {
         child: Container(
           decoration: BoxDecoration(
             color: row.selected
-                ? look.at({WidgetState.selected}).fill ?? c.currentUserTint
-                : look.fill,
+                ? look.at({WidgetState.selected}).backgroundColor ??
+                      c.currentUserTint
+                : look.backgroundColor,
             border: row.index == controller.pageRows.length - 1
                 ? null
                 : Border(
@@ -807,7 +814,7 @@ class ComicScrollArea extends StatelessWidget {
           child: DecoratedBox(
             decoration: ShapeDecoration(
               color:
-                  look.at(thumb.states).fill ??
+                  look.at(thumb.states).backgroundColor ??
                   (thumb.states.contains(WidgetState.pressed)
                       ? c.caption
                       : c.nightLine),
@@ -955,7 +962,9 @@ class ComicResizable extends StatelessWidget {
         return Stack(
           fit: StackFit.expand,
           children: [
-            ColoredBox(color: look.edge ?? look.side?.color ?? c.nightLine),
+            ColoredBox(
+              color: look.sideColor ?? look.side?.color ?? c.nightLine,
+            ),
             OverflowBox(
               minWidth: across ? 14 : 40,
               maxWidth: across ? 14 : 40,
@@ -963,7 +972,7 @@ class ComicResizable extends StatelessWidget {
               maxHeight: across ? 40 : 14,
               child: DecoratedBox(
                 decoration: ShapeDecoration(
-                  color: lit ? c.caption : (look.fill ?? c.card),
+                  color: lit ? c.caption : (look.backgroundColor ?? c.card),
                   shape:
                       comicShapeOr(
                         look,
@@ -1100,7 +1109,7 @@ class ComicReorderableListView<T extends Object> extends StatelessWidget {
         .copyWith(
           side:
               look.side ??
-              BorderSide(color: look.edge ?? c.nightLine, width: t.rim(3)),
+              BorderSide(color: look.sideColor ?? c.nightLine, width: t.rim(3)),
         );
     return comicSized(
       look,
@@ -1120,7 +1129,7 @@ class ComicReorderableListView<T extends Object> extends StatelessWidget {
           shape: comicShapeOr(look, t.shapes.small, t, RawCorner.small),
           child: DecoratedBox(
             decoration: ShapeDecoration(
-              color: look.fill ?? c.card,
+              color: look.backgroundColor ?? c.card,
               shape: shape,
             ),
             child: child,
@@ -1132,7 +1141,7 @@ class ComicReorderableListView<T extends Object> extends StatelessWidget {
                 ? null
                 : Border(
                     bottom: BorderSide(
-                      color: look.edge ?? c.divider,
+                      color: look.sideColor ?? c.divider,
                       width: t.rule(),
                     ),
                   ),
@@ -1373,10 +1382,10 @@ class _ComicSwipeActionsState extends State<ComicSwipeActions> {
           actionBuilder: (context, action, state) {
             final fill = action.isDestructiveAction
                 ? c.tones.danger
-                : (look.fill ?? c.caption);
+                : (look.backgroundColor ?? c.caption);
             final ink = action.isDestructiveAction
                 ? c.card
-                : (look.foreground ?? c.onCaption);
+                : (look.foregroundColor ?? c.onCaption);
             // A plate runs the row's full height and takes the control step, as
             // every framed part does; its wash and its pop take that same plate.
             final plate = comicShapeOr(
@@ -1657,7 +1666,7 @@ class ComicTreeView<T extends Object> extends StatelessWidget {
             checked: item.selected,
             mark: false,
             shape: look.shape,
-            foreground: look.foreground,
+            foreground: look.foregroundColor,
             textStyle: look.textStyle,
             label:
                 labelBuilder?.call(context, item.row.node) ??

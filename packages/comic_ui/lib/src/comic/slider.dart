@@ -358,8 +358,8 @@ class _ComicSliderState extends State<ComicSlider> {
                           // The thumb grows under the drag, never under the pointer's approach.
                           _dragging,
                           t.focus,
-                          fill: look.fill,
-                          foreground: look.foreground,
+                          fill: look.backgroundColor,
+                          foreground: look.foregroundColor,
                           side: comicRim(t, look, t.colors.nightLine, 2),
                           shape: shape,
                           thumb: t.shapes.full,

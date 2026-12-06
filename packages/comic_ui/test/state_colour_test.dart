@@ -989,7 +989,7 @@ void main() {
           side: withSide
               ? const WidgetStatePropertyAll(BorderSide(color: grey, width: 2))
               : null,
-          edge: WidgetStateProperty.resolveWith(
+          sideColor: WidgetStateProperty.resolveWith(
             (states) => answer && !states.contains(state) ? grey : ink,
           ),
         );

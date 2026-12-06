@@ -57,7 +57,7 @@ class ComicDivider extends StatelessWidget {
     final width = look.side?.width ?? 2;
     // A loose rule on the page: the night issue's cream at night, where the contour's black would sink into the ground.
     final rule = ColoredBox(
-      color: look.side?.color ?? look.edge ?? c.nightLine,
+      color: look.side?.color ?? look.sideColor ?? c.nightLine,
       child: axis == Axis.horizontal
           ? SizedBox(height: width, width: double.infinity)
           : SizedBox(width: width, height: double.infinity),
@@ -194,8 +194,9 @@ class ComicTimeline extends StatelessWidget {
                           first: i == 0,
                           last: i == entries.length - 1,
                           broken: entry.step == ComicTimelineStatus.upcoming,
-                          ink: look.edge ?? look.side?.color ?? c.nightLine,
-                          caption: look.fill ?? c.caption,
+                          ink:
+                              look.sideColor ?? look.side?.color ?? c.nightLine,
+                          caption: look.backgroundColor ?? c.caption,
                           ground: c.dark ? c.card : c.paper,
                         ),
                       ),
@@ -397,7 +398,7 @@ class ComicDescriptionList extends StatelessWidget {
               for (final (i, entry) in entries.indexed) ...[
                 if (i > 0)
                   ColoredBox(
-                    color: look.edge ?? look.side?.color ?? c.divider,
+                    color: look.sideColor ?? look.side?.color ?? c.divider,
                     child: const SizedBox(height: ComicSpace.hair),
                   ),
                 MergeSemantics(

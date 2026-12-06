@@ -108,7 +108,7 @@ class ComicButtonGroup extends StatelessWidget {
           child: ComicTrack(
             shape: outer,
             rim: rim,
-            fill: look.fill ?? (c.dark ? c.card : c.control),
+            fill: look.backgroundColor ?? (c.dark ? c.card : c.control),
             equal: false,
             cells: [
               for (final item in items)
@@ -281,7 +281,7 @@ class ComicToggleGroup<T> extends StatelessWidget {
           child: ComicTrack(
             shape: outer,
             rim: rim,
-            fill: look.fill ?? (c.dark ? c.card : c.control),
+            fill: look.backgroundColor ?? (c.dark ? c.card : c.control),
             cells: items,
           ),
         ),
@@ -292,7 +292,7 @@ class ComicToggleGroup<T> extends StatelessWidget {
             states: states.difference({WidgetState.selected}),
             shape: inner,
             side: comicDisabledRowSide(t, look.at(states)),
-            fill: on ? (lit.fill ?? c.caption) : null,
+            fill: on ? (lit.backgroundColor ?? c.caption) : null,
             child: _words(
               t,
               labelOf(value),
@@ -462,7 +462,7 @@ class ComicSplitButton extends StatelessWidget {
           shape: outer,
           child: DecoratedBox(
             decoration: ShapeDecoration(
-              color: look.fill ?? c.primary,
+              color: look.backgroundColor ?? c.primary,
               shape: outer.copyWith(side: rim),
             ),
             child: IntrinsicHeight(
@@ -480,7 +480,7 @@ class ComicSplitButton extends StatelessWidget {
         ),
         buttonBuilder: (context, details) {
           final RawSplitButtonDetails(:part, :states, :isOpen) = details;
-          final ink = look.foreground ?? c.onPrimary;
+          final ink = look.foregroundColor ?? c.onPrimary;
           final face = ConstrainedBox(
             constraints: BoxConstraints(
               minHeight: math.max(height, comicTargetOf(context)),
@@ -493,7 +493,7 @@ class ComicSplitButton extends StatelessWidget {
                 shape: inner,
                 tintColor: ink,
                 // A half pops on the act face, where its words were written.
-                ringGap: look.fill ?? c.primary,
+                ringGap: look.backgroundColor ?? c.primary,
                 child: Padding(
                   padding:
                       look.padding(Directionality.of(context)) ??
@@ -672,14 +672,14 @@ class ComicKbd extends StatelessWidget {
         padding: const EdgeInsets.only(bottom: ComicSpace.fine),
         child: DecoratedBox(
           decoration: ShapeDecoration(
-            color: look.fill ?? c.card,
+            color: look.backgroundColor ?? c.card,
             // The contour every part is drawn with: a 1.5 cap would read thinner than its neighbours.
             shape: comicShapeOr(look, t.shapes.small, t, RawCorner.small)
                 .copyWith(
                   side:
                       look.side ??
                       BorderSide(
-                        color: look.edge ?? c.nightLine,
+                        color: look.sideColor ?? c.nightLine,
                         width: t.rim(2),
                       ),
                 ),

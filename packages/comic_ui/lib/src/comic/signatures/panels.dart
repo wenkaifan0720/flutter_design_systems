@@ -1286,10 +1286,10 @@ class ComicReply extends StatelessWidget {
             onPressed: onSend,
             style: ComicStyle(
               minimumSize: square,
-              fill: WidgetStatePropertyAll(
+              backgroundColor: WidgetStatePropertyAll(
                 ComicTheme.of(context).colors.primary,
               ),
-              foreground: WidgetStatePropertyAll(
+              foregroundColor: WidgetStatePropertyAll(
                 ComicTheme.of(context).colors.onPrimary,
               ),
             ),
@@ -1607,7 +1607,7 @@ class ComicAmountRow extends StatelessWidget {
                   top:
                       look.side ??
                       BorderSide(
-                        color: look.edge ?? c.divider,
+                        color: look.sideColor ?? c.divider,
                         width: t.rule(2),
                       ),
                 ),
@@ -1735,7 +1735,7 @@ class ComicLedgerRow extends StatelessWidget {
                   top:
                       look.side ??
                       BorderSide(
-                        color: look.edge ?? c.divider,
+                        color: look.sideColor ?? c.divider,
                         width: t.rule(2),
                       ),
                 ),

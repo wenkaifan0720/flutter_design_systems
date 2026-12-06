@@ -245,7 +245,7 @@ class ComicTextContextMenu extends StatelessWidget {
           ),
           child: ComicStateDecoration(
             decoration: ShapeDecoration(
-              color: look.fill ?? (c.dark ? c.card : c.control),
+              color: look.backgroundColor ?? (c.dark ? c.card : c.control),
               shape:
                   comicShapeOr(
                     look,
@@ -254,7 +254,7 @@ class ComicTextContextMenu extends StatelessWidget {
                     RawCorner.medium,
                   ).copyWith(
                     side: BorderSide(
-                      color: look.edge ?? look.side?.color ?? c.nightLine,
+                      color: look.sideColor ?? look.side?.color ?? c.nightLine,
                     ),
                   ),
             ),
@@ -274,7 +274,7 @@ class ComicTextContextMenu extends StatelessWidget {
           ),
           child: ComicStateDecoration(
             decoration: ShapeDecoration(
-              color: look.fill ?? c.card,
+              color: look.backgroundColor ?? c.card,
               shape:
                   comicShapeOr(
                     look,
@@ -283,7 +283,7 @@ class ComicTextContextMenu extends StatelessWidget {
                     RawCorner.medium,
                   ).copyWith(
                     side: BorderSide(
-                      color: look.edge ?? look.side?.color ?? c.nightLine,
+                      color: look.sideColor ?? look.side?.color ?? c.nightLine,
                     ),
                   ),
             ),

@@ -97,7 +97,7 @@ void main() {
           await tester.pumpAndSettle();
           await open(tester);
           await tester.pumpAndSettle();
-          final report = const DesignOverlayCheck(look: 'Comic')
+          final report = const DesignOverlayCheck(label: 'Comic')
               .check(tester.element(find.byWidget(anchor)));
           expect(report.problems, isEmpty, reason: _said(report));
         });
@@ -166,7 +166,7 @@ void main() {
         );
         unawaited(show(page));
         await tester.pumpAndSettle();
-        final report = const DesignOverlayCheck(look: 'Comic').check(page);
+        final report = const DesignOverlayCheck(label: 'Comic').check(page);
         expect(report.problems, isEmpty, reason: _said(report));
       });
     }
@@ -191,7 +191,7 @@ void main() {
         for (var i = 0; i < 3; i++) {
           await tester.pump(const Duration(seconds: 1));
         }
-        final report = const DesignOverflowCheck(look: 'Comic')
+        final report = const DesignOverflowCheck(label: 'Comic')
             .check(tester.element(find.byKey(key)));
         expect(report.problems, isEmpty, reason: _said(report));
       });
@@ -236,7 +236,7 @@ void main() {
           );
           await tester.pumpAndSettle();
           final report = const DesignDialogActionsCheck(
-            look: 'Comic',
+            label: 'Comic',
             actions: ['Cancel', 'Discard changes', 'Save the changes'],
           ).check(tester.element(find.byType(ComicDialog)));
           expect(report.problems, isEmpty, reason: _said(report));
@@ -328,7 +328,7 @@ void main() {
           );
           await tester.pump(const Duration(seconds: 1));
           final report = DesignFieldWordsCheck(
-            look: 'Comic',
+            label: 'Comic',
             words: [?h, ?e],
           ).check(tester.element(find.byType(Center).first));
           expect(report.problems, isEmpty, reason: _said(report));

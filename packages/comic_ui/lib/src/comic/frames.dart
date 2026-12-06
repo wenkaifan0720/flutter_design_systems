@@ -117,11 +117,11 @@ class ComicCaption extends StatelessWidget {
           builder: (context, shape) => DecoratedBox(
             decoration: shape != null
                 ? ShapeDecoration(
-                    color: look.fill ?? fill,
+                    color: look.backgroundColor ?? fill,
                     shape: shape.copyWith(side: line),
                   )
                 : BoxDecoration(
-                    color: look.fill ?? fill,
+                    color: look.backgroundColor ?? fill,
                     border: free
                         ? Border.fromBorderSide(line)
                         : BorderDirectional(end: line, bottom: line),
@@ -167,7 +167,7 @@ class ComicCaption extends StatelessWidget {
                     ComicGlyphBox(
                       icon!,
                       size: look.iconSize ?? 15,
-                      color: look.iconColor ?? look.foreground ?? letters,
+                      color: look.iconColor ?? look.foregroundColor ?? letters,
                     ),
                     const SizedBox(width: ComicSpace.close),
                   ],
@@ -179,7 +179,7 @@ class ComicCaption extends StatelessWidget {
                             size,
                             free ? 1.3 : 1.2,
                             weight: FontWeight.w800,
-                            color: look.foreground ?? letters,
+                            color: look.foregroundColor ?? letters,
                             tracking: free ? .05 : .06,
                           ),
                       transform: _upper,
@@ -425,7 +425,7 @@ class ComicPanel extends StatelessWidget {
         semanticLabel: semanticLabel ?? comicWordsOf(caption),
         selected: selected,
         outline: comicPartShapes(t, look, RawCorner.medium),
-        overlay: look.overlay,
+        overlay: look.overlayColor,
         builder: _build,
       ),
     );
@@ -492,7 +492,7 @@ class ComicPanel extends StatelessWidget {
       _ => inner,
     };
     final panelColor =
-        look.fill ??
+        look.backgroundColor ??
         switch (fill) {
           ComicPanelFill.inset => c.inset,
           ComicPanelFill.dots => c.shadeTint,
@@ -501,8 +501,8 @@ class ComicPanel extends StatelessWidget {
           _ => c.card,
         };
     final slant = context.dependOnInheritedWidgetOfExactType<_SlantScope>();
-    if (look.foreground != null) {
-      inner = ComicLetteringScope(look.foreground!, child: inner);
+    if (look.foregroundColor != null) {
+      inner = ComicLetteringScope(look.foregroundColor!, child: inner);
     }
     if (look.textStyle != null) {
       inner = DefaultTextStyle.merge(style: look.textStyle!, child: inner);
@@ -895,8 +895,8 @@ class ComicWell extends StatelessWidget {
     Widget inside = lamp
         ? ComicLetteringScope(c.onCaption, child: child)
         : child;
-    if (look.foreground != null) {
-      inside = ComicLetteringScope(look.foreground!, child: inside);
+    if (look.foregroundColor != null) {
+      inside = ComicLetteringScope(look.foregroundColor!, child: inside);
     }
     if (look.textStyle != null) {
       inside = DefaultTextStyle.merge(style: look.textStyle, child: inside);
@@ -905,7 +905,7 @@ class ComicWell extends StatelessWidget {
       shape: comicPartShape(t, look, RawCorner.medium),
       builder: (context, shape) => DecoratedBox(
         decoration: ShapeDecoration(
-          color: look.fill ?? (lamp ? c.caption : c.inset),
+          color: look.backgroundColor ?? (lamp ? c.caption : c.inset),
           shape: (shape ?? const RoundedRectangleBorder()).copyWith(side: rim),
         ),
         child: Padding(

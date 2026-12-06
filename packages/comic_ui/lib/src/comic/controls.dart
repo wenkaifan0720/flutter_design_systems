@@ -190,9 +190,9 @@ class ComicButton extends StatelessWidget {
     WidgetStateProperty<T?>? all<T>(T? value) =>
         value == null ? null : WidgetStatePropertyAll<T?>(value);
     return ComicStyle(
-      fill: all(fill),
-      foreground: all(foreground),
-      edge: all(edge),
+      backgroundColor: all(fill),
+      foregroundColor: all(foreground),
+      sideColor: all(edge),
       side: all(side),
       shape: all(shape),
       padding: all(padding),
@@ -360,12 +360,13 @@ class _Filled extends StatelessWidget {
       focusNode: focusNode,
       autofocus: autofocus,
       outline: comicPartShapes(t, look, RawCorner.small),
-      overlay: look.overlay,
+      overlay: look.overlayColor,
       plate: true,
       builder: (context, states) {
         final look = comicStyleOf(layers, states);
         final ink =
-            look.foreground ?? (isDestructiveAction ? c.card : c.onPrimary);
+            look.foregroundColor ??
+            (isDestructiveAction ? c.card : c.onPrimary);
         final text = comicDisplayFor(
           (comicWordsOf(label) ?? ''),
           small ? t.type.buttonSmall : t.type.button,
@@ -436,7 +437,7 @@ class _Filled extends StatelessWidget {
             return ComicStateDecoration(
               decoration: ShapeDecoration(
                 color:
-                    look.fill ??
+                    look.backgroundColor ??
                     (isDestructiveAction ? c.tones.danger : c.primary),
                 shape: (shape ?? const RoundedRectangleBorder()).copyWith(
                   side: rim,
@@ -515,11 +516,11 @@ class _Outlined extends StatelessWidget {
       focusNode: focusNode,
       autofocus: autofocus,
       outline: comicPartShapes(t, look, RawCorner.small),
-      overlay: look.overlay,
+      overlay: look.overlayColor,
       plate: true,
       builder: (context, states) {
         final look = comicStyleOf(layers, states);
-        final ink = look.foreground ?? (c.dark ? c.text : c.onPaper);
+        final ink = look.foregroundColor ?? (c.dark ? c.text : c.onPaper);
         final text = comicDisplayFor(
           (comicWordsOf(label) ?? ''),
           small ? t.type.buttonSmall : t.type.button,
@@ -613,7 +614,7 @@ class _Outlined extends StatelessWidget {
             );
             return ComicStateDecoration(
               decoration: ShapeDecoration(
-                color: look.fill ?? (c.dark ? c.card : c.control),
+                color: look.backgroundColor ?? (c.dark ? c.card : c.control),
                 shape: (shape ?? const RoundedRectangleBorder()).copyWith(
                   side: rim,
                 ),
@@ -713,12 +714,12 @@ class ComicIconButton extends StatelessWidget {
         selected: isSelected ? true : null,
         value: badgeLabel,
         outline: comicPartShapes(t, base, RawCorner.small),
-        overlay: base.overlay,
+        overlay: base.overlayColor,
         sink: onPressed == null,
         targetAlignment: targetAlignment,
         builder: (context, states) {
           final look = comicStyleOf(layers, states);
-          final fill = look.fill;
+          final fill = look.backgroundColor;
           final rim =
               fill != null && fill.a == 1 && fill != c.card && fill != c.control
               ? comicFilledRim(t, look, c.nightLine)
@@ -753,7 +754,7 @@ class ComicIconButton extends StatelessWidget {
                 ComicStateDecoration(
                   decoration: ShapeDecoration(
                     color:
-                        look.fill ??
+                        look.backgroundColor ??
                         (isSelected
                             ? c.caption
                             : c.dark
@@ -774,7 +775,7 @@ class ComicIconButton extends StatelessWidget {
                             size: look.iconSize ?? 20,
                             color:
                                 look.iconColor ??
-                                look.foreground ??
+                                look.foregroundColor ??
                                 (isSelected
                                     ? c.onCaption
                                     : c.dark
@@ -1143,7 +1144,7 @@ class ComicTextField extends StatelessWidget {
           color: inputInk,
         )
         .merge(look.textStyle)
-        .copyWith(color: look.foreground ?? inputInk);
+        .copyWith(color: look.foregroundColor ?? inputInk);
     // The editor itself fills the target, including the room above and below
     // its words, so both pointer taps and its semantics use the whole height.
     final words =
@@ -1193,7 +1194,7 @@ class ComicTextField extends StatelessWidget {
           obscureText: obscureText || (password && hidden),
           minLines: minLines ?? maxLines,
           maxLines: maxLines,
-          cursorColor: look.foreground ?? inputInk,
+          cursorColor: look.foregroundColor ?? inputInk,
           cursorWidth: _caretWidth,
           textAlignVertical: maxLines > 1
               ? TextAlignVertical.top
@@ -1276,7 +1277,7 @@ class ComicTextField extends StatelessWidget {
         child: ComicStateDecoration(
           decoration: ShapeDecoration(
             color:
-                look.fill ??
+                look.backgroundColor ??
                 (c.dark
                     ? c.card
                     : onPaper
@@ -1311,7 +1312,7 @@ class ComicTextField extends StatelessWidget {
                       .add(shape?.dimensions ?? EdgeInsets.zero),
               child: IconTheme.merge(
                 data: IconThemeData(
-                  color: look.foreground ?? inputInk,
+                  color: look.foregroundColor ?? inputInk,
                   size: look.iconSize ?? 18,
                 ),
                 child: maxLines > 1
@@ -1740,8 +1741,8 @@ class ComicSendButton extends StatelessWidget {
         style,
         t.components.iconButtonStyle,
         ComicStyle(
-          fill: WidgetStatePropertyAll(t.colors.primary),
-          foreground: WidgetStatePropertyAll(t.colors.onPrimary),
+          backgroundColor: WidgetStatePropertyAll(t.colors.primary),
+          foregroundColor: WidgetStatePropertyAll(t.colors.onPrimary),
         ),
       ]),
     );
@@ -1854,7 +1855,7 @@ class ComicSelectField extends StatelessWidget {
                 return KeyEventResult.handled;
               },
         outline: comicPartShapes(t, base, RawCorner.small),
-        overlay: base.overlay,
+        overlay: base.overlayColor,
         builder: (context, states) {
           final look = comicStyleOf(layers, states),
               rim = comicRim(
@@ -1862,7 +1863,7 @@ class ComicSelectField extends StatelessWidget {
                 comicStyleOf(layers, states),
                 comicFieldInError(context) ? c.tones.danger : c.nightLine,
               );
-          final ink = look.foreground ?? (c.dark ? c.text : c.onPaper);
+          final ink = look.foregroundColor ?? (c.dark ? c.text : c.onPaper);
           final text = t.type
               .text(16, 1.3, weight: FontWeight.w600)
               .merge(look.textStyle)
@@ -1881,7 +1882,7 @@ class ComicSelectField extends StatelessWidget {
                 ),
               ),
               decoration: ShapeDecoration(
-                color: look.fill ?? (c.dark ? c.card : c.control),
+                color: look.backgroundColor ?? (c.dark ? c.card : c.control),
                 shape: (shape ?? const RoundedRectangleBorder()).copyWith(
                   side: rim,
                 ),
@@ -1914,7 +1915,7 @@ class ComicSelectField extends StatelessWidget {
                       helperText!,
                       style: t.type.small.copyWith(
                         color:
-                            look.foreground ??
+                            look.foregroundColor ??
                             (c.dark ? c.textSecondary : c.hint),
                       ),
                       maxLines: 1,
@@ -2061,7 +2062,7 @@ class ComicChip extends StatelessWidget {
       semanticLabel: comicWordsOf(label),
       selected: selected,
       outline: comicPartShapes(t, base, RawCorner.extraSmall),
-      overlay: base.overlay,
+      overlay: base.overlayColor,
       builder: (context, states) {
         final look = comicStyleOf(layers, states),
             rim = comicRim(t, comicStyleOf(layers, states), c.nightLine);
@@ -2090,7 +2091,7 @@ class ComicChip extends StatelessWidget {
                     ),
             decoration: ShapeDecoration(
               color:
-                  look.fill ??
+                  look.backgroundColor ??
                   (selected
                       ? c.caption
                       : c.dark
@@ -2112,7 +2113,7 @@ class ComicChip extends StatelessWidget {
                             .merge(look.textStyle)
                             .copyWith(
                               color:
-                                  look.foreground ??
+                                  look.foregroundColor ??
                                   (selected
                                       ? c.onCaption
                                       : c.dark
@@ -2131,7 +2132,7 @@ class ComicChip extends StatelessWidget {
                           size: look.iconSize ?? 18,
                           color:
                               look.iconColor ??
-                              look.foreground ??
+                              look.foregroundColor ??
                               (selected
                                   ? c.onCaption
                                   : c.dark
@@ -2148,7 +2149,7 @@ class ComicChip extends StatelessWidget {
                                   .merge(look.textStyle)
                                   .copyWith(
                                     color:
-                                        look.foreground ??
+                                        look.foregroundColor ??
                                         (selected
                                             ? c.onCaption
                                             : c.dark
@@ -2186,7 +2187,7 @@ class ComicChip extends StatelessWidget {
       // The words move to their new ink with the plate under them.
       return ComicStateLerp<Color?>(
         value:
-            look.foreground ??
+            look.foregroundColor ??
             (selected
                 ? c.onCaption
                 : c.dark
@@ -2238,7 +2239,7 @@ class ComicChip extends StatelessWidget {
                 ),
                 decoration: ShapeDecoration(
                   color:
-                      look.fill ??
+                      look.backgroundColor ??
                       (selected
                           ? c.caption
                           : c.dark
@@ -2286,7 +2287,7 @@ class ComicChip extends StatelessWidget {
             focusNode: focusNode,
             autofocus: autofocus,
             outline: comicPartShapes(t, base, RawCorner.extraSmall),
-            overlay: base.overlay,
+            overlay: base.overlayColor,
             builder: (context, states) => face(states),
           );
     final look = comicStyleOf(layers, {
@@ -2294,7 +2295,7 @@ class ComicChip extends StatelessWidget {
       if (selected) WidgetState.selected,
     });
     final ink =
-        look.foreground ??
+        look.foregroundColor ??
         (selected
             ? c.onCaption
             : c.dark
@@ -2504,11 +2505,11 @@ class ComicCheckbox extends StatelessWidget {
                 tint: onChanged != null,
                 overlay: onChanged == null
                     ? null
-                    : base.overlay?.resolve(states),
+                    : base.overlayColor?.resolve(states),
                 child: ComicStateDecoration(
                   decoration: ShapeDecoration(
                     color:
-                        look.fill ??
+                        look.backgroundColor ??
                         (value != false
                             ? c.caption
                             : c.dark
@@ -2525,7 +2526,7 @@ class ComicCheckbox extends StatelessWidget {
                                   ? RawGlyph.indeterminate
                                   : RawGlyph.check,
                               size: 18,
-                              color: look.foreground ?? c.onCaption,
+                              color: look.foregroundColor ?? c.onCaption,
                             ),
                           ),
                         )
@@ -2673,7 +2674,7 @@ class ComicChoiceBox extends StatelessWidget {
         focusNode: focusNode,
         keys: onKeyEvent,
         outline: comicPartShapes(t, look, RawCorner.small),
-        overlay: look.overlay,
+        overlay: look.overlayColor,
         builder: (context, states) {
           final look = comicStyleOf(layers, states),
               rim = comicRim(t, comicStyleOf(layers, states), c.nightLine);
@@ -2682,7 +2683,7 @@ class ComicChoiceBox extends StatelessWidget {
             builder: (context, shape) => ComicStateDecoration(
               decoration: ShapeDecoration(
                 color:
-                    look.fill ??
+                    look.backgroundColor ??
                     (selected
                         ? c.caption
                         : c.dark
@@ -2701,7 +2702,7 @@ class ComicChoiceBox extends StatelessWidget {
                           EdgeInsets.zero),
                 ),
                 child: ComicLetteringScope(
-                  look.foreground ??
+                  look.foregroundColor ??
                       (selected
                           ? c.onCaption
                           : c.dark
@@ -3109,7 +3110,7 @@ class ComicNumberField extends StatelessWidget {
     final rim = comicRim(t, look, c.nightLine);
     final outer = comicPartShape(t, look, RawCorner.small);
     final inner = ComicTrack.cellShape(outer, rim);
-    final ink = look.foreground ?? (c.dark ? c.text : c.onPaper);
+    final ink = look.foregroundColor ?? (c.dark ? c.text : c.onPaper);
     final side = ComicTrack.fieldHeight(context) - 2 * rim.width;
     Widget end(bool more) => ComicPressable(
       look: look,
@@ -3131,7 +3132,7 @@ class ComicNumberField extends StatelessWidget {
             child: ComicTrackCell(
               states: states,
               shape: inner,
-              overlay: look.overlay?.resolve(states),
+              overlay: look.overlayColor?.resolve(states),
               padding: EdgeInsets.zero,
               child: ComicGlyph(
                 more ? RawGlyph.add : RawGlyph.remove,
@@ -3155,7 +3156,7 @@ class ComicNumberField extends StatelessWidget {
     final Widget track = ComicTrack(
       shape: outer,
       rim: rim,
-      fill: look.fill ?? (c.dark ? c.card : c.control),
+      fill: look.backgroundColor ?? (c.dark ? c.card : c.control),
       equal: false,
       grow: const {1},
       cells: [
@@ -3396,7 +3397,7 @@ class ComicSwitch extends StatelessWidget {
                   tint: onChanged != null,
                   overlay: onChanged == null
                       ? null
-                      : base.overlay?.resolve(states),
+                      : base.overlayColor?.resolve(states),
                   child: TweenAnimationBuilder<double>(
                     tween: Tween(end: value ? 1 : 0),
                     duration: ComicMotion.of(context).state,
@@ -3405,8 +3406,8 @@ class ComicSwitch extends StatelessWidget {
                       painter: _SwitchPainter(
                         position,
                         c,
-                        fill: look.fill,
-                        foreground: look.foreground,
+                        fill: look.backgroundColor,
+                        foreground: look.foregroundColor,
                         side: comicRim(t, look, c.nightLine),
                         shape: shape,
                         rtl: Directionality.of(context) == TextDirection.rtl,
@@ -3522,11 +3523,11 @@ class _Action extends StatelessWidget {
       target: !boxed,
       plate: boxed,
       outline: comicPartShapes(t, base, RawCorner.small),
-      overlay: base.overlay,
+      overlay: base.overlayColor,
       builder: (context, states) {
         final look = comicStyleOf(layers, states);
         final ink =
-            look.foreground ??
+            look.foregroundColor ??
             (isDestructiveAction ? t.colors.tones.danger : t.colors.shadeText);
         final rim = comicRim(t, look, ink);
         final letters = comicDisplayFor(
@@ -3538,10 +3539,10 @@ class _Action extends StatelessWidget {
           builder: (context, shape) => ComicStateDecoration(
             decoration: ShapeDecoration(
               color:
-                  look.fill ??
+                  look.backgroundColor ??
                   (boxed ? t.colors.card : const Color(0x00000000)),
               shape: (shape ?? const RoundedRectangleBorder()).copyWith(
-                side: boxed || look.side != null || look.edge != null
+                side: boxed || look.side != null || look.sideColor != null
                     ? rim
                     : BorderSide.none,
               ),
@@ -3621,7 +3622,7 @@ class _Action extends StatelessWidget {
     final restShape = comicPartShape(t, base, RawCorner.small);
     final rest =
         !boxed &&
-        (base.fill == null || base.fill!.a == 0) &&
+        (base.backgroundColor == null || base.backgroundColor!.a == 0) &&
         (base.side == null || base.side!.style == BorderStyle.none);
     final pad = rest
         ? (base.padding(dir) ??

@@ -178,7 +178,7 @@ class _ShapeTween extends Tween<ShapeBorder?> {
 /// An alias for [RawStyleOf].
 typedef ComicStyleOf = RawStyleOf;
 
-/// The rim a styled part draws: [RawStyleOf.side] when set, else [RawStyleOf.edge] (or [fallback]) at the theme's
+/// The rim a styled part draws: [RawStyleOf.side] when set, else [RawStyleOf.sideColor] (or [fallback]) at the theme's
 /// regular stroke.
 ///
 /// ```dart
@@ -207,7 +207,7 @@ BorderSide _comicRim(
   double screen,
 ) {
   final side = look.side;
-  final edge = look.edge;
+  final edge = look.sideColor;
   final error = look.states.contains(WidgetState.error);
   final disabled = look.states.contains(WidgetState.disabled);
   if ((side == null && edge == null) || (!error && !disabled)) {
@@ -218,7 +218,7 @@ BorderSide _comicRim(
   );
   final explicit = side != null && side.color != rest.side?.color
       ? side.color
-      : (edge != null && edge != rest.edge ? edge : null);
+      : (edge != null && edge != rest.sideColor ? edge : null);
   final geometry = side ?? BorderSide(width: theme.rim(own));
   final danger = theme.colors.tones.danger;
   if (disabled) {
@@ -237,7 +237,7 @@ BorderSide? comicDisabledRowSide(
   Color? ink,
 }) {
   if (!look.states.contains(WidgetState.disabled) ||
-      (look.side == null && look.edge == null)) {
+      (look.side == null && look.sideColor == null)) {
     return null;
   }
   return comicRim(theme, look, ink ?? theme.colors.textSecondary);

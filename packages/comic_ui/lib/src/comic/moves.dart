@@ -95,13 +95,13 @@ class ComicNavigationDrawer extends StatelessWidget {
               look,
               t,
               BoxDecoration(
-                color: look.fill ?? t.colors.card,
+                color: look.backgroundColor ?? t.colors.card,
                 // The app bar's rule, so the two meet as one line at the corner.
                 border: BorderDirectional(
                   end:
                       look.side ??
                       BorderSide(
-                        color: look.edge ?? t.colors.nightLine,
+                        color: look.sideColor ?? t.colors.nightLine,
                         width: t.rim(3),
                       ),
                 ),
@@ -282,10 +282,10 @@ class _ComicTabBarState extends State<ComicTabBar>
   void _make() {
     final old = _controller;
     _controller = RawTabController(
+      motion: RawMotion.spring(dampingRatio: 1, stiffness: _still ? 1e6 : 2000),
       length: widget.tabs.length,
       initialIndex: _chosen,
       vsync: this,
-      stiffness: _still ? 1e6 : 2000,
     )..addListener(_moved);
     if (old != null) {
       old.removeListener(_moved);
@@ -342,7 +342,8 @@ class _ComicTabBarState extends State<ComicTabBar>
       [widget.style, t.components.tabBarStyle],
       {if (widget.onTap == null) WidgetState.disabled},
     );
-    final thumbInk = look.at({WidgetState.selected}).fill ?? c.caption;
+    final thumbInk =
+        look.at({WidgetState.selected}).backgroundColor ?? c.caption;
     // The segmented control's trough at the control corner: a tab heads the panel under it and shares its corner.
     // One rim, tabs of one width side by side with no dividers, the chosen tab a thumb that slides.
     final rim = comicRim(t, look, c.nightLine);
@@ -393,7 +394,7 @@ class _ComicTabBarState extends State<ComicTabBar>
             child: ComicTrough(
               shape: outer,
               rim: rim,
-              fill: look.fill ?? (c.dark ? c.card : c.control),
+              fill: look.backgroundColor ?? (c.dark ? c.card : c.control),
               thumb: thumbInk,
               clip: scrolls,
               child: RawTabBar(
@@ -430,7 +431,7 @@ class _ComicTabBarState extends State<ComicTabBar>
                                 .merge(look.textStyle)
                                 .copyWith(
                                   color:
-                                      look.foreground ??
+                                      look.foregroundColor ??
                                       (at.selection > .5
                                           ? c.onCaption
                                           : c.dark
@@ -519,19 +520,19 @@ class ComicPageDots extends StatelessWidget {
       height: 18,
       decoration: ShapeDecoration(
         color: i == selectedIndex
-            ? current.fill ?? c.caption
-            : look.fill ?? (c.dark ? c.card : c.control),
+            ? current.backgroundColor ?? c.caption
+            : look.backgroundColor ?? (c.dark ? c.card : c.control),
         shape: comicShapeOr(look, t.shapes.full, t, RawCorner.full).copyWith(
           side:
               look.side ??
-              BorderSide(color: look.edge ?? c.nightLine, width: t.rim(3)),
+              BorderSide(color: look.sideColor ?? c.nightLine, width: t.rim(3)),
         ),
       ),
     );
     // The marks stand one gap apart face to face, the current page's longer mark too: a round mark's slot is the floor
     // wide, and the longer mark's is as much wider as it is. The row's ends are the marks' own, so the first mark starts
     // on the column's edge.
-    final floor = RawTapTargets.of(context).floorOn().width;
+    final floor = RawTapTargets.of(context).sizeOn().width;
     final half = ((floor - round) / 2).clamp(0.0, floor);
     EdgeInsetsGeometry slot(int i) => EdgeInsetsDirectional.only(
       start: i == 0 ? 0 : half,
@@ -833,8 +834,8 @@ class ComicStepProgress extends StatelessWidget {
                           const EdgeInsets.all(ComicSpace.close),
                       decoration: ShapeDecoration(
                         color: i <= currentStep
-                            ? done.fill ?? t.colors.caption
-                            : look.fill ??
+                            ? done.backgroundColor ?? t.colors.caption
+                            : look.backgroundColor ??
                                   (t.colors.dark
                                       ? t.colors.card
                                       : t.colors.control),
@@ -848,7 +849,7 @@ class ComicStepProgress extends StatelessWidget {
                               side:
                                   look.side ??
                                   BorderSide(
-                                    color: look.edge ?? t.colors.nightLine,
+                                    color: look.sideColor ?? t.colors.nightLine,
                                     width: t.rim(2),
                                   ),
                             ),
@@ -972,13 +973,13 @@ class ComicNavigationRail extends StatelessWidget {
             look,
             t,
             BoxDecoration(
-              color: look.fill ?? c.card,
+              color: look.backgroundColor ?? c.card,
               // The app bar's rule, as the drawer's edge.
               border: BorderDirectional(
                 end:
                     look.side ??
                     BorderSide(
-                      color: look.edge ?? c.nightLine,
+                      color: look.sideColor ?? c.nightLine,
                       width: t.rim(3),
                     ),
               ),
@@ -1100,7 +1101,7 @@ class ComicBreadcrumb extends StatelessWidget {
                   widthFactor: 1,
                   child: comicText(
                     items[i].labelWidget ?? Text(items[i].label),
-                    words.copyWith(color: look.foreground ?? c.text),
+                    words.copyWith(color: look.foregroundColor ?? c.text),
                   ),
                 ),
               ),
@@ -1241,7 +1242,7 @@ class ComicPagination extends StatelessWidget {
     final rim = comicRim(t, look, c.nightLine);
     final outer = comicShapeOr(look, t.shapes.small, t, RawCorner.small);
     final inner = ComicTrack.cellShape(outer, rim);
-    final ink = look.foreground ?? (c.dark ? c.text : c.onPaper);
+    final ink = look.foregroundColor ?? (c.dark ? c.text : c.onPaper);
     final target = comicTargetOf(context);
     Widget cell({
       required String label,
@@ -1362,7 +1363,7 @@ class ComicPagination extends StatelessWidget {
                 child: ComicTrack(
                   shape: outer,
                   rim: rim,
-                  fill: look.fill ?? (c.dark ? c.card : c.control),
+                  fill: look.backgroundColor ?? (c.dark ? c.card : c.control),
                   thumb: c.caption,
                   lit: lit,
                   cellWidth: target,
@@ -1374,7 +1375,7 @@ class ComicPagination extends StatelessWidget {
             return ComicTrack(
               shape: outer,
               rim: rim,
-              fill: look.fill ?? (c.dark ? c.card : c.control),
+              fill: look.backgroundColor ?? (c.dark ? c.card : c.control),
               equal: false,
               grow: const {1},
               cells: [

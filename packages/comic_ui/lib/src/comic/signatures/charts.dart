@@ -179,8 +179,8 @@ class ComicBar extends StatelessWidget {
         share: share,
         fill: barFill,
         dot: dot,
-        track: look.fill ?? c.track,
-        line: (look.edge ?? look.side?.color ?? c.nightLine),
+        track: look.backgroundColor ?? c.track,
+        line: (look.sideColor ?? look.side?.color ?? c.nightLine),
         edge: dense ? 2 : 2.5,
         pitch: big ? 11 : 8,
         radius: big ? 2.6 : 1.8,
@@ -613,7 +613,7 @@ class ComicTally extends StatelessWidget {
                 border: Border(
                   top:
                       look.side ??
-                      BorderSide(color: look.edge ?? c.divider, width: 2),
+                      BorderSide(color: look.sideColor ?? c.divider, width: 2),
                 ),
               ),
               // The note takes what the answer leaves it, and the answer stays whole on its line.
@@ -1036,7 +1036,7 @@ class ComicFlow extends StatelessWidget {
             stack: stack,
             fill: c.shade,
             you: c.primary,
-            line: (look.edge ?? look.side?.color ?? c.nightLine),
+            line: (look.sideColor ?? look.side?.color ?? c.nightLine),
             mine: [for (final f in from) f.isCurrentUser],
             rtl: rtl,
           ),
@@ -1048,7 +1048,7 @@ class ComicFlow extends StatelessWidget {
               Container(
                 width: 14,
                 height: math.max(stack, 1),
-                color: (look.edge ?? look.side?.color ?? c.nightLine),
+                color: (look.sideColor ?? look.side?.color ?? c.nightLine),
               ),
               const SizedBox(width: ComicSpace.close),
             ],
@@ -1621,7 +1621,7 @@ class ComicUnits extends StatelessWidget {
                                 painter: _UnitPainter(
                                   col.now ? c.caption : c.shadeTint,
                                   col.now ? c.lampDot : c.shade,
-                                  (look.edge ??
+                                  (look.sideColor ??
                                       look.side?.color ??
                                       c.nightLine),
                                   dpr,
@@ -1813,10 +1813,10 @@ class ComicPieChart extends StatelessWidget {
               height: 64,
               alignment: Alignment.center,
               decoration: BoxDecoration(
-                color: look.fill ?? c.paper,
+                color: look.backgroundColor ?? c.paper,
                 shape: BoxShape.circle,
                 border: Border.all(
-                  color: (look.edge ?? look.side?.color ?? c.nightLine),
+                  color: (look.sideColor ?? look.side?.color ?? c.nightLine),
                   width: 3,
                 ),
               ),
@@ -1921,7 +1921,9 @@ class ComicPieChart extends StatelessWidget {
                         ).copyWith(
                           side: BorderSide(
                             color:
-                                (look.edge ?? look.side?.color ?? c.nightLine),
+                                (look.sideColor ??
+                                look.side?.color ??
+                                c.nightLine),
                             width: 2,
                           ),
                         ),
@@ -2121,7 +2123,7 @@ class ComicSegments extends StatelessWidget {
                 ),
                 height: 30,
                 decoration: ShapeDecoration(
-                  color: (look.fill ?? c.inactive),
+                  color: (look.backgroundColor ?? c.inactive),
                   shape:
                       comicShapeOr(
                         look,
@@ -2130,7 +2132,10 @@ class ComicSegments extends StatelessWidget {
                         RawCorner.extraSmall,
                       ).copyWith(
                         side: BorderSide(
-                          color: (look.edge ?? look.side?.color ?? c.nightLine),
+                          color:
+                              (look.sideColor ??
+                              look.side?.color ??
+                              c.nightLine),
                           width: 3,
                         ),
                       ),
@@ -2207,7 +2212,7 @@ class ComicSegments extends StatelessWidget {
                               decoration: ShapeDecoration(
                                 color: i == long
                                     ? c.caption
-                                    : (look.fill ?? c.inactive),
+                                    : (look.backgroundColor ?? c.inactive),
                                 shape:
                                     comicShapeOr(
                                       look,
@@ -2217,7 +2222,7 @@ class ComicSegments extends StatelessWidget {
                                     ).copyWith(
                                       side: BorderSide(
                                         color:
-                                            (look.edge ??
+                                            (look.sideColor ??
                                             look.side?.color ??
                                             c.nightLine),
                                         width: 1.5,
@@ -2372,7 +2377,7 @@ class ComicProgressCells extends StatelessWidget {
               shape: cell.copyWith(
                 side:
                     look.side ??
-                    BorderSide(color: look.edge ?? c.nightLine, width: 2),
+                    BorderSide(color: look.sideColor ?? c.nightLine, width: 2),
               ),
             ),
             child: Padding(
@@ -2387,7 +2392,7 @@ class ComicProgressCells extends StatelessWidget {
                 child: CustomPaint(
                   painter: _CellPainter(
                     i < completed
-                        ? look.fill ?? c.caption
+                        ? look.backgroundColor ?? c.caption
                         : i < completed + started
                         ? c.shadeTint
                         : c.inactive,

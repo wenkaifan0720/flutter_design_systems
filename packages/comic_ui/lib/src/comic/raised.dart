@@ -669,7 +669,7 @@ class ComicBottomSheet extends StatelessWidget {
           shape: comicPartShape(t, look, RawCorner.large),
           builder: (context, shape) => DecoratedBox(
             decoration: ShapeDecoration(
-              color: look.fill ?? t.colors.card,
+              color: look.backgroundColor ?? t.colors.card,
               shape: (shape ?? const RoundedRectangleBorder()).copyWith(
                 side: rim,
               ),
@@ -2709,12 +2709,12 @@ class _RaisedFrame extends StatelessWidget {
           {if (disabled) WidgetState.disabled},
         );
     final rim = comicRim(t, look, t.colors.nightLine, 3);
-    final fill = look.fill ?? t.colors.card;
+    final fill = look.backgroundColor ?? t.colors.card;
     final direction = Directionality.of(context);
     final inner = look.padding(direction) ?? padding ?? comicPanelInset(t);
     Widget content = child;
-    if (look.foreground != null) {
-      content = ComicLetteringScope(look.foreground!, child: content);
+    if (look.foregroundColor != null) {
+      content = ComicLetteringScope(look.foregroundColor!, child: content);
     }
     if (look.textStyle != null) {
       content = DefaultTextStyle.merge(style: look.textStyle!, child: content);

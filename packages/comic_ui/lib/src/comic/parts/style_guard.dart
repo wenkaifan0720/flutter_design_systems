@@ -13,7 +13,7 @@ RawStyleOf comicStyleOf(List<RawStyle?> layers, Set<WidgetState> states) =>
 
 /// [base] with [look]'s text style over it and its foreground as the colour, where it gives them.
 TextStyle comicWordsStyle(TextStyle base, RawStyleOf look) =>
-    base.merge(look.textStyle).copyWith(color: look.foreground);
+    base.merge(look.textStyle).copyWith(color: look.foregroundColor);
 
 /// The box a part's surface takes: at least [least] (the style's `minimumSize` where it gives one, else the part's own),
 /// at most the style's `maximumSize`, and its `fixedSize` on each finite side, within those.
@@ -44,7 +44,7 @@ double? comicFixedSide(double? side) =>
 /// [shape] with [look]'s rim on it, where it gives one.
 OutlinedBorder comicShapeWith(OutlinedBorder shape, RawStyleOf look) {
   final side = look.side;
-  final edge = look.edge;
+  final edge = look.sideColor;
   if (side != null) return shape.copyWith(side: side);
   if (edge != null) {
     return shape.copyWith(side: shape.side.copyWith(color: edge));
@@ -149,5 +149,7 @@ class ComicAnsweredSide extends BorderSide {
 /// Hands a row's resolved press styling to its mark while retaining the state's side and edge resolvers.
 RawStyle comicMarkStyle(RawStyleOf look) => look.freeze().copyWith(
   side: WidgetStateProperty.resolveWith((states) => look.at(states).side),
-  edge: WidgetStateProperty.resolveWith((states) => look.at(states).edge),
+  sideColor: WidgetStateProperty.resolveWith(
+    (states) => look.at(states).sideColor,
+  ),
 );

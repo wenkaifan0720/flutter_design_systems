@@ -119,7 +119,7 @@ class ComicSheet extends StatelessWidget {
         padding: const EdgeInsets.all(ComicSpace.close),
         child: DecoratedBox(
           decoration: ShapeDecoration(
-            color: look.fill ?? t.colors.card,
+            color: look.backgroundColor ?? t.colors.card,
             shape: shape,
           ),
           child: Padding(

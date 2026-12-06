@@ -217,7 +217,7 @@ void main() {
           final height = tester.view.physicalSize.height;
           final report =
               await DesignLabelCheck(
-                look: 'Comic',
+                label: 'Comic',
                 pixelRatio: height > 5000 ? 1 : 2,
               ).check(
                 tester.element(find.byKey(ValueKey('live/${page.id}'))),

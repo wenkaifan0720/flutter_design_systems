@@ -95,7 +95,7 @@ class ComicLogo extends StatelessWidget {
         size: t.desk ? 46 : 34,
         lineHeight: 1,
         tracking: .04,
-        fill: look.fill ?? t.colors.caption,
+        fill: look.backgroundColor ?? t.colors.caption,
         style: ComicLetteringStyle.logo,
       ),
     );
@@ -204,7 +204,7 @@ class ComicGroupChip extends StatelessWidget {
               ComicGlyph(
                 RawGlyph.dropdown,
                 size: 18,
-                color: look.foreground ?? t.colors.text,
+                color: look.foregroundColor ?? t.colors.text,
               ),
             ],
           ],
@@ -323,11 +323,14 @@ class ComicNavigationBar extends StatelessWidget {
           look,
           t,
           BoxDecoration(
-            color: look.fill ?? c.card,
+            color: look.backgroundColor ?? c.card,
             border: Border(
               top:
                   look.side ??
-                  BorderSide(color: look.edge ?? c.nightLine, width: t.rim(3)),
+                  BorderSide(
+                    color: look.sideColor ?? c.nightLine,
+                    width: t.rim(3),
+                  ),
             ),
           ),
         ),
@@ -1070,7 +1073,7 @@ class ComicScaffold extends StatelessWidget {
     final chrome = ComicChromeScope.maybeOf(context);
     final sheet =
         RawRoutePresentation.of(context) == RawRoutePresentation.sheet;
-    final ground = look.fill ?? (sheet ? c.card : c.background);
+    final ground = look.backgroundColor ?? (sheet ? c.card : c.background);
     final inset =
         look.padding(Directionality.of(context)) ??
         (t.desk
@@ -1196,7 +1199,7 @@ class ComicScaffold extends StatelessWidget {
                             top:
                                 look.side ??
                                 BorderSide(
-                                  color: look.edge ?? c.nightLine,
+                                  color: look.sideColor ?? c.nightLine,
                                   width: t.rim(3),
                                 ),
                           ),
@@ -1497,11 +1500,14 @@ class ComicAppBar extends StatelessWidget {
           look,
           t,
           BoxDecoration(
-            color: look.fill ?? c.card,
+            color: look.backgroundColor ?? c.card,
             border: Border(
               bottom:
                   look.side ??
-                  BorderSide(color: look.edge ?? c.nightLine, width: t.rim(3)),
+                  BorderSide(
+                    color: look.sideColor ?? c.nightLine,
+                    width: t.rim(3),
+                  ),
             ),
           ),
         ),
@@ -1616,8 +1622,8 @@ class _ShellAct extends StatelessWidget {
             onPressed: action.onPressed,
             style: action.accent
                 ? ComicStyle(
-                    fill: WidgetStatePropertyAll(t.colors.primary),
-                    foreground: WidgetStatePropertyAll(t.colors.onPrimary),
+                    backgroundColor: WidgetStatePropertyAll(t.colors.primary),
+                    foregroundColor: WidgetStatePropertyAll(t.colors.onPrimary),
                   )
                 : null,
           );
@@ -1706,7 +1712,7 @@ class ComicMedia extends StatelessWidget {
     final fallback =
         placeholder ??
         ColoredBox(
-          color: look.fill ?? c.inset,
+          color: look.backgroundColor ?? c.inset,
           child: ComicBenDay(
             color: c.dotTint,
             pitch: 10,

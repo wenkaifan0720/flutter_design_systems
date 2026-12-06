@@ -52,7 +52,7 @@ void main() {
           const Text('See all'),
           onPressed: () {},
           style: const ComicStyle(
-            foreground: WidgetStatePropertyAll(_red),
+            foregroundColor: WidgetStatePropertyAll(_red),
             textStyle: WidgetStatePropertyAll(TextStyle(letterSpacing: 3)),
           ),
         ),
@@ -68,7 +68,7 @@ void main() {
       _app(
         const ComicIndicia(
           Text('No refunds on the cake.'),
-          style: ComicStyle(foreground: WidgetStatePropertyAll(_red)),
+          style: ComicStyle(foregroundColor: WidgetStatePropertyAll(_red)),
         ),
       ),
     );
@@ -188,7 +188,7 @@ void main() {
           controller: tree,
           labelOf: (node) => node,
           style: const ComicStyle(
-            foreground: WidgetStatePropertyAll(_red),
+            foregroundColor: WidgetStatePropertyAll(_red),
             textStyle: WidgetStatePropertyAll(TextStyle(letterSpacing: 3)),
           ),
         ),

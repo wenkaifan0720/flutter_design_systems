@@ -80,7 +80,7 @@ class ComicRuled extends StatelessWidget {
     final look = comicStyleOf([style, t.components.dividerStyle], const {});
     final side = strong ? null : look.side;
     return _Ruled(
-      color: strong ? c.nightLine : side?.color ?? look.edge ?? c.divider,
+      color: strong ? c.nightLine : side?.color ?? look.sideColor ?? c.divider,
       thickness: strong ? t.rim(3) : side?.width ?? t.rule(2),
       lights: ComicRowFrame.lightsOf(context),
       swiped: ComicSwipeRuleAnchor.on(context),
@@ -522,7 +522,7 @@ class ComicTotalRow extends StatelessWidget {
               value,
               t.type
                   .letter(32, lineHeight: .95)
-                  .copyWith(color: look.foreground),
+                  .copyWith(color: look.foregroundColor),
               transform: _upper,
             ),
           ],
@@ -986,7 +986,8 @@ class ComicListTile extends StatelessWidget {
     } else if (selected && lights != null) {
       row = ComicRowLit(lights: lights, lit: true, child: row);
     }
-    final plateFill = look.fill ?? (selected ? t.colors.caption : null);
+    final plateFill =
+        look.backgroundColor ?? (selected ? t.colors.caption : null);
     final disabledSide = comicDisabledRowSide(t, look, ink: t.colors.divider);
     if (plateFill != null) {
       final plate = ShapeDecoration(
@@ -995,7 +996,7 @@ class ComicListTile extends StatelessWidget {
             ? comicShapeWith(comicShapeOr(look, fill, t), look)
             : comicShapeOr(look, fill, t).copyWith(side: disabledSide),
       );
-      final lettered = look.fill == null
+      final lettered = look.backgroundColor == null
           ? ComicLetteringScope(t.colors.onCaption, child: row)
           : row;
       row = grouped != null
@@ -1373,7 +1374,7 @@ class ComicTimedRow extends StatelessWidget {
       look,
       ComicRuled(
         rule: !first,
-        child: switch (look.fill ?? (selected ? c.inset : null)) {
+        child: switch (look.backgroundColor ?? (selected ? c.inset : null)) {
           final fill? => ColoredBox(color: fill, child: row),
           null => row,
         },
@@ -1473,7 +1474,7 @@ class ComicSwitchRow extends StatelessWidget {
       button: false,
       focusNode: focusNode,
       onPressed: onChanged == null ? null : () => onChanged!(!value),
-      overlay: look.overlay,
+      overlay: look.overlayColor,
       builder: (context, states) => ComicRuled(
         rule: !first,
         style: _disabledRuleStyle(t, look.at(states)),
@@ -1597,7 +1598,7 @@ class ComicFacts extends StatelessWidget {
     final look = comicStyleOf([style, t.components.tableStyle], const {});
     final rule =
         look.side ??
-        BorderSide(color: look.edge ?? c.nightLine, width: t.rule(2.5));
+        BorderSide(color: look.sideColor ?? c.nightLine, width: t.rule(2.5));
     final figure = comicWordsStyle(
       t.type.letter(big, lineHeight: 1, tracking: .04),
       look,
@@ -1684,14 +1685,14 @@ class ComicFacts extends StatelessWidget {
 
           return DecoratedBox(
             decoration: BoxDecoration(
-              color: look.fill ?? c.card,
+              color: look.backgroundColor ?? c.card,
               border: bare
                   ? null
                   : Border(
                       top:
                           look.side ??
                           BorderSide(
-                            color: look.edge ?? c.nightLine,
+                            color: look.sideColor ?? c.nightLine,
                             width: t.rim(3),
                           ),
                     ),
@@ -1852,7 +1853,7 @@ class ComicFormField extends StatelessWidget {
                       .merge(look.textStyle)
                       .copyWith(
                         color: enabled
-                            ? (look.foreground ?? c.text)
+                            ? (look.foregroundColor ?? c.text)
                             : c.textSecondary,
                       ),
                 ),

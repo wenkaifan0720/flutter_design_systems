@@ -54,7 +54,7 @@ void main() {
               ),
             );
             await tester.pumpAndSettle();
-            final report = await const DesignFaceInsetCheck(look: 'Comic')
+            final report = await const DesignFaceInsetCheck(label: 'Comic')
                 .check(
                   tester.element(find.byType(ComicSwipeActions)),
                   runAsync: tester.runAsync,

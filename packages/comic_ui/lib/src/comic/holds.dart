@@ -382,7 +382,7 @@ class ComicTable extends StatelessWidget {
             horizontalInside:
                 look.side ??
                 BorderSide(
-                  color: look.edge ?? t.colors.divider,
+                  color: look.sideColor ?? t.colors.divider,
                   width: t.rule(2),
                 ),
           ),

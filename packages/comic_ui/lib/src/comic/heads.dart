@@ -109,8 +109,8 @@ class ComicSectionHeader extends StatelessWidget {
       comicWordsOf(title) ?? '',
       t.type.section,
     ).merge(look.textStyle);
-    if (look.foreground != null) {
-      lettering = lettering.copyWith(color: look.foreground);
+    if (look.foregroundColor != null) {
+      lettering = lettering.copyWith(color: look.foregroundColor);
     }
     final head = comicText(title, lettering, transform: _upper);
     // The title alone is the header, so the note after it reads as words of
@@ -251,9 +251,9 @@ class ComicPanelHead extends StatelessWidget {
               words,
               t.type.panel,
             ).merge(own).merge(look.textStyle);
-      if (look.foreground != null) {
+      if (look.foregroundColor != null) {
         lettering = (lettering ?? comicDisplayFor(words, t.type.panel))
-            .copyWith(color: look.foreground);
+            .copyWith(color: look.foregroundColor);
       }
       head = ComicLetters(
         words,
@@ -265,7 +265,7 @@ class ComicPanelHead extends StatelessWidget {
       head = DefaultTextStyle.merge(
         style: t.type.panel
             .merge(look.textStyle)
-            .copyWith(color: look.foreground),
+            .copyWith(color: look.foregroundColor),
         child: title,
       );
     }
@@ -369,9 +369,9 @@ class ComicStars extends StatelessWidget {
               child: CustomPaint(
                 painter: _StarPainter(
                   i < count
-                      ? look.fill ?? c.caption
+                      ? look.backgroundColor ?? c.caption
                       : (onPaper ? c.paper : c.card),
-                  look.edge ??
+                  look.sideColor ??
                       look.side?.color ??
                       (onPaper ? c.onPaper : c.text),
                 ),
@@ -468,7 +468,7 @@ class ComicMoreLink extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = ComicTheme.of(context);
     final look = comicStyleOf([style], const {});
-    final ink = look.foreground ?? t.colors.shadeText;
+    final ink = look.foregroundColor ?? t.colors.shadeText;
     return comicSized(
       look,
       ComicPressable(
@@ -550,7 +550,7 @@ class ComicLabel extends StatelessWidget {
       t.type.label
           .copyWith(
             color:
-                look.foreground ??
+                look.foregroundColor ??
                 (quiet ? t.colors.textSecondary : t.colors.text),
           )
           .merge(look.textStyle),
@@ -631,8 +631,8 @@ class ComicTag extends StatelessWidget {
     final (toneFill, toneLetters) = tone == null
         ? (plain, c.text)
         : comicToneColors(tone!, c);
-    final fill = look.fill ?? toneFill,
-        letters = look.foreground ?? toneLetters;
+    final fill = look.backgroundColor ?? toneFill,
+        letters = look.foregroundColor ?? toneLetters;
     final iconSize = look.iconSize ?? 14;
     final words = comicWordsOf(label);
     return Align(
@@ -759,7 +759,7 @@ class ComicIndicia extends StatelessWidget {
           12,
           1.45,
           weight: FontWeight.w600,
-          color: look.foreground ?? t.colors.textSecondary,
+          color: look.foregroundColor ?? t.colors.textSecondary,
         )
         .merge(look.textStyle);
     return Padding(
@@ -903,7 +903,7 @@ class ComicRating extends StatelessWidget {
                 outline: WidgetStatePropertyAll(
                   comicShapeOr(look, t.shapes.full, t, RawCorner.full),
                 ),
-                overlay: look.overlay,
+                overlay: look.overlayColor,
                 onPressed: onChanged == null
                     ? null
                     : () => onChanged!(clearable && i + 1 == value ? 0 : i + 1),
@@ -911,7 +911,7 @@ class ComicRating extends StatelessWidget {
                   dimension: size,
                   child: CustomPaint(
                     painter: _StarPainter(
-                      i < value ? look.fill ?? c.caption : c.card,
+                      i < value ? look.backgroundColor ?? c.caption : c.card,
                       rim.color,
                       look.side?.style == BorderStyle.none
                           ? 0

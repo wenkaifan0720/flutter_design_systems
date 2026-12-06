@@ -561,7 +561,7 @@ class _ComicChartState extends State<ComicChart> {
                     alignment: AlignmentDirectional.topStart,
                     child: DecoratedBox(
                       decoration: ShapeDecoration(
-                        color: look.fill ?? c.card,
+                        color: look.backgroundColor ?? c.card,
                         shape:
                             (comicShapeOr(
                               look,
@@ -572,7 +572,7 @@ class _ComicChartState extends State<ComicChart> {
                               side:
                                   look.side ??
                                   BorderSide(
-                                    color: look.edge ?? c.nightLine,
+                                    color: look.sideColor ?? c.nightLine,
                                     width: t.rim(2),
                                   ),
                             ),
@@ -1152,8 +1152,8 @@ class ComicSparkline extends StatelessWidget {
             area,
             MediaQuery.devicePixelRatioOf(context),
             t.screen,
-            look.foreground,
-            look.edge ?? look.side?.color,
+            look.foregroundColor,
+            look.sideColor ?? look.side?.color,
           ),
         ),
       ),

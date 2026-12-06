@@ -76,7 +76,7 @@ Widget _fieldFrame(
       tint: false,
       child: DecoratedBox(
         decoration: ShapeDecoration(
-          color: look.fill ?? (c.dark ? c.card : c.control),
+          color: look.backgroundColor ?? (c.dark ? c.card : c.control),
           shape: shape.copyWith(side: rim),
         ),
         child: ConstrainedBox(
@@ -1315,7 +1315,9 @@ class ComicRangeSlider extends StatelessWidget {
             to: track.end,
             rtl: rtl,
             rail: c.track,
-            fill: look.fill ?? (live ? c.primaryText : c.textSecondary),
+            fill:
+                look.backgroundColor ??
+                (live ? c.primaryText : c.textSecondary),
             rim: comicRim(t, look, c.nightLine, 2),
             shape: comicPartShape(t, look, RawCorner.extraSmall),
           ),
@@ -2257,7 +2259,9 @@ class _ComicWheelPickerState<T> extends State<ComicWheelPicker<T>>
                 18,
                 1.2,
                 weight: FontWeight.w800,
-                color: row.selected ? c.onCaption : (look.foreground ?? c.text),
+                color: row.selected
+                    ? c.onCaption
+                    : (look.foregroundColor ?? c.text),
               )
               .merge(look.textStyle),
         ),
@@ -2282,7 +2286,7 @@ class _ComicWheelPickerState<T> extends State<ComicWheelPicker<T>>
           ),
           child: DecoratedBox(
             decoration: ShapeDecoration(
-              color: look.fill ?? (c.dark ? c.card : c.control),
+              color: look.backgroundColor ?? (c.dark ? c.card : c.control),
               shape: frame,
             ),
             child: ClipPath(
@@ -2590,7 +2594,7 @@ class _ComicInputOtpState extends State<ComicInputOtp> {
         tint: false,
         child: DecoratedBox(
           decoration: ShapeDecoration(
-            color: look.fill ?? (c.dark ? c.card : c.control),
+            color: look.backgroundColor ?? (c.dark ? c.card : c.control),
             shape: shape.copyWith(side: rim),
           ),
           child: SizedBox(

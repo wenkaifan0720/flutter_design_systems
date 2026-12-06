@@ -52,7 +52,7 @@ const RawTapTargets comicTapTargets = RawTapTargets(pointer: Size.square(40));
 /// smallest targets). None inside a row that takes the press itself (a check row's box).
 double comicTargetOf(BuildContext context) => ComicRowMark.inRow(context)
     ? 0
-    : RawTapTargets.of(context).floorOn().shortestSide;
+    : RawTapTargets.of(context).sizeOn().shortestSide;
 
 /// The least target [look] asks at [context]: its `tapTargetSize`, never under the smallest target in force there
 /// ([comicTargetOf]): an app's size can raise it, not lower it.
@@ -783,7 +783,7 @@ class ComicPressMarks extends StatelessWidget {
       );
     }
     if (target) {
-      final floor = RawTapTargets.of(context).floorOn();
+      final floor = RawTapTargets.of(context).sizeOn();
       face = ConstrainedBox(
         constraints: BoxConstraints(
           minWidth: floor.width,

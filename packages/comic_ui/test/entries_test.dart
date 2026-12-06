@@ -459,7 +459,7 @@ void main() {
           ),
         );
         await tester.pumpAndSettle();
-        (await const DesignRadioGroupCheck(look: 'Comic').check(
+        (await const DesignRadioGroupCheck(label: 'Comic').check(
           tester.element(find.byKey(const ValueKey('radios'))),
           before: before,
           sendKeyEvent: tester.sendKeyEvent,
@@ -639,7 +639,7 @@ void main() {
         expect(
           tester.getSemantics(day(8)).rect.width,
           greaterThanOrEqualTo(
-            RawTapTargets.of(tester.element(day(8))).floorOn().shortestSide,
+            RawTapTargets.of(tester.element(day(8))).sizeOn().shortestSide,
           ),
         );
         expect(

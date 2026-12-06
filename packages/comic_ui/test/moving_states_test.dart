@@ -44,7 +44,7 @@ void main() {
   );
 
   Future<List<String>> shadows(WidgetTester tester, Rect? near) async {
-    final report = await const DesignShadowClipCheck(look: 'Comic').check(
+    final report = await const DesignShadowClipCheck(label: 'Comic').check(
       tester.element(find.byType(ComicHost)),
       runAsync: tester.runAsync,
       near: near,

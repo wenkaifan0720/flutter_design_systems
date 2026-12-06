@@ -494,7 +494,7 @@ class ComicBalloon extends StatelessWidget {
         .merge(look.textStyle)
         .copyWith(
           fontSize: small ? 13 : null,
-          color: look.foreground ?? c.onPaper,
+          color: look.foregroundColor ?? c.onPaper,
         );
     // The words stand clear of the rim by a grid step, a point lower than the step alone sets them: lettering's optical
     // centre is above its box's.
@@ -550,7 +550,7 @@ class ComicBalloon extends StatelessWidget {
       shape: themed is ComicBalloonBorder ? null : themed,
       builder: (context, outline) => CustomPaint(
         painter: _BalloonPainter(
-          look.fill ?? c.paper,
+          look.backgroundColor ?? c.paper,
           rim.color,
           tail,
           small ? 20 : 24,
@@ -739,8 +739,8 @@ class ComicThought extends StatelessWidget {
           if (said == null || words is! Text) {
             return _ThoughtFit(
               room: room,
-              paper: look.fill ?? c.paper,
-              outline: look.edge ?? look.side?.color ?? c.outline,
+              paper: look.backgroundColor ?? c.paper,
+              outline: look.sideColor ?? look.side?.color ?? c.outline,
               trail: trail ? (trailEnd ? 1 : -1) : 0,
               rtl: Directionality.of(context) == TextDirection.rtl,
               child: DefaultTextStyle.merge(
@@ -771,8 +771,8 @@ class ComicThought extends StatelessWidget {
             height: tall,
             child: CustomPaint(
               painter: _CloudPainter(
-                look.fill ?? c.paper,
-                look.edge ?? look.side?.color ?? c.outline,
+                look.backgroundColor ?? c.paper,
+                look.sideColor ?? look.side?.color ?? c.outline,
                 rx,
 
                 ry,
@@ -1188,13 +1188,13 @@ class _ComicBurstState extends State<ComicBurst> {
     final word = t.type.letter(
       ws,
       lineHeight: .9,
-      color: look.foreground ?? c.onCaption,
+      color: look.foregroundColor ?? c.onCaption,
       tracking: .04,
     );
     final figure = t.type.letter(
       ns,
       lineHeight: w.large ? .82 : .86,
-      color: look.foreground ?? c.onCaption,
+      color: look.foregroundColor ?? c.onCaption,
       tracking: .04,
     );
     // A word in a right-to-left script stands in the text face: the lettering face's "!" sat over its last letter.
@@ -1203,7 +1203,7 @@ class _ComicBurstState extends State<ComicBurst> {
             ws,
             1,
             weight: FontWeight.w800,
-            color: look.foreground ?? c.onCaption,
+            color: look.foregroundColor ?? c.onCaption,
           )
         : word;
     final rows = <(String, TextStyle, double)>[
@@ -1218,9 +1218,9 @@ class _ComicBurstState extends State<ComicBurst> {
         label: words,
         child: CustomPaint(
           painter: _BurstPainter(
-            front: look.fill ?? c.caption,
+            front: look.backgroundColor ?? c.caption,
             back: c.drama,
-            line: look.side?.color ?? look.edge ?? c.outline,
+            line: look.side?.color ?? look.sideColor ?? c.outline,
             rows: rows,
             tilt: w.tilt,
             seed: w.seed,
@@ -1292,7 +1292,7 @@ class ComicPop extends StatelessWidget {
     final look = comicStyleOf([style, t.components.burstStyle], const {});
     final c = t.colors;
     final letters =
-        look.foreground ?? (isCurrentUser ? c.onPrimary : c.onCaption);
+        look.foregroundColor ?? (isCurrentUser ? c.onPrimary : c.onCaption);
     return comicOwnSize(
       width: width,
       height: height,
@@ -1300,9 +1300,10 @@ class ComicPop extends StatelessWidget {
         label: number,
         child: CustomPaint(
           painter: _BurstPainter(
-            front: look.fill ?? (isCurrentUser ? c.primary : c.caption),
+            front:
+                look.backgroundColor ?? (isCurrentUser ? c.primary : c.caption),
             back: plate ? c.drama : null,
-            line: look.side?.color ?? look.edge ?? c.outline,
+            line: look.side?.color ?? look.sideColor ?? c.outline,
             rows: [
               (
                 number,
@@ -1401,13 +1402,13 @@ class ComicStamp extends StatelessWidget {
         angle: tilt * math.pi / 180,
         child: DecoratedBox(
           decoration: ShapeDecoration(
-            color: look.fill ?? c.paper,
+            color: look.backgroundColor ?? c.paper,
             shape: (comicShapeOr(look, t.shapes.small, t, RawCorner.small))
                 .copyWith(
                   side:
                       look.side ??
                       BorderSide(
-                        color: look.edge ?? c.outline,
+                        color: look.sideColor ?? c.outline,
                         width: tight ? 2 : 2.5,
                       ),
                 ),
@@ -1434,7 +1435,7 @@ class ComicStamp extends StatelessWidget {
                   .letter(
                     16,
                     lineHeight: 1,
-                    color: look.foreground ?? c.onPaper,
+                    color: look.foregroundColor ?? c.onPaper,
                     tracking: .08,
                   )
                   .merge(look.textStyle),

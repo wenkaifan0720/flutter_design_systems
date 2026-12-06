@@ -190,7 +190,7 @@ class ComicAvatar extends StatelessWidget {
     Widget fallback(OutlinedBorder? shape) {
       final direction = Directionality.of(context);
       final fill =
-          look.fill ??
+          look.backgroundColor ??
           (selected
               ? c.caption
               : c.dark
@@ -202,7 +202,7 @@ class ComicAvatar extends StatelessWidget {
           .merge(look.textStyle)
           .copyWith(
             color:
-                look.foreground ??
+                look.foregroundColor ??
                 comicColorOn(
                   fill,
                   selected
@@ -284,7 +284,7 @@ class ComicAvatar extends StatelessWidget {
             builder: (context, shape) => DecoratedBox(
               decoration: ShapeDecoration(
                 color:
-                    look.fill ??
+                    look.backgroundColor ??
                     (selected
                         ? c.caption
                         : c.dark
@@ -795,8 +795,8 @@ class _ComicCarouselState extends State<ComicCarouselView> {
   Widget _slide(ComicThemeData t, ComicStyleOf look, Widget item) {
     final shape = comicShapeOr(look, t.shapes.medium, t, RawCorner.medium);
     Widget lettered = item;
-    if (look.foreground != null) {
-      lettered = ComicLetteringScope(look.foreground!, child: lettered);
+    if (look.foregroundColor != null) {
+      lettered = ComicLetteringScope(look.foregroundColor!, child: lettered);
     }
     if (look.textStyle != null) {
       lettered = DefaultTextStyle.merge(
@@ -814,7 +814,10 @@ class _ComicCarouselState extends State<ComicCarouselView> {
           shape: shape,
           textDirection: Directionality.of(context),
         ),
-        child: ColoredBox(color: look.fill ?? t.colors.card, child: lettered),
+        child: ColoredBox(
+          color: look.backgroundColor ?? t.colors.card,
+          child: lettered,
+        ),
       ),
     );
   }

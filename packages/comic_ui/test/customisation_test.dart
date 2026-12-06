@@ -70,7 +70,9 @@ void main() {
           ComicThemeData.offset(),
           ComicButton(
             onPressed: () {},
-            style: const ComicStyle(fill: WidgetStatePropertyAll(given)),
+            style: const ComicStyle(
+              backgroundColor: WidgetStatePropertyAll(given),
+            ),
             child: const Text('Save'),
           ),
         ),
@@ -96,7 +98,7 @@ void main() {
           ComicButton(
             onPressed: () {},
             style: ComicStyle(
-              overlay: WidgetStateProperty.resolveWith(
+              overlayColor: WidgetStateProperty.resolveWith(
                 (states) => states.contains(WidgetState.pressed)
                     ? const Color(0x33000000)
                     : null,

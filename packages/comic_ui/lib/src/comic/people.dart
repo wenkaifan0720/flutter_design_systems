@@ -133,9 +133,10 @@ class ComicPerson extends StatelessWidget {
     // The ring's weight goes by the size asked for; the head grows with the reader's text.
     final ring = this.size <= 30 ? t.rule(2) : t.rim(2.5);
     final size = sizeIn(context);
-    final fill = look.fill ?? (isCurrentUser ? c.currentUserHead : c.head);
+    final fill =
+        look.backgroundColor ?? (isCurrentUser ? c.currentUserHead : c.head);
     final monoFill =
-        look.fill ??
+        look.backgroundColor ??
         switch (fillIndex % 3) {
           0 => c.caption,
           1 => c.monogramSecondary,
@@ -183,7 +184,7 @@ class ComicPerson extends StatelessWidget {
         ? ColoredBox(color: fill, child: portrait!)
         : ColoredBox(color: monoFill, child: monogram);
     final ringInk =
-        look.edge ??
+        look.sideColor ??
         look.side?.color ??
         (isCurrentUser ? c.currentUserHeadRing : c.headRing);
     final head = CustomPaint(
@@ -422,26 +423,26 @@ class ComicLineup extends StatelessWidget {
                       decoration: BoxDecoration(
                         color: who.isCurrentUser
                             ? c.primary
-                            : (look.fill ?? c.paper),
+                            : (look.backgroundColor ?? c.paper),
                         border: BorderDirectional(
                           top:
                               look.side ??
                               BorderSide(
-                                color: look.edge ?? c.outline,
+                                color: look.sideColor ?? c.outline,
                                 width: t.rim(3),
                               ),
                           start: i == 0
                               ? BorderSide.none
                               : look.side ??
                                     BorderSide(
-                                      color: look.edge ?? c.outline,
+                                      color: look.sideColor ?? c.outline,
                                       width: t.rule(1.5),
                                     ),
                           end: i == cast.length - 1
                               ? BorderSide.none
                               : look.side ??
                                     BorderSide(
-                                      color: look.edge ?? c.outline,
+                                      color: look.sideColor ?? c.outline,
                                       width: t.rule(1.5),
                                     ),
                         ),

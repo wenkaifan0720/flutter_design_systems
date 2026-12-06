@@ -78,10 +78,10 @@ class ComicEmptyState extends StatelessWidget {
                 child: ComicLetters(
                   said,
                   style:
-                      look.textStyle?.copyWith(color: look.foreground) ??
-                      (look.foreground == null
+                      look.textStyle?.copyWith(color: look.foregroundColor) ??
+                      (look.foregroundColor == null
                           ? null
-                          : TextStyle(color: look.foreground)),
+                          : TextStyle(color: look.foregroundColor)),
                   textAlign: TextAlign.center,
                 ),
               ),

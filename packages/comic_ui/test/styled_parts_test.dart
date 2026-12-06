@@ -298,12 +298,12 @@ Matcher _near(Color color) => predicate<Color>(
 void main() {
   final base = ComicThemeData.offset();
   const red = ComicStyle(
-    fill: WidgetStatePropertyAll(_red),
-    overlay: WidgetStatePropertyAll(Color(0x00000000)),
+    backgroundColor: WidgetStatePropertyAll(_red),
+    overlayColor: WidgetStatePropertyAll(Color(0x00000000)),
   );
   const green = ComicStyle(
-    fill: WidgetStatePropertyAll(_green),
-    overlay: WidgetStatePropertyAll(Color(0x00000000)),
+    backgroundColor: WidgetStatePropertyAll(_green),
+    overlayColor: WidgetStatePropertyAll(Color(0x00000000)),
   );
   for (final direction in TextDirection.values) {
     for (final radius in [4.0, 12.0, 24.0]) {
@@ -377,7 +377,7 @@ void main() {
         expect(await read(part.theme(base, green), red), _near(_red));
         expect(await read(base, red), _near(_red));
         final pressedOnly = ComicStyle(
-          fill: WidgetStateProperty.resolveWith(
+          backgroundColor: WidgetStateProperty.resolveWith(
             (states) => states.contains(WidgetState.pressed) ? _red : null,
           ),
         );
@@ -408,10 +408,10 @@ void main() {
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
       final style = ComicStyle(
-        fill: WidgetStateProperty.resolveWith(
+        backgroundColor: WidgetStateProperty.resolveWith(
           (states) => states.contains(WidgetState.pressed) ? _red : _green,
         ),
-        overlay: const WidgetStatePropertyAll(Color(0x00000000)),
+        overlayColor: const WidgetStatePropertyAll(Color(0x00000000)),
       );
       await tester.pumpWidget(_host(base, part.build(style)));
       await tester.pumpAndSettle();
@@ -435,7 +435,7 @@ void main() {
         shape: WidgetStateProperty.resolveWith(
           (s) => s.contains(WidgetState.pressed) ? pressed : rest,
         ),
-        overlay: const WidgetStatePropertyAll(Color(0x00000000)),
+        overlayColor: const WidgetStatePropertyAll(Color(0x00000000)),
       );
       await tester.pumpWidget(
         _host(

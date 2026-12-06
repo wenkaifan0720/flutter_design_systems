@@ -454,7 +454,8 @@ class ComicSelect<T> extends StatelessWidget {
       const {WidgetState.error},
     );
     final styledError =
-        errorText != null && (invalid.side != null || invalid.edge != null);
+        errorText != null &&
+        (invalid.side != null || invalid.sideColor != null);
     // The field takes its column's width, as a text field does; its list matches the field.
     return comicDropdownWidth(
       context,
@@ -592,7 +593,7 @@ class ComicCheckRow extends StatelessWidget {
       error: isError,
       button: false,
       onPressed: onChanged == null ? null : () => onChanged!(!value),
-      overlay: look.overlay,
+      overlay: look.overlayColor,
       builder: (context, states) => Padding(
         padding:
             look.padding(Directionality.of(context)) ??
@@ -835,7 +836,7 @@ class _ComicRadioGroupState<T> extends State<ComicRadioGroup<T>> {
     final overlay = comicStyleOf([
       widget.style,
       t.components.radioStyle,
-    ], const {}).overlay;
+    ], const {}).overlayColor;
     // Its size slots size each ring, not the group.
     return RadioGroup<T>(
       groupValue: widget.groupValue,
@@ -949,7 +950,9 @@ class _ComicRadioGroupState<T> extends State<ComicRadioGroup<T>> {
                                 width: comicSideOf(look, 24, vertical: false),
                                 height: comicSideOf(look, 24, vertical: true),
                                 decoration: ShapeDecoration(
-                                  color: look.fill ?? const Color(0x00000000),
+                                  color:
+                                      look.backgroundColor ??
+                                      const Color(0x00000000),
                                   shape: outline.copyWith(side: rim),
                                 ),
                                 child: o.value == widget.groupValue
@@ -958,7 +961,9 @@ class _ComicRadioGroupState<T> extends State<ComicRadioGroup<T>> {
                                         padding: EdgeInsets.all(rim.width + 3),
                                         child: ComicStateDecoration(
                                           decoration: ShapeDecoration(
-                                            color: look.foreground ?? rim.color,
+                                            color:
+                                                look.foregroundColor ??
+                                                rim.color,
                                             shape: comicInsetShape(
                                               outline,
                                               rim.width + 3,
@@ -984,7 +989,7 @@ class _ComicRadioGroupState<T> extends State<ComicRadioGroup<T>> {
                                   o.labelWidget ?? Text(o.label),
                                   t.type.body
                                       .merge(look.textStyle)
-                                      .copyWith(color: look.foreground),
+                                      .copyWith(color: look.foregroundColor),
                                 ),
                                 if (o.noteWidget ??
                                         (o.note == null ? null : Text(o.note!))
@@ -1259,8 +1264,8 @@ class _ComicSegmentedState<T> extends State<ComicSegmentedButton<T>> {
       child: ComicTrack(
         shape: outer,
         rim: rim,
-        fill: track.fill ?? (c.dark ? c.card : c.control),
-        thumb: lit.fill ?? c.caption,
+        fill: track.backgroundColor ?? (c.dark ? c.card : c.control),
+        thumb: lit.backgroundColor ?? c.caption,
         lit: selected < 0 ? null : selected,
         cellWidth: widget.rowSegmentWidth,
         stackWhenNarrow: true,
@@ -1321,7 +1326,7 @@ class _ComicSegmentedState<T> extends State<ComicSegmentedButton<T>> {
       builder: (context, states) {
         final look = comicStyleOf(layers, states);
         final ink =
-            look.foreground ??
+            look.foregroundColor ??
             (chosen
                 ? c.onCaption
                 : c.dark
@@ -1332,7 +1337,7 @@ class _ComicSegmentedState<T> extends State<ComicSegmentedButton<T>> {
           shape: inner,
           wrap: true,
           leastPadding: ComicSpace.close,
-          overlay: look.overlay?.resolve(states),
+          overlay: look.overlayColor?.resolve(states),
           padding:
               look.padding(Directionality.of(context)) ??
               const EdgeInsets.symmetric(horizontal: ComicSpace.gap),
@@ -1494,8 +1499,9 @@ class _ComicFileDropState extends State<ComicFileUpload> {
       builder: (context, _, _) => DecoratedBox(
         decoration: ShapeDecoration(
           color: _over
-              ? look.at({WidgetState.hovered}).fill ?? c.currentUserTint
-              : look.fill ?? c.inset,
+              ? look.at({WidgetState.hovered}).backgroundColor ??
+                    c.currentUserTint
+              : look.backgroundColor ?? c.inset,
           shape: (comicShapeOr(
             look,
             t.shapes.medium,

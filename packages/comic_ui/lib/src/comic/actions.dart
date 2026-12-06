@@ -81,7 +81,7 @@ class ComicLink extends StatelessWidget {
       focusNode: focusNode,
       target: true,
       outline: comicPartShapes(t, base, RawCorner.small),
-      overlay: base.overlay,
+      overlay: base.overlayColor,
       builder: (context, states) {
         final look = comicStyleOf(layers, states);
         return AnimatedComicShape(
@@ -97,9 +97,9 @@ class ComicLink extends StatelessWidget {
                   const EdgeInsets.symmetric(vertical: ComicSpace.near),
                 ),
             decoration: ShapeDecoration(
-              color: look.fill,
+              color: look.backgroundColor,
               shape: (shape ?? const RoundedRectangleBorder()).copyWith(
-                side: look.side == null && look.edge == null
+                side: look.side == null && look.sideColor == null
                     ? BorderSide.none
                     : comicRim(t, look, t.colors.shadeText),
               ),
@@ -108,7 +108,7 @@ class ComicLink extends StatelessWidget {
             // and stays plain to read on the tinted page.
             child: ComicStateLerp<Color?>(
               value:
-                  look.foreground ??
+                  look.foregroundColor ??
                   look.textStyle?.color ??
                   (states.hovered || states.pressed
                       ? Color.lerp(t.colors.shadeText, t.colors.text, .3)

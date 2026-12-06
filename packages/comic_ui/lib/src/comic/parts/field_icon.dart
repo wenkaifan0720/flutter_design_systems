@@ -8,5 +8,5 @@ import '../component_themes.dart';
 /// The style of an icon button inside a field: no rim, no fill.
 const ComicStyle comicInFieldIcon = ComicStyle(
   side: WidgetStatePropertyAll(BorderSide.none),
-  fill: WidgetStatePropertyAll(Color(0x00000000)),
+  backgroundColor: WidgetStatePropertyAll(Color(0x00000000)),
 );

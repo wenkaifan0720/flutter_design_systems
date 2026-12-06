@@ -272,11 +272,11 @@ class _ComicCircularProgressState extends State<ComicCircularProgressIndicator>
               painter: _BurstProgress(
                 widget.value,
                 _motion.value,
-                widget.color ?? look.foreground ?? c.primaryText,
-                look.fill ?? c.track,
+                widget.color ?? look.foregroundColor ?? c.primaryText,
+                look.backgroundColor ?? c.track,
                 // The line's colour, cream at night: the hero burst keeps black because its fill is lit, but this star's
                 // inactive track is navy, and a black contour would sink it into the night ground.
-                look.side?.color ?? look.edge ?? c.nightLine,
+                look.side?.color ?? look.sideColor ?? c.nightLine,
                 t.rim(1.5),
               ),
             ),
@@ -460,7 +460,7 @@ class _ComicLinearProgressIndicatorState
           builder: (context, _) => Container(
             height: widget.height,
             decoration: ShapeDecoration(
-              color: look.fill ?? c.track,
+              color: look.backgroundColor ?? c.track,
               shape:
                   (comicShapeOr(
                     look,
@@ -471,7 +471,7 @@ class _ComicLinearProgressIndicatorState
                     side:
                         look.side ??
                         BorderSide(
-                          color: look.edge ?? c.nightLine,
+                          color: look.sideColor ?? c.nightLine,
                           width: t.rim(2),
                         ),
                   ),
@@ -493,7 +493,7 @@ class _ComicLinearProgressIndicatorState
                   heightFactor: 1,
                   child: DecoratedBox(
                     decoration: ShapeDecoration(
-                      color: look.foreground ?? c.primaryText,
+                      color: look.foregroundColor ?? c.primaryText,
                       shape: comicInsetShape(
                         comicShapeOr(
                           look,
@@ -603,7 +603,9 @@ class _ComicSkeletonState extends State<ComicSkeleton>
               height: widget.height,
               child: DecoratedBox(
                 decoration: ShapeDecoration(
-                  color: look.fill ?? ComicTheme.of(context).colors.track,
+                  color:
+                      look.backgroundColor ??
+                      ComicTheme.of(context).colors.track,
                   shape: comicShapeOr(
                     look,
                     ComicTheme.of(context).shapes.small,
@@ -624,7 +626,8 @@ class _ComicSkeletonState extends State<ComicSkeleton>
                   child: CustomPaint(
                     painter: _PulsePainter(
                       _motion,
-                      look.foreground ?? ComicTheme.of(context).colors.text,
+                      look.foregroundColor ??
+                          ComicTheme.of(context).colors.text,
                       MediaQuery.devicePixelRatioOf(context),
                       ComicTheme.of(context).screen,
                     ),
@@ -695,7 +698,7 @@ class ComicBadge extends StatelessWidget {
                           : const EdgeInsets.all(ComicSpace.close),
                     ),
             decoration: ShapeDecoration(
-              color: look.fill ?? t.colors.caption,
+              color: look.backgroundColor ?? t.colors.caption,
               shape: (shape ?? const RoundedRectangleBorder()).copyWith(
                 side: rim,
               ),
@@ -708,7 +711,9 @@ class ComicBadge extends StatelessWidget {
                   RawWidgetsLocalizations.of(context).formatDecimal(count),
                   style: t.type.small
                       .merge(look.textStyle)
-                      .copyWith(color: look.foreground ?? t.colors.onCaption),
+                      .copyWith(
+                        color: look.foregroundColor ?? t.colors.onCaption,
+                      ),
                 ),
               ),
             ),
