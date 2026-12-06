@@ -67,8 +67,8 @@ hint() {
     RawKeylineRegion) echo "Take the marker out: a keyline review finds regions by their widget type." ;;
     RawKeylineFace) echo "Take the marker out; pass the widget type that draws the face to ui_core_test's checks (faces:)." ;;
     knownCapHeights) echo "Declare the face's cap height in its RawTypeface." ;;
-    stiffness | dampingRatio)
-      echo "Fold the pair into motion: RawMotion.spring(...): dart fix cannot merge two arguments into one." ;;
+    stiffness | dampingRatio | closeStiffness | closeDampingRatio)
+      echo "Fold the pair into one RawMotion.spring(...) (motion:, closeMotion:): dart fix cannot merge two arguments." ;;
     *) echo "" ;;
   esac
 }
@@ -118,7 +118,13 @@ for dir in "${dirs[@]}"; do
         why="$(printf '%s' "$message" | sed -E "s/^'[^']+' is deprecated and shouldn't be used\. //; s/\|/\\|/g")"
         code="$(sed -n "${line}p" "$file" | sed -E 's/^ +//; s/\|/\\|/g' | cut -c1-100)"
         todo="$(hint "$member")"
-        [[ -n "$todo" ]] || ! grep -q 'super' <<<"$code" || todo="A super-constructor call: dart fix does not rewrite these."
+        if [[ -z "$todo" ]]; then
+          if grep -q 'super\.' <<<"$code"; then
+            todo="An override's call to its super member: rename the override and the call (dart fix renames uses, not overriding declarations)."
+          elif grep -q 'super(' <<<"$code"; then
+            todo="A super-constructor call: dart fix does not rewrite these."
+          fi
+        fi
         echo "| \`$rel:$line\` <br> \`$code\` | \`$member\` | $why | $todo |"
       done
     fi
