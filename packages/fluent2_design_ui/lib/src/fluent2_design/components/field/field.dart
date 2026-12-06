@@ -834,45 +834,42 @@ class Fluent2FormSection extends StatelessWidget {
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: fluent2FormMeasure),
           child: Fluent2FormColumn(
-            child: RawKeylineRegion(
-              label: fluent2PlainText(head) ?? 'Form',
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  if (head != null)
-                    Semantics(
-                      header: true,
-                      child: fluent2Words(head, style: t.subtitle2),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (head != null)
+                  Semantics(
+                    header: true,
+                    child: fluent2Words(head, style: t.subtitle2),
+                  ),
+                if (description != null)
+                  Padding(
+                    padding: EdgeInsets.only(top: t.spacing.xs),
+                    child: fluent2Words(
+                      description!,
+                      style: t.body1.c(t.colors.neutralForeground3),
                     ),
-                  if (description != null)
-                    Padding(
-                      padding: EdgeInsets.only(top: t.spacing.xs),
-                      child: fluent2Words(
-                        description!,
-                        style: t.body1.c(t.colors.neutralForeground3),
-                      ),
-                    ),
-                  if (head != null || description != null)
-                    SizedBox(height: t.spacing.m),
-                  for (var i = 0; i < children.length; i++) ...[
-                    if (i > 0) SizedBox(height: t.spacing.l),
-                    Align(
-                      alignment: AlignmentDirectional.centerStart,
-                      widthFactor: null,
-                      child: children[i],
-                    ),
-                  ],
-                  if (footnote != null)
-                    Padding(
-                      padding: EdgeInsets.only(top: t.spacing.m),
-                      child: fluent2Words(
-                        footnote!,
-                        style: t.caption1.c(t.colors.neutralForeground3),
-                      ),
-                    ),
+                  ),
+                if (head != null || description != null)
+                  SizedBox(height: t.spacing.m),
+                for (var i = 0; i < children.length; i++) ...[
+                  if (i > 0) SizedBox(height: t.spacing.l),
+                  Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    widthFactor: null,
+                    child: children[i],
+                  ),
                 ],
-              ),
+                if (footnote != null)
+                  Padding(
+                    padding: EdgeInsets.only(top: t.spacing.m),
+                    child: fluent2Words(
+                      footnote!,
+                      style: t.caption1.c(t.colors.neutralForeground3),
+                    ),
+                  ),
+              ],
             ),
           ),
         ),

@@ -6,6 +6,7 @@
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ui_core/ui_core.dart';
 
 import 'gallery_support.dart' show loadFluent2TestFonts;
 

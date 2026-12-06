@@ -5,7 +5,6 @@ import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoLocalizations;
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ui_core/ui_core.dart';
-import 'package:ui_core/host.dart';
 
 import 'colors.dart';
 import 'component_themes.dart';
@@ -2089,7 +2088,8 @@ class Fluent2Theme extends StatelessWidget {
             : Directionality(textDirection: direction, child: under),
       );
     }
-    final platform = PreviewFrame.targetPlatformOf(context);
+    // Behaviour follows the platform of the Material theme round the look: the
+    final platform = Theme.of(context).platform;
     return _Fluent2Scope(
       data: data,
       dark: darkData ?? _darkFor(data),

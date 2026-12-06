@@ -10,6 +10,7 @@ import 'dart:async' show unawaited;
 import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter/semantics.dart' show SemanticsNode;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ui_core/ui_core.dart' show RawModalDialogRoute;
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
 
 import 'palette_fixtures.dart';

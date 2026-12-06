@@ -1,7 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
-import 'package:ui_core/host.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../theme.dart';
@@ -27,7 +26,9 @@ import 'toast.dart';
 /// [maxTextScale] (200%), the largest size its parts are laid out for.
 ///
 /// The host follows the platform for behaviour (scroll physics, text
-/// selection, back gestures) and never pins one.
+/// selection, back gestures), the one of the Material theme round it, unless
+/// given a [platform]: a preview drawing one platform's screen on another
+/// device passes the one it draws.
 /// [Fluent2App] mounts one; under a `MaterialApp`, a `CupertinoApp` or a
 /// `WidgetsApp`, give it the app's `builder:`.
 ///
@@ -41,6 +42,7 @@ class Fluent2Host extends StatelessWidget {
     this.light,
     this.dark,
     this.brightness,
+    this.platform,
     this.density,
     this.flavor,
     this.customize,
@@ -55,6 +57,11 @@ class Fluent2Host extends StatelessWidget {
 
   /// Pins the appearance; null follows the platform.
   final Brightness? brightness;
+
+  /// The platform whose behaviour the app follows (scroll physics, text
+  /// selection, back gestures), set on the Material theme the look builds on;
+  /// null follows the ambient one.
+  final TargetPlatform? platform;
 
   /// How compact the controls stand, by day and by night alike, whatever
   /// the window's width; null keeps each theme's own (Fluent 2's own is
@@ -124,10 +131,7 @@ class Fluent2Host extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final wanted =
-        brightness ??
-        PreviewFrame.maybeOf(context)?.brightness ??
-        MediaQuery.platformBrightnessOf(context);
+    final wanted = brightness ?? MediaQuery.platformBrightnessOf(context);
     final changes = customize ?? (Fluent2ThemeData t) => t;
     final density = this.density;
     final flavor = this.flavor;
@@ -147,7 +151,7 @@ class Fluent2Host extends StatelessWidget {
     final t = wanted == Brightness.dark
         ? darkTheme
         : shaped(light ?? Fluent2ThemeData.lapis(Brightness.light, made));
-    return MediaQuery.withClampedTextScaling(
+    final themed = MediaQuery.withClampedTextScaling(
       maxScaleFactor: maxTextScale,
       // Day to night (and a new preset) eases over Fluent's durationNormal,
       // every token at once; a cut under Reduce Motion.
@@ -184,6 +188,15 @@ class Fluent2Host extends StatelessWidget {
         ),
       ),
     );
+    // A given platform (a preview's) is the one the app behaves as: the
+    // Material theme round the look carries it to Fluent2Theme's own.
+    final platform = this.platform;
+    return platform == null
+        ? themed
+        : Theme(
+            data: Theme.of(context).copyWith(platform: platform),
+            child: themed,
+          );
   }
 
   @override
@@ -202,6 +215,9 @@ class Fluent2Host extends StatelessWidget {
       )
       ..add(
         EnumProperty<Brightness>('brightness', brightness, defaultValue: null),
+      )
+      ..add(
+        EnumProperty<TargetPlatform>('platform', platform, defaultValue: null),
       )
       ..add(
         DiagnosticsProperty<Fluent2Density>(

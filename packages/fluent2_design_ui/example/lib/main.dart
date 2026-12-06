@@ -5,12 +5,9 @@
 // two palettes, Fluent 2's own and one of Shelf's. Copy it, rename it, and
 // grow it.
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
+import 'package:ui_core/ui_core.dart';
 
-Future<void> main() async {
-  WidgetsFlutterBinding.ensureInitialized();
-  await fluent2LoadFonts(); // the bundled faces, before the first frame
-  runApp(ShelfApp());
-}
+void main() => runApp(ShelfApp());
 
 // ── The data ────────────────────────────────────────────────────────────────
 

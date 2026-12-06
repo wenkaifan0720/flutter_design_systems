@@ -7,6 +7,7 @@ import 'package:fluent2_design_ui/fluent2_design_ui.dart';
 import 'package:flutter/foundation.dart' show SynchronousFuture;
 import 'package:flutter/rendering.dart' show SemanticsNode;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ui_core/ui_core.dart';
 
 const _pick = ValueKey('pick');
 

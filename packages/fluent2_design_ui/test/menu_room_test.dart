@@ -2,6 +2,7 @@
 // the room: above their trigger when the room under it is short of what they
 // want, rather than a sliver scrolling under it.
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ui_core/ui_core.dart';
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
 
 Widget _app(Widget page) => WidgetsApp(

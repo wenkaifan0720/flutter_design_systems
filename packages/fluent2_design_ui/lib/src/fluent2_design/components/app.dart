@@ -1,7 +1,7 @@
 import 'package:flutter/foundation.dart';
+import 'package:material_ui/material_ui.dart' show Theme;
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
-import 'package:ui_core/host.dart';
 
 import '../localizations.dart';
 import '../parts/layer.dart';
@@ -62,6 +62,7 @@ class Fluent2App extends StatefulWidget {
     this.light,
     this.dark,
     this.brightness,
+    this.platform,
     this.density,
     this.flavor,
     this.customize,
@@ -100,6 +101,7 @@ class Fluent2App extends StatefulWidget {
     this.light,
     this.dark,
     this.brightness,
+    this.platform,
     this.density,
     this.flavor,
     this.customize,
@@ -197,6 +199,10 @@ class Fluent2App extends StatefulWidget {
 
   /// Pins the appearance; null follows the platform's.
   final Brightness? brightness;
+
+  /// The platform whose behaviour the app follows, as [Fluent2Host.platform];
+  /// null follows the ambient one.
+  final TargetPlatform? platform;
 
   /// How compact the controls stand, as [Fluent2Host.density].
   final Fluent2Density? density;
@@ -355,6 +361,9 @@ class Fluent2App extends StatefulWidget {
         EnumProperty<Brightness>('brightness', brightness, defaultValue: null),
       )
       ..add(
+        EnumProperty<TargetPlatform>('platform', platform, defaultValue: null),
+      )
+      ..add(
         DiagnosticsProperty<Fluent2Density>(
           'density',
           density,
@@ -481,6 +490,7 @@ class _Fluent2AppState extends State<Fluent2App> {
       light: widget.light,
       dark: widget.dark,
       brightness: widget.brightness,
+      platform: widget.platform,
       density: widget.density,
       flavor: widget.flavor,
       customize: widget.customize,
@@ -659,7 +669,7 @@ class Fluent2PageRoute<T> extends PageRoute<T> {
     Animation<double> secondaryAnimation,
     Widget child,
   ) =>
-      (fluent2PageTransitions[PreviewFrame.targetPlatformOf(context)] ??
+      (fluent2PageTransitions[Theme.of(context).platform] ??
               const Fluent2PageTransitionsBuilder())
           .buildTransitions<T>(
             this,
@@ -684,11 +694,11 @@ class Fluent2ScrollBehavior extends ScrollBehavior {
   /// Fluent 2's scroll behaviour.
   const Fluent2ScrollBehavior();
 
-  /// The preview frame's platform inside one, else the device's, as the rest
-  /// of Fluent 2 reads it.
+  /// The platform of the Material theme Fluent 2 builds (the device's, or the
+  /// one its host was given), as the rest of Fluent 2 reads it.
   @override
   TargetPlatform getPlatform(BuildContext context) =>
-      PreviewFrame.targetPlatformOf(context);
+      Theme.of(context).platform;
 
   @override
   Widget buildScrollbar(

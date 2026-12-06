@@ -9,7 +9,7 @@
 /// Fluent 2 depends on.
 library;
 
-import 'package:fluent2_design_ui/fluent2_design_host.dart';
+import 'package:ui_core/ui_core.dart';
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
 
 import 'theme.dart';

@@ -2,6 +2,7 @@
 /// data grids, charts, and dialogs.
 library;
 
+export 'fluent2_design/chrome_metrics.dart';
 export 'fluent2_design/components/accordion/accordion.dart';
 export 'fluent2_design/components/action_bar/action_bar.dart';
 export 'fluent2_design/components/app.dart';
@@ -44,6 +45,7 @@ export 'fluent2_design/components/input/input.dart';
 export 'fluent2_design/components/link/link.dart';
 export 'fluent2_design/components/list/list.dart';
 export 'fluent2_design/components/list/list_section.dart';
+export 'fluent2_design/components/account.dart';
 export 'fluent2_design/components/acrylic.dart';
 export 'fluent2_design/components/app_shell.dart';
 export 'fluent2_design/components/menu/menu.dart' hide Fluent2MenuRowFace;
@@ -66,9 +68,12 @@ export 'fluent2_design/components/property_list/property_list.dart';
 export 'fluent2_design/components/radio/radio.dart';
 export 'fluent2_design/components/raised.dart';
 export 'fluent2_design/components/rating/rating.dart';
+export 'fluent2_design/components/routes.dart';
 export 'fluent2_design/components/screen.dart';
 export 'fluent2_design/components/segmented/segmented.dart';
 export 'fluent2_design/components/sheet.dart';
+export 'fluent2_design/components/sheet_page.dart';
+export 'fluent2_design/components/shell_frame.dart';
 export 'fluent2_design/components/skeleton/skeleton.dart';
 export 'fluent2_design/components/slider/slider.dart';
 export 'fluent2_design/components/spin_button/spin_button.dart';

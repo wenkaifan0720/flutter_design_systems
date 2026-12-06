@@ -606,15 +606,9 @@ class Fluent2ListGroup extends StatelessWidget {
                 : fluent2Shadows(look, t.shadows.shadow4),
             clip: true,
             // The rows share the card's keylines (the keyline check).
-            child: RawKeylineRegion(
-              label: fluent2PlainText(title) ?? 'List',
-              child: rows,
-            ),
-          )
-        : RawKeylineRegion(
-            label: fluent2PlainText(title) ?? 'List',
             child: rows,
-          );
+          )
+        : rows;
     // The section header reads the title as a heading over the rows; a
     // label here as well would say it twice.
     return Semantics(

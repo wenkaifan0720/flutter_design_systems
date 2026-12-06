@@ -6,7 +6,6 @@ import 'kit_gallery/demos/app_files.dart';
 import 'kit_gallery/demos/app_request.dart';
 import 'kit_gallery/demos/app_settings.dart';
 import 'kit_gallery/demos/foundations.dart';
-import 'kit_gallery/demos/preview.dart';
 import 'kit_gallery/demos/top_bar.dart';
 import 'kit_gallery/demos/sheet.dart';
 import 'kit_gallery/demos/dialog.dart';
@@ -42,7 +41,6 @@ import 'kit_gallery/demos/entries.dart';
 import 'kit_gallery/demos/navigation.dart';
 import 'kit_gallery/demos/raised.dart';
 import 'kit_gallery/demos/collections.dart';
-import 'kit_gallery/demos/inventory.dart';
 
 /// One page of the gallery: its title and the screen it shows, by day or by night.
 typedef GalleryPage = ({
@@ -66,7 +64,6 @@ const List<GalleryPage> galleryPages = [
     build: kitAppSettingsDemo,
   ),
   (id: 'foundations', title: 'Foundations', build: kitFoundationsDemo),
-  (id: 'preview', title: 'Host, materials & preview', build: kitPreviewDemo),
   (id: 'top-bar', title: 'Top bar & screen', build: kitTopBarDemo),
   (id: 'sheet', title: 'Sheet & drawer', build: kitSheetDemo),
   (id: 'dialog', title: 'Dialog', build: kitDialogDemo),
@@ -125,10 +122,5 @@ const List<GalleryPage> galleryPages = [
     id: 'collections',
     title: 'Tables, panes, carousels & history',
     build: kitCollectionsDemo,
-  ),
-  (
-    id: 'inventory',
-    title: 'Every component, row by row',
-    build: kitInventoryDemo,
   ),
 ];

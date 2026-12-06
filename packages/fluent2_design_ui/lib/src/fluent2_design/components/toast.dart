@@ -4,7 +4,6 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart' show Material, MaterialType;
 import 'package:flutter/widgets.dart';
-import 'package:ui_core/host.dart' show ShellInsets;
 import 'package:ui_core/ui_core.dart';
 
 import '../parts/relief.dart';
@@ -116,7 +115,7 @@ Fluent2Raised showFluent2Toast(
     bottom = Fluent2ChromeMetrics.toastGap;
   } else {
     final stands = math.max(
-      ShellInsets.of(context),
+      RawShellInsets.of(context),
       Fluent2BottomStand.reachOf(
         context,
         overlay.context.findRenderObject()! as RenderBox,

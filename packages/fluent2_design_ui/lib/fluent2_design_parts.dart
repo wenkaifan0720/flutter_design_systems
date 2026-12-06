@@ -8,10 +8,8 @@
 library;
 
 export 'package:ui_core/ui_core.dart';
-export 'package:ui_core/inventory.dart';
 
 export 'fluent2_design_ui.dart';
-export 'fluent2_design_host.dart';
 export 'src/fluent2_design/colors.dart';
 export 'src/fluent2_design/component_themes.dart';
 export 'src/fluent2_design/components/avatar/avatar.dart';

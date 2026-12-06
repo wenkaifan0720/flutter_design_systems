@@ -11,7 +11,6 @@ import 'package:ui_core_test/ui_core_test.dart';
 import 'palette_fixtures.dart';
 
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
-import 'package:fluent2_design_ui/fluent2_design_host.dart';
 
 const _places = [
   Fluent2NavItem(Fluent2Icon(Fluent2Icons.book), 'Books'),

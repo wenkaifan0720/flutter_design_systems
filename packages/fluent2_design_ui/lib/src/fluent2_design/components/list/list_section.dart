@@ -1,6 +1,5 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:ui_core/ui_core.dart';
 
 import '../../theme.dart';
 import 'list.dart';
@@ -80,28 +79,22 @@ class Fluent2ListSection extends StatelessWidget {
       explicitChildNodes: true,
       // The head, the selector and the card share the section's keylines
       // (the keyline check; the card's rows hold their own).
-      child: RawKeylineRegion(
-        label: fluent2PlainText(title),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Fluent2SectionHeader(title, aside: aside, action: action),
-            if (selector != null) ...[
-              Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: selector,
-              ),
-              const SizedBox(height: Fluent2Spacing.s),
-            ],
-            Fluent2ListGroup(
-              footer: footer,
-              asCard: asCard,
-              dividers: dividers,
-              children: rows,
-            ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Fluent2SectionHeader(title, aside: aside, action: action),
+          if (selector != null) ...[
+            Align(alignment: AlignmentDirectional.centerStart, child: selector),
+            const SizedBox(height: Fluent2Spacing.s),
           ],
-        ),
+          Fluent2ListGroup(
+            footer: footer,
+            asCard: asCard,
+            dividers: dividers,
+            children: rows,
+          ),
+        ],
       ),
     );
   }

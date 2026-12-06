@@ -3,6 +3,7 @@
 // screen reader hears of each chart, in Arabic-Indic digits.
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ui_core/ui_core.dart';
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
 
 final _latin = RegExp('[0-9]');

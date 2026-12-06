@@ -6,17 +6,12 @@
 // A link opens a page in a given theme, direction and text size, the scheme every look's gallery reads:
 // /#/<page>?theme=dark&dir=rtl&text=200.
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
+import 'package:ui_core/ui_core.dart';
 
 import 'gallery_pages.dart';
 import 'kit_gallery/kit.dart';
 
-Future<void> main() async {
-  WidgetsFlutterBinding.ensureInitialized();
-  // The faces before the first frame: on the web the words never flash in a
-  // fallback face and the glyphs never draw as empty boxes.
-  await fluent2LoadFonts();
-  runApp(GalleryApp(link: GalleryLink.of(Uri.base)));
-}
+void main() => runApp(GalleryApp(link: GalleryLink.of(Uri.base)));
 
 /// What a link asks the gallery to open: `/#/<page>?theme=dark&dir=rtl&text=200`. Each part is optional; one the gallery does not know is ignored.
 class GalleryLink {

@@ -2,7 +2,8 @@
 // it from its host library, beside ui_core's host).
 import 'package:material_ui/material_ui.dart' show MaterialPageRoute;
 import 'package:flutter/widgets.dart';
-import 'package:ui_core/host.dart';
+import 'package:ui_core/ui_core.dart'
+    show RawRoutePresentation, RawRoutePresentationScope;
 
 import '../theme.dart';
 import 'sheet.dart';

@@ -5,6 +5,7 @@
 library;
 
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
+import 'package:ui_core/ui_core.dart';
 
 // Each palette's brand colour, at shade 80 of its ramp; lapis is Fluent 2's
 // own theme.

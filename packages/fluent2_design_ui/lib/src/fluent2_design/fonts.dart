@@ -32,17 +32,14 @@ const Map<String, List<String>> _faces = {
   'Fluent2IconsFilled': ['Fluent2Icons-Filled'],
 };
 
-/// Loads the faces Fluent 2 bundles, so the first frame is set in them. Await
-/// it before `runApp`: on the web a bundled face otherwise arrives after the
-/// first frames, which flash in a fallback face and draw the glyphs as empty
-/// boxes.
+/// Loads the faces Fluent 2 bundles into a widget test.
+///
+/// An app needs no call: Flutter registers a package's fonts as it starts, and
+/// on the web before the first frame. `flutter_test` doesn't, and draws text in
+/// its test font until a test loads them, as a golden does:
 ///
 /// ```dart
-/// Future<void> main() async {
-///   WidgetsFlutterBinding.ensureInitialized();
-///   await fluent2LoadFonts();
-///   runApp(const MyApp());
-/// }
+/// setUpAll(fluent2LoadFonts);
 /// ```
 Future<void> fluent2LoadFonts() => Future.wait([
   for (final MapEntry(key: family, value: files) in _faces.entries)

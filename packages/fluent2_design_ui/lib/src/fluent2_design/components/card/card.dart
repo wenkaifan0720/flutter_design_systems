@@ -1,6 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:ui_core/ui_core.dart';
+import 'package:ui_core/ui_core.dart' show RawCorner;
 
 import '../../parts/sizes.dart';
 import '../../parts/relief.dart';
@@ -227,10 +227,7 @@ class Fluent2Card extends StatelessWidget {
                   )
                 : ShapeDecoration(shape: shape.copyWith(side: rim)),
             // Its parts share the card's keylines (the keyline check).
-            child: RawKeylineRegion(
-              label: semanticLabel ?? 'Card',
-              child: clipped,
-            ),
+            child: clipped,
           );
           if (selectable) {
             box = Stack(

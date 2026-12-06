@@ -9,8 +9,8 @@
 /// package's example carries it.
 library;
 
-import 'package:fluent2_design_ui/fluent2_design_host.dart';
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
+import 'package:ui_core/ui_core.dart';
 
 import 'kit.dart';
 
@@ -112,7 +112,7 @@ class _ShellState extends State<_Shell> {
             () => wide ? _collapsed = !_collapsed : _opened = !_opened,
           ),
         ),
-        child: ShellInsets(bottomInset: 0, child: roots),
+        child: RawShellInsets(bottomInset: 0, child: roots),
       );
     }
     final band = Fluent2ShellInsets.allowance(
@@ -121,7 +121,7 @@ class _ShellState extends State<_Shell> {
     return Stack(
       fit: StackFit.expand,
       children: [
-        ShellInsets(bottomInset: band, child: roots),
+        RawShellInsets(bottomInset: band, child: roots),
         Positioned(
           left: 0,
           right: 0,

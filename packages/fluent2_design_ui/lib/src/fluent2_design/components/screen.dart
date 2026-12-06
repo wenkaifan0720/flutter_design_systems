@@ -3,7 +3,6 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart' show Material, MaterialType;
 import 'package:flutter/widgets.dart';
-import 'package:ui_core/host.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../chrome_metrics.dart';
@@ -18,7 +17,6 @@ import 'collections.dart' show Fluent2ScrollArea;
 import 'field/field.dart' show Fluent2FormSection;
 import 'sheet.dart';
 import 'top_bar.dart';
-import '../parts/words.dart';
 
 /// Root of every page: the ground (the page's ground on a phone, the content layer
 /// on the desktop), its top bar and the [body] in a column at the gutter.
@@ -43,7 +41,7 @@ import '../parts/words.dart';
 ///
 /// Bottom contract. The body reserves whatever stands over the bottom
 /// edge: the safe-area inset or, on a nav root, the shell's tab bar,
-/// published as [ShellInsets]. In scroll mode the reserve is scroll
+/// published as [RawShellInsets]. In scroll mode the reserve is scroll
 /// padding; with `scroll: false` it is published as MediaQuery bottom
 /// padding for the page's own scrollable. A nav root never owns the bottom
 /// edge: a [footer] (the page's acts, a primary button with its secondary)
@@ -166,7 +164,7 @@ class _Fluent2ScreenState extends State<Fluent2Scaffold> {
       return _onCard(context, bar);
     }
     final footer = widget.footer;
-    final shellAllowance = ShellInsets.of(context);
+    final shellAllowance = RawShellInsets.of(context);
     assert(
       shellAllowance == 0 || footer == null,
       'a nav root never owns the bottom edge: the shell\'s tab bar stands '
@@ -373,13 +371,7 @@ class _Fluent2ScreenState extends State<Fluent2Scaffold> {
 
   /// The screen's content as one keyline region: its sections, cards and
   /// fields start on one line and end on another (the keyline check).
-  Widget _held(Widget body) => RawKeylineRegion(
-    label: switch (widget.topBar) {
-      Fluent2AppBar(:final title?) => fluent2PlainText(title) ?? 'Screen',
-      _ => 'Screen',
-    },
-    child: body,
-  );
+  Widget _held(Widget body) => body;
 
   /// Whether [body] is a form's column: a [Fluent2FormSection], or a
   /// column of sections and the gaps between them.
