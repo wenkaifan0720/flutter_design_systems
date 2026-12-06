@@ -16,8 +16,7 @@ const Map<String, double> _capHeights = {
 /// The cap height, over its size, of the face [style] sets (its family
 /// with or without the package's prefix): the `capHeight` an app's face
 /// gives in [faces] (the theme's [LedgerTypeface]), else Ledger's own
-/// faces', else ui_core's table of known faces; Inter Tight's when it names
-/// none.
+/// faces', else Inter Tight's.
 double ledgerCapHeight(TextStyle? style, [LedgerTypeface? faces]) {
   final family = style?.fontFamily ?? '';
   final bare = family.substring(family.lastIndexOf('/') + 1);
@@ -29,9 +28,7 @@ double ledgerCapHeight(TextStyle? style, [LedgerTypeface? faces]) {
       }
     }
   }
-  return _capHeights[bare] ??
-      RawCapCenter.knownCapHeights[bare] ??
-      _capHeights['InterTight']!;
+  return _capHeights[bare] ?? _capHeights['InterTight']!;
 }
 
 /// [label], a one-line label set in [style], drawn with its capitals on its

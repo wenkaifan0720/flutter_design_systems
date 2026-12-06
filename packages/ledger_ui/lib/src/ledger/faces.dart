@@ -9,8 +9,8 @@ import 'fonts.dart';
 /// ([standard]) are the faces it bundles: Inter Tight, Instrument Serif and
 /// IBM Plex Mono. An app's face is set by the family its pubspec declares,
 /// with its own fallbacks, at Ledger's sizes, weights and tracking; its
-/// `capHeight` centres a label by its capitals as Ledger's are (else
-/// ui_core's table of known faces, else Inter Tight's).
+/// `capHeight` centres a label by its capitals as Ledger's are (else Inter
+/// Tight's).
 ///
 /// ```dart
 /// LedgerThemeData.light().copyWith(typeface: LedgerTypeface.standard.copyWith(serif: const RawTypeface(family: 'Fraunces', capHeight: .7)))

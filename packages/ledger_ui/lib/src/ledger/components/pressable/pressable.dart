@@ -193,6 +193,18 @@ class LedgerPressable extends StatelessWidget {
       ..add(FlagProperty('autofocus', value: autofocus, ifTrue: 'autofocus'));
   }
 
+  // What a screen reader hears it as: a link, a switch, one of a group, a
+  // checkbox, else a button ([role] none: nothing of its own).
+  RawButtonRole get _buttonRole {
+    if (role == LedgerPressRole.link) return RawButtonRole.link;
+    if (toggled != null) return RawButtonRole.toggleSwitch;
+    if (inMutuallyExclusiveGroup) return RawButtonRole.radio;
+    if (checked != null || mixed) return RawButtonRole.checkbox;
+    return role == LedgerPressRole.button
+        ? RawButtonRole.button
+        : RawButtonRole.none;
+  }
+
   @override
   Widget build(BuildContext context) {
     final t = context.ledgerTheme;
@@ -206,13 +218,10 @@ class LedgerPressable extends StatelessWidget {
       semanticLabel: semanticLabel,
       semanticValue: value,
       semanticHint: hint,
-      button: role == LedgerPressRole.button,
-      link: role == LedgerPressRole.link,
+      role: _buttonRole,
       semanticSelected: selected,
-      toggled: toggled,
-      checked: checked,
-      mixed: mixed,
-      inMutuallyExclusiveGroup: inMutuallyExclusiveGroup,
+      checked: toggled ?? checked,
+      mixed: _buttonRole == RawButtonRole.checkbox && mixed,
       expanded: expanded,
       excludeSemantics: excludeChild && semanticLabel != null,
       child: child,
