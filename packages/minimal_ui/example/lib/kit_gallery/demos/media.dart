@@ -1,11 +1,10 @@
-/// Media & reveal: the image frame (a declared media slot, and the muted,
-/// hatched placeholder that stands in while it is pending — in a hero, a
-/// grid, a row's thumbnail), the trusted media delivery underneath it, and
-/// the 120 ms height-and-fade that brings a row or a block in and out.
+/// Media & reveal: the image frame (a photograph, and the muted, hatched
+/// placeholder that stands in while it loads: in a hero, a grid, a row's
+/// thumbnail), and the 120 ms height-and-fade that brings a row or a block
+/// in and out.
 library;
 
 import 'package:minimal_ui/minimal_ui.dart';
-import 'package:minimal_ui/minimal_host.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../kit.dart';
@@ -14,20 +13,6 @@ Widget kitMediaDemo(Brightness brightness) => kitScreen(
   brightness: brightness,
   title: 'Media & reveal',
   sections: [
-    kitSection(
-      'Media slot',
-      children: [
-        const MinimalMedia.media(
-          'hero-bakery',
-          height: 160,
-          semanticLabel: 'The bakery counter at opening',
-        ),
-        kitNote(
-          'A photo slot shows its picture once the app has one; until then '
-          'a quiet placeholder, the same for the same slot, holds its place.',
-        ),
-      ],
-    ),
     kitSection(
       'Placeholder grid',
       children: [
@@ -147,15 +132,7 @@ class _Delivery extends StatelessWidget {
       padding: MinimalInsets.horizontal12Vertical8,
       child: Row(
         children: [
-          const ClipOval(
-            child: SizedBox.square(
-              dimension: 32,
-              child: MinimalMediaImage(
-                slotId: 'face-oskar',
-                fallback: MinimalAvatar('Oskar Lind', size: 32),
-              ),
-            ),
-          ),
+          const MinimalAvatar('Oskar Lind', size: 32),
           const SizedBox.square(dimension: MinimalSpacing.s12),
           Expanded(
             child: Column(
@@ -404,14 +381,6 @@ class _RevealTagsState extends State<_RevealTags> {
 //
 // One configuration each. The stage (kitSpecimenStage) styles and places them;
 // a builder never names a style.
-
-/// A declared photo slot: its picture once resolved, its placeholder
-/// holding the place until then.
-Widget kitSpecimenImgMedia() => const MinimalMedia.media(
-  'hero-bakery',
-  height: 180,
-  semanticLabel: 'The bakery counter at opening',
-);
 
 /// Square placeholders in a product grid, each seeded by its kind.
 Widget kitSpecimenImgGrid() => Row(

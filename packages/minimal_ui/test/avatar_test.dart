@@ -1,8 +1,8 @@
 import 'dart:math' as math;
+import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:minimal_ui/minimal_ui.dart';
-import 'package:minimal_ui/minimal_host.dart';
 
 import 'support/column_host.dart';
 import 'support/palettes.dart';
@@ -88,18 +88,28 @@ void main() {
       handle.dispose();
     });
 
-    testWidgets('an unresolved media slot falls back to the initials', (
-      tester,
-    ) async {
+    testWidgets('a photo shows the initials until it loads', (tester) async {
       await tester.pumpWidget(
         columnHost(
-          const Align(child: MinimalAvatar('Mara Quintero', media: 'x')),
+          Align(
+            child: MinimalAvatar(
+              'Mara Quintero',
+              size: 32,
+              photo: MemoryImage(Uint8List(0)),
+            ),
+          ),
         ),
       );
       await tester.pump();
       expect(tester.takeException(), isNull);
-      expect(find.byType(MinimalMediaImage), findsOneWidget);
+      expect(find.byType(Image), findsOneWidget);
       expect(find.text('MQ'), findsOneWidget);
+      expect(tester.getSize(find.byType(MinimalAvatar)), const Size(32, 32));
+      // The photo never loads here: the cache lets it go.
+      await tester.pumpWidget(const SizedBox());
+      imageCache
+        ..clear()
+        ..clearLiveImages();
     });
 
     testWidgets('a stack folds the rest into +N and speaks every name', (

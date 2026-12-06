@@ -8,11 +8,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-Future<void> main() async {
-  WidgetsFlutterBinding.ensureInitialized();
-  await minimalLoadFonts(); // Geist and Lucide's glyphs, before the first frame
-  runApp(ShelfApp());
-}
+void main() => runApp(ShelfApp());
 
 // ── The data ────────────────────────────────────────────────────────────────
 

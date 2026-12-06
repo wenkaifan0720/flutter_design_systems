@@ -4,7 +4,6 @@ import 'package:flutter/foundation.dart'
     show debugDefaultTargetPlatformOverride;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:minimal_ui/minimal_ui.dart';
-import 'package:minimal_ui/minimal_host.dart';
 
 import '../example/lib/kit_gallery/apps/app_frame.dart';
 import '../example/lib/gallery.dart';

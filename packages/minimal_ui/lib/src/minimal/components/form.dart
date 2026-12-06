@@ -65,10 +65,7 @@ class MinimalFormSection extends StatelessWidget {
     final title = this.title;
     final footer = this.footer;
     final so = RawStyleOf([style, t.components.formSection], const {});
-    return RawKeylineRegion(
-      label: 'MinimalFormSection',
-      child: _section(context, t, title, footer, so),
-    );
+    return _section(context, t, title, footer, so);
   }
 
   Widget _section(

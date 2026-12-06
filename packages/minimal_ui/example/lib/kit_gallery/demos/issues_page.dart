@@ -9,30 +9,9 @@
 library;
 
 import 'package:minimal_ui/minimal_ui.dart';
-import 'package:minimal_ui/minimal_host.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-import '../kit.dart';
 import '../kit_words.dart';
-
-Widget kitScreenIssuesDemo(Brightness brightness) => kitSurface(
-  brightness: brightness,
-  child: MinimalPreview(
-    light: kitTheme(Brightness.light),
-    dark: kitTheme(Brightness.dark),
-    brightness: brightness,
-    tabs: _tabs,
-    activeIndex: 1,
-    child: const KitIssuesPage(),
-  ),
-);
-
-List<MinimalNavItem> get _tabs => [
-  MinimalNavItem(Icon(LucideIcons.inbox), ar('Inbox', 'الوارد')),
-  MinimalNavItem(Icon(LucideIcons.circleUser), ar('My issues', 'مهامي')),
-  MinimalNavItem(Icon(LucideIcons.folderKanban), ar('Projects', 'المشاريع')),
-  MinimalNavItem(Icon(LucideIcons.layers), ar('Views', 'العروض')),
-];
 
 /// What kind of work an issue is; null prints no tag.
 enum _Label {

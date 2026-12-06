@@ -4,6 +4,7 @@
 // ignore_for_file: deprecated_member_use, deprecated_member_use_from_same_package
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ui_core/ui_core.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 
 import 'support/palettes.dart';

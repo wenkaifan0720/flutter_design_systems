@@ -1,7 +1,7 @@
 // Two months stand their names on their grids' edges.
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ui_core/ui_core.dart';
 import 'package:minimal_ui/minimal_ui.dart';
-import 'package:minimal_ui/minimal_host.dart';
 
 import 'support/text_scale_host.dart';
 

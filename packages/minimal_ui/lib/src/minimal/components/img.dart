@@ -6,7 +6,6 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../helpers/styled.dart';
 import '../component_themes.dart';
 import '../theme.dart';
-import 'media_slots.dart';
 
 /// What a [MinimalPlaceholderImage] stands for: it picks the placeholder's glyph and
 /// seeds its tint.
@@ -60,25 +59,16 @@ class MinimalPlaceholderImage {
   final int index;
 }
 
-/// An image in the theme's `shapes.small` inside a hairline — real corpus imagery
-/// for a declared media slot, or Minimal's placeholder while it is
-/// pending: a muted, deterministic gradient under a faint diagonal hatch,
-/// the drafting-table sign for "an image goes here".
+/// An image in the theme's `shapes.small` inside a hairline: a photograph
+/// ([MinimalMedia.photo]) or Minimal's placeholder, a muted, deterministic
+/// gradient under a faint diagonal hatch, the drafting-table sign for "an
+/// image goes here". A photograph shows the placeholder while it loads and
+/// if it fails.
 ///
-/// [MinimalMedia.media] renders the photograph resolved for one of the plan's
-/// declared media slots (`assets/media/<slot>.jpg`, or the durable
-/// reference `assets/media/remote.json` maps it to). While a linked photo
-/// is still being made the placeholder carries a slow sheen, and the photo
-/// replaces it when it lands. An unresolved or failed slot paints the
-/// placeholder seeded from the slot id — a page is never wrong to
-/// reference a declared slot. For an API that takes an [ImageProvider],
-/// [MinimalMediaSource.image] is the same slot. The positional form keeps the
-/// pure
-/// placeholder for imagery no slot covers. Decorative unless given a
-/// [semanticLabel].
+/// Decorative unless given a [semanticLabel].
 ///
 /// ```dart
-/// MinimalMedia.media('hero-bakery', height: 180)
+/// MinimalMedia.photo(AssetImage('assets/bakery.jpg'), height: 180)
 /// ```
 class MinimalMedia extends StatelessWidget {
   /// The placeholder [src] in a frame.
@@ -92,12 +82,14 @@ class MinimalMedia extends StatelessWidget {
     this.fit = BoxFit.cover,
     this.semanticLabel,
     this.style,
-  }) : media = null;
+  }) : photo = null;
 
-  /// The photograph resolved for the declared plan media slot [media].
-  const MinimalMedia.media(
-    String this.media, {
+  /// The photograph [photo] in a frame, [placeholder] standing while it
+  /// loads and if it fails.
+  const MinimalMedia.photo(
+    ImageProvider this.photo, {
     super.key,
+    MinimalPlaceholderImage? placeholder,
     this.width,
     this.height,
     this.radius,
@@ -105,13 +97,17 @@ class MinimalMedia extends StatelessWidget {
     this.fit = BoxFit.cover,
     this.semanticLabel,
     this.style,
-  }) : src = null;
+  }) : src = placeholder;
 
-  /// The placeholder it draws; null for a slot's photograph.
+  /// The placeholder it draws: for a photograph, the one that stands while
+  /// it loads and if it fails (a quiet abstract one when null).
   final MinimalPlaceholderImage? src;
 
-  /// The declared media slot id, in the media form.
-  final String? media;
+  /// The photograph, in the photo form.
+  final ImageProvider? photo;
+
+  /// The placeholder a photograph stands on when it names none.
+  static const _quiet = MinimalPlaceholderImage(MinimalMediaKind.abstract, 0);
 
   /// Unstated, the image FILLS THE CROSS AXIS — see the note in [build].
   final double? width;
@@ -144,33 +140,18 @@ class MinimalMedia extends StatelessWidget {
   /// not apply.
   final MinimalStyle? style;
 
-  /// The deterministic seed a slot id paints with when its slot resolved to
-  /// nothing. String.hashCode is not stable across runs, so the seed is its
-  /// own arithmetic.
-  static MinimalPlaceholderImage _slotFallback(String slotId) {
-    var hash = 0;
-    for (final unit in slotId.codeUnits) {
-      hash = (hash * 31 + unit) & 0x7fffffff;
-    }
-    const kinds = MinimalMediaKind.values;
-    return MinimalPlaceholderImage(
-      kinds[hash % kinds.length],
-      (hash ~/ 7) % 97,
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final t = context.minimalTheme;
-    final slotId = media;
     final Widget content;
-    if (slotId != null) {
-      content = MinimalMediaImage(
-        slotId: slotId,
+    if (photo case final picture?) {
+      final standIn = _Placeholder(src: src ?? _quiet, tokens: t);
+      content = Image(
+        image: picture,
         fit: fit,
-        // The graceful miss: an unresolved slot paints the placeholder
-        // instead of the framework's missing-asset error box.
-        fallback: _Placeholder(src: _slotFallback(slotId), tokens: t),
+        frameBuilder: (context, child, frame, sync) =>
+            frame == null && !sync ? standIn : child,
+        errorBuilder: (context, error, stack) => standIn,
       );
     } else {
       content = _Placeholder(src: src!, tokens: t);
@@ -225,7 +206,9 @@ class MinimalMedia extends StatelessWidget {
           defaultValue: null,
         ),
       )
-      ..add(StringProperty('media', media, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<ImageProvider>('photo', photo, defaultValue: null),
+      )
       ..add(DoubleProperty('width', width, defaultValue: null))
       ..add(DoubleProperty('height', height, defaultValue: null))
       ..add(DoubleProperty('radius', radius, defaultValue: null))

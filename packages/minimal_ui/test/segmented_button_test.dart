@@ -3,7 +3,6 @@ import 'dart:ui' show CheckedState, SemanticsAction, Tristate;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:minimal_ui/minimal_ui.dart';
-import 'package:minimal_ui/minimal_host.dart';
 
 import 'faces.dart';
 import 'support/padded_host.dart';

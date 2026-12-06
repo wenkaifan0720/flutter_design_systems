@@ -72,13 +72,13 @@ Widget kitIdentityDemo(Brightness brightness) => kitScreen(
             size: 32,
             image: MinimalPlaceholderImage(MinimalMediaKind.avatar, 3),
           ),
-          MinimalAvatar('Mara Quintero', size: 32, media: 'face-mara'),
+          MinimalAvatar('Mara Quintero', size: 32),
         ]),
         kitNote(
           'Initials and shade come from the name, the same every time: the '
           'initials in ink on a neutral shade of the muted ground, never the '
-          'accent or a status colour. A media slot that has not resolved '
-          'falls back to the initials.',
+          'accent or a status colour. A photo that has not arrived falls '
+          'back to the initials.',
         ),
       ],
     ),

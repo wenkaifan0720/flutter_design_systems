@@ -8,10 +8,8 @@
 library;
 
 export 'package:ui_core/ui_core.dart';
-export 'package:ui_core/inventory.dart';
 
 export 'minimal_ui.dart';
-export 'minimal_host.dart';
 export 'src/minimal/helpers/bar_actions.dart';
 export 'src/minimal/helpers/bundled.dart';
 export 'src/minimal/helpers/button_paint.dart';

@@ -7,7 +7,6 @@ import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:minimal_ui/minimal_ui.dart';
-import 'package:minimal_ui/minimal_host.dart';
 
 Widget _page(Widget body, {TextDirection direction = TextDirection.ltr}) =>
     MaterialApp(

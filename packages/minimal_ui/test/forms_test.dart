@@ -4,6 +4,7 @@
 // unset value and prints the year.
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ui_core/ui_core.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 
 Widget _app(Widget child) => MaterialApp(

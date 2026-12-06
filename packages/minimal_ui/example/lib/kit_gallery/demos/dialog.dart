@@ -7,7 +7,6 @@
 library;
 
 import 'package:minimal_ui/minimal_ui.dart';
-import 'package:minimal_ui/minimal_host.dart';
 
 import '../kit.dart';
 

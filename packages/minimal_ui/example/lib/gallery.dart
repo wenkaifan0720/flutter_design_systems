@@ -15,13 +15,7 @@ import 'kit_gallery/apps/orders_app.dart';
 import 'kit_gallery/kit.dart';
 import 'kit_gallery/kit_words.dart';
 
-Future<void> main() async {
-  WidgetsFlutterBinding.ensureInitialized();
-  // The bundled faces before the first frame, so the web build never shows
-  // a fallback face.
-  await minimalLoadFonts();
-  runApp(GalleryApp.at(Uri.base));
-}
+void main() => runApp(GalleryApp.at(Uri.base));
 
 /// One page of the example: its plain name, its glyph in the navigation, a
 /// line on what it holds, and the demos it stacks.

@@ -13,6 +13,7 @@
 // some. Copy the
 // one nearest your brand and change what you like; none is part of the
 // package's API.
+import 'package:ui_core/ui_core.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 
 /// A preset: a style and its own colours.

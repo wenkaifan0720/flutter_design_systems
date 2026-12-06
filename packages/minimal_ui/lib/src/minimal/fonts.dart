@@ -15,19 +15,14 @@ const Map<String, List<String>> _faces = {
 };
 
 /// Loads the faces Minimal bundles and Lucide, the glyphs every part draws
-/// ([LucideIcons], on its 300 cut and its own face), so the first frame is
-/// set in them. Await it before `runApp`: on the web a face otherwise
-/// arrives after the first frames, which flash in a fallback face and draw
-/// the glyphs as empty boxes. An app that names its own
-/// faces (`MinimalTypeface.app`) loads those itself, the same way, with a
-/// `FontLoader`.
+/// ([LucideIcons], on its 300 cut and its own face) into a widget test.
+///
+/// An app needs no call: Flutter registers a package's fonts as it starts, and
+/// on the web before the first frame. `flutter_test` doesn't, and draws text in
+/// its test font until a test loads them, as a golden does:
 ///
 /// ```dart
-/// Future<void> main() async {
-///   WidgetsFlutterBinding.ensureInitialized();
-///   await minimalLoadFonts();
-///   runApp(const MyApp());
-/// }
+/// setUpAll(minimalLoadFonts);
 /// ```
 Future<void> minimalLoadFonts() => Future.wait([
   for (final MapEntry(key: family, value: files) in _faces.entries)

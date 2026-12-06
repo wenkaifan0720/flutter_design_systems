@@ -1,7 +1,6 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:minimal_ui/minimal_ui.dart';
-import 'package:minimal_ui/minimal_host.dart';
 // ignore: unnecessary_import
 import 'package:minimal_ui/src/minimal/helpers/fonts.dart';
 

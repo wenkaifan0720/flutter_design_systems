@@ -401,29 +401,27 @@ class MinimalPriorityIcon extends StatelessWidget {
               .priorityNamed(priority.labelIn(context));
     // One item at its box for ui_core's keyline check: "no priority" is three
     // faint dashes whose ink it cannot find.
-    final glyph = RawKeylineFace(
-      child: SizedBox.square(
-        // A mark beside words grows with the reader's text, as they do.
-        dimension: size != null
-            ? MediaQuery.textScalerOf(context).scale(size!)
-            : so
-                  .faceSize(
-                    Size.square(
-                      MediaQuery.textScalerOf(context)
-                          .scale(so.iconSize ?? MinimalIconSize.i16),
-                    ),
-                  )
-                  .shortestSide,
-        child: CustomPaint(
-          painter: _PriorityPainter(
-            priority,
-            ink:
-                so.iconColor ??
-                (priority == MinimalPriority.urgent
-                    ? t.destructive
-                    : t.mutedForeground),
-            faint: t.borderStrong,
-          ),
+    final glyph = SizedBox.square(
+      // A mark beside words grows with the reader's text, as they do.
+      dimension: size != null
+          ? MediaQuery.textScalerOf(context).scale(size!)
+          : so
+                .faceSize(
+                  Size.square(
+                    MediaQuery.textScalerOf(context)
+                        .scale(so.iconSize ?? MinimalIconSize.i16),
+                  ),
+                )
+                .shortestSide,
+      child: CustomPaint(
+        painter: _PriorityPainter(
+          priority,
+          ink:
+              so.iconColor ??
+              (priority == MinimalPriority.urgent
+                  ? t.destructive
+                  : t.mutedForeground),
+          faint: t.borderStrong,
         ),
       ),
     );

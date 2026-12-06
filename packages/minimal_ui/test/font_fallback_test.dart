@@ -2,6 +2,7 @@
 // ThemeData.fontFamilyFallback does, so a script Geist lacks (Japanese, say)
 // is drawn in the app's face and not the platform's.
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ui_core/ui_core.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 
 List<TextStyle> _styles(MinimalThemeData t) => [

@@ -2,7 +2,7 @@
 // The example is the package's live gallery: every page builds without an error at a phone's
 // width and at a desktop's, and every widget the package exports is built by at least one page. A widget no page
 // builds fails the last test by name, so the next one added can't slip through unseen.
-// The export adds minimal_host.dart for MinimalHitTarget, named below as host-only.
+// MinimalHitTarget, a host layer's tool, is named below: no gallery page builds it.
 // ignore_for_file: unused_import
 
 import 'dart:io';
@@ -10,7 +10,6 @@ import 'dart:io';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:minimal_ui/minimal_ui.dart';
-import 'package:minimal_ui/minimal_host.dart';
 
 import '../example/lib/kit_gallery/apps/app_frame.dart';
 import '../example/lib/kit_gallery/kit.dart';

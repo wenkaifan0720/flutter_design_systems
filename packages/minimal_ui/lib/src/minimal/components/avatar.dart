@@ -11,7 +11,6 @@ import '../localizations.dart';
 import '../theme.dart';
 import 'card.dart';
 import 'img.dart';
-import 'media_slots.dart';
 
 /// A person's circle — 24 in a dense row or a stack, 28 by default, 32
 /// beside a heading. With no imagery it draws deterministic initials in
@@ -20,9 +19,9 @@ import 'media_slots.dart';
 /// and a face never borrows the accent or a status colour: identity is not
 /// meaning.
 ///
-/// [media] renders the photograph resolved for a declared plan media slot;
-/// a slot that is pending or resolved to nothing falls back to the initials
-/// — a face is never a wrong photograph. Announced as an image of [name].
+/// [photo] shows their photograph; the initials stand while it loads and
+/// if it fails, so a face is never a wrong picture. Announced as an image
+/// of [name].
 ///
 /// A disc whatever `shapes` says: a face is round by meaning. [style]
 /// dresses one, `components.avatar` every one: fill, foreground (the
@@ -39,12 +38,9 @@ class MinimalAvatar extends StatelessWidget {
     super.key,
     this.size = 28,
     this.image,
-    this.media,
+    this.photo,
     this.style,
-  }) : assert(
-         image == null || media == null,
-         'an avatar wears one face — a media slot or a placeholder, not both',
-       );
+  });
 
   /// Whose it is: its initials and its spoken label.
   final String name;
@@ -56,9 +52,8 @@ class MinimalAvatar extends StatelessWidget {
   /// A placeholder picture in place of the initials.
   final MinimalPlaceholderImage? image;
 
-  /// The declared media slot id this face resolves from, or null for the
-  /// deterministic registers.
-  final String? media;
+  /// Their photograph, over the initials once it loads.
+  final ImageProvider? photo;
 
   /// This face's style, over `components.avatar`.
   /// It reads `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
@@ -123,7 +118,6 @@ class MinimalAvatar extends StatelessWidget {
     final t = context.minimalTheme;
     final so = RawStyleOf([style, t.components.avatar], const {});
     final plate = _plate(t, so);
-    final slotId = media;
     final picture = image;
     // A disc in a row's register (up to 40) grows with the reader's text, as
     // the name beside it does; a larger one is a portrait and keeps its size.
@@ -137,16 +131,17 @@ class MinimalAvatar extends StatelessWidget {
         ? ClipOval(child: child)
         : minimalClip(plate, child: child);
     final Widget face;
-    if (slotId != null) {
+    if (photo case final shot?) {
+      final initials = _initials(t, so, box);
       face = clip(
-        SizedBox(
+        Image(
+          image: shot,
           width: box.width,
           height: box.height,
-          child: MinimalMediaImage(
-            slotId: slotId,
-            fit: BoxFit.cover,
-            fallback: _initials(t, so, box),
-          ),
+          fit: BoxFit.cover,
+          frameBuilder: (context, child, frame, sync) =>
+              frame == null && !sync ? initials : child,
+          errorBuilder: (context, error, stack) => initials,
         ),
       );
     } else if (picture != null) {
@@ -231,7 +226,9 @@ class MinimalAvatar extends StatelessWidget {
           defaultValue: null,
         ),
       )
-      ..add(StringProperty('media', media, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<ImageProvider>('photo', photo, defaultValue: null),
+      )
       ..add(
         DiagnosticsProperty<MinimalStyle>('style', style, defaultValue: null),
       );

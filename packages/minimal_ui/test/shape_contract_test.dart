@@ -23,8 +23,8 @@ import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ui_core/ui_core.dart';
 import 'package:minimal_ui/minimal_ui.dart';
-import 'package:minimal_ui/minimal_host.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 final MinimalThemeData _look = MinimalThemeData.standard(Brightness.light);
@@ -545,7 +545,6 @@ const Map<String, String> _frameless = {
   'MinimalTable': 'rows and columns',
   'MinimalSwipeActions': 'a row with actions behind it',
   'MinimalDismissible': 'a row that swipes away',
-  'MinimalMediaImage': 'the picture inside MinimalMedia',
   'MinimalInputOtp': 'cells of shapes.small, each group split like a strip',
   'MinimalRangeSlider': 'paints shapes.pill and round thumbs itself',
   'MinimalFormField': 'a label, help and error round a field',

@@ -12,32 +12,9 @@
 library;
 
 import 'package:minimal_ui/minimal_ui.dart';
-import 'package:minimal_ui/minimal_host.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-import '../kit.dart';
 import '../kit_words.dart';
-
-Widget kitScreenOrdersDemo(Brightness brightness) => kitSurface(
-  brightness: brightness,
-  child: MinimalPreview(
-    light: kitTheme(Brightness.light),
-    dark: kitTheme(Brightness.dark),
-    brightness: brightness,
-    tabs: _tabs,
-    child: const KitOrdersPage(),
-  ),
-);
-
-List<MinimalNavItem> get _tabs => [
-  MinimalNavItem(Icon(LucideIcons.receiptText), ar('Orders', 'الطلبات')),
-  MinimalNavItem(Icon(LucideIcons.croissant), ar('Products', 'المنتجات')),
-  MinimalNavItem(Icon(LucideIcons.users), ar('Customers', 'العملاء')),
-  MinimalNavItem(
-    Icon(LucideIcons.chartNoAxesColumn),
-    ar('Reports', 'التقارير'),
-  ),
-];
 
 /// Where an order stands: waiting for the oven, in it, on the shelf,
 /// collected — or overdue before it was ever baked.

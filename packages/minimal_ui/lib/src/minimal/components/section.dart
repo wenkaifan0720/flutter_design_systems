@@ -131,13 +131,10 @@ class MinimalSection extends StatelessWidget {
           ),
       style: style,
     );
-    return RawKeylineRegion(
-      label: 'MinimalSection',
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [header, child],
-      ),
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [header, child],
     );
   }
 

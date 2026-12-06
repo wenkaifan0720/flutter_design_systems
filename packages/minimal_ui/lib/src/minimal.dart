@@ -4,6 +4,7 @@
 /// app imports this library for every widget it draws.
 library;
 
+export 'minimal/chrome_metrics.dart';
 export 'minimal/component_themes.dart';
 export 'minimal/components/action_bar.dart';
 export 'minimal/components/action_sheet.dart';
@@ -62,6 +63,7 @@ export 'minimal/components/pagination.dart';
 export 'minimal/components/palette_swatch.dart';
 export 'minimal/components/panes.dart';
 export 'minimal/components/picker.dart';
+export 'minimal/components/hit_target.dart';
 export 'minimal/components/pressable.dart';
 export 'minimal/components/progress.dart';
 export 'minimal/components/property.dart';
@@ -69,6 +71,7 @@ export 'minimal/components/radio.dart';
 export 'minimal/components/range_slider.dart';
 export 'minimal/components/rating.dart';
 export 'minimal/components/reveal.dart';
+export 'minimal/components/route_chrome.dart';
 export 'minimal/components/routes.dart';
 export 'minimal/components/screen.dart';
 export 'minimal/components/search.dart';
@@ -78,6 +81,7 @@ export 'minimal/components/segmented.dart';
 export 'minimal/components/selection.dart';
 export 'minimal/components/series_charts.dart';
 export 'minimal/components/sheet.dart';
+export 'minimal/components/shell_frame.dart';
 export 'minimal/components/sign_in.dart';
 export 'minimal/components/slider.dart';
 export 'minimal/components/split_button.dart';
@@ -102,6 +106,7 @@ export 'minimal/glyphs.dart';
 // The font glue the look's patterns name (on the package's parts library).
 
 export 'minimal/format.dart';
+export 'minimal/ground.dart';
 export 'minimal/knobs.dart';
 export 'minimal/localizations.dart';
 

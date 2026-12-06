@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 
@@ -23,14 +25,14 @@ void main() {
       handle.dispose();
     });
 
-    testWidgets('an unresolved slot paints the placeholder, labelled', (
+    testWidgets('a photo stands on its placeholder until it loads, labelled', (
       tester,
     ) async {
       final handle = tester.ensureSemantics();
       await tester.pumpWidget(
         columnHost(
-          const MinimalMedia.media(
-            'hero-bakery',
+          MinimalMedia.photo(
+            MemoryImage(Uint8List(0)),
             height: 160,
             semanticLabel: 'The bakery counter',
           ),
@@ -38,10 +40,17 @@ void main() {
       );
       await tester.pump();
       expect(tester.takeException(), isNull);
+      expect(find.byType(Image), findsOneWidget);
+      expect(tester.getSize(find.byType(MinimalMedia)), const Size(390, 160));
       expect(
         tester.getSemantics(find.bySemanticsLabel('The bakery counter')),
         matchesSemantics(label: 'The bakery counter', isImage: true),
       );
+      // The photo never loads here: the cache lets it go.
+      await tester.pumpWidget(const SizedBox());
+      imageCache
+        ..clear()
+        ..clearLiveImages();
       handle.dispose();
     });
 

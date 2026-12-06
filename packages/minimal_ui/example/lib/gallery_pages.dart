@@ -2,7 +2,6 @@
 import 'package:flutter/widgets.dart';
 
 import 'kit_gallery/demos/foundations.dart';
-import 'kit_gallery/demos/preview.dart';
 import 'kit_gallery/demos/shell.dart';
 import 'kit_gallery/demos/top_bar.dart';
 import 'kit_gallery/demos/action_bar.dart';
@@ -53,11 +52,6 @@ import 'kit_gallery/demos/states.dart';
 import 'kit_gallery/demos/notices.dart';
 import 'kit_gallery/demos/dialog.dart';
 import 'kit_gallery/demos/command.dart';
-import 'kit_gallery/demos/screen_today.dart';
-import 'kit_gallery/demos/screen_habit.dart';
-import 'kit_gallery/demos/screen_new_habit.dart';
-import 'kit_gallery/demos/screen_orders.dart';
-import 'kit_gallery/demos/screen_issues.dart';
 
 /// One page of the gallery: its title and the screen it shows, by day or by night.
 typedef GalleryPage = ({
@@ -69,7 +63,6 @@ typedef GalleryPage = ({
 /// Every page, in the gallery's order.
 const List<GalleryPage> galleryPages = [
   (id: 'foundations', title: 'Foundations', build: kitFoundationsDemo),
-  (id: 'preview', title: 'Host and preview', build: kitPreviewDemo),
   (id: 'shell', title: 'Shell & routes', build: kitShellDemo),
   (id: 'top-bar', title: 'Top bar & screen', build: kitTopBarDemo),
   (id: 'action-bar', title: 'Action bar', build: kitActionBarDemo),
@@ -160,9 +153,4 @@ const List<GalleryPage> galleryPages = [
   ),
   (id: 'dialog', title: 'Dialog', build: kitDialogDemo),
   (id: 'command', title: 'Command palette', build: kitCommandDemo),
-  (id: 'screen-today', title: 'Today', build: kitScreenTodayDemo),
-  (id: 'screen-habit', title: 'Habit', build: kitScreenHabitDemo),
-  (id: 'screen-new-habit', title: 'New habit', build: kitScreenNewHabitDemo),
-  (id: 'screen-orders', title: 'Orders', build: kitScreenOrdersDemo),
-  (id: 'screen-issues', title: 'Issues', build: kitScreenIssuesDemo),
 ];

@@ -3,6 +3,7 @@
 // or its ink as the named accent rule picks, and the accent's ink, the words
 // and the rims in their own hues. A tinted grey stays a grey by night.
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ui_core/ui_core.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 
 const _briefs = {

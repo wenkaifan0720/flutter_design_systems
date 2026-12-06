@@ -1,5 +1,6 @@
 // 2.0's theme knobs: what an app sets on the theme reaches the parts.
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ui_core/ui_core.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 
 import 'support/column_host.dart';

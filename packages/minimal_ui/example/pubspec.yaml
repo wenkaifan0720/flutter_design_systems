@@ -1,5 +1,5 @@
 name: minimal_ui_example
-description: A Minimal app to copy (lib/main.dart) and the gallery of every component in every palette by day and by night (lib/gallery.dart).
+description: Minimal examples, a first app and a gallery of every component by day and by night.
 publish_to: none
 
 environment:
@@ -17,8 +17,8 @@ dependencies:
     sdk: flutter
   minimal_ui:
     path: ../
-  # An example imports the foundation itself too (its inventory, say).
-  ui_core: ^2.1.0
+  # An example imports the foundation itself too.
+  ui_core: ^3.0.0
   lucide_icons_flutter: ">=3.1.25 <5.0.0"
 
 dev_dependencies:

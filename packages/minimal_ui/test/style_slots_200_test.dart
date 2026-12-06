@@ -3,6 +3,7 @@
 // the look's own. An app's sizes and corners change the drawing, a small face
 // keeps a 40 px target, nested corners stay concentric, and RTL holds.
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ui_core/ui_core.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 
 import 'support/column_host.dart';

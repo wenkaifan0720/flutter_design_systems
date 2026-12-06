@@ -4,7 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 import 'package:minimal_ui_example/kit_gallery/apps/habits_app.dart';
-import 'package:minimal_ui_example/kit_gallery/demos/screen_orders.dart';
+import 'package:minimal_ui_example/kit_gallery/demos/orders_page.dart';
 import 'package:minimal_ui_example/kit_gallery/habits.dart';
 import 'package:minimal_ui_example/kit_gallery/kit_words.dart';
 

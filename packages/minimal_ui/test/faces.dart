@@ -2,8 +2,9 @@
 // lays out round it (ui_core's RawTapTargetPadding, or the band a compact face of
 // several controls stands in). A test that measures what a control draws
 // measures this; one that measures its layout measures the control.
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:minimal_ui/minimal_ui.dart';
+import 'package:ui_core/ui_core.dart';
 
 /// The face of the first tap target, or tap band, at or under [control]; for
 /// a control that lays out its own band round its face (a segmented

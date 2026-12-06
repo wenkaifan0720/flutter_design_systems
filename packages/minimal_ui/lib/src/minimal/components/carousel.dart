@@ -33,7 +33,7 @@ import 'pagination.dart';
 /// ui_core's ([RawCarousel]); Minimal paints it.
 ///
 /// ```dart
-/// MinimalCarouselView(height: 220, children: [for (final slot in photos) MinimalMedia.media(slot)])
+/// MinimalCarouselView(height: 220, children: [for (final photo in photos) MinimalMedia.photo(photo)])
 /// ```
 class MinimalCarouselView extends StatelessWidget {
   /// A carousel of [children].

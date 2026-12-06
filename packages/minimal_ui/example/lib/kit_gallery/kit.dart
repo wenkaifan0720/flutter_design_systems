@@ -12,7 +12,6 @@ library;
 
 import 'package:flutter/rendering.dart';
 import 'package:minimal_ui/minimal_ui.dart';
-import 'package:minimal_ui/minimal_host.dart';
 
 import 'theme.dart';
 

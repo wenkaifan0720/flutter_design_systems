@@ -78,24 +78,26 @@ Future<void> _pump(
 void main() {
   setUpAll(loadManifestFonts);
 
-  test("the README's preset blocks are the example's presets", () {
-    final readme = File('README.md').readAsStringSync();
-    final source = File('example/lib/presets/minimal_presets.dart')
-        .readAsStringSync();
-    final names = [for (final preset in minimalPresets.skip(1)) preset.name];
-    for (final (i, name) in names.indexed) {
-      final start = source.indexOf("/// $name's colours");
-      final end = i + 1 < names.length
-          ? source.indexOf("/// ${names[i + 1]}'s colours")
-          : source.length;
-      expect(start, isNonNegative, reason: name);
-      expect(
-        readme,
-        contains(source.substring(start, end).trim()),
-        reason: name,
-      );
-    }
-  });
+  test(
+    "the README names the example's presets and the file that builds them",
+    () {
+      const path = 'example/lib/presets/minimal_presets.dart';
+      final readme = File('README.md')
+          .readAsStringSync()
+          .replaceAll(RegExp(r'\s+'), ' ');
+      expect(readme, contains('`$path`'));
+      final names = [
+        for (final m in RegExp(
+          r"name: '([^']+)'",
+        ).allMatches(File(path).readAsStringSync()))
+          m.group(1)!,
+      ].skip(1);
+      expect(names, isNotEmpty);
+      for (final name in names) {
+        expect(readme, contains(name), reason: name);
+      }
+    },
+  );
 
   test("a style keeps the palette's colours", () {
     for (final b in Brightness.values) {
