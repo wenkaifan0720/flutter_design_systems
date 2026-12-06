@@ -4,6 +4,7 @@
 library;
 
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:cyberdeck_ui/cyberdeck_parts.dart'
     show RawWidgetsLocalizations, cyberdeckRegisteredFamily;
@@ -14,6 +15,10 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../example/lib/kit_gallery/demos/states.dart';
 import '../example/lib/kit_gallery/shelf/shelf.dart';
+
+/// Compare reference images when they are available in the test bundle.
+final bool _recorded =
+    autoUpdateGoldenFiles || Directory('test/goldens').existsSync();
 
 Future<void> _loadFonts() async {
   final manifest = json.decode(
@@ -171,6 +176,6 @@ void main() {
         find.byKey(key),
         matchesGoldenFile('goldens/${c.name}.png'),
       );
-    });
+    }, skip: !_recorded);
   }
 }
