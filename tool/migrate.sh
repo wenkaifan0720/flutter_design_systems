@@ -11,8 +11,8 @@
 #      the lints its new lines meet have fixes too).
 #   4. dart analyze: each use of a name ui_core or ui_core_test deprecates that is still there goes into
 #      <dir>/<package>.md (default build/migrate) with the file, the line, the deprecation's message and what to do,
-#      then every other analyzer issue (such as use_named_constants on a value ui_core 3.1 names), and one summary
-#      line is printed per package.
+#      then every other analyzer issue (such as use_named_constants on a value ui_core 3.1 names) and each dart fix
+#      golden (test_fixes/) that no longer matches, and one summary line is printed per package.
 set -euo pipefail
 
 root="$(git rev-parse --show-toplevel)"
@@ -91,7 +91,11 @@ for dir in "${dirs[@]}"; do
   rm -f "$dir"/lib/fix_data/migrate_*.yaml
   rmdir "$dir/lib/fix_data" 2>/dev/null || true
 
-  # 4. What is left.
+  # 4. What is left: the analyzer's issues, and dart fix goldens (test_fixes/) that no longer match.
+  goldens=""
+  if [[ -d "$dir/test_fixes" ]]; then
+    goldens="$( (cd "$dir/test_fixes" && dart fix --compare-to-golden 2>&1) | sed -nE 's|^Failed when applying fixes to .*/test_fixes/||p' || true)"
+  fi
   machine="$(dart analyze --format=machine "$dir" 2>&1 || true)"
   left="$(printf '%s\n' "$machine" | awk -F'|' '$3 == "DEPRECATED_MEMBER_USE" && $8 ~ /ui_core(_test)? [0-9]+\.[0-9]+\.[0-9]+/')"
   errors="$(printf '%s\n' "$machine" | grep -c '^ERROR|' || true)"
@@ -129,6 +133,14 @@ for dir in "${dirs[@]}"; do
         echo "| \`${file#"$dir/"}:$line\` | $severity \`$(tr '[:upper:]' '[:lower:]' <<<"$code")\` | ${message//|/\\|} |"
       done
     fi
+    if [[ -n "$goldens" ]]; then
+      echo
+      echo "dart fix goldens that no longer match (test_fixes/; CI's \`dart fix --compare-to-golden\` fails on each). Where"
+      echo "the difference is only ui_core's newer names (dart fix now carries an old name one step further), the new"
+      echo "output is the expectation: write it into the .expect file."
+      echo
+      printf '%s\n' "$goldens" | sed 's/^/- test_fixes\//'
+    fi
   } >"$out"
-  echo "$name: dart fix made ${fixed:-0} fixes; $count deprecated uses left; analyze $errors errors, $warnings warnings, $others other infos: $out"
+  echo "$name: dart fix made ${fixed:-0} fixes; $count deprecated uses left; analyze $errors errors, $warnings warnings, $others other infos${goldens:+; $(printf '%s\n' "$goldens" | grep -c .) dart fix goldens differ}: $out"
 done
