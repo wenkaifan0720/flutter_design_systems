@@ -72,7 +72,7 @@ class CarbonFieldBox extends StatelessWidget {
   final EdgeInsetsGeometry padding;
 
   /// The part's style, resolved for this box's state: its plane, rule
-  /// ([RawStyle.side]), outline, shadows, wash ([RawStyle.overlay]), room,
+  /// ([RawStyle.side]), outline, shadows, wash ([RawStyle.overlayColor]), room,
   /// size and the layers under and over it.
   final RawStyleOf? style;
 
@@ -173,7 +173,7 @@ CarbonInk carbonFieldInk(
       edge: wrong ? c.supportError : null,
       stroke: wrong ? 2 : 1,
       rules: [rule],
-      wash: style.overlay?.resolve(states),
+      wash: style.overlayColor?.resolve(states),
       radii: theme.radiiFor(
         const RawCorners.all(RawCorner.small),
         Size(64, height),
@@ -247,7 +247,7 @@ class CarbonPickerBox extends StatelessWidget {
 
   /// The part's style layers, first over last: the plane's fill, rule,
   /// outline, shadows, wash, room and size, the words
-  /// ([RawStyle.foreground], [RawStyle.textStyle]), the glyph at its end
+  /// ([RawStyle.foregroundColor], [RawStyle.textStyle]), the glyph at its end
   /// ([RawStyle.iconColor], [RawStyle.iconSize]), its cursor and its
   /// target ([RawStyle.tapTargetSize], which raises the touch floor only).
   final List<RawStyle?> styles;
@@ -280,11 +280,11 @@ class CarbonPickerBox extends StatelessWidget {
               : Size(
                   math.max(
                     given.width,
-                    RawTapTargets.of(context).floorOn().width,
+                    RawTapTargets.of(context).sizeOn().width,
                   ),
                   math.max(
                     given.height,
-                    RawTapTargets.of(context).floorOn().height,
+                    RawTapTargets.of(context).sizeOn().height,
                   ),
                 ),
           child: CarbonFieldBox(
@@ -326,7 +326,7 @@ class CarbonPickerBox extends StatelessWidget {
                                   ? c.textDisabled
                                   : text == null && !hintIsLabel
                                   ? c.textPlaceholder
-                                  : layered.foreground ?? c.textPrimary,
+                                  : layered.foregroundColor ?? c.textPrimary,
                             ),
                           ),
                   ),

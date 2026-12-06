@@ -37,8 +37,8 @@ class CarbonSectionHeader extends StatelessWidget {
   final Widget? trailing;
 
   /// Overrides, over [CarbonThemeData.sectionHeaderStyle]: the name's words
-  /// ([RawStyle.foreground], [RawStyle.textStyle]), the rule's ink and
-  /// weight ([RawStyle.side], else [RawStyle.edge]), the room under it
+  /// ([RawStyle.foregroundColor], [RawStyle.textStyle]), the rule's ink and
+  /// weight ([RawStyle.side], else [RawStyle.sideColor]), the room under it
   /// ([RawStyle.padding]), its box's size and where the name stands in it
   /// ([RawStyle.alignment]). `fill`, `shape`, `borderRadius`, `corners`,
   /// `depth` and `shadows` don't apply: a heading has no face of its own.
@@ -58,7 +58,9 @@ class CarbonSectionHeader extends StatelessWidget {
         title,
         style: theme.textTheme.headingCompact01
             .merge(layered.textStyle)
-            .copyWith(color: layered.foreground ?? theme.colors.textPrimary),
+            .copyWith(
+              color: layered.foregroundColor ?? theme.colors.textPrimary,
+            ),
       ),
     );
     // Carbon's `.cds--contained-list__header`: 48 high, 16 in, its name in
@@ -69,7 +71,7 @@ class CarbonSectionHeader extends StatelessWidget {
         color: rule?.style == BorderStyle.none
             ? const Color(0x00000000)
             : rule?.color ??
-                  layered.edge ??
+                  layered.sideColor ??
                   theme.colors.borderSubtleAt(CarbonLayer.levelOf(context)),
         width: rule?.width ?? 1,
         child: ConstrainedBox(
@@ -128,7 +130,7 @@ class CarbonDivider extends StatelessWidget {
   final double endIndent;
 
   /// Overrides, over [CarbonThemeData.dividerStyle]: the line's ink and
-  /// weight ([RawStyle.side], else [RawStyle.edge]), the room at its ends
+  /// weight ([RawStyle.side], else [RawStyle.sideColor]), the room at its ends
   /// ([RawStyle.padding], when no [indent] or [endIndent] is given) and its
   /// box's height. `fill`, `shape`, `borderRadius`, `corners`, `depth`
   /// and `shadows` don't apply: a rule has no face.
@@ -156,7 +158,7 @@ class CarbonDivider extends StatelessWidget {
             color: side?.style == BorderStyle.none
                 ? const Color(0x00000000)
                 : side?.color ??
-                      layered.edge ??
+                      layered.sideColor ??
                       theme.colors.borderSubtleAt(CarbonLayer.levelOf(context)),
           ),
         ),
@@ -195,11 +197,11 @@ class CarbonListGroup extends StatelessWidget {
   final Widget? footer;
 
   /// Overrides, over [CarbonThemeData.listGroupStyle]: its fill
-  /// ([RawStyle.fill]), its line ([RawStyle.side], else [RawStyle.edge]),
+  /// ([RawStyle.backgroundColor]), its line ([RawStyle.side], else [RawStyle.sideColor]),
   /// its outline ([RawStyle.shape], [RawStyle.borderRadius] or
   /// [RawStyle.corners]), [RawStyle.shadows], the room round its rows
   /// ([RawStyle.padding]), its size, and its note's words
-  /// ([RawStyle.foreground], [RawStyle.textStyle]).
+  /// ([RawStyle.foregroundColor], [RawStyle.textStyle]).
   ///
   /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
   /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
@@ -254,7 +256,7 @@ class CarbonListGroup extends StatelessWidget {
               footer!,
               style: theme.textTheme.helperText01
                   .merge(layered.textStyle)
-                  .copyWith(color: layered.foreground),
+                  .copyWith(color: layered.foregroundColor),
             ),
           ),
       ],
@@ -407,8 +409,8 @@ class CarbonListTile extends StatelessWidget {
   final bool? showChevron;
 
   /// Overrides, over [CarbonThemeData.listTileStyle]: the row's fill
-  /// ([RawStyle.fill]) and its wash under a pointer, a press or a choice
-  /// ([RawStyle.overlay]), the title's words ([RawStyle.foreground],
+  /// ([RawStyle.backgroundColor]) and its wash under a pointer, a press or a choice
+  /// ([RawStyle.overlayColor]), the title's words ([RawStyle.foregroundColor],
   /// [RawStyle.textStyle]), the leading glyph and the chevron
   /// ([RawStyle.iconColor], [RawStyle.iconSize]), the room inside it, its
   /// size, its cursor and the layers under and over it. `side`, `shape`,
@@ -425,14 +427,15 @@ class CarbonListTile extends StatelessWidget {
     final c = theme.colors;
     final layered = RawStyleOf([style, theme.listTileStyle], states);
     final off = states.contains(WidgetState.disabled);
-    final words = layered.foreground ?? (off ? c.textDisabled : c.textPrimary);
+    final words =
+        layered.foregroundColor ?? (off ? c.textDisabled : c.textPrimary);
     final chevron = showChevron ?? (onTap != null && trailing == null);
     final rtl = Directionality.of(context) == TextDirection.rtl;
     final level = CarbonLayer.levelOf(context);
     // Carbon's interactive contained list item: `layer-hover` under a
     // pointer, `layer-active` pressed, `layer-selected` chosen.
     final wash =
-        layered.overlay?.resolve(states) ??
+        layered.overlayColor?.resolve(states) ??
         (off
             ? null
             : states.contains(WidgetState.pressed)
@@ -442,7 +445,7 @@ class CarbonListTile extends StatelessWidget {
             : selected
             ? c.layerSelectedAt(level + 1)
             : null);
-    final surface = layered.fill;
+    final surface = layered.backgroundColor;
     // After a key: Carbon's 2 px inset focus outline.
     return CarbonFocusBorder(
       shown: states.contains(WidgetState.focused) && !off,
@@ -632,8 +635,8 @@ class CarbonSwitchListTile extends StatelessWidget {
   final Widget? leading;
 
   /// Overrides, over [CarbonThemeData.listTileStyle]: the row's fill
-  /// ([RawStyle.fill]) and its wash under a pointer or a press
-  /// ([RawStyle.overlay]), the title's words ([RawStyle.foreground],
+  /// ([RawStyle.backgroundColor]) and its wash under a pointer or a press
+  /// ([RawStyle.overlayColor]), the title's words ([RawStyle.foregroundColor],
   /// [RawStyle.textStyle]), the leading glyph ([RawStyle.iconColor],
   /// [RawStyle.iconSize]), the room inside it, its size, its cursor and the
   /// layers under and over it. The switch at its end takes [switchStyle].
@@ -664,7 +667,7 @@ class CarbonSwitchListTile extends StatelessWidget {
         final layered = RawStyleOf([style, theme.listTileStyle], states);
         final off = states.contains(WidgetState.disabled);
         final wash =
-            layered.overlay?.resolve(states) ??
+            layered.overlayColor?.resolve(states) ??
             (off
                 ? null
                 : states.contains(WidgetState.pressed)
@@ -673,7 +676,7 @@ class CarbonSwitchListTile extends StatelessWidget {
                       states.contains(WidgetState.focused)
                 ? c.backgroundHover
                 : null);
-        final surface = layered.fill;
+        final surface = layered.backgroundColor;
         // After a key: the hover wash and the focus rule along the row's foot.
         return CarbonFocusBorder(
           shown: states.contains(WidgetState.focused) && !off,
@@ -729,7 +732,7 @@ class CarbonSwitchListTile extends StatelessWidget {
                                   .merge(layered.textStyle)
                                   .copyWith(
                                     color:
-                                        layered.foreground ??
+                                        layered.foregroundColor ??
                                         (off ? c.textDisabled : c.textPrimary),
                                   ),
                               child: title,
@@ -816,9 +819,9 @@ class CarbonCard extends StatelessWidget {
   final String? semanticLabel;
 
   /// Overrides, over [CarbonThemeData.cardStyle]: its plane
-  /// ([RawStyle.fill]) and its wash under a pointer or a press
-  /// ([RawStyle.overlay]), its line ([RawStyle.side], else
-  /// [RawStyle.edge]), its outline ([RawStyle.shape], [RawStyle.borderRadius],
+  /// ([RawStyle.backgroundColor]) and its wash under a pointer or a press
+  /// ([RawStyle.overlayColor]), its line ([RawStyle.side], else
+  /// [RawStyle.sideColor]), its outline ([RawStyle.shape], [RawStyle.borderRadius],
   /// or [RawStyle.corners], each corner's step: the two top corners rounder
   /// than the foot, say), [RawStyle.shadows], the words and glyphs in it,
   /// the room inside its line, its size, its cursor, the spring its wash
@@ -837,7 +840,7 @@ class CarbonCard extends StatelessWidget {
     final layered = RawStyleOf([style, theme.cardStyle], states);
     // Carbon's clickable tile: `layer-hover` under a pointer or a press.
     final wash =
-        layered.overlay?.resolve(states) ??
+        layered.overlayColor?.resolve(states) ??
         (states.contains(WidgetState.pressed) ||
                 states.contains(WidgetState.hovered)
             ? c.layerHoverAt(CarbonLayer.levelOf(context) + 1)
@@ -952,7 +955,7 @@ class CarbonStat extends StatelessWidget {
   /// Overrides, over [CarbonThemeData.statStyle] (then
   /// [CarbonThemeData.cardStyle]): its card's plane, frame, outline,
   /// shadows, room and size, as [CarbonCard.style] reads them, and the
-  /// figure's words ([RawStyle.foreground], [RawStyle.textStyle]).
+  /// figure's words ([RawStyle.foregroundColor], [RawStyle.textStyle]).
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
   /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
@@ -991,7 +994,7 @@ class CarbonStat extends StatelessWidget {
                       fontWeight: FontWeight.w400,
                     )
                     .merge(layered.textStyle)
-                    .copyWith(color: layered.foreground),
+                    .copyWith(color: layered.foregroundColor),
               ),
             ),
             if (note != null) ...[

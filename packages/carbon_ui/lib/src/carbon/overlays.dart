@@ -87,10 +87,10 @@ class CarbonDialog extends StatelessWidget {
   final bool showClose;
 
   /// Overrides, over [CarbonThemeData.dialogStyle]: its fill
-  /// ([RawStyle.fill]), its frame ([RawStyle.side], else [RawStyle.edge]),
+  /// ([RawStyle.backgroundColor]), its frame ([RawStyle.side], else [RawStyle.sideColor]),
   /// its outline ([RawStyle.shape], [RawStyle.borderRadius] or
   /// [RawStyle.corners]), [RawStyle.shadows], the heading's words
-  /// ([RawStyle.foreground], [RawStyle.textStyle]), its size
+  /// ([RawStyle.foregroundColor], [RawStyle.textStyle]), its size
   /// ([RawStyle.minimumSize], [RawStyle.maximumSize], [RawStyle.fixedSize])
   /// and what stands under and over it ([RawStyle.backgroundBuilder],
   /// [RawStyle.foregroundBuilder]); the theme's [RawStyle.motion] is the
@@ -177,7 +177,7 @@ class CarbonDialog extends StatelessWidget {
                 title!,
                 style: text.heading03
                     .merge(layered.textStyle)
-                    .copyWith(color: layered.foreground ?? c.textPrimary),
+                    .copyWith(color: layered.foregroundColor ?? c.textPrimary),
               ),
             ),
         ],
@@ -410,11 +410,13 @@ Future<T?> showCarbonDialog<T>({
       CarbonMotion.of(context).panelSpring;
   return Navigator.of(context, rootNavigator: true).push<T>(
     RawModalDialogRoute<T>(
+      motion: RawMotion.spring(
+        dampingRatio: spring.dampingRatio,
+        stiffness: spring.stiffness,
+      ),
       isAlert: isAlert,
       barrierDismissible: barrierDismissible,
       barrierColor: theme.colors.overlay,
-      dampingRatio: spring.dampingRatio,
-      stiffness: spring.stiffness,
       builder: (context, details) => CarbonTheme(
         data: theme,
         child: _ClearOfKeyboard(
@@ -547,11 +549,11 @@ class CarbonSheet extends StatelessWidget {
   final List<Widget> footer;
 
   /// Overrides, over [CarbonThemeData.sheetStyle] (then
-  /// [CarbonThemeData.dialogStyle]): its fill ([RawStyle.fill]), its line
-  /// ([RawStyle.side], else [RawStyle.edge]), its outline ([RawStyle.shape],
+  /// [CarbonThemeData.dialogStyle]): its fill ([RawStyle.backgroundColor]), its line
+  /// ([RawStyle.side], else [RawStyle.sideColor]), its outline ([RawStyle.shape],
   /// [RawStyle.borderRadius] or [RawStyle.corners] over its own, the top two
   /// large and the foot square), [RawStyle.shadows], the room round what it
-  /// holds ([RawStyle.padding]), the title's words ([RawStyle.foreground],
+  /// holds ([RawStyle.padding]), the title's words ([RawStyle.foregroundColor],
   /// [RawStyle.textStyle]), its size ([RawStyle.minimumSize],
   /// [RawStyle.maximumSize], [RawStyle.fixedSize]; [maxWidth] wide and nine
   /// tenths of the screen high at most of its own) and what stands under
@@ -647,7 +649,8 @@ class CarbonSheet extends StatelessWidget {
                                             style: theme.textTheme.heading03
                                                 .merge(layered.textStyle)
                                                 .copyWith(
-                                                  color: layered.foreground,
+                                                  color:
+                                                      layered.foregroundColor,
                                                 ),
                                           ),
                                         ),
@@ -775,11 +778,13 @@ Future<T?> _showSheet<T>({
       CarbonMotion.of(context).sheetSpring;
   return Navigator.of(context, rootNavigator: true).push<T>(
     RawBottomSheetRoute<T>(
+      motion: RawMotion.spring(
+        dampingRatio: spring.dampingRatio,
+        stiffness: spring.stiffness,
+      ),
       barrierColor: theme.colors.overlay,
       barrierDismissible: barrierDismissible,
       semanticLabel: semanticLabel,
-      dampingRatio: spring.dampingRatio,
-      stiffness: spring.stiffness,
       builder: (context, details) => CarbonTheme(
         data: theme,
         child: _SheetScroll(
@@ -885,13 +890,15 @@ Future<T?> showCarbonSideSheet<T>({
       CarbonMotion.of(context).sheetSpring;
   return Navigator.of(context, rootNavigator: true).push<T>(
     RawSideSheetRoute<T>(
+      motion: RawMotion.spring(
+        dampingRatio: spring.dampingRatio,
+        stiffness: spring.stiffness,
+      ),
       edge: edge,
       width: width,
       barrierColor: theme.colors.overlay,
       barrierLabel: words.modalBarrierDismissLabel,
       semanticLabel: carbonWordsOf(title),
-      dampingRatio: spring.dampingRatio,
-      stiffness: spring.stiffness,
       builder: (context, details) => CarbonTheme(
         data: theme,
         child: _SidePanel(
@@ -931,11 +938,11 @@ class _SidePanel extends StatelessWidget {
     return Semantics(
       explicitChildNodes: true,
       child: ColoredBox(
-        color: layered.fill ?? c.layer02,
+        color: layered.backgroundColor ?? c.layer02,
         child: CarbonRule(
           color: pen?.style == BorderStyle.none
               ? const Color(0x00000000)
-              : pen?.color ?? layered.edge ?? c.textSecondary,
+              : pen?.color ?? layered.sideColor ?? c.textSecondary,
           width: pen?.width ?? theme.stroke,
           // The rule stands on the panel's inner edge: the right of a panel
           // on the left, in either reading direction.
@@ -964,7 +971,8 @@ class _SidePanel extends StatelessWidget {
                                       .merge(layered.textStyle)
                                       .copyWith(
                                         color:
-                                            layered.foreground ?? c.textPrimary,
+                                            layered.foregroundColor ??
+                                            c.textPrimary,
                                       ),
                                 ),
                               ),
@@ -1054,7 +1062,7 @@ class CarbonSheetAction<T> {
 ///, its [message], a key for each action and Cancel under a
 /// rule. Gives back the chosen action's value, or null. [style]
 /// overrides, over [CarbonThemeData.actionSheetStyle], what
-/// [CarbonSheet.style] reads, and the title's words ([RawStyle.foreground],
+/// [CarbonSheet.style] reads, and the title's words ([RawStyle.foregroundColor],
 /// [RawStyle.textStyle]).
 ///
 /// ```dart
@@ -1125,7 +1133,7 @@ class _ActionSheet<T> extends StatelessWidget {
                 textAlign: TextAlign.center,
                 style: theme.textTheme.heading03
                     .merge(layered.textStyle)
-                    .copyWith(color: layered.foreground ?? c.textPrimary),
+                    .copyWith(color: layered.foregroundColor ?? c.textPrimary),
               ),
             ),
           if (message != null) ...[
@@ -1180,10 +1188,10 @@ class CarbonToaster extends StatelessWidget {
   final Widget child;
 
   /// Overrides, over [CarbonThemeData.toastStyle], for each note: its
-  /// fill ([RawStyle.fill]), its line ([RawStyle.side], else
-  /// [RawStyle.edge]), its outline ([RawStyle.shape],
+  /// fill ([RawStyle.backgroundColor]), its line ([RawStyle.side], else
+  /// [RawStyle.sideColor]), its outline ([RawStyle.shape],
   /// [RawStyle.borderRadius] or [RawStyle.corners], each corner's step),
-  /// [RawStyle.shadows], its words ([RawStyle.foreground],
+  /// [RawStyle.shadows], its words ([RawStyle.foregroundColor],
   /// [RawStyle.textStyle]), its close glyph ([RawStyle.iconColor],
   /// [RawStyle.iconSize]), the room inside ([RawStyle.padding]), its size
   /// ([RawStyle.minimumSize], [RawStyle.maximumSize], [RawStyle.fixedSize];
@@ -1208,8 +1216,10 @@ class CarbonToaster extends StatelessWidget {
     final spring =
         carbonSpring(layered) ?? CarbonMotion.of(context).panelSpring;
     return RawToaster(
-      dampingRatio: spring.dampingRatio,
-      stiffness: spring.stiffness,
+      motion: RawMotion.spring(
+        dampingRatio: spring.dampingRatio,
+        stiffness: spring.stiffness,
+      ),
       constraints: BoxConstraints(
         maxWidth: layered.fixedSize?.width ?? layered.maximumSize?.width ?? 352,
       ),
@@ -1254,7 +1264,7 @@ class _Toast extends StatelessWidget {
       lowContrast: look.lowContrast,
     );
     final layered = RawStyleOf([style, theme.toastStyle], const {});
-    final words = layered.foreground ?? ink.text;
+    final words = layered.foregroundColor ?? ink.text;
     final width = MediaQuery.sizeOf(context).width >= 1584 ? 352.0 : 288.0;
     final opacity = details.animation.drive(
       Animatable<double>.fromCallback((v) => v.clamp(0.0, 1.0)),

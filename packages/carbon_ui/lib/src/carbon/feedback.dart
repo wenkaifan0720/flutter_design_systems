@@ -242,10 +242,10 @@ class CarbonTag extends StatelessWidget {
   final bool enabled;
 
   /// Overrides, over [CarbonThemeData.tagStyle]: its plane
-  /// ([RawStyle.fill]), a frame ([RawStyle.side], else [RawStyle.edge]),
+  /// ([RawStyle.backgroundColor]), a frame ([RawStyle.side], else [RawStyle.sideColor]),
   /// its outline ([RawStyle.shape], [RawStyle.borderRadius] or
   /// [RawStyle.corners]), [RawStyle.shadows], its words
-  /// ([RawStyle.foreground], [RawStyle.textStyle]), its glyph
+  /// ([RawStyle.foregroundColor], [RawStyle.textStyle]), its glyph
   /// ([RawStyle.iconColor], [RawStyle.iconSize]), the room inside
   /// ([RawStyle.padding]), its size ([RawStyle.minimumSize],
   /// [RawStyle.maximumSize], [RawStyle.fixedSize]) and what stands under
@@ -278,7 +278,7 @@ class CarbonTag extends StatelessWidget {
     );
     final ink = _carbonTagInk(c, type ?? typeOf(tone));
     final level = CarbonLayer.levelOf(context);
-    final words = layered.foreground ?? (off ? c.textDisabled : ink.ink);
+    final words = layered.foregroundColor ?? (off ? c.textDisabled : ink.ink);
     final height = _carbonTagHeight(size);
     final large = size == CarbonTagSize.lg;
     final close = onClose;
@@ -467,13 +467,13 @@ class CarbonProgressBar extends StatelessWidget {
   /// What it measures, for a screen reader; null: [label].
   final String? semanticLabel;
 
-  /// The fill's colour; the style's [RawStyle.foreground], else
+  /// The fill's colour; the style's [RawStyle.foregroundColor], else
   /// `interactive`, when null.
   final Color? color;
 
   /// Overrides, over [CarbonThemeData.progressStyle]: the track
-  /// ([RawStyle.fill]), a frame ([RawStyle.side] colour, else
-  /// [RawStyle.edge]), the fill's ink ([RawStyle.foreground]), the track's
+  /// ([RawStyle.backgroundColor]), a frame ([RawStyle.side] colour, else
+  /// [RawStyle.sideColor]), the fill's ink ([RawStyle.foregroundColor]), the track's
   /// height and width ([RawStyle.fixedSize], [RawStyle.minimumSize],
   /// [RawStyle.maximumSize]) and the motion the fill grows on
   /// ([RawStyle.motion]).
@@ -501,11 +501,11 @@ class CarbonProgressBar extends StatelessWidget {
           builder: (context, t, _) => CustomPaint(
             painter: _BarPainter(
               t: t.clamp(0.0, 1.0),
-              track: layered.fill ?? c.borderSubtleAt(level),
+              track: layered.backgroundColor ?? c.borderSubtleAt(level),
               line: side?.style == BorderStyle.none
                   ? null
-                  : side?.color ?? layered.edge,
-              ink: color ?? layered.foreground ?? c.interactive,
+                  : side?.color ?? layered.sideColor,
+              ink: color ?? layered.foregroundColor ?? c.interactive,
               rtl: Directionality.of(context) == TextDirection.rtl,
             ),
           ),

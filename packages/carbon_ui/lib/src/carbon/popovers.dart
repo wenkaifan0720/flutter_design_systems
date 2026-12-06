@@ -85,14 +85,14 @@ class CarbonMenu extends StatelessWidget {
   final bool alignEnd;
 
   /// Overrides, over [CarbonThemeData.menuStyle]: the sheet's fill
-  /// ([RawStyle.fill]), its line ([RawStyle.side], else [RawStyle.edge]),
+  /// ([RawStyle.backgroundColor]), its line ([RawStyle.side], else [RawStyle.sideColor]),
   /// its outline ([RawStyle.shape], [RawStyle.borderRadius] or
   /// [RawStyle.corners]), [RawStyle.shadows], its size
   /// ([RawStyle.minimumSize], [RawStyle.maximumSize]; 168 to 320 wide and
   /// 360 tall at most of its own) and the spring it opens on
   /// ([RawStyle.motion]); and each row's, for its state (disabled, focused,
-  /// hovered): its wash ([RawStyle.overlay]) and corners
-  /// ([RawStyle.borderRadius]), its words ([RawStyle.foreground],
+  /// hovered): its wash ([RawStyle.overlayColor]) and corners
+  /// ([RawStyle.borderRadius]), its words ([RawStyle.foregroundColor],
   /// [RawStyle.textStyle]), its glyphs ([RawStyle.iconColor],
   /// [RawStyle.iconSize]), its room ([RawStyle.padding]), its height
   /// ([RawStyle.minimumSize]) and its pointer ([RawStyle.mouseCursor]).
@@ -109,6 +109,10 @@ class CarbonMenu extends StatelessWidget {
     final panel = RawStyleOf(menu, const {});
     final spring = carbonSpring(panel) ?? CarbonMotion.of(context).panelSpring;
     return RawPopover(
+      motion: RawMotion.spring(
+        dampingRatio: spring.dampingRatio,
+        stiffness: spring.stiffness,
+      ),
       arrowKeyNavigation: true,
       semanticLabel: semanticLabel,
       placement: RawPopoverPlacement(
@@ -118,8 +122,6 @@ class CarbonMenu extends StatelessWidget {
         margin: CarbonSpacing.spacing03,
         matchAnchorWidth: false,
       ),
-      dampingRatio: spring.dampingRatio,
-      stiffness: spring.stiffness,
       anchorBuilder: (context, anchor) => _AnchorOpen(
         open: anchor.isOpen,
         child: Focus(
@@ -242,14 +244,14 @@ class CarbonContextMenu extends StatelessWidget {
   final String? semanticLabel;
 
   /// Overrides, over [CarbonThemeData.menuStyle]: the sheet's fill
-  /// ([RawStyle.fill]), its line ([RawStyle.side], else [RawStyle.edge]),
+  /// ([RawStyle.backgroundColor]), its line ([RawStyle.side], else [RawStyle.sideColor]),
   /// its outline ([RawStyle.shape], [RawStyle.borderRadius] or
   /// [RawStyle.corners]), [RawStyle.shadows], its size
   /// ([RawStyle.minimumSize], [RawStyle.maximumSize]; 168 to 320 wide and
   /// 420 tall at most of its own) and the spring it opens on
   /// ([RawStyle.motion]); and each row's, for its state (disabled, focused,
-  /// hovered): its wash ([RawStyle.overlay]) and corners
-  /// ([RawStyle.borderRadius]), its words ([RawStyle.foreground],
+  /// hovered): its wash ([RawStyle.overlayColor]) and corners
+  /// ([RawStyle.borderRadius]), its words ([RawStyle.foregroundColor],
   /// [RawStyle.textStyle]), its glyphs ([RawStyle.iconColor],
   /// [RawStyle.iconSize]), its room ([RawStyle.padding]) and its height
   /// ([RawStyle.minimumSize]).
@@ -266,9 +268,11 @@ class CarbonContextMenu extends StatelessWidget {
     final panel = RawStyleOf(menu, const {});
     final spring = carbonSpring(panel) ?? CarbonMotion.of(context).panelSpring;
     return RawContextMenu(
+      motion: RawMotion.spring(
+        dampingRatio: spring.dampingRatio,
+        stiffness: spring.stiffness,
+      ),
       semanticLabel: semanticLabel,
-      dampingRatio: spring.dampingRatio,
-      stiffness: spring.stiffness,
       menuChildren: [
         for (final item in items)
           RawMenuEntry(
@@ -335,7 +339,7 @@ class _Card extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = CarbonTheme.of(context);
     final c = theme.colors;
-    final plane = style.fill ?? c.layer01;
+    final plane = style.backgroundColor ?? c.layer01;
     final fixed = width ?? style.fixedSize?.width;
     final body = CarbonFrame(
       ink: carbonInk(
@@ -367,7 +371,7 @@ class _Card extends StatelessWidget {
         child: DefaultTextStyle(
           style: theme.textTheme.body01
               .merge(style.textStyle)
-              .copyWith(color: style.foreground ?? c.textPrimary),
+              .copyWith(color: style.foregroundColor ?? c.textPrimary),
           child: child,
         ),
       ),
@@ -432,11 +436,11 @@ class CarbonPopover extends StatelessWidget {
   final String? semanticLabel;
 
   /// Overrides, over [CarbonThemeData.popoverStyle]: the sheet's fill
-  /// ([RawStyle.fill]), its line ([RawStyle.side], else [RawStyle.edge]),
+  /// ([RawStyle.backgroundColor]), its line ([RawStyle.side], else [RawStyle.sideColor]),
   /// its outline ([RawStyle.shape], [RawStyle.borderRadius] or
   /// [RawStyle.corners]), [RawStyle.shadows], its room
   /// ([RawStyle.padding]), its size, the words in it
-  /// ([RawStyle.foreground], [RawStyle.textStyle]) and the spring it
+  /// ([RawStyle.foregroundColor], [RawStyle.textStyle]) and the spring it
   /// opens on ([RawStyle.motion]). `overlay` doesn't apply: a floating plane
   /// takes no press.
   ///
@@ -453,6 +457,10 @@ class CarbonPopover extends StatelessWidget {
     ], const {});
     final spring = carbonSpring(sheet) ?? CarbonMotion.of(context).panelSpring;
     return RawPopover(
+      motion: RawMotion.spring(
+        dampingRatio: spring.dampingRatio,
+        stiffness: spring.stiffness,
+      ),
       semanticLabel: semanticLabel,
       // Carbon's popover: centred on its key, its caret's tip 4 from it and
       // the plane 10 (`popover-offset`); beside the key, 10 with no caret.
@@ -465,8 +473,6 @@ class CarbonPopover extends StatelessWidget {
         margin: CarbonSpacing.spacing03,
         matchAnchorWidth: false,
       ),
-      dampingRatio: spring.dampingRatio,
-      stiffness: spring.stiffness,
       anchorBuilder: (context, anchor) => _AnchorOpen(
         open: anchor.isOpen,
         child: builder(context, anchor.toggle, anchor.isOpen),
@@ -528,11 +534,11 @@ class CarbonHoverCard extends StatelessWidget {
   final String? semanticLabel;
 
   /// Overrides, over [CarbonThemeData.popoverStyle]: the sheet's fill
-  /// ([RawStyle.fill]), its line ([RawStyle.side], else [RawStyle.edge]),
+  /// ([RawStyle.backgroundColor]), its line ([RawStyle.side], else [RawStyle.sideColor]),
   /// its outline ([RawStyle.shape], [RawStyle.borderRadius] or
   /// [RawStyle.corners]), [RawStyle.shadows], its room
   /// ([RawStyle.padding]), its size, the words in it
-  /// ([RawStyle.foreground], [RawStyle.textStyle]) and the spring it
+  /// ([RawStyle.foregroundColor], [RawStyle.textStyle]) and the spring it
   /// floats in on ([RawStyle.motion]). `overlay` doesn't apply: a floating plane
   /// takes no press.
   ///
@@ -549,6 +555,10 @@ class CarbonHoverCard extends StatelessWidget {
     ], const {});
     final spring = carbonSpring(sheet) ?? CarbonMotion.of(context).panelSpring;
     return RawPopover(
+      motion: RawMotion.spring(
+        dampingRatio: spring.dampingRatio,
+        stiffness: spring.stiffness,
+      ),
       trigger: RawPopoverTrigger.hover,
       focusOnOpen: false,
       semanticLabel: semanticLabel,
@@ -557,8 +567,6 @@ class CarbonHoverCard extends StatelessWidget {
         margin: CarbonSpacing.spacing03,
         matchAnchorWidth: false,
       ),
-      dampingRatio: spring.dampingRatio,
-      stiffness: spring.stiffness,
       anchorBuilder: (context, anchor) => child,
       overlayBuilder: (context, info) => CarbonPanelReveal(
         animation: info.animation,
@@ -618,11 +626,11 @@ class CarbonTooltip extends StatelessWidget {
   final Widget child;
 
   /// Overrides, over [CarbonThemeData.tooltipStyle]: the note's fill
-  /// ([RawStyle.fill]), its line ([RawStyle.side], else [RawStyle.edge]),
+  /// ([RawStyle.backgroundColor]), its line ([RawStyle.side], else [RawStyle.sideColor]),
   /// its outline ([RawStyle.shape], [RawStyle.borderRadius] or
   /// [RawStyle.corners]), [RawStyle.shadows], its room
   /// ([RawStyle.padding]), its size (288 wide at most of its own, as
-  /// Carbon's) and its words ([RawStyle.foreground], [RawStyle.textStyle]).
+  /// Carbon's) and its words ([RawStyle.foregroundColor], [RawStyle.textStyle]).
   /// The caret takes the note's fill. `overlay` and
   /// `motion` don't apply: the note takes no press, and fades.
   ///
@@ -834,7 +842,7 @@ class _Tip extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = CarbonTheme.of(context);
     final c = theme.colors;
-    final plane = style.fill ?? c.backgroundInverse;
+    final plane = style.backgroundColor ?? c.backgroundInverse;
     // Carbon's tooltip: body-01 in text-inverse on background-inverse, 16
     // round, 288 wide at most, a 12 by 6 caret toward the control.
     final note = ConstrainedBox(
@@ -862,7 +870,7 @@ class _Tip extends StatelessWidget {
             content ?? Text(message),
             style: theme.textTheme.body01
                 .merge(style.textStyle)
-                .copyWith(color: style.foreground ?? c.textInverse),
+                .copyWith(color: style.foregroundColor ?? c.textInverse),
           ),
         ),
       ),

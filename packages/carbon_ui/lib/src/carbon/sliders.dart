@@ -102,13 +102,13 @@ class CarbonSlider extends StatefulWidget {
   /// Whether it takes focus when it first appears.
   final bool autofocus;
 
-  /// Overrides, over [CarbonThemeData.sliderStyle]: [RawStyle.fill] the
-  /// ink of the stretch chosen and the thumb, [RawStyle.edge] the line; for
+  /// Overrides, over [CarbonThemeData.sliderStyle]: [RawStyle.backgroundColor] the
+  /// ink of the stretch chosen and the thumb, [RawStyle.sideColor] the line; for
   /// each thumb's state, its outline ([RawStyle.shape],
   /// [RawStyle.borderRadius] or [RawStyle.corners]; round of its own),
   /// [RawStyle.shadows], its size ([RawStyle.fixedSize],
   /// [RawStyle.minimumSize], [RawStyle.maximumSize]) and the plate round it
-  /// ([RawStyle.overlay]); the pointer over it ([RawStyle.mouseCursor],
+  /// ([RawStyle.overlayColor]); the pointer over it ([RawStyle.mouseCursor],
   /// resolved for the disabled and dragged states). The motion the thumb
   /// follows a key on ([RawStyle.motion]).
   ///
@@ -305,7 +305,7 @@ class _CarbonSliderState extends State<CarbonSlider> {
     final span = widget.max - widget.min;
     final fraction = ((widget.value - widget.min) / span).clamp(0.0, 1.0);
     final ink = enabled
-        ? (layered.fill ?? c.layerSelectedInverse)
+        ? (layered.backgroundColor ?? c.layerSelectedInverse)
         : c.borderDisabled;
     return LayoutBuilder(
       builder: (context, box) {
@@ -366,7 +366,7 @@ class _CarbonSliderState extends State<CarbonSlider> {
                         child: CustomPaint(
                           painter: _LinePainter(
                             fraction: f.clamp(0.0, 1.0),
-                            line: layered.edge ?? c.borderSubtleAt(level),
+                            line: layered.sideColor ?? c.borderSubtleAt(level),
                             ink: ink,
                             rtl: rtl,
                             inset: _inset,
@@ -575,7 +575,7 @@ Widget _thumb(
   final reduce = rawReduceMotionOf(context);
   return Center(
     child: CarbonStateWash(
-      wash: !enabled ? null : thumb.overlay?.resolve(states),
+      wash: !enabled ? null : thumb.overlayColor?.resolve(states),
       child: TweenAnimationBuilder<double>(
         tween: Tween(end: side),
         duration: reduce ? Duration.zero : CarbonMotion.fast02,
@@ -742,8 +742,8 @@ class CarbonRangeSlider extends StatelessWidget {
   /// Called as it ends.
   final ValueChanged<RawRangeValues>? onChangeEnd;
 
-  /// Overrides, over [CarbonThemeData.sliderStyle]: [RawStyle.fill] the
-  /// ink of the stretch and the thumbs, [RawStyle.edge] the line, and the
+  /// Overrides, over [CarbonThemeData.sliderStyle]: [RawStyle.backgroundColor] the
+  /// ink of the stretch and the thumbs, [RawStyle.sideColor] the line, and the
   /// pointer over the slider ([RawStyle.mouseCursor], resolved per state by
   /// ui_core's `RawRangeSlider`: the click cursor over the track, a grab
   /// over a thumb, grabbing for a whole drag, the arrow when off, of its
@@ -760,7 +760,7 @@ class CarbonRangeSlider extends StatelessWidget {
     final rtl = Directionality.of(context) == TextDirection.rtl;
     final enabled = onChanged != null;
     final ink = enabled
-        ? (layered.fill ?? c.layerSelectedInverse)
+        ? (layered.backgroundColor ?? c.layerSelectedInverse)
         : c.borderDisabled;
     final level = CarbonLayer.levelOf(context);
     final words = valueText ?? _plain;
@@ -785,7 +785,7 @@ class CarbonRangeSlider extends StatelessWidget {
           painter: _LinePainter(
             fraction: track.end,
             from: track.start,
-            line: layered.edge ?? c.borderSubtleAt(level),
+            line: layered.sideColor ?? c.borderSubtleAt(level),
             ink: ink,
             rtl: rtl,
             inset: 0,

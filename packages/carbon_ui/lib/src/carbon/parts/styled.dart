@@ -216,7 +216,7 @@ Widget carbonTarget(RawStyleOf style, Widget child, {bool always = false}) {
   }
   return Builder(
     builder: (context) {
-      final floor = RawTapTargets.of(context).floorOn();
+      final floor = RawTapTargets.of(context).sizeOn();
       return RawTapTargetPadding(
         minSize: given == null
             ? floor
@@ -246,7 +246,7 @@ const Set<WidgetState> _ownLineStates = {
 };
 
 /// The colour of a part's line as [style] gives it over [own], the part's
-/// own for its states: [RawStyle.side]'s colour, else [RawStyle.edge], else
+/// own for its states: [RawStyle.side]'s colour, else [RawStyle.sideColor], else
 /// [own]. Wrong ([WidgetState.error]) or off ([WidgetState.disabled]), the
 /// part keeps [own] (the danger ink, the faint line) on the side's width and
 /// shape, unless the style gives that state a colour of its own (a value
@@ -258,17 +258,17 @@ const Set<WidgetState> _ownLineStates = {
 Color? carbonLineColor(RawStyleOf style, Color? own) {
   final side = style.side;
   final held = style.states.intersection(_ownLineStates);
-  if (held.isEmpty) return side?.color ?? style.edge ?? own;
+  if (held.isEmpty) return side?.color ?? style.sideColor ?? own;
   final calm = style.at(style.states.difference(held));
   if (side != null && side.color != calm.side?.color) return side.color;
-  final edge = style.edge;
-  if (edge != null && edge != calm.edge) return edge;
+  final edge = style.sideColor;
+  if (edge != null && edge != calm.sideColor) return edge;
   return own;
 }
 
 /// [own], a part's ink, as [style] gives it: its fill
-/// ([RawStyle.fill]), its line (the colour of [RawStyle.side], else
-/// [RawStyle.edge], as [carbonLineColor] reads them, so a wrong or an off
+/// ([RawStyle.backgroundColor]), its line (the colour of [RawStyle.side], else
+/// [RawStyle.sideColor], as [carbonLineColor] reads them, so a wrong or an off
 /// part keeps its own colour; the side's width its weight, a side of
 /// [BorderStyle.none] no line), its outline ([RawStyle.shape]; else
 /// [RawStyle.borderRadius]; else [RawStyle.corners] over
@@ -291,7 +291,7 @@ CarbonInk carbonInk(
   final radius = style.borderRadius;
   final steps = style.corners;
   return CarbonInk(
-    fill: style.fill ?? own.fill,
+    fill: style.backgroundColor ?? own.fill,
     edge: none ? null : carbonLineColor(style, own.edge),
     stroke: none ? own.stroke : side?.width ?? own.stroke,
     wash: own.wash,
@@ -352,7 +352,7 @@ CarbonInk carbonOutline(
 }
 
 /// [child] in the words and glyphs [style] gives over the part's own:
-/// [text] merged with [RawStyle.textStyle], coloured [RawStyle.foreground]
+/// [text] merged with [RawStyle.textStyle], coloured [RawStyle.foregroundColor]
 /// (else [foreground]); glyphs [RawStyle.iconSize] (else [iconSize]) in
 /// [RawStyle.iconColor] (else the words' colour, else [iconColor]).
 ///
@@ -371,17 +371,17 @@ Widget carbonContent(
       foreground == null &&
       iconSize == null &&
       iconColor == null &&
-      style.foreground == null &&
+      style.foregroundColor == null &&
       style.textStyle == null &&
       style.iconColor == null &&
       style.iconSize == null) {
     return child;
   }
-  final words = style.foreground ?? foreground;
+  final words = style.foregroundColor ?? foreground;
   final merged = (text ?? const TextStyle())
       .merge(style.textStyle)
       .copyWith(color: words);
-  final glyph = style.iconColor ?? style.foreground ?? iconColor ?? words;
+  final glyph = style.iconColor ?? style.foregroundColor ?? iconColor ?? words;
   final size = style.iconSize ?? iconSize;
   return DefaultTextStyle.merge(
     style: merged,

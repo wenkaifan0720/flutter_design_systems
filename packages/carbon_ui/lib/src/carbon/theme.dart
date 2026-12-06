@@ -20,8 +20,8 @@ part 'colors.dart';
 /// How one part of Carbon looks, as Material's `ButtonStyle` is: every slot a
 /// `WidgetStateProperty`, read from a part's `style:` first, then from its
 /// component theme on [CarbonThemeData], then from the look's own default.
-/// [RawStyle.fill] is the plane, [RawStyle.edge] a frame's or a rule's
-/// colour, [RawStyle.foreground] the words.
+/// [RawStyle.backgroundColor] is the plane, [RawStyle.sideColor] a frame's or a rule's
+/// colour, [RawStyle.foregroundColor] the words.
 ///
 /// ```dart
 /// final wide = CarbonStyle(padding: const WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 32)));

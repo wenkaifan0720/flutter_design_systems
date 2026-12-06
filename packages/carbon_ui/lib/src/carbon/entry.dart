@@ -352,8 +352,8 @@ class CarbonInputGroup extends StatefulWidget {
   /// Overrides, over [CarbonThemeData.inputGroupStyle] (then
   /// [CarbonThemeData.textFieldStyle]), for its state: the box's fill,
   /// wash, line (and the rules beside the add-ons: [RawStyle.side], else
-  /// [RawStyle.edge]), outline, shadows, room and size, as
-  /// [CarbonTextField.style] reads them; the words ([RawStyle.foreground],
+  /// [RawStyle.sideColor]), outline, shadows, room and size, as
+  /// [CarbonTextField.style] reads them; the words ([RawStyle.foregroundColor],
   /// [RawStyle.textStyle]; the add-ons take the style, in the muted
   /// ink) and the layers under and over it.
   ///
@@ -429,7 +429,7 @@ class _CarbonInputGroupState extends State<CarbonInputGroup> {
     final side = rest.side;
     final ruled = side?.style == BorderStyle.none
         ? const Color(0x00000000)
-        : side?.color ?? rest.edge ?? c.borderStrong01;
+        : side?.color ?? rest.sideColor ?? c.borderStrong01;
     Widget addOn(String words) => Padding(
       padding: const EdgeInsets.symmetric(horizontal: CarbonSpacing.spacing04),
       child: Center(widthFactor: 1, child: Text(words, style: style)),
@@ -547,7 +547,7 @@ class _CarbonInputGroupState extends State<CarbonInputGroup> {
                 inputFormatters: widget.inputFormatters,
                 onChanged: widget.onChanged,
                 textStyle: rest.textStyle,
-                color: rest.foreground,
+                color: rest.foregroundColor,
               ),
             ),
           ),
@@ -627,7 +627,7 @@ class CarbonOtpField extends StatelessWidget {
   /// [CarbonThemeData.textFieldStyle]), for each box's state (the one the
   /// next figure goes in focused): its fill, wash, line, outline, shadows,
   /// room and size (44 by 52 of its own), as [CarbonTextField.style] reads
-  /// them, and the figure's words ([RawStyle.foreground],
+  /// them, and the figure's words ([RawStyle.foregroundColor],
   /// [RawStyle.textStyle]).
   ///
   /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
@@ -687,7 +687,7 @@ class CarbonOtpField extends StatelessWidget {
                     .merge(rest.textStyle)
                     .copyWith(
                       color: slot.enabled
-                          ? rest.foreground ?? c.textPrimary
+                          ? rest.foregroundColor ?? c.textPrimary
                           : c.textDisabled,
                     ),
               ),
@@ -782,9 +782,9 @@ class CarbonNumberField extends StatefulWidget {
   /// [CarbonThemeData.textFieldStyle]), for its state: the box's fill,
   /// wash, line, outline, shadows, room and size, as
   /// [CarbonTextField.style] reads them; the figure's words
-  /// ([RawStyle.foreground], [RawStyle.textStyle]); the minus and plus keys'
+  /// ([RawStyle.foregroundColor], [RawStyle.textStyle]); the minus and plus keys'
   /// glyphs ([RawStyle.iconColor], [RawStyle.iconSize]), their wash
-  /// ([RawStyle.overlay], for each key's state) and their size (40 by 40 of
+  /// ([RawStyle.overlayColor], for each key's state) and their size (40 by 40 of
   /// their own, [RawStyle.fixedSize]).
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
@@ -858,12 +858,12 @@ class _CarbonNumberFieldState extends State<CarbonNumberField> {
               onEditingComplete: field.onEditingComplete,
               enabled: enabled,
               textStyle: rest.textStyle,
-              color: rest.foreground,
+              color: rest.foregroundColor,
             ),
             buttonBuilder: (context, button) {
               final off = button.states.contains(WidgetState.disabled);
               final wash =
-                  rest.overlay?.resolve(button.states) ??
+                  rest.overlayColor?.resolve(button.states) ??
                   (off
                       ? null
                       : button.states.contains(WidgetState.hovered) ||
@@ -1033,7 +1033,7 @@ class CarbonSelect<T> extends StatelessWidget {
   /// Overrides for the field, over [CarbonThemeData.selectStyle] (then
   /// [CarbonThemeData.textFieldStyle]), for its state: its fill, wash,
   /// line, outline, shadows, room and size, as [CarbonTextField.style] reads
-  /// them; its words ([RawStyle.foreground], [RawStyle.textStyle]), its
+  /// them; its words ([RawStyle.foregroundColor], [RawStyle.textStyle]), its
   /// chevron ([RawStyle.iconColor], [RawStyle.iconSize]), its cursor and its
   /// target ([RawStyle.tapTargetSize]).
   ///
@@ -1067,6 +1067,10 @@ class CarbonSelect<T> extends StatelessWidget {
       enabled: change != null,
       child: CarbonOwnFocus(
         child: RawPopover(
+          motion: RawMotion.spring(
+            dampingRatio: CarbonMotion.of(context).panelSpring.dampingRatio,
+            stiffness: CarbonMotion.of(context).panelSpring.stiffness,
+          ),
           arrowKeyNavigation: true,
           semanticLabel: labelText ?? semanticLabel,
           placement: const RawPopoverPlacement(
@@ -1074,8 +1078,6 @@ class CarbonSelect<T> extends StatelessWidget {
             margin: CarbonSpacing.spacing03,
             maxWidth: 480,
           ),
-          dampingRatio: CarbonMotion.of(context).panelSpring.dampingRatio,
-          stiffness: CarbonMotion.of(context).panelSpring.stiffness,
           anchorBuilder: (context, anchor) => Focus(
             canRequestFocus: false,
             skipTraversal: true,
@@ -1255,7 +1257,7 @@ class CarbonCombobox<T extends Object> extends StatefulWidget {
   /// Overrides for the field, over [CarbonThemeData.comboboxStyle] (then
   /// [CarbonThemeData.textFieldStyle]), for its state: its fill, wash,
   /// line, outline, shadows, room and size, as [CarbonTextField.style] reads
-  /// them; the typed words ([RawStyle.foreground], [RawStyle.textStyle]) and
+  /// them; the typed words ([RawStyle.foregroundColor], [RawStyle.textStyle]) and
   /// the glyph at its end ([RawStyle.iconColor], [RawStyle.iconSize]).
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
@@ -1334,7 +1336,7 @@ class _CarbonComboboxState<T extends Object> extends State<CarbonCombobox<T>> {
                       enabled: widget.enabled,
                       onEditingComplete: field.submit,
                       textStyle: rest.textStyle,
-                      color: rest.foreground,
+                      color: rest.foregroundColor,
                     ),
                   ),
                   carbonGlyph(
@@ -1464,7 +1466,7 @@ class CarbonTagInput<T extends Object> extends StatefulWidget {
   /// Overrides for the field, over [CarbonThemeData.tagInputStyle] (then
   /// [CarbonThemeData.textFieldStyle]), for its state: its fill, wash,
   /// line, outline, shadows, room and size, as [CarbonTextField.style] reads
-  /// them, and the typed words ([RawStyle.foreground], [RawStyle.textStyle]).
+  /// them, and the typed words ([RawStyle.foregroundColor], [RawStyle.textStyle]).
   /// Its tags take [CarbonThemeData.tagStyle]: their fill, line, outline,
   /// words and the glyph of the key that removes one.
   ///
@@ -1531,7 +1533,7 @@ class _CarbonTagInputState<T extends Object> extends State<CarbonTagInput<T>> {
               onEditingComplete: field.submit,
               minHeight: 32,
               textStyle: rest.textStyle,
-              color: rest.foreground,
+              color: rest.foregroundColor,
             ),
             optionBuilder: (context, option, states) => CarbonMenuRow(
               styles: menu,
@@ -1575,7 +1577,7 @@ class _CarbonTagInputState<T extends Object> extends State<CarbonTagInput<T>> {
                           style: theme.textTheme.helperText01
                               .merge(chip.textStyle)
                               .copyWith(
-                                color: chip.foreground ?? c.textPrimary,
+                                color: chip.foregroundColor ?? c.textPrimary,
                               ),
                         ),
                       ),
@@ -1701,10 +1703,10 @@ class CarbonFileUpload extends StatelessWidget {
   final Widget? error;
 
   /// Overrides, over [CarbonThemeData.fileUploadStyle], for the box: its
-  /// fill ([RawStyle.fill]), its dashed line ([RawStyle.side], else
-  /// [RawStyle.edge]; the danger ink stays when it is wrong, and the faint
+  /// fill ([RawStyle.backgroundColor]), its dashed line ([RawStyle.side], else
+  /// [RawStyle.sideColor]; the danger ink stays when it is wrong, and the faint
   /// line when off, unless the style gives that state a colour), its room
-  /// ([RawStyle.padding]) and size, its words ([RawStyle.foreground],
+  /// ([RawStyle.padding]) and size, its words ([RawStyle.foregroundColor],
   /// [RawStyle.textStyle]) and its pointer ([RawStyle.mouseCursor]).
   /// `shape`, `borderRadius`, `corners`, `depth` and `shadows` don't
   /// apply: its dashes follow a box drawn by hand.
@@ -1772,7 +1774,7 @@ class CarbonFileUpload extends StatelessWidget {
                     ? c.textDisabled
                     : states.contains(WidgetState.pressed)
                     ? c.textPrimary
-                    : layered.foreground ?? c.linkPrimary;
+                    : layered.foregroundColor ?? c.linkPrimary;
                 return ConstrainedBox(
                   // Carbon's box: 96 high, as wide as it may be up to 320.
                   constraints: carbonConstraints(
@@ -1797,7 +1799,7 @@ class CarbonFileUpload extends StatelessWidget {
                                       : c.buttonDisabled,
                                 )!,
                           stroke: side?.width ?? theme.stroke,
-                          fill: layered.fill,
+                          fill: layered.backgroundColor,
                         ),
                         child: Padding(
                           padding: carbonPadding(

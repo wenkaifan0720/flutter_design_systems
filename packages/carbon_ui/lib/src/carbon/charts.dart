@@ -59,7 +59,7 @@ TextStyle _labelStyle(
 ]) => theme.textTheme.helperText01
     .merge(style?.textStyle)
     .copyWith(
-      color: style?.foreground ?? theme.colors.textSecondary,
+      color: style?.foregroundColor ?? theme.colors.textSecondary,
       fontSize: MediaQuery.textScalerOf(context)
           .scale(style?.textStyle?.fontSize ?? 12),
       fontFeatures: const [FontFeature.tabularFigures()],
@@ -513,7 +513,8 @@ class _Legend extends StatelessWidget {
                   style: theme.textTheme.helperText01
                       .merge(style?.textStyle)
                       .copyWith(
-                        color: style?.foreground ?? theme.colors.textPrimary,
+                        color:
+                            style?.foregroundColor ?? theme.colors.textPrimary,
                       ),
                 ),
               ],
@@ -578,6 +579,10 @@ class _Cartesian extends StatelessWidget {
     Widget chart = SizedBox(
       height: height,
       child: RawChart(
+        motion: RawMotion.spring(
+          dampingRatio: spring.dampingRatio,
+          stiffness: spring.stiffness,
+        ),
         series: series,
         semanticLabel: semanticLabel,
         semanticSummary: semanticSummary,
@@ -595,8 +600,6 @@ class _Cartesian extends StatelessWidget {
               12,
               10 + 18 * grow,
             ),
-        dampingRatio: spring.dampingRatio,
-        stiffness: spring.stiffness,
         builder: (context, d) {
           final a = d.active;
           final at = d.activePosition;
@@ -642,7 +645,7 @@ class _Cartesian extends StatelessWidget {
       ),
     );
     chart = carbonSized(rest, chart);
-    if (rest.fill case final surface?) {
+    if (rest.backgroundColor case final surface?) {
       chart = ColoredBox(color: surface, child: chart);
     }
     if (series.length < 2) return chart;
@@ -667,7 +670,7 @@ class _Cartesian extends StatelessWidget {
 // The axis line's ink and weight, as a chart's style gives it.
 Color? _axisInk(RawStyleOf style) => style.side?.style == BorderStyle.none
     ? const Color(0x00000000)
-    : style.side?.color ?? style.edge;
+    : style.side?.color ?? style.sideColor;
 
 /// A line chart: each series a straight 2 px line in the accent or one of
 /// the theme's tones over a hairline grid. A picked x gets a hairline down
@@ -703,11 +706,11 @@ class CarbonLineChart extends StatelessWidget {
   final String semanticLabel;
 
   /// Overrides, over [CarbonThemeData.chartStyle]: the plane behind it
-  /// ([RawStyle.fill]), the axis line ([RawStyle.side], else
-  /// [RawStyle.edge]), the words on the axes and in the legend
-  /// ([RawStyle.foreground], [RawStyle.textStyle]), the first series' ink
+  /// ([RawStyle.backgroundColor]), the axis line ([RawStyle.side], else
+  /// [RawStyle.sideColor]), the words on the axes and in the legend
+  /// ([RawStyle.foregroundColor], [RawStyle.textStyle]), the first series' ink
   /// ([RawStyle.iconColor]; the others the theme's tones), the wash behind
-  /// a bar chart's picked category ([RawStyle.overlay], hovered), the room
+  /// a bar chart's picked category ([RawStyle.overlayColor], hovered), the room
   /// round the plot ([RawStyle.padding]), its size and the spring a pick
   /// moves on ([RawStyle.motion]). The sheet that reads a pick takes
   /// [CarbonThemeData.popoverStyle]. `shape`, `borderRadius`, `corners`
@@ -828,11 +831,11 @@ class CarbonBarChart extends StatelessWidget {
   });
 
   /// Overrides, over [CarbonThemeData.chartStyle]: the plane behind it
-  /// ([RawStyle.fill]), the axis line ([RawStyle.side], else
-  /// [RawStyle.edge]), the words on the axes and in the legend
-  /// ([RawStyle.foreground], [RawStyle.textStyle]), the first series' ink
+  /// ([RawStyle.backgroundColor]), the axis line ([RawStyle.side], else
+  /// [RawStyle.sideColor]), the words on the axes and in the legend
+  /// ([RawStyle.foregroundColor], [RawStyle.textStyle]), the first series' ink
   /// ([RawStyle.iconColor]; the others the theme's tones), the wash behind
-  /// a bar chart's picked category ([RawStyle.overlay], hovered), the room
+  /// a bar chart's picked category ([RawStyle.overlayColor], hovered), the room
   /// round the plot ([RawStyle.padding]), its size and the spring a pick
   /// moves on ([RawStyle.motion]). The sheet that reads a pick takes
   /// [CarbonThemeData.popoverStyle]. `shape`, `borderRadius`, `corners`
@@ -884,7 +887,7 @@ class CarbonBarChart extends StatelessWidget {
       axis: _axisInk(rest),
       axisWidth: rest.side?.width ?? 1.4,
       palette: palette,
-      wash: rest.overlay?.resolve(const {WidgetState.hovered}),
+      wash: rest.overlayColor?.resolve(const {WidgetState.hovered}),
     ),
   );
 
@@ -950,9 +953,9 @@ class CarbonPieChart extends StatelessWidget {
   final ValueChanged<int?>? onActiveSliceChanged;
 
   /// Overrides, over [CarbonThemeData.chartStyle]: the plane under each
-  /// slice and in its seams ([RawStyle.fill]), the first slice's ink
+  /// slice and in its seams ([RawStyle.backgroundColor]), the first slice's ink
   /// ([RawStyle.iconColor]; the others the theme's tones), the words in the
-  /// middle and in the legend ([RawStyle.foreground], [RawStyle.textStyle]),
+  /// middle and in the legend ([RawStyle.foregroundColor], [RawStyle.textStyle]),
   /// the room round the pie ([RawStyle.padding]), its size and the spring a
   /// pick moves on ([RawStyle.motion]). `side`, `edge`, `overlay`,
   /// `shape`, `borderRadius`, `corners` and `shadows` don't apply: each
@@ -978,6 +981,10 @@ class CarbonPieChart extends StatelessWidget {
     final pie = SizedBox.square(
       dimension: size,
       child: RawPieChart(
+        motion: RawMotion.spring(
+          dampingRatio: spring.dampingRatio,
+          stiffness: spring.stiffness,
+        ),
         slices: slices,
         semanticLabel: semanticLabel,
         semanticSummary: semanticSummary,
@@ -986,8 +993,6 @@ class CarbonPieChart extends StatelessWidget {
         padding:
             rest.padding(Directionality.of(context)) ?? const EdgeInsets.all(8),
         onActiveSliceChanged: onActiveSliceChanged,
-        dampingRatio: spring.dampingRatio,
-        stiffness: spring.stiffness,
         builder: (context, d) {
           final a = d.active;
           final picked = a == null ? null : d.slices[a];
@@ -999,7 +1004,7 @@ class CarbonPieChart extends StatelessWidget {
                 painter: _PiePainter(
                   details: d,
                   palette: palette,
-                  surface: rest.fill ?? c.background,
+                  surface: rest.backgroundColor ?? c.background,
                 ),
               ),
               if (holeRadius > 0)
@@ -1020,7 +1025,7 @@ class CarbonPieChart extends StatelessWidget {
                                 .copyWith(fontSize: 20)
                                 .merge(rest.textStyle)
                                 .copyWith(
-                                  color: rest.foreground ?? c.textPrimary,
+                                  color: rest.foregroundColor ?? c.textPrimary,
                                 ),
                           ),
                         if (picked != null || centerCaption != null)
@@ -1178,7 +1183,7 @@ class CarbonSparkline extends StatelessWidget {
 
   /// Overrides, over [CarbonThemeData.chartStyle]: its ink
   /// ([RawStyle.iconColor]), its weight ([RawStyle.side] width), the plane
-  /// behind it ([RawStyle.fill]) and its size. `edge`, `overlay`,
+  /// behind it ([RawStyle.backgroundColor]) and its size. `edge`, `overlay`,
   /// `shape`, `borderRadius`, `corners`, `shadows`, `padding`,
   /// `foreground`, `textStyle` and `motion` don't apply: a sparkline is
   /// one line in a row of words.
@@ -1209,7 +1214,7 @@ class CarbonSparkline extends StatelessWidget {
         ),
       ),
     );
-    if (rest.fill case final surface?) {
+    if (rest.backgroundColor case final surface?) {
       line = ColoredBox(color: surface, child: line);
     }
     return Semantics(

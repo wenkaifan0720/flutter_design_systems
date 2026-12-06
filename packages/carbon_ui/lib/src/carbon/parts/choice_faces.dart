@@ -16,7 +16,7 @@ import 'styled.dart';
 
 /// The plate under a small choice: none. Carbon's checkbox, radio button
 /// and toggle take no hover or press plate; their focus is Carbon's focus
-/// outline round the box. Kept for a style's [RawStyle.overlay].
+/// outline round the box. Kept for a style's [RawStyle.overlayColor].
 Color? carbonChoiceWash(
   CarbonColors c,
   Set<WidgetState> states, {
@@ -158,11 +158,11 @@ class CarbonRadioFace extends StatelessWidget {
   /// round it shows it.
   final bool showsFocus;
 
-  /// The part's style, for [states]: the circle's fill ([RawStyle.fill]),
-  /// line ([RawStyle.side], else [RawStyle.edge]), outline ([RawStyle.shape],
+  /// The part's style, for [states]: the circle's fill ([RawStyle.backgroundColor]),
+  /// line ([RawStyle.side], else [RawStyle.sideColor]), outline ([RawStyle.shape],
   /// [RawStyle.borderRadius] or [RawStyle.corners]), [RawStyle.shadows] and
   /// size ([RawStyle.fixedSize], at most [RawStyle.maximumSize]); a wash
-  /// ([RawStyle.overlay]); the dot's ink and side ([RawStyle.iconColor],
+  /// ([RawStyle.overlayColor]); the dot's ink and side ([RawStyle.iconColor],
   /// [RawStyle.iconSize]) and the motion it grows on ([RawStyle.motion]).
   final RawStyleOf? style;
 
@@ -192,8 +192,8 @@ class CarbonRadioFace extends StatelessWidget {
             layered,
             CarbonInk(
               round: true,
-              fill: layered.fill,
-              wash: layered.overlay?.resolve(states),
+              fill: layered.backgroundColor,
+              wash: layered.overlayColor?.resolve(states),
               edge: off
                   ? c.iconDisabled
                   : wrong
@@ -317,13 +317,13 @@ class CarbonSwitchFace extends StatelessWidget {
 
   /// Overrides, over [CarbonThemeData.switchStyle] (then
   /// [CarbonThemeData.toggleStyle]), for its state (selected while on):
-  /// the pill's fill ([RawStyle.fill]), a frame ([RawStyle.side], else
-  /// [RawStyle.edge]), outline (a pill unless [RawStyle.shape],
+  /// the pill's fill ([RawStyle.backgroundColor]), a frame ([RawStyle.side], else
+  /// [RawStyle.sideColor]), outline (a pill unless [RawStyle.shape],
   /// [RawStyle.borderRadius] or [RawStyle.corners] give another),
   /// [RawStyle.shadows] and size ([RawStyle.fixedSize],
   /// [RawStyle.minimumSize], [RawStyle.maximumSize]); the knob's ink
   /// ([RawStyle.iconColor]) and side ([RawStyle.iconSize]); a wash
-  /// ([RawStyle.overlay]); the motion it slides on ([RawStyle.motion]); and
+  /// ([RawStyle.overlayColor]); the motion it slides on ([RawStyle.motion]); and
   /// what stands under and over the face ([RawStyle.backgroundBuilder],
   /// [RawStyle.foregroundBuilder]).
   ///
@@ -368,7 +368,7 @@ class CarbonSwitchFace extends StatelessWidget {
             : value
             ? c.supportSuccess
             : c.toggleOff,
-        wash: layered.overlay?.resolve(given),
+        wash: layered.overlayColor?.resolve(given),
         radii: radii,
       ),
       corners: const RawCorners.all(RawCorner.full),

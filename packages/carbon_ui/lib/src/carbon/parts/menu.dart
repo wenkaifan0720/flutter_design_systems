@@ -49,8 +49,8 @@ class CarbonPanel extends StatelessWidget {
   /// The room inside its line.
   final EdgeInsetsGeometry padding;
 
-  /// The part's style: the panel's fill ([RawStyle.fill]), its line
-  /// ([RawStyle.side], else [RawStyle.edge]), its outline ([RawStyle.shape],
+  /// The part's style: the panel's fill ([RawStyle.backgroundColor]), its line
+  /// ([RawStyle.side], else [RawStyle.sideColor]), its outline ([RawStyle.shape],
   /// [RawStyle.borderRadius] or [RawStyle.corners]), [RawStyle.shadows]
   /// and its size (an open list folds a [RawStyle.maximumSize] height into
   /// [maxHeight] with [carbonMenuHeight]).
@@ -182,8 +182,8 @@ class CarbonMenuRow extends StatelessWidget {
 
   /// The menu's style layers, first over last, for the row's state
   /// (disabled, focused, hovered when [lit] or [hovered], selected): its
-  /// wash ([RawStyle.overlay]) and its corners ([RawStyle.borderRadius]),
-  /// its words ([RawStyle.foreground], [RawStyle.textStyle]), its glyphs
+  /// wash ([RawStyle.overlayColor]) and its corners ([RawStyle.borderRadius]),
+  /// its words ([RawStyle.foregroundColor], [RawStyle.textStyle]), its glyphs
   /// ([RawStyle.iconColor], [RawStyle.iconSize]), its room
   /// ([RawStyle.padding]) and its height ([RawStyle.minimumSize]).
   final List<RawStyle?> styles;
@@ -208,7 +208,7 @@ class CarbonMenuRow extends StatelessWidget {
         ? c.textDisabled
         : danger
         ? c.textOnColor
-        : layered.foreground ??
+        : layered.foregroundColor ??
               (pointed || selected ? c.textPrimary : c.textSecondary);
     final glyph = !enabled || danger
         ? ink
@@ -223,7 +223,7 @@ class CarbonMenuRow extends StatelessWidget {
         decoration: BoxDecoration(
           color: !enabled
               ? null
-              : layered.overlay?.resolve(states) ??
+              : layered.overlayColor?.resolve(states) ??
                     (danger
                         ? c.buttonDangerPrimary
                         : lit

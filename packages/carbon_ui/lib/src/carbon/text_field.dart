@@ -335,10 +335,10 @@ class CarbonTextField extends StatefulWidget {
 
   /// Overrides, over [CarbonThemeData.textFieldStyle], for its state
   /// (disabled, focused, hovered, error): the plane inside
-  /// ([RawStyle.fill]) and its wash ([RawStyle.overlay]), the line
-  /// ([RawStyle.side], else [RawStyle.edge]), its outline ([RawStyle.shape],
+  /// ([RawStyle.backgroundColor]) and its wash ([RawStyle.overlayColor]), the line
+  /// ([RawStyle.side], else [RawStyle.sideColor]), its outline ([RawStyle.shape],
   /// [RawStyle.borderRadius], or [RawStyle.corners], one step per corner),
-  /// [RawStyle.shadows], the words ([RawStyle.foreground],
+  /// [RawStyle.shadows], the words ([RawStyle.foregroundColor],
   /// [RawStyle.textStyle]), the glyphs at its ends ([RawStyle.iconColor],
   /// [RawStyle.iconSize]), the room round the words ([RawStyle.padding]),
   /// its size ([RawStyle.minimumSize] its height), its cursor, the spring
@@ -455,7 +455,7 @@ class _CarbonTextFieldState extends State<CarbonTextField> {
             .merge(layered.textStyle)
             .copyWith(
               color:
-                  layered.foreground ??
+                  layered.foregroundColor ??
                   (widget.enabled ? c.textPrimary : c.textDisabled),
             );
     final placeholder = widget.enabled ? c.textPlaceholder : c.textDisabled;

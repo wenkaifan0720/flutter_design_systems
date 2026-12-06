@@ -260,10 +260,10 @@ class CarbonButton extends StatelessWidget {
   /// ([CarbonThemeData.buttonStyle] for secondary and tertiary,
   /// [CarbonThemeData.primaryButtonStyle],
   /// [CarbonThemeData.textButtonStyle] for ghost), for its state: its
-  /// fill ([RawStyle.fill]), a frame ([RawStyle.side], else
-  /// [RawStyle.edge]), its outline ([RawStyle.shape],
+  /// fill ([RawStyle.backgroundColor]), a frame ([RawStyle.side], else
+  /// [RawStyle.sideColor]), its outline ([RawStyle.shape],
   /// [RawStyle.borderRadius] or [RawStyle.corners]), [RawStyle.shadows],
-  /// a wash ([RawStyle.overlay]), its words ([RawStyle.foreground],
+  /// a wash ([RawStyle.overlayColor]), its words ([RawStyle.foregroundColor],
   /// [RawStyle.textStyle]) and icon ([RawStyle.iconColor],
   /// [RawStyle.iconSize]), its room ([RawStyle.padding]), its size
   /// ([RawStyle.minimumSize], [RawStyle.maximumSize], [RawStyle.fixedSize]),
@@ -337,7 +337,7 @@ class CarbonButton extends StatelessWidget {
           top: block,
           bottom: block,
         );
-    final fg = layered.foreground ?? look.words;
+    final fg = layered.foregroundColor ?? look.words;
     final label = theme.textTheme.bodyCompact01
         .merge(layered.textStyle)
         .copyWith(color: fg);
@@ -389,7 +389,7 @@ class CarbonButton extends StatelessWidget {
                 fill: look.fill,
                 edge: look.edge,
                 stroke: theme.stroke,
-                wash: layered.overlay?.resolve(states),
+                wash: layered.overlayColor?.resolve(states),
                 radii: theme.radiiFor(
                   const RawCorners.all(RawCorner.small),
                   box,
@@ -489,11 +489,11 @@ class CarbonIconButton extends StatelessWidget {
   final FocusNode? focusNode;
 
   /// Overrides, over [CarbonThemeData.iconButtonStyle], for its state
-  /// (selected while held down): its fill ([RawStyle.fill]), a frame
-  /// ([RawStyle.side], else [RawStyle.edge]), its outline (square unless
+  /// (selected while held down): its fill ([RawStyle.backgroundColor]), a frame
+  /// ([RawStyle.side], else [RawStyle.sideColor]), its outline (square unless
   /// [RawStyle.shape], [RawStyle.borderRadius] or [RawStyle.corners] give
-  /// another), [RawStyle.shadows], its wash ([RawStyle.overlay]), the
-  /// icon's colour ([RawStyle.iconColor], else [RawStyle.foreground]) and
+  /// another), [RawStyle.shadows], its wash ([RawStyle.overlayColor]), the
+  /// icon's colour ([RawStyle.iconColor], else [RawStyle.foregroundColor]) and
   /// size ([RawStyle.iconSize]), its side ([RawStyle.minimumSize]'s
   /// shortest; [RawStyle.fixedSize], [RawStyle.maximumSize]), its target
   /// ([RawStyle.tapTargetSize], never under a finger's), its pointer
@@ -529,7 +529,8 @@ class CarbonIconButton extends StatelessWidget {
         final face = layered.fixedSize == null && layered.maximumSize == null
             ? Size.square(side)
             : carbonFaceSize(layered, Size.square(side));
-        final fg = layered.foreground ?? (off ? c.iconDisabled : c.iconPrimary);
+        final fg =
+            layered.foregroundColor ?? (off ? c.iconDisabled : c.iconPrimary);
         final pressed = states.contains(WidgetState.pressed);
         final hovered = states.contains(WidgetState.hovered);
         final fill = off
@@ -555,7 +556,7 @@ class CarbonIconButton extends StatelessWidget {
                   layered,
                   CarbonInk(
                     fill: fill,
-                    wash: layered.overlay?.resolve(states),
+                    wash: layered.overlayColor?.resolve(states),
                     radii: theme.radiiFor(
                       const RawCorners.all(RawCorner.small),
                       face,

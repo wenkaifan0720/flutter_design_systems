@@ -64,11 +64,11 @@ class CarbonButtonGroup extends StatelessWidget {
   final bool iconsOnly;
 
   /// Overrides, over [CarbonThemeData.buttonGroupStyle] (then
-  /// [CarbonThemeData.buttonStyle]): the plane's fill ([RawStyle.fill]), its
+  /// [CarbonThemeData.buttonStyle]): the plane's fill ([RawStyle.backgroundColor]), its
   /// line and the rules between the keys ([RawStyle.side], else
-  /// [RawStyle.edge]), its outline ([RawStyle.shape], [RawStyle.borderRadius]
+  /// [RawStyle.sideColor]), its outline ([RawStyle.shape], [RawStyle.borderRadius]
   /// or [RawStyle.corners]) and [RawStyle.shadows]; each key, for its state:
-  /// its wash ([RawStyle.overlay]), its words ([RawStyle.foreground],
+  /// its wash ([RawStyle.overlayColor]), its words ([RawStyle.foregroundColor],
   /// [RawStyle.textStyle]) and glyph ([RawStyle.iconColor],
   /// [RawStyle.iconSize]), its room ([RawStyle.padding]), its size
   /// ([RawStyle.minimumSize], [RawStyle.maximumSize], [RawStyle.fixedSize]),
@@ -101,7 +101,7 @@ class CarbonButtonGroup extends StatelessWidget {
     final side = layered.side;
     final rule = side?.style == BorderStyle.none
         ? const Color(0x00000000)
-        : side?.color ?? layered.edge ?? c.borderStrong01;
+        : side?.color ?? layered.sideColor ?? c.borderStrong01;
     return Semantics(
       container: true,
       explicitChildNodes: true,
@@ -181,10 +181,10 @@ class _GroupKey extends StatelessWidget {
         final layered = RawStyleOf(layers, states);
         final off = states.contains(WidgetState.disabled);
         final ink =
-            layered.foreground ?? (off ? c.textDisabled : c.textPrimary);
+            layered.foregroundColor ?? (off ? c.textDisabled : c.textPrimary);
         final glyph = off ? ink : layered.iconColor ?? ink;
         final wash =
-            layered.overlay?.resolve(states) ??
+            layered.overlayColor?.resolve(states) ??
             (off
                 ? null
                 : states.contains(WidgetState.pressed)
@@ -319,11 +319,11 @@ class CarbonSplitButton extends StatelessWidget {
   /// Overrides, over [CarbonThemeData.splitButtonStyle] (then the theme's
   /// style for its kind, [CarbonThemeData.buttonStyle] or
   /// [CarbonThemeData.primaryButtonStyle]): each part's fill
-  /// ([RawStyle.fill]), its line ([RawStyle.side], else [RawStyle.edge]),
+  /// ([RawStyle.backgroundColor]), its line ([RawStyle.side], else [RawStyle.sideColor]),
   /// its outline ([RawStyle.shape],
   /// [RawStyle.borderRadius] or [RawStyle.corners]) and [RawStyle.shadows];
   /// each part, for its state (selected while its menu is open): its wash
-  /// ([RawStyle.overlay]), its words ([RawStyle.foreground],
+  /// ([RawStyle.overlayColor]), its words ([RawStyle.foregroundColor],
   /// [RawStyle.textStyle]) and the chevron ([RawStyle.iconColor],
   /// [RawStyle.iconSize]), the main part's room ([RawStyle.padding]), each
   /// part's size ([RawStyle.minimumSize], [RawStyle.maximumSize],
@@ -388,7 +388,7 @@ class CarbonSplitButton extends StatelessWidget {
                   : c.buttonSecondary);
         final ink = off
             ? c.textOnColorDisabled
-            : layered.foreground ?? c.textOnColor;
+            : layered.foregroundColor ?? c.textOnColor;
         // The action at least 10rem less the gap and the toggle, at most
         // 239 (`.cds--combo-button__primary-action`); the toggle square.
         final least = main ? 160 - 1 - height : height;
@@ -418,7 +418,8 @@ class CarbonSplitButton extends StatelessWidget {
               filled: true,
               child: ColoredBox(
                 color:
-                    layered.overlay?.resolve(given) ?? const Color(0x00000000),
+                    layered.overlayColor?.resolve(given) ??
+                    const Color(0x00000000),
                 child: main
                     ? Padding(
                         // Carbon's button room, 15 before the words and 63
@@ -541,9 +542,9 @@ class CarbonLink extends StatelessWidget {
   final bool autofocus;
 
   /// Overrides, over [CarbonThemeData.linkStyle], for its state: its words
-  /// ([RawStyle.foreground], [RawStyle.textStyle]), the line under
-  /// them ([RawStyle.side], else [RawStyle.edge]; the words' ink of its
-  /// own), its wash ([RawStyle.overlay]), its room ([RawStyle.padding]),
+  /// ([RawStyle.foregroundColor], [RawStyle.textStyle]), the line under
+  /// them ([RawStyle.side], else [RawStyle.sideColor]; the words' ink of its
+  /// own), its wash ([RawStyle.overlayColor]), its room ([RawStyle.padding]),
   /// its target ([RawStyle.tapTargetSize]) and its pointer
   /// ([RawStyle.mouseCursor]). `fill`, `shape`, `borderRadius`,
   /// `corners` and `shadows` don't apply: a link is words in running text.
@@ -575,7 +576,7 @@ class CarbonLink extends StatelessWidget {
         // and underlined under a pointer, `text-primary` and underlined
         // while pressed; a 1 px `focus` outline on the keyboard.
         final ink =
-            layered.foreground ??
+            layered.foregroundColor ??
             (off
                 ? c.textDisabled
                 : pressed
@@ -595,7 +596,7 @@ class CarbonLink extends StatelessWidget {
                   ? _UnderlinePainter(
                       color: pen?.style == BorderStyle.none
                           ? const Color(0x00000000)
-                          : pen?.color ?? layered.edge ?? ink,
+                          : pen?.color ?? layered.sideColor ?? ink,
                       width: pen?.width ?? 1,
                     )
                   : null,
@@ -668,11 +669,11 @@ class CarbonKbd extends StatelessWidget {
   final String? semanticLabel;
 
   /// Overrides, over [CarbonThemeData.kbdStyle]: the cap's fill
-  /// ([RawStyle.fill]), its line
-  /// ([RawStyle.side], else [RawStyle.edge]), its outline ([RawStyle.shape],
+  /// ([RawStyle.backgroundColor]), its line
+  /// ([RawStyle.side], else [RawStyle.sideColor]), its outline ([RawStyle.shape],
   /// [RawStyle.borderRadius] or [RawStyle.corners]), [RawStyle.shadows], its
   /// room ([RawStyle.padding]), its size (26 square at least of its own)
-  /// and its figure ([RawStyle.foreground], [RawStyle.textStyle]).
+  /// and its figure ([RawStyle.foregroundColor], [RawStyle.textStyle]).
   /// `overlay` doesn't apply: a cap only names a key.
   ///
   /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
@@ -695,7 +696,7 @@ class CarbonKbd extends StatelessWidget {
         child: CarbonRule(
           color: side?.style == BorderStyle.none
               ? const Color(0x00000000)
-              : side?.color ?? layered.edge ?? c.borderStrong01,
+              : side?.color ?? layered.sideColor ?? c.borderStrong01,
           width: 2.2,
           child: CarbonFrame(
             ink: carbonInk(
@@ -728,7 +729,9 @@ class CarbonKbd extends StatelessWidget {
                         fontFeatures: const [FontFeature.tabularFigures()],
                       )
                       .merge(layered.textStyle)
-                      .copyWith(color: layered.foreground ?? c.textPrimary),
+                      .copyWith(
+                        color: layered.foregroundColor ?? c.textPrimary,
+                      ),
                 ),
               ),
             ),

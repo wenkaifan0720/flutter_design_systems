@@ -140,11 +140,11 @@ class CarbonCalendar extends StatefulWidget {
 
   /// Overrides, over [CarbonThemeData.calendarStyle], for each day's state
   /// (selected for a chosen day or a span's end, hovered, pressed, focused,
-  /// disabled): its fill ([RawStyle.fill]; the ink on a chosen day of its
-  /// own), its figure ([RawStyle.foreground], [RawStyle.textStyle]), its
-  /// line ([RawStyle.side], else [RawStyle.edge]), its outline (a circle
+  /// disabled): its fill ([RawStyle.backgroundColor]; the ink on a chosen day of its
+  /// own), its figure ([RawStyle.foregroundColor], [RawStyle.textStyle]), its
+  /// line ([RawStyle.side], else [RawStyle.sideColor]), its outline (a circle
   /// unless [RawStyle.shape], [RawStyle.borderRadius] or [RawStyle.corners]
-  /// give another), [RawStyle.shadows], its wash ([RawStyle.overlay]) and
+  /// give another), [RawStyle.shadows], its wash ([RawStyle.overlayColor]) and
   /// its size; the month keys' glyphs ([RawStyle.iconColor],
   /// [RawStyle.iconSize]) and the room round it all ([RawStyle.padding]).
   ///
@@ -367,7 +367,7 @@ class _CarbonCalendarState extends State<CarbonCalendar> {
                     size: face,
                     child: CarbonStateWash(
                       wash:
-                          layered.overlay?.resolve(dayStates) ??
+                          layered.overlayColor?.resolve(dayStates) ??
                           (hover ? c.backgroundHover : null),
                       child: CarbonFrame(
                         ink: carbonInk(
@@ -400,7 +400,7 @@ class _CarbonCalendarState extends State<CarbonCalendar> {
                                   .merge(layered.textStyle)
                                   .copyWith(
                                     color: day.enabled
-                                        ? layered.foreground ?? figure
+                                        ? layered.foregroundColor ?? figure
                                         : figure,
                                   ),
                             ),
@@ -580,10 +580,12 @@ class CarbonDatePicker extends StatelessWidget {
       enabled: enabled,
       child: CarbonOwnFocus(
         child: RawPopover(
+          motion: RawMotion.spring(
+            dampingRatio: CarbonMotion.of(context).panelSpring.dampingRatio,
+            stiffness: CarbonMotion.of(context).panelSpring.stiffness,
+          ),
           semanticLabel: labelText,
           placement: _calendarPlacement,
-          dampingRatio: CarbonMotion.of(context).panelSpring.dampingRatio,
-          stiffness: CarbonMotion.of(context).panelSpring.stiffness,
           anchorBuilder: (context, anchor) => CarbonPickerBox(
             styles: [style, theme.datePickerStyle, theme.textFieldStyle],
             onPressed: enabled ? anchor.toggle : null,
@@ -749,10 +751,12 @@ class CarbonDateRangePicker extends StatelessWidget {
       enabled: enabled,
       child: CarbonOwnFocus(
         child: RawPopover(
+          motion: RawMotion.spring(
+            dampingRatio: CarbonMotion.of(context).panelSpring.dampingRatio,
+            stiffness: CarbonMotion.of(context).panelSpring.stiffness,
+          ),
           semanticLabel: labelText,
           placement: _calendarPlacement,
-          dampingRatio: CarbonMotion.of(context).panelSpring.dampingRatio,
-          stiffness: CarbonMotion.of(context).panelSpring.stiffness,
           anchorBuilder: (context, anchor) => CarbonPickerBox(
             styles: [style, theme.datePickerStyle, theme.textFieldStyle],
             onPressed: enabled ? anchor.toggle : null,
@@ -872,9 +876,9 @@ class CarbonTimeField extends StatelessWidget {
   /// Overrides, over [CarbonThemeData.timeFieldStyle] (then
   /// [CarbonThemeData.textFieldStyle]), for its state: the box's fill,
   /// wash, line, outline, shadows, room and size, as
-  /// [CarbonTextField.style] reads them; the figures ([RawStyle.foreground],
+  /// [CarbonTextField.style] reads them; the figures ([RawStyle.foregroundColor],
   /// [RawStyle.textStyle]) and the wash on the segment the keys are on
-  /// ([RawStyle.overlay], focused); the clock glyph ([RawStyle.iconColor],
+  /// ([RawStyle.overlayColor], focused); the clock glyph ([RawStyle.iconColor],
   /// [RawStyle.iconSize]).
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
@@ -942,7 +946,7 @@ class CarbonTimeField extends StatelessWidget {
                   child: DecoratedBox(
                     decoration: BoxDecoration(
                       color:
-                          rest.overlay?.resolve(segment.states) ??
+                          rest.overlayColor?.resolve(segment.states) ??
                           (on
                               ? CarbonColors.mix(c.interactive, 0.18, c.layer01)
                               : null),
@@ -958,7 +962,7 @@ class CarbonTimeField extends StatelessWidget {
                         style: figures.copyWith(
                           color: !enabled || segment.isPlaceholder
                               ? c.textDisabled
-                              : rest.foreground ?? c.textPrimary,
+                              : rest.foregroundColor ?? c.textPrimary,
                         ),
                       ),
                     ),
@@ -1021,10 +1025,10 @@ class CarbonWheelPicker extends StatelessWidget {
   final int visibleItemCount;
 
   /// Overrides, over [CarbonThemeData.wheelPickerStyle]: the chosen row's
-  /// words ([RawStyle.foreground], [RawStyle.textStyle]; the others take
+  /// words ([RawStyle.foregroundColor], [RawStyle.textStyle]; the others take
   /// the style in the muted ink), each row's least height
   /// ([RawStyle.minimumSize], 40 of its own), the band's lines
-  /// ([RawStyle.side], else [RawStyle.edge], for a column's state:
+  /// ([RawStyle.side], else [RawStyle.sideColor], for a column's state:
   /// focused), the spring a column settles on ([RawStyle.motion]) and the
   /// wheel's size. `fill`, `shape`, `borderRadius`, `corners`, `depth`,
   /// `shadows` and `padding` don't apply: a wheel is words under a band.
@@ -1047,21 +1051,23 @@ class CarbonWheelPicker extends StatelessWidget {
     return carbonSized(
       rest,
       RawPicker(
+        motion: RawMotion.spring(
+          dampingRatio: spring.dampingRatio,
+          stiffness: spring.stiffness,
+        ),
         columns: (_) => columns,
         selection: selection,
         onChanged: onChanged,
         itemExtent: extent,
         visibleItemCount: visibleItemCount,
         semanticLabel: semanticLabel,
-        dampingRatio: spring.dampingRatio,
-        stiffness: spring.stiffness,
         itemBuilder: (context, item) => Center(
           child: Text(
             item.label,
             style: item.selected
                 ? theme.textTheme.headingCompact01
                       .merge(rest.textStyle)
-                      .copyWith(color: rest.foreground ?? c.textPrimary)
+                      .copyWith(color: rest.foregroundColor ?? c.textPrimary)
                 : theme.textTheme.body01
                       .merge(rest.textStyle)
                       .copyWith(
@@ -1088,7 +1094,7 @@ class CarbonWheelPicker extends StatelessWidget {
                               color: side?.style == BorderStyle.none
                                   ? const Color(0x00000000)
                                   : side?.color ??
-                                        layered.edge ??
+                                        layered.sideColor ??
                                         (details.states.contains(
                                               WidgetState.focused,
                                             )
@@ -1165,10 +1171,10 @@ class CarbonColorPicker extends StatefulWidget {
 
   /// Overrides, over [CarbonThemeData.colorPickerStyle]: the rule
   /// round the field, the strips and the swatch ([RawStyle.side], else
-  /// [RawStyle.edge]), the swatch's outline ([RawStyle.shape],
+  /// [RawStyle.sideColor]), the swatch's outline ([RawStyle.shape],
   /// [RawStyle.borderRadius] or [RawStyle.corners]) and
   /// [RawStyle.shadows], the wash on a thumb for its state
-  /// ([RawStyle.overlay]), the hex code ([RawStyle.foreground],
+  /// ([RawStyle.overlayColor]), the hex code ([RawStyle.foregroundColor],
   /// [RawStyle.textStyle]), the room round it all ([RawStyle.padding]) and
   /// its size (360 wide at most of its own). `fill` doesn't apply: the
   /// swatch is the colour.
@@ -1227,12 +1233,12 @@ class _CarbonColorPickerState extends State<CarbonColorPicker> {
     final side = rest.side;
     Color line(Color own) => side?.style == BorderStyle.none
         ? const Color(0x00000000)
-        : side?.color ?? rest.edge ?? own;
+        : side?.color ?? rest.sideColor ?? own;
     final room = rest.padding(Directionality.of(context));
     Widget thumb(Set<WidgetState> states, Color fill) => Center(
       child: CarbonStateWash(
         wash:
-            RawStyleOf(layers, states).overlay?.resolve(states) ??
+            RawStyleOf(layers, states).overlayColor?.resolve(states) ??
             carbonChoiceWash(c, states),
         child: SizedBox.square(
           dimension: CarbonMetrics.of(context).sliderThumb + 2,
@@ -1347,7 +1353,7 @@ class _CarbonColorPickerState extends State<CarbonColorPicker> {
                   _controller.hex,
                   style: theme.textTheme.bodyCompact01.tabular
                       .merge(rest.textStyle)
-                      .copyWith(color: rest.foreground ?? c.textPrimary),
+                      .copyWith(color: rest.foregroundColor ?? c.textPrimary),
                 ),
               ],
             ),
@@ -1406,7 +1412,7 @@ class CarbonRating extends StatelessWidget {
   /// side ([RawStyle.iconSize], 24 of its own; [RawStyle.fixedSize], at
   /// least [RawStyle.minimumSize], at most [RawStyle.maximumSize]) and its
   /// rule ([RawStyle.side], else
-  /// [RawStyle.edge]). `fill`, `overlay`, `shape`, `borderRadius`,
+  /// [RawStyle.sideColor]). `fill`, `overlay`, `shape`, `borderRadius`,
   /// `corners`, `shadows`, `padding`, `foreground` and `textStyle` don't
   /// apply: a star is a rule, filled.
   ///
@@ -1458,7 +1464,7 @@ class CarbonRating extends StatelessWidget {
                   line: pen?.style == BorderStyle.none
                       ? const Color(0x00000000)
                       : pen?.color ??
-                            layered.edge ??
+                            layered.sideColor ??
                             (readOnly || item.fill > 0
                                 ? ink
                                 : c.borderStrong01),
