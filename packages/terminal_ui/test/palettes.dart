@@ -4,6 +4,7 @@
 // build every part in, by day and by night. The docs site shows them as
 // code to copy.
 import 'package:terminal_ui/terminal_ui.dart';
+import 'package:ui_core/ui_core.dart';
 
 /// `standard`: Terminal's own, [TermThemeData.defaultPalette] (the paper and
 /// night screens with a cyan accent).

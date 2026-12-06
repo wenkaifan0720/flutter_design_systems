@@ -1,5 +1,5 @@
 name: terminal_ui_example
-description: The Terminal gallery, every component in every preset by day and by night.
+description: Terminal examples, a first app and a gallery of every component by day and by night.
 publish_to: none
 
 environment:
@@ -14,8 +14,8 @@ dependencies:
     sdk: flutter
   terminal_ui:
     path: ../
-  # An example imports the foundation itself too (its inventory, say).
-  ui_core: ^2.0.3
+  # An example imports the foundation itself too.
+  ui_core: ^3.0.0
 
 
 dev_dependencies:

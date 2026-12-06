@@ -1,168 +1,96 @@
-/// Terminal's answer to ui_core's inventory: for each of the components
-/// every look names alike, Terminal's part, built live, or why the look
-/// leaves it out (five that would make its structure move or leave the
-/// grid). [TermInventoryGallery] lists them, group by group.
+/// A specimen of each of Terminal's parts, by the name the looks share for it: what the gallery's pages show
+/// ([kitParts]), and what drip's inventory lists.
 library;
 
-import 'package:flutter/foundation.dart';
-import 'package:flutter/widgets.dart';
-import 'package:ui_core/ui_core.dart';
-import 'package:ui_core/inventory.dart';
+import 'package:terminal_ui/terminal_parts.dart';
 
-import 'components/actions.dart';
-import 'components/button.dart';
-import 'components/charts.dart';
-import 'components/chips.dart';
-import 'components/command_palette.dart';
-import 'components/containers.dart';
-import 'components/dialog.dart';
-import 'components/feedback.dart';
-import 'components/inputs.dart';
-import 'components/key_hint.dart';
-import 'components/list_tile.dart';
-import 'components/navigation.dart';
-import 'components/notice.dart';
-import 'components/overlays.dart';
-import 'components/pane.dart';
-import 'components/pickers.dart';
-import 'components/range.dart';
-import 'components/select.dart';
-import 'components/selection.dart';
-import 'components/status.dart';
-import 'components/text_field.dart';
-import 'components/wayfinding.dart';
-import 'theme.dart';
-
-/// Every inventory row: Terminal's part for it, live, or the reason it
-/// has none.
-///
-/// ```dart
-/// termInventory.verify();
-/// ```
-const RawInventory termInventory = RawInventory(
-  look: 'Terminal',
-  entries: <RawInventoryEntry>[
-    // Actions
-    RawInventoryEntry.present('Button', _button),
-    RawInventoryEntry.present('IconButton', _iconButton),
-    RawInventoryEntry.absent(
-      'FloatingActionButton',
-      'a terminal floats nothing over its text: the screen\'s main action '
-          'is the filled [ button ] in its top bar or at its foot, with its '
-          'key in the status line',
-    ),
-    RawInventoryEntry.present('ButtonGroup', _buttonGroup),
-    RawInventoryEntry.present('ToggleGroup', _toggleGroup),
-    RawInventoryEntry.present('SplitButton', _splitButton),
-    RawInventoryEntry.present('Link', _link),
-    RawInventoryEntry.present('Kbd', _kbd),
-    // Inputs
-    RawInventoryEntry.present('TextField', _textField),
-    RawInventoryEntry.present('TextArea', _textArea),
-    RawInventoryEntry.present('SearchField', _searchField),
-    RawInventoryEntry.present('PasswordField', _passwordField),
-    RawInventoryEntry.present('InputGroup', _inputGroup),
-    RawInventoryEntry.present('InputOtp', _inputOtp),
-    RawInventoryEntry.present('NumberField', _numberField),
-    RawInventoryEntry.present('Select', _select),
-    RawInventoryEntry.present('Combobox', _combobox),
-    RawInventoryEntry.present('MultiSelect', _multiSelect),
-    RawInventoryEntry.present('Checkbox', _checkbox),
-    RawInventoryEntry.present('RadioGroup', _radioGroup),
-    RawInventoryEntry.present('Switch', _switch),
-    RawInventoryEntry.present('Slider', _slider),
-    RawInventoryEntry.present('RangeSlider', _rangeSlider),
-    RawInventoryEntry.present('SegmentedButton', _segmented),
-    RawInventoryEntry.present('Chip', _chip),
-    RawInventoryEntry.present('Rating', _rating),
-    RawInventoryEntry.present('FileUpload', _fileUpload),
-    RawInventoryEntry.present('DatePicker', _datePicker),
-    RawInventoryEntry.present('DateRangePicker', _dateRangePicker),
-    RawInventoryEntry.present('TimePicker', _timePicker),
-    RawInventoryEntry.present('Calendar', _calendar),
-    RawInventoryEntry.absent(
-      'WheelPicker',
-      'a wheel spins values past a lens, which a grid of fixed cells '
-          'cannot draw: a value is typed (a time steps with the arrows) or '
-          'chosen from a list',
-    ),
-    RawInventoryEntry.present('ColorPicker', _colorPicker),
-    RawInventoryEntry.present('FormField', _formField),
-    // Navigation
-    RawInventoryEntry.present('AppBar', _appBar),
-    RawInventoryEntry.present('NavigationBar', _navigationBar),
-    RawInventoryEntry.present('NavigationRail', _navigationRail),
-    RawInventoryEntry.present('NavigationDrawer', _sideBar),
-    RawInventoryEntry.present('TabBar', _tabBar),
-    RawInventoryEntry.present('Breadcrumb', _breadcrumb),
-    RawInventoryEntry.present('Pagination', _pagination),
-    RawInventoryEntry.present('StepProgress', _steps),
-    RawInventoryEntry.present('PageDots', _pageDots),
-    RawInventoryEntry.present('MenuBar', _menuBar),
-    RawInventoryEntry.present('Command', _command),
-    RawInventoryEntry.present('Scaffold', _scaffold),
-    // Containers
-    RawInventoryEntry.present('Card', _card),
-    RawInventoryEntry.present('ListTile', _listTile),
-    RawInventoryEntry.present('ListSection', _listSection),
-    RawInventoryEntry.present('SectionHeader', _sectionHeader),
-    RawInventoryEntry.present('Disclosure', _disclosure),
-    RawInventoryEntry.present('Table', _table),
-    RawInventoryEntry.present('DataTable', _dataTable),
-    RawInventoryEntry.present('Divider', _divider),
-    RawInventoryEntry.present('ScrollArea', _scrollArea),
-    RawInventoryEntry.present('Resizable', _resizable),
-    RawInventoryEntry.absent(
-      'CarouselView',
-      'a carousel slides cards sideways under a finger, and Terminal\'s '
-          'structure never travels: a set of pages is a list, or tabs with '
-          'page dots',
-    ),
-    RawInventoryEntry.present('ReorderableListView', _reorderable),
-    RawInventoryEntry.absent(
-      'SwipeActions',
-      'swiping a row aside moves the structure, which Terminal never '
-          'does: a row\'s actions are its keys and a menu on the row',
-    ),
-    RawInventoryEntry.present('RefreshIndicator', _refresh),
-    RawInventoryEntry.present('TreeView', _tree),
-    RawInventoryEntry.present('Timeline', _timeline),
-    RawInventoryEntry.present('Avatar', _avatar),
-    RawInventoryEntry.present('AvatarGroup', _avatarGroup),
-    RawInventoryEntry.present('Badge', _badge),
-    RawInventoryEntry.present('Tag', _tag),
-    RawInventoryEntry.present('Media', _media),
-    RawInventoryEntry.present('EmptyState', _emptyState),
-    RawInventoryEntry.present('DescriptionList', _descriptionList),
-    // Overlays
-    RawInventoryEntry.present('Dialog', _dialog),
-    RawInventoryEntry.present('BottomSheet', _bottomSheet),
-    RawInventoryEntry.present('Sheet', _sideSheet),
-    RawInventoryEntry.present('ActionSheet', _actionSheet),
-    RawInventoryEntry.present('Popover', _popover),
-    RawInventoryEntry.present('HoverCard', _hoverCard),
-    RawInventoryEntry.present('Tooltip', _tooltip),
-    RawInventoryEntry.present('Menu', _menu),
-    RawInventoryEntry.present('SnackBar', _snackBar),
-    RawInventoryEntry.present('Banner', _banner),
-    // Feedback
-    RawInventoryEntry.present('LinearProgressIndicator', _progress),
-    RawInventoryEntry.present('CircularProgressIndicator', _spinner),
-    RawInventoryEntry.present('Skeleton', _skeleton),
-    RawInventoryEntry.present('StatusView', _statusView),
-    RawInventoryEntry.present('Meter', _meter),
-    // Charts
-    RawInventoryEntry.present('LineChart', _lineChart),
-    RawInventoryEntry.present('BarChart', _barChart),
-    RawInventoryEntry.present('AreaChart', _areaChart),
-    RawInventoryEntry.absent(
-      'PieChart',
-      'slices are angles, and a text grid draws lengths: a share is a bar '
-          'of blocks, which reads to the eighth of a cell',
-    ),
-    RawInventoryEntry.present('Sparkline', _sparkline),
-  ],
-);
+/// Each part's specimen, by its row's name.
+const Map<String, WidgetBuilder> kitSpecimens = {
+  'Button': _button,
+  'IconButton': _iconButton,
+  'ButtonGroup': _buttonGroup,
+  'ToggleGroup': _toggleGroup,
+  'SplitButton': _splitButton,
+  'Link': _link,
+  'Kbd': _kbd,
+  'TextField': _textField,
+  'TextArea': _textArea,
+  'SearchField': _searchField,
+  'PasswordField': _passwordField,
+  'InputGroup': _inputGroup,
+  'InputOtp': _inputOtp,
+  'NumberField': _numberField,
+  'Select': _select,
+  'Combobox': _combobox,
+  'MultiSelect': _multiSelect,
+  'Checkbox': _checkbox,
+  'RadioGroup': _radioGroup,
+  'Switch': _switch,
+  'Slider': _slider,
+  'RangeSlider': _rangeSlider,
+  'SegmentedButton': _segmented,
+  'Chip': _chip,
+  'Rating': _rating,
+  'FileUpload': _fileUpload,
+  'DatePicker': _datePicker,
+  'DateRangePicker': _dateRangePicker,
+  'TimePicker': _timePicker,
+  'Calendar': _calendar,
+  'ColorPicker': _colorPicker,
+  'FormField': _formField,
+  'AppBar': _appBar,
+  'NavigationBar': _navigationBar,
+  'NavigationRail': _navigationRail,
+  'NavigationDrawer': _sideBar,
+  'TabBar': _tabBar,
+  'Breadcrumb': _breadcrumb,
+  'Pagination': _pagination,
+  'StepProgress': _steps,
+  'PageDots': _pageDots,
+  'MenuBar': _menuBar,
+  'Command': _command,
+  'Scaffold': _scaffold,
+  'Card': _card,
+  'ListTile': _listTile,
+  'ListSection': _listSection,
+  'SectionHeader': _sectionHeader,
+  'Disclosure': _disclosure,
+  'Table': _table,
+  'DataTable': _dataTable,
+  'Divider': _divider,
+  'ScrollArea': _scrollArea,
+  'Resizable': _resizable,
+  'ReorderableListView': _reorderable,
+  'RefreshIndicator': _refresh,
+  'TreeView': _tree,
+  'Timeline': _timeline,
+  'Avatar': _avatar,
+  'AvatarGroup': _avatarGroup,
+  'Badge': _badge,
+  'Tag': _tag,
+  'Media': _media,
+  'EmptyState': _emptyState,
+  'DescriptionList': _descriptionList,
+  'Dialog': _dialog,
+  'BottomSheet': _bottomSheet,
+  'Sheet': _sideSheet,
+  'ActionSheet': _actionSheet,
+  'Popover': _popover,
+  'HoverCard': _hoverCard,
+  'Tooltip': _tooltip,
+  'Menu': _menu,
+  'SnackBar': _snackBar,
+  'Banner': _banner,
+  'LinearProgressIndicator': _progress,
+  'CircularProgressIndicator': _spinner,
+  'Skeleton': _skeleton,
+  'StatusView': _statusView,
+  'Meter': _meter,
+  'LineChart': _lineChart,
+  'BarChart': _barChart,
+  'AreaChart': _areaChart,
+  'Sparkline': _sparkline,
+};
 
 void _noop() {}
 
@@ -868,12 +796,8 @@ Widget _tag(BuildContext context) => Wrap(
   ],
 );
 
-Widget _media(BuildContext context) => const TermMedia(
-  slotId: 'deploy-graph',
-  alt: 'the deploy graph',
-  caption: 'graph',
-  lines: 6,
-);
+Widget _media(BuildContext context) =>
+    const TermMedia(alt: 'the deploy graph', caption: 'graph', lines: 6);
 
 Widget _emptyState(BuildContext context) => const TermEmptyState(
   title: Text('no runs yet'),
@@ -1056,86 +980,3 @@ Widget _sparkline(BuildContext context) => const TermSparkline(
 /// group a pane-style header with its count, each row its name, its
 /// part's class (and the ui_core behaviour it stands on), then the live
 /// part or the reason it is left out.
-class TermInventoryGallery extends StatelessWidget {
-  /// The inventory's gallery.
-  const TermInventoryGallery({super.key, this.controller});
-
-  // Rows ui_core 0.3.0 gave a behaviour that Terminal does not build on:
-  // the number readout stepped by two buttons, the time typed in one field,
-  // the sheet (a dialog at the foot), the charts with nothing to pick, and
-  // the wheel and the pie it leaves out. They go by their row's name, as
-  // they did, and as a part ui_core has nothing for does.
-  static const _drawnWhole = {
-    'NumberField',
-    'TimePicker',
-    'WheelPicker',
-    'BottomSheet',
-    'BarChart',
-    'PieChart',
-    'Sparkline',
-  };
-
-  /// The list's scroll controller (the caller's), or null.
-  final ScrollController? controller;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = TermTheme.of(context);
-    final grid = context.termGrid;
-    return RawInventoryGallery(
-      inventory: termInventory,
-      controller: controller,
-      padding: EdgeInsets.symmetric(
-        horizontal: grid.cellWidth * 2,
-        vertical: grid.lineHeight,
-      ),
-      groupBuilder: (context, group, present, total) => Padding(
-        padding: EdgeInsets.only(top: grid.lineHeight),
-        child: TermSectionHeader(
-          title: Text(group.toLowerCase()),
-          trailing: Text('$present/$total'),
-        ),
-      ),
-      rowBuilder: (context, row, entry, specimen) {
-        final reason = entry?.absentReason;
-        return KeyedSubtree(
-          key: ValueKey<String>('inventory-${row.id}'),
-          child: Padding(
-            padding: EdgeInsets.only(bottom: grid.lineHeight),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(row.name, style: theme.boldStyle),
-                Text(
-                  row.isBehaviour && !_drawnWhole.contains(row.id)
-                      ? 'on ${row.behaviour}'
-                      : row.id,
-                  style: theme.dimStyle,
-                ),
-                SizedBox(height: grid.lineHeight / 2),
-                if (specimen != null)
-                  ConstrainedBox(
-                    constraints: BoxConstraints(maxWidth: grid.cols(60)),
-                    child: specimen,
-                  )
-                else
-                  Text(
-                    reason == null
-                        ? 'missing'
-                        : RawInventory.absentLabel(reason),
-                    style: theme.dimStyle,
-                  ),
-              ],
-            ),
-          ),
-        );
-      },
-    );
-  }
-
-  @override
-  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
-    super.debugFillProperties(properties);
-    properties.add(IntProperty('rows', termInventory.entries.length));
-  }
-}

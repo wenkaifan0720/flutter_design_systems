@@ -7,13 +7,9 @@
 // its answer, and the settings. Terminal's gallery, every part on a page of
 // its own, is lib/gallery.dart: `flutter run -t lib/gallery.dart`.
 import 'package:terminal_ui/terminal_ui.dart';
+import 'package:ui_core/ui_core.dart';
 
-Future<void> main() async {
-  WidgetsFlutterBinding.ensureInitialized();
-  // The faces before the first frame: the grid never starts in a fallback.
-  await termLoadFonts();
-  runApp(ShelfApp(shelf: Shelf.sample()));
-}
+void main() => runApp(ShelfApp(shelf: Shelf.sample()));
 
 /// Shelf's own palette: a forest green accent on Terminal's screens, by day
 /// and by night ([TermThemeData.fromPalette] draws it as given).

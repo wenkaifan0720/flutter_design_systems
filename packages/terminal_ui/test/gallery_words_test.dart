@@ -16,7 +16,6 @@ import '../example/lib/kit_gallery/demos/foundations.dart'
     show kitFoundationsDemo;
 import '../example/lib/kit_gallery/demos/home.dart' show kitHomeDemo;
 import '../example/lib/kit_gallery/demos/inputs.dart' show kitInputsDemo;
-import '../example/lib/kit_gallery/demos/inventory.dart' show kitInventoryDemo;
 import '../example/lib/kit_gallery/demos/lists.dart' show kitListsDemo;
 import '../example/lib/kit_gallery/demos/navigation.dart'
     show kitNavigationDemo;
@@ -50,7 +49,6 @@ const _pages = <String, Widget Function(Brightness)>{
   'foundations': kitFoundationsDemo,
   'home': kitHomeDemo,
   'inputs': kitInputsDemo,
-  'inventory': kitInventoryDemo,
   'lists': kitListsDemo,
   'navigation': kitNavigationDemo,
   'overlays': kitOverlaysDemo,

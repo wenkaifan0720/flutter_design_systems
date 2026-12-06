@@ -6,8 +6,9 @@ import 'dart:math' as math;
 
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
-import 'package:terminal_ui/terminal_ui.dart';
+import 'package:ui_core/ui_core.dart';
 import 'package:terminal_ui/terminal_parts.dart' show termKeysShown;
+import 'package:terminal_ui/terminal_ui.dart';
 
 import 'kit.dart';
 import 'slipway.dart';

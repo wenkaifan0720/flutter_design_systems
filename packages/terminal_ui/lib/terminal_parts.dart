@@ -8,14 +8,11 @@
 library;
 
 export 'package:ui_core/ui_core.dart';
-export 'package:ui_core/inventory.dart';
 
 export 'terminal_ui.dart';
-export 'terminal_host.dart';
 export 'src/terminal/components/command_palette.dart';
 export 'src/terminal/components/containers.dart';
 export 'src/terminal/components/key_hint.dart';
-export 'src/terminal/inventory.dart';
 export 'src/terminal/primitives/box.dart';
 export 'src/terminal/primitives/control.dart';
 export 'src/terminal/primitives/danger_mark.dart';

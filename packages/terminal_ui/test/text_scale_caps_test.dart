@@ -7,7 +7,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:terminal_ui/terminal_parts.dart' show TermBracketPainter;
+import 'package:terminal_ui/terminal_parts.dart'
+    show RawCalendarController, TermBracketPainter;
 import 'package:terminal_ui/terminal_ui.dart';
 
 import 'faces.dart';

@@ -9,7 +9,6 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
-import 'package:ui_core/host.dart';
 
 import '../box_set.dart';
 import '../grid.dart';
@@ -1860,26 +1859,19 @@ class TermAvatarGroup extends StatelessWidget {
 /// TermMedia(image: NetworkImage(url), alt: 'the deploy graph', lines: 10)
 /// ```
 class TermMedia extends StatelessWidget {
-  /// A picture from [image] (or the app's media [slotId]).
+  /// A picture from [image]; null shows the shade with [alt].
   const TermMedia({
     super.key,
     this.image,
-    this.slotId,
     required this.alt,
     this.caption,
     this.lines = 8,
     this.fit = BoxFit.cover,
     this.style,
-  }) : assert(
-         (image == null) != (slotId == null),
-         'A TermMedia shows an image or a media slot, one of the two.',
-       );
+  });
 
-  /// The picture.
+  /// The picture, such as an `AssetImage` or a `NetworkImage`; null shows the shade.
   final ImageProvider? image;
-
-  /// Or the app's media slot, by id.
-  final String? slotId;
 
   /// What it shows, in words: for a screen reader, and shown until it
   /// loads.
@@ -1938,7 +1930,7 @@ class TermMedia extends StatelessWidget {
                 frame == null && !sync ? shade : child,
             errorBuilder: (context, error, stack) => shade,
           )
-        : MediaSlotImage(slotId: slotId!, fallback: shade, fit: fit);
+        : shade;
     final wordsAt = cw * 2;
     return termSized(
       own,

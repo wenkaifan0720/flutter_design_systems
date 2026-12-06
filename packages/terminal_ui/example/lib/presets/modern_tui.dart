@@ -2,6 +2,7 @@
 // words' ink, faint), switches and chips in round brackets, a bar cursor that holds still, thin-line bars,
 // two-line buttons, fields and toggle bands, and two cells of room in a pane.
 import 'package:terminal_ui/terminal_ui.dart';
+import 'package:ui_core/ui_core.dart';
 
 import 'preset.dart';
 

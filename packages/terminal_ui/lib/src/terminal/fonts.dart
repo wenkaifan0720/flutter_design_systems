@@ -100,16 +100,14 @@ const Map<String, List<String>> _faces = {
   _termFallbackFontFamily: ['LiberationMono-Regular', 'LiberationMono-Bold'],
 };
 
-/// Loads the faces Terminal bundles, so the first frame is set in them.
-/// Await it before `runApp`: on the web a bundled face otherwise arrives
-/// after the first frames, which flash in a fallback face and off the grid.
+/// Loads the faces Terminal bundles into a widget test.
+///
+/// An app needs no call: Flutter registers a package's fonts as it starts, and
+/// on the web before the first frame. `flutter_test` doesn't, and draws text in
+/// its test font until a test loads them, as a golden does:
 ///
 /// ```dart
-/// Future<void> main() async {
-///   WidgetsFlutterBinding.ensureInitialized();
-///   await termLoadFonts();
-///   runApp(const MyApp());
-/// }
+/// setUpAll(termLoadFonts);
 /// ```
 Future<void> termLoadFonts() => Future.wait([
   for (final MapEntry(key: family, value: files) in _faces.entries)

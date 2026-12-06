@@ -2,14 +2,14 @@
 /// in: a [TermApp], night or paper, its toasts hosted, a finger's floors
 /// under 600 wide and a pointer's above.
 ///
-/// Demos import only the Terminal barrel, this file (with slipway's data and
-/// ui_core's radio group keyboard fix), kit_slipway.dart and Flutter.
+/// Demos import only the Terminal barrel, this file (with slipway's data),
+/// kit_slipway.dart and Flutter.
 library;
 
+import 'package:ui_core/ui_core.dart';
 import 'package:terminal_ui/terminal_ui.dart';
-import 'package:terminal_ui/terminal_parts.dart' show termInventory;
 
-export 'package:terminal_ui/terminal_ui.dart' show RawRadioGroupTraversal;
+import 'specimens.dart';
 
 export 'slipway_data.dart';
 
@@ -172,7 +172,7 @@ Widget kitRow(List<Widget> children) => Builder(
 );
 
 /// A section per part in [parts], each its title over the part, live, as
-/// the inventory builds it (one specimen per part, the gallery's and the
+/// [kitSpecimens] builds it (one specimen per part, the gallery's and drip's
 /// inventory's alike).
 ///
 /// A part in [own] keeps its own width at the line's start (a button that
@@ -187,7 +187,7 @@ List<Widget> kitParts(
       children: [
         Builder(
           builder: (context) {
-            final part = termInventory.entryFor(row)!.builder!(context);
+            final part = kitSpecimens[row]!(context);
             return own.contains(row)
                 ? Align(
                     alignment: AlignmentDirectional.centerStart,

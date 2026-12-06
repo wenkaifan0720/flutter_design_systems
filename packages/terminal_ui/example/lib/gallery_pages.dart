@@ -19,7 +19,6 @@ import 'kit_gallery/demos/pickers.dart';
 import 'kit_gallery/demos/lists.dart';
 import 'kit_gallery/demos/containers.dart';
 import 'kit_gallery/demos/charts.dart';
-import 'kit_gallery/demos/inventory.dart';
 import 'kit_gallery/demos/navigation.dart';
 import 'kit_gallery/demos/wayfinding.dart';
 import 'kit_gallery/demos/overlays.dart';
@@ -60,7 +59,6 @@ const List<GalleryPage> galleryPages = [
   (id: 'lists', title: 'Lists & panes', build: kitListsDemo),
   (id: 'containers', title: 'Tables, trees & layout', build: kitContainersDemo),
   (id: 'charts', title: 'Charts', build: kitChartsDemo),
-  (id: 'inventory', title: 'Inventory', build: kitInventoryDemo),
   (id: 'navigation', title: 'Navigation', build: kitNavigationDemo),
   (
     id: 'wayfinding',

@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminal_ui/terminal_ui.dart';
+import 'package:ui_core/ui_core.dart';
 
 // An app in [locale], with ui_core's words and Flutter's for it.
 Widget _host(Widget child, {Locale locale = const Locale('en')}) => MaterialApp(

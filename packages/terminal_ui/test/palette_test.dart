@@ -7,7 +7,8 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:terminal_ui/terminal_parts.dart' show termMatchRanges;
+import 'package:terminal_ui/terminal_parts.dart'
+    show RawCommand, termMatchRanges;
 import 'package:terminal_ui/terminal_ui.dart';
 
 // The example's screens are the ones under test.

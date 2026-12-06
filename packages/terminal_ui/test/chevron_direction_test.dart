@@ -13,6 +13,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminal_ui/terminal_ui.dart';
+import 'package:ui_core/ui_core.dart';
 
 /// The side a chevron's glyph points to, read from the pixels: the tip is
 /// the extreme edge whose ink is narrowest and most centred (an open end's

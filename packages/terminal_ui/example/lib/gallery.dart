@@ -10,12 +10,7 @@ import 'kit_gallery/kit.dart';
 import 'kit_gallery/overview.dart';
 import 'kit_gallery/slipway.dart';
 
-Future<void> main() async {
-  WidgetsFlutterBinding.ensureInitialized();
-  // The faces before the first frame: the grid never starts in a fallback.
-  await termLoadFonts();
-  runApp(const TerminalExample());
-}
+void main() => runApp(const TerminalExample());
 
 /// The screens the Overview opens as the example app, not as parts.
 const _screens = {

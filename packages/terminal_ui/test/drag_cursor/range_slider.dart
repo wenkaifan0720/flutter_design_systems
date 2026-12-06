@@ -1,5 +1,6 @@
 // The docs site's range slider example for Terminal (docs/range-slider/terminal/), as it is shown there.
 import 'package:terminal_ui/terminal_ui.dart';
+import 'package:ui_core/ui_core.dart';
 
 class ChoosePriceRange extends StatefulWidget {
   const ChoosePriceRange({super.key});

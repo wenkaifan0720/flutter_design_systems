@@ -8,6 +8,7 @@ import 'package:flutter/rendering.dart' show SemanticsNode;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:terminal_ui/terminal_ui.dart';
+import 'package:ui_core/ui_core.dart';
 
 Widget _host(Widget child) => MaterialApp(
   locale: const Locale('de'),

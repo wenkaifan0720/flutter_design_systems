@@ -9,7 +9,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/physics.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminal_ui/terminal_parts.dart'
-    show TermFramePainter, termFrameRadius;
+    show RawTapTargets, TermFramePainter, termFrameRadius;
 import 'package:terminal_ui/terminal_ui.dart';
 
 import 'faces.dart';
