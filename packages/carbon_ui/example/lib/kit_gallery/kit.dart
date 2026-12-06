@@ -147,21 +147,17 @@ class KitSection extends StatelessWidget {
         ],
       ],
     );
-    return RawKeylineRegion(
-      label: title,
-      startAligned: true,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          CarbonSectionHeader(Text(title)),
-          if (note != null)
-            Padding(
-              padding: const EdgeInsets.only(bottom: CarbonSpacing.spacing04),
-              child: Text(note!, style: theme.textTheme.helperText01),
-            ),
-          if (card) CarbonCard(child: body) else body,
-        ],
-      ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        CarbonSectionHeader(Text(title)),
+        if (note != null)
+          Padding(
+            padding: const EdgeInsets.only(bottom: CarbonSpacing.spacing04),
+            child: Text(note!, style: theme.textTheme.helperText01),
+          ),
+        if (card) CarbonCard(child: body) else body,
+      ],
     );
   }
 

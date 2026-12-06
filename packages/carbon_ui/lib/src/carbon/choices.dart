@@ -631,7 +631,8 @@ class CarbonSwitch extends StatelessWidget {
     return RawButton(
       onPressed: change == null ? null : () => change(!value),
       focusNode: focusNode,
-      toggled: value,
+      role: RawButtonRole.toggleSwitch,
+      checked: value,
       semanticLabel: semanticLabel ?? labelText,
       mouseCursor: carbonCursor(layers),
       builder: (context, states, _) {

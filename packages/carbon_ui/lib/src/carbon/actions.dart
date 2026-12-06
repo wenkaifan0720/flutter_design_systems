@@ -563,8 +563,7 @@ class CarbonLink extends StatelessWidget {
       onPressed: onPressed,
       focusNode: focusNode,
       autofocus: autofocus,
-      button: false,
-      link: true,
+      role: RawButtonRole.link,
       mouseCursor: carbonCursor(layers),
       builder: (context, states, _) {
         final layered = RawStyleOf(layers, states);

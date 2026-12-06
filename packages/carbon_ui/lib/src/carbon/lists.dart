@@ -658,7 +658,8 @@ class CarbonSwitchListTile extends StatelessWidget {
     final change = onChanged;
     return RawButton(
       onPressed: change == null ? null : () => change(!value),
-      toggled: value,
+      role: RawButtonRole.toggleSwitch,
+      checked: value,
       mergeSemantics: true,
       mouseCursor: carbonCursor([style, CarbonTheme.of(context).listTileStyle]),
       builder: (context, states, _) {
