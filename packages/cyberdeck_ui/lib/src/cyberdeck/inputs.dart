@@ -412,7 +412,9 @@ class _CyberdeckInputGroupState extends State<CyberdeckInputGroup> {
           spec: CyberdeckPipSpec.cut(defaultCut),
           child: CyberdeckFace(
             style: layered,
-            fill: layered.fill ?? (widget.enabled ? c.well : c.disabled),
+            fill:
+                layered.backgroundColor ??
+                (widget.enabled ? c.well : c.disabled),
             edge: cyberdeckStateEdge(layered, edge, errorColor: c.danger),
             width: rim,
             foreground: widget.enabled ? c.ink : c.inkFaint,
@@ -495,7 +497,7 @@ class _CyberdeckInputGroupState extends State<CyberdeckInputGroup> {
                 style: cyberdeckTextOf(theme.textTheme.body, entry.textStyle)
                     .copyWith(
                       color:
-                          entry.foreground ??
+                          entry.foregroundColor ??
                           (widget.enabled ? c.ink : c.inkFaint),
                     ),
                 decoration: InputDecoration.collapsed(
@@ -645,12 +647,15 @@ class CyberdeckOtpField extends StatelessWidget {
           spec: CyberdeckPipSpec.cut(defaultCut),
           child: CyberdeckFace(
             style: layered,
-            fill: layered.fill ?? (slot.enabled ? c.well : c.disabled),
+            fill:
+                layered.backgroundColor ?? (slot.enabled ? c.well : c.disabled),
             edge: cyberdeckStateEdge(layered, edge, errorColor: c.danger),
             width:
                 layered.side?.width ??
                 theme.stroke * (slot.active || slot.isError ? 1.5 : 1),
-            foreground: slot.enabled ? layered.foreground ?? c.ink : c.inkFaint,
+            foreground: slot.enabled
+                ? layered.foregroundColor ?? c.ink
+                : c.inkFaint,
             border: border,
             builder: (context, fg) => SizedBox.fromSize(
               size: cyberdeckFaceSize(
@@ -791,7 +796,7 @@ class CyberdeckNumberField extends StatelessWidget {
           theme.numberFieldStyle,
           theme.textFieldStyle,
         ], btn.states);
-        final overlay = own.overlay?.resolve(btn.states);
+        final overlay = own.overlayColor?.resolve(btn.states);
         return RawTapTargetPadding(
           child: CyberdeckPips(
             shown: focused,
@@ -850,7 +855,7 @@ class CyberdeckNumberField extends StatelessWidget {
           spec: const CyberdeckPipSpec.cut(6),
           child: CyberdeckFace(
             style: own,
-            fill: off ? c.disabled : own.fill ?? c.well,
+            fill: off ? c.disabled : own.backgroundColor ?? c.well,
             edge: cyberdeckStateEdge(
               own,
               off
@@ -860,7 +865,7 @@ class CyberdeckNumberField extends StatelessWidget {
                   : c.edge,
             ),
             width: own.side?.width ?? theme.stroke * (focused ? 1.5 : 1),
-            foreground: off ? c.inkFaint : own.foreground ?? c.ink,
+            foreground: off ? c.inkFaint : own.foregroundColor ?? c.ink,
             border: border,
             builder: (context, fg) => RawTextEntryBox(
               minHeight: theme.controlHeight,
@@ -1069,14 +1074,15 @@ class CyberdeckSelect<T> extends StatelessWidget {
               spec: CyberdeckPipSpec.cut(defaultCut),
               child: CyberdeckFace(
                 style: layered,
-                fill: layered.fill ?? (enabled ? c.well : c.disabled),
+                fill:
+                    layered.backgroundColor ?? (enabled ? c.well : c.disabled),
                 edge: cyberdeckStateEdge(layered, edge, errorColor: c.danger),
                 width:
                     layered.side?.width ??
                     theme.stroke * (anchor.isOpen || focused ? 1.5 : 1),
                 foreground: !enabled || chosen == null
                     ? c.inkFaint
-                    : layered.foreground ?? c.ink,
+                    : layered.foregroundColor ?? c.ink,
                 border: border,
                 builder: (context, fg) => cyberdeckSized(
                   layered,
@@ -1156,12 +1162,12 @@ class CyberdeckSelect<T> extends StatelessWidget {
               ),
               child: DecoratedBox(
                 decoration: ShapeDecoration(
-                  color: panel.fill ?? c.raised,
+                  color: panel.backgroundColor ?? c.raised,
                   shape: border.copyWith(
                     side:
                         panel.side ??
                         BorderSide(
-                          color: panel.edge ?? c.fillEdge,
+                          color: panel.sideColor ?? c.fillEdge,
                           width: theme.stroke * 1.5,
                         ),
                   ),
@@ -1210,10 +1216,10 @@ class CyberdeckSelect<T> extends StatelessWidget {
                               final ground = cyberdeckMarkedFill(
                                 theme,
                                 mark != null,
-                                row.fill ?? c.raised,
+                                row.backgroundColor ?? c.raised,
                               );
                               final overlaid =
-                                  row.overlay?.resolve(states) != null;
+                                  row.overlayColor?.resolve(states) != null;
                               final fill = sel
                                   ? c.fill
                                   : cyberdeckStateFill(
@@ -1224,7 +1230,7 @@ class CyberdeckSelect<T> extends StatelessWidget {
                                     );
                               final ink = sel || (hi && !overlaid)
                                   ? c.onFill
-                                  : row.foreground ?? c.ink;
+                                  : row.foregroundColor ?? c.ink;
                               return ConstrainedBox(
                                 constraints: cyberdeckConstraints(
                                   row,
@@ -1478,12 +1484,12 @@ Widget _listPanel(BuildContext context, CyberdeckStyle? style, Widget list) {
     padding: const EdgeInsets.symmetric(vertical: _listGap),
     child: DecoratedBox(
       decoration: ShapeDecoration(
-        color: layered.fill ?? c.raised,
+        color: layered.backgroundColor ?? c.raised,
         shape: border.copyWith(
           side:
               layered.side ??
               BorderSide(
-                color: layered.edge ?? c.fillEdge,
+                color: layered.sideColor ?? c.fillEdge,
                 width: theme.stroke * 1.5,
               ),
         ),
@@ -1514,9 +1520,9 @@ Widget _listRow(
   final theme = CyberdeckTheme.of(context);
   final c = theme.colors;
   final row = RawStyleOf([style, theme.menuStyle], states);
-  final ground = row.fill ?? c.raised;
-  final overlaid = row.overlay?.resolve(states) != null;
-  final ink = active && !overlaid ? c.onFill : row.foreground ?? c.ink;
+  final ground = row.backgroundColor ?? c.raised;
+  final overlaid = row.overlayColor?.resolve(states) != null;
+  final ink = active && !overlaid ? c.onFill : row.foregroundColor ?? c.ink;
   return ConstrainedBox(
     constraints: cyberdeckConstraints(row, minHeight: 40),
     child: ColoredBox(
@@ -1668,13 +1674,13 @@ class CyberdeckTagInput<T extends Object> extends StatelessWidget {
       ),
       tagBuilder: (context, value, tag) => DecoratedBox(
         decoration: ShapeDecoration(
-          color: tag.focused ? c.fill : chips.fill ?? c.surface,
+          color: tag.focused ? c.fill : chips.backgroundColor ?? c.surface,
           shape: chipBorder.copyWith(
             side: tag.focused
                 ? BorderSide(color: c.fillEdge, width: theme.stroke)
                 : chips.side ??
                       BorderSide(
-                        color: chips.edge ?? c.edge,
+                        color: chips.sideColor ?? c.edge,
                         width: theme.stroke,
                       ),
           ),
@@ -1696,7 +1702,9 @@ class CyberdeckTagInput<T extends Object> extends StatelessWidget {
                   cyberdeckLabelStyle(
                     context,
                     theme.textTheme.caption.copyWith(
-                      color: tag.focused ? c.onFill : chips.foreground ?? c.ink,
+                      color: tag.focused
+                          ? c.onFill
+                          : chips.foregroundColor ?? c.ink,
                     ),
                   ),
                   chips.textStyle,
@@ -1817,7 +1825,7 @@ class CyberdeckFileUpload extends StatelessWidget {
       layered,
       DecoratedBox(
         decoration: ShapeDecoration(
-          color: layered.fill ?? c.surface,
+          color: layered.backgroundColor ?? c.surface,
           shape: border,
         ),
         child: CustomPaint(

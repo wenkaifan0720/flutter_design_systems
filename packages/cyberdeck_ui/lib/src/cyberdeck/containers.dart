@@ -81,16 +81,16 @@ class _CyberdeckDisclosureState extends State<CyberdeckDisclosure> {
       shape: layered.shape,
       borderRadius: layered.borderRadius,
     );
-    final fg = layered.foreground;
+    final fg = layered.foregroundColor;
     return cyberdeckSized(
       layered,
       DecoratedBox(
         decoration: ShapeDecoration(
-          color: layered.fill ?? c.surface,
+          color: layered.backgroundColor ?? c.surface,
           shape: cyberdeckEdged(
             border,
             layered.side,
-            color: layered.edge ?? c.rule,
+            color: layered.sideColor ?? c.rule,
             width: theme.stroke,
           ),
         ),
@@ -235,11 +235,11 @@ class CyberdeckTable extends StatelessWidget {
         );
     return DecoratedBox(
       decoration: ShapeDecoration(
-        color: layered.fill ?? c.surface,
+        color: layered.backgroundColor ?? c.surface,
         shape: cyberdeckEdged(
           border,
           layered.side,
-          color: layered.edge ?? c.edge,
+          color: layered.sideColor ?? c.edge,
           width: theme.stroke,
         ),
       ),
@@ -300,10 +300,10 @@ class CyberdeckTable extends StatelessWidget {
                             context,
                             cell,
                             style: cyberdeckTextOf(
-                              layered.foreground == null
+                              layered.foregroundColor == null
                                   ? theme.textTheme.body
                                   : theme.textTheme.body.copyWith(
-                                      color: layered.foreground,
+                                      color: layered.foregroundColor,
                                     ),
                               layered.textStyle,
                             ),
@@ -378,11 +378,11 @@ class CyberdeckDataTable<R> extends StatelessWidget {
       layered,
       DecoratedBox(
         decoration: ShapeDecoration(
-          color: layered.fill ?? c.surface,
+          color: layered.backgroundColor ?? c.surface,
           shape: cyberdeckEdged(
             border,
             layered.side,
-            color: layered.edge ?? c.edge,
+            color: layered.sideColor ?? c.edge,
             width: theme.stroke,
           ),
         ),
@@ -530,7 +530,7 @@ class CyberdeckDivider extends StatelessWidget {
     final layered = RawStyleOf([style, theme.dividerStyle], const {});
     final showNodes = theme.effects.connectors;
     final side = layered.side;
-    final rule = side?.color ?? layered.edge ?? c.rule;
+    final rule = side?.color ?? layered.sideColor ?? c.rule;
     final weight = side?.width ?? 1.0;
     if (label == null) {
       return ExcludeSemantics(
@@ -540,7 +540,7 @@ class CyberdeckDivider extends StatelessWidget {
           child: CustomPaint(
             painter: _DividerPainter(
               ruleColor: rule,
-              nodeColor: layered.fill ?? cyberdeckRailColor(c),
+              nodeColor: layered.backgroundColor ?? cyberdeckRailColor(c),
               showNodes: showNodes,
               weight: weight,
             ),
@@ -571,7 +571,7 @@ class CyberdeckDivider extends StatelessWidget {
                 cyberdeckLabelStyle(
                   context,
                   theme.textTheme.caption.copyWith(
-                    color: layered.foreground ?? c.inkMuted,
+                    color: layered.foregroundColor ?? c.inkMuted,
                   ),
                 ),
                 layered.textStyle,
@@ -687,7 +687,7 @@ class _CyberdeckScrollAreaState extends State<CyberdeckScrollArea> {
       visibility: widget.visibility,
       thickness: layered.side?.width ?? 10,
       trackBuilder: (context, details) =>
-          ColoredBox(color: layered.fill ?? c.well),
+          ColoredBox(color: layered.backgroundColor ?? c.well),
       thumbBuilder: (context, details) {
         final active =
             details.states.contains(WidgetState.dragged) ||
@@ -698,9 +698,9 @@ class _CyberdeckScrollAreaState extends State<CyberdeckScrollArea> {
             layered,
             details.states,
             active
-                ? layered.foreground ??
+                ? layered.foregroundColor ??
                       (c.brightness == Brightness.dark ? c.fill : c.fillEdge)
-                : layered.edge ?? c.edge,
+                : layered.sideColor ?? c.edge,
           ),
         );
       },
@@ -758,7 +758,7 @@ class CyberdeckSplitView extends StatelessWidget {
     final theme = CyberdeckTheme.of(context);
     final c = theme.colors;
     final layered = RawStyleOf([style, theme.splitViewStyle], const {});
-    final rule = layered.side ?? BorderSide(color: layered.edge ?? c.rule);
+    final rule = layered.side ?? BorderSide(color: layered.sideColor ?? c.rule);
     return RawSplitView(
       first: first,
       second: second,
@@ -779,7 +779,7 @@ class CyberdeckSplitView extends StatelessWidget {
             color: cyberdeckOverlay(
               layered,
               states,
-              active ? c.fill : layered.fill ?? c.well,
+              active ? c.fill : layered.backgroundColor ?? c.well,
             ),
             border: dividerAxis == Axis.horizontal
                 ? Border.symmetric(vertical: rule)
@@ -790,7 +790,7 @@ class CyberdeckSplitView extends StatelessWidget {
               width: dividerAxis == Axis.horizontal ? 2 : 24,
               height: dividerAxis == Axis.horizontal ? 24 : 2,
               child: ColoredBox(
-                color: active ? c.onFill : layered.foreground ?? c.edge,
+                color: active ? c.onFill : layered.foregroundColor ?? c.edge,
               ),
             ),
           ),
@@ -883,11 +883,11 @@ class CyberdeckCarousel extends StatelessWidget {
           children: [
             DecoratedBox(
               decoration: ShapeDecoration(
-                color: layered.fill ?? c.surface,
+                color: layered.backgroundColor ?? c.surface,
                 shape: cyberdeckEdged(
                   border,
                   layered.side,
-                  color: layered.edge ?? c.edge,
+                  color: layered.sideColor ?? c.edge,
                   width: theme.stroke,
                 ),
               ),
@@ -986,9 +986,11 @@ class CyberdeckReorderableList<T extends Object> extends StatelessWidget {
         layered,
         DecoratedBox(
           decoration: BoxDecoration(
-            color: layered.fill ?? c.surface,
+            color: layered.backgroundColor ?? c.surface,
             border: Border(
-              bottom: layered.side ?? BorderSide(color: layered.edge ?? c.rule),
+              bottom:
+                  layered.side ??
+                  BorderSide(color: layered.sideColor ?? c.rule),
             ),
           ),
           child: Padding(
@@ -1008,7 +1010,7 @@ class CyberdeckReorderableList<T extends Object> extends StatelessWidget {
                       size: layered.iconSize ?? 18,
                       color: states.contains(WidgetState.focused)
                           ? c.focus
-                          : layered.foreground ?? c.inkMuted,
+                          : layered.foregroundColor ?? c.inkMuted,
                     ),
                   ),
                 ),
@@ -1075,10 +1077,10 @@ class CyberdeckSwipeActions extends StatelessWidget {
       actionBuilder: (context, action, details) {
         final fill = action.isDestructiveAction
             ? c.danger
-            : layered.fill ?? c.fill;
+            : layered.backgroundColor ?? c.fill;
         final ink = action.isDestructiveAction
             ? c.onDanger
-            : layered.foreground ?? c.onFill;
+            : layered.foregroundColor ?? c.onFill;
         return ColoredBox(
           color: fill,
           child: Center(
@@ -1212,14 +1214,14 @@ class CyberdeckTreeView<T extends Object> extends StatelessWidget {
         final sel = item.selected;
         final focused = states.contains(WidgetState.focused);
         final hovered = states.contains(WidgetState.hovered);
-        final surface = layered.fill ?? c.surface;
+        final surface = layered.backgroundColor ?? c.surface;
         // A wash over the row's own surface, never see-through.
         final rest = focused
             ? Color.alphaBlend(c.ink.withValues(alpha: 0.08), surface)
             : hovered
             ? Color.alphaBlend(c.ink.withValues(alpha: 0.05), surface)
             : surface;
-        final restInk = layered.foreground ?? c.ink;
+        final restInk = layered.foregroundColor ?? c.ink;
         final chosen = cyberdeckChosen(theme, rest: rest, restInk: restInk);
         final fill = cyberdeckOverlay(
           layered,
@@ -1349,13 +1351,13 @@ class CyberdeckTimeline extends StatelessWidget {
                     child: CustomPaint(
                       painter: _TimelineNodePainter(
                         nodeColor: item.active
-                            ? layered.fill ??
+                            ? layered.backgroundColor ??
                                   (c.brightness == Brightness.dark
                                       ? c.fill
                                       : c.fillEdge)
-                            : layered.foreground ?? cyberdeckRailColor(c),
+                            : layered.foregroundColor ?? cyberdeckRailColor(c),
                         railColor:
-                            layered.side?.color ?? layered.edge ?? c.rule,
+                            layered.side?.color ?? layered.sideColor ?? c.rule,
                         railWidth: layered.side?.width ?? 1.5,
                         isFirst: i == 0,
                         isLast: i == items.length - 1,
@@ -1522,11 +1524,11 @@ class CyberdeckAvatar extends StatelessWidget {
           dimension: size,
           child: DecoratedBox(
             decoration: ShapeDecoration(
-              color: layered.fill ?? c.well,
+              color: layered.backgroundColor ?? c.well,
               shape: cyberdeckEdged(
                 border,
                 layered.side,
-                color: layered.edge ?? c.edge,
+                color: layered.sideColor ?? c.edge,
                 width: theme.stroke * 1.5,
               ),
             ),
@@ -1545,7 +1547,7 @@ class CyberdeckAvatar extends StatelessWidget {
                           // and 18 px; a text style's size as given.
                           fontSize: (size * 0.35).clamp(11.0, 18.0),
                           fontWeight: FontWeight.w700,
-                          color: layered.foreground ?? c.ink,
+                          color: layered.foregroundColor ?? c.ink,
                         ),
                         layered.textStyle,
                       ),
@@ -1668,11 +1670,11 @@ class CyberdeckBadge extends StatelessWidget {
       layered,
       DecoratedBox(
         decoration: ShapeDecoration(
-          color: layered.fill ?? fill,
+          color: layered.backgroundColor ?? fill,
           shape: cyberdeckEdged(
             border,
             layered.side,
-            color: layered.edge ?? edge,
+            color: layered.sideColor ?? edge,
             width: theme.stroke,
           ),
         ),
@@ -1690,7 +1692,7 @@ class CyberdeckBadge extends StatelessWidget {
               theme.textTheme.mono.copyWith(
                 fontSize: 11,
                 fontWeight: FontWeight.w700,
-                color: layered.foreground ?? ink,
+                color: layered.foregroundColor ?? ink,
               ),
               layered.textStyle,
             ),
@@ -1758,7 +1760,7 @@ class CyberdeckMedia extends StatelessWidget {
       borderRadius: layered.borderRadius,
     );
     final fallback = ColoredBox(
-      color: layered.fill ?? c.well,
+      color: layered.backgroundColor ?? c.well,
       child: Center(
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -1777,7 +1779,7 @@ class CyberdeckMedia extends StatelessWidget {
               style: cyberdeckTextOf(
                 theme.textTheme.mono.copyWith(
                   fontSize: 11,
-                  color: layered.foreground ?? c.inkMuted,
+                  color: layered.foregroundColor ?? c.inkMuted,
                 ),
                 layered.textStyle,
               ),
@@ -1804,11 +1806,11 @@ class CyberdeckMedia extends StatelessWidget {
           aspectRatio: aspectRatio,
           child: DecoratedBox(
             decoration: ShapeDecoration(
-              color: layered.fill ?? c.well,
+              color: layered.backgroundColor ?? c.well,
               shape: cyberdeckEdged(
                 border,
                 layered.side,
-                color: layered.edge ?? c.edge,
+                color: layered.sideColor ?? c.edge,
                 width: theme.stroke,
               ),
             ),
@@ -1882,11 +1884,11 @@ class CyberdeckDescriptionList extends StatelessWidget {
       layered,
       DecoratedBox(
         decoration: ShapeDecoration(
-          color: layered.fill ?? c.surface,
+          color: layered.backgroundColor ?? c.surface,
           shape: cyberdeckEdged(
             border,
             layered.side,
-            color: layered.edge ?? c.rule,
+            color: layered.sideColor ?? c.rule,
             width: theme.stroke,
           ),
         ),
@@ -1929,7 +1931,7 @@ class CyberdeckDescriptionList extends StatelessWidget {
                         style: cyberdeckTextOf(
                           theme.textTheme.mono.copyWith(
                             fontWeight: FontWeight.w700,
-                            color: layered.foreground ?? c.ink,
+                            color: layered.foregroundColor ?? c.ink,
                           ),
                           layered.textStyle,
                         ),

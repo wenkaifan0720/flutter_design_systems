@@ -39,7 +39,7 @@ Widget _choiceFade(
     curve: curve,
     child: face,
   );
-  if (style.side == null && style.edge == null) return faded;
+  if (style.side == null && style.sideColor == null) return faded;
   final rim = (style.side ?? BorderSide(width: width)).copyWith(color: edge);
   return Stack(
     fit: StackFit.passthrough,
@@ -222,7 +222,7 @@ class CyberdeckCheckFace extends StatelessWidget {
       borderRadius: layered.borderRadius,
     );
     final fill =
-        layered.fill ??
+        layered.backgroundColor ??
         cyberdeckStateFill(
           layered,
           states,
@@ -247,7 +247,7 @@ class CyberdeckCheckFace extends StatelessWidget {
           ? (on ? c.focus : c.line)
           : (on ? c.fillEdge : c.edge)),
     );
-    final mark = layered.foreground ?? c.onFill;
+    final mark = layered.foregroundColor ?? c.onFill;
     final duration = RawMotion.durationOf(
       CyberdeckMotion.of(context, own: layered.motion).toggle,
     );
@@ -265,7 +265,7 @@ class CyberdeckCheckFace extends StatelessWidget {
             : (error || on ? theme.stroke * 1.5 : theme.stroke * 1.25));
     final separateRim =
         states.contains(WidgetState.disabled) &&
-        (layered.side != null || layered.edge != null);
+        (layered.side != null || layered.sideColor != null);
     return CyberdeckPips(
       shown: states.contains(WidgetState.focused),
       color: c.focus,
@@ -507,7 +507,7 @@ class CyberdeckRadioFace extends StatelessWidget {
           );
     final OutlinedBorder border = cut?.border ?? const CyberdeckDiamondBorder();
     final fill =
-        layered.fill ??
+        layered.backgroundColor ??
         cyberdeckStateFill(
           layered,
           states,
@@ -526,7 +526,7 @@ class CyberdeckRadioFace extends StatelessWidget {
           ? (night ? c.fill : c.fillEdge)
           : c.edge),
     );
-    final stone = layered.foreground ?? (night ? c.fill : c.fillEdge);
+    final stone = layered.foregroundColor ?? (night ? c.fill : c.fillEdge);
     final duration = RawMotion.durationOf(
       CyberdeckMotion.of(context, own: layered.motion).toggle,
     );
@@ -540,7 +540,7 @@ class CyberdeckRadioFace extends StatelessWidget {
             : (on ? theme.stroke * 2 : theme.stroke * 1.5));
     final separateRim =
         states.contains(WidgetState.disabled) &&
-        (layered.side != null || layered.edge != null);
+        (layered.side != null || layered.sideColor != null);
     return CyberdeckPips(
       shown: states.contains(WidgetState.focused),
       color: c.focus,
@@ -882,7 +882,7 @@ class CyberdeckSwitchFace extends StatelessWidget {
     );
     final base = on ? c.fill : c.well;
     final fill =
-        layered.fill ??
+        layered.backgroundColor ??
         cyberdeckStateFill(
           layered,
           states,
@@ -904,7 +904,8 @@ class CyberdeckSwitchFace extends StatelessWidget {
       (pressed ? (on ? c.focus : c.line) : (on ? c.fillEdge : c.edge)),
     );
     final thumb =
-        layered.foreground ?? (on ? c.onFill : (pressed ? c.ink : c.inkMuted));
+        layered.foregroundColor ??
+        (on ? c.onFill : (pressed ? c.ink : c.inkMuted));
     final desiredGrip = on ? c.fill : c.well;
     final trackSize = cyberdeckFaceSize(
       layered,
@@ -919,7 +920,7 @@ class CyberdeckSwitchFace extends StatelessWidget {
     final rimWidth = layered.side?.width ?? theme.stroke * 1.5;
     final separateRim =
         states.contains(WidgetState.disabled) &&
-        (layered.side != null || layered.edge != null);
+        (layered.side != null || layered.sideColor != null);
     return CyberdeckPips(
       shown: states.contains(WidgetState.focused),
       color: c.focus,
@@ -1202,7 +1203,7 @@ class _ToggleRow extends StatelessWidget {
     final layered = RawStyleOf([style, theme.listTileStyle], states);
     final off = states.contains(WidgetState.disabled);
     final hovered = states.contains(WidgetState.hovered);
-    final rest = layered.fill ?? c.ink.withValues(alpha: 0);
+    final rest = layered.backgroundColor ?? c.ink.withValues(alpha: 0);
     return AnimatedContainer(
       duration: RawMotion.durationOf(
         CyberdeckMotion.of(context, own: layered.motion).state,
@@ -1249,7 +1250,9 @@ class _ToggleRow extends StatelessWidget {
                 DefaultTextStyle.merge(
                   style: cyberdeckTextOf(
                     theme.textTheme.bodyStrong.copyWith(
-                      color: off ? c.inkFaint : layered.foreground ?? c.ink,
+                      color: off
+                          ? c.inkFaint
+                          : layered.foregroundColor ?? c.ink,
                     ),
                     layered.textStyle,
                   ),
@@ -1395,7 +1398,7 @@ class CyberdeckChip extends StatelessWidget {
                   style: layered,
                   border: border,
                   fill:
-                      layered.fill ??
+                      layered.backgroundColor ??
                       cyberdeckStateFill(
                         layered,
                         states,
@@ -1413,7 +1416,7 @@ class CyberdeckChip extends StatelessWidget {
                       : layered.side?.width ??
                             (on ? theme.stroke * 1.5 : theme.stroke),
                   foreground:
-                      layered.foreground ??
+                      layered.foregroundColor ??
                       (off
                           ? c.inkFaint
                           : (on
@@ -1630,7 +1633,7 @@ class CyberdeckSegmentedButton<T> extends StatelessWidget {
           height: height,
           child: DecoratedBox(
             decoration: ShapeDecoration(
-              color: layered.fill ?? c.well,
+              color: layered.backgroundColor ?? c.well,
               shape: frame.copyWith(
                 side: cyberdeckStateSide(layered, c.edge, theme.stroke),
               ),
@@ -1720,7 +1723,7 @@ class CyberdeckSegmentedButton<T> extends StatelessWidget {
                                   ? (change == null ? c.inkFaint : c.onFill)
                                   : pressed
                                   ? c.lineInk
-                                  : layered.foreground ?? c.ink;
+                                  : layered.foregroundColor ?? c.ink;
                               return Padding(
                                 padding: const EdgeInsets.symmetric(
                                   vertical: CyberdeckMetrics.inset,
@@ -1948,7 +1951,7 @@ class CyberdeckPaletteSwatch extends StatelessWidget {
     final layered = RawStyleOf([style], const {});
     final edge =
         layered.side?.color ??
-        layered.edge ??
+        layered.sideColor ??
         DefaultTextStyle.of(context).style.color ??
         c.ink;
     final border = cyberdeckBorder(

@@ -211,7 +211,7 @@ class _CyberdeckSliderState extends State<CyberdeckSlider> {
     final night = c.brightness == Brightness.dark;
     final bar = !enabled
         ? c.edge
-        : layered.fill ?? (night ? c.fill : c.fillEdge);
+        : layered.backgroundColor ?? (night ? c.fill : c.fillEdge);
     final trackLine = cyberdeckStateEdge(layered, enabled ? c.edge : c.rule);
     final sliderHeight = cyberdeckFaceSize(
       layered,
@@ -646,9 +646,12 @@ class CyberdeckProgressBar extends StatelessWidget {
             ),
             builder: (context, t, _) => CustomPaint(
               painter: _SegmentsPainter(
-                track: layered.edge ?? c.rule,
+                track: layered.sideColor ?? c.rule,
                 frame: layered.side?.color ?? c.edge.withValues(alpha: 0.65),
-                done: color ?? layered.fill ?? (night ? c.fill : c.fillEdge),
+                done:
+                    color ??
+                    layered.backgroundColor ??
+                    (night ? c.fill : c.fillEdge),
                 value: t,
                 rtl: Directionality.of(context) == TextDirection.rtl,
                 showTicks: theme.effects.rulerTicks,
@@ -790,7 +793,7 @@ class CyberdeckRangeSlider extends StatelessWidget {
       [style, theme.sliderStyle],
       {if (onChanged == null) WidgetState.disabled},
     );
-    final activeInk = layered.fill ?? (night ? c.fill : c.fillEdge);
+    final activeInk = layered.backgroundColor ?? (night ? c.fill : c.fillEdge);
     return cyberdeckSized(
       layered,
       SizedBox(
@@ -959,7 +962,8 @@ class CyberdeckRating extends StatelessWidget {
     final c = theme.colors;
     final layered = RawStyleOf([style, theme.ratingStyle], const {});
     final fillInk =
-        layered.fill ?? (c.brightness == Brightness.dark ? c.fill : c.fillEdge);
+        layered.backgroundColor ??
+        (c.brightness == Brightness.dark ? c.fill : c.fillEdge);
     final mark = cyberdeckFaceSize(
       layered,
       layered.minimumSize ?? const Size.square(24),
@@ -999,7 +1003,7 @@ class CyberdeckRating extends StatelessWidget {
                   fillColor: fillInk,
                   edgeColor: cyberdeckStateEdge(own, c.edge),
                   strokeWidth: own.side?.width ?? 1.5,
-                  hasAppRim: own.side != null || own.edge != null,
+                  hasAppRim: own.side != null || own.sideColor != null,
                 ),
               ),
             ),
@@ -1138,7 +1142,7 @@ class CyberdeckMeter extends StatelessWidget {
                     style: cyberdeckLabelStyle(
                       context,
                       theme.textTheme.caption.copyWith(
-                        color: layered.foreground ?? c.inkMuted,
+                        color: layered.foregroundColor ?? c.inkMuted,
                       ),
                     ),
                   ),

@@ -125,12 +125,12 @@ class CyberdeckButton extends StatelessWidget {
     Size? tapTargetSize,
     RawMotion? motion,
   }) => RawStyle.from(
-    fill: fill,
-    foreground: foreground,
+    backgroundColor: fill,
+    foregroundColor: foreground,
     iconColor: iconColor,
-    edge: edge,
-    disabledFill: disabledFill,
-    disabledForeground: disabledForeground,
+    sideColor: edge,
+    disabledBackgroundColor: disabledFill,
+    disabledForegroundColor: disabledForeground,
     tones: const CyberdeckStateTones(),
     side: side,
     shape: shape,
@@ -237,7 +237,7 @@ class CyberdeckButton extends StatelessWidget {
         final isOutlined = _kind == _Kind.outlined;
         final c = theme.colors;
         final resolvedFill =
-            layered.fill ??
+            layered.backgroundColor ??
             cyberdeckStateFill(
               layered,
               states,
@@ -253,7 +253,7 @@ class CyberdeckButton extends StatelessWidget {
                   : face.fill,
             );
         final resolvedEdge = cyberdeckStateEdge(layered, face.edge);
-        final resolvedFg = layered.foreground ?? face.foreground;
+        final resolvedFg = layered.foregroundColor ?? face.foreground;
         final railInset = math.max(defaultCut + 7.0, 16.0);
         final railInk = isPrimary
             ? cyberdeckRailColor(c, destructive: isDestructiveAction)
@@ -281,7 +281,7 @@ class CyberdeckButton extends StatelessWidget {
               width:
                   disabled &&
                       !(_kind == _Kind.text &&
-                          (layered.side != null || layered.edge != null))
+                          (layered.side != null || layered.sideColor != null))
                   ? 0
                   : layered.side?.width ??
                         (disabled ? theme.stroke : face.width),
@@ -544,7 +544,7 @@ class CyberdeckIconButton extends StatelessWidget {
                 style: layered,
                 border: border,
                 fill:
-                    layered.fill ??
+                    layered.backgroundColor ??
                     cyberdeckStateFill(
                       layered,
                       states,
@@ -555,7 +555,7 @@ class CyberdeckIconButton extends StatelessWidget {
                     ),
                 edge: cyberdeckStateEdge(layered, face.edge),
                 width: layered.side?.width ?? face.width,
-                foreground: layered.foreground ?? face.foreground,
+                foreground: layered.foregroundColor ?? face.foreground,
                 duration: RawMotion.durationOf(
                   CyberdeckMotion.of(context, own: layered.motion).state,
                 ),
@@ -580,7 +580,7 @@ class CyberdeckIconButton extends StatelessWidget {
                     inner = CustomPaint(
                       foregroundPainter: CyberdeckCornerClampsPainter(
                         border: border,
-                        color: layered.edge ?? face.edge,
+                        color: layered.sideColor ?? face.edge,
                         direction: Directionality.of(context),
                         strokeWidth: 2,
                         wing: 3,

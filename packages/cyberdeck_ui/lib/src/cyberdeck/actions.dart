@@ -71,11 +71,11 @@ class CyberdeckButtonGroup extends StatelessWidget {
       layered,
       DecoratedBox(
         decoration: ShapeDecoration(
-          color: layered.fill ?? c.surface,
+          color: layered.backgroundColor ?? c.surface,
           shape: cyberdeckEdged(
             border,
             layered.side,
-            color: layered.edge ?? c.rule,
+            color: layered.sideColor ?? c.rule,
             width: theme.stroke,
           ),
         ),
@@ -234,7 +234,7 @@ class CyberdeckToggleGroup<T> extends StatelessWidget {
             child: CyberdeckFace(
               style: layered,
               fill:
-                  layered.fill ??
+                  layered.backgroundColor ??
                   cyberdeckStateFill(
                     layered,
                     states,
@@ -243,7 +243,7 @@ class CyberdeckToggleGroup<T> extends StatelessWidget {
                   ),
               edge: cyberdeckStateEdge(layered, edge),
               width: layered.side?.width ?? theme.stroke * (on ? 1.5 : 1),
-              foreground: layered.foreground ?? ink,
+              foreground: layered.foregroundColor ?? ink,
               border: border,
               builder: (context, fg) => CustomPaint(
                 foregroundPainter: mark,
@@ -443,7 +443,7 @@ class CyberdeckSplitButton extends StatelessWidget {
             child: CyberdeckFace(
               style: layered,
               fill:
-                  layered.fill ??
+                  layered.backgroundColor ??
                   cyberdeckStateFill(
                     layered,
                     states,
@@ -452,7 +452,7 @@ class CyberdeckSplitButton extends StatelessWidget {
                   ),
               edge: cyberdeckStateEdge(layered, edge),
               width: layered.side?.width ?? theme.stroke * 1.5,
-              foreground: layered.foreground ?? ink,
+              foreground: layered.foregroundColor ?? ink,
               border: border,
               builder: (context, fg) => cyberdeckSized(
                 layered,
@@ -515,11 +515,11 @@ class CyberdeckSplitButton extends StatelessWidget {
           ),
           child: DecoratedBox(
             decoration: ShapeDecoration(
-              color: menu.fill ?? c.raised,
+              color: menu.backgroundColor ?? c.raised,
               shape: cyberdeckEdged(
                 border,
                 menu.side,
-                color: menu.edge ?? c.fillEdge,
+                color: menu.sideColor ?? c.fillEdge,
                 width: theme.stroke * 1.5,
               ),
             ),
@@ -670,7 +670,7 @@ class CyberdeckLink extends StatelessWidget {
               ? c.inkFaint
               : pressed
               ? c.onFill
-              : (layered.foreground ?? c.lineInk);
+              : (layered.foregroundColor ?? c.lineInk);
           final fill = pressed
               ? c.fill
               : hovered
@@ -685,7 +685,7 @@ class CyberdeckLink extends StatelessWidget {
               child: DecoratedBox(
                 decoration: ShapeDecoration(
                   color:
-                      layered.fill ??
+                      layered.backgroundColor ??
                       cyberdeckStateFill(
                         layered,
                         states,
@@ -792,11 +792,11 @@ class CyberdeckKbd extends StatelessWidget {
             for (final key in keys)
               DecoratedBox(
                 decoration: ShapeDecoration(
-                  color: layered.fill ?? c.well,
+                  color: layered.backgroundColor ?? c.well,
                   shape: cyberdeckEdged(
                     border,
                     layered.side,
-                    color: layered.edge ?? c.edge,
+                    color: layered.sideColor ?? c.edge,
                     width: theme.stroke,
                   ),
                 ),
@@ -815,7 +815,7 @@ class CyberdeckKbd extends StatelessWidget {
                       theme.textTheme.mono.copyWith(
                         fontSize: 11,
                         fontWeight: FontWeight.w700,
-                        color: layered.foreground ?? c.ink,
+                        color: layered.foregroundColor ?? c.ink,
                       ),
                       layered.textStyle,
                     ),

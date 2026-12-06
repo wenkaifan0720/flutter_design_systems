@@ -169,10 +169,12 @@ class CyberdeckStatusStrip extends StatelessWidget {
                   );
                 }
                 final filled = item.tone == CyberdeckTagTone.fill;
-                final cellFill = filled ? c.fill : (layered.fill ?? c.well);
+                final cellFill = filled
+                    ? c.fill
+                    : (layered.backgroundColor ?? c.well);
                 final cellEdge = filled
                     ? (night ? c.fill : c.fillEdge)
-                    : (layered.edge ?? c.rule);
+                    : (layered.sideColor ?? c.rule);
                 final keyInk = filled
                     ? c.onFill.withValues(alpha: 0.92)
                     : c.inkMuted;
@@ -498,9 +500,9 @@ class CyberdeckAppBar extends StatelessWidget {
     final words = cyberdeckTextOf(
       cyberdeckLabelStyle(
         context,
-        layered.foreground == null
+        layered.foregroundColor == null
             ? base
-            : base.copyWith(color: layered.foreground),
+            : base.copyWith(color: layered.foregroundColor),
       ),
       layered.textStyle,
     );
@@ -510,7 +512,9 @@ class CyberdeckAppBar extends StatelessWidget {
       Semantics(
         container: true,
         child: DecoratedBox(
-          decoration: BoxDecoration(color: layered.fill ?? c.surface),
+          decoration: BoxDecoration(
+            color: layered.backgroundColor ?? c.surface,
+          ),
           child: CustomPaint(
             painter: CyberdeckTopTrimPainter(
               accentColor: night ? c.fill : c.fillEdge,
@@ -521,7 +525,7 @@ class CyberdeckAppBar extends StatelessWidget {
               showCrowns: fx.frameBrackets,
             ),
             foregroundPainter: CyberdeckRuleTrackPainter(
-              color: layered.side?.color ?? layered.edge ?? c.rule,
+              color: layered.side?.color ?? layered.sideColor ?? c.rule,
               subColor: c.edge.withValues(alpha: 0.55),
               direction: dir,
               ruleWidth: layered.side?.width ?? CyberdeckMetrics.ruleWidth,
@@ -827,7 +831,7 @@ class CyberdeckScaffold extends StatelessWidget {
       theme.scaffoldStyle,
       theme.navigationStyle,
     ], const {});
-    final ground = layered.fill ?? c.surface;
+    final ground = layered.backgroundColor ?? c.surface;
     final media = MediaQuery.of(context);
     switch (details.mode) {
       case RawNavigationMode.bar:
@@ -1025,11 +1029,14 @@ class CyberdeckScaffold extends StatelessWidget {
     final branches = this.branches;
     if (branches != null) {
       return RawAdaptiveShell.branches(
+        navigationMotion: const RawMotion.spring(
+          dampingRatio: 1,
+          stiffness: 1400,
+        ),
         modeForWidth: modeForWidth,
         showNavigation: showNavigation,
         hideBarOnPush: hideBarOnPush,
         navigatorKeys: navigatorKeys,
-        stiffness: 1400,
         destinations: destinations,
         selectedIndex: selectedIndex,
         onDestinationSelected: onDestinationSelected,
@@ -1039,9 +1046,12 @@ class CyberdeckScaffold extends StatelessWidget {
       );
     }
     return RawAdaptiveShell(
+      navigationMotion: const RawMotion.spring(
+        dampingRatio: 1,
+        stiffness: 1400,
+      ),
       modeForWidth: modeForWidth,
       showNavigation: showNavigation,
-      stiffness: 1400,
       destinations: destinations,
       selectedIndex: selectedIndex,
       onDestinationSelected: onDestinationSelected,
@@ -1156,7 +1166,7 @@ class _BarItem extends StatelessWidget {
                       ? c.onFill
                       : chosen
                       ? c.ink
-                      : layered.foreground ?? c.inkMuted,
+                      : layered.foregroundColor ?? c.inkMuted,
                   duration: RawMotion.durationOf(
                     CyberdeckMotion.of(context, own: layered.motion).state,
                   ),
@@ -1296,7 +1306,7 @@ class _SideItem extends StatelessWidget {
                   ? c.onFill
                   : chosen
                   ? c.ink
-                  : layered.foreground ?? c.inkMuted,
+                  : layered.foregroundColor ?? c.inkMuted,
               duration: RawMotion.durationOf(
                 CyberdeckMotion.of(context, own: layered.motion).state,
               ),
@@ -1607,7 +1617,7 @@ class _CyberdeckScreenState extends State<CyberdeckScreen> {
       }
     }
     return ColoredBox(
-      color: layered.fill ?? c.ground,
+      color: layered.backgroundColor ?? c.ground,
       child: Padding(
         padding: EdgeInsets.only(bottom: media.viewInsets.bottom),
         child: Column(
@@ -1624,7 +1634,7 @@ class _CyberdeckScreenState extends State<CyberdeckScreen> {
                       top:
                           layered.side ??
                           BorderSide(
-                            color: layered.edge ?? c.rule,
+                            color: layered.sideColor ?? c.rule,
                             width: CyberdeckMetrics.ruleWidth,
                           ),
                     ),
@@ -1709,9 +1719,11 @@ class _CyberdeckTabBarState extends State<CyberdeckTabBar>
   bool _canScrollStart = false;
   bool _canScrollEnd = false;
 
-  RawTabController _make() =>
-      RawTabController(length: widget.tabs.length, vsync: this, stiffness: 1400)
-        ..index = widget.selectedIndex.clamp(0, widget.tabs.length - 1);
+  RawTabController _make() => RawTabController(
+    motion: const RawMotion.spring(dampingRatio: 1, stiffness: 1400),
+    length: widget.tabs.length,
+    vsync: this,
+  )..index = widget.selectedIndex.clamp(0, widget.tabs.length - 1);
 
   void _updateScrollCues(ScrollMetrics metrics) {
     final before = metrics.extentBefore > 2;
@@ -1771,7 +1783,7 @@ class _CyberdeckTabBarState extends State<CyberdeckTabBar>
       {if (widget.onChanged == null) WidgetState.disabled},
     );
     final night = c.brightness == Brightness.dark;
-    final rule = layered.fill ?? (night ? c.fill : c.fillEdge);
+    final rule = layered.backgroundColor ?? (night ? c.fill : c.fillEdge);
     final enabled = widget.onChanged != null;
     final dir = Directionality.of(context);
     final rtl = dir == TextDirection.rtl;
@@ -1952,7 +1964,7 @@ class CyberdeckTabFace extends StatelessWidget {
     final off = states.contains(WidgetState.disabled);
     final hovered = states.contains(WidgetState.hovered);
     final pressed = states.contains(WidgetState.pressed);
-    final block = layered.fill ?? c.fill;
+    final block = layered.backgroundColor ?? c.fill;
     final mark = cyberdeckMarkOf(theme, this.selected);
     final selected = this.selected && mark == null;
     final fg = off
@@ -1963,7 +1975,7 @@ class CyberdeckTabFace extends StatelessWidget {
         ? c.lineInk
         : hovered || this.selected
         ? c.ink
-        : layered.foreground ?? c.inkMuted;
+        : layered.foregroundColor ?? c.inkMuted;
     final unmarked = cyberdeckMarkedFill(
       theme,
       mark != null,

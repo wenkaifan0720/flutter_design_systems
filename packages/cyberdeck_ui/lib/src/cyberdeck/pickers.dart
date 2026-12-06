@@ -136,7 +136,7 @@ class _CyberdeckCalendarState extends State<CyberdeckCalendar> {
     final words = RawWidgetsLocalizations.of(context);
     return DecoratedBox(
       decoration: ShapeDecoration(
-        color: layered.fill ?? c.surface,
+        color: layered.backgroundColor ?? c.surface,
         shape: frameBorder.copyWith(
           side: cyberdeckStateSide(layered, c.edge, theme.stroke),
         ),
@@ -197,7 +197,7 @@ class _CyberdeckCalendarState extends State<CyberdeckCalendar> {
             final rest = cyberdeckMarkedFill(
               theme,
               mark != null,
-              layered.fill ?? c.surface,
+              layered.backgroundColor ?? c.surface,
             );
             final fill = chosen
                 ? c.fill
@@ -403,7 +403,9 @@ class CyberdeckDatePicker extends StatelessWidget {
                   spec: CyberdeckPipSpec.cut(defaultCut),
                   child: CyberdeckFace(
                     style: layered,
-                    fill: layered.fill ?? (enabled ? c.well : c.disabled),
+                    fill:
+                        layered.backgroundColor ??
+                        (enabled ? c.well : c.disabled),
                     edge: cyberdeckStateEdge(
                       layered,
                       edge,
@@ -414,7 +416,7 @@ class CyberdeckDatePicker extends StatelessWidget {
                         theme.stroke * (anchor.isOpen || focused ? 1.5 : 1),
                     foreground: !enabled || formatted == null
                         ? c.inkFaint
-                        : layered.foreground ?? c.ink,
+                        : layered.foregroundColor ?? c.ink,
                     border: border,
                     builder: (context, fg) => cyberdeckSized(
                       layered,
@@ -609,7 +611,9 @@ class CyberdeckDateRangePicker extends StatelessWidget {
                   spec: CyberdeckPipSpec.cut(defaultCut),
                   child: CyberdeckFace(
                     style: layered,
-                    fill: layered.fill ?? (enabled ? c.well : c.disabled),
+                    fill:
+                        layered.backgroundColor ??
+                        (enabled ? c.well : c.disabled),
                     edge: cyberdeckStateEdge(
                       layered,
                       (anchor.isOpen || focused ? c.line : c.edge),
@@ -619,7 +623,7 @@ class CyberdeckDateRangePicker extends StatelessWidget {
                         theme.stroke * (anchor.isOpen || focused ? 1.5 : 1),
                     foreground: !enabled || formatted == null
                         ? c.inkFaint
-                        : layered.foreground ?? c.ink,
+                        : layered.foregroundColor ?? c.ink,
                     border: border,
                     builder: (context, fg) => cyberdeckSized(
                       layered,
@@ -766,7 +770,7 @@ class CyberdeckTimePicker extends StatelessWidget {
           spec: const CyberdeckPipSpec.cut(10),
           child: CyberdeckFace(
             style: layered,
-            fill: enabled ? layered.fill ?? c.well : c.disabled,
+            fill: enabled ? layered.backgroundColor ?? c.well : c.disabled,
             edge: cyberdeckStateEdge(
               layered.at(states),
               !enabled
@@ -824,7 +828,7 @@ class CyberdeckTimePicker extends StatelessWidget {
                       ? c.onFill
                       : seg.isPlaceholder
                       ? c.inkFaint
-                      : layered.foreground ?? c.ink,
+                      : layered.foregroundColor ?? c.ink,
                 ),
               ),
             ),
@@ -904,7 +908,7 @@ class CyberdeckWheelPicker extends StatelessWidget {
     );
     return DecoratedBox(
       decoration: ShapeDecoration(
-        color: layered.fill ?? c.surface,
+        color: layered.backgroundColor ?? c.surface,
         shape: border.copyWith(
           side: cyberdeckStateSide(layered, c.edge, theme.stroke),
         ),
@@ -957,7 +961,7 @@ class CyberdeckWheelPicker extends StatelessWidget {
                 theme.textTheme.mono.copyWith(
                   fontWeight: item.selected ? FontWeight.w700 : FontWeight.w400,
                   color: item.selected
-                      ? layered.foreground ?? c.ink
+                      ? layered.foregroundColor ?? c.ink
                       : c.inkMuted,
                 ),
                 layered.textStyle,
@@ -1053,7 +1057,7 @@ class _CyberdeckColorPickerState extends State<CyberdeckColorPicker> {
       layered,
       DecoratedBox(
         decoration: ShapeDecoration(
-          color: layered.fill ?? c.surface,
+          color: layered.backgroundColor ?? c.surface,
           shape: border.copyWith(
             side: cyberdeckStateSide(layered, c.edge, theme.stroke),
           ),

@@ -143,7 +143,9 @@ class CyberdeckBreadcrumb extends StatelessWidget {
                         caps: true,
                         inherit: false,
                         style: words(
-                          hovered ? c.ink : layered.foreground ?? c.lineInk,
+                          hovered
+                              ? c.ink
+                              : layered.foregroundColor ?? c.lineInk,
                         ),
                       ),
                     ),
@@ -240,7 +242,7 @@ class CyberdeckPagination extends StatelessWidget {
               final rest = cyberdeckMarkedFill(
                 theme,
                 mark != null,
-                layered.fill ?? c.surface,
+                layered.backgroundColor ?? c.surface,
               );
               final size = cyberdeckFaceSize(
                 layered,
@@ -271,7 +273,9 @@ class CyberdeckPagination extends StatelessWidget {
                     width:
                         layered.side?.width ??
                         (active ? theme.stroke * 1.5 : theme.stroke),
-                    foreground: active ? c.onFill : layered.foreground ?? c.ink,
+                    foreground: active
+                        ? c.onFill
+                        : layered.foregroundColor ?? c.ink,
                     border: border,
                     builder: (context, fg) => CustomPaint(
                       foregroundPainter: mark,
@@ -365,7 +369,7 @@ class CyberdeckStepProgress extends StatelessWidget {
       shape: layered.shape,
       borderRadius: layered.borderRadius,
     );
-    final reached = layered.fill ?? c.fill;
+    final reached = layered.backgroundColor ?? c.fill;
     final size = cyberdeckFaceSize(
       layered,
       layered.minimumSize ?? const Size.square(28),
@@ -392,7 +396,7 @@ class CyberdeckStepProgress extends StatelessWidget {
                     side: BorderSide(
                       color: i <= currentStep
                           ? c.fillEdge
-                          : layered.side?.color ?? layered.edge ?? c.edge,
+                          : layered.side?.color ?? layered.sideColor ?? c.edge,
                       width: layered.side?.width ?? theme.stroke * 1.5,
                     ),
                   ),
@@ -500,7 +504,8 @@ class CyberdeckPageDots extends StatelessWidget {
       {if (onChanged == null) WidgetState.disabled},
     );
     final activeInk =
-        layered.fill ?? (c.brightness == Brightness.dark ? c.fill : c.fillEdge);
+        layered.backgroundColor ??
+        (c.brightness == Brightness.dark ? c.fill : c.fillEdge);
     final size = cyberdeckFaceSize(
       layered,
       layered.minimumSize ?? const Size(20, 8),
@@ -534,7 +539,7 @@ class CyberdeckPageDots extends StatelessWidget {
                     decoration: BoxDecoration(
                       color: i == selectedIndex
                           ? activeInk
-                          : layered.edge ?? c.rule,
+                          : layered.sideColor ?? c.rule,
                       border: Border.fromBorderSide(
                         cyberdeckStateSide(
                           layered.at(states),
@@ -620,9 +625,9 @@ class CyberdeckMenuBar extends StatelessWidget {
       semanticLabel: semanticLabel,
       barBuilder: (context, items) => DecoratedBox(
         decoration: BoxDecoration(
-          color: bar.fill ?? c.surface,
+          color: bar.backgroundColor ?? c.surface,
           border: Border(
-            bottom: bar.side ?? BorderSide(color: bar.edge ?? c.rule),
+            bottom: bar.side ?? BorderSide(color: bar.sideColor ?? c.rule),
           ),
         ),
         child: Padding(
@@ -651,12 +656,12 @@ class CyberdeckMenuBar extends StatelessWidget {
             ),
             child: DecoratedBox(
               decoration: ShapeDecoration(
-                color: panel.fill ?? c.raised,
+                color: panel.backgroundColor ?? c.raised,
                 shape: panelBorder.copyWith(
                   side:
                       panel.side ??
                       BorderSide(
-                        color: panel.edge ?? c.fillEdge,
+                        color: panel.sideColor ?? c.fillEdge,
                         width: theme.stroke * 1.5,
                       ),
                 ),
@@ -694,19 +699,21 @@ class CyberdeckMenuBar extends StatelessWidget {
           top ? [style, theme.menuBarStyle] : [menuStyle, theme.menuStyle],
           states,
         );
-        final rest = top ? (own.fill ?? c.surface) : (own.fill ?? c.raised);
+        final rest = top
+            ? (own.backgroundColor ?? c.surface)
+            : (own.backgroundColor ?? c.raised);
         final fill = cyberdeckStateFill(
           own,
           states,
           rest: rest,
           stated: active ? c.fill : rest,
         );
-        final overlaid = own.overlay?.resolve(states) != null;
+        final overlaid = own.overlayColor?.resolve(states) != null;
         final ink = off
             ? c.inkFaint
             : active && !overlaid
             ? c.onFill
-            : own.foreground ?? c.ink;
+            : own.foregroundColor ?? c.ink;
         if (top) {
           return RawTapTargetPadding(
             child: CyberdeckFace(
@@ -839,7 +846,7 @@ class CyberdeckCommandPalette extends StatelessWidget {
       shape: layered.shape,
       borderRadius: layered.borderRadius,
     );
-    final ground = layered.fill ?? c.raised;
+    final ground = layered.backgroundColor ?? c.raised;
     return DecoratedBox(
       decoration: ShapeDecoration(
         color: ground,
@@ -847,7 +854,7 @@ class CyberdeckCommandPalette extends StatelessWidget {
           side:
               layered.side ??
               BorderSide(
-                color: layered.edge ?? c.fillEdge,
+                color: layered.sideColor ?? c.fillEdge,
                 width: theme.stroke * 1.5,
               ),
         ),
@@ -916,10 +923,10 @@ class CyberdeckCommandPalette extends StatelessWidget {
                 rest: ground,
                 stated: active ? c.fill : ground,
               );
-              final overlaid = row.overlay?.resolve(states) != null;
+              final overlaid = row.overlayColor?.resolve(states) != null;
               final ink = active && !overlaid
                   ? c.onFill
-                  : row.foreground ?? c.ink;
+                  : row.foregroundColor ?? c.ink;
               return ConstrainedBox(
                 constraints: cyberdeckConstraints(row, minHeight: 40),
                 child: ColoredBox(

@@ -42,11 +42,12 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      final report = await const DesignDragCursorCheck(look: 'Cyberdeck').check(
-        tester.element(find.byKey(const Key('part'))),
-        sendEventToBinding: tester.sendEventToBinding,
-        pump: tester.pump,
-      );
+      final report = await const DesignDragCursorCheck(label: 'Cyberdeck')
+          .check(
+            tester.element(find.byKey(const Key('part'))),
+            sendEventToBinding: tester.sendEventToBinding,
+            pump: tester.pump,
+          );
       report.verify();
     });
   }

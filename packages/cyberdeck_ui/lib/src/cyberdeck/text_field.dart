@@ -439,7 +439,8 @@ class _CyberdeckTextFieldState extends State<CyberdeckTextField> {
     final words = theme.textTheme.body
         .merge(layered.textStyle)
         .copyWith(
-          color: layered.foreground ?? (widget.enabled ? c.ink : c.inkFaint),
+          color:
+              layered.foregroundColor ?? (widget.enabled ? c.ink : c.inkFaint),
         );
     final oneLine = widget.maxLines == 1;
     final height = layered.minimumSize?.height ?? theme.controlHeight;
@@ -507,7 +508,8 @@ class _CyberdeckTextFieldState extends State<CyberdeckTextField> {
     );
     final inset = layered.padding(dir);
     final pad = CyberdeckSpacing.medium + theme.density.paddingDelta / 2;
-    final base = layered.fill ?? (widget.enabled ? c.well : c.disabled);
+    final base =
+        layered.backgroundColor ?? (widget.enabled ? c.well : c.disabled);
     final fill = cyberdeckStateFill(
       layered,
       states,

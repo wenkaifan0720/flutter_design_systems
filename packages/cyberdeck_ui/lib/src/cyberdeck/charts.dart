@@ -239,7 +239,7 @@ class CyberdeckSparkline extends StatelessWidget {
     final layered = RawStyleOf([style, theme.chartStyle], const {});
     final ink =
         color ??
-        layered.foreground ??
+        layered.foregroundColor ??
         (c.brightness == Brightness.dark ? c.fill : c.fillEdge);
     final series = [
       RawChartSeries(
@@ -349,7 +349,7 @@ class CyberdeckDonutChart extends StatelessWidget {
     final words = cyberdeckTextOf(
       theme.textTheme.mono.copyWith(
         fontWeight: FontWeight.w700,
-        color: layered.foreground ?? c.ink,
+        color: layered.foregroundColor ?? c.ink,
       ),
       layered.textStyle,
     );
@@ -375,8 +375,8 @@ class CyberdeckDonutChart extends StatelessWidget {
                 painter: _DonutPainter(
                   details: details,
                   inks: inks,
-                  ground: layered.fill ?? c.surface,
-                  edge: layered.edge ?? c.edge,
+                  ground: layered.backgroundColor ?? c.surface,
+                  edge: layered.sideColor ?? c.edge,
                 ),
               ),
               if (holeRadius > 0.35)
@@ -422,7 +422,7 @@ class CyberdeckDonutChart extends StatelessWidget {
                         style: cyberdeckTextOf(
                           theme.textTheme.mono.copyWith(
                             fontSize: 12,
-                            color: layered.foreground ?? c.ink,
+                            color: layered.foregroundColor ?? c.ink,
                           ),
                           layered.textStyle,
                         ),
@@ -486,11 +486,14 @@ class _DeckCartesianChart extends StatelessWidget {
       layered,
       DecoratedBox(
         decoration: ShapeDecoration(
-          color: layered.fill ?? c.surface,
+          color: layered.backgroundColor ?? c.surface,
           shape: border.copyWith(
             side:
                 layered.side ??
-                BorderSide(color: layered.edge ?? c.rule, width: theme.stroke),
+                BorderSide(
+                  color: layered.sideColor ?? c.rule,
+                  width: theme.stroke,
+                ),
           ),
         ),
         child: SizedBox(
@@ -522,7 +525,7 @@ class _DeckCartesianChart extends StatelessWidget {
                 labelStyle: cyberdeckTextOf(
                   theme.textTheme.mono.copyWith(
                     fontSize: 11,
-                    color: layered.foreground ?? c.inkMuted,
+                    color: layered.foregroundColor ?? c.inkMuted,
                   ),
                   layered.textStyle,
                 ),

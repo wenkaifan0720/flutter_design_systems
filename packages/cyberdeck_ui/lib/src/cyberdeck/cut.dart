@@ -313,7 +313,7 @@ Color cyberdeckStateEdge(
   Color? errorColor,
   Color? ground,
 }) {
-  final side = style.side, edge = style.edge;
+  final side = style.side, edge = style.sideColor;
   if (side?.style == BorderStyle.none) return const Color(0x00000000);
   final ink = side?.color ?? edge;
   if (ink == null) return fallback;
@@ -324,7 +324,7 @@ Color cyberdeckStateEdge(
     style.states.difference(const {WidgetState.error, WidgetState.disabled}),
   );
   if (side != null && side.color != rest.side?.color) return side.color;
-  if (edge != null && edge != rest.edge) return edge;
+  if (edge != null && edge != rest.sideColor) return edge;
   if (error) return errorColor ?? fallback;
   // On a bright selected fill the rim still belongs to the surrounding page.
   return ground == null
@@ -351,14 +351,14 @@ OutlinedBorder cyberdeckAppRim(
   OutlinedBorder border,
   RawStyleOf style,
   double width,
-) => style.side == null && style.edge == null
+) => style.side == null && style.sideColor == null
     ? border
     : border.copyWith(
         side: cyberdeckStateSide(style, border.side.color, width),
       );
 
 /// A face's fill in [states]: the look's own [stated] tone, or, where a
-/// part's own overlay ([RawStyle.overlay]) has one for the states, that over
+/// part's own overlay ([RawStyle.overlayColor]) has one for the states, that over
 /// [rest].
 Color cyberdeckStateFill(
   RawStyleOf style,
@@ -366,16 +366,16 @@ Color cyberdeckStateFill(
   required Color rest,
   required Color stated,
 }) {
-  final over = style.overlay?.resolve(states);
+  final over = style.overlayColor?.resolve(states);
   return over == null ? stated : Color.alphaBlend(over, rest);
 }
 
-/// A part's own overlay in [states] ([RawStyle.overlay]), else [fallback].
+/// A part's own overlay in [states] ([RawStyle.overlayColor]), else [fallback].
 Color cyberdeckOverlay(
   RawStyleOf style,
   Set<WidgetState> states,
   Color fallback,
-) => style.overlay?.resolve(states) ?? fallback;
+) => style.overlayColor?.resolve(states) ?? fallback;
 
 /// A part's cursor from its style's layers ([RawStyle.mouseCursor]), per
 /// state: null when no layer gives one, so the part keeps its own.

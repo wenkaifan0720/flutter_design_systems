@@ -118,11 +118,11 @@ class CyberdeckBanner extends StatelessWidget {
         container: true,
         child: DecoratedBox(
           decoration: ShapeDecoration(
-            color: layered.fill ?? c.surface,
+            color: layered.backgroundColor ?? c.surface,
             shape: cyberdeckEdged(
               border,
               layered.side,
-              color: layered.edge ?? accent,
+              color: layered.sideColor ?? accent,
               width: theme.stroke,
             ),
           ),
@@ -177,7 +177,8 @@ class CyberdeckBanner extends StatelessWidget {
                                   message,
                                   style: cyberdeckTextOf(
                                     theme.textTheme.body.copyWith(
-                                      color: layered.foreground ?? c.inkMuted,
+                                      color:
+                                          layered.foregroundColor ?? c.inkMuted,
                                     ),
                                     own,
                                   ),
@@ -282,13 +283,13 @@ class CyberdeckEmptyState extends StatelessWidget {
       layered,
       DecoratedBox(
         decoration: ShapeDecoration(
-          color: layered.fill ?? c.surface,
+          color: layered.backgroundColor ?? c.surface,
           shape: border,
         ),
         child: CustomPaint(
           foregroundPainter: _DashedBorderPainter(
             border: border,
-            color: side?.color ?? layered.edge ?? c.edge,
+            color: side?.color ?? layered.sideColor ?? c.edge,
             strokeWidth: side?.width ?? theme.stroke * 1.5,
             direction: dir,
           ),
@@ -305,7 +306,7 @@ class CyberdeckEmptyState extends StatelessWidget {
                     size: layered.iconSize ?? 28,
                     color:
                         layered.iconColor ??
-                        layered.foreground ??
+                        layered.foregroundColor ??
                         cyberdeckRailColor(c),
                   ),
                   child: icon ?? cyberdeckGlyph(context, CyberdeckGlyph.empty),
@@ -434,7 +435,7 @@ class _CyberdeckSpinnerState extends State<CyberdeckSpinner>
     ], const {});
     final ink =
         widget.color ??
-        layered.foreground ??
+        layered.foregroundColor ??
         (c.brightness == Brightness.dark ? c.fill : c.fillEdge);
     final label =
         widget.semanticLabel ??
@@ -451,7 +452,7 @@ class _CyberdeckSpinnerState extends State<CyberdeckSpinner>
               painter: _OctagonSpinnerPainter(
                 step: (_controller.value * 8).floor() % 8,
                 activeColor: ink,
-                trackColor: layered.edge ?? c.rule,
+                trackColor: layered.sideColor ?? c.rule,
                 strokeWidth: layered.side?.width,
               ),
             ),
@@ -607,7 +608,7 @@ class _CyberdeckSkeletonState extends State<CyberdeckSkeleton>
           animation: _pulse,
           builder: (context, _) {
             final color =
-                layered.fill ??
+                layered.backgroundColor ??
                 Color.lerp(c.well, c.rule, 0.35 + _pulse.value * 0.45)!;
             return SizedBox(
               width: widget.width ?? double.infinity,
@@ -695,30 +696,30 @@ class CyberdeckStatusView extends StatelessWidget {
         context,
         RawGlyph.error,
         size: glyph,
-        color: layered.foreground ?? c.danger,
+        color: layered.foregroundColor ?? c.danger,
       ),
       CyberdeckStatusKind.success => cyberdeckGlyph(
         context,
         RawGlyph.success,
         size: glyph,
-        color: layered.foreground ?? c.success,
+        color: layered.foregroundColor ?? c.success,
       ),
       CyberdeckStatusKind.empty => cyberdeckGlyph(
         context,
         CyberdeckGlyph.empty,
         size: glyph,
-        color: layered.foreground ?? c.inkMuted,
+        color: layered.foregroundColor ?? c.inkMuted,
       ),
     };
     return cyberdeckSized(
       layered,
       DecoratedBox(
         decoration: ShapeDecoration(
-          color: layered.fill ?? c.surface,
+          color: layered.backgroundColor ?? c.surface,
           shape: cyberdeckEdged(
             border,
             layered.side,
-            color: layered.edge ?? accent,
+            color: layered.sideColor ?? accent,
             width: theme.stroke,
           ),
         ),

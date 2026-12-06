@@ -87,9 +87,9 @@ class CyberdeckDialog extends StatelessWidget {
     final titleStyle = cyberdeckTextOf(
       cyberdeckLabelStyle(
         context,
-        layered.foreground == null
+        layered.foregroundColor == null
             ? theme.textTheme.headline
-            : theme.textTheme.headline.copyWith(color: layered.foreground),
+            : theme.textTheme.headline.copyWith(color: layered.foregroundColor),
       ),
       layered.textStyle,
     );
@@ -104,7 +104,7 @@ class CyberdeckDialog extends StatelessWidget {
     );
     final ink = isDestructiveAction
         ? c.danger
-        : (layered.side?.color ?? layered.edge ?? c.fillEdge);
+        : (layered.side?.color ?? layered.sideColor ?? c.fillEdge);
     final narrow = MediaQuery.sizeOf(context).width < 400;
     final least = layered.minimumSize;
     return ConstrainedBox(
@@ -119,7 +119,7 @@ class CyberdeckDialog extends StatelessWidget {
         label: semanticLabel ?? cyberdeckWordsOf(title),
         child: DecoratedBox(
           decoration: ShapeDecoration(
-            color: layered.fill ?? c.raised,
+            color: layered.backgroundColor ?? c.raised,
             shape: border.copyWith(
               side: BorderSide(
                 color: ink,
@@ -319,10 +319,10 @@ Future<T?> showCyberdeckDialog<T>({
   final theme = CyberdeckTheme.of(context);
   return Navigator.of(context, rootNavigator: true).push<T>(
     RawModalDialogRoute<T>(
+      motion: const RawMotion.spring(dampingRatio: 1, stiffness: 1400),
       isAlert: isAlert,
       barrierDismissible: barrierDismissible,
       barrierColor: theme.colors.scrim,
-      stiffness: 1400,
       builder: (context, details) => CyberdeckTheme(
         data: theme,
         child: _ClearOfKeyboard(
@@ -448,7 +448,7 @@ class CyberdeckSheet extends StatelessWidget {
       ),
       child: DecoratedBox(
         decoration: ShapeDecoration(
-          color: layered.fill ?? c.raised,
+          color: layered.backgroundColor ?? c.raised,
           shape: cyberdeckShapeOr(
             layered.shape,
             RawCornerBorder(
@@ -457,7 +457,7 @@ class CyberdeckSheet extends StatelessWidget {
                   layered.borderRadius ??
                   BorderRadius.vertical(top: Radius.circular(cut)),
               side: BorderSide(
-                color: layered.side?.color ?? layered.edge ?? c.fillEdge,
+                color: layered.side?.color ?? layered.sideColor ?? c.fillEdge,
                 width: layered.side?.width ?? theme.stroke * 1.5,
               ),
             ),
@@ -579,6 +579,7 @@ Future<T?> showCyberdeckBottomSheet<T>({
   }
   return Navigator.of(context, rootNavigator: true).push<T>(
     RawBottomSheetRoute<T>(
+      motion: const RawMotion.spring(dampingRatio: 1, stiffness: 1000),
       barrierColor: theme.colors.scrim,
       barrierDismissible: barrierDismissible,
       semanticLabel: semanticLabel ?? cyberdeckWordsOf(title),
@@ -586,7 +587,6 @@ Future<T?> showCyberdeckBottomSheet<T>({
       initialSize: initialSize,
       sheetController: sheetController,
       enableDrag: enableDrag,
-      stiffness: 1000,
       builder: (context, details) => CyberdeckTheme(
         data: theme,
         child: PrimaryScrollController(
@@ -635,7 +635,7 @@ class CyberdeckToaster extends StatelessWidget {
     ], const {});
     final least = toast.minimumSize;
     return RawToaster(
-      stiffness: 1400,
+      motion: const RawMotion.spring(dampingRatio: 1, stiffness: 1400),
       constraints: cyberdeckConstraints(
         toast,
         maxWidth: math.max(440, least?.width ?? 0),
@@ -708,9 +708,11 @@ class _Toast extends StatelessWidget {
           spec: CyberdeckPipSpec.cut(defaultCut),
           child: DecoratedBox(
             decoration: ShapeDecoration(
-              color: layered.fill ?? c.raised,
+              color: layered.backgroundColor ?? c.raised,
               shape: border.copyWith(
-                side: layered.side ?? BorderSide(color: layered.edge ?? c.edge),
+                side:
+                    layered.side ??
+                    BorderSide(color: layered.sideColor ?? c.edge),
               ),
             ),
             child: ClipPath(
@@ -751,7 +753,8 @@ class _Toast extends StatelessWidget {
                                     shown.message,
                                     style: theme.textTheme.body
                                         .copyWith(
-                                          color: layered.foreground ?? c.ink,
+                                          color:
+                                              layered.foregroundColor ?? c.ink,
                                         )
                                         .merge(layered.textStyle),
                                   ),
@@ -834,9 +837,9 @@ TextStyle _overlayTitle(
 ) => cyberdeckTextOf(
   cyberdeckLabelStyle(
     context,
-    layered.foreground == null
+    layered.foregroundColor == null
         ? theme.textTheme.headline
-        : theme.textTheme.headline.copyWith(color: layered.foreground),
+        : theme.textTheme.headline.copyWith(color: layered.foregroundColor),
   ),
   layered.textStyle,
 );
@@ -967,10 +970,10 @@ class CyberdeckSideSheet extends StatelessWidget {
       layered,
       DecoratedBox(
         decoration: BoxDecoration(
-          color: layered.fill ?? c.raised,
+          color: layered.backgroundColor ?? c.raised,
           border: BorderDirectional(
             start: BorderSide(
-              color: layered.side?.color ?? layered.edge ?? c.fillEdge,
+              color: layered.side?.color ?? layered.sideColor ?? c.fillEdge,
               width: layered.side?.width ?? theme.stroke * 1.5,
             ),
           ),
@@ -1063,12 +1066,12 @@ Future<T?> showCyberdeckSideSheet<T>({
   final theme = CyberdeckTheme.of(context);
   return Navigator.of(context, rootNavigator: true).push<T>(
     RawSideSheetRoute<T>(
+      motion: const RawMotion.spring(dampingRatio: 1, stiffness: 1000),
       edge: edge,
       width: width,
       barrierColor: theme.colors.scrim,
       barrierDismissible: barrierDismissible,
       semanticLabel: semanticLabel ?? cyberdeckWordsOf(title),
-      stiffness: 1000,
       builder: (context, details) => CyberdeckTheme(
         data: theme,
         child: CyberdeckSideSheet(
@@ -1269,10 +1272,11 @@ class CyberdeckPopover extends StatelessWidget {
             ),
             child: DecoratedBox(
               decoration: ShapeDecoration(
-                color: layered.fill ?? c.raised,
+                color: layered.backgroundColor ?? c.raised,
                 shape: border.copyWith(
                   side: BorderSide(
-                    color: layered.side?.color ?? layered.edge ?? c.fillEdge,
+                    color:
+                        layered.side?.color ?? layered.sideColor ?? c.fillEdge,
                     width: layered.side?.width ?? theme.stroke * 1.5,
                   ),
                 ),
@@ -1366,10 +1370,10 @@ class CyberdeckHoverCard extends StatelessWidget {
             ),
             child: DecoratedBox(
               decoration: ShapeDecoration(
-                color: layered.fill ?? c.raised,
+                color: layered.backgroundColor ?? c.raised,
                 shape: border.copyWith(
                   side: BorderSide(
-                    color: layered.side?.color ?? layered.edge ?? c.edge,
+                    color: layered.side?.color ?? layered.sideColor ?? c.edge,
                     width: layered.side?.width ?? theme.stroke * 1.5,
                   ),
                 ),
@@ -1469,12 +1473,12 @@ class CyberdeckTooltip extends StatelessWidget {
                           ),
                           child: DecoratedBox(
                             decoration: ShapeDecoration(
-                              color: layered.fill ?? c.ink,
+                              color: layered.backgroundColor ?? c.ink,
                               shape: border.copyWith(
                                 side:
                                     layered.side ??
                                     BorderSide(
-                                      color: layered.edge ?? c.fillEdge,
+                                      color: layered.sideColor ?? c.fillEdge,
                                       width: theme.stroke,
                                     ),
                               ),
@@ -1490,7 +1494,7 @@ class CyberdeckTooltip extends StatelessWidget {
                                 richMessage ?? TextSpan(text: message),
                                 style: cyberdeckTextOf(
                                   theme.textTheme.caption.copyWith(
-                                    color: layered.foreground ?? c.ground,
+                                    color: layered.foregroundColor ?? c.ground,
                                   ),
                                   layered.textStyle,
                                 ),
@@ -1748,7 +1752,7 @@ class CyberdeckMenu extends StatelessWidget {
             ),
             child: DecoratedBox(
               decoration: ShapeDecoration(
-                color: layered.fill ?? c.raised,
+                color: layered.backgroundColor ?? c.raised,
                 shape: border.copyWith(side: _menuSide(theme, layered)),
               ),
               child: ClipPath(
@@ -1787,7 +1791,7 @@ class CyberdeckMenu extends StatelessWidget {
 BorderSide _menuSide(CyberdeckThemeData theme, RawStyleOf layered) =>
     layered.side ??
     BorderSide(
-      color: layered.edge ?? theme.colors.fillEdge,
+      color: layered.sideColor ?? theme.colors.fillEdge,
       width: theme.stroke * 1.5,
     );
 
@@ -1807,19 +1811,19 @@ BorderSide _menuSide(CyberdeckThemeData theme, RawStyleOf layered) =>
       (states.contains(WidgetState.hovered) ||
           states.contains(WidgetState.focused) ||
           states.contains(WidgetState.pressed));
-  final rest = layered.fill ?? c.raised;
+  final rest = layered.backgroundColor ?? c.raised;
   final fill = cyberdeckStateFill(
     layered,
     states,
     rest: rest,
     stated: active ? (loss ? c.danger : c.fill) : rest,
   );
-  final overlaid = layered.overlay?.resolve(states) != null;
+  final overlaid = layered.overlayColor?.resolve(states) != null;
   final ink = off
       ? c.inkFaint
       : active && !overlaid
       ? (loss ? c.onDanger : c.onFill)
-      : (loss ? c.danger : layered.foreground ?? c.ink);
+      : (loss ? c.danger : layered.foregroundColor ?? c.ink);
   return (fill: fill, ink: ink, active: active);
 }
 
@@ -1974,7 +1978,7 @@ class CyberdeckContextMenu extends StatelessWidget {
             ),
             child: DecoratedBox(
               decoration: ShapeDecoration(
-                color: layered.fill ?? c.raised,
+                color: layered.backgroundColor ?? c.raised,
                 shape: border.copyWith(side: _menuSide(theme, layered)),
               ),
               child: ClipPath(
