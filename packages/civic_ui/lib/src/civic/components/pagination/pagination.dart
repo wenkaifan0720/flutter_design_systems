@@ -280,8 +280,11 @@ class _PageNumber extends StatelessWidget {
           child: RawButton(
             onPressed: onPressed,
             // A link to its page when it has an address; else a button.
-            button: !link && onPressed != null,
-            link: link,
+            role: link
+                ? RawButtonRole.link
+                : onPressed != null
+                ? RawButtonRole.button
+                : RawButtonRole.none,
             semanticLabel: semanticLabel,
             excludeSemantics: true,
             mouseCursor: onPressed == null

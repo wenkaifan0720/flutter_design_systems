@@ -151,8 +151,11 @@ class CivicLink extends StatelessWidget {
         focusNode: focusNode,
         autofocus: autofocus,
         statesController: statesController,
-        button: !link && onPressed != null,
-        link: link,
+        role: link
+            ? RawButtonRole.link
+            : onPressed != null
+            ? RawButtonRole.button
+            : RawButtonRole.none,
         semanticLabel: semanticLabel,
         excludeSemantics: semanticLabel != null,
         mouseCursor: onPressed == null

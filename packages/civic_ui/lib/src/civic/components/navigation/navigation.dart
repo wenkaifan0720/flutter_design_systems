@@ -103,8 +103,7 @@ class CivicNavigationBar extends StatelessWidget {
           onPressed: onDestinationSelected == null
               ? null
               : () => onDestinationSelected!(i),
-          tab: true,
-          button: false,
+          role: RawButtonRole.tab,
           semanticSelected: i == selectedIndex,
           semanticLabel: d.label,
           excludeSemantics: true,
@@ -219,8 +218,7 @@ class CivicSideNavigation extends StatelessWidget {
             onPressed: onDestinationSelected == null
                 ? null
                 : () => onDestinationSelected!(i),
-            link: true,
-            button: false,
+            role: RawButtonRole.link,
             semanticSelected: i == selectedIndex,
             semanticLabel: d.label,
             excludeSemantics: true,

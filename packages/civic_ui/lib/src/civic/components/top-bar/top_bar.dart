@@ -182,8 +182,7 @@ class CivicTopBar extends StatelessWidget {
         ? Semantics(header: false, child: name)
         : RawButton(
             onPressed: press,
-            link: true,
-            button: false,
+            role: RawButtonRole.link,
             mouseCursor: SystemMouseCursors.click,
             builder: (context, states, _) => CivicSpringValue(
               value: states.contains(WidgetState.focused) ? 1 : 0,

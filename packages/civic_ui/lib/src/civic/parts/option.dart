@@ -88,10 +88,11 @@ class CivicOptionRow extends StatelessWidget {
     onPressed: onPressed,
     focusNode: focusNode,
     autofocus: autofocus,
-    button: false,
+    role: inMutuallyExclusiveGroup
+        ? RawButtonRole.radio
+        : RawButtonRole.checkbox,
     checked: checked ?? false,
-    mixed: checked == null,
-    inMutuallyExclusiveGroup: inMutuallyExclusiveGroup,
+    mixed: !inMutuallyExclusiveGroup && checked == null,
     semanticLabel: labelText,
     semanticHint: helperText,
     excludeSemantics: true,

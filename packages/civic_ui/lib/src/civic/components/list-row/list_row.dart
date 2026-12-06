@@ -230,8 +230,7 @@ class CivicListRow extends StatelessWidget {
             // A control before the words keeps a node of its own, which a
             // screen reader reaches apart; the words still name the row.
             mergeSemantics: !heard,
-            link: true,
-            button: false,
+            role: RawButtonRole.link,
             semanticSelected: selected ? true : null,
             mouseCursor: SystemMouseCursors.click,
             // A pointer over the row greys it, a press a step deeper, so a

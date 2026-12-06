@@ -243,8 +243,7 @@ class _SkipLinkState extends State<_SkipLink> {
         order: const NumericFocusOrder(-1),
         child: RawButton(
           onPressed: widget.onPressed,
-          link: true,
-          button: false,
+          role: RawButtonRole.link,
           semanticLabel: widget.label,
           excludeSemantics: true,
           mouseCursor: SystemMouseCursors.click,
