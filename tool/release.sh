@@ -56,7 +56,7 @@ members() {
   fi
   local p
   for p in ui_core ui_core_test $(printf '%s\n' $all | grep -vxE 'ui_core|ui_core_test' | sort); do
-    printf '%s\n' $all | grep -qxF "$p" || continue
+    grep -qxF "$p" <<<"$all" || continue
     [[ -f "$root/packages/$p/pubspec.yaml" ]] || continue
     grep -q '^publish_to: none' "$root/packages/$p/pubspec.yaml" || echo "$p"
   done
@@ -71,10 +71,13 @@ if [[ $push == 1 ]]; then
   [[ "$sha" == "$(git -C "$root" rev-parse origin/main)" ]] || fail "HEAD is not origin/main"
 fi
 
-# 2. What goes: each package whose version is new, untagged, and heads its CHANGELOG.
+# 2. What goes: each package whose version is new, untagged, and heads its CHANGELOG. (Lists are matched from a
+# here-string: under pipefail, `list | grep -q` fails when grep stops reading at its first match.)
+published_members="$(members)"
+named="$(printf '%s\n' "${only[@]+"${only[@]}"}")"
 release=()
-for package in $(members); do
-  if [[ ${#only[@]} -gt 0 ]] && ! printf '%s\n' "${only[@]}" | grep -qxF "$package"; then
+for package in $published_members; do
+  if [[ ${#only[@]} -gt 0 ]] && ! grep -qxF "$package" <<<"$named"; then
     continue
   fi
   dir="$root/packages/$package"
@@ -87,7 +90,7 @@ for package in $(members); do
   release+=("$package")
 done
 for package in "${only[@]+"${only[@]}"}"; do
-  members | grep -qxF "$package" || fail "$package is not a published package of the workspace"
+  grep -qxF "$package" <<<"$published_members" || fail "$package is not a published package of the workspace"
 done
 [[ ${#release[@]} -gt 0 ]] || {
   echo "release: nothing to release"
