@@ -172,8 +172,7 @@ Widget kitRow(List<Widget> children) => Builder(
 );
 
 /// A section per part in [parts], each its title over the part, live, as
-/// [kitSpecimens] builds it (one specimen per part, the gallery's and drip's
-/// inventory's alike).
+/// [kitSpecimens] builds it (one specimen per part).
 ///
 /// A part in [own] keeps its own width at the line's start (a button that
 /// opens something, a link), where the others take the line's.

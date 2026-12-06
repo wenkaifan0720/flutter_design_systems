@@ -1,5 +1,5 @@
 /// A specimen of each of Terminal's parts, by the name the looks share for it: what the gallery's pages show
-/// ([kitParts]), and what drip's inventory lists.
+/// ([kitParts]).
 library;
 
 import 'package:terminal_ui/terminal_parts.dart';
