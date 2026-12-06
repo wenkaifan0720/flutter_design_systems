@@ -150,58 +150,52 @@ class KitSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = GlossTheme.of(context);
-    return RawKeylineRegion(
-      label: title,
-      startAligned: true,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          // A demo section's head stands on the content's edge: the parts
-          // under it are loose, not rows in a well (a well's own head is
-          // inset to its rows' words).
-          Padding(
-            padding: const EdgeInsetsDirectional.only(
-              bottom: GlossSpacing.small,
-            ),
-            child: Semantics(
-              header: true,
-              // A section's head outranks the labels in it: the label size,
-              // heavier, in full ink, pressed into the page.
-              child: Text(
-                title,
-                style: glossLetterpress(
-                  theme.textTheme.label.copyWith(
-                    color: theme.colors.text,
-                    fontWeight: FontWeight.w600,
-                    fontVariations: glossWeightAxis(FontWeight.w600),
-                  ),
-                  theme.colors,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        // A demo section's head stands on the content's edge: the parts
+        // under it are loose, not rows in a well (a well's own head is
+        // inset to its rows' words).
+        Padding(
+          padding: const EdgeInsetsDirectional.only(bottom: GlossSpacing.small),
+          child: Semantics(
+            header: true,
+            // A section's head outranks the labels in it: the label size,
+            // heavier, in full ink, pressed into the page.
+            child: Text(
+              title,
+              style: glossLetterpress(
+                theme.textTheme.label.copyWith(
+                  color: theme.colors.text,
+                  fontWeight: FontWeight.w600,
+                  fontVariations: glossWeightAxis(FontWeight.w600),
                 ),
+                theme.colors,
               ),
             ),
           ),
-          if (note != null)
-            Padding(
-              padding: const EdgeInsetsDirectional.only(
-                bottom: GlossSpacing.regular,
-              ),
-              child: Text(note!, style: theme.textTheme.secondary),
+        ),
+        if (note != null)
+          Padding(
+            padding: const EdgeInsetsDirectional.only(
+              bottom: GlossSpacing.regular,
             ),
-          for (final (i, child) in children.indexed) ...[
-            if (i > 0) SizedBox(height: gap),
-            if (maxWidth.isFinite)
-              Align(
-                alignment: AlignmentDirectional.topStart,
-                child: ConstrainedBox(
-                  constraints: BoxConstraints(maxWidth: maxWidth),
-                  child: child,
-                ),
-              )
-            else
-              child,
-          ],
+            child: Text(note!, style: theme.textTheme.secondary),
+          ),
+        for (final (i, child) in children.indexed) ...[
+          if (i > 0) SizedBox(height: gap),
+          if (maxWidth.isFinite)
+            Align(
+              alignment: AlignmentDirectional.topStart,
+              child: ConstrainedBox(
+                constraints: BoxConstraints(maxWidth: maxWidth),
+                child: child,
+              ),
+            )
+          else
+            child,
         ],
-      ),
+      ],
     );
   }
 }

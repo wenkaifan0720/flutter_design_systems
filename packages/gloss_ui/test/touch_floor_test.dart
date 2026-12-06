@@ -10,7 +10,7 @@ import 'package:gloss_ui/gloss_ui.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:ui_core/ui_core.dart';
 
-const _floor48 = RawTapTargets(touch: Size.square(48));
+const _floor48 = RawTapTargets.material;
 
 Future<void> _show(
   WidgetTester tester,

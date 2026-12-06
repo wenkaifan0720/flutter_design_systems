@@ -185,8 +185,7 @@ class _CrumbLink extends StatelessWidget {
     final c = theme.colors;
     return RawButton(
       onPressed: crumb.onPressed,
-      button: false,
-      link: true,
+      role: RawButtonRole.link,
       semanticLabel: crumb.semanticLabel ?? glossLabelText(crumb.label),
       builder: (context, states, _) {
         final layered = RawStyleOf([style, theme.breadcrumbStyle], states);

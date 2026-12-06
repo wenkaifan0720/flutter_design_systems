@@ -10,4 +10,4 @@ RawRoutePresentationScope? x4;
 
 Widget form() => RawForm(onSubmitted: () {}, child: const SizedBox());
 
-void focus(RawFocusShown shown) => shown.onFocusChange(true);
+void focus(RawFocusShown shown) => shown.focused(true);

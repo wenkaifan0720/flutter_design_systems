@@ -665,12 +665,16 @@ class _SheetRoute<T> extends RawBottomSheetRoute<T> {
     required GlossMotion motion,
     int ms = 380,
   }) : super(
-         dampingRatio: motion.panelSpring.dampingRatio,
-         stiffness: motion.panel == GlossMotion.standard.panel
-             ? _riseStiffness(ms)
-             : motion.panelSpring.stiffness,
-         closeDampingRatio: _fallDamping,
-         closeStiffness: _fallStiffness(ms),
+         motion: RawMotion.spring(
+           dampingRatio: motion.panelSpring.dampingRatio,
+           stiffness: motion.panel == GlossMotion.standard.panel
+               ? _riseStiffness(ms)
+               : motion.panelSpring.stiffness,
+         ),
+         closeMotion: RawMotion.spring(
+           dampingRatio: _fallDamping,
+           stiffness: _fallStiffness(ms),
+         ),
        );
 
   @override
@@ -1034,10 +1038,11 @@ Future<T?> showGlossSideSheet<T>({
       barrierLabel: words.modalBarrierDismissLabel,
       semanticLabel: title == null ? null : glossLabelText(title),
       // The scrim follows the closing panel over 340 ms.
-      dampingRatio: GlossTheme.of(context).motion.panelSpring.dampingRatio,
-      stiffness: GlossTheme.of(context).motion.panelSpring.stiffness,
-      closeDampingRatio: _fallDamping,
-      closeStiffness: _fallStiffness(340),
+      motion: theme.motion.panelSpring,
+      closeMotion: RawMotion.spring(
+        dampingRatio: _fallDamping,
+        stiffness: _fallStiffness(340),
+      ),
       builder: (context, sheet) => GlossTheme(
         data: theme,
         child: _SidePanel(
@@ -1062,10 +1067,8 @@ class _SideSheetRoute<T> extends RawSideSheetRoute<T> {
     super.barrierBuilder,
     super.barrierLabel,
     super.semanticLabel,
-    super.dampingRatio,
-    super.stiffness,
-    super.closeDampingRatio,
-    super.closeStiffness,
+    super.motion,
+    super.closeMotion,
   });
 
   @override
