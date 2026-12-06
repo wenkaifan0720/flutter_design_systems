@@ -32,7 +32,7 @@ bool fluent2KeepsSignal(
 bool fluent2KeepsRim(Fluent2StyleOf look) => fluent2KeepsSignal(
   look.layers,
   look.states,
-  (s) => (s.side?.color, s.edge),
+  (s) => (s.side?.color, s.sideColor),
 );
 
 /// The rim a part draws under [look]: the style's `side`, else its `edge`
@@ -46,5 +46,5 @@ BorderSide fluent2StateRim(Fluent2StyleOf look, Color own, double width) {
         ? BorderSide(color: own, width: width)
         : side.copyWith(color: own);
   }
-  return side ?? BorderSide(color: look.edge ?? own, width: width);
+  return side ?? BorderSide(color: look.sideColor ?? own, width: width);
 }

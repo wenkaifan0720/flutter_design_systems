@@ -758,14 +758,14 @@ final class Fluent2ButtonLook {
       danger: danger,
     );
     final look = Fluent2StyleOf(layers, states);
-    final wash = Fluent2Style.first(layers, (s) => s.overlay, states);
-    final fill = look.fill ?? own.fill;
-    final ink = look.foreground;
+    final wash = Fluent2Style.first(layers, (s) => s.overlayColor, states);
+    final fill = look.backgroundColor ?? own.fill;
+    final ink = look.foregroundColor;
     return Fluent2ButtonFace(
       fill: wash == null ? fill : Color.alphaBlend(wash, fill),
       // A disabled button keeps its own rim colour under an app's plain
       // side or edge.
-      stroke: fluent2KeepsRim(look) ? own.stroke : look.edge ?? own.stroke,
+      stroke: fluent2KeepsRim(look) ? own.stroke : look.sideColor ?? own.stroke,
       ink: ink ?? own.ink,
       glyph: ink ?? own.glyph,
     );
@@ -799,7 +799,7 @@ final class Fluent2ButtonLook {
   CustomPainter? _rim(Set<WidgetState> states, OutlinedBorder? drawn) {
     if (!_windows || drawn != null) return null;
     if (Fluent2StyleOf(layers, states).side != null) return null;
-    if (Fluent2StyleOf(layers, states).edge != null) return null;
+    if (Fluent2StyleOf(layers, states).sideColor != null) return null;
     final press = states.press;
     if (press != Fluent2Press.rest && press != Fluent2Press.hover) return null;
     final accent =

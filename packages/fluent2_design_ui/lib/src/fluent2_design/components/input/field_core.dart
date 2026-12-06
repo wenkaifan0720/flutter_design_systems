@@ -946,10 +946,10 @@ class _Fluent2FieldFrameState extends State<Fluent2FieldFrame> {
     // An invalid or a disabled field keeps its own colour on an app's plain
     // rim, drawn at that rim's width.
     final edge =
-        fluent2KeepsSignal(layers, states, (s) => (s.side?.color, s.edge))
+        fluent2KeepsSignal(layers, states, (s) => (s.side?.color, s.sideColor))
         ? null
-        : rim?.color ?? look.edge;
-    final fill = look.fill ?? face.fill;
+        : rim?.color ?? look.sideColor;
+    final fill = look.backgroundColor ?? face.fill;
     final shadows = fluent2Shadows(look, null);
     return fluent2EasedInks([fill, edge ?? face.side, edge ?? face.bottom], (
       context,
@@ -1671,7 +1671,7 @@ class Fluent2PopoverSurface extends StatelessWidget {
     return fluent2MenuPlate(
       t,
       look,
-      fill: look.fill ?? t.colors.neutralBackground1,
+      fill: look.backgroundColor ?? t.colors.neutralBackground1,
       side: fluent2Rim(
         t,
         look,

@@ -68,7 +68,7 @@ void main() {
         Fluent2Button(
           onPressed: () {},
           style: const Fluent2Style(
-            foreground: WidgetStatePropertyAll(_ink),
+            foregroundColor: WidgetStatePropertyAll(_ink),
             textStyle: WidgetStatePropertyAll(TextStyle(fontSize: 20)),
           ),
           child: const Text('Save'),
@@ -84,7 +84,9 @@ void main() {
     await t.pumpWidget(
       _host(
         Fluent2Card(
-          style: const Fluent2Style(foreground: WidgetStatePropertyAll(_ink)),
+          style: const Fluent2Style(
+            foregroundColor: WidgetStatePropertyAll(_ink),
+          ),
           children: [
             Fluent2Button(onPressed: () {}, child: const Text('Open')),
           ],

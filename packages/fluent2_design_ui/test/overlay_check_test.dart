@@ -210,7 +210,7 @@ void main() {
           findsWidgets,
           reason: '$kind opened',
         );
-        final report = const DesignOverlayCheck(look: 'fluent2')
+        final report = const DesignOverlayCheck(label: 'fluent2')
             .check(tester.element(find.byType(Navigator)));
         expect(report.problems, isEmpty);
       });
@@ -234,7 +234,7 @@ void main() {
       );
       await tester.tap(find.text('Open'));
       await tester.pumpAndSettle();
-      final report = const DesignOverlayCheck(look: 'fluent2')
+      final report = const DesignOverlayCheck(label: 'fluent2')
           .check(tester.element(find.byType(Navigator)));
       expect(report.problems, isEmpty);
     });

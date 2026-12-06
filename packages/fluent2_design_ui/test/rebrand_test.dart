@@ -54,10 +54,10 @@ Fluent2ThemeData kilnTheme(Brightness brightness) {
       outlineButton: const Fluent2Style(shape: round),
       tag: const Fluent2Style(shape: round),
       listItem: Fluent2Style(
-        fill: WidgetStateProperty.resolveWith(
+        backgroundColor: WidgetStateProperty.resolveWith(
           (s) => s.contains(WidgetState.selected) ? c.brandBackground2 : null,
         ),
-        foreground: WidgetStateProperty.resolveWith(
+        foregroundColor: WidgetStateProperty.resolveWith(
           (s) => s.contains(WidgetState.selected) ? c.brandForeground1 : null,
         ),
       ),

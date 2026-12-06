@@ -225,8 +225,8 @@ class Fluent2Radio<T> extends StatelessWidget {
       final room =
           look.padding(Directionality.of(context)) ??
           EdgeInsets.all(t.spacing.s);
-      final fill = look.fill;
-      final mark = look.foreground ?? dot;
+      final fill = look.backgroundColor;
+      final mark = look.foregroundColor ?? dot;
       // The dot: the disc scaled to .625, in the ring's outline.
       final inner = side * .625;
       final circle = windows.isNotEmpty && outline == null

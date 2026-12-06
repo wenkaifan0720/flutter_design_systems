@@ -656,7 +656,8 @@ Set<WidgetState> _statesOf(Fluent2Press press, {bool selected = false}) => {
 
 // [f] with the style's colours over Fluent's.
 // A rim's colour as a style gives it, for [fluent2KeepsSignal].
-(Color?, Color?) _rimInk(Fluent2StyleOf look) => (look.side?.color, look.edge);
+(Color?, Color?) _rimInk(Fluent2StyleOf look) =>
+    (look.side?.color, look.sideColor);
 
 // [f] under [look]; [keep] holds the state's own rim colour (a disabled
 // tag's) under an app's plain side.
@@ -665,10 +666,10 @@ Fluent2TagFace _restyled(
   Fluent2StyleOf look, {
   bool keep = false,
 }) {
-  final ink = look.foreground;
+  final ink = look.foregroundColor;
   return Fluent2TagFace(
-    fill: look.fill ?? f.fill,
-    stroke: keep ? f.stroke : look.side?.color ?? look.edge ?? f.stroke,
+    fill: look.backgroundColor ?? f.fill,
+    stroke: keep ? f.stroke : look.side?.color ?? look.sideColor ?? f.stroke,
     ink: ink ?? f.ink,
     glyph: ink ?? f.glyph,
     divider: f.divider,

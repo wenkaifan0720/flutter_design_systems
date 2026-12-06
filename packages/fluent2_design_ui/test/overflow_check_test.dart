@@ -21,7 +21,7 @@ void main() {
       addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
       await pumpGalleryPage(tester, page, kitPreset, Brightness.light);
       expect(tester.takeException(), isNull);
-      final report = const DesignOverflowCheck(look: 'fluent2')
+      final report = const DesignOverflowCheck(label: 'fluent2')
           .check(tester.element(find.byType(Navigator).first));
       expect(report.problems, isEmpty);
     });

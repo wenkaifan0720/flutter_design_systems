@@ -355,7 +355,7 @@ class Fluent2Toast extends StatelessWidget {
     return Material(
       type: MaterialType.transparency,
       child: Fluent2Plate(
-        fill: look.fill ?? t.colors.neutralBackground1,
+        fill: look.backgroundColor ?? t.colors.neutralBackground1,
         side: fluent2Rim(
           t,
           look,

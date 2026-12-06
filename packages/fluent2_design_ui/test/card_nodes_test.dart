@@ -71,7 +71,7 @@ void main() {
       expect(card.single.$2, isTrue, reason: 'the card is a button');
       expect(card.single.$1, isNot(contains('Share')), reason: '$nodes');
       expect(nodes, contains(('Share', true)));
-      const DesignControlNodesCheck(look: 'Fluent 2')
+      const DesignControlNodesCheck(label: 'Fluent 2')
           .check(tester.element(find.byType(Fluent2Card)))
           .verify();
       await tester.tap(find.text('Share'));

@@ -84,7 +84,7 @@ void main() {
         );
         await tester.pumpAndSettle();
         final report = DesignFieldWordsCheck(
-          look: 'fluent2',
+          label: 'fluent2',
           words: [words],
         ).check(tester.element(find.byType(Column).first));
         expect(report.problems, isEmpty);

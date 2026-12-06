@@ -20,7 +20,7 @@ void main() {
           "tap on each control and says its label once", (t) async {
         final semantics = t.ensureSemantics();
         await pumpWhole(t, page, width);
-        const DesignFieldSemanticsCheck(look: 'Fluent 2')
+        const DesignFieldSemanticsCheck(label: 'Fluent 2')
             .check(shownScreen(t))
             .verify();
         semantics.dispose();

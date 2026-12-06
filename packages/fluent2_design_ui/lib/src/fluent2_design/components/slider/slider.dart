@@ -270,7 +270,7 @@ class _Fluent2SliderState extends State<Fluent2Slider> {
       _ => Fluent2WinMetrics.sliderInnerHover,
     };
     final fill =
-        look.fill ??
+        look.backgroundColor ??
         press.pick(
           a.fill,
           a.fillSecondary,
@@ -299,15 +299,15 @@ class _Fluent2SliderState extends State<Fluent2Slider> {
           marks: marks,
           rtl: Directionality.of(context) == TextDirection.rtl,
           railInk:
-              look.foreground ??
+              look.foregroundColor ??
               (live
                   ? w.controlStrongFillColorDefault
                   : w.controlStrongFillColorDisabled),
           fill: fill,
           cut: w.controlFillColorInputActive,
           outer: w.controlSolidFillColorDefault,
-          edge: look.edge ?? rim.edge,
-          lip: look.edge ?? rim.lip,
+          edge: look.sideColor ?? rim.edge,
+          lip: look.sideColor ?? rim.lip,
           lipBottom: rim.bottom,
         ),
       ),
@@ -399,7 +399,7 @@ class _Fluent2SliderState extends State<Fluent2Slider> {
                           // core), `foreground` (the rest of the rail),
                           // `edge` (the thumb's rim).
                           railInk:
-                              look.foreground ??
+                              look.foregroundColor ??
                               (live
                                   ? t.colors.neutralStrokeAccessible
                                   // Fluent's disabled rail, as a step over
@@ -409,7 +409,7 @@ class _Fluent2SliderState extends State<Fluent2Slider> {
                                       t.colors.neutralStrokeDisabled,
                                     )),
                           fill:
-                              look.fill ??
+                              look.backgroundColor ??
                               (!live
                                   ? t.colors.neutralForegroundDisabled
                                   : _down
@@ -419,7 +419,7 @@ class _Fluent2SliderState extends State<Fluent2Slider> {
                                   : t.colors.compoundBrandBackground),
                           ground: t.colors.neutralBackground1,
                           edge:
-                              look.edge ??
+                              look.sideColor ??
                               (live
                                   ? t.colors.neutralStroke1
                                   : t.colors.neutralForegroundDisabled),

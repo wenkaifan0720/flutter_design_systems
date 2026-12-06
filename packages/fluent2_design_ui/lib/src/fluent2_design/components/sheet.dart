@@ -363,12 +363,12 @@ class Fluent2SheetCard extends StatelessWidget {
             _SheetPlace.dialog => BorderRadius.all(r),
             _SheetPlace.side => BorderRadius.zero,
           };
-    final rim = look.side?.color ?? look.edge;
+    final rim = look.side?.color ?? look.sideColor;
     return Material(
       type: MaterialType.transparency,
       child: DecoratedBox(
         decoration: BoxDecoration(
-          color: look.fill ?? t.colors.neutralBackground1,
+          color: look.backgroundColor ?? t.colors.neutralBackground1,
           borderRadius: radius,
           border: rim != null || (t.isDark && at == _SheetPlace.dialog)
               ? Border.all(
@@ -552,14 +552,16 @@ class Fluent2Sheet extends StatelessWidget {
     if (Fluent2Layout.isWide(context)) {
       return navigator.push(
         RawModalDialogRoute<T>(
+          motion: const RawMotion.spring(
+            dampingRatio: Fluent2Motion.springDamping,
+            stiffness: Fluent2Motion.springGentle,
+          ),
           barrierDismissible: true,
           barrierLabel: RawWidgetsLocalizations.of(context)
               .modalBarrierDismissLabel,
           barrierColor: t.overlay,
           // No title: ui_core's word for a dialog, in the app's language.
           semanticLabel: title.isEmpty ? null : title,
-          dampingRatio: Fluent2Motion.springDamping,
-          stiffness: Fluent2Motion.springGentle,
           builder: (sheetContext, details) => themes.wrap(
             fluent2Fade(
               details.animation,
@@ -579,13 +581,15 @@ class Fluent2Sheet extends StatelessWidget {
     }
     return navigator.push(
       RawBottomSheetRoute<T>(
+        motion: const RawMotion.spring(
+          dampingRatio: Fluent2Motion.springDamping,
+          stiffness: Fluent2Motion.springGentle,
+        ),
         barrierLabel: RawWidgetsLocalizations.of(context)
             .modalBarrierDismissLabel,
         barrierColor: t.overlay,
         // No title: ui_core's word for a sheet, in the app's language.
         semanticLabel: title.isEmpty ? null : title,
-        dampingRatio: Fluent2Motion.springDamping,
-        stiffness: Fluent2Motion.springGentle,
         // A tablet's sheet stands no wider than the desktop's dialog, as
         // showFluent2BottomSheet's, centred over the window's foot.
         builder: (sheetContext, details) => themes.wrap(
@@ -621,24 +625,28 @@ class Fluent2Sheet extends StatelessWidget {
     if (Fluent2Layout.isWide(context)) {
       if (drawer) {
         return RawSideSheetRoute<T>(
+          motion: const RawMotion.spring(
+            dampingRatio: Fluent2Motion.springDamping,
+            stiffness: Fluent2Motion.springGentle,
+          ),
           settings: settings,
           width: Fluent2ChromeMetrics.drawerWidth,
           barrierLabel: RawWidgetsLocalizations.of(context)
               .modalBarrierDismissLabel,
           barrierColor: t.overlay,
-          dampingRatio: Fluent2Motion.springDamping,
-          stiffness: Fluent2Motion.springGentle,
           builder: (sheetContext, _) => card(sheetContext, _SheetPlace.side),
         );
       }
       return RawModalDialogRoute<T>(
+        motion: const RawMotion.spring(
+          dampingRatio: Fluent2Motion.springDamping,
+          stiffness: Fluent2Motion.springGentle,
+        ),
         settings: settings,
         barrierDismissible: true,
         barrierLabel: RawWidgetsLocalizations.of(context)
             .modalBarrierDismissLabel,
         barrierColor: t.overlay,
-        dampingRatio: Fluent2Motion.springDamping,
-        stiffness: Fluent2Motion.springGentle,
         builder: (sheetContext, details) => fluent2Fade(
           details.animation,
           Center(
@@ -656,13 +664,15 @@ class Fluent2Sheet extends StatelessWidget {
     // A page sheet stands at the tallest a sheet stands (a share of the room
     // over the keyboard); a drawer as tall as its content.
     return RawBottomSheetRoute<T>(
+      motion: const RawMotion.spring(
+        dampingRatio: Fluent2Motion.springDamping,
+        stiffness: Fluent2Motion.springGentle,
+      ),
       settings: settings,
       barrierColor: t.overlay,
       barrierLabel: RawWidgetsLocalizations.of(context)
           .modalBarrierDismissLabel,
       snapSizes: drawer ? null : const [Fluent2ChromeMetrics.sheetMaxFraction],
-      dampingRatio: Fluent2Motion.springDamping,
-      stiffness: Fluent2Motion.springGentle,
       builder: (sheetContext, details) => fluent2BottomSheetPlace(
         maxHeight: most,
         fill: !drawer,

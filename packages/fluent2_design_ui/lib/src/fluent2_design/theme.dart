@@ -281,7 +281,7 @@ abstract final class Fluent2Layout {
   /// control's own target is ui_core's `RawTapTargetPadding`, at the floors
   /// `Fluent2Host` declares.
   static double hitTargetOf(BuildContext context) =>
-      RawTapTargets.of(context).floorFor(RawInput.touch).height;
+      RawTapTargets.of(context).sizeFor(RawInput.touch).height;
 
   /// A control's face height (or a side) at [context]: Fluent's own [own]
   /// under a finger too, raised to the touch floor ([hitTargetOf]) only where
@@ -302,7 +302,7 @@ abstract final class Fluent2Layout {
   /// reaches it here, so the target and the face read the same platform.
   static Size tapFloorOf(BuildContext context) =>
       RawTapTargets.of(context)
-          .floorFor(padded(context) ? RawInput.touch : RawInput.pointer);
+          .sizeFor(padded(context) ? RawInput.touch : RawInput.pointer);
 
   /// Whether a touch reaches the controls at [context] (Android, iOS and
   /// Fuchsia, where Material pads its tap targets): there a press stands at

@@ -373,7 +373,7 @@ class _Day extends StatelessWidget {
     // seven of it.
     return SizedBox(
       width: cell,
-      height: math.max(cell, RawTapTargets.of(context).floorOn().height),
+      height: math.max(cell, RawTapTargets.of(context).sizeOn().height),
       child: Center(
         child: Container(
           width: disc,

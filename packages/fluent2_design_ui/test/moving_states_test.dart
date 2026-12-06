@@ -125,7 +125,7 @@ void main() {
         await tester.pumpAndSettle();
         final target = find.byType(type).first;
         Future<void> look(String moment) async {
-          final report = await const DesignShadowClipCheck(look: 'Fluent 2')
+          final report = await const DesignShadowClipCheck(label: 'Fluent 2')
               .check(
                 tester.element(find.byKey(const Key('page'))),
                 runAsync: tester.runAsync,

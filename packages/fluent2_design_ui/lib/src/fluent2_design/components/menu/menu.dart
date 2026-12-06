@@ -266,7 +266,7 @@ class _Fluent2MenuState<T> extends State<Fluent2Menu<T>> {
             child: fluent2MenuPlate(
               t,
               look,
-              fill: look.fill ?? t.colors.neutralBackground1,
+              fill: look.backgroundColor ?? t.colors.neutralBackground1,
               side: fluent2Rim(
                 t,
                 look,

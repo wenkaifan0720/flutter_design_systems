@@ -62,13 +62,15 @@ Future<T?> showFluent2Sheet<T>(
   final themes = InheritedTheme.capture(from: context, to: navigator.context);
   return navigator.push<T>(
     RawSideSheetRoute<T>(
+      motion: const RawMotion.spring(
+        dampingRatio: Fluent2Motion.springDamping,
+        stiffness: Fluent2Motion.springGentle,
+      ),
       edge: edge,
       width: width,
       barrierColor: t.overlay,
       barrierLabel: RawWidgetsLocalizations.of(context)
           .modalBarrierDismissLabel,
-      dampingRatio: Fluent2Motion.springDamping,
-      stiffness: Fluent2Motion.springGentle,
       builder: (inner, sheet) => themes.wrap(
         RawRoutePresentationScope(
           presentation: RawRoutePresentation.sheet,
@@ -233,11 +235,13 @@ Future<T?> showFluent2BottomSheet<T>(
   final themes = InheritedTheme.capture(from: context, to: navigator.context);
   return navigator.push<T>(
     RawBottomSheetRoute<T>(
+      motion: const RawMotion.spring(
+        dampingRatio: Fluent2Motion.springDamping,
+        stiffness: Fluent2Motion.springGentle,
+      ),
       barrierLabel: RawWidgetsLocalizations.of(context)
           .modalBarrierDismissLabel,
       barrierColor: t.overlay,
-      dampingRatio: Fluent2Motion.springDamping,
-      stiffness: Fluent2Motion.springGentle,
       builder: (sheetContext, details) => themes.wrap(
         fluent2BottomSheetPlace(
           maxHeight: Fluent2Sheet.maxHeight(context),

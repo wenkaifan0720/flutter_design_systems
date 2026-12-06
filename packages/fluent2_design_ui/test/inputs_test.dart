@@ -233,8 +233,8 @@ void main() {
                   reason: option,
                 );
               }
-              final report = await const DesignRadioGroupCheck(look: 'Fluent 2')
-                  .check(
+              final report =
+                  await const DesignRadioGroupCheck(label: 'Fluent 2').check(
                     tester.element(find.byKey(const ValueKey('choices'))),
                     before: before,
                     sendKeyEvent: tester.sendKeyEvent,

@@ -112,7 +112,7 @@ void main() {
             key: ValueKey('b'),
             onPressed: _nothing,
             style: Fluent2Style(
-              fill: WidgetStatePropertyAll(red),
+              backgroundColor: WidgetStatePropertyAll(red),
               shape: WidgetStatePropertyAll(StadiumBorder()),
             ),
             child: Text('Send'),
@@ -184,7 +184,7 @@ void main() {
         themed(
           _light.copyWith(
             primaryButtonTheme: const Fluent2Style(
-              fill: WidgetStatePropertyAll(ink),
+              backgroundColor: WidgetStatePropertyAll(ink),
             ),
           ),
           const Column(

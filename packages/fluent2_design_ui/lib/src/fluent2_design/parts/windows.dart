@@ -751,11 +751,11 @@ Widget fluent2MenuPlate(
   bool clip = false,
 }) {
   if (fluent2OnWindows(t) &&
-      look.fill == null &&
+      look.backgroundColor == null &&
       look.shape == null &&
       look.corners == null &&
       look.side == null &&
-      look.edge == null) {
+      look.sideColor == null) {
     return Fluent2WinSurface(padding: padding, shadows: shadows, child: child);
   }
   return Fluent2Plate(

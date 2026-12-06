@@ -86,12 +86,12 @@ class Fluent2TooltipBubble extends StatelessWidget {
       {if (inverted) WidgetState.selected},
     );
     final fill =
-        look.fill ??
+        look.backgroundColor ??
         (inverted
             ? t.colors.neutralBackgroundStatic
             : t.colors.neutralBackground1);
     final ink =
-        look.foreground ??
+        look.foregroundColor ??
         (inverted
             ? t.colors.neutralForegroundStaticInverted
             : t.colors.neutralForeground1);

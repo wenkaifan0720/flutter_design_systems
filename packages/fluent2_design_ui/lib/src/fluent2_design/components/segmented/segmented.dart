@@ -168,7 +168,11 @@ class Fluent2SegmentedButton<T> extends StatelessWidget {
     // on an app's plain side.
     final rim = trackLook.side;
     final rimInk =
-        fluent2KeepsSignal(layers, trackStates, (s) => (s.side?.color, s.edge))
+        fluent2KeepsSignal(
+          layers,
+          trackStates,
+          (s) => (s.side?.color, s.sideColor),
+        )
         ? fluent2Step(t, c.neutralStrokeDisabled)
         : rim?.color;
     final inset = rim?.width ?? 0;
@@ -239,7 +243,7 @@ class Fluent2SegmentedButton<T> extends StatelessWidget {
                   )
                 : fluent2WellWash(t, press);
             final ink =
-                look.foreground ??
+                look.foregroundColor ??
                 (!on
                     ? c.neutralForegroundDisabled
                     : chosen
@@ -251,7 +255,7 @@ class Fluent2SegmentedButton<T> extends StatelessWidget {
                       ));
             return fluent2EasedInks([fill, ink], (context, inks) {
               final [fill, ink] = inks;
-              final wash = look.overlay?.resolve(look.states);
+              final wash = look.overlayColor?.resolve(look.states);
               final icon = s.icon;
               return Container(
                 constraints: BoxConstraints(minHeight: height - 2 * inset),
@@ -306,7 +310,8 @@ class Fluent2SegmentedButton<T> extends StatelessWidget {
     final track = Container(
       decoration: BoxDecoration(
         color:
-            trackLook.fill ?? (live ? fluent2Well(t) : fluent2WellDisabled(t)),
+            trackLook.backgroundColor ??
+            (live ? fluent2Well(t) : fluent2WellDisabled(t)),
         borderRadius: held == null
             ? BorderRadius.circular(corner)
             : fluent2CornerRadii(t, held, height),
@@ -337,7 +342,7 @@ class Fluent2SegmentedButton<T> extends StatelessWidget {
                             Fluent2StyleOf(layers, {
                               WidgetState.selected,
                               if (!live) WidgetState.disabled,
-                            }).fill ??
+                            }).backgroundColor ??
                             (live ? c.brandBackground : c.neutralBackground1),
                         border: live
                             ? null

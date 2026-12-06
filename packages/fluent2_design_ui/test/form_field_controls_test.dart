@@ -114,7 +114,7 @@ void _act(WidgetTester tester, SemanticsNode node, SemanticsAction action) =>
 // ui_core's check over the field: a node for each control, no node over a
 // stepper's button that takes its tap, the label read once.
 void _holds(WidgetTester tester) =>
-    const DesignFieldSemanticsCheck(look: 'Fluent 2')
+    const DesignFieldSemanticsCheck(label: 'Fluent 2')
         .check(tester.element(find.byType(Fluent2FormField)))
         .verify();
 

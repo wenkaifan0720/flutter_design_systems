@@ -518,7 +518,7 @@ class Fluent2Styled extends StatelessWidget {
         child: out,
       );
     }
-    final ink = look.foreground;
+    final ink = look.foregroundColor;
     final words = look.textStyle;
     final icon = look.iconSize;
     out = Fluent2PartInk(
@@ -543,8 +543,8 @@ class Fluent2Styled extends StatelessWidget {
     }
     final padding = look.padding(Directionality.of(context));
     if (padding != null) out = Padding(padding: padding, child: out);
-    final fill = look.fill;
-    final edge = look.edge;
+    final fill = look.backgroundColor;
+    final edge = look.sideColor;
     final side =
         look.side ??
         (edge == null ? null : BorderSide(color: edge, width: t.strokes.thin));

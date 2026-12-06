@@ -48,7 +48,7 @@ void main() {
     ) async {
       await _app(tester, width);
       expect(find.text('Middlemarch'), findsOneWidget);
-      const DesignControlNodesCheck(look: _look)
+      const DesignControlNodesCheck(label: _look)
           .check(tester.element(find.byType(BooksPage)))
           .verify();
       await _tap(tester, find.text('Middlemarch'));
@@ -68,7 +68,7 @@ void main() {
         expect(find.text('Settings').hitTestable(), findsOneWidget);
       } else {
         // On the desktop the sidebar stays, in reach of a screen reader.
-        const DesignNavigationCheck(look: _look)
+        const DesignNavigationCheck(label: _look)
             .check(
               tester.element(find.byType(ShelfApp)),
               destinations: ['Books', 'Reading', 'Settings'],
@@ -83,8 +83,8 @@ void main() {
       await _tap(tester, find.text('Save'));
       expect(find.text('Enter the title'), findsOneWidget);
       final form = tester.element(find.byType(BookForm));
-      const DesignFieldSemanticsCheck(look: _look).check(form).verify();
-      const DesignControlNodesCheck(look: _look).check(form).verify();
+      const DesignFieldSemanticsCheck(label: _look).check(form).verify();
+      const DesignControlNodesCheck(label: _look).check(form).verify();
       await tester.enterText(find.byType(EditableText).at(0), 'Wolf Hall');
       await tester.enterText(find.byType(EditableText).at(1), 'Hilary Mantel');
       await _tap(tester, find.text('Save'));

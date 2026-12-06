@@ -326,7 +326,7 @@ class _Track extends StatelessWidget {
     final rim = fluent2StateRim(look, stroke, t.strokes.thin);
     final styled = look.outline(t, RawCorner.full);
     final corner = height / 2;
-    final knobFill = look.foreground ?? knob;
+    final knobFill = look.foregroundColor ?? knob;
     return AnimatedContainer(
       duration: duration,
       curve: t.motion.easyEase,
@@ -334,11 +334,11 @@ class _Track extends StatelessWidget {
       height: height,
       decoration: styled != null
           ? ShapeDecoration(
-              color: look.fill ?? fill,
+              color: look.backgroundColor ?? fill,
               shape: styled.copyWith(side: rim),
             )
           : BoxDecoration(
-              color: look.fill ?? fill,
+              color: look.backgroundColor ?? fill,
               borderRadius: BorderRadius.circular(corner),
               border: Border.all(color: rim.color, width: rim.width),
             ),
@@ -454,9 +454,9 @@ class _WinTrack extends StatelessWidget {
     final keep = fluent2KeepsRim(look);
     return fluent2EasedInks(
       [
-        look.fill ?? fill,
-        keep ? stroke : look.edge ?? stroke,
-        look.foreground ?? knob,
+        look.backgroundColor ?? fill,
+        keep ? stroke : look.sideColor ?? stroke,
+        look.foregroundColor ?? knob,
       ],
       (context, inks) {
         final [fill, stroke, knob] = inks;

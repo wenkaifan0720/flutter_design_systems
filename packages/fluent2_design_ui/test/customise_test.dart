@@ -8,7 +8,9 @@ import 'package:fluent2_design_ui/src/fluent2_design/components/input/field_core
 
 const _green = Color(0xFF00AA00);
 const _blue = Color(0xFF0000FF);
-const _menuLook = Fluent2Style(fill: WidgetStatePropertyAll<Color?>(_green));
+const _menuLook = Fluent2Style(
+  backgroundColor: WidgetStatePropertyAll<Color?>(_green),
+);
 
 Widget _app(Widget child, {Fluent2ThemeData? theme}) => MaterialApp(
   debugShowCheckedModeBanner: false,
@@ -54,7 +56,7 @@ void main() {
             items: items,
             onSelected: (_) {},
             style: const Fluent2Style(
-              fill: WidgetStatePropertyAll<Color?>(_blue),
+              backgroundColor: WidgetStatePropertyAll<Color?>(_blue),
             ),
           ),
           theme: themed,
@@ -119,7 +121,9 @@ void main() {
   });
 
   group('every field kind takes a style', () {
-    const look = Fluent2Style(fill: WidgetStatePropertyAll<Color?>(_blue));
+    const look = Fluent2Style(
+      backgroundColor: WidgetStatePropertyAll<Color?>(_blue),
+    );
     final fields = <String, Widget>{
       'text field': Fluent2TextField(
         semanticLabel: 'Name',

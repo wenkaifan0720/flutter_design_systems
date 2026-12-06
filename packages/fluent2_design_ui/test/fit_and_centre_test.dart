@@ -543,7 +543,7 @@ void main() {
           // middle, as laid out and as drawn.
           if (name == 'button') {
             final report = await const DesignLabelCheck(
-              look: 'Fluent 2',
+              label: 'Fluent 2',
               drawnTolerance: .5,
             ).check(t.element(find.byKey(_shot)), runAsync: t.runAsync);
             faults.addAll([for (final f in report.problems) '$at: $f']);

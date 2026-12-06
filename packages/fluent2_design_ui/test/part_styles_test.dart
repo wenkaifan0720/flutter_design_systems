@@ -19,7 +19,8 @@ Widget _host(Widget child, {Fluent2ComponentThemes? components}) => MaterialApp(
 const _ink = Color(0xFF123456);
 const _plate = Color(0xFFABCDEF);
 
-Fluent2Style _fill(Color c) => Fluent2Style(fill: WidgetStatePropertyAll(c));
+Fluent2Style _fill(Color c) =>
+    Fluent2Style(backgroundColor: WidgetStatePropertyAll(c));
 
 Iterable<ShapeDecoration> _plates(WidgetTester t, Finder part) => t
     .widgetList<DecoratedBox>(
@@ -34,17 +35,17 @@ void main() {
     expect(none.isEmpty, isTrue);
     final rated = none.copyWith(rating: _fill(_plate), kbd: _fill(_ink));
     expect(rated.isEmpty, isFalse);
-    expect(rated.rating.fill?.resolve({}), _plate);
-    expect(rated.kbd.fill?.resolve({}), _ink);
+    expect(rated.rating.backgroundColor?.resolve({}), _plate);
+    expect(rated.kbd.backgroundColor?.resolve({}), _ink);
     expect(rated.copyWith(), rated);
     expect(rated.copyWith().hashCode, rated.hashCode);
 
     final over = none.copyWith(
-      rating: const Fluent2Style(foreground: WidgetStatePropertyAll(_ink)),
+      rating: const Fluent2Style(foregroundColor: WidgetStatePropertyAll(_ink)),
     );
     final merged = rated.merge(over);
-    expect(merged.rating.fill?.resolve({}), _plate);
-    expect(merged.rating.foreground?.resolve({}), _ink);
+    expect(merged.rating.backgroundColor?.resolve({}), _plate);
+    expect(merged.rating.foregroundColor?.resolve({}), _ink);
     expect(merged.kbd, rated.kbd);
     expect(rated.merge(null), rated);
 
@@ -54,17 +55,17 @@ void main() {
       {WidgetState.hovered},
     ]) {
       expect(
-        half.rating.fill?.resolve(states),
+        half.rating.backgroundColor?.resolve(states),
         Fluent2Style.lerp(
           none.rating,
           rated.rating,
           0.5,
-        )?.fill?.resolve(states),
+        )?.backgroundColor?.resolve(states),
       );
     }
     expect(
-      half.kbd.fill?.resolve({}),
-      Fluent2Style.lerp(none.kbd, rated.kbd, 0.5)?.fill?.resolve({}),
+      half.kbd.backgroundColor?.resolve({}),
+      Fluent2Style.lerp(none.kbd, rated.kbd, 0.5)?.backgroundColor?.resolve({}),
     );
     expect(Fluent2ComponentThemes.lerp(none, rated, 1), rated);
   });
@@ -88,7 +89,7 @@ void main() {
         Fluent2Kbd(
           const ['Ctrl', 'K'],
           style: Fluent2Style(
-            fill: const WidgetStatePropertyAll(_ink),
+            backgroundColor: const WidgetStatePropertyAll(_ink),
             side: const WidgetStatePropertyAll(
               BorderSide(color: _plate, width: 3),
             ),
@@ -118,7 +119,7 @@ void main() {
         const Fluent2Divider(
           label: Text('Today'),
           style: Fluent2Style(
-            foreground: WidgetStatePropertyAll(_ink),
+            foregroundColor: WidgetStatePropertyAll(_ink),
             textStyle: WidgetStatePropertyAll(TextStyle(fontSize: 21)),
           ),
         ),

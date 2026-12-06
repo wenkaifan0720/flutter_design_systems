@@ -108,7 +108,7 @@ void main() {
         expect(tops, hasLength(1), reason: 'a desk has room: $where');
       }
       final report = const DesignDialogActionsCheck(
-        look: 'fluent2',
+        label: 'fluent2',
         actions: _keys,
       ).check(tester.element(find.byType(Fluent2Dialog)));
       expect(report.problems, isEmpty);

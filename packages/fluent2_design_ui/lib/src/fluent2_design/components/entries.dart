@@ -1062,7 +1062,7 @@ class _RangeDay extends StatelessWidget {
     // raised floor's), as the date picker's phone disc, so the chosen ground
     // fills its cell and two weeks' bands never touch.
     final disc = cell > 32 ? cell - 4 : 28.0;
-    final height = math.max(cell, RawTapTargets.of(context).floorOn().height);
+    final height = math.max(cell, RawTapTargets.of(context).sizeOn().height);
     final ink = !live
         ? c.neutralForegroundDisabled
         : end
@@ -1638,6 +1638,10 @@ class _Fluent2WheelPickerState<T> extends State<Fluent2WheelPicker<T>> {
     final live = change != null;
     final items = widget.items;
     return RawPicker(
+      motion: const RawMotion.spring(
+        dampingRatio: Fluent2Motion.springDamping,
+        stiffness: 1600,
+      ),
       columns: (_) => [
         RawPickerColumn(
           itemCount: items.length,
@@ -1654,9 +1658,6 @@ class _Fluent2WheelPickerState<T> extends State<Fluent2WheelPicker<T>> {
       // ui_core's 1.45 is iOS's).
       diameterRatio: 2.2,
       squeeze: 1,
-      // A turn settles in Fluent's `durationFast` (150 ms): ω = 6 / 0.15 s.
-      dampingRatio: Fluent2Motion.springDamping,
-      stiffness: 1600,
       itemBuilder: (context, item) => Center(
         child: Text(
           item.label,

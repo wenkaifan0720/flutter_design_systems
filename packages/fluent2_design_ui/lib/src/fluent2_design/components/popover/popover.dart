@@ -86,8 +86,8 @@ enum Fluent2FlyoutSize {
 };
 
 (Color, Color, Color) _neutralFace(Fluent2ThemeData t, Fluent2StyleOf look) => (
-  look.fill ?? t.colors.neutralBackground1,
-  look.foreground ?? t.colors.neutralForeground1,
+  look.backgroundColor ?? t.colors.neutralBackground1,
+  look.foregroundColor ?? t.colors.neutralForeground1,
   fluent2Rim(
     t,
     look,
@@ -276,10 +276,10 @@ class Fluent2Flyout extends StatelessWidget {
     final own =
         win != null &&
         appearance == Fluent2FlyoutAppearance.neutral &&
-        menuLook.fill == null &&
-        menuLook.foreground == null &&
+        menuLook.backgroundColor == null &&
+        menuLook.foregroundColor == null &&
         menuLook.side == null &&
-        menuLook.edge == null;
+        menuLook.sideColor == null;
     var acrylic = false;
     if (own) {
       ink = win.textFillColorPrimary;

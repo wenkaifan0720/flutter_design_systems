@@ -193,8 +193,8 @@ class Fluent2Card extends StatelessWidget {
         duration: t.motion.fast,
         builder: (context, f) {
           final look = Fluent2StyleOf(layers, s);
-          final wash = Fluent2Style.first(layers, (x) => x.overlay, s);
-          final fill = look.fill ?? f.fill;
+          final wash = Fluent2Style.first(layers, (x) => x.overlayColor, s);
+          final fill = look.backgroundColor ?? f.fill;
           final rim = fluent2Rim(t, look, f.stroke);
           final shape = outline(s);
           final Widget clipped = !preview

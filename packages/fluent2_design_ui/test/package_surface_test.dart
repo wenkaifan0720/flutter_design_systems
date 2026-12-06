@@ -42,10 +42,10 @@ const _blue = WidgetStatePropertyAll<Color?>(Color(0xFF0000FF));
 
 Fluent2Style _full(WidgetStateProperty<Color?> colour, double size) =>
     Fluent2Style(
-      fill: colour,
-      foreground: colour,
-      edge: colour,
-      overlay: colour,
+      backgroundColor: colour,
+      foregroundColor: colour,
+      sideColor: colour,
+      overlayColor: colour,
       side: WidgetStatePropertyAll<BorderSide?>(BorderSide(width: size)),
       shape: WidgetStatePropertyAll<OutlinedBorder?>(
         RoundedRectangleBorder(borderRadius: BorderRadius.circular(size)),
@@ -63,17 +63,25 @@ void main() {
     test('reads the first layer that gives a slot, else the fallback', () {
       const none = <WidgetState>{};
       expect(const Fluent2Style().isEmpty, isTrue);
-      expect(const Fluent2Style(fill: _red).isEmpty, isFalse);
+      expect(const Fluent2Style(backgroundColor: _red).isEmpty, isFalse);
       expect(
         Fluent2Style.first<Color>(
-          [null, const Fluent2Style(), const Fluent2Style(fill: _blue)],
-          (s) => s.fill,
+          [
+            null,
+            const Fluent2Style(),
+            const Fluent2Style(backgroundColor: _blue),
+          ],
+          (s) => s.backgroundColor,
           none,
         ),
         const Color(0xFF0000FF),
       );
       expect(
-        Fluent2Style.first<Color>([const Fluent2Style()], (s) => s.fill, none),
+        Fluent2Style.first<Color>(
+          [const Fluent2Style()],
+          (s) => s.backgroundColor,
+          none,
+        ),
         isNull,
       );
       expect(
@@ -89,17 +97,17 @@ void main() {
     test('copies, merges, blends and compares slot by slot', () {
       final a = _full(_red, 2);
       final b = _full(_blue, 6);
-      expect(a.copyWith(fill: _blue).fill, _blue);
-      expect(a.copyWith().fill, _red);
-      final merged = const Fluent2Style(fill: _blue).merge(a);
-      expect(merged.fill, _blue);
-      expect(merged.foreground, _red);
+      expect(a.copyWith(backgroundColor: _blue).backgroundColor, _blue);
+      expect(a.copyWith().backgroundColor, _red);
+      final merged = const Fluent2Style(backgroundColor: _blue).merge(a);
+      expect(merged.backgroundColor, _blue);
+      expect(merged.foregroundColor, _red);
       expect(a.merge(null), same(a));
       expect(Fluent2Style.lerp(a, a, .5), same(a));
       final mid = Fluent2Style.lerp(a, b, .5)!;
       const states = <WidgetState>{};
       expect(
-        mid.fill!.resolve(states),
+        mid.backgroundColor!.resolve(states),
         Color.lerp(_red.value, _blue.value, .5),
       );
       expect(mid.side!.resolve(states)!.width, 4);
@@ -109,7 +117,7 @@ void main() {
       expect(mid.iconSize!.resolve(states), 4);
       expect(mid.shape!.resolve(states), isA<RoundedRectangleBorder>());
       final half = Fluent2Style.lerp(a, const Fluent2Style(), .25)!;
-      expect(half.edge!.resolve(states), const Color(0xFFFF0000));
+      expect(half.sideColor!.resolve(states), const Color(0xFFFF0000));
       expect(_full(_red, 2), a);
       expect(_full(_red, 2).hashCode, a.hashCode);
       expect(a == b, isFalse);
@@ -175,8 +183,8 @@ void main() {
     expect(all == empty, isFalse);
     expect(Fluent2ComponentThemes.lerp(all, all, .5), same(all));
     final mid = Fluent2ComponentThemes.lerp(all, empty, .75);
-    expect(mid.primaryButton.fill, isNotNull);
-    expect(mid.primaryButton.fill!.resolve(const {}), isNull);
+    expect(mid.primaryButton.backgroundColor, isNotNull);
+    expect(mid.primaryButton.backgroundColor!.resolve(const {}), isNull);
     expect(all.toDiagnosticsNode().toStringDeep(), contains('primaryButton'));
   });
 

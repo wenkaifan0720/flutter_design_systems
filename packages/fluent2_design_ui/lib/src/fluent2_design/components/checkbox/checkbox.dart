@@ -135,8 +135,8 @@ class _Indicator extends StatelessWidget {
         t,
         circular ? RawCorner.full : RawCorner.extraSmall,
       );
-      final boxFill = look?.fill ?? fill;
-      final mine = look?.foreground ?? ink;
+      final boxFill = look?.backgroundColor ?? fill;
+      final mine = look?.foregroundColor ?? ink;
       final rim = switch (look) {
         final look? => fluent2StateRim(look, stroke, t.strokes.thin),
         null => BorderSide(color: stroke, width: t.strokes.thin),
@@ -236,7 +236,7 @@ class _Indicator extends StatelessWidget {
         t,
         circular ? RawCorner.full : RawCorner.small,
       );
-      final mine = look?.foreground ?? ink;
+      final mine = look?.foregroundColor ?? ink;
       final rim = switch (look) {
         final look? => fluent2StateRim(look, stroke, t.strokes.thin),
         null => BorderSide(color: stroke, width: t.strokes.thin),
@@ -262,11 +262,11 @@ class _Indicator extends StatelessWidget {
         alignment: Alignment.center,
         decoration: styled != null
             ? ShapeDecoration(
-                color: look?.fill ?? fill,
+                color: look?.backgroundColor ?? fill,
                 shape: styled.copyWith(side: rim),
               )
             : BoxDecoration(
-                color: look?.fill ?? fill,
+                color: look?.backgroundColor ?? fill,
                 border: Border.all(color: rim.color, width: rim.width),
                 borderRadius: circular
                     ? null

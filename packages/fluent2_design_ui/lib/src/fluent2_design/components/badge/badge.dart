@@ -384,9 +384,9 @@ class Fluent2LabelBadge extends StatelessWidget {
     final own = Fluent2BadgeFace.of(t, appearance, color);
     final look = Fluent2StyleOf([style, t.badgeTheme], const {});
     final face = Fluent2BadgeFace(
-      fill: look.fill ?? own.fill,
-      ink: look.foreground ?? own.ink,
-      stroke: look.side?.color ?? look.edge ?? own.stroke,
+      fill: look.backgroundColor ?? own.fill,
+      ink: look.foregroundColor ?? own.ink,
+      stroke: look.side?.color ?? look.sideColor ?? own.stroke,
     );
     final words = size.isDot ? null : label;
     final spoken = semanticLabel ?? fluent2PlainText(label);

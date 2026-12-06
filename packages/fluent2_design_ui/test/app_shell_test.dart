@@ -176,7 +176,7 @@ void main() {
       tester.getTopLeft(find.text('Detail body')).dx,
       greaterThan(Fluent2AppShell.defaultSidebarWidth),
     );
-    const DesignNavigationCheck(look: 'Fluent 2')
+    const DesignNavigationCheck(label: 'Fluent 2')
         .check(
           tester.element(find.byType(_Shell)),
           destinations: ['Books', 'Add', 'Settings'],
@@ -192,7 +192,7 @@ void main() {
     await _pump(tester, const Size(800, 900));
     await tester.tap(find.text('Open'));
     await tester.pumpAndSettle();
-    const DesignNavigationCheck(look: 'Fluent 2')
+    const DesignNavigationCheck(label: 'Fluent 2')
         .check(
           tester.element(find.byType(_Shell)),
           destinations: ['Books', 'Add', 'Settings'],

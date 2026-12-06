@@ -227,11 +227,13 @@ class _Fluent2TabListState extends State<Fluent2TabList>
   RawTabController? _controllerFor(int count) {
     if (count == 0) return null;
     return RawTabController(
+      motion: const RawMotion.spring(
+        dampingRatio: Fluent2Motion.springDamping,
+        stiffness: _stiffness,
+      ),
       length: count,
       initialIndex: _at,
       vsync: this,
-      dampingRatio: Fluent2Motion.springDamping,
-      stiffness: _stiffness,
     )..addListener(_picked);
   }
 
@@ -347,7 +349,7 @@ class _Fluent2TabListState extends State<Fluent2TabList>
               final mark = DecoratedBox(
                 decoration: BoxDecoration(
                   color:
-                      look.edge ??
+                      look.sideColor ??
                       (!live || !all[_at].enabled
                           ? t.textDisabled
                           : states.contains(WidgetState.pressed)
@@ -630,16 +632,21 @@ class _Tab extends StatelessWidget {
             final keep = fluent2KeepsSignal(
               layers,
               states,
-              (s) => (s.side?.color, s.edge),
+              (s) => (s.side?.color, s.sideColor),
             );
             final outline = look.outline(
               t,
               _circular ? RawCorner.full : RawCorner.small,
             );
-            final ink = look.foreground ?? f.ink;
-            final fill = look.fill ?? f.fill;
+            final ink = look.foregroundColor ?? f.ink;
+            final fill = look.backgroundColor ?? f.fill;
             return fluent2EasedInks(
-              [ink, fill, look.foreground ?? f.glyph, look.edge ?? f.stroke],
+              [
+                ink,
+                fill,
+                look.foregroundColor ?? f.glyph,
+                look.sideColor ?? f.stroke,
+              ],
               (context, inks) {
                 final [ink, fill, glyphInk, edgeInk] = inks;
                 final icon = tab.icon == null

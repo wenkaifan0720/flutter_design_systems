@@ -102,7 +102,7 @@ void main() {
         row.evaluate().single.getSemanticsData().label,
         isNot(contains('Share')),
       );
-      const DesignControlNodesCheck(look: 'Fluent 2')
+      const DesignControlNodesCheck(label: 'Fluent 2')
           .check(tester.element(find.byType(Fluent2ListGroup)))
           .verify();
     },

@@ -85,6 +85,10 @@ class Fluent2Dialog extends StatelessWidget {
     final themes = InheritedTheme.capture(from: context, to: navigator.context);
     return navigator.push(
       RawModalDialogRoute<T>(
+        motion: const RawMotion.spring(
+          dampingRatio: Fluent2Motion.springDamping,
+          stiffness: Fluent2Motion.springGentle,
+        ),
         isAlert: isAlert,
         barrierDismissible: true,
         barrierLabel: RawWidgetsLocalizations.of(context)
@@ -94,8 +98,6 @@ class Fluent2Dialog extends StatelessWidget {
         barrierColor: fluent2OnWindows(t)
             ? Fluent2WinColors.of(t).smokeFillColorDefault
             : t.overlay,
-        dampingRatio: Fluent2Motion.springDamping,
-        stiffness: Fluent2Motion.springGentle,
         builder: (dialogContext, details) => themes.wrap(
           fluent2DialogRise(details.animation, Builder(builder: dialog)),
         ),
@@ -148,9 +150,9 @@ class Fluent2Dialog extends StatelessWidget {
     final t = context.fluent2Theme;
     final look = Fluent2StyleOf([style, t.dialogTheme], const {});
     if (fluent2OnWindows(t) &&
-        look.fill == null &&
+        look.backgroundColor == null &&
         look.side == null &&
-        look.edge == null &&
+        look.sideColor == null &&
         look.shape == null &&
         look.padding(TextDirection.ltr) == null) {
       return _windows(context, t);
@@ -176,12 +178,12 @@ class Fluent2Dialog extends StatelessWidget {
             child: Material(
               type: MaterialType.transparency,
               child: Fluent2Plate(
-                fill: look.fill ?? t.colors.neutralBackground1,
+                fill: look.backgroundColor ?? t.colors.neutralBackground1,
                 side:
                     look.side ??
-                    (look.edge != null || t.isDark
+                    (look.sideColor != null || t.isDark
                         ? BorderSide(
-                            color: look.edge ?? t.colors.neutralStroke2,
+                            color: look.sideColor ?? t.colors.neutralStroke2,
                             width: t.strokes.thin,
                           )
                         : BorderSide.none),

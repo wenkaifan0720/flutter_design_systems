@@ -177,8 +177,8 @@ class Fluent2ListItem extends StatelessWidget {
               fluent2Step(t, t.colors.subtleBackgroundHover),
               fluent2Step(t, t.colors.subtleBackgroundPressed),
             );
-      final fill = look.fill ?? own;
-      final wash = look.overlay?.resolve(look.states);
+      final fill = look.backgroundColor ?? own;
+      final wash = look.overlayColor?.resolve(look.states);
       return wash == null ? fill : Color.alphaBlend(wash, fill);
     }
 
@@ -192,7 +192,8 @@ class Fluent2ListItem extends StatelessWidget {
 
     Widget face(Fluent2Press state) {
       final look = Fluent2StyleOf(layers, statesOf(state));
-      final ink = look.foreground ?? (inert ? t.textDisabled : t.textPrimary);
+      final ink =
+          look.foregroundColor ?? (inert ? t.textDisabled : t.textPrimary);
       final quiet = inert ? t.textDisabled : t.textSecondary;
       final glyph = inert ? t.textDisabled : t.textSecondary;
       final subtitle = this.subtitle;
@@ -585,12 +586,12 @@ class Fluent2ListGroup extends StatelessWidget {
     final look = Fluent2StyleOf([t.cardTheme], const {});
     final windows = fluent2OnWindows(t);
     final edge =
-        look.edge ??
+        look.sideColor ??
         (windows ? Fluent2WinColors.of(t).cardStrokeColorDefault : null);
     final body = asCard
         ? Fluent2Plate(
             fill:
-                look.fill ??
+                look.backgroundColor ??
                 (windows
                     ? fluent2WinCardFill(t, Fluent2Press.rest)
                     : t.colors.neutralBackground1),
