@@ -16,7 +16,7 @@ import '../example/lib/kit_gallery/kit.dart';
 import '../example/lib/gallery.dart';
 import 'flutter_test_config.dart' show longWalkLeakTesting;
 
-/// Drip's host layer: its kit parts wrap a control in it to pass the tap
+/// The host layer: its kit parts wrap a control in it to pass the tap
 /// floor's margin through a box that stops taps; no gallery page needs it.
 const _hostOnly = {'MinimalHitTarget'};
 
