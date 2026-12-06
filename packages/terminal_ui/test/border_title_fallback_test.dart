@@ -36,7 +36,7 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      final report = const DesignClipCheck(look: 'terminal')
+      final report = const DesignClipCheck(label: 'terminal')
           .check(tester.element(find.byType(TermPane)));
       expect(report.problems, isEmpty);
       expect(find.bySemanticsLabel(RegExp('unsaved changes')), findsOneWidget);

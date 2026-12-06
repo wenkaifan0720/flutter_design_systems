@@ -38,7 +38,7 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      final report = await const DesignDragCursorCheck(look: 'Terminal').check(
+      final report = await const DesignDragCursorCheck(label: 'Terminal').check(
         tester.element(find.byKey(const Key('part'))),
         sendEventToBinding: tester.sendEventToBinding,
         pump: tester.pump,

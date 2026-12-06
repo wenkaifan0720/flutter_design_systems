@@ -176,7 +176,7 @@ class TermButton extends StatelessWidget {
                   states,
                   to: theme.foreground,
                 );
-              } else if (own.fill case final ground?) {
+              } else if (own.backgroundColor case final ground?) {
                 // An app's ground under the words at rest, as a style's fill
                 // is; a press deepens it.
                 fill = Color.lerp(ground, theme.foreground, press * 0.4);
@@ -224,7 +224,9 @@ class TermButton extends StatelessWidget {
                     grid: grid,
                     color: line.color,
                     stroke: line.width,
-                    fill: !disabled && !filled ? fill : own.fill ?? fill,
+                    fill: !disabled && !filled
+                        ? fill
+                        : own.backgroundColor ?? fill,
                     fillAmount: fillAmount,
                     cursor: disabled ? 0 : focus,
                     cursorColor: theme.cursorColor,
@@ -263,7 +265,7 @@ class TermButton extends StatelessWidget {
                           builder: (context) {
                             final wordStyle = theme.textStyle
                                 .merge(own.textStyle)
-                                .copyWith(color: own.foreground ?? words);
+                                .copyWith(color: own.foregroundColor ?? words);
                             return TermDangerMarked(
                               marked: isDestructiveAction,
                               style: wordStyle,
@@ -438,7 +440,9 @@ class TermIconButton extends StatelessWidget {
                   grid: grid,
                   color: line.color,
                   stroke: line.width,
-                  fill: own.fill ?? (disabled ? null : theme.foreground),
+                  fill:
+                      own.backgroundColor ??
+                      (disabled ? null : theme.foreground),
                   fillAmount: amount,
                   cursor: disabled ? 0 : focus,
                   cursorColor: theme.cursorColor,
@@ -470,7 +474,7 @@ class TermIconButton extends StatelessWidget {
                         softWrap: false,
                         style: theme.textStyle
                             .merge(own.textStyle)
-                            .copyWith(color: own.foreground ?? words),
+                            .copyWith(color: own.foregroundColor ?? words),
                         iconSize: own.iconSize,
                       ),
                     ),

@@ -373,7 +373,8 @@ class _TermTextFieldState extends State<TermTextField> {
     final words = theme.textStyle
         .merge(own.textStyle)
         .copyWith(
-          color: own.foreground ?? (enabled ? theme.foreground : theme.rule),
+          color:
+              own.foregroundColor ?? (enabled ? theme.foreground : theme.rule),
         );
 
     // The caret is the field's own block, not Flutter's. Flutter's stands
@@ -646,7 +647,7 @@ class _TermTextFieldState extends State<TermTextField> {
           field = TermFieldLine(
             parts: parts,
             active: parts.focused,
-            edge: own.edge,
+            edge: own.sideColor,
             style: own,
             labelCols: widget.labelCols,
             label: widget.label,
@@ -658,7 +659,7 @@ class _TermTextFieldState extends State<TermTextField> {
           field = TermFieldFrame(
             parts: parts,
             active: parts.focused,
-            edge: own.edge,
+            edge: own.sideColor,
             style: own,
             lines: widget.lines,
             label: widget.label,

@@ -241,15 +241,15 @@ class _TermSliderState extends State<TermSlider> {
                           thumbShape: termOutlineOf(own),
                           rule:
                               termSideGiven(own)?.color ??
-                              own.edge ??
+                              own.sideColor ??
                               theme.rule,
                           fill: change == null
                               ? theme.rule
-                              : own.fill ?? theme.accent,
+                              : own.backgroundColor ?? theme.accent,
                           // Under the pointer the block takes the accent.
                           thumb: change == null
                               ? theme.rule
-                              : own.foreground ??
+                              : own.foregroundColor ??
                                     termHoverInk(
                                       theme,
                                       theme.foreground,
@@ -377,10 +377,16 @@ class TermRangeSlider extends StatelessWidget {
             focused: const [],
             rule:
                 termSideGiven(rest)?.color ??
-                RawStyleOf([style, theme.components.slider], const {}).edge ??
+                RawStyleOf([
+                  style,
+                  theme.components.slider,
+                ], const {}).sideColor ??
                 theme.rule,
             fill: track.enabled
-                ? RawStyleOf([style, theme.components.slider], const {}).fill ??
+                ? RawStyleOf([
+                        style,
+                        theme.components.slider,
+                      ], const {}).backgroundColor ??
                       theme.accent
                 : theme.rule,
             thumb: theme.foreground,
@@ -416,7 +422,7 @@ class TermRangeSlider extends StatelessWidget {
                     : RawStyleOf([
                             style,
                             theme.components.slider,
-                          ], states).foreground ??
+                          ], states).foregroundColor ??
                           termHoverInk(theme, theme.foreground, states),
                 cursor: states.contains(WidgetState.disabled) ? 0 : focus,
                 cursorColor: theme.cursorColor,
@@ -512,7 +518,7 @@ class TermMeter extends StatelessWidget {
             tone.glyphOf(context.termGlyphs),
             style: theme.boldStyle
                 .merge(own.textStyle)
-                .copyWith(color: own.fill ?? tone.colorIn(theme)),
+                .copyWith(color: own.backgroundColor ?? tone.colorIn(theme)),
           ),
         ],
       ],
@@ -538,8 +544,8 @@ class TermMeter extends StatelessWidget {
               glyphStyle: theme.textStyle,
               grid: grid,
               value: v,
-              color: own.fill ?? tone.colorIn(theme),
-              track: own.edge ?? theme.rule,
+              color: own.backgroundColor ?? tone.colorIn(theme),
+              track: own.sideColor ?? theme.rule,
               textDirection: Directionality.of(context),
             ),
           ),
@@ -715,13 +721,15 @@ class _TermRatingState extends State<TermRating> {
         final states = item.states;
         final own = RawStyleOf([widget.style, theme.components.rating], states);
         final disabled = change == null;
-        final given = disabled ? theme.dim : own.fill ?? theme.accent;
-        final left = disabled ? theme.rule : own.foreground ?? theme.dim;
+        final given = disabled
+            ? theme.dim
+            : own.backgroundColor ?? theme.accent;
+        final left = disabled ? theme.rule : own.foregroundColor ?? theme.dim;
         // The keyboard's focus: the cursor over every mark, the brackets it
         // brings and the marks cut out of it.
         final focused = !disabled && states.contains(WidgetState.focused);
         final bracket = TextStyle(
-          color: focused ? theme.onAccent : own.edge ?? theme.accent,
+          color: focused ? theme.onAccent : own.sideColor ?? theme.accent,
         );
         final pad = ' ' * ((per - 2) ~/ 2);
         final on = item.fill >= 1;

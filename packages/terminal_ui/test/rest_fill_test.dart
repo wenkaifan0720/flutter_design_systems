@@ -34,7 +34,7 @@ void main() {
       TermButton(
         label: const Text('cancel'),
         onPressed: () {},
-        style: TermStyle.from(fill: _ground),
+        style: TermStyle.from(backgroundColor: _ground),
       ),
     );
     final p = _painter(tester, find.byType(TermButton));
@@ -57,7 +57,7 @@ void main() {
         label: const Text('rerun'),
         onPressed: () {},
         actions: [RawSplitAction(label: 'rerun failed', onPressed: () {})],
-        style: TermStyle.from(fill: _ground),
+        style: TermStyle.from(backgroundColor: _ground),
       ),
     );
     final p = _painter(tester, find.byType(TermSplitButton));

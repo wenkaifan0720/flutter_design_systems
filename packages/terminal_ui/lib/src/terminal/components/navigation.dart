@@ -262,10 +262,12 @@ class _TermTabBarState extends State<TermTabBar> with TickerProviderStateMixin {
   late RawTabController _controller = _make();
 
   RawTabController _make() => RawTabController(
+    motion: RawMotion.spring(
+      dampingRatio: context.termTheme.motion.move.dampingRatio,
+      stiffness: context.termTheme.motion.move.stiffness,
+    ),
     length: widget.tabs.length,
     initialIndex: widget.selectedIndex,
-    dampingRatio: context.termTheme.motion.move.dampingRatio,
-    stiffness: context.termTheme.motion.move.stiffness,
     vsync: this,
   )..addListener(_chosen);
 
@@ -345,8 +347,8 @@ class _TermTabBarState extends State<TermTabBar> with TickerProviderStateMixin {
                   cursor: focus,
                   chosen: i == _controller.index,
                   hovered: termHovered(states),
-                  fill: own.fill,
-                  ink: own.foreground,
+                  fill: own.backgroundColor,
+                  ink: own.foregroundColor,
                   shape: termOutlineOf(own),
                   side: termSideGiven(own),
                   child: termSized(
@@ -477,15 +479,15 @@ class TermTopBar extends StatelessWidget {
     final theme = TermTheme.of(context);
     final grid = context.termGrid;
     final cw = grid.cellWidth;
-    final height = grid.ceil(RawTapTargets.of(context).floorOn()).height;
+    final height = grid.ceil(RawTapTargets.of(context).sizeOn()).height;
     final own = RawStyleOf([style, theme.components.topBar], const {});
     final titleStyle = theme.boldStyle
         .merge(own.textStyle)
-        .copyWith(color: own.foreground ?? theme.accent);
+        .copyWith(color: own.foregroundColor ?? theme.accent);
     final bar = CustomPaint(
       painter: _GroundWithRule(
-        ground: own.fill ?? theme.surface,
-        rule: own.edge ?? theme.rule,
+        ground: own.backgroundColor ?? theme.surface,
+        rule: own.sideColor ?? theme.rule,
         stroke: termStrokeWidth(theme, grid),
       ),
       child: SizedBox(
@@ -866,7 +868,7 @@ class TermNavigationBar extends StatelessWidget {
   Widget _bar(BuildContext context) {
     final theme = TermTheme.of(context);
     final grid = context.termGrid;
-    final height = grid.ceil(RawTapTargets.of(context).floorOn()).height;
+    final height = grid.ceil(RawTapTargets.of(context).sizeOn()).height;
     final bar = RawStyleOf([style, theme.components.navigationBar], const {});
     // A name in a box the app made taller: in the middle of it.
     Widget centred(Widget name) => termSizes(bar)
@@ -906,11 +908,11 @@ class TermNavigationBar extends StatelessWidget {
             fill: RawStyleOf([
               style,
               theme.components.navigationBar,
-            ], states).fill,
+            ], states).backgroundColor,
             ink: RawStyleOf([
               style,
               theme.components.navigationBar,
-            ], states).foreground,
+            ], states).foregroundColor,
             shape: termOutlineOf(bar),
             side: termSideGiven(bar),
             child: SizedBox(
@@ -996,7 +998,7 @@ class TermNavigationBar extends StatelessWidget {
     return CustomPaint(
       painter: _GroundWithRule(
         ground: theme.surface,
-        rule: bar.edge ?? theme.rule,
+        rule: bar.sideColor ?? theme.rule,
         stroke: termStrokeWidth(theme, grid),
         top: true,
       ),
@@ -1116,7 +1118,7 @@ class TermNavigationBar extends StatelessWidget {
             // never takes two.
             final line = cells!;
             final finger = grid.colsIn(
-              grid.ceil(RawTapTargets.of(context).floorOn()).width,
+              grid.ceil(RawTapTargets.of(context).sizeOn()).width,
             );
             List<int> wantFor(int pad) => [
               for (final name in named)
@@ -1269,8 +1271,8 @@ class TermSideBar extends StatelessWidget {
       selected: i == selectedIndex,
       // Each row: the bar's fill and ink, its padding, words and size.
       style: TermStyle(
-        fill: layered.fill,
-        foreground: layered.foreground,
+        backgroundColor: layered.backgroundColor,
+        foregroundColor: layered.foregroundColor,
         padding: layered.padding,
         textStyle: layered.textStyle,
         iconSize: layered.iconSize,
@@ -1290,7 +1292,7 @@ class TermSideBar extends StatelessWidget {
         padding: EdgeInsets.zero,
         // The frame: the bar's line, outline and shadows.
         style: TermStyle(
-          edge: layered.edge,
+          sideColor: layered.sideColor,
           side: layered.side,
           shape: layered.shape,
           borderRadius: layered.borderRadius,
@@ -1392,7 +1394,7 @@ class TermStatusLine extends StatelessWidget {
     final cw = grid.cellWidth;
     final own = RawStyleOf([style, theme.components.statusLine], const {});
     final line = ColoredBox(
-      color: own.fill ?? theme.surface,
+      color: own.backgroundColor ?? theme.surface,
       child: SizedBox(
         height: termFaceSize(own, Size(0, grid.lineHeight)).height,
         child: Row(
@@ -1451,7 +1453,7 @@ class TermStatusLine extends StatelessWidget {
                                   .copyWith(
                                     color:
                                         segment.color ??
-                                        own.foreground ??
+                                        own.foregroundColor ??
                                         theme.dim,
                                   ),
                             ),
@@ -1492,7 +1494,7 @@ class TermStatusLine extends StatelessWidget {
       inset == null
           ? line
           : ColoredBox(
-              color: own.fill ?? theme.surface,
+              color: own.backgroundColor ?? theme.surface,
               child: Padding(padding: inset, child: line),
             ),
     );

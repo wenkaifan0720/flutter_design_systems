@@ -208,7 +208,7 @@ void main() {
         await open(tester);
         await tester.pumpAndSettle();
         expect(find.byType(TermPane), findsWidgets, reason: '$kind opened');
-        final report = const DesignOverlayCheck(look: 'terminal')
+        final report = const DesignOverlayCheck(label: 'terminal')
             .check(tester.element(find.byType(Navigator)));
         expect(report.problems, isEmpty);
       });
@@ -232,7 +232,7 @@ void main() {
       );
       await tester.tap(find.text('open'));
       await tester.pumpAndSettle();
-      final report = const DesignOverlayCheck(look: 'terminal')
+      final report = const DesignOverlayCheck(label: 'terminal')
           .check(tester.element(find.byType(Navigator)));
       expect(report.problems, isEmpty);
     });

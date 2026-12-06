@@ -10,7 +10,7 @@ import 'palettes.dart';
 
 void main() {
   test('the tones stay apart in the colour palettes', () {
-    const DesignToneCheck(look: 'Terminal').check([
+    const DesignToneCheck(label: 'Terminal').check([
       for (final id in ['standard', 'harbor', 'dusk'])
         for (final b in Brightness.values)
           DesignToneSet(

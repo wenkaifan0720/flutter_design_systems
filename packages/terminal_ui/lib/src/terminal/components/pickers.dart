@@ -190,9 +190,9 @@ class TermCalendar extends StatelessWidget {
               : chosen
               ? theme.onAccent
               : day.inMonth
-              ? own.foreground ?? theme.foreground
+              ? own.foregroundColor ?? theme.foreground
               : theme.dim;
-          final ground = chosen ? own.fill ?? theme.accent : null;
+          final ground = chosen ? own.backgroundColor ?? theme.accent : null;
           return SizedBox(
             height: touch ? grid.lines(2) : grid.lineHeight,
             child: CustomPaint(
@@ -222,7 +222,7 @@ class TermCalendar extends StatelessWidget {
                             stroke: termStrokeWidth(theme, grid),
                             fill: ground,
                             cursor: 1,
-                            cursorColor: own.edge ?? theme.cursorColor,
+                            cursorColor: own.sideColor ?? theme.cursorColor,
                             knockout: theme.onAccent,
                             hollow: chosen,
                           )
@@ -650,9 +650,11 @@ class _DateFieldState extends State<_DateField> {
     final enabled = widget.enabled;
     final rest = RawStyleOf([widget.style, theme.components.select], const {});
     return RawPopover(
+      motion: RawMotion.spring(
+        dampingRatio: context.termTheme.motion.reveal.dampingRatio,
+        stiffness: context.termTheme.motion.reveal.stiffness,
+      ),
       controller: _menu,
-      dampingRatio: context.termTheme.motion.reveal.dampingRatio,
-      stiffness: context.termTheme.motion.reveal.stiffness,
       semanticLabel: widget.labelText ?? termWordsOf(widget.label),
       onOpenChanged: (open) {
         if (open) widget.onOpen?.call();
@@ -723,7 +725,7 @@ class _DateFieldState extends State<_DateField> {
                       parts: parts,
                       active:
                           states.contains(WidgetState.focused) || anchor.isOpen,
-                      edge: own.edge,
+                      edge: own.sideColor,
                       style: own,
                       lines: lines,
                       label: widget.label,
@@ -795,7 +797,7 @@ class _DateFieldState extends State<_DateField> {
       overlayBuilder: (context, info) {
         final dayWidth = math.max(
           grid.cols(2),
-          RawTapTargets.of(context).floorOn().width,
+          RawTapTargets.of(context).sizeOn().width,
         );
         final width = math.min(
           info.maxSize.width,
@@ -1040,7 +1042,7 @@ class TermColorPicker extends StatelessWidget {
     final theme = TermTheme.of(context);
     final grid = context.termGrid;
     final own = RawStyleOf([style, theme.components.colorPicker], const {});
-    final ring = own.edge ?? theme.foreground;
+    final ring = own.sideColor ?? theme.foreground;
     final p = theme.palette;
     final swatches = [
       p.black,
@@ -1127,7 +1129,9 @@ class TermColorPicker extends StatelessWidget {
                       textDirection: TextDirection.ltr,
                       style: theme.textStyle
                           .merge(own.textStyle)
-                          .copyWith(color: own.foreground ?? theme.foreground),
+                          .copyWith(
+                            color: own.foregroundColor ?? theme.foreground,
+                          ),
                     ),
                   ],
                 ),

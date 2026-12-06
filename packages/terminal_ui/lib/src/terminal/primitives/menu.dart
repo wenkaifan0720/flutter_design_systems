@@ -101,7 +101,7 @@ class TermMenuRow extends StatelessWidget {
         (marks == null ? states.contains(WidgetState.hovered) : keys);
     final here = keys || pointer;
     final own = RawStyleOf([style, theme.components.menu], states);
-    final ink = danger ? theme.danger : own.foreground ?? theme.foreground;
+    final ink = danger ? theme.danger : own.foregroundColor ?? theme.foreground;
     // A press shows as the press, the cursor stepping aside for it. The
     // cursor jumps from row to row as a terminal's does: a glide would
     // leave two rows lit as it moves, and a menu has one current row.
@@ -120,7 +120,7 @@ class TermMenuRow extends StatelessWidget {
             ? const Color(0x00000000)
             : pointer && !danger && (!keys || pointerLed)
             ? theme.accent
-            : own.fill ?? ink;
+            : own.backgroundColor ?? ink;
         // In a framed menu, the frame's corners less the inset, and no line
         // of the menu's own round each row.
         final nest = termNestOf(context, style, states);

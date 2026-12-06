@@ -81,7 +81,7 @@ void main() {
         expect(tops, hasLength(1), reason: 'a desk has room: $where');
       }
       final report = const DesignDialogActionsCheck(
-        look: 'terminal',
+        label: 'terminal',
         actions: _keys,
       ).check(tester.element(find.byType(TermDialog)));
       expect(report.problems, isEmpty);

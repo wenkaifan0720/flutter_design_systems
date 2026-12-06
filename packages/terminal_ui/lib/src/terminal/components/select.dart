@@ -259,7 +259,7 @@ class _TermSelectState<T> extends State<TermSelect<T>> {
                           color: TermFieldCursor.inkOf(
                             context,
                             enabled
-                                ? rest.foreground ?? theme.foreground
+                                ? rest.foregroundColor ?? theme.foreground
                                 : theme.rule,
                           ),
                         ),
@@ -337,7 +337,7 @@ class _TermSelectState<T> extends State<TermSelect<T>> {
                   RawStyleOf([
                     widget.style,
                     theme.components.select,
-                  ], states).edge,
+                  ], states).sideColor,
                 ),
               ),
               child: parts.control,
@@ -353,7 +353,7 @@ class _TermSelectState<T> extends State<TermSelect<T>> {
                 edge: RawStyleOf([
                   widget.style,
                   theme.components.select,
-                ], states).edge,
+                ], states).sideColor,
                 style: RawStyleOf([
                   widget.style,
                   theme.components.select,
@@ -372,10 +372,12 @@ class _TermSelectState<T> extends State<TermSelect<T>> {
 
     if (!enabled) return field(null);
     return RawPopover(
+      motion: RawMotion.spring(
+        dampingRatio: context.termTheme.motion.reveal.dampingRatio,
+        stiffness: context.termTheme.motion.reveal.stiffness,
+      ),
       controller: _menu,
       arrowKeyNavigation: true,
-      dampingRatio: context.termTheme.motion.reveal.dampingRatio,
-      stiffness: context.termTheme.motion.reveal.stiffness,
       semanticLabel: widget.labelText ?? termWordsOf(widget.label),
       placement: RawPopoverPlacement(
         gap: 0,

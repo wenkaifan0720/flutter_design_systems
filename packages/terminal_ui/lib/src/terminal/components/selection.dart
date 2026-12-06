@@ -90,7 +90,7 @@ class _ChoiceFace extends StatelessWidget {
             grid: grid,
             color: line.color,
             stroke: line.width,
-            fill: own.fill ?? (disabled ? null : theme.foreground),
+            fill: own.backgroundColor ?? (disabled ? null : theme.foreground),
             fillAmount: press,
             brackets: shape,
             glyphStyle: theme.textStyle,
@@ -153,7 +153,7 @@ class _ChoiceFace extends StatelessWidget {
                             .copyWith(
                               color: termCursorInk(
                                 theme,
-                                own.foreground ??
+                                own.foregroundColor ??
                                     (disabled ? theme.rule : theme.foreground),
                                 cursor,
                               ),
@@ -681,7 +681,7 @@ class TermSwitch extends StatelessWidget {
               spatial: true,
               builder: (context, t, _) {
                 final block =
-                    own.fill ??
+                    own.backgroundColor ??
                     (disabled
                         ? theme.rule.withValues(alpha: 0.5)
                         : Color.lerp(theme.rule, theme.accent, t.clamp(0, 1))!);
@@ -723,7 +723,7 @@ class TermSwitch extends StatelessWidget {
                     // the cursor, block and track are cut out of it.
                     color: termCursorInk(
                       theme,
-                      own.fill != null || disabled
+                      own.backgroundColor != null || disabled
                           ? block
                           : Color.lerp(block, theme.foreground, press * 0.6)!,
                       cursor,
@@ -762,7 +762,7 @@ class TermSwitch extends StatelessWidget {
                                     .copyWith(
                                       color: termCursorInk(
                                         theme,
-                                        own.foreground ??
+                                        own.foregroundColor ??
                                             (disabled
                                                 ? theme.rule
                                                 : theme.foreground),

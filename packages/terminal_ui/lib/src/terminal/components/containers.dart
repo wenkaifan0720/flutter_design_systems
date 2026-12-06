@@ -152,7 +152,7 @@ class _TermDisclosureState extends State<TermDisclosure> {
                 theme.components.disclosure,
               ], states);
               final pressed = states.contains(WidgetState.pressed);
-              final ink = own.foreground ?? theme.foreground;
+              final ink = own.foregroundColor ?? theme.foreground;
               // A press: the title in inverse video. The keyboard's focus:
               // the cursor behind it, half a cell past it each side.
               return TermStateSprings(
@@ -175,7 +175,7 @@ class _TermDisclosureState extends State<TermDisclosure> {
                               : context.termGlyphs.collapsed,
                           style: theme.textStyle
                               .merge(rest.textStyle)
-                              .copyWith(color: own.edge ?? theme.accent),
+                              .copyWith(color: own.sideColor ?? theme.accent),
                         ),
                       ),
                       TermCursorSpan(
@@ -317,7 +317,7 @@ class TermTable extends StatelessWidget {
       ),
     );
     final table = DefaultTextStyle.merge(
-      style: TextStyle(color: own.foreground ?? theme.foreground),
+      style: TextStyle(color: own.foregroundColor ?? theme.foreground),
       maxLines: 1,
       overflow: TextOverflow.clip,
       softWrap: false,
@@ -340,7 +340,10 @@ class TermTable extends StatelessWidget {
               decoration: BoxDecoration(
                 border: Border(
                   bottom: BorderSide(
-                    color: termSideGiven(own)?.color ?? own.edge ?? theme.rule,
+                    color:
+                        termSideGiven(own)?.color ??
+                        own.sideColor ??
+                        theme.rule,
                     width: termSideOf(
                       own,
                       theme.rule,
@@ -455,7 +458,10 @@ class TermDataTable<R> extends StatelessWidget {
     final theme = TermTheme.of(context);
     final rest = RawStyleOf([style, theme.components.table], const {});
     final grid = context.termGrid;
-    final rule = RawStyleOf([style, theme.components.table], const {}).edge;
+    final rule = RawStyleOf([
+      style,
+      theme.components.table,
+    ], const {}).sideColor;
     // A column given a width keeps room for its heading and, if it sorts,
     // the arrow beside it, as Material's DataTable keeps its arrow's room:
     // sorting it then neither cuts its heading nor moves the columns.
@@ -621,7 +627,7 @@ class TermDataTable<R> extends StatelessWidget {
           final ground = focused
               ? theme.accent
               : row.selected || pressed
-              ? own.fill ?? termRowShade(theme)
+              ? own.backgroundColor ?? termRowShade(theme)
               : _clear;
           final out = laid(
             cells,
@@ -648,7 +654,7 @@ class TermDataTable<R> extends StatelessWidget {
                 style: TextStyle(
                   color: focused
                       ? theme.onAccent
-                      : own.foreground ?? theme.foreground,
+                      : own.foregroundColor ?? theme.foreground,
                 ),
                 child: Row(children: out),
               ),
@@ -737,7 +743,7 @@ class TermDivider extends StatelessWidget {
     final own = RawStyleOf([style, theme.components.divider], const {});
     final line = termSideOf(own, theme.rule, termStrokeWidth(theme, grid));
     final rule = _Rule(
-      color: termSideGiven(own)?.color ?? own.edge ?? theme.rule,
+      color: termSideGiven(own)?.color ?? own.sideColor ?? theme.rule,
       stroke: line.width,
       axis: axis,
     );
@@ -759,7 +765,7 @@ class TermDivider extends StatelessWidget {
                   label!,
                   style: theme.textStyle
                       .merge(own.textStyle)
-                      .copyWith(color: own.foreground ?? theme.dim),
+                      .copyWith(color: own.foregroundColor ?? theme.dim),
                   iconSize: own.iconSize,
                 ),
                 SizedBox(width: grid.cellWidth),
@@ -840,7 +846,9 @@ class TermScrollArea extends StatelessWidget {
             theme.components.scrollbar,
           ], thumb.states);
           final held = thumb.states.contains(WidgetState.pressed);
-          return ColoredBox(color: held ? theme.accent : own.fill ?? theme.dim);
+          return ColoredBox(
+            color: held ? theme.accent : own.backgroundColor ?? theme.dim,
+          );
         },
         trackBuilder: (context, thumb) {
           if (!thumb.visible) return const SizedBox.shrink();
@@ -849,7 +857,7 @@ class TermScrollArea extends StatelessWidget {
             theme.components.scrollbar,
           ], thumb.states);
           return _Rule(
-            color: own.edge ?? theme.rule,
+            color: own.sideColor ?? theme.rule,
             stroke: termStrokeWidth(theme, grid),
             axis: axis == Axis.vertical ? Axis.vertical : Axis.horizontal,
           );
@@ -1007,13 +1015,13 @@ class TermSplitView extends StatelessWidget {
           // holds it for the whole drag; a style's own shows at rest.
           final cursor = own.mouseCursor;
           final rule = ColoredBox(
-            color: focused ? own.fill ?? theme.accent : _clear,
+            color: focused ? own.backgroundColor ?? theme.accent : _clear,
             child: _Rule(
               color: focused
                   ? theme.onAccent
                   : held
-                  ? own.fill ?? theme.accent
-                  : own.edge ?? theme.rule,
+                  ? own.backgroundColor ?? theme.accent
+                  : own.sideColor ?? theme.rule,
               stroke: held ? stroke * 2 : stroke,
               axis: axis == Axis.horizontal ? Axis.vertical : Axis.horizontal,
             ),
@@ -1133,7 +1141,9 @@ class TermReorderableList<T extends Object> extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: theme.textStyle
                         .merge(own.textStyle)
-                        .copyWith(color: own.foreground ?? theme.foreground),
+                        .copyWith(
+                          color: own.foregroundColor ?? theme.foreground,
+                        ),
                   ),
             ),
           ],
@@ -1143,21 +1153,21 @@ class TermReorderableList<T extends Object> extends StatelessWidget {
       proxyDecorator: (child, index, animation) => DecoratedBox(
         decoration: termOutlined(own)
             ? ShapeDecoration(
-                color: own.fill ?? theme.surface,
+                color: own.backgroundColor ?? theme.surface,
                 shape: (termOutlineOf(own) ?? const RoundedRectangleBorder())
                     .copyWith(
                       side:
                           termSideGiven(own) ??
                           BorderSide(
-                            color: own.edge ?? theme.accent,
+                            color: own.sideColor ?? theme.accent,
                             width: termStrokeWidth(theme, grid),
                           ),
                     ),
               )
             : BoxDecoration(
-                color: own.fill ?? theme.surface,
+                color: own.backgroundColor ?? theme.surface,
                 border: Border.all(
-                  color: own.edge ?? theme.accent,
+                  color: own.sideColor ?? theme.accent,
                   width: termStrokeWidth(theme, grid),
                 ),
               ),
@@ -1205,7 +1215,10 @@ class TermPullToRefresh extends StatelessWidget {
     final rest = RawStyleOf([style, theme.components.spinner], const {});
     final grid = context.termGrid;
     final ink =
-        RawStyleOf([style, theme.components.spinner], const {}).foreground ??
+        RawStyleOf([
+          style,
+          theme.components.spinner,
+        ], const {}).foregroundColor ??
         theme.accent;
     return termSized(
       rest,
@@ -1360,7 +1373,7 @@ class TermTree<T extends Object> extends StatelessWidget {
               ], item.states);
               final lit = item.states.contains(WidgetState.pressed);
               final focused = !lit && item.states.contains(WidgetState.focused);
-              final ink = own.foreground ?? theme.foreground;
+              final ink = own.foregroundColor ?? theme.foreground;
               final name = item.selected ? theme.accent : ink;
               // The keyboard's focus: the cursor over the row from its
               // disclosure to its end, as a list's row has it, the name cut out
@@ -1382,7 +1395,7 @@ class TermTree<T extends Object> extends StatelessWidget {
                           painter: _TreeGuides(
                             marks: guides(item.row),
                             cell: grid.cellWidth,
-                            color: own.edge ?? theme.rule,
+                            color: own.sideColor ?? theme.rule,
                             stroke: termStrokeWidth(theme, grid),
                             rtl: rtl,
                           ),
@@ -1417,7 +1430,9 @@ class TermTree<T extends Object> extends StatelessWidget {
                               ),
                               Flexible(
                                 child: ColoredBox(
-                                  color: lit ? own.fill ?? ink : _clear,
+                                  color: lit
+                                      ? own.backgroundColor ?? ink
+                                      : _clear,
                                   child: termLabel(
                                     context,
                                     labelBuilder?.call(
@@ -1642,7 +1657,7 @@ class TermTimeline extends StatelessWidget {
                                   child: SizedBox(
                                     width: grid.cellWidth,
                                     child: _Rule(
-                                      color: own.edge ?? theme.rule,
+                                      color: own.sideColor ?? theme.rule,
                                       stroke: termStrokeWidth(theme, grid),
                                       axis: Axis.vertical,
                                     ),
@@ -1668,7 +1683,9 @@ class TermTimeline extends StatelessWidget {
                                 style: theme.textStyle
                                     .merge(own.textStyle)
                                     .copyWith(
-                                      color: own.foreground ?? theme.foreground,
+                                      color:
+                                          own.foregroundColor ??
+                                          theme.foreground,
                                     ),
                               ),
                               if (e.detail != null)
@@ -1741,9 +1758,10 @@ class TermAvatar extends StatelessWidget {
       hash = (hash * 31 + c) & 0x7fffffff;
     }
     final ground =
-        own.fill ?? _avatarSlots[hash % _avatarSlots.length].of(theme.palette);
+        own.backgroundColor ??
+        _avatarSlots[hash % _avatarSlots.length].of(theme.palette);
     final words =
-        own.foreground ??
+        own.foregroundColor ??
         (RawPalette.contrastRatio(theme.background, ground) >=
                 RawPalette.contrastRatio(theme.foreground, ground)
             ? theme.background
@@ -1900,7 +1918,7 @@ class TermMedia extends StatelessWidget {
     final grid = context.termGrid;
     final own = RawStyleOf([style, theme.components.media], const {});
     final cw = grid.cellWidth;
-    final ground = own.fill ?? termRowShade(theme);
+    final ground = own.backgroundColor ?? termRowShade(theme);
     final shade = ColoredBox(
       color: ground,
       child: Center(
@@ -1916,7 +1934,7 @@ class TermMedia extends StatelessWidget {
             // The dim words, the theme's for a shade.
             style: theme.textStyle
                 .merge(own.textStyle)
-                .copyWith(color: own.foreground ?? theme.dimOnShade),
+                .copyWith(color: own.foregroundColor ?? theme.dimOnShade),
           ),
         ),
       ),
@@ -1951,7 +1969,7 @@ class TermMedia extends StatelessWidget {
                   box: theme.box,
                   glyphStyle: theme.textStyle,
                   grid: grid,
-                  color: own.edge ?? theme.rule,
+                  color: own.sideColor ?? theme.rule,
                   stroke: termStrokeWidth(theme, grid),
                   textDirection: Directionality.of(context),
                   topGaps: [
@@ -2026,7 +2044,7 @@ class TermDescriptionList extends StatelessWidget {
     }
     final valueStyle = theme.textStyle
         .merge(own.textStyle)
-        .copyWith(color: own.foreground ?? theme.foreground);
+        .copyWith(color: own.foregroundColor ?? theme.foreground);
     // Every line one grid line tall, whatever face draws a glyph: one the
     // bundled face lacks (★) comes from a fallback whose own line is taller.
     final line = StrutStyle.fromTextStyle(
@@ -2088,7 +2106,8 @@ class TermDescriptionList extends StatelessWidget {
                                         style: theme.textStyle
                                             .merge(own.textStyle)
                                             .copyWith(
-                                              color: own.edge ?? theme.rule,
+                                              color:
+                                                  own.sideColor ?? theme.rule,
                                             ),
                                       ),
                                     ],

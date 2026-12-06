@@ -332,7 +332,9 @@ class _TermPaneState extends State<TermPane> {
                           header: true,
                           child: border(
                             title,
-                            theme.boldStyle.copyWith(color: own.foreground),
+                            theme.boldStyle.copyWith(
+                              color: own.foregroundColor,
+                            ),
                             _titleWidth,
                           ),
                         ),
@@ -393,11 +395,12 @@ class _TermPaneState extends State<TermPane> {
             final color =
                 side?.color ??
                 Color.lerp(
-                  resting.edge ?? theme.rule,
-                  own.edge ?? theme.accent,
+                  resting.sideColor ?? theme.rule,
+                  own.sideColor ?? theme.accent,
                   t.clamp(0, 1),
                 )!;
-            final fill = own.fill ?? (widget.raised ? theme.surface : null);
+            final fill =
+                own.backgroundColor ?? (widget.raised ? theme.surface : null);
             TermFramePainter frame({required bool moved}) => TermFramePainter(
               box: theme.box,
               glyphStyle: theme.textStyle,

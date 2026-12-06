@@ -153,12 +153,14 @@ Future<T?> _pushSurface<T>(
   final themes = InheritedTheme.capture(from: context, to: navigator.context);
   return navigator.push<T>(
     RawModalDialogRoute<T>(
+      motion: RawMotion.spring(
+        dampingRatio: context.termTheme.motion.surface.dampingRatio,
+        stiffness: context.termTheme.motion.surface.stiffness,
+      ),
       barrierDismissible: barrierDismissible,
       isAlert: isAlert,
       semanticLabel: semanticLabel,
       barrierColor: theme.background.withValues(alpha: 0.72),
-      dampingRatio: context.termTheme.motion.surface.dampingRatio,
-      stiffness: context.termTheme.motion.surface.stiffness,
       builder: (routeContext, details) => FadeTransition(
         opacity: details.animation,
         child: themes.wrap(page(Builder(builder: builder))),

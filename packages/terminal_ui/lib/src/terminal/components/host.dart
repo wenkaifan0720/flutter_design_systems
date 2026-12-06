@@ -544,7 +544,9 @@ class _TermScrollBehavior extends ScrollBehavior {
         return RawScrollbar(
           controller: controller,
           thumbColor:
-              RawStyleOf([theme.components.scrollbar], const {}).fill ??
+              RawStyleOf([
+                theme.components.scrollbar,
+              ], const {}).backgroundColor ??
               theme.dim,
           thickness: vertical ? grid.cellWidth : grid.lineHeight / 2,
           radius: Radius.zero,

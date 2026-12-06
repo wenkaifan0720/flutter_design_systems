@@ -109,7 +109,7 @@ void main() {
             words.getMaxIntrinsicWidth(double.infinity) <=
             words.size.width + 0.5;
         expect(fits || lines > 1, isTrue, reason: 'the words are cut short');
-        final report = const DesignClipCheck(look: 'terminal')
+        final report = const DesignClipCheck(label: 'terminal')
             .check(tester.element(find.byType(TermDialog)));
         expect(report.problems, isEmpty);
         final key = tester.getRect(

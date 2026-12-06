@@ -42,8 +42,8 @@ Widget kitPrimitivesDemo(Brightness brightness) => kitScreen(
             return TermTheme(
               data: base.copyWith(
                 filledButtonStyle: TermStyle(
-                  fill: WidgetStatePropertyAll(magenta),
-                  edge: WidgetStatePropertyAll(magenta),
+                  backgroundColor: WidgetStatePropertyAll(magenta),
+                  sideColor: WidgetStatePropertyAll(magenta),
                 ),
               ),
               child: const _Sample(),
@@ -64,8 +64,8 @@ Widget kitPrimitivesDemo(Brightness brightness) => kitScreen(
                 label: Text('roll back'),
                 onPressed: () {},
                 style: TermStyle(
-                  foreground: WidgetStatePropertyAll(theme.warning),
-                  edge: WidgetStatePropertyAll(theme.warning),
+                  foregroundColor: WidgetStatePropertyAll(theme.warning),
+                  sideColor: WidgetStatePropertyAll(theme.warning),
                 ),
               ),
             ]);

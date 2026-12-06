@@ -275,13 +275,14 @@ bool termKeepsStateInk(RawStyleOf own) {
   if (!own.states.any(_signals.contains)) return false;
   final calm = own.at(own.states.difference(_signals));
   return termSideGiven(own)?.color == termSideGiven(calm)?.color &&
-      own.edge == calm.edge;
+      own.sideColor == calm.sideColor;
 }
 
 /// [own]'s `edge`, or null where the part's state keeps its own ink
 /// ([termKeepsStateInk]): the colour a part's brackets or frame take from
 /// the app: `termSideOf(own, termEdgeOf(own) ?? brackets, stroke)`.
-Color? termEdgeOf(RawStyleOf own) => termKeepsStateInk(own) ? null : own.edge;
+Color? termEdgeOf(RawStyleOf own) =>
+    termKeepsStateInk(own) ? null : own.sideColor;
 
 /// [shape] grown by [by] on every side (shrunk when [by] is negative) with
 /// its corners kept concentric: a double line's two lines, a fill out to the

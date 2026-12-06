@@ -68,7 +68,7 @@ void main() {
             isTrue,
             reason: 'the title is cut with an ellipsis',
           );
-          final report = const DesignClipCheck(look: 'terminal')
+          final report = const DesignClipCheck(label: 'terminal')
               .check(tester.element(find.byType(TermPane)));
           expect(report.problems, isEmpty);
           expect(

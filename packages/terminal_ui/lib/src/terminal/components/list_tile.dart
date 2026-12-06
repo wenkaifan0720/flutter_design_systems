@@ -227,7 +227,7 @@ class TermListTile extends StatelessWidget {
                 // accent, or its chosen bar does; a style that resolves
                 // `hovered` still can.
                 final bar =
-                    own.fill ??
+                    own.backgroundColor ??
                     Color.lerp(
                       Color.lerp(
                         shade.withValues(alpha: 0),
@@ -241,7 +241,7 @@ class TermListTile extends StatelessWidget {
                     ? bar.withValues(alpha: bar.a * (1 - cursor))
                     : bar;
                 final ink =
-                    own.foreground ??
+                    own.foregroundColor ??
                     (disabled
                         ? theme.rule
                         : termCursorInk(
@@ -509,7 +509,7 @@ class TermListTile extends StatelessWidget {
                           glyphStyle: theme.textStyle,
                           grid: grid,
                           amount: cursor,
-                          color: own.edge ?? theme.cursorColor,
+                          color: own.sideColor ?? theme.cursorColor,
                           knockout: theme.onAccent,
                           stroke: termStrokeWidth(theme, grid),
                           hollow: hollow,
@@ -829,7 +829,7 @@ class _ActionRowState extends State<_ActionRow> {
             final shade = termRowShade(theme);
             final inverse = active ? chosen : 0.0;
             final bar =
-                own.fill ??
+                own.backgroundColor ??
                 Color.lerp(
                   Color.lerp(
                     shade.withValues(alpha: 0),
@@ -954,7 +954,7 @@ class TermSectionHeader extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: theme.boldStyle
                         .merge(own.textStyle)
-                        .copyWith(color: own.foreground),
+                        .copyWith(color: own.foregroundColor),
                   ),
                 ),
               ),
@@ -965,7 +965,7 @@ class TermSectionHeader extends StatelessWidget {
                     box: theme.box,
                     grid: grid,
                     glyphStyle: theme.textStyle,
-                    color: own.edge ?? theme.rule,
+                    color: own.sideColor ?? theme.rule,
                     stroke: termStrokeWidth(theme, grid),
                     gaps: const [],
                   ),

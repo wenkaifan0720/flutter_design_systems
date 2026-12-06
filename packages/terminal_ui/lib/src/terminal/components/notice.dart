@@ -136,12 +136,12 @@ class TermBanner extends StatelessWidget {
           child: CustomPaint(
             painter: _BarPainter(
               ground:
-                  own.fill ??
+                  own.backgroundColor ??
                   Color.alphaBlend(
                     ink.withValues(alpha: 0.12),
                     theme.background,
                   ),
-              bar: own.edge ?? ink,
+              bar: own.sideColor ?? ink,
               width: cw * 0.5,
               direction: Directionality.of(context),
             ),
@@ -242,7 +242,7 @@ class TermEmptyState extends StatelessWidget {
                   glyph,
                   style: theme.boldStyle
                       .merge(own.textStyle)
-                      .copyWith(color: own.edge ?? theme.dim),
+                      .copyWith(color: own.sideColor ?? theme.dim),
                 ),
               ),
               SizedBox(width: cw),
@@ -256,7 +256,7 @@ class TermEmptyState extends StatelessWidget {
                       title,
                       style: theme.boldStyle
                           .merge(own.textStyle)
-                          .copyWith(color: own.foreground),
+                          .copyWith(color: own.foregroundColor),
                     ),
                     if (message != null)
                       termLabel(

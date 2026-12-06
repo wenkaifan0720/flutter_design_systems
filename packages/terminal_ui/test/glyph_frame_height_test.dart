@@ -49,7 +49,7 @@ void main() {
                         trailing: const Text('ST-101'),
                         focused: false,
                         style: const TermStyle(
-                          edge: WidgetStatePropertyAll(Color(0xffff00ff)),
+                          sideColor: WidgetStatePropertyAll(Color(0xffff00ff)),
                         ),
                         child: Builder(
                           builder: (context) {

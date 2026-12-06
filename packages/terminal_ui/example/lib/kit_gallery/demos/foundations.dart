@@ -302,12 +302,16 @@ class _Styled extends StatelessWidget {
       TermButton(
         label: Text('magenta'),
         onPressed: () {},
-        style: TermStyle(edge: WidgetStatePropertyAll(theme.palette.magenta)),
+        style: TermStyle(
+          sideColor: WidgetStatePropertyAll(theme.palette.magenta),
+        ),
       ),
       TermButton.filled(
         label: Text('green'),
         onPressed: () {},
-        style: TermStyle(fill: WidgetStatePropertyAll(theme.palette.green)),
+        style: TermStyle(
+          backgroundColor: WidgetStatePropertyAll(theme.palette.green),
+        ),
       ),
     ]);
   }

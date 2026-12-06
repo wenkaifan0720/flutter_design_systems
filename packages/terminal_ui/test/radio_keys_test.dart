@@ -79,7 +79,7 @@ Widget _group({
 }
 
 Future<void> _checkGroup(WidgetTester t, FocusNode before) async =>
-    (await const DesignRadioGroupCheck(look: 'Terminal').check(
+    (await const DesignRadioGroupCheck(label: 'Terminal').check(
       t.element(find.byKey(const ValueKey('radios'))),
       before: before,
       sendKeyEvent: t.sendKeyEvent,
@@ -505,7 +505,7 @@ void main() {
             continue;
           }
           seen.add(name);
-          final report = await const DesignRadioGroupCheck(look: 'Terminal')
+          final report = await const DesignRadioGroupCheck(label: 'Terminal')
               .check(
                 t.element(group),
                 before: before,

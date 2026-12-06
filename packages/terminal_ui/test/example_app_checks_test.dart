@@ -22,8 +22,8 @@ Future<void> _open(WidgetTester tester, double width) async {
 
 void _check(WidgetTester tester) {
   final app = tester.element(find.byType(ShelfShell));
-  const DesignControlNodesCheck(look: 'Terminal').check(app).verify();
-  const DesignFieldSemanticsCheck(look: 'Terminal').check(app).verify();
+  const DesignControlNodesCheck(label: 'Terminal').check(app).verify();
+  const DesignFieldSemanticsCheck(label: 'Terminal').check(app).verify();
 }
 
 /// A place, as a screen reader hears it (the rail draws its number alone).
@@ -37,7 +37,7 @@ void main() {
       final semantics = tester.ensureSemantics();
       await _open(tester, width);
       _check(tester);
-      const DesignNavigationCheck(look: 'Terminal')
+      const DesignNavigationCheck(label: 'Terminal')
           .check(tester.element(find.byType(ShelfShell)), destinations: _places)
           .verify();
       // From 720 wide the first book, Middlemarch, already stands open beside
@@ -49,7 +49,7 @@ void main() {
       }
       _check(tester);
       if (width >= 600) {
-        const DesignNavigationCheck(look: 'Terminal')
+        const DesignNavigationCheck(label: 'Terminal')
             .check(
               tester.element(find.byType(ShelfShell)),
               destinations: _places,

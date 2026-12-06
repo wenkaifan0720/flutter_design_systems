@@ -56,7 +56,7 @@ void main() {
         title.getMaxIntrinsicWidth(double.infinity),
         lessThanOrEqualTo(title.size.width + 0.5),
       );
-      final report = const DesignClipCheck(look: 'terminal')
+      final report = const DesignClipCheck(label: 'terminal')
           .check(tester.element(find.byType(TermDialog)));
       expect(report.problems, isEmpty);
     });

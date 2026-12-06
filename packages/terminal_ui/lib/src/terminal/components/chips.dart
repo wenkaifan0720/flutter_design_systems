@@ -68,11 +68,11 @@ class TermTag extends StatelessWidget {
       {if (focused) WidgetState.focused},
     );
     final ink =
-        own.foreground ??
+        own.foregroundColor ??
         (tone == TermTone.neutral ? theme.foreground : tone.colorIn(theme));
     final ground = focused
         ? theme.accent
-        : own.fill ??
+        : own.backgroundColor ??
               Color.alphaBlend(
                 (tone == TermTone.neutral ? theme.rule : ink).withValues(
                   alpha: tone == TermTone.neutral ? 0.45 : 0.18,
@@ -247,7 +247,7 @@ class TermChip extends StatelessWidget {
           focused: states.contains(WidgetState.focused),
           builder: (context, press, focus) {
             final own = RawStyleOf([style, theme.components.chip], states);
-            final rest = own.foreground ?? theme.foreground;
+            final rest = own.foregroundColor ?? theme.foreground;
             final words = !enabled
                 ? theme.rule
                 : termCursorInk(
@@ -285,7 +285,7 @@ class TermChip extends StatelessWidget {
                 grid: grid,
                 color: line.color,
                 stroke: line.width,
-                fill: enabled ? own.fill ?? rest : theme.rule,
+                fill: enabled ? own.backgroundColor ?? rest : theme.rule,
                 fillAmount: selected ? 1 : press,
                 cursor: enabled ? focus : 0,
                 cursorColor: theme.cursorColor,
@@ -401,7 +401,7 @@ class TermBadge extends StatelessWidget {
     final grid = context.termGrid;
     final own = RawStyleOf([style, theme.components.badge], const {});
     final ink =
-        own.fill ??
+        own.backgroundColor ??
         (tone == TermTone.neutral ? theme.dim : tone.colorIn(theme));
     final number = count > max ? '$max+' : '$count';
     final marked = switch (tone) {
@@ -433,7 +433,7 @@ class TermBadge extends StatelessWidget {
                   text,
                   style: theme.boldStyle
                       .merge(own.textStyle)
-                      .copyWith(color: own.foreground ?? theme.background),
+                      .copyWith(color: own.foregroundColor ?? theme.background),
                 ),
               ),
             ),

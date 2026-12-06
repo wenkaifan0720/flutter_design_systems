@@ -111,7 +111,7 @@ class TermKey extends StatelessWidget {
           textDirection: TextDirection.ltr,
           style: theme.dimStyle
               .merge(own.textStyle)
-              .copyWith(color: own.foreground),
+              .copyWith(color: own.foregroundColor),
         ),
       ),
     );
@@ -123,7 +123,7 @@ class TermKey extends StatelessWidget {
     final padding = own.padding(Directionality.of(context));
     var cap = padding == null ? keys : Padding(padding: padding, child: keys);
     cap = termSized(own, cap, alignment: AlignmentDirectional.center);
-    final fill = own.fill;
+    final fill = own.backgroundColor;
     if (fill != null || termOutlined(own)) {
       cap = termGround(own, fill ?? const Color(0x00000000), cap);
     }

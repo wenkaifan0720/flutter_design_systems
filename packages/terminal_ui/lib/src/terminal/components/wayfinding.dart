@@ -73,7 +73,7 @@ class TermBreadcrumb extends StatelessWidget {
                     '/',
                     style: theme.textStyle
                         .merge(rest.textStyle)
-                        .copyWith(color: rest.edge ?? theme.rule),
+                        .copyWith(color: rest.sideColor ?? theme.rule),
                   ),
                 ),
               if (i == crumbs.length - 1 || crumb.onPressed == null)
@@ -108,7 +108,7 @@ class TermBreadcrumb extends StatelessWidget {
                       final lit = states.contains(WidgetState.pressed);
                       final focused =
                           !lit && states.contains(WidgetState.focused);
-                      final ink = own.foreground ?? theme.accent;
+                      final ink = own.foregroundColor ?? theme.accent;
                       return TermCursorSpan(
                         focus: focused ? 1 : 0,
                         child: ColoredBox(
@@ -294,8 +294,8 @@ class TermPagination extends StatelessWidget {
                                 enabled: go != null,
                                 press: press,
                                 focus: focus,
-                                fill: own.fill,
-                                foreground: own.foreground,
+                                fill: own.backgroundColor,
+                                foreground: own.foregroundColor,
                                 style: own,
                               ),
                             ),
@@ -370,8 +370,8 @@ class TermPageDots extends StatelessWidget {
     // focus, the cursor over it, half a cell past it each side.
     Widget dot(int i, [Set<WidgetState> states = const {}]) {
       final ink = i == index
-          ? own.fill ?? theme.accent
-          : own.foreground ?? theme.dim;
+          ? own.backgroundColor ?? theme.accent
+          : own.foregroundColor ?? theme.dim;
       final box = termFaceSize(own, Size(grid.cols(2), grid.lineHeight));
       return SizedBox(
         width: box.width,
@@ -493,14 +493,14 @@ class TermSteps extends StatelessWidget {
     final theme = TermTheme.of(context);
     final grid = context.termGrid;
     final own = RawStyleOf([style, theme.components.steps], const {});
-    final rule = own.edge ?? theme.rule;
+    final rule = own.sideColor ?? theme.rule;
     Widget step(int i) {
       final s = steps[i];
       final (mark, ink) = switch (s.state) {
         TermStepState.upcoming => (context.termGlyphs.hollow, theme.dim),
         TermStepState.current => (
           context.termGlyphs.filled,
-          own.fill ?? theme.accent,
+          own.backgroundColor ?? theme.accent,
         ),
         TermStepState.done => (context.termGlyphs.check, theme.success),
         TermStepState.failed => (context.termGlyphs.cross, theme.danger),
@@ -537,7 +537,7 @@ class TermSteps extends StatelessWidget {
                         .copyWith(
                           color: s.state == TermStepState.upcoming
                               ? theme.dim
-                              : own.foreground ?? theme.foreground,
+                              : own.foregroundColor ?? theme.foreground,
                         ),
               ),
             ],
@@ -722,14 +722,16 @@ class TermContextMenu extends StatelessWidget {
       TermTheme.of(context).components.contextMenu,
     ]);
     return RawContextMenu(
+      motion: RawMotion.spring(
+        dampingRatio: context.termTheme.motion.reveal.dampingRatio,
+        stiffness: context.termTheme.motion.reveal.stiffness,
+      ),
       mouseCursor: termStateCursor([
         style,
         TermTheme.of(context).components.contextMenu,
       ]),
       menuChildren: menuChildren,
       semanticLabel: semanticLabel,
-      dampingRatio: context.termTheme.motion.reveal.dampingRatio,
-      stiffness: context.termTheme.motion.reveal.stiffness,
       itemBuilder: (context, entry, level, states) =>
           _menuRow(context, entry, states, style: layered),
       dividerBuilder: _menuDivider,
@@ -797,8 +799,8 @@ class TermMenuBar extends StatelessWidget {
         final cursor = entry.enabled && states.contains(WidgetState.focused)
             ? 1.0
             : 0.0;
-        final ink = own.foreground ?? theme.foreground;
-        final bar = own.fill ?? ink;
+        final ink = own.foregroundColor ?? theme.foreground;
+        final bar = own.backgroundColor ?? ink;
         // A menu's name is one line; what a tap reaches is the floor, so
         // under a finger the bar is two lines with the names in its middle.
         return TermTapTarget(
@@ -907,7 +909,7 @@ class TermNavigationRail extends StatelessWidget {
       final own = RawStyleOf([style, theme.components.sideBar], states);
       final on = i == selectedIndex;
       final lit = on || states.contains(WidgetState.pressed);
-      final ink = own.foreground ?? theme.foreground;
+      final ink = own.foregroundColor ?? theme.foreground;
       final d = destinations[i];
       return TermStateSprings(
         pressed: states.contains(WidgetState.pressed),
@@ -915,7 +917,7 @@ class TermNavigationRail extends StatelessWidget {
         builder: (context, press, focus) {
           // The keyboard's focus: the cursor over the item; on the current
           // item's inverse, hollow.
-          final bar = own.fill ?? ink;
+          final bar = own.backgroundColor ?? ink;
           final words = termCursorInk(
             theme,
             lit ? theme.background : ink,
@@ -989,7 +991,7 @@ class TermNavigationRail extends StatelessWidget {
       decoration: BoxDecoration(
         border: BorderDirectional(
           end: BorderSide(
-            color: termSideGiven(rest)?.color ?? rest.edge ?? theme.rule,
+            color: termSideGiven(rest)?.color ?? rest.sideColor ?? theme.rule,
             width: termSideOf(
               rest,
               theme.rule,

@@ -61,7 +61,10 @@ class TermSkeleton extends StatelessWidget {
     final rest = RawStyleOf([style, theme.components.skeleton], const {});
     final grid = context.termGrid;
     final shade =
-        RawStyleOf([style, theme.components.skeleton], const {}).fill ??
+        RawStyleOf([
+          style,
+          theme.components.skeleton,
+        ], const {}).backgroundColor ??
         Color.alphaBlend(theme.rule.withValues(alpha: 0.35), theme.background);
     return termSized(
       rest,
@@ -195,7 +198,9 @@ class TermStatusView extends StatelessWidget {
                       title,
                       style: theme.boldStyle
                           .merge(own.textStyle)
-                          .copyWith(color: own.foreground ?? theme.foreground),
+                          .copyWith(
+                            color: own.foregroundColor ?? theme.foreground,
+                          ),
                     ),
                   ),
                 ],

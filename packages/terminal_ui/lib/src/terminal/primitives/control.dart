@@ -19,7 +19,7 @@ import 'spring.dart';
 /// target padded to it still ends on the lattice; an app's tap areas
 /// ([TermThemeData.tapTargets]) as given.
 Size termTapFloor(BuildContext context) {
-  final floor = RawTapTargets.of(context).floorOn();
+  final floor = RawTapTargets.of(context).sizeOn();
   return TermTheme.of(context).tapTargets == null
       ? context.termGrid.ceil(floor)
       : floor;

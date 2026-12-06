@@ -69,7 +69,7 @@ class TermButtonGroup extends StatelessWidget {
     final own = RawStyleOf([style, theme.components.buttonGroup], const {});
     final outline = termOutlineOf(own);
     final side = termSideGiven(own);
-    final fill = own.fill;
+    final fill = own.backgroundColor;
     final framed = outline != null || side != null || fill != null;
     final room =
         own.padding(direction) ??
@@ -201,8 +201,8 @@ class TermToggleGroup<T> extends StatelessWidget {
           enabled: !states.contains(WidgetState.disabled),
           press: press,
           focus: focus,
-          fill: own.fill,
-          foreground: own.foreground,
+          fill: own.backgroundColor,
+          foreground: own.foregroundColor,
           style: own,
         ),
       );
@@ -214,7 +214,7 @@ class TermToggleGroup<T> extends StatelessWidget {
           style,
           theme.components.toggleGroup,
         ], const {});
-        final edge = group.edge;
+        final edge = group.sideColor;
         // The words measured as they are set, not counted in cells: a
         // script the face lacks (Arabic, say) falls back to another face
         // whose letters are not the grid's.
@@ -601,9 +601,9 @@ class TermSplitButton extends StatelessWidget {
               enabled: !states.contains(WidgetState.disabled),
               press: press,
               focus: focus,
-              fill: own.fill,
-              foreground: own.foreground,
-              edge: own.edge,
+              fill: own.backgroundColor,
+              foreground: own.foregroundColor,
+              edge: own.sideColor,
               textStyle: own.textStyle,
               style: own,
             ),
@@ -693,7 +693,7 @@ class TermLink extends StatelessWidget {
             final own = RawStyleOf([style, theme.components.link], states);
             final ink = onPressed == null
                 ? theme.rule
-                : own.foreground ?? theme.accent;
+                : own.foregroundColor ?? theme.accent;
             final pressed = press > 0.5;
             // The press: the words in inverse video of their ink. The
             // cursor: a block of the accent reaching half a cell past them
@@ -727,7 +727,7 @@ class TermLink extends StatelessWidget {
               focus: pressed ? 0 : focus,
               child: termGround(
                 own,
-                pressed ? own.fill ?? ink : const Color(0x00000000),
+                pressed ? own.backgroundColor ?? ink : const Color(0x00000000),
                 termSized(
                   own,
                   padding == null

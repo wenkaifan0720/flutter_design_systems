@@ -295,7 +295,7 @@ class TermOtpField extends StatelessWidget {
               ? theme.rule.withValues(alpha: 0.6)
               : kept && slot.isError
               ? theme.danger
-              : Color.lerp(own.edge ?? theme.rule, theme.accent, focus)!;
+              : Color.lerp(own.sideColor ?? theme.rule, theme.accent, focus)!;
           final shown = slot.filled
               ? (slot.obscured ? '*' : slot.character)
               : '';
@@ -341,7 +341,7 @@ class TermOtpField extends StatelessWidget {
                             .merge(own.textStyle)
                             .copyWith(
                               color: slot.enabled
-                                  ? own.foreground ?? theme.foreground
+                                  ? own.foregroundColor ?? theme.foreground
                                   : theme.rule,
                             ),
                       ),
@@ -1271,7 +1271,7 @@ class _TagFrameState extends State<_TagFrame> {
                     grid: grid,
                     color:
                         termSideGiven(widget.style)?.color ??
-                        widget.style.edge ??
+                        widget.style.sideColor ??
                         Color.lerp(theme.rule, theme.accent, t.clamp(0, 1))!,
                     stroke:
                         termSideOf(

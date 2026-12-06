@@ -111,7 +111,7 @@ class TermSparkline extends StatelessWidget {
           cells: n,
           min: r.min,
           max: r.max,
-          color: own.foreground ?? theme.dim,
+          color: own.foregroundColor ?? theme.dim,
           last: theme.accent,
           rtl: Directionality.of(context) == TextDirection.rtl,
         ),
@@ -268,8 +268,8 @@ class TermBarChart extends StatelessWidget {
                               glyphStyle: theme.textStyle,
                               grid: grid,
                               value: top == 0 ? 0 : v / top,
-                              color: own.foreground ?? theme.accent,
-                              track: own.edge ?? theme.rule,
+                              color: own.foregroundColor ?? theme.accent,
+                              track: own.sideColor ?? theme.rule,
                               textDirection: Directionality.of(context),
                             ),
                           ),
@@ -465,7 +465,7 @@ class TermLineChart extends StatelessWidget {
                     max: max,
                   );
                   final focused = chart.states.contains(WidgetState.focused);
-                  final rule = own.edge ?? theme.rule;
+                  final rule = own.sideColor ?? theme.rule;
                   final active = chart.active;
                   int? cell;
                   String? readout;

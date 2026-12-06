@@ -110,7 +110,7 @@ class TermSpinner extends StatelessWidget {
                     RawStyleOf([
                       style,
                       theme.components.spinner,
-                    ], const {}).foreground ??
+                    ], const {}).foregroundColor ??
                     theme.accent,
               ),
             ),
@@ -177,8 +177,8 @@ class TermProgressBar extends StatelessWidget {
     final grid = context.termGrid;
     final direction = Directionality.of(context);
     final own = RawStyleOf([style, theme.components.progress], const {});
-    final ink = color ?? own.fill ?? theme.accent;
-    final track = own.edge ?? theme.rule;
+    final ink = color ?? own.backgroundColor ?? theme.accent;
+    final track = own.sideColor ?? theme.rule;
     final v = value;
     final percent = v == null ? null : '${(v.clamp(0, 1) * 100).round()}%';
     return termSized(
@@ -411,7 +411,7 @@ class TermCaret extends StatelessWidget {
     final grid = context.termGrid;
     final cursor = theme.cursor;
     final own = RawStyleOf([style, theme.components.caret], const {});
-    final ink = color ?? own.fill ?? theme.cursorColor;
+    final ink = color ?? own.backgroundColor ?? theme.cursorColor;
     final box = termFaceSize(own, Size(grid.cellWidth, grid.lineHeight));
     // An app's size is the mark's own; Terminal's is the face's height in a
     // line.

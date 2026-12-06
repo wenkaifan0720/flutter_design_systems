@@ -31,8 +31,10 @@ void rollBack() {}
   final theme = base.copyWith(
     // Every primary button.
     filledButtonStyle: TermStyle(
-      fill: WidgetStatePropertyAll(TermAnsi.magenta.of(base.palette)),
-      edge: WidgetStatePropertyAll(TermAnsi.magenta.of(base.palette)),
+      backgroundColor: WidgetStatePropertyAll(
+        TermAnsi.magenta.of(base.palette),
+      ),
+      sideColor: WidgetStatePropertyAll(TermAnsi.magenta.of(base.palette)),
     ),
   );
 
@@ -41,8 +43,8 @@ void rollBack() {}
     label: const Text('roll back'),
     onPressed: rollBack,
     style: TermStyle(
-      foreground: WidgetStatePropertyAll(theme.warning),
-      edge: WidgetStatePropertyAll(theme.warning),
+      foregroundColor: WidgetStatePropertyAll(theme.warning),
+      sideColor: WidgetStatePropertyAll(theme.warning),
     ),
   );
   return (theme, button);
@@ -51,7 +53,7 @@ void rollBack() {}
 // The hover paragraph.
 TermThemeData withHover() => TermThemeData.dark().copyWith(
   listTileStyle: TermStyle(
-    fill: WidgetStateProperty.fromMap({
+    backgroundColor: WidgetStateProperty.fromMap({
       WidgetState.hovered: TermAnsi.blue
           .of(TermPalette.night)
           .withValues(alpha: 0.2),
@@ -197,7 +199,7 @@ void main() {
     final (theme, _) = makeItYours();
     expect(theme.accent, const Color(0xFF0A7D4F));
     expect(
-      theme.components.filledButton?.fill?.resolve(const {}),
+      theme.components.filledButton?.backgroundColor?.resolve(const {}),
       TermAnsi.magenta.of(theme.palette),
     );
   });
@@ -218,7 +220,10 @@ void main() {
 
   test('a hover style is one line away', () {
     final style = withHover().components.listTile!;
-    expect(style.fill?.resolve(const {}), isNull);
-    expect(style.fill?.resolve(const {WidgetState.hovered}), isNotNull);
+    expect(style.backgroundColor?.resolve(const {}), isNull);
+    expect(
+      style.backgroundColor?.resolve(const {WidgetState.hovered}),
+      isNotNull,
+    );
   });
 }

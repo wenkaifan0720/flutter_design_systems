@@ -197,7 +197,7 @@ class _TermCommandPaletteState extends State<TermCommandPalette> {
     final grid = context.termGrid;
     final cw = grid.cellWidth;
     final lh = grid.lineHeight;
-    final floor = RawTapTargets.of(context).floorOn();
+    final floor = RawTapTargets.of(context).sizeOn();
     final row = grid.ceil(Size(0, floor.height)).height;
     final layered = TermStyle.layered([widget.style, theme.components.menu]);
     final rest = RawStyleOf([layered], const {});
@@ -308,7 +308,7 @@ class _Field extends StatelessWidget {
     final grid = context.termGrid;
     final cw = grid.cellWidth;
     final lh = grid.lineHeight;
-    final floor = RawTapTargets.of(context).floorOn();
+    final floor = RawTapTargets.of(context).sizeOn();
     final tall = grid.ceil(Size(0, floor.height)).height;
     final pad = (tall - lh) / 2;
     // The field is the whole line, margins and prompt included, so a tap
@@ -399,7 +399,7 @@ class _Item extends StatelessWidget {
         ? theme.rule
         : lit
         ? theme.onAccent
-        : own.foreground ?? theme.foreground;
+        : own.foregroundColor ?? theme.foreground;
     final words = theme.textStyle.merge(own.textStyle).copyWith(color: ink);
     // A matched letter: the accent, bold; on the inverse row, bold and
     // underlined in the row's own ink, so it reads on either ground.
@@ -438,7 +438,7 @@ class _Item extends StatelessWidget {
         glyphStyle: theme.textStyle,
         grid: grid,
         amount: lit ? 1 : 0,
-        color: own.fill ?? theme.cursorColor,
+        color: own.backgroundColor ?? theme.cursorColor,
         knockout: theme.onAccent,
         stroke: termStrokeWidth(theme, grid),
       ),
@@ -475,7 +475,7 @@ class _Item extends StatelessWidget {
                 TermKey(
                   shortcut,
                   style: TermStyle(
-                    foreground: WidgetStatePropertyAll(
+                    foregroundColor: WidgetStatePropertyAll(
                       lit ? theme.onAccent : theme.dim,
                     ),
                   ),

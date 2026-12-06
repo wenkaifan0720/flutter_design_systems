@@ -378,9 +378,11 @@ class TermPopover extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => RawPopover(
+    motion: RawMotion.spring(
+      dampingRatio: context.termTheme.motion.reveal.dampingRatio,
+      stiffness: context.termTheme.motion.reveal.stiffness,
+    ),
     placement: _placement(context),
-    dampingRatio: context.termTheme.motion.reveal.dampingRatio,
-    stiffness: context.termTheme.motion.reveal.stiffness,
     semanticLabel: semanticLabel ?? termWordsOf(title),
     anchorBuilder: (context, anchor) =>
         _AnchorOpen(open: anchor.isOpen, child: anchorBuilder(context, anchor)),
@@ -439,11 +441,13 @@ class TermHoverCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => RawPopover(
+    motion: RawMotion.spring(
+      dampingRatio: context.termTheme.motion.reveal.dampingRatio,
+      stiffness: context.termTheme.motion.reveal.stiffness,
+    ),
     trigger: RawPopoverTrigger.hover,
     focusOnOpen: false,
     placement: _placement(context),
-    dampingRatio: context.termTheme.motion.reveal.dampingRatio,
-    stiffness: context.termTheme.motion.reveal.stiffness,
     semanticLabel: termWordsOf(title),
     anchorBuilder: (context, anchor) => child,
     overlayBuilder: (context, info) => _surface(
@@ -553,7 +557,7 @@ class TermTooltip extends StatelessWidget {
                     RawPopoverSide.above,
                 child: termGround(
                   own,
-                  own.fill ?? theme.foreground,
+                  own.backgroundColor ?? theme.foreground,
                   Padding(
                     padding:
                         own.padding(Directionality.of(context)) ??
@@ -573,7 +577,8 @@ class TermTooltip extends StatelessWidget {
                             style: theme.textStyle
                                 .merge(own.textStyle)
                                 .copyWith(
-                                  color: own.foreground ?? theme.background,
+                                  color:
+                                      own.foregroundColor ?? theme.background,
                                 ),
                             iconSize: own.iconSize,
                           ),
@@ -774,10 +779,12 @@ class TermMenu extends StatelessWidget {
     ]);
     TermMenuMarks.watchInput();
     return RawPopover(
+      motion: RawMotion.spring(
+        dampingRatio: context.termTheme.motion.reveal.dampingRatio,
+        stiffness: context.termTheme.motion.reveal.stiffness,
+      ),
       placement: _placement(context),
       arrowKeyNavigation: true,
-      dampingRatio: context.termTheme.motion.reveal.dampingRatio,
-      stiffness: context.termTheme.motion.reveal.stiffness,
       semanticLabel: semanticLabel,
       anchorBuilder: (context, anchor) => _AnchorOpen(
         open: anchor.isOpen,
