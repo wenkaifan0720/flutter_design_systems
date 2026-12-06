@@ -13,7 +13,7 @@ dependencies:
   material_expressive_ui:
     path: ../
   # An example imports the foundation itself too.
-  ui_core: ^3.0.0
+  ui_core: ^3.1.0
 
 
 dev_dependencies:

@@ -70,14 +70,16 @@ class ExpressiveSnackBarHost extends StatelessWidget {
     final keyboard = MediaQuery.viewInsetsOf(context).bottom;
     return RawToaster(
       // Material's `ScaffoldMessenger`: one shown, the rest in order.
+      motion: RawMotion.spring(
+        dampingRatio: fade.dampingRatio,
+        stiffness: fade.stiffness,
+      ),
       maxVisible: 1,
       padding: EdgeInsets.zero,
       // The snackbar keeps its own width (`containerMaxWidth`) and margin.
       constraints: const BoxConstraints(),
       // Compose's snackbar takes no swipe; neither did 0.4.1's.
       swipeDirection: DismissDirection.none,
-      dampingRatio: fade.dampingRatio,
-      stiffness: fade.stiffness,
       toastBuilder: _paint,
       child: Stack(
         fit: StackFit.passthrough,

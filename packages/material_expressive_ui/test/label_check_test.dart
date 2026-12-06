@@ -16,7 +16,7 @@ import '../example/lib/kit_gallery/trip.dart';
 import 'gallery_support.dart';
 
 const _check = DesignLabelCheck(
-  look: 'Material Expressive',
+  label: 'Material Expressive',
   drawnTolerance: 0.5,
 );
 

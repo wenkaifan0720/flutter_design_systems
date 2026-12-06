@@ -212,7 +212,7 @@ void main() {
               expectRadio(option);
             }
             final result =
-                await const DesignRadioGroupCheck(look: 'Material Expressive')
+                await const DesignRadioGroupCheck(label: 'Material Expressive')
                     .check(
                       tester.element(find.byKey(_group)),
                       before: before,

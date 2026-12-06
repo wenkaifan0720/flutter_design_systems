@@ -48,7 +48,7 @@ void main() {
           await tester.pumpAndSettle();
           expect(find.text('AM'), findsOneWidget);
           final report =
-              await const DesignFaceInsetCheck(look: 'Material Expressive')
+              await const DesignFaceInsetCheck(label: 'Material Expressive')
                   .check(
                     tester.element(find.byKey(_picker)),
                     runAsync: tester.runAsync,

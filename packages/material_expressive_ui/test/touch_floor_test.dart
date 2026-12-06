@@ -120,7 +120,7 @@ void main() {
           },
         ),
       );
-      expect(RawTapTargets.of(inside).floorOn(), const Size(48, 48));
+      expect(RawTapTargets.of(inside).sizeOn(), const Size(48, 48));
       expect(
         ExpressiveMinimumInteractiveSize.minimumSizeAt(inside),
         const Size(48, 48),

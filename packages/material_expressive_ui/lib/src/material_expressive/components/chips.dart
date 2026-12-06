@@ -53,7 +53,7 @@ enum _ChipKind { assist, filter, input, suggestion }
 /// handler flips the selection it is given.
 ///
 /// 32dp tall on its token shape, inside its touch target (the minimum,
-/// [RawTapTargets.floorOn]).
+/// [RawTapTargets.sizeOn]).
 ///
 /// ```dart
 /// ExpressiveChip(const Text('Vegetarian'), selected: veg, onPressed: () => setState(() => veg = !veg))
@@ -1113,7 +1113,7 @@ class _RenderInputChipFace extends RenderTapTargetPadding {
       final data = current.parentData;
       if (data is BoxParentData) offset += data.offset;
       if (current is RenderTapTargetPadding) {
-        return current.faceRect?.shift(offset) ?? super.faceRect;
+        return current.visibleRect?.shift(offset) ?? super.faceRect;
       }
       RenderObject? next;
       var count = 0;

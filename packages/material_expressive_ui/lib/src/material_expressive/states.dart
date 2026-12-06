@@ -1532,7 +1532,7 @@ class _MergeSemanticsRegistry {
 /// Compose's `Modifier.minimumInteractiveComponentSize()` on ui_core's
 /// padded tap target ([RawTapTargetPadding]): [child] keeps its size, centred in
 /// at least [size] × [size] (the minimum at the context when null:
-/// [RawTapTargets.floorOn], 48dp under Expressive's theme), and a tap
+/// [RawTapTargets.sizeOn], 48dp under Expressive's theme), and a tap
 /// anywhere in that area reaches it. The layout, the area a
 /// tap reaches and the box a screen reader outlines are one: the target is
 /// one node, [child]'s semantics merged into it, so wrap one control, never
@@ -1579,7 +1579,7 @@ class ExpressiveMinimumInteractiveSize extends StatelessWidget {
   final AlignmentGeometry alignment;
 
   /// The smallest touch target, in dp; null: the minimum at the context
-  /// ([RawTapTargets.floorOn]).
+  /// ([RawTapTargets.sizeOn]).
   final double? size;
 
   /// Expressive's minimum sizes ([RawTapTargetScope] in [ExpressiveTheme]):
@@ -1604,11 +1604,11 @@ class ExpressiveMinimumInteractiveSize extends StatelessWidget {
               ?.shrink ??
           false);
 
-  /// The least target at [context]: the minimum ([RawTapTargets.floorOn] of
+  /// The least target at [context]: the minimum ([RawTapTargets.sizeOn] of
   /// the nearest [RawTapTargetScope], 48 × 48 under Expressive's theme), or
   /// none inside an [ExpressiveShrinkTapTargets].
   static Size minimumSizeAt(BuildContext context) =>
-      enforcedAt(context) ? RawTapTargets.of(context).floorOn() : Size.zero;
+      enforcedAt(context) ? RawTapTargets.of(context).sizeOn() : Size.zero;
 
   @override
   Widget build(BuildContext context) {

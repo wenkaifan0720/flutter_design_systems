@@ -39,7 +39,7 @@ void main() {
       );
       await tester.pumpAndSettle();
       final report =
-          await const DesignDragCursorCheck(look: 'Material Expressive').check(
+          await const DesignDragCursorCheck(label: 'Material Expressive').check(
             tester.element(find.byKey(const Key('part'))),
             sendEventToBinding: tester.sendEventToBinding,
             pump: tester.pump,

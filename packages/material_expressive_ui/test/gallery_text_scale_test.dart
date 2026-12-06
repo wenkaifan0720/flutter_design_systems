@@ -39,7 +39,7 @@ void main() {
           ...over,
         ].join('\n'),
       );
-      const DesignOverflowCheck(look: 'Material Expressive')
+      const DesignOverflowCheck(label: 'Material Expressive')
           .check(tester.binding.rootElement!)
           .verify();
     });
