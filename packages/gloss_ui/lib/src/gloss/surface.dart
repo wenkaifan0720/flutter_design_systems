@@ -379,7 +379,7 @@ class GlossSurfaceDecoration with Diagnosticable {
   }
 }
 
-/// Paints [face] round [child]: its drop shadow (raised) or the rim's shade
+/// Paints [decoration] round [child]: its drop shadow (raised) or the rim's shade
 /// along its top (sunken), the rim, the glaze, the glow and the specular
 /// lens. A focused face catches a sharper reflection inside its glaze.
 ///
@@ -1255,7 +1255,7 @@ class _GlazePainter extends CustomPainter {
       old.rtl != rtl;
 }
 
-/// [GlossSurface] that moves to each new [face] on a spring from wherever
+/// [GlossSurface] that moves to each new [decoration] on a spring from wherever
 /// it is: a press, a release, a focus, a latch. A press sinks on Gloss's
 /// press spring and returns with a little give; a change of glaze runs
 /// without overshoot. Reduce Motion shows the new face immediately.

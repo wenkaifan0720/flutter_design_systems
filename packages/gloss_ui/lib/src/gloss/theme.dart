@@ -275,7 +275,7 @@ class GlossMotion {
 /// The page is [page] porcelain; chrome bars run [barTop] to [barBottom];
 /// wells are [well]; neutral parts are pearl ([pearlTop] to [pearlBottom]);
 /// the one action and what is on are jade ([jadeTop], [jade], [jadeBottom]),
-/// with [onJade] words. [ink] and [inkSecondary] are the words.
+/// with [onJade] words. [text] and [textSecondary] are the words.
 @immutable
 class GlossColors with Diagnosticable {
   /// Colours given one by one; [GlossColors.light] and [GlossColors.dark] are
