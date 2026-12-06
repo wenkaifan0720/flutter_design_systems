@@ -172,7 +172,7 @@ class _ShapeTween extends Tween<ShapeBorder?> {
 ///
 /// ```dart
 /// final look = ComicStyleOf([style, ComicTheme.of(context).components.chipStyle], states);
-/// final fill = look.fill ?? colors.card;
+/// final fill = look.backgroundColor ?? colors.card;
 /// ```
 ///
 /// An alias for [RawStyleOf].
