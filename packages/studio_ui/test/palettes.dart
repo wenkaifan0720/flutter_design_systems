@@ -5,8 +5,7 @@
 // as these fixtures, so the suite proves an app's own palette holds the
 // look's laws (words at 4.5:1, the focus ring at 3:1, the swatch, the tags,
 // the destructive key) as the default does. The docs site carries the same
-// five as code to copy. Drip's own presets differ in one place an app's
-// cannot reach: moss by day stands two tones lighter there.
+// five as code to copy.
 import 'package:ui_core/ui_core.dart' show RawNamedPalette;
 import 'package:studio_ui/studio_ui.dart';
 
