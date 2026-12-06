@@ -42,7 +42,7 @@ class _Palettes extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final own = SketchTheme.of(context).colors;
-    // Drip's presets where it offers them; else the theme's own inks.
+    // The example's presets where it has them; else the theme's own inks.
     final inks = kitPalettes.isEmpty
         ? [
             ('Blue', [own.accent, own.pencil, own.paper]),
