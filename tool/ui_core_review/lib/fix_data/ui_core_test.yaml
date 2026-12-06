@@ -1,7 +1,7 @@
 # Written by tool/reexport_fix_data.dart from ui_core_test's lib/fix_data.yaml: its transforms for the names an app
 # reaches through ui_core_review, listed under ui_core_review's libraries, and copies for ui_core_review's typedefs of the types
 # they are in. dart fix follows no re-export, so an app that imports only ui_core_review needs these. Do not edit:
-# run `dart tool/reexport_fix_data.dart packages/ui_core_review` after ui_core_test's fix data changes.
+# run `dart tool/reexport_fix_data.dart tool/ui_core_review` after ui_core_test's fix data changes.
 version: 1
 transforms:
   - title: "Rename to 'DesignReport'"

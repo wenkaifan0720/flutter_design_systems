@@ -150,8 +150,9 @@ class Export {
 
 /// A package that may re-export the sources: its libraries, what each exports, and its typedefs.
 class Package {
-  Package(this.root, this.sources)
-    : name = RegExp(
+  Package(this.root, this.sources, {String? where})
+    : where = where ?? root,
+      name = RegExp(
         r'^name: (\w+)',
         multiLine: true,
       ).firstMatch(File('$root/pubspec.yaml').readAsStringSync())![1]! {
@@ -169,6 +170,9 @@ class Package {
   }
 
   final String root;
+
+  /// The package's directory from the repository's root, as the header names it.
+  final String where;
   final String name;
   final List<Source> sources;
   final _exports = <String, List<Export>>{};
@@ -295,7 +299,7 @@ class Package {
         : '# Written by tool/reexport_fix_data.dart from $from\'s lib/fix_data.yaml: its transforms for the names an app\n'
               '# reaches through $name, listed under $name\'s libraries, and copies for $name\'s typedefs of the types\n'
               '# they are in. dart fix follows no re-export, so an app that imports only $name needs these. Do not edit:\n'
-              '# run `dart tool/reexport_fix_data.dart packages/$name` after $from\'s fix data changes.\n';
+              '# run `dart tool/reexport_fix_data.dart $where` after $from\'s fix data changes.\n';
     return '${header}version: 1\ntransforms:\n${blocks.join('\n')}\n';
   }
 }
@@ -315,9 +319,14 @@ void main(List<String> args) {
     Source('ui_core', '$repo/packages/ui_core'),
     Source('ui_core_test', '$repo/packages/ui_core_test'),
   ];
+  final top = Directory(repo).absolute.uri.normalizePath().path;
   var stale = 0;
   for (final dir in dirs) {
-    final package = Package(dir, sources);
+    final at = Directory(dir).absolute.uri.normalizePath().path;
+    final where = at.startsWith(top)
+        ? at.substring(top.length).replaceAll(RegExp(r'/$'), '')
+        : dir;
+    final package = Package(dir, sources, where: where);
     for (final source in sources) {
       if (source.name == package.name) continue;
       final file = File(
