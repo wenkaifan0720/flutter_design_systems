@@ -45,10 +45,10 @@ class SketchDialog extends StatelessWidget {
   final List<Widget> actions;
 
   /// Overrides, over [SketchThemeData.dialogStyle]: its paper
-  /// ([RawStyle.fill]), its line ([RawStyle.side], else [RawStyle.edge]),
+  /// ([RawStyle.backgroundColor]), its line ([RawStyle.side], else [RawStyle.sideColor]),
   /// its outline ([RawStyle.shape], [RawStyle.borderRadius] or
   /// [RawStyle.corners], each corner's step), [RawStyle.shadows], the room
-  /// inside ([RawStyle.padding]), the title's words ([RawStyle.foreground],
+  /// inside ([RawStyle.padding]), the title's words ([RawStyle.foregroundColor],
   /// [RawStyle.textStyle]), its size ([RawStyle.minimumSize],
   /// [RawStyle.maximumSize], [RawStyle.fixedSize]; [maxWidth] at most of
   /// its own) and what stands under and over it
@@ -124,7 +124,7 @@ class SketchDialog extends StatelessWidget {
                         title!,
                         style: theme.textTheme.title
                             .merge(layered.textStyle)
-                            .copyWith(color: layered.foreground),
+                            .copyWith(color: layered.foregroundColor),
                       ),
                     ),
                   if (content != null) ...[
@@ -184,11 +184,13 @@ Future<T?> showSketchDialog<T>({
       SketchMotion.of(context).panelSpring;
   return Navigator.of(context, rootNavigator: true).push<T>(
     RawModalDialogRoute<T>(
+      motion: RawMotion.spring(
+        dampingRatio: spring.dampingRatio,
+        stiffness: spring.stiffness,
+      ),
       isAlert: isAlert,
       barrierDismissible: barrierDismissible,
       barrierColor: theme.colors.scrim,
-      dampingRatio: spring.dampingRatio,
-      stiffness: spring.stiffness,
       builder: (context, details) => SketchTheme(
         data: theme,
         child: _ClearOfKeyboard(
@@ -330,11 +332,11 @@ class SketchSheet extends StatelessWidget {
   final List<Widget> footer;
 
   /// Overrides, over [SketchThemeData.sheetStyle] (then
-  /// [SketchThemeData.dialogStyle]): its paper ([RawStyle.fill]), its line
-  /// ([RawStyle.side], else [RawStyle.edge]), its outline ([RawStyle.shape],
+  /// [SketchThemeData.dialogStyle]): its paper ([RawStyle.backgroundColor]), its line
+  /// ([RawStyle.side], else [RawStyle.sideColor]), its outline ([RawStyle.shape],
   /// [RawStyle.borderRadius] or [RawStyle.corners] over its own, the top two
   /// large and the foot square), [RawStyle.shadows], the room round what it
-  /// holds ([RawStyle.padding]), the title's words ([RawStyle.foreground],
+  /// holds ([RawStyle.padding]), the title's words ([RawStyle.foregroundColor],
   /// [RawStyle.textStyle]), its size ([RawStyle.minimumSize],
   /// [RawStyle.maximumSize], [RawStyle.fixedSize]; [maxWidth] wide and nine
   /// tenths of the screen high at most of its own) and what stands under
@@ -434,7 +436,8 @@ class SketchSheet extends StatelessWidget {
                                             style: theme.textTheme.title
                                                 .merge(layered.textStyle)
                                                 .copyWith(
-                                                  color: layered.foreground,
+                                                  color:
+                                                      layered.foregroundColor,
                                                 ),
                                           ),
                                         ),
@@ -590,11 +593,13 @@ Future<T?> _showSheet<T>({
       SketchMotion.of(context).sheetSpring;
   return Navigator.of(context, rootNavigator: true).push<T>(
     RawBottomSheetRoute<T>(
+      motion: RawMotion.spring(
+        dampingRatio: spring.dampingRatio,
+        stiffness: spring.stiffness,
+      ),
       barrierColor: theme.colors.scrim,
       barrierDismissible: barrierDismissible,
       semanticLabel: semanticLabel,
-      dampingRatio: spring.dampingRatio,
-      stiffness: spring.stiffness,
       builder: (context, details) => SketchTheme(
         data: theme,
         child: _SheetScroll(
@@ -700,13 +705,15 @@ Future<T?> showSketchSideSheet<T>({
       SketchMotion.of(context).sheetSpring;
   return Navigator.of(context, rootNavigator: true).push<T>(
     RawSideSheetRoute<T>(
+      motion: RawMotion.spring(
+        dampingRatio: spring.dampingRatio,
+        stiffness: spring.stiffness,
+      ),
       edge: edge,
       width: width,
       barrierColor: theme.colors.scrim,
       barrierLabel: words.modalBarrierDismissLabel,
       semanticLabel: sketchWordsOf(title),
-      dampingRatio: spring.dampingRatio,
-      stiffness: spring.stiffness,
       builder: (context, details) => SketchTheme(
         data: theme,
         child: _SidePanel(
@@ -746,11 +753,11 @@ class _SidePanel extends StatelessWidget {
     return Semantics(
       explicitChildNodes: true,
       child: ColoredBox(
-        color: layered.fill ?? c.raised,
+        color: layered.backgroundColor ?? c.raised,
         child: SketchRule(
           color: pen?.style == BorderStyle.none
               ? const Color(0x00000000)
-              : pen?.color ?? layered.edge ?? c.inkMuted,
+              : pen?.color ?? layered.sideColor ?? c.inkMuted,
           width: pen?.width ?? theme.stroke,
           side: details.side == AxisDirection.left
               ? AxisDirection.right
@@ -775,7 +782,7 @@ class _SidePanel extends StatelessWidget {
                                   style: theme.textTheme.title
                                       .merge(layered.textStyle)
                                       .copyWith(
-                                        color: layered.foreground ?? c.ink,
+                                        color: layered.foregroundColor ?? c.ink,
                                       ),
                                 ),
                               ),
@@ -865,7 +872,7 @@ class SketchSheetAction<T> {
 /// in the hand, its [message], a key for each action and Cancel under a
 /// pencil line. Gives back the chosen action's value, or null. [style]
 /// overrides, over [SketchThemeData.actionSheetStyle], what
-/// [SketchSheet.style] reads, and the title's words ([RawStyle.foreground],
+/// [SketchSheet.style] reads, and the title's words ([RawStyle.foregroundColor],
 /// [RawStyle.textStyle]).
 ///
 /// ```dart
@@ -936,7 +943,7 @@ class _ActionSheet<T> extends StatelessWidget {
                 textAlign: TextAlign.center,
                 style: theme.textTheme.title
                     .merge(layered.textStyle)
-                    .copyWith(color: layered.foreground ?? c.ink),
+                    .copyWith(color: layered.foregroundColor ?? c.ink),
               ),
             ),
           if (message != null) ...[
@@ -993,10 +1000,10 @@ class SketchToaster extends StatelessWidget {
   final Widget child;
 
   /// Overrides, over [SketchThemeData.toastStyle], for each note: its
-  /// paper ([RawStyle.fill]), its line ([RawStyle.side], else
-  /// [RawStyle.edge]), its outline ([RawStyle.shape],
+  /// paper ([RawStyle.backgroundColor]), its line ([RawStyle.side], else
+  /// [RawStyle.sideColor]), its outline ([RawStyle.shape],
   /// [RawStyle.borderRadius] or [RawStyle.corners], each corner's step),
-  /// [RawStyle.shadows], its words ([RawStyle.foreground],
+  /// [RawStyle.shadows], its words ([RawStyle.foregroundColor],
   /// [RawStyle.textStyle]), its close glyph ([RawStyle.iconColor],
   /// [RawStyle.iconSize]), the room inside ([RawStyle.padding]), its size
   /// ([RawStyle.minimumSize], [RawStyle.maximumSize], [RawStyle.fixedSize];
@@ -1021,8 +1028,10 @@ class SketchToaster extends StatelessWidget {
     final spring =
         sketchSpring(layered) ?? SketchMotion.of(context).panelSpring;
     return RawToaster(
-      dampingRatio: spring.dampingRatio,
-      stiffness: spring.stiffness,
+      motion: RawMotion.spring(
+        dampingRatio: spring.dampingRatio,
+        stiffness: spring.stiffness,
+      ),
       constraints: BoxConstraints(
         maxWidth: layered.fixedSize?.width ?? layered.maximumSize?.width ?? 440,
       ),
@@ -1044,7 +1053,7 @@ class _Toast extends StatelessWidget {
     final c = theme.colors;
     final t = details.toast;
     final layered = RawStyleOf([style, theme.toastStyle], const {});
-    final ink = layered.foreground ?? c.ink;
+    final ink = layered.foregroundColor ?? c.ink;
     const box = Size(400, 56);
     final words = RawWidgetsLocalizations.of(context);
     final action = c.accent;
@@ -1131,7 +1140,7 @@ class _Toast extends StatelessWidget {
                           SketchButton.text(
                             onPressed: details.runAction!,
                             style: RawStyle(
-                              foreground: WidgetStatePropertyAll(action),
+                              foregroundColor: WidgetStatePropertyAll(action),
                             ),
                             child: Text(t.actionLabel!),
                           ),

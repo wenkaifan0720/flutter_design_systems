@@ -58,8 +58,8 @@ class SketchBreadcrumb extends StatelessWidget {
   final List<SketchCrumb> crumbs;
 
   /// Overrides, over [SketchThemeData.breadcrumbStyle]: the current place's
-  /// words ([RawStyle.foreground], [RawStyle.textStyle]), the slash between
-  /// places ([RawStyle.side], else [RawStyle.edge]) and the trail's room
+  /// words ([RawStyle.foregroundColor], [RawStyle.textStyle]), the slash between
+  /// places ([RawStyle.side], else [RawStyle.sideColor]) and the trail's room
   /// ([RawStyle.padding]). The places above are links, as
   /// [SketchThemeData.linkStyle] draws them. `fill`, `overlay`, `shape`,
   /// `borderRadius`, `corners` and `shadows` don't apply: a trail is words
@@ -90,7 +90,7 @@ class SketchBreadcrumb extends StatelessWidget {
                   painter: _SlashPainter(
                     color: side?.style == BorderStyle.none
                         ? const Color(0x00000000)
-                        : side?.color ?? layered.edge ?? c.inkFaint,
+                        : side?.color ?? layered.sideColor ?? c.inkFaint,
                     width: side?.width ?? 1.3,
                     seed: i,
                     roughness: theme.effects.line,
@@ -106,7 +106,7 @@ class SketchBreadcrumb extends StatelessWidget {
                   crumb.label,
                   style: theme.textTheme.strong
                       .merge(layered.textStyle)
-                      .copyWith(color: layered.foreground ?? c.ink),
+                      .copyWith(color: layered.foregroundColor ?? c.ink),
                 ),
               ),
           ],
@@ -220,11 +220,11 @@ class SketchPagination extends StatelessWidget {
 
   /// Overrides, over [SketchThemeData.paginationStyle], for each page key's
   /// state (selected for the current page, hovered, pressed, focused,
-  /// disabled): its paper ([RawStyle.fill]; the ink on the current page of
-  /// its own), its line ([RawStyle.side], else [RawStyle.edge]), its outline
+  /// disabled): its paper ([RawStyle.backgroundColor]; the ink on the current page of
+  /// its own), its line ([RawStyle.side], else [RawStyle.sideColor]), its outline
   /// (a circle unless [RawStyle.shape], [RawStyle.borderRadius] or
   /// [RawStyle.corners] give another), [RawStyle.shadows], its wash
-  /// ([RawStyle.overlay]), its figure ([RawStyle.foreground],
+  /// ([RawStyle.overlayColor]), its figure ([RawStyle.foregroundColor],
   /// [RawStyle.textStyle]), the room round its circle ([RawStyle.padding]),
   /// its size (40 square of its own) and its pointer
   /// ([RawStyle.mouseCursor]); the glyphs of the keys back and on
@@ -367,12 +367,12 @@ class _PageKey extends StatelessWidget {
         final face = sketchFaceSize(layered, const Size.square(_key));
         final ink = states.contains(WidgetState.disabled) && !current
             ? c.inkDisabled
-            : layered.foreground ?? (current ? c.onAccent : c.ink);
+            : layered.foregroundColor ?? (current ? c.onAccent : c.ink);
         return SizedBox.fromSize(
           size: face,
           child: SketchStateWash(
             wash:
-                layered.overlay?.resolve(states) ??
+                layered.overlayColor?.resolve(states) ??
                 (current
                     ? null
                     : states.contains(WidgetState.pressed)
@@ -446,11 +446,11 @@ class SketchStepProgress extends StatelessWidget {
 
   /// Overrides, over [SketchThemeData.stepProgressStyle], for each step's
   /// state (selected for the current one): its circle's paper
-  /// ([RawStyle.fill]), line ([RawStyle.side], else [RawStyle.edge]),
+  /// ([RawStyle.backgroundColor]), line ([RawStyle.side], else [RawStyle.sideColor]),
   /// outline ([RawStyle.shape], [RawStyle.borderRadius] or
   /// [RawStyle.corners]; a circle of its own), [RawStyle.shadows] and size
   /// (28 square of its own); the ink of what is done, the tick and the line
-  /// ([RawStyle.iconColor]); the names ([RawStyle.foreground],
+  /// ([RawStyle.iconColor]); the names ([RawStyle.foregroundColor],
   /// [RawStyle.textStyle]) and the room round it all ([RawStyle.padding]).
   /// `overlay` doesn't apply: a step takes no press.
   ///
@@ -583,7 +583,7 @@ class SketchStepProgress extends StatelessWidget {
                                       .merge(layered.textStyle)
                                       .copyWith(
                                         color:
-                                            layered.foreground ??
+                                            layered.foregroundColor ??
                                             (i == currentStep
                                                 ? c.ink
                                                 : c.inkMuted),
@@ -758,7 +758,7 @@ class SketchPageDots extends StatelessWidget {
 
   /// Overrides, over [SketchThemeData.pageDotsStyle], for each dot's state
   /// (selected for the current page, hovered, pressed, focused): its paper
-  /// ([RawStyle.fill]), its line ([RawStyle.side], else [RawStyle.edge]),
+  /// ([RawStyle.backgroundColor]), its line ([RawStyle.side], else [RawStyle.sideColor]),
   /// its outline ([RawStyle.shape], [RawStyle.borderRadius] or
   /// [RawStyle.corners]; a circle of its own), [RawStyle.shadows], its size
   /// ([RawStyle.fixedSize], at least [RawStyle.minimumSize], at most
@@ -783,7 +783,7 @@ class SketchPageDots extends StatelessWidget {
         SketchMotion.of(context).stateSpring;
     Color line(RawStyleOf s, Color own) => s.side?.style == BorderStyle.none
         ? const Color(0x00000000)
-        : s.side?.color ?? s.edge ?? own;
+        : s.side?.color ?? s.sideColor ?? own;
     Widget dot(int i, Set<WidgetState> states) => SketchSpringValue(
       value: i == page ? 1 : 0,
       spring: spring,
@@ -814,8 +814,8 @@ class SketchPageDots extends StatelessWidget {
                         size: Size.square(side),
                       ).copyWith(
                         fill: Color.lerp(
-                          off.fill ?? c.surface,
-                          on.fill ?? c.accent,
+                          off.backgroundColor ?? c.surface,
+                          on.backgroundColor ?? c.accent,
                           t,
                         ),
                         edge: Color.lerp(
@@ -911,11 +911,11 @@ class SketchMenuBar extends StatelessWidget {
   final String? semanticLabel;
 
   /// Overrides, over [SketchThemeData.menuBarStyle]: the strip's paper
-  /// ([RawStyle.fill]) and the pencil rule under it ([RawStyle.side], else
-  /// [RawStyle.edge]); each menu's name on it, for its state (selected while
+  /// ([RawStyle.backgroundColor]) and the pencil rule under it ([RawStyle.side], else
+  /// [RawStyle.sideColor]); each menu's name on it, for its state (selected while
   /// its menu is open, hovered, pressed, focused): its wash
-  /// ([RawStyle.overlay]) and corners ([RawStyle.borderRadius]), its words
-  /// ([RawStyle.foreground], [RawStyle.textStyle]), its room
+  /// ([RawStyle.overlayColor]) and corners ([RawStyle.borderRadius]), its words
+  /// ([RawStyle.foregroundColor], [RawStyle.textStyle]), its room
   /// ([RawStyle.padding]), its height ([RawStyle.minimumSize]; never under
   /// a finger's) and its pointer ([RawStyle.mouseCursor]). `shape`,
   /// `corners` and `shadows` don't apply: the bar is a ruled strip of the
@@ -964,7 +964,7 @@ class SketchMenuBar extends StatelessWidget {
         final bar = SketchRule(
           color: side?.style == BorderStyle.none
               ? const Color(0x00000000)
-              : side?.color ?? rest.edge ?? c.hairline,
+              : side?.color ?? rest.sideColor ?? c.hairline,
           width: side?.width ?? 1.2,
           side: AxisDirection.down,
           seed: 0x6d62,
@@ -987,7 +987,7 @@ class SketchMenuBar extends StatelessWidget {
             ),
           ),
         );
-        return switch (rest.fill) {
+        return switch (rest.backgroundColor) {
           final paper? => ColoredBox(color: paper, child: bar),
           null => bar,
         };
@@ -1001,7 +1001,7 @@ class SketchMenuBar extends StatelessWidget {
             states.contains(WidgetState.selected) ||
             states.contains(WidgetState.pressed);
         final wash =
-            layered.overlay?.resolve(states) ??
+            layered.overlayColor?.resolve(states) ??
             (open
                 ? c.pressWash
                 : states.contains(WidgetState.hovered)
@@ -1031,7 +1031,9 @@ class SketchMenuBar extends StatelessWidget {
                   style: theme.textTheme.label
                       .merge(layered.textStyle)
                       .copyWith(
-                        color: layered.foreground ?? (open ? c.accent : c.ink),
+                        color:
+                            layered.foregroundColor ??
+                            (open ? c.accent : c.ink),
                       ),
                 ),
               ),
@@ -1147,13 +1149,13 @@ class SketchCommandPalette extends StatelessWidget {
   final bool autofocus;
 
   /// Overrides, over [SketchThemeData.commandPaletteStyle]: the sheet's
-  /// paper ([RawStyle.fill]), its line ([RawStyle.side], else
-  /// [RawStyle.edge]), its outline ([RawStyle.shape],
+  /// paper ([RawStyle.backgroundColor]), its line ([RawStyle.side], else
+  /// [RawStyle.sideColor]), its outline ([RawStyle.shape],
   /// [RawStyle.borderRadius] or [RawStyle.corners]), [RawStyle.shadows],
   /// its room ([RawStyle.padding]) and its size (560 wide at most of its
   /// own); and each command's row, for its state (disabled, focused,
-  /// hovered): its wash ([RawStyle.overlay]) and corners
-  /// ([RawStyle.borderRadius]), its words ([RawStyle.foreground],
+  /// hovered): its wash ([RawStyle.overlayColor]) and corners
+  /// ([RawStyle.borderRadius]), its words ([RawStyle.foregroundColor],
   /// [RawStyle.textStyle]), its glyphs ([RawStyle.iconColor],
   /// [RawStyle.iconSize]), its height ([RawStyle.minimumSize]) and its
   /// pointer ([RawStyle.mouseCursor]).
@@ -1166,7 +1168,7 @@ class SketchCommandPalette extends StatelessWidget {
 
   /// Overrides for the search box, over [SketchThemeData.textFieldStyle]:
   /// its paper, wash, line, outline, shadows, room and size, as a text
-  /// field reads them; the typed words ([RawStyle.foreground],
+  /// field reads them; the typed words ([RawStyle.foregroundColor],
   /// [RawStyle.textStyle]) and the glyph ([RawStyle.iconColor],
   /// [RawStyle.iconSize]).
   final SketchStyle? fieldStyle;
@@ -1223,7 +1225,7 @@ class SketchCommandPalette extends StatelessWidget {
                     hintText: said,
                     onEditingComplete: field.submit,
                     textStyle: typed.textStyle,
-                    color: typed.foreground,
+                    color: typed.foregroundColor,
                   ),
                 ),
               ],

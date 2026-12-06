@@ -346,8 +346,8 @@ class SketchInputGroup extends StatefulWidget {
   /// Overrides, over [SketchThemeData.inputGroupStyle] (then
   /// [SketchThemeData.textFieldStyle]), for its state: the box's paper,
   /// wash, line (and the rules beside the add-ons: [RawStyle.side], else
-  /// [RawStyle.edge]), outline, shadows, room and size, as
-  /// [SketchTextField.style] reads them; the words ([RawStyle.foreground],
+  /// [RawStyle.sideColor]), outline, shadows, room and size, as
+  /// [SketchTextField.style] reads them; the words ([RawStyle.foregroundColor],
   /// [RawStyle.textStyle]; the add-ons take the style, in the pencil's
   /// grey) and the layers under and over it.
   ///
@@ -423,7 +423,7 @@ class _SketchInputGroupState extends State<SketchInputGroup> {
     final side = rest.side;
     final ruled = side?.style == BorderStyle.none
         ? const Color(0x00000000)
-        : side?.color ?? rest.edge ?? c.pencil;
+        : side?.color ?? rest.sideColor ?? c.pencil;
     Widget addOn(String words) => Padding(
       padding: const EdgeInsets.symmetric(horizontal: SketchSpacing.medium),
       child: Center(widthFactor: 1, child: Text(words, style: style)),
@@ -544,7 +544,7 @@ class _SketchInputGroupState extends State<SketchInputGroup> {
                 inputFormatters: widget.inputFormatters,
                 onChanged: widget.onChanged,
                 textStyle: rest.textStyle,
-                color: rest.foreground,
+                color: rest.foregroundColor,
               ),
             ),
           ),
@@ -624,7 +624,7 @@ class SketchOtpField extends StatelessWidget {
   /// [SketchThemeData.textFieldStyle]), for each box's state (the one the
   /// next figure goes in focused): its paper, wash, line, outline, shadows,
   /// room and size (44 by 52 of its own), as [SketchTextField.style] reads
-  /// them, and the figure's words ([RawStyle.foreground],
+  /// them, and the figure's words ([RawStyle.foregroundColor],
   /// [RawStyle.textStyle]).
   ///
   /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
@@ -685,7 +685,7 @@ class SketchOtpField extends StatelessWidget {
                     .merge(rest.textStyle)
                     .copyWith(
                       color: slot.enabled
-                          ? rest.foreground ?? c.ink
+                          ? rest.foregroundColor ?? c.ink
                           : c.inkDisabled,
                     ),
               ),
@@ -780,9 +780,9 @@ class SketchNumberField extends StatefulWidget {
   /// [SketchThemeData.textFieldStyle]), for its state: the box's paper,
   /// wash, line, outline, shadows, room and size, as
   /// [SketchTextField.style] reads them; the figure's words
-  /// ([RawStyle.foreground], [RawStyle.textStyle]); the minus and plus keys'
+  /// ([RawStyle.foregroundColor], [RawStyle.textStyle]); the minus and plus keys'
   /// glyphs ([RawStyle.iconColor], [RawStyle.iconSize]), their wash
-  /// ([RawStyle.overlay], for each key's state) and their size (40 by 40 of
+  /// ([RawStyle.overlayColor], for each key's state) and their size (40 by 40 of
   /// their own, [RawStyle.fixedSize]).
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
@@ -857,12 +857,12 @@ class _SketchNumberFieldState extends State<SketchNumberField> {
               textAlign: TextAlign.center,
               enabled: enabled,
               textStyle: rest.textStyle,
-              color: rest.foreground,
+              color: rest.foregroundColor,
             ),
             buttonBuilder: (context, button) {
               final off = button.states.contains(WidgetState.disabled);
               final wash =
-                  rest.overlay?.resolve(button.states) ??
+                  rest.overlayColor?.resolve(button.states) ??
                   (off
                       ? null
                       : button.states.contains(WidgetState.pressed)
@@ -1013,7 +1013,7 @@ class SketchSelect<T> extends StatelessWidget {
   /// Overrides for the field, over [SketchThemeData.selectStyle] (then
   /// [SketchThemeData.textFieldStyle]), for its state: its paper, wash,
   /// line, outline, shadows, room and size, as [SketchTextField.style] reads
-  /// them; its words ([RawStyle.foreground], [RawStyle.textStyle]), its
+  /// them; its words ([RawStyle.foregroundColor], [RawStyle.textStyle]), its
   /// chevron ([RawStyle.iconColor], [RawStyle.iconSize]), its cursor and its
   /// target ([RawStyle.tapTargetSize]).
   ///
@@ -1047,6 +1047,10 @@ class SketchSelect<T> extends StatelessWidget {
       enabled: change != null,
       child: SketchOwnFocus(
         child: RawPopover(
+          motion: RawMotion.spring(
+            dampingRatio: SketchMotion.of(context).panelSpring.dampingRatio,
+            stiffness: SketchMotion.of(context).panelSpring.stiffness,
+          ),
           arrowKeyNavigation: true,
           semanticLabel: labelText ?? semanticLabel,
           placement: const RawPopoverPlacement(
@@ -1054,8 +1058,6 @@ class SketchSelect<T> extends StatelessWidget {
             margin: SketchSpacing.small,
             maxWidth: 480,
           ),
-          dampingRatio: SketchMotion.of(context).panelSpring.dampingRatio,
-          stiffness: SketchMotion.of(context).panelSpring.stiffness,
           anchorBuilder: (context, anchor) => Focus(
             canRequestFocus: false,
             skipTraversal: true,
@@ -1234,7 +1236,7 @@ class SketchCombobox<T extends Object> extends StatefulWidget {
   /// Overrides for the field, over [SketchThemeData.comboboxStyle] (then
   /// [SketchThemeData.textFieldStyle]), for its state: its paper, wash,
   /// line, outline, shadows, room and size, as [SketchTextField.style] reads
-  /// them; the typed words ([RawStyle.foreground], [RawStyle.textStyle]) and
+  /// them; the typed words ([RawStyle.foregroundColor], [RawStyle.textStyle]) and
   /// the glyph at its end ([RawStyle.iconColor], [RawStyle.iconSize]).
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
@@ -1314,7 +1316,7 @@ class _SketchComboboxState<T extends Object> extends State<SketchCombobox<T>> {
                       enabled: widget.enabled,
                       onEditingComplete: field.submit,
                       textStyle: rest.textStyle,
-                      color: rest.foreground,
+                      color: rest.foregroundColor,
                     ),
                   ),
                   sketchGlyph(
@@ -1444,7 +1446,7 @@ class SketchTagInput<T extends Object> extends StatefulWidget {
   /// Overrides for the field, over [SketchThemeData.tagInputStyle] (then
   /// [SketchThemeData.textFieldStyle]), for its state: its paper, wash,
   /// line, outline, shadows, room and size, as [SketchTextField.style] reads
-  /// them, and the typed words ([RawStyle.foreground], [RawStyle.textStyle]).
+  /// them, and the typed words ([RawStyle.foregroundColor], [RawStyle.textStyle]).
   /// Its tags take [SketchThemeData.tagStyle]: their paper, line, outline,
   /// words and the glyph of the key that removes one.
   ///
@@ -1511,7 +1513,7 @@ class _SketchTagInputState<T extends Object> extends State<SketchTagInput<T>> {
               onEditingComplete: field.submit,
               minHeight: 32,
               textStyle: rest.textStyle,
-              color: rest.foreground,
+              color: rest.foregroundColor,
             ),
             optionBuilder: (context, option, states) => SketchMenuRow(
               styles: menu,
@@ -1557,7 +1559,7 @@ class _SketchTagInputState<T extends Object> extends State<SketchTagInput<T>> {
                           label,
                           style: theme.textTheme.bodySmall
                               .merge(chip.textStyle)
-                              .copyWith(color: chip.foreground ?? c.ink),
+                              .copyWith(color: chip.foregroundColor ?? c.ink),
                         ),
                       ),
                       RawButton(
@@ -1678,10 +1680,10 @@ class SketchFileUpload extends StatelessWidget {
   final Widget? error;
 
   /// Overrides, over [SketchThemeData.fileUploadStyle], for the box: its
-  /// paper ([RawStyle.fill]), its dashed line ([RawStyle.side], else
-  /// [RawStyle.edge]; the danger ink stays when it is wrong, and the faint
+  /// paper ([RawStyle.backgroundColor]), its dashed line ([RawStyle.side], else
+  /// [RawStyle.sideColor]; the danger ink stays when it is wrong, and the faint
   /// line when off, unless the style gives that state a colour), its room
-  /// ([RawStyle.padding]) and size, its words ([RawStyle.foreground],
+  /// ([RawStyle.padding]) and size, its words ([RawStyle.foregroundColor],
   /// [RawStyle.textStyle]) and its glyph ([RawStyle.iconColor],
   /// [RawStyle.iconSize]). `shape`, `borderRadius`, `corners`, `depth` and
   /// `shadows` don't apply: its dashes follow a box drawn by hand.
@@ -1704,7 +1706,7 @@ class SketchFileUpload extends StatelessWidget {
       },
     );
     final side = layered.side;
-    final paper = layered.fill;
+    final paper = layered.backgroundColor;
     return SketchField(
       labelText: labelText,
       label: label,
@@ -1763,7 +1765,7 @@ class SketchFileUpload extends StatelessWidget {
                               .merge(layered.textStyle)
                               .copyWith(
                                 color: enabled
-                                    ? layered.foreground ?? c.inkMuted
+                                    ? layered.foregroundColor ?? c.inkMuted
                                     : c.inkDisabled,
                               ),
                         ),

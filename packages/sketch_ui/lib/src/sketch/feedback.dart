@@ -64,10 +64,10 @@ class SketchTag extends StatelessWidget {
   final SketchTone tone;
 
   /// Overrides, over [SketchThemeData.tagStyle]: its paper
-  /// ([RawStyle.fill]), its line ([RawStyle.side], else [RawStyle.edge]),
+  /// ([RawStyle.backgroundColor]), its line ([RawStyle.side], else [RawStyle.sideColor]),
   /// its outline ([RawStyle.shape], [RawStyle.borderRadius] or
   /// [RawStyle.corners]), [RawStyle.shadows], its words
-  /// ([RawStyle.foreground], [RawStyle.textStyle]), its pip
+  /// ([RawStyle.foregroundColor], [RawStyle.textStyle]), its pip
   /// ([RawStyle.iconColor], [RawStyle.iconSize]), the room inside
   /// ([RawStyle.padding]), its size ([RawStyle.minimumSize],
   /// [RawStyle.maximumSize], [RawStyle.fixedSize]) and what stands under
@@ -95,7 +95,7 @@ class SketchTag extends StatelessWidget {
       SketchTone.danger => c.danger,
     };
     // Its words in its tone.
-    final words = layered.foreground ?? hue;
+    final words = layered.foregroundColor ?? hue;
     const band = 8.0;
     final said = sketchWordsOf(label);
     final own = SketchInk(
@@ -274,13 +274,13 @@ class SketchProgressBar extends StatelessWidget {
   /// What it measures, for a screen reader.
   final String? semanticLabel;
 
-  /// The hatching's colour; the style's [RawStyle.foreground], else the
+  /// The hatching's colour; the style's [RawStyle.foregroundColor], else the
   /// accent, when null.
   final Color? color;
 
   /// Overrides, over [SketchThemeData.progressStyle]: the paper pressed in
-  /// ([RawStyle.fill]), the box's line ([RawStyle.side] colour, else
-  /// [RawStyle.edge]), the hatching's ink ([RawStyle.foreground]), its
+  /// ([RawStyle.backgroundColor]), the box's line ([RawStyle.side] colour, else
+  /// [RawStyle.sideColor]), the hatching's ink ([RawStyle.foregroundColor]), its
   /// height and width ([RawStyle.fixedSize], [RawStyle.minimumSize],
   /// [RawStyle.maximumSize]; 9 tall of its own) and the spring the hatching
   /// grows on ([RawStyle.motion]). `overlay`, `shape`, `borderRadius`,
@@ -313,11 +313,11 @@ class SketchProgressBar extends StatelessWidget {
             builder: (context, t, _) => CustomPaint(
               painter: _BarPainter(
                 t: t.clamp(0.0, 1.0),
-                paper: layered.fill ?? c.sunk,
+                paper: layered.backgroundColor ?? c.sunk,
                 line: side?.style == BorderStyle.none
                     ? const Color(0x00000000)
-                    : side?.color ?? layered.edge ?? c.pencil,
-                ink: color ?? layered.foreground ?? c.accent,
+                    : side?.color ?? layered.sideColor ?? c.pencil,
+                ink: color ?? layered.foregroundColor ?? c.accent,
                 rtl: Directionality.of(context) == TextDirection.rtl,
                 seed: sketchSeed(semanticLabel),
                 effects: theme.effects,

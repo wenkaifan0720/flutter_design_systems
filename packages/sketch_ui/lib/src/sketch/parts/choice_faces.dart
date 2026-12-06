@@ -224,11 +224,11 @@ class SketchRadioFace extends StatelessWidget {
   /// it show it.
   final bool showsFocus;
 
-  /// The part's style, for [states]: the circle's paper ([RawStyle.fill]),
-  /// line ([RawStyle.side], else [RawStyle.edge]), outline ([RawStyle.shape],
+  /// The part's style, for [states]: the circle's paper ([RawStyle.backgroundColor]),
+  /// line ([RawStyle.side], else [RawStyle.sideColor]), outline ([RawStyle.shape],
   /// [RawStyle.borderRadius] or [RawStyle.corners]), [RawStyle.shadows] and
   /// size ([RawStyle.fixedSize], at most [RawStyle.maximumSize]; a row
-  /// beside it takes [RawStyle.minimumSize]); the wash ([RawStyle.overlay]); the dot's
+  /// beside it takes [RawStyle.minimumSize]); the wash ([RawStyle.overlayColor]); the dot's
   /// ink and side ([RawStyle.iconColor], [RawStyle.iconSize]) and the spring
   /// it is drawn in on ([RawStyle.motion]).
   final RawStyleOf? style;
@@ -240,7 +240,7 @@ class SketchRadioFace extends StatelessWidget {
     final layered = style ?? const RawStyleOf([], {});
     final off = states.contains(WidgetState.disabled);
     final on = states.contains(WidgetState.selected);
-    final fill = layered.fill ?? (off ? c.disabledFill : c.sunk);
+    final fill = layered.backgroundColor ?? (off ? c.disabledFill : c.sunk);
     final hatched = showsFocus && states.contains(WidgetState.focused);
     final face = sketchFaceSize(
       layered,
@@ -252,7 +252,9 @@ class SketchRadioFace extends StatelessWidget {
     return SizedBox.square(
       dimension: 40,
       child: SketchStateWash(
-        wash: layered.overlay?.resolve(states) ?? sketchChoiceWash(c, states),
+        wash:
+            layered.overlayColor?.resolve(states) ??
+            sketchChoiceWash(c, states),
         child: Center(
           child: SizedBox.fromSize(
             size: face,
@@ -343,13 +345,13 @@ class SketchSwitchFace extends StatelessWidget {
 
   /// Overrides, over [SketchThemeData.switchStyle] (then
   /// [SketchThemeData.toggleStyle]), for its state (selected while on):
-  /// the pill's paper ([RawStyle.fill]), line ([RawStyle.side], else
-  /// [RawStyle.edge]), outline (round unless [RawStyle.shape],
+  /// the pill's paper ([RawStyle.backgroundColor]), line ([RawStyle.side], else
+  /// [RawStyle.sideColor]), outline (round unless [RawStyle.shape],
   /// [RawStyle.borderRadius] or [RawStyle.corners] give another),
   /// [RawStyle.shadows] and size ([RawStyle.fixedSize],
   /// [RawStyle.minimumSize], [RawStyle.maximumSize]); the thumb's ink
   /// ([RawStyle.iconColor]) and side ([RawStyle.iconSize]); the wash on it
-  /// ([RawStyle.overlay]); the spring it slides on ([RawStyle.motion]); and
+  /// ([RawStyle.overlayColor]); the spring it slides on ([RawStyle.motion]); and
   /// what stands under and over the face ([RawStyle.backgroundBuilder],
   /// [RawStyle.foregroundBuilder]).
   ///
@@ -428,7 +430,7 @@ class SketchSwitchFace extends StatelessWidget {
                 height: thumb,
                 child: SketchStateWash(
                   wash:
-                      layered.overlay?.resolve(given) ??
+                      layered.overlayColor?.resolve(given) ??
                       sketchChoiceWash(c, states),
                   child: SketchFrame(
                     seed: seed ^ 0x77,

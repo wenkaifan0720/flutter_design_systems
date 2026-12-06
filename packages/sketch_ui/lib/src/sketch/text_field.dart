@@ -424,10 +424,10 @@ class SketchTextField extends StatefulWidget {
 
   /// Overrides, over [SketchThemeData.textFieldStyle], for its state
   /// (disabled, focused, hovered, error): the paper inside
-  /// ([RawStyle.fill]) and its wash ([RawStyle.overlay]), the line
-  /// ([RawStyle.side], else [RawStyle.edge]), its outline ([RawStyle.shape],
+  /// ([RawStyle.backgroundColor]) and its wash ([RawStyle.overlayColor]), the line
+  /// ([RawStyle.side], else [RawStyle.sideColor]), its outline ([RawStyle.shape],
   /// [RawStyle.borderRadius], or [RawStyle.corners], one step per corner),
-  /// [RawStyle.shadows], the words ([RawStyle.foreground],
+  /// [RawStyle.shadows], the words ([RawStyle.foregroundColor],
   /// [RawStyle.textStyle]), the glyphs at its ends ([RawStyle.iconColor],
   /// [RawStyle.iconSize]), the room round the words ([RawStyle.padding]),
   /// its size ([RawStyle.minimumSize] its height), its cursor, the spring
@@ -539,7 +539,9 @@ class _SketchTextFieldState extends State<SketchTextField> {
     final words = theme.textTheme.body
         .merge(layered.textStyle)
         .copyWith(
-          color: layered.foreground ?? (widget.enabled ? c.ink : c.inkDisabled),
+          color:
+              layered.foregroundColor ??
+              (widget.enabled ? c.ink : c.inkDisabled),
         );
     final oneLine = widget.maxLines == 1;
     final height = layered.minimumSize?.height ?? theme.fieldHeight;
@@ -634,7 +636,7 @@ class _SketchTextFieldState extends State<SketchTextField> {
                   // The second pass: an error, or the focus after a key.
                   emphasis: widget.enabled && (wrong || _shown) ? 1 : 0,
                   wash:
-                      layered.overlay?.resolve(states) ??
+                      layered.overlayColor?.resolve(states) ??
                       (widget.enabled && _hovered && !_focus.hasFocus
                           ? c.hoverWash
                           : null),

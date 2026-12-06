@@ -107,14 +107,14 @@ class SketchCheckbox extends StatelessWidget {
 
   /// Overrides, over [SketchThemeData.checkboxStyle] (then
   /// [SketchThemeData.toggleStyle]), for its state (selected while ticked
-  /// or mixed): the box's paper ([RawStyle.fill]), line ([RawStyle.side],
-  /// else [RawStyle.edge]), outline ([RawStyle.shape],
+  /// or mixed): the box's paper ([RawStyle.backgroundColor]), line ([RawStyle.side],
+  /// else [RawStyle.sideColor]), outline ([RawStyle.shape],
   /// [RawStyle.borderRadius] or [RawStyle.corners], each corner's step),
   /// [RawStyle.shadows] and size ([RawStyle.fixedSize], at most
-  /// [RawStyle.maximumSize]); the wash round it ([RawStyle.overlay]); the
+  /// [RawStyle.maximumSize]); the wash round it ([RawStyle.overlayColor]); the
   /// tick's ink and side ([RawStyle.iconColor], [RawStyle.iconSize]) and
   /// the spring it is drawn on with ([RawStyle.motion]); the words
-  /// ([RawStyle.foreground], [RawStyle.textStyle]); the row's room
+  /// ([RawStyle.foregroundColor], [RawStyle.textStyle]); the row's room
   /// ([RawStyle.padding]) and least height ([RawStyle.minimumSize], 44 of
   /// its own); its target ([RawStyle.tapTargetSize]), its pointer
   /// ([RawStyle.mouseCursor]) and what stands under and over the box
@@ -206,7 +206,8 @@ class SketchCheckbox extends StatelessWidget {
           dimension: math.max(40.0, side.longestSide),
           child: SketchStateWash(
             wash:
-                layered.overlay?.resolve(given) ?? sketchChoiceWash(c, states),
+                layered.overlayColor?.resolve(given) ??
+                sketchChoiceWash(c, states),
             child: Center(
               child: SizedBox.fromSize(
                 size: side,
@@ -255,7 +256,7 @@ class SketchCheckbox extends StatelessWidget {
                           .copyWith(
                             color: off
                                 ? c.inkDisabled
-                                : layered.foreground ?? c.ink,
+                                : layered.foregroundColor ?? c.ink,
                           ),
                       child: words,
                     ),
@@ -342,12 +343,12 @@ class SketchRadioGroup<T> extends StatelessWidget {
 
   /// Overrides, over [SketchThemeData.radioStyle], for each option's state
   /// (selected for the chosen one, hovered, pressed, focused, disabled):
-  /// its circle's paper ([RawStyle.fill]), line ([RawStyle.side], else
-  /// [RawStyle.edge]), outline ([RawStyle.shape], [RawStyle.borderRadius]
+  /// its circle's paper ([RawStyle.backgroundColor]), line ([RawStyle.side], else
+  /// [RawStyle.sideColor]), outline ([RawStyle.shape], [RawStyle.borderRadius]
   /// or [RawStyle.corners]), [RawStyle.shadows] and size
-  /// ([RawStyle.fixedSize]); the wash under it ([RawStyle.overlay]); the
+  /// ([RawStyle.fixedSize]); the wash under it ([RawStyle.overlayColor]); the
   /// dot's ink and side ([RawStyle.iconColor], [RawStyle.iconSize]) and its
-  /// spring ([RawStyle.motion]); the words ([RawStyle.foreground],
+  /// spring ([RawStyle.motion]); the words ([RawStyle.foregroundColor],
   /// [RawStyle.textStyle]); each row's room ([RawStyle.padding]) and least
   /// height ([RawStyle.minimumSize], 44 of its own).
   ///
@@ -405,7 +406,7 @@ class SketchRadioGroup<T> extends StatelessWidget {
                               .copyWith(
                                 color: off
                                     ? c.inkDisabled
-                                    : layered.foreground ?? c.ink,
+                                    : layered.foregroundColor ?? c.ink,
                               ),
                         ),
                       ),
@@ -555,10 +556,11 @@ Widget _segmentFace(
       : c.inkMuted;
   // A chosen cell keeps its tint and takes the pointer's wash over it.
   final chosen = on
-      ? (layered.fill ??
+      ? (layered.backgroundColor ??
             (off ? c.disabledFill : SketchColors.mix(c.accent, 0.14, c.sunk)))
       : null;
-  final wash = layered.overlay?.resolve(states) ?? sketchChoiceWash(c, states);
+  final wash =
+      layered.overlayColor?.resolve(states) ?? sketchChoiceWash(c, states);
   final tint = chosen == null
       ? wash
       : wash == null
@@ -625,7 +627,7 @@ Widget _segmentFace(
                             fontSize: theme.textTheme.label.fontSize! * 0.94,
                           )
                           .merge(layered.textStyle)
-                          .copyWith(color: layered.foreground ?? words),
+                          .copyWith(color: layered.foregroundColor ?? words),
                     ),
                   ),
                 ),
@@ -695,13 +697,13 @@ class SketchSegmentedButton<T> extends StatelessWidget {
   final String? semanticLabel;
 
   /// Overrides, over [SketchThemeData.segmentedStyle]. The row's box, for
-  /// no state (disabled when the row is off): its paper ([RawStyle.fill]),
-  /// its line and the dividers ([RawStyle.side], else [RawStyle.edge]), its
+  /// no state (disabled when the row is off): its paper ([RawStyle.backgroundColor]),
+  /// its line and the dividers ([RawStyle.side], else [RawStyle.sideColor]), its
   /// outline ([RawStyle.shape], [RawStyle.borderRadius] or
   /// [RawStyle.corners], each corner's step; the cells' corners run with it)
   /// and [RawStyle.shadows]. Each segment, for its state: a chosen one's
-  /// tint ([RawStyle.fill], selected), the wash ([RawStyle.overlay]), the
-  /// words ([RawStyle.foreground], [RawStyle.textStyle]), the tick and glyph
+  /// tint ([RawStyle.backgroundColor], selected), the wash ([RawStyle.overlayColor]), the
+  /// words ([RawStyle.foregroundColor], [RawStyle.textStyle]), the tick and glyph
   /// ([RawStyle.iconColor], [RawStyle.iconSize]) and the tick's spring
   /// ([RawStyle.motion]), its room ([RawStyle.padding]) and its size
   /// ([RawStyle.minimumSize], [RawStyle.maximumSize], [RawStyle.fixedSize]).
@@ -1093,11 +1095,11 @@ class SketchChip extends StatelessWidget {
   final Widget? avatar;
 
   /// Overrides, over [SketchThemeData.chipStyle], for its state (selected
-  /// while chosen): its paper ([RawStyle.fill]), its line ([RawStyle.side],
-  /// else [RawStyle.edge]), its outline ([RawStyle.shape],
+  /// while chosen): its paper ([RawStyle.backgroundColor]), its line ([RawStyle.side],
+  /// else [RawStyle.sideColor]), its outline ([RawStyle.shape],
   /// [RawStyle.borderRadius] or [RawStyle.corners], each corner's step),
-  /// [RawStyle.shadows], its wash ([RawStyle.overlay]), its words
-  /// ([RawStyle.foreground], [RawStyle.textStyle]), the tick and glyph
+  /// [RawStyle.shadows], its wash ([RawStyle.overlayColor]), its words
+  /// ([RawStyle.foregroundColor], [RawStyle.textStyle]), the tick and glyph
   /// ([RawStyle.iconColor], [RawStyle.iconSize]) and the tick's spring
   /// ([RawStyle.motion]), its room ([RawStyle.padding]), its size
   /// ([RawStyle.minimumSize], [RawStyle.maximumSize], [RawStyle.fixedSize]),
@@ -1164,7 +1166,7 @@ class SketchChip extends StatelessWidget {
                   emphasis: selected && !off ? 1 : 0,
                   stroke: theme.stroke,
                   wash:
-                      layered.overlay?.resolve(states) ??
+                      layered.overlayColor?.resolve(states) ??
                       sketchChoiceWash(c, states),
                   radii: theme.radiiFor(
                     const RawCorners.all(RawCorner.small),
@@ -1235,7 +1237,9 @@ class SketchChip extends StatelessWidget {
                                         theme.textTheme.label.fontSize! * 0.92,
                                   )
                                   .merge(layered.textStyle)
-                                  .copyWith(color: layered.foreground ?? words),
+                                  .copyWith(
+                                    color: layered.foregroundColor ?? words,
+                                  ),
                             ),
                           ),
                         ),
@@ -1351,11 +1355,11 @@ class SketchTabBar<T> extends StatefulWidget {
   final String? semanticLabel;
 
   /// Overrides, over [SketchThemeData.tabStyle], for each tab's state
-  /// (selected for the chosen one): its words ([RawStyle.foreground],
+  /// (selected for the chosen one): its words ([RawStyle.foregroundColor],
   /// [RawStyle.textStyle]) and glyph ([RawStyle.iconColor],
   /// [RawStyle.iconSize]), the double rule under the chosen one
-  /// ([RawStyle.side], else [RawStyle.edge]; the side's width its weight),
-  /// its wash ([RawStyle.overlay]), its room ([RawStyle.padding]), its size
+  /// ([RawStyle.side], else [RawStyle.sideColor]; the side's width its weight),
+  /// its wash ([RawStyle.overlayColor]), its room ([RawStyle.padding]), its size
   /// ([RawStyle.minimumSize], [RawStyle.maximumSize], [RawStyle.fixedSize])
   /// and the spring the rule comes on with ([RawStyle.motion]). `fill`,
   /// `shape`, `borderRadius`, `corners` and `shadows` don't apply: a
@@ -1378,11 +1382,13 @@ class _SketchTabBarState<T> extends State<SketchTabBar<T>>
       math.max(0, widget.tabs.indexWhere((t) => t.value == widget.value));
 
   RawTabController _make() => RawTabController(
+    motion: RawMotion.spring(
+      dampingRatio: SketchMotion.of(context).stateSpring.dampingRatio,
+      stiffness: SketchMotion.of(context).stateSpring.stiffness,
+    ),
     length: widget.tabs.length,
     initialIndex: _index,
     vsync: this,
-    dampingRatio: SketchMotion.of(context).stateSpring.dampingRatio,
-    stiffness: SketchMotion.of(context).stateSpring.stiffness,
   )..addListener(_chosen);
 
   void _chosen() {
@@ -1432,7 +1438,7 @@ class _SketchTabBarState<T> extends State<SketchTabBar<T>>
         final off = states.contains(WidgetState.disabled);
         final pen = layered.side;
         final words =
-            layered.foreground ??
+            layered.foregroundColor ??
             (off
                 ? c.inkDisabled
                 : on
@@ -1455,7 +1461,7 @@ class _SketchTabBarState<T> extends State<SketchTabBar<T>>
                 color: pen?.style == BorderStyle.none
                     ? const Color(0x00000000)
                     : pen?.color ??
-                          layered.edge ??
+                          layered.sideColor ??
                           (off ? c.inkFaint : c.accent),
                 width: pen?.width ?? 2.2,
                 seed: sketchSeed('tab${s.label}'),
@@ -1465,7 +1471,7 @@ class _SketchTabBarState<T> extends State<SketchTabBar<T>>
             ),
             child: SketchHandWash(
               color:
-                  layered.overlay?.resolve(states) ??
+                  layered.overlayColor?.resolve(states) ??
                   sketchChoiceWash(c, states),
               seed: sketchSeed('tabwash${s.label}'),
               child: Padding(
@@ -1586,7 +1592,7 @@ class SketchPaletteSwatch extends StatelessWidget {
   static const Size size = Size(3 * circle + 2 * SketchSpacing.tight, circle);
 
   /// Overrides, over [SketchThemeData.swatchStyle]: each circle's line
-  /// ([RawStyle.side], else [RawStyle.edge]), its outline ([RawStyle.shape],
+  /// ([RawStyle.side], else [RawStyle.sideColor]), its outline ([RawStyle.shape],
   /// [RawStyle.borderRadius] or [RawStyle.corners]), [RawStyle.shadows] and
   /// its diameter ([RawStyle.iconSize], [circle] of its own). `fill`
   /// doesn't apply: the circles are the palette's inks. `minimumSize`,

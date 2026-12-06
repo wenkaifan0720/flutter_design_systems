@@ -35,8 +35,8 @@ class SketchSectionHeader extends StatelessWidget {
   final Widget? trailing;
 
   /// Overrides, over [SketchThemeData.sectionHeaderStyle]: the name's words
-  /// ([RawStyle.foreground], [RawStyle.textStyle]), the rule's ink and
-  /// weight ([RawStyle.side], else [RawStyle.edge]), the room under it
+  /// ([RawStyle.foregroundColor], [RawStyle.textStyle]), the rule's ink and
+  /// weight ([RawStyle.side], else [RawStyle.sideColor]), the room under it
   /// ([RawStyle.padding]), its box's size and where the name stands in it
   /// ([RawStyle.alignment]). `fill`, `shape`, `borderRadius`, `corners`,
   /// `depth` and `shadows` don't apply: a heading has no face of its own.
@@ -56,7 +56,7 @@ class SketchSectionHeader extends StatelessWidget {
         foregroundPainter: _UnderlinePainter(
           color: rule?.style == BorderStyle.none
               ? const Color(0x00000000)
-              : rule?.color ?? layered.edge ?? theme.colors.pencil,
+              : rule?.color ?? layered.sideColor ?? theme.colors.pencil,
           width: rule?.width ?? 1.2,
           seed: sketchSeed('head${sketchWordsOf(title)}'),
           rtl: Directionality.of(context) == TextDirection.rtl,
@@ -69,7 +69,7 @@ class SketchSectionHeader extends StatelessWidget {
             title,
             style: theme.textTheme.section
                 .merge(layered.textStyle)
-                .copyWith(color: layered.foreground),
+                .copyWith(color: layered.foregroundColor),
           ),
         ),
       ),
@@ -178,7 +178,7 @@ class SketchDivider extends StatelessWidget {
   final int? seed;
 
   /// Overrides, over [SketchThemeData.dividerStyle]: the line's ink and
-  /// weight ([RawStyle.side], else [RawStyle.edge]), the room at its ends
+  /// weight ([RawStyle.side], else [RawStyle.sideColor]), the room at its ends
   /// ([RawStyle.padding], when no [indent] or [endIndent] is given) and its
   /// box's height. `fill`, `shape`, `borderRadius`, `corners`, `depth`
   /// and `shadows` don't apply: a rule has no face.
@@ -211,7 +211,7 @@ class SketchDivider extends StatelessWidget {
             child: SketchRule(
               color: side?.style == BorderStyle.none
                   ? const Color(0x00000000)
-                  : side?.color ?? layered.edge ?? theme.colors.hairline,
+                  : side?.color ?? layered.sideColor ?? theme.colors.hairline,
               width: side?.width ?? 1,
               seed: seed ?? 0x6476,
               child: const SizedBox(height: 8, width: double.infinity),
@@ -254,11 +254,11 @@ class SketchListGroup extends StatelessWidget {
   final Widget? footer;
 
   /// Overrides, over [SketchThemeData.listGroupStyle]: its paper
-  /// ([RawStyle.fill]), its line ([RawStyle.side], else [RawStyle.edge]),
+  /// ([RawStyle.backgroundColor]), its line ([RawStyle.side], else [RawStyle.sideColor]),
   /// its outline ([RawStyle.shape], [RawStyle.borderRadius] or
   /// [RawStyle.corners]), [RawStyle.shadows], the room round its rows
   /// ([RawStyle.padding]), its size, and its note's words
-  /// ([RawStyle.foreground], [RawStyle.textStyle]).
+  /// ([RawStyle.foregroundColor], [RawStyle.textStyle]).
   ///
   /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
   /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
@@ -329,7 +329,7 @@ class SketchListGroup extends StatelessWidget {
               footer!,
               style: theme.textTheme.bodySmall
                   .merge(layered.textStyle)
-                  .copyWith(color: layered.foreground),
+                  .copyWith(color: layered.foregroundColor),
             ),
           ),
       ],
@@ -428,8 +428,8 @@ class SketchListTile extends StatelessWidget {
   final bool? showChevron;
 
   /// Overrides, over [SketchThemeData.listTileStyle]: the row's paper
-  /// ([RawStyle.fill]) and its wash under a pointer, a press or a choice
-  /// ([RawStyle.overlay]), the title's words ([RawStyle.foreground],
+  /// ([RawStyle.backgroundColor]) and its wash under a pointer, a press or a choice
+  /// ([RawStyle.overlayColor]), the title's words ([RawStyle.foregroundColor],
   /// [RawStyle.textStyle]), the leading glyph and the chevron
   /// ([RawStyle.iconColor], [RawStyle.iconSize]), the room inside it, its
   /// size, its cursor and the layers under and over it. `side`, `shape`,
@@ -446,11 +446,11 @@ class SketchListTile extends StatelessWidget {
     final c = theme.colors;
     final layered = RawStyleOf([style, theme.listTileStyle], states);
     final off = states.contains(WidgetState.disabled);
-    final words = layered.foreground ?? (off ? c.inkDisabled : c.ink);
+    final words = layered.foregroundColor ?? (off ? c.inkDisabled : c.ink);
     final chevron = showChevron ?? (onTap != null && trailing == null);
     final rtl = Directionality.of(context) == TextDirection.rtl;
     final wash =
-        layered.overlay?.resolve(states) ??
+        layered.overlayColor?.resolve(states) ??
         (off
             ? null
             : states.contains(WidgetState.pressed)
@@ -460,7 +460,7 @@ class SketchListTile extends StatelessWidget {
             : selected
             ? c.accent.withValues(alpha: 0.14)
             : null);
-    final paper = layered.fill;
+    final paper = layered.backgroundColor;
     final titleText = title is Text ? (title as Text).data : null;
     return sketchLayers(
       layered,
@@ -652,8 +652,8 @@ class SketchSwitchListTile extends StatelessWidget {
   final Widget? leading;
 
   /// Overrides, over [SketchThemeData.listTileStyle]: the row's paper
-  /// ([RawStyle.fill]) and its wash under a pointer or a press
-  /// ([RawStyle.overlay]), the title's words ([RawStyle.foreground],
+  /// ([RawStyle.backgroundColor]) and its wash under a pointer or a press
+  /// ([RawStyle.overlayColor]), the title's words ([RawStyle.foregroundColor],
   /// [RawStyle.textStyle]), the leading glyph ([RawStyle.iconColor],
   /// [RawStyle.iconSize]), the room inside it, its size, its cursor and the
   /// layers under and over it. The switch at its end takes [switchStyle].
@@ -684,7 +684,7 @@ class SketchSwitchListTile extends StatelessWidget {
         final layered = RawStyleOf([style, theme.listTileStyle], states);
         final off = states.contains(WidgetState.disabled);
         final wash =
-            layered.overlay?.resolve(states) ??
+            layered.overlayColor?.resolve(states) ??
             (off
                 ? null
                 : states.contains(WidgetState.pressed)
@@ -692,7 +692,7 @@ class SketchSwitchListTile extends StatelessWidget {
                 : states.contains(WidgetState.hovered)
                 ? c.hoverWash
                 : null);
-        final paper = layered.fill;
+        final paper = layered.backgroundColor;
         return sketchLayers(
           layered,
           states,
@@ -747,7 +747,7 @@ class SketchSwitchListTile extends StatelessWidget {
                                   .merge(layered.textStyle)
                                   .copyWith(
                                     color:
-                                        layered.foreground ??
+                                        layered.foregroundColor ??
                                         (off ? c.inkDisabled : c.ink),
                                   ),
                               child: title,
@@ -836,9 +836,9 @@ class SketchCard extends StatelessWidget {
   final String? semanticLabel;
 
   /// Overrides, over [SketchThemeData.cardStyle]: its paper
-  /// ([RawStyle.fill]) and its wash under a pointer or a press
-  /// ([RawStyle.overlay]), its line ([RawStyle.side], else
-  /// [RawStyle.edge]), its outline ([RawStyle.shape], [RawStyle.borderRadius],
+  /// ([RawStyle.backgroundColor]) and its wash under a pointer or a press
+  /// ([RawStyle.overlayColor]), its line ([RawStyle.side], else
+  /// [RawStyle.sideColor]), its outline ([RawStyle.shape], [RawStyle.borderRadius],
   /// or [RawStyle.corners], each corner's step: the two top corners rounder
   /// than the foot, say), [RawStyle.shadows], the words and glyphs in it,
   /// the room inside its line, its size, its cursor, the spring its wash
@@ -856,7 +856,7 @@ class SketchCard extends StatelessWidget {
     final c = theme.colors;
     final layered = RawStyleOf([style, theme.cardStyle], states);
     final wash =
-        layered.overlay?.resolve(states) ??
+        layered.overlayColor?.resolve(states) ??
         (states.contains(WidgetState.pressed)
             ? c.pressWash
             : states.contains(WidgetState.hovered)
@@ -964,7 +964,7 @@ class SketchStat extends StatelessWidget {
   /// Overrides, over [SketchThemeData.statStyle] (then
   /// [SketchThemeData.cardStyle]): its card's paper, line, outline,
   /// shadows, room and size, as [SketchCard.style] reads them, and the
-  /// figure's words ([RawStyle.foreground], [RawStyle.textStyle]).
+  /// figure's words ([RawStyle.foregroundColor], [RawStyle.textStyle]).
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
   /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
@@ -1003,7 +1003,7 @@ class SketchStat extends StatelessWidget {
                       fontWeight: FontWeight.w700,
                     )
                     .merge(layered.textStyle)
-                    .copyWith(color: layered.foreground),
+                    .copyWith(color: layered.foregroundColor),
               ),
             ),
             if (note != null) ...[

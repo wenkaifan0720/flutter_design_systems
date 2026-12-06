@@ -65,11 +65,11 @@ class SketchButtonGroup extends StatelessWidget {
   final bool iconsOnly;
 
   /// Overrides, over [SketchThemeData.buttonGroupStyle] (then
-  /// [SketchThemeData.buttonStyle]): the box's paper ([RawStyle.fill]), its
+  /// [SketchThemeData.buttonStyle]): the box's paper ([RawStyle.backgroundColor]), its
   /// line and the rules between the keys ([RawStyle.side], else
-  /// [RawStyle.edge]), its outline ([RawStyle.shape], [RawStyle.borderRadius]
+  /// [RawStyle.sideColor]), its outline ([RawStyle.shape], [RawStyle.borderRadius]
   /// or [RawStyle.corners]) and [RawStyle.shadows]; each key, for its state:
-  /// its wash ([RawStyle.overlay]), its words ([RawStyle.foreground],
+  /// its wash ([RawStyle.overlayColor]), its words ([RawStyle.foregroundColor],
   /// [RawStyle.textStyle]) and glyph ([RawStyle.iconColor],
   /// [RawStyle.iconSize]), its room ([RawStyle.padding]), its size
   /// ([RawStyle.minimumSize], [RawStyle.maximumSize], [RawStyle.fixedSize]),
@@ -105,7 +105,7 @@ class SketchButtonGroup extends StatelessWidget {
     final side = layered.side;
     final rule = side?.style == BorderStyle.none
         ? const Color(0x00000000)
-        : side?.color ?? layered.edge ?? c.pencil;
+        : side?.color ?? layered.sideColor ?? c.pencil;
     return Semantics(
       container: true,
       explicitChildNodes: true,
@@ -187,10 +187,10 @@ class _GroupKey extends StatelessWidget {
       builder: (context, states, _) {
         final layered = RawStyleOf(layers, states);
         final off = states.contains(WidgetState.disabled);
-        final ink = layered.foreground ?? (off ? c.inkDisabled : c.ink);
+        final ink = layered.foregroundColor ?? (off ? c.inkDisabled : c.ink);
         final glyph = off ? ink : layered.iconColor ?? ink;
         final wash =
-            layered.overlay?.resolve(states) ??
+            layered.overlayColor?.resolve(states) ??
             (off
                 ? null
                 : states.contains(WidgetState.pressed)
@@ -328,11 +328,11 @@ class SketchSplitButton extends StatelessWidget {
   /// Overrides, over [SketchThemeData.splitButtonStyle] (then the theme's
   /// style for its kind, [SketchThemeData.buttonStyle] or
   /// [SketchThemeData.primaryButtonStyle]): the box's paper
-  /// ([RawStyle.fill]), its line and the rule between its parts
-  /// ([RawStyle.side], else [RawStyle.edge]), its outline ([RawStyle.shape],
+  /// ([RawStyle.backgroundColor]), its line and the rule between its parts
+  /// ([RawStyle.side], else [RawStyle.sideColor]), its outline ([RawStyle.shape],
   /// [RawStyle.borderRadius] or [RawStyle.corners]) and [RawStyle.shadows];
   /// each part, for its state (selected while its menu is open): its wash
-  /// ([RawStyle.overlay]), its words ([RawStyle.foreground],
+  /// ([RawStyle.overlayColor]), its words ([RawStyle.foregroundColor],
   /// [RawStyle.textStyle]) and the chevron ([RawStyle.iconColor],
   /// [RawStyle.iconSize]), the main part's room ([RawStyle.padding]), each
   /// part's size ([RawStyle.minimumSize], [RawStyle.maximumSize],
@@ -359,7 +359,7 @@ class SketchSplitButton extends StatelessWidget {
     final panel = RawStyleOf(menu, const {});
     final height = theme.controlHeight;
     final box = Size(140, height);
-    final words = layered.foreground ?? (_primary ? c.onAccent : c.ink);
+    final words = layered.foregroundColor ?? (_primary ? c.onAccent : c.ink);
     final ink = sketchInk(
       theme,
       layered,
@@ -376,7 +376,7 @@ class SketchSplitButton extends StatelessWidget {
     final pen = layered.side;
     final rule = pen?.style == BorderStyle.none
         ? const Color(0x00000000)
-        : pen?.color ?? layered.edge ?? (_primary ? c.onAccent : c.pencil);
+        : pen?.color ?? layered.sideColor ?? (_primary ? c.onAccent : c.pencil);
     final said = sketchWordsOf(label);
     return SketchFrame(
       seed: sketchSeed('split$said'),
@@ -414,9 +414,9 @@ class SketchSplitButton extends StatelessWidget {
           final off = states.contains(WidgetState.disabled);
           final ink = off
               ? (_primary ? c.onAccent : c.inkDisabled)
-              : layered.foreground ?? words;
+              : layered.foregroundColor ?? words;
           final wash =
-              layered.overlay?.resolve(given) ??
+              layered.overlayColor?.resolve(given) ??
               (off
                   ? null
                   : states.contains(WidgetState.pressed) || (!main && open)
@@ -552,9 +552,9 @@ class SketchLink extends StatelessWidget {
 
   /// Overrides, over [SketchThemeData.linkStyle] (then
   /// [SketchThemeData.textButtonStyle]), for its state: its words
-  /// ([RawStyle.foreground], [RawStyle.textStyle]), the pencil line under
-  /// them ([RawStyle.side], else [RawStyle.edge]; the words' ink of its
-  /// own), its wash ([RawStyle.overlay]), its room ([RawStyle.padding]),
+  /// ([RawStyle.foregroundColor], [RawStyle.textStyle]), the pencil line under
+  /// them ([RawStyle.side], else [RawStyle.sideColor]; the words' ink of its
+  /// own), its wash ([RawStyle.overlayColor]), its room ([RawStyle.padding]),
   /// its target ([RawStyle.tapTargetSize]) and its pointer
   /// ([RawStyle.mouseCursor]). `fill`, `shape`, `borderRadius`,
   /// `corners` and `shadows` don't apply: a link is words in running text.
@@ -580,10 +580,10 @@ class SketchLink extends StatelessWidget {
         final layered = RawStyleOf(layers, states);
         final off = states.contains(WidgetState.disabled);
         final focused = states.contains(WidgetState.focused);
-        final ink = layered.foreground ?? (off ? c.inkDisabled : c.accent);
+        final ink = layered.foregroundColor ?? (off ? c.inkDisabled : c.accent);
         final pen = layered.side;
         final wash =
-            layered.overlay?.resolve(states) ??
+            layered.overlayColor?.resolve(states) ??
             (off
                 ? null
                 : states.contains(WidgetState.pressed)
@@ -609,7 +609,7 @@ class SketchLink extends StatelessWidget {
                     : _UnderlinePainter(
                         color: pen?.style == BorderStyle.none
                             ? const Color(0x00000000)
-                            : pen?.color ?? layered.edge ?? ink,
+                            : pen?.color ?? layered.sideColor ?? ink,
                         width: pen?.width ?? 1.2,
                         seed: sketchSeed('link${sketchWordsOf(label)}'),
                         roughness: theme.effects.line,
@@ -708,11 +708,11 @@ class SketchKbd extends StatelessWidget {
   final String? semanticLabel;
 
   /// Overrides, over [SketchThemeData.kbdStyle]: the cap's paper
-  /// ([RawStyle.fill]), its line and the heavier one along its foot
-  /// ([RawStyle.side], else [RawStyle.edge]), its outline ([RawStyle.shape],
+  /// ([RawStyle.backgroundColor]), its line and the heavier one along its foot
+  /// ([RawStyle.side], else [RawStyle.sideColor]), its outline ([RawStyle.shape],
   /// [RawStyle.borderRadius] or [RawStyle.corners]), [RawStyle.shadows], its
   /// room ([RawStyle.padding]), its size (26 square at least of its own)
-  /// and its figure ([RawStyle.foreground], [RawStyle.textStyle]).
+  /// and its figure ([RawStyle.foregroundColor], [RawStyle.textStyle]).
   /// `overlay` doesn't apply: a cap only names a key.
   ///
   /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
@@ -735,7 +735,7 @@ class SketchKbd extends StatelessWidget {
         child: SketchRule(
           color: side?.style == BorderStyle.none
               ? const Color(0x00000000)
-              : side?.color ?? layered.edge ?? c.pencil,
+              : side?.color ?? layered.sideColor ?? c.pencil,
           width: 2.2,
           seed: sketchSeed('kbd$words'),
           child: SketchFrame(
@@ -772,7 +772,7 @@ class SketchKbd extends StatelessWidget {
                         fontFeatures: const [FontFeature.tabularFigures()],
                       )
                       .merge(layered.textStyle)
-                      .copyWith(color: layered.foreground ?? c.ink),
+                      .copyWith(color: layered.foregroundColor ?? c.ink),
                 ),
               ),
             ),

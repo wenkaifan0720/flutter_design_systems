@@ -22,8 +22,8 @@ import 'shadow.dart';
 /// How one part of Sketch looks, as Material's `ButtonStyle` is: every slot a
 /// `WidgetStateProperty`, read from a part's `style:` first, then from its
 /// component theme on [SketchThemeData], then from the look's own default.
-/// [RawStyle.fill] is the paper inside the line, [RawStyle.edge] the
-/// line's colour, [RawStyle.foreground] the words.
+/// [RawStyle.backgroundColor] is the paper inside the line, [RawStyle.sideColor] the
+/// line's colour, [RawStyle.foregroundColor] the words.
 ///
 /// ```dart
 /// final wide = SketchStyle(padding: const WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 32)));

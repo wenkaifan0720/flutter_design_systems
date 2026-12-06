@@ -78,12 +78,12 @@ class SketchSlider extends StatefulWidget {
   /// Whether it takes focus when it first appears.
   final bool autofocus;
 
-  /// Overrides, over [SketchThemeData.sliderStyle]: [RawStyle.fill] the
-  /// ink of the stretch chosen and the thumb, [RawStyle.edge] the line; for each thumb's
+  /// Overrides, over [SketchThemeData.sliderStyle]: [RawStyle.backgroundColor] the
+  /// ink of the stretch chosen and the thumb, [RawStyle.sideColor] the line; for each thumb's
   /// state, its outline ([RawStyle.shape], [RawStyle.borderRadius] or
   /// [RawStyle.corners]; round of its own), [RawStyle.shadows], its size
   /// ([RawStyle.fixedSize], [RawStyle.minimumSize], [RawStyle.maximumSize])
-  /// and the wash round it ([RawStyle.overlay]); the pointer over it
+  /// and the wash round it ([RawStyle.overlayColor]); the pointer over it
   /// ([RawStyle.mouseCursor], at the state: disabled, dragged; else a click
   /// over the track, a grab over the thumb, grabbing over both while it is
   /// dragged, as ui_core's `RawRangeSlider`). The spring the
@@ -157,7 +157,7 @@ class _SketchSliderState extends State<SketchSlider> {
     final enabled = widget.onChanged != null;
     final span = widget.max - widget.min;
     final fraction = ((widget.value - widget.min) / span).clamp(0.0, 1.0);
-    final ink = enabled ? (layered.fill ?? c.accent) : c.inkDisabled;
+    final ink = enabled ? (layered.backgroundColor ?? c.accent) : c.inkDisabled;
     // Never under the 40 dp floor to a finger or a screen reader.
     final height = theme.controlHeight < 40 ? 40.0 : theme.controlHeight;
     return LayoutBuilder(
@@ -210,7 +210,7 @@ class _SketchSliderState extends State<SketchSlider> {
                           painter: _LinePainter(
                             fraction: f.clamp(0.0, 1.0),
                             line: enabled
-                                ? (layered.edge ?? c.pencil)
+                                ? (layered.sideColor ?? c.pencil)
                                 : c.inkFaint,
                             ink: ink,
                             rtl: rtl,
@@ -266,7 +266,7 @@ class _SketchSliderState extends State<SketchSlider> {
                               child: SketchStateWash(
                                 wash: !enabled
                                     ? null
-                                    : thumb.overlay?.resolve(states) ??
+                                    : thumb.overlayColor?.resolve(states) ??
                                           (_dragging ||
                                                   states.contains(
                                                     WidgetState.pressed,
@@ -489,12 +489,12 @@ class SketchRangeSlider extends StatelessWidget {
   /// Called as it ends.
   final ValueChanged<RawRangeValues>? onChangeEnd;
 
-  /// Overrides, over [SketchThemeData.sliderStyle]: [RawStyle.fill] the
-  /// ink of the stretch and the thumbs, [RawStyle.edge] the line; for each thumb's
+  /// Overrides, over [SketchThemeData.sliderStyle]: [RawStyle.backgroundColor] the
+  /// ink of the stretch and the thumbs, [RawStyle.sideColor] the line; for each thumb's
   /// state, its outline ([RawStyle.shape], [RawStyle.borderRadius] or
   /// [RawStyle.corners]; round of its own), [RawStyle.shadows], its size
   /// ([RawStyle.fixedSize], [RawStyle.minimumSize], [RawStyle.maximumSize])
-  /// and the wash round it ([RawStyle.overlay]); the pointer over it
+  /// and the wash round it ([RawStyle.overlayColor]); the pointer over it
   /// ([RawStyle.mouseCursor]).
   ///
   /// Reads only `fill`, `edge`, `overlay`, `shape`, `borderRadius`, `corners`,
@@ -508,7 +508,7 @@ class SketchRangeSlider extends StatelessWidget {
     final layered = RawStyleOf([style, theme.sliderStyle], const {});
     final rtl = Directionality.of(context) == TextDirection.rtl;
     final enabled = onChanged != null;
-    final ink = enabled ? (layered.fill ?? c.accent) : c.inkDisabled;
+    final ink = enabled ? (layered.backgroundColor ?? c.accent) : c.inkDisabled;
     final height = theme.controlHeight < 40 ? 40.0 : theme.controlHeight;
     return RawRangeSlider(
       values: values,
@@ -530,7 +530,7 @@ class SketchRangeSlider extends StatelessWidget {
           painter: _LinePainter(
             fraction: track.end,
             from: track.start,
-            line: enabled ? (layered.edge ?? c.pencil) : c.inkFaint,
+            line: enabled ? (layered.sideColor ?? c.pencil) : c.inkFaint,
             ink: ink,
             rtl: rtl,
             inset: 0,
@@ -550,7 +550,7 @@ class SketchRangeSlider extends StatelessWidget {
           child: SketchStateWash(
             wash: !enabled
                 ? null
-                : thumb.overlay?.resolve(states) ??
+                : thumb.overlayColor?.resolve(states) ??
                       (states.contains(WidgetState.pressed)
                           ? c.pressWash
                           : states.contains(WidgetState.hovered)

@@ -66,7 +66,7 @@ class SketchFieldBox extends StatelessWidget {
   final EdgeInsetsGeometry padding;
 
   /// The part's style, resolved for this box's state: its paper, line,
-  /// outline, shadows, wash ([RawStyle.overlay]), room, size and the layers
+  /// outline, shadows, wash ([RawStyle.overlayColor]), room, size and the layers
   /// under and over it.
   final RawStyleOf? style;
 
@@ -106,7 +106,7 @@ class SketchFieldBox extends StatelessWidget {
               stroke: theme.stroke,
               emphasis: enabled && (isError || focusShown) ? 1 : 0,
               wash:
-                  layered.overlay?.resolve(states) ??
+                  layered.overlayColor?.resolve(states) ??
                   (enabled && hovered && !focused ? c.hoverWash : null),
               radii: theme.radiiFor(
                 const RawCorners.all(RawCorner.small),
@@ -188,7 +188,7 @@ class SketchPickerBox extends StatelessWidget {
 
   /// The part's style layers, first over last: the box's paper, line,
   /// outline, shadows, wash, room and size, the words
-  /// ([RawStyle.foreground], [RawStyle.textStyle]), the glyph at its end
+  /// ([RawStyle.foregroundColor], [RawStyle.textStyle]), the glyph at its end
   /// ([RawStyle.iconColor], [RawStyle.iconSize]), its cursor and its
   /// target ([RawStyle.tapTargetSize], which raises the touch floor only).
   final List<RawStyle?> styles;
@@ -221,11 +221,11 @@ class SketchPickerBox extends StatelessWidget {
               : Size(
                   math.max(
                     given.width,
-                    RawTapTargets.of(context).floorOn().width,
+                    RawTapTargets.of(context).sizeOn().width,
                   ),
                   math.max(
                     given.height,
-                    RawTapTargets.of(context).floorOn().height,
+                    RawTapTargets.of(context).sizeOn().height,
                   ),
                 ),
           child: SketchFieldBox(
@@ -264,7 +264,7 @@ class SketchPickerBox extends StatelessWidget {
                             style: words.copyWith(
                               color: !enabled || text == null
                                   ? c.inkDisabled
-                                  : layered.foreground ?? c.ink,
+                                  : layered.foregroundColor ?? c.ink,
                             ),
                           ),
                   ),

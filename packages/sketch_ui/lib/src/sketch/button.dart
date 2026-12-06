@@ -108,10 +108,10 @@ class SketchButton extends StatelessWidget {
   /// Overrides, over the theme's style for its kind
   /// ([SketchThemeData.buttonStyle], [SketchThemeData.primaryButtonStyle],
   /// [SketchThemeData.textButtonStyle]), for its state: its paper
-  /// ([RawStyle.fill]), its line ([RawStyle.side], else [RawStyle.edge]),
+  /// ([RawStyle.backgroundColor]), its line ([RawStyle.side], else [RawStyle.sideColor]),
   /// its outline ([RawStyle.shape], [RawStyle.borderRadius] or
   /// [RawStyle.corners], each corner's step), [RawStyle.shadows], its wash
-  /// ([RawStyle.overlay]), its words ([RawStyle.foreground],
+  /// ([RawStyle.overlayColor]), its words ([RawStyle.foregroundColor],
   /// [RawStyle.textStyle]) and glyph ([RawStyle.iconColor],
   /// [RawStyle.iconSize]), its room ([RawStyle.padding]), its size
   /// ([RawStyle.minimumSize], [RawStyle.maximumSize], [RawStyle.fixedSize]),
@@ -194,7 +194,7 @@ class SketchButton extends StatelessWidget {
       _Kind.text => (null, null, ink, 0.0),
     };
     final wash =
-        layered.overlay?.resolve(states) ??
+        layered.overlayColor?.resolve(states) ??
         (off || _kind == _Kind.primary
             ? null
             : pressed
@@ -220,7 +220,7 @@ class SketchButton extends StatelessWidget {
               theme.density.paddingDelta / 2,
           vertical: SketchMetrics.of(context).labelInset,
         );
-    final fg = layered.foreground ?? words;
+    final fg = layered.foregroundColor ?? words;
     final label = theme.textTheme.label
         .copyWith(
           fontSize: small ? theme.textTheme.label.fontSize! * 0.92 : null,
@@ -384,11 +384,11 @@ class SketchIconButton extends StatelessWidget {
   final FocusNode? focusNode;
 
   /// Overrides, over [SketchThemeData.iconButtonStyle], for its state
-  /// (selected while held down): its paper ([RawStyle.fill]), its line
-  /// ([RawStyle.side], else [RawStyle.edge]), its outline (a circle unless
+  /// (selected while held down): its paper ([RawStyle.backgroundColor]), its line
+  /// ([RawStyle.side], else [RawStyle.sideColor]), its outline (a circle unless
   /// [RawStyle.shape], [RawStyle.borderRadius] or [RawStyle.corners] give
-  /// another), [RawStyle.shadows], its wash ([RawStyle.overlay]), the
-  /// glyph's colour ([RawStyle.iconColor], else [RawStyle.foreground]) and
+  /// another), [RawStyle.shadows], its wash ([RawStyle.overlayColor]), the
+  /// glyph's colour ([RawStyle.iconColor], else [RawStyle.foregroundColor]) and
   /// size ([RawStyle.iconSize]), its side ([RawStyle.minimumSize]'s
   /// shortest, 40 of its own; [RawStyle.fixedSize], [RawStyle.maximumSize]),
   /// its target ([RawStyle.tapTargetSize], never under a finger's), its
@@ -424,14 +424,14 @@ class SketchIconButton extends StatelessWidget {
             ? Size.square(side)
             : sketchFaceSize(layered, Size.square(side));
         final fg =
-            layered.foreground ??
+            layered.foregroundColor ??
             (off
                 ? c.inkDisabled
                 : on
                 ? c.accent
                 : c.ink);
         final wash =
-            layered.overlay?.resolve(states) ??
+            layered.overlayColor?.resolve(states) ??
             (off
                 ? null
                 : states.contains(WidgetState.pressed)

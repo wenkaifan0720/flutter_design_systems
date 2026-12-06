@@ -62,7 +62,7 @@ TextStyle _labelStyle(
 ]) => theme.textTheme.bodySmall
     .merge(style?.textStyle)
     .copyWith(
-      color: style?.foreground ?? theme.colors.inkMuted,
+      color: style?.foregroundColor ?? theme.colors.inkMuted,
       fontSize: MediaQuery.textScalerOf(context)
           .scale(style?.textStyle?.fontSize ?? 12),
       fontFeatures: const [FontFeature.tabularFigures()],
@@ -678,7 +678,9 @@ class _Legend extends StatelessWidget {
                   label,
                   style: theme.textTheme.bodySmall
                       .merge(style?.textStyle)
-                      .copyWith(color: style?.foreground ?? theme.colors.ink),
+                      .copyWith(
+                        color: style?.foregroundColor ?? theme.colors.ink,
+                      ),
                 ),
               ],
             ),
@@ -742,6 +744,10 @@ class _Cartesian extends StatelessWidget {
     Widget chart = SizedBox(
       height: height,
       child: RawChart(
+        motion: RawMotion.spring(
+          dampingRatio: spring.dampingRatio,
+          stiffness: spring.stiffness,
+        ),
         series: series,
         semanticLabel: semanticLabel,
         semanticSummary: semanticSummary,
@@ -759,8 +765,6 @@ class _Cartesian extends StatelessWidget {
               12,
               10 + 18 * grow,
             ),
-        dampingRatio: spring.dampingRatio,
-        stiffness: spring.stiffness,
         builder: (context, d) {
           final a = d.active;
           final at = d.activePosition;
@@ -806,7 +810,7 @@ class _Cartesian extends StatelessWidget {
       ),
     );
     chart = sketchSized(rest, chart);
-    if (rest.fill case final paper?) {
+    if (rest.backgroundColor case final paper?) {
       chart = ColoredBox(color: paper, child: chart);
     }
     if (series.length < 2) return chart;
@@ -831,7 +835,7 @@ class _Cartesian extends StatelessWidget {
 // The axis line's ink and weight, as a chart's style gives it.
 Color? _axisInk(RawStyleOf style) => style.side?.style == BorderStyle.none
     ? const Color(0x00000000)
-    : style.side?.color ?? style.edge;
+    : style.side?.color ?? style.sideColor;
 
 /// A line chart: each series a pencil line in the accent or one of the
 /// theme's tones over a ruled grid. A picked x gets a pencil line down
@@ -867,11 +871,11 @@ class SketchLineChart extends StatelessWidget {
   final String semanticLabel;
 
   /// Overrides, over [SketchThemeData.chartStyle]: the paper behind it
-  /// ([RawStyle.fill]), the axis line ([RawStyle.side], else
-  /// [RawStyle.edge]), the words on the axes and in the legend
-  /// ([RawStyle.foreground], [RawStyle.textStyle]), the first series' ink
+  /// ([RawStyle.backgroundColor]), the axis line ([RawStyle.side], else
+  /// [RawStyle.sideColor]), the words on the axes and in the legend
+  /// ([RawStyle.foregroundColor], [RawStyle.textStyle]), the first series' ink
   /// ([RawStyle.iconColor]; the others the theme's tones), the wash behind
-  /// a bar chart's picked category ([RawStyle.overlay], hovered), the room
+  /// a bar chart's picked category ([RawStyle.overlayColor], hovered), the room
   /// round the plot ([RawStyle.padding]), its size and the spring a pick
   /// moves on ([RawStyle.motion]). The sheet that reads a pick takes
   /// [SketchThemeData.popoverStyle]. `shape`, `borderRadius`, `corners`
@@ -994,11 +998,11 @@ class SketchBarChart extends StatelessWidget {
   });
 
   /// Overrides, over [SketchThemeData.chartStyle]: the paper behind it
-  /// ([RawStyle.fill]), the axis line ([RawStyle.side], else
-  /// [RawStyle.edge]), the words on the axes and in the legend
-  /// ([RawStyle.foreground], [RawStyle.textStyle]), the first series' ink
+  /// ([RawStyle.backgroundColor]), the axis line ([RawStyle.side], else
+  /// [RawStyle.sideColor]), the words on the axes and in the legend
+  /// ([RawStyle.foregroundColor], [RawStyle.textStyle]), the first series' ink
   /// ([RawStyle.iconColor]; the others the theme's tones), the wash behind
-  /// a bar chart's picked category ([RawStyle.overlay], hovered), the room
+  /// a bar chart's picked category ([RawStyle.overlayColor], hovered), the room
   /// round the plot ([RawStyle.padding]), its size and the spring a pick
   /// moves on ([RawStyle.motion]). The sheet that reads a pick takes
   /// [SketchThemeData.popoverStyle]. `shape`, `borderRadius`, `corners`
@@ -1051,7 +1055,7 @@ class SketchBarChart extends StatelessWidget {
       axis: _axisInk(rest),
       axisWidth: rest.side?.width ?? 1.4,
       palette: palette,
-      wash: rest.overlay?.resolve(const {WidgetState.hovered}),
+      wash: rest.overlayColor?.resolve(const {WidgetState.hovered}),
     ),
   );
 
@@ -1117,9 +1121,9 @@ class SketchPieChart extends StatelessWidget {
   final ValueChanged<int?>? onActiveSliceChanged;
 
   /// Overrides, over [SketchThemeData.chartStyle]: the paper under each
-  /// slice's hatch ([RawStyle.fill]), the first slice's ink
+  /// slice's hatch ([RawStyle.backgroundColor]), the first slice's ink
   /// ([RawStyle.iconColor]; the others the theme's tones), the words in the
-  /// middle and in the legend ([RawStyle.foreground], [RawStyle.textStyle]),
+  /// middle and in the legend ([RawStyle.foregroundColor], [RawStyle.textStyle]),
   /// the room round the pie ([RawStyle.padding]), its size and the spring a
   /// pick moves on ([RawStyle.motion]). `side`, `edge`, `overlay`,
   /// `shape`, `borderRadius`, `corners` and `shadows` don't apply: each
@@ -1145,6 +1149,10 @@ class SketchPieChart extends StatelessWidget {
     final pie = SizedBox.square(
       dimension: size,
       child: RawPieChart(
+        motion: RawMotion.spring(
+          dampingRatio: spring.dampingRatio,
+          stiffness: spring.stiffness,
+        ),
         slices: slices,
         semanticLabel: semanticLabel,
         semanticSummary: semanticSummary,
@@ -1153,8 +1161,6 @@ class SketchPieChart extends StatelessWidget {
         padding:
             rest.padding(Directionality.of(context)) ?? const EdgeInsets.all(8),
         onActiveSliceChanged: onActiveSliceChanged,
-        dampingRatio: spring.dampingRatio,
-        stiffness: spring.stiffness,
         builder: (context, d) {
           final a = d.active;
           final picked = a == null ? null : d.slices[a];
@@ -1166,7 +1172,7 @@ class SketchPieChart extends StatelessWidget {
                 painter: _PiePainter(
                   details: d,
                   palette: palette,
-                  paper: rest.fill ?? c.paper,
+                  paper: rest.backgroundColor ?? c.paper,
                   pencil: c.pencil,
                   roughness: theme.effects.line,
                 ),
@@ -1188,7 +1194,7 @@ class SketchPieChart extends StatelessWidget {
                             style: theme.textTheme.figure
                                 .copyWith(fontSize: 20)
                                 .merge(rest.textStyle)
-                                .copyWith(color: rest.foreground ?? c.ink),
+                                .copyWith(color: rest.foregroundColor ?? c.ink),
                           ),
                         if (picked != null || centerCaption != null)
                           sketchWords(
@@ -1425,7 +1431,7 @@ class SketchSparkline extends StatelessWidget {
 
   /// Overrides, over [SketchThemeData.chartStyle]: its ink
   /// ([RawStyle.iconColor]), its weight ([RawStyle.side] width), the paper
-  /// behind it ([RawStyle.fill]) and its size. `edge`, `overlay`,
+  /// behind it ([RawStyle.backgroundColor]) and its size. `edge`, `overlay`,
   /// `shape`, `borderRadius`, `corners`, `shadows`, `padding`,
   /// `foreground`, `textStyle` and `motion` don't apply: a sparkline is
   /// one pencil line in a row of words.
@@ -1457,7 +1463,7 @@ class SketchSparkline extends StatelessWidget {
         ),
       ),
     );
-    if (rest.fill case final paper?) {
+    if (rest.backgroundColor case final paper?) {
       line = ColoredBox(color: paper, child: line);
     }
     return Semantics(

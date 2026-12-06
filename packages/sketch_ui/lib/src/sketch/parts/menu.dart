@@ -49,8 +49,8 @@ class SketchPanel extends StatelessWidget {
   /// The seed its line is drawn from.
   final int seed;
 
-  /// The part's style: the panel's paper ([RawStyle.fill]), its line
-  /// ([RawStyle.side], else [RawStyle.edge]), its outline ([RawStyle.shape],
+  /// The part's style: the panel's paper ([RawStyle.backgroundColor]), its line
+  /// ([RawStyle.side], else [RawStyle.sideColor]), its outline ([RawStyle.shape],
   /// [RawStyle.borderRadius] or [RawStyle.corners]), [RawStyle.shadows]
   /// and its size (an open list folds a [RawStyle.maximumSize] height into
   /// [maxHeight] with [sketchMenuHeight]).
@@ -186,8 +186,8 @@ class SketchMenuRow extends StatelessWidget {
 
   /// The menu's style layers, first over last, for the row's state
   /// (disabled, focused, hovered when [lit] or [hovered], selected): its
-  /// wash ([RawStyle.overlay]) and its corners ([RawStyle.borderRadius]),
-  /// its words ([RawStyle.foreground], [RawStyle.textStyle]), its glyphs
+  /// wash ([RawStyle.overlayColor]) and its corners ([RawStyle.borderRadius]),
+  /// its words ([RawStyle.foregroundColor], [RawStyle.textStyle]), its glyphs
   /// ([RawStyle.iconColor], [RawStyle.iconSize]), its room
   /// ([RawStyle.padding]) and its height ([RawStyle.minimumSize]).
   final List<RawStyle?> styles;
@@ -207,7 +207,7 @@ class SketchMenuRow extends StatelessWidget {
         ? c.inkDisabled
         : isDestructiveAction
         ? c.danger
-        : layered.foreground ?? c.ink;
+        : layered.foregroundColor ?? c.ink;
     final glyph = !enabled || isDestructiveAction
         ? ink
         : layered.iconColor ?? ink;
@@ -220,7 +220,7 @@ class SketchMenuRow extends StatelessWidget {
         decoration: BoxDecoration(
           color: !enabled
               ? null
-              : layered.overlay?.resolve(states) ??
+              : layered.overlayColor?.resolve(states) ??
                     (lit
                         ? c.pressWash
                         : hovered

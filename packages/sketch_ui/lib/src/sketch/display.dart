@@ -43,15 +43,15 @@ class SketchSpinner extends StatefulWidget {
   /// Its side; null: the style's size, else 28.
   final double? size;
 
-  /// Its ink; null: [RawStyle.foreground], else the theme's accent.
+  /// Its ink; null: [RawStyle.foregroundColor], else the theme's accent.
   final Color? color;
 
   /// What a screen reader hears; null: the app's "Loading".
   final String? semanticLabel;
 
   /// Overrides, over [SketchThemeData.spinnerStyle]: its ink
-  /// ([RawStyle.foreground]), its track ([RawStyle.side], else
-  /// [RawStyle.edge]; the side's width the pen's) and its side (its size).
+  /// ([RawStyle.foregroundColor]), its track ([RawStyle.side], else
+  /// [RawStyle.sideColor]; the side's width the pen's) and its side (its size).
   /// `fill`, `shape`, `borderRadius`, `corners`, `depth` and `shadows`
   /// don't apply: a spinner is a ring and no face.
   ///
@@ -110,7 +110,7 @@ class _SketchSpinnerState extends State<SketchSpinner>
     final theme = SketchTheme.of(context);
     final words = RawWidgetsLocalizations.of(context);
     final layered = RawStyleOf([widget.style, theme.spinnerStyle], const {});
-    final ink = widget.color ?? layered.foreground ?? theme.colors.accent;
+    final ink = widget.color ?? layered.foregroundColor ?? theme.colors.accent;
     final v = widget.value;
     final box = widget.size == null
         ? sketchFaceSize(layered, const Size.square(28))
@@ -128,7 +128,7 @@ class _SketchSpinnerState extends State<SketchSpinner>
               color: ink,
               track: track?.style == BorderStyle.none
                   ? const Color(0x00000000)
-                  : track?.color ?? layered.edge ?? theme.colors.hairline,
+                  : track?.color ?? layered.sideColor ?? theme.colors.hairline,
               share: v?.clamp(0.0, 1.0) ?? 0.7,
               turn: v == null ? _turn.value : 0,
               stroke: track?.width ?? math.max(2, box.shortestSide / 10),
@@ -240,9 +240,9 @@ class SketchTimeline extends StatelessWidget {
   final List<SketchTimelineEntry> entries;
 
   /// Overrides, over [SketchThemeData.timelineStyle]: the inked dots
-  /// ([RawStyle.fill]), the line and the rings of what is to come
-  /// ([RawStyle.side], else [RawStyle.edge]; the side's width the pen's),
-  /// each title's words ([RawStyle.foreground], [RawStyle.textStyle]), the
+  /// ([RawStyle.backgroundColor]), the line and the rings of what is to come
+  /// ([RawStyle.side], else [RawStyle.sideColor]; the side's width the pen's),
+  /// each title's words ([RawStyle.foregroundColor], [RawStyle.textStyle]), the
   /// room round it and its size. `shape`, `borderRadius`, `corners`,
   /// `depth` and `shadows` don't apply: a timeline has no face.
   ///
@@ -258,7 +258,7 @@ class SketchTimeline extends StatelessWidget {
     final side = layered.side;
     final pencil = side?.style == BorderStyle.none
         ? const Color(0x00000000)
-        : side?.color ?? layered.edge;
+        : side?.color ?? layered.sideColor;
     final timeline = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
@@ -275,7 +275,7 @@ class SketchTimeline extends StatelessWidget {
                       done: e.done,
                       first: i == 0,
                       last: i == entries.length - 1,
-                      ink: layered.fill ?? c.accent,
+                      ink: layered.backgroundColor ?? c.accent,
                       pencil: pencil ?? c.pencil,
                       line: pencil ?? c.hairline,
                       width: side?.width,
@@ -305,7 +305,9 @@ class SketchTimeline extends StatelessWidget {
                           e.title,
                           style: theme.textTheme.strong
                               .merge(layered.textStyle)
-                              .copyWith(color: layered.foreground ?? c.ink),
+                              .copyWith(
+                                color: layered.foregroundColor ?? c.ink,
+                              ),
                         ),
                         if (e.body != null) ...[
                           const SizedBox(height: 2),
@@ -480,10 +482,10 @@ class SketchAvatar extends StatelessWidget {
   final double? size;
 
   /// Overrides, over [SketchThemeData.avatarStyle]: its paper
-  /// ([RawStyle.fill]), its line ([RawStyle.side], else [RawStyle.edge]),
+  /// ([RawStyle.backgroundColor]), its line ([RawStyle.side], else [RawStyle.sideColor]),
   /// its outline (a circle unless [RawStyle.shape], [RawStyle.borderRadius]
   /// or [RawStyle.corners] give another; the picture is cut to it),
-  /// [RawStyle.shadows], the initials' words ([RawStyle.foreground],
+  /// [RawStyle.shadows], the initials' words ([RawStyle.foregroundColor],
   /// [RawStyle.textStyle]), the room round the picture ([RawStyle.padding])
   /// and its size.
   ///
@@ -549,7 +551,7 @@ class SketchAvatar extends StatelessWidget {
                           height: 1,
                         )
                         .merge(layered.textStyle)
-                        .copyWith(color: layered.foreground),
+                        .copyWith(color: layered.foregroundColor),
                   ),
                 ),
         ),
@@ -676,7 +678,7 @@ class SketchAvatarGroup extends StatelessWidget {
                             style: theme.textTheme.labelSmall
                                 .copyWith(color: c.ink, fontSize: size * 0.34)
                                 .merge(layered.textStyle)
-                                .copyWith(color: layered.foreground),
+                                .copyWith(color: layered.foregroundColor),
                           ),
                         ),
                       ),
@@ -770,10 +772,10 @@ class SketchBadge extends StatelessWidget {
   final String? semanticLabel;
 
   /// Overrides, over [SketchThemeData.badgeStyle]: its paper
-  /// ([RawStyle.fill]), its line ([RawStyle.side], else [RawStyle.edge]),
+  /// ([RawStyle.backgroundColor]), its line ([RawStyle.side], else [RawStyle.sideColor]),
   /// its outline (a pill unless [RawStyle.shape], [RawStyle.borderRadius] or
   /// [RawStyle.corners] give another), [RawStyle.shadows], the figure's
-  /// words ([RawStyle.foreground], [RawStyle.textStyle]), the room round it
+  /// words ([RawStyle.foregroundColor], [RawStyle.textStyle]), the room round it
   /// and its size (at least 20 by 20 of its own).
   ///
   /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
@@ -824,7 +826,7 @@ class SketchBadge extends StatelessWidget {
                 style: theme.textTheme.labelSmall
                     .copyWith(color: c.onDanger, fontSize: 12, height: 1.1)
                     .merge(layered.textStyle)
-                    .copyWith(color: layered.foreground),
+                    .copyWith(color: layered.foregroundColor),
               ),
             ),
           ),
@@ -876,8 +878,8 @@ class SketchMedia extends StatelessWidget {
   final BoxFit fit;
 
   /// Overrides, over [SketchThemeData.mediaStyle]: its paper
-  /// ([RawStyle.fill]), its frame's line ([RawStyle.side], else
-  /// [RawStyle.edge]), its outline ([RawStyle.shape], [RawStyle.borderRadius]
+  /// ([RawStyle.backgroundColor]), its frame's line ([RawStyle.side], else
+  /// [RawStyle.sideColor]), its outline ([RawStyle.shape], [RawStyle.borderRadius]
   /// or [RawStyle.corners]; the picture is cut to it, its corners less the
   /// room between), [RawStyle.shadows], the room round the picture
   /// ([RawStyle.padding]), the glyph shown with no picture
@@ -1021,11 +1023,11 @@ class SketchStatusView extends StatelessWidget {
   final List<Widget> actions;
 
   /// Overrides, over [SketchThemeData.statusViewStyle]: the circle round
-  /// its glyph (its paper [RawStyle.fill], its line [RawStyle.side] or
-  /// [RawStyle.edge], its outline [RawStyle.shape], [RawStyle.borderRadius]
+  /// its glyph (its paper [RawStyle.backgroundColor], its line [RawStyle.side] or
+  /// [RawStyle.sideColor], its outline [RawStyle.shape], [RawStyle.borderRadius]
   /// or [RawStyle.corners], [RawStyle.shadows] and its size), the glyph
   /// ([RawStyle.iconColor], [RawStyle.iconSize]), the title's words
-  /// ([RawStyle.foreground], [RawStyle.textStyle]) and the room round it
+  /// ([RawStyle.foregroundColor], [RawStyle.textStyle]) and the room round it
   /// all ([RawStyle.padding]).
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
@@ -1112,7 +1114,7 @@ class SketchStatusView extends StatelessWidget {
                 textAlign: TextAlign.center,
                 style: theme.textTheme.title
                     .merge(layered.textStyle)
-                    .copyWith(color: layered.foreground ?? c.ink),
+                    .copyWith(color: layered.foregroundColor ?? c.ink),
               ),
             ),
             if (message != null) ...[
@@ -1182,8 +1184,8 @@ class SketchDescriptionList extends StatelessWidget {
   final List<SketchDescription> entries;
 
   /// Overrides, over [SketchThemeData.descriptionListStyle]: each value's
-  /// words ([RawStyle.foreground], [RawStyle.textStyle]), the lines between
-  /// entries ([RawStyle.side], else [RawStyle.edge]), each entry's room
+  /// words ([RawStyle.foregroundColor], [RawStyle.textStyle]), the lines between
+  /// entries ([RawStyle.side], else [RawStyle.sideColor]), each entry's room
   /// ([RawStyle.padding]) and its size. `fill`, `shape`, `borderRadius`,
   /// `corners`, `depth` and `shadows` don't apply: a list of terms has no
   /// face.
@@ -1200,7 +1202,7 @@ class SketchDescriptionList extends StatelessWidget {
     final term = theme.textTheme.bodySmall.copyWith(color: c.inkMuted);
     final value = theme.textTheme.body
         .merge(layered.textStyle)
-        .copyWith(color: layered.foreground ?? c.ink);
+        .copyWith(color: layered.foregroundColor ?? c.ink);
     final rule = layered.side;
     final room = sketchPadding(
       layered,
@@ -1219,7 +1221,7 @@ class SketchDescriptionList extends StatelessWidget {
                 SketchRule(
                   color: rule?.style == BorderStyle.none
                       ? const Color(0x00000000)
-                      : rule?.color ?? layered.edge ?? c.hairline,
+                      : rule?.color ?? layered.sideColor ?? c.hairline,
                   width: rule?.width ?? 1.2,
                   seed: i,
                   child: const SizedBox(height: 1),
@@ -1297,8 +1299,8 @@ class SketchSkeleton extends StatefulWidget {
   final String? semanticLabel;
 
   /// Overrides, over [SketchThemeData.skeletonStyle]: the block's paper,
-  /// which breathes ([RawStyle.fill]), its hatching ([RawStyle.side], else
-  /// [RawStyle.edge]), its outline ([RawStyle.shape],
+  /// which breathes ([RawStyle.backgroundColor]), its hatching ([RawStyle.side], else
+  /// [RawStyle.sideColor]), its outline ([RawStyle.shape],
   /// [RawStyle.borderRadius] or [RawStyle.corners]) and its size.
   ///
   /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
@@ -1344,11 +1346,11 @@ class _SketchSkeletonState extends State<SketchSkeleton>
         ? height
         : widget.width ??
               (given != null && given.width.isFinite ? given.width : null);
-    final paper = layered.fill ?? c.inkFaint;
+    final paper = layered.backgroundColor ?? c.inkFaint;
     final side = layered.side;
     final hatch = side?.style == BorderStyle.none
         ? const Color(0x00000000)
-        : side?.color ?? layered.edge;
+        : side?.color ?? layered.sideColor;
     final outline = sketchShaped(layered)
         ? sketchInk(
             theme,
@@ -1510,8 +1512,8 @@ class SketchMeter extends StatelessWidget {
   final String? semanticLabel;
 
   /// Overrides, over [SketchThemeData.meterStyle]: the measure's ink below
-  /// [high] ([RawStyle.foreground]), the box it fills (its paper
-  /// [RawStyle.fill], its line [RawStyle.side] or [RawStyle.edge], its
+  /// [high] ([RawStyle.foregroundColor]), the box it fills (its paper
+  /// [RawStyle.backgroundColor], its line [RawStyle.side] or [RawStyle.sideColor], its
   /// outline [RawStyle.shape], [RawStyle.borderRadius] or
   /// [RawStyle.corners], [RawStyle.shadows], its height and the room
   /// round the ink, [RawStyle.padding]), the label's words
@@ -1534,7 +1536,7 @@ class SketchMeter extends StatelessWidget {
     final percent = words.formatPercent(share);
     final said = sketchWordsOf(valueText) ?? percent;
     final name = semanticLabel ?? sketchWordsOf(label);
-    final ink = over ? c.warning : layered.foreground ?? c.accent;
+    final ink = over ? c.warning : layered.foregroundColor ?? c.accent;
     final track = sketchFaceSize(layered, const Size(0, 12)).height;
     return Semantics(
       label: name,
@@ -1707,10 +1709,10 @@ class SketchBanner extends StatelessWidget {
   final bool live;
 
   /// Overrides, over [SketchThemeData.bannerStyle]: its paper
-  /// ([RawStyle.fill]), its line ([RawStyle.side], else [RawStyle.edge];
+  /// ([RawStyle.backgroundColor]), its line ([RawStyle.side], else [RawStyle.sideColor];
   /// the tone's ink of its own), its outline ([RawStyle.shape],
   /// [RawStyle.borderRadius] or [RawStyle.corners]), [RawStyle.shadows], the
-  /// title's words ([RawStyle.foreground], [RawStyle.textStyle]), its glyph
+  /// title's words ([RawStyle.foregroundColor], [RawStyle.textStyle]), its glyph
   /// ([RawStyle.iconColor], [RawStyle.iconSize]), the room inside it and its
   /// size.
   ///
@@ -1798,7 +1800,7 @@ class SketchBanner extends StatelessWidget {
                                 style: theme.textTheme.strong
                                     .merge(layered.textStyle)
                                     .copyWith(
-                                      color: layered.foreground ?? c.ink,
+                                      color: layered.foregroundColor ?? c.ink,
                                     ),
                               ),
                               if (message != null) ...[

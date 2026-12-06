@@ -139,11 +139,11 @@ class SketchCalendar extends StatefulWidget {
 
   /// Overrides, over [SketchThemeData.calendarStyle], for each day's state
   /// (selected for a chosen day or a span's end, hovered, pressed, focused,
-  /// disabled): its paper ([RawStyle.fill]; the ink on a chosen day of its
-  /// own), its figure ([RawStyle.foreground], [RawStyle.textStyle]), its
-  /// line ([RawStyle.side], else [RawStyle.edge]), its outline (a circle
+  /// disabled): its paper ([RawStyle.backgroundColor]; the ink on a chosen day of its
+  /// own), its figure ([RawStyle.foregroundColor], [RawStyle.textStyle]), its
+  /// line ([RawStyle.side], else [RawStyle.sideColor]), its outline (a circle
   /// unless [RawStyle.shape], [RawStyle.borderRadius] or [RawStyle.corners]
-  /// give another), [RawStyle.shadows], its wash ([RawStyle.overlay]) and
+  /// give another), [RawStyle.shadows], its wash ([RawStyle.overlayColor]) and
   /// its size; the month keys' glyphs ([RawStyle.iconColor],
   /// [RawStyle.iconSize]) and the room round it all ([RawStyle.padding]).
   ///
@@ -361,7 +361,7 @@ class _SketchCalendarState extends State<SketchCalendar> {
                     size: face,
                     child: SketchStateWash(
                       wash:
-                          layered.overlay?.resolve(dayStates) ??
+                          layered.overlayColor?.resolve(dayStates) ??
                           (hover ? c.hoverWash : null),
                       child: SketchFrame(
                         seed: day.date.day * 31 + day.date.month,
@@ -396,7 +396,7 @@ class _SketchCalendarState extends State<SketchCalendar> {
                                   .merge(layered.textStyle)
                                   .copyWith(
                                     color: day.enabled
-                                        ? layered.foreground ?? figure
+                                        ? layered.foregroundColor ?? figure
                                         : figure,
                                   ),
                             ),
@@ -573,10 +573,12 @@ class SketchDatePicker extends StatelessWidget {
       enabled: enabled,
       child: SketchOwnFocus(
         child: RawPopover(
+          motion: RawMotion.spring(
+            dampingRatio: SketchMotion.of(context).panelSpring.dampingRatio,
+            stiffness: SketchMotion.of(context).panelSpring.stiffness,
+          ),
           semanticLabel: labelText,
           placement: _calendarPlacement,
-          dampingRatio: SketchMotion.of(context).panelSpring.dampingRatio,
-          stiffness: SketchMotion.of(context).panelSpring.stiffness,
           anchorBuilder: (context, anchor) => SketchPickerBox(
             styles: [style, theme.datePickerStyle, theme.textFieldStyle],
             onPressed: enabled ? anchor.toggle : null,
@@ -742,10 +744,12 @@ class SketchDateRangePicker extends StatelessWidget {
       enabled: enabled,
       child: SketchOwnFocus(
         child: RawPopover(
+          motion: RawMotion.spring(
+            dampingRatio: SketchMotion.of(context).panelSpring.dampingRatio,
+            stiffness: SketchMotion.of(context).panelSpring.stiffness,
+          ),
           semanticLabel: labelText,
           placement: _calendarPlacement,
-          dampingRatio: SketchMotion.of(context).panelSpring.dampingRatio,
-          stiffness: SketchMotion.of(context).panelSpring.stiffness,
           anchorBuilder: (context, anchor) => SketchPickerBox(
             styles: [style, theme.datePickerStyle, theme.textFieldStyle],
             onPressed: enabled ? anchor.toggle : null,
@@ -865,9 +869,9 @@ class SketchTimeField extends StatelessWidget {
   /// Overrides, over [SketchThemeData.timeFieldStyle] (then
   /// [SketchThemeData.textFieldStyle]), for its state: the box's paper,
   /// wash, line, outline, shadows, room and size, as
-  /// [SketchTextField.style] reads them; the figures ([RawStyle.foreground],
+  /// [SketchTextField.style] reads them; the figures ([RawStyle.foregroundColor],
   /// [RawStyle.textStyle]) and the wash on the segment the keys are on
-  /// ([RawStyle.overlay], focused); the clock glyph ([RawStyle.iconColor],
+  /// ([RawStyle.overlayColor], focused); the clock glyph ([RawStyle.iconColor],
   /// [RawStyle.iconSize]).
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
@@ -947,7 +951,7 @@ class SketchTimeField extends StatelessWidget {
                 child: DecoratedBox(
                   decoration: BoxDecoration(
                     color:
-                        rest.overlay?.resolve(segment.states) ??
+                        rest.overlayColor?.resolve(segment.states) ??
                         (on ? SketchColors.mix(c.accent, 0.18, c.sunk) : null),
                     borderRadius: const BorderRadius.all(Radius.circular(3)),
                   ),
@@ -961,7 +965,7 @@ class SketchTimeField extends StatelessWidget {
                       style: figures.copyWith(
                         color: !enabled || segment.isPlaceholder
                             ? c.inkDisabled
-                            : rest.foreground ?? c.ink,
+                            : rest.foregroundColor ?? c.ink,
                       ),
                     ),
                   ),
@@ -1023,10 +1027,10 @@ class SketchWheelPicker extends StatelessWidget {
   final int visibleItemCount;
 
   /// Overrides, over [SketchThemeData.wheelPickerStyle]: the chosen row's
-  /// words ([RawStyle.foreground], [RawStyle.textStyle]; the others take
+  /// words ([RawStyle.foregroundColor], [RawStyle.textStyle]; the others take
   /// the style in the pencil's grey), each row's least height
   /// ([RawStyle.minimumSize], 40 of its own), the band's lines
-  /// ([RawStyle.side], else [RawStyle.edge], for a column's state:
+  /// ([RawStyle.side], else [RawStyle.sideColor], for a column's state:
   /// focused), the spring a column settles on ([RawStyle.motion]) and the
   /// wheel's size. `fill`, `shape`, `borderRadius`, `corners`, `depth`,
   /// `shadows` and `padding` don't apply: a wheel is words under a band.
@@ -1049,21 +1053,23 @@ class SketchWheelPicker extends StatelessWidget {
     return sketchSized(
       rest,
       RawPicker(
+        motion: RawMotion.spring(
+          dampingRatio: spring.dampingRatio,
+          stiffness: spring.stiffness,
+        ),
         columns: (_) => columns,
         selection: selection,
         onChanged: onChanged,
         itemExtent: extent,
         visibleItemCount: visibleItemCount,
         semanticLabel: semanticLabel,
-        dampingRatio: spring.dampingRatio,
-        stiffness: spring.stiffness,
         itemBuilder: (context, item) => Center(
           child: Text(
             item.label,
             style: item.selected
                 ? theme.textTheme.strong
                       .merge(rest.textStyle)
-                      .copyWith(color: rest.foreground ?? c.ink)
+                      .copyWith(color: rest.foregroundColor ?? c.ink)
                 : theme.textTheme.body
                       .merge(rest.textStyle)
                       .copyWith(
@@ -1091,7 +1097,7 @@ class SketchWheelPicker extends StatelessWidget {
                               color: side?.style == BorderStyle.none
                                   ? const Color(0x00000000)
                                   : side?.color ??
-                                        layered.edge ??
+                                        layered.sideColor ??
                                         (details.states.contains(
                                               WidgetState.focused,
                                             )
@@ -1197,10 +1203,10 @@ class SketchColorPicker extends StatefulWidget {
 
   /// Overrides, over [SketchThemeData.colorPickerStyle]: the pencil line
   /// round the field, the strips and the swatch ([RawStyle.side], else
-  /// [RawStyle.edge]), the swatch's outline ([RawStyle.shape],
+  /// [RawStyle.sideColor]), the swatch's outline ([RawStyle.shape],
   /// [RawStyle.borderRadius] or [RawStyle.corners]) and
   /// [RawStyle.shadows], the wash on a thumb for its state
-  /// ([RawStyle.overlay]), the hex code ([RawStyle.foreground],
+  /// ([RawStyle.overlayColor]), the hex code ([RawStyle.foregroundColor],
   /// [RawStyle.textStyle]), the room round it all ([RawStyle.padding]) and
   /// its size (360 wide at most of its own). `fill` doesn't apply: the
   /// swatch is the colour.
@@ -1259,12 +1265,12 @@ class _SketchColorPickerState extends State<SketchColorPicker> {
     final side = rest.side;
     Color line(Color own) => side?.style == BorderStyle.none
         ? const Color(0x00000000)
-        : side?.color ?? rest.edge ?? own;
+        : side?.color ?? rest.sideColor ?? own;
     final room = rest.padding(Directionality.of(context));
     Widget thumb(Set<WidgetState> states, Color fill) => Center(
       child: SketchStateWash(
         wash:
-            RawStyleOf(layers, states).overlay?.resolve(states) ??
+            RawStyleOf(layers, states).overlayColor?.resolve(states) ??
             (states.contains(WidgetState.hovered) ||
                     states.contains(WidgetState.pressed)
                 ? c.hoverWash
@@ -1383,7 +1389,7 @@ class _SketchColorPickerState extends State<SketchColorPicker> {
                   _controller.hex,
                   style: theme.textTheme.figure
                       .merge(rest.textStyle)
-                      .copyWith(color: rest.foreground ?? c.ink),
+                      .copyWith(color: rest.foregroundColor ?? c.ink),
                 ),
               ],
             ),
@@ -1442,7 +1448,7 @@ class SketchRating extends StatelessWidget {
   /// side ([RawStyle.iconSize], 24 of its own; [RawStyle.fixedSize], at
   /// least [RawStyle.minimumSize], at most [RawStyle.maximumSize]) and its
   /// pencil line ([RawStyle.side], else
-  /// [RawStyle.edge]). `fill`, `overlay`, `shape`, `borderRadius`,
+  /// [RawStyle.sideColor]). `fill`, `overlay`, `shape`, `borderRadius`,
   /// `corners`, `shadows`, `padding`, `foreground` and `textStyle` don't
   /// apply: a star is a pencil line, filled.
   ///
@@ -1494,7 +1500,7 @@ class SketchRating extends StatelessWidget {
                   line: pen?.style == BorderStyle.none
                       ? const Color(0x00000000)
                       : pen?.color ??
-                            layered.edge ??
+                            layered.sideColor ??
                             (readOnly || item.fill > 0 ? ink : c.pencil),
                   width: pen?.width ?? 1.5,
                   focus:

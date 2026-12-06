@@ -84,14 +84,14 @@ class SketchMenu extends StatelessWidget {
   final bool alignEnd;
 
   /// Overrides, over [SketchThemeData.menuStyle]: the sheet's paper
-  /// ([RawStyle.fill]), its line ([RawStyle.side], else [RawStyle.edge]),
+  /// ([RawStyle.backgroundColor]), its line ([RawStyle.side], else [RawStyle.sideColor]),
   /// its outline ([RawStyle.shape], [RawStyle.borderRadius] or
   /// [RawStyle.corners]), [RawStyle.shadows], its size
   /// ([RawStyle.minimumSize], [RawStyle.maximumSize]; 168 to 320 wide and
   /// 360 tall at most of its own) and the spring it opens on
   /// ([RawStyle.motion]); and each row's, for its state (disabled, focused,
-  /// hovered): its wash ([RawStyle.overlay]) and corners
-  /// ([RawStyle.borderRadius]), its words ([RawStyle.foreground],
+  /// hovered): its wash ([RawStyle.overlayColor]) and corners
+  /// ([RawStyle.borderRadius]), its words ([RawStyle.foregroundColor],
   /// [RawStyle.textStyle]), its glyphs ([RawStyle.iconColor],
   /// [RawStyle.iconSize]), its room ([RawStyle.padding]), its height
   /// ([RawStyle.minimumSize]) and its pointer ([RawStyle.mouseCursor]).
@@ -108,6 +108,10 @@ class SketchMenu extends StatelessWidget {
     final panel = RawStyleOf(menu, const {});
     final spring = sketchSpring(panel) ?? SketchMotion.of(context).panelSpring;
     return RawPopover(
+      motion: RawMotion.spring(
+        dampingRatio: spring.dampingRatio,
+        stiffness: spring.stiffness,
+      ),
       arrowKeyNavigation: true,
       semanticLabel: semanticLabel,
       placement: RawPopoverPlacement(
@@ -116,8 +120,6 @@ class SketchMenu extends StatelessWidget {
         margin: SketchSpacing.small,
         matchAnchorWidth: false,
       ),
-      dampingRatio: spring.dampingRatio,
-      stiffness: spring.stiffness,
       anchorBuilder: (context, anchor) => _AnchorOpen(
         open: anchor.isOpen,
         child: Focus(
@@ -230,14 +232,14 @@ class SketchContextMenu extends StatelessWidget {
   final String? semanticLabel;
 
   /// Overrides, over [SketchThemeData.menuStyle]: the sheet's paper
-  /// ([RawStyle.fill]), its line ([RawStyle.side], else [RawStyle.edge]),
+  /// ([RawStyle.backgroundColor]), its line ([RawStyle.side], else [RawStyle.sideColor]),
   /// its outline ([RawStyle.shape], [RawStyle.borderRadius] or
   /// [RawStyle.corners]), [RawStyle.shadows], its size
   /// ([RawStyle.minimumSize], [RawStyle.maximumSize]; 168 to 320 wide and
   /// 420 tall at most of its own) and the spring it opens on
   /// ([RawStyle.motion]); and each row's, for its state (disabled, focused,
-  /// hovered): its wash ([RawStyle.overlay]) and corners
-  /// ([RawStyle.borderRadius]), its words ([RawStyle.foreground],
+  /// hovered): its wash ([RawStyle.overlayColor]) and corners
+  /// ([RawStyle.borderRadius]), its words ([RawStyle.foregroundColor],
   /// [RawStyle.textStyle]), its glyphs ([RawStyle.iconColor],
   /// [RawStyle.iconSize]), its room ([RawStyle.padding]) and its height
   /// ([RawStyle.minimumSize]).
@@ -254,9 +256,11 @@ class SketchContextMenu extends StatelessWidget {
     final panel = RawStyleOf(menu, const {});
     final spring = sketchSpring(panel) ?? SketchMotion.of(context).panelSpring;
     return RawContextMenu(
+      motion: RawMotion.spring(
+        dampingRatio: spring.dampingRatio,
+        stiffness: spring.stiffness,
+      ),
       semanticLabel: semanticLabel,
-      dampingRatio: spring.dampingRatio,
-      stiffness: spring.stiffness,
       menuChildren: [
         for (final item in items)
           RawMenuEntry(
@@ -326,7 +330,7 @@ class _Card extends StatelessWidget {
         child: DefaultTextStyle(
           style: theme.textTheme.body
               .merge(style.textStyle)
-              .copyWith(color: style.foreground ?? theme.colors.ink),
+              .copyWith(color: style.foregroundColor ?? theme.colors.ink),
           child: child,
         ),
       ),
@@ -371,11 +375,11 @@ class SketchPopover extends StatelessWidget {
   final String? semanticLabel;
 
   /// Overrides, over [SketchThemeData.popoverStyle]: the sheet's paper
-  /// ([RawStyle.fill]), its line ([RawStyle.side], else [RawStyle.edge]),
+  /// ([RawStyle.backgroundColor]), its line ([RawStyle.side], else [RawStyle.sideColor]),
   /// its outline ([RawStyle.shape], [RawStyle.borderRadius] or
   /// [RawStyle.corners]), [RawStyle.shadows], its room
   /// ([RawStyle.padding]), its size, the words in it
-  /// ([RawStyle.foreground], [RawStyle.textStyle]) and the spring it
+  /// ([RawStyle.foregroundColor], [RawStyle.textStyle]) and the spring it
   /// opens on ([RawStyle.motion]). `overlay` doesn't apply: a sheet of paper
   /// takes no press.
   ///
@@ -392,6 +396,10 @@ class SketchPopover extends StatelessWidget {
     ], const {});
     final spring = sketchSpring(sheet) ?? SketchMotion.of(context).panelSpring;
     return RawPopover(
+      motion: RawMotion.spring(
+        dampingRatio: spring.dampingRatio,
+        stiffness: spring.stiffness,
+      ),
       semanticLabel: semanticLabel,
       placement: RawPopoverPlacement(
         side: side,
@@ -399,8 +407,6 @@ class SketchPopover extends StatelessWidget {
         margin: SketchSpacing.small,
         matchAnchorWidth: false,
       ),
-      dampingRatio: spring.dampingRatio,
-      stiffness: spring.stiffness,
       anchorBuilder: (context, anchor) => _AnchorOpen(
         open: anchor.isOpen,
         child: builder(context, anchor.toggle, anchor.isOpen),
@@ -458,11 +464,11 @@ class SketchHoverCard extends StatelessWidget {
   final String? semanticLabel;
 
   /// Overrides, over [SketchThemeData.popoverStyle]: the sheet's paper
-  /// ([RawStyle.fill]), its line ([RawStyle.side], else [RawStyle.edge]),
+  /// ([RawStyle.backgroundColor]), its line ([RawStyle.side], else [RawStyle.sideColor]),
   /// its outline ([RawStyle.shape], [RawStyle.borderRadius] or
   /// [RawStyle.corners]), [RawStyle.shadows], its room
   /// ([RawStyle.padding]), its size, the words in it
-  /// ([RawStyle.foreground], [RawStyle.textStyle]) and the spring it
+  /// ([RawStyle.foregroundColor], [RawStyle.textStyle]) and the spring it
   /// floats in on ([RawStyle.motion]). `overlay` doesn't apply: a sheet of paper
   /// takes no press.
   ///
@@ -479,6 +485,10 @@ class SketchHoverCard extends StatelessWidget {
     ], const {});
     final spring = sketchSpring(sheet) ?? SketchMotion.of(context).panelSpring;
     return RawPopover(
+      motion: RawMotion.spring(
+        dampingRatio: spring.dampingRatio,
+        stiffness: spring.stiffness,
+      ),
       trigger: RawPopoverTrigger.hover,
       focusOnOpen: false,
       semanticLabel: semanticLabel,
@@ -487,8 +497,6 @@ class SketchHoverCard extends StatelessWidget {
         margin: SketchSpacing.small,
         matchAnchorWidth: false,
       ),
-      dampingRatio: spring.dampingRatio,
-      stiffness: spring.stiffness,
       anchorBuilder: (context, anchor) => child,
       overlayBuilder: (context, info) => SketchPanelReveal(
         animation: info.animation,
@@ -547,11 +555,11 @@ class SketchTooltip extends StatelessWidget {
   final Widget child;
 
   /// Overrides, over [SketchThemeData.tooltipStyle]: the note's paper
-  /// ([RawStyle.fill]), its line ([RawStyle.side], else [RawStyle.edge]),
+  /// ([RawStyle.backgroundColor]), its line ([RawStyle.side], else [RawStyle.sideColor]),
   /// its outline ([RawStyle.shape], [RawStyle.borderRadius] or
   /// [RawStyle.corners]), [RawStyle.shadows], its room
   /// ([RawStyle.padding]), its size (260 wide at most of its own) and its
-  /// words ([RawStyle.foreground], [RawStyle.textStyle]). `overlay` and
+  /// words ([RawStyle.foregroundColor], [RawStyle.textStyle]). `overlay` and
   /// `motion` don't apply: the note takes no press, and fades.
   ///
   /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
@@ -762,7 +770,7 @@ class _Tip extends StatelessWidget {
             content ?? Text(message),
             style: theme.textTheme.bodySmall
                 .merge(style.textStyle)
-                .copyWith(color: style.foreground ?? c.ink),
+                .copyWith(color: style.foregroundColor ?? c.ink),
           ),
         ),
       ),
