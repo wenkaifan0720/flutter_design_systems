@@ -604,7 +604,7 @@ class _MeterPainter extends CustomPainter {
         light: (const Offset(-1, -1), 2),
         dark: (const Offset(1, 1), 2),
         tone: colour,
-        face: cssLinear(span, 90, [colour, colour]),
+        face: neumorphicLinearGradient(span, 90, [colour, colour]),
         flat: flat,
         elevation: elevation,
       );

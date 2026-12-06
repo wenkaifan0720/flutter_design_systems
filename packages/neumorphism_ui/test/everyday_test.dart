@@ -46,7 +46,6 @@ void main() {
       () => NeumorphicListTile(
         title: const Text(longLine),
         leading: const NeumorphicMedia(
-          slotId: 'x',
           aspect: 1,
           width: 56,
           semanticLabel: 'x',
@@ -71,14 +70,10 @@ void main() {
   });
 
   group('NeumorphicPictureCard', () {
-    check(
-      'plain',
-      () => const NeumorphicPictureCard(slotId: 'x', title: Text('A piece')),
-    );
+    check('plain', () => const NeumorphicPictureCard(title: Text('A piece')));
     check(
       'long',
       () => NeumorphicPictureCard(
-        slotId: 'x',
         title: const Text(long),
         subtitle: const Text(longLine),
         figure: const Text('1,000,000'),
@@ -95,7 +90,6 @@ void main() {
         children: [
           for (var i = 0; i < 3; i++)
             NeumorphicPictureCard(
-              slotId: 'p$i',
               title: Text('Piece $i'),
               figure: Text('$i'),
               trailing: const NeumorphicTag(label: Text('New')),

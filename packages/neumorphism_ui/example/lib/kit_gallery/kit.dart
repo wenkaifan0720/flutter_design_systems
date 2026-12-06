@@ -10,7 +10,6 @@
 library;
 
 import 'package:neumorphism_ui/neumorphism_ui.dart';
-import 'package:neumorphism_ui/neumorphism_host.dart';
 
 import 'theme.dart';
 

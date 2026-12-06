@@ -1,6 +1,6 @@
-// NeumorphicHost, which neumorphism_ui 0.8.0 moved to the main library and gave Material's theme names, named
-// through neumorphism_host.dart; dart fix imports neumorphism_ui.dart and renames them (host.dart.expect).
-import 'package:neumorphism_ui/neumorphism_host.dart';
+// NeumorphicHost's names before neumorphism_ui 0.8.0 gave it Material's theme names; dart fix renames them
+// (host.dart.expect).
+import 'package:neumorphism_ui/neumorphism_ui.dart';
 
 dynamic any;
 

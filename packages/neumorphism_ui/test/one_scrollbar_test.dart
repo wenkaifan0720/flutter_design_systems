@@ -12,6 +12,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:neumorphism_ui/neumorphism_ui.dart';
+import 'package:ui_core/ui_core.dart';
 
 /// Each scroll view on screen and the bars that listen to it.
 Map<Element, List<String>> _bars() {

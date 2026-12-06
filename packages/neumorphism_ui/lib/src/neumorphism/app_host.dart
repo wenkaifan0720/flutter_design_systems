@@ -1,7 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart' show rawReduceMotionOf;
-import 'package:ui_core/host.dart';
 import 'package:ui_core/ui_core.dart' show RawShapeScheme;
 
 import 'knobs.dart' show NeumorphicDensity;
@@ -63,10 +62,7 @@ class NeumorphicHost extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final wanted =
-        brightness ??
-        PreviewFrame.maybeOf(context)?.brightness ??
-        MediaQuery.platformBrightnessOf(context);
+    final wanted = brightness ?? MediaQuery.platformBrightnessOf(context);
     final chosen = wanted == Brightness.dark
         ? darkTheme ?? _own(Brightness.dark)
         : theme ?? _own(Brightness.light);

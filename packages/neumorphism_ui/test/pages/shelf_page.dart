@@ -92,9 +92,8 @@ class ShelfPage extends StatelessWidget {
             gap: t.desk ? 28 : 14,
             runGap: t.desk ? 28 : 14,
             children: [
-              for (final (slot, glyph, title, meta, figure) in _items)
+              for (final (_, glyph, title, meta, figure) in _items)
                 NeumorphicPictureCard(
-                  slotId: slot,
                   glyph: Icon(glyph),
                   title: Text(title),
                   subtitle: Text(meta),

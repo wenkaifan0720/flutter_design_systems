@@ -9,7 +9,6 @@ import 'dart:ui' as ui;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
-import 'package:ui_core/ui_core.dart';
 
 import '../helpers/icon_slot.dart';
 
@@ -100,7 +99,7 @@ void _paintBand(
     light: light,
     dark: dark,
     darkColor: darkColor,
-    face: cssLinear(box, 180, [c.faceStart, c.faceEnd]),
+    face: neumorphicLinearGradient(box, 180, [c.faceStart, c.faceEnd]),
     flat: flat,
     rim: false,
   );
@@ -183,7 +182,10 @@ class _WallPainter extends CustomPainter {
     canvas.drawRect(
       box,
       Paint()
-        ..shader = cssLinear(box, c.litAngle(145), [c.faceStart, c.faceEnd]),
+        ..shader = neumorphicLinearGradient(box, c.litAngle(145), [
+          c.faceStart,
+          c.faceEnd,
+        ]),
     );
     if (flat) {
       canvas.drawRect(box.deflate(.5), neumorphicStrokePaint(c.quiet, 1));
@@ -408,7 +410,7 @@ class _BayCell extends StatelessWidget {
         : NeumorphicTap(
             onPressed: bay.onPressed,
             semanticLabel: bay.name,
-            child: RawKeylineFace(child: cell),
+            child: cell,
           );
   }
 }

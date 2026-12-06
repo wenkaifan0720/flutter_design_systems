@@ -4,7 +4,6 @@ import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:ui_core/ui_core.dart';
 
 import '../helpers/icon_slot.dart';
 
@@ -193,7 +192,7 @@ class _DialPainter extends CustomPainter {
       light: (Offset(-u(4, 6), -u(4, 6)), u(10, 14)),
       lightColor: c.highlightSoft,
       dark: (Offset(u(7, 11), u(7, 11)), u(16, 24)),
-      face: cssRadial(
+      face: neumorphicRadialGradient(
         dome,
         c.litAcross(.34),
         .28,
@@ -215,7 +214,10 @@ class _DialPainter extends CustomPainter {
         lightColor: c.highlightSoft,
         dark: (const Offset(3, 3), 7),
         darkColor: c.shadowDeep,
-        face: cssLinear(box, c.litAngle(145), [c.domeLight, c.domeMid]),
+        face: neumorphicLinearGradient(box, c.litAngle(145), [
+          c.domeLight,
+          c.domeMid,
+        ]),
         flat: flat,
       );
       if (flat) canvas.drawOval(box, neumorphicStrokePaint(c.quiet, 1));
@@ -424,8 +426,7 @@ class NeumorphicDial extends StatelessWidget {
   // A picture with things placed on it (its keys at its foot): one item for ui_core's keyline check, at its box.
   // An instrument's face: its scale's numerals grow with the text only so far (at twice the size they ran into their
   // ticks). The setting takes priority in the centre when space is tight.
-  Widget build(BuildContext context) =>
-      RawKeylineFace(child: _instrument(context, _build));
+  Widget build(BuildContext context) => _instrument(context, _build);
 
   Widget _build(BuildContext context, TextScaler reader) {
     final t = NeumorphicTheme.of(context);
@@ -1170,7 +1171,7 @@ class _MiniPainter extends CustomPainter {
       light: (const Offset(-3, -3), 7),
       lightColor: c.highlightSoft,
       dark: (const Offset(4, 4), 10),
-      face: cssRadial(
+      face: neumorphicRadialGradient(
         dome,
         c.litAcross(.34),
         .28,
@@ -1533,7 +1534,7 @@ class _KnobPainter extends CustomPainter {
       c,
       light: (const Offset(-3, -3), 7),
       dark: (const Offset(4, 4), 9),
-      face: cssRadial(
+      face: neumorphicRadialGradient(
         cap,
         c.litAcross(.34),
         .28,

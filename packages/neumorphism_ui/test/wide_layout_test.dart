@@ -8,6 +8,9 @@
 // - a tab bar and a month keep to their cells from 600 up; a sheet floating in a wide window drops its handle.
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ui_core/ui_core.dart'
+    show RawCalendarDatePicker, RawCalendarController;
+import 'package:ui_core/ui_core.dart' show RawKeylineFace;
 import 'package:neumorphism_ui/neumorphism_ui.dart';
 import 'package:neumorphism_ui/src/neumorphism/helpers/reach.dart'
     show NeumorphicTallTarget;

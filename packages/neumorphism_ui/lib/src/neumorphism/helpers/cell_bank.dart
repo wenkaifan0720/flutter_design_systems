@@ -5,7 +5,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
-import 'package:ui_core/ui_core.dart';
+import 'package:ui_core/ui_core.dart' show RawCorners;
 
 import '../chrome_metrics.dart';
 import '../frames.dart';
@@ -357,7 +357,7 @@ class NeumorphicCellBank extends StatelessWidget {
           child: bankBody,
         );
         // The bank is one control: one item for ui_core's keyline and label checks, whatever its cells hold.
-        bankBody = RawKeylineFace(child: bankBody);
+        bankBody = bankBody;
         bankBody = group?.call(bankBody) ?? bankBody;
         // A control's touch-floor target round the bank's face, as a button and a field keep: the face takes the density's
         // height in it, and a press in the margin reaches the cell it stands over.

@@ -197,17 +197,18 @@ class _RenderNeumorphicFill extends RenderAligningShiftedBox {
       _down(width, child!.getMaxIntrinsicHeight);
 }
 
-/// Marks a child of a `NeumorphicColumn` as taking a share of the slack (CSS `flex: 1`).
+/// Marks a child of a `NeumorphicColumn` as taking a share of the slack, as
+/// `Expanded` does in a `Column`.
 ///
 /// ```dart
 /// NeumorphicColumn(children: [NeumorphicGrow(child: Text('Fills spare height'))])
 /// ```
-class NeumorphicGrow extends ParentDataWidget<_NeumorphicColumnData> {
+class NeumorphicGrow extends ParentDataWidget<NeumorphicColumnParentData> {
   /// Creates a [NeumorphicGrow].
   const NeumorphicGrow({super.key, required super.child});
   @override
   void applyParentData(RenderObject renderObject) {
-    final d = renderObject.parentData as _NeumorphicColumnData;
+    final d = renderObject.parentData as NeumorphicColumnParentData;
     if (!d.grow) {
       d.grow = true;
       renderObject.parent?.markNeedsLayout();
@@ -218,7 +219,10 @@ class NeumorphicGrow extends ParentDataWidget<_NeumorphicColumnData> {
   Type get debugTypicalAncestorWidgetClass => NeumorphicColumn;
 }
 
-class _NeumorphicColumnData extends ContainerBoxParentData<RenderBox> {
+/// What a [NeumorphicColumn] keeps on each child: whether it grows into the
+/// slack ([NeumorphicGrow]), as `FlexParentData` keeps a flex.
+class NeumorphicColumnParentData extends ContainerBoxParentData<RenderBox> {
+  /// Whether the child takes a share of the column's slack.
   bool grow = false;
 }
 
@@ -279,8 +283,8 @@ class NeumorphicColumn extends MultiChildRenderObjectWidget {
 // The render layout used by NeumorphicColumn.
 class _RenderNeumorphicColumn extends RenderBox
     with
-        ContainerRenderObjectMixin<RenderBox, _NeumorphicColumnData>,
-        RenderBoxContainerDefaultsMixin<RenderBox, _NeumorphicColumnData> {
+        ContainerRenderObjectMixin<RenderBox, NeumorphicColumnParentData>,
+        RenderBoxContainerDefaultsMixin<RenderBox, NeumorphicColumnParentData> {
   /// Creates the render layout with its initial configuration.
   _RenderNeumorphicColumn(this._gap, this._spineX, this._spineColor, this._dir);
   double _gap;
@@ -317,8 +321,8 @@ class _RenderNeumorphicColumn extends RenderBox
 
   @override
   void setupParentData(RenderBox child) {
-    if (child.parentData is! _NeumorphicColumnData) {
-      child.parentData = _NeumorphicColumnData();
+    if (child.parentData is! NeumorphicColumnParentData) {
+      child.parentData = NeumorphicColumnParentData();
     }
   }
 
@@ -374,14 +378,14 @@ class _RenderNeumorphicColumn extends RenderBox
         : math.max(total, constraints.minHeight);
     final growers = [
       for (var c = firstChild; c != null; c = childAfter(c))
-        if ((c.parentData as _NeumorphicColumnData).grow) c,
+        if ((c.parentData as NeumorphicColumnParentData).grow) c,
     ];
     if (target > total && growers.isNotEmpty) {
       height = target;
       // CSS flex: 1 with min-height auto: an even share, floored at each child's own height.
       var room = target - _gaps();
       for (var c = firstChild; c != null; c = childAfter(c)) {
-        if (!(c.parentData as _NeumorphicColumnData).grow) room -= hs[c]!;
+        if (!(c.parentData as NeumorphicColumnParentData).grow) room -= hs[c]!;
       }
       final open = [...growers];
       var settled = false;
@@ -407,7 +411,7 @@ class _RenderNeumorphicColumn extends RenderBox
     // Whole pixels, as a browser snaps boxes: a 1 px rule at a fractional y paints as two faint lines.
     var y = 0.0;
     for (var c = firstChild; c != null; c = childAfter(c)) {
-      (c.parentData as _NeumorphicColumnData).offset = Offset(
+      (c.parentData as NeumorphicColumnParentData).offset = Offset(
         0,
         y.roundToDouble(),
       );
@@ -429,10 +433,10 @@ class _RenderNeumorphicColumn extends RenderBox
     if (_spineX != null && _spineColor != null && firstChild != null) {
       final first = firstChild!, last = lastChild!;
       final y0 =
-          (first.parentData as _NeumorphicColumnData).offset.dy +
+          (first.parentData as NeumorphicColumnParentData).offset.dy +
           first.size.height / 2;
       final y1 =
-          (last.parentData as _NeumorphicColumnData).offset.dy +
+          (last.parentData as NeumorphicColumnParentData).offset.dy +
           last.size.height / 2;
       final x = _dir == TextDirection.ltr
           ? _spineX!

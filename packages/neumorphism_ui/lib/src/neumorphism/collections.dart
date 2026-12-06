@@ -14,7 +14,8 @@ import 'entries.dart';
 import 'frames.dart';
 import 'helpers/cell_bank.dart' show neumorphicFadedScroll;
 import 'helpers/cap_label.dart';
-import 'helpers/geometry.dart' show cssLinear, NeumorphicOneAxisClipper;
+import 'helpers/geometry.dart'
+    show neumorphicLinearGradient, NeumorphicOneAxisClipper;
 import 'helpers/panel.dart';
 import 'localizations.dart';
 import 'moves.dart';
@@ -1167,7 +1168,7 @@ class _ActionFace extends CustomPainter {
       // shaded toward the wall's shadow, which is lighter than ink or pigment, the faces read lit from below.
       face: fill == null
           ? null
-          : cssLinear(box, c.litAngle(145), [
+          : neumorphicLinearGradient(box, c.litAngle(145), [
               fill!,
               // A face of the wall (an armed destructive key) shades toward the wall's own shadow.
               fill == c.pigment

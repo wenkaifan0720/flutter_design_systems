@@ -30,7 +30,7 @@ import 'helpers/cap_label.dart';
 import 'helpers/eased_lines.dart';
 import 'helpers/error_line.dart';
 import 'helpers/field_hooks.dart';
-import 'helpers/geometry.dart' show cssLinear;
+import 'helpers/geometry.dart' show neumorphicLinearGradient;
 import 'helpers/field_list.dart' show NeumorphicFieldListOwner;
 import 'helpers/panel.dart';
 import 'helpers/reach.dart';
@@ -1767,7 +1767,7 @@ class _RangeTrack extends CustomPainter {
       light: (const Offset(-1, -1), 2),
       dark: (const Offset(1, 1), 2),
       face: colors.dark
-          ? cssLinear(Offset.zero & size, 90, [floor, floor])
+          ? neumorphicLinearGradient(Offset.zero & size, 90, [floor, floor])
           : null,
       flat: flat,
       elevation: elevation,
@@ -1790,7 +1790,7 @@ class _RangeTrack extends CustomPainter {
       light: (const Offset(-1, -1), 2),
       dark: (const Offset(1, 1), 2),
       tone: span ?? colors.pigment,
-      face: cssLinear(spanBox, 90, [
+      face: neumorphicLinearGradient(spanBox, 90, [
         span ?? colors.pigment,
         span ?? colors.pigment,
       ]),

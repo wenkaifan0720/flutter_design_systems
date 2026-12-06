@@ -3,7 +3,6 @@
 // parts' own examples are gallery_live_test's.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
-import 'package:neumorphism_ui/neumorphism_host.dart';
 import 'package:neumorphism_ui/neumorphism_parts.dart' show NeumorphicChart;
 
 // ignore_for_file: avoid_relative_lib_imports — the gallery under test is the example app, not a package dependency.
@@ -275,9 +274,10 @@ void main() {
       await tapLive(tester, find.text('Filters'));
       seen.addAll(builtWidgets(tester));
       await tapLive(tester, find.text('Show 12 rooms'));
-      // Not a part of an app's screen: the gallery's preview frame. The app's
-      // frame stands round every page: the example app is built on it.
-      final notOnAPage = {'$NeumorphicPreview', '$NeumorphicAppShell'};
+      // Not a part of an app's screen: the app's frame, which stands round
+      // every page (the example app is built on it). The gallery's preview is
+      // the example's shell, which the main library doesn't export.
+      final notOnAPage = {'$NeumorphicAppShell'};
       expect(
         exportedWidgets().difference(seen).difference(notOnAPage),
         isEmpty,

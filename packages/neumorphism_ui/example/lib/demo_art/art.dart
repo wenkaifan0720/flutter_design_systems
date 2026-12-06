@@ -129,7 +129,7 @@ class _GablePainter extends CustomPainter {
       moon,
       Paint()
         ..isAntiAlias = true
-        ..shader = cssRadial(moon.getBounds(), .38, .3, [
+        ..shader = neumorphicRadialGradient(moon.getBounds(), .38, .3, [
           c.art.moon,
           c.art.moonShade,
         ]),
@@ -151,7 +151,10 @@ class _GablePainter extends CustomPainter {
     canvas.drawRRect(
       stack,
       Paint()
-        ..shader = cssLinear(stack.outerRect, 90, [c.faceStart, c.faceEnd]),
+        ..shader = neumorphicLinearGradient(stack.outerRect, 90, [
+          c.faceStart,
+          c.faceEnd,
+        ]),
     );
     if (!flat) {
       canvas.drawRRect(capRect.shift(const Offset(3, 4)), _soft(c.shadow, 4));
@@ -159,7 +162,10 @@ class _GablePainter extends CustomPainter {
     canvas.drawRRect(
       capRect,
       Paint()
-        ..shader = cssLinear(capRect.outerRect, 90, [c.faceStart, c.faceEnd]),
+        ..shader = neumorphicLinearGradient(capRect.outerRect, 90, [
+          c.faceStart,
+          c.faceEnd,
+        ]),
     );
     if (!flat) {
       // The cap's catch-light along its flat top only, a hair: at 2 px it read as a stripe painted on.

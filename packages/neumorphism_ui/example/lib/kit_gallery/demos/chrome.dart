@@ -50,11 +50,8 @@ Widget kitSpecimenRailLink() => const NeumorphicRailLink(
   live: true,
 );
 
-Widget kitSpecimenPhoto() => const NeumorphicMedia(
-  slotId: 'item-1',
-  aspect: 4 / 3,
-  semanticLabel: 'A piece',
-);
+Widget kitSpecimenPhoto() =>
+    const NeumorphicMedia(aspect: 4 / 3, semanticLabel: 'A piece');
 
 Widget kitSpecimenPictureCard() => const NeumorphicPictureCard(
   glyph: Icon(NeumorphicGlyphs.lamp),

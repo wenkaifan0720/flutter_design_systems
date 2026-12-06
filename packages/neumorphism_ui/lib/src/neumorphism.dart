@@ -6,6 +6,7 @@ library;
 
 export 'neumorphism/chrome.dart' hide neumorphicPilasterWidth;
 export 'neumorphism/chrome_items.dart';
+export 'neumorphism/host.dart';
 export 'neumorphism/app_host.dart';
 export 'neumorphism/app.dart';
 export 'neumorphism/controls.dart' hide NeumorphicTapFace;
@@ -88,8 +89,6 @@ export 'package:ui_core/ui_core.dart' show RawCommand, RawCommandShortcut;
 export 'package:ui_core/ui_core.dart'
     show RawDataTableController, RawDataColumn, RawSortDirection;
 export 'package:ui_core/ui_core.dart' show RawForm, RawFormField;
-export 'package:ui_core/inventory.dart'
-    show RawInventory, RawInventoryEntry, RawInventoryRow;
 export 'package:ui_core/ui_core.dart'
     show RawWidgetsLocalizations, DefaultRawWidgetsLocalizations;
 export 'package:ui_core/ui_core.dart' show RawMenuEntry;

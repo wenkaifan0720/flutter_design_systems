@@ -16,7 +16,8 @@ import 'component_themes.dart';
 import 'styled.dart';
 import 'shapes.dart';
 import 'helpers/corners.dart';
-import 'helpers/geometry.dart' show cssLinear, neumorphicStrokePaint;
+import 'helpers/geometry.dart'
+    show neumorphicLinearGradient, neumorphicStrokePaint;
 import 'helpers/cell_bank.dart';
 import 'helpers/eased_lines.dart';
 import 'helpers/reach.dart' show NeumorphicFacePlace, NeumorphicOwnRoot;
@@ -1376,110 +1377,110 @@ class _RoundCheck extends StatelessWidget {
               // checks, which would place its edge by the shading's first dark pixel.
               return Align(
                 alignment: place,
-                child: RawKeylineFace(
-                  child: SizedBox.square(
-                    dimension: 28,
-                    child: Stack(
-                      fit: StackFit.expand,
-                      children: [
-                        neumorphicPaint(
-                          28,
-                          28,
-                          (
-                            c,
-                            value,
-                            flat,
-                            shapeBorder,
-                            look.fill,
-                            look.foreground,
-                            look.edge,
-                            look.side,
-                            neumorphicElevation(t, look),
-                          ),
-                          (canvas, s) {
-                            final shape = shapeBorder.getOuterPath(
-                              Offset.zero & s,
-                            );
-                            final mid = s.center(Offset.zero);
-                            if (value) {
-                              neumorphicPaintPressed(
-                                canvas,
-                                shape,
-                                c,
-                                light: (const Offset(-2, -2), 5),
-                                dark: (const Offset(2, 2), 5),
-                                flat: flat,
-                                elevation: neumorphicElevation(t, look),
-                                tone: neumorphicIsColourFace(look.fill, c)
-                                    ? look.fill
-                                    : null,
-                                face: look.fill == null
-                                    ? null
-                                    : cssLinear(Offset.zero & s, 145, [
-                                        look.fill!,
-                                        look.fill!,
-                                      ]),
-                              );
-                            } else {
-                              neumorphicPaintRaised(
-                                canvas,
-                                shape,
-                                c,
-                                light: (const Offset(-2, -2), 5),
-                                dark: (const Offset(3, 3), 6),
-                                flat: flat,
-                                elevation: neumorphicElevation(t, look),
-                                face: look.fill == null
-                                    ? null
-                                    : cssLinear(Offset.zero & s, 145, [
-                                        look.fill!,
-                                        look.fill!,
-                                      ]),
-                              );
-                              canvas.drawCircle(
-                                mid,
-                                7,
-                                neumorphicStrokePaint(
-                                  look.foreground ?? c.inkTertiary,
-                                  2,
-                                ),
-                              );
-                            }
-                            // The check's own edge, printed only where asked for (a style's edge or side) or in
-                            // high contrast: at rest the check reads by its moulding alone.
-                            shapeBorder
-                                .copyWith(
-                                  side:
-                                      look.side ??
-                                      (look.edge != null || t.highContrast
-                                          ? BorderSide(
-                                              color: look.edge ?? c.edge,
-                                              width: neumorphicEdgeWidth,
-                                            )
-                                          : BorderSide.none),
-                                )
-                                .paint(canvas, Offset.zero & s);
-                          },
+                child: SizedBox.square(
+                  dimension: 28,
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      neumorphicPaint(
+                        28,
+                        28,
+                        (
+                          c,
+                          value,
+                          flat,
+                          shapeBorder,
+                          look.fill,
+                          look.foreground,
+                          look.edge,
+                          look.side,
+                          neumorphicElevation(t, look),
                         ),
-                        TweenAnimationBuilder<double>(
-                          tween: Tween(end: value ? 1 : 0),
-                          duration: NeumorphicMotion.of(context).state,
-                          builder: (context, opacity, _) => opacity == 0
-                              ? const SizedBox.shrink()
-                              : Opacity(
-                                  opacity: opacity,
-                                  child: Center(
-                                    child: neumorphicGlyph(
-                                      context,
-                                      RawGlyph.check,
-                                      size: look.iconSize ?? 16,
-                                      color: look.foreground ?? c.inkSecondary,
+                        (canvas, s) {
+                          final shape = shapeBorder.getOuterPath(
+                            Offset.zero & s,
+                          );
+                          final mid = s.center(Offset.zero);
+                          if (value) {
+                            neumorphicPaintPressed(
+                              canvas,
+                              shape,
+                              c,
+                              light: (const Offset(-2, -2), 5),
+                              dark: (const Offset(2, 2), 5),
+                              flat: flat,
+                              elevation: neumorphicElevation(t, look),
+                              tone: neumorphicIsColourFace(look.fill, c)
+                                  ? look.fill
+                                  : null,
+                              face: look.fill == null
+                                  ? null
+                                  : neumorphicLinearGradient(
+                                      Offset.zero & s,
+                                      145,
+                                      [look.fill!, look.fill!],
                                     ),
+                            );
+                          } else {
+                            neumorphicPaintRaised(
+                              canvas,
+                              shape,
+                              c,
+                              light: (const Offset(-2, -2), 5),
+                              dark: (const Offset(3, 3), 6),
+                              flat: flat,
+                              elevation: neumorphicElevation(t, look),
+                              face: look.fill == null
+                                  ? null
+                                  : neumorphicLinearGradient(
+                                      Offset.zero & s,
+                                      145,
+                                      [look.fill!, look.fill!],
+                                    ),
+                            );
+                            canvas.drawCircle(
+                              mid,
+                              7,
+                              neumorphicStrokePaint(
+                                look.foreground ?? c.inkTertiary,
+                                2,
+                              ),
+                            );
+                          }
+                          // The check's own edge, printed only where asked for (a style's edge or side) or in
+                          // high contrast: at rest the check reads by its moulding alone.
+                          shapeBorder
+                              .copyWith(
+                                side:
+                                    look.side ??
+                                    (look.edge != null || t.highContrast
+                                        ? BorderSide(
+                                            color: look.edge ?? c.edge,
+                                            width: neumorphicEdgeWidth,
+                                          )
+                                        : BorderSide.none),
+                              )
+                              .paint(canvas, Offset.zero & s);
+                        },
+                      ),
+                      TweenAnimationBuilder<double>(
+                        tween: Tween(end: value ? 1 : 0),
+                        duration: NeumorphicMotion.of(context).state,
+                        builder: (context, opacity, _) => opacity == 0
+                            ? const SizedBox.shrink()
+                            : Opacity(
+                                opacity: opacity,
+                                child: Center(
+                                  child: neumorphicGlyph(
+                                    context,
+                                    RawGlyph.check,
+                                    size: look.iconSize ?? 16,
+                                    color: look.foreground ?? c.inkSecondary,
                                   ),
                                 ),
-                        ),
-                      ],
-                    ),
+                              ),
+                      ),
+                    ],
                   ),
                 ),
               );

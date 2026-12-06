@@ -667,7 +667,10 @@ class _SplitBody extends CustomPainter {
       c,
       light: (const Offset(-4, -4), 10),
       dark: (const Offset(5, 5), 12),
-      face: cssLinear(box, c.litAngle(145), [c.pigment, c.pigmentDk]),
+      face: neumorphicLinearGradient(box, c.litAngle(145), [
+        c.pigment,
+        c.pigmentDk,
+      ]),
       elevation: elevation,
       flat: flat,
       rim: false,
@@ -714,7 +717,10 @@ class _SplitHalf extends CustomPainter {
       c,
       light: (const Offset(-3, -3), 7),
       dark: (const Offset(3, 3), 7),
-      face: cssLinear(box, c.litAngle(145), [colour, fill ?? c.pigmentDk]),
+      face: neumorphicLinearGradient(box, c.litAngle(145), [
+        colour,
+        fill ?? c.pigmentDk,
+      ]),
       tone: colour,
       elevation: elevation.copyWith(
         depth: elevation.depth * down,

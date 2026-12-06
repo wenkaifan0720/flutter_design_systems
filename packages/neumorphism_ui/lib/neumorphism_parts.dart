@@ -8,10 +8,8 @@
 library;
 
 export 'package:ui_core/ui_core.dart';
-export 'package:ui_core/inventory.dart';
 
 export 'neumorphism_ui.dart';
-export 'neumorphism_host.dart';
 export 'src/neumorphism/chart.dart';
 export 'src/neumorphism/chrome.dart';
 export 'src/neumorphism/controls.dart';

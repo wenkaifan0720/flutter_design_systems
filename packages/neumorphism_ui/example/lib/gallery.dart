@@ -8,17 +8,14 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/scheduler.dart' show timeDilation;
 import 'package:flutter/services.dart' show SystemNavigator;
 import 'package:neumorphism_ui/neumorphism_ui.dart';
-import 'package:neumorphism_ui/neumorphism_host.dart';
 
 import 'kit_gallery/hearth.dart';
 import 'kit_gallery/live.dart';
 import 'kit_gallery/kit.dart';
 import 'kit_gallery/kit_words.dart';
 
-Future<void> main() async {
+void main() {
   WidgetsFlutterBinding.ensureInitialized();
-  // The faces before the first frame: on the web the words never flash in a fallback face.
-  await neumorphicLoadFonts();
   // A page opens by link, in the looks' shared form /#/<page>?theme=dark&dir=rtl&text=200 or the gallery's own
   // ?design=<page>&dark=1&rtl=1&text=2 (and ?contrast=1, ?density=compact, ?slow=8).
   final link = Uri.parse(Uri.base.fragment.isEmpty ? '/' : Uri.base.fragment);

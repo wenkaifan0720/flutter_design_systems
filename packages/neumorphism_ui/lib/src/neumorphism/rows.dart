@@ -8,7 +8,7 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
-import 'package:ui_core/ui_core.dart';
+import 'package:ui_core/ui_core.dart' show RawInputDecorator;
 
 import 'chrome_metrics.dart';
 import 'controls.dart';
@@ -824,10 +824,7 @@ class NeumorphicListTile extends StatelessWidget {
           top: top,
           threeTall: threeTall,
           firstLine: lineOf(titleStyle),
-          children: [
-            ?lead,
-            RawKeylineRegion(label: 'words', child: words),
-          ],
+          children: [?lead, words],
         );
       }
       // The words and the action start on a keyline of their own, after the mark: one region, so an action under the
@@ -843,17 +840,14 @@ class NeumorphicListTile extends StatelessWidget {
         firstLine: lineOf(titleStyle),
         children: [
           ?lead,
-          RawKeylineRegion(
-            label: 'words',
-            child: _WordsAndAction(
-              wide: wide,
-              need: need,
-              centre: !top,
-              threeTall: threeTall,
-              firstLine: lineOf(titleStyle),
-              // The figure stands where it stands without an action, beside the words or under them.
-              children: [words, action!],
-            ),
+          _WordsAndAction(
+            wide: wide,
+            need: need,
+            centre: !top,
+            threeTall: threeTall,
+            firstLine: lineOf(titleStyle),
+            // The figure stands where it stands without an action, beside the words or under them.
+            children: [words, action!],
           ),
         ],
       );
@@ -1934,45 +1928,42 @@ class NeumorphicLevelRow extends StatelessWidget {
               ),
               // The level stands under the words: a keyline of its own, after the well.
               if (leveled)
-                RawKeylineRegion(
-                  label: 'level',
-                  child: Padding(
-                    padding: const EdgeInsetsDirectional.only(start: 58),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: NeumorphicSlider(
-                            semanticLabel: neumorphicWordsOf(title) ?? '',
-                            value: level!,
-                            onChanged: onLevelChanged,
+                Padding(
+                  padding: const EdgeInsetsDirectional.only(start: 58),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: NeumorphicSlider(
+                          semanticLabel: neumorphicWordsOf(title) ?? '',
+                          value: level!,
+                          onChanged: onLevelChanged,
+                        ),
+                      ),
+                      if (figure != null) ...[
+                        const SizedBox(width: 14),
+                        SizedBox(
+                          width: neumorphicWidestWord(
+                            neumorphicWordsOf(figure) ?? '',
+                            t.textTheme.caption
+                                .copyWith(fontWeight: FontWeight.w700)
+                                .tabular,
+                            textScaler: MediaQuery.textScalerOf(context),
+                          ).clamp(40.0, 96.0),
+                          child: neumorphicText(
+                            figure!,
+                            textAlign: TextAlign.end,
+                            style: t.textTheme.caption
+                                .copyWith(
+                                  fontWeight: FontWeight.w700,
+                                  color: c.ink,
+                                )
+                                .tabular
+                                .merge(look.textStyle)
+                                .copyWith(color: look.foreground),
                           ),
                         ),
-                        if (figure != null) ...[
-                          const SizedBox(width: 14),
-                          SizedBox(
-                            width: neumorphicWidestWord(
-                              neumorphicWordsOf(figure) ?? '',
-                              t.textTheme.caption
-                                  .copyWith(fontWeight: FontWeight.w700)
-                                  .tabular,
-                              textScaler: MediaQuery.textScalerOf(context),
-                            ).clamp(40.0, 96.0),
-                            child: neumorphicText(
-                              figure!,
-                              textAlign: TextAlign.end,
-                              style: t.textTheme.caption
-                                  .copyWith(
-                                    fontWeight: FontWeight.w700,
-                                    color: c.ink,
-                                  )
-                                  .tabular
-                                  .merge(look.textStyle)
-                                  .copyWith(color: look.foreground),
-                            ),
-                          ),
-                        ],
                       ],
-                    ),
+                    ],
                   ),
                 ),
             ],

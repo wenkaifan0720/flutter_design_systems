@@ -115,7 +115,7 @@ void neumorphicPaintLed(
     r,
     Paint()
       ..isAntiAlias = true
-      ..shader = cssRadial(
+      ..shader = neumorphicRadialGradient(
         box,
         c.litAcross(.35),
         .35,
@@ -689,7 +689,7 @@ void neumorphicPaintDome(
     light: (Offset(-light, -light), light * 2.3),
     dark: (Offset(dark, dark), dark * 2.5),
     lightColor: c.highlightSoft,
-    face: cssRadial(
+    face: neumorphicRadialGradient(
       box,
       c.litAcross(.34),
       .28,

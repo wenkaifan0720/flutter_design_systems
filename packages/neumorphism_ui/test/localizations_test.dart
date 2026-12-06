@@ -3,6 +3,7 @@
 // digits. English reads as it did.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
+import 'package:ui_core/ui_core.dart';
 
 Future<NeumorphicLocalizations> _words(
   WidgetTester tester,

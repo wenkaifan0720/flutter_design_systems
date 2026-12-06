@@ -1,6 +1,5 @@
 // Each spoken-only name neumorphism_ui 0.8.0 renamed to semanticLabel, used once; dart fix renames it
 // (semantic_labels.dart.expect).
-import 'package:neumorphism_ui/neumorphism_host.dart';
 import 'package:neumorphism_ui/neumorphism_parts.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
 

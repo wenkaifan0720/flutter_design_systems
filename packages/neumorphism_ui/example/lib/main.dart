@@ -6,11 +6,7 @@
 
 import 'package:neumorphism_ui/neumorphism_ui.dart';
 
-Future<void> main() async {
-  WidgetsFlutterBinding.ensureInitialized();
-  await neumorphicLoadFonts(); // the bundled faces, before the first frame
-  runApp(ShelfApp());
-}
+void main() => runApp(ShelfApp());
 
 // The data
 

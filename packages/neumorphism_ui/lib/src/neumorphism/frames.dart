@@ -10,7 +10,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:ui_core/ui_core.dart';
+import 'package:ui_core/ui_core.dart' show RawPalette;
 
 import 'helpers/geometry.dart';
 import 'theme.dart';
@@ -156,9 +156,15 @@ Shader? neumorphicFormFace(
   final lo = base == null ? c.faceEnd : _shade(base, -.1);
   return switch (form) {
     NeumorphicForm.flat =>
-      base == null ? null : cssLinear(box, 0, [base, base]),
-    NeumorphicForm.convex => cssLinear(box, c.litAngle(145), [hi, lo]),
-    NeumorphicForm.concave => cssLinear(box, c.litAngle(145), [lo, hi]),
+      base == null ? null : neumorphicLinearGradient(box, 0, [base, base]),
+    NeumorphicForm.convex => neumorphicLinearGradient(box, c.litAngle(145), [
+      hi,
+      lo,
+    ]),
+    NeumorphicForm.concave => neumorphicLinearGradient(box, c.litAngle(145), [
+      lo,
+      hi,
+    ]),
     NeumorphicForm.dome => RadialGradient(
       center: Alignment(c.litAcross(.32) * 2 - 1, c.litDown(.32) * 2 - 1),
       radius: .95,
@@ -667,7 +673,9 @@ class _CastPainter extends CustomPainter {
         ));
     // A colour face (the pigment on a checked box, a filled key) keeps its colour when it sinks.
     final tone = neumorphicIsColourFace(fill, c) ? fill : null;
-    final face = fill == null ? null : cssLinear(box, 145, [fill!, fill!]);
+    final face = fill == null
+        ? null
+        : neumorphicLinearGradient(box, 145, [fill!, fill!]);
     if (depression == 0 && boundary && draw == NeumorphicDraw.groove) {
       // A control found by its edge, with no line to find it by: a tighter, darker inset, so the well's rim reads
       // as an edge at a glance, day and night.
@@ -1130,7 +1138,7 @@ class NeumorphicSurface extends StatelessWidget {
         // and the hero cast hold things judged by their own keylines, so they stay unmarked.
         return switch (cast) {
           NeumorphicSurfaceLevel.slab || NeumorphicSurfaceLevel.casting => face,
-          _ => RawKeylineFace(child: face),
+          _ => face,
         };
       },
     );
@@ -1219,14 +1227,12 @@ class NeumorphicSlab extends StatelessWidget {
       EdgeInsets.all(t.desk ? 24 : 20);
   @override
   // A slab (a card, a list's section) holds its own keylines: ui_core's keyline check measures every screen built on it.
-  Widget build(BuildContext context) => RawKeylineRegion(
-    child: NeumorphicSurface(
-      cast: NeumorphicSurfaceLevel.slab,
-      style: style,
-      themeStyle: NeumorphicTheme.of(context).cardStyle,
-      padding: padding ?? inset(NeumorphicTheme.of(context)),
-      child: child,
-    ),
+  Widget build(BuildContext context) => NeumorphicSurface(
+    cast: NeumorphicSurfaceLevel.slab,
+    style: style,
+    themeStyle: NeumorphicTheme.of(context).cardStyle,
+    padding: padding ?? inset(NeumorphicTheme.of(context)),
+    child: child,
   );
 
   @override

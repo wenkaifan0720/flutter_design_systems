@@ -1,52 +1,43 @@
-// Neumorphism's part of the app host: what the host app mounts around its router (the theme, the ground, the shell's
-// act and scope, its pages and the preview frame). The package exports it from neumorphism_host.dart, beside the
-// main library, not in it: an app built on the package draws its screens without it.
+// What an app's router and shell draw Neumorphism's pages with: the shell's act and the scope its pages read, its pages
+// and sheets. The preview a gallery shows a page in and a generated app's tabs are the example's (preview.dart,
+// design.shell).
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ui_core/ui_core.dart';
-import 'package:ui_core/host.dart';
 
-import 'app_host.dart';
 import 'localizations.dart';
 import 'theme.dart';
-import 'chrome.dart';
 import 'chrome_items.dart';
 import 'helpers/veil.dart';
 import 'helpers/page_motion.dart';
-import 'helpers/slot.dart';
-
-/// One tab of an app's shell: its glyph, its label and an optional [key] for its hit target, to find it in a test.
-///
-/// ```dart
-/// NeumorphicTab(Icon(NeumorphicGlyphs.house), 'Today', ValueKey('open-today'))
-/// ```
-@immutable
-class NeumorphicTab {
-  /// Creates a [NeumorphicTab].
-  const NeumorphicTab(this.icon, this.label, [this.key]);
-
-  /// The glyph displayed with the content.
-  final Widget icon;
-
-  /// The text identifying this item or control.
-  final String label;
-
-  /// The identity of this item when building its widget.
-  final Key? key;
-}
 
 /// The app-level act beside the tabs: a small round key in the tab bar's middle on a phone, the sidebar's wide act on a desktop.
-/// A plain moulded key when [accent] is off.
-class NeumorphicShellAction extends ShellAction {
+/// A plain moulded key when [accent] is off. A [NeumorphicChromeScope] carries it to the chrome.
+@immutable
+class NeumorphicShellAction {
   /// Creates a [NeumorphicShellAction].
-  // ignore: prefer_const_constructors_in_immutables — ui_core's ShellAction has no const constructor.
-  NeumorphicShellAction({
-    required super.icon,
-    required super.onPressed,
-    super.label,
-    super.accent,
-    super.key,
+  const NeumorphicShellAction({
+    required this.icon,
+    required this.onPressed,
+    this.label,
+    this.accent = true,
+    this.key,
   });
+
+  /// The glyph the act wears.
+  final IconData icon;
+
+  /// What the act does, run with a context under the app's navigator (or router).
+  final void Function(BuildContext context) onPressed;
+
+  /// What the act does, announced for an icon-only key, and printed beside the glyph on a desktop's sidebar.
+  final String? label;
+
+  /// Whether the act is the app's standing invitation, drawn in the accent rather than as a plain moulded key.
+  final bool accent;
+
+  /// A key set on the act's hit target, so a test or a driver can find and tap it; null sets none.
+  final Key? key;
 }
 
 /// What every page under the shell reads: the app's name and its destinations.
@@ -75,7 +66,7 @@ class NeumorphicChromeScope extends InheritedWidget {
   final int selectedIndex;
 
   /// The primary action available to the surrounding chrome.
-  final ShellAction? action;
+  final NeumorphicShellAction? action;
 
   /// The nearest chrome configuration, or null outside a chrome scope.
   static NeumorphicChromeScope? maybeOf(BuildContext context) =>
@@ -95,7 +86,11 @@ class NeumorphicChromeScope extends InheritedWidget {
       ..add(IterableProperty<NeumorphicNavItem>('nav', nav))
       ..add(IntProperty('selectedIndex', selectedIndex))
       ..add(
-        DiagnosticsProperty<ShellAction>('action', action, defaultValue: null),
+        DiagnosticsProperty<NeumorphicShellAction>(
+          'action',
+          action,
+          defaultValue: null,
+        ),
       );
   }
 }
@@ -282,201 +277,5 @@ class NeumorphicSheetPage<T> extends Page<T> {
         ),
       ),
     );
-  }
-}
-
-/// How a page stands in its preview.
-/// The route framing demonstrated by a preview.
-enum NeumorphicPresentation {
-  /// A top-level screen with navigation chrome.
-  root,
-
-  /// A screen reached by forward navigation.
-  pushed,
-
-  /// Content presented as a sheet or drawer.
-  sheet,
-}
-
-/// One page's isolated preview: the same host, tab bar, route and sheet the app gives it live, without the router.
-///
-/// ```dart
-/// NeumorphicPreview(child: NeumorphicScaffold(body: Text('A preview')))
-/// ```
-class NeumorphicPreview extends StatelessWidget {
-  /// Creates a [NeumorphicPreview].
-  const NeumorphicPreview({
-    super.key,
-    required this.child,
-    this.light,
-    this.darkData,
-    this.presentation = NeumorphicPresentation.root,
-    this.tabs = const [],
-    this.activeIndex = 0,
-    this.action,
-    this.brand,
-    this.drawer = false,
-    this.platform = PreviewPlatform.android,
-    this.brightness = Brightness.light,
-  });
-
-  /// The content placed inside this component.
-  final Widget child;
-
-  /// The theme used in the light appearance, or the default when null.
-  final NeumorphicThemeData? light;
-
-  /// The theme used in the dark appearance, or the default when null.
-  final NeumorphicThemeData? darkData;
-
-  /// The route presentation demonstrated by this preview.
-  final NeumorphicPresentation presentation;
-
-  /// The navigation destinations shown by the preview.
-  final List<NeumorphicTab> tabs;
-
-  /// The zero-based index of the active preview destination.
-  final int activeIndex;
-
-  /// An optional primary preview action.
-  final ShellAction? action;
-
-  /// An optional name displayed in the preview chrome.
-  final String? brand;
-
-  /// Whether the sheet presentation uses a side drawer.
-  final bool drawer;
-
-  /// The platform whose adaptive layout is demonstrated.
-  final PreviewPlatform platform;
-
-  /// The appearance used to resolve the theme.
-  final Brightness brightness;
-  @override
-  Widget build(BuildContext context) {
-    final nav = [
-      for (final tab in tabs)
-        NeumorphicNavItem(
-          label: Text(tab.label),
-          icon: tab.icon,
-          key: tab.key,
-          onPressed: () {},
-        ),
-    ];
-    Widget scoped(Widget page) => tabs.isEmpty
-        ? page
-        : NeumorphicChromeScope(
-            brand: NeumorphicBrand(name: neumorphicTextOf(brand)),
-            nav: nav,
-            selectedIndex: activeIndex,
-            action: action,
-            child: page,
-          );
-    return PreviewFrame(
-      platform: platform,
-      brightness: brightness,
-      // The preview's app in a semantics container of its own: its first route's modal barrier hides from a screen
-      // reader whatever was painted before it in the same container, so a preview on a page would take the page above
-      // it (material_ui's MaterialApp has none of the containers Flutter's own MaterialApp had).
-      child: Semantics(
-        container: true,
-        child: MaterialApp(
-          key: ValueKey<Object>((presentation, drawer)),
-          debugShowCheckedModeBanner: false,
-          builder: (context, app) => NeumorphicHost(
-            theme: light,
-            darkTheme: darkData,
-            brightness: brightness,
-            child: app ?? const SizedBox.shrink(),
-          ),
-          home: switch (presentation) {
-            NeumorphicPresentation.root => Builder(
-              builder: (context) => tabs.isEmpty
-                  ? child
-                  : Column(
-                      children: [
-                        Expanded(child: scoped(child)),
-                        if (!NeumorphicTheme.of(context).desk)
-                          NeumorphicNavigationBar(
-                            items: nav,
-                            selectedIndex: activeIndex,
-                            action: action,
-                          ),
-                      ],
-                    ),
-            ),
-            NeumorphicPresentation.pushed => PreviewStage(
-              route: (context, page) => NeumorphicPage<void>(
-                key: const ValueKey<String>('neumorphism-preview'),
-                child: page,
-              ).createRoute(context),
-              child: scoped(child),
-            ),
-            NeumorphicPresentation.sheet => PreviewStage(
-              route: (context, page) => NeumorphicSheetPage<void>(
-                key: const ValueKey<String>('neumorphism-preview'),
-                drawer: drawer,
-                child: page,
-              ).createRoute(context),
-              child: child,
-            ),
-          },
-        ),
-      ),
-    );
-  }
-
-  @override
-  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
-    super.debugFillProperties(properties);
-    properties
-      ..add(
-        DiagnosticsProperty<NeumorphicThemeData>(
-          'light',
-          light,
-          defaultValue: null,
-        ),
-      )
-      ..add(
-        DiagnosticsProperty<NeumorphicThemeData>(
-          'darkData',
-          darkData,
-          defaultValue: null,
-        ),
-      )
-      ..add(
-        EnumProperty<NeumorphicPresentation>(
-          'presentation',
-          presentation,
-          defaultValue: NeumorphicPresentation.root,
-        ),
-      )
-      ..add(
-        IterableProperty<NeumorphicTab>(
-          'tabs',
-          tabs,
-          defaultValue: const <NeumorphicTab>[],
-        ),
-      )
-      ..add(IntProperty('activeIndex', activeIndex, defaultValue: 0))
-      ..add(
-        DiagnosticsProperty<ShellAction>('action', action, defaultValue: null),
-      )
-      ..add(StringProperty('brand', brand, defaultValue: null))
-      ..add(DiagnosticsProperty<bool>('drawer', drawer, defaultValue: false))
-      ..add(
-        EnumProperty<PreviewPlatform>(
-          'platform',
-          platform,
-          defaultValue: PreviewPlatform.android,
-        ),
-      )
-      ..add(
-        EnumProperty<Brightness>(
-          'brightness',
-          brightness,
-          defaultValue: Brightness.light,
-        ),
-      );
   }
 }

@@ -1101,7 +1101,7 @@ class _ActPainter extends CustomPainter {
     // takes its pressed pair. A release runs back from wherever it is.
     final up = math.max(0.0, 1 - 2 * down);
     final pressed = math.max(0.0, 2 * down - 1);
-    final face = cssLinear(box, c.litAngle(145), [
+    final face = neumorphicLinearGradient(box, c.litAngle(145), [
       fill ?? c.pigment,
       fill ?? c.pigmentDk,
     ]);
@@ -1465,50 +1465,48 @@ class _ActButtonState extends State<_ActButton> {
     Widget paint(Widget child, {required EdgeInsets padding}) =>
         AnimatedNeumorphicShape(
           shape: drawn ?? shape,
-          builder: (context, border) => RawKeylineFace(
-            child: TweenAnimationBuilder<double>(
-              // Held in while busy, as a moulded key is.
-              tween: Tween(
-                end:
-                    states.contains(WidgetState.pressed) ||
-                        (widget.busy && widget.showBusy)
-                    ? 1
-                    : 0,
+          builder: (context, border) => TweenAnimationBuilder<double>(
+            // Held in while busy, as a moulded key is.
+            tween: Tween(
+              end:
+                  states.contains(WidgetState.pressed) ||
+                      (widget.busy && widget.showBusy)
+                  ? 1
+                  : 0,
+            ),
+            duration: NeumorphicMotion.of(context).press,
+            curve: NeumorphicMotion.of(context).enter,
+            builder: (context, down, child) => CustomPaint(
+              painter: _ActPainter(
+                c,
+                NeumorphicFlatScope.of(context),
+                widget.round ? diameter / 2 : t.shapes.control,
+                down,
+                border: border,
+                fill: look.fill,
+                // High contrast prints the act's fine outline too, as it does every part's.
+                side:
+                    look.side ??
+                    (look.edge != null || t.highContrast
+                        ? BorderSide(
+                            color: look.edge ?? c.edge,
+                            width: neumorphicEdgeWidth,
+                          )
+                        : null),
+                elevation: neumorphicElevation(t, look),
               ),
-              duration: NeumorphicMotion.of(context).press,
-              curve: NeumorphicMotion.of(context).enter,
-              builder: (context, down, child) => CustomPaint(
-                painter: _ActPainter(
-                  c,
-                  NeumorphicFlatScope.of(context),
-                  widget.round ? diameter / 2 : t.shapes.control,
-                  down,
-                  border: border,
-                  fill: look.fill,
-                  // High contrast prints the act's fine outline too, as it does every part's.
-                  side:
-                      look.side ??
-                      (look.edge != null || t.highContrast
-                          ? BorderSide(
-                              color: look.edge ?? c.edge,
-                              width: neumorphicEdgeWidth,
-                            )
-                          : null),
-                  elevation: neumorphicElevation(t, look),
-                ),
-                child: child,
-              ),
-              child: Padding(
-                padding:
-                    padding +
-                    (layout == null
-                        ? EdgeInsets.zero
-                        : border?.dimensions.resolve(
-                                Directionality.of(context),
-                              ) ??
-                              EdgeInsets.zero),
-                child: child,
-              ),
+              child: child,
+            ),
+            child: Padding(
+              padding:
+                  padding +
+                  (layout == null
+                      ? EdgeInsets.zero
+                      : border?.dimensions.resolve(
+                              Directionality.of(context),
+                            ) ??
+                            EdgeInsets.zero),
+              child: child,
             ),
           ),
         );
@@ -5474,9 +5472,12 @@ class _SwitchPainter extends CustomPainter {
           ? c.pigmentDk.withValues(alpha: .7)
           : c.shadowInset.withValues(alpha: c.dark ? .9 : .55),
       face: fill != null
-          ? cssLinear(slot, 145, [fill!, fill!])
+          ? neumorphicLinearGradient(slot, 145, [fill!, fill!])
           : on
-          ? cssLinear(slot, c.litAngle(145), [c.pigmentDk, c.pigment])
+          ? neumorphicLinearGradient(slot, c.litAngle(145), [
+              c.pigmentDk,
+              c.pigment,
+            ])
           : null,
       flat: flat,
       elevation: elevation,
@@ -5520,7 +5521,7 @@ class _SwitchPainter extends CustomPainter {
       light: (const Offset(-1, -1), 2),
       dark: (const Offset(2, 2), 5),
       lightColor: c.highlightSoft,
-      face: cssLinear(knob, c.litAngle(145), [
+      face: neumorphicLinearGradient(knob, c.litAngle(145), [
         foreground ?? c.domeLight,
         foreground ?? c.domeMid,
       ]),
@@ -5687,53 +5688,48 @@ class NeumorphicSwitch extends StatelessWidget {
             final look = neumorphicStyleOf([style, t.switchStyle], states);
             // The track is the switch's face, whichever end its thumb stands at: marked for ui_core's checks, which
             // would read an off switch's ground-coloured track by its thumb alone.
-            final paint = RawKeylineFace(
-              child: RepaintBoundary(
-                child: AnimatedNeumorphicShape(
-                  shape: look.shape ?? t.shapes.capsule,
-                  builder: (context, border) => TweenAnimationBuilder<double>(
-                    tween: Tween(end: focused ? 1 : 0),
+            final paint = RepaintBoundary(
+              child: AnimatedNeumorphicShape(
+                shape: look.shape ?? t.shapes.capsule,
+                builder: (context, border) => TweenAnimationBuilder<double>(
+                  tween: Tween(end: focused ? 1 : 0),
+                  duration: motion.state,
+                  curve: motion.enter,
+                  builder: (context, focus, _) => TweenAnimationBuilder<double>(
+                    tween: Tween(end: value ? 1 : 0),
                     duration: motion.state,
-                    curve: motion.enter,
-                    builder: (context, focus, _) =>
-                        TweenAnimationBuilder<double>(
-                          tween: Tween(end: value ? 1 : 0),
-                          duration: motion.state,
-                          curve: motion.standard,
-                          builder: (context, position, _) => CustomPaint(
-                            painter: _SwitchPainter(
-                              value,
-                              t.colors,
-                              NeumorphicFlatScope.of(context),
-                              size,
-                              position,
-                              focus: focus.clamp(0.0, 1.0),
-                              border: border,
-                              // The thumb is the track moved in by its inset: round in a capsule, square in a square track,
-                              // concentric either way.
-                              knobBorder: NeumorphicShapes.inset(
-                                border ??
-                                    NeumorphicRoundedBorder(
-                                      radius: size.height / 2,
-                                    ),
-                                size.height * .125,
-                              ),
-                              fill: look.fill,
-                              foreground: look.foreground,
-                              side:
-                                  look.side ??
-                                  (look.edge != null || t.highContrast
-                                      ? BorderSide(
-                                          color: look.edge ?? t.colors.edge,
-                                          width: neumorphicEdgeWidth,
-                                        )
-                                      : BorderSide.none),
-                              elevation: neumorphicElevation(t, look),
-                              rule: neumorphicRuleWidth,
-                              rtl: rtl,
-                            ),
-                          ),
+                    curve: motion.standard,
+                    builder: (context, position, _) => CustomPaint(
+                      painter: _SwitchPainter(
+                        value,
+                        t.colors,
+                        NeumorphicFlatScope.of(context),
+                        size,
+                        position,
+                        focus: focus.clamp(0.0, 1.0),
+                        border: border,
+                        // The thumb is the track moved in by its inset: round in a capsule, square in a square track,
+                        // concentric either way.
+                        knobBorder: NeumorphicShapes.inset(
+                          border ??
+                              NeumorphicRoundedBorder(radius: size.height / 2),
+                          size.height * .125,
                         ),
+                        fill: look.fill,
+                        foreground: look.foreground,
+                        side:
+                            look.side ??
+                            (look.edge != null || t.highContrast
+                                ? BorderSide(
+                                    color: look.edge ?? t.colors.edge,
+                                    width: neumorphicEdgeWidth,
+                                  )
+                                : BorderSide.none),
+                        elevation: neumorphicElevation(t, look),
+                        rule: neumorphicRuleWidth,
+                        rtl: rtl,
+                      ),
+                    ),
                   ),
                 ),
               ),
@@ -5990,7 +5986,7 @@ class _SliderPainter extends CustomPainter {
       c,
       light: (const Offset(-3, -3), 7),
       dark: (const Offset(3, 3), 7),
-      face: c.dark ? cssLinear(track, 90, [floor, floor]) : null,
+      face: c.dark ? neumorphicLinearGradient(track, 90, [floor, floor]) : null,
       flat: flat,
       elevation: elevation,
     );
@@ -6014,7 +6010,7 @@ class _SliderPainter extends CustomPainter {
         light: (const Offset(-3, -3), 7),
         dark: (const Offset(3, 3), 7),
         tone: fill ?? c.pigment,
-        face: cssLinear(filled, rtl ? 270 : 90, [
+        face: neumorphicLinearGradient(filled, rtl ? 270 : 90, [
           fill ?? c.pigmentHi,
           fill ?? c.pigment,
         ]),
@@ -6031,7 +6027,7 @@ class _SliderPainter extends CustomPainter {
       light: (const Offset(-2, -2), 5),
       dark: (const Offset(3, 3), 7),
       lightColor: c.highlightSoft,
-      face: cssLinear(knob, c.litAngle(145), [
+      face: neumorphicLinearGradient(knob, c.litAngle(145), [
         foreground ?? c.domeLight,
         foreground ?? c.domeMid,
       ]),

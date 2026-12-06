@@ -19,15 +19,15 @@ const Map<String, List<String>> _faces = {
   ],
 };
 
-/// Loads the faces Neumorphism bundles and the Lucide icon font its glyphs ([NeumorphicGlyphs]) are drawn in, so the
-/// first frame is set in them. Await it before `runApp`: on the web a bundled font otherwise arrives after the first
-/// frames, which flash in a fallback face, and a glyph shows as an empty box. An app that names its own faces
-/// (`NeumorphicTypeface.app`) loads those itself, the same way, with a `FontLoader`.
+/// Loads the faces Neumorphism bundles and the Lucide icon font its glyphs
+/// ([NeumorphicGlyphs]) are drawn in into a widget test.
+///
+/// An app needs no call: Flutter registers a package's fonts as it starts, and
+/// on the web before the first frame. `flutter_test` doesn't, and draws text in
+/// its test font until a test loads them, as a golden does:
 ///
 /// ```dart
-/// WidgetsFlutterBinding.ensureInitialized();
-/// await neumorphicLoadFonts();
-/// runApp(const MyApp());
+/// setUpAll(neumorphicLoadFonts);
 /// ```
 Future<void> neumorphicLoadFonts() => Future.wait([
   for (final MapEntry(key: family, value: files) in _faces.entries)

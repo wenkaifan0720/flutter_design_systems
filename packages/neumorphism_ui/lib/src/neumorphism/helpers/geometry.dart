@@ -21,8 +21,9 @@ Path neumorphicDialArc(double cx, double cy, double r, double d0, double d1) {
   return Path()..addArc(rect, start, (d1 - d0) * math.pi / 180);
 }
 
-/// CSS's `linear-gradient(<deg>, ...)` across [box].
-ui.Gradient cssLinear(
+/// A linear gradient across [box] at [deg] degrees: 0 runs up, 90 to the
+/// right, and the line reaches the box's corners (CSS's `linear-gradient`).
+ui.Gradient neumorphicLinearGradient(
   Rect box,
   double deg,
   List<Color> colors, [
@@ -40,8 +41,9 @@ ui.Gradient cssLinear(
   );
 }
 
-/// CSS's `radial-gradient(circle at x y, ...)`, reaching its farthest corner.
-ui.Gradient cssRadial(
+/// A circular gradient from ([x], [y]), fractions of [box], out to its
+/// farthest corner (CSS's `radial-gradient(circle at x y)`).
+ui.Gradient neumorphicRadialGradient(
   Rect box,
   double x,
   double y,

@@ -5,7 +5,6 @@ import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:ui_core/ui_core.dart';
 
 import 'helpers/part_layout.dart';
 import 'theme.dart';
@@ -69,12 +68,9 @@ class NeumorphicRow extends StatelessWidget {
       // read them, never across from a list's row to the pane beside it and back.
       children: [
         for (final child in children)
-          RawKeylineRegion(
-            label: 'column',
-            child: FocusTraversalGroup(
-              policy: FocusTraversalGroup.maybeOf(context),
-              child: child,
-            ),
+          FocusTraversalGroup(
+            policy: FocusTraversalGroup.maybeOf(context),
+            child: child,
           ),
       ],
     );

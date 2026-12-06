@@ -985,10 +985,11 @@ class _StepPainter extends CustomPainter {
         area,
         Paint()
           ..isAntiAlias = true
-          ..shader = cssLinear(const Rect.fromLTWH(0, 0, 480, 248), 180, [
-            c.area,
-            c.area.withValues(alpha: 0),
-          ]),
+          ..shader = neumorphicLinearGradient(
+            const Rect.fromLTWH(0, 0, 480, 248),
+            180,
+            [c.area, c.area.withValues(alpha: 0)],
+          ),
       );
       _steps(canvas);
       canvas.drawPath(line, neumorphicStrokePaint(c.ink, 2.4));

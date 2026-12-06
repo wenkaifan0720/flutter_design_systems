@@ -1,5 +1,4 @@
 // Each name neumorphism_ui 0.5.0 renamed, used once; dart fix renames it (renames.dart.expect).
-import 'package:neumorphism_ui/neumorphism_host.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
 
 dynamic any;

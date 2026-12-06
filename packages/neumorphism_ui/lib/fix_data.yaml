@@ -7,7 +7,7 @@ transforms:
   - title: "Use NeumorphicChromeScope's new parameter names"
     date: 2026-11-22
     element:
-      uris: &uris ['neumorphism_ui.dart', 'neumorphism_parts.dart', 'neumorphism_host.dart']
+      uris: &uris ['neumorphism_ui.dart', 'neumorphism_parts.dart']
       constructor: ''
       inClass: 'NeumorphicChromeScope'
     changes:
@@ -817,16 +817,6 @@ transforms:
         oldName: 'today'
         newName: 'currentDate'
   # 0.8.0: NeumorphicHost is in the main library, under semver, and takes Material's theme names.
-  - title: "Import 'package:neumorphism_ui/neumorphism_ui.dart'"
-    date: 2026-11-26
-    element:
-      uris: ['neumorphism_host.dart']
-      class: 'NeumorphicHost'
-    changes:
-      - kind: 'replacedBy'
-        newElement:
-          uris: ['package:neumorphism_ui/neumorphism_ui.dart']
-          class: 'NeumorphicHost'
   - title: "Use NeumorphicHost's new parameter names"
     date: 2026-11-26
     element:
@@ -2053,3 +2043,21 @@ transforms:
     changes:
       - kind: 'rename'
         newName: 'RawStyleOf'
+  # 4.0.0: the gradient helpers carry the look's prefix.
+  - title: "Rename to 'neumorphicLinearGradient'"
+    date: 2026-12-06
+    element:
+      uris: ['neumorphism_parts.dart']
+      function: 'cssLinear'
+    changes:
+      - kind: 'rename'
+        newName: 'neumorphicLinearGradient'
+
+  - title: "Rename to 'neumorphicRadialGradient'"
+    date: 2026-12-06
+    element:
+      uris: ['neumorphism_parts.dart']
+      function: 'cssRadial'
+    changes:
+      - kind: 'rename'
+        newName: 'neumorphicRadialGradient'

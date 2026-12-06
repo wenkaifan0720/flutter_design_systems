@@ -5,7 +5,6 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ui_core/ui_core.dart';
-import 'package:ui_core/host.dart';
 
 import 'chrome_items.dart';
 import 'helpers/icon_slot.dart';
@@ -177,7 +176,8 @@ class _RailPainter extends CustomPainter {
     }
     canvas.drawRect(
       box,
-      Paint()..shader = cssLinear(box, 90, [c.faceStart, c.faceEnd]),
+      Paint()
+        ..shader = neumorphicLinearGradient(box, 90, [c.faceStart, c.faceEnd]),
     );
     if (!flat && rule > 0) {
       // The shaded edge's crease; at the right, the lit edge toward the page also takes its catch-light, so the
@@ -889,7 +889,7 @@ class NeumorphicNavigationBar extends StatelessWidget {
   final ValueChanged<int>? onDestinationSelected;
 
   /// An optional prominent action placed among the destinations.
-  final ShellAction? action;
+  final NeumorphicShellAction? action;
 
   /// How far the chosen plate stands in from the bar's shoulders, at the top and the ends alike.
   static const double _plateInset = 12;
@@ -1042,7 +1042,11 @@ class NeumorphicNavigationBar extends StatelessWidget {
         ),
       )
       ..add(
-        DiagnosticsProperty<ShellAction>('action', action, defaultValue: null),
+        DiagnosticsProperty<NeumorphicShellAction>(
+          'action',
+          action,
+          defaultValue: null,
+        ),
       );
   }
 }
@@ -1275,7 +1279,7 @@ class _TabBarPainter extends CustomPainter {
       shape,
       Paint()
         ..isAntiAlias = true
-        ..shader = cssLinear(box, 180, [c.faceStart, c.faceEnd]),
+        ..shader = neumorphicLinearGradient(box, 180, [c.faceStart, c.faceEnd]),
     );
     if (!flat) {
       canvas.save();
@@ -1352,7 +1356,7 @@ class _Tab extends StatelessWidget {
 /// The app's act as a small round key: the accent when it's the app's invitation, a plain moulded key otherwise.
 class _ActKey extends StatelessWidget {
   const _ActKey({required this.action});
-  final ShellAction action;
+  final NeumorphicShellAction action;
   @override
   Widget build(BuildContext context) {
     final c = NeumorphicTheme.of(context).colors;
@@ -1527,14 +1531,11 @@ class NeumorphicScaffold extends StatelessWidget {
             child: ConstrainedBox(
               constraints: BoxConstraints(maxWidth: measure),
               // The page holds its cards and heads to its margins (ui_core's keyline check).
-              child: RawKeylineRegion(
-                label: 'page',
-                child: Padding(
-                  padding: inset,
-                  child: barInside
-                      ? NeumorphicColumn(gap: 28, children: [topBar!, body])
-                      : body,
-                ),
+              child: Padding(
+                padding: inset,
+                child: barInside
+                    ? NeumorphicColumn(gap: 28, children: [topBar!, body])
+                    : body,
               ),
             ),
           );
@@ -1582,10 +1583,7 @@ class NeumorphicScaffold extends StatelessWidget {
               heightFactor: 1,
               child: ConstrainedBox(
                 constraints: BoxConstraints(maxWidth: measure),
-                child: RawKeylineRegion(
-                  label: 'page',
-                  child: Padding(padding: inset, child: body),
-                ),
+                child: Padding(padding: inset, child: body),
               ),
             );
       // The head stands above the page and is painted after it: the casts of its keys fall over the page's wall. In a
@@ -1753,7 +1751,7 @@ class NeumorphicScaffold extends StatelessWidget {
 
 class _WideAct extends StatelessWidget {
   const _WideAct({required this.action});
-  final ShellAction action;
+  final NeumorphicShellAction action;
   @override
   Widget build(BuildContext context) => KeyedSubtree(
     key: action.key,
@@ -2072,14 +2070,14 @@ class NeumorphicAppBar extends StatelessWidget {
   }
 }
 
-/// A photograph from a declared media slot, on the control radius; until it loads, or if it never does, the wall one
+/// A photograph from [image], on the control radius; until it loads, or if it never does, the wall one
 /// step off the card with the look's mark pressed into it: it stays dark at night, so a shelf of them isn't a wall of
 /// lit blocks. It takes the width it's given and sets its height by [aspect]. A piece with no photograph of its own is
 /// drawn, not missed: [glyph] puts its sign on a raised cap in the same well, so a shelf of them reads as things and
 /// not as holes. Keep the missing state for one.
 ///
 /// ```dart
-/// NeumorphicMedia(slotId: 'item-1', aspect: 1, semanticLabel: 'A piece')
+/// NeumorphicMedia(image: AssetImage('images/first.png'), aspect: 1, semanticLabel: 'A piece')
 /// ```
 ///
 /// ```dart
@@ -2090,7 +2088,6 @@ class NeumorphicMedia extends StatelessWidget {
   const NeumorphicMedia({
     super.key,
     this.style,
-    this.slotId,
     this.image,
     this.child,
     this.glyph,
@@ -2101,14 +2098,11 @@ class NeumorphicMedia extends StatelessWidget {
     this.width,
   }) : assert(aspect > 0);
 
-  /// A directly supplied picture. The child takes precedence when both are given.
+  /// The picture, such as an `AssetImage` or a `NetworkImage`. [child] takes precedence when both are given.
   final ImageProvider? image;
 
   /// Custom picture content, using the same frame as a photo.
   final Widget? child;
-
-  /// A declared media slot.
-  final String? slotId;
 
   /// The piece's sign, drawn in place of a photograph.
   final Widget? glyph;
@@ -2182,13 +2176,7 @@ class NeumorphicMedia extends StatelessWidget {
                       )
                     : glyph != null
                     ? _GlyphArt(glyph!, small: small)
-                    : slotId == null
-                    ? mark()
-                    : MediaSlotImage(
-                        slotId: slotId!,
-                        fallback: mark(),
-                        fit: fit,
-                      )),
+                    : mark()),
           ),
         ),
       ),
@@ -2214,7 +2202,6 @@ class NeumorphicMedia extends StatelessWidget {
       ..add(
         DiagnosticsProperty<ImageProvider>('image', image, defaultValue: null),
       )
-      ..add(StringProperty('slotId', slotId, defaultValue: null))
       ..add(DiagnosticsProperty<Widget>('glyph', glyph, defaultValue: null))
       ..add(DoubleProperty('aspect', aspect, defaultValue: 4 / 3))
       ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))
@@ -2264,7 +2251,7 @@ class _MediaCut extends StatelessWidget {
 /// [glyph] when it has no photograph. Lay them out in `NeumorphicGridOf`, or a `NeumorphicRow` of `[4, 4, 4]`.
 ///
 /// ```dart
-/// NeumorphicPictureCard(slotId: 'item-1', title: Text('First piece'), subtitle: Text('Kind A'), trailing: const NeumorphicTag(label: Text('New')), onPressed: open)
+/// NeumorphicPictureCard(image: AssetImage('images/first.png'), title: Text('First piece'), subtitle: Text('Kind A'), trailing: const NeumorphicTag(label: Text('New')), onPressed: open)
 /// ```
 ///
 /// ```dart
@@ -2277,7 +2264,7 @@ class NeumorphicPictureCard extends StatelessWidget {
     this.focusNode,
     this.autofocus = false,
     this.style,
-    this.slotId,
+    this.image,
     this.glyph,
     required this.title,
     this.subtitle,
@@ -2287,7 +2274,6 @@ class NeumorphicPictureCard extends StatelessWidget {
     this.onPressed,
   }) : assert(aspect > 0);
 
-  /// A declared media slot.
   /// Frame styling before the shared card component theme.
   ///
   /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
@@ -2296,8 +2282,8 @@ class NeumorphicPictureCard extends StatelessWidget {
   /// `tapTargetSize`.
   final NeumorphicStyle? style;
 
-  /// The media slot identifier used to resolve a supplied image.
-  final String? slotId;
+  /// The picture, such as an `AssetImage` or a `NetworkImage`; null draws [glyph], or the look's mark.
+  final ImageProvider? image;
 
   /// The piece's sign, drawn in place of a photograph.
   final Widget? glyph;
@@ -2335,7 +2321,7 @@ class NeumorphicPictureCard extends StatelessWidget {
       child: NeumorphicColumn(
         children: [
           NeumorphicMedia(
-            slotId: slotId,
+            image: image,
             glyph: glyph,
             aspect: aspect,
             semanticLabel: neumorphicWordsOf(title),
@@ -2395,7 +2381,9 @@ class NeumorphicPictureCard extends StatelessWidget {
           defaultValue: null,
         ),
       )
-      ..add(StringProperty('slotId', slotId, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<ImageProvider>('image', image, defaultValue: null),
+      )
       ..add(DiagnosticsProperty<Widget>('glyph', glyph, defaultValue: null))
       ..add(DiagnosticsProperty<Widget>('title', title))
       ..add(

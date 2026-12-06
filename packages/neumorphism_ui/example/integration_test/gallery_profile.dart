@@ -49,7 +49,7 @@ ScrollableState? _verticalScroll(Element root) {
 
 Future<void> main() async {
   if (Uri.base.queryParameters['profile'] != 'scroll') {
-    await gallery.main();
+    gallery.main();
     return;
   }
   WidgetsFlutterBinding.ensureInitialized();

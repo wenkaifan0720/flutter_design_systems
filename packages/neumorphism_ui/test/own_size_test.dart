@@ -150,10 +150,7 @@ final _fills = <String, _Fill>{
   ),
   'NeumorphicPictureCard': _Fill(
     480,
-    () => const NeumorphicPictureCard(
-      slotId: 'nothing-here',
-      title: Text('A piece'),
-    ),
+    () => const NeumorphicPictureCard(title: Text('A piece')),
     aspect: null,
   ),
   'NeumorphicPieChart': _Fill(
@@ -164,11 +161,7 @@ final _fills = <String, _Fill>{
     ),
     aspect: null,
   ),
-  'NeumorphicMedia': _Fill(
-    720,
-    () => const NeumorphicMedia(slotId: 'nothing-here'),
-    aspect: null,
-  ),
+  'NeumorphicMedia': _Fill(720, () => const NeumorphicMedia(), aspect: null),
 };
 
 /// Parts that paint to the size they are given, so a stretching parent only makes them wider, or that hold their fixed
