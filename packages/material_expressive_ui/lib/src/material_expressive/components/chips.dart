@@ -1100,9 +1100,9 @@ class _RenderInputChipFace extends RenderTapTargetPadding {
   // single-child wrappers, by layout offsets alone: a parent reads this in
   // its own layout, where its grandchildren's sizes are not its to read.
   @override
-  Rect? get faceRect {
+  Rect? get visibleRect {
     final stack = child;
-    if (stack == null) return super.faceRect;
+    if (stack == null) return super.visibleRect;
     RenderObject? node;
     stack.visitChildren((child) {
       node ??= child;
@@ -1113,7 +1113,7 @@ class _RenderInputChipFace extends RenderTapTargetPadding {
       final data = current.parentData;
       if (data is BoxParentData) offset += data.offset;
       if (current is RenderTapTargetPadding) {
-        return current.visibleRect?.shift(offset) ?? super.faceRect;
+        return current.visibleRect?.shift(offset) ?? super.visibleRect;
       }
       RenderObject? next;
       var count = 0;
@@ -1123,7 +1123,7 @@ class _RenderInputChipFace extends RenderTapTargetPadding {
       });
       node = count == 1 ? next : null;
     }
-    return super.faceRect;
+    return super.visibleRect;
   }
 
   @override

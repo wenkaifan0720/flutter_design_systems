@@ -246,8 +246,7 @@ void main() {
       final token = ExpressiveMotion(scheme: bloom.motion.scheme)
           .tokenOf(ExpressiveMotionKey.defaultEffects);
       final dialogRoute = route as RawModalDialogRoute<Object?>;
-      expect(dialogRoute.dampingRatio, token.dampingRatio);
-      expect(dialogRoute.stiffness, token.stiffness);
+      expect(dialogRoute.motion, token);
       expect(dialogRoute.isAlert, isFalse);
       await tester.tap(
         find

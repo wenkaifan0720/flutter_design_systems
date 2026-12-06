@@ -14,7 +14,7 @@ they load them.
 
 Run `dart fix --apply` first: it makes every rename in the table at the end. Then:
 
-- **One import, ui_core only.** The package depends on `ui_core` ^3.0.0, no longer on `ui_core_host` or
+- **One import, ui_core only.** The package depends on `ui_core` ^3.1.0, no longer on `ui_core_host` or
   `ui_core_inventory`. `material_expressive_host.dart` is gone: `ExpressiveHost`, `ExpressivePage`,
   `ExpressivePageRoute`, `ExpressivePageTransitionsBuilder`, `ExpressivePredictiveBackRoute`,
   `ExpressivePredictiveBackTransition`, `predictiveBackGeometry`, `ExpressiveSheetPage`,

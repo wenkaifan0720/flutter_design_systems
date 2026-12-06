@@ -791,8 +791,7 @@ Future<T?> showExpressiveDialog<T>({
   final themes = InheritedTheme.capture(from: context, to: navigator.context);
   return navigator.push<T>(
     _ExpressiveDialogRoute<T>(
-      dampingRatio: spring.dampingRatio,
-      stiffness: spring.stiffness,
+      motion: spring,
       barrierColor: colors
           .role(ExpressiveScrimTokens.containerColor)
           .withValues(alpha: ExpressiveScrimTokens.containerOpacity),
@@ -827,8 +826,7 @@ class _ExpressiveDialogRoute<T> extends RawModalDialogRoute<T>
     with ExpressiveBackHandleRoute<T> {
   _ExpressiveDialogRoute({
     required super.builder,
-    required super.dampingRatio,
-    required super.stiffness,
+    required super.motion,
     required super.barrierColor,
     required super.barrierDismissible,
     super.barrierLabel,
