@@ -151,29 +151,26 @@ class _Hero extends StatelessWidget {
   Widget build(BuildContext context) => kitSection(
     'Hero sizes · L 96 · XL 136',
     children: <Widget>[
-      ExpressiveHeroMoment(
-        label: 'publish',
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            ExpressiveSplitButton(
-              Text('Post'),
-              size: ExpressiveSplitButtonSize.large,
-              onPressed: _noop,
-              menu: _menu(const <String>['Schedule post', 'Save as draft']),
-              menuLabel: 'Post options',
-            ),
-            const SizedBox(height: kitGap),
-            ExpressiveSplitButton(
-              Text('Go'),
-              size: ExpressiveSplitButtonSize.extraLarge,
-              onPressed: _noop,
-              menu: _menu(const <String>['Go later', 'Go with a friend']),
-              menuLabel: 'Go options',
-            ),
-          ],
-        ),
+      Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          ExpressiveSplitButton(
+            Text('Post'),
+            size: ExpressiveSplitButtonSize.large,
+            onPressed: _noop,
+            menu: _menu(const <String>['Schedule post', 'Save as draft']),
+            menuLabel: 'Post options',
+          ),
+          const SizedBox(height: kitGap),
+          ExpressiveSplitButton(
+            Text('Go'),
+            size: ExpressiveSplitButtonSize.extraLarge,
+            onPressed: _noop,
+            menu: _menu(const <String>['Go later', 'Go with a friend']),
+            menuLabel: 'Go options',
+          ),
+        ],
       ),
     ],
   );

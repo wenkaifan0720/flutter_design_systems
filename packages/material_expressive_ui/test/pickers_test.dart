@@ -388,7 +388,7 @@ void main() {
                 value: value,
                 currentDate: today,
                 format: (d) =>
-                    '${DisplayFormat.weekday(d)} ${DisplayFormat.date(d)}',
+                    '${ExpressiveDisplayFormat.weekday(d)} ${ExpressiveDisplayFormat.date(d)}',
                 onChanged: (d) => update(() => value = d),
               ),
             ),
@@ -443,7 +443,7 @@ void main() {
       await tester.pumpWidget(
         host(
           (_) => SizedBox(
-            width: DatePickerModalTokens.containerWidth,
+            width: ExpressiveDatePickerModalTokens.containerWidth,
             child: Held(initial: DateTime(2026, 9, 5)),
           ),
           scale: 2,
@@ -462,7 +462,7 @@ void main() {
             (_) => Directionality(
               textDirection: direction,
               child: SizedBox(
-                width: DatePickerModalTokens.containerWidth,
+                width: ExpressiveDatePickerModalTokens.containerWidth,
                 child: Held(initial: DateTime(2026, 9, 5)),
               ),
             ),
@@ -503,33 +503,33 @@ void main() {
       await tester.pumpWidget(
         host(
           (_) => SizedBox(
-            width: DatePickerModalTokens.containerWidth,
+            width: ExpressiveDatePickerModalTokens.containerWidth,
             child: Held(initial: DateTime(2026, 9, 5)),
           ),
         ),
       );
       final picker = tester.getSize(find.byType(ExpressiveDatePicker));
-      expect(picker.width, DatePickerModalTokens.containerWidth);
+      expect(picker.width, ExpressiveDatePickerModalTokens.containerWidth);
       final headerContent =
-          DatePickerBehavior.titlePaddingTop +
+          ExpressiveDatePickerBehavior.titlePaddingTop +
           tester.getSize(find.text('Select date')).height +
           tester.getSize(find.text('5 Sep 2026')).height +
-          DatePickerBehavior.headlinePaddingBottom +
+          ExpressiveDatePickerBehavior.headlinePaddingBottom +
           1;
       expect(
         picker.height,
         headerContent.clamp(
-              DatePickerModalTokens.headerContainerHeight,
+              ExpressiveDatePickerModalTokens.headerContainerHeight,
               double.infinity,
             ) +
-            DatePickerBehavior.monthYearHeight +
-            DatePickerBehavior.cellSize * 7,
+            ExpressiveDatePickerBehavior.monthYearHeight +
+            ExpressiveDatePickerBehavior.cellSize * 7,
       );
       expect(
         sizeOfDay(tester, '17'),
         const Size(
-          DatePickerModalTokens.dateContainerWidth,
-          DatePickerModalTokens.dateContainerHeight,
+          ExpressiveDatePickerModalTokens.dateContainerWidth,
+          ExpressiveDatePickerModalTokens.dateContainerHeight,
         ),
       );
       // The 40dp day in its 48dp touch target (the floor, its cell).
@@ -593,7 +593,7 @@ void main() {
         host(
           (_) => Center(
             child: SizedBox(
-              width: DatePickerModalTokens.containerWidth,
+              width: ExpressiveDatePickerModalTokens.containerWidth,
               child: Held(initial: DateTime(2026, 9, 5)),
             ),
           ),
@@ -707,8 +707,8 @@ void main() {
               .first,
         ),
         const Size(
-          DatePickerModalTokens.selectionYearContainerWidth,
-          DatePickerModalTokens.selectionYearContainerHeight,
+          ExpressiveDatePickerModalTokens.selectionYearContainerWidth,
+          ExpressiveDatePickerModalTokens.selectionYearContainerHeight,
         ),
       );
       await tester.tap(pressableOf(find.text('2030')));
@@ -736,7 +736,7 @@ void main() {
       );
       expect(
         iconColor(ExpressiveSymbols.edit),
-        bloom.colors.role(DatePickerModalTokens.headerHeadlineColor),
+        bloom.colors.role(ExpressiveDatePickerModalTokens.headerHeadlineColor),
       );
       final drop = tester.widget<Icon>(
         find.byIcon(ExpressiveSymbols.arrowDropDown),
@@ -967,7 +967,7 @@ void main() {
       expect(selectors, findsNWidgets(2));
       expect(
         tester.getSize(selectors.first).width,
-        TimePickerTokens.timeSelectorContainerWidth,
+        ExpressiveTimePickerTokens.timeSelectorContainerWidth,
       );
     });
   });
@@ -993,21 +993,22 @@ void main() {
       expect(
         tester.getSize(hourBox),
         const Size(
-          TimePickerTokens.timeSelectorContainerWidth,
-          TimePickerTokens.timeSelectorContainerHeight,
+          ExpressiveTimePickerTokens.timeSelectorContainerWidth,
+          ExpressiveTimePickerTokens.timeSelectorContainerHeight,
         ),
       );
       final dial = find.byWidgetPredicate(
         (w) =>
             w is SizedBox &&
-            w.width == TimePickerTokens.clockDialContainerSize &&
-            w.height == TimePickerTokens.clockDialContainerSize,
+            w.width == ExpressiveTimePickerTokens.clockDialContainerSize &&
+            w.height == ExpressiveTimePickerTokens.clockDialContainerSize,
       );
       expect(dial, findsOneWidget);
       // Three o'clock: right of centre on the outer ring.
       final centre = tester.getCenter(dial);
       await tester.tapAt(
-        centre + const Offset(TimePickerBehavior.outerCircleRadius, 0),
+        centre +
+            const Offset(ExpressiveTimePickerBehavior.outerCircleRadius, 0),
       );
       await tester.pump();
       expect(time.hour, 3);
@@ -1016,7 +1017,8 @@ void main() {
       expect(time.selection, ExpressiveTimeSelection.minute);
       // Half past: straight down; a tap snaps to five minutes.
       await tester.tapAt(
-        centre + const Offset(2, TimePickerBehavior.outerCircleRadius),
+        centre +
+            const Offset(2, ExpressiveTimePickerBehavior.outerCircleRadius),
       );
       await tester.pumpAndSettle();
       expect(time.minute, 30);
@@ -1047,7 +1049,10 @@ void main() {
       final pm = period('PM');
       expect(pm.color.a, 0);
       expect(pm.side.color, colors.outline);
-      expect(pm.side.width, TimePickerTokens.periodSelectorOutlineWidth);
+      expect(
+        pm.side.width,
+        ExpressiveTimePickerTokens.periodSelectorOutlineWidth,
+      );
       final am = period('AM');
       expect(am.color, colors.primaryContainer);
       expect(am.side, BorderSide.none);
@@ -1071,17 +1076,19 @@ void main() {
       final dial = find.byWidgetPredicate(
         (w) =>
             w is SizedBox &&
-            w.width == TimePickerTokens.clockDialContainerSize &&
-            w.height == TimePickerTokens.clockDialContainerSize,
+            w.width == ExpressiveTimePickerTokens.clockDialContainerSize &&
+            w.height == ExpressiveTimePickerTokens.clockDialContainerSize,
       );
       final centre = tester.getCenter(dial);
       await tester.tapAt(
-        centre + const Offset(0, TimePickerBehavior.innerCircleRadius),
+        centre +
+            const Offset(0, ExpressiveTimePickerBehavior.innerCircleRadius),
       );
       await tester.pumpAndSettle();
       expect(time.hour, 18);
       await tester.tapAt(
-        centre + const Offset(0, TimePickerBehavior.outerCircleRadius),
+        centre +
+            const Offset(0, ExpressiveTimePickerBehavior.outerCircleRadius),
       );
       await tester.pumpAndSettle();
       expect(time.hour, 6);
@@ -1231,14 +1238,14 @@ void main() {
       expect(
         tester.getSize(find.byType(ExpressiveScrollField).first),
         const Size(
-          TimePickerBehavior.scrollFieldWidth,
-          TimePickerBehavior.vibrantFieldHeight,
+          ExpressiveTimePickerBehavior.scrollFieldWidth,
+          ExpressiveTimePickerBehavior.vibrantFieldHeight,
         ),
       );
       // Two numbers on (52dp apart in Compose 1.5.0's field).
       await tester.drag(
         find.byType(ExpressiveScrollField).last,
-        const Offset(0, -ScrollFieldBehavior.itemHeight * 2),
+        const Offset(0, -ExpressiveScrollFieldBehavior.itemHeight * 2),
       );
       await tester.pumpAndSettle();
       expect(time.minute, 7);

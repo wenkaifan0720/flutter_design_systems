@@ -10,7 +10,7 @@ import 'keys.g.dart';
 import 'token_types.g.dart';
 
 /// Compose's `NavigationRailBaselineItemTokens`.
-abstract final class NavigationRailBaselineItemTokens {
+abstract final class ExpressiveNavigationRailBaselineItemTokens {
   /// md.comp.nav-rail.item.active-indicator.icon-label-space
   static const ExpressiveDp activeIndicatorIconLabelSpace = ExpressiveDp(8.0);
 

@@ -5,6 +5,7 @@
 /// segmented control (Material's connected group) and the link.
 library;
 
+import 'package:ui_core/ui_core.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 
 import '../kit.dart';
@@ -165,17 +166,14 @@ class _HeroState extends State<_Hero> {
         value: _size,
         onChanged: (next) => setState(() => _size = next),
       ),
-      ExpressiveHeroMoment(
-        label: 'primary action',
-        // On the column's edge, as every other example and its caption.
-        child: Align(
-          alignment: AlignmentDirectional.centerStart,
-          child: ExpressiveFilledButton(
-            size: _size,
-            icon: Icon(ExpressiveSymbols.playArrow),
-            onPressed: _noop,
-            child: Text('Start'),
-          ),
+      // On the column's edge, as every other example and its caption.
+      Align(
+        alignment: AlignmentDirectional.centerStart,
+        child: ExpressiveFilledButton(
+          size: _size,
+          icon: Icon(ExpressiveSymbols.playArrow),
+          onPressed: _noop,
+          child: Text('Start'),
         ),
       ),
       const _Caption(

@@ -8,7 +8,6 @@ import 'package:material_ui/material_ui.dart'
     show Material, MaterialApp, MaterialType;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
-import 'package:material_expressive_ui/material_expressive_host.dart';
 import 'package:material_expressive_ui/src/material_expressive/internal/tokens/behavior.g.dart';
 import 'package:material_expressive_ui/src/material_expressive/internal/tokens/extended_fab_large_tokens.g.dart';
 import 'package:material_expressive_ui/src/material_expressive/internal/tokens/extended_fab_small_tokens.g.dart';
@@ -23,7 +22,7 @@ final ExpressiveThemeData _theme = ExpressiveThemeData.baseline(
   Brightness.light,
 );
 
-Widget _app(Widget child, {bool hero = false}) => ExpressiveHost(
+Widget _app(Widget child) => ExpressiveHost(
   theme: _theme,
   brightness: Brightness.light,
   child: Directionality(
@@ -32,12 +31,9 @@ Widget _app(Widget child, {bool hero = false}) => ExpressiveHost(
       data: const MediaQueryData(size: Size(800, 600)),
       child: Material(
         type: MaterialType.transparency,
-        // The shell's action opens its menu's items in the overlay.
+        // The FAB menu opens its items in the overlay.
         child: Overlay.wrap(
-          child: Align(
-            alignment: Alignment.bottomRight,
-            child: hero ? ExpressiveHeroMoment(child: child) : child,
-          ),
+          child: Align(alignment: Alignment.bottomRight, child: child),
         ),
       ),
     ),
@@ -77,12 +73,22 @@ void main() {
       const cases = <(ExpressiveFabSize, double, double, double)>[
         (
           ExpressiveFabSize.standard,
-          FabBaselineTokens.containerHeight,
+          ExpressiveFabBaselineTokens.containerHeight,
           16,
-          FabBaselineTokens.iconSize,
+          ExpressiveFabBaselineTokens.iconSize,
         ),
-        (ExpressiveFabSize.medium, FabMediumTokens.containerHeight, 20, 28),
-        (ExpressiveFabSize.large, FabLargeTokens.containerHeight, 28, 36),
+        (
+          ExpressiveFabSize.medium,
+          ExpressiveFabMediumTokens.containerHeight,
+          20,
+          28,
+        ),
+        (
+          ExpressiveFabSize.large,
+          ExpressiveFabLargeTokens.containerHeight,
+          28,
+          36,
+        ),
       ];
       for (final (size, side, corner, icon) in cases) {
         await tester.pumpWidget(
@@ -102,8 +108,8 @@ void main() {
         expect(_radius(tester, fab), corner, reason: '$size');
         expect(tester.getSize(find.byType(Icon)).width, icon, reason: '$size');
       }
-      expect(FabMediumTokens.containerHeight, 80);
-      expect(FabLargeTokens.containerHeight, 96);
+      expect(ExpressiveFabMediumTokens.containerHeight, 80);
+      expect(ExpressiveFabLargeTokens.containerHeight, 96);
     });
 
     testWidgets('six colour styles: container and content roles', (
@@ -196,16 +202,16 @@ void main() {
       );
       final fab = find.byType(ExpressiveFloatingActionButton);
       final size = _surfaceSize(tester, fab);
-      expect(size.height, ExtendedFabSmallTokens.containerHeight);
+      expect(size.height, ExpressiveExtendedFabSmallTokens.containerHeight);
       final text = tester.getSize(find.text('Compose'));
       expect(
         size.width,
         closeTo(
-          ExtendedFabSmallTokens.leadingSpace +
-              ExtendedFabSmallTokens.iconSize +
-              ExtendedFabSmallTokens.iconLabelSpace +
+          ExpressiveExtendedFabSmallTokens.leadingSpace +
+              ExpressiveExtendedFabSmallTokens.iconSize +
+              ExpressiveExtendedFabSmallTokens.iconLabelSpace +
               text.width +
-              ExtendedFabSmallTokens.trailingSpace,
+              ExpressiveExtendedFabSmallTokens.trailingSpace,
           0.01,
         ),
       );
@@ -229,7 +235,7 @@ void main() {
       );
       expect(
         _surfaceSize(tester, fab).height,
-        ExtendedFabLargeTokens.containerHeight,
+        ExpressiveExtendedFabLargeTokens.containerHeight,
       );
       expect(
         DefaultTextStyle.of(tester.element(find.text('Compose')))
@@ -239,7 +245,7 @@ void main() {
       );
       expect(
         tester.getSize(find.byType(Icon)).width,
-        ExtendedFabLargeTokens.iconSize,
+        ExpressiveExtendedFabLargeTokens.iconSize,
       );
     });
 
@@ -260,11 +266,14 @@ void main() {
       await tester.pump(const Duration(milliseconds: 50));
       final mid = _surfaceSize(tester, finder).width;
       expect(mid, lessThan(wide));
-      expect(mid, greaterThan(ExtendedFabSmallTokens.containerHeight));
+      expect(
+        mid,
+        greaterThan(ExpressiveExtendedFabSmallTokens.containerHeight),
+      );
       await tester.pumpAndSettle();
       expect(
         _surfaceSize(tester, finder),
-        const Size.square(ExtendedFabSmallTokens.containerHeight),
+        const Size.square(ExpressiveExtendedFabSmallTokens.containerHeight),
       );
       expect(
         find.text('Compose'),
@@ -327,9 +336,7 @@ void main() {
   });
 
   group('ExpressiveFabMenu', () {
-    testWidgets('draws without an ExpressiveHeroMoment above it', (
-      tester,
-    ) async {
+    testWidgets('draws', (tester) async {
       await tester.pumpWidget(
         _app(
           ExpressiveFabMenu(
@@ -349,7 +356,6 @@ void main() {
               icon: const Icon(ExpressiveSymbols.add),
               items: _items(n),
             ),
-            hero: true,
           ),
         );
         expect(tester.takeException(), isNull, reason: '$n items');
@@ -370,7 +376,6 @@ void main() {
             onExpandedChanged: changes.add,
             buttonKey: const ValueKey<String>('toggle'),
           ),
-          hero: true,
         ),
       );
       final toggle = find.byKey(const ValueKey<String>('toggle'));
@@ -409,14 +414,16 @@ void main() {
       await tester.pumpAndSettle();
       expect(
         _surfaceSize(tester, toggle),
-        const Size.square(FabMenuBaselineTokens.closeButtonContainerHeight),
+        const Size.square(
+          ExpressiveFabMenuBaselineTokens.closeButtonContainerHeight,
+        ),
       );
       expect(_radius(tester, toggle), 28);
       expect(_surfaceOf(tester, toggle).color, _theme.colors.primary);
       final item = find.byKey(const ValueKey<String>('item1'));
       expect(
         _surfaceSize(tester, item).height,
-        FabMenuBaselineTokens.listItemContainerHeight,
+        ExpressiveFabMenuBaselineTokens.listItemContainerHeight,
       );
       expect(_surfaceOf(tester, item).color, _theme.colors.primaryContainer);
       // The open toggle sits at the top end of the closed toggle's box.
@@ -446,7 +453,6 @@ void main() {
               padded: padded,
               buttonKey: const ValueKey<String>('toggle'),
             ),
-            hero: true,
           ),
         );
         return tester.getRect(find.byKey(const ValueKey<String>('toggle')));
@@ -455,34 +461,17 @@ void main() {
       final padded = await toggleRect(padded: true);
       expect(
         padded.right,
-        800 - FloatingActionButtonMenuBehavior.paddingHorizontal,
+        800 - ExpressiveFloatingActionButtonMenuBehavior.paddingHorizontal,
       );
       expect(
         padded.bottom,
-        600 - FloatingActionButtonMenuBehavior.buttonPaddingBottom,
+        600 - ExpressiveFloatingActionButtonMenuBehavior.buttonPaddingBottom,
       );
       final bare = await toggleRect(padded: false);
       expect(bare.bottomRight, const Offset(800, 600));
     });
 
-    testWidgets('countOn counts the menus mounted', (tester) async {
-      await tester.pumpWidget(
-        _app(
-          ExpressiveFabMenu(
-            icon: const Icon(ExpressiveSymbols.add),
-            items: _items(2),
-          ),
-          hero: true,
-        ),
-      );
-      expect(ExpressiveFabMenu.countOn(null), 1);
-      await tester.pumpWidget(_app(const SizedBox.shrink()));
-      expect(ExpressiveFabMenu.countOn(null), 0);
-    });
-
-    testWidgets('lays out any number of items, outside a hero moment too', (
-      tester,
-    ) async {
+    testWidgets('lays out any number of items', (tester) async {
       for (final n in const [1, 7]) {
         await tester.pumpWidget(
           _app(
@@ -523,10 +512,7 @@ void main() {
               child: PopScope<Object?>(
                 canPop: false,
                 onPopInvokedWithResult: (didPop, _) => asked.add(didPop),
-                child: Align(
-                  alignment: Alignment.bottomRight,
-                  child: ExpressiveHeroMoment(child: menu),
-                ),
+                child: Align(alignment: Alignment.bottomRight, child: menu),
               ),
             ).createRoute(navigator.context),
           ),
@@ -598,108 +584,4 @@ void main() {
       });
     });
   });
-
-  group('ExpressiveShellAction', () {
-    testWidgets('is the kit spec, and draws a plain spec as the FAB', (
-      tester,
-    ) async {
-      const spec = ExpressiveShellAction(
-        icon: ExpressiveSymbols.add,
-        onPressed: _noop,
-        accent: true,
-      );
-      expect(spec, isA<ShellAction>());
-      BuildContext? ran;
-      await tester.pumpWidget(
-        _app(
-          ExpressiveShellAction(
-            action: ShellAction(
-              icon: ExpressiveSymbols.add,
-              label: 'New habit',
-              key: const ValueKey<String>('step'),
-              onPressed: (context) => ran = context,
-            ),
-          ),
-        ),
-      );
-      final fab = find.byType(ExpressiveFloatingActionButton);
-      expect(fab, findsOneWidget);
-      expect(_surfaceSize(tester, fab), const Size.square(56));
-      expect(
-        _surfaceOf(tester, fab).color,
-        _theme.colors.primaryContainer,
-        reason: 'the quiet default',
-      );
-      await tester.tap(find.byKey(const ValueKey<String>('step')));
-      expect(ran, isNotNull);
-
-      await tester.pumpWidget(_app(const ExpressiveShellAction(action: spec)));
-      expect(
-        _surfaceOf(tester, find.byType(ExpressiveFloatingActionButton)).color,
-        _theme.colors.primary,
-        reason: 'accent',
-      );
-    });
-
-    testWidgets('a label draws the extended FAB; a menu the FAB menu', (
-      tester,
-    ) async {
-      await tester.pumpWidget(
-        _app(
-          const ExpressiveShellAction(
-            action: ExpressiveShellAction(
-              icon: ExpressiveSymbols.edit,
-              label: 'Check in',
-              onPressed: _noop,
-            ),
-          ),
-        ),
-      );
-      expect(find.byType(ExpressiveFloatingActionButton), findsOneWidget);
-      expect(find.text('Check in'), findsOneWidget);
-
-      var opened = 0;
-      await tester.pumpWidget(
-        _app(
-          ExpressiveShellAction(
-            action: ExpressiveShellAction(
-              icon: ExpressiveSymbols.add,
-              key: const ValueKey<String>('create'),
-              onPressed: (_) => opened++,
-              menu: _items(3),
-            ),
-          ),
-        ),
-      );
-      expect(find.byType(ExpressiveHeroMoment), findsOneWidget);
-      expect(find.byType(ExpressiveFabMenu), findsOneWidget);
-      await tester.tap(find.byKey(const ValueKey<String>('create')));
-      await tester.pumpAndSettle();
-      expect(opened, 1);
-      expect(find.text('Act 2'), findsOneWidget);
-      // The shell pads it; the menu keeps none of its own.
-      expect(
-        tester.getBottomRight(find.byKey(const ValueKey<String>('create'))),
-        const Offset(800, 600),
-      );
-    });
-
-    test('a single item may make a menu; an extended FAB opens none', () {
-      expect(
-        () => ExpressiveShellAction(
-          icon: ExpressiveSymbols.add,
-          label: 'Create',
-          menu: _items(2),
-        ),
-        throwsAssertionError,
-      );
-      expect(
-        () =>
-            ExpressiveShellAction(icon: ExpressiveSymbols.add, menu: _items(1)),
-        returnsNormally,
-      );
-    });
-  });
 }
-
-void _noop(BuildContext context) {}

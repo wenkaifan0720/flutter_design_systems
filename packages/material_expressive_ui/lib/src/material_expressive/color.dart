@@ -237,8 +237,8 @@ class ExpressiveColorScheme with Diagnosticable {
 
   /// Every role of [a] and [b] interpolated at [t] (0 is [a], 1 is [b]):
   /// how a page cross-fades from one scheme to another on its spring, as
-  /// an artwork scheme replaces the theme's (`ExpressiveArtwork`). [t] may
-  /// overshoot, as a spring does; each channel is clamped.
+  /// a player takes the colours of the track's cover. [t] may overshoot, as
+  /// a spring does; each channel is clamped.
   static ExpressiveColorScheme lerp(
     ExpressiveColorScheme a,
     ExpressiveColorScheme b,
@@ -290,19 +290,19 @@ class ExpressiveColorScheme with Diagnosticable {
   /// Text and icons on [tertiaryContainer].
   final Color onTertiaryContainer;
 
-  /// The page's ground; the same as [surface] in Material 3.
+  /// The page's background; the same as [surface] in Material 3.
   final Color background;
 
   /// Text and icons on [background].
   final Color onBackground;
 
-  /// The ground every page stands on.
+  /// The background every page stands on.
   final Color surface;
 
   /// Text and icons on [surface] and its containers.
   final Color onSurface;
 
-  /// A variant ground; the same tone as [surfaceContainerHighest].
+  /// A variant background; the same tone as [surfaceContainerHighest].
   final Color surfaceVariant;
 
   /// Secondary text and icons on [surface]: idle navigation items, the drag handle.

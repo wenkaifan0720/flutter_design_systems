@@ -10,7 +10,7 @@ import 'keys.g.dart';
 import 'token_types.g.dart';
 
 /// Compose's `BottomAppBarTokens`.
-abstract final class BottomAppBarTokens {
+abstract final class ExpressiveBottomAppBarTokens {
   /// md.comp.bottom-app-bar.container.color
   static const ExpressiveColorRole containerColor =
       ExpressiveColorRole.surfaceContainer;

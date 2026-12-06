@@ -1,7 +1,7 @@
 /// The states group's demo: the state layers over each container role, and
 /// the shared pressable every pressable component is built on — the press
 /// and selected shape morph on a spring, elevation by state, the disabled
-/// state and the touch target (ui_core's 40dp floor) around a small control.
+/// state and the touch target (ui_core's 40dp minimum) around a small control.
 library;
 
 import 'package:material_expressive_ui/material_expressive_ui.dart';
@@ -123,7 +123,7 @@ class _Morph extends StatelessWidget {
 
   // A button's corners spring to its size's pressed shape and back: round
   // or square at rest, both to the same small corners held down. The
-  // buttons draw their labels with the capitals on the face's middle.
+  // buttons draw their labels with the capitals on the container's middle.
   @override
   Widget build(BuildContext context) => kitSection(
     'Press morph — hold to see the corners spring',
@@ -170,8 +170,8 @@ class _ToggleState extends State<_Toggle> {
 
   @override
   Widget build(BuildContext context) {
-    // The look's toggle button: its round face squares when chosen, and
-    // its label stands on the face's middle by its capitals.
+    // The look's toggle button: its round container squares when chosen, and
+    // its label stands on the container's middle by its capitals.
     Widget toggle(String label, IconData icon, bool on, VoidCallback flip) =>
         ExpressiveToggleButton(
           value: on,

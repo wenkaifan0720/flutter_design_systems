@@ -455,7 +455,8 @@ const _kBackDeviceCorner = 32.0;
 /// and the corner it rounds to when the display publishes none. The spec is
 /// cited in this file's header.
 @visibleForTesting
-({double scale, Offset offset, double corner}) predictiveBackGeometry({
+({double scale, Offset offset, double corner})
+expressivePredictiveBackGeometry({
   required Size size,
   required double progress,
   SwipeEdge edge = SwipeEdge.left,
@@ -592,7 +593,7 @@ class _PredictiveBackTransitionState
         // value read backwards); after a commit, the frame the gesture
         // left, fading out as the spring carries the pop.
         final committed = route._committedAt;
-        final geometry = predictiveBackGeometry(
+        final geometry = expressivePredictiveBackGeometry(
           size: MediaQuery.sizeOf(context),
           progress: committed ?? 1 - value,
           edge: route._currentEvent?.swipeEdge ?? SwipeEdge.left,

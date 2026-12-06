@@ -17,7 +17,7 @@ import 'theme.dart';
 /// ```
 abstract final class ExpressiveGlyphs {
   /// Material Symbols Rounded for each of ui_core's shared roles, drawn in
-  /// the part's icon size and ink: the theme's default.
+  /// the part's icon size and colour: the theme's default.
   static const RawGlyphs symbols = RawGlyphs.icons({
     RawGlyph.back: ExpressiveSymbols.arrowBack,
     RawGlyph.forward: ExpressiveSymbols.arrowForward,
@@ -74,7 +74,7 @@ class ExpressiveGlyph extends StatelessWidget {
   /// The role drawn.
   final RawGlyph role;
 
-  /// The ink, or null for the ambient `IconTheme`'s.
+  /// The colour, or null for the ambient `IconTheme`'s.
   final Color? color;
 
   /// The size, or null for the ambient `IconTheme`'s.

@@ -781,7 +781,7 @@ ExpressiveCarouselKeylines expressiveUncontainedKeylines({
   required double itemSpacing,
   required double anchorSize,
   double mediumLargeItemDiffThreshold =
-      CarouselBehavior.mediumLargeItemDiffThreshold,
+      ExpressiveCarouselBehavior.mediumLargeItemDiffThreshold,
 }) {
   if (mainAxisSize == 0 || itemSize == 0) {
     return ExpressiveCarouselKeylines.empty;
@@ -1731,7 +1731,7 @@ enum ExpressiveCarouselVariant {
 
 /// A carousel: a scrolling row of items whose masks grow and shrink by the
 /// keyline strategy of its [variant] (see the library doc), each item's
-/// content drawn at full size under its mask — pictures from media slots
+/// content drawn at full size under its mask — pictures
 /// ([ExpressiveMedia]) are what it is for — masked by [itemCorner] (Material
 /// rounds carousel items at `corner.extraLarge`).
 ///
@@ -1743,7 +1743,7 @@ enum ExpressiveCarouselVariant {
 /// [ExpressiveCarouselItemInfo.of].
 ///
 /// ```dart
-/// ExpressiveCarouselView.multiBrowse(itemCount: trips.length, height: 220, itemBuilder: (context, i) => ExpressiveMedia(slotId: trips[i].slot))
+/// ExpressiveCarouselView.multiBrowse(itemCount: trips.length, height: 220, itemBuilder: (context, i) => ExpressiveMedia(image: AssetImage(trips[i].photo)))
 /// ```
 class ExpressiveCarouselView extends StatefulWidget {
   /// Compose's `HorizontalMultiBrowseCarousel`: large items of about
@@ -1761,8 +1761,8 @@ class ExpressiveCarouselView extends StatefulWidget {
     this.onItemTap,
     this.style,
     this.semanticLabel,
-    this.minSmallItemWidth = CarouselBehavior.minSmallItemSize,
-    this.maxSmallItemWidth = CarouselBehavior.maxSmallItemSize,
+    this.minSmallItemWidth = ExpressiveCarouselBehavior.minSmallItemSize,
+    this.maxSmallItemWidth = ExpressiveCarouselBehavior.maxSmallItemSize,
     super.key,
   }) : variant = ExpressiveCarouselVariant.multiBrowse,
        itemExtent = preferredItemWidth;
@@ -1784,8 +1784,8 @@ class ExpressiveCarouselView extends StatefulWidget {
     super.key,
   }) : variant = ExpressiveCarouselVariant.uncontained,
        itemExtent = itemWidth,
-       minSmallItemWidth = CarouselBehavior.minSmallItemSize,
-       maxSmallItemWidth = CarouselBehavior.maxSmallItemSize;
+       minSmallItemWidth = ExpressiveCarouselBehavior.minSmallItemSize,
+       maxSmallItemWidth = ExpressiveCarouselBehavior.maxSmallItemSize;
 
   /// Compose's `HorizontalCenteredHeroCarousel`: one large item (at most
   /// [maxItemWidth]; the whole carousel less the small items when null)
@@ -1802,8 +1802,8 @@ class ExpressiveCarouselView extends StatefulWidget {
     this.onItemTap,
     this.style,
     this.semanticLabel,
-    this.minSmallItemWidth = CarouselBehavior.minSmallItemSize,
-    this.maxSmallItemWidth = CarouselBehavior.maxSmallItemSize,
+    this.minSmallItemWidth = ExpressiveCarouselBehavior.minSmallItemSize,
+    this.maxSmallItemWidth = ExpressiveCarouselBehavior.maxSmallItemSize,
     super.key,
   }) : variant = ExpressiveCarouselVariant.hero,
        itemExtent = maxItemWidth;
@@ -1825,8 +1825,8 @@ class ExpressiveCarouselView extends StatefulWidget {
        itemExtent = null,
        height = null,
        padding = EdgeInsets.zero,
-       minSmallItemWidth = CarouselBehavior.minSmallItemSize,
-       maxSmallItemWidth = CarouselBehavior.maxSmallItemSize;
+       minSmallItemWidth = ExpressiveCarouselBehavior.minSmallItemSize,
+       maxSmallItemWidth = ExpressiveCarouselBehavior.maxSmallItemSize;
 
   /// Stateful item frames and content. Padding insets each item's content;
   /// [ExpressiveCarouselItemInfo.contentRect] reserves its visible caption area.
@@ -1936,14 +1936,14 @@ class ExpressiveCarouselView extends StatefulWidget {
         DoubleProperty(
           'minSmallItemWidth',
           minSmallItemWidth,
-          defaultValue: CarouselBehavior.minSmallItemSize,
+          defaultValue: ExpressiveCarouselBehavior.minSmallItemSize,
         ),
       )
       ..add(
         DoubleProperty(
           'maxSmallItemWidth',
           maxSmallItemWidth,
-          defaultValue: CarouselBehavior.maxSmallItemSize,
+          defaultValue: ExpressiveCarouselBehavior.maxSmallItemSize,
         ),
       );
   }
@@ -1986,7 +1986,7 @@ class _ExpressiveCarouselState extends State<ExpressiveCarouselView> {
     final px = key.dpr;
     final main = key.mainExtent;
     final spacing = key.spacing;
-    final anchor = CarouselBehavior.anchorSize * px;
+    final anchor = ExpressiveCarouselBehavior.anchorSize * px;
     final minSmall = widget.minSmallItemWidth * px;
     final maxSmall = widget.maxSmallItemWidth * px;
     final desired = widget.itemExtent;
@@ -2539,7 +2539,7 @@ class _RenderCarouselViewport extends RenderProxyBox {
 ///
 /// A tap on a dot, or an increase or decrease from a screen reader, calls
 /// [onChanged] with that page; the indicator is display-only when it is
-/// null. Pressable, it stands as tall as the touch floor (its dots centred
+/// null. Pressable, it stands as tall as the minimum touch target (its dots centred
 /// as before), so a finger finds a dot; display-only,
 /// it is [touchHeight]. Announced as "Page n of count" (or [semanticLabel]).
 ///
@@ -2651,7 +2651,8 @@ class ExpressivePageDots extends StatelessWidget {
     );
     final pressable =
         select != null && ExpressiveMinimumInteractiveSize.enforcedAt(context);
-    final target = ExpressiveMinimumInteractiveSize.floorAt(context).height;
+    final target = ExpressiveMinimumInteractiveSize.minimumSizeAt(context)
+        .height;
     final Widget row = ConstrainedBox(
       constraints: pressable
           ? BoxConstraints(
@@ -2703,7 +2704,7 @@ class ExpressivePageDots extends StatelessWidget {
             ),
           );
     // A style's least, most and own size bound the row (it scrolls when
-    // narrower than its dots); a row that takes taps keeps the touch floor's
+    // narrower than its dots); a row that takes taps keeps the minimum touch target's
     // height whatever size it is given.
     const none = <WidgetState>{};
     final minimum = visual.minimumSize?.resolve(none);

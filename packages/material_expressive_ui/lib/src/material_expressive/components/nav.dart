@@ -44,7 +44,7 @@ import '../theme.dart';
 import 'badge.dart';
 import '../parts/style_layers.dart';
 import 'overlays.dart' show ExpressivePopupRoute;
-import '../parts/slots.dart';
+import '../parts/child_widgets.dart';
 
 // ---------------------------------------------------------------------------
 // Items
@@ -246,8 +246,8 @@ class ExpressiveNavigationBar extends StatelessWidget {
       child: _NavBarLayout(
         arrangement: arrangement,
         minimumHeight: t.density.height(
-          ShortNavigationBarBehavior.minHeight,
-          floor: ExpressiveSpacing.s48,
+          ExpressiveShortNavigationBarBehavior.minHeight,
+          minimum: ExpressiveSpacing.s48,
         ),
         devicePixelRatio: MediaQuery.devicePixelRatioOf(context),
         children: <Widget>[
@@ -265,7 +265,7 @@ class ExpressiveNavigationBar extends StatelessWidget {
     final Widget bar = ExpressiveSurface(
       componentStyle: visual,
       shape: t.shapes.none,
-      color: t.colors.role(NavigationBarTokens.containerColor),
+      color: t.colors.role(ExpressiveNavigationBarTokens.containerColor),
       child: Padding(
         // ShortNavigationBarDefaults.windowInsets: the system bars'
         // horizontal and bottom sides.
@@ -296,7 +296,7 @@ class ExpressiveNavigationBar extends StatelessWidget {
       ),
     );
     if (shell == null) return bar;
-    return ExpressiveDestinationFaces(
+    return ExpressiveDestinationStyle(
       paint: (context, index, states) => item(index, states: states),
       child: bar,
     );
@@ -652,7 +652,7 @@ class ExpressiveNavigationRail extends StatelessWidget {
       shellStates: states,
     );
     // Under [ExpressiveAppShell] the shell's destination, which paints its
-    // face through the rail's painter.
+    // indicator through the rail's painter.
     Widget cell(int index) => shell != null && index < shell.destinations.length
         ? KeyedSubtree(
             key: destinations[index].key,
@@ -662,25 +662,29 @@ class ExpressiveNavigationRail extends StatelessWidget {
     final Widget rail = ExpressiveSurface(
       componentStyle: visual,
       shape: _modal
-          ? t.shapes.of(NavigationRailExpandedTokens.modalContainerShape).end()
+          ? t.shapes
+                .of(ExpressiveNavigationRailExpandedTokens.modalContainerShape)
+                .end()
           : t.shapes.none,
       color: t.colors.role(
         _modal
-            ? NavigationRailExpandedTokens.modalContainerColor
-            : NavigationRailCollapsedTokens.containerColor,
+            ? ExpressiveNavigationRailExpandedTokens.modalContainerColor
+            : ExpressiveNavigationRailCollapsedTokens.containerColor,
       ),
       child: Padding(
         // WideNavigationRailDefaults.windowInsets (vertical and start
         // system bars), then ContentPadding (TopSpace above).
         padding: EdgeInsetsDirectional.only(
           start: start,
-          top: insets.top + NavigationRailCollapsedTokens.topSpace,
+          top: insets.top + ExpressiveNavigationRailCollapsedTokens.topSpace,
           bottom: insets.bottom,
         ),
         child: SizedBox(
           width: expanded
               ? _expandedWidth(context, t)
-              : t.density.width(NavigationRailCollapsedTokens.containerWidth),
+              : t.density.width(
+                  ExpressiveNavigationRailCollapsedTokens.containerWidth,
+                ),
           child: Semantics(
             container: true,
             explicitChildNodes: true,
@@ -700,8 +704,8 @@ class ExpressiveNavigationRail extends StatelessWidget {
                       )) ...<Widget>[
                         if (index > 0 && !expanded)
                           const SizedBox(
-                            height:
-                                NavigationRailCollapsedTokens.itemVerticalSpace,
+                            height: ExpressiveNavigationRailCollapsedTokens
+                                .itemVerticalSpace,
                           ),
                         if (expanded)
                           Padding(
@@ -712,9 +716,9 @@ class ExpressiveNavigationRail extends StatelessWidget {
                               horizontal: _drawer
                                   ? ExpressiveSpacing.s12
                                   : t.density.width(
-                                      WideNavigationRailBehavior
+                                      ExpressiveWideNavigationRailBehavior
                                           .itemHorizontalPadding,
-                                      floor: 0,
+                                      minimum: 0,
                                     ),
                             ),
                             child: ConstrainedBox(
@@ -728,9 +732,9 @@ class ExpressiveNavigationRail extends StatelessWidget {
                           ConstrainedBox(
                             constraints: BoxConstraints(
                               minHeight: t.density.height(
-                                NavigationRailBaselineItemTokens
+                                ExpressiveNavigationRailBaselineItemTokens
                                     .containerHeight,
-                                floor: ExpressiveSpacing.s48,
+                                minimum: ExpressiveSpacing.s48,
                               ),
                             ),
                             child: cell(index),
@@ -745,8 +749,8 @@ class ExpressiveNavigationRail extends StatelessWidget {
                     if (header != null) ...<Widget>[
                       header,
                       const SizedBox(
-                        height:
-                            NavigationRailBaselineItemTokens.headerSpaceMinimum,
+                        height: ExpressiveNavigationRailBaselineItemTokens
+                            .headerSpaceMinimum,
                       ),
                     ],
                     // Compose's rail places its destinations without ever throwing;
@@ -770,7 +774,7 @@ class ExpressiveNavigationRail extends StatelessWidget {
       ),
     );
     if (shell == null) return rail;
-    return ExpressiveDestinationFaces(
+    return ExpressiveDestinationStyle(
       paint: (context, index, states) => item(index, states: states),
       child: rail,
     );
@@ -806,13 +810,15 @@ extension _ExpandedRailWidth on ExpressiveNavigationRail {
   /// item at the start position and adds the item padding either side),
   /// within 220 and 360dp.
   double _expandedWidth(BuildContext context, ExpressiveThemeData t) {
-    final style = t.type.of(NavigationRailHorizontalItemTokens.labelTextFont);
+    final style = t.type.of(
+      ExpressiveNavigationRailHorizontalItemTokens.labelTextFont,
+    );
     final scaler = MediaQuery.textScalerOf(context);
     var label = 0.0;
     for (final item in destinations) {
       final painter = TextPainter(
         text: TextSpan(
-          text: expressiveSlotText(item.label) ?? ' ',
+          text: expressiveChildText(item.label) ?? ' ',
           style: style,
         ),
         textDirection: Directionality.of(context),
@@ -827,14 +833,14 @@ extension _ExpandedRailWidth on ExpressiveNavigationRail {
         g.iconSize +
         g.iconToLabel +
         label +
-        2 * t.density.width(g.indicatorHorizontalPadding, floor: 0) +
+        2 * t.density.width(g.indicatorHorizontalPadding, minimum: 0) +
         2 *
             (_drawer
                 ? ExpressiveSpacing.s12
-                : t.density.width(g.itemHorizontalPadding, floor: 0));
+                : t.density.width(g.itemHorizontalPadding, minimum: 0));
     return item.ceilToDouble().clamp(
-      NavigationRailExpandedTokens.containerWidthMinimum,
-      NavigationRailExpandedTokens.containerWidthMaximum,
+      ExpressiveNavigationRailExpandedTokens.containerWidthMinimum,
+      ExpressiveNavigationRailExpandedTokens.containerWidthMaximum,
     );
   }
 }
@@ -875,8 +881,8 @@ Future<int?> showExpressiveNavigationDrawer(
         to: navigator.context,
       ),
       barrierColor: colors
-          .role(ScrimTokens.containerColor)
-          .withValues(alpha: ScrimTokens.containerOpacity),
+          .role(ExpressiveScrimTokens.containerColor)
+          .withValues(alpha: ExpressiveScrimTokens.containerOpacity),
       barrierLabel: Localizations.of<MaterialLocalizations>(
         context,
         MaterialLocalizations,
@@ -1039,21 +1045,24 @@ class _NavItemGeometry {
     position: ExpressiveNavItemPosition.top,
     // TopIconIndicatorHorizontalPadding: (56 - 24) / 2.
     indicatorHorizontalPadding:
-        (NavigationBarVerticalItemTokens.activeIndicatorWidth -
-            NavigationBarVerticalItemTokens.iconSize) /
+        (ExpressiveNavigationBarVerticalItemTokens.activeIndicatorWidth -
+            ExpressiveNavigationBarVerticalItemTokens.iconSize) /
         2,
     // TopIconIndicatorVerticalPadding: (32 - 24) / 2.
     indicatorVerticalPadding:
-        (NavigationBarVerticalItemTokens.activeIndicatorHeight -
-            NavigationBarVerticalItemTokens.iconSize) /
+        (ExpressiveNavigationBarVerticalItemTokens.activeIndicatorHeight -
+            ExpressiveNavigationBarVerticalItemTokens.iconSize) /
         2,
-    indicatorToLabel: ShortNavigationBarBehavior.topIconIndicatorToLabelPadding,
-    iconToLabel: NavigationBarTokens.itemActiveIndicatorIconLabelSpace,
+    indicatorToLabel:
+        ExpressiveShortNavigationBarBehavior.topIconIndicatorToLabelPadding,
+    iconToLabel:
+        ExpressiveNavigationBarTokens.itemActiveIndicatorIconLabelSpace,
     // TopIconItemVerticalPadding.
-    itemVerticalPadding: NavigationBarVerticalItemTokens.containerBetweenSpace,
+    itemVerticalPadding:
+        ExpressiveNavigationBarVerticalItemTokens.containerBetweenSpace,
     itemHorizontalPadding: 0,
-    labelFont: NavigationBarTokens.labelTextFont,
-    iconSize: NavigationBarVerticalItemTokens.iconSize,
+    labelFont: ExpressiveNavigationBarTokens.labelTextFont,
+    iconSize: ExpressiveNavigationBarVerticalItemTokens.iconSize,
   );
 
   /// `ShortNavigationBarItem`, icon at the start.
@@ -1061,19 +1070,21 @@ class _NavItemGeometry {
     position: ExpressiveNavItemPosition.start,
     // StartIconIndicatorHorizontalPadding.
     indicatorHorizontalPadding:
-        NavigationBarHorizontalItemTokens.activeIndicatorLeadingSpace,
+        ExpressiveNavigationBarHorizontalItemTokens.activeIndicatorLeadingSpace,
     // StartIconIndicatorVerticalPadding: (40 - 24) / 2.
     indicatorVerticalPadding:
-        (NavigationBarHorizontalItemTokens.activeIndicatorHeight -
-            NavigationBarHorizontalItemTokens.iconSize) /
+        (ExpressiveNavigationBarHorizontalItemTokens.activeIndicatorHeight -
+            ExpressiveNavigationBarHorizontalItemTokens.iconSize) /
         2,
-    indicatorToLabel: ShortNavigationBarBehavior.topIconIndicatorToLabelPadding,
+    indicatorToLabel:
+        ExpressiveShortNavigationBarBehavior.topIconIndicatorToLabelPadding,
     // StartIconToLabelPadding.
-    iconToLabel: NavigationBarTokens.itemActiveIndicatorIconLabelSpace,
+    iconToLabel:
+        ExpressiveNavigationBarTokens.itemActiveIndicatorIconLabelSpace,
     itemVerticalPadding: 0,
     itemHorizontalPadding: 0,
-    labelFont: NavigationBarTokens.labelTextFont,
-    iconSize: NavigationBarHorizontalItemTokens.iconSize,
+    labelFont: ExpressiveNavigationBarTokens.labelTextFont,
+    iconSize: ExpressiveNavigationBarHorizontalItemTokens.iconSize,
   );
 
   /// `WideNavigationRailItem` in a collapsed rail: the animated layout at
@@ -1081,19 +1092,21 @@ class _NavItemGeometry {
   static const _NavItemGeometry railTop = _NavItemGeometry(
     position: ExpressiveNavItemPosition.top,
     indicatorHorizontalPadding:
-        (NavigationRailVerticalItemTokens.activeIndicatorWidth -
-            NavigationRailBaselineItemTokens.iconSize) /
+        (ExpressiveNavigationRailVerticalItemTokens.activeIndicatorWidth -
+            ExpressiveNavigationRailBaselineItemTokens.iconSize) /
         2,
     indicatorVerticalPadding:
-        (NavigationRailVerticalItemTokens.activeIndicatorHeight -
-            NavigationRailBaselineItemTokens.iconSize) /
+        (ExpressiveNavigationRailVerticalItemTokens.activeIndicatorHeight -
+            ExpressiveNavigationRailBaselineItemTokens.iconSize) /
         2,
-    indicatorToLabel: NavigationRailVerticalItemTokens.iconLabelSpace,
-    iconToLabel: NavigationRailBaselineItemTokens.activeIndicatorIconLabelSpace,
+    indicatorToLabel: ExpressiveNavigationRailVerticalItemTokens.iconLabelSpace,
+    iconToLabel: ExpressiveNavigationRailBaselineItemTokens
+        .activeIndicatorIconLabelSpace,
     itemVerticalPadding: 0,
-    itemHorizontalPadding: WideNavigationRailBehavior.itemHorizontalPadding,
-    labelFont: NavigationRailVerticalItemTokens.labelTextFont,
-    iconSize: NavigationRailBaselineItemTokens.iconSize,
+    itemHorizontalPadding:
+        ExpressiveWideNavigationRailBehavior.itemHorizontalPadding,
+    labelFont: ExpressiveNavigationRailVerticalItemTokens.labelTextFont,
+    iconSize: ExpressiveNavigationRailBaselineItemTokens.iconSize,
   );
 
   /// `WideNavigationRailItem` in an expanded rail: icon at the start,
@@ -1103,17 +1116,18 @@ class _NavItemGeometry {
   static const _NavItemGeometry railStart = _NavItemGeometry(
     position: ExpressiveNavItemPosition.start,
     indicatorHorizontalPadding:
-        NavigationRailHorizontalItemTokens.fullWidthLeadingSpace,
+        ExpressiveNavigationRailHorizontalItemTokens.fullWidthLeadingSpace,
     indicatorVerticalPadding:
-        (NavigationRailHorizontalItemTokens.activeIndicatorHeight -
-            NavigationRailBaselineItemTokens.iconSize) /
+        (ExpressiveNavigationRailHorizontalItemTokens.activeIndicatorHeight -
+            ExpressiveNavigationRailBaselineItemTokens.iconSize) /
         2,
-    indicatorToLabel: NavigationRailVerticalItemTokens.iconLabelSpace,
-    iconToLabel: NavigationRailHorizontalItemTokens.iconLabelSpace,
+    indicatorToLabel: ExpressiveNavigationRailVerticalItemTokens.iconLabelSpace,
+    iconToLabel: ExpressiveNavigationRailHorizontalItemTokens.iconLabelSpace,
     itemVerticalPadding: 0,
-    itemHorizontalPadding: WideNavigationRailBehavior.itemHorizontalPadding,
-    labelFont: NavigationRailHorizontalItemTokens.labelTextFont,
-    iconSize: NavigationRailBaselineItemTokens.iconSize,
+    itemHorizontalPadding:
+        ExpressiveWideNavigationRailBehavior.itemHorizontalPadding,
+    labelFont: ExpressiveNavigationRailHorizontalItemTokens.labelTextFont,
+    iconSize: ExpressiveNavigationRailBaselineItemTokens.iconSize,
   );
 
   final ExpressiveNavItemPosition position;
@@ -1157,10 +1171,13 @@ class _NavItemGeometry {
       // two steps took the 8dp and 4dp to nothing on desktop.
       indicatorToLabel: indicatorToLabel,
       iconToLabel: iconToLabel,
-      itemVerticalPadding: theme.density.height(itemVerticalPadding, floor: 0),
+      itemVerticalPadding: theme.density.height(
+        itemVerticalPadding,
+        minimum: 0,
+      ),
       itemHorizontalPadding: theme.density.width(
         itemHorizontalPadding,
-        floor: 0,
+        minimum: 0,
       ),
       labelFont: labelFont,
       iconSize: style.iconSize?.resolve(states) ?? iconSize,
@@ -1185,20 +1202,24 @@ class _NavItemColors {
   /// `ShortNavigationBarItemDefaults.colors()`.
   factory _NavItemColors.bar(ExpressiveThemeData t, {required bool top}) =>
       _NavItemColors(
-        selectedIcon: t.colors.role(NavigationBarTokens.itemActiveIconColor),
+        selectedIcon: t.colors.role(
+          ExpressiveNavigationBarTokens.itemActiveIconColor,
+        ),
         // A start-icon item's label takes the icon's colour (Compose's TODO
         // until a token exists).
         selectedText: t.colors.role(
           top
-              ? NavigationBarTokens.itemActiveLabelTextColor
-              : NavigationBarTokens.itemActiveIconColor,
+              ? ExpressiveNavigationBarTokens.itemActiveLabelTextColor
+              : ExpressiveNavigationBarTokens.itemActiveIconColor,
         ),
-        indicator: t.colors.role(NavigationBarTokens.itemActiveIndicatorColor),
+        indicator: t.colors.role(
+          ExpressiveNavigationBarTokens.itemActiveIndicatorColor,
+        ),
         unselectedIcon: t.colors.role(
-          NavigationBarTokens.itemInactiveIconColor,
+          ExpressiveNavigationBarTokens.itemInactiveIconColor,
         ),
         unselectedText: t.colors.role(
-          NavigationBarTokens.itemInactiveLabelTextColor,
+          ExpressiveNavigationBarTokens.itemInactiveLabelTextColor,
         ),
         // The ripple is the bar's content colour (contentColorFor its
         // container: onSurface).
@@ -1211,18 +1232,22 @@ class _NavItemColors {
   /// faint in some schemes.
   factory _NavItemColors.rail(ExpressiveThemeData t, {bool start = false}) =>
       _NavItemColors(
-        selectedIcon: t.colors.role(NavigationRailColorTokens.itemActiveIcon),
+        selectedIcon: t.colors.role(
+          ExpressiveNavigationRailColorTokens.itemActiveIcon,
+        ),
         selectedText: t.colors.role(
           start
-              ? NavigationRailColorTokens.itemActiveIcon
-              : NavigationRailColorTokens.itemActiveLabelText,
+              ? ExpressiveNavigationRailColorTokens.itemActiveIcon
+              : ExpressiveNavigationRailColorTokens.itemActiveLabelText,
         ),
-        indicator: t.colors.role(NavigationRailColorTokens.itemActiveIndicator),
+        indicator: t.colors.role(
+          ExpressiveNavigationRailColorTokens.itemActiveIndicator,
+        ),
         unselectedIcon: t.colors.role(
-          NavigationRailColorTokens.itemInactiveIcon,
+          ExpressiveNavigationRailColorTokens.itemInactiveIcon,
         ),
         unselectedText: t.colors.role(
-          NavigationRailColorTokens.itemInactiveLabelText,
+          ExpressiveNavigationRailColorTokens.itemInactiveLabelText,
         ),
         ripple: t.colors.onSurface,
       );
@@ -1235,13 +1260,17 @@ class _NavItemColors {
   final Color ripple;
 
   Color icon({required bool selected, required bool enabled}) => !enabled
-      ? unselectedIcon.withValues(alpha: NavigationItemBehavior.disabledAlpha)
+      ? unselectedIcon.withValues(
+          alpha: ExpressiveNavigationItemBehavior.disabledAlpha,
+        )
       : selected
       ? selectedIcon
       : unselectedIcon;
 
   Color text({required bool selected, required bool enabled}) => !enabled
-      ? unselectedText.withValues(alpha: NavigationItemBehavior.disabledAlpha)
+      ? unselectedText.withValues(
+          alpha: ExpressiveNavigationItemBehavior.disabledAlpha,
+        )
       : selected
       ? selectedText
       : unselectedText;
@@ -1274,11 +1303,11 @@ class _NavItem extends StatelessWidget {
   /// label at its start, a badge at its end instead of on the icon.
   final bool spans;
 
-  /// The states of the shell's press round this face, under
+  /// The states of the shell's press round this destination, under
   /// [ExpressiveAppShell]; null when the item presses itself.
   ///
   /// The shell's press holds the focus, the keys and the node a screen
-  /// reader hears; the face keeps the ripple and its state layers from the
+  /// reader hears; the destination keeps the ripple and its state layers from the
   /// pointer, a tap going to the shell's press (so choosing the place again
   /// goes back to its first page), and shows the shell's keyboard focus.
   final Set<WidgetState>? shellStates;
@@ -1306,7 +1335,7 @@ class _NavItem extends StatelessWidget {
       t,
       visual,
       states,
-      t.shapes.of(NavigationBarTokens.itemActiveIndicatorShape),
+      t.shapes.of(ExpressiveNavigationBarTokens.itemActiveIndicatorShape),
     );
     final outline = expressiveStyleOutline(visual.outline, states);
     final side =
@@ -1330,12 +1359,12 @@ class _NavItem extends StatelessWidget {
     final iconColor =
         foreground ?? colors.icon(selected: selected, enabled: enabled);
     final Widget glyph = selected && selectedIcon != null
-        ? expressivePlainIconSlot(
+        ? expressivePlainIconChild(
             selectedIcon,
             size: g.iconSize,
             color: iconColor,
           )
-        : expressiveIconSlot(
+        : expressiveIconChild(
             item.icon,
             selected: selected,
             size: g.iconSize,
@@ -1351,7 +1380,7 @@ class _NavItem extends StatelessWidget {
     final textColor =
         foreground ?? colors.text(selected: selected, enabled: enabled);
     Widget labelIn(Color color) {
-      final text = expressiveTextSlot(
+      final text = expressiveTextChild(
         item.label,
         textAlign: spans ? TextAlign.start : TextAlign.center,
         maxLines: geometry.position == ExpressiveNavItemPosition.start
@@ -1372,7 +1401,7 @@ class _NavItem extends StatelessWidget {
     final words = animateLabelColor
         ? ExpressiveSpringColor(
             value: textColor,
-            motion: NavigationItemBehavior.labelColorMotion,
+            motion: ExpressiveNavigationItemBehavior.labelColorMotion,
             builder: (context, color, _) => labelIn(color),
           )
         : labelIn(textColor);
@@ -1395,7 +1424,7 @@ class _NavItem extends StatelessWidget {
         shape: visual.shape,
       ),
       shapes: ExpressivePressShapes.all(indicatorShape),
-      motion: NavigationItemBehavior.indicatorMotion,
+      motion: ExpressiveNavigationItemBehavior.indicatorMotion,
       color: const Color(_transparent),
       contentColor: foreground ?? colors.ripple,
       role: ExpressivePressRole.none,
@@ -1418,7 +1447,7 @@ class _NavItem extends StatelessWidget {
     );
     final face = ExpressiveSpringValue(
       value: selected ? 1 : 0,
-      motion: NavigationItemBehavior.indicatorMotion,
+      motion: ExpressiveNavigationItemBehavior.indicatorMotion,
       builder: (context, progress, _) => ConstrainedBox(
         constraints: BoxConstraints(
           minWidth: minimum?.width ?? ExpressiveSpacing.s48,
@@ -1447,7 +1476,7 @@ class _NavItem extends StatelessWidget {
         ),
       ),
     );
-    // Under the shell its press speaks for the face, and holds the key.
+    // Under the shell its press speaks for the destination, and holds the key.
     if (shell != null) return face;
     return KeyedSubtree(
       key: item.key,
@@ -1480,7 +1509,7 @@ class _Indicator extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ExpressiveSpringShape(
     value: shape,
-    motion: NavigationItemBehavior.indicatorMotion,
+    motion: ExpressiveNavigationItemBehavior.indicatorMotion,
     builder: (context, outline, _) => DecoratedBox(
       decoration: ShapeDecoration(
         color: color.withValues(alpha: color.a * progress.clamp(0, 1)),
@@ -1926,14 +1955,14 @@ class ExpressiveTabBar extends StatefulWidget {
     required this.onChanged,
     this.variant = ExpressiveTabBarVariant.primary,
     this.scrollable = false,
-    this.edgePadding = TabRowBehavior.scrollableEdgeStartPadding,
+    this.edgePadding = ExpressiveTabRowBehavior.scrollableEdgeStartPadding,
     this.style,
     super.key,
   }) : assert(selectedIndex >= 0, 'selectedIndex names one of the tabs');
 
   /// Stateful visual overrides for the tab-row frame.
   ///
-  /// Reads every slot.
+  /// Reads every property.
   ///
   /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
   /// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
@@ -1989,7 +2018,7 @@ class ExpressiveTabBar extends StatefulWidget {
         DoubleProperty(
           'edgePadding',
           edgePadding,
-          defaultValue: TabRowBehavior.scrollableEdgeStartPadding,
+          defaultValue: ExpressiveTabRowBehavior.scrollableEdgeStartPadding,
         ),
       );
   }
@@ -2034,7 +2063,7 @@ class _ExpressiveTabBarState extends State<ExpressiveTabBar>
 
   /// Told by the layout where the selected tab's indicator belongs (and,
   /// scrollable, where the row should scroll): springs there on
-  /// `TabRowBehavior.indicatorMotion` (`TabIndicatorOffsetNode`).
+  /// `ExpressiveTabRowBehavior.indicatorMotion` (`TabIndicatorOffsetNode`).
   void _laidOut(double left, double width, _TabPosition selected) {
     if (!mounted) return;
     final motion = ExpressiveMotion.of(context);
@@ -2044,10 +2073,16 @@ class _ExpressiveTabBarState extends State<ExpressiveTabBar>
       _width.value = width;
     } else {
       if (target.left != left) {
-        _left.springTo(left, motion.spring(TabRowBehavior.indicatorMotion));
+        _left.springTo(
+          left,
+          motion.spring(ExpressiveTabRowBehavior.indicatorMotion),
+        );
       }
       if (target.width != width) {
-        _width.springTo(width, motion.spring(TabRowBehavior.indicatorMotion));
+        _width.springTo(
+          width,
+          motion.spring(ExpressiveTabRowBehavior.indicatorMotion),
+        );
       }
     }
     _target = (left: left, width: width);
@@ -2069,7 +2104,8 @@ class _ExpressiveTabBarState extends State<ExpressiveTabBar>
     _scroll.value = position.pixels;
     _scroll.springTo(
       offset,
-      ExpressiveMotion.of(context).spring(TabRowBehavior.scrollMotion),
+      ExpressiveMotion.of(context)
+          .spring(ExpressiveTabRowBehavior.scrollMotion),
     );
   }
 
@@ -2091,24 +2127,28 @@ class _ExpressiveTabBarState extends State<ExpressiveTabBar>
     final primary = widget.variant == ExpressiveTabBarVariant.primary;
     final selectedColor = t.colors.role(
       primary
-          ? PrimaryNavigationTabTokens.activeLabelTextColor
-          : SecondaryNavigationTabTokens.activeLabelTextColor,
+          ? ExpressivePrimaryNavigationTabTokens.activeLabelTextColor
+          : ExpressiveSecondaryNavigationTabTokens.activeLabelTextColor,
     );
     final unselectedColor = t.colors.role(
       primary
-          ? PrimaryNavigationTabTokens.inactiveLabelTextColor
-          : SecondaryNavigationTabTokens.inactiveLabelTextColor,
+          ? ExpressivePrimaryNavigationTabTokens.inactiveLabelTextColor
+          : ExpressiveSecondaryNavigationTabTokens.inactiveLabelTextColor,
     );
     final indicatorColor = t.colors.role(
-      PrimaryNavigationTabTokens.activeIndicatorColor,
+      ExpressivePrimaryNavigationTabTokens.activeIndicatorColor,
     );
     final indicatorShape = (primary
-        ? _cornerBorder(PrimaryNavigationTabTokens.activeIndicatorShape)
+        ? _cornerBorder(
+            ExpressivePrimaryNavigationTabTokens.activeIndicatorShape,
+          )
         : t.shapes.none);
     final indicator = DecoratedBox(
       decoration: ShapeDecoration(color: indicatorColor, shape: indicatorShape),
     );
-    final divider = ColoredBox(color: t.colors.role(DividerTokens.color));
+    final divider = ColoredBox(
+      color: t.colors.role(ExpressiveDividerTokens.color),
+    );
     final children = <Widget>[
       for (final (index, tab) in widget.tabs.indexed)
         _Tab(
@@ -2126,8 +2166,9 @@ class _ExpressiveTabBarState extends State<ExpressiveTabBar>
     final layout = _TabRowLayout(
       scrollable: scrollable,
       start: start,
-      dividerThickness: DividerTokens.thickness,
-      indicatorThickness: PrimaryNavigationTabTokens.activeIndicatorHeight,
+      dividerThickness: ExpressiveDividerTokens.thickness,
+      indicatorThickness:
+          ExpressivePrimaryNavigationTabTokens.activeIndicatorHeight,
       matchContent: primary,
       selectedIndex: widget.selectedIndex,
       edgePadding: widget.edgePadding,
@@ -2165,8 +2206,8 @@ class _ExpressiveTabBarState extends State<ExpressiveTabBar>
       shape: t.shapes.none,
       color: t.colors.role(
         primary
-            ? PrimaryNavigationTabTokens.containerColor
-            : SecondaryNavigationTabTokens.containerColor,
+            ? ExpressivePrimaryNavigationTabTokens.containerColor
+            : ExpressiveSecondaryNavigationTabTokens.containerColor,
       ),
       child: Semantics(
         container: true,
@@ -2181,7 +2222,7 @@ class _ExpressiveTabBarState extends State<ExpressiveTabBar>
                     right: 0,
                     bottom: 0,
                     child: SizedBox(
-                      height: DividerTokens.thickness,
+                      height: ExpressiveDividerTokens.thickness,
                       child: divider,
                     ),
                   ),
@@ -2213,7 +2254,7 @@ ExpressiveCornerBorder _cornerBorder(ExpressiveCornersToken corners) {
 const int _hundred = 100;
 
 /// One tab (Compose `Tab`): the whole tab is the pressable; its content
-/// colour fades to the selected colour on `TabBehavior.fadeInMotion` and
+/// colour fades to the selected colour on `ExpressiveTabBehavior.fadeInMotion` and
 /// back on `fadeOutMotion` (`TabTransition`).
 class _Tab extends StatelessWidget {
   const _Tab({
@@ -2241,22 +2282,20 @@ class _Tab extends StatelessWidget {
       key: tab.key,
       child: ExpressiveSpringColor(
         value: selected ? selectedColor : unselectedColor,
-        motion: selected ? TabBehavior.fadeInMotion : TabBehavior.fadeOutMotion,
+        motion: selected
+            ? ExpressiveTabBehavior.fadeInMotion
+            : ExpressiveTabBehavior.fadeOutMotion,
         builder: (context, color, _) => ExpressivePressable(
           style: tab.style,
           componentStyle: componentStyle,
           shapes: const ExpressivePressShapes.all(ExpressiveCornerBorder()),
-          motion: TabRowBehavior.indicatorMotion,
+          motion: ExpressiveTabRowBehavior.indicatorMotion,
           color: const Color(_transparent),
           contentColor: selectedColor,
           role: ExpressivePressRole.tab,
           semanticsRole: SemanticsRole.tab,
           selected: selected,
           minimumInteractiveSize: false,
-          // The tab's face is its cell: the state layer fills it and the
-          // label stands on its middle. Unmarked, the clear layer's only
-          // ink is a badge's pill, and the count read as the label.
-          markFace: true,
           // The ring stands inside the tab, as Material's tabs draw their
           // focus ring inward: outside it, the row clips the ring and a
           // neighbour's would overlap it.
@@ -2275,15 +2314,17 @@ class _Tab extends StatelessWidget {
               if (label != null) {
                 // A word wider than its tab (large text) prints smaller,
                 // whole, rather than breaking mid-word ("Upco/ming").
-                text = expressiveFaceLabel(
+                text = expressiveCapLabel(
                   ExpressiveWholeWords(
-                    child: expressiveTextSlot(
+                    child: expressiveTextChild(
                       label,
                       maxLines: _maxLines,
                       overflow: TextOverflow.ellipsis,
                       textAlign: TextAlign.center,
                       style: t.type
-                          .of(PrimaryNavigationTabTokens.labelTextFont)
+                          .of(
+                            ExpressivePrimaryNavigationTabTokens.labelTextFont,
+                          )
                           .merge(visual.textStyle?.resolve(states))
                           .copyWith(color: foreground),
                     ),
@@ -2306,7 +2347,7 @@ class _Tab extends StatelessWidget {
                 }
                 text = Padding(
                   padding: const EdgeInsets.symmetric(
-                    horizontal: TabBehavior.horizontalTextPadding,
+                    horizontal: ExpressiveTabBehavior.horizontalTextPadding,
                   ),
                   child: text,
                 );
@@ -2315,11 +2356,11 @@ class _Tab extends StatelessWidget {
               if (icon != null) {
                 glyph = ExpressiveBadgeAnchor(
                   badge: tab.badge,
-                  child: expressivePlainIconSlot(
+                  child: expressivePlainIconChild(
                     icon,
                     size:
                         visual.iconSize?.resolve(states) ??
-                        PrimaryNavigationTabTokens.iconSize,
+                        ExpressivePrimaryNavigationTabTokens.iconSize,
                     color: foreground,
                   ),
                 );
@@ -2435,13 +2476,13 @@ class _RenderTabContent extends RenderBox
 
   double get _specHeight => _density.height(
     _hasText && _hasIcon
-        ? TabBehavior.largeHeight
-        : PrimaryNavigationTabTokens.containerHeight,
-    floor: ExpressiveSpacing.s48,
+        ? ExpressiveTabBehavior.largeHeight
+        : ExpressivePrimaryNavigationTabTokens.containerHeight,
+    minimum: ExpressiveSpacing.s48,
   );
 
   double get _iconDistance =>
-      _textScaler.scale(TabBehavior.iconDistanceFromBaseline);
+      _textScaler.scale(ExpressiveTabBehavior.iconDistanceFromBaseline);
 
   @override
   double computeMinIntrinsicWidth(double height) =>
@@ -2479,9 +2520,9 @@ class _RenderTabContent extends RenderBox
   /// The label's last baseline above the tab's bottom, under an icon.
   static double _textOffset(int lines) =>
       (lines == 1
-          ? TabBehavior.singleLineTextBaselineWithIcon
-          : TabBehavior.doubleLineTextBaselineWithIcon) +
-      PrimaryNavigationTabTokens.activeIndicatorHeight;
+          ? ExpressiveTabBehavior.singleLineTextBaselineWithIcon
+          : ExpressiveTabBehavior.doubleLineTextBaselineWithIcon) +
+      ExpressivePrimaryNavigationTabTokens.activeIndicatorHeight;
 
   static int _lines(double text, double lineHeight) =>
       math.max(1, (text / lineHeight).round());
@@ -2822,13 +2863,13 @@ class _RenderTabRow extends RenderBox
   double _px(double dp) =>
       (dp * _devicePixelRatio).roundToDouble() / _devicePixelRatio;
 
-  static const double _padding = TabBehavior.horizontalTextPadding;
+  static const double _padding = ExpressiveTabBehavior.horizontalTextPadding;
 
   // A tab at its label's width (90dp at least: Compose's
   // ScrollableTabRowMinimumTabWidth), as a scrollable row and a fixed one
   // from 600 lay it out.
   double _labelWidth(RenderBox tab, double height) => math.max(
-    TabRowBehavior.scrollableMinTabWidth,
+    ExpressiveTabRowBehavior.scrollableMinTabWidth,
     tab.getMaxIntrinsicWidth(height),
   );
 
@@ -2870,7 +2911,7 @@ class _RenderTabRow extends RenderBox
       (sum, tab) =>
           sum +
           math.max(
-            TabRowBehavior.scrollableMinTabWidth,
+            ExpressiveTabRowBehavior.scrollableMinTabWidth,
             tab.getMaxIntrinsicWidth(double.infinity),
           ),
     );
@@ -2922,7 +2963,7 @@ class _RenderTabRow extends RenderBox
         );
         final content = math.max(
           tab.getMaxIntrinsicWidth(double.infinity) - _padding * 2,
-          TabRowBehavior.indicatorMinWidth,
+          ExpressiveTabRowBehavior.indicatorMinWidth,
         );
         positions.add(_TabPosition(left, width, content));
         left += width;
@@ -2943,7 +2984,7 @@ class _RenderTabRow extends RenderBox
           _TabPosition(
             tabWidth * index,
             tabWidth,
-            math.max(content, TabRowBehavior.indicatorMinWidth),
+            math.max(content, ExpressiveTabRowBehavior.indicatorMinWidth),
           ),
         );
         tab.layout(
@@ -2963,7 +3004,7 @@ class _RenderTabRow extends RenderBox
         // wide; the tab is then laid out at exactly that width so its content
         // centres across it (Tab's column fills the width).
         final width = math.max(
-          TabRowBehavior.scrollableMinTabWidth,
+          ExpressiveTabRowBehavior.scrollableMinTabWidth,
           tab.getMaxIntrinsicWidth(rowHeight),
         );
         tab.layout(
@@ -2972,7 +3013,7 @@ class _RenderTabRow extends RenderBox
         );
         final content = math.max(
           tab.getMaxIntrinsicWidth(double.infinity) - _padding * 2,
-          TabRowBehavior.indicatorMinWidth,
+          ExpressiveTabRowBehavior.indicatorMinWidth,
         );
         positions.add(_TabPosition(left, width, content));
         left += width;

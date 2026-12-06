@@ -33,15 +33,19 @@ List<Widget> _actions(int n, {bool tagged = false}) => <Widget>[
   for (var i = 0; i < n; i++) _action(tagged ? 'a$i' : null),
 ];
 
-ShapeBorder _toolbarShape(BuildContext context) =>
-    context.expressiveTheme.shapes.of(FloatingToolbarTokens.containerShape);
+ShapeBorder _toolbarShape(BuildContext context) => context
+    .expressiveTheme
+    .shapes
+    .of(ExpressiveFloatingToolbarTokens.containerShape);
 
 Widget _fab(
   BuildContext context, {
   ExpressiveToolbarKind kind = ExpressiveToolbarKind.standard,
 }) => OracleTag(
   'fab',
-  shape: context.expressiveTheme.shapes.of(FabBaselineTokens.containerShape),
+  shape: context.expressiveTheme.shapes.of(
+    ExpressiveFabBaselineTokens.containerShape,
+  ),
   child: ExpressiveToolbarFab(
     icon: const Icon(_blank),
     semanticLabel: 'New',

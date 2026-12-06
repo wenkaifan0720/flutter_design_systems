@@ -10,7 +10,7 @@ import 'keys.g.dart';
 import 'token_types.g.dart';
 
 /// Compose's `XLargeIconButtonTokens`.
-abstract final class XLargeIconButtonTokens {
+abstract final class ExpressiveXLargeIconButtonTokens {
   /// md.comp.icon-button.xlarge.container.height
   static const ExpressiveDp containerHeight = ExpressiveDp(136.0);
 

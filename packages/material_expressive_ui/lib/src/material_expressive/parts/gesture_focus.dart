@@ -6,7 +6,7 @@
 /// lets nothing in its scope hold the focus, and when the gesture ends
 /// nothing brings it back: a dialog swiped and let go open would leave
 /// Escape and the keys to the page under it. ui_core 0.3.0 gives it back on
-/// its own routes (its `GestureFocus`, not exported); this is the same rule
+/// its own routes (its private `GestureFocus`); this is the same rule
 /// for the look's.
 library;
 

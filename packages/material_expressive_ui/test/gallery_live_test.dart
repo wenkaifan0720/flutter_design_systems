@@ -4,12 +4,12 @@ import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
-import 'package:material_expressive_ui/material_expressive_host.dart';
 
 // The gallery is the example app; a test reads its pages from there.
 // ignore_for_file: avoid_relative_lib_imports
 import '../example/lib/gallery.dart';
 import '../example/lib/kit_gallery/kit.dart';
+import '../example/lib/kit_gallery/kit_frame.dart';
 import '../example/lib/kit_gallery/trip.dart';
 import 'gallery_support.dart';
 
@@ -390,7 +390,7 @@ void main() {
     await _pump(tester, 'pickers');
     final navigator = find
         .descendant(
-          of: find.byType(ExpressivePreview),
+          of: find.byType(KitScreenFrame),
           matching: find.byType(Navigator),
         )
         .first;
@@ -863,8 +863,7 @@ void main() {
     expect(placed.toSet(), hasLength(placed.length), reason: 'a page twice');
     expect(placed.toSet(), {
       galleryOverview,
-      for (final page in galleryExamplePages)
-        if (!galleryPlainRoutes.contains(page.id)) page.id,
+      for (final page in galleryExamplePages) page.id,
     });
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = const Size(390, 1000);

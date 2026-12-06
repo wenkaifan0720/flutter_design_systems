@@ -49,7 +49,7 @@ final Expando<List<RawToastController>> expressiveSnackBars =
 /// `SnackbarHostState`, one snackbar at a time, in order, at the bottom
 /// centre. The shell's bar and action, a screen's docked footer and the
 /// keyboard keep it clear ([RawToasterKeepClear]). Its presence spring is
-/// the fade's (`SnackbarHostBehavior.opacityMotion`), so a snackbar leaves
+/// the fade's (`ExpressiveSnackbarHostBehavior.opacityMotion`), so a snackbar leaves
 /// its place as its fade ends. Toasts stand in an app: a host with no
 /// direction or media above it (outside `WidgetsApp`) mounts none.
 class ExpressiveSnackBarHost extends StatelessWidget {
@@ -66,7 +66,7 @@ class ExpressiveSnackBarHost extends StatelessWidget {
       return child;
     }
     final fade = ExpressiveMotion.of(context)
-        .tokenOf(SnackbarHostBehavior.opacityMotion);
+        .tokenOf(ExpressiveSnackbarHostBehavior.opacityMotion);
     final keyboard = MediaQuery.viewInsetsOf(context).bottom;
     return RawToaster(
       // Material's `ScaffoldMessenger`: one shown, the rest in order.
@@ -113,7 +113,7 @@ class ExpressiveSnackBarHost extends StatelessWidget {
         alignment: Alignment.bottomCenter,
         heightFactor: 1,
         child: Padding(
-          padding: const EdgeInsets.all(SnackbarBehavior.margin),
+          padding: const EdgeInsets.all(ExpressiveSnackbarBehavior.margin),
           child: data.themes.wrap(
             ExpressiveSnackBar(
               Text(toast.message),

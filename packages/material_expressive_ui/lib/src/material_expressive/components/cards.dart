@@ -3,7 +3,6 @@ library;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:ui_core/ui_core.dart';
 
 import '../color.dart';
 import '../component_themes.dart';
@@ -55,48 +54,60 @@ class ExpressiveCardColors with Diagnosticable {
     Color contentOn(Color container) =>
         colors.contentColorFor(container) ?? colors.onSurface;
     Color dim(Color content) =>
-        content.withValues(alpha: CardBehavior.disabledContentAlpha);
+        content.withValues(alpha: ExpressiveCardBehavior.disabledContentAlpha);
     switch (variant) {
       case ExpressiveCardVariant.elevated:
-        final container = colors.role(ElevatedCardTokens.containerColor);
-        final disabled = colors.role(ElevatedCardTokens.disabledContainerColor);
+        final container = colors.role(
+          ExpressiveElevatedCardTokens.containerColor,
+        );
+        final disabled = colors.role(
+          ExpressiveElevatedCardTokens.disabledContainerColor,
+        );
         return ExpressiveCardColors(
           container: container,
           content: contentOn(container),
           disabledContainer: Color.alphaBlend(
             disabled.withValues(
-              alpha: ElevatedCardTokens.disabledContainerOpacity,
+              alpha: ExpressiveElevatedCardTokens.disabledContainerOpacity,
             ),
             disabled,
           ),
           disabledContent: dim(contentOn(container)),
         );
       case ExpressiveCardVariant.filled:
-        final container = colors.role(FilledCardTokens.containerColor);
+        final container = colors.role(
+          ExpressiveFilledCardTokens.containerColor,
+        );
         return ExpressiveCardColors(
           container: container,
           content: contentOn(container),
           disabledContainer: Color.alphaBlend(
             colors
-                .role(FilledCardTokens.disabledContainerColor)
-                .withValues(alpha: FilledCardTokens.disabledContainerOpacity),
+                .role(ExpressiveFilledCardTokens.disabledContainerColor)
+                .withValues(
+                  alpha: ExpressiveFilledCardTokens.disabledContainerOpacity,
+                ),
             container,
           ),
           disabledContent: dim(contentOn(container)),
         );
       case ExpressiveCardVariant.outlined:
-        final container = colors.role(OutlinedCardTokens.containerColor);
+        final container = colors.role(
+          ExpressiveOutlinedCardTokens.containerColor,
+        );
         return ExpressiveCardColors(
           container: container,
           content: contentOn(container),
           disabledContainer: container,
           disabledContent: dim(contentOn(container)),
-          outline: colors.role(OutlinedCardTokens.outlineColor),
+          outline: colors.role(ExpressiveOutlinedCardTokens.outlineColor),
           disabledOutline: Color.alphaBlend(
             colors
-                .role(OutlinedCardTokens.disabledOutlineColor)
-                .withValues(alpha: OutlinedCardTokens.disabledOutlineOpacity),
-            colors.role(ElevatedCardTokens.containerColor),
+                .role(ExpressiveOutlinedCardTokens.disabledOutlineColor)
+                .withValues(
+                  alpha: ExpressiveOutlinedCardTokens.disabledOutlineOpacity,
+                ),
+            colors.role(ExpressiveElevatedCardTokens.containerColor),
           ),
         );
     }
@@ -181,28 +192,28 @@ ExpressiveStateElevation expressiveCardElevation(
   ExpressiveCardVariant variant,
 ) => switch (variant) {
   ExpressiveCardVariant.elevated => const ExpressiveStateElevation(
-    rest: ElevatedCardTokens.containerElevation,
-    pressed: ElevatedCardTokens.pressedContainerElevation,
-    focused: ElevatedCardTokens.focusContainerElevation,
-    hovered: ElevatedCardTokens.hoverContainerElevation,
-    dragged: ElevatedCardTokens.draggedContainerElevation,
-    disabled: ElevatedCardTokens.disabledContainerElevation,
+    rest: ExpressiveElevatedCardTokens.containerElevation,
+    pressed: ExpressiveElevatedCardTokens.pressedContainerElevation,
+    focused: ExpressiveElevatedCardTokens.focusContainerElevation,
+    hovered: ExpressiveElevatedCardTokens.hoverContainerElevation,
+    dragged: ExpressiveElevatedCardTokens.draggedContainerElevation,
+    disabled: ExpressiveElevatedCardTokens.disabledContainerElevation,
   ),
   ExpressiveCardVariant.filled => const ExpressiveStateElevation(
-    rest: FilledCardTokens.containerElevation,
-    pressed: FilledCardTokens.pressedContainerElevation,
-    focused: FilledCardTokens.focusContainerElevation,
-    hovered: FilledCardTokens.hoverContainerElevation,
-    dragged: FilledCardTokens.draggedContainerElevation,
-    disabled: FilledCardTokens.disabledContainerElevation,
+    rest: ExpressiveFilledCardTokens.containerElevation,
+    pressed: ExpressiveFilledCardTokens.pressedContainerElevation,
+    focused: ExpressiveFilledCardTokens.focusContainerElevation,
+    hovered: ExpressiveFilledCardTokens.hoverContainerElevation,
+    dragged: ExpressiveFilledCardTokens.draggedContainerElevation,
+    disabled: ExpressiveFilledCardTokens.disabledContainerElevation,
   ),
   ExpressiveCardVariant.outlined => const ExpressiveStateElevation(
-    rest: OutlinedCardTokens.containerElevation,
-    pressed: OutlinedCardTokens.containerElevation,
-    focused: OutlinedCardTokens.containerElevation,
-    hovered: OutlinedCardTokens.containerElevation,
-    dragged: OutlinedCardTokens.draggedContainerElevation,
-    disabled: OutlinedCardTokens.disabledContainerElevation,
+    rest: ExpressiveOutlinedCardTokens.containerElevation,
+    pressed: ExpressiveOutlinedCardTokens.containerElevation,
+    focused: ExpressiveOutlinedCardTokens.containerElevation,
+    hovered: ExpressiveOutlinedCardTokens.containerElevation,
+    dragged: ExpressiveOutlinedCardTokens.draggedContainerElevation,
+    disabled: ExpressiveOutlinedCardTokens.disabledContainerElevation,
   ),
 };
 
@@ -279,7 +290,7 @@ class ExpressiveCard extends StatelessWidget {
 
   /// Stateful visual overrides before the card theme and global knobs.
   ///
-  /// Reads every slot.
+  /// Reads every property.
   ///
   /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
   /// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
@@ -325,15 +336,20 @@ class ExpressiveCard extends StatelessWidget {
     final theme = context.expressiveTheme;
     final colors = ExpressiveCardColors.of(variant, theme.colors);
     final shape = theme.shapes.of(switch (variant) {
-      ExpressiveCardVariant.elevated => ElevatedCardTokens.containerShape,
-      ExpressiveCardVariant.filled => FilledCardTokens.containerShape,
-      ExpressiveCardVariant.outlined => OutlinedCardTokens.containerShape,
+      ExpressiveCardVariant.elevated =>
+        ExpressiveElevatedCardTokens.containerShape,
+      ExpressiveCardVariant.filled => ExpressiveFilledCardTokens.containerShape,
+      ExpressiveCardVariant.outlined =>
+        ExpressiveOutlinedCardTokens.containerShape,
     });
     final active = !clickable || enabled;
     final outline = active ? colors.outline : colors.disabledOutline;
     final side = outline == null
         ? BorderSide.none
-        : BorderSide(color: outline, width: OutlinedCardTokens.outlineWidth);
+        : BorderSide(
+            color: outline,
+            width: ExpressiveOutlinedCardTokens.outlineWidth,
+          );
     final elevation = expressiveCardElevation(variant);
     final resolved = theme.cardTheme.layeredUnder(style);
     final restingStates = expressiveComponentStates(enabled: active);
@@ -369,52 +385,44 @@ class ExpressiveCard extends StatelessWidget {
       child: child,
     );
 
-    // One keyline region per card: its title, rows and fields share its
-    // keylines (ui_core's keyline check reads it; it paints nothing).
     if (!clickable) {
       // Compose's non-clickable card: its rest elevation, no interactions.
-      return RawKeylineRegion(
-        label: semanticLabel ?? 'card',
-        child: Semantics(
-          container: true,
-          label: semanticLabel,
-          child: ExpressiveSurface(
-            shape: shownShape,
-            color: Color.alphaBlend(
-              resolved.overlayColor?.resolve(restingStates) ??
-                  expressiveTransparent,
-              resolved.backgroundColor?.resolve(restingStates) ??
-                  colors.container,
-            ),
-            contentColor:
-                resolved.foregroundColor?.resolve(restingStates) ??
-                colors.content,
-            side: shownSide,
-            shadowElevation: elevation.rest,
-            child: content,
+      return Semantics(
+        container: true,
+        label: semanticLabel,
+        child: ExpressiveSurface(
+          shape: shownShape,
+          color: Color.alphaBlend(
+            resolved.overlayColor?.resolve(restingStates) ??
+                expressiveTransparent,
+            resolved.backgroundColor?.resolve(restingStates) ??
+                colors.container,
           ),
+          contentColor:
+              resolved.foregroundColor?.resolve(restingStates) ??
+              colors.content,
+          side: shownSide,
+          shadowElevation: elevation.rest,
+          child: content,
         ),
       );
     }
-    return RawKeylineRegion(
-      label: semanticLabel ?? 'card',
-      child: ExpressivePressable(
-        style: style,
-        componentStyle: theme.cardTheme,
-        shapes: ExpressivePressShapes.all(shape),
-        // A card never morphs its shape; the key only names the spring.
-        motion: ExpressiveMotionKey.defaultSpatial,
-        color: enabled ? colors.container : colors.disabledContainer,
-        contentColor: enabled ? colors.content : colors.disabledContent,
-        side: side,
-        elevation: elevation,
-        dragged: dragged,
-        onPressed: enabled ? onPressed : null,
-        onLongPress: enabled ? onLongPress : null,
-        semanticLabel: semanticLabel,
-        focusNode: focusNode,
-        child: content,
-      ),
+    return ExpressivePressable(
+      style: style,
+      componentStyle: theme.cardTheme,
+      shapes: ExpressivePressShapes.all(shape),
+      // A card never morphs its shape; the key only names the spring.
+      motion: ExpressiveMotionKey.defaultSpatial,
+      color: enabled ? colors.container : colors.disabledContainer,
+      contentColor: enabled ? colors.content : colors.disabledContent,
+      side: side,
+      elevation: elevation,
+      dragged: dragged,
+      onPressed: enabled ? onPressed : null,
+      onLongPress: enabled ? onLongPress : null,
+      semanticLabel: semanticLabel,
+      focusNode: focusNode,
+      child: content,
     );
   }
 

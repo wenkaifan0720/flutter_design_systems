@@ -9,7 +9,7 @@
 import 'keys.g.dart';
 
 /// Compose's `ProgressIndicatorTokens`.
-abstract final class ProgressIndicatorTokens {
+abstract final class ExpressiveProgressIndicatorTokens {
   /// md.comp.progress-indicator.active-indicator.color
   static const ExpressiveColorRole activeIndicatorColor =
       ExpressiveColorRole.primary;

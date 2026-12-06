@@ -12,14 +12,14 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
 import '../icons.dart';
-import '../internal/tokens/behavior.g.dart' show ButtonBehavior;
+import '../internal/tokens/behavior.g.dart' show ExpressiveButtonBehavior;
 import '../spacing.dart';
 import '../strings.dart';
 import '../theme.dart';
 import 'buttons.dart';
 import 'icon_buttons.dart';
 import 'menus.dart';
-import '../parts/slots.dart';
+import '../parts/child_widgets.dart';
 import '../parts/part_style.dart';
 import '../component_themes.dart';
 
@@ -102,7 +102,7 @@ class ExpressiveBreadcrumb extends StatelessWidget {
   /// (textStyle, foregroundColor) in the selected state, and the chevrons
   /// draw in its outline.
   ///
-  /// Reads every slot.
+  /// Reads every property.
   ///
   /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
   /// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
@@ -141,12 +141,14 @@ class ExpressiveBreadcrumb extends StatelessWidget {
     // button's sides (an ancestor never under a button's least width).
     double stepWidth(ExpressiveBreadcrumbItem item, {required bool current}) {
       final content =
-          textWidth(expressiveSlotText(item.label) ?? '') +
+          textWidth(expressiveChildText(item.label) ?? '') +
           (item.icon == null
               ? 0
               : ExpressiveSpacing.s20 + ExpressiveSpacing.s8) +
           ExpressiveSpacing.s24;
-      return current ? content : math.max(ButtonBehavior.minWidth, content);
+      return current
+          ? content
+          : math.max(ExpressiveButtonBehavior.minWidth, content);
     }
 
     // Shown with [shown] steps: the root, the fold (when any step folds)
@@ -195,7 +197,7 @@ class ExpressiveBreadcrumb extends StatelessWidget {
       final words = own.text(t.type.labelLarge, color: t.colors.onSurface);
       final color = words.color ?? t.colors.onSurface;
       return Semantics(
-        label: expressiveSlotText(item.label),
+        label: expressiveChildText(item.label),
         selected: true,
         excludeSemantics: true,
         child: ConstrainedBox(
@@ -209,12 +211,12 @@ class ExpressiveBreadcrumb extends StatelessWidget {
               spacing: ExpressiveSpacing.s8,
               children: <Widget>[
                 if (item.icon case final icon?)
-                  expressivePlainIconSlot(
+                  expressivePlainIconChild(
                     icon,
                     size: ExpressiveSpacing.s20,
                     color: color,
                   ),
-                expressiveTextSlot(item.label, maxLines: 1, style: words),
+                expressiveTextChild(item.label, maxLines: 1, style: words),
               ],
             ),
           ),
@@ -348,7 +350,7 @@ class ExpressivePagination extends StatelessWidget {
   /// resolves in the selected state; the page count its words (textStyle,
   /// foregroundColor).
   ///
-  /// Reads every slot.
+  /// Reads every property.
   ///
   /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
   /// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
@@ -389,7 +391,7 @@ class ExpressivePagination extends StatelessWidget {
     final own = ExpressivePartStyle(t.paginationTheme, style);
     final buttons = own.forParts;
     // The pages' 32dp height, so the row shows one height on hover and
-    // press (its target stays the floor). The chevrons mirror themselves right to
+    // press (its target stays the minimum size). The chevrons mirror themselves right to
     // left.
     Widget arrow(RawGlyph glyph, String label, int to) => ExpressiveIconButton(
       ExpressiveGlyph(glyph),
@@ -496,10 +498,10 @@ class ExpressivePagination extends StatelessWidget {
             p == null
                 ? ExpressiveSpacing.s24
                 : math.max(
-                    ButtonBehavior.minWidth,
+                    ExpressiveButtonBehavior.minWidth,
                     labelWidth('$p') +
-                        ButtonBehavior.extraSmallContentPaddingStart +
-                        ButtonBehavior.extraSmallContentPaddingEnd,
+                        ExpressiveButtonBehavior.extraSmallContentPaddingStart +
+                        ExpressiveButtonBehavior.extraSmallContentPaddingEnd,
                   ),
         ].fold(0.0, (a, b) => a + b);
     return Semantics(

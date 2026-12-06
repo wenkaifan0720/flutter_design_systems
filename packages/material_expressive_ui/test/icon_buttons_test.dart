@@ -151,13 +151,11 @@ void main() {
           );
           await tester.pumpWidget(
             _app(
-              ExpressiveHeroMoment(
-                child: ExpressiveIconButton.filled(
-                  const Icon(ExpressiveSymbols.add),
-                  size: size,
-                  width: width,
-                  onPressed: () {},
-                ),
+              ExpressiveIconButton.filled(
+                const Icon(ExpressiveSymbols.add),
+                size: size,
+                width: width,
+                onPressed: () {},
               ),
             ),
           );
@@ -256,13 +254,11 @@ void main() {
       expect(side.color, _c.onSurface);
       expect(side.width, 1);
       (_, content, side) = await paintOf(
-        ExpressiveHeroMoment(
-          child: ExpressiveIconButton.outlined(
-            const Icon(ExpressiveSymbols.add),
-            vibrant: true,
-            size: ExpressiveIconButtonSize.extraLarge,
-            onPressed: () {},
-          ),
+        ExpressiveIconButton.outlined(
+          const Icon(ExpressiveSymbols.add),
+          vibrant: true,
+          size: ExpressiveIconButtonSize.extraLarge,
+          onPressed: () {},
         ),
       );
       expect(content, _c.onSurfaceVariant);
@@ -388,9 +384,7 @@ void main() {
       handle.dispose();
     });
 
-    testWidgets('L and XL draw with or without an ExpressiveHeroMoment', (
-      tester,
-    ) async {
+    testWidgets('L and XL draw', (tester) async {
       await tester.pumpWidget(
         _app(
           ExpressiveIconButton.filled(
@@ -403,12 +397,10 @@ void main() {
       expect(tester.takeException(), isNull);
       await tester.pumpWidget(
         _app(
-          ExpressiveHeroMoment(
-            child: ExpressiveIconButton.filled(
-              const Icon(ExpressiveSymbols.mic),
-              size: ExpressiveIconButtonSize.extraLarge,
-              onPressed: () {},
-            ),
+          ExpressiveIconButton.filled(
+            const Icon(ExpressiveSymbols.mic),
+            size: ExpressiveIconButtonSize.extraLarge,
+            onPressed: () {},
           ),
         ),
       );

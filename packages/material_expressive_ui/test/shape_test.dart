@@ -95,17 +95,20 @@ void main() {
   group('corner scale', () {
     test('every step is its token, exactly', () {
       final expected = <ExpressiveCorner, double>{
-        ExpressiveCorner.none: ShapeTokens.cornerValueNone,
-        ExpressiveCorner.extraSmall: ShapeTokens.cornerValueExtraSmall,
-        ExpressiveCorner.small: ShapeTokens.cornerValueSmall,
-        ExpressiveCorner.medium: ShapeTokens.cornerValueMedium,
-        ExpressiveCorner.large: ShapeTokens.cornerValueLarge,
-        ExpressiveCorner.largeIncreased: ShapeTokens.cornerValueLargeIncreased,
-        ExpressiveCorner.extraLarge: ShapeTokens.cornerValueExtraLarge,
+        ExpressiveCorner.none: ExpressiveShapeTokens.cornerValueNone,
+        ExpressiveCorner.extraSmall:
+            ExpressiveShapeTokens.cornerValueExtraSmall,
+        ExpressiveCorner.small: ExpressiveShapeTokens.cornerValueSmall,
+        ExpressiveCorner.medium: ExpressiveShapeTokens.cornerValueMedium,
+        ExpressiveCorner.large: ExpressiveShapeTokens.cornerValueLarge,
+        ExpressiveCorner.largeIncreased:
+            ExpressiveShapeTokens.cornerValueLargeIncreased,
+        ExpressiveCorner.extraLarge:
+            ExpressiveShapeTokens.cornerValueExtraLarge,
         ExpressiveCorner.extraLargeIncreased:
-            ShapeTokens.cornerValueExtraLargeIncreased,
+            ExpressiveShapeTokens.cornerValueExtraLargeIncreased,
         ExpressiveCorner.extraExtraLarge:
-            ShapeTokens.cornerValueExtraExtraLarge,
+            ExpressiveShapeTokens.cornerValueExtraExtraLarge,
         ExpressiveCorner.full: wide.shortestSide / 2,
       };
       expect(expected.values.toList(), <double>[
@@ -140,7 +143,7 @@ void main() {
       for (final key in ExpressiveShapeKey.values) {
         expect(
           radii(shapes.of(key).radiiOn(wide)),
-          tokenRadii(ShapeTokens.of(key), wide),
+          tokenRadii(ExpressiveShapeTokens.of(key), wide),
           reason: key.name,
         );
       }

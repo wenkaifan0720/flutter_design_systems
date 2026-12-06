@@ -34,15 +34,14 @@ import '../spacing.dart';
 import '../states.dart';
 import '../strings.dart';
 import '../parts/styled_content.dart';
-import '../parts/state_face.dart';
+import '../parts/state_container.dart';
 import '../theme.dart';
-import 'hero.dart';
 import 'overlays.dart';
 import '../parts/style_layers.dart';
 import 'chips.dart' show ExpressiveChip;
 import 'progress.dart' show ExpressiveCircularProgressIndicator;
 import 'select.dart' show ExpressiveSelectOption;
-import '../parts/slots.dart';
+import '../parts/child_widgets.dart';
 
 import '../glyphs.dart';
 
@@ -250,7 +249,7 @@ class ExpressiveMenuDivider extends ExpressiveMenuEntry {
 
 /// A line the menu says rather than offers: nothing presses or focuses it,
 /// and a screen reader hears it as it changes (a live region). It sits where
-/// an item would, in the item's supporting type and ink, so [builder] gives
+/// an item would, in the item's supporting text style and colour, so [builder] gives
 /// only the words (a combobox's "No results").
 class ExpressiveMenuNote extends ExpressiveMenuEntry {
   /// A line built by [builder].
@@ -282,9 +281,8 @@ class ExpressiveMenuGroup {
 /// laid out in place it is a menu at rest (a gallery, a screenshot).
 /// A bounded height scrolls the entries instead of clipping the last action.
 ///
-/// [vibrant] menus (`MenuDefaults.groupVibrantContainerColor`) are a hero
-/// moment by Material's guidance (one per page, in an
-/// [ExpressiveHeroMoment]); nothing checks it.
+/// [vibrant] menus (`MenuDefaults.groupVibrantContainerColor`) are for the
+/// page's one standout menu, by Material's guidance.
 class ExpressiveMenuSurface extends StatelessWidget {
   /// A menu surface laying out [groups].
   const ExpressiveMenuSurface({
@@ -303,7 +301,7 @@ class ExpressiveMenuSurface extends StatelessWidget {
 
   /// Stateful visual overrides for the menu.
   ///
-  /// Reads every slot.
+  /// Reads every property.
   ///
   /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
   /// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
@@ -354,7 +352,7 @@ class ExpressiveMenuSurface extends StatelessWidget {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.stretch,
-                  spacing: SegmentedMenuTokens.segmentedGap,
+                  spacing: ExpressiveSegmentedMenuTokens.segmentedGap,
                   children: <Widget>[
                     for (var i = 0; i < visible.length; i++)
                       _MenuGroup(
@@ -400,7 +398,9 @@ class ExpressiveMenuSurface extends StatelessWidget {
 ({ExpressiveCornerBorder rest, ExpressiveCornerBorder inactive}) _exposedShapes(
   BuildContext context,
 ) {
-  final shape = context.expressiveTheme.shapes.of(MenuTokens.containerShape);
+  final shape = context.expressiveTheme.shapes.of(
+    ExpressiveMenuTokens.containerShape,
+  );
   return (rest: shape, inactive: shape);
 }
 
@@ -411,10 +411,12 @@ class ExpressiveMenuSurface extends StatelessWidget {
   int count,
 ) {
   final shapes = context.expressiveTheme.shapes;
-  final inactive = shapes.of(SegmentedMenuTokens.inactiveContainerShape);
+  final inactive = shapes.of(
+    ExpressiveSegmentedMenuTokens.inactiveContainerShape,
+  );
   if (count == 1) {
     return (
-      rest: shapes.of(SegmentedMenuTokens.containerShape),
+      rest: shapes.of(ExpressiveSegmentedMenuTokens.containerShape),
       inactive: inactive,
     );
   }
@@ -439,7 +441,7 @@ class ExpressiveMenuSurface extends StatelessWidget {
           style: style,
           keepsBody: true,
         )
-      : shapes.of(SegmentedMenuTokens.groupShape);
+      : shapes.of(ExpressiveSegmentedMenuTokens.groupShape);
   return (rest: rest, inactive: inactive);
 }
 
@@ -463,7 +465,7 @@ _MenuRowGeometry _itemGeometry(
   ExpressiveCornerSize inset(ExpressiveCornerSize corner) =>
       corner.fraction == 0
       ? ExpressiveCornerSize.dp(
-          math.max(0.0, corner.dp - MenuBehavior.itemInset),
+          math.max(0.0, corner.dp - ExpressiveMenuBehavior.itemInset),
         )
       : corner;
   ExpressiveCornerBorder row(ExpressiveShapeKey token) {
@@ -482,7 +484,7 @@ _MenuRowGeometry _itemGeometry(
     first: first,
     last: last,
     shapes: ExpressivePressShapes.all(
-      row(SegmentedMenuTokens.itemSelectedShape),
+      row(ExpressiveSegmentedMenuTokens.itemSelectedShape),
     ),
   );
 }
@@ -526,8 +528,8 @@ class _MenuGroupState extends State<_MenuGroup> {
       const <WidgetState>{},
       c.role(
         widget.vibrant
-            ? VibrantMenuTokens.containerColor
-            : StandardMenuTokens.containerColor,
+            ? ExpressiveVibrantMenuTokens.containerColor
+            : ExpressiveStandardMenuTokens.containerColor,
       ),
     );
     final entries = widget.group.entries;
@@ -539,14 +541,14 @@ class _MenuGroupState extends State<_MenuGroup> {
         value: _hasBeenHovered && !_hovered
             ? widget.shapes.inactive
             : widget.shapes.rest,
-        motion: MenuBehavior.groupShapeMotion,
+        motion: ExpressiveMenuBehavior.groupShapeMotion,
         builder: (context, shape, _) => ExpressiveSurface(
           componentStyle: t.menuTheme,
           states: {if (_hovered) WidgetState.hovered},
           outerCorners: widget.reach,
           shape: shape,
           color: container,
-          shadowElevation: MenuTokens.containerElevation,
+          shadowElevation: ExpressiveMenuTokens.containerElevation,
           child: _menuInset(
             scrolls: widget.scrolls,
             Column(
@@ -584,13 +586,13 @@ class _MenuGroupState extends State<_MenuGroup> {
   }
 }
 
-/// A menu's list inside its container: every row's face 4dp clear of the
+/// A menu's list inside its container: every row's container 4dp clear of the
 /// container's edges (`md.comp.menus.group.padding`) and of the next row's
-/// face, at every density, so no item's fill or ring touches the container
+/// container, at every density, so no item's fill or ring touches the container
 /// or another, and the items' corners stay concentric with its corners.
-/// Where touch targets are enforced each row is 48dp with its face
+/// Where touch targets are enforced each row is 48dp with its container
 /// 2dp in from either end ([_rowFace]), so the list stands 2dp in;
-/// otherwise the faces fill their rows and it stands the full 4dp in.
+/// otherwise the containers fill their rows and it stands the full 4dp in.
 /// [rowsInset] says the rows hold that 2dp themselves (a field's options).
 /// Scrolled ([scrolls]) inside that inset when its height is bounded.
 Widget _menuInset(
@@ -603,27 +605,27 @@ Widget _menuInset(
       vertical:
           rowsInset || ExpressiveMinimumInteractiveSize.enforcedAt(context)
           ? _rowGap
-          : SegmentedMenuTokens.groupPadding,
+          : ExpressiveSegmentedMenuTokens.groupPadding,
     ),
     child: scrolls ? SingleChildScrollView(primary: false, child: list) : list,
   ),
 );
 
-/// Half the 4dp between two rows' faces: what each row keeps clear at
+/// Half the 4dp between two rows' containers: what each row keeps clear at
 /// either end of its row.
-const double _rowGap = SegmentedMenuTokens.groupPadding / 2;
+const double _rowGap = ExpressiveSegmentedMenuTokens.groupPadding / 2;
 
 /// Compose's row where touch targets are enforced: 48dp, its
-/// `minimumInteractiveComponentSize` (the touch floor), so a menu keeps
+/// `minimumInteractiveComponentSize` (the minimum touch target), so a menu keeps
 /// Compose's rhythm.
-const double _row = HostBehavior.minimumInteractiveComponentSize;
+const double _row = ExpressiveHostBehavior.minimumInteractiveComponentSize;
 
-/// A row face's least height where touch targets are enforced: the row
+/// A row container's least height where touch targets are enforced: the row
 /// less [_rowGap] at either end, at every density.
 const double _rowFace = _row - 2 * _rowGap;
 
 /// An [ExpressiveMenuNote]: an item's padding and height, its supporting
-/// text's type and ink, nothing to press; a live region.
+/// text's style and colour, nothing to press; a live region.
 class _MenuNote extends StatelessWidget {
   const _MenuNote(this.note, {required this.vibrant});
 
@@ -642,8 +644,8 @@ class _MenuNote extends StatelessWidget {
               note.style?.foregroundColor?.resolve(states) ??
               t.colors.role(
                 vibrant
-                    ? VibrantMenuTokens.itemSupportingTextColor
-                    : StandardMenuTokens.itemSupportingTextColor,
+                    ? ExpressiveVibrantMenuTokens.itemSupportingTextColor
+                    : ExpressiveStandardMenuTokens.itemSupportingTextColor,
               ),
         );
     return Semantics(
@@ -651,15 +653,16 @@ class _MenuNote extends StatelessWidget {
       liveRegion: true,
       child: ConstrainedBox(
         constraints: const BoxConstraints(
-          minWidth: MenuBehavior.itemMinWidth,
-          maxWidth: MenuBehavior.itemMaxWidth,
-          minHeight: SegmentedMenuTokens.item,
+          minWidth: ExpressiveMenuBehavior.itemMinWidth,
+          maxWidth: ExpressiveMenuBehavior.itemMaxWidth,
+          minHeight: ExpressiveSegmentedMenuTokens.item,
         ),
         child: Padding(
           padding: const EdgeInsets.symmetric(
             horizontal:
-                MenuBehavior.itemInset + MenuBehavior.itemHorizontalPadding,
-            vertical: MenuBehavior.itemVerticalPadding,
+                ExpressiveMenuBehavior.itemInset +
+                ExpressiveMenuBehavior.itemHorizontalPadding,
+            vertical: ExpressiveMenuBehavior.itemVerticalPadding,
           ),
           child: Align(
             alignment: AlignmentDirectional.centerStart,
@@ -694,20 +697,20 @@ class _GroupLabel extends StatelessWidget {
       header: true,
       child: ConstrainedBox(
         constraints: const BoxConstraints(
-          minWidth: MenuBehavior.itemMinWidth,
-          maxWidth: MenuBehavior.itemMaxWidth,
-          minHeight: MenuBehavior.groupLabelMinHeight,
+          minWidth: ExpressiveMenuBehavior.itemMinWidth,
+          maxWidth: ExpressiveMenuBehavior.itemMaxWidth,
+          minHeight: ExpressiveMenuBehavior.groupLabelMinHeight,
         ),
         child: Padding(
           padding: const EdgeInsetsDirectional.only(
-            start: MenuBehavior.groupLabelPaddingStart,
-            end: MenuBehavior.groupLabelPaddingEnd,
+            start: ExpressiveMenuBehavior.groupLabelPaddingStart,
+            end: ExpressiveMenuBehavior.groupLabelPaddingEnd,
           ),
           child: Align(
             alignment: AlignmentDirectional.centerStart,
             widthFactor: 1,
-            child: expressiveTextSlot(
-              expressiveTextSlot(label),
+            child: expressiveTextChild(
+              expressiveTextChild(label),
               style: t.type.labelLarge
                   .merge(t.menuTheme.textStyle?.resolve(states))
                   .copyWith(
@@ -716,8 +719,8 @@ class _GroupLabel extends StatelessWidget {
                       states,
                       t.colors.role(
                         vibrant
-                            ? VibrantMenuTokens.itemLabelTextColor
-                            : StandardMenuTokens.itemLabelTextColor,
+                            ? ExpressiveVibrantMenuTokens.itemLabelTextColor
+                            : ExpressiveStandardMenuTokens.itemLabelTextColor,
                       ),
                     ),
                   ),
@@ -736,13 +739,15 @@ class _MenuDivider extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.symmetric(
-      horizontal: MenuBehavior.dividerHorizontalPadding,
-      vertical: MenuBehavior.dividerVerticalPadding,
+      horizontal: ExpressiveMenuBehavior.dividerHorizontalPadding,
+      vertical: ExpressiveMenuBehavior.dividerVerticalPadding,
     ),
     child: SizedBox(
-      height: DividerTokens.thickness,
+      height: ExpressiveDividerTokens.thickness,
       child: ColoredBox(
-        color: context.expressiveTheme.colors.role(DividerTokens.color),
+        color: context.expressiveTheme.colors.role(
+          ExpressiveDividerTokens.color,
+        ),
       ),
     ),
   );
@@ -774,9 +779,9 @@ _ItemColors _lossColors(
   );
 }
 
-/// [_tokenItemColors] under the menu theme: the content slot paints the
+/// [_tokenItemColors] under the menu theme: the content colour paints the
 /// label and icons (resolved with disabled and selected), the container
-/// slot a selected item's container (resolved with selected).
+/// colour a selected item's container (resolved with selected).
 _ItemColors _itemColors(
   BuildContext context, {
   required bool selectable,
@@ -823,7 +828,7 @@ _ItemColors _tokenItemColors(
 }) {
   final c = context.expressiveTheme.colors;
   if (vibrant) {
-    final container = c.role(VibrantMenuTokens.containerColor);
+    final container = c.role(ExpressiveVibrantMenuTokens.containerColor);
     if (!enabled) {
       return (
         container: container,
@@ -834,22 +839,28 @@ _ItemColors _tokenItemColors(
     }
     if (selectable && selected) {
       return (
-        container: c.role(VibrantMenuTokens.itemSelectedContainerColor),
-        text: c.role(VibrantMenuTokens.itemSelectedLabelTextColor),
-        leading: c.role(VibrantMenuTokens.itemSelectedLeadingIconColor),
-        trailing: c.role(VibrantMenuTokens.itemSelectedTrailingIconColor),
+        container: c.role(
+          ExpressiveVibrantMenuTokens.itemSelectedContainerColor,
+        ),
+        text: c.role(ExpressiveVibrantMenuTokens.itemSelectedLabelTextColor),
+        leading: c.role(
+          ExpressiveVibrantMenuTokens.itemSelectedLeadingIconColor,
+        ),
+        trailing: c.role(
+          ExpressiveVibrantMenuTokens.itemSelectedTrailingIconColor,
+        ),
       );
     }
     return (
       container: container,
-      text: c.role(VibrantMenuTokens.itemLabelTextColor),
-      leading: c.role(VibrantMenuTokens.itemLeadingIconColor),
-      trailing: c.role(VibrantMenuTokens.itemTrailingIconColor),
+      text: c.role(ExpressiveVibrantMenuTokens.itemLabelTextColor),
+      leading: c.role(ExpressiveVibrantMenuTokens.itemLeadingIconColor),
+      trailing: c.role(ExpressiveVibrantMenuTokens.itemTrailingIconColor),
     );
   }
   if (!selectable) {
     // `defaultMenuItemColors`: the list item's colours on no container.
-    final container = c.role(StandardMenuTokens.containerColor);
+    final container = c.role(ExpressiveStandardMenuTokens.containerColor);
     if (!enabled) {
       return (
         container: container.withValues(alpha: 0),
@@ -860,12 +871,12 @@ _ItemColors _tokenItemColors(
     }
     return (
       container: container.withValues(alpha: 0),
-      text: c.role(ListTokens.itemLabelTextColor),
-      leading: c.role(ListTokens.itemLeadingIconColor),
-      trailing: c.role(ListTokens.itemTrailingIconColor),
+      text: c.role(ExpressiveListTokens.itemLabelTextColor),
+      leading: c.role(ExpressiveListTokens.itemLeadingIconColor),
+      trailing: c.role(ExpressiveListTokens.itemTrailingIconColor),
     );
   }
-  final container = c.role(StandardMenuTokens.containerColor);
+  final container = c.role(ExpressiveStandardMenuTokens.containerColor);
   if (!enabled) {
     return (
       container: container,
@@ -876,17 +887,23 @@ _ItemColors _tokenItemColors(
   }
   if (selected) {
     return (
-      container: c.role(StandardMenuTokens.itemSelectedContainerColor),
-      text: c.role(StandardMenuTokens.itemSelectedLabelTextColor),
-      leading: c.role(StandardMenuTokens.itemSelectedLeadingIconColor),
-      trailing: c.role(StandardMenuTokens.itemSelectedTrailingIconColor),
+      container: c.role(
+        ExpressiveStandardMenuTokens.itemSelectedContainerColor,
+      ),
+      text: c.role(ExpressiveStandardMenuTokens.itemSelectedLabelTextColor),
+      leading: c.role(
+        ExpressiveStandardMenuTokens.itemSelectedLeadingIconColor,
+      ),
+      trailing: c.role(
+        ExpressiveStandardMenuTokens.itemSelectedTrailingIconColor,
+      ),
     );
   }
   return (
     container: container,
-    text: c.role(StandardMenuTokens.itemLabelTextColor),
-    leading: c.role(StandardMenuTokens.itemLeadingIconColor),
-    trailing: c.role(StandardMenuTokens.itemTrailingIconColor),
+    text: c.role(ExpressiveStandardMenuTokens.itemLabelTextColor),
+    leading: c.role(ExpressiveStandardMenuTokens.itemLeadingIconColor),
+    trailing: c.role(ExpressiveStandardMenuTokens.itemTrailingIconColor),
   );
 }
 
@@ -1142,7 +1159,7 @@ class _MenuEntryTileState extends State<_MenuEntryTile> {
       context,
       anchor: null,
       position: ExpressiveMenuPosition.end,
-      label: expressiveSlotText(submenu.label),
+      label: expressiveChildText(submenu.label),
       listKeys: true,
       focusItem: _openKeyHeld(),
       content: (context) => ExpressiveMenuSurface._popup(
@@ -1310,10 +1327,10 @@ class _MenuEntryTileState extends State<_MenuEntryTile> {
     if (text != null) {
       // A shortcut's keys on the item's middle, by their capitals, as its
       // label is.
-      return expressiveFaceLabel(text);
+      return expressiveCapLabel(text);
     }
     if (icon != null) {
-      return expressivePlainIconSlot(icon);
+      return expressivePlainIconChild(icon);
     }
     return null;
   }
@@ -1359,10 +1376,10 @@ class _MenuItemTile extends StatelessWidget {
     final enabled = onPressed != null;
     return Padding(
       padding: EdgeInsets.symmetric(
-        horizontal: MenuBehavior.itemInset,
+        horizontal: ExpressiveMenuBehavior.itemInset,
         vertical: supportingText == null
             ? 0
-            : MenuBehavior.itemInsetVerticalWithSupportingText,
+            : ExpressiveMenuBehavior.itemInsetVerticalWithSupportingText,
       ),
       child: _LitItem(
         enabled: enabled,
@@ -1399,8 +1416,8 @@ class _MenuItemTile extends StatelessWidget {
             focusNode: focus,
             statesController: states,
             shapes: geometry.shapes,
-            motion: MenuBehavior.itemShapeMotion,
-            colorMotion: MenuBehavior.itemColorMotion,
+            motion: ExpressiveMenuBehavior.itemShapeMotion,
+            colorMotion: ExpressiveMenuBehavior.itemColorMotion,
             color: lit(colors.container),
             contentColor: colors.text,
             selected: selected,
@@ -1411,8 +1428,8 @@ class _MenuItemTile extends StatelessWidget {
             // out would lie under its neighbours.
             focusInward: true,
             focusRing: light == _Light.ring,
-            // Every row centred in its target, its face [_rowFace] at
-            // least: 4dp between faces and from the menu's ends, as at its
+            // Every row centred in its target, its container [_rowFace] at
+            // least: 4dp between containers and from the menu's ends, as at its
             // sides, at every density.
             child: ExpressiveMinimumInteractiveSize.enforcedAt(context)
                 ? ConstrainedBox(
@@ -1421,8 +1438,8 @@ class _MenuItemTile extends StatelessWidget {
                   )
                 : _itemContent(context, colors),
           );
-          // The row round the face where targets are kept ([_row], or an
-          // app's higher floor): a tap in the 2dp between two faces takes
+          // The row round the container where targets are kept ([_row], or an
+          // app's higher minimum): a tap in the 2dp between two containers takes
           // the nearer row.
           if (!ExpressiveMinimumInteractiveSize.enforcedAt(context)) {
             return item;
@@ -1432,7 +1449,7 @@ class _MenuItemTile extends StatelessWidget {
               0,
               math.max(
                 _row,
-                ExpressiveMinimumInteractiveSize.floorAt(context).height,
+                ExpressiveMinimumInteractiveSize.minimumSizeAt(context).height,
               ),
             ),
             child: item,
@@ -1454,12 +1471,12 @@ class _MenuItemTile extends StatelessWidget {
         final hasLeading = icon != null || selectedIcon != null;
         final iconSize =
             scoped.iconSize?.resolve(states) ??
-            SegmentedMenuTokens.itemLeadingIconSize;
+            ExpressiveSegmentedMenuTokens.itemLeadingIconSize;
         // Under a field's list, the words where the field's value starts
         // and an icon under the field's leading icon (centred 28dp
         // before the words); else the item's own padding.
-        double start = MenuBehavior.itemHorizontalPadding;
-        double gap = MenuBehavior.itemIconSpacing;
+        double start = ExpressiveMenuBehavior.itemHorizontalPadding;
+        double gap = ExpressiveMenuBehavior.itemIconSpacing;
         final words = _WordsStart.of(context);
         if (words != null) {
           // Density widens or narrows the padding by this much; the
@@ -1467,9 +1484,13 @@ class _MenuItemTile extends StatelessWidget {
           final density = t.density.horizontal * 2;
           final iconStart = words - 28 - iconSize / 2;
           if (!hasLeading) {
-            start = math.max(0.0, words - MenuBehavior.itemInset - density);
-          } else if (iconStart - MenuBehavior.itemInset - density >= 4) {
-            start = iconStart - MenuBehavior.itemInset - density;
+            start = math.max(
+              0.0,
+              words - ExpressiveMenuBehavior.itemInset - density,
+            );
+          } else if (iconStart - ExpressiveMenuBehavior.itemInset - density >=
+              4) {
+            start = iconStart - ExpressiveMenuBehavior.itemInset - density;
             gap = words - iconStart - iconSize;
           }
         }
@@ -1477,14 +1498,14 @@ class _MenuItemTile extends StatelessWidget {
           scoped.textStyle?.resolve(states),
         );
         final Widget text = supportingText == null
-            ? expressiveFaceLabel(expressiveTextSlot(label, style: textStyle))
+            ? expressiveCapLabel(expressiveTextChild(label, style: textStyle))
             : Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
-                  expressiveTextSlot(label, style: textStyle),
-                  expressiveTextSlot(
-                    expressiveTextSlot(supportingText!),
+                  expressiveTextChild(label, style: textStyle),
+                  expressiveTextChild(
+                    expressiveTextChild(supportingText!),
                     style: t.type.bodyMedium.merge(
                       scoped.textStyle?.resolve(states),
                     ),
@@ -1495,16 +1516,16 @@ class _MenuItemTile extends StatelessWidget {
           child: ExpressiveStyledContent(
             center: false,
             minimumSize: const Size(
-              MenuBehavior.itemMinWidth,
-              SegmentedMenuTokens.item,
+              ExpressiveMenuBehavior.itemMinWidth,
+              ExpressiveSegmentedMenuTokens.item,
             ),
             textStyle: textStyle,
-            iconSize: SegmentedMenuTokens.itemLeadingIconSize,
+            iconSize: ExpressiveSegmentedMenuTokens.itemLeadingIconSize,
             padding: EdgeInsetsDirectional.fromSTEB(
               start,
-              MenuBehavior.itemVerticalPadding,
-              MenuBehavior.itemHorizontalPadding,
-              MenuBehavior.itemVerticalPadding,
+              ExpressiveMenuBehavior.itemVerticalPadding,
+              ExpressiveMenuBehavior.itemHorizontalPadding,
+              ExpressiveMenuBehavior.itemVerticalPadding,
             ),
             child: Row(
               children: <Widget>[
@@ -1517,7 +1538,7 @@ class _MenuItemTile extends StatelessWidget {
                           colors.leading,
                       size:
                           scoped.iconSize?.resolve(states) ??
-                          SegmentedMenuTokens.itemLeadingIconSize,
+                          ExpressiveSegmentedMenuTokens.itemLeadingIconSize,
                     ),
                     child: _Leading(
                       icon: icon,
@@ -1538,12 +1559,12 @@ class _MenuItemTile extends StatelessWidget {
                   ),
                 ),
                 if (trailing != null) ...<Widget>[
-                  const SizedBox(width: MenuBehavior.itemIconSpacing),
+                  const SizedBox(width: ExpressiveMenuBehavior.itemIconSpacing),
                   IconTheme.merge(
                     data: IconThemeData(
                       size:
                           scoped.iconSize?.resolve(states) ??
-                          SegmentedMenuTokens.itemTrailingIconSize,
+                          ExpressiveSegmentedMenuTokens.itemTrailingIconSize,
                       color:
                           scoped.foregroundColor?.resolve(states) ??
                           colors.trailing,
@@ -1556,7 +1577,8 @@ class _MenuItemTile extends StatelessWidget {
                       ),
                       child: ConstrainedBox(
                         constraints: const BoxConstraints(
-                          minWidth: SegmentedMenuTokens.itemTrailingIconSize,
+                          minWidth: ExpressiveSegmentedMenuTokens
+                              .itemTrailingIconSize,
                         ),
                         child: Center(
                           widthFactor: 1,
@@ -1684,7 +1706,7 @@ class _LitItemState extends State<_LitItem> {
   }
 }
 
-/// An item's leading slot: the icon, the selected icon in its place when
+/// An item's leading widget: the icon, the selected icon in its place when
 /// selected, or — with no icon — the selected icon growing in and fading in
 /// (`AnimatedVisibility(expandHorizontally + fadeIn)`) on the fast springs.
 class _Leading extends StatelessWidget {
@@ -1702,28 +1724,28 @@ class _Leading extends StatelessWidget {
   Widget build(BuildContext context) {
     final icon = this.icon;
     final selectedIcon = this.selectedIcon;
-    // `WrappedLeadingIcon`: the slot's minimum width is inside the
+    // `WrappedLeadingIcon`: the leading widget's minimum width is inside the
     // animated visibility, so an unchecked check collapses to nothing.
     Widget wrapped(Widget glyph) => ConstrainedBox(
       constraints: const BoxConstraints(
-        minWidth: SegmentedMenuTokens.itemLeadingIconSize,
+        minWidth: ExpressiveSegmentedMenuTokens.itemLeadingIconSize,
       ),
       child: glyph,
     );
     if (icon != null) {
       return wrapped(
         selected && selectedIcon != null
-            ? expressivePlainIconSlot(selectedIcon)
-            : expressiveIconSlot(icon, selected: selected),
+            ? expressivePlainIconChild(selectedIcon)
+            : expressiveIconChild(icon, selected: selected),
       );
     }
     final target = selected ? 1.0 : 0.0;
     return ExpressiveSpringValue(
       value: target,
-      motion: MenuBehavior.checkIconSizeMotion,
+      motion: ExpressiveMenuBehavior.checkIconSizeMotion,
       builder: (context, width, child) => ExpressiveSpringValue(
         value: target,
-        motion: MenuBehavior.checkIconFadeMotion,
+        motion: ExpressiveMenuBehavior.checkIconFadeMotion,
         builder: (context, alpha, _) => ClipRect(
           child: Align(
             alignment: AlignmentDirectional.centerStart,
@@ -1732,7 +1754,9 @@ class _Leading extends StatelessWidget {
           ),
         ),
       ),
-      child: wrapped(expressivePlainIconSlot(selectedIcon ?? const Icon(null))),
+      child: wrapped(
+        expressivePlainIconChild(selectedIcon ?? const Icon(null)),
+      ),
     );
   }
 }
@@ -1896,7 +1920,7 @@ Future<bool?> _showMenuRoute(
   final motion = ExpressiveMotion.of(context);
   final direction = Directionality.of(context);
   final route = _MenuRoute(
-    spring: motion.spring(MenuBehavior.openAlphaMotion),
+    spring: motion.spring(ExpressiveMenuBehavior.openAlphaMotion),
     capturedThemes: InheritedTheme.capture(
       from: context,
       to: navigator.context,
@@ -1906,7 +1930,7 @@ Future<bool?> _showMenuRoute(
       anchor: local,
       position: position,
       label: label,
-      spring: motion.spring(MenuBehavior.openScaleMotion),
+      spring: motion.spring(ExpressiveMenuBehavior.openScaleMotion),
       textDirection: direction,
       matchAnchorWidth: matchAnchorWidth,
       maxHeight: maxHeight,
@@ -1992,7 +2016,7 @@ bool _openKeyHeld() => HardwareKeyboard.instance.logicalKeysPressed.any(
 );
 
 /// The popup's page: the surface placed against the anchor, scaling from
-/// [MenuBehavior.closedScale] as the route opens and back as it closes,
+/// [ExpressiveMenuBehavior.closedScale] as the route opens and back as it closes,
 /// scrolling when taller than the window's margins allow, and moving focus
 /// between items with the keys ([listKeys]).
 class _MenuPopup extends StatefulWidget {
@@ -2076,7 +2100,7 @@ class _MenuPopupState extends State<_MenuPopup>
     with SingleTickerProviderStateMixin {
   late final AnimationController _scale = AnimationController.unbounded(
     vsync: this,
-    value: MenuBehavior.closedScale,
+    value: ExpressiveMenuBehavior.closedScale,
   );
   _MenuRoute? _route;
 
@@ -2179,7 +2203,7 @@ class _MenuPopupState extends State<_MenuPopup>
       for (var i = 0; i < items.length; i++) {
         final j = (start + i) % items.length;
         final label =
-            expressiveSlotText(_tileOf(items[j])?.label)?.toLowerCase() ?? '';
+            expressiveChildText(_tileOf(items[j])?.label)?.toLowerCase() ?? '';
         if (label.startsWith(query)) return j;
       }
       return null;
@@ -2196,7 +2220,7 @@ class _MenuPopupState extends State<_MenuPopup>
   }
 
   void _closingChanged() => _scale.springTo(
-    widget.closing!.value ? MenuBehavior.closedScale : 1,
+    widget.closing!.value ? ExpressiveMenuBehavior.closedScale : 1,
     widget.spring,
   );
 
@@ -2207,7 +2231,7 @@ class _MenuPopupState extends State<_MenuPopup>
     if (route is _MenuRoute && route != _route) {
       _route = route
         .._onClosing = () =>
-            _scale.springTo(MenuBehavior.closedScale, widget.spring);
+            _scale.springTo(ExpressiveMenuBehavior.closedScale, widget.spring);
     }
   }
 
@@ -2428,8 +2452,8 @@ class _RenderMenuPlacement extends RenderBox
   void performLayout() {
     final child = this.child;
     if (child == null) return;
-    const h = MenuBehavior.horizontalMargin;
-    const v = MenuBehavior.verticalMargin;
+    const h = ExpressiveMenuBehavior.horizontalMargin;
+    const v = ExpressiveMenuBehavior.verticalMargin;
     final a = _anchor;
     final maxWidth = math.max(size.width - h - h, 0.0);
     final maxHeight = math.min(
@@ -2439,7 +2463,7 @@ class _RenderMenuPlacement extends RenderBox
     double? width;
     if (_matchAnchorWidth) {
       // A list from a field: the field's width, wider only as far as its
-      // widest item needs (an item stops at MenuBehavior.itemMaxWidth),
+      // widest item needs (an item stops at ExpressiveMenuBehavior.itemMaxWidth),
       // never past the window's margins; set before the first frame.
       final least = math.min(a.width, maxWidth);
       width = clampDouble(_widest(child, maxHeight) ?? least, least, maxWidth);
@@ -2664,8 +2688,8 @@ class _RenderMenuPlacement extends RenderBox
 /// button's trailing half, a select's field); [controller] opens it from
 /// anywhere.
 ///
-/// [vibrant] menus are a hero moment by Material's guidance (one per page,
-/// in an [ExpressiveHeroMoment]); nothing checks it.
+/// [vibrant] menus are for the page's one standout menu, by Material's
+/// guidance.
 class ExpressiveMenu extends StatefulWidget {
   /// A menu of [groups] or [entries], anchored to [child] or to what [builder] builds.
   const ExpressiveMenu({
@@ -2695,7 +2719,7 @@ class ExpressiveMenu extends StatefulWidget {
 
   /// Stateful visual overrides for the menu.
   ///
-  /// Reads every slot.
+  /// Reads every property.
   ///
   /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
   /// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
@@ -2956,7 +2980,8 @@ abstract class _MenuAnchorState<W extends StatefulWidget> extends State<W>
       unawaited(
         _alpha.springTo(
           1,
-          ExpressiveMotion.of(context).spring(MenuBehavior.openAlphaMotion),
+          ExpressiveMotion.of(context)
+              .spring(ExpressiveMenuBehavior.openAlphaMotion),
         ),
       );
       _controller._changed();
@@ -2994,7 +3019,7 @@ abstract class _MenuAnchorState<W extends StatefulWidget> extends State<W>
     _back.release();
     _closing.value = true;
     final spring = ExpressiveMotion.of(context)
-        .spring(MenuBehavior.openAlphaMotion);
+        .spring(ExpressiveMenuBehavior.openAlphaMotion);
     _alpha.springTo(0, spring).whenCompleteOrCancel(() {
       if (!_portalOpen && mounted) _portal.hide();
     });
@@ -3026,7 +3051,7 @@ abstract class _MenuAnchorState<W extends StatefulWidget> extends State<W>
           position: position,
           label: label,
           spring: ExpressiveMotion.of(context)
-              .spring(MenuBehavior.openScaleMotion),
+              .spring(ExpressiveMenuBehavior.openScaleMotion),
           textDirection: Directionality.of(context),
           matchAnchorWidth: matchAnchorWidth,
           maxHeight: maxHeight,
@@ -3185,7 +3210,7 @@ class _ExpressiveMenuState extends _MenuAnchorState<ExpressiveMenu> {
       );
 }
 
-/// An item asking at most [MenuBehavior.itemMaxWidth]: a menu sized to its
+/// An item asking at most [ExpressiveMenuBehavior.itemMaxWidth]: a menu sized to its
 /// items stops there. Given more, as in a field's list as wide as its
 /// field, the item takes it all, so its trailing mark (a select's check)
 /// stands at the row's end, under the field's own trailing icon.
@@ -3200,13 +3225,13 @@ class _RenderItemWidth extends RenderProxyBox {
   @override
   double computeMinIntrinsicWidth(double height) => math.min(
     super.computeMinIntrinsicWidth(height),
-    MenuBehavior.itemMaxWidth,
+    ExpressiveMenuBehavior.itemMaxWidth,
   );
 
   @override
   double computeMaxIntrinsicWidth(double height) => math.min(
     super.computeMaxIntrinsicWidth(height),
-    MenuBehavior.itemMaxWidth,
+    ExpressiveMenuBehavior.itemMaxWidth,
   );
 }
 
@@ -3287,10 +3312,12 @@ class ExpressivePopoverSurface extends StatelessWidget {
       style: style,
       componentStyle: t.popoverTheme,
       padding: padding,
-      shape: t.shapes.of(SegmentedMenuTokens.containerShape),
-      color: t.colors.role(StandardMenuTokens.containerColor),
-      contentColor: t.colors.role(StandardMenuTokens.itemLabelTextColor),
-      shadowElevation: MenuTokens.containerElevation,
+      shape: t.shapes.of(ExpressiveSegmentedMenuTokens.containerShape),
+      color: t.colors.role(ExpressiveStandardMenuTokens.containerColor),
+      contentColor: t.colors.role(
+        ExpressiveStandardMenuTokens.itemLabelTextColor,
+      ),
+      shadowElevation: ExpressiveMenuTokens.containerElevation,
       child: child,
     );
   }
@@ -3507,7 +3534,7 @@ class _ExpressivePopoverState extends _MenuAnchorState<ExpressivePopover> {
 /// showExpressiveMenu(context, entries: [ExpressiveMenuItem(const Text('Rename'), onPressed: rename)])
 /// ```
 ///
-/// [style] reads every slot.
+/// [style] reads every property.
 Future<void> showExpressiveMenu(
   BuildContext context, {
   Rect? anchor,
@@ -3577,7 +3604,7 @@ FocusNode? _openerUnder(BuildContext context) {
 }
 
 // ---------------------------------------------------------------------------
-// ui_core's lists, painted as menus: the option face and the panel every
+// ui_core's lists, painted as menus: the option container and the panel every
 // behaviour row here shares (the multi-select's suggestions, the command
 // palette's results, the menu bar's menus).
 // ---------------------------------------------------------------------------
@@ -3641,30 +3668,30 @@ Widget _optionFace(
   // A standalone option sits 4 dp inside the large popover on every side.
   final shape = _itemGeometry(
     context,
-    t.shapes.of(SegmentedMenuTokens.containerShape),
+    t.shapes.of(ExpressiveSegmentedMenuTokens.containerShape),
     first: true,
     last: true,
   ).shapes.shape;
   final glyph =
       icon ?? (selectable && selected ? ExpressiveSymbols.check : null);
-  final text = expressiveTextSlot(
+  final text = expressiveTextChild(
     Text(label),
     style: t.type.labelLarge.copyWith(color: colors.text),
   );
-  // A 48dp row, its face [_rowGap] in from either end ([_menuInset]
-  // `rowsInset`): 4dp between faces and from the panel's ends, as at its
+  // A 48dp row, its container [_rowGap] in from either end ([_menuInset]
+  // `rowsInset`): 4dp between containers and from the panel's ends, as at its
   // sides.
   return Padding(
     padding: const EdgeInsets.symmetric(
-      horizontal: MenuBehavior.itemInset,
+      horizontal: ExpressiveMenuBehavior.itemInset,
       vertical: _rowGap,
     ),
-    child: ExpressiveStateFace(
+    child: ExpressiveStateContainer(
       states: shown,
       shape: shape,
       color: colors.container,
       contentColor: colors.text,
-      motion: MenuBehavior.itemShapeMotion,
+      motion: ExpressiveMenuBehavior.itemShapeMotion,
       // The keys' place is the focus indicator alone, so it never reads as
       // the pointer's fill.
       focusInward: true,
@@ -3718,15 +3745,10 @@ Widget _optionFace(
 
 /// A menu's panel around [child]: the popover surface (the standard menu
 /// container, the large corner, elevation 2), its list 4dp clear of every
-/// edge at every density ([_menuInset]). Marked as a face
-/// ([RawKeylineFace]): the kit's surface paints itself, and the checks
-/// read the list's width from the panel, not from the overlay box an
-/// autocomplete lays it out in.
-Widget _panel(Widget child) => RawKeylineFace(
-  child: ExpressivePopoverSurface(
-    padding: EdgeInsets.zero,
-    child: _menuInset(child, rowsInset: true),
-  ),
+/// edge at every density ([_menuInset]).
+Widget _panel(Widget child) => ExpressivePopoverSurface(
+  padding: EdgeInsets.zero,
+  child: _menuInset(child, rowsInset: true),
 );
 
 /// A panel springing in from its anchor: opacity and scale from
@@ -3795,9 +3817,9 @@ class ExpressiveMultiSelect<T extends Object> extends StatefulWidget {
        );
 
   /// Stateful visual overrides before the multi-select theme: the field's
-  /// edge (side), ground, ink and outline, state by state.
+  /// side, background, foreground and outline, state by state.
   ///
-  /// Reads every slot.
+  /// Reads every property.
   ///
   /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
   /// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
@@ -3897,12 +3919,12 @@ class ExpressiveMultiSelect<T extends Object> extends StatefulWidget {
 
 class _ExpressiveMultiSelectState<T extends Object>
     extends State<ExpressiveMultiSelect<T>> {
-  /// The visible chip's height ([face]); the field's inset round the
-  /// chips' faces ([inset]), as Compose's 48dp entry line leaves it; the
-  /// height of a line of tags ([tagLine]: their touch target round the face,
+  /// The visible chip's height ([chipHeight]); the field's inset round the
+  /// chips' containers ([inset]), as Compose's 48dp entry line leaves it; the
+  /// height of a line of tags ([tagLine]: their touch target round the container,
   /// the entry's line as tall); and the frame's padding above and below
-  /// ([vertical]) that leaves the faces [inset] from the outline there too.
-  ({double face, double inset, double tagLine, double vertical}) _chip(
+  /// ([vertical]) that leaves the containers [inset] from the outline there too.
+  ({double chipHeight, double inset, double tagLine, double vertical}) _chip(
     BuildContext context,
   ) {
     final t = context.expressiveTheme;
@@ -3926,35 +3948,36 @@ class _ExpressiveMultiSelectState<T extends Object>
         .padding(const EdgeInsets.all(ExpressiveSpacing.s8))
         .top;
     final type = t.type
-        .of(InputChipTokens.labelTextFont)
+        .of(ExpressiveInputChipTokens.labelTextFont)
         .merge(t.chipTheme.textStyle?.resolve(states));
     final minimum =
         t.chipTheme.minimumSize?.resolve(states)?.height ??
-        t.density.height(ChipsTokens.height, floor: 0);
+        t.density.height(ExpressiveChipsTokens.height, minimum: 0);
     final content = math.max(
       lineHeight(type),
-      t.chipTheme.iconSize?.resolve(states) ?? InputChipTokens.trailingIconSize,
+      t.chipTheme.iconSize?.resolve(states) ??
+          ExpressiveInputChipTokens.trailingIconSize,
     );
-    final face = math.max(
+    final chipHeight = math.max(
       minimum,
       content + (t.chipTheme.padding?.resolve(states)?.vertical ?? 0),
     );
     final row = math.max(
-      HostBehavior.minimumInteractiveComponentSize,
+      ExpressiveHostBehavior.minimumInteractiveComponentSize,
       lineHeight(t.type.bodyLarge),
     );
-    final inset = padding + math.max(0.0, (row - face) / 2);
+    final inset = padding + math.max(0.0, (row - chipHeight) / 2);
     final tagLine = math.max(
-      face,
-      ExpressiveMinimumInteractiveSize.floorAt(context).height,
+      chipHeight,
+      ExpressiveMinimumInteractiveSize.minimumSizeAt(context).height,
     );
     // The entry's own words, taller than the tags at large sizes.
     final line = math.max(tagLine, lineHeight(t.type.bodyLarge));
     return (
-      face: face,
+      chipHeight: chipHeight,
       inset: inset,
       tagLine: tagLine,
-      vertical: math.max(0.0, inset - (line - face) / 2),
+      vertical: math.max(0.0, inset - (line - chipHeight) / 2),
     );
   }
 
@@ -4022,10 +4045,11 @@ class _ExpressiveMultiSelectState<T extends Object>
     final t = context.expressiveTheme;
     final onChanged = widget.onChanged;
     final enabled = onChanged != null;
-    final (:face, :inset, :tagLine, :vertical) = _chip(context);
+    final (:chipHeight, :inset, :tagLine, :vertical) = _chip(context);
     final shape = ExpressiveCornerBorder.all(
       ExpressiveCornerSize.dp(
-        t.shapes.of(InputChipTokens.containerShape).topStart.dp + inset,
+        t.shapes.of(ExpressiveInputChipTokens.containerShape).topStart.dp +
+            inset,
       ),
     );
     // A field: it takes its column's width, as a select does.
@@ -4095,10 +4119,10 @@ class _ExpressiveMultiSelectState<T extends Object>
         // does not. A field that fills the row always sat on a line of its
         // own, an empty line under the chips.
         // Its line is the tags' touch target, and the tag group reads the
-        // tags' face on its middle ([_TagFieldFace]): a line it shares
+        // tags' container on its middle ([_TagFieldChips]): a line it shares
         // with tags keeps their 8dp rhythm.
-        fieldBuilder: (context, field) => _TagFieldFace(
-          face: face,
+        fieldBuilder: (context, field) => _TagFieldChips(
+          chipHeight: chipHeight,
           child: IntrinsicWidth(
             child: ConstrainedBox(
               constraints: const BoxConstraints(minWidth: 120),
@@ -4119,7 +4143,7 @@ class _ExpressiveMultiSelectState<T extends Object>
             ),
           ),
         ),
-        // The tags' faces stand [inset] from the outline on every side:
+        // The tags' containers stand [inset] from the outline on every side:
         // above and below, the frame's padding is what their lines leave.
         layoutBuilder: (context, tags, field) => Padding(
           padding: EdgeInsetsDirectional.symmetric(
@@ -4133,11 +4157,11 @@ class _ExpressiveMultiSelectState<T extends Object>
             children: <Widget>[...tags, field],
           ),
         ),
-        // The ring round the chip's face, not its taller touch target:
+        // The ring round the chip's container, not its taller touch target:
         // inside the field's outline.
         tagBuilder: (context, value, tag) => ExpressiveFocusRingBox(
           focused: tag.focused,
-          faceHeight: face,
+          containerHeight: chipHeight,
           shape: t.shapes.small,
           // A disabled chip keeps its remove glyph, dimmed and inert (M3's
           // disabled input chip): the field keeps its size.
@@ -4256,9 +4280,9 @@ class ExpressiveMenuBar extends StatelessWidget {
   /// The menus, start to end.
   final List<ExpressiveMenuBarEntry> menus;
 
-  /// Stateful visual overrides before the menu bar theme: the bar's ground
+  /// Stateful visual overrides before the menu bar theme: the bar's background
   /// (backgroundColor at rest), outline and padding; the titles' words and
-  /// ink (textStyle, foregroundColor) and an open title's ground
+  /// colour (textStyle, foregroundColor) and an open title's background
   /// (backgroundColor in the selected state).
   ///
   /// Reads only `backgroundColor`, `foregroundColor`, `outline`, `side`,
@@ -4277,10 +4301,12 @@ class ExpressiveMenuBar extends StatelessWidget {
       // The titles stand on a bar of their own: the menus' container tone
       // on the full corner, so the row reads as one control.
       barBuilder: (context, items) => ExpressiveSurface(
-        color: bar.background ?? t.colors.role(MenuTokens.containerColor),
+        color:
+            bar.background ??
+            t.colors.role(ExpressiveMenuTokens.containerColor),
         shape: bar.shape ?? t.shapes.full,
         padding: bar.padding ?? const EdgeInsets.all(ExpressiveSpacing.s4),
-        // The rest of a style's slots for the bar's container: its edge,
+        // The rest of a style's properties for the bar's container: its side,
         // corners, sizes, glyphs and shadows.
         style: ExpressiveComponentThemeData(
           side: layered.side,
@@ -4308,8 +4334,8 @@ class ExpressiveMenuBar extends StatelessWidget {
         info.animation,
         ConstrainedBox(
           constraints: BoxConstraints(
-            minWidth: MenuBehavior.itemMinWidth,
-            maxWidth: MenuBehavior.itemMaxWidth,
+            minWidth: ExpressiveMenuBehavior.itemMinWidth,
+            maxWidth: ExpressiveMenuBehavior.itemMaxWidth,
             maxHeight: info.maxSize.height,
           ),
           child: _panel(
@@ -4343,7 +4369,7 @@ class ExpressiveMenuBar extends StatelessWidget {
           final openGround = open ? title.background : null;
           // A text button's 40dp in its touch target.
           return ExpressiveMinimumInteractiveSize(
-            child: ExpressiveStateFace(
+            child: ExpressiveStateContainer(
               states: states,
               shape: t.shapes.full,
               color:
@@ -4360,7 +4386,7 @@ class ExpressiveMenuBar extends StatelessWidget {
                   ),
                   child: Center(
                     widthFactor: 1,
-                    child: expressiveTextSlot(Text(entry.label), style: words),
+                    child: expressiveTextChild(Text(entry.label), style: words),
                   ),
                 ),
               ),
@@ -4392,11 +4418,11 @@ class ExpressiveMenuBar extends StatelessWidget {
                 )
               : shortcut == null
               ? null
-              : expressiveFaceLabel(
+              : expressiveCapLabel(
                   // Its keys on the row's middle, by their capitals, in the
                   // order they are pressed in either direction: right to
                   // left, "⌘ N" would otherwise read "N ⌘".
-                  expressiveTextSlot(
+                  expressiveTextChild(
                     Text(shortcut),
                     style: t.type.labelMedium,
                     textDirection: TextDirection.ltr,
@@ -4422,32 +4448,32 @@ class ExpressiveMenuBar extends StatelessWidget {
   }
 }
 
-/// A multi-select's entry as [RawChipGroup] reads it: a face as tall as the
-/// tags' ([face]) on the entry's middle, so the line it shares with tags
-/// stands 8dp from the line above, face to face, as theirs do. It draws
+/// A multi-select's entry as [RawChipGroup] reads it: a container as tall as the
+/// tags' ([chipHeight]) on the entry's middle, so the line it shares with tags
+/// stands 8dp from the line above, container to container, as theirs do. It draws
 /// nothing, adds no node and takes no room of its own.
-class _TagFieldFace extends SingleChildRenderObjectWidget {
-  const _TagFieldFace({required this.face, required super.child});
+class _TagFieldChips extends SingleChildRenderObjectWidget {
+  const _TagFieldChips({required this.chipHeight, required super.child});
 
-  /// The tags' face height.
-  final double face;
+  /// The tags' container height.
+  final double chipHeight;
 
   @override
   RenderObject createRenderObject(BuildContext context) =>
-      _RenderTagFieldFace(face);
+      _RenderTagFieldChips(chipHeight);
 
   @override
   void updateRenderObject(
     BuildContext context,
-    _RenderTagFieldFace renderObject,
-  ) => renderObject.face = face;
+    _RenderTagFieldChips renderObject,
+  ) => renderObject.chipHeight = chipHeight;
 }
 
-class _RenderTagFieldFace extends RenderTapTargetPadding {
-  _RenderTagFieldFace(this._face) : super(Size.zero);
+class _RenderTagFieldChips extends RenderTapTargetPadding {
+  _RenderTagFieldChips(this._face) : super(Size.zero);
 
   double _face;
-  set face(double value) {
+  set chipHeight(double value) {
     if (value == _face) return;
     _face = value;
     markNeedsLayout();

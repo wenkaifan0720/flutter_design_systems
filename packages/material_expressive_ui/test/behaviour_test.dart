@@ -13,9 +13,8 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
-import 'package:material_expressive_ui/material_expressive_host.dart';
 import 'package:material_expressive_ui/src/material_expressive/parts/owned.dart';
-import 'package:material_expressive_ui/src/material_expressive/parts/state_face.dart'
+import 'package:material_expressive_ui/src/material_expressive/parts/state_container.dart'
     show ExpressiveBareField;
 import 'package:material_expressive_ui/src/material_expressive/internal/tokens/behavior.g.dart';
 import 'package:material_expressive_ui/src/material_expressive/internal/tokens/list_tokens.g.dart';
@@ -72,9 +71,9 @@ final _parts = <String, _Part>{
         final t = context.expressiveTheme;
         return ExpressivePressable(
           shapes: ExpressivePressShapes.all(
-            t.shapes.of(ListTokens.itemContainerShape),
+            t.shapes.of(ExpressiveListTokens.itemContainerShape),
           ),
-          motion: ListItemBehavior.shapeMotion,
+          motion: ExpressiveListItemBehavior.shapeMotion,
           color: t.colors.surfaceContainer,
           contentColor: t.colors.onSurface,
           semanticLabel: 'A tile',
@@ -199,33 +198,22 @@ final _parts = <String, _Part>{
   ),
   // With no callback the menu still opens and closes itself, as Material's MenuAnchor.
   'ExpressiveFabMenu': _Part(
-    (hit) => ExpressiveHeroMoment(
-      child: ExpressiveFabMenu(
-        icon: const Icon(ExpressiveSymbols.add),
-        semanticLabel: 'Create',
-        items: [
-          ExpressiveFabMenuItem(
-            icon: const Icon(ExpressiveSymbols.edit),
-            label: const Text('Note'),
-            onPressed: (_) {},
-          ),
-          ExpressiveFabMenuItem(
-            icon: const Icon(ExpressiveSymbols.share),
-            label: const Text('Share'),
-            onPressed: (_) {},
-          ),
-        ],
-        onExpandedChanged: _on(hit),
-      ),
-    ),
-    disables: false,
-  ),
-  // A shell action always does something: it asserts an action, a callback or a menu.
-  'ExpressiveShellAction': _Part(
-    (hit) => ExpressiveShellAction(
-      icon: ExpressiveSymbols.add,
-      label: 'New',
-      onPressed: hit == null ? null : (_) => hit(),
+    (hit) => ExpressiveFabMenu(
+      icon: const Icon(ExpressiveSymbols.add),
+      semanticLabel: 'Create',
+      items: [
+        ExpressiveFabMenuItem(
+          icon: const Icon(ExpressiveSymbols.edit),
+          label: const Text('Note'),
+          onPressed: (_) {},
+        ),
+        ExpressiveFabMenuItem(
+          icon: const Icon(ExpressiveSymbols.share),
+          label: const Text('Share'),
+          onPressed: (_) {},
+        ),
+      ],
+      onExpandedChanged: _on(hit),
     ),
     disables: false,
   ),
@@ -829,12 +817,17 @@ Set<String> _interactive() {
   final cb = RegExp(
     r'final (?:VoidCallback|ValueChanged<(?:[^<>]|<[^<>]*>)+>|void Function\([^)]*\))\? \w+',
   );
-  for (final file in Directory(
-    'lib/src/material_expressive',
-  ).listSync(recursive: true).whereType<File>()) {
-    if (!file.path.endsWith('.dart')) continue;
-    for (final m in cls.allMatches(file.readAsStringSync())) {
-      if (cb.hasMatch(m[2]!)) found.add(m[1]!);
+  // The look's parts, and in its package the shell's, which its example
+  // carries (example/lib/shell/).
+  for (final dir in ['lib/src/material_expressive', 'example/lib/shell']) {
+    if (!Directory(dir).existsSync()) continue;
+    for (final file in Directory(
+      dir,
+    ).listSync(recursive: true).whereType<File>()) {
+      if (!file.path.endsWith('.dart')) continue;
+      for (final m in cls.allMatches(file.readAsStringSync())) {
+        if (cb.hasMatch(m[2]!)) found.add(m[1]!);
+      }
     }
   }
   return found;

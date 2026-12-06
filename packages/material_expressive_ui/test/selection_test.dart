@@ -63,8 +63,8 @@ Rect _track(WidgetTester tester) => tester.getRect(
         matching: find.byWidgetPredicate(
           (w) =>
               w is SizedBox &&
-              w.width == SwitchTokens.trackWidth &&
-              w.height == SwitchTokens.trackHeight,
+              w.width == ExpressiveSwitchTokens.trackWidth &&
+              w.height == ExpressiveSwitchTokens.trackHeight,
         ),
       )
       .first,
@@ -215,7 +215,8 @@ void main() {
       expect(
         tester.getSize(find.byType(ExpressiveCheckbox)),
         const Size.square(
-          CheckboxBehavior.boxSize + CheckboxBehavior.boxPadding * 2,
+          ExpressiveCheckboxBehavior.boxSize +
+              ExpressiveCheckboxBehavior.boxPadding * 2,
         ),
       );
       expect(tester.takeException(), isNull);
@@ -413,10 +414,12 @@ void main() {
               ? radio.left - group.left
               : group.right - radio.right;
           // The list's leading space, then the 24dp ring.
-          expect(inset, closeTo(ListTokens.itemLeadingSpace, 0.01));
+          expect(inset, closeTo(ExpressiveListTokens.itemLeadingSpace, 0.01));
           expect(
             tester.getSize(find.byType(ExpressiveRadioRow).last).height,
-            greaterThanOrEqualTo(ListTokens.itemOneLineContainerHeight),
+            greaterThanOrEqualTo(
+              ExpressiveListTokens.itemOneLineContainerHeight,
+            ),
           );
           await tester.tap(pressableOf(find.text('Card ending 4242')));
           await tester.pumpAndSettle();
@@ -502,53 +505,57 @@ void main() {
   }, tags: const ['goldens']);
 
   group('switch', () {
-    testWidgets('track, thumb sizes and positions from SwitchTokens', (
-      tester,
-    ) async {
-      Future<void> pump(bool value, {Widget? icon}) async {
-        await tester.pumpWidget(
-          _app(
-            ExpressiveSwitch(
-              value: value,
-              uncheckedIcon: icon,
-              onChanged: (_) {},
+    testWidgets(
+      'track, thumb sizes and positions from ExpressiveSwitchTokens',
+      (tester) async {
+        Future<void> pump(bool value, {Widget? icon}) async {
+          await tester.pumpWidget(
+            _app(
+              ExpressiveSwitch(
+                value: value,
+                uncheckedIcon: icon,
+                onChanged: (_) {},
+              ),
             ),
+          );
+          await tester.pumpAndSettle();
+        }
+
+        await pump(false);
+        expect(
+          tester.getSize(find.byType(ExpressiveSwitch)),
+          const Size(ExpressiveSwitchTokens.trackWidth, _floor),
+        );
+        final track = _track(tester);
+        expect(
+          track.size,
+          const Size(
+            ExpressiveSwitchTokens.trackWidth,
+            ExpressiveSwitchTokens.trackHeight,
           ),
         );
-        await tester.pumpAndSettle();
-      }
+        var thumb = _thumb(tester);
+        expect(thumb.width, ExpressiveSwitchTokens.unselectedHandleWidth);
+        // Centred vertically, (32 − 16) / 2 = 8dp in.
+        expect(thumb.left - track.left, 8);
+        expect(thumb.center.dy, track.center.dy);
 
-      await pump(false);
-      expect(
-        tester.getSize(find.byType(ExpressiveSwitch)),
-        const Size(SwitchTokens.trackWidth, _floor),
-      );
-      final track = _track(tester);
-      expect(
-        track.size,
-        const Size(SwitchTokens.trackWidth, SwitchTokens.trackHeight),
-      );
-      var thumb = _thumb(tester);
-      expect(thumb.width, SwitchTokens.unselectedHandleWidth);
-      // Centred vertically, (32 − 16) / 2 = 8dp in.
-      expect(thumb.left - track.left, 8);
-      expect(thumb.center.dy, track.center.dy);
+        await pump(true);
+        thumb = _thumb(tester);
+        expect(thumb.width, ExpressiveSwitchTokens.selectedHandleWidth);
+        // maxBound: (52 − 24) − (32 − 24) / 2 = 24dp.
+        expect(thumb.left - track.left, 24);
 
-      await pump(true);
-      thumb = _thumb(tester);
-      expect(thumb.width, SwitchTokens.selectedHandleWidth);
-      // maxBound: (52 − 24) − (32 − 24) / 2 = 24dp.
-      expect(thumb.left - track.left, 24);
-
-      await pump(false, icon: const Icon(ExpressiveSymbols.close));
-      thumb = _thumb(tester);
-      expect(thumb.width, SwitchTokens.selectedHandleWidth);
-      expect(thumb.left - track.left, 4);
-      expect(
-        tester.getSize(find.byIcon(ExpressiveSymbols.close)),
-        const Size.square(SwitchTokens.selectedIconSize),
-      );
-    });
+        await pump(false, icon: const Icon(ExpressiveSymbols.close));
+        thumb = _thumb(tester);
+        expect(thumb.width, ExpressiveSwitchTokens.selectedHandleWidth);
+        expect(thumb.left - track.left, 4);
+        expect(
+          tester.getSize(find.byIcon(ExpressiveSymbols.close)),
+          const Size.square(ExpressiveSwitchTokens.selectedIconSize),
+        );
+      },
+    );
 
     testWidgets('toggled on, the thumb settles once: it never passes its end '
         'or turns back', (tester) async {
@@ -598,7 +605,7 @@ void main() {
       await tester.pump();
       final track = _track(tester);
       var thumb = _thumb(tester);
-      expect(thumb.width, SwitchTokens.pressedHandleWidth);
+      expect(thumb.width, ExpressiveSwitchTokens.pressedHandleWidth);
       // Pressed and checked: maxBound − the 2dp outline.
       expect(thumb.left - track.left, 22);
       await gesture.cancel();
@@ -607,7 +614,7 @@ void main() {
       expect(tester.hasRunningAnimations, isTrue);
       await tester.pumpAndSettle();
       thumb = _thumb(tester);
-      expect(thumb.width, SwitchTokens.selectedHandleWidth);
+      expect(thumb.width, ExpressiveSwitchTokens.selectedHandleWidth);
       expect(thumb.left - track.left, 24);
     });
 
@@ -654,7 +661,7 @@ void main() {
       // outline's inset.
       final track = _track(tester);
       final thumb = _thumb(tester);
-      expect(thumb.width, SwitchTokens.pressedHandleWidth);
+      expect(thumb.width, ExpressiveSwitchTokens.pressedHandleWidth);
       expect(thumb.left - track.left, 2);
       // The ink's ripple and state layers centre on the thumb, at the state
       // layer's radius.
@@ -664,7 +671,7 @@ void main() {
       final rect = ink.getRectCallback(box)!().shift(origin);
       expect(rect.center.dx, closeTo(thumb.center.dx, 0.5));
       expect(rect.center.dy, closeTo(thumb.center.dy, 0.5));
-      expect(ink.radius, SwitchTokens.stateLayerSize / 2);
+      expect(ink.radius, ExpressiveSwitchTokens.stateLayerSize / 2);
       expect(ink.splashColor, _theme.colors.onSurface.withValues(alpha: 0.1));
       await gesture.up();
       await tester.pumpAndSettle();
@@ -807,7 +814,7 @@ void main() {
     }
     // Disabled colours: the disabled checked box, the rows' words dimmed.
     final dim = _theme.colors.onSurface.withValues(
-      alpha: CheckboxTokens.unselectedDisabledContainerOpacity,
+      alpha: ExpressiveCheckboxTokens.unselectedDisabledContainerOpacity,
     );
     for (final label in <String>['Receipts', 'Alerts', 'Monthly']) {
       expect(
@@ -838,7 +845,10 @@ void main() {
     expect(find.byType(ExpressivePressable), findsNothing);
     expect(
       tester.getSize(find.byType(ExpressiveSwitch)),
-      const Size(SwitchTokens.trackWidth, SwitchTokens.trackHeight),
+      const Size(
+        ExpressiveSwitchTokens.trackWidth,
+        ExpressiveSwitchTokens.trackHeight,
+      ),
     );
     expect(
       tester.getSize(find.byType(ExpressiveRadio)).height,
@@ -880,13 +890,13 @@ void main() {
       );
       expect(
         tester.getSize(find.byType(ExpressiveSwitchRow)).height,
-        ListTokens.itemOneLineContainerHeight,
+        ExpressiveListTokens.itemOneLineContainerHeight,
       );
       // The switch at the end, the checkbox at the start.
       final row = tester.getRect(find.byType(ExpressiveSwitchRow));
       expect(
         row.right - tester.getRect(find.byType(ExpressiveSwitch)).right,
-        ListTokens.itemTrailingSpace,
+        ExpressiveListTokens.itemTrailingSpace,
       );
       await tester.tap(pressableOf(find.text('Price alerts')));
       await tester.pumpAndSettle();
@@ -941,7 +951,7 @@ void main() {
       expect(
         text.style!.color,
         _theme.colors.onSurface.withValues(
-          alpha: CheckboxTokens.unselectedDisabledContainerOpacity,
+          alpha: ExpressiveCheckboxTokens.unselectedDisabledContainerOpacity,
         ),
       );
     });

@@ -12,7 +12,7 @@ import '../internal/tokens/badge_tokens.g.dart';
 import '../internal/tokens/behavior.g.dart';
 
 /// Stands any [badge] widget on the top end corner of [child] (Compose
-/// `BadgedBox`), for a part whose badge slot takes a widget (a navigation
+/// `BadgedBox`), for a part whose badge takes a widget (a navigation
 /// item, a tab); an app badges a child with `ExpressiveBadge(child:)`:
 /// the box is [child]'s size; a dot stands 6dp in from the end edge and
 /// 6dp down from the top, a count badge 12dp in and 14dp down from its
@@ -92,10 +92,11 @@ class _RenderBadgedBox extends RenderBox
 
   double topOverflow(double width) {
     final hasContent =
-        _badge.getMaxIntrinsicWidth(double.infinity) > BadgeTokens.size;
+        _badge.getMaxIntrinsicWidth(double.infinity) >
+        ExpressiveBadgeTokens.size;
     final offset = hasContent
-        ? BadgeBehavior.contentVerticalOffset
-        : BadgeBehavior.dotOffset;
+        ? ExpressiveBadgeBehavior.contentVerticalOffset
+        : ExpressiveBadgeBehavior.dotOffset;
     return math.max(0.0, _badge.getMaxIntrinsicHeight(width) - offset);
   }
 
@@ -137,13 +138,13 @@ class _RenderBadgedBox extends RenderBox
     size = _anchor.size;
     (_anchor.parentData! as BoxParentData).offset = Offset.zero;
     final badge = _badge.size;
-    final hasContent = badge.width > BadgeTokens.size;
+    final hasContent = badge.width > ExpressiveBadgeTokens.size;
     final horizontal = hasContent
-        ? BadgeBehavior.contentHorizontalOffset
-        : BadgeBehavior.dotOffset;
+        ? ExpressiveBadgeBehavior.contentHorizontalOffset
+        : ExpressiveBadgeBehavior.dotOffset;
     final vertical = hasContent
-        ? BadgeBehavior.contentVerticalOffset
-        : BadgeBehavior.dotOffset;
+        ? ExpressiveBadgeBehavior.contentVerticalOffset
+        : ExpressiveBadgeBehavior.dotOffset;
     final start = size.width - horizontal;
     final x = switch (_textDirection) {
       TextDirection.ltr => start,

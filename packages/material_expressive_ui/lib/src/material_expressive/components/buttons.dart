@@ -16,7 +16,7 @@ import '../elevation.dart';
 import '../parts/cap_label.dart';
 import '../parts/part_style.dart';
 import '../parts/group_radio.dart';
-import '../parts/state_face.dart';
+import '../parts/state_container.dart';
 import '../internal/tokens/behavior.g.dart';
 import '../internal/tokens/button_group_large_tokens.g.dart';
 import '../internal/tokens/button_group_medium_tokens.g.dart';
@@ -40,17 +40,16 @@ import '../internal/tokens/keys.g.dart';
 import '../internal/tokens/outlined_button_tokens.g.dart';
 import '../internal/tokens/text_button_tokens.g.dart';
 import '../internal/tokens/tonal_button_tokens.g.dart';
-import '../parts/squeeze_floor.dart';
+import '../parts/squeeze_limit.dart';
 import '../parts/width_probe.dart';
 import '../motion.dart';
 import '../shape.dart';
 import '../states.dart';
 import '../strings.dart';
 import '../theme.dart';
-import 'hero.dart';
 import 'loading.dart';
 import '../parts/style_layers.dart';
-import '../parts/slots.dart';
+import '../parts/child_widgets.dart';
 import '../parts/corners.dart';
 
 /// Material's five common-button styles.
@@ -91,10 +90,6 @@ enum ExpressiveButtonSize {
 
   /// The container height, in dp.
   double get height => _ButtonMetrics.of(this).height;
-
-  /// Whether the size is a hero moment (L, XL) by Material's guidance:
-  /// one per page, in an [ExpressiveHeroMoment]. Nothing checks it.
-  bool get isHero => this == large || this == extraLarge;
 }
 
 /// A button's shape family at rest.
@@ -312,7 +307,7 @@ abstract class ExpressiveButton extends StatelessWidget {
         shape: theme.shapes.of(rest),
         pressed: theme.shapes.of(metrics.pressedShape),
       ),
-      motion: ButtonBehavior.pressMotion,
+      motion: ExpressiveButtonBehavior.pressMotion,
       color: paint.container,
       contentColor: paint.content,
       side: paint.side,
@@ -322,7 +317,7 @@ abstract class ExpressiveButton extends StatelessWidget {
       onPressedChanged: ExpressiveButtonGroup.pressedHandlerOf(context),
       semanticLabel: busy
           ? [
-              ?(semanticLabel ?? expressiveSlotText(child)),
+              ?(semanticLabel ?? expressiveChildText(child)),
               ExpressiveLocalizations.of(context).loading,
             ].join(', ')
           : semanticLabel,
@@ -337,16 +332,16 @@ abstract class ExpressiveButton extends StatelessWidget {
           paint.content,
           _ButtonContent(
             metrics: metrics,
-            minWidth: ButtonBehavior.minWidth,
+            minWidth: ExpressiveButtonBehavior.minWidth,
             expand: expand,
             textStyle: theme.type
                 .of(metrics.textStyle)
                 .copyWith(color: paint.content),
             label: child,
-            leading: icon != null ? expressiveIconSlot(icon!) : leading,
+            leading: icon != null ? expressiveIconChild(icon!) : leading,
             trailing: trailingIcon == null
                 ? null
-                : expressiveIconSlot(trailingIcon!),
+                : expressiveIconChild(trailingIcon!),
           ),
         ),
       ),
@@ -563,7 +558,7 @@ Widget _busy(bool busy, double dimension, Color color, Widget content) => !busy
 /// A toggle button (Compose `ToggleButton` and its elevated, tonal and
 /// outlined forms): a button that is on or off. Checked, it takes the
 /// checked colours and its shape morphs — round to the size's square,
-/// square to round — on `ToggleButtonBehavior.shapeMotion`.
+/// square to round — on `ExpressiveToggleButtonBehavior.shapeMotion`.
 ///
 /// Disabled when [onChanged] is null.
 class ExpressiveToggleButton extends StatelessWidget {
@@ -725,7 +720,9 @@ class ExpressiveToggleButton extends StatelessWidget {
           .of(metrics.textStyle)
           .copyWith(color: paint.content),
       label: label,
-      leading: icon == null ? null : expressiveIconSlot(icon!, selected: value),
+      leading: icon == null
+          ? null
+          : expressiveIconChild(icon!, selected: value),
     );
     final onPressed = enabled ? () => onChanged!(!value) : null;
     final groupHandler = ExpressiveButtonGroup.pressedHandlerOf(context);
@@ -733,10 +730,10 @@ class ExpressiveToggleButton extends StatelessWidget {
     // an effects spring (ToggleButton.kt animateBorderStrokeAsState).
     final button = ExpressiveSpringValue(
       value: paint.side.width,
-      motion: ToggleButtonBehavior.borderWidthMotion,
+      motion: ExpressiveToggleButtonBehavior.borderWidthMotion,
       builder: (context, width, _) => ExpressiveSpringColor(
         value: paint.side.color,
-        motion: ToggleButtonBehavior.borderColorMotion,
+        motion: ExpressiveToggleButtonBehavior.borderColorMotion,
         builder: (context, color, _) => ExpressivePressable(
           style: style,
           componentStyle: _toggleTheme(context).layeredUnder(
@@ -753,7 +750,7 @@ class ExpressiveToggleButton extends StatelessWidget {
           ),
           shapes: shapes,
           outerCorners: _outer,
-          motion: ToggleButtonBehavior.shapeMotion,
+          motion: ExpressiveToggleButtonBehavior.shapeMotion,
           color: paint.container,
           contentColor: paint.content,
           side: width <= 0
@@ -770,9 +767,6 @@ class ExpressiveToggleButton extends StatelessWidget {
           // A segment stands 2dp from the next, which would paint over a
           // ring outside it: the ring stands inside, as the toggle group's.
           focusInward: _inSegments,
-          // A segment's face is marked on the face itself (an unchosen
-          // tonal one is faint on the page), not on its touch target.
-          markFace: _inSegments,
           child: content,
         ),
       ),
@@ -845,9 +839,9 @@ class ExpressiveToggleButton extends StatelessWidget {
 /// A standard button group (Compose `ButtonGroup`): related buttons in a
 /// row, the size's gap apart. Pressing one widens it by [expandedRatio] of
 /// its width and squeezes its neighbours (each by at most
-/// `ButtonGroupBehavior.compressionLimit`) on the group's spatial spring; a
+/// `ExpressiveButtonGroupBehavior.compressionLimit`) on the group's spatial spring; a
 /// quick tap still plays the widening out to
-/// `ButtonGroupBehavior.releaseThreshold` before it springs back.
+/// `ExpressiveButtonGroupBehavior.releaseThreshold` before it springs back.
 ///
 /// A squeeze never reflows or clips a neighbour's content, and the group's
 /// height never changes. A button with a label narrows only down to its
@@ -867,7 +861,7 @@ class ExpressiveButtonGroup extends StatefulWidget {
     this.size = ExpressiveButtonSize.small,
     this.expand = false,
     this.weights,
-    this.expandedRatio = ButtonGroupBehavior.expandedRatio,
+    this.expandedRatio = ExpressiveButtonGroupBehavior.expandedRatio,
     this.style,
     super.key,
   }) : _spacing = null,
@@ -880,7 +874,7 @@ class ExpressiveButtonGroup extends StatefulWidget {
     required double this._spacing,
   }) : weights = null,
        style = null,
-       expandedRatio = ButtonGroupBehavior.expandedRatio;
+       expandedRatio = ExpressiveButtonGroupBehavior.expandedRatio;
 
   /// The buttons, start to end.
   final List<Widget> children;
@@ -905,7 +899,7 @@ class ExpressiveButtonGroup extends StatefulWidget {
   /// A style the group's buttons take, under each button's own: Stateful
   /// visual overrides before the button group theme.
   ///
-  /// Reads every slot.
+  /// Reads every property.
   ///
   /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
   /// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
@@ -939,7 +933,7 @@ class ExpressiveButtonGroup extends StatefulWidget {
         DoubleProperty(
           'expandedRatio',
           expandedRatio,
-          defaultValue: ButtonGroupBehavior.expandedRatio,
+          defaultValue: ExpressiveButtonGroupBehavior.expandedRatio,
         ),
       )
       ..add(
@@ -1011,7 +1005,7 @@ class _ExpressiveButtonGroupState extends State<ExpressiveButtonGroup>
     if (!mounted || !_active || index >= _press.length) return;
     final controller = _press[index];
     final spring = ExpressiveMotion.of(context)
-        .spring(ButtonGroupBehavior.motion);
+        .spring(ExpressiveButtonGroupBehavior.motion);
     final pending = _pendingRelease[index];
     if (pending != null) {
       controller.removeListener(pending);
@@ -1021,13 +1015,13 @@ class _ExpressiveButtonGroupState extends State<ExpressiveButtonGroup>
       controller.springTo(1, spring);
       return;
     }
-    if (controller.value > ButtonGroupBehavior.releaseThreshold ||
+    if (controller.value > ExpressiveButtonGroupBehavior.releaseThreshold ||
         !controller.isAnimating) {
       controller.springTo(0, spring);
       return;
     }
     void wait() {
-      if (controller.value > ButtonGroupBehavior.releaseThreshold) {
+      if (controller.value > ExpressiveButtonGroupBehavior.releaseThreshold) {
         controller.removeListener(wait);
         _pendingRelease[index] = null;
         controller.springTo(0, spring);
@@ -1067,11 +1061,13 @@ class _ExpressiveButtonGroupState extends State<ExpressiveButtonGroup>
 }
 
 double _groupSpacing(ExpressiveButtonSize size) => switch (size) {
-  ExpressiveButtonSize.extraSmall => ButtonGroupXSmallTokens.betweenSpace,
-  ExpressiveButtonSize.small => ButtonGroupSmallTokens.betweenSpace,
-  ExpressiveButtonSize.medium => ButtonGroupMediumTokens.betweenSpace,
-  ExpressiveButtonSize.large => ButtonGroupLargeTokens.betweenSpace,
-  ExpressiveButtonSize.extraLarge => ButtonGroupXLargeTokens.betweenSpace,
+  ExpressiveButtonSize.extraSmall =>
+    ExpressiveButtonGroupXSmallTokens.betweenSpace,
+  ExpressiveButtonSize.small => ExpressiveButtonGroupSmallTokens.betweenSpace,
+  ExpressiveButtonSize.medium => ExpressiveButtonGroupMediumTokens.betweenSpace,
+  ExpressiveButtonSize.large => ExpressiveButtonGroupLargeTokens.betweenSpace,
+  ExpressiveButtonSize.extraLarge =>
+    ExpressiveButtonGroupXLargeTokens.betweenSpace,
 };
 
 class _GroupSlot extends InheritedWidget {
@@ -1159,7 +1155,7 @@ class ExpressiveSegmentedButton<T> extends StatelessWidget {
 
   /// Stateful visual overrides before the component theme.
   ///
-  /// Reads every slot.
+  /// Reads every property.
   ///
   /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
   /// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
@@ -1554,10 +1550,10 @@ class ExpressiveLink extends StatelessWidget {
     final color = onPressed == null
         ? _alpha(
             colors,
-            TextButtonTokens.disabledLabelColor,
-            TextButtonTokens.disabledLabelOpacity,
+            ExpressiveTextButtonTokens.disabledLabelColor,
+            ExpressiveTextButtonTokens.disabledLabelOpacity,
           )
-        : colors.role(ButtonBehavior.textButtonContentColor);
+        : colors.role(ExpressiveButtonBehavior.textButtonContentColor);
     final textStyle = DefaultTextStyle.of(context).style
         .merge(style)
         .copyWith(
@@ -1569,14 +1565,14 @@ class ExpressiveLink extends StatelessWidget {
       focusNode: focusNode,
       autofocus: autofocus,
       shapes: ExpressivePressShapes.all(theme.shapes.extraSmall),
-      motion: ButtonBehavior.pressMotion,
+      motion: ExpressiveButtonBehavior.pressMotion,
       color: _transparent,
       contentColor: color,
       role: ExpressivePressRole.link,
       minimumInteractiveSize: !_inline,
       onPressed: onPressed,
       semanticLabel: semanticLabel,
-      child: expressiveTextSlot(text, style: textStyle),
+      child: expressiveTextChild(text, style: textStyle),
     );
   }
 
@@ -1634,85 +1630,85 @@ class _ButtonMetrics {
 
   // ExtraSmallContentPadding (hard-coded in Compose beside a TODO).
   static const _ButtonMetrics _xs = _ButtonMetrics(
-    height: ButtonXSmallTokens.containerHeight,
-    start: ButtonBehavior.extraSmallContentPaddingStart,
-    end: ButtonBehavior.extraSmallContentPaddingEnd,
-    top: ButtonBehavior.extraSmallContentPaddingTop,
-    bottom: ButtonBehavior.extraSmallContentPaddingBottom,
-    iconSize: ButtonXSmallTokens.iconSize,
-    iconSpacing: ButtonBehavior.extraSmallIconSpacing,
+    height: ExpressiveButtonXSmallTokens.containerHeight,
+    start: ExpressiveButtonBehavior.extraSmallContentPaddingStart,
+    end: ExpressiveButtonBehavior.extraSmallContentPaddingEnd,
+    top: ExpressiveButtonBehavior.extraSmallContentPaddingTop,
+    bottom: ExpressiveButtonBehavior.extraSmallContentPaddingBottom,
+    iconSize: ExpressiveButtonXSmallTokens.iconSize,
+    iconSpacing: ExpressiveButtonBehavior.extraSmallIconSpacing,
     textStyle: ExpressiveTypeKey.labelLarge,
-    roundShape: ButtonXSmallTokens.containerShapeRound,
-    squareShape: ButtonXSmallTokens.containerShapeSquare,
-    pressedShape: ButtonXSmallTokens.pressedContainerShape,
-    checkedFromRound: ButtonXSmallTokens.selectedContainerShapeSquare,
-    checkedFromSquare: ButtonXSmallTokens.selectedContainerShapeRound,
+    roundShape: ExpressiveButtonXSmallTokens.containerShapeRound,
+    squareShape: ExpressiveButtonXSmallTokens.containerShapeSquare,
+    pressedShape: ExpressiveButtonXSmallTokens.pressedContainerShape,
+    checkedFromRound: ExpressiveButtonXSmallTokens.selectedContainerShapeSquare,
+    checkedFromSquare: ExpressiveButtonXSmallTokens.selectedContainerShapeRound,
   );
 
   // getSmallContentPadding on a touch screen.
   static const _ButtonMetrics _s = _ButtonMetrics(
-    height: ButtonSmallTokens.containerHeight,
-    start: ButtonSmallTokens.leadingSpace,
-    end: ButtonSmallTokens.trailingSpace,
-    top: ButtonBehavior.smallVerticalPadding,
-    bottom: ButtonBehavior.smallVerticalPadding,
-    iconSize: ButtonSmallTokens.iconSize,
-    iconSpacing: ButtonSmallTokens.iconLabelSpace,
+    height: ExpressiveButtonSmallTokens.containerHeight,
+    start: ExpressiveButtonSmallTokens.leadingSpace,
+    end: ExpressiveButtonSmallTokens.trailingSpace,
+    top: ExpressiveButtonBehavior.smallVerticalPadding,
+    bottom: ExpressiveButtonBehavior.smallVerticalPadding,
+    iconSize: ExpressiveButtonSmallTokens.iconSize,
+    iconSpacing: ExpressiveButtonSmallTokens.iconLabelSpace,
     textStyle: ExpressiveTypeKey.labelLarge,
-    roundShape: ButtonSmallTokens.containerShapeRound,
-    squareShape: ButtonSmallTokens.containerShapeSquare,
-    pressedShape: ButtonSmallTokens.pressedContainerShape,
-    checkedFromRound: ToggleButtonBehavior.checkedShape,
-    checkedFromSquare: ButtonSmallTokens.selectedContainerShapeRound,
+    roundShape: ExpressiveButtonSmallTokens.containerShapeRound,
+    squareShape: ExpressiveButtonSmallTokens.containerShapeSquare,
+    pressedShape: ExpressiveButtonSmallTokens.pressedContainerShape,
+    checkedFromRound: ExpressiveToggleButtonBehavior.checkedShape,
+    checkedFromSquare: ExpressiveButtonSmallTokens.selectedContainerShapeRound,
   );
 
   static const _ButtonMetrics _m = _ButtonMetrics(
-    height: ButtonMediumTokens.containerHeight,
-    start: ButtonMediumTokens.leadingSpace,
-    end: ButtonMediumTokens.trailingSpace,
-    top: ButtonBehavior.mediumVerticalPadding,
-    bottom: ButtonBehavior.mediumVerticalPadding,
-    iconSize: ButtonMediumTokens.iconSize,
-    iconSpacing: ButtonMediumTokens.iconLabelSpace,
+    height: ExpressiveButtonMediumTokens.containerHeight,
+    start: ExpressiveButtonMediumTokens.leadingSpace,
+    end: ExpressiveButtonMediumTokens.trailingSpace,
+    top: ExpressiveButtonBehavior.mediumVerticalPadding,
+    bottom: ExpressiveButtonBehavior.mediumVerticalPadding,
+    iconSize: ExpressiveButtonMediumTokens.iconSize,
+    iconSpacing: ExpressiveButtonMediumTokens.iconLabelSpace,
     textStyle: ExpressiveTypeKey.titleMedium,
-    roundShape: ButtonMediumTokens.containerShapeRound,
-    squareShape: ButtonMediumTokens.containerShapeSquare,
-    pressedShape: ButtonMediumTokens.pressedContainerShape,
-    checkedFromRound: ButtonMediumTokens.selectedContainerShapeSquare,
-    checkedFromSquare: ButtonMediumTokens.selectedContainerShapeRound,
+    roundShape: ExpressiveButtonMediumTokens.containerShapeRound,
+    squareShape: ExpressiveButtonMediumTokens.containerShapeSquare,
+    pressedShape: ExpressiveButtonMediumTokens.pressedContainerShape,
+    checkedFromRound: ExpressiveButtonMediumTokens.selectedContainerShapeSquare,
+    checkedFromSquare: ExpressiveButtonMediumTokens.selectedContainerShapeRound,
   );
 
   static const _ButtonMetrics _l = _ButtonMetrics(
-    height: ButtonLargeTokens.containerHeight,
-    start: ButtonLargeTokens.leadingSpace,
-    end: ButtonLargeTokens.trailingSpace,
-    top: ButtonBehavior.largeVerticalPadding,
-    bottom: ButtonBehavior.largeVerticalPadding,
-    iconSize: ButtonLargeTokens.iconSize,
-    iconSpacing: ButtonLargeTokens.iconLabelSpace,
+    height: ExpressiveButtonLargeTokens.containerHeight,
+    start: ExpressiveButtonLargeTokens.leadingSpace,
+    end: ExpressiveButtonLargeTokens.trailingSpace,
+    top: ExpressiveButtonBehavior.largeVerticalPadding,
+    bottom: ExpressiveButtonBehavior.largeVerticalPadding,
+    iconSize: ExpressiveButtonLargeTokens.iconSize,
+    iconSpacing: ExpressiveButtonLargeTokens.iconLabelSpace,
     textStyle: ExpressiveTypeKey.headlineSmall,
-    roundShape: ButtonLargeTokens.containerShapeRound,
-    squareShape: ButtonLargeTokens.containerShapeSquare,
-    pressedShape: ButtonLargeTokens.pressedContainerShape,
-    checkedFromRound: ButtonLargeTokens.selectedContainerShapeSquare,
-    checkedFromSquare: ButtonLargeTokens.selectedContainerShapeRound,
+    roundShape: ExpressiveButtonLargeTokens.containerShapeRound,
+    squareShape: ExpressiveButtonLargeTokens.containerShapeSquare,
+    pressedShape: ExpressiveButtonLargeTokens.pressedContainerShape,
+    checkedFromRound: ExpressiveButtonLargeTokens.selectedContainerShapeSquare,
+    checkedFromSquare: ExpressiveButtonLargeTokens.selectedContainerShapeRound,
   );
 
   // ExtraLargeContentPadding.
   static const _ButtonMetrics _xl = _ButtonMetrics(
-    height: ButtonXLargeTokens.containerHeight,
-    start: ButtonXLargeTokens.leadingSpace,
-    end: ButtonXLargeTokens.trailingSpace,
-    top: ButtonBehavior.extraLargeVerticalPadding,
-    bottom: ButtonBehavior.extraLargeVerticalPadding,
-    iconSize: ButtonXLargeTokens.iconSize,
-    iconSpacing: ButtonXLargeTokens.iconLabelSpace,
+    height: ExpressiveButtonXLargeTokens.containerHeight,
+    start: ExpressiveButtonXLargeTokens.leadingSpace,
+    end: ExpressiveButtonXLargeTokens.trailingSpace,
+    top: ExpressiveButtonBehavior.extraLargeVerticalPadding,
+    bottom: ExpressiveButtonBehavior.extraLargeVerticalPadding,
+    iconSize: ExpressiveButtonXLargeTokens.iconSize,
+    iconSpacing: ExpressiveButtonXLargeTokens.iconLabelSpace,
     textStyle: ExpressiveTypeKey.headlineLarge,
-    roundShape: ButtonXLargeTokens.containerShapeRound,
-    squareShape: ButtonXLargeTokens.containerShapeSquare,
-    pressedShape: ButtonXLargeTokens.pressedContainerShape,
-    checkedFromRound: ButtonXLargeTokens.selectedContainerShapeSquare,
-    checkedFromSquare: ButtonXLargeTokens.selectedContainerShapeRound,
+    roundShape: ExpressiveButtonXLargeTokens.containerShapeRound,
+    squareShape: ExpressiveButtonXLargeTokens.containerShapeSquare,
+    pressedShape: ExpressiveButtonXLargeTokens.pressedContainerShape,
+    checkedFromRound: ExpressiveButtonXLargeTokens.selectedContainerShapeSquare,
+    checkedFromSquare: ExpressiveButtonXLargeTokens.selectedContainerShapeRound,
   );
 
   final double height;
@@ -1737,33 +1733,33 @@ class _ConnectedMetrics {
 
   static _ConnectedMetrics of(ExpressiveButtonSize size) => switch (size) {
     ExpressiveButtonSize.extraSmall => const _ConnectedMetrics(
-      ConnectedButtonGroupXSmallTokens.betweenSpace,
-      ConnectedButtonGroupXSmallTokens.innerCornerCornerSize,
-      ConnectedButtonGroupXSmallTokens.pressedInnerCornerCornerSize,
+      ExpressiveConnectedButtonGroupXSmallTokens.betweenSpace,
+      ExpressiveConnectedButtonGroupXSmallTokens.innerCornerCornerSize,
+      ExpressiveConnectedButtonGroupXSmallTokens.pressedInnerCornerCornerSize,
     ),
     ExpressiveButtonSize.small => const _ConnectedMetrics(
-      ConnectedButtonGroupSmallTokens.betweenSpace,
-      ConnectedButtonGroupSmallTokens.innerCornerCornerSize,
-      ConnectedButtonGroupSmallTokens.pressedInnerCornerCornerSize,
+      ExpressiveConnectedButtonGroupSmallTokens.betweenSpace,
+      ExpressiveConnectedButtonGroupSmallTokens.innerCornerCornerSize,
+      ExpressiveConnectedButtonGroupSmallTokens.pressedInnerCornerCornerSize,
     ),
     ExpressiveButtonSize.medium => const _ConnectedMetrics(
-      ConnectedButtonGroupMediumTokens.betweenSpace,
-      ConnectedButtonGroupMediumTokens.innerCornerCornerSize,
-      ConnectedButtonGroupMediumTokens.pressedInnerCornerCornerSize,
+      ExpressiveConnectedButtonGroupMediumTokens.betweenSpace,
+      ExpressiveConnectedButtonGroupMediumTokens.innerCornerCornerSize,
+      ExpressiveConnectedButtonGroupMediumTokens.pressedInnerCornerCornerSize,
     ),
     ExpressiveButtonSize.large => const _ConnectedMetrics(
-      ConnectedButtonGroupLargeTokens.betweenSpace,
-      ConnectedButtonGroupLargeTokens.innerCornerCornerSize,
-      ConnectedButtonGroupLargeTokens.pressedInnerCornerCornerSize,
+      ExpressiveConnectedButtonGroupLargeTokens.betweenSpace,
+      ExpressiveConnectedButtonGroupLargeTokens.innerCornerCornerSize,
+      ExpressiveConnectedButtonGroupLargeTokens.pressedInnerCornerCornerSize,
     ),
     ExpressiveButtonSize.extraLarge => const _ConnectedMetrics(
-      ConnectedButtonGroupXLargeTokens.betweenSpace,
-      ConnectedButtonGroupXLargeTokens.innerCornerCornerSize,
-      ConnectedButtonGroupXLargeTokens.pressedInnerCornerCornerSize,
+      ExpressiveConnectedButtonGroupXLargeTokens.betweenSpace,
+      ExpressiveConnectedButtonGroupXLargeTokens.innerCornerCornerSize,
+      ExpressiveConnectedButtonGroupXLargeTokens.pressedInnerCornerCornerSize,
     ),
   };
 
-  /// Fully round (`ShapeDefaults.CornerFull`, `ShapeTokens.CornerFull`).
+  /// Fully round (`ShapeDefaults.CornerFull`, `ExpressiveShapeTokens.CornerFull`).
   static const ExpressiveCornerSize _full = ExpressiveCornerSize.fraction(0.5);
 
   final double between;
@@ -1806,7 +1802,7 @@ class _Paint {
   final BorderSide side;
   final ExpressiveStateElevation elevation;
 
-  /// This with [theme]'s slots for [states] over it; the outline recoloured
+  /// This with [theme]'s properties for [states] over it; the outline recoloured
   /// where there is one.
   _Paint themed(ExpressiveComponentThemeData theme, Set<WidgetState> states) {
     if (theme.isEmpty) return this;
@@ -1845,39 +1841,39 @@ Color _alpha(
 /// at every size, as Compose draws it.
 BorderSide _outline(ExpressiveColorScheme colors, {required bool enabled}) =>
     BorderSide(
-      width: ButtonSmallTokens.outlinedOutlineWidth,
+      width: ExpressiveButtonSmallTokens.outlinedOutlineWidth,
       color: enabled
-          ? colors.role(OutlinedButtonTokens.outlineColor)
+          ? colors.role(ExpressiveOutlinedButtonTokens.outlineColor)
           : _alpha(
               colors,
-              OutlinedButtonTokens.outlineColor,
-              OutlinedButtonTokens.disabledContainerOpacity,
+              ExpressiveOutlinedButtonTokens.outlineColor,
+              ExpressiveOutlinedButtonTokens.disabledContainerOpacity,
             ),
     );
 
 const ExpressiveStateElevation _filledElevation = ExpressiveStateElevation(
-  rest: FilledButtonTokens.containerElevation,
-  pressed: FilledButtonTokens.pressedContainerElevation,
-  focused: FilledButtonTokens.focusedContainerElevation,
-  hovered: FilledButtonTokens.hoveredContainerElevation,
-  disabled: FilledButtonTokens.disabledContainerElevation,
+  rest: ExpressiveFilledButtonTokens.containerElevation,
+  pressed: ExpressiveFilledButtonTokens.pressedContainerElevation,
+  focused: ExpressiveFilledButtonTokens.focusedContainerElevation,
+  hovered: ExpressiveFilledButtonTokens.hoveredContainerElevation,
+  disabled: ExpressiveFilledButtonTokens.disabledContainerElevation,
 );
 
 // FilledTonalButtonDefaults: its disabled elevation is 0 in code.
 const ExpressiveStateElevation _tonalElevation = ExpressiveStateElevation(
-  rest: FilledTonalButtonTokens.containerElevation,
-  pressed: FilledTonalButtonTokens.pressedContainerElevation,
-  focused: FilledTonalButtonTokens.focusContainerElevation,
-  hovered: FilledTonalButtonTokens.hoverContainerElevation,
+  rest: ExpressiveFilledTonalButtonTokens.containerElevation,
+  pressed: ExpressiveFilledTonalButtonTokens.pressedContainerElevation,
+  focused: ExpressiveFilledTonalButtonTokens.focusContainerElevation,
+  hovered: ExpressiveFilledTonalButtonTokens.hoverContainerElevation,
   disabled: ExpressiveElevationLevel.level0,
 );
 
 const ExpressiveStateElevation _elevatedElevation = ExpressiveStateElevation(
-  rest: ElevatedButtonTokens.containerElevation,
-  pressed: ElevatedButtonTokens.pressedContainerElevation,
-  focused: ElevatedButtonTokens.focusedContainerElevation,
-  hovered: ElevatedButtonTokens.hoveredContainerElevation,
-  disabled: ElevatedButtonTokens.disabledContainerElevation,
+  rest: ExpressiveElevatedButtonTokens.containerElevation,
+  pressed: ExpressiveElevatedButtonTokens.pressedContainerElevation,
+  focused: ExpressiveElevatedButtonTokens.focusedContainerElevation,
+  hovered: ExpressiveElevatedButtonTokens.hoveredContainerElevation,
+  disabled: ExpressiveElevatedButtonTokens.disabledContainerElevation,
 );
 
 /// `ButtonDefaults.*ButtonColors`, `*Elevation` and the outlined border.
@@ -1892,39 +1888,43 @@ _Paint _buttonPaint(
         return _Paint(
           container: _alpha(
             colors,
-            FilledButtonTokens.disabledContainerColor,
-            FilledButtonTokens.disabledContainerOpacity,
+            ExpressiveFilledButtonTokens.disabledContainerColor,
+            ExpressiveFilledButtonTokens.disabledContainerOpacity,
           ),
           content: _alpha(
             colors,
-            FilledButtonTokens.disabledLabelTextColor,
-            FilledButtonTokens.disabledLabelTextOpacity,
+            ExpressiveFilledButtonTokens.disabledLabelTextColor,
+            ExpressiveFilledButtonTokens.disabledLabelTextOpacity,
           ),
           elevation: _filledElevation,
         );
       }
       return _Paint(
-        container: colors.role(FilledButtonTokens.containerColor),
-        content: colors.role(FilledButtonTokens.labelTextColor),
+        container: colors.role(ExpressiveFilledButtonTokens.containerColor),
+        content: colors.role(ExpressiveFilledButtonTokens.labelTextColor),
         elevation: _filledElevation,
       );
     case ExpressiveButtonKind.tonal:
       return enabled
           ? _Paint(
-              container: colors.role(FilledTonalButtonTokens.containerColor),
-              content: colors.role(FilledTonalButtonTokens.labelTextColor),
+              container: colors.role(
+                ExpressiveFilledTonalButtonTokens.containerColor,
+              ),
+              content: colors.role(
+                ExpressiveFilledTonalButtonTokens.labelTextColor,
+              ),
               elevation: _tonalElevation,
             )
           : _Paint(
               container: _alpha(
                 colors,
-                FilledTonalButtonTokens.disabledContainerColor,
-                FilledTonalButtonTokens.disabledContainerOpacity,
+                ExpressiveFilledTonalButtonTokens.disabledContainerColor,
+                ExpressiveFilledTonalButtonTokens.disabledContainerOpacity,
               ),
               content: _alpha(
                 colors,
-                FilledTonalButtonTokens.disabledLabelTextColor,
-                FilledTonalButtonTokens.disabledLabelTextOpacity,
+                ExpressiveFilledTonalButtonTokens.disabledLabelTextColor,
+                ExpressiveFilledTonalButtonTokens.disabledLabelTextOpacity,
               ),
               elevation: _tonalElevation,
             );
@@ -1932,31 +1932,35 @@ _Paint _buttonPaint(
       return _Paint(
         container: _transparent,
         content: enabled
-            ? colors.role(OutlinedButtonTokens.labelTextColor)
+            ? colors.role(ExpressiveOutlinedButtonTokens.labelTextColor)
             : _alpha(
                 colors,
-                OutlinedButtonTokens.disabledLabelTextColor,
-                OutlinedButtonTokens.disabledLabelTextOpacity,
+                ExpressiveOutlinedButtonTokens.disabledLabelTextColor,
+                ExpressiveOutlinedButtonTokens.disabledLabelTextOpacity,
               ),
         side: _outline(colors, enabled: enabled),
       );
     case ExpressiveButtonKind.elevated:
       return enabled
           ? _Paint(
-              container: colors.role(ElevatedButtonTokens.containerColor),
-              content: colors.role(ElevatedButtonTokens.labelTextColor),
+              container: colors.role(
+                ExpressiveElevatedButtonTokens.containerColor,
+              ),
+              content: colors.role(
+                ExpressiveElevatedButtonTokens.labelTextColor,
+              ),
               elevation: _elevatedElevation,
             )
           : _Paint(
               container: _alpha(
                 colors,
-                ElevatedButtonTokens.disabledContainerColor,
-                ElevatedButtonTokens.disabledContainerOpacity,
+                ExpressiveElevatedButtonTokens.disabledContainerColor,
+                ExpressiveElevatedButtonTokens.disabledContainerOpacity,
               ),
               content: _alpha(
                 colors,
-                ElevatedButtonTokens.disabledLabelTextColor,
-                ElevatedButtonTokens.disabledLabelTextOpacity,
+                ExpressiveElevatedButtonTokens.disabledLabelTextColor,
+                ExpressiveElevatedButtonTokens.disabledLabelTextOpacity,
               ),
               elevation: _elevatedElevation,
             );
@@ -1964,11 +1968,11 @@ _Paint _buttonPaint(
       return _Paint(
         container: _transparent,
         content: enabled
-            ? colors.role(ButtonBehavior.textButtonContentColor)
+            ? colors.role(ExpressiveButtonBehavior.textButtonContentColor)
             : _alpha(
                 colors,
-                TextButtonTokens.disabledLabelColor,
-                TextButtonTokens.disabledLabelOpacity,
+                ExpressiveTextButtonTokens.disabledLabelColor,
+                ExpressiveTextButtonTokens.disabledLabelOpacity,
               ),
       );
   }
@@ -1988,13 +1992,13 @@ _Paint _togglePaint(
         return _Paint(
           container: _alpha(
             colors,
-            FilledButtonTokens.disabledContainerColor,
-            FilledButtonTokens.disabledContainerOpacity,
+            ExpressiveFilledButtonTokens.disabledContainerColor,
+            ExpressiveFilledButtonTokens.disabledContainerOpacity,
           ),
           content: _alpha(
             colors,
-            FilledButtonTokens.disabledLabelTextColor,
-            FilledButtonTokens.disabledLabelTextOpacity,
+            ExpressiveFilledButtonTokens.disabledLabelTextColor,
+            ExpressiveFilledButtonTokens.disabledLabelTextOpacity,
           ),
           elevation: _filledElevation,
         );
@@ -2002,13 +2006,13 @@ _Paint _togglePaint(
       return _Paint(
         container: colors.role(
           checked
-              ? FilledButtonTokens.selectedContainerColor
-              : FilledButtonTokens.unselectedContainerColor,
+              ? ExpressiveFilledButtonTokens.selectedContainerColor
+              : ExpressiveFilledButtonTokens.unselectedContainerColor,
         ),
         content: colors.role(
           checked
-              ? FilledButtonTokens.selectedPressedLabelTextColor
-              : FilledButtonTokens.unselectedPressedLabelTextColor,
+              ? ExpressiveFilledButtonTokens.selectedPressedLabelTextColor
+              : ExpressiveFilledButtonTokens.unselectedPressedLabelTextColor,
         ),
         elevation: _filledElevation,
       );
@@ -2017,13 +2021,13 @@ _Paint _togglePaint(
         return _Paint(
           container: _alpha(
             colors,
-            ElevatedButtonTokens.disabledContainerColor,
-            ElevatedButtonTokens.disabledContainerOpacity,
+            ExpressiveElevatedButtonTokens.disabledContainerColor,
+            ExpressiveElevatedButtonTokens.disabledContainerOpacity,
           ),
           content: _alpha(
             colors,
-            ElevatedButtonTokens.disabledLabelTextColor,
-            ElevatedButtonTokens.disabledLabelTextOpacity,
+            ExpressiveElevatedButtonTokens.disabledLabelTextColor,
+            ExpressiveElevatedButtonTokens.disabledLabelTextOpacity,
           ),
           elevation: _elevatedElevation,
         );
@@ -2031,13 +2035,13 @@ _Paint _togglePaint(
       return _Paint(
         container: colors.role(
           checked
-              ? ElevatedButtonTokens.selectedContainerColor
-              : ElevatedButtonTokens.unselectedContainerColor,
+              ? ExpressiveElevatedButtonTokens.selectedContainerColor
+              : ExpressiveElevatedButtonTokens.unselectedContainerColor,
         ),
         content: colors.role(
           checked
-              ? ElevatedButtonTokens.selectedPressedLabelTextColor
-              : ElevatedButtonTokens.unselectedPressedLabelTextColor,
+              ? ExpressiveElevatedButtonTokens.selectedPressedLabelTextColor
+              : ExpressiveElevatedButtonTokens.unselectedPressedLabelTextColor,
         ),
         elevation: _elevatedElevation,
       );
@@ -2046,13 +2050,13 @@ _Paint _togglePaint(
         return _Paint(
           container: _alpha(
             colors,
-            TonalButtonTokens.disabledContainerColor,
-            TonalButtonTokens.disabledContainerOpacity,
+            ExpressiveTonalButtonTokens.disabledContainerColor,
+            ExpressiveTonalButtonTokens.disabledContainerOpacity,
           ),
           content: _alpha(
             colors,
-            TonalButtonTokens.disabledLabelTextColor,
-            TonalButtonTokens.disabledLabelTextOpacity,
+            ExpressiveTonalButtonTokens.disabledLabelTextColor,
+            ExpressiveTonalButtonTokens.disabledLabelTextOpacity,
           ),
           elevation: _tonalElevation,
         );
@@ -2060,13 +2064,13 @@ _Paint _togglePaint(
       return _Paint(
         container: colors.role(
           checked
-              ? TonalButtonTokens.selectedContainerColor
-              : TonalButtonTokens.unselectedContainerColor,
+              ? ExpressiveTonalButtonTokens.selectedContainerColor
+              : ExpressiveTonalButtonTokens.unselectedContainerColor,
         ),
         content: colors.role(
           checked
-              ? TonalButtonTokens.selectedLabelTextColor
-              : TonalButtonTokens.unselectedLabelTextColor,
+              ? ExpressiveTonalButtonTokens.selectedLabelTextColor
+              : ExpressiveTonalButtonTokens.unselectedLabelTextColor,
         ),
         elevation: _tonalElevation,
       );
@@ -2075,25 +2079,25 @@ _Paint _togglePaint(
         return _Paint(
           container: _alpha(
             colors,
-            OutlinedButtonTokens.disabledOutlineColor,
-            OutlinedButtonTokens.disabledContainerOpacity,
+            ExpressiveOutlinedButtonTokens.disabledOutlineColor,
+            ExpressiveOutlinedButtonTokens.disabledContainerOpacity,
           ),
           content: _alpha(
             colors,
-            OutlinedButtonTokens.disabledLabelTextColor,
-            OutlinedButtonTokens.disabledLabelTextOpacity,
+            ExpressiveOutlinedButtonTokens.disabledLabelTextColor,
+            ExpressiveOutlinedButtonTokens.disabledLabelTextOpacity,
           ),
           side: checked ? BorderSide.none : _outline(colors, enabled: false),
         );
       }
       return _Paint(
         container: checked
-            ? colors.role(OutlinedButtonTokens.selectedContainerColor)
+            ? colors.role(ExpressiveOutlinedButtonTokens.selectedContainerColor)
             : _transparent,
         content: colors.role(
           checked
-              ? OutlinedButtonTokens.selectedLabelTextColor
-              : OutlinedButtonTokens.unselectedLabelTextColor,
+              ? ExpressiveOutlinedButtonTokens.selectedLabelTextColor
+              : ExpressiveOutlinedButtonTokens.unselectedLabelTextColor,
         ),
         side: checked ? BorderSide.none : _outline(colors, enabled: true),
       );
@@ -2171,11 +2175,11 @@ class _ButtonContent extends StatelessWidget {
                 // takes the type and colour, centred by its capitals too.
                 DefaultTextStyle.merge(
                   style: actualTextStyle.copyWith(color: foreground),
-                  child: expressiveFaceLabel(label),
+                  child: expressiveCapLabel(label),
                 )
               else
-                expressiveFaceLabel(
-                  expressiveTextSlot(
+                expressiveCapLabel(
+                  expressiveTextChild(
                     label,
                     style: actualTextStyle.copyWith(color: foreground),
                     textAlign: TextAlign.center,
@@ -2642,7 +2646,7 @@ class _RenderGroup extends RenderBox
   /// A squeeze never reflows or clips a neighbour's content, and the row's
   /// height never changes: a neighbour with a label narrows only to its
   /// one-line width (its max intrinsic width, its padding kept), and an
-  /// icon-only button (one with an [ExpressiveSqueezeFloor]) keeps Compose's
+  /// icon-only button (one with an [ExpressiveSqueezeLimit]) keeps Compose's
   /// squeeze down to its glyph's box. The pressed button widens by what its
   /// neighbours can give, and keeps its width when they can give nothing.
   /// (Compose narrows a neighbour sized to its label until the label wraps.)
@@ -2651,11 +2655,11 @@ class _RenderGroup extends RenderBox
   void _squish(List<double> widths, List<int> index, List<RenderBox> children) {
     final n = widths.length;
     if (n < 2) return;
-    const limit = ButtonGroupBehavior.compressionLimit;
+    const limit = ExpressiveButtonGroupBehavior.compressionLimit;
     double room(int k) {
       final child = children[index[k]];
       final floor =
-          expressiveSqueezeFloorOf(child) ??
+          expressiveSqueezeLimitOf(child) ??
           child.getMaxIntrinsicWidth(constraints.maxHeight);
       return math.max(0, widths[k] - floor);
     }
@@ -2856,7 +2860,7 @@ class ExpressiveToggleGroup<T> extends StatelessWidget {
   final bool selectFollowsFocus;
 
   /// Stateful visual overrides before the toggle group theme: each
-  /// segment's ground, ink, edge, outline and words, state by state.
+  /// segment's background, foreground, side, outline and text style, state by state.
   ///
   /// Reads only `backgroundColor`, `foregroundColor`, `side`, `shape`,
   /// `corners`, `padding`, `minimumSize`, `textStyle`, `iconSize`, `iconColor`,
@@ -2921,13 +2925,13 @@ class ExpressiveToggleGroup<T> extends StatelessWidget {
       );
       final icon = segment.icon;
       final content = own.foreground ?? paint.content;
-      Widget segmentFace = ExpressiveStateFace(
+      Widget segmentFace = ExpressiveStateContainer(
         states: states,
         shape: shape,
         color: own.background ?? paint.container,
         contentColor: content,
         side: own.side ?? paint.side,
-        motion: ToggleButtonBehavior.shapeMotion,
+        motion: ExpressiveToggleButtonBehavior.shapeMotion,
         // The segments stand 2dp apart, and the next one paints over a
         // ring outside this one: the ring stands inside, as on rows
         // stacked flush.
@@ -2958,18 +2962,18 @@ class ExpressiveToggleGroup<T> extends StatelessWidget {
             label: showLabels || icon == null
                 ? segment.label
                 : Semantics(
-                    label: expressiveSlotText(segment.label),
+                    label: expressiveChildText(segment.label),
                     child: ExcludeSemantics(
-                      child: expressiveIconSlot(icon, selected: selected),
+                      child: expressiveIconChild(icon, selected: selected),
                     ),
                   ),
             leading: !showLabels || icon == null
                 ? null
-                : expressiveIconSlot(icon, selected: selected),
+                : expressiveIconChild(icon, selected: selected),
           ),
         ),
       );
-      // A style's own or most size sets the segment's face, centred in its
+      // A style's own or most size sets the segment's container, centred in its
       // touch target.
       final fixed = own.fixedSize;
       final most = own.maximumSize;
@@ -2986,7 +2990,7 @@ class ExpressiveToggleGroup<T> extends StatelessWidget {
       return segmentFace;
     }
 
-    final target = ExpressiveMinimumInteractiveSize.floorAt(context);
+    final target = ExpressiveMinimumInteractiveSize.minimumSizeAt(context);
     if (_multiple) {
       return RawSegmentedButton<T>(
         options: values,
@@ -2994,7 +2998,7 @@ class ExpressiveToggleGroup<T> extends StatelessWidget {
         multiSelectionEnabled: true,
         emptySelectionAllowed: true,
         isEnabled: (value) => _segment(value).enabled,
-        labelOf: (value) => expressiveSlotText(_segment(value).label) ?? '',
+        labelOf: (value) => expressiveChildText(_segment(value).label) ?? '',
         semanticLabel: label,
         minimumSize: target,
         onSelectionChanged: _onChangedMany,
@@ -3008,7 +3012,7 @@ class ExpressiveToggleGroup<T> extends StatelessWidget {
       value: _value,
       onChanged: _onChanged,
       isEnabled: (value) => _segment(value).enabled,
-      labelOf: (value) => expressiveSlotText(_segment(value).label) ?? '',
+      labelOf: (value) => expressiveChildText(_segment(value).label) ?? '',
       label: label,
       selectFollowsFocus: selectFollowsFocus,
       minimumSize: target,
@@ -3144,14 +3148,14 @@ class _SingleChoiceTogglesState<T> extends State<_SingleChoiceToggles<T>> {
           child: RawRadioGroupTraversal<T>(
             child: widget.layout(context, [
               for (final value in values)
-                ExpressiveGroupRadio<T>.face(
+                ExpressiveGroupRadio<T>.builder(
                   key: ObjectKey(value),
                   value: value,
                   enabled: onChanged != null && widget.isEnabled(value),
                   focusNode: _nodes.putIfAbsent(value, FocusNode.new),
                   semanticLabel: widget.labelOf(value),
                   minimumSize: widget.minimumSize,
-                  face: (context, states) =>
+                  builder: (context, states) =>
                       widget.face(context, value, states),
                 ),
             ]),

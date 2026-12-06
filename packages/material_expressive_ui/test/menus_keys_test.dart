@@ -15,7 +15,7 @@ import 'package:flutter/semantics.dart' show SemanticsNode;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
-import 'package:material_expressive_ui/src/material_expressive/parts/state_face.dart';
+import 'package:material_expressive_ui/src/material_expressive/parts/state_container.dart';
 
 import 'palette_fixtures.dart';
 
@@ -94,9 +94,12 @@ Future<void> press(WidgetTester tester, LogicalKeyboardKey key) async {
 /// The states [words]'s row was last drawn in: those of the face nearest
 /// round its text.
 Set<WidgetState> statesOf(String words) => find
-    .ancestor(of: find.text(words), matching: find.byType(ExpressiveStateFace))
+    .ancestor(
+      of: find.text(words),
+      matching: find.byType(ExpressiveStateContainer),
+    )
     .evaluate()
-    .map((e) => (e.widget as ExpressiveStateFace).states)
+    .map((e) => (e.widget as ExpressiveStateContainer).states)
     .first;
 
 /// Whether [words]'s row carries ui_core's highlight (the keys' place).
@@ -431,7 +434,7 @@ void main() {
         find
             .ancestor(
               of: find.text(words),
-              matching: find.byType(ExpressiveStateFace),
+              matching: find.byType(ExpressiveStateContainer),
             )
             .first,
       );
@@ -504,7 +507,7 @@ void main() {
       final box = tester.getRect(ring);
       expect(box.height, greaterThan(chip.height), reason: 'its touch target');
       expect(
-        tester.widget<ExpressiveFocusRingBox>(ring).faceHeight,
+        tester.widget<ExpressiveFocusRingBox>(ring).containerHeight,
         moreOrLessEquals(chip.height),
       );
       expect(box.center.dy, moreOrLessEquals(chip.center.dy));
@@ -894,20 +897,18 @@ void main() {
       final changes = <bool>[];
       await tester.pumpWidget(
         host(
-          ExpressiveHeroMoment(
-            child: ExpressiveFabMenu(
-              icon: const Icon(ExpressiveSymbols.add),
-              semanticLabel: 'Add',
-              onExpandedChanged: changes.add,
-              items: [
-                for (final item in items)
-                  ExpressiveFabMenuItem(
-                    icon: const Icon(ExpressiveSymbols.edit),
-                    label: Text(item),
-                    onPressed: (_) {},
-                  ),
-              ],
-            ),
+          ExpressiveFabMenu(
+            icon: const Icon(ExpressiveSymbols.add),
+            semanticLabel: 'Add',
+            onExpandedChanged: changes.add,
+            items: [
+              for (final item in items)
+                ExpressiveFabMenuItem(
+                  icon: const Icon(ExpressiveSymbols.edit),
+                  label: Text(item),
+                  onPressed: (_) {},
+                ),
+            ],
           ),
         ),
       );
@@ -1042,7 +1043,7 @@ void main() {
         find
             .ancestor(
               of: find.text(words),
-              matching: find.byType(ExpressiveStateFace),
+              matching: find.byType(ExpressiveStateContainer),
             )
             .first,
       );

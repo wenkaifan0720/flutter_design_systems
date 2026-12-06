@@ -10,7 +10,7 @@ import 'keys.g.dart';
 import 'token_types.g.dart';
 
 /// Compose's `TimePickerTokens`.
-abstract final class TimePickerTokens {
+abstract final class ExpressiveTimePickerTokens {
   /// md.comp.time-picker.clock-dial.color
   static const ExpressiveColorRole clockDialColor =
       ExpressiveColorRole.surfaceContainerHighest;

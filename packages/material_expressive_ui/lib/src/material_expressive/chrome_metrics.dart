@@ -16,26 +16,29 @@ abstract final class ExpressiveChromeMetrics {
   // their tokens name.
 
   /// The flexible navigation bar's height above the system inset
-  /// (`NavigationBarTokens.ContainerHeight`, which `ShortNavigationBar`
+  /// (`ExpressiveNavigationBarTokens.ContainerHeight`, which `ShortNavigationBar`
   /// takes as its height).
-  static const double navBarHeight = NavigationBarTokens.containerHeight;
+  static const double navBarHeight =
+      ExpressiveNavigationBarTokens.containerHeight;
 
-  /// A navigation item's icon (`NavigationBarVerticalItemTokens.IconSize`).
-  static const double navIconSize = NavigationBarVerticalItemTokens.iconSize;
+  /// A navigation item's icon (`ExpressiveNavigationBarVerticalItemTokens.IconSize`).
+  static const double navIconSize =
+      ExpressiveNavigationBarVerticalItemTokens.iconSize;
 
   /// The selected navigation item's indicator width
-  /// (`NavigationBarVerticalItemTokens.ActiveIndicatorWidth`).
+  /// (`ExpressiveNavigationBarVerticalItemTokens.ActiveIndicatorWidth`).
   static const double navIndicatorWidth =
-      NavigationBarVerticalItemTokens.activeIndicatorWidth;
+      ExpressiveNavigationBarVerticalItemTokens.activeIndicatorWidth;
 
   /// The selected navigation item's indicator height
-  /// (`NavigationBarVerticalItemTokens.ActiveIndicatorHeight`).
+  /// (`ExpressiveNavigationBarVerticalItemTokens.ActiveIndicatorHeight`).
   static const double navIndicatorHeight =
-      NavigationBarVerticalItemTokens.activeIndicatorHeight;
+      ExpressiveNavigationBarVerticalItemTokens.activeIndicatorHeight;
 
   /// The collapsed navigation rail's width
-  /// (`NavigationRailCollapsedTokens.ContainerWidth`).
-  static const double railWidth = NavigationRailCollapsedTokens.containerWidth;
+  /// (`ExpressiveNavigationRailCollapsedTokens.ContainerWidth`).
+  static const double railWidth =
+      ExpressiveNavigationRailCollapsedTokens.containerWidth;
 
   /// Smallest window width that uses a navigation rail (600 dp).
   static const double railMinWindowWidth = 600;
@@ -43,17 +46,17 @@ abstract final class ExpressiveChromeMetrics {
   /// Smallest window width that expands the rail to show labels beside its icons (1200 dp).
   static const double expandedRailMinWindowWidth = 1200;
 
-  /// The floating action button's side (`FabBaselineTokens.ContainerHeight`,
+  /// The floating action button's side (`ExpressiveFabBaselineTokens.ContainerHeight`,
   /// `ContainerWidth`).
-  static const double fabSize = FabBaselineTokens.containerHeight;
+  static const double fabSize = ExpressiveFabBaselineTokens.containerHeight;
 
-  /// The floating action button's corner: `FabBaselineTokens.ContainerShape`
+  /// The floating action button's corner: `ExpressiveFabBaselineTokens.ContainerShape`
   /// is `ShapeKeyTokens.CornerLarge`, whose corner is
-  /// `ShapeTokens.CornerValueLarge`.
-  static const double fabCornerRadius = ShapeTokens.cornerValueLarge;
+  /// `ExpressiveShapeTokens.CornerValueLarge`.
+  static const double fabCornerRadius = ExpressiveShapeTokens.cornerValueLarge;
 
   /// Gap between a floating action button and the screen edge or bottom bar.
-  static const double fabMargin = ScaffoldBehavior.fabSpacing;
+  static const double fabMargin = ExpressiveScaffoldBehavior.fabSpacing;
 
   /// What the floating action button takes above the bar on a phone: its
   /// side and its gap to the bar ([fabSize] + [fabMargin]), part of the
@@ -64,27 +67,28 @@ abstract final class ExpressiveChromeMetrics {
   static const double margin = ExpressiveSpacing.s16;
 
   /// A modal bottom sheet's top corners:
-  /// `SheetBottomTokens.DockedContainerShape` is
+  /// `ExpressiveSheetBottomTokens.DockedContainerShape` is
   /// `ShapeKeyTokens.CornerExtraLargeTop`, whose top corners are
-  /// `ShapeTokens.CornerValueExtraLarge`.
-  static const double sheetCornerRadius = ShapeTokens.cornerValueExtraLarge;
+  /// `ExpressiveShapeTokens.CornerValueExtraLarge`.
+  static const double sheetCornerRadius =
+      ExpressiveShapeTokens.cornerValueExtraLarge;
 
-  /// The drag handle's width (`SheetBottomTokens.DockedDragHandleWidth`).
+  /// The drag handle's width (`ExpressiveSheetBottomTokens.DockedDragHandleWidth`).
   static const double sheetHandleWidth =
-      SheetBottomTokens.dockedDragHandleWidth;
+      ExpressiveSheetBottomTokens.dockedDragHandleWidth;
 
-  /// The drag handle's height (`SheetBottomTokens.DockedDragHandleHeight`).
+  /// The drag handle's height (`ExpressiveSheetBottomTokens.DockedDragHandleHeight`).
   static const double sheetHandleHeight =
-      SheetBottomTokens.dockedDragHandleHeight;
+      ExpressiveSheetBottomTokens.dockedDragHandleHeight;
 
   /// Vertical padding on each side of a bottom sheet’s drag handle.
   static const double sheetHandlePadding =
-      SheetDefaultsBehavior.dragHandleVerticalPadding;
+      ExpressiveSheetDefaultsBehavior.dragHandleVerticalPadding;
 
   /// Fraction of screen height a sheet uses when partially expanded.
   static const double sheetPartialHeightFraction =
-      BottomSheetBehavior.partialHeightFraction;
+      ExpressiveBottomSheetBehavior.partialHeightFraction;
 
-  /// The scrim's opacity over the page (`ScrimTokens.ContainerOpacity`).
-  static const double scrimOpacity = ScrimTokens.containerOpacity;
+  /// The scrim's opacity over the page (`ExpressiveScrimTokens.ContainerOpacity`).
+  static const double scrimOpacity = ExpressiveScrimTokens.containerOpacity;
 }

@@ -64,33 +64,30 @@ class _Emphasis extends StatelessWidget {
           emphasized: true,
         ),
         const ExpressiveText.label('PRIMARY LABEL', emphasized: true),
-        ExpressiveHeroMoment(
-          label: 'weekly summary',
-          child: ExpressiveSurface(
-            shape: t.shapes.extraLarge,
-            color: t.colors.primaryContainer,
-            contentColor: t.colors.onPrimaryContainer,
-            child: Padding(
-              padding: const EdgeInsets.all(ExpressiveSpacing.s24),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                spacing: ExpressiveSpacing.s12,
-                children: <Widget>[
-                  ExpressiveText.headline(
-                    'Your best reading week yet',
-                    emphasized: true,
-                    color: t.colors.onPrimaryContainer,
-                  ),
-                  const ExpressiveStat(
-                    label: Text('Minutes read'),
-                    value: 318,
-                    size: ExpressiveStatSize.large,
-                    emphasized: true,
-                    supporting: Text('+64 on last week'),
-                    trend: ExpressiveTrend.up,
-                  ),
-                ],
-              ),
+        ExpressiveSurface(
+          shape: t.shapes.extraLarge,
+          color: t.colors.primaryContainer,
+          contentColor: t.colors.onPrimaryContainer,
+          child: Padding(
+            padding: const EdgeInsets.all(ExpressiveSpacing.s24),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: ExpressiveSpacing.s12,
+              children: <Widget>[
+                ExpressiveText.headline(
+                  'Your best reading week yet',
+                  emphasized: true,
+                  color: t.colors.onPrimaryContainer,
+                ),
+                const ExpressiveStat(
+                  label: Text('Minutes read'),
+                  value: 318,
+                  size: ExpressiveStatSize.large,
+                  emphasized: true,
+                  supporting: Text('+64 on last week'),
+                  trend: ExpressiveTrend.up,
+                ),
+              ],
             ),
           ),
         ),

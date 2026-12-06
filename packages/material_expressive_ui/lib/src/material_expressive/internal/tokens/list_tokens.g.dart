@@ -9,7 +9,7 @@ import 'keys.g.dart';
 import 'token_types.g.dart';
 
 /// Compose's `ListTokens`.
-abstract final class ListTokens {
+abstract final class ExpressiveListTokens {
   /// md.comp.list.container.shape
   static const ExpressiveShapeKey containerShape =
       ExpressiveShapeKey.cornerLarge;

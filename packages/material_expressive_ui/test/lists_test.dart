@@ -90,13 +90,16 @@ void main() {
         ),
       );
       double height(String key) => tester.getSize(find.byKey(Key(key))).height;
-      expect(height('one'), ListTokens.itemOneLineContainerHeight);
-      expect(height('two'), ListTokens.itemTwoLineContainerHeight);
-      expect(height('overline'), ListTokens.itemThreeLineContainerHeight);
+      expect(height('one'), ExpressiveListTokens.itemOneLineContainerHeight);
+      expect(height('two'), ExpressiveListTokens.itemTwoLineContainerHeight);
+      expect(
+        height('overline'),
+        ExpressiveListTokens.itemThreeLineContainerHeight,
+      );
       // Supporting text that wraps counts as a third line.
       expect(
         height('wraps'),
-        greaterThanOrEqualTo(ListTokens.itemThreeLineContainerHeight),
+        greaterThanOrEqualTo(ExpressiveListTokens.itemThreeLineContainerHeight),
       );
       expect(tester.takeException(), isNull);
     });
@@ -125,12 +128,14 @@ void main() {
             ltr ? r.left - item.left : item.right - r.right;
         double fromEnd(Rect r) =>
             ltr ? item.right - r.right : r.left - item.left;
-        expect(fromStart(lead), ListTokens.itemLeadingSpace);
+        expect(fromStart(lead), ExpressiveListTokens.itemLeadingSpace);
         expect(
           fromStart(text),
-          ListTokens.itemLeadingSpace + 24 + ListTokens.itemBetweenSpace,
+          ExpressiveListTokens.itemLeadingSpace +
+              24 +
+              ExpressiveListTokens.itemBetweenSpace,
         );
-        expect(fromEnd(trail), ListTokens.itemTrailingSpace);
+        expect(fromEnd(trail), ExpressiveListTokens.itemTrailingSpace);
         // One line centres its content.
         expect(lead.center.dy, closeTo(item.center.dy, 0.01));
       });
@@ -150,7 +155,7 @@ void main() {
       );
       final item = tester.getRect(find.byKey(const Key('item')));
       final lead = tester.getRect(find.byKey(const Key('lead')));
-      expect(lead.top - item.top, ListTokens.itemTopSpace);
+      expect(lead.top - item.top, ExpressiveListTokens.itemTopSpace);
     });
 
     testWidgets('selectable: radio semantics, selected colours and corners', (
@@ -406,7 +411,7 @@ void main() {
       expect(
         tester.getTopLeft(find.byKey(const Key('b'))).dy -
             tester.getBottomLeft(find.byKey(const Key('a'))).dy,
-        ListTokens.segmentedGap,
+        ExpressiveListTokens.segmentedGap,
       );
     });
 
@@ -499,7 +504,10 @@ void main() {
               final inset = direction == TextDirection.ltr
                   ? content.left - group.left
                   : group.right - content.right;
-              expect(inset, closeTo(ListTokens.itemLeadingSpace, 0.01));
+              expect(
+                inset,
+                closeTo(ExpressiveListTokens.itemLeadingSpace, 0.01),
+              );
             }
             expect(tester.takeException(), isNull);
             List<bool> states() => tester
@@ -541,7 +549,7 @@ void main() {
       // edge, and nothing is left for a draft to forget.
       expect(
         tester.getTopLeft(find.text('First')).dx,
-        group.left + ListTokens.itemLeadingSpace,
+        group.left + ExpressiveListTokens.itemLeadingSpace,
       );
       // One full-bleed hairline between the two rows.
       final dividers = find.byType(ExpressiveDivider);
@@ -549,7 +557,7 @@ void main() {
       final line = tester.getRect(dividers);
       expect(line.left, group.left);
       expect(line.right, group.right);
-      expect(line.height, DividerTokens.thickness);
+      expect(line.height, ExpressiveDividerTokens.thickness);
       expect(tester.takeException(), isNull);
     });
 
@@ -570,7 +578,7 @@ void main() {
       final group = tester.getRect(find.byKey(const Key('group')));
       expect(
         tester.getTopLeft(find.text('Network')).dx,
-        group.left + ListTokens.itemLeadingSpace,
+        group.left + ExpressiveListTokens.itemLeadingSpace,
       );
       expect(
         tester.getSemantics(find.text('Network')),
@@ -610,11 +618,16 @@ void main() {
         ),
       );
       expect(line('full').width, 360);
-      expect(line('full').height, DividerTokens.thickness);
-      expect(line('start').width, 360 - ListTokens.dividerLeadingSpace);
+      expect(line('full').height, ExpressiveDividerTokens.thickness);
+      expect(
+        line('start').width,
+        360 - ExpressiveListTokens.dividerLeadingSpace,
+      );
       expect(
         line('both').width,
-        360 - ListTokens.dividerLeadingSpace - ListTokens.dividerTrailingSpace,
+        360 -
+            ExpressiveListTokens.dividerLeadingSpace -
+            ExpressiveListTokens.dividerTrailingSpace,
       );
       expect(
         tester

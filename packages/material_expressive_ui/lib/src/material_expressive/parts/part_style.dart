@@ -1,6 +1,6 @@
-/// A part's own slots, resolved for its states: the part's theme under its
-/// own `style:`. Internal: the parts that paint text, a ground or a line
-/// read their slots through it, so an empty style draws the part as its
+/// A part's own style properties, resolved for its states: the part's theme under its
+/// own `style:`. Internal: the parts that paint text, a background or a line
+/// read their properties through it, so an empty style draws the part as its
 /// tokens do.
 library;
 
@@ -21,78 +21,80 @@ import 'style_side.dart';
 /// [states].
 @immutable
 class ExpressivePartStyle {
-  /// The slots of [style] over [theme] in [states].
+  /// The properties of [style] over [theme] in [states].
   ExpressivePartStyle(
     ExpressiveComponentThemeData theme,
     ExpressiveComponentThemeData? style, [
     this.states = const <WidgetState>{},
-  ]) : slots = theme.layeredUnder(style);
+  ]) : layered = theme.layeredUnder(style);
 
-  /// The layered slots.
-  final ExpressiveComponentThemeData slots;
+  /// The layered properties.
+  final ExpressiveComponentThemeData layered;
 
-  /// The states the slots resolve for.
+  /// The states the properties resolve for.
   final Set<WidgetState> states;
 
-  /// The ground, or null.
-  Color? get background => slots.backgroundColor?.resolve(states);
+  /// The background, or null.
+  Color? get background => layered.backgroundColor?.resolve(states);
 
-  /// The ink of words and glyphs, or null.
-  Color? get foreground => slots.foregroundColor?.resolve(states);
+  /// The colour of text and icons, or null.
+  Color? get foreground => layered.foregroundColor?.resolve(states);
 
   /// The edge's colour, or null.
-  Color? get outline => expressiveStyleOutline(slots.outline, states);
+  Color? get outline => expressiveStyleOutline(layered.outline, states);
 
   /// The edge, or null.
-  BorderSide? get side => expressiveStyleSide(slots.side, states);
+  BorderSide? get side => expressiveStyleSide(layered.side, states);
 
   /// The outline, or null.
-  OutlinedBorder? get shape => slots.shape?.resolve(states);
+  OutlinedBorder? get shape => layered.shape?.resolve(states);
 
   /// The corners over the outline, or null.
-  RawCorners? get corners => slots.corners?.resolve(states);
+  RawCorners? get corners => layered.corners?.resolve(states);
 
   /// The space inside, or null.
-  EdgeInsetsGeometry? get padding => slots.padding?.resolve(states);
+  EdgeInsetsGeometry? get padding => layered.padding?.resolve(states);
 
   /// The least size, or null.
-  Size? get minimumSize => slots.minimumSize?.resolve(states);
+  Size? get minimumSize => layered.minimumSize?.resolve(states);
 
   /// The words' style over the part's own, or null.
-  TextStyle? get textStyle => slots.textStyle?.resolve(states);
+  TextStyle? get textStyle => layered.textStyle?.resolve(states);
 
   /// The glyphs' size, or null.
-  double? get iconSize => slots.iconSize?.resolve(states);
+  double? get iconSize => layered.iconSize?.resolve(states);
 
   /// The glyphs' colour, or null: [foreground]'s.
-  Color? get iconColor => slots.iconColor?.resolve(states);
+  Color? get iconColor => layered.iconColor?.resolve(states);
 
   /// The corners' radii, or null.
-  BorderRadiusGeometry? get borderRadius => slots.borderRadius?.resolve(states);
+  BorderRadiusGeometry? get borderRadius =>
+      layered.borderRadius?.resolve(states);
 
   /// The most size, or null.
-  Size? get maximumSize => slots.maximumSize?.resolve(states);
+  Size? get maximumSize => layered.maximumSize?.resolve(states);
 
-  /// The face's own size, or null.
-  Size? get fixedSize => slots.fixedSize?.resolve(states);
+  /// The container's own size, or null.
+  Size? get fixedSize => layered.fixedSize?.resolve(states);
 
   /// The cursor, or null.
-  MouseCursor? get mouseCursor => slots.mouseCursor?.resolve(states);
+  MouseCursor? get mouseCursor => layered.mouseCursor?.resolve(states);
 
   /// The shadow's elevation in dp, or null.
-  double? get elevation => slots.elevation?.resolve(states);
+  double? get elevation => layered.elevation?.resolve(states);
 
   /// The raw shadows, or null.
-  List<BoxShadow>? get shadows => slots.shadows?.resolve(states);
+  List<BoxShadow>? get shadows => layered.shadows?.resolve(states);
 
-  /// The slots for the parts this part is made of (its buttons), or null
+  /// The properties for the parts this part is made of (its buttons), or null
   /// when neither the theme nor the style gives any.
-  ExpressiveComponentThemeData? get forParts => slots.isEmpty ? null : slots;
+  ExpressiveComponentThemeData? get forParts =>
+      layered.isEmpty ? null : layered;
 
-  /// The slots as they resolve in [extra] states as well as a part's own:
+  /// The properties as they resolve in [extra] states as well as a part's own:
   /// what a part that stands in one state (the current page) hands on.
   ExpressiveComponentThemeData? forPartsIn(Set<WidgetState> extra) {
-    if (slots.isEmpty) return null;
+    if (layered.isEmpty) return null;
     WidgetStateProperty<T>? add<T>(WidgetStateProperty<T>? p) => p == null
         ? null
         : WidgetStateProperty.resolveWith<T>(
@@ -100,37 +102,37 @@ class ExpressivePartStyle {
                 p.resolve(<WidgetState>{...states, ...extra}),
           );
     return ExpressiveComponentThemeData(
-      backgroundColor: add(slots.backgroundColor),
-      foregroundColor: add(slots.foregroundColor),
-      outline: add(slots.outline),
-      overlayColor: add(slots.overlayColor),
-      side: add(slots.side),
-      shape: add(slots.shape),
-      corners: add(slots.corners),
-      padding: add(slots.padding),
-      minimumSize: add(slots.minimumSize),
-      textStyle: add(slots.textStyle),
-      iconSize: add(slots.iconSize),
-      iconColor: add(slots.iconColor),
-      borderRadius: add(slots.borderRadius),
-      maximumSize: add(slots.maximumSize),
-      fixedSize: add(slots.fixedSize),
-      alignment: slots.alignment,
-      mouseCursor: add(slots.mouseCursor),
-      elevation: add(slots.elevation),
-      shadows: add(slots.shadows),
-      tapTargetSize: slots.tapTargetSize,
-      motion: slots.motion,
-      backgroundBuilder: slots.backgroundBuilder == null
+      backgroundColor: add(layered.backgroundColor),
+      foregroundColor: add(layered.foregroundColor),
+      outline: add(layered.outline),
+      overlayColor: add(layered.overlayColor),
+      side: add(layered.side),
+      shape: add(layered.shape),
+      corners: add(layered.corners),
+      padding: add(layered.padding),
+      minimumSize: add(layered.minimumSize),
+      textStyle: add(layered.textStyle),
+      iconSize: add(layered.iconSize),
+      iconColor: add(layered.iconColor),
+      borderRadius: add(layered.borderRadius),
+      maximumSize: add(layered.maximumSize),
+      fixedSize: add(layered.fixedSize),
+      alignment: layered.alignment,
+      mouseCursor: add(layered.mouseCursor),
+      elevation: add(layered.elevation),
+      shadows: add(layered.shadows),
+      tapTargetSize: layered.tapTargetSize,
+      motion: layered.motion,
+      backgroundBuilder: layered.backgroundBuilder == null
           ? null
-          : (context, states, child) => slots.backgroundBuilder!(
+          : (context, states, child) => layered.backgroundBuilder!(
               context,
               <WidgetState>{...states, ...extra},
               child,
             ),
-      foregroundBuilder: slots.foregroundBuilder == null
+      foregroundBuilder: layered.foregroundBuilder == null
           ? null
-          : (context, states, child) => slots.foregroundBuilder!(
+          : (context, states, child) => layered.foregroundBuilder!(
               context,
               <WidgetState>{...states, ...extra},
               child,
@@ -147,14 +149,14 @@ class ExpressivePartStyle {
     return ink == null ? merged : merged.copyWith(color: ink);
   }
 
-  /// [child] on the style's ground, in its outline and corners with its
+  /// [child] on the style's background, in its outline and corners with its
   /// edge, elevation and shadows, its glyphs in the style's icon colour, between its
   /// least and most size (or at its own), with its builders under and round
   /// it, when the style gives any of them; [child] as given when it gives
   /// none.
   Widget paint(ExpressiveThemeData theme, Widget child) {
     final ground = background;
-    var outline = slots.outlineIn(theme, states);
+    var outline = layered.outlineIn(theme, states);
     final edge =
         side ??
         (this.outline == null ? null : BorderSide(color: this.outline!));
@@ -169,11 +171,11 @@ class ExpressivePartStyle {
         child: out,
       );
     }
-    final front = slots.foregroundBuilder;
+    final front = layered.foregroundBuilder;
     if (front != null) {
       out = Builder(builder: (context) => front(context, states, out));
     }
-    final alignment = slots.alignment;
+    final alignment = layered.alignment;
     if (alignment != null) {
       out = Align(
         alignment: alignment,
@@ -182,7 +184,7 @@ class ExpressivePartStyle {
         child: out,
       );
     }
-    final behind = slots.backgroundBuilder;
+    final behind = layered.backgroundBuilder;
     if (ground != null ||
         outline != null ||
         edge != null ||
@@ -218,7 +220,7 @@ class ExpressivePartStyle {
         decoration: ShapeDecoration(color: ground, shape: face, shadows: raw),
         child: out,
       );
-      // An elevation casts in the theme's light under the face.
+      // An elevation casts in the theme's light under the container.
       if (lift != null && lift > 0) {
         out = ExpressiveCastShadow(shape: face, elevation: lift, child: out);
       }
@@ -331,16 +333,16 @@ class _CastShadow extends CustomPainter {
       old.direction != direction;
 }
 
-/// The face's bounds: a style's [minimum], [maximum] and [fixed] sizes over
+/// The container's bounds: a style's [minimum], [maximum] and [fixed] sizes over
 /// the part's own least size, [own]. A side the style fixes stands for that
 /// side's own least (an app's 40 px field is 40 px, not the 56 px a field
 /// keeps by default); [fixed] is held between the least and the most, as
 /// Material's `ButtonStyleButton` holds it.
 ///
 /// ```dart
-/// expressiveFaceBounds(const Size(64, 56), fixed: const Size(200, 40))
+/// expressiveStyleBounds(const Size(64, 56), fixed: const Size(200, 40))
 /// ```
-BoxConstraints expressiveFaceBounds(
+BoxConstraints expressiveStyleBounds(
   Size own, {
   Size? minimum,
   Size? maximum,
@@ -361,7 +363,7 @@ BoxConstraints expressiveFaceBounds(
   fixed,
 )!;
 
-/// The face's constraints from a style's [minimum], [maximum] and [fixed]
+/// The container's constraints from a style's [minimum], [maximum] and [fixed]
 /// sizes, as Material's `ButtonStyleButton` takes them: [fixed] held
 /// between [minimum] and [maximum], an infinite side of [fixed] the least on
 /// that side; null when none is given.

@@ -10,7 +10,7 @@ import 'keys.g.dart';
 import 'token_types.g.dart';
 
 /// Compose's `AppBarSmallTokens`.
-abstract final class AppBarSmallTokens {
+abstract final class ExpressiveAppBarSmallTokens {
   /// md.comp.app-bar.small.container.height
   static const ExpressiveDp containerHeight = ExpressiveDp(64.0);
 

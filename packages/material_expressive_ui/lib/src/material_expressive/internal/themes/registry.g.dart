@@ -6,7 +6,7 @@ import '../../parts/themes/baked_theme.dart';
 import 'baseline.g.dart';
 
 /// The theme a host wears when it is handed none: module.yaml's first
-/// preset, the gallery default. A generated app names its own.
+/// preset, the gallery default. An app builds its own.
 const String expressiveDefaultThemeId = 'baseline';
 
 /// Every baked theme, by id, in module.yaml's preset order.

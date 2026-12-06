@@ -11,23 +11,23 @@ import 'package:flutter/widgets.dart';
 import '../components/menus.dart' show ExpressiveMenu;
 import '../components/select.dart' show ExpressiveSelect;
 
-/// [face], a select's read-only field: in a window
+/// [field], a select's read-only field: in a window
 /// [ExpressiveSelect.wideFrom] or wider, at least as wide as its widest
 /// option of [labels] needs, up to the width it is given (Flutter's
 /// `DropdownButton` is as wide as its widest item), so a person reads any
-/// choice whole and the face does not change width as they choose; on a
+/// choice whole and the field does not change width as they choose; on a
 /// phone, as it is (its column's width; a choice too long for it ends in an
 /// ellipsis).
 Widget expressiveWidestOption(
   BuildContext context,
   List<String> labels,
-  Widget face,
+  Widget field,
 ) {
   if (MediaQuery.sizeOf(context).width < ExpressiveSelect.wideFrom ||
       labels.isEmpty) {
-    return face;
+    return field;
   }
-  return _WidestOption(labels: labels, child: face);
+  return _WidestOption(labels: labels, child: field);
 }
 
 class _WidestOption extends SingleChildRenderObjectWidget {
@@ -46,7 +46,7 @@ class _WidestOption extends SingleChildRenderObjectWidget {
   ) => renderObject.labels = labels;
 }
 
-// Lays the face out as it is given, then, when its entry is narrower than
+// Lays the field out as it is given, then, when its entry is narrower than
 // the widest option drawn in the entry's own style, again that much wider
 // (within what it is given).
 class _RenderWidestOption extends RenderProxyBox {
@@ -109,10 +109,10 @@ RenderEditable? _entryIn(RenderObject node) {
 
 /// A choice's field's state (a select's, a combobox's): where its value
 /// starts from its start edge, read after each frame from the field keyed
-/// [valueFace], for its list's words ([ExpressiveMenu.wordsStart]).
+/// [valueField], for its list's words ([ExpressiveMenu.wordsStart]).
 mixin ExpressiveValueStart<W extends StatefulWidget> on State<W> {
   /// The field's key.
-  final GlobalKey valueFace = GlobalKey();
+  final GlobalKey valueField = GlobalKey();
 
   /// Where the field's value starts; null before the field is laid out.
   double? valueStart;
@@ -121,7 +121,7 @@ mixin ExpressiveValueStart<W extends StatefulWidget> on State<W> {
   void measureValueStart() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      final face = valueFace.currentContext?.findRenderObject();
+      final face = valueField.currentContext?.findRenderObject();
       if (face is! RenderBox || !face.hasSize || !face.attached) return;
       final entry = _entryIn(face);
       if (entry == null || !entry.hasSize) return;

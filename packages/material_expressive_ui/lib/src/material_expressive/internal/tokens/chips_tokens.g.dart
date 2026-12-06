@@ -9,7 +9,7 @@ import 'keys.g.dart';
 import 'token_types.g.dart';
 
 /// Compose's `ChipsTokens`.
-abstract final class ChipsTokens {
+abstract final class ExpressiveChipsTokens {
   /// md.comp.chips.avatar.shape
   static const ExpressiveShapeKey avatarShape = ExpressiveShapeKey.cornerFull;
 

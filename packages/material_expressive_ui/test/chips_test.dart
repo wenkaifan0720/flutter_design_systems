@@ -7,6 +7,7 @@ import 'dart:ui' show CheckedState;
 import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/rendering.dart' show RendererBinding;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ui_core/ui_core.dart' show RawChipGroup;
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 import 'package:material_expressive_ui/src/material_expressive/internal/tokens/behavior.g.dart';
 import 'package:material_expressive_ui/src/material_expressive/internal/tokens/chips_tokens.g.dart';
@@ -44,10 +45,12 @@ void main() {
     final chip = find.byType(ExpressiveChip);
     expect(tester.getSize(chip).height, 48); // the touch floor, Compose's
     final box = _container(tester, chip);
-    expect(box.height, ChipsTokens.height);
+    expect(box.height, ExpressiveChipsTokens.height);
     final label = tester.getRect(find.text('Share'));
     // 8dp content padding + the empty leading slot's 8dp spacing.
-    const inset = ChipBehavior.contentPadding + ChipBehavior.horizontalSpacing;
+    const inset =
+        ExpressiveChipBehavior.contentPadding +
+        ExpressiveChipBehavior.horizontalSpacing;
     expect(label.left - box.left, inset);
     expect(box.right - label.right, inset);
   });
@@ -88,7 +91,10 @@ void main() {
       final found = find.byType(ExpressiveChip);
       expect(found, findsNWidgets(3));
       for (var i = 0; i < 3; i++) {
-        expect(_container(tester, found.at(i)).height, ChipsTokens.height);
+        expect(
+          _container(tester, found.at(i)).height,
+          ExpressiveChipsTokens.height,
+        );
       }
       expect(tester.takeException(), isNull);
     });
@@ -145,15 +151,15 @@ void main() {
     // Avatar: 4dp start, 24dp avatar, 8dp; trailing: 8dp, 18dp close, 8dp.
     expect(
       label.left - box.left,
-      InputChipBehavior.compactPadding +
-          ChipsTokens.avatarSize +
-          ChipBehavior.horizontalSpacing,
+      ExpressiveInputChipBehavior.compactPadding +
+          ExpressiveChipsTokens.avatarSize +
+          ExpressiveChipBehavior.horizontalSpacing,
     );
     expect(
       box.right - label.right,
-      ChipBehavior.horizontalSpacing +
-          ChipsTokens.trailingIconSize +
-          InputChipBehavior.iconPadding,
+      ExpressiveChipBehavior.horizontalSpacing +
+          ExpressiveChipsTokens.trailingIconSize +
+          ExpressiveInputChipBehavior.iconPadding,
     );
   });
 
@@ -182,10 +188,16 @@ void main() {
       );
       final box = _container(tester, find.byType(ExpressiveChip));
       final avatar = tester.getRect(find.byKey(const Key('avatar')));
-      expect(box.height, lessThan(ChipsTokens.height));
-      expect(avatar.top - box.top, InputChipBehavior.compactPadding);
-      expect(box.bottom - avatar.bottom, InputChipBehavior.compactPadding);
-      expect(avatar.left - box.left, InputChipBehavior.compactPadding);
+      expect(box.height, lessThan(ExpressiveChipsTokens.height));
+      expect(avatar.top - box.top, ExpressiveInputChipBehavior.compactPadding);
+      expect(
+        box.bottom - avatar.bottom,
+        ExpressiveInputChipBehavior.compactPadding,
+      );
+      expect(
+        avatar.left - box.left,
+        ExpressiveInputChipBehavior.compactPadding,
+      );
     },
   );
 
@@ -216,7 +228,7 @@ void main() {
     // The check's 18dp opened in the leading slot.
     expect(
       tester.getSize(find.byType(ExpressiveChip)).width,
-      closeTo(before + FilterChipTokens.iconSize, 0.01),
+      closeTo(before + ExpressiveFilterChipTokens.iconSize, 0.01),
     );
     final data = tester
         .getSemantics(find.byType(ExpressiveChip))
@@ -251,11 +263,11 @@ void main() {
     );
     expect(
       pressable.shapes.shape,
-      _theme.shapes.of(ChipsTokens.unselectedShape),
+      _theme.shapes.of(ExpressiveChipsTokens.unselectedShape),
     );
     expect(pressable.shapes.selected, _theme.shapes.full);
     expect(pressable.shapes.pressed, _theme.shapes.small);
-    expect(pressable.motion, ChipBehavior.shapeMotion);
+    expect(pressable.motion, ExpressiveChipBehavior.shapeMotion);
 
     await tester.pumpWidget(
       _app(
@@ -271,7 +283,7 @@ void main() {
     );
     expect(
       plain.shapes.shape,
-      _theme.shapes.of(FilterChipTokens.containerShape),
+      _theme.shapes.of(ExpressiveFilterChipTokens.containerShape),
     );
     expect(plain.shapes.selected, isNull);
   });

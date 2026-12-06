@@ -9,7 +9,7 @@ import 'keys.g.dart';
 import 'token_types.g.dart';
 
 /// Compose's `AppBarTokens`.
-abstract final class AppBarTokens {
+abstract final class ExpressiveAppBarTokens {
   /// md.comp.app-bar.avatar.size
   static const ExpressiveDp avatarSize = ExpressiveDp(32.0);
 

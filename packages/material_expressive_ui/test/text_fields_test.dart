@@ -255,7 +255,7 @@ void main() {
       // its capitals (RawCapCenter), its line box a pixel or two lower.
       final label = _rectOf(tester, find.text('City'));
       expect(label.top - field.top, closeTo(16, 2));
-      expect(label.left - field.left, TextFieldBehavior.padding);
+      expect(label.left - field.left, ExpressiveTextFieldBehavior.padding);
     });
 
     testWidgets('focus minimizes the label on the spring and keeps 56dp', (
@@ -271,14 +271,17 @@ void main() {
       await tester.pump(const Duration(milliseconds: 16));
       final moving = _rectOf(tester, find.text('City')).top - field.top;
       expect(moving, lessThan(rest));
-      expect(moving, greaterThan(TextFieldBehavior.labelVerticalPadding));
+      expect(
+        moving,
+        greaterThan(ExpressiveTextFieldBehavior.labelVerticalPadding),
+      );
       await tester.pumpAndSettle();
       final label = _rectOf(tester, find.text('City'));
       // The minimized label too stands by its capitals, its line box a
       // pixel or two lower.
       expect(
         label.top - field.top,
-        closeTo(TextFieldBehavior.labelVerticalPadding, 2),
+        closeTo(ExpressiveTextFieldBehavior.labelVerticalPadding, 2),
       );
       expect(label.height, 16);
       expect(_rectOf(tester, _field).height, 56);
@@ -418,7 +421,7 @@ void main() {
     await tester.pumpAndSettle();
     final prefix = _rectOf(tester, find.text(r'$'));
     final input = _rectOf(tester, find.byType(EditableText));
-    expect(input.left - prefix.right, TextFieldBehavior.affixPadding);
+    expect(input.left - prefix.right, ExpressiveTextFieldBehavior.affixPadding);
     expect(find.text('USD'), findsOneWidget);
   });
 

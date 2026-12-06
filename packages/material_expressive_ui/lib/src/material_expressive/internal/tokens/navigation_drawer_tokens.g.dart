@@ -10,7 +10,7 @@ import 'keys.g.dart';
 import 'token_types.g.dart';
 
 /// Compose's `NavigationDrawerTokens`.
-abstract final class NavigationDrawerTokens {
+abstract final class ExpressiveNavigationDrawerTokens {
   /// md.comp.navigation-drawer.active.focus.icon.color
   static const ExpressiveColorRole activeFocusIconColor =
       ExpressiveColorRole.onSecondaryContainer;

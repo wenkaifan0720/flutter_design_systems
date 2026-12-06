@@ -9,7 +9,7 @@
 import 'keys.g.dart';
 
 /// Compose's `ElevatedButtonTokens`.
-abstract final class ElevatedButtonTokens {
+abstract final class ExpressiveElevatedButtonTokens {
   /// md.comp.button.elevated.container.color
   static const ExpressiveColorRole containerColor =
       ExpressiveColorRole.surfaceContainerLow;

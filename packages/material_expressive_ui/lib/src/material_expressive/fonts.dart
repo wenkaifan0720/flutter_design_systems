@@ -1,35 +1,33 @@
-/// Where Expressive's faces come from: Roboto Flex, the optional Jost family,
-/// and the Material Symbols Rounded subset. The host app bundles them itself; the `material_expressive_ui`
-/// package bundles them in the package, and its build sets
-/// [expressiveFontPackage] to its own name, which is the one line in which
-/// the package differs from this source.
+/// Where Expressive's typefaces come from: Roboto Flex, the optional Jost family,
+/// and the Material Symbols Rounded subset, all bundled in this package.
 library;
 
 import 'package:flutter/services.dart';
 
-/// The package that bundles Expressive's faces, or null when the app does.
-/// Every Expressive text style passes it as `TextStyle.package`, and every
-/// [ExpressiveSymbols] glyph as `IconData.fontPackage`.
-// ignore: unnecessary_nullable_for_final_variable_declarations, the package's build names it.
-const String? expressiveFontPackage = 'material_expressive_ui';
+/// The package that bundles Expressive's typefaces. Every Expressive text style
+/// passes it as `TextStyle.package`, and every [ExpressiveSymbols] glyph as
+/// `IconData.fontPackage`.
+const String expressiveFontPackage = 'material_expressive_ui';
 
-/// [family] under the name Flutter registers it by: `RobotoFlex` when the
-/// app bundles it, `packages/material_expressive_ui/RobotoFlex` from the package. A
-/// test that loads the faces itself loads them under this name.
+/// [family] under the name Flutter registers it by:
+/// `packages/material_expressive_ui/RobotoFlex` for `RobotoFlex`. A test
+/// that loads the typefaces itself loads them under this name.
 ///
 /// ```dart
 /// final loader = FontLoader(expressiveFontFamily('RobotoFlex'))..addFont(bytes);
 /// await loader.load();
 /// ```
-String expressiveFontFamily(String family) => expressiveFontPackage == null
-    ? family
-    : 'packages/$expressiveFontPackage/$family';
+String expressiveFontFamily(String family) =>
+    'packages/$expressiveFontPackage/$family';
 
-/// Loads the bundled text and symbol faces before the first frame.
+/// Loads the bundled text and symbol fonts into a widget test.
+///
+/// An app needs no call: Flutter registers a package's fonts as it starts, and
+/// on the web before the first frame. `flutter_test` doesn't, and draws text
+/// in its test font until a test loads them, as a golden does:
 ///
 /// ```dart
-/// await expressiveLoadFonts();
-/// runApp(const MyApp());
+/// setUpAll(expressiveLoadFonts);
 /// ```
 Future<void> expressiveLoadFonts() => Future.wait([
   for (final (family, files) in const [
@@ -41,11 +39,7 @@ Future<void> expressiveLoadFonts() => Future.wait([
       final loader = FontLoader(expressiveFontFamily(family));
       for (final file in files) {
         loader.addFont(
-          rootBundle.load(
-            expressiveFontPackage == null
-                ? 'assets/fonts/$file'
-                : 'packages/$expressiveFontPackage/assets/fonts/$file',
-          ),
+          rootBundle.load('packages/$expressiveFontPackage/assets/fonts/$file'),
         );
       }
       return loader.load();

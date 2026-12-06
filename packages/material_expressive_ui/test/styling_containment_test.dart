@@ -300,12 +300,10 @@ void main() {
     'linear progress': () => const ExpressiveLinearProgressIndicator(value: .4),
     'circular progress': () =>
         const ExpressiveCircularProgressIndicator(value: .4),
-    'wavy linear progress': () => const ExpressiveHeroMoment(
-      child: ExpressiveLinearProgressIndicator(value: .4, wavy: true),
-    ),
-    'wavy circular progress': () => const ExpressiveHeroMoment(
-      child: ExpressiveCircularProgressIndicator(value: .4, wavy: true),
-    ),
+    'wavy linear progress': () =>
+        const ExpressiveLinearProgressIndicator(value: .4, wavy: true),
+    'wavy circular progress': () =>
+        const ExpressiveCircularProgressIndicator(value: .4, wavy: true),
     'meter': () => const ExpressiveMeter(
       label: Text('Storage'),
       value: 148,
@@ -357,8 +355,10 @@ void main() {
         onRetry: () {},
       ),
     ),
-    'image frame': () =>
-        const ExpressiveMedia(slotId: 'containment-image', aspectRatio: 16 / 9),
+    'image frame': () => const ExpressiveMedia(
+      placeholder: ExpressiveImagePlaceholder(seed: 'containment-image'),
+      aspectRatio: 16 / 9,
+    ),
     'skeleton frame': () => const ExpressiveSkeleton(height: 48),
 
     for (final position in ExpressiveNavItemPosition.values)
@@ -572,11 +572,11 @@ void main() {
       ),
     ),
     'face pile': () => const ExpressiveAvatarGroup(
-      faces: [
-        ExpressiveFace('Ada Kim'),
-        ExpressiveFace('Noor Ali'),
-        ExpressiveFace('Sam Reed'),
-        ExpressiveFace('Jo Wu'),
+      members: [
+        ExpressiveAvatarGroupMember('Ada Kim'),
+        ExpressiveAvatarGroupMember('Noor Ali'),
+        ExpressiveAvatarGroupMember('Sam Reed'),
+        ExpressiveAvatarGroupMember('Jo Wu'),
       ],
       total: 9,
     ),
@@ -689,24 +689,22 @@ void main() {
       onPressed: () {},
     ),
     for (final open in [false, true])
-      'fab menu open=$open': () => ExpressiveHeroMoment(
-        child: ExpressiveFabMenu(
-          icon: const Icon(ExpressiveSymbols.add),
-          expanded: open,
-          padded: false,
-          items: [
-            ExpressiveFabMenuItem(
-              icon: const Icon(ExpressiveSymbols.add),
-              label: const Text('A longer action'),
-              onPressed: (_) {},
-            ),
-            ExpressiveFabMenuItem(
-              icon: const Icon(ExpressiveSymbols.edit),
-              label: const Text('Another action'),
-              onPressed: (_) {},
-            ),
-          ],
-        ),
+      'fab menu open=$open': () => ExpressiveFabMenu(
+        icon: const Icon(ExpressiveSymbols.add),
+        expanded: open,
+        padded: false,
+        items: [
+          ExpressiveFabMenuItem(
+            icon: const Icon(ExpressiveSymbols.add),
+            label: const Text('A longer action'),
+            onPressed: (_) {},
+          ),
+          ExpressiveFabMenuItem(
+            icon: const Icon(ExpressiveSymbols.edit),
+            label: const Text('Another action'),
+            onPressed: (_) {},
+          ),
+        ],
       ),
     'fab': () => ExpressiveFloatingActionButton(
       icon: const Icon(ExpressiveSymbols.add),

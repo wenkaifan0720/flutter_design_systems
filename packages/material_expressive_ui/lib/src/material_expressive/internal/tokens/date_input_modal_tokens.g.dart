@@ -10,7 +10,7 @@ import 'keys.g.dart';
 import 'token_types.g.dart';
 
 /// Compose's `DateInputModalTokens`.
-abstract final class DateInputModalTokens {
+abstract final class ExpressiveDateInputModalTokens {
   /// md.comp.date-input.modal.container.color — the jar's value, over the DB's
   /// role:surfaceContainerHigh (overrides.yaml unread-by-compose).
   static const ExpressiveColorRole containerColor = ExpressiveColorRole.surface;

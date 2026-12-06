@@ -16,7 +16,7 @@ import '../parts/styled_content.dart';
 import '../theme.dart';
 import 'lists.dart';
 import '../parts/style_layers.dart';
-import '../parts/slots.dart';
+import '../parts/child_widgets.dart';
 
 /// A column of an [ExpressiveTable].
 @immutable
@@ -38,7 +38,7 @@ class ExpressiveTableColumn {
 /// [column]'s label as words, for a stacked row's lines and a screen reader:
 /// a [Text]'s words, or empty for a label with none.
 String _words(ExpressiveTableColumn column) =>
-    expressiveSlotText(column.label) ?? '';
+    expressiveChildText(column.label) ?? '';
 
 /// A row of an [ExpressiveTable]: its cells in column order, each a
 /// `String` or a `Widget`. The first cell is what the row is called.
@@ -101,7 +101,7 @@ class ExpressiveTable extends StatelessWidget {
     super.key,
   });
 
-  /// Stateful visual slots for the table rows and header.
+  /// State-dependent overrides for the table rows and header.
   ///
   /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
   /// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
@@ -152,12 +152,12 @@ class ExpressiveTable extends StatelessWidget {
     final scaler = MediaQuery.textScalerOf(context);
     final direction = Directionality.of(context);
     final head = t.type.of(ExpressiveTypeKey.labelLarge);
-    final body = t.type.of(ListTokens.itemLabelTextFont);
+    final body = t.type.of(ExpressiveListTokens.itemLabelTextFont);
     final room =
         width -
-        ListTokens.itemLeadingSpace -
-        ListTokens.itemTrailingSpace -
-        (columns.length - 1) * ListTokens.itemBetweenSpace;
+        ExpressiveListTokens.itemLeadingSpace -
+        ExpressiveListTokens.itemTrailingSpace -
+        (columns.length - 1) * ExpressiveListTokens.itemBetweenSpace;
     final flex = columns.fold<int>(0, (sum, c) => sum + c.flex);
     final painter = TextPainter(textDirection: direction, textScaler: scaler);
     try {
@@ -170,7 +170,7 @@ class ExpressiveTable extends StatelessWidget {
 
       for (var i = 0; i < columns.length; i++) {
         final column = room * columns[i].flex / flex;
-        if (!fits(expressiveSlotText(columns[i].label) ?? '', head, column)) {
+        if (!fits(expressiveChildText(columns[i].label) ?? '', head, column)) {
           return false;
         }
         for (final row in rows) {
@@ -193,14 +193,14 @@ class ExpressiveTable extends StatelessWidget {
             key: row.key,
             selected: row.selected,
             // A selected row is written in the list item's selected
-            // colours (`ListTokens.itemSelected…`) on its container.
+            // colours (`ExpressiveListTokens.itemSelected…`) on its container.
             child: ExpressiveListTile(
               style: _tableRowStyle(
                 ExpressiveComponentThemeData(
                       backgroundColor: row.selected
                           ? WidgetStatePropertyAll(
                               t.colors.role(
-                                ListTokens.itemSelectedContainerColor,
+                                ExpressiveListTokens.itemSelectedContainerColor,
                               ),
                             )
                           : null,
@@ -215,7 +215,7 @@ class ExpressiveTable extends StatelessWidget {
                 row.selected
                     ? TextStyle(
                         color: t.colors.role(
-                          ListTokens.itemSelectedLabelTextColor,
+                          ExpressiveListTokens.itemSelectedLabelTextColor,
                         ),
                       )
                     : null,
@@ -225,7 +225,7 @@ class ExpressiveTable extends StatelessWidget {
                 row.selected
                     ? TextStyle(
                         color: t.colors.role(
-                          ListTokens.itemSelectedSupportingTextColor,
+                          ExpressiveListTokens.itemSelectedSupportingTextColor,
                         ),
                       )
                     : null,
@@ -287,7 +287,9 @@ class ExpressiveTable extends StatelessWidget {
     final t = context.expressiveTheme;
     final head = t.type
         .of(ExpressiveTypeKey.labelLarge)
-        .copyWith(color: t.colors.role(ListTokens.itemSupportingTextColor));
+        .copyWith(
+          color: t.colors.role(ExpressiveListTokens.itemSupportingTextColor),
+        );
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -359,11 +361,11 @@ class _RuledRow extends StatelessWidget {
     final t = context.expressiveTheme;
     final content = t.colors.role(
       row.selected
-          ? ListTokens.itemSelectedLabelTextColor
-          : ListTokens.itemLabelTextColor,
+          ? ExpressiveListTokens.itemSelectedLabelTextColor
+          : ExpressiveListTokens.itemLabelTextColor,
     );
     final style = t.type
-        .of(ListTokens.itemLabelTextFont)
+        .of(ExpressiveListTokens.itemLabelTextFont)
         .copyWith(color: content);
     final cells = _Cells(
       columns: columns,
@@ -377,7 +379,7 @@ class _RuledRow extends StatelessWidget {
       ),
     );
     final container = row.selected
-        ? t.colors.role(ListTokens.itemSelectedContainerColor)
+        ? t.colors.role(ExpressiveListTokens.itemSelectedContainerColor)
         : expressiveTransparent;
     final pressed = row.onPressed;
     if (pressed == null) {
@@ -387,7 +389,7 @@ class _RuledRow extends StatelessWidget {
         label: spoken,
         child: ExcludeSemantics(
           child: ExpressiveSurface(
-            // The slots a row that takes taps reads through its pressable,
+            // The properties a row that takes taps reads through its pressable,
             // so a still row draws as one.
             componentStyle: ExpressiveComponentThemeData(
               backgroundColor: this.style.backgroundColor,
@@ -405,7 +407,7 @@ class _RuledRow extends StatelessWidget {
               shadows: this.style.shadows,
             ),
             states: {if (row.selected) WidgetState.selected},
-            shape: t.shapes.of(ListTokens.itemContainerShape),
+            shape: t.shapes.of(ExpressiveListTokens.itemContainerShape),
             color: container,
             contentColor: content,
             child: cells,
@@ -416,9 +418,9 @@ class _RuledRow extends StatelessWidget {
     return ExpressivePressable(
       componentStyle: this.style,
       shapes: ExpressivePressShapes.all(
-        t.shapes.of(ListTokens.itemContainerShape),
+        t.shapes.of(ExpressiveListTokens.itemContainerShape),
       ),
-      motion: ListItemBehavior.shapeMotion,
+      motion: ExpressiveListItemBehavior.shapeMotion,
       color: container,
       contentColor: content,
       selected: row.selected,
@@ -447,7 +449,7 @@ class _Cells extends StatelessWidget {
   final List<Object> cells;
 
   /// Whether the cells are the columns' labels: a widget cell is then a label
-  /// slot, drawn in [style] (a [Text] keeps its own settings over it).
+  /// cell, drawn in [style] (a [Text] keeps its own settings over it).
   final bool labels;
   final TextStyle style;
   final TextStyle numericStyle;
@@ -466,18 +468,22 @@ class _Cells extends StatelessWidget {
           .merge(resolved.textStyle?.resolve(states))
           .copyWith(color: resolved.foregroundColor?.resolve(states));
       return ExpressiveStyledContent(
-        minimumSize: const Size(0, ListTokens.itemOneLineContainerHeight),
+        minimumSize: const Size(
+          0,
+          ExpressiveListTokens.itemOneLineContainerHeight,
+        ),
         padding: const EdgeInsetsDirectional.only(
-          start: ListTokens.itemLeadingSpace,
-          end: ListTokens.itemTrailingSpace,
-          top: ListTokens.itemTopSpace,
-          bottom: ListTokens.itemBottomSpace,
+          start: ExpressiveListTokens.itemLeadingSpace,
+          end: ExpressiveListTokens.itemTrailingSpace,
+          top: ExpressiveListTokens.itemTopSpace,
+          bottom: ExpressiveListTokens.itemBottomSpace,
         ),
         center: false,
         child: Row(
           children: <Widget>[
             for (var i = 0; i < columns.length; i++) ...<Widget>[
-              if (i > 0) const SizedBox(width: ListTokens.itemBetweenSpace),
+              if (i > 0)
+                const SizedBox(width: ExpressiveListTokens.itemBetweenSpace),
               Expanded(
                 flex: columns[i].flex,
                 child: _cell(
@@ -503,8 +509,8 @@ class _Cells extends StatelessWidget {
 
   Widget _cell(Object cell, bool numeric, TextStyle resolved) {
     if (labels && cell is Widget) {
-      return expressiveFaceLabel(
-        expressiveTextSlot(
+      return expressiveCapLabel(
+        expressiveTextChild(
           cell,
           style: resolved,
           textAlign: numeric ? TextAlign.end : TextAlign.start,
@@ -522,7 +528,7 @@ class _Cells extends StatelessWidget {
       );
     }
     // A cell's words on its row's middle, by their capitals.
-    return expressiveFaceLabel(
+    return expressiveCapLabel(
       Text(
         '$cell',
         style: resolved,

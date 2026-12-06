@@ -1,8 +1,8 @@
 /// The carousel group's demo: the multi-browse, uncontained, centred hero
-/// and full-screen carousels over media slots, each item's label fading
+/// and full-screen carousels over pictures, each item's label fading
 /// with its mask, the hero and full-screen carousels paired with the page
 /// indicator, and the page indicator on its own. Pictures resolve from
-/// media slots; the gallery bundles none, so each shows the placeholder a
+/// pictures; the gallery bundles none, so each shows the placeholder a
 /// pending picture paints.
 library;
 
@@ -23,7 +23,7 @@ Widget kitCarouselDemo(Brightness brightness) => kitScreen(
   ],
 );
 
-/// Places to go: a media slot and a name each.
+/// Places to go: a picture and a name each.
 const List<(String, String)> _places = <(String, String)>[
   ('harbour-dusk', 'Harbour at dusk'),
   ('forest-canopy', 'Forest canopy'),
@@ -53,7 +53,10 @@ Widget _place(BuildContext context, int index) {
   return Stack(
     fit: StackFit.expand,
     children: <Widget>[
-      ExpressiveMedia(slotId: slot, semanticLabel: name),
+      ExpressiveMedia(
+        placeholder: ExpressiveImagePlaceholder(seed: slot),
+        semanticLabel: name,
+      ),
       // Inside the mask, whichever way the item is cut.
       if (opacity > 0)
         Positioned(

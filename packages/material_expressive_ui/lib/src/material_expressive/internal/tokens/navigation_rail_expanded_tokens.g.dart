@@ -10,7 +10,7 @@ import 'keys.g.dart';
 import 'token_types.g.dart';
 
 /// Compose's `NavigationRailExpandedTokens`.
-abstract final class NavigationRailExpandedTokens {
+abstract final class ExpressiveNavigationRailExpandedTokens {
   /// md.comp.nav-rail.expanded.container.elevation
   static const ExpressiveElevationLevel containerElevation =
       ExpressiveElevationLevel.level0;

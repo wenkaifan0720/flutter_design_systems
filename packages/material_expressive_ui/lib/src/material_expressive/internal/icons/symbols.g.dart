@@ -11,8 +11,8 @@ import '../../fonts.dart';
 /// The font family of the bundled subset (the module's pubspec).
 const String _f = 'MaterialSymbolsRounded';
 
-/// The package that bundles it, or null when the app does.
-const String? _p = expressiveFontPackage;
+/// The package that bundles it.
+const String _p = expressiveFontPackage;
 
 /// The Material Symbols Rounded glyphs Expressive bundles, one constant
 /// per Symbols name (`arrow_back` → [arrowBack]). The FILL axis draws the

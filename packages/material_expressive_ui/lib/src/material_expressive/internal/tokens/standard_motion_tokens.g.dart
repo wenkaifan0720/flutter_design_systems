@@ -10,7 +10,7 @@ import 'keys.g.dart';
 import 'token_types.g.dart';
 
 /// Compose's `StandardMotionTokens`.
-abstract final class StandardMotionTokens {
+abstract final class ExpressiveStandardMotionTokens {
   /// md.sys.motion.spring.default.spatial.damping — the jar's value, over the
   /// DB's n:0.8 (overrides.yaml standard-spatial-springs).
   static const double springDefaultSpatialDamping = 0.9;

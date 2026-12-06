@@ -9,7 +9,7 @@ import 'keys.g.dart';
 import 'token_types.g.dart';
 
 /// Compose's `SwitchTokens`.
-abstract final class SwitchTokens {
+abstract final class ExpressiveSwitchTokens {
   /// md.comp.switch.disabled.selected.handle.color
   static const ExpressiveColorRole disabledSelectedHandleColor =
       ExpressiveColorRole.surface;

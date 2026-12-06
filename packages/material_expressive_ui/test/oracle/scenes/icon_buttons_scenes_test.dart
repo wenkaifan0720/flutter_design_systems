@@ -73,29 +73,29 @@ Widget _column(List<Widget> children) => Column(
   ExpressiveIconButtonSize size,
 ) => switch (size) {
   ExpressiveIconButtonSize.extraSmall => (
-    XSmallIconButtonTokens.containerShapeRound,
-    XSmallIconButtonTokens.containerShapeSquare,
-    XSmallIconButtonTokens.selectedContainerShapeRound,
+    ExpressiveXSmallIconButtonTokens.containerShapeRound,
+    ExpressiveXSmallIconButtonTokens.containerShapeSquare,
+    ExpressiveXSmallIconButtonTokens.selectedContainerShapeRound,
   ),
   ExpressiveIconButtonSize.small => (
-    SmallIconButtonTokens.containerShapeRound,
-    SmallIconButtonTokens.containerShapeSquare,
-    SmallIconButtonTokens.selectedContainerShapeRound,
+    ExpressiveSmallIconButtonTokens.containerShapeRound,
+    ExpressiveSmallIconButtonTokens.containerShapeSquare,
+    ExpressiveSmallIconButtonTokens.selectedContainerShapeRound,
   ),
   ExpressiveIconButtonSize.medium => (
-    MediumIconButtonTokens.containerShapeRound,
-    MediumIconButtonTokens.containerShapeSquare,
-    MediumIconButtonTokens.selectedContainerShapeRound,
+    ExpressiveMediumIconButtonTokens.containerShapeRound,
+    ExpressiveMediumIconButtonTokens.containerShapeSquare,
+    ExpressiveMediumIconButtonTokens.selectedContainerShapeRound,
   ),
   ExpressiveIconButtonSize.large => (
-    LargeIconButtonTokens.containerShapeRound,
-    LargeIconButtonTokens.containerShapeSquare,
-    LargeIconButtonTokens.selectedContainerShapeRound,
+    ExpressiveLargeIconButtonTokens.containerShapeRound,
+    ExpressiveLargeIconButtonTokens.containerShapeSquare,
+    ExpressiveLargeIconButtonTokens.selectedContainerShapeRound,
   ),
   ExpressiveIconButtonSize.extraLarge => (
-    XLargeIconButtonTokens.containerShapeRound,
-    XLargeIconButtonTokens.containerShapeSquare,
-    XLargeIconButtonTokens.selectedContainerShapeRound,
+    ExpressiveXLargeIconButtonTokens.containerShapeRound,
+    ExpressiveXLargeIconButtonTokens.containerShapeSquare,
+    ExpressiveXLargeIconButtonTokens.selectedContainerShapeRound,
   ),
 };
 
@@ -216,9 +216,7 @@ final OracleGroup iconButtonsScenes = OracleGroup(
       theme: theme,
       darkTheme: theme,
       brightness: theme.brightness,
-      child: ExpressiveHeroMoment(
-        child: ExpressiveShrinkTapTargets(child: scene),
-      ),
+      child: ExpressiveShrinkTapTargets(child: scene),
     );
   },
   scenes: [

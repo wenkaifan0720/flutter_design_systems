@@ -1,0 +1,29 @@
+// Each parts-library name 4.0.0 renamed, used once; dart fix renames it
+// (material_expressive_parts_400.dart.expect).
+import 'package:material_expressive_ui/material_expressive_parts.dart';
+
+String? words(Widget child) => expressiveChildText(child);
+
+Widget lettered(Widget child, TextStyle style) =>
+    expressiveTextChild(child, style: style);
+
+Widget label(Widget child) => expressiveCapLabel(child);
+
+BoxConstraints bounds() => expressiveStyleBounds(const Size(64, 56));
+
+Widget squeeze(Widget child) =>
+    ExpressiveSqueezeLimitScope(minWidth: 24, child: child);
+
+ExpressiveDisplayFormat? shownFormat;
+
+Object corner() => ExpressiveShapeTokens.cornerValueMedium;
+
+Widget worded(BuildContext context, Widget child) =>
+    expressiveWithPlatformWords(context, child);
+
+Object geometry() => expressivePredictiveBackGeometry;
+
+double ring() =>
+    expressiveInsetRingOuterWidth +
+    expressiveInsetRingInnerInset +
+    expressiveInsetRingInnerWidth;

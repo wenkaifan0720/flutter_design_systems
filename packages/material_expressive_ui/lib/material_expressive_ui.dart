@@ -10,12 +10,10 @@
 /// The parts library (`material_expressive_parts.dart`), for a component
 /// file copied out of the package to change, also exports what the
 /// components are built from, among it the generated token classes. Those
-/// keep Compose's names (`ButtonSmallTokens`, `AlertDialogBehavior`, …):
+/// keep Compose's names (`ExpressiveButtonSmallTokens`, `ExpressiveAlertDialogBehavior`, …):
 /// they are generated from Compose's source, the docs cite them by those
 /// names, and a value checked against Compose is found by the same name
 /// there.
-///
-/// {@canonicalFor host.ExpressiveHost}
 library;
 
 export 'package:flutter/services.dart'
@@ -26,6 +24,5 @@ export 'package:flutter/services.dart'
         TextInputAction,
         TextInputType;
 export 'package:flutter/widgets.dart';
-export 'package:ui_core/ui_core.dart';
 
 export 'src/material_expressive.dart';

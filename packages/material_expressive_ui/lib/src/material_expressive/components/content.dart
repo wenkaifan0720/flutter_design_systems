@@ -20,9 +20,8 @@ import '../spacing.dart';
 import '../states.dart';
 import '../strings.dart';
 import '../theme.dart';
-import 'hero.dart';
 import '../parts/style_layers.dart';
-import '../parts/slots.dart';
+import '../parts/child_widgets.dart';
 
 // ---------------------------------------------------------------------------
 // Text
@@ -77,8 +76,8 @@ ExpressiveTypeKey expressiveTypeKeyOf(
 /// `Text` takes `LocalContentColor`). Display, headline and title text is
 /// announced as a heading.
 ///
-/// Emphasized display and headline text is a hero moment by Material's
-/// guidance (one per page, in an [ExpressiveHeroMoment]).
+/// Material's guidance keeps emphasized display and headline text to one
+/// standout line a page.
 ///
 /// ```dart
 /// ExpressiveText.headline('Morning pages', size: ExpressiveTextSize.small)
@@ -278,17 +277,17 @@ class ExpressiveText extends StatelessWidget {
 /// The icon sizes: the icon buttons' glyph sizes (`*IconButtonTokens
 /// .IconSize`), which are Material Symbols' optical sizes.
 enum ExpressiveIconSize {
-  /// 20dp (`XSmallIconButtonTokens.IconSize`): dense rows, inline meta.
-  small(XSmallIconButtonTokens.iconSize),
+  /// 20dp (`ExpressiveXSmallIconButtonTokens.IconSize`): dense rows, inline meta.
+  small(ExpressiveXSmallIconButtonTokens.iconSize),
 
-  /// 24dp (`SmallIconButtonTokens.IconSize`): Compose `Icon`'s default.
-  medium(SmallIconButtonTokens.iconSize),
+  /// 24dp (`ExpressiveSmallIconButtonTokens.IconSize`): Compose `Icon`'s default.
+  medium(ExpressiveSmallIconButtonTokens.iconSize),
 
-  /// 32dp (`LargeIconButtonTokens.IconSize`).
-  large(LargeIconButtonTokens.iconSize),
+  /// 32dp (`ExpressiveLargeIconButtonTokens.IconSize`).
+  large(ExpressiveLargeIconButtonTokens.iconSize),
 
-  /// 40dp (`XLargeIconButtonTokens.IconSize`): an empty state's glyph.
-  extraLarge(XLargeIconButtonTokens.iconSize);
+  /// 40dp (`ExpressiveXLargeIconButtonTokens.IconSize`): an empty state's glyph.
+  extraLarge(ExpressiveXLargeIconButtonTokens.iconSize);
 
   const ExpressiveIconSize(this.dimension);
 
@@ -421,10 +420,9 @@ enum ExpressiveStatSize {
 /// then an optional [supporting] line coloured and marked by [trend].
 ///
 /// [emphasized] sets the value in the emphasized style; on the headline
-/// (m) and display (l) sizes that is a hero moment by Material's guidance
-/// (one per page, in an [ExpressiveHeroMoment]). Announced as one node: the
-/// label, the value,
-/// the supporting line.
+/// (m) and display (l) sizes Material's guidance keeps that to one standout
+/// stat a page. Announced as one node: the label, the value, the supporting
+/// line.
 ///
 /// ```dart
 /// ExpressiveStat(label: Text('Pages this week'), value: 42, supporting: Text('+6 from last week'), trend: ExpressiveTrend.up)
@@ -447,7 +445,7 @@ class ExpressiveStat extends StatelessWidget {
   });
 
   /// Stateful visual overrides before the stat theme: the number's words
-  /// (textStyle, foregroundColor), padding and ground.
+  /// (textStyle, foregroundColor), padding and background.
   ///
   /// Reads only `backgroundColor`, `foregroundColor`, `outline`, `side`,
   /// `shape`, `corners`, `padding`, `minimumSize`, `textStyle`, `iconColor`,
@@ -517,9 +515,9 @@ class ExpressiveStat extends StatelessWidget {
     return Semantics(
       container: true,
       label: <String>[
-        ?expressiveSlotText(label),
+        ?expressiveChildText(label),
         rendered,
-        ?expressiveSlotText(line),
+        ?expressiveChildText(line),
       ].join(', '),
       child: ExcludeSemantics(
         child: framed(
@@ -533,14 +531,14 @@ class ExpressiveStat extends StatelessWidget {
                 spacing: ExpressiveSpacing.s6,
                 children: <Widget>[
                   if (glyph != null)
-                    expressiveIconSlot(
+                    expressiveIconChild(
                       glyph,
                       size: ExpressiveIconSize.small.dimension,
                       opticalSize: ExpressiveIconSize.small.dimension,
                       color: quiet,
                     ),
                   Flexible(
-                    child: expressiveTextSlot(
+                    child: expressiveTextChild(
                       label,
                       style: labelStyle,
                       maxLines: 2,
@@ -577,7 +575,7 @@ class ExpressiveStat extends StatelessWidget {
                         color: trendColor,
                       ),
                     Flexible(
-                      child: expressiveTextSlot(
+                      child: expressiveTextChild(
                         line,
                         style: theme.type.bodyMedium.copyWith(
                           color: trendColor,
@@ -656,7 +654,7 @@ enum ExpressiveAmountSize {
 /// ([text], `$1,299.00`): tabular figures, and at the title and display
 /// sizes the decimals a type step down and quieter (`onSurfaceVariant`)
 /// beside the whole units; [was], the price before, struck through after
-/// it. Its ink is `onSurface`, or [color] (an error for money out).
+/// it. Its colour is `onSurface`, or [color] (an error for money out).
 /// Announced as one node: the amount, then "was" and the old price.
 ///
 /// ```dart
@@ -674,7 +672,7 @@ class ExpressiveAmount extends StatelessWidget {
     super.key,
   });
 
-  /// Visual overrides: the figures' words (textStyle, over each part's type) and ink (foregroundColor, under [color]).
+  /// Visual overrides: the figures' text style (textStyle, over each part's type) and colour (foregroundColor, under [color]).
   ///
   /// Reads only `foregroundColor` and `textStyle`.
   final ExpressiveComponentThemeData? style;
@@ -685,7 +683,7 @@ class ExpressiveAmount extends StatelessWidget {
   /// How large it stands.
   final ExpressiveAmountSize size;
 
-  /// Its ink; `onSurface` when null.
+  /// Its colour; `onSurface` when null.
   final Color? color;
 
   /// The formatted price before, struck through; none when null.
@@ -847,9 +845,9 @@ class ExpressiveRating extends StatelessWidget {
   }) : assert(max > 0),
        assert(value >= 0 && value <= max);
 
-  /// Stateful visual slots for each star target.
+  /// State-dependent overrides for each star target.
   ///
-  /// Reads every slot.
+  /// Reads every property.
   ///
   /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
   /// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
@@ -1190,7 +1188,7 @@ class ExpressiveMessageBubble extends StatelessWidget {
         horizontal: ExpressiveSpacing.s16,
         vertical: ExpressiveSpacing.s10,
       ),
-      child: expressiveTextSlot(
+      child: expressiveTextChild(
         text,
         style: theme.type.bodyLarge
             .merge(resolved.textStyle?.resolve(states))
@@ -1210,7 +1208,7 @@ class ExpressiveMessageBubble extends StatelessWidget {
               start: ExpressiveSpacing.s16,
               bottom: ExpressiveSpacing.s4,
             ),
-            child: expressiveTextSlot(
+            child: expressiveTextChild(
               name,
               style: theme.type.labelMedium.copyWith(color: quiet),
             ),
@@ -1227,7 +1225,7 @@ class ExpressiveMessageBubble extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               spacing: ExpressiveSpacing.s4,
               children: <Widget>[
-                if (time != null) expressiveTextSlot(time, style: metaStyle),
+                if (time != null) expressiveTextChild(time, style: metaStyle),
                 if (statusGlyph != null)
                   ExpressiveIcon(
                     statusGlyph,
@@ -1246,9 +1244,9 @@ class ExpressiveMessageBubble extends StatelessWidget {
     );
 
     final spoken = <String>[
-      if (_outgoing) strings.messageFromYou else ?expressiveSlotText(name),
-      ?expressiveSlotText(text),
-      ?expressiveSlotText(time),
+      if (_outgoing) strings.messageFromYou else ?expressiveChildText(name),
+      ?expressiveChildText(text),
+      ?expressiveChildText(time),
       if (state != null) _statusText(strings),
     ].join(', ');
 

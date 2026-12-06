@@ -48,10 +48,10 @@ class _Sequence {
   final double scale;
 
   static double get _activeScale =>
-      LoadingIndicatorTokens.activeSize /
+      ExpressiveLoadingIndicatorTokens.activeSize /
       math.min(
-        LoadingIndicatorTokens.containerWidth,
-        LoadingIndicatorTokens.containerHeight,
+        ExpressiveLoadingIndicatorTokens.containerWidth,
+        ExpressiveLoadingIndicatorTokens.containerHeight,
       );
 
   static double _scaleFactor(List<ExpressiveRoundedPolygon> polygons) {
@@ -69,7 +69,7 @@ class _Sequence {
   /// `LoadingIndicatorDefaults.IndeterminateIndicatorPolygons`, as a
   /// circular sequence.
   static final _Sequence indeterminate = _Sequence(<ExpressiveRoundedPolygon>[
-    for (final name in LoadingIndicatorBehavior.indeterminateShapes)
+    for (final name in ExpressiveLoadingIndicatorBehavior.indeterminateShapes)
       expressiveLibraryPolygon(
         ExpressiveMaterialShape.values.byName(
           name[0].toLowerCase() + name.substring(1),
@@ -82,7 +82,8 @@ class _Sequence {
   static final _Sequence determinate = _Sequence(<ExpressiveRoundedPolygon>[
     expressiveRotated(
       expressiveLibraryPolygon(ExpressiveMaterialShape.circle),
-      _FullTurn.degrees / LoadingIndicatorBehavior.determinateStartDivisor,
+      _FullTurn.degrees /
+          ExpressiveLoadingIndicatorBehavior.determinateStartDivisor,
     ),
     expressiveLibraryPolygon(ExpressiveMaterialShape.softBurst),
   ], circular: false);
@@ -99,7 +100,7 @@ abstract final class _FullTurn {
 /// the visibility threshold (`estimateAnimationDurationMillis`), otherwise
 /// when it comes within the threshold.
 double _settleSeconds(SpringDescription spring) {
-  const threshold = LoadingIndicatorBehavior.morphVisibilityThreshold;
+  const threshold = ExpressiveLoadingIndicatorBehavior.morphVisibilityThreshold;
   final w0 = math.sqrt(spring.stiffness / spring.mass);
   final zeta = spring.damping / (2 * math.sqrt(spring.stiffness * spring.mass));
   if (zeta < 1) {
@@ -135,17 +136,17 @@ double _settleSeconds(SpringDescription spring) {
   int shapes,
 ) {
   final ms = elapsed.inMicroseconds / Duration.microsecondsPerMillisecond;
-  const interval = LoadingIndicatorBehavior.morphInterval;
+  const interval = ExpressiveLoadingIndicatorBehavior.morphInterval;
   final k = ms ~/ interval;
   final into = (ms - k * interval) / Duration.millisecondsPerSecond;
   final finished = into >= _settleSeconds(spring);
   final completed = finished ? k + 1 : k;
   final progress = finished ? 0.0 : SpringSimulation(spring, 0, 1, 0).x(into);
-  final quarter = LoadingIndicatorBehavior.morphRotationDegrees;
+  final quarter = ExpressiveLoadingIndicatorBehavior.morphRotationDegrees;
   final resting = (quarter * (1 + completed)) % _FullTurn.degrees;
   final global =
-      (ms % LoadingIndicatorBehavior.globalRotation) /
-      LoadingIndicatorBehavior.globalRotation *
+      (ms % ExpressiveLoadingIndicatorBehavior.globalRotation) /
+      ExpressiveLoadingIndicatorBehavior.globalRotation *
       _FullTurn.degrees;
   return (
     index: completed % shapes,
@@ -209,7 +210,7 @@ class ExpressiveLoadingIndicator extends StatefulWidget {
   final double? progress;
 
   /// Whether the shape sits on its container
-  /// (`LoadingIndicatorTokens.containedContainerColor`, fully round).
+  /// (`ExpressiveLoadingIndicatorTokens.containedContainerColor`, fully round).
   final bool contained;
 
   /// The shape's colour: `activeIndicatorColor`, or
@@ -308,12 +309,12 @@ class _ExpressiveLoadingIndicatorState extends State<ExpressiveLoadingIndicator>
         widget.color ??
         t.colors.role(
           widget.contained
-              ? LoadingIndicatorTokens.containedActiveColor
-              : LoadingIndicatorTokens.activeIndicatorColor,
+              ? ExpressiveLoadingIndicatorTokens.containedActiveColor
+              : ExpressiveLoadingIndicatorTokens.activeIndicatorColor,
         );
     final spring = ExpressiveMotion.of(context).policy.spatial(
-      dampingRatio: LoadingIndicatorBehavior.morphDampingRatio,
-      stiffness: LoadingIndicatorBehavior.morphStiffness,
+      dampingRatio: ExpressiveLoadingIndicatorBehavior.morphDampingRatio,
+      stiffness: ExpressiveLoadingIndicatorBehavior.morphStiffness,
     );
     final progress = widget.progress;
     // Its own layer: the morphing shape repaints every frame, its container
@@ -322,9 +323,11 @@ class _ExpressiveLoadingIndicatorState extends State<ExpressiveLoadingIndicator>
       child: CustomPaint(
         size: Size(
           visual.iconSize?.resolve(states) ??
-              t.density.width(LoadingIndicatorTokens.containerWidth),
+              t.density.width(ExpressiveLoadingIndicatorTokens.containerWidth),
           visual.iconSize?.resolve(states) ??
-              t.density.height(LoadingIndicatorTokens.containerHeight),
+              t.density.height(
+                ExpressiveLoadingIndicatorTokens.containerHeight,
+              ),
         ),
         painter: _LoadingPainter(
           elapsed: _elapsed,
@@ -342,8 +345,10 @@ class _ExpressiveLoadingIndicatorState extends State<ExpressiveLoadingIndicator>
           decoration: ShapeDecoration(
             color:
                 widget.containerColor ??
-                t.colors.role(LoadingIndicatorTokens.containedContainerColor),
-            shape: t.shapes.of(LoadingIndicatorTokens.containerShape),
+                t.colors.role(
+                  ExpressiveLoadingIndicatorTokens.containedContainerColor,
+                ),
+            shape: t.shapes.of(ExpressiveLoadingIndicatorTokens.containerShape),
           ),
           child: indicator,
         );
@@ -352,11 +357,13 @@ class _ExpressiveLoadingIndicatorState extends State<ExpressiveLoadingIndicator>
       indicator = ExpressiveSurface(
         componentStyle: visual,
         shape: widget.contained
-            ? t.shapes.of(LoadingIndicatorTokens.containerShape)
+            ? t.shapes.of(ExpressiveLoadingIndicatorTokens.containerShape)
             : t.shapes.none,
         color: widget.contained
             ? widget.containerColor ??
-                  t.colors.role(LoadingIndicatorTokens.containedContainerColor)
+                  t.colors.role(
+                    ExpressiveLoadingIndicatorTokens.containedContainerColor,
+                  )
             : expressiveTransparent,
         child: indicator,
       );
@@ -410,7 +417,7 @@ class _LoadingPainter extends CustomPainter {
       sequence = _Sequence.determinate;
       morph = sequence.morphs.first;
       at = p;
-      degrees = -p * LoadingIndicatorBehavior.determinateRotation;
+      degrees = -p * ExpressiveLoadingIndicatorBehavior.determinateRotation;
     }
     // The Spacer: a square as tall as the container.
     final side = math.min(size.width, size.height);
@@ -524,7 +531,7 @@ class ExpressivePullToRefreshState extends State<ExpressiveRefreshIndicator>
   bool _dragging = false;
   bool _refreshing = false;
 
-  double get _threshold => PullToRefreshBehavior.positionalThreshold;
+  double get _threshold => ExpressivePullToRefreshBehavior.positionalThreshold;
 
   /// Whether a refresh is running.
   bool get refreshing => _refreshing;
@@ -540,7 +547,7 @@ class ExpressivePullToRefreshState extends State<ExpressiveRefreshIndicator>
 
   /// `calculateVerticalOffset`: the pull, with tension past the threshold.
   double _offset() {
-    final adjusted = _pulled * PullToRefreshBehavior.dragMultiplier;
+    final adjusted = _pulled * ExpressivePullToRefreshBehavior.dragMultiplier;
     if (adjusted <= _threshold) return adjusted;
     final overshoot = adjusted / _threshold - 1;
     final linear = overshoot.clamp(0.0, 2.0);
@@ -558,7 +565,7 @@ class ExpressivePullToRefreshState extends State<ExpressiveRefreshIndicator>
     if (!_dragging) return;
     _dragging = false;
     if (_refreshing) return;
-    final adjusted = _pulled * PullToRefreshBehavior.dragMultiplier;
+    final adjusted = _pulled * ExpressivePullToRefreshBehavior.dragMultiplier;
     _pulled = 0;
     if (adjusted > _threshold) {
       show();
@@ -617,10 +624,10 @@ class ExpressivePullToRefreshState extends State<ExpressiveRefreshIndicator>
   Widget build(BuildContext context) {
     final t = context.expressiveTheme;
     final containerColor = t.colors.role(
-      LoadingIndicatorTokens.containedContainerColor,
+      ExpressiveLoadingIndicatorTokens.containedContainerColor,
     );
     final indicatorColor = t.colors.role(
-      LoadingIndicatorTokens.containedActiveColor,
+      ExpressiveLoadingIndicatorTokens.containedActiveColor,
     );
     return NotificationListener<OverscrollIndicatorNotification>(
       onNotification: (n) {
@@ -648,7 +655,8 @@ class ExpressivePullToRefreshState extends State<ExpressiveRefreshIndicator>
                           offset: Offset(
                             0,
                             fraction * _threshold -
-                                LoadingIndicatorTokens.containerHeight,
+                                ExpressiveLoadingIndicatorTokens
+                                    .containerHeight,
                           ),
                           child: Semantics(
                             liveRegion: _refreshing,
@@ -659,7 +667,8 @@ class ExpressivePullToRefreshState extends State<ExpressiveRefreshIndicator>
                                 : null,
                             child: ExpressiveSpringValue(
                               value: _refreshing ? 1 : 0,
-                              motion: PullToRefreshBehavior.crossfadeMotion,
+                              motion: ExpressivePullToRefreshBehavior
+                                  .crossfadeMotion,
                               builder: (context, crossfade, _) => Stack(
                                 children: <Widget>[
                                   if (crossfade < 1)
@@ -668,7 +677,7 @@ class ExpressivePullToRefreshState extends State<ExpressiveRefreshIndicator>
                                       child: Transform.rotate(
                                         angle: fraction > 1
                                             ? -(fraction - 1) *
-                                                  PullToRefreshBehavior
+                                                  ExpressivePullToRefreshBehavior
                                                       .overshootRotation /
                                                   _FullTurn.degrees *
                                                   _FullTurn.radians

@@ -6,7 +6,7 @@
 // Do not edit; run `bun run --filter expressive-tokens generate`.
 
 /// Compose's `StateTokens`.
-abstract final class StateTokens {
+abstract final class ExpressiveStateTokens {
   /// md.sys.state.dragged.state-layer-opacity
   static const double draggedStateLayerOpacity = 0.16;
 

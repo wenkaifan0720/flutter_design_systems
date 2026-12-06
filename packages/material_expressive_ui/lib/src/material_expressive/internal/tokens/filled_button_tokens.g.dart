@@ -9,7 +9,7 @@
 import 'keys.g.dart';
 
 /// Compose's `FilledButtonTokens`.
-abstract final class FilledButtonTokens {
+abstract final class ExpressiveFilledButtonTokens {
   /// md.comp.button.filled.container.color
   static const ExpressiveColorRole containerColor = ExpressiveColorRole.primary;
 

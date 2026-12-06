@@ -275,7 +275,7 @@ void main() {
     expect(highlight.right, lessThanOrEqualTo(column.right));
     final mark = tester.getRect(find.byType(ExpressiveRadio));
     final inset = _theme.density
-        .padding(const EdgeInsets.all(RadioButtonBehavior.padding))
+        .padding(const EdgeInsets.all(ExpressiveRadioButtonBehavior.padding))
         .left;
     expect(mark.left + inset, closeTo(column.left, .5));
   });

@@ -20,11 +20,11 @@ import '../styling.dart';
 /// [inward] (rows stacked flush, as Material's web list items do) draws it
 /// inside [rect] instead, as Compose 1.5.0's inset focus ring
 /// (material3-ripple's `RippleDefaults.InsetFocusRingThemeConfiguration`):
-/// [color] [insetOuterWidth] wide on the part's edge, over a [halo]
-/// (`onSecondary`) [insetInnerWidth] wide from [insetInnerInset] in, so a
+/// [color] [expressiveInsetRingOuterWidth] wide on the part's edge, over a [halo]
+/// (`onSecondary`) [expressiveInsetRingInnerWidth] wide from [expressiveInsetRingInnerInset] in, so a
 /// band of each shows, concentric with the part's corners. A neighbour
 /// painted after it can never cover it, and the halo keeps it apart from a
-/// face of its own colour (a selected segment in `primary`). [thickness]
+/// container of its own colour (a selected segment in `primary`). [thickness]
 /// over [ExpressiveFocusRing.thickness] scales both strokes and the inset,
 /// as Compose's grow with the ring.
 void expressivePaintFocusRing(
@@ -45,8 +45,11 @@ void expressivePaintFocusRing(
         canvas,
         rect,
         shape,
-        out: -(insetInnerInset + insetInnerWidth / 2) * k,
-        width: insetInnerWidth * k,
+        out:
+            -(expressiveInsetRingInnerInset +
+                expressiveInsetRingInnerWidth / 2) *
+            k,
+        width: expressiveInsetRingInnerWidth * k,
         color: halo,
         textDirection: textDirection,
       );
@@ -55,8 +58,8 @@ void expressivePaintFocusRing(
       canvas,
       rect,
       shape,
-      out: -insetOuterWidth / 2 * k,
-      width: insetOuterWidth * k,
+      out: -expressiveInsetRingOuterWidth / 2 * k,
+      width: expressiveInsetRingOuterWidth * k,
       color: color,
       textDirection: textDirection,
     );
@@ -75,15 +78,15 @@ void expressivePaintFocusRing(
 
 /// Compose's inset ring's outer stroke: 2dp, on the edge
 /// (`InsetRing(outerStrokeInset = 0.dp, outerStrokeWidth = 2.dp, …)`).
-const double insetOuterWidth = 2;
+const double expressiveInsetRingOuterWidth = 2;
 
 /// How far in the inset ring's inner stroke starts: 1dp
 /// (`innerStrokeInset = 1.dp`), under the outer one.
-const double insetInnerInset = 1;
+const double expressiveInsetRingInnerInset = 1;
 
 /// The inset ring's inner stroke: 3dp (`innerStrokeWidth = 3.dp`), of
 /// which the 2dp past the outer stroke show.
-const double insetInnerWidth = 3;
+const double expressiveInsetRingInnerWidth = 3;
 
 /// Strokes [width] in [color] concentric with [shape] on [rect], its
 /// centre [out] from the edge (negative: inside).

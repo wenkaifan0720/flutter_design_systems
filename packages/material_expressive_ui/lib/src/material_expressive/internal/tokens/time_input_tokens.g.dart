@@ -9,7 +9,7 @@ import 'keys.g.dart';
 import 'token_types.g.dart';
 
 /// Compose's `TimeInputTokens`.
-abstract final class TimeInputTokens {
+abstract final class ExpressiveTimeInputTokens {
   /// md.comp.time-input.container.color
   static const ExpressiveColorRole containerColor =
       ExpressiveColorRole.surfaceContainerHigh;

@@ -32,24 +32,22 @@ void main() {
         onPressed: () {},
         child: const Text('Styled action'),
       ),
-      ExpressiveHeroMoment(
-        child: ExpressiveFabMenu(
-          icon: const Icon(ExpressiveSymbols.add),
-          expanded: true,
-          itemStyle: style,
-          items: [
-            ExpressiveFabMenuItem(
-              icon: const Icon(ExpressiveSymbols.add),
-              label: const Text('Styled action'),
-              onPressed: (_) {},
-            ),
-            ExpressiveFabMenuItem(
-              icon: const Icon(ExpressiveSymbols.edit),
-              label: const Text('Another action'),
-              onPressed: (_) {},
-            ),
-          ],
-        ),
+      ExpressiveFabMenu(
+        icon: const Icon(ExpressiveSymbols.add),
+        expanded: true,
+        itemStyle: style,
+        items: [
+          ExpressiveFabMenuItem(
+            icon: const Icon(ExpressiveSymbols.add),
+            label: const Text('Styled action'),
+            onPressed: (_) {},
+          ),
+          ExpressiveFabMenuItem(
+            icon: const Icon(ExpressiveSymbols.edit),
+            label: const Text('Another action'),
+            onPressed: (_) {},
+          ),
+        ],
       ),
     ]) {
       await tester.pumpWidget(_app(widget));
@@ -402,7 +400,7 @@ void main() {
       for (final child in [
         ExpressiveAvatar(name: 'Wide Words', style: style),
         ExpressiveAvatarGroup(
-          faces: const [ExpressiveFace('Wide Words')],
+          members: const [ExpressiveAvatarGroupMember('Wide Words')],
           total: 9,
           max: 1,
           style: style,

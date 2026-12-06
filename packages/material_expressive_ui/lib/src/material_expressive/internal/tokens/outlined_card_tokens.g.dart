@@ -10,7 +10,7 @@ import 'keys.g.dart';
 import 'token_types.g.dart';
 
 /// Compose's `OutlinedCardTokens`.
-abstract final class OutlinedCardTokens {
+abstract final class ExpressiveOutlinedCardTokens {
   /// md.comp.outlined-card.container.color
   static const ExpressiveColorRole containerColor = ExpressiveColorRole.surface;
 

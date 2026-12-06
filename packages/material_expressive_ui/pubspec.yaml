@@ -1,8 +1,9 @@
 name: material_expressive_ui
 description: >-
   Unofficial Material 3 Expressive for Flutter, ported from Compose: shapes that morph on springs, a 35-shape library, tonal colour and motion that overshoots.
-version: 3.0.0
-homepage: https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/material_expressive/
+version: 4.0.0
+homepage: https://wenkaifan0720.github.io/flutter_design_systems/material_expressive/
+documentation: https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/material_expressive/
 repository: https://github.com/wenkaifan0720/flutter_design_systems/tree/main/packages/material_expressive_ui
 issue_tracker: https://github.com/wenkaifan0720/flutter_design_systems/issues
 topics:
@@ -12,13 +13,13 @@ topics:
   - theme
   - material-design
 screenshots:
-  - description: "Material Expressive on a 1024 × 768 desktop by day: a navigation rail, the book list beside the open book's form, pill buttons in a purple scheme."
+  - description: "Material Expressive on a desktop by day: a navigation rail, the book list and the open book's form."
     path: screenshots/desktop_light.webp
-  - description: "Material Expressive on a 375 × 812 phone by day: the book list in rounded rows with status tags, above a navigation bar."
+  - description: "Material Expressive on a phone by day: the book list above a navigation bar."
     path: screenshots/phone_light.webp
-  - description: "Material Expressive on a 1024 × 768 desktop by night: the same rail, list and form in the dark purple scheme."
+  - description: "Material Expressive on a desktop by night: the same rail, list and form."
     path: screenshots/desktop_dark.webp
-  - description: "Material Expressive on a 375 × 812 phone by night: the book list and the navigation bar in the dark scheme."
+  - description: "Material Expressive on a phone by night: the book list and the navigation bar."
     path: screenshots/phone_dark.webp
 
 environment:
@@ -31,8 +32,6 @@ dependencies:
   flutter:
     sdk: flutter
   ui_core: ^3.0.0
-  ui_core_host: ^1.0.0
-  ui_core_inventory: ^1.0.0
   material_ui: ^1.9.0
   cupertino_ui: ^1.0.0
   material_color_utilities: ^0.13.0
@@ -43,8 +42,6 @@ dev_dependencies:
     sdk: flutter
   leak_tracker_flutter_testing: any
   ui_core_test: ^2.1.1
-  # The layout review, in the repository alone (publish_to: none).
-  ui_core_review: ^0.3.1
 
 flutter:
   fonts:

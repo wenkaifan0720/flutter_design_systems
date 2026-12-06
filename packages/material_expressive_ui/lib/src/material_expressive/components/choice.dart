@@ -16,7 +16,7 @@ import '../motion.dart';
 import '../spacing.dart';
 import '../states.dart';
 import '../theme.dart';
-import '../parts/slots.dart';
+import '../parts/child_widgets.dart';
 
 TextStyle _lerpStyle(TextStyle a, TextStyle b, double t) =>
     TextStyle.lerp(a, b, t)!;
@@ -135,7 +135,7 @@ class ExpressiveChoiceTile extends StatelessWidget {
           final foreground = resolved.foregroundColor?.resolve(states);
           final labelStyle = resolved.textStyle?.resolve(states);
           Widget glyph(Widget value, double token, {bool filled = false}) =>
-              expressiveIconSlot(
+              expressiveIconChild(
                 value,
                 selected: filled,
                 size: resolved.iconSize?.resolve(states) ?? token,
@@ -143,7 +143,11 @@ class ExpressiveChoiceTile extends StatelessWidget {
               );
           final leading = icon == null
               ? null
-              : glyph(icon!, ListTokens.itemLeadingIconSize, filled: selected);
+              : glyph(
+                  icon!,
+                  ExpressiveListTokens.itemLeadingIconSize,
+                  filled: selected,
+                );
           final trailing = ExpressiveSpringValue(
             value: selected ? 1 : 0,
             motion: ExpressiveMotionKey.fastSpatial,
@@ -155,7 +159,7 @@ class ExpressiveChoiceTile extends StatelessWidget {
                   ),
             child: glyph(
               const Icon(ExpressiveSymbols.checkCircle),
-              ListTokens.itemTrailingIconSize,
+              ExpressiveListTokens.itemTrailingIconSize,
               filled: true,
             ),
           );
@@ -174,17 +178,17 @@ class ExpressiveChoiceTile extends StatelessWidget {
                 // Alone, the title sits on the option's middle: centred by its
                 // capitals; over a supporting line it is placed.
                 builder: (context, textStyle, _) {
-                  final text = expressiveTextSlot(
+                  final text = expressiveTextChild(
                     title,
                     style: textStyle.copyWith(color: foreground ?? content),
                   );
                   return supportingText == null
-                      ? expressiveFaceLabel(text)
+                      ? expressiveCapLabel(text)
                       : text;
                 },
               ),
               if (supportingText != null)
-                expressiveTextSlot(
+                expressiveTextChild(
                   supportingText!,
                   style: t.type.bodyMedium
                       .merge(labelStyle)
@@ -195,9 +199,12 @@ class ExpressiveChoiceTile extends StatelessWidget {
           return Opacity(
             opacity: enabled || foreground != null
                 ? 1
-                : ListTokens.itemDisabledLabelTextOpacity,
+                : ExpressiveListTokens.itemDisabledLabelTextOpacity,
             child: ExpressiveStyledContent(
-              minimumSize: const Size(0, ListTokens.itemTwoLineContainerHeight),
+              minimumSize: const Size(
+                0,
+                ExpressiveListTokens.itemTwoLineContainerHeight,
+              ),
               padding: const EdgeInsetsDirectional.symmetric(
                 horizontal: ExpressiveSpacing.s20,
                 vertical: ExpressiveSpacing.s16,

@@ -6,7 +6,6 @@
 library;
 
 import 'package:material_expressive_ui/material_expressive_ui.dart';
-import 'package:material_expressive_ui/material_expressive_host.dart';
 
 import '../kit_stack.dart';
 

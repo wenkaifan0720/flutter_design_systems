@@ -10,7 +10,7 @@ import 'keys.g.dart';
 import 'token_types.g.dart';
 
 /// Compose's `NavigationRailVerticalItemTokens`.
-abstract final class NavigationRailVerticalItemTokens {
+abstract final class ExpressiveNavigationRailVerticalItemTokens {
   /// md.comp.nav-rail.item.vertical.active-indicator.height
   static const ExpressiveDp activeIndicatorHeight = ExpressiveDp(32.0);
 

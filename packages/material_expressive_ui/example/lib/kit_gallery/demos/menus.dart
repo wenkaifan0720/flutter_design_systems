@@ -7,6 +7,7 @@ library;
 
 import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter/services.dart';
+import 'package:ui_core/ui_core.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 
 import '../kit.dart';
@@ -141,32 +142,29 @@ class _Vibrant extends StatelessWidget {
     'Vibrant, the hero moment',
     children: <Widget>[
       _inline(
-        ExpressiveHeroMoment(
-          label: 'photo actions',
-          child: ExpressiveMenuSurface(
-            vibrant: true,
-            groups: <ExpressiveMenuGroup>[
-              ExpressiveMenuGroup(<ExpressiveMenuEntry>[
-                ExpressiveMenuItem(
-                  Text('Favourite'),
-                  icon: Icon(ExpressiveSymbols.favorite),
-                  onPressed: () {},
-                ),
-                ExpressiveMenuItem(
-                  Text('Add to album'),
-                  icon: Icon(ExpressiveSymbols.photoLibrary),
-                  onPressed: () {},
-                ),
-              ]),
-              ExpressiveMenuGroup(<ExpressiveMenuEntry>[
-                ExpressiveMenuItem(
-                  Text('Delete'),
-                  icon: Icon(ExpressiveSymbols.delete),
-                  onPressed: () {},
-                ),
-              ]),
-            ],
-          ),
+        ExpressiveMenuSurface(
+          vibrant: true,
+          groups: <ExpressiveMenuGroup>[
+            ExpressiveMenuGroup(<ExpressiveMenuEntry>[
+              ExpressiveMenuItem(
+                Text('Favourite'),
+                icon: Icon(ExpressiveSymbols.favorite),
+                onPressed: () {},
+              ),
+              ExpressiveMenuItem(
+                Text('Add to album'),
+                icon: Icon(ExpressiveSymbols.photoLibrary),
+                onPressed: () {},
+              ),
+            ]),
+            ExpressiveMenuGroup(<ExpressiveMenuEntry>[
+              ExpressiveMenuItem(
+                Text('Delete'),
+                icon: Icon(ExpressiveSymbols.delete),
+                onPressed: () {},
+              ),
+            ]),
+          ],
         ),
       ),
     ],

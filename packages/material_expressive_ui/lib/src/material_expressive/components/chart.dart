@@ -545,7 +545,7 @@ class ExpressiveChart extends StatelessWidget {
   /// A donut's words under [centerValue] (`Spent`); none when null.
   final String? centerLabel;
 
-  /// Stateful frame, label and primary-ink overrides; data coordinates are unchanged.
+  /// Stateful frame, label and primary-colour overrides; data coordinates are unchanged.
   ///
   /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
   /// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
@@ -858,7 +858,7 @@ class ExpressiveChart extends StatelessWidget {
             values: shown,
             highlight: highlight,
             gap: gap,
-            stroke: LinearProgressIndicatorTokens.trackThickness,
+            stroke: ExpressiveLinearProgressIndicatorTokens.trackThickness,
             bar: colors.outline,
             accent: ink ?? colors.primary,
             area: colors.primaryContainer,
@@ -1060,7 +1060,7 @@ class ExpressiveChart extends StatelessWidget {
                   .copyWith(color: ink ?? colors.onSurfaceVariant),
               stroke: kind == ExpressiveChartType.paired
                   ? _seriesStroke
-                  : LinearProgressIndicatorTokens.trackThickness,
+                  : ExpressiveLinearProgressIndicatorTokens.trackThickness,
               textScaler: MediaQuery.textScalerOf(context),
               textDirection: Directionality.of(context),
             ),
@@ -1381,7 +1381,7 @@ class _PointTooltipState extends State<_PointTooltip> {
                 : _leave(
                     // As a tooltip lingers after a touch lifts.
                     after: const Duration(
-                      milliseconds: TooltipBehavior.showDuration,
+                      milliseconds: ExpressiveTooltipBehavior.showDuration,
                     ),
                   ),
             onPointerCancel: (_) => _leave(),
@@ -1542,7 +1542,7 @@ class _ChartPainter extends CustomPainter {
             size.height - height(values[marked]),
           );
           // The marker: a dot of twice the stroke's width, ringed in the
-          // ground so it reads over the line.
+          // background so it reads over the line.
           canvas
             ..drawCircle(point, stroke * 2, Paint()..color = ground)
             ..drawCircle(point, stroke * 1.5, Paint()..color = accent);
@@ -1654,7 +1654,7 @@ const double _seriesStroke = ExpressiveSpacing.s4;
 
 /// A band's corner: Material's small step, enough to soften the band
 /// without rounding off the range it marks at the plot's ends.
-const double _bandCorner = ShapeTokens.cornerValueSmall;
+const double _bandCorner = ExpressiveShapeTokens.cornerValueSmall;
 
 /// Each series' point shape, from Material's shape library: the first a
 /// circle, the second a diamond, so two series part by shape as well as
@@ -1929,7 +1929,7 @@ class _ScaledChartPainter extends CustomPainter {
     }
 
     // The stretch before the first point, said in words; the gridlines
-    // part around them rather than a ground being painted under them, so
+    // part around them rather than a background being painted under them, so
     // the chart sits on any container.
     Rect? note;
     TextPainter? notePainter;
@@ -2166,7 +2166,7 @@ class _Legend extends CustomPainter {
   final bool dashed;
   final bool swatch;
 
-  /// A swatch's hairline edge, so a band's tint reads on the ground.
+  /// A swatch's hairline edge, so a band's tint reads on the background.
   final Color? edge;
   final double edgeStroke;
   final double pointStroke;

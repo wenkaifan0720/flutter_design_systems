@@ -4,7 +4,7 @@
 // Do not edit; run `bun run --filter expressive-tokens generate`.
 
 /// The language-height categories' data (emit/type.ts states the reasons).
-abstract final class LanguageHeightTokens {
+abstract final class ExpressiveLanguageHeightTokens {
   /// Languages set in dense scripts (the tokens' line heights).
   static const Set<String> denseLanguages = <String>{'ja', 'ko', 'zh'};
 

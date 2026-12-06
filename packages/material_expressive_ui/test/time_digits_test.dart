@@ -3,13 +3,12 @@
 /// shows ٠٩ and ٠٥ on its selectors, its fields and its wheels (٢١ on the
 /// 24-hour clock), its dial reads ١٢, ١ … ١١ and ٠, ٥ … ٥٥, and a field takes
 /// ٠٧ and 07 typed alike. Persian writes ۰۹ and ۰۵. The date picker's year
-/// grid writes ٢٠٢٩ (Material's `formatYear`), and a preview's status bar
-/// its clock (٧:٣١). English keeps 09, 05, 12 … 11 and 2029.
+/// grid writes ٢٠٢٩ (Material's `formatYear`). English keeps 09, 05, 12 … 11
+/// and 2029.
 library;
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
-import 'package:material_expressive_ui/material_expressive_host.dart';
 
 final ExpressiveThemeData _theme = ExpressiveThemeData.baseline(
   Brightness.light,
@@ -243,22 +242,6 @@ void main() {
         await tester.tap(find.text(words.formatMonthYear(DateTime(2026, 11))));
         await tester.pumpAndSettle();
         _expectFigures(tester, c.language, <String>['2021', '2029']);
-      });
-
-      testWidgets('on a preview\'s status bar, ${_name(c)}', (tester) async {
-        await _pump(
-          tester,
-          c,
-          ExpressivePreview(
-            clock: DateTime(2026, 11, 24, 19, 31),
-            child: const SizedBox.expand(),
-          ),
-        );
-        // Persian's clock is the 24-hour one; Arabic's and English's the
-        // 12-hour one.
-        _expectFigures(tester, c.language, <String>[
-          c.language == 'fa' ? '19:31' : '7:31',
-        ]);
       });
     }
   });

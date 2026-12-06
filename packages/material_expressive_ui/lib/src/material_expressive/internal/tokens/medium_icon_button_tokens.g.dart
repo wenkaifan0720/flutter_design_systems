@@ -10,7 +10,7 @@ import 'keys.g.dart';
 import 'token_types.g.dart';
 
 /// Compose's `MediumIconButtonTokens`.
-abstract final class MediumIconButtonTokens {
+abstract final class ExpressiveMediumIconButtonTokens {
   /// md.comp.icon-button.medium.container.height
   static const ExpressiveDp containerHeight = ExpressiveDp(56.0);
 

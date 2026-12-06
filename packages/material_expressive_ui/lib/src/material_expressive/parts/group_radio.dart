@@ -13,8 +13,8 @@ typedef ExpressiveGroupRadioControl = Widget Function(
   bool chosen,
 );
 
-/// Draws a radio of [ExpressiveGroupRadio.face] from its [states].
-typedef ExpressiveGroupRadioFace = Widget Function(
+/// Draws a radio of [ExpressiveGroupRadio.builder] from its [states].
+typedef ExpressiveGroupRadioBuilder = Widget Function(
   BuildContext context,
   Set<WidgetState> states,
 );
@@ -27,7 +27,7 @@ typedef ExpressiveGroupRadioFace = Widget Function(
 /// The default constructor is for a control that keeps its own tap, ripple
 /// and state layers: [control] lays the [RawRadio] over itself as its focus
 /// target, and the control shows the focus while the radio holds it.
-/// [ExpressiveGroupRadio.face] is for a face drawn from the radio's states
+/// [ExpressiveGroupRadio.builder] is for a radio drawn from its states
 /// alone, which the [RawRadio] takes the tap for.
 ///
 /// The radio is turned off when [enabled] is false or no group stands above
@@ -41,17 +41,17 @@ class ExpressiveGroupRadio<T> extends StatefulWidget {
     this.focusNode,
     this.autofocus = false,
     super.key,
-  }) : face = null,
+  }) : builder = null,
        semanticLabel = null,
        minimumSize = Size.zero;
 
-  /// A radio standing for [value], [face] drawn from its states, at least
-  /// [minimumSize] to a pointer and the layout (its face centred in it), and
+  /// A radio standing for [value], [builder] drawn from its states, at least
+  /// [minimumSize] to a pointer and the layout (the drawn radio centred in it), and
   /// named [semanticLabel] to a screen reader.
-  const ExpressiveGroupRadio.face({
+  const ExpressiveGroupRadio.builder({
     required this.value,
     required this.enabled,
-    required ExpressiveGroupRadioFace this.face,
+    required ExpressiveGroupRadioBuilder this.builder,
     this.semanticLabel,
     this.minimumSize = Size.zero,
     this.focusNode,
@@ -68,13 +68,13 @@ class ExpressiveGroupRadio<T> extends StatefulWidget {
   /// Builds the control round the radio (the default constructor).
   final ExpressiveGroupRadioControl? control;
 
-  /// Draws the radio from its states ([ExpressiveGroupRadio.face]).
-  final ExpressiveGroupRadioFace? face;
+  /// Draws the radio from its states ([ExpressiveGroupRadio.builder]).
+  final ExpressiveGroupRadioBuilder? builder;
 
-  /// What a screen reader calls a [face] radio.
+  /// What a screen reader calls a [builder] radio.
   final String? semanticLabel;
 
-  /// The least size of a [face] radio.
+  /// The least size of a [builder] radio.
   final Size minimumSize;
 
   /// The radio's focus node; one of its own when null.
@@ -95,7 +95,9 @@ class ExpressiveGroupRadio<T> extends StatefulWidget {
       ..add(
         ObjectFlagProperty<ExpressiveGroupRadioControl>.has('control', control),
       )
-      ..add(ObjectFlagProperty<ExpressiveGroupRadioFace>.has('face', face))
+      ..add(
+        ObjectFlagProperty<ExpressiveGroupRadioBuilder>.has('builder', builder),
+      )
       ..add(FlagProperty('enabled', value: enabled, ifFalse: 'disabled'))
       ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))
       ..add(
@@ -130,11 +132,11 @@ class _ExpressiveGroupRadioState<T> extends State<ExpressiveGroupRadio<T>> {
   @override
   Widget build(BuildContext context) {
     final registry = RadioGroup.maybeOf<T>(context);
-    final face = widget.face;
+    final builder = widget.builder;
     final radio = RawRadio<T>(
       value: widget.value,
       // A control under the radio shows its own cursor.
-      mouseCursor: face == null
+      mouseCursor: builder == null
           ? const WidgetStatePropertyAll<MouseCursor>(MouseCursor.defer)
           : WidgetStateMouseCursor.clickable,
       toggleable: false,
@@ -142,13 +144,13 @@ class _ExpressiveGroupRadioState<T> extends State<ExpressiveGroupRadio<T>> {
       autofocus: widget.autofocus,
       groupRegistry: registry,
       enabled: widget.enabled && registry != null,
-      builder: face == null
+      builder: builder == null
           // Over the control: nothing drawn and nothing hit, so the
-          // control's ink takes the pointer.
+          // control's ripple takes the pointer.
           ? (context, radio) => const SizedBox.expand()
-          : (context, radio) => _face(context, radio, face),
+          : (context, radio) => _face(context, radio, builder),
     );
-    if (face == null) {
+    if (builder == null) {
       return widget.control!(
         context,
         radio,
@@ -161,16 +163,16 @@ class _ExpressiveGroupRadioState<T> extends State<ExpressiveGroupRadio<T>> {
   Widget _face(
     BuildContext context,
     ToggleableStateMixin radio,
-    ExpressiveGroupRadioFace face,
+    ExpressiveGroupRadioBuilder builder,
   ) {
     final minimum = widget.minimumSize;
-    // The whole target hovers, the face and the room round it.
+    // The whole target hovers, the drawn radio and the room round it.
     final Widget drawn = _PointerHover(
       builder: (context, hovered) {
-        Widget drawn = face(context, <WidgetState>{
+        Widget drawn = builder(context, <WidgetState>{
           ...radio.states,
           // RawRadio shows a hover only while Flutter's highlight mode is
-          // traditional; the face shows one wherever a pointer rests on it,
+          // traditional; the radio shows one wherever a pointer rests on it,
           // as before.
           if (hovered && radio.isInteractive) WidgetState.hovered,
           if (radio.downPosition != null) WidgetState.pressed,
@@ -189,7 +191,7 @@ class _ExpressiveGroupRadioState<T> extends State<ExpressiveGroupRadio<T>> {
     );
     return Semantics(
       label: widget.semanticLabel,
-      // The whole target takes the tap, the face and the room round it.
+      // The whole target takes the tap, the drawn radio and the room round it.
       child: ExcludeSemantics(
         child: MetaData(behavior: HitTestBehavior.opaque, child: drawn),
       ),

@@ -30,22 +30,27 @@ void main() {
 
     test('every shape key and type key resolves', () {
       for (final key in ExpressiveShapeKey.values) {
-        expect(ShapeTokens.of(key), isA<ExpressiveCornersToken>());
+        expect(ExpressiveShapeTokens.of(key), isA<ExpressiveCornersToken>());
       }
       for (final key in ExpressiveTypeKey.values) {
-        expect(TypographyTokens.of(key).fontSize, greaterThan(0));
+        expect(ExpressiveTypographyTokens.of(key).fontSize, greaterThan(0));
       }
       expect(
-        _dp(ShapeTokens.of(ExpressiveShapeKey.cornerLarge).topStart),
-        ShapeTokens.cornerValueLarge,
+        _dp(ExpressiveShapeTokens.of(ExpressiveShapeKey.cornerLarge).topStart),
+        ExpressiveShapeTokens.cornerValueLarge,
       );
     });
   });
 
   group('the chrome stands on the tokens', () {
     test('the FAB\'s corner is its shape key\'s', () {
-      expect(FabBaselineTokens.containerShape, ExpressiveShapeKey.cornerLarge);
-      final corners = ShapeTokens.of(FabBaselineTokens.containerShape);
+      expect(
+        ExpressiveFabBaselineTokens.containerShape,
+        ExpressiveShapeKey.cornerLarge,
+      );
+      final corners = ExpressiveShapeTokens.of(
+        ExpressiveFabBaselineTokens.containerShape,
+      );
       for (final corner in <ExpressiveCornerToken>[
         corners.topStart,
         corners.topEnd,
@@ -58,10 +63,12 @@ void main() {
 
     test('the sheet\'s top corners are its shape key\'s', () {
       expect(
-        SheetBottomTokens.dockedContainerShape,
+        ExpressiveSheetBottomTokens.dockedContainerShape,
         ExpressiveShapeKey.cornerExtraLargeTop,
       );
-      final corners = ShapeTokens.of(SheetBottomTokens.dockedContainerShape);
+      final corners = ExpressiveShapeTokens.of(
+        ExpressiveSheetBottomTokens.dockedContainerShape,
+      );
       expect(_dp(corners.topStart), ExpressiveChromeMetrics.sheetCornerRadius);
       expect(_dp(corners.topEnd), ExpressiveChromeMetrics.sheetCornerRadius);
       expect(_dp(corners.bottomEnd), 0);
@@ -90,24 +97,29 @@ void main() {
     test('Compose\'s code wins where it overrides a token', () {
       // overrides.yaml: xsmall-button-padding, xsmall-button-icon-spacing,
       // text-button-content-color, fab-large-icon-size.
-      expect(ButtonXSmallTokens.leadingSpace, 12);
-      expect(ButtonXSmallTokens.trailingSpace, 12);
-      expect(ButtonXSmallTokens.iconLabelSpace, 4);
-      expect(TextButtonTokens.labelColor, ExpressiveColorRole.primary);
+      expect(ExpressiveButtonXSmallTokens.leadingSpace, 12);
+      expect(ExpressiveButtonXSmallTokens.trailingSpace, 12);
+      expect(ExpressiveButtonXSmallTokens.iconLabelSpace, 4);
       expect(
-        FabLargeTokens.iconSize,
-        FloatingActionButtonBehavior.largeIconSize,
+        ExpressiveTextButtonTokens.labelColor,
+        ExpressiveColorRole.primary,
+      );
+      expect(
+        ExpressiveFabLargeTokens.iconSize,
+        ExpressiveFloatingActionButtonBehavior.largeIconSize,
       );
       // Compose 1.5.0: a small toggle button presses to its size's token
       // (8), as every button does; 1.5.0-alpha29 drew 6.
       expect(
-        ToggleButtonBehavior.pressedShape,
-        ButtonSmallTokens.pressedContainerShape,
+        ExpressiveToggleButtonBehavior.pressedShape,
+        ExpressiveButtonSmallTokens.pressedContainerShape,
       );
     });
 
     test('the standard scheme keeps Compose\'s critically damped springs', () {
-      final fast = StandardMotionTokens.of(ExpressiveMotionKey.fastSpatial);
+      final fast = ExpressiveStandardMotionTokens.of(
+        ExpressiveMotionKey.fastSpatial,
+      );
       expect(fast.dampingRatio, 0.9);
       expect(fast.stiffness, 1400);
       final expressive = ExpressiveMotionTokens.of(
@@ -118,10 +130,10 @@ void main() {
     });
 
     test('the DB fills what the jar lacks', () {
-      expect(ConnectedButtonGroupXSmallTokens.containerHeight, 32);
-      expect(ConnectedButtonGroupXLargeTokens.containerHeight, 136);
+      expect(ExpressiveConnectedButtonGroupXSmallTokens.containerHeight, 32);
+      expect(ExpressiveConnectedButtonGroupXLargeTokens.containerHeight, 136);
       expect(
-        FabMediumTokens.containerShape,
+        ExpressiveFabMediumTokens.containerShape,
         ExpressiveShapeKey.cornerLargeIncreased,
       );
     });

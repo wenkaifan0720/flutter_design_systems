@@ -2,7 +2,7 @@
 /// hero icon, stacked actions and a live dialog on the spring; the plain
 /// and rich tooltips as bubbles and on live anchors; the coach mark with
 /// its caret, inline and live, its action as words or as a widget of its
-/// own (Compose's `RichTooltip` action slot).
+/// own (Compose's `RichTooltip` action).
 library;
 
 import 'package:material_expressive_ui/material_expressive_ui.dart';
@@ -277,7 +277,7 @@ class _CoachMarkState extends State<_CoachMark> {
           ),
         ),
       ),
-      // The action slot: a tour step's own actions, which words alone
+      // The action: a tour step's own actions, which words alone
       // cannot draw.
       _Inline(
         ExpressiveRichTooltip(
@@ -308,7 +308,7 @@ class _CoachMarkState extends State<_CoachMark> {
   );
 }
 
-/// A tour step's actions in a coach mark's action slot: Skip as the
+/// A tour step's actions as a coach mark's action: Skip as the
 /// overlays' text action, Next as a small filled button.
 class _StepActions extends StatelessWidget {
   const _StepActions({required this.onSkip, required this.onNext});

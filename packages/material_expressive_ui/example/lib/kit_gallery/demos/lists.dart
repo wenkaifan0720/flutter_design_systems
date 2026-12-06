@@ -1,5 +1,5 @@
 /// The lists group's demo: the list item in one, two and three lines with
-/// every slot, its states (selected, checked, disabled, dragged), segmented
+/// every part, its states (selected, checked, disabled, dragged), segmented
 /// sections with single and multiple selection, plain lists with each
 /// divider inset and section headers, a live reorderable list, swipe to
 /// dismiss and swipe actions, an accordion group, the lazy grid, and

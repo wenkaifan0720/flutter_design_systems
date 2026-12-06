@@ -10,7 +10,7 @@ import 'keys.g.dart';
 import 'token_types.g.dart';
 
 /// Compose's `SearchViewTokens`.
-abstract final class SearchViewTokens {
+abstract final class ExpressiveSearchViewTokens {
   /// md.comp.search-view.container.color
   static const ExpressiveColorRole containerColor =
       ExpressiveColorRole.surfaceContainerHigh;

@@ -10,7 +10,7 @@ import 'keys.g.dart';
 import 'token_types.g.dart';
 
 /// Compose's `DockedToolbarTokens`.
-abstract final class DockedToolbarTokens {
+abstract final class ExpressiveDockedToolbarTokens {
   /// DockedToolbarTokens.kt line 25: `DockedToolbarTokens.ContainerColor`,
   /// which no DB token names.
   static const ExpressiveColorRole containerColor =

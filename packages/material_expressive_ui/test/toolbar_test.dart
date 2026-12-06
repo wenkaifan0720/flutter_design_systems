@@ -16,11 +16,11 @@ final ExpressiveThemeData _theme = ExpressiveThemeData.baseline(
 
 ExpressiveColorScheme get _c => _theme.colors;
 
-Widget _app(Widget child, {bool hero = false}) => MaterialApp(
+Widget _app(Widget child) => MaterialApp(
   home: ExpressiveHost(
     theme: _theme,
     brightness: Brightness.light,
-    child: Center(child: hero ? ExpressiveHeroMoment(child: child) : child),
+    child: Center(child: child),
   ),
 );
 
@@ -348,7 +348,6 @@ void main() {
               ),
             ],
           ),
-          hero: true,
         ),
       );
       expect(tester.takeException(), isNull);

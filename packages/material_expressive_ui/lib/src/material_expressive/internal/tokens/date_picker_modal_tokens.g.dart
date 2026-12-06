@@ -10,7 +10,7 @@ import 'keys.g.dart';
 import 'token_types.g.dart';
 
 /// Compose's `DatePickerModalTokens`.
-abstract final class DatePickerModalTokens {
+abstract final class ExpressiveDatePickerModalTokens {
   /// md.comp.date-picker.modal.container.color
   static const ExpressiveColorRole containerColor =
       ExpressiveColorRole.surfaceContainerHigh;

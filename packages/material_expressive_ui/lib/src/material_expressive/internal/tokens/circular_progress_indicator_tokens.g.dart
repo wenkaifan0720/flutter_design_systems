@@ -9,7 +9,7 @@
 import 'token_types.g.dart';
 
 /// Compose's `CircularProgressIndicatorTokens`.
-abstract final class CircularProgressIndicatorTokens {
+abstract final class ExpressiveCircularProgressIndicatorTokens {
   /// md.comp.progress-indicator.circular.active-indicator.thickness
   static const ExpressiveDp activeThickness = ExpressiveDp(4.0);
 

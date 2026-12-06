@@ -1,14 +1,14 @@
 /// Expressive's component themes, as Material's are: per-part colours an
 /// app sets once on [ExpressiveThemeData] (`copyWith(buttonTheme: …)`)
-/// instead of at every call. Each slot is a [WidgetStateProperty]: it
+/// instead of at every call. Each property is a [WidgetStateProperty]: it
 /// resolves for the states the part is in ([WidgetState.disabled],
 /// [WidgetState.selected], [WidgetState.dragged], [WidgetState.focused] and
 /// [WidgetState.error] where the part has them) and falls back to the part's own Compose
 /// default when it, or what it resolves to, is null. Hover, focus and press
-/// still draw their state layers over what the slots give, as Compose's
+/// still draw their state layers over what the properties give, as Compose's
 /// ripple draws over a component's colours.
 ///
-/// What each slot paints, per part:
+/// What each property paints, per part:
 ///
 /// | part | [ExpressiveComponentThemeData.backgroundColor] | [ExpressiveComponentThemeData.foregroundColor] | [ExpressiveComponentThemeData.outline] |
 /// |---|---|---|---|
@@ -46,7 +46,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-/// A component style with stateful visual slots, resolved before the look's tokens.
+/// A component style with state-dependent properties, resolved before the look's tokens.
 ///
 /// ```dart
 /// const style = ExpressiveComponentThemeData(
@@ -56,7 +56,7 @@ import 'package:ui_core/ui_core.dart';
 /// ```
 @immutable
 class ExpressiveComponentThemeData with Diagnosticable {
-  /// Unset slots preserve the component's existing appearance.
+  /// Unset properties preserve the component's existing appearance.
   const ExpressiveComponentThemeData({
     this.backgroundColor,
     this.foregroundColor,
@@ -83,11 +83,11 @@ class ExpressiveComponentThemeData with Diagnosticable {
     this.foregroundBuilder,
   });
 
-  /// [layers] in priority order, as one style: each slot is the first
+  /// [layers] in priority order, as one style: each property is the first
   /// layer's that resolves to a value for the states at hand, as ui_core's
   /// `RawStyle.layered`. How a part lays its own `style:` over its
-  /// component theme. Unlike [merge], which keeps a whole slot, this falls
-  /// through inside a slot, state by state.
+  /// component theme. Unlike [merge], which keeps a whole property, this falls
+  /// through inside a property, state by state.
   ///
   /// ```dart
   /// final pressedOnly = ExpressiveComponentThemeData(
@@ -130,7 +130,7 @@ class ExpressiveComponentThemeData with Diagnosticable {
       });
     }
 
-    // A slot that holds for every state: the first layer's that gives one.
+    // A property that holds for every state: the first layer's that gives one.
     T? first<T>(T? Function(ExpressiveComponentThemeData) slot) {
       for (final layer in source) {
         final value = slot(layer);
@@ -200,7 +200,7 @@ class ExpressiveComponentThemeData with Diagnosticable {
   /// The foregroundColor padding before the outline safe inset.
   final WidgetStateProperty<EdgeInsetsGeometry?>? padding;
 
-  /// The minimum visual size; touch targets retain their floor.
+  /// The minimum visual size; touch targets keep their minimum size.
   final WidgetStateProperty<Size?>? minimumSize;
 
   /// The foregroundColor text style.
@@ -218,15 +218,15 @@ class ExpressiveComponentThemeData with Diagnosticable {
   /// Wins over [corners]; [shape] wins over it.
   final WidgetStateProperty<BorderRadiusGeometry?>? borderRadius;
 
-  /// The most size of the face, as `ButtonStyle.maximumSize`;
+  /// The most size of the container, as `ButtonStyle.maximumSize`;
   /// [Size.infinite] or null: no most.
   final WidgetStateProperty<Size?>? maximumSize;
 
-  /// The face's size, held between [minimumSize] and [maximumSize], as
+  /// The container's size, held between [minimumSize] and [maximumSize], as
   /// `ButtonStyle.fixedSize`: an infinite side is the least on that side.
   final WidgetStateProperty<Size?>? fixedSize;
 
-  /// Where the content stands in the face when the face is larger than it
+  /// Where the content stands in the container when the container is larger than it
   /// (a [minimumSize] or [fixedSize] past the content), for every state.
   final AlignmentGeometry? alignment;
 
@@ -239,12 +239,12 @@ class ExpressiveComponentThemeData with Diagnosticable {
   /// springing between states as the part's own does. [shadows] win over it.
   final WidgetStateProperty<double?>? elevation;
 
-  /// Raw shadows round the face, drawn as given in place of the elevation's.
+  /// Raw shadows round the container, drawn as given in place of the elevation's.
   final WidgetStateProperty<List<BoxShadow>?>? shadows;
 
-  /// The least area a tap reaches round the face, for every state:
-  /// [Size.zero] hugs the face (Material's shrink-wrap), null takes the
-  /// floor of the nearest `RawTapTargetScope` (48 × 48 under the theme,
+  /// The least area a tap reaches round the container, for every state:
+  /// [Size.zero] hugs the container (Material's shrink-wrap), null takes the
+  /// minimum of the nearest `RawTapTargetScope` (48 × 48 under the theme,
   /// Compose's `minimumInteractiveComponentSize`).
   final Size? tapTargetSize;
 
@@ -257,7 +257,7 @@ class ExpressiveComponentThemeData with Diagnosticable {
   final RawMotion? motion;
 
   /// Drawn under the part's content, inside its outline, as
-  /// `ButtonStyle.backgroundBuilder`: `child` is null, the face's fill
+  /// `ButtonStyle.backgroundBuilder`: `child` is null, the container's fill
   /// being drawn by the part.
   final RawStyleWidgetBuilder? backgroundBuilder;
 
@@ -265,7 +265,7 @@ class ExpressiveComponentThemeData with Diagnosticable {
   /// `ButtonStyle.foregroundBuilder`: `child` is the content.
   final RawStyleWidgetBuilder? foregroundBuilder;
 
-  /// Whether every slot is unset.
+  /// Whether every property is unset.
   bool get isEmpty =>
       backgroundColor == null &&
       foregroundColor == null &&
@@ -291,14 +291,14 @@ class ExpressiveComponentThemeData with Diagnosticable {
       backgroundBuilder == null &&
       foregroundBuilder == null;
 
-  /// A colour slot for the states, falling through when it resolves to null.
+  /// A colour property for the states, falling through when it resolves to null.
   static Color resolve(
     WidgetStateProperty<Color?>? slot,
     Set<WidgetState> states,
     Color fallback,
   ) => slot?.resolve(states) ?? fallback;
 
-  /// This style with supplied slots replaced.
+  /// This style with supplied properties replaced.
   ExpressiveComponentThemeData copyWith({
     WidgetStateProperty<Color?>? backgroundColor,
     WidgetStateProperty<Color?>? foregroundColor,
@@ -349,10 +349,10 @@ class ExpressiveComponentThemeData with Diagnosticable {
     foregroundBuilder: foregroundBuilder ?? this.foregroundBuilder,
   );
 
-  /// This style, with [other]'s slots where this has none, as
-  /// `ButtonStyle.merge` and ui_core's `RawStyle.merge` do: a slot is
+  /// This style, with [other]'s properties where this has none, as
+  /// `ButtonStyle.merge` and ui_core's `RawStyle.merge` do: a property is
   /// kept whole. [ExpressiveComponentThemeData.layered] falls through
-  /// within a slot, state by state.
+  /// within a property, state by state.
   ///
   /// Before 0.2.0, [other] won: write `other.merge(this)` for that order,
   /// or `ExpressiveComponentThemeData.layered([other, this])` for its
@@ -386,7 +386,7 @@ class ExpressiveComponentThemeData with Diagnosticable {
     );
   }
 
-  /// Interpolates each stateful slot as Flutter's ButtonStyle does.
+  /// Interpolates each state-dependent property as Flutter's ButtonStyle does.
   static ExpressiveComponentThemeData lerp(
     ExpressiveComponentThemeData a,
     ExpressiveComponentThemeData b,

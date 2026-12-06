@@ -19,7 +19,7 @@ import '../theme.dart';
 import 'buttons.dart';
 import 'icon_buttons.dart';
 import 'text_fields.dart';
-import '../parts/slots.dart';
+import '../parts/child_widgets.dart';
 import '../parts/part_style.dart';
 import '../parts/corners.dart';
 import '../parts/style_layers.dart';
@@ -78,7 +78,7 @@ class ExpressiveFileUpload extends StatelessWidget {
   });
 
   /// Stateful visual overrides before the file upload theme: the area's
-  /// ground and ink, edge (side), outline and padding, resolved for
+  /// background and foreground, side, outline and padding, resolved for
   /// [WidgetState.dragged] while [dragging] and [WidgetState.error] with
   /// an [errorText].
   ///
@@ -349,7 +349,7 @@ class _FileRow extends StatelessWidget {
                     style: t.type.bodyLarge.copyWith(color: t.colors.onSurface),
                   ),
                   if (file.detail case final detail?)
-                    expressiveTextSlot(
+                    expressiveTextChild(
                       detail,
                       maxLines: 1,
                       style: t.type.bodySmall.copyWith(

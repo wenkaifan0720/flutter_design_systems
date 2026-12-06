@@ -1,23 +1,13 @@
 /// The themes the tests run every part in: Expressive's own (Baseline) and
-/// five an app could make, each baked from one seed by Expressive's theme
-/// tool and built as an app builds its own, through
-/// [ExpressiveThemeData.fromBaked], so every test proves that an app's own
+/// five an app could make, each written out role by role
+/// (`palette_colors.dart`) and built as an app builds its own, through the
+/// [ExpressiveThemeData] constructor, so every test proves that an app's own
 /// palettes hold. The docs site carries the same five as copyable code.
 library;
 
-import 'package:material_expressive_ui/material_expressive_parts.dart';
+import 'package:material_expressive_ui/material_expressive_ui.dart';
 
-import 'baked_presets.dart';
-
-/// The six baked records by id, Baseline first.
-const Map<String, ExpressiveBakedTheme> testBakedThemes = {
-  'baseline': expressiveBaselineTheme,
-  'slate': expressiveSlateTheme,
-  'bloom': expressiveBloomTheme,
-  'grove': expressiveGroveTheme,
-  'ember': expressiveEmberTheme,
-  'tide': expressiveTideTheme,
-};
+import 'palette_colors.dart';
 
 // Each theme's label.
 const Map<String, String> _labels = {
@@ -30,65 +20,60 @@ const Map<String, String> _labels = {
 };
 
 /// The themes' ids, the default (Baseline) first.
-final List<String> testThemeIds = List.unmodifiable(testBakedThemes.keys);
-
-/// [baked] as the spec an app writes: the record the theme tool bakes.
-ExpressiveThemeSpec _specOf(ExpressiveBakedTheme baked) => ExpressiveThemeSpec(
-  id: baked.id,
-  seed: baked.seed,
-  variant: ExpressiveSchemeVariant.values.byName(baked.variant),
-  contrast: baked.contrast,
-  motion: ExpressiveMotionScheme.values.byName(baked.motion.scheme),
-  expression: ExpressiveExpression.values.byName(baked.expression),
-  light: baked.colors.light,
-  dark: baked.colors.dark,
-  statusLight: baked.colors.statusLight,
-  statusDark: baked.colors.statusDark,
-);
+final List<String> testThemeIds = List.unmodifiable(_labels.keys);
 
 final Map<(String, Brightness, double), ExpressiveThemeData> _made = {};
 
 /// [id]'s theme in [brightness] at [contrastLevel] (0 or 1); the same
-/// arguments give the same instance. At contrast 1 an app's theme takes the
-/// level its record bakes.
+/// arguments give the same instance. At contrast 1 a palette takes its tuned
+/// high-contrast colours; any other level takes the colours its seed makes.
 ExpressiveThemeData testTheme(
   String id,
   Brightness brightness, {
   double contrastLevel = 0,
 }) {
-  final baked = testBakedThemes[id];
-  if (baked == null) throw ArgumentError.value(id, 'id');
+  if (!_labels.containsKey(id)) throw ArgumentError.value(id, 'id');
   return _made[(id, brightness, contrastLevel)] ??= _chartOf(
     id,
     brightness,
     id == 'baseline'
         ? ExpressiveThemeData.baseline(brightness, contrastLevel)
-        : contrastLevel == 0
-        ? ExpressiveThemeData.fromBaked(_specOf(baked), brightness)
-        : ExpressiveThemeData.fromBaked(_specOf(baked), brightness).copyWith(
-            colors: expressiveBakedAtContrast(baked, contrastLevel)
-                ? expressiveResolveColors(
-                    baked,
-                    brightness,
-                    contrast: contrastLevel,
-                  )
-                : ExpressiveThemeData.from(
-                    seed: Color(baked.seed),
-                    brightness: brightness,
-                    contrastLevel: contrastLevel,
-                    variant: ExpressiveSchemeVariant.values.byName(
-                      baked.variant,
-                    ),
-                  ).colors,
-          ),
+        : _paletteTheme(id, brightness, contrastLevel),
+  );
+}
+
+ExpressiveThemeData _paletteTheme(
+  String id,
+  Brightness brightness,
+  double contrastLevel,
+) {
+  final p = testPaletteRecords[id]!;
+  final light = brightness == Brightness.light;
+  final high = light ? p.lightHigh : p.darkHigh;
+  return ExpressiveThemeData(
+    id: id,
+    brightness: brightness,
+    colors: switch (contrastLevel) {
+      0 => light ? p.light : p.dark,
+      1 when high != null => high,
+      _ => ExpressiveThemeData.from(
+        seed: Color(p.seed),
+        brightness: brightness,
+        contrastLevel: contrastLevel,
+        variant: p.variant,
+      ).colors,
+    },
+    type: ExpressiveThemeData.baseline(brightness).type,
+    motion: ExpressiveMotion(scheme: p.motion),
+    status: light ? p.lightStatus : p.darkStatus,
   );
 }
 
 /// [theme] with the chart colours its palette sets where the roles alone
 /// would not read: by night bloom's and ember's vibrant primary containers
-/// are bright, so a series of light ink is lost on a band of them; their
-/// band takes the deep secondary container, which both series read on and
-/// which stands off the page.
+/// are bright, so a light series is lost on a band of them; their band takes
+/// the deep secondary container, which both series read on and which stands
+/// off the page.
 ExpressiveThemeData _chartOf(
   String id,
   Brightness brightness,

@@ -182,18 +182,19 @@ void main() {
       for (final size in ExpressiveButtonSize.values) {
         await tester.pumpWidget(
           _app(
-            ExpressiveHeroMoment(
-              child: ExpressiveFilledButton(
-                onPressed: () {},
-                size: size,
-                child: const Text('Go'),
-              ),
+            ExpressiveFilledButton(
+              onPressed: () {},
+              size: size,
+              child: const Text('Go'),
             ),
           ),
         );
         final box = _surfaceSize(tester);
         expect(box.height, size.height, reason: size.name);
-        expect(box.width, greaterThanOrEqualTo(ButtonBehavior.minWidth));
+        expect(
+          box.width,
+          greaterThanOrEqualTo(ExpressiveButtonBehavior.minWidth),
+        );
       }
       expect(ExpressiveButtonSize.values.map((s) => s.height), <double>[
         32,
@@ -215,12 +216,10 @@ void main() {
       for (final MapEntry(key: size, value: start) in cases.entries) {
         await tester.pumpWidget(
           _app(
-            ExpressiveHeroMoment(
-              child: ExpressiveFilledButton(
-                onPressed: () {},
-                size: size,
-                child: const Text('Book the table'),
-              ),
+            ExpressiveFilledButton(
+              onPressed: () {},
+              size: size,
+              child: const Text('Book the table'),
             ),
           ),
         );
@@ -350,7 +349,7 @@ void main() {
     testWidgets('a text button pads as every style at its size (Compose\'s '
         '`shapes` overload: contentPaddingFor)', (tester) async {
       Future<(double, double)> measure(Widget button) async {
-        await tester.pumpWidget(_app(ExpressiveHeroMoment(child: button)));
+        await tester.pumpWidget(_app(button));
         final surface = tester.getRect(find.byType(ExpressiveSurface).first);
         final label = tester.getRect(find.text('Book the table'));
         return (label.left - surface.left, surface.right - label.right);
@@ -410,9 +409,7 @@ void main() {
       expect(_surfaceSize(tester).height, 56);
     });
 
-    testWidgets('L and XL draw outside an ExpressiveHeroMoment', (
-      tester,
-    ) async {
+    testWidgets('L and XL draw', (tester) async {
       await tester.pumpWidget(
         _app(
           ExpressiveFilledButton(
@@ -1056,7 +1053,7 @@ void main() {
       expect(first.topLeft.x, 20);
       expect(
         first.topRight.x,
-        ConnectedButtonGroupSmallTokens.innerCornerCornerSize,
+        ExpressiveConnectedButtonGroupSmallTokens.innerCornerCornerSize,
       );
       final middle = _radii(
         tester,

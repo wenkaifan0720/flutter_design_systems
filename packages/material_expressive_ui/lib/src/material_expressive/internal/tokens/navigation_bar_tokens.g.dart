@@ -10,7 +10,7 @@ import 'keys.g.dart';
 import 'token_types.g.dart';
 
 /// Compose's `NavigationBarTokens`.
-abstract final class NavigationBarTokens {
+abstract final class ExpressiveNavigationBarTokens {
   /// md.comp.nav-bar.container.color
   static const ExpressiveColorRole containerColor =
       ExpressiveColorRole.surfaceContainer;

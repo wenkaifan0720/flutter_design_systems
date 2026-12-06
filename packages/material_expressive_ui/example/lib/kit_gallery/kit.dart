@@ -1,33 +1,38 @@
 /// Shared page layout, typography and theme selection for the Expressive
-/// gallery. Each demo takes a brightness and uses the current platform’s
-/// preview frame.
+/// gallery. Each demo takes a brightness; a whole-page demo stands in a
+/// frame of the current platform.
 library;
 
 import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter/rendering.dart' show RenderProxyBox, ScrollCacheExtent;
 import 'package:material_expressive_ui/material_expressive_ui.dart';
-import 'package:material_expressive_ui/material_expressive_host.dart';
 
 import 'kit_focus.dart';
+import 'kit_frame.dart';
 import 'kit_text.dart';
 import 'theme.dart';
 
 export 'kit_focus.dart';
 export 'kit_glyphs.dart';
 
-/// The preview frame for the current platform. Desktop platforms use the
-/// Android frame.
-PreviewPlatform get kitPlatform => PreviewPlatform.values.firstWhere(
-  (register) => register.targetPlatform == defaultTargetPlatform,
-  orElse: () => PreviewPlatform.android,
-);
+/// The platform a whole-page demo behaves as on: iOS on iOS, else Android.
+TargetPlatform get kitPlatform => defaultTargetPlatform == TargetPlatform.iOS
+    ? TargetPlatform.iOS
+    : TargetPlatform.android;
+
+/// The platform of the frame around [context] ([KitScreenFrame]), which a
+/// host or an app mounted inside the frame follows
+/// (`ExpressiveHost.platform`); null outside any frame, where it follows
+/// the device.
+TargetPlatform? kitFramePlatform(BuildContext context) =>
+    KitScreenFrame.platformOf(context);
 
 /// The preset the demos are shown in: [kitPreset] unless the package's
 /// gallery or a test picks another.
 String kitShownPreset = kitPreset;
 
 /// The shown preset's theme in [brightness], for a demo that mounts its
-/// own host or preview.
+/// own host or frame.
 ExpressiveThemeData Function(ExpressiveThemeData)? kitShownTheme;
 
 final _kitPresetThemes = <(String, Brightness), ExpressiveThemeData>{};
@@ -72,21 +77,71 @@ final RawNamedPalette kitBaseline = RawNamedPalette(
 /// (`expressive · baseline`).
 String get kitMeta => 'expressive · $kitShownPreset';
 
-/// A demo that is its own whole page: [child] previewed alone, in the
-/// ambient register and [brightness]. In the live example
-/// ([KitLiveViewport]) the page sits under the example's own app bar, so
-/// the register's drawn system bars stay off.
+/// A demo that is its own whole page: [child] alone in a phone-sized
+/// frame ([KitScreenFrame]), under its own host and navigator, in
+/// [brightness].
 Widget kitSurface({required Brightness brightness, required Widget child}) =>
-    Builder(
-      builder: (context) => ExpressivePreview(
+    Semantics(
+      // Its own screen to assistive technology: a modal raised in it
+      // blocks the page under it in the frame, never the gallery.
+      container: true,
+      child: KitScreenFrame(
         platform: kitPlatform,
         brightness: brightness,
-        theme: kitTheme(Brightness.light),
-        darkTheme: kitTheme(Brightness.dark),
-        systemBars: !KitLiveViewport.of(context),
-        child: child,
+        child: ExpressiveHost(
+          theme: kitTheme(Brightness.light),
+          darkTheme: kitTheme(Brightness.dark),
+          brightness: brightness,
+          // The frame's platform: the page behaves as on the phone it draws.
+          platform: kitPlatform,
+          child: _KitPageNavigator(child: child),
+        ),
       ),
     );
+
+/// The page's own navigator, for the routes its demos push. It is no app of
+/// its own: the page reads in the gallery's direction and language, and Tab
+/// goes on from its last control to the gallery around it.
+class _KitPageNavigator extends StatefulWidget {
+  const _KitPageNavigator({required this.child});
+
+  final Widget child;
+
+  @override
+  State<_KitPageNavigator> createState() => _KitPageNavigatorState();
+}
+
+class _KitPageNavigatorState extends State<_KitPageNavigator> {
+  final GlobalKey<NavigatorState> _navigator = GlobalKey<NavigatorState>();
+  late final ValueNotifier<Widget> _page = ValueNotifier<Widget>(widget.child);
+
+  @override
+  void didUpdateWidget(_KitPageNavigator oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    _page.value = widget.child;
+  }
+
+  @override
+  void dispose() {
+    _page.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => Navigator(
+    key: _navigator,
+    // Unclipped, as an app's navigator is: the frame clips the screen.
+    clipBehavior: Clip.none,
+    routeTraversalEdgeBehavior: TraversalEdgeBehavior.parentScope,
+    onGenerateRoute: (settings) => PageRouteBuilder<void>(
+      settings: settings,
+      pageBuilder: (context, _, _) => ValueListenableBuilder<Widget>(
+        valueListenable: _page,
+        builder: (context, page, _) => page,
+      ),
+    ),
+  );
+}
 
 /// A demo screen: a scrolling [KitPage] titled [title], of labelled
 /// [sections] (one per variant or state) or of one [body].
@@ -164,7 +219,7 @@ class KitPage extends StatelessWidget {
     if (KitLiveViewport.of(context)) {
       // On the start edge, where the example's app bar title and tabs
       // start: one edge down the window, not three. Its own Tab: the page
-      // stands in a preview, an app of its own (KitFocusActions).
+      // stands in a frame, an app of its own (KitFocusActions).
       return KitFocusActions(
         child: SafeArea(
           bottom: allowance == 0,
@@ -527,7 +582,7 @@ Widget kitSpecimenStage({
   required KitFrame frame,
   required Widget child,
 }) => Builder(
-  builder: (outer) => PreviewFrame(
+  builder: (outer) => KitScreenFrame(
     brightness: brightness,
     // Its own screen to assistive technology: its first route's barrier hides
     // only what it paints, never the gallery around it.
@@ -538,6 +593,8 @@ Widget kitSpecimenStage({
         theme: kitPresetTheme(style, Brightness.light),
         darkTheme: kitPresetTheme(style, Brightness.dark),
         brightness: brightness,
+        // The frame's platform (its default, Android).
+        platform: TargetPlatform.android,
         // The stage reads in its page's direction, not its English locale's.
         builder: (context, home) => Directionality(
           textDirection: Directionality.maybeOf(outer) ?? TextDirection.ltr,
@@ -587,7 +644,3 @@ class _KitStage extends StatelessWidget {
 /// ([ExpressivePage]), keyed [key].
 Page<void> kitRoutePage(LocalKey key, Widget child) =>
     ExpressivePage<void>(key: key, child: child);
-
-/// Every row of the shared inventory, each its live class
-/// ([ExpressiveInventoryGallery]).
-Widget kitInventoryGallery() => const ExpressiveInventoryGallery();

@@ -32,14 +32,14 @@ import 'type.dart';
 
 export 'parts/density.dart' show ExpressiveDensity;
 
-/// No colour at all: Compose's `Color.Transparent`, the ground of a
+/// No colour at all: Compose's `Color.Transparent`, the background of a
 /// container that draws nothing of its own (a state layer's resting
 /// colour, a row with no fill).
 const Color expressiveTransparent = Color(0x00000000);
 
 /// The motion scheme a theme runs.
 enum ExpressiveMotionScheme {
-  /// Springs that overshoot: Material's default, and every hero moment's.
+  /// Springs that overshoot: Material's default.
   expressive,
 
   /// Nearly critically damped spatial springs (ζ = 0.9), for utilitarian
@@ -97,12 +97,12 @@ class ExpressiveStateLayers with Diagnosticable {
     required this.draggedOpacity,
   });
 
-  /// The generated `StateTokens`.
+  /// The generated `ExpressiveStateTokens`.
   static const ExpressiveStateLayers tokens = ExpressiveStateLayers(
-    hoverOpacity: StateTokens.hoverStateLayerOpacity,
-    focusOpacity: StateTokens.focusStateLayerOpacity,
-    pressedOpacity: StateTokens.pressedStateLayerOpacity,
-    draggedOpacity: StateTokens.draggedStateLayerOpacity,
+    hoverOpacity: ExpressiveStateTokens.hoverStateLayerOpacity,
+    focusOpacity: ExpressiveStateTokens.focusStateLayerOpacity,
+    pressedOpacity: ExpressiveStateTokens.pressedStateLayerOpacity,
+    draggedOpacity: ExpressiveStateTokens.draggedStateLayerOpacity,
   );
 
   /// md.sys.state.hover.state-layer-opacity.
@@ -367,100 +367,29 @@ ExpressiveChartColors? _baselineChartColors(
   _ => null,
 };
 
-/// The expression budget: how many hero moments an app may spend
-///, at most one per page.
-enum ExpressiveExpression {
-  /// No hero moments.
-  calm,
-
-  /// One hero moment per app: the default.
-  balanced,
-
-  /// Two hero moments per app.
-  bold,
-}
-
-/// A theme’s seed, scheme variant, contrast, motion and colour roles.
-///
-/// Use [ExpressiveThemeData.fromBaked] to build a theme from this record. [ExpressiveThemeData.forApp] looks it up by [id].
-@immutable
-class ExpressiveThemeSpec {
-  /// A theme spec of the given record.
-  const ExpressiveThemeSpec({
-    required this.id,
-    required this.seed,
-    required this.variant,
-    required this.contrast,
-    required this.motion,
-    required this.expression,
-    required this.light,
-    required this.dark,
-    this.statusLight = const <String, int>{},
-    this.statusDark = const <String, int>{},
-  });
-
-  /// The theme's id: its `themes/<id>/` directory, a lower-case slug.
-  final String id;
-
-  /// The seed colour, ARGB.
-  final int seed;
-
-  /// The tonal-scheme variant the colours were baked from.
-  final ExpressiveSchemeVariant variant;
-
-  /// The contrast level the colours were baked at, Material's -1 to 1.
-  final double contrast;
-
-  /// The motion scheme.
-  final ExpressiveMotionScheme motion;
-
-  /// The expression budget.
-  final ExpressiveExpression expression;
-
-  /// Every colour role in light, by [ExpressiveColorRole] name, as ARGB.
-  final Map<String, int> light;
-
-  /// Every colour role in dark. Baked, never an inversion of [light].
-  final Map<String, int> dark;
-
-  /// The status tones in light, by name (`success`, `onSuccess`,
-  /// `successContainer`, `onSuccessContainer`, and the same for
-  /// `warning`), as ARGB: [ExpressiveThemeData.status]. Empty for a spec
-  /// baked without them, which then wears the default preset's.
-  final Map<String, int> statusLight;
-
-  /// The status tones in dark. Baked, never an inversion of [statusLight].
-  final Map<String, int> statusDark;
-}
-
 /// A custom colour and its container, with their contrasting foreground colours.
 @immutable
 class ExpressiveCustomColor {
   /// A custom colour with its on-colour, container and on-container.
   const ExpressiveCustomColor({
-    required this._color,
-    required this._onColor,
-    required this._container,
-    required this._onContainer,
+    required this.color,
+    required this.onColor,
+    required this.container,
+    required this.onContainer,
     this.label,
   });
 
-  final int _color;
-  final int _onColor;
-  final int _container;
-  final int _onContainer;
-
   /// The colour itself: a mark, such as a status dot.
-  Color get color => Color(_color);
+  final Color color;
 
   /// Content on [color].
-  Color get onColor => Color(_onColor);
+  final Color onColor;
 
   /// The colour's container: a status's fill.
-  Color get container => Color(_container);
+  final Color container;
 
   /// Content on [container]: a status's label.
-  Color get onContainer => Color(_onContainer);
+  final Color onContainer;
 
   /// Optional display name for the colour in a swatch or accessible label.
   final String? label;
@@ -468,98 +397,50 @@ class ExpressiveCustomColor {
   @override
   bool operator ==(Object other) =>
       other is ExpressiveCustomColor &&
-      other._color == _color &&
-      other._onColor == _onColor &&
-      other._container == _container &&
-      other._onContainer == _onContainer &&
+      other.color == color &&
+      other.onColor == onColor &&
+      other.container == container &&
+      other.onContainer == onContainer &&
       other.label == label;
 
   @override
   int get hashCode =>
-      Object.hash(_color, _onColor, _container, _onContainer, label);
+      Object.hash(color, onColor, container, onContainer, label);
 }
 
-/// One theme's custom colours, light and dark, by name.
-@immutable
-class ExpressiveCustomColorSet {
-  /// A set of custom colours for [light] and [dark].
-  const ExpressiveCustomColorSet({required this.light, required this.dark});
-
-  /// Every custom colour in light.
-  final Map<String, ExpressiveCustomColor> light;
-
-  /// Every custom colour in dark. Baked, never an inversion of [light].
-  final Map<String, ExpressiveCustomColor> dark;
-
-  /// The colours in [brightness].
-  Map<String, ExpressiveCustomColor> of(Brightness brightness) =>
-      brightness == Brightness.dark ? dark : light;
-}
-
-/// Named custom colour groups for each of an app's themes.
-@immutable
-class ExpressiveCustomColors {
-  /// Custom colours with the given [names] and [themes].
-  const ExpressiveCustomColors({required this.names, required this.themes});
-
-  /// Every colour's name, in the order the app declares them.
-  final List<String> names;
-
-  /// Each of the app's own themes' colours, by theme id, the default first.
-  final Map<String, ExpressiveCustomColorSet> themes;
-
-  /// Returns the named colour at [theme]'s brightness. System presets use
-  /// the default app theme's colours. Throws [ArgumentError] for an unknown name.
-  ExpressiveCustomColor of(String name, ExpressiveThemeData theme) {
-    if (!names.contains(name)) {
-      throw ArgumentError.value(
-        name,
-        'name',
-        'No custom colour; the app has '
-            '${names.isEmpty ? 'none' : names.join(', ')}',
-      );
-    }
-    final set = themes[theme.id] ?? themes.values.first;
-    return set.of(theme.brightness)[name]!;
-  }
-}
-
+/// [baked]'s status tones in [brightness]; null when it carries none.
 ExpressiveStatusColors? _resolveStatus(
   ExpressiveBakedTheme baked,
   Brightness brightness,
-) => ExpressiveStatusColors.fromMap(
-  brightness == Brightness.dark
+) {
+  final tones = brightness == Brightness.dark
       ? baked.colors.statusDark
-      : baked.colors.statusLight,
-);
+      : baked.colors.statusLight;
+  if (tones.isEmpty) return null;
+  ExpressiveCustomColor group(String name) {
+    final cap = '${name[0].toUpperCase()}${name.substring(1)}';
+    Color of(String key) => Color(
+      tones[key] ?? (throw StateError('The status tones carry no "$key".')),
+    );
+    return ExpressiveCustomColor(
+      color: of(name),
+      onColor: of('on$cap'),
+      container: of('${name}Container'),
+      onContainer: of('on${cap}Container'),
+    );
+  }
+
+  return ExpressiveStatusColors(
+    success: group('success'),
+    warning: group('warning'),
+  );
+}
 
 /// Success and warning colours harmonized to the theme's seed.
 @immutable
 class ExpressiveStatusColors {
   /// Status tones of the given groups.
   const ExpressiveStatusColors({required this.success, required this.warning});
-
-  /// `light` or `dark` (`BakedColors.statusLight`), by name; null when the
-  /// map holds none.
-  static ExpressiveStatusColors? fromMap(Map<String, int> tones) {
-    if (tones.isEmpty) return null;
-    ExpressiveCustomColor group(String name) {
-      final cap = '${name[0].toUpperCase()}${name.substring(1)}';
-      int of(String key) =>
-          tones[key] ?? (throw StateError('The status tones carry no "$key".'));
-      return ExpressiveCustomColor(
-        color: of(name),
-        onColor: of('on$cap'),
-        container: of('${name}Container'),
-        onContainer: of('on${cap}Container'),
-      );
-    }
-
-    return ExpressiveStatusColors(
-      success: group('success'),
-      warning: group('warning'),
-    );
-  }
 
   /// What went well: a saved change, a passed check.
   final ExpressiveCustomColor success;
@@ -573,7 +454,7 @@ class ExpressiveStatusColors {
   /// steps.
   ExpressiveStatusColors harmonizedTo(Color seed) {
     final source = seed.toARGB32();
-    int turn(Color c) => Blend.harmonize(c.toARGB32(), source);
+    Color turn(Color c) => Color(Blend.harmonize(c.toARGB32(), source));
     ExpressiveCustomColor group(ExpressiveCustomColor g) =>
         ExpressiveCustomColor(
           color: turn(g.color),
@@ -607,7 +488,7 @@ class ExpressiveStatusColors {
       ExpressiveCustomColor x,
       ExpressiveCustomColor y,
     ) {
-      int mix(Color p, Color q) => Color.lerp(p, q, t)!.toARGB32();
+      Color mix(Color p, Color q) => Color.lerp(p, q, t)!;
       return ExpressiveCustomColor(
         color: mix(x.color, y.color),
         onColor: mix(x.onColor, y.onColor),
@@ -636,9 +517,9 @@ class ExpressiveStatusColors {
 /// through `context.expressiveTheme`, as Material's components read
 /// `ThemeData`.
 ///
-/// Build Expressive's own with [ExpressiveThemeData.baseline], an app's
-/// palette with [ExpressiveThemeData.from] its seed, or an app's baked
-/// themes with [forApp]; [ExpressiveApp] mounts it (or [ExpressiveTheme],
+/// Build Expressive's own with [ExpressiveThemeData.baseline], or an app's
+/// palette with [ExpressiveThemeData.from] its seed; [ExpressiveApp] mounts
+/// it (or [ExpressiveTheme],
 /// the one root widget, in any app's `builder:`):
 ///
 /// ```dart
@@ -654,13 +535,12 @@ class ExpressiveStatusColors {
 /// ```
 @immutable
 class ExpressiveThemeData with Diagnosticable {
-  /// A theme from its parts. Prefer [ExpressiveThemeData.baseline],
-  /// [ExpressiveThemeData.from] or [forApp]: a theme's colours are baked
-  /// from its record or derived from a seed, never typed.
+  /// A theme from its parts. Prefer [ExpressiveThemeData.baseline] or
+  /// [ExpressiveThemeData.from]: a theme's colours are derived from a seed
+  /// as a set, not picked one by one.
   ExpressiveThemeData({
     required this.id,
     required this.brightness,
-    required this.expression,
     required this.colors,
     required this.type,
     RawShapeScheme? shapeScheme,
@@ -860,50 +740,6 @@ class ExpressiveThemeData with Diagnosticable {
     );
   }
 
-  /// [spec], an app's baked theme, in [brightness]. Throws an
-  /// [ArgumentError] for a record `theme.json` would refuse, and a
-  /// [StateError] unless its colours carry exactly the
-  /// [ExpressiveColorRole]s.
-  factory ExpressiveThemeData.fromBaked(
-    ExpressiveThemeSpec spec,
-    Brightness brightness,
-  ) => _fromBaked(_bake(spec), brightness);
-
-  /// The theme [id] in [brightness] for an app whose own baked themes are
-  /// [appThemes]: the app theme of that id, else the system preset. Throws
-  /// an [ArgumentError] for an id neither has, and when two app themes
-  /// share an id.
-  static ExpressiveThemeData forApp(
-    String id,
-    List<ExpressiveThemeSpec> appThemes,
-    Brightness brightness,
-  ) {
-    final ids = <String>{};
-    for (final spec in appThemes) {
-      if (!ids.add(spec.id)) {
-        throw ArgumentError.value(
-          spec.id,
-          'appThemes',
-          'Two app themes are named "${spec.id}"',
-        );
-      }
-    }
-    for (final spec in appThemes) {
-      if (spec.id == id) return ExpressiveThemeData.fromBaked(spec, brightness);
-    }
-    final baked = expressiveBakedThemes[id];
-    if (baked == null) {
-      throw ArgumentError.value(
-        id,
-        'id',
-        'Neither the app nor Expressive has a theme "$id"; the app has '
-            '${ids.isEmpty ? 'none' : ids.join(', ')} and Expressive has '
-            '${expressiveBakedThemes.keys.join(', ')}',
-      );
-    }
-    return _baked(id, brightness, baked.contrast);
-  }
-
   /// Expressive's own theme: Compose's default scheme, what
   /// `MaterialExpressiveTheme` paints unthemed (seed #6750A4, tonal spot,
   /// Expressive motion, balanced), in [brightness] at [contrastLevel]:
@@ -961,40 +797,12 @@ class ExpressiveThemeData with Diagnosticable {
     return theme;
   }
 
-  static final RegExp _themeId = RegExp(r'^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$');
-
-  /// [spec] as the internal baked theme the foundations resolve: its
-  /// record and colours, the one type scale and Compose's corner scale.
-  static ExpressiveBakedTheme _bake(ExpressiveThemeSpec spec) {
-    if (!_themeId.hasMatch(spec.id)) {
-      throw ArgumentError.value(spec.id, 'spec.id', 'Not a lower-case slug');
-    }
-    return ExpressiveBakedTheme(
-      id: spec.id,
-      seed: spec.seed,
-      variant: spec.variant.name,
-      contrast: spec.contrast,
-      expression: spec.expression.name,
-      source: null,
-      colors: ExpressiveBakedColors(
-        light: spec.light,
-        dark: spec.dark,
-        statusLight: spec.statusLight,
-        statusDark: spec.statusDark,
-      ),
-      type: const ExpressiveBakedTextTheme(),
-      shapes: expressiveComposeDefaultShapes,
-      motion: ExpressiveBakedMotion(scheme: spec.motion.name),
-    );
-  }
-
   static ExpressiveThemeData _fromBaked(
     ExpressiveBakedTheme baked,
     Brightness brightness,
   ) => ExpressiveThemeData(
     id: baked.id,
     brightness: brightness,
-    expression: ExpressiveExpression.values.byName(baked.expression),
     colors: expressiveResolveColors(baked, brightness),
     type: expressiveResolveTextTheme(baked, brightness),
     shapeScheme: expressiveResolveShapeScheme(baked),
@@ -1002,14 +810,12 @@ class ExpressiveThemeData with Diagnosticable {
     status: _resolveStatus(baked, brightness),
   );
 
-  /// The theme's id: its `themes/<id>/` directory and preset name.
+  /// The theme's name: `baseline` for [ExpressiveThemeData.baseline] and
+  /// the themes [ExpressiveThemeData.from] derives from it.
   final String id;
 
-  /// Light or dark. Dark is generated, never an inversion of light.
+  /// Light or dark. Dark is derived on its own, never an inversion of light.
   final Brightness brightness;
-
-  /// The theme's expression budget.
-  final ExpressiveExpression expression;
 
   /// The colour roles (`color.dart`).
   final ExpressiveColorScheme colors;
@@ -1159,133 +965,133 @@ class ExpressiveThemeData with Diagnosticable {
   /// A text field's.
   final ExpressiveComponentThemeData textFieldTheme;
 
-  /// Visual slots for the card component.
+  /// Theme overrides for the card component.
   final ExpressiveComponentThemeData cardTheme;
 
-  /// Visual slots for the fab component.
+  /// Theme overrides for the fab component.
   final ExpressiveComponentThemeData floatingActionButtonTheme;
 
-  /// Visual slots for the splitButton component.
+  /// Theme overrides for the splitButton component.
   final ExpressiveComponentThemeData splitButtonTheme;
 
-  /// Visual slots for the checkbox component.
+  /// Theme overrides for the checkbox component.
   final ExpressiveComponentThemeData checkboxTheme;
 
-  /// Visual slots for the radio component.
+  /// Theme overrides for the radio component.
   final ExpressiveComponentThemeData radioTheme;
 
-  /// Visual slots for the switchControl component.
+  /// Theme overrides for the switchControl component.
   final ExpressiveComponentThemeData switchTheme;
 
-  /// Visual slots for the slider component.
+  /// Theme overrides for the slider component.
   final ExpressiveComponentThemeData sliderTheme;
 
-  /// Visual slots for the quantityStepper component.
+  /// Theme overrides for the quantityStepper component.
   final ExpressiveComponentThemeData numberFieldTheme;
 
-  /// Visual slots for the codeField component.
+  /// Theme overrides for the codeField component.
   final ExpressiveComponentThemeData inputOtpTheme;
 
-  /// Visual slots for the select component.
+  /// Theme overrides for the select component.
   final ExpressiveComponentThemeData selectTheme;
 
-  /// Visual slots for the search component.
+  /// Theme overrides for the search component.
   final ExpressiveComponentThemeData searchTheme;
 
-  /// Visual slots for the tooltip component.
+  /// Theme overrides for the tooltip component.
   final ExpressiveComponentThemeData tooltipTheme;
 
-  /// Visual slots for the popover component.
+  /// Theme overrides for the popover component.
   final ExpressiveComponentThemeData popoverTheme;
 
-  /// Visual slots for the bottomSheet component.
+  /// Theme overrides for the bottomSheet component.
   final ExpressiveComponentThemeData bottomSheetTheme;
 
-  /// Visual slots for the datePicker component.
+  /// Theme overrides for the datePicker component.
   final ExpressiveComponentThemeData datePickerTheme;
 
-  /// Visual slots for the timePicker component.
+  /// Theme overrides for the timePicker component.
   final ExpressiveComponentThemeData timePickerTheme;
 
-  /// Visual slots for the badge component.
+  /// Theme overrides for the badge component.
   final ExpressiveComponentThemeData badgeTheme;
 
-  /// Visual slots for the avatar component.
+  /// Theme overrides for the avatar component.
   final ExpressiveComponentThemeData avatarTheme;
 
-  /// Visual slots for the option component.
+  /// Theme overrides for the option component.
   final ExpressiveComponentThemeData optionTheme;
 
-  /// Visual slots for the messageBubble component.
+  /// Theme overrides for the messageBubble component.
   final ExpressiveComponentThemeData messageBubbleTheme;
 
-  /// Visual slots for the banner component.
+  /// Theme overrides for the banner component.
   final ExpressiveComponentThemeData bannerTheme;
 
-  /// Visual slots for the toolbar component.
+  /// Theme overrides for the toolbar component.
   final ExpressiveComponentThemeData toolbarTheme;
 
-  /// Visual slots for the tab component.
+  /// Theme overrides for the tab component.
   final ExpressiveComponentThemeData tabTheme;
 
-  /// Visual slots for the tabBar component.
+  /// Theme overrides for the tabBar component.
   final ExpressiveComponentThemeData tabBarTheme;
 
-  /// Visual slots for the navigationItem component.
+  /// Theme overrides for the navigationItem component.
   final ExpressiveComponentThemeData navigationItemTheme;
 
-  /// Visual slots for the navigationRail component.
+  /// Theme overrides for the navigationRail component.
   final ExpressiveComponentThemeData navigationRailTheme;
 
-  /// Visual slots for the navigationBar component.
+  /// Theme overrides for the navigationBar component.
   final ExpressiveComponentThemeData navigationBarTheme;
 
-  /// Visual slots for the rating component.
+  /// Theme overrides for the rating component.
   final ExpressiveComponentThemeData ratingTheme;
 
-  /// Visual slots for the table component.
+  /// Theme overrides for the table component.
   final ExpressiveComponentThemeData tableTheme;
 
-  /// Visual slots for chart frames and content.
+  /// Theme overrides for chart frames and content.
   final ExpressiveComponentThemeData chartTheme;
 
-  /// Visual slots for the pageDots family.
+  /// Theme overrides for the pageDots family.
   final ExpressiveComponentThemeData pageDotsTheme;
 
-  /// Visual slots for the carousel family.
+  /// Theme overrides for the carousel family.
   final ExpressiveComponentThemeData carouselTheme;
 
-  /// Visual slots for the stepProgress family.
+  /// Theme overrides for the stepProgress family.
   final ExpressiveComponentThemeData stepProgressTheme;
 
-  /// Visual slots for the meter family.
+  /// Theme overrides for the meter family.
   final ExpressiveComponentThemeData meterTheme;
 
-  /// Visual slots for the progressIndicator family.
+  /// Theme overrides for the progressIndicator family.
   final ExpressiveComponentThemeData progressIndicatorTheme;
 
-  /// Visual slots for the image family.
+  /// Theme overrides for the image family.
   final ExpressiveComponentThemeData imageTheme;
 
-  /// Visual slots for the skeleton family.
+  /// Theme overrides for the skeleton family.
   final ExpressiveComponentThemeData skeletonTheme;
 
-  /// Visual slots for the screenState family.
+  /// Theme overrides for the screenState family.
   final ExpressiveComponentThemeData statusViewTheme;
 
-  /// Visual slots for the loadingIndicator family.
+  /// Theme overrides for the loadingIndicator family.
   final ExpressiveComponentThemeData loadingIndicatorTheme;
 
-  /// The section header's: its words (textStyle, foregroundColor), padding and ground.
+  /// The section header's: its words (textStyle, foregroundColor), padding and background.
   final ExpressiveComponentThemeData sectionHeaderTheme;
 
   /// The divider's: its line (foregroundColor, side's width) and padding (its insets).
   final ExpressiveComponentThemeData dividerTheme;
 
-  /// The list section's: its segments' ground (backgroundColor) and footer words (textStyle, foregroundColor).
+  /// The list section's: its segments' background (backgroundColor) and footer words (textStyle, foregroundColor).
   final ExpressiveComponentThemeData listSectionTheme;
 
-  /// The stat's: its number (textStyle, foregroundColor), padding and ground.
+  /// The stat's: its number (textStyle, foregroundColor), padding and background.
   final ExpressiveComponentThemeData statTheme;
 
   /// The timeline's: titles (textStyle, foregroundColor), line and resting marks (outline), the current mark (backgroundColor).
@@ -1297,7 +1103,7 @@ class ExpressiveThemeData with Diagnosticable {
   /// The button group's: a style its buttons take, under each button's own.
   final ExpressiveComponentThemeData buttonGroupTheme;
 
-  /// The toggle group's segments: ground, ink, edge, outline and words, state by state.
+  /// The toggle group's segments: background, foreground, side, outline and text style, state by state.
   final ExpressiveComponentThemeData toggleGroupTheme;
 
   /// The breadcrumb's: its ancestors take it as their buttons' style; the current step its words in the selected state; the chevrons its outline.
@@ -1309,25 +1115,25 @@ class ExpressiveThemeData with Diagnosticable {
   /// The scroll area's: the thumb (foregroundColor and shape, state by state: hovered, pressed), the track (backgroundColor) and its edge (side).
   final ExpressiveComponentThemeData scrollAreaTheme;
 
-  /// The side sheet's: its ground and ink (backgroundColor, foregroundColor), outline, title words (textStyle) and body padding.
+  /// The side sheet's: its colours (backgroundColor, foregroundColor), outline, title words (textStyle) and body padding.
   final ExpressiveComponentThemeData sheetTheme;
 
   /// The data table's: header words (textStyle, foregroundColor; a sorted column in the selected state) and rows (backgroundColor, foregroundColor, shape, state by state; a chosen row selected).
   final ExpressiveComponentThemeData dataTableTheme;
 
-  /// The file upload's area: ground, ink, edge (side), outline and padding, state by state (dragged while a file is over it, error).
+  /// The file upload's area: background, foreground, side, outline and padding, state by state (dragged while a file is over it, error).
   final ExpressiveComponentThemeData fileUploadTheme;
 
   /// The color picker's: the area's outline (shape) and the swatch's edge (side).
   final ExpressiveComponentThemeData colorPickerTheme;
 
-  /// The menu bar's: the bar's ground (backgroundColor at rest), outline and padding; its titles' words and ink (textStyle, foregroundColor) and an open title's ground (backgroundColor in the selected state).
+  /// The menu bar's: the bar's background (backgroundColor at rest), outline and padding; its titles' text (textStyle, foregroundColor) and an open title's background (backgroundColor in the selected state).
   final ExpressiveComponentThemeData menuBarTheme;
 
-  /// The multi-select's field: its edge (side), ground, ink and outline, state by state (focused, hovered, error, disabled).
+  /// The multi-select's field: its side, background, foreground and outline, state by state (focused, hovered, error, disabled).
   final ExpressiveComponentThemeData multiSelectTheme;
 
-  /// The calendar's days: ground, ink, outline and words, state by state (a chosen day selected, an unavailable one disabled), today's ring (side) and the range band (outline).
+  /// The calendar's days: background, foreground, outline and text style, state by state (a chosen day selected, an unavailable one disabled), today's ring (side) and the range band (outline).
   final ExpressiveComponentThemeData calendarTheme;
 
   /// Every component theme, in the constructor's order.
@@ -1485,7 +1291,7 @@ class ExpressiveThemeData with Diagnosticable {
 
   /// The state-layer opacities every part shows over its container when
   /// hovered, focused, pressed or dragged (`states.dart`): Compose's
-  /// `StateTokens` by default.
+  /// `ExpressiveStateTokens` by default.
   ///
   /// ```dart
   /// ExpressiveThemeData.baseline().copyWith(stateLayers: ExpressiveStateLayers.tokens.copyWith(hoverOpacity: .04))
@@ -1497,7 +1303,7 @@ class ExpressiveThemeData with Diagnosticable {
   /// reveal and conceal, a table's sort marks, a snackbar's and a banner's
   /// status. Material Symbols Rounded by default
   /// ([ExpressiveGlyphs.symbols]); `merge` an app's own roles over them.
-  /// A glyph an app hands a part's slot is drawn as given.
+  /// A glyph an app gives a part is drawn as given.
   ///
   /// ```dart
   /// ExpressiveThemeData.baseline().copyWith(glyphs: ExpressiveGlyphs.symbols.merge(const RawGlyphs.icons({RawGlyph.close: ExpressiveSymbols.cancel})))
@@ -1538,7 +1344,6 @@ class ExpressiveThemeData with Diagnosticable {
   /// one foundation, or a subtree's (mount it on an [ExpressiveTheme]). A
   /// named component theme (`chipTheme:`) replaces that one.
   ExpressiveThemeData copyWith({
-    ExpressiveExpression? expression,
     ExpressiveColorScheme? colors,
     ExpressiveTextTheme? type,
     RawShapeScheme? shapeScheme,
@@ -1624,7 +1429,6 @@ class ExpressiveThemeData with Diagnosticable {
   }) => ExpressiveThemeData(
     id: id,
     brightness: brightness,
-    expression: expression ?? this.expression,
     colors: colors ?? this.colors,
     type: type ?? this.type,
     shapeScheme: shapeScheme ?? this.shapeScheme,
@@ -1716,7 +1520,6 @@ class ExpressiveThemeData with Diagnosticable {
       other is ExpressiveThemeData &&
       other.id == id &&
       other.brightness == brightness &&
-      other.expression == expression &&
       other.colors == colors &&
       other.type == type &&
       other.shapeScheme == shapeScheme &&
@@ -1733,7 +1536,6 @@ class ExpressiveThemeData with Diagnosticable {
   int get hashCode => Object.hash(
     id,
     brightness,
-    expression,
     colors,
     type,
     shapeScheme,
@@ -1750,9 +1552,9 @@ class ExpressiveThemeData with Diagnosticable {
   /// [a] and [b] interpolated at [t] (0 is [a], 1 is [b]), as
   /// `ThemeData.lerp` is: every colour role through
   /// [ExpressiveColorScheme.lerp], the status tones colour by colour, the
-  /// component themes slot by slot
+  /// component themes property by property
   /// ([ExpressiveComponentThemeData.lerp]), and the parts that do not interpolate
-  /// (the id, the brightness, the expression budget and the motion scheme)
+  /// (the id, the brightness and the motion scheme)
   /// taken from [a] below one half and from [b] from it. The type scale
   /// and the shape scheme ([RawShapeScheme.lerp]) interpolate. [t] may overshoot, as a spring does.
   static ExpressiveThemeData lerp(
@@ -1765,7 +1567,6 @@ class ExpressiveThemeData with Diagnosticable {
     return ExpressiveThemeData(
       id: near.id,
       brightness: near.brightness,
-      expression: near.expression,
       colors: ExpressiveColorScheme.lerp(a.colors, b.colors, t),
       type: ExpressiveTextTheme.lerp(a.type, b.type, t),
       shapeScheme: RawShapeScheme.lerp(a.shapeScheme, b.shapeScheme, t),
@@ -2127,7 +1928,6 @@ class ExpressiveThemeData with Diagnosticable {
     properties
       ..add(StringProperty('id', id))
       ..add(EnumProperty<Brightness>('brightness', brightness))
-      ..add(EnumProperty<ExpressiveExpression>('expression', expression))
       ..add(DiagnosticsProperty<ExpressiveColorScheme>('colors', colors))
       ..add(DiagnosticsProperty<ExpressiveTextTheme>('type', type))
       ..add(DiagnosticsProperty<RawShapeScheme>('shapeScheme', shapeScheme))
@@ -2182,17 +1982,17 @@ class ExpressiveThemeData with Diagnosticable {
 /// restyles a subtree. It follows the app into overlays and routes that
 /// capture themes (its mount is an [InheritedTheme]).
 ///
-/// A scope also sets the ink below it: the ambient [DefaultTextStyle] and
+/// A scope also sets the text and icon colour below it: the ambient [DefaultTextStyle] and
 /// [IconTheme] colour become its scheme's `onSurface`, as a surface's
 /// `contentColor` does. Uncoloured text and glyphs under a retinted page
 /// (an artwork scheme, a re-scoped footer) therefore take the page's own
-/// ink rather than the ink of the theme around it. A surface or component
+/// colour rather than the colour of the theme around it. A surface or component
 /// inside the scope that sets its own content colour still wins.
 ///
 /// It also sets the text-selection colours below it, as Compose's
 /// `MaterialTheme` provides `LocalTextSelectionColors`: handles and caret in
 /// `primary`, the selection's background `primary` at
-/// `HostBehavior.textSelectionBackgroundOpacity`. A field's selection is
+/// `ExpressiveHostBehavior.textSelectionBackgroundOpacity`. A field's selection is
 /// Expressive's whatever Material theme the app wears.
 ///
 /// ```dart
@@ -2238,7 +2038,7 @@ class ExpressiveTheme extends StatelessWidget {
     // MaterialApp sets Flutter's error style; either way the red, double
     // yellow underlined fallback would reach every route and overlay. A scope
     // over either supplies the body style, as ExpressiveHost does; a scope
-    // under a real style only retints its ink.
+    // under a real style only retints its text and icons.
     final inherited = DefaultTextStyle.of(context).style;
     final unstyled =
         inherited.fontSize == null ||
@@ -2264,15 +2064,15 @@ class ExpressiveTheme extends StatelessWidget {
               data: TextSelectionThemeData(
                 cursorColor: data.colors.primary,
                 selectionColor: data.colors.primary.withValues(
-                  alpha: HostBehavior.textSelectionBackgroundOpacity,
+                  alpha: ExpressiveHostBehavior.textSelectionBackgroundOpacity,
                 ),
                 selectionHandleColor: data.colors.primary,
               ),
-              // The floors every control's target stands at, and the tap
+              // The minimum sizes every control's target stands at, and the tap
               // checks hold a screen to.
               child: RawTapTargetScope(
                 targets: ExpressiveMinimumInteractiveSize.targets,
-                // The theme's faces, so every label centres by its own
+                // The theme's typefaces, so every label centres by its own
                 // capitals, over any an app lists above.
                 child: RawTypefaceScope.merge(
                   typefaces: data.type.typefaces,
@@ -2285,7 +2085,7 @@ class ExpressiveTheme extends StatelessWidget {
       ),
     );
     // The words the primitives read, when the app supplies none.
-    return withPlatformWords(context, themed);
+    return expressiveWithPlatformWords(context, themed);
   }
 }
 
@@ -2333,14 +2133,15 @@ class AnimatedExpressiveTheme extends StatelessWidget {
   }
 }
 
-/// The ink an [ExpressiveTheme] sets, annotated over the scope's
-/// bounds: what an [ExpressivePreview]'s system bars wear over a scope
+/// The text and icon colour an [ExpressiveTheme] sets, annotated over the scope's
+/// bounds: what a preview's drawn system bars (the example's preview, in
+/// `example/lib/shell/`) wear over a scope
 /// whose page asks for no overlay style, as the real bars adapt to what is
-/// under them — a page in a show's scheme gets the scheme's ink, not the
+/// under them — a page in a show's scheme gets the scheme's colour, not the
 /// app theme's.
 @immutable
 class ExpressiveSystemBarColor {
-  /// An ink of [color].
+  /// A text and icon colour of [color].
   const ExpressiveSystemBarColor(this.color);
 
   /// The scope's `onSurface`.
@@ -2357,7 +2158,7 @@ class ExpressiveSystemBarColor {
 /// [ExpressiveTheme]'s inherited half: what `maybeOf` finds, and what
 /// a route or overlay that captures themes carries over. [wrap] mounts the
 /// theme and the words the primitives read, and no render object of its
-/// own: the scope's ink, selection colours and tap targets are themes
+/// own: the scope's text colour, selection colours and tap targets are themes
 /// captured on their own.
 class _ExpressiveThemeMount extends InheritedTheme {
   const _ExpressiveThemeMount({required this.data, required super.child});
@@ -2369,7 +2170,7 @@ class _ExpressiveThemeMount extends InheritedTheme {
     data: data,
     child: RawTypefaceScope.merge(
       typefaces: data.type.typefaces,
-      child: withPlatformWords(context, child, overlay: true),
+      child: expressiveWithPlatformWords(context, child, overlay: true),
     ),
   );
 

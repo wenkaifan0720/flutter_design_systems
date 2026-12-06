@@ -17,7 +17,7 @@ import 'theme.dart';
 /// surface, as they show by day or by night.
 ///
 /// It is edged in the theme's `outline` role, so it keeps its edge on every
-/// ground it stands on (a page, a menu, a selected row), by day and by night,
+/// background it stands on (a page, a menu, a selected row), by day and by night,
 /// whatever its own colours. It takes the size of an icon where it stands
 /// (the ambient [IconTheme]: 24 in a radio row or a list row), so it goes in
 /// a row's leading place: an `ExpressiveRadioOption`'s or an

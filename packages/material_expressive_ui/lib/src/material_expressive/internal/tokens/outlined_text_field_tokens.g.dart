@@ -10,7 +10,7 @@ import 'keys.g.dart';
 import 'token_types.g.dart';
 
 /// Compose's `OutlinedTextFieldTokens`.
-abstract final class OutlinedTextFieldTokens {
+abstract final class ExpressiveOutlinedTextFieldTokens {
   /// md.comp.outlined-text-field.caret.color
   static const ExpressiveColorRole caretColor = ExpressiveColorRole.primary;
 

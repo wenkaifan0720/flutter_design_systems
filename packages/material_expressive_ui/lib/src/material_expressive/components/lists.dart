@@ -13,7 +13,7 @@ import '../component_themes.dart';
 import '../parts/cap_label.dart';
 import '../parts/part_style.dart';
 import '../parts/corners.dart';
-import '../parts/state_face.dart' show ExpressiveFocusRingBox;
+import '../parts/state_container.dart' show ExpressiveFocusRingBox;
 import '../parts/style_side.dart';
 import '../parts/styled_content.dart';
 import '../elevation.dart';
@@ -34,7 +34,7 @@ import '../states.dart';
 import '../strings.dart';
 import '../theme.dart';
 import '../parts/style_layers.dart';
-import '../parts/slots.dart';
+import '../parts/child_widgets.dart';
 
 import '../glyphs.dart';
 
@@ -102,7 +102,7 @@ class _Dragged extends InheritedWidget {
 
 /// Compose's `ListItemDefaults.segmentedShapes(index, count)`: the item's
 /// base shape (`ItemContainerExpressiveShape`, 4dp) with the group's outer
-/// corners (`ListTokens.ContainerShape`, 16dp) on the first item's top, the
+/// corners (`ExpressiveListTokens.ContainerShape`, 16dp) on the first item's top, the
 /// last item's bottom, or all four for a group of one.
 ExpressiveCornerBorder _segmentShape(
   ExpressiveShapes s,
@@ -110,8 +110,8 @@ ExpressiveCornerBorder _segmentShape(
   int count, {
   ExpressiveCornerBorder? outer,
 }) {
-  final base = s.of(ListTokens.itemContainerExpressiveShape);
-  outer ??= s.of(ListTokens.containerShape);
+  final base = s.of(ExpressiveListTokens.itemContainerExpressiveShape);
+  outer ??= s.of(ExpressiveListTokens.containerShape);
   final first = index == 0;
   final last = index == count - 1;
   return ExpressiveCornerBorder(
@@ -137,7 +137,7 @@ ExpressiveCornerBorder _restingShape(BuildContext context) {
               segment.count!,
               outer: segment.outer,
             )
-          : s.of(ListTokens.itemContainerExpressiveShape));
+          : s.of(ExpressiveListTokens.itemContainerExpressiveShape));
 }
 
 // ---------------------------------------------------------------------------
@@ -146,7 +146,7 @@ ExpressiveCornerBorder _restingShape(BuildContext context) {
 
 /// One state's colours (Compose's `ListItemColors` resolved for enabled,
 /// selected and dragged): what the item springs between on
-/// `ListItemBehavior.colorMotion`.
+/// `ExpressiveListItemBehavior.colorMotion`.
 @immutable
 class _Palette {
   const _Palette({
@@ -176,61 +176,63 @@ class _Palette {
         container ??
         c.role(
           segmented
-              ? ListTokens.itemSegmentedContainerColor
-              : ListTokens.itemContainerColor,
+              ? ExpressiveListTokens.itemSegmentedContainerColor
+              : ExpressiveListTokens.itemContainerColor,
         );
     if (!enabled) {
       return _Palette(
         container: base,
         content: faded(
-          ListTokens.itemDisabledLabelTextColor,
-          ListTokens.itemDisabledLabelTextOpacity,
+          ExpressiveListTokens.itemDisabledLabelTextColor,
+          ExpressiveListTokens.itemDisabledLabelTextOpacity,
         ),
         leading: faded(
-          ListTokens.itemDisabledLeadingIconColor,
-          ListTokens.itemDisabledLeadingIconOpacity,
+          ExpressiveListTokens.itemDisabledLeadingIconColor,
+          ExpressiveListTokens.itemDisabledLeadingIconOpacity,
         ),
         trailing: faded(
-          ListTokens.itemDisabledTrailingIconColor,
-          ListTokens.itemDisabledTrailingIconOpacity,
+          ExpressiveListTokens.itemDisabledTrailingIconColor,
+          ExpressiveListTokens.itemDisabledTrailingIconOpacity,
         ),
         overline: faded(
-          ListTokens.itemDisabledOverlineColor,
-          ListTokens.itemDisabledOverlineOpacity,
+          ExpressiveListTokens.itemDisabledOverlineColor,
+          ExpressiveListTokens.itemDisabledOverlineOpacity,
         ),
         supporting: faded(
-          ListTokens.itemDisabledSupportingTextColor,
-          ListTokens.itemDisabledSupportingTextOpacity,
+          ExpressiveListTokens.itemDisabledSupportingTextColor,
+          ExpressiveListTokens.itemDisabledSupportingTextOpacity,
         ),
       );
     }
     if (dragged) {
       return _Palette(
-        container: c.role(ReorderListTokens.itemContainerColor),
-        content: c.role(ReorderListTokens.itemLabelTextColor),
-        leading: c.role(ReorderListTokens.itemLeadingIconColor),
-        trailing: c.role(ReorderListTokens.itemTrailingIconColor),
-        overline: c.role(ReorderListTokens.itemOverlineColor),
-        supporting: c.role(ReorderListTokens.itemSupportingTextColor),
+        container: c.role(ExpressiveReorderListTokens.itemContainerColor),
+        content: c.role(ExpressiveReorderListTokens.itemLabelTextColor),
+        leading: c.role(ExpressiveReorderListTokens.itemLeadingIconColor),
+        trailing: c.role(ExpressiveReorderListTokens.itemTrailingIconColor),
+        overline: c.role(ExpressiveReorderListTokens.itemOverlineColor),
+        supporting: c.role(ExpressiveReorderListTokens.itemSupportingTextColor),
       );
     }
     if (selected) {
       return _Palette(
-        container: c.role(ListTokens.itemSelectedContainerColor),
-        content: c.role(ListTokens.itemSelectedLabelTextColor),
-        leading: c.role(ListTokens.itemSelectedLeadingIconColor),
-        trailing: c.role(ListTokens.itemSelectedTrailingIconColor),
-        overline: c.role(ListTokens.itemSelectedOverlineColor),
-        supporting: c.role(ListTokens.itemSelectedSupportingTextColor),
+        container: c.role(ExpressiveListTokens.itemSelectedContainerColor),
+        content: c.role(ExpressiveListTokens.itemSelectedLabelTextColor),
+        leading: c.role(ExpressiveListTokens.itemSelectedLeadingIconColor),
+        trailing: c.role(ExpressiveListTokens.itemSelectedTrailingIconColor),
+        overline: c.role(ExpressiveListTokens.itemSelectedOverlineColor),
+        supporting: c.role(
+          ExpressiveListTokens.itemSelectedSupportingTextColor,
+        ),
       );
     }
     return _Palette(
       container: base,
-      content: c.role(ListTokens.itemLabelTextColor),
-      leading: c.role(ListTokens.itemLeadingIconColor),
-      trailing: c.role(ListTokens.itemTrailingIconColor),
-      overline: c.role(ListTokens.itemOverlineColor),
-      supporting: c.role(ListTokens.itemSupportingTextColor),
+      content: c.role(ExpressiveListTokens.itemLabelTextColor),
+      leading: c.role(ExpressiveListTokens.itemLeadingIconColor),
+      trailing: c.role(ExpressiveListTokens.itemTrailingIconColor),
+      overline: c.role(ExpressiveListTokens.itemOverlineColor),
+      supporting: c.role(ExpressiveListTokens.itemSupportingTextColor),
     );
   }
 
@@ -241,8 +243,8 @@ class _Palette {
   final Color overline;
   final Color supporting;
 
-  /// This with [theme]'s slots for [states] over it: the content slot
-  /// paints every word and icon; the container slot only when [ownContainer]
+  /// This with [theme]'s properties for [states] over it: the content colour
+  /// paints every word and icon; the container colour only when [ownContainer]
   /// is false (a row's own `containerColor` wins).
   _Palette themed(
     ExpressiveComponentThemeData theme,
@@ -398,9 +400,9 @@ class ExpressiveListTile extends StatefulWidget {
   /// (`backgroundColor`; the section's, else `surface`, when null), the
   /// space round the content (`padding`; `ListItemDefaults.ContentPadding`,
   /// 16dp at the sides and 10dp above and below, when null), and every other
-  /// slot.
+  /// property.
   ///
-  /// Reads every slot.
+  /// Reads every property.
   ///
   /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
   /// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
@@ -459,10 +461,10 @@ class ExpressiveListTile extends StatefulWidget {
   /// Compose's `ListItemDefaults.ContentPadding`.
   static const EdgeInsetsDirectional defaultContentPadding =
       EdgeInsetsDirectional.fromSTEB(
-        ListTokens.itemLeadingSpace,
-        ListTokens.itemTopSpace,
-        ListTokens.itemTrailingSpace,
-        ListTokens.itemBottomSpace,
+        ExpressiveListTokens.itemLeadingSpace,
+        ExpressiveListTokens.itemTopSpace,
+        ExpressiveListTokens.itemTrailingSpace,
+        ExpressiveListTokens.itemBottomSpace,
       );
 
   @override
@@ -596,12 +598,12 @@ class _ExpressiveListTileState extends State<ExpressiveListTile> {
                 segment.count!,
                 outer: segment.outer,
               )
-            : s.of(ListTokens.itemContainerExpressiveShape));
+            : s.of(ExpressiveListTokens.itemContainerExpressiveShape));
     // A segment's style corners reach the group's outer edge only.
     final reach = segmented
         ? ExpressiveOuterCorners.inColumn(segment!.index!, segment.count!)
         : ExpressiveOuterCorners.all;
-    final draggedShape = s.of(ReorderListTokens.itemShape);
+    final draggedShape = s.of(ExpressiveReorderListTokens.itemShape);
     // A section's style stands for the section's 16dp in the morphs that
     // take it (focused, pressed, selected): a chosen row in a square
     // section is square.
@@ -609,16 +611,20 @@ class _ExpressiveListTileState extends State<ExpressiveListTile> {
     final rest = dragged
         ? draggedShape
         : _focused
-        ? outer ?? s.of(ListTokens.itemFocusedContainerExpressiveShape)
+        ? outer ??
+              s.of(ExpressiveListTokens.itemFocusedContainerExpressiveShape)
         : _hovered
-        ? s.of(ListTokens.itemHoveredContainerExpressiveShape)
+        ? s.of(ExpressiveListTokens.itemHoveredContainerExpressiveShape)
         : base;
     final shapes = ExpressivePressShapes(
       shape: rest,
-      pressed: outer ?? s.of(ListTokens.itemPressedContainerExpressiveShape),
+      pressed:
+          outer ??
+          s.of(ExpressiveListTokens.itemPressedContainerExpressiveShape),
       selected: dragged
           ? draggedShape
-          : outer ?? s.of(ListTokens.itemSelectedContainerExpressiveShape),
+          : outer ??
+                s.of(ExpressiveListTokens.itemSelectedContainerExpressiveShape),
     );
     final outline = expressiveStyleOutline(styled.outline, states);
     final side =
@@ -638,8 +644,8 @@ class _ExpressiveListTileState extends State<ExpressiveListTile> {
               .resolve(Directionality.of(context))
         : EdgeInsets.zero;
     const elevation = ExpressiveStateElevation(
-      rest: ListTokens.itemContainerElevation,
-      dragged: ListTokens.itemDraggedContainerElevation,
+      rest: ExpressiveListTokens.itemContainerElevation,
+      dragged: ExpressiveListTokens.itemDraggedContainerElevation,
     );
 
     final direction = Directionality.of(context);
@@ -665,7 +671,7 @@ class _ExpressiveListTileState extends State<ExpressiveListTile> {
           verticalPadding: padding.vertical,
           heightAdjustment: t.density.vertical * 4,
           multilineHeight: textScaler.scale(
-            ListItemBehavior.supportingMultilineHeight,
+            ExpressiveListItemBehavior.supportingMultilineHeight,
           ),
           textDirection: direction,
           leading: widget.leading == null
@@ -673,11 +679,13 @@ class _ExpressiveListTileState extends State<ExpressiveListTile> {
               : _decorate(
                   context,
                   color: p.leading,
-                  type: ListTokens.itemLeadingAvatarLabelFont,
-                  iconSize: customIconSize ?? ListTokens.itemLeadingIconSize,
+                  type: ExpressiveListTokens.itemLeadingAvatarLabelFont,
+                  iconSize:
+                      customIconSize ??
+                      ExpressiveListTokens.itemLeadingIconSize,
                   textStyle: customText,
                   padding: const EdgeInsetsDirectional.only(
-                    end: ListTokens.itemBetweenSpace,
+                    end: ExpressiveListTokens.itemBetweenSpace,
                   ),
                   child: widget.leading!,
                 ),
@@ -686,11 +694,13 @@ class _ExpressiveListTileState extends State<ExpressiveListTile> {
               : _decorate(
                   context,
                   color: p.trailing,
-                  type: ListTokens.itemTrailingSupportingTextFont,
-                  iconSize: customIconSize ?? ListTokens.itemTrailingIconSize,
+                  type: ExpressiveListTokens.itemTrailingSupportingTextFont,
+                  iconSize:
+                      customIconSize ??
+                      ExpressiveListTokens.itemTrailingIconSize,
                   textStyle: customText,
                   padding: const EdgeInsetsDirectional.only(
-                    start: ListTokens.itemBetweenSpace,
+                    start: ExpressiveListTokens.itemBetweenSpace,
                   ),
                   child: widget.trailing!,
                 ),
@@ -699,19 +709,19 @@ class _ExpressiveListTileState extends State<ExpressiveListTile> {
               : _text(
                   context,
                   p.overline,
-                  ListTokens.itemOverlineFont,
+                  ExpressiveListTokens.itemOverlineFont,
                   widget.overline!,
                   textStyle: customText,
                 ),
-          // A one-line row's title sits on its face's middle: centred by
+          // A one-line row's title sits on its container's middle: centred by
           // its capitals. With an overline or a supporting line it is one
           // of a stack, placed, not centred.
           headline: widget.overline == null && widget.subtitle == null
-              ? expressiveFaceLabel(
+              ? expressiveCapLabel(
                   _text(
                     context,
                     p.content,
-                    ListTokens.itemLabelTextFont,
+                    ExpressiveListTokens.itemLabelTextFont,
                     widget.title,
                     textStyle: customText,
                   ),
@@ -719,7 +729,7 @@ class _ExpressiveListTileState extends State<ExpressiveListTile> {
               : _text(
                   context,
                   p.content,
-                  ListTokens.itemLabelTextFont,
+                  ExpressiveListTokens.itemLabelTextFont,
                   widget.title,
                   textStyle: customText,
                 ),
@@ -728,7 +738,7 @@ class _ExpressiveListTileState extends State<ExpressiveListTile> {
               : _text(
                   context,
                   p.supporting,
-                  ListTokens.itemSupportingTextFont,
+                  ExpressiveListTokens.itemSupportingTextFont,
                   widget.subtitle!,
                   textStyle: customText,
                 ),
@@ -738,7 +748,7 @@ class _ExpressiveListTileState extends State<ExpressiveListTile> {
 
     return ExpressiveSpringTween<_Palette>(
       value: palette,
-      motion: ListItemBehavior.colorMotion,
+      motion: ExpressiveListItemBehavior.colorMotion,
       lerp: _Palette.lerp,
       builder: (context, p, _) {
         if (_interactive) {
@@ -747,7 +757,7 @@ class _ExpressiveListTileState extends State<ExpressiveListTile> {
             componentStyle: component,
             shapes: shapes,
             outerCorners: reach,
-            motion: ListItemBehavior.shapeMotion,
+            motion: ExpressiveListItemBehavior.shapeMotion,
             // Rows stack flush: the ring stands inside the row, as
             // Material's web list items draw it, where the next row's
             // container cannot cover it.
@@ -762,7 +772,7 @@ class _ExpressiveListTileState extends State<ExpressiveListTile> {
               _ItemKind.toggle => ExpressivePressRole.checkbox,
             },
             elevation: elevation,
-            elevationMotion: ListItemBehavior.elevationMotion,
+            elevationMotion: ExpressiveListItemBehavior.elevationMotion,
             statesController: _states,
             semanticLabel: widget.semanticLabel,
             focusNode: widget.focusNode,
@@ -809,9 +819,9 @@ class _ExpressiveListTileState extends State<ExpressiveListTile> {
   }
 
   /// Compose's `LeadingDecorator`/`TrailingDecorator`: the 12dp between
-  /// space, the slot's colour and text style, and touch targets shrunk to
+  /// space, the item's colour and text style, and touch targets shrunk to
   /// their drawn size (Compose lowers `LocalMinimumInteractiveComponentSize`
-  /// by the padding around the slot, 48 − 28 = 20dp, below every control's
+  /// by the padding around the item, 48 − 28 = 20dp, below every control's
   /// drawn size).
   static Widget _decorate(
     BuildContext context, {
@@ -902,7 +912,7 @@ class _StaticItem extends StatelessWidget {
         label: semanticLabel,
         child: ExpressiveSpringShape(
           value: shape,
-          motion: ListItemBehavior.shapeMotion,
+          motion: ExpressiveListItemBehavior.shapeMotion,
           builder: (context, shape, _) => ExpressiveSurface(
             componentStyle: componentStyle,
             shape: shape,
@@ -912,7 +922,7 @@ class _StaticItem extends StatelessWidget {
             shadowElevation: elevation.resolve(<WidgetState>{
               if (dragged) WidgetState.dragged,
             }),
-            elevationMotion: ListItemBehavior.elevationMotion,
+            elevationMotion: ExpressiveListItemBehavior.elevationMotion,
             child: dragLayer == null
                 ? child
                 : Stack(
@@ -1056,20 +1066,22 @@ class _RenderItemLayout extends RenderBox
   /// `ListItemType`'s minimum container height for the lines present.
   static double _containerHeight(bool overline, bool supporting, bool multi) {
     if ((overline && supporting) || multi) {
-      return ListTokens.itemThreeLineContainerHeight;
+      return ExpressiveListTokens.itemThreeLineContainerHeight;
     }
-    if (overline || supporting) return ListTokens.itemTwoLineContainerHeight;
-    return ListTokens.itemOneLineContainerHeight;
+    if (overline || supporting) {
+      return ExpressiveListTokens.itemTwoLineContainerHeight;
+    }
+    return ExpressiveListTokens.itemOneLineContainerHeight;
   }
 
   /// `InteractiveListVerticalAlignmentBreakpoint`: how tall the content box
   /// must be before content tops instead of centring.
   static double get _breakpoint =>
-      (ListTokens.itemThreeLineContainerHeight +
-              ListTokens.itemTwoLineContainerHeight) *
+      (ExpressiveListTokens.itemThreeLineContainerHeight +
+              ExpressiveListTokens.itemTwoLineContainerHeight) *
           0.5 -
-      ListTokens.itemTopSpace -
-      ListTokens.itemBottomSpace;
+      ExpressiveListTokens.itemTopSpace -
+      ExpressiveListTokens.itemBottomSpace;
 
   /// `ListItemDefaults.verticalAlignment()`.
   static double _align(double size, double space) =>
@@ -1314,7 +1326,7 @@ class ExpressiveListSection extends StatelessWidget {
   });
 
   /// Stateful visual overrides before the list section theme: the
-  /// segments' ground (backgroundColor, under [containerColor]) and the
+  /// segments' background (backgroundColor, under [containerColor]) and the
   /// footer's words (textStyle, foregroundColor).
   ///
   /// Reads only `backgroundColor`, `foregroundColor`, `shape`, `corners`,
@@ -1354,51 +1366,48 @@ class ExpressiveListSection extends StatelessWidget {
     final count = children.length;
     final padding = own.padding;
     final outer = _sectionOuter(t, own, Directionality.of(context));
-    // One keyline region per section: its header, rows and footer share its
-    // keylines (ui_core's keyline check reads it; it paints nothing).
-    return RawKeylineRegion(
-      label: expressiveSlotText(header) ?? 'list section',
-      child: _padded(
-        padding,
-        Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: <Widget>[
-            if (header != null) ExpressiveSectionHeader(header!),
-            for (var i = 0; i < count; i++) ...<Widget>[
-              if (i > 0 && segmented)
-                const SizedBox(height: ListTokens.segmentedGap)
-              else if (i > 0 && divider != null)
-                ExpressiveDivider(inset: divider!),
-              _Segment(
-                index: segmented ? i : null,
-                count: segmented ? count : null,
-                outer: segmented ? outer : null,
-                containerColor:
-                    containerColor ??
-                    own.background ??
-                    (segmented ? t.colors.surfaceContainer : null),
-                child: children[i],
+    return _padded(
+      padding,
+      Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          if (header != null) ExpressiveSectionHeader(header!),
+          for (var i = 0; i < count; i++) ...<Widget>[
+            if (i > 0 && segmented)
+              const SizedBox(height: ExpressiveListTokens.segmentedGap)
+            else if (i > 0 && divider != null)
+              ExpressiveDivider(inset: divider!),
+            _Segment(
+              index: segmented ? i : null,
+              count: segmented ? count : null,
+              outer: segmented ? outer : null,
+              containerColor:
+                  containerColor ??
+                  own.background ??
+                  (segmented ? t.colors.surfaceContainer : null),
+              child: children[i],
+            ),
+          ],
+          if (footer != null)
+            Padding(
+              padding: const EdgeInsetsDirectional.fromSTEB(
+                ExpressiveListTokens.itemLeadingSpace,
+                ExpressiveSpacing.s8,
+                ExpressiveListTokens.itemTrailingSpace,
+                ExpressiveSpacing.s0,
               ),
-            ],
-            if (footer != null)
-              Padding(
-                padding: const EdgeInsetsDirectional.fromSTEB(
-                  ListTokens.itemLeadingSpace,
-                  ExpressiveSpacing.s8,
-                  ListTokens.itemTrailingSpace,
-                  ExpressiveSpacing.s0,
-                ),
-                child: expressiveTextSlot(
-                  footer!,
-                  style: own.text(
-                    t.type.of(ListTokens.itemSupportingTextFont),
-                    color: t.colors.role(ListTokens.itemSupportingTextColor),
+              child: expressiveTextChild(
+                footer!,
+                style: own.text(
+                  t.type.of(ExpressiveListTokens.itemSupportingTextFont),
+                  color: t.colors.role(
+                    ExpressiveListTokens.itemSupportingTextColor,
                   ),
                 ),
               ),
-          ],
-        ),
+            ),
+        ],
       ),
     );
   }
@@ -1411,9 +1420,9 @@ class ExpressiveListSection extends StatelessWidget {
     ExpressivePartStyle own,
     TextDirection direction,
   ) {
-    final base = t.shapes.of(ListTokens.containerShape);
+    final base = t.shapes.of(ExpressiveListTokens.containerShape);
     final drawn =
-        own.slots.outlineIn(t, own.states) ??
+        own.layered.outlineIn(t, own.states) ??
         (own.corners == null
             ? null
             : expressiveCornersOver(t, own.corners, base));
@@ -1517,9 +1526,9 @@ class ExpressiveSectionHeader extends StatelessWidget {
         padding:
             own.padding ??
             const EdgeInsetsDirectional.fromSTEB(
-              ListTokens.itemLeadingSpace,
+              ExpressiveListTokens.itemLeadingSpace,
               ExpressiveSpacing.s16,
-              ListTokens.itemTrailingSpace,
+              ExpressiveListTokens.itemTrailingSpace,
               ExpressiveSpacing.s8,
             ),
         child: Row(
@@ -1527,7 +1536,7 @@ class ExpressiveSectionHeader extends StatelessWidget {
             Expanded(
               child: Semantics(
                 header: true,
-                child: expressiveTextSlot(
+                child: expressiveTextChild(
                   label,
                   style: own.text(t.type.titleSmall, color: t.colors.primary),
                 ),
@@ -1592,13 +1601,15 @@ class ExpressiveDivider extends StatelessWidget {
     final own = ExpressivePartStyle(t.dividerTheme, style);
     final side = own.side;
     final color =
-        own.foreground ?? side?.color ?? t.colors.role(DividerTokens.color);
-    final thickness = side?.width ?? DividerTokens.thickness;
+        own.foreground ??
+        side?.color ??
+        t.colors.role(ExpressiveDividerTokens.color);
+    final thickness = side?.width ?? ExpressiveDividerTokens.thickness;
     final start = inset == ExpressiveDividerInset.none
         ? ExpressiveSpacing.s0
-        : ListTokens.dividerLeadingSpace;
+        : ExpressiveListTokens.dividerLeadingSpace;
     final end = inset == ExpressiveDividerInset.both
-        ? ListTokens.dividerTrailingSpace
+        ? ExpressiveListTokens.dividerTrailingSpace
         : ExpressiveSpacing.s0;
     final line = ColoredBox(color: color);
     return ExcludeSemantics(
@@ -1652,7 +1663,7 @@ class ExpressiveDivider extends StatelessWidget {
 
 /// A list whose items reorder by drag (Compose's reorderable list item
 /// colours: the dragged item lifts to level 4 in `tertiaryContainer` with
-/// 16dp corners — `ReorderListTokens`): each item from [itemBuilder] must
+/// 16dp corners — `ExpressiveReorderListTokens`): each item from [itemBuilder] must
 /// carry a key, and usually an [ExpressiveReorderHandle] as its trailing
 /// content. [onReorder] is told the item's old index and its new one.
 /// Segmented like [ExpressiveListSection] unless [segmented] is false. It
@@ -1725,7 +1736,7 @@ class ExpressiveReorderableListView extends StatelessWidget {
         itemBuilder: (context, item, reorder) => Padding(
           padding: EdgeInsets.only(
             bottom: segmented && reorder.index < itemCount - 1
-                ? ListTokens.segmentedGap
+                ? ExpressiveListTokens.segmentedGap
                 : 0,
           ),
           child: _Segment(
@@ -1777,7 +1788,7 @@ class ExpressiveReorderHandle extends StatelessWidget {
     super.key,
   });
 
-  /// Visual overrides: the glyph's ink (foregroundColor) and size (iconSize), and the focus ring (outline, in the focused state).
+  /// Visual overrides: the glyph's colour (foregroundColor) and size (iconSize), and the focus ring (outline, in the focused state).
   ///
   /// Reads only `foregroundColor`, `outline`, `side`, `shape`, `corners`,
   /// `iconSize` and `borderRadius`.
@@ -1886,7 +1897,7 @@ enum ExpressiveSwipeDirection {
 /// Compose's `AnchoredDraggable` fling behaviour picks — the next anchor in
 /// the release's direction at or above 125dp/s, else the next one when the
 /// drag travelled 56dp past the resting anchor, else back
-/// (`SwipeToDismissBoxBehavior`). Offsets are logical: positive toward the
+/// (`ExpressiveSwipeToDismissBoxBehavior`). Offsets are logical: positive toward the
 /// end edge.
 mixin _AnchoredSwipe<T extends StatefulWidget>
     on State<T>, SingleTickerProviderStateMixin<T> {
@@ -1951,11 +1962,13 @@ mixin _AnchoredSwipe<T extends StatefulWidget>
     final at = offset.value;
     if (!anchors.contains(settled)) return _closest(anchors, at, true);
     if (at == settled) return settled;
-    if (velocity.abs() >= SwipeToDismissBoxBehavior.velocityThreshold) {
+    if (velocity.abs() >=
+        ExpressiveSwipeToDismissBoxBehavior.velocityThreshold) {
       return _closest(anchors, at, velocity > 0);
     }
     final next = _closest(anchors, at, at > settled);
-    return (at - settled).abs() >= SwipeToDismissBoxBehavior.positionalThreshold
+    return (at - settled).abs() >=
+            ExpressiveSwipeToDismissBoxBehavior.positionalThreshold
         ? next
         : settled;
   }
@@ -1979,7 +1992,7 @@ mixin _AnchoredSwipe<T extends StatefulWidget>
             final logical = offset.value;
             return Stack(
               children: <Widget>[
-                // The band fills the row's slot in the row's resting shape
+                // The band fills the row's box in the row's resting shape
                 // (a segmented section's 16dp and 4dp corners), so mid-swipe
                 // its corners and the row's go together.
                 if (logical != 0)
@@ -2116,8 +2129,8 @@ class _ExpressiveSwipeToDismissState extends State<ExpressiveSwipeToDismiss>
       color: c.errorContainer,
       child: Padding(
         padding: const EdgeInsetsDirectional.only(
-          start: ListTokens.itemLeadingSpace,
-          end: ListTokens.itemTrailingSpace,
+          start: ExpressiveListTokens.itemLeadingSpace,
+          end: ExpressiveListTokens.itemTrailingSpace,
         ),
         child: Align(
           alignment: direction == ExpressiveSwipeDirection.endToStart
@@ -2126,7 +2139,7 @@ class _ExpressiveSwipeToDismissState extends State<ExpressiveSwipeToDismiss>
           child: Icon(
             ExpressiveSymbols.delete,
             color: c.onErrorContainer,
-            size: ListTokens.itemTrailingIconSize,
+            size: ExpressiveListTokens.itemTrailingIconSize,
           ),
         ),
       ),
@@ -2199,7 +2212,7 @@ class ExpressiveSwipeAction {
   final VoidCallback onPressed;
 
   /// The row's main action: `primary` on a 16dp-cornered container
-  /// (`RevealListTokens` action button), not the round `secondaryContainer`
+  /// (`ExpressiveRevealListTokens` action button), not the round `secondaryContainer`
   /// one.
   final bool emphasized;
 
@@ -2208,7 +2221,7 @@ class ExpressiveSwipeAction {
 }
 
 /// A row that reveals actions by a horizontal swipe (Material's reveal
-/// list, `RevealListTokens`): [trailing] actions show when the row swipes
+/// list, `ExpressiveRevealListTokens`): [trailing] actions show when the row swipes
 /// from its end edge, [leading] ones from its start edge (either side
 /// follows the reading direction). The row rests open with its actions
 /// shown; tapping one runs it and closes the row. With [allowsFullSwipe], a
@@ -2342,10 +2355,10 @@ class _ExpressiveSwipeActionsState extends State<ExpressiveSwipeActions>
   /// A row of [count] actions: 40dp buttons 8dp apart, 16dp from each edge.
   static double _revealWidth(int count) => count == 0
       ? 0
-      : ListTokens.itemLeadingSpace +
-            count * SmallIconButtonTokens.containerHeight +
+      : ExpressiveListTokens.itemLeadingSpace +
+            count * ExpressiveSmallIconButtonTokens.containerHeight +
             (count - 1) * ExpressiveSpacing.s8 +
-            ListTokens.itemTrailingSpace;
+            ExpressiveListTokens.itemTrailingSpace;
 
   @override
   List<double> anchorsFor(double width) => <double>{
@@ -2383,8 +2396,8 @@ class _ExpressiveSwipeActionsState extends State<ExpressiveSwipeActions>
           : AlignmentDirectional.centerEnd,
       child: Padding(
         padding: const EdgeInsetsDirectional.only(
-          start: ListTokens.itemLeadingSpace,
-          end: ListTokens.itemTrailingSpace,
+          start: ExpressiveListTokens.itemLeadingSpace,
+          end: ExpressiveListTokens.itemTrailingSpace,
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
@@ -2413,7 +2426,7 @@ class _ExpressiveSwipeActionsState extends State<ExpressiveSwipeActions>
               ...widget.trailing,
             ])
               CustomSemanticsAction(
-                label: expressiveSlotText(action.label) ?? '',
+                label: expressiveChildText(action.label) ?? '',
               ): action.onPressed,
           }
         : null,
@@ -2456,7 +2469,7 @@ class _ExpressiveSwipeActionsState extends State<ExpressiveSwipeActions>
 }
 
 /// One revealed action: a 40dp button, round in `secondaryContainer` or,
-/// emphasized, 16dp-cornered in `primary` (`RevealListTokens`).
+/// emphasized, 16dp-cornered in `primary` (`ExpressiveRevealListTokens`).
 class _RevealButton extends StatelessWidget {
   const _RevealButton({
     required this.action,
@@ -2479,11 +2492,17 @@ class _RevealButton extends StatelessWidget {
       container = c.error;
       content = c.onError;
     } else if (emphasized) {
-      container = c.role(RevealListTokens.itemActionIconButtonContainerColor);
-      content = c.role(RevealListTokens.itemActionButtonIconIconColor);
+      container = c.role(
+        ExpressiveRevealListTokens.itemActionIconButtonContainerColor,
+      );
+      content = c.role(
+        ExpressiveRevealListTokens.itemActionButtonIconIconColor,
+      );
     } else {
-      container = c.role(RevealListTokens.itemIconButtonContainerColor);
-      content = c.role(RevealListTokens.itemButtonIconIconColor);
+      container = c.role(
+        ExpressiveRevealListTokens.itemIconButtonContainerColor,
+      );
+      content = c.role(ExpressiveRevealListTokens.itemButtonIconIconColor);
     }
     return ExpressivePressable(
       style: action.style,
@@ -2491,21 +2510,23 @@ class _RevealButton extends StatelessWidget {
       shapes: ExpressivePressShapes.all(
         t.shapes.of(
           emphasized
-              ? RevealListTokens.itemIconButtonActionContainerShape
-              : RevealListTokens.itemIconButtonContainerShape,
+              ? ExpressiveRevealListTokens.itemIconButtonActionContainerShape
+              : ExpressiveRevealListTokens.itemIconButtonContainerShape,
         ),
       ),
-      motion: ListItemBehavior.shapeMotion,
+      motion: ExpressiveListItemBehavior.shapeMotion,
       color: container,
       contentColor: content,
-      semanticLabel: expressiveSlotText(action.label),
-      tooltip: expressiveSlotText(action.label),
+      semanticLabel: expressiveChildText(action.label),
+      tooltip: expressiveChildText(action.label),
       onPressed: onPressed,
       focusNode: focusNode,
       child: ExpressiveStyledContent(
-        minimumSize: const Size.square(SmallIconButtonTokens.containerHeight),
-        iconSize: SmallIconButtonTokens.iconSize,
-        child: expressivePlainIconSlot(action.icon),
+        minimumSize: const Size.square(
+          ExpressiveSmallIconButtonTokens.containerHeight,
+        ),
+        iconSize: ExpressiveSmallIconButtonTokens.iconSize,
+        child: expressivePlainIconChild(action.icon),
       ),
     );
   }
@@ -2515,12 +2536,12 @@ class _RevealButton extends StatelessWidget {
 // Accordion
 // ---------------------------------------------------------------------------
 
-/// An expandable list item (Material's expanded list, `ExpandedListTokens`):
+/// An expandable list item (Material's expanded list, `ExpressiveExpandedListTokens`):
 /// a header [ExpressiveListTile] whose trailing chevron sits in a round
 /// container (`surface` collapsed, `surfaceContainer` expanded) and turns
 /// as [child] opens beneath it on the default spatial spring. Expanded, the
 /// header and its content become two segments with 16dp outer corners
-/// (`ExpandedListTokens.ContainerShape`), 2dp apart.
+/// (`ExpressiveExpandedListTokens.ContainerShape`), 2dp apart.
 ///
 /// Uncontrolled with [initiallyExpanded]; controlled when [expanded] is
 /// given (then [onExpansionChanged] must change it).
@@ -2555,7 +2576,7 @@ class ExpressiveDisclosure extends StatefulWidget {
 
   /// Stateful visual overrides for the header and expanded panel.
   ///
-  /// Reads every slot.
+  /// Reads every property.
   ///
   /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
   /// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
@@ -2660,8 +2681,8 @@ class _ExpressiveDisclosureState extends State<ExpressiveDisclosure> {
     final s = t.shapes;
     final segment = _Segment.of(context);
     final expanded = _expanded;
-    final outer = s.of(ExpandedListTokens.containerShape);
-    final inner = s.of(ListTokens.itemContainerExpressiveShape);
+    final outer = s.of(ExpressiveExpandedListTokens.containerShape);
+    final inner = s.of(ExpressiveListTokens.itemContainerExpressiveShape);
     final header = ExpressiveCornerBorder(
       topStart: outer.topStart,
       topEnd: outer.topEnd,
@@ -2680,7 +2701,9 @@ class _ExpressiveDisclosureState extends State<ExpressiveDisclosure> {
     );
     final container =
         segment?.containerColor ??
-        t.colors.role(ExpandedListTokens.expandedItemSegmentedContainerColor);
+        t.colors.role(
+          ExpressiveExpandedListTokens.expandedItemSegmentedContainerColor,
+        );
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -2717,7 +2740,9 @@ class _ExpressiveDisclosureState extends State<ExpressiveDisclosure> {
                   ),
                 ),
           child: Padding(
-            padding: const EdgeInsets.only(top: ListTokens.segmentedGap),
+            padding: const EdgeInsets.only(
+              top: ExpressiveListTokens.segmentedGap,
+            ),
             child: ExpressiveSurface(
               style: widget.style,
               componentStyle: t.listTileTheme,
@@ -2730,10 +2755,12 @@ class _ExpressiveDisclosureState extends State<ExpressiveDisclosure> {
                   ExpressiveListTile.defaultContentPadding,
               shape: body,
               color: container,
-              contentColor: t.colors.role(ListTokens.itemSupportingTextColor),
+              contentColor: t.colors.role(
+                ExpressiveListTokens.itemSupportingTextColor,
+              ),
               child: DefaultTextStyle.merge(
                 style: t.type
-                    .of(ListTokens.itemSupportingTextFont)
+                    .of(ExpressiveListTokens.itemSupportingTextFont)
                     .merge(
                       t.listTileTheme
                           .layeredUnder(widget.style)
@@ -2767,17 +2794,19 @@ class _ExpandGlyph extends StatelessWidget {
     return ExpressiveSpringColor(
       value: c.role(
         expanded
-            ? ExpandedListTokens.expandedItemTrailingIconContainerColor
-            : ExpandedListTokens.collapsedItemTrailingIconContainerColor,
+            ? ExpressiveExpandedListTokens
+                  .expandedItemTrailingIconContainerColor
+            : ExpressiveExpandedListTokens
+                  .collapsedItemTrailingIconContainerColor,
       ),
-      motion: ListItemBehavior.colorMotion,
+      motion: ExpressiveListItemBehavior.colorMotion,
       builder: (context, fill, _) => DecoratedBox(
         decoration: ShapeDecoration(
-          shape: t.shapes.of(ExpandedListTokens.trailingIconShape),
+          shape: t.shapes.of(ExpressiveExpandedListTokens.trailingIconShape),
           color: fill,
         ),
         child: SizedBox.square(
-          dimension: XSmallIconButtonTokens.containerHeight,
+          dimension: ExpressiveXSmallIconButtonTokens.containerHeight,
           child: ExpressiveSpringValue(
             value: expanded ? 0.5 : 0,
             motion: ExpressiveMotionKey.defaultSpatial,
@@ -2785,11 +2814,13 @@ class _ExpandGlyph extends StatelessWidget {
               angle: turns * math.pi * 2,
               child: ExpressiveGlyph(
                 RawGlyph.expand,
-                size: ListTokens.itemTrailingIconExpressiveSize,
+                size: ExpressiveListTokens.itemTrailingIconExpressiveSize,
                 color: c.role(
                   expanded
-                      ? ExpandedListTokens.expandedItemTrailingIconIconColor
-                      : ExpandedListTokens.collapsedItemTrailingIconIconColor,
+                      ? ExpressiveExpandedListTokens
+                            .expandedItemTrailingIconIconColor
+                      : ExpressiveExpandedListTokens
+                            .collapsedItemTrailingIconIconColor,
                 ),
               ),
             ),

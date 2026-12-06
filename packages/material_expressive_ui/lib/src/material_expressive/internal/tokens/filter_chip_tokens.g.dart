@@ -9,7 +9,7 @@ import 'keys.g.dart';
 import 'token_types.g.dart';
 
 /// Compose's `FilterChipTokens`.
-abstract final class FilterChipTokens {
+abstract final class ExpressiveFilterChipTokens {
   /// md.comp.filter-chip.container.height
   static const ExpressiveDp containerHeight = ExpressiveDp(32.0);
 

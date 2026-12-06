@@ -7,7 +7,7 @@
 import 'keys.g.dart';
 
 /// Compose's `ScrimTokens`.
-abstract final class ScrimTokens {
+abstract final class ExpressiveScrimTokens {
   /// ScrimTokens.kt line 22: `ScrimTokens.ContainerColor`, which no DB token
   /// names.
   static const ExpressiveColorRole containerColor = ExpressiveColorRole.scrim;

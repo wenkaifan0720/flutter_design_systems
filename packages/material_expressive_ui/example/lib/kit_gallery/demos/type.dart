@@ -20,7 +20,7 @@ Widget kitTypeDemo(Brightness brightness) => kitScreen(
 );
 
 /// Words in six other scripts in a field, buttons and list rows: the
-/// bundled faces fall back to the platform's fonts (Noto on the web), and
+/// bundled typefaces fall back to the platform's fonts (Noto on the web), and
 /// no line clips their tall marks. Type any script into the field.
 class _ScriptsSection extends StatelessWidget {
   const _ScriptsSection();

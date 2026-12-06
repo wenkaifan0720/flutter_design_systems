@@ -9,7 +9,7 @@
 import 'keys.g.dart';
 
 /// Compose's `VibrantMenuTokens`.
-abstract final class VibrantMenuTokens {
+abstract final class ExpressiveVibrantMenuTokens {
   /// VibrantMenuTokens.kt line 22:
   /// `VibrantMenuTokens.ButtonDisabledIconIconColor`, which no DB token names.
   static const ExpressiveColorRole buttonDisabledIconIconColor =

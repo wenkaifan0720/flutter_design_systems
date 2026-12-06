@@ -9,7 +9,7 @@ import 'keys.g.dart';
 import 'token_types.g.dart';
 
 /// Compose's `CheckboxTokens`.
-abstract final class CheckboxTokens {
+abstract final class ExpressiveCheckboxTokens {
   /// md.comp.checkbox.container.shape
   static const ExpressiveCornersToken containerShape =
       ExpressiveCornersToken.all(ExpressiveCornerDp(ExpressiveDp(2.0)));

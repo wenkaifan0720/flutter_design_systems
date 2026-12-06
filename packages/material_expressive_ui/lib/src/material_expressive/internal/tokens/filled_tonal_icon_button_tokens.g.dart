@@ -9,7 +9,7 @@
 import 'keys.g.dart';
 
 /// Compose's `FilledTonalIconButtonTokens`.
-abstract final class FilledTonalIconButtonTokens {
+abstract final class ExpressiveFilledTonalIconButtonTokens {
   /// md.comp.icon-button.tonal.container.color
   static const ExpressiveColorRole containerColor =
       ExpressiveColorRole.secondaryContainer;

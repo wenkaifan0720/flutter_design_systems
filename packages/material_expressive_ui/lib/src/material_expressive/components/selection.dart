@@ -27,7 +27,7 @@ import '../spacing.dart';
 import '../states.dart';
 import '../theme.dart';
 import '../parts/style_layers.dart';
-import '../parts/slots.dart';
+import '../parts/child_widgets.dart';
 import '../parts/corners.dart';
 import '../parts/part_style.dart';
 import '../shape.dart';
@@ -91,7 +91,7 @@ Size _markSize(
   final most = style.maximumSize?.resolve(states);
   return fixed == null && most == null
       ? natural
-      : expressiveFaceBounds(
+      : expressiveStyleBounds(
           own,
           minimum: minimum,
           maximum: most,
@@ -110,7 +110,7 @@ Size _markSize(
 ///
 /// A tap reports the next value: unchecked → checked → unchecked; from
 /// indeterminate, checked (Compose's "select all" pattern). [isError]
-/// draws the error colours (`CheckboxTokens` `*Error*`); disabled wins.
+/// draws the error colours (`ExpressiveCheckboxTokens` `*Error*`); disabled wins.
 ///
 /// ```dart
 /// ExpressiveCheckbox(value: done, onChanged: (v) => setState(() => done = v))
@@ -240,7 +240,7 @@ class _ExpressiveCheckboxState extends State<ExpressiveCheckbox>
     // indeterminate the points gather or part on the spring.
     if (to == false) return;
     final spring = ExpressiveMotion.of(context)
-        .spring(CheckboxBehavior.checkMotion);
+        .spring(ExpressiveCheckboxBehavior.checkMotion);
     final gravitation = to == null ? 1.0 : 0.0;
     if (from == false) {
       _draw.value = 0;
@@ -279,16 +279,18 @@ class _ExpressiveCheckboxState extends State<ExpressiveCheckbox>
     final on = state != false;
     final error = widget.isError && enabled;
     final selectedDisabled = c
-        .role(CheckboxTokens.selectedDisabledContainerColor)
-        .withValues(alpha: CheckboxTokens.selectedDisabledContainerOpacity);
+        .role(ExpressiveCheckboxTokens.selectedDisabledContainerColor)
+        .withValues(
+          alpha: ExpressiveCheckboxTokens.selectedDisabledContainerOpacity,
+        );
 
     // CheckboxColors.checkmarkColor(state) (flag off: the same enabled or
     // not), boxColor(enabled, state), borderColor(enabled, state).
     final Color tokenCheck = on
         ? c.role(
             error
-                ? CheckboxTokens.selectedErrorIconColor
-                : CheckboxTokens.selectedIconColor,
+                ? ExpressiveCheckboxTokens.selectedErrorIconColor
+                : ExpressiveCheckboxTokens.selectedIconColor,
           )
         : _clear;
     Color box;
@@ -296,25 +298,26 @@ class _ExpressiveCheckboxState extends State<ExpressiveCheckbox>
     if (enabled) {
       final checked = c.role(
         error
-            ? CheckboxTokens.selectedErrorContainerColor
-            : CheckboxTokens.selectedContainerColor,
+            ? ExpressiveCheckboxTokens.selectedErrorContainerColor
+            : ExpressiveCheckboxTokens.selectedContainerColor,
       );
       box = on ? checked : _clear;
       border = on
           ? checked
           : c.role(
               error
-                  ? CheckboxTokens.unselectedErrorOutlineColor
-                  : CheckboxTokens.unselectedOutlineColor,
+                  ? ExpressiveCheckboxTokens.unselectedErrorOutlineColor
+                  : ExpressiveCheckboxTokens.unselectedOutlineColor,
             );
     } else {
       box = on ? selectedDisabled : _clear;
       border = on
           ? selectedDisabled
           : c
-                .role(CheckboxTokens.unselectedDisabledOutlineColor)
+                .role(ExpressiveCheckboxTokens.unselectedDisabledOutlineColor)
                 .withValues(
-                  alpha: CheckboxTokens.unselectedDisabledContainerOpacity,
+                  alpha: ExpressiveCheckboxTokens
+                      .unselectedDisabledContainerOpacity,
                 );
     }
     final check = style.foregroundColor?.resolve(states) ?? tokenCheck;
@@ -333,7 +336,9 @@ class _ExpressiveCheckboxState extends State<ExpressiveCheckbox>
                 t,
                 corners,
                 ExpressiveCornerBorder.all(
-                  const ExpressiveCornerSize.dp(CheckboxBehavior.cornerRadius),
+                  const ExpressiveCornerSize.dp(
+                    ExpressiveCheckboxBehavior.cornerRadius,
+                  ),
                   style: t.shapeScheme.corners.style,
                 ),
               ));
@@ -343,14 +348,14 @@ class _ExpressiveCheckboxState extends State<ExpressiveCheckbox>
               side: BorderSide(
                 width:
                     expressiveStyleSide(style.side, states)?.width ??
-                    CheckboxBehavior.strokeWidth,
+                    ExpressiveCheckboxBehavior.strokeWidth,
               ),
             )
             .dimensions
             .resolve(Directionality.of(context)) ??
         EdgeInsets.zero;
     final glyphSize =
-        style.iconSize?.resolve(states) ?? CheckboxBehavior.boxSize;
+        style.iconSize?.resolve(states) ?? ExpressiveCheckboxBehavior.boxSize;
     final markSize = _markSize(
       style,
       states,
@@ -359,12 +364,12 @@ class _ExpressiveCheckboxState extends State<ExpressiveCheckbox>
     // Box in on the default effects spring, box out on the fast one; no
     // animation between enabled and disabled (a new spring per state).
     final colorMotion = on
-        ? CheckboxBehavior.boxInColorMotion
-        : CheckboxBehavior.boxOutColorMotion;
+        ? ExpressiveCheckboxBehavior.boxInColorMotion
+        : ExpressiveCheckboxBehavior.boxOutColorMotion;
     final dpr = MediaQuery.maybeDevicePixelRatioOf(context) ?? 1;
     final stroke =
         ((expressiveStyleSide(style.side, states)?.width ??
-                    CheckboxBehavior.strokeWidth) *
+                    ExpressiveCheckboxBehavior.strokeWidth) *
                 dpr)
             .floorToDouble() /
         dpr;
@@ -391,7 +396,7 @@ class _ExpressiveCheckboxState extends State<ExpressiveCheckbox>
                 draw: _draw.value,
                 gravitation: _gravitation.value,
                 stroke: stroke,
-                radius: CheckboxBehavior.cornerRadius,
+                radius: ExpressiveCheckboxBehavior.cornerRadius,
                 shape: shape,
                 inset: inset,
               ),
@@ -403,7 +408,9 @@ class _ExpressiveCheckboxState extends State<ExpressiveCheckbox>
     painted = Padding(
       padding:
           style.padding?.resolve(states) ??
-          t.density.padding(const EdgeInsets.all(CheckboxBehavior.boxPadding)),
+          t.density.padding(
+            const EdgeInsets.all(ExpressiveCheckboxBehavior.boxPadding),
+          ),
       child: painted,
     );
     painted = Semantics(
@@ -421,7 +428,7 @@ class _ExpressiveCheckboxState extends State<ExpressiveCheckbox>
     if (widget._isMark) return _mark(context, const {});
     return _controlPressable(
       context: context,
-      stateLayerSize: CheckboxTokens.stateLayerSize,
+      stateLayerSize: ExpressiveCheckboxTokens.stateLayerSize,
       onPressed: _enabled ? _toggle : null,
       focusNode: widget.focusNode,
       autofocus: widget.autofocus,
@@ -504,20 +511,20 @@ class _CheckboxPainter extends CustomPainter {
     final origin = content.center - Offset(glyph / 2, glyph / 2);
     canvas.save();
     canvas.translate(origin.dx, origin.dy);
-    const center = CheckboxBehavior.checkCenter;
+    const center = ExpressiveCheckboxBehavior.checkCenter;
     double gravitate(double a) => a + (center - a) * gravitation;
     final path = Path()
       ..moveTo(
-        glyph * CheckboxBehavior.checkLeftX,
-        glyph * gravitate(CheckboxBehavior.checkLeftY),
+        glyph * ExpressiveCheckboxBehavior.checkLeftX,
+        glyph * gravitate(ExpressiveCheckboxBehavior.checkLeftY),
       )
       ..lineTo(
-        glyph * gravitate(CheckboxBehavior.checkCrossX),
-        glyph * gravitate(CheckboxBehavior.checkCrossY),
+        glyph * gravitate(ExpressiveCheckboxBehavior.checkCrossX),
+        glyph * gravitate(ExpressiveCheckboxBehavior.checkCrossY),
       )
       ..lineTo(
-        glyph * CheckboxBehavior.checkRightX,
-        glyph * gravitate(CheckboxBehavior.checkRightY),
+        glyph * ExpressiveCheckboxBehavior.checkRightX,
+        glyph * gravitate(ExpressiveCheckboxBehavior.checkRightY),
       );
     // PathMeasure.getSegment(0, length × fraction) over the one contour.
     final metric = path.computeMetrics().first;
@@ -639,14 +646,15 @@ class ExpressiveRadio extends StatelessWidget {
               side: BorderSide(
                 width:
                     expressiveStyleSide(resolved.side, states)?.width ??
-                    RadioButtonBehavior.strokeWidth,
+                    ExpressiveRadioButtonBehavior.strokeWidth,
               ),
             )
             .dimensions
             .resolve(Directionality.of(context)) ??
         EdgeInsets.zero;
     final glyphSize =
-        resolved.iconSize?.resolve(states) ?? RadioButtonTokens.iconSize;
+        resolved.iconSize?.resolve(states) ??
+        ExpressiveRadioButtonTokens.iconSize;
     final markSize = _markSize(
       resolved,
       states,
@@ -658,17 +666,21 @@ class ExpressiveRadio extends StatelessWidget {
     if (enabled) {
       color = c.role(
         selected
-            ? RadioButtonTokens.selectedIconColor
-            : RadioButtonTokens.unselectedIconColor,
+            ? ExpressiveRadioButtonTokens.selectedIconColor
+            : ExpressiveRadioButtonTokens.unselectedIconColor,
       );
     } else if (selected) {
       color = c
-          .role(RadioButtonTokens.disabledSelectedIconColor)
-          .withValues(alpha: RadioButtonTokens.disabledSelectedIconOpacity);
+          .role(ExpressiveRadioButtonTokens.disabledSelectedIconColor)
+          .withValues(
+            alpha: ExpressiveRadioButtonTokens.disabledSelectedIconOpacity,
+          );
     } else {
       color = c
-          .role(RadioButtonTokens.disabledUnselectedIconColor)
-          .withValues(alpha: RadioButtonTokens.disabledUnselectedIconOpacity);
+          .role(ExpressiveRadioButtonTokens.disabledUnselectedIconColor)
+          .withValues(
+            alpha: ExpressiveRadioButtonTokens.disabledUnselectedIconOpacity,
+          );
     }
     color = resolved.foregroundColor?.resolve(states) ?? color;
     final side =
@@ -681,11 +693,11 @@ class ExpressiveRadio extends StatelessWidget {
                 opacity: _ringFade,
               ) ??
               color,
-          width: RadioButtonBehavior.strokeWidth,
+          width: ExpressiveRadioButtonBehavior.strokeWidth,
         );
     Widget ring(Color color) => ExpressiveSpringValue(
-      value: selected ? RadioButtonBehavior.dotSize / 2 : 0,
-      motion: RadioButtonBehavior.dotMotion,
+      value: selected ? ExpressiveRadioButtonBehavior.dotSize / 2 : 0,
+      motion: ExpressiveRadioButtonBehavior.dotMotion,
       builder: (context, dot, _) => CustomPaint(
         size: markSize,
         painter: _RadioPainter(
@@ -704,22 +716,19 @@ class ExpressiveRadio extends StatelessWidget {
     Widget painted = enabled
         ? ExpressiveSpringColor(
             value: color,
-            motion: RadioButtonBehavior.colorMotion,
+            motion: ExpressiveRadioButtonBehavior.colorMotion,
             builder: (context, color, _) => ring(color),
           )
         : ring(color);
-    // The ring is drawn inset in its slot (the padding and the painter's
-    // inset): marked, the checks read the radio by its slot, as they read a
-    // leading icon by its box.
-    painted = RawKeylineFace(
-      child: Padding(
-        padding:
-            resolved.padding?.resolve(states) ??
-            t.density.padding(
-              const EdgeInsets.all(RadioButtonBehavior.padding),
-            ),
-        child: painted,
-      ),
+    // The ring is drawn inset in its box (the padding and the painter's
+    // inset).
+    painted = Padding(
+      padding:
+          resolved.padding?.resolve(states) ??
+          t.density.padding(
+            const EdgeInsets.all(ExpressiveRadioButtonBehavior.padding),
+          ),
+      child: painted,
     );
     painted = Semantics(
       checked: selected,
@@ -736,7 +745,7 @@ class ExpressiveRadio extends StatelessWidget {
     if (_isMark) return _mark(context, const {});
     return _controlPressable(
       context: context,
-      stateLayerSize: RadioButtonTokens.stateLayerSize,
+      stateLayerSize: ExpressiveRadioButtonTokens.stateLayerSize,
       onPressed: _enabled ? onPressed : null,
       focusNode: focusNode,
       autofocus: autofocus,
@@ -903,7 +912,7 @@ class ExpressiveRadioGroup<T> extends StatelessWidget {
 
   /// Stateful visual overrides for this control or labelled row.
   ///
-  /// Reads every slot.
+  /// Reads every property.
   ///
   /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
   /// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
@@ -1029,7 +1038,7 @@ class ExpressiveRadioGroup<T> extends StatelessWidget {
 /// grows from 16dp to 24dp when checked (or when it carries an icon) and to
 /// 28dp while pressed — at once, as Compose snaps it — then moves and
 /// resizes at the fast spatial spring's stiffness
-/// (`SwitchBehavior.thumbMotion`), critically damped: it settles once, with
+/// (`ExpressiveSwitchBehavior.thumbMotion`), critically damped: it settles once, with
 /// no overshoot past its end and no wobble.
 ///
 /// [checkedIcon] and [uncheckedIcon] are the thumb's content in each state
@@ -1141,12 +1150,14 @@ class ExpressiveSwitch extends StatefulWidget {
 /// The thumb's geometry along the track (Compose's `ThumbNode.measure`),
 /// in dp.
 abstract final class _Thumb {
-  static const double width = SwitchTokens.trackWidth;
-  static const double height = SwitchTokens.trackHeight;
-  static const double outline = SwitchTokens.trackOutlineWidth;
-  static const double diameter = SwitchTokens.selectedHandleWidth;
-  static const double uncheckedDiameter = SwitchTokens.unselectedHandleWidth;
-  static const double pressedDiameter = SwitchTokens.pressedHandleWidth;
+  static const double width = ExpressiveSwitchTokens.trackWidth;
+  static const double height = ExpressiveSwitchTokens.trackHeight;
+  static const double outline = ExpressiveSwitchTokens.trackOutlineWidth;
+  static const double diameter = ExpressiveSwitchTokens.selectedHandleWidth;
+  static const double uncheckedDiameter =
+      ExpressiveSwitchTokens.unselectedHandleWidth;
+  static const double pressedDiameter =
+      ExpressiveSwitchTokens.pressedHandleWidth;
 
   /// `ThumbPadding`.
   static double get padding => (height - diameter) / 2;
@@ -1192,7 +1203,7 @@ class _ExpressiveSwitchState extends State<ExpressiveSwitch>
   bool get _held => _pressed || _pointerDown || _drag != null;
 
   /// A finger or button down on the switch: pressed at once, as Compose's
-  /// press interaction (the ink's own tap waits out the drag in the arena).
+  /// press interaction (the ripple's own tap waits out the drag in the arena).
   bool _pointerDown = false;
 
   void _pointer(bool down) {
@@ -1236,7 +1247,7 @@ class _ExpressiveSwitchState extends State<ExpressiveSwitch>
     // spring (0.6) carries the thumb about 9% past its end and back, which
     // reads as a jiggle on a part this small.
     final scheme = ExpressiveMotion.of(context)
-        .spring(SwitchBehavior.thumbMotion);
+        .spring(ExpressiveSwitchBehavior.thumbMotion);
     final critical = 2 * math.sqrt(scheme.stiffness * scheme.mass);
     final spring = scheme.damping >= critical
         ? scheme
@@ -1352,52 +1363,52 @@ class _ExpressiveSwitchState extends State<ExpressiveSwitch>
     if (enabled) {
       thumb = c.role(
         checked
-            ? SwitchTokens.selectedHandleColor
-            : SwitchTokens.unselectedHandleColor,
+            ? ExpressiveSwitchTokens.selectedHandleColor
+            : ExpressiveSwitchTokens.unselectedHandleColor,
       );
       track = c.role(
         checked
-            ? SwitchTokens.selectedTrackColor
-            : SwitchTokens.unselectedTrackColor,
+            ? ExpressiveSwitchTokens.selectedTrackColor
+            : ExpressiveSwitchTokens.unselectedTrackColor,
       );
       border = checked
           ? _clear
-          : c.role(SwitchTokens.unselectedFocusTrackOutlineColor);
+          : c.role(ExpressiveSwitchTokens.unselectedFocusTrackOutlineColor);
       icon = c.role(
         checked
-            ? SwitchTokens.selectedIconColor
-            : SwitchTokens.unselectedIconColor,
+            ? ExpressiveSwitchTokens.selectedIconColor
+            : ExpressiveSwitchTokens.unselectedIconColor,
       );
     } else if (checked) {
       thumb = disabled(
-        SwitchTokens.disabledSelectedHandleColor,
-        SwitchTokens.disabledSelectedHandleOpacity,
+        ExpressiveSwitchTokens.disabledSelectedHandleColor,
+        ExpressiveSwitchTokens.disabledSelectedHandleOpacity,
       );
       track = disabled(
-        SwitchTokens.disabledSelectedTrackColor,
-        SwitchTokens.disabledTrackOpacity,
+        ExpressiveSwitchTokens.disabledSelectedTrackColor,
+        ExpressiveSwitchTokens.disabledTrackOpacity,
       );
       border = _clear;
       icon = disabled(
-        SwitchTokens.disabledSelectedIconColor,
-        SwitchTokens.disabledSelectedIconOpacity,
+        ExpressiveSwitchTokens.disabledSelectedIconColor,
+        ExpressiveSwitchTokens.disabledSelectedIconOpacity,
       );
     } else {
       thumb = disabled(
-        SwitchTokens.disabledUnselectedHandleColor,
-        SwitchTokens.disabledUnselectedHandleOpacity,
+        ExpressiveSwitchTokens.disabledUnselectedHandleColor,
+        ExpressiveSwitchTokens.disabledUnselectedHandleOpacity,
       );
       track = disabled(
-        SwitchTokens.disabledUnselectedTrackColor,
-        SwitchTokens.disabledTrackOpacity,
+        ExpressiveSwitchTokens.disabledUnselectedTrackColor,
+        ExpressiveSwitchTokens.disabledTrackOpacity,
       );
       border = disabled(
-        SwitchTokens.disabledUnselectedTrackOutlineColor,
-        SwitchTokens.disabledTrackOpacity,
+        ExpressiveSwitchTokens.disabledUnselectedTrackOutlineColor,
+        ExpressiveSwitchTokens.disabledTrackOpacity,
       );
       icon = disabled(
-        SwitchTokens.disabledUnselectedIconColor,
-        SwitchTokens.disabledUnselectedIconOpacity,
+        ExpressiveSwitchTokens.disabledUnselectedIconColor,
+        ExpressiveSwitchTokens.disabledUnselectedIconOpacity,
       );
     }
     final glyph = checked ? widget.checkedIcon : widget.uncheckedIcon;
@@ -1406,7 +1417,7 @@ class _ExpressiveSwitchState extends State<ExpressiveSwitch>
         expressiveStyleOutline(
           style.outline,
           states,
-          opacity: SwitchTokens.disabledTrackOpacity,
+          opacity: ExpressiveSwitchTokens.disabledTrackOpacity,
         ) ??
         border;
     icon = style.foregroundColor?.resolve(states) ?? icon;
@@ -1414,7 +1425,7 @@ class _ExpressiveSwitchState extends State<ExpressiveSwitch>
         expressiveStyleSide(
           style.side,
           states,
-          opacity: SwitchTokens.disabledTrackOpacity,
+          opacity: ExpressiveSwitchTokens.disabledTrackOpacity,
         ) ??
         BorderSide(color: border, width: _Thumb.outline);
     // A style's outline, else its corners over the track's capsule.
@@ -1426,9 +1437,10 @@ class _ExpressiveSwitchState extends State<ExpressiveSwitch>
             : expressiveCornersOver(
                 t,
                 corners,
-                t.shapes.of(SwitchTokens.trackShape),
+                t.shapes.of(ExpressiveSwitchTokens.trackShape),
               ));
-    final trackShape = customShape ?? t.shapes.of(SwitchTokens.trackShape);
+    final trackShape =
+        customShape ?? t.shapes.of(ExpressiveSwitchTokens.trackShape);
     final inset =
         customShape
             ?.copyWith(side: side)
@@ -1452,13 +1464,13 @@ class _ExpressiveSwitchState extends State<ExpressiveSwitch>
     final most = style.maximumSize?.resolve(states);
     final trackSize = fixed == null && most == null
         ? natural
-        : expressiveFaceBounds(
+        : expressiveStyleBounds(
             natural,
             minimum: style.minimumSize?.resolve(states),
             maximum: most,
             fixed: fixed,
           ).constrain(natural);
-    final nativeThumb = t.shapes.of(SwitchTokens.handleShape);
+    final nativeThumb = t.shapes.of(ExpressiveSwitchTokens.handleShape);
     OutlinedBorder thumbShape(Rect rect) {
       if (customShape == null) return nativeThumb;
       final outer = customShape is ExpressiveContentBorder
@@ -1544,7 +1556,7 @@ class _ExpressiveSwitchState extends State<ExpressiveSwitch>
                             data: IconThemeData(
                               size:
                                   style.iconSize?.resolve(states) ??
-                                  SwitchTokens.selectedIconSize,
+                                  ExpressiveSwitchTokens.selectedIconSize,
                               color: icon,
                             ),
                             child: glyph,
@@ -1600,7 +1612,7 @@ class _ExpressiveSwitchState extends State<ExpressiveSwitch>
                   : null,
               onHorizontalDragEnd: _interactive ? _dragEnd : null,
               onHorizontalDragCancel: _interactive ? _dragCancel : null,
-              // Press feedback is the pressable's ink alone, over the thumb
+              // Press feedback is the pressable's ripple alone, over the thumb
               // (Compose's thumb carries its `indication` before its
               // `background`): `ripple(bounded = false, radius =
               // StateLayerSize / 2)` centred on the thumb while the toggleable
@@ -1611,16 +1623,16 @@ class _ExpressiveSwitchState extends State<ExpressiveSwitch>
                 ),
                 selected: checked,
                 shapes: ExpressivePressShapes.all(trackShape),
-                motion: SwitchBehavior.thumbMotion,
+                motion: ExpressiveSwitchBehavior.thumbMotion,
                 color: _clear,
                 contentColor: c.onSurface,
                 bounded: false,
-                rippleRadius: SwitchTokens.stateLayerSize / 2,
-                inkRect: thumbRect,
+                rippleRadius: ExpressiveSwitchTokens.stateLayerSize / 2,
+                rippleRect: thumbRect,
                 role: ExpressivePressRole.none,
                 // A click over the switch, the arrow while off, on every
                 // platform, as material_ui's Switch (switch.dart's
-                // WidgetStateMouseCursor.clickable); the ink's own default
+                // WidgetStateMouseCursor.clickable); the ripple's own default
                 // is the adaptive one, the arrow off the web.
                 mouseCursor: WidgetStateMouseCursor.clickable,
                 focusNode: widget.focusNode,
@@ -1663,7 +1675,7 @@ class _ThumbLayout extends SingleChildLayoutDelegate {
 
 /// The row a labelled control lives in (Material's guidance for Compose:
 /// `Modifier.toggleable`/`selectable` on a full-width row, the control
-/// inside with no handler of its own): one line of `ListTokens`' height
+/// inside with no handler of its own): one line of `ExpressiveListTokens`' height
 /// (two lines', with the list's top and bottom space, when it has
 /// supporting text), the list's start and end space, the label in
 /// `bodyLarge`. Its highlight
@@ -1726,8 +1738,8 @@ class _ControlRow extends StatelessWidget {
     if (padding == null) {
       return _row(
         context,
-        ListTokens.itemLeadingSpace,
-        ListTokens.itemTrailingSpace,
+        ExpressiveListTokens.itemLeadingSpace,
+        ExpressiveListTokens.itemTrailingSpace,
       );
     }
     final direction = Directionality.of(context);
@@ -1754,10 +1766,10 @@ class _ControlRow extends StatelessWidget {
     Color muted(Color color) => enabled
         ? color
         : c.onSurface.withValues(
-            alpha: CheckboxTokens.unselectedDisabledContainerOpacity,
+            alpha: ExpressiveCheckboxTokens.unselectedDisabledContainerOpacity,
           );
-    Widget headline(ExpressiveStyleScope scope) => expressiveTextSlot(
-      expressiveTextSlot(label),
+    Widget headline(ExpressiveStyleScope scope) => expressiveTextChild(
+      expressiveTextChild(label),
       style: t.type
           .of(ExpressiveTypeKey.bodyLarge)
           .merge(scope.style.textStyle?.resolve(scope.states))
@@ -1770,13 +1782,13 @@ class _ControlRow extends StatelessWidget {
     // A one-line row's label by its capitals on the row's middle, as a
     // list row's one-line headline is.
     Widget text(ExpressiveStyleScope scope) => supportingText == null
-        ? expressiveFaceLabel(headline(scope))
+        ? expressiveCapLabel(headline(scope))
         : Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
-              expressiveTextSlot(
-                expressiveTextSlot(label),
+              expressiveTextChild(
+                expressiveTextChild(label),
                 style: t.type
                     .of(ExpressiveTypeKey.bodyLarge)
                     .merge(scope.style.textStyle?.resolve(scope.states))
@@ -1787,8 +1799,8 @@ class _ControlRow extends StatelessWidget {
                     ),
               ),
               if (supportingText != null)
-                expressiveTextSlot(
-                  expressiveTextSlot(supportingText!),
+                expressiveTextChild(
+                  expressiveTextChild(supportingText!),
                   style: t.type
                       .of(ExpressiveTypeKey.bodyMedium)
                       .merge(scope.style.textStyle?.resolve(scope.states))
@@ -1818,7 +1830,7 @@ class _ControlRow extends StatelessWidget {
       // ListItemShapes.shapeForInteraction, as ExpressiveListTile: no
       // selected shape (a checked control is not a selected item).
       shapes: expressiveListItemPressShapes(t.shapes),
-      motion: ListItemBehavior.shapeMotion,
+      motion: ExpressiveListItemBehavior.shapeMotion,
       // A list item's ring, inside the row (ExpressiveListTile).
       focusInward: true,
       color: _clear,
@@ -1837,14 +1849,14 @@ class _ControlRow extends StatelessWidget {
             minimumSize: Size(
               0,
               twoLine
-                  ? ListTokens.itemTwoLineContainerHeight
-                  : ListTokens.itemOneLineContainerHeight,
+                  ? ExpressiveListTokens.itemTwoLineContainerHeight
+                  : ExpressiveListTokens.itemOneLineContainerHeight,
             ),
             padding: EdgeInsetsDirectional.only(
               start: math.max(0, start),
               end: math.max(0, end),
-              top: twoLine ? ListTokens.itemTopSpace : 0,
-              bottom: twoLine ? ListTokens.itemBottomSpace : 0,
+              top: twoLine ? ExpressiveListTokens.itemTopSpace : 0,
+              bottom: twoLine ? ExpressiveListTokens.itemBottomSpace : 0,
             ),
             center: false,
             keylineSides: true,
@@ -1946,7 +1958,7 @@ class ExpressiveCheckboxRow extends StatelessWidget {
     enabled: enabled && onChanged != null,
     contentPadding: contentPadding,
     controlInset: context.expressiveTheme.density
-        .padding(const EdgeInsets.all(CheckboxBehavior.boxPadding))
+        .padding(const EdgeInsets.all(ExpressiveCheckboxBehavior.boxPadding))
         .left,
     onPressed: onChanged == null ? null : () => onChanged!(value != true),
     control: ExpressiveCheckbox.mark(
@@ -2098,7 +2110,7 @@ class ExpressiveRadioRow extends StatelessWidget {
     enabled: enabled && onPressed != null,
     contentPadding: contentPadding,
     controlInset: context.expressiveTheme.density
-        .padding(const EdgeInsets.all(RadioButtonBehavior.padding))
+        .padding(const EdgeInsets.all(ExpressiveRadioButtonBehavior.padding))
         .left,
     onPressed: onPressed,
     control: ExpressiveRadio.mark(
@@ -2286,7 +2298,9 @@ class ExpressiveSwitchRow extends StatelessWidget {
 
 /// An app's plain side on a disabled checkbox fades as the box's own outline
 /// does.
-const double _boxFade = CheckboxTokens.unselectedDisabledContainerOpacity;
+const double _boxFade =
+    ExpressiveCheckboxTokens.unselectedDisabledContainerOpacity;
 
-/// An app's plain side on a disabled radio fades as the ring's own ink does.
-const double _ringFade = RadioButtonTokens.disabledUnselectedIconOpacity;
+/// An app's plain side on a disabled radio fades as the ring's own colour does.
+const double _ringFade =
+    ExpressiveRadioButtonTokens.disabledUnselectedIconOpacity;

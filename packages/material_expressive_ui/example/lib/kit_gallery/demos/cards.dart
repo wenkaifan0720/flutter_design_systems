@@ -68,7 +68,10 @@ class _MediaCard extends StatelessWidget {
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        ExpressiveMedia(slotId: slot, aspectRatio: 16 / 9),
+        ExpressiveMedia(
+          placeholder: ExpressiveImagePlaceholder(seed: slot),
+          aspectRatio: 16 / 9,
+        ),
         _Copy(title, body),
       ],
     ),
@@ -153,7 +156,9 @@ class _ClickableState extends State<_Clickable> {
                 SizedBox(
                   width: 96,
                   height: 96,
-                  child: ExpressiveMedia(slotId: slot),
+                  child: ExpressiveMedia(
+                    placeholder: ExpressiveImagePlaceholder(seed: slot),
+                  ),
                 ),
                 Expanded(child: _Copy(title, body)),
                 Padding(

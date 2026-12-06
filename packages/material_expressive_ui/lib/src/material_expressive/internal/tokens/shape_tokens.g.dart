@@ -9,7 +9,7 @@ import 'keys.g.dart';
 import 'token_types.g.dart';
 
 /// Compose's `ShapeTokens`.
-abstract final class ShapeTokens {
+abstract final class ExpressiveShapeTokens {
   /// md.sys.shape.corner.extra-extra-large
   static const ExpressiveCornersToken cornerExtraExtraLarge =
       ExpressiveCornersToken.all(ExpressiveCornerDp(ExpressiveDp(48.0)));

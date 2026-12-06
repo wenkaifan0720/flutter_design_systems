@@ -12,8 +12,7 @@ import 'package:flutter/foundation.dart' show precisionErrorTolerance;
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:leak_tracker_flutter_testing/leak_tracker_flutter_testing.dart';
-import 'package:material_expressive_ui/material_expressive_ui.dart'
-    show RawTapTargets;
+import 'package:ui_core/ui_core.dart' show RawTapTargets;
 
 import 'flutter_test_config.dart' show pageWalkLeakTesting;
 import 'gallery_support.dart';

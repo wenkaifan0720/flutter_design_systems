@@ -9,7 +9,7 @@ import 'keys.g.dart';
 import 'token_types.g.dart';
 
 /// Compose's `BadgeTokens`.
-abstract final class BadgeTokens {
+abstract final class ExpressiveBadgeTokens {
   /// md.comp.badge.color
   static const ExpressiveColorRole color = ExpressiveColorRole.error;
 

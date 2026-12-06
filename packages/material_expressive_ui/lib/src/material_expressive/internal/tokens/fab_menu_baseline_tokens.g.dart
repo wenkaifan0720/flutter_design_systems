@@ -10,7 +10,7 @@ import 'keys.g.dart';
 import 'token_types.g.dart';
 
 /// Compose's `FabMenuBaselineTokens`.
-abstract final class FabMenuBaselineTokens {
+abstract final class ExpressiveFabMenuBaselineTokens {
   /// md.comp.fab-menu.close-button.between-space
   static const ExpressiveDp closeButtonBetweenSpace = ExpressiveDp(8.0);
 

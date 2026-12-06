@@ -1,6 +1,6 @@
 /// Badges: the dot and the count, and where `BadgedBox` stands them on an
 /// anchor — held to Compose material3 1.5.0 `Badge.kt` and
-/// `BadgeTokens` (dot 6dp, count 16dp tall with 4dp padding, `error` /
+/// `ExpressiveBadgeTokens` (dot 6dp, count 16dp tall with 4dp padding, `error` /
 /// `onError`, `labelSmall`; offsets 6dp for a dot, 12dp in and 14dp down for
 /// a count).
 library;

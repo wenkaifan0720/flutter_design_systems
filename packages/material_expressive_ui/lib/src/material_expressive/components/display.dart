@@ -3,7 +3,7 @@
 /// values ([ExpressiveDescriptionList]).
 ///
 /// Material has neither as a component; each is drawn from the parts it
-/// does have: the timeline a list whose leading slot is a marker on a
+/// does have: the timeline a list whose leading widget is a marker on a
 /// hairline, the description list a list section's rows in `labelLarge`
 /// over `bodyLarge`. Neither takes a press, so neither has a state layer.
 library;
@@ -15,7 +15,7 @@ import '../shape.dart';
 import '../spacing.dart';
 import '../theme.dart';
 import 'lists.dart';
-import '../parts/slots.dart';
+import '../parts/child_widgets.dart';
 import '../parts/corners.dart';
 import '../parts/part_style.dart';
 import '../parts/style_layers.dart';
@@ -190,7 +190,7 @@ class ExpressiveTimeline extends StatelessWidget {
         ),
         child: Center(
           child: ExcludeSemantics(
-            child: expressivePlainIconSlot(
+            child: expressivePlainIconChild(
               glyph,
               size: ExpressiveSpacing.s16,
               color: current ? c.onPrimary : c.onSecondaryContainer,
@@ -223,12 +223,12 @@ class ExpressiveTimeline extends StatelessWidget {
               overflowAlignment: OverflowBarAlignment.start,
               spacing: ExpressiveSpacing.s8,
               children: [
-                expressiveTextSlot(
+                expressiveTextChild(
                   entry.title,
                   style: own.text(t.type.titleSmall, color: c.onSurface),
                 ),
                 if (time != null)
-                  expressiveTextSlot(
+                  expressiveTextChild(
                     time,
                     style: t.type.labelMedium.copyWith(
                       color: c.onSurfaceVariant,
@@ -239,7 +239,7 @@ class ExpressiveTimeline extends StatelessWidget {
           ),
         ),
         if (description != null)
-          expressiveTextSlot(
+          expressiveTextChild(
             description,
             style: t.type.bodyMedium.copyWith(color: c.onSurfaceVariant),
           ),
@@ -331,12 +331,12 @@ class ExpressiveDescriptionList extends StatelessWidget {
                     textBaseline: TextBaseline.alphabetic,
                     children: <Widget>[
                       Expanded(
-                        child: expressiveTextSlot(item.term, style: termStyle),
+                        child: expressiveTextChild(item.term, style: termStyle),
                       ),
                       const SizedBox(width: ExpressiveSpacing.s16),
                       Expanded(
                         flex: 2,
-                        child: expressiveTextSlot(
+                        child: expressiveTextChild(
                           item.value,
                           style: valueStyle,
                         ),
@@ -346,9 +346,9 @@ class ExpressiveDescriptionList extends StatelessWidget {
                 : Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: <Widget>[
-                      expressiveTextSlot(item.term, style: termStyle),
+                      expressiveTextChild(item.term, style: termStyle),
                       const SizedBox(height: ExpressiveSpacing.s2),
-                      expressiveTextSlot(item.value, style: valueStyle),
+                      expressiveTextChild(item.value, style: valueStyle),
                     ],
                   ),
           ),

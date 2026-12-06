@@ -8,8 +8,8 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ui_core/ui_core.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
-import 'package:material_expressive_ui/material_expressive_host.dart';
 import 'package:material_expressive_ui/src/material_expressive/internal/tokens/behavior.g.dart';
 import 'package:material_expressive_ui/src/material_expressive/internal/tokens/snackbar_tokens.g.dart';
 
@@ -94,16 +94,23 @@ void main() {
       );
       final box = rectOf(tester, surface);
       expect(box.width, 400);
-      expect(box.height, SnackbarTokens.singleLineContainerHeight);
+      expect(box.height, ExpressiveSnackbarTokens.singleLineContainerHeight);
       final paint = tester.widget<ExpressiveSurface>(surface);
       expect(paint.color, bloom.colors.inverseSurface);
       expect(paint.shadowElevation, ExpressiveElevationLevel.level3);
       expect(
         (paint.shape as ExpressiveCornerBorder).radiiOn(box).topLeft.x,
-        bloom.shapes.of(SnackbarTokens.containerShape).radiiOn(box).topLeft.x,
+        bloom.shapes
+            .of(ExpressiveSnackbarTokens.containerShape)
+            .radiiOn(box)
+            .topLeft
+            .x,
       );
       final message = tester.getRect(find.text('Draft saved'));
-      expect(message.left - box.left, SnackbarBehavior.horizontalSpacing);
+      expect(
+        message.left - box.left,
+        ExpressiveSnackbarBehavior.horizontalSpacing,
+      );
       expect(message.center.dy, closeTo(box.center.dy, 0.01));
       final style = tester.widget<Text>(find.text('Draft saved')).style!;
       expect(style.fontSize, bloom.type.bodyMedium.fontSize);
@@ -113,7 +120,7 @@ void main() {
       final action = tester.getRect(button('Undo'));
       expect(
         box.right - action.right,
-        SnackbarBehavior.horizontalSpacingButtonSide,
+        ExpressiveSnackbarBehavior.horizontalSpacingButtonSide,
       );
       expect(
         baselineOf(tester, 'Undo'),
@@ -154,7 +161,10 @@ void main() {
           ),
         ),
       );
-      expect(tester.getRect(button('OK')).width, ButtonBehavior.minWidth);
+      expect(
+        tester.getRect(button('OK')).width,
+        ExpressiveButtonBehavior.minWidth,
+      );
     });
 
     testWidgets('a close button takes the end, the action before it', (
@@ -204,11 +214,11 @@ void main() {
       final box = rectOf(tester, surface);
       expect(
         box.height,
-        greaterThanOrEqualTo(SnackbarTokens.twoLinesContainerHeight),
+        greaterThanOrEqualTo(ExpressiveSnackbarTokens.twoLinesContainerHeight),
       );
       expect(
         baselineOf(tester, message) - box.top,
-        closeTo(SnackbarBehavior.heightToFirstLine, 0.01),
+        closeTo(ExpressiveSnackbarBehavior.heightToFirstLine, 0.01),
       );
       final action = tester.getRect(button('View'));
       expect(action.center.dy, closeTo(box.center.dy, 0.01));
@@ -237,14 +247,17 @@ void main() {
       expect(
         baselineOf(tester, 'Two of your notes changed on another device') -
             box.top,
-        closeTo(SnackbarBehavior.heightToFirstLine, 0.01),
+        closeTo(ExpressiveSnackbarBehavior.heightToFirstLine, 0.01),
       );
       expect(action.top, greaterThanOrEqualTo(text.bottom));
       expect(
         box.right - action.right,
-        SnackbarBehavior.horizontalSpacingButtonSide,
+        ExpressiveSnackbarBehavior.horizontalSpacingButtonSide,
       );
-      expect(box.bottom - action.bottom, SnackbarBehavior.separateButtonExtraY);
+      expect(
+        box.bottom - action.bottom,
+        ExpressiveSnackbarBehavior.separateButtonExtraY,
+      );
     });
 
     testWidgets('grows no wider than 600dp of content', (tester) async {
@@ -263,9 +276,9 @@ void main() {
       );
       expect(
         rectOf(tester, surface).width,
-        SnackbarBehavior.horizontalSpacing +
-            SnackbarBehavior.containerMaxWidth +
-            SnackbarBehavior.horizontalSpacingButtonSide,
+        ExpressiveSnackbarBehavior.horizontalSpacing +
+            ExpressiveSnackbarBehavior.containerMaxWidth +
+            ExpressiveSnackbarBehavior.horizontalSpacingButtonSide,
       );
     });
 
@@ -282,11 +295,14 @@ void main() {
       );
       final box = rectOf(tester, surface);
       final message = tester.getRect(find.text('Draft saved'));
-      expect(box.right - message.right, SnackbarBehavior.horizontalSpacing);
+      expect(
+        box.right - message.right,
+        ExpressiveSnackbarBehavior.horizontalSpacing,
+      );
       final action = tester.getRect(button('Undo'));
       expect(
         action.left - box.left,
-        SnackbarBehavior.horizontalSpacingButtonSide,
+        ExpressiveSnackbarBehavior.horizontalSpacingButtonSide,
       );
     });
 
@@ -358,7 +374,7 @@ void main() {
             ? box.right - action.right
             : action.left - box.left;
         // As at 400dp: the button side's 8dp from the container's end.
-        expect(end, SnackbarBehavior.horizontalSpacingButtonSide);
+        expect(end, ExpressiveSnackbarBehavior.horizontalSpacingButtonSide);
       });
     }
   });
@@ -413,15 +429,15 @@ void main() {
       final box = rectOf(tester, surface);
       expect(
         box.bottom,
-        closeTo(screen.height - 150 - SnackbarBehavior.margin, 0.01),
+        closeTo(screen.height - 150 - ExpressiveSnackbarBehavior.margin, 0.01),
       );
       // Centred, at most 600dp of content wide.
       expect(box.center.dx, closeTo(screen.width / 2, 0.01));
       expect(
         box.width,
-        SnackbarBehavior.horizontalSpacing +
-            SnackbarBehavior.containerMaxWidth +
-            SnackbarBehavior.horizontalSpacingButtonSide,
+        ExpressiveSnackbarBehavior.horizontalSpacing +
+            ExpressiveSnackbarBehavior.containerMaxWidth +
+            ExpressiveSnackbarBehavior.horizontalSpacingButtonSide,
       );
       await tester.pump(ExpressiveSnackBarDuration.short.timeout!);
       await tester.pumpAndSettle();
@@ -473,10 +489,46 @@ void main() {
       expect(
         rectOf(tester, toast).bottom,
         closeTo(
-          band.top - ExpressiveSpacing.s8 - SnackbarBehavior.margin,
+          band.top - ExpressiveSpacing.s8 - ExpressiveSnackbarBehavior.margin,
           0.01,
         ),
       );
+      hideCurrentExpressiveSnackBar(page);
+      await tester.pumpAndSettle();
+    });
+
+    testWidgets("stands above a screen's floating button", (tester) async {
+      final fab = GlobalKey();
+      late BuildContext page;
+      await tester.pumpWidget(
+        MaterialApp(
+          builder: (context, app) => ExpressiveHost(
+            theme: bloom,
+            brightness: Brightness.light,
+            child: app!,
+          ),
+          home: Builder(
+            builder: (context) {
+              page = context;
+              return ExpressiveScaffold(
+                title: const Text('Show'),
+                body: const SizedBox(),
+                floating: SizedBox(key: fab, width: 56, height: 56),
+              );
+            },
+          ),
+        ),
+      );
+      showExpressiveSnackBar(page, 'Added');
+      await tester.pumpAndSettle();
+      final button = rectOf(tester, find.byKey(fab));
+      final toast = find
+          .descendant(
+            of: find.byType(ExpressiveSnackBar),
+            matching: find.byType(ExpressiveSurface),
+          )
+          .first;
+      expect(rectOf(tester, toast).bottom, lessThanOrEqualTo(button.top));
       hideCurrentExpressiveSnackBar(page);
       await tester.pumpAndSettle();
     });
@@ -643,74 +695,6 @@ void main() {
       await tester.pumpAndSettle();
     });
 
-    testWidgets("stands above a shell's bar and action", (tester) async {
-      // A phone: the shell's bar (from 600dp it is a rail).
-      tester.view.physicalSize = const Size(390, 844);
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.reset);
-      late BuildContext page;
-      await tester.pumpWidget(
-        MaterialApp(
-          builder: (context, app) => ExpressiveHost(
-            theme: bloom,
-            brightness: Brightness.light,
-            child: app!,
-          ),
-          home: ExpressiveShellScaffold(
-            tabs: const <NavTab>[
-              NavTab(
-                icon: ExpressiveSymbols.home,
-                label: 'Home',
-                location: '/',
-              ),
-              NavTab(
-                icon: ExpressiveSymbols.person,
-                label: 'You',
-                location: '/you',
-              ),
-            ],
-            selectedIndex: 0,
-            onDestinationSelected: (_) {},
-            action: ExpressiveShellAction(
-              icon: ExpressiveSymbols.add,
-              onPressed: (_) {},
-            ),
-            body: Builder(
-              builder: (context) {
-                page = context;
-                return const SizedBox.expand();
-              },
-            ),
-          ),
-        ),
-      );
-      await tester.pumpAndSettle();
-      showExpressiveSnackBar(page, 'Draft saved');
-      await tester.pumpAndSettle();
-      final screen = tester.view.physicalSize / tester.view.devicePixelRatio;
-      // The action rides 16dp over the bar: the snackbar stands above both,
-      // where 0.4.1 put it from the shell's allowance.
-      expect(
-        rectOf(
-          tester,
-          find
-              .descendant(
-                of: find.byType(ExpressiveSnackBar),
-                matching: find.byType(ExpressiveSurface),
-              )
-              .first,
-        ).bottom,
-        closeTo(
-          screen.height -
-              ExpressiveShellInsets.allowance(systemInset: 0, action: true) -
-              SnackbarBehavior.margin,
-          0.01,
-        ),
-      );
-      hideCurrentExpressiveSnackBar(page);
-      await tester.pumpAndSettle();
-    });
-
     testWidgets('stands above the keyboard', (tester) async {
       late BuildContext page;
       tester.view.viewInsets = const FakeViewPadding(bottom: 300);
@@ -730,7 +714,7 @@ void main() {
         closeTo(
           screen.height -
               300 / tester.view.devicePixelRatio -
-              SnackbarBehavior.margin,
+              ExpressiveSnackbarBehavior.margin,
           0.01,
         ),
       );
@@ -857,7 +841,7 @@ void main() {
               )
               .first,
         ).bottom,
-        closeTo(screen.height - SnackbarBehavior.margin, 0.01),
+        closeTo(screen.height - ExpressiveSnackbarBehavior.margin, 0.01),
       );
       hideCurrentExpressiveSnackBar(page);
       await tester.pumpAndSettle();

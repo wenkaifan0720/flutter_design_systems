@@ -1,5 +1,5 @@
 /// Where the package's primitives find the Material and Cupertino words they
-/// read when the app supplies none: under [withPlatformWords], which the
+/// read when the app supplies none: under [expressiveWithPlatformWords], which the
 /// theme mounts, a theme carried into an overlay mounts again, and a field's
 /// context menu mounts for itself ([expressiveContextMenu]).
 library;
@@ -27,7 +27,7 @@ import '../internal/platform_words.dart';
 /// one of the overlay's positioned children (a text magnifier is), which
 /// must sit directly in a stack: Localizations adds a render object, so the
 /// child gets a pass-through stack of its own under it.
-Widget withPlatformWords(
+Widget expressiveWithPlatformWords(
   BuildContext context,
   Widget child, {
   bool overlay = false,
@@ -87,7 +87,7 @@ Widget expressiveContextMenu(
   if (SystemContextMenu.isSupportedByField(editableTextState)) {
     return SystemContextMenu.editableText(editableTextState: editableTextState);
   }
-  return withPlatformWords(
+  return expressiveWithPlatformWords(
     context,
     AdaptiveTextSelectionToolbar.editableText(
       editableTextState: editableTextState,

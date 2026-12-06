@@ -5,7 +5,7 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
-import 'package:material_expressive_ui_example/main.dart';
+import 'package:material_expressive_ui_example/shelf.dart';
 
 Future<void> _open(WidgetTester tester, {double width = 390}) async {
   tester.view.physicalSize = Size(width, 900);

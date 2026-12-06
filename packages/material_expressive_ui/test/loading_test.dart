@@ -43,8 +43,8 @@ void main() {
       expect(
         tester.getSize(find.byType(ExpressiveLoadingIndicator)),
         const Size(
-          LoadingIndicatorTokens.containerWidth,
-          LoadingIndicatorTokens.containerHeight,
+          ExpressiveLoadingIndicatorTokens.containerWidth,
+          ExpressiveLoadingIndicatorTokens.containerHeight,
         ),
       );
       expect(find.byType(DecoratedBox), findsNothing);
@@ -73,8 +73,8 @@ void main() {
       // Seven morphs of 650ms: one whole cycle and more.
       await _frames(
         tester,
-        LoadingIndicatorBehavior.indeterminateShapes.length *
-                LoadingIndicatorBehavior.morphInterval ~/
+        ExpressiveLoadingIndicatorBehavior.indeterminateShapes.length *
+                ExpressiveLoadingIndicatorBehavior.morphInterval ~/
                 16 +
             10,
       );
@@ -151,8 +151,8 @@ void main() {
       // The indicator travels half the drag: a 200dp pull is past the
       // 80dp threshold.
       final threshold =
-          PullToRefreshBehavior.positionalThreshold /
-          PullToRefreshBehavior.dragMultiplier;
+          ExpressivePullToRefreshBehavior.positionalThreshold /
+          ExpressivePullToRefreshBehavior.dragMultiplier;
       final gesture = await tester.startGesture(
         tester.getCenter(find.text('Row 2')),
       );

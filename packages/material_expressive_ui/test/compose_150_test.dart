@@ -1,5 +1,5 @@
 /// The re-pin to Compose material3 1.5.0 stable: a small toggle button
-/// presses to its size's pressed corner (ButtonSmallTokens.PressedContainerShape,
+/// presses to its size's pressed corner (ExpressiveButtonSmallTokens.PressedContainerShape,
 /// 8), where 1.5.0-alpha29 drew 6; a scroll field is 120 tall, its numbers 52
 /// apart (ScrollFieldDefaults.ItemHeight), the centred one whole and its
 /// neighbours cut off at its edges, where 1.5.0-alpha29 drew 200 with three

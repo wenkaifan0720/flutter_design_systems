@@ -17,7 +17,7 @@ import '../spacing.dart';
 import '../theme.dart';
 import '../parts/style_layers.dart';
 import 'feedback.dart' show ExpressiveTone;
-import '../parts/slots.dart';
+import '../parts/child_widgets.dart';
 
 /// A badge (Compose `Badge`): a 6dp error-coloured dot, or with a [label]
 /// a 16dp-tall pill of `labelSmall` text in `onError` — a count, "999+",
@@ -100,30 +100,36 @@ class ExpressiveBadge extends StatelessWidget {
       return Semantics(
         label: semanticLabel,
         child: SizedBox(
-          width: minimum?.width ?? BadgeTokens.size,
-          height: minimum?.height ?? BadgeTokens.size,
+          width: minimum?.width ?? ExpressiveBadgeTokens.size,
+          height: minimum?.height ?? ExpressiveBadgeTokens.size,
           child: ExpressiveSurface(
             style: style,
             componentStyle: t.badgeTheme,
             shape: const CircleBorder(),
-            color: t.colors.role(BadgeTokens.color),
+            color: t.colors.role(ExpressiveBadgeTokens.color),
             child: const SizedBox(),
           ),
         ),
       );
     }
     // The count's side padding grows with its text, so the full corners
-    // (BadgeTokens.LargeShape) still clear a scaled label.
+    // (ExpressiveBadgeTokens.LargeShape) still clear a scaled label.
     final side =
-        BadgeBehavior.contentHorizontalPadding *
+        ExpressiveBadgeBehavior.contentHorizontalPadding *
         math.max(1.0, MediaQuery.textScalerOf(context).scale(16) / 16);
     return Semantics(
       label: semanticLabel,
       excludeSemantics: semanticLabel != null,
       child: ConstrainedBox(
         constraints: BoxConstraints(
-          minWidth: t.density.width(BadgeTokens.largeSize, floor: 0),
-          minHeight: t.density.height(BadgeTokens.largeSize, floor: 0),
+          minWidth: t.density.width(
+            ExpressiveBadgeTokens.largeSize,
+            minimum: 0,
+          ),
+          minHeight: t.density.height(
+            ExpressiveBadgeTokens.largeSize,
+            minimum: 0,
+          ),
         ),
         child: ExpressiveSurface(
           style: style,
@@ -135,25 +141,29 @@ class ExpressiveBadge extends StatelessWidget {
             ),
           ).layeredUnder(t.badgeTheme),
           shape: t.shapes.full,
-          color: t.colors.role(BadgeTokens.largeColor),
-          contentColor: t.colors.role(BadgeTokens.largeLabelTextColor),
+          color: t.colors.role(ExpressiveBadgeTokens.largeColor),
+          contentColor: t.colors.role(
+            ExpressiveBadgeTokens.largeLabelTextColor,
+          ),
           padding: EdgeInsets.symmetric(horizontal: side),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              expressiveFaceLabel(
-                expressiveTextSlot(
+              expressiveCapLabel(
+                expressiveTextChild(
                   label,
                   maxLines: 1,
                   textAlign: TextAlign.center,
                   style: t.type
-                      .of(BadgeTokens.largeLabelTextFont)
+                      .of(ExpressiveBadgeTokens.largeLabelTextFont)
                       .merge(resolved.textStyle?.resolve(states))
                       .copyWith(
                         color:
                             resolved.foregroundColor?.resolve(states) ??
-                            t.colors.role(BadgeTokens.largeLabelTextColor),
+                            t.colors.role(
+                              ExpressiveBadgeTokens.largeLabelTextColor,
+                            ),
                       ),
                 ),
               ),
@@ -247,12 +257,12 @@ class ExpressiveTag extends StatelessWidget {
     final ink = resolved.foregroundColor?.resolve(states) ?? content;
     return ConstrainedBox(
       constraints: BoxConstraints(
-        minHeight: t.density.height(ChipsTokens.height),
+        minHeight: t.density.height(ExpressiveChipsTokens.height),
       ),
       child: ExpressiveSurface(
         style: style,
         componentStyle: t.badgeTheme,
-        shape: t.shapes.of(ChipsTokens.pressedShape),
+        shape: t.shapes.of(ExpressiveChipsTokens.pressedShape),
         color: container,
         contentColor: content,
         side: tone == ExpressiveTone.neutral
@@ -267,23 +277,23 @@ class ExpressiveTag extends StatelessWidget {
           children: [
             if (glyph != null) ...[
               ExcludeSemantics(
-                child: expressiveIconSlot(
+                child: expressiveIconChild(
                   glyph,
                   size:
                       resolved.iconSize?.resolve(states) ??
-                      ChipsTokens.leadingIconSize,
+                      ExpressiveChipsTokens.leadingIconSize,
                   color: ink,
                 ),
               ),
               const SizedBox(width: ExpressiveSpacing.s8),
             ],
             Flexible(
-              child: expressiveTextSlot(
+              child: expressiveTextChild(
                 label,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: t.type
-                    .of(ChipsTokens.labelText)
+                    .of(ExpressiveChipsTokens.labelText)
                     .merge(resolved.textStyle?.resolve(states))
                     .copyWith(color: ink),
               ),

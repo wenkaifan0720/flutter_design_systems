@@ -10,7 +10,7 @@ import 'keys.g.dart';
 import 'token_types.g.dart';
 
 /// Compose's `SegmentedMenuTokens`.
-abstract final class SegmentedMenuTokens {
+abstract final class ExpressiveSegmentedMenuTokens {
   /// md.comp.menus.active.container.shape — the jar's value, over the DB's
   /// shape:16,16,16,16 (overrides.yaml unread-by-compose).
   static const ExpressiveDp activeContainerShape = ExpressiveDp(24.0);

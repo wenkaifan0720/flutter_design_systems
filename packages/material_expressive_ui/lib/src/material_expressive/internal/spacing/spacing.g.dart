@@ -7,7 +7,7 @@
 import '../tokens/token_types.g.dart';
 
 /// Material spacing tokens in logical pixels. For example, `s8` is `space100`.
-abstract final class SpacingTokens {
+abstract final class ExpressiveSpacingTokens {
   /// md.sys.measurement.space0
   static const ExpressiveDp s0 = ExpressiveDp(0.0);
 

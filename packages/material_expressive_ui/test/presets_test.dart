@@ -96,22 +96,11 @@ final _palettes = <(String, ExpressiveThemeData Function(Brightness))>[
 void main() {
   setUpAll(loadExpressiveFonts);
 
-  test("the README's preset blocks are the example's presets", () {
+  test("the README names the example's presets", () {
     final readme = File('README.md').readAsStringSync();
-    final source = File('example/lib/presets/expressive_presets.dart')
-        .readAsStringSync();
-    final names = [for (final preset in expressivePresets.skip(1)) preset.name];
-    for (final (i, name) in names.indexed) {
-      final start = source.indexOf("/// $name's colours");
-      final end = i + 1 < names.length
-          ? source.indexOf("/// ${names[i + 1]}'s colours")
-          : source.length;
-      final code = source.substring(start, end).trim();
-      final indented = code
-          .split('\n')
-          .map((line) => line.isEmpty ? '' : '  $line')
-          .join('\n');
-      expect(readme, contains(indented), reason: name);
+    expect(readme, contains('lib/presets/expressive_presets.dart'));
+    for (final preset in expressivePresets.skip(1)) {
+      expect(readme, contains(preset.name), reason: preset.name);
     }
   });
 
@@ -187,10 +176,6 @@ void main() {
         ExpressiveMotionScheme.expressive,
         ExpressiveMotionScheme.standard,
       ]),
-    );
-    expect(
-      themes.map((t) => t.expression).toSet(),
-      containsAll(const [ExpressiveExpression.calm, ExpressiveExpression.bold]),
     );
     expect(some((t) => t.density.vertical < 0), isTrue);
     expect(some((t) => t.density.vertical > 0), isTrue);

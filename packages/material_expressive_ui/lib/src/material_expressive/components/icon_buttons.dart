@@ -18,14 +18,13 @@ import '../internal/tokens/small_icon_button_tokens.g.dart';
 import '../internal/tokens/standard_icon_button_tokens.g.dart';
 import '../internal/tokens/x_large_icon_button_tokens.g.dart';
 import '../internal/tokens/x_small_icon_button_tokens.g.dart';
-import '../parts/squeeze_floor.dart';
+import '../parts/squeeze_limit.dart';
 import '../parts/width_probe.dart';
 import '../states.dart';
 import '../parts/styled_content.dart';
 import '../theme.dart';
 import 'buttons.dart' show ExpressiveButtonGroup;
-import 'hero.dart';
-import '../parts/slots.dart';
+import '../parts/child_widgets.dart';
 
 /// Material's four icon-button styles.
 enum ExpressiveIconButtonKind {
@@ -57,13 +56,7 @@ enum ExpressiveIconButtonSize {
   large,
 
   /// 136dp, a 40dp glyph: a hero size.
-  extraLarge;
-
-  /// Whether the size is a hero moment (L, XL) by Material's guidance:
-  /// one per page, in an [ExpressiveHeroMoment]. Nothing checks it.
-  bool get isHero =>
-      this == ExpressiveIconButtonSize.large ||
-      this == ExpressiveIconButtonSize.extraLarge;
+  extraLarge,
 }
 
 /// How wide an icon button is beside its height (Compose's
@@ -89,7 +82,7 @@ enum ExpressiveIconButtonShape {
   square,
 }
 
-/// One size's tokens (`XSmallIconButtonTokens` … `XLargeIconButtonTokens`).
+/// One size's tokens (`ExpressiveXSmallIconButtonTokens` … `ExpressiveXLargeIconButtonTokens`).
 @immutable
 class _IconMetrics {
   const _IconMetrics({
@@ -116,99 +109,104 @@ class _IconMetrics {
   // `IconButtonWidthOption.Uniform` adds the default leading space twice, as
   // Compose does.
   static const _IconMetrics _xs = _IconMetrics(
-    height: XSmallIconButtonTokens.containerHeight,
-    iconSize: XSmallIconButtonTokens.iconSize,
+    height: ExpressiveXSmallIconButtonTokens.containerHeight,
+    iconSize: ExpressiveXSmallIconButtonTokens.iconSize,
     narrowSpace:
-        XSmallIconButtonTokens.narrowLeadingSpace +
-        XSmallIconButtonTokens.narrowTrailingSpace,
+        ExpressiveXSmallIconButtonTokens.narrowLeadingSpace +
+        ExpressiveXSmallIconButtonTokens.narrowTrailingSpace,
     uniformSpace:
-        XSmallIconButtonTokens.defaultLeadingSpace +
-        XSmallIconButtonTokens.defaultLeadingSpace,
+        ExpressiveXSmallIconButtonTokens.defaultLeadingSpace +
+        ExpressiveXSmallIconButtonTokens.defaultLeadingSpace,
     wideSpace:
-        XSmallIconButtonTokens.wideLeadingSpace +
-        XSmallIconButtonTokens.wideTrailingSpace,
-    round: XSmallIconButtonTokens.containerShapeRound,
-    square: XSmallIconButtonTokens.containerShapeSquare,
-    pressed: XSmallIconButtonTokens.pressedContainerShape,
-    selectedRound: XSmallIconButtonTokens.selectedContainerShapeRound,
-    selectedSquare: XSmallIconButtonTokens.selectedContainerShapeSquare,
+        ExpressiveXSmallIconButtonTokens.wideLeadingSpace +
+        ExpressiveXSmallIconButtonTokens.wideTrailingSpace,
+    round: ExpressiveXSmallIconButtonTokens.containerShapeRound,
+    square: ExpressiveXSmallIconButtonTokens.containerShapeSquare,
+    pressed: ExpressiveXSmallIconButtonTokens.pressedContainerShape,
+    selectedRound: ExpressiveXSmallIconButtonTokens.selectedContainerShapeRound,
+    selectedSquare:
+        ExpressiveXSmallIconButtonTokens.selectedContainerShapeSquare,
   );
 
   static const _IconMetrics _s = _IconMetrics(
-    height: SmallIconButtonTokens.containerHeight,
-    iconSize: SmallIconButtonTokens.iconSize,
+    height: ExpressiveSmallIconButtonTokens.containerHeight,
+    iconSize: ExpressiveSmallIconButtonTokens.iconSize,
     narrowSpace:
-        SmallIconButtonTokens.narrowLeadingSpace +
-        SmallIconButtonTokens.narrowTrailingSpace,
+        ExpressiveSmallIconButtonTokens.narrowLeadingSpace +
+        ExpressiveSmallIconButtonTokens.narrowTrailingSpace,
     uniformSpace:
-        SmallIconButtonTokens.defaultLeadingSpace +
-        SmallIconButtonTokens.defaultLeadingSpace,
+        ExpressiveSmallIconButtonTokens.defaultLeadingSpace +
+        ExpressiveSmallIconButtonTokens.defaultLeadingSpace,
     wideSpace:
-        SmallIconButtonTokens.wideLeadingSpace +
-        SmallIconButtonTokens.wideTrailingSpace,
-    round: SmallIconButtonTokens.containerShapeRound,
-    square: SmallIconButtonTokens.containerShapeSquare,
-    pressed: SmallIconButtonTokens.pressedContainerShape,
-    selectedRound: SmallIconButtonTokens.selectedContainerShapeRound,
-    selectedSquare: SmallIconButtonTokens.selectedContainerShapeSquare,
+        ExpressiveSmallIconButtonTokens.wideLeadingSpace +
+        ExpressiveSmallIconButtonTokens.wideTrailingSpace,
+    round: ExpressiveSmallIconButtonTokens.containerShapeRound,
+    square: ExpressiveSmallIconButtonTokens.containerShapeSquare,
+    pressed: ExpressiveSmallIconButtonTokens.pressedContainerShape,
+    selectedRound: ExpressiveSmallIconButtonTokens.selectedContainerShapeRound,
+    selectedSquare:
+        ExpressiveSmallIconButtonTokens.selectedContainerShapeSquare,
   );
 
   static const _IconMetrics _m = _IconMetrics(
-    height: MediumIconButtonTokens.containerHeight,
-    iconSize: MediumIconButtonTokens.iconSize,
+    height: ExpressiveMediumIconButtonTokens.containerHeight,
+    iconSize: ExpressiveMediumIconButtonTokens.iconSize,
     narrowSpace:
-        MediumIconButtonTokens.narrowLeadingSpace +
-        MediumIconButtonTokens.narrowTrailingSpace,
+        ExpressiveMediumIconButtonTokens.narrowLeadingSpace +
+        ExpressiveMediumIconButtonTokens.narrowTrailingSpace,
     uniformSpace:
-        MediumIconButtonTokens.defaultLeadingSpace +
-        MediumIconButtonTokens.defaultLeadingSpace,
+        ExpressiveMediumIconButtonTokens.defaultLeadingSpace +
+        ExpressiveMediumIconButtonTokens.defaultLeadingSpace,
     wideSpace:
-        MediumIconButtonTokens.wideLeadingSpace +
-        MediumIconButtonTokens.wideTrailingSpace,
-    round: MediumIconButtonTokens.containerShapeRound,
-    square: MediumIconButtonTokens.containerShapeSquare,
-    pressed: MediumIconButtonTokens.pressedContainerShape,
-    selectedRound: MediumIconButtonTokens.selectedContainerShapeRound,
-    selectedSquare: MediumIconButtonTokens.selectedContainerShapeSquare,
+        ExpressiveMediumIconButtonTokens.wideLeadingSpace +
+        ExpressiveMediumIconButtonTokens.wideTrailingSpace,
+    round: ExpressiveMediumIconButtonTokens.containerShapeRound,
+    square: ExpressiveMediumIconButtonTokens.containerShapeSquare,
+    pressed: ExpressiveMediumIconButtonTokens.pressedContainerShape,
+    selectedRound: ExpressiveMediumIconButtonTokens.selectedContainerShapeRound,
+    selectedSquare:
+        ExpressiveMediumIconButtonTokens.selectedContainerShapeSquare,
   );
 
   // The large size names its default space `uniform`.
   static const _IconMetrics _l = _IconMetrics(
-    height: LargeIconButtonTokens.containerHeight,
-    iconSize: LargeIconButtonTokens.iconSize,
+    height: ExpressiveLargeIconButtonTokens.containerHeight,
+    iconSize: ExpressiveLargeIconButtonTokens.iconSize,
     narrowSpace:
-        LargeIconButtonTokens.narrowLeadingSpace +
-        LargeIconButtonTokens.narrowTrailingSpace,
+        ExpressiveLargeIconButtonTokens.narrowLeadingSpace +
+        ExpressiveLargeIconButtonTokens.narrowTrailingSpace,
     uniformSpace:
-        LargeIconButtonTokens.uniformLeadingSpace +
-        LargeIconButtonTokens.uniformLeadingSpace,
+        ExpressiveLargeIconButtonTokens.uniformLeadingSpace +
+        ExpressiveLargeIconButtonTokens.uniformLeadingSpace,
     wideSpace:
-        LargeIconButtonTokens.wideLeadingSpace +
-        LargeIconButtonTokens.wideTrailingSpace,
-    round: LargeIconButtonTokens.containerShapeRound,
-    square: LargeIconButtonTokens.containerShapeSquare,
-    pressed: LargeIconButtonTokens.pressedContainerShape,
-    selectedRound: LargeIconButtonTokens.selectedContainerShapeRound,
-    selectedSquare: LargeIconButtonTokens.selectedContainerShapeSquare,
+        ExpressiveLargeIconButtonTokens.wideLeadingSpace +
+        ExpressiveLargeIconButtonTokens.wideTrailingSpace,
+    round: ExpressiveLargeIconButtonTokens.containerShapeRound,
+    square: ExpressiveLargeIconButtonTokens.containerShapeSquare,
+    pressed: ExpressiveLargeIconButtonTokens.pressedContainerShape,
+    selectedRound: ExpressiveLargeIconButtonTokens.selectedContainerShapeRound,
+    selectedSquare:
+        ExpressiveLargeIconButtonTokens.selectedContainerShapeSquare,
   );
 
   static const _IconMetrics _xl = _IconMetrics(
-    height: XLargeIconButtonTokens.containerHeight,
-    iconSize: XLargeIconButtonTokens.iconSize,
+    height: ExpressiveXLargeIconButtonTokens.containerHeight,
+    iconSize: ExpressiveXLargeIconButtonTokens.iconSize,
     narrowSpace:
-        XLargeIconButtonTokens.narrowLeadingSpace +
-        XLargeIconButtonTokens.narrowTrailingSpace,
+        ExpressiveXLargeIconButtonTokens.narrowLeadingSpace +
+        ExpressiveXLargeIconButtonTokens.narrowTrailingSpace,
     uniformSpace:
-        XLargeIconButtonTokens.defaultLeadingSpace +
-        XLargeIconButtonTokens.defaultLeadingSpace,
+        ExpressiveXLargeIconButtonTokens.defaultLeadingSpace +
+        ExpressiveXLargeIconButtonTokens.defaultLeadingSpace,
     wideSpace:
-        XLargeIconButtonTokens.wideLeadingSpace +
-        XLargeIconButtonTokens.wideTrailingSpace,
-    round: XLargeIconButtonTokens.containerShapeRound,
-    square: XLargeIconButtonTokens.containerShapeSquare,
-    pressed: XLargeIconButtonTokens.pressedContainerShape,
-    selectedRound: XLargeIconButtonTokens.selectedContainerShapeRound,
-    selectedSquare: XLargeIconButtonTokens.selectedContainerShapeSquare,
+        ExpressiveXLargeIconButtonTokens.wideLeadingSpace +
+        ExpressiveXLargeIconButtonTokens.wideTrailingSpace,
+    round: ExpressiveXLargeIconButtonTokens.containerShapeRound,
+    square: ExpressiveXLargeIconButtonTokens.containerShapeSquare,
+    pressed: ExpressiveXLargeIconButtonTokens.pressedContainerShape,
+    selectedRound: ExpressiveXLargeIconButtonTokens.selectedContainerShapeRound,
+    selectedSquare:
+        ExpressiveXLargeIconButtonTokens.selectedContainerShapeSquare,
   );
 
   final double height;
@@ -243,7 +241,7 @@ class _IconPaint {
   final Color content;
   final BorderSide side;
 
-  /// This with [theme]'s slots for [states] over it; the outline recoloured
+  /// This with [theme]'s properties for [states] over it; the outline recoloured
   /// where there is one.
   _IconPaint themed(
     ExpressiveComponentThemeData theme,
@@ -292,13 +290,15 @@ BorderSide _outline(
   required bool enabled,
 }) {
   final color = vibrant
-      ? colors.role(OutlinedIconButtonTokens.outlineColor)
+      ? colors.role(ExpressiveOutlinedIconButtonTokens.outlineColor)
       : ambient;
   return BorderSide(
-    width: SmallIconButtonTokens.outlinedOutlineWidth,
+    width: ExpressiveSmallIconButtonTokens.outlinedOutlineWidth,
     color: enabled
         ? color
-        : color.withValues(alpha: OutlinedIconButtonTokens.disabledOpacity),
+        : color.withValues(
+            alpha: ExpressiveOutlinedIconButtonTokens.disabledOpacity,
+          ),
   );
 }
 
@@ -320,15 +320,19 @@ _IconPaint _iconPaint(
         return _IconPaint(
           _transparent,
           (vibrant
-                  ? colors.role(StandardIconButtonTokens.disabledColor)
+                  ? colors.role(
+                      ExpressiveStandardIconButtonTokens.disabledColor,
+                    )
                   : ambient)
-              .withValues(alpha: StandardIconButtonTokens.disabledOpacity),
+              .withValues(
+                alpha: ExpressiveStandardIconButtonTokens.disabledOpacity,
+              ),
         );
       }
       if (toggle && checked) {
         return _IconPaint(
           _transparent,
-          colors.role(StandardIconButtonTokens.selectedColor),
+          colors.role(ExpressiveStandardIconButtonTokens.selectedColor),
         );
       }
       return _IconPaint(
@@ -336,8 +340,8 @@ _IconPaint _iconPaint(
         vibrant
             ? colors.role(
                 toggle
-                    ? StandardIconButtonTokens.unselectedColor
-                    : StandardIconButtonTokens.color,
+                    ? ExpressiveStandardIconButtonTokens.unselectedColor
+                    : ExpressiveStandardIconButtonTokens.color,
               )
             : ambient,
       );
@@ -346,60 +350,70 @@ _IconPaint _iconPaint(
         return _IconPaint(
           _alpha(
             colors,
-            FilledIconButtonTokens.disabledContainerColor,
-            FilledIconButtonTokens.disabledContainerOpacity,
+            ExpressiveFilledIconButtonTokens.disabledContainerColor,
+            ExpressiveFilledIconButtonTokens.disabledContainerOpacity,
           ),
           _alpha(
             colors,
-            FilledIconButtonTokens.disabledColor,
-            FilledIconButtonTokens.disabledOpacity,
+            ExpressiveFilledIconButtonTokens.disabledColor,
+            ExpressiveFilledIconButtonTokens.disabledOpacity,
           ),
         );
       }
       if (!toggle) {
         return _IconPaint(
-          colors.role(FilledIconButtonTokens.containerColor),
-          colors.role(FilledIconButtonTokens.color),
+          colors.role(ExpressiveFilledIconButtonTokens.containerColor),
+          colors.role(ExpressiveFilledIconButtonTokens.color),
         );
       }
       return checked
           ? _IconPaint(
-              colors.role(FilledIconButtonTokens.selectedContainerColor),
-              colors.role(FilledIconButtonTokens.selectedColor),
+              colors.role(
+                ExpressiveFilledIconButtonTokens.selectedContainerColor,
+              ),
+              colors.role(ExpressiveFilledIconButtonTokens.selectedColor),
             )
           : _IconPaint(
-              colors.role(FilledIconButtonTokens.unselectedContainerColor),
-              colors.role(FilledIconButtonTokens.unselectedColor),
+              colors.role(
+                ExpressiveFilledIconButtonTokens.unselectedContainerColor,
+              ),
+              colors.role(ExpressiveFilledIconButtonTokens.unselectedColor),
             );
     case ExpressiveIconButtonKind.filledTonal:
       if (!enabled) {
         return _IconPaint(
           _alpha(
             colors,
-            FilledTonalIconButtonTokens.disabledContainerColor,
-            FilledTonalIconButtonTokens.disabledContainerOpacity,
+            ExpressiveFilledTonalIconButtonTokens.disabledContainerColor,
+            ExpressiveFilledTonalIconButtonTokens.disabledContainerOpacity,
           ),
           _alpha(
             colors,
-            FilledTonalIconButtonTokens.disabledColor,
-            FilledTonalIconButtonTokens.disabledOpacity,
+            ExpressiveFilledTonalIconButtonTokens.disabledColor,
+            ExpressiveFilledTonalIconButtonTokens.disabledOpacity,
           ),
         );
       }
       if (!toggle) {
         return _IconPaint(
-          colors.role(FilledTonalIconButtonTokens.containerColor),
-          colors.role(FilledTonalIconButtonTokens.color),
+          colors.role(ExpressiveFilledTonalIconButtonTokens.containerColor),
+          colors.role(ExpressiveFilledTonalIconButtonTokens.color),
         );
       }
       return checked
           ? _IconPaint(
-              colors.role(FilledTonalIconButtonTokens.selectedContainerColor),
-              colors.role(FilledTonalIconButtonTokens.selectedColor),
+              colors.role(
+                ExpressiveFilledTonalIconButtonTokens.selectedContainerColor,
+              ),
+              colors.role(ExpressiveFilledTonalIconButtonTokens.selectedColor),
             )
           : _IconPaint(
-              colors.role(FilledTonalIconButtonTokens.unselectedContainerColor),
-              colors.role(FilledTonalIconButtonTokens.unselectedColor),
+              colors.role(
+                ExpressiveFilledTonalIconButtonTokens.unselectedContainerColor,
+              ),
+              colors.role(
+                ExpressiveFilledTonalIconButtonTokens.unselectedColor,
+              ),
             );
     case ExpressiveIconButtonKind.outlined:
       // A checked outlined toggle draws no border
@@ -411,20 +425,24 @@ _IconPaint _iconPaint(
         return _IconPaint(
           _transparent,
           (vibrant
-                  ? colors.role(OutlinedIconButtonTokens.disabledColor)
+                  ? colors.role(
+                      ExpressiveOutlinedIconButtonTokens.disabledColor,
+                    )
                   : ambient)
-              .withValues(alpha: OutlinedIconButtonTokens.disabledOpacity),
+              .withValues(
+                alpha: ExpressiveOutlinedIconButtonTokens.disabledOpacity,
+              ),
           side,
         );
       }
       if (toggle && checked) {
         final container = colors.role(
-          OutlinedIconButtonTokens.selectedContainerColor,
+          ExpressiveOutlinedIconButtonTokens.selectedContainerColor,
         );
         return _IconPaint(
           container,
           vibrant
-              ? colors.role(OutlinedIconButtonTokens.selectedColor)
+              ? colors.role(ExpressiveOutlinedIconButtonTokens.selectedColor)
               : colors.contentColorFor(container) ?? ambient,
         );
       }
@@ -433,8 +451,8 @@ _IconPaint _iconPaint(
         vibrant
             ? colors.role(
                 toggle
-                    ? OutlinedIconButtonTokens.unselectedColor
-                    : OutlinedIconButtonTokens.color,
+                    ? ExpressiveOutlinedIconButtonTokens.unselectedColor
+                    : ExpressiveOutlinedIconButtonTokens.color,
               )
             : ambient,
         side,
@@ -538,7 +556,7 @@ class ExpressiveIconButton extends StatelessWidget {
 
   /// Stateful visual overrides before the icon-button theme.
   ///
-  /// Reads every slot.
+  /// Reads every property.
   ///
   /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
   /// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
@@ -929,8 +947,8 @@ class _IconButtonBody extends StatelessWidget {
           const <WidgetState>{},
         ) ??
         metrics.iconSize;
-    return ExpressiveSqueezeFloorScope(
-      floor: glyph,
+    return ExpressiveSqueezeLimitScope(
+      minWidth: glyph,
       child: ExpressivePressable(
         style: style,
         componentStyle: theme.iconButtonTheme,
@@ -943,7 +961,7 @@ class _IconButtonBody extends StatelessWidget {
                 )
               : null,
         ),
-        motion: IconButtonBehavior.pressMotion,
+        motion: ExpressiveIconButtonBehavior.pressMotion,
         color: paint.container,
         contentColor: paint.content,
         side: paint.side,
@@ -960,7 +978,7 @@ class _IconButtonBody extends StatelessWidget {
           child: ExpressiveStyledContent(
             minimumSize: metrics.container(width),
             iconSize: metrics.iconSize,
-            child: expressiveIconSlot(icon, selected: toggle && checked),
+            child: expressiveIconChild(icon, selected: toggle && checked),
           ),
         ),
       ),

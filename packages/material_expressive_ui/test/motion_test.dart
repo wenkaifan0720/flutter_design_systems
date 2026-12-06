@@ -38,7 +38,7 @@ contract = {
 ) {
   final token = switch (scheme) {
     ExpressiveMotionScheme.expressive => ExpressiveMotionTokens.of(key),
-    ExpressiveMotionScheme.standard => StandardMotionTokens.of(key),
+    ExpressiveMotionScheme.standard => ExpressiveStandardMotionTokens.of(key),
     ExpressiveMotionScheme.none => throw ArgumentError.value(scheme),
   };
   return (dampingRatio: token.dampingRatio, stiffness: token.stiffness);
@@ -276,7 +276,6 @@ void main() {
             data: ExpressiveThemeData(
               id: data.id,
               brightness: data.brightness,
-              expression: data.expression,
               colors: data.colors,
               type: data.type,
               shapeScheme: data.shapeScheme,

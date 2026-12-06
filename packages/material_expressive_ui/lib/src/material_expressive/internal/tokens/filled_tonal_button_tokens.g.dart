@@ -11,7 +11,7 @@ import 'keys.g.dart';
 import 'token_types.g.dart';
 
 /// Compose's `FilledTonalButtonTokens`.
-abstract final class FilledTonalButtonTokens {
+abstract final class ExpressiveFilledTonalButtonTokens {
   /// FilledTonalButtonTokens.kt line 24:
   /// `FilledTonalButtonTokens.ContainerColor`, which no DB token names.
   static const ExpressiveColorRole containerColor =

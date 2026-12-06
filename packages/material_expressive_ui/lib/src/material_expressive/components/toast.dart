@@ -23,16 +23,16 @@ import '../theme.dart';
 import 'icon_buttons.dart';
 import '../parts/snack_host.dart';
 import '../parts/style_layers.dart';
-import '../parts/slots.dart';
+import '../parts/child_widgets.dart';
 
 import '../glyphs.dart';
 
 /// How long a snackbar stays up (Compose's `SnackbarDuration`).
 enum ExpressiveSnackBarDuration {
-  /// `SnackbarHostBehavior.shortDuration` (4 s).
+  /// `ExpressiveSnackbarHostBehavior.shortDuration` (4 s).
   short,
 
-  /// `SnackbarHostBehavior.longDuration` (10 s).
+  /// `ExpressiveSnackbarHostBehavior.longDuration` (10 s).
   long,
 
   /// Until its action or close button is tapped, or it is dismissed.
@@ -40,8 +40,12 @@ enum ExpressiveSnackBarDuration {
 
   /// How long it keeps a snackbar up; null for [indefinite].
   Duration? get timeout => switch (this) {
-    short => const Duration(milliseconds: SnackbarHostBehavior.shortDuration),
-    long => const Duration(milliseconds: SnackbarHostBehavior.longDuration),
+    short => const Duration(
+      milliseconds: ExpressiveSnackbarHostBehavior.shortDuration,
+    ),
+    long => const Duration(
+      milliseconds: ExpressiveSnackbarHostBehavior.longDuration,
+    ),
     indefinite => null,
   };
 }
@@ -183,7 +187,7 @@ class ExpressiveSnackBar extends StatelessWidget {
   final Widget message;
 
   /// The message as a widget, in place of [message]'s text (Compose's
-  /// content slot): it inherits `bodyMedium` in the content colour, and
+  /// content): it inherits `bodyMedium` in the content colour, and
   /// must be one text of that style for the layout to tell its lines.
   final Widget? content;
 
@@ -212,16 +216,18 @@ class ExpressiveSnackBar extends StatelessWidget {
     final container = ExpressiveComponentThemeData.resolve(
       resolved.backgroundColor,
       states,
-      colors.role(SnackbarTokens.containerColor),
+      colors.role(ExpressiveSnackbarTokens.containerColor),
     );
     Color inked(Color fallback) => ExpressiveComponentThemeData.resolve(
       resolved.foregroundColor,
       states,
       fallback,
     );
-    final ink = inked(colors.role(SnackbarTokens.supportingTextColor));
+    final ink = inked(
+      colors.role(ExpressiveSnackbarTokens.supportingTextColor),
+    );
     final textStyle = theme.type
-        .of(SnackbarTokens.supportingTextFont)
+        .of(ExpressiveSnackbarTokens.supportingTextFont)
         .merge(resolved.textStyle?.resolve(states))
         .copyWith(color: ink);
     final label = actionLabel;
@@ -229,13 +235,13 @@ class ExpressiveSnackBar extends StatelessWidget {
         ? null
         : _SnackbarAction(
             label: label,
-            color: colors.role(SnackbarTokens.actionLabelTextColor),
+            color: colors.role(ExpressiveSnackbarTokens.actionLabelTextColor),
             onTap: onAction,
           );
     final dismiss = withDismissAction
         ? IconTheme.merge(
             data: IconThemeData(
-              color: inked(colors.role(SnackbarTokens.iconColor)),
+              color: inked(colors.role(ExpressiveSnackbarTokens.iconColor)),
             ),
             child: ExpressiveIconButton(
               const ExpressiveGlyph(RawGlyph.close),
@@ -251,10 +257,10 @@ class ExpressiveSnackBar extends StatelessWidget {
     return ExpressiveSurface(
       style: style,
       componentStyle: theme.snackBarTheme,
-      shape: theme.shapes.of(SnackbarTokens.containerShape),
+      shape: theme.shapes.of(ExpressiveSnackbarTokens.containerShape),
       color: container,
       contentColor: ink,
-      shadowElevation: SnackbarTokens.containerElevation,
+      shadowElevation: ExpressiveSnackbarTokens.containerElevation,
       child: DefaultTextStyle.merge(
         style: textStyle,
         child: _SnackbarLayout(
@@ -263,7 +269,7 @@ class ExpressiveSnackBar extends StatelessWidget {
           customPadding: resolved.padding?.resolve(states) != null,
           lineHeight: _lineHeight(context, textStyle),
           textDirection: Directionality.of(context),
-          text: content ?? expressiveTextSlot(message, style: textStyle),
+          text: content ?? expressiveTextChild(message, style: textStyle),
           action: action,
           dismiss: dismiss,
         ),
@@ -347,21 +353,21 @@ class _SnackbarAction extends StatelessWidget {
       componentStyle: theme.buttonTheme.layeredUnder(theme.textButtonTheme),
       // The snackbar has a 4 dp corner. The inset action has square corners.
       shapes: ExpressivePressShapes.all(theme.shapes.none),
-      motion: ButtonBehavior.pressMotion,
+      motion: ExpressiveButtonBehavior.pressMotion,
       color: expressiveTransparent,
       contentColor: color,
       onPressed: onTap,
       child: ExpressiveStyledContent(
         minimumSize: const Size(
-          ButtonBehavior.minWidth,
-          ButtonSmallTokens.containerHeight,
+          ExpressiveButtonBehavior.minWidth,
+          ExpressiveButtonSmallTokens.containerHeight,
         ),
         padding: const EdgeInsets.symmetric(
-          horizontal: AlertDialogBehavior.actionHorizontalPadding,
-          vertical: ButtonBehavior.verticalPadding,
+          horizontal: ExpressiveAlertDialogBehavior.actionHorizontalPadding,
+          vertical: ExpressiveButtonBehavior.verticalPadding,
         ),
         textStyle: theme.type.of(ExpressiveTypeKey.labelLarge),
-        child: expressiveTextSlot(label),
+        child: expressiveTextChild(label),
       ),
     );
   }
@@ -451,14 +457,18 @@ class _RenderSnackbar extends RenderBox
   double get _start => _customPadding
       ? 0
       : _density
-            .padding(const EdgeInsets.all(SnackbarBehavior.horizontalSpacing))
+            .padding(
+              const EdgeInsets.all(
+                ExpressiveSnackbarBehavior.horizontalSpacing,
+              ),
+            )
             .left;
   double get _end => _customPadding
       ? 0
       : _density
             .padding(
               const EdgeInsets.all(
-                SnackbarBehavior.horizontalSpacingButtonSide,
+                ExpressiveSnackbarBehavior.horizontalSpacingButtonSide,
               ),
             )
             .right;
@@ -500,7 +510,9 @@ class _RenderSnackbar extends RenderBox
   double get _textPadding => _customPadding
       ? 0
       : _density
-            .padding(const EdgeInsets.all(SnackbarBehavior.verticalPadding))
+            .padding(
+              const EdgeInsets.all(ExpressiveSnackbarBehavior.verticalPadding),
+            )
             .top;
 
   /// The text's first and last baselines from its own top (its lines are
@@ -545,7 +557,7 @@ class _RenderSnackbar extends RenderBox
     // column that stretches it) gets a container that wide, its action at
     // the end of it.
     final containerWidth = math.max(
-      math.min(innerMax, SnackbarBehavior.containerMaxWidth),
+      math.min(innerMax, ExpressiveSnackbarBehavior.containerMaxWidth),
       math.min(innerMax, constraints.minWidth - start - end),
     );
     final loose = BoxConstraints(maxWidth: innerMax);
@@ -555,7 +567,9 @@ class _RenderSnackbar extends RenderBox
     final actionHeight = action?.size.height ?? 0;
     final dismissWidth = dismiss?.size.width ?? 0;
     final dismissHeight = dismiss?.size.height ?? 0;
-    final extra = dismissWidth == 0 ? SnackbarBehavior.textEndExtraSpacing : 0;
+    final extra = dismissWidth == 0
+        ? ExpressiveSnackbarBehavior.textEndExtraSpacing
+        : 0;
     final textMaxWidth = math.max(
       0.0,
       containerWidth - actionWidth - dismissWidth - extra,
@@ -573,7 +587,7 @@ class _RenderSnackbar extends RenderBox
       // Compose's max(48, the buttons); the padded text too, so a line of
       // large text keeps its 6dp above and below.
       containerHeight = math.max(
-        _height(SnackbarTokens.singleLineContainerHeight),
+        _height(ExpressiveSnackbarTokens.singleLineContainerHeight),
         math.max(math.max(actionHeight, dismissHeight), textBoxHeight),
       );
       textY = (containerHeight - textBoxHeight) / 2;
@@ -584,9 +598,9 @@ class _RenderSnackbar extends RenderBox
           ? 0
           : textY + firstBaseline - actionBaseline;
     } else {
-      textY = SnackbarBehavior.heightToFirstLine - firstBaseline;
+      textY = ExpressiveSnackbarBehavior.heightToFirstLine - firstBaseline;
       containerHeight = math.max(
-        _height(SnackbarTokens.twoLinesContainerHeight),
+        _height(ExpressiveSnackbarTokens.twoLinesContainerHeight),
         textY + textBoxHeight,
       );
       actionY = (containerHeight - actionHeight) / 2;
@@ -609,7 +623,10 @@ class _RenderSnackbar extends RenderBox
     final text = _text;
     final start = _start;
     final width = math.max(
-      math.min(constraints.maxWidth, SnackbarBehavior.containerMaxWidth),
+      math.min(
+        constraints.maxWidth,
+        ExpressiveSnackbarBehavior.containerMaxWidth,
+      ),
       constraints.minWidth,
     );
     final textEnd = _end;
@@ -620,10 +637,14 @@ class _RenderSnackbar extends RenderBox
     // paddingFromBaseline(top = HeightToFirstLine, bottom =
     // LongButtonVerticalOffset).
     final (first, last) = _baselines(text);
-    final textTop = math.max(0.0, SnackbarBehavior.heightToFirstLine - first);
+    final textTop = math.max(
+      0.0,
+      ExpressiveSnackbarBehavior.heightToFirstLine - first,
+    );
     final textBottom = math.max(
       0.0,
-      SnackbarBehavior.longButtonVerticalOffset - (text.size.height - last),
+      ExpressiveSnackbarBehavior.longButtonVerticalOffset -
+          (text.size.height - last),
     );
     final rowEnd = dismiss == null ? _end : 0.0;
     final loose = BoxConstraints(maxWidth: math.max(0.0, width - start));
@@ -636,7 +657,10 @@ class _RenderSnackbar extends RenderBox
         : math.max(action.size.height, dismiss?.size.height ?? 0);
     final rowTop = textTop + text.size.height + textBottom;
     size = constraints.constrain(
-      Size(width, rowTop + rowHeight + SnackbarBehavior.separateButtonExtraY),
+      Size(
+        width,
+        rowTop + rowHeight + ExpressiveSnackbarBehavior.separateButtonExtraY,
+      ),
     );
     _place(text, start, textTop);
     final actionX = width - rowEnd - (stacked ? action.size.width : rowWidth);
@@ -662,26 +686,31 @@ class _RenderSnackbar extends RenderBox
         _text.getMaxIntrinsicWidth(height) +
         (_action?.getMaxIntrinsicWidth(height) ?? 0) +
         (_dismiss?.getMaxIntrinsicWidth(height) ??
-            SnackbarBehavior.textEndExtraSpacing);
-    return _start + math.min(content, SnackbarBehavior.containerMaxWidth) + end;
+            ExpressiveSnackbarBehavior.textEndExtraSpacing);
+    return _start +
+        math.min(content, ExpressiveSnackbarBehavior.containerMaxWidth) +
+        end;
   }
 
   @override
   double computeMinIntrinsicHeight(double width) =>
-      _height(SnackbarTokens.singleLineContainerHeight);
+      _height(ExpressiveSnackbarTokens.singleLineContainerHeight);
 
   @override
   double computeMaxIntrinsicHeight(double width) =>
-      _height(SnackbarTokens.singleLineContainerHeight);
+      _height(ExpressiveSnackbarTokens.singleLineContainerHeight);
 
   @override
   Size computeDryLayout(BoxConstraints constraints) => constraints.constrain(
     Size(
       math.max(
-        math.min(constraints.maxWidth, SnackbarBehavior.containerMaxWidth),
+        math.min(
+          constraints.maxWidth,
+          ExpressiveSnackbarBehavior.containerMaxWidth,
+        ),
         constraints.minWidth,
       ),
-      _height(SnackbarTokens.singleLineContainerHeight),
+      _height(ExpressiveSnackbarTokens.singleLineContainerHeight),
     ),
   );
 
@@ -717,7 +746,7 @@ class _RenderSnackbar extends RenderBox
 // The host's transition: FadeInFadeOutWithScale.
 
 /// How a toast enters and leaves (Compose's `FadeInFadeOutWithScale`
-/// item): opacity on `SnackbarHostBehavior.opacityMotion` and scale about
+/// item): opacity on `ExpressiveSnackbarHostBehavior.opacityMotion` and scale about
 /// the centre on `scaleMotion`, from and to `hiddenScale`. [child] enters
 /// when first built [visible] and leaves when [visible] turns false, then
 /// [onExited] runs. [showExpressiveSnackBar]'s host wraps every toast in one;
@@ -761,7 +790,7 @@ class _ExpressiveSnackBarTransitionState
   );
   late final AnimationController _scale = AnimationController.unbounded(
     vsync: this,
-    value: SnackbarHostBehavior.hiddenScale,
+    value: ExpressiveSnackbarHostBehavior.hiddenScale,
   );
 
   @override
@@ -795,10 +824,10 @@ class _ExpressiveSnackBarTransitionState
 
   void _animate(bool visible) {
     final motion = ExpressiveMotion.of(context);
-    final scale = motion.spring(SnackbarHostBehavior.scaleMotion);
-    final opacity = motion.spring(SnackbarHostBehavior.opacityMotion);
+    final scale = motion.spring(ExpressiveSnackbarHostBehavior.scaleMotion);
+    final opacity = motion.spring(ExpressiveSnackbarHostBehavior.opacityMotion);
     _scale.springTo(
-      visible ? 1 : SnackbarHostBehavior.hiddenScale,
+      visible ? 1 : ExpressiveSnackbarHostBehavior.hiddenScale,
       scale,
       tolerance: _tolerance(scale),
     );

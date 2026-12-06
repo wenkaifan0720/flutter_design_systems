@@ -11,7 +11,7 @@ import 'token_types.g.dart';
 
 /// What Compose's `AlertDialog` sets in code (behavior.yaml, verified at the
 /// pin).
-abstract final class AlertDialogBehavior {
+abstract final class ExpressiveAlertDialogBehavior {
   /// A dialog action's (TextButton's) content padding at its start and end.
   /// (`Button.kt` line 1015.)
   static const ExpressiveDp actionHorizontalPadding = ExpressiveDp(12.0);
@@ -50,7 +50,7 @@ abstract final class AlertDialogBehavior {
 }
 
 /// What Compose's `AppBar` sets in code (behavior.yaml, verified at the pin).
-abstract final class AppBarBehavior {
+abstract final class ExpressiveAppBarBehavior {
   /// The spring a bottom app bar snaps fully collapsed or expanded with.
   /// (`AppBar.kt` line 2368.)
   static const ExpressiveMotionKey bottomSnapMotion =
@@ -105,7 +105,7 @@ abstract final class AppBarBehavior {
 }
 
 /// What Compose's `Badge` sets in code (behavior.yaml, verified at the pin).
-abstract final class BadgeBehavior {
+abstract final class ExpressiveBadgeBehavior {
   /// How far a count badge's start edge stands in from its anchor's end edge
   /// (BadgedBox). (`Badge.kt` line 209.)
   static const ExpressiveDp contentHorizontalOffset = ExpressiveDp(12.0);
@@ -125,7 +125,7 @@ abstract final class BadgeBehavior {
 
 /// What Compose's `BottomSheet` sets in code (behavior.yaml, verified at the
 /// pin).
-abstract final class BottomSheetBehavior {
+abstract final class ExpressiveBottomSheetBehavior {
   /// A modal sheet's partially expanded anchor, as a share of the screen's
   /// height (the default, non-deterministic anchor: fullHeight / 2).
   /// (`BottomSheet.kt` line 440.)
@@ -147,7 +147,7 @@ abstract final class BottomSheetBehavior {
 }
 
 /// What Compose's `Button` sets in code (behavior.yaml, verified at the pin).
-abstract final class ButtonBehavior {
+abstract final class ExpressiveButtonBehavior {
   /// The extra-large (136dp) button's top and bottom content padding; no token
   /// states it. (`Button.kt` line 1011.)
   static const ExpressiveDp extraLargeVerticalPadding = ExpressiveDp(48.0);
@@ -212,12 +212,12 @@ abstract final class ButtonBehavior {
 
 /// What Compose's `ButtonGroup` sets in code (behavior.yaml, verified at the
 /// pin).
-abstract final class ButtonGroupBehavior {
+abstract final class ExpressiveButtonGroupBehavior {
   /// How far a neighbour may be compressed by default: ButtonGroup.kt takes
   /// ButtonDefaults.ContentPadding's end padding, which Button.kt sets to
   /// ButtonTrailingSpace = this token (24dp). (`Button.kt` line 911.)
   static const ExpressiveDp compressionLimit =
-      BaselineButtonTokens.trailingSpace;
+      ExpressiveBaselineButtonTokens.trailingSpace;
 
   /// How much a pressed button in a group widens, as a share of its width; its
   /// neighbours give way. (`ButtonGroup.kt` line 186.)
@@ -233,7 +233,7 @@ abstract final class ButtonGroupBehavior {
 }
 
 /// What Compose's `Card` sets in code (behavior.yaml, verified at the pin).
-abstract final class CardBehavior {
+abstract final class ExpressiveCardBehavior {
   /// A disabled card's content colour is its enabled content colour at this
   /// alpha (CardDefaults.*CardColors: contentColor.copy(DisabledAlpha)).
   /// (`ColorScheme.kt` line 1544.)
@@ -241,7 +241,7 @@ abstract final class CardBehavior {
 }
 
 /// What Compose's `Carousel` sets in code (behavior.yaml, verified at the pin).
-abstract final class CarouselBehavior {
+abstract final class ExpressiveCarouselBehavior {
   /// The size of the anchor keylines just outside either edge, where an item
   /// leaving or entering the carousel is masked to
   /// (CarouselDefaults.AnchorSize). (`Carousel.kt` line 824.)
@@ -262,7 +262,7 @@ abstract final class CarouselBehavior {
 }
 
 /// What Compose's `Checkbox` sets in code (behavior.yaml, verified at the pin).
-abstract final class CheckboxBehavior {
+abstract final class ExpressiveCheckboxBehavior {
   /// The spring a checkbox's box colour animates with when it checks.
   /// (`Checkbox.kt` line 982.)
   static const ExpressiveMotionKey boxInColorMotion =
@@ -324,7 +324,7 @@ abstract final class CheckboxBehavior {
 }
 
 /// What Compose's `Chip` sets in code (behavior.yaml, verified at the pin).
-abstract final class ChipBehavior {
+abstract final class ExpressiveChipBehavior {
   /// The tighter gap beside a filter or input chip's icon
   /// (CompactHorizontalSpacing, ChipArrangement's leading or trailing side).
   /// (`Chip.kt` line 2238.)
@@ -350,7 +350,7 @@ abstract final class ChipBehavior {
 
 /// What Compose's `DateInput` sets in code (behavior.yaml, verified at the
 /// pin).
-abstract final class DateInputBehavior {
+abstract final class ExpressiveDateInputBehavior {
   /// The padding under the field while it shows no error; an error's supporting
   /// line takes its place, so the input keeps one height
   /// (InputTextNonErroneousBottomPadding). (`DateInput.kt` line 451.)
@@ -371,7 +371,7 @@ abstract final class DateInputBehavior {
 
 /// What Compose's `DatePicker` sets in code (behavior.yaml, verified at the
 /// pin).
-abstract final class DatePickerBehavior {
+abstract final class ExpressiveDatePickerBehavior {
   /// A calendar cell's side and a week row's height
   /// (RecommendedSizeForAccessibility): the 40dp day sits centred in it, and
   /// the weekday letters share it. (`DatePicker.kt` line 2618.)
@@ -447,7 +447,7 @@ abstract final class DatePickerBehavior {
 
 /// What Compose's `DateRangePicker` sets in code (behavior.yaml, verified at
 /// the pin).
-abstract final class DateRangePickerBehavior {
+abstract final class ExpressiveDateRangePickerBehavior {
   /// Subtracted from the range header's token height: Compose draws no Save and
   /// close row above it (HeaderHeightOffset). (`DateRangePicker.kt` line 1153.)
   static const ExpressiveDp headerHeightOffset = ExpressiveDp(60.0);
@@ -473,7 +473,7 @@ abstract final class DateRangePickerBehavior {
 
 /// What Compose's `DockedToolbar` sets in code (behavior.yaml, verified at the
 /// pin).
-abstract final class DockedToolbarBehavior {
+abstract final class ExpressiveDockedToolbarBehavior {
   /// The spring a docked toolbar (FlexibleBottomAppBar) snaps on to fully shown
   /// or hidden when an exit-always scroll stops part way
   /// (BottomAppBarDefaults.snapAnimationSpec). (`AppBar.kt` line 2368.)
@@ -482,7 +482,7 @@ abstract final class DockedToolbarBehavior {
 
 /// What Compose's `FloatingActionButton` sets in code (behavior.yaml, verified
 /// at the pin).
-abstract final class FloatingActionButtonBehavior {
+abstract final class ExpressiveFloatingActionButtonBehavior {
   /// The spring an extended FAB's label fades out with when it collapses.
   /// (`FloatingActionButton.kt` line 1488.)
   static const ExpressiveMotionKey collapseFadeMotion =
@@ -546,7 +546,7 @@ abstract final class FloatingActionButtonBehavior {
 
 /// What Compose's `FloatingActionButtonMenu` sets in code (behavior.yaml,
 /// verified at the pin).
-abstract final class FloatingActionButtonMenuBehavior {
+abstract final class ExpressiveFloatingActionButtonMenuBehavior {
   /// The FAB menu's padding below its toggle button.
   /// (`FloatingActionButtonMenu.kt` line 742.)
   static const ExpressiveDp buttonPaddingBottom = ExpressiveDp(16.0);
@@ -597,7 +597,7 @@ abstract final class FloatingActionButtonMenuBehavior {
 
 /// What Compose's `FloatingToolbar` sets in code (behavior.yaml, verified at
 /// the pin).
-abstract final class FloatingToolbarBehavior {
+abstract final class ExpressiveFloatingToolbarBehavior {
   /// The spring a floating toolbar expands and collapses on: its leading and
   /// trailing content, the toolbar beside a FAB and the FAB's size, and the
   /// shadow (FloatingToolbarDefaults.animationSpec). (`FloatingToolbar.kt` line
@@ -625,7 +625,7 @@ abstract final class FloatingToolbarBehavior {
 }
 
 /// What Compose's `Host` sets in code (behavior.yaml, verified at the pin).
-abstract final class HostBehavior {
+abstract final class ExpressiveHostBehavior {
   /// The smallest touch target Compose reserves around an interactive component
   /// that draws smaller (Modifier.minimumInteractiveComponentSize,
   /// LocalMinimumInteractiveComponentSize's default).
@@ -651,7 +651,7 @@ abstract final class HostBehavior {
 
 /// What Compose's `IconButton` sets in code (behavior.yaml, verified at the
 /// pin).
-abstract final class IconButtonBehavior {
+abstract final class ExpressiveIconButtonBehavior {
   /// The spring an icon button's shape morphs with on press (both shape
   /// helpers); an effects spring on purpose, so the press never bounces.
   /// (`IconButton.kt` line 1581.)
@@ -661,7 +661,7 @@ abstract final class IconButtonBehavior {
 
 /// What Compose's `InputChip` sets in code (behavior.yaml, verified at the
 /// pin).
-abstract final class InputChipBehavior {
+abstract final class ExpressiveInputChipBehavior {
   /// An input chip's start padding beside an avatar or a bare label, and its
   /// end padding without a trailing icon (InputChipDefaults.contentPadding).
   /// (`Chip.kt` line 2683.)
@@ -674,7 +674,7 @@ abstract final class InputChipBehavior {
 }
 
 /// What Compose's `ListItem` sets in code (behavior.yaml, verified at the pin).
-abstract final class ListItemBehavior {
+abstract final class ExpressiveListItemBehavior {
   /// The spring a list item's colours animate with between states.
   /// (`ListItem.kt` line 1503.)
   static const ExpressiveMotionKey colorMotion =
@@ -700,7 +700,7 @@ abstract final class ListItemBehavior {
 
 /// What Compose's `LoadingIndicator` sets in code (behavior.yaml, verified at
 /// the pin).
-abstract final class LoadingIndicatorBehavior {
+abstract final class ExpressiveLoadingIndicatorBehavior {
   /// A determinate indicator turns back by progress times this (rotation =
   /// -progress * 180). (`LoadingIndicator.kt` line 330.)
   static const double determinateRotation = 180.0;
@@ -750,7 +750,7 @@ abstract final class LoadingIndicatorBehavior {
 }
 
 /// What Compose's `Menu` sets in code (behavior.yaml, verified at the pin).
-abstract final class MenuBehavior {
+abstract final class ExpressiveMenuBehavior {
   /// The spring a checked item's leading icon fades in and out with. (`Menu.kt`
   /// line 2014.)
   static const ExpressiveMotionKey checkIconFadeMotion =
@@ -848,7 +848,7 @@ abstract final class MenuBehavior {
 
 /// What Compose's `ModalBottomSheet` sets in code (behavior.yaml, verified at
 /// the pin).
-abstract final class ModalBottomSheetBehavior {
+abstract final class ExpressiveModalBottomSheetBehavior {
   /// The spring a modal sheet's scrim fades with. (`ModalBottomSheet.kt` line
   /// 149.)
   static const ExpressiveMotionKey scrimMotion =
@@ -857,7 +857,7 @@ abstract final class ModalBottomSheetBehavior {
 
 /// What Compose's `NavigationItem` sets in code (behavior.yaml, verified at the
 /// pin).
-abstract final class NavigationItemBehavior {
+abstract final class ExpressiveNavigationItemBehavior {
   /// A disabled navigation item's icon and label: the unselected colours at
   /// this alpha (ColorScheme.kt's DisabledAlpha, which NavigationItemColors'
   /// defaults apply). (`ColorScheme.kt` line 1544.)
@@ -881,7 +881,7 @@ abstract final class NavigationItemBehavior {
 
 /// What Compose's `ProgressEasing` sets in code (behavior.yaml, verified at the
 /// pin).
-abstract final class ProgressEasingBehavior {
+abstract final class ExpressiveProgressEasingBehavior {
   /// X1 of MotionTokens.EasingEmphasizedAccelerateCubicBezier, which the
   /// indeterminate progress keyframes ease with (the lines: emphasized
   /// accelerate; the circular sweep closing: standard). (`MotionTokens.kt` line
@@ -929,7 +929,7 @@ abstract final class ProgressEasingBehavior {
 
 /// What Compose's `ProgressIndicator` sets in code (behavior.yaml, verified at
 /// the pin).
-abstract final class ProgressIndicatorBehavior {
+abstract final class ExpressiveProgressIndicatorBehavior {
   /// CircularAnimationProgressDuration: Compose runs the indeterminate
   /// keyframes on an infinite transition; Expressive evaluates the same
   /// timeline off the frame clock. (`ProgressIndicator.kt` line 1072.)
@@ -1026,7 +1026,7 @@ abstract final class ProgressIndicatorBehavior {
 
 /// What Compose's `PullToRefresh` sets in code (behavior.yaml, verified at the
 /// pin).
-abstract final class PullToRefreshBehavior {
+abstract final class ExpressivePullToRefreshBehavior {
   /// The spring the indicator crossfades from the pull to the refreshing
   /// indicator with. (`PullToRefresh.kt` line 600.)
   static const ExpressiveMotionKey crossfadeMotion =
@@ -1048,7 +1048,7 @@ abstract final class PullToRefreshBehavior {
 
 /// What Compose's `RadioButton` sets in code (behavior.yaml, verified at the
 /// pin).
-abstract final class RadioButtonBehavior {
+abstract final class ExpressiveRadioButtonBehavior {
   /// The spring a radio button's colour animates with. (`RadioButton.kt` line
   /// 115.)
   static const ExpressiveMotionKey colorMotion =
@@ -1071,7 +1071,7 @@ abstract final class RadioButtonBehavior {
 }
 
 /// What Compose's `Scaffold` sets in code (behavior.yaml, verified at the pin).
-abstract final class ScaffoldBehavior {
+abstract final class ExpressiveScaffoldBehavior {
   /// The FAB's gap to the screen's end edge and to the bar below it.
   /// (`Scaffold.kt` line 370.)
   static const ExpressiveDp fabSpacing = ExpressiveDp(16.0);
@@ -1079,13 +1079,13 @@ abstract final class ScaffoldBehavior {
 
 /// What Compose's `ScrollField` sets in code (behavior.yaml, verified at the
 /// pin).
-abstract final class ScrollFieldBehavior {
+abstract final class ExpressiveScrollFieldBehavior {
   /// A scroll field's height (ScrollFieldDefaults.ScrollFieldHeight); its items
   /// stand ScrollField.itemHeight apart, the centred one whole and its
   /// neighbours cut off at its edges. (`ScrollField.kt` line 400.)
   static const ExpressiveDp height = ExpressiveDp(120.0);
 
-  /// A scroll field's page, one item's slot (ScrollFieldDefaults.ItemHeight);
+  /// A scroll field's page, one item's height (ScrollFieldDefaults.ItemHeight);
   /// the larger selected number overflows it, centred, over its neighbours.
   /// (`ScrollField.kt` line 406.)
   static const ExpressiveDp itemHeight = ExpressiveDp(52.0);
@@ -1093,7 +1093,7 @@ abstract final class ScrollFieldBehavior {
 
 /// What Compose's `SearchBar` sets in code (behavior.yaml, verified at the
 /// pin).
-abstract final class SearchBarBehavior {
+abstract final class ExpressiveSearchBarBehavior {
   /// A search app bar's padding before its navigation icon and after its
   /// actions (AppBarWithSearchHorizontalPadding). (`SearchBar.kt` line 3906.)
   static const ExpressiveDp appBarHorizontalPadding = ExpressiveDp(4.0);
@@ -1156,7 +1156,7 @@ abstract final class SearchBarBehavior {
 
 /// What Compose's `SheetDefaults` sets in code (behavior.yaml, verified at the
 /// pin).
-abstract final class SheetDefaultsBehavior {
+abstract final class ExpressiveSheetDefaultsBehavior {
   /// The distance above the hidden anchor inside which a downward nested scroll
   /// fling's speed is damped quadratically, so the expressive spring cannot
   /// overshoot the bottom edge (BottomSheetDefaults.BoundaryDampeningZone).
@@ -1185,11 +1185,12 @@ abstract final class SheetDefaultsBehavior {
 
 /// What Compose's `ShortNavigationBar` sets in code (behavior.yaml, verified at
 /// the pin).
-abstract final class ShortNavigationBarBehavior {
+abstract final class ExpressiveShortNavigationBarBehavior {
   /// The flexible (short) navigation bar's height is ContainerHeight (64dp);
   /// the plain NavigationBar uses the hand-added TallContainerHeight (80dp).
   /// (`ShortNavigationBar.kt` line 107.)
-  static const ExpressiveDp minHeight = NavigationBarTokens.containerHeight;
+  static const ExpressiveDp minHeight =
+      ExpressiveNavigationBarTokens.containerHeight;
 
   /// A top-icon (vertical) bar item's gap between its active indicator and its
   /// label (TopIconIndicatorToLabelPadding, set in code beside the tokens).
@@ -1198,7 +1199,7 @@ abstract final class ShortNavigationBarBehavior {
 }
 
 /// What Compose's `Slider` sets in code (behavior.yaml, verified at the pin).
-abstract final class SliderBehavior {
+abstract final class ExpressiveSliderBehavior {
   /// A pressed, dragged or focused handle narrows to its width divided by this
   /// (ThumbContent; for a vertical slider, its height). (`Slider.kt` line
   /// 2756.)
@@ -1224,7 +1225,7 @@ abstract final class SliderBehavior {
 }
 
 /// What Compose's `Snackbar` sets in code (behavior.yaml, verified at the pin).
-abstract final class SnackbarBehavior {
+abstract final class ExpressiveSnackbarBehavior {
   /// The greatest width of a snackbar's content row (inside its start and end
   /// padding). (`Snackbar.kt` line 604.)
   static const ExpressiveDp containerMaxWidth = ExpressiveDp(600.0);
@@ -1263,7 +1264,7 @@ abstract final class SnackbarBehavior {
 
 /// What Compose's `SnackbarHost` sets in code (behavior.yaml, verified at the
 /// pin).
-abstract final class SnackbarHostBehavior {
+abstract final class ExpressiveSnackbarHostBehavior {
   /// The scale a snackbar enters from and leaves to, about its centre.
   /// (`SnackbarHost.kt` line 416.)
   static const double hiddenScale = 0.8;
@@ -1286,7 +1287,7 @@ abstract final class SnackbarHostBehavior {
 
 /// What Compose's `SplitButton` sets in code (behavior.yaml, verified at the
 /// pin).
-abstract final class SplitButtonBehavior {
+abstract final class ExpressiveSplitButtonBehavior {
   /// The trailing button centres its content optically: it shifts the content
   /// by this share of the difference between its start and end corner radii
   /// (Modifier.horizontalCenterOptically), clamped to the content padding.
@@ -1307,7 +1308,7 @@ abstract final class SplitButtonBehavior {
 
 /// What Compose's `SwipeToDismissBox` sets in code (behavior.yaml, verified at
 /// the pin).
-abstract final class SwipeToDismissBoxBehavior {
+abstract final class ExpressiveSwipeToDismissBoxBehavior {
   /// How far a swipe must travel from its resting anchor to settle on the next
   /// one when released slower than the velocity threshold
   /// (SwipeToDismissBoxDefaults.positionalThreshold). (`SwipeToDismissBox.kt`
@@ -1321,7 +1322,7 @@ abstract final class SwipeToDismissBoxBehavior {
 }
 
 /// What Compose's `Switch` sets in code (behavior.yaml, verified at the pin).
-abstract final class SwitchBehavior {
+abstract final class ExpressiveSwitchBehavior {
   /// The spring a switch's thumb moves and resizes with. (`Switch.kt` line
   /// 188.)
   static const ExpressiveMotionKey thumbMotion =
@@ -1329,7 +1330,7 @@ abstract final class SwitchBehavior {
 }
 
 /// What Compose's `Tab` sets in code (behavior.yaml, verified at the pin).
-abstract final class TabBehavior {
+abstract final class ExpressiveTabBehavior {
   /// In an icon-and-label tab, the distance from a two-line label's last
   /// baseline to the indicator above the tab's bottom edge. (`Tab.kt` line
   /// 434.)
@@ -1365,7 +1366,7 @@ abstract final class TabBehavior {
 }
 
 /// What Compose's `TabRow` sets in code (behavior.yaml, verified at the pin).
-abstract final class TabRowBehavior {
+abstract final class ExpressiveTabRowBehavior {
   /// The narrowest a primary tab indicator draws: the label's width, but never
   /// under this. (`TabRow.kt` line 461.)
   static const ExpressiveDp indicatorMinWidth = ExpressiveDp(24.0);
@@ -1390,7 +1391,7 @@ abstract final class TabRowBehavior {
 
 /// What Compose's `TextField` sets in code (behavior.yaml, verified at the
 /// pin).
-abstract final class TextFieldBehavior {
+abstract final class ExpressiveTextFieldBehavior {
   /// The gap between a prefix or suffix and the input
   /// (PrefixSuffixTextPadding). (`TextFieldImpl.kt` line 2244.)
   static const ExpressiveDp affixPadding = ExpressiveDp(2.0);
@@ -1507,7 +1508,7 @@ abstract final class TextFieldBehavior {
 
 /// What Compose's `TimePicker` sets in code (behavior.yaml, verified at the
 /// pin).
-abstract final class TimePickerBehavior {
+abstract final class ExpressiveTimePickerBehavior {
   /// The pause after an hour is tapped before the dial switches to minutes.
   /// (`TimePicker.kt` line 1931.)
   static const ExpressiveMs autoSwitchDelay = ExpressiveMs(100);
@@ -1616,7 +1617,7 @@ abstract final class TimePickerBehavior {
 
 /// What Compose's `TimePickerDialog` sets in code (behavior.yaml, verified at
 /// the pin).
-abstract final class TimePickerDialogBehavior {
+abstract final class ExpressiveTimePickerDialogBehavior {
   /// The gap between the dialog's actions. (`TimePickerDialog.kt` line 184.)
   static const ExpressiveDp actionsSpacing = ExpressiveDp(8.0);
 
@@ -1635,7 +1636,7 @@ abstract final class TimePickerDialogBehavior {
 
 /// What Compose's `ToggleButton` sets in code (behavior.yaml, verified at the
 /// pin).
-abstract final class ToggleButtonBehavior {
+abstract final class ExpressiveToggleButtonBehavior {
   /// The spring a toggle button's border colour animates with.
   /// (`ToggleButton.kt` line 1736.)
   static const ExpressiveMotionKey borderColorMotion =
@@ -1651,14 +1652,14 @@ abstract final class ToggleButtonBehavior {
   /// (the DB names the variant; overrides.yaml selected-shape-naming).
   /// (`ToggleButton.kt` line 715.)
   static const ExpressiveShapeKey checkedShape =
-      ButtonSmallTokens.selectedContainerShapeSquare;
+      ExpressiveButtonSmallTokens.selectedContainerShapeSquare;
 
   /// The small toggle button presses to its size's pressed shape, as every
   /// other button does: Compose 1.5.0 reads
   /// ButtonSmallTokens.PressedContainerShape (8), where 1.5.0-alpha29 drew
   /// RoundedCornerShape(6.dp). (`ToggleButton.kt` line 711.)
   static const ExpressiveShapeKey pressedShape =
-      ButtonSmallTokens.pressedContainerShape;
+      ExpressiveButtonSmallTokens.pressedContainerShape;
 
   /// The spring a toggle button's shape morphs with between unchecked, pressed
   /// and checked. (`ToggleButton.kt` line 176.)
@@ -1667,7 +1668,7 @@ abstract final class ToggleButtonBehavior {
 }
 
 /// What Compose's `Tooltip` sets in code (behavior.yaml, verified at the pin).
-abstract final class TooltipBehavior {
+abstract final class ExpressiveTooltipBehavior {
   /// The gap below a rich tooltip's action row. (`Tooltip.kt` line 1471.)
   static const ExpressiveDp actionBottomPadding = ExpressiveDp(8.0);
 
@@ -1737,7 +1738,7 @@ abstract final class TooltipBehavior {
 
 /// What Compose's `WavyProgressIndicator` sets in code (behavior.yaml, verified
 /// at the pin).
-abstract final class WavyProgressIndicatorBehavior {
+abstract final class ExpressiveWavyProgressIndicatorBehavior {
   /// At or above this progress the default wavy amplitude is 0 (flat).
   /// (`WavyProgressIndicator.kt` line 492.)
   static const double amplitudeHighProgress = 0.95;
@@ -1773,7 +1774,7 @@ abstract final class WavyProgressIndicatorBehavior {
 
 /// What Compose's `WideNavigationRail` sets in code (behavior.yaml, verified at
 /// the pin).
-abstract final class WideNavigationRailBehavior {
+abstract final class ExpressiveWideNavigationRailBehavior {
   /// A rail item's horizontal padding either side of its indicator: a collapsed
   /// rail's 96dp column is the 56dp indicator plus 20dp each side.
   /// (`WideNavigationRail.kt` line 1400.)

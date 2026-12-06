@@ -9,6 +9,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp;
+import 'package:ui_core/ui_core.dart';
 
 const _floor56 = RawTapTargets(
   touch: Size.square(56),
@@ -121,7 +122,7 @@ void main() {
       );
       expect(RawTapTargets.of(inside).floorOn(), const Size(48, 48));
       expect(
-        ExpressiveMinimumInteractiveSize.floorAt(inside),
+        ExpressiveMinimumInteractiveSize.minimumSizeAt(inside),
         const Size(48, 48),
       );
     },

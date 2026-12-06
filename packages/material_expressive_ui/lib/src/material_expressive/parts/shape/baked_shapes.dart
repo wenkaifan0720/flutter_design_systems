@@ -10,7 +10,7 @@ import '../../shape.dart';
 import '../themes/baked_theme.dart';
 import '../../internal/tokens/token_types.g.dart';
 
-export '../../internal/tokens/shape_tokens.g.dart' show ShapeTokens;
+export '../../internal/tokens/shape_tokens.g.dart' show ExpressiveShapeTokens;
 
 /// What a theme bakes for its shapes: the corners of each themeable step
 /// of the scale.
@@ -53,19 +53,18 @@ class ExpressiveBakedShapes {
   final ExpressiveCornersToken extraExtraLarge;
 }
 
-/// Compose's default corner scale, `ShapeDefaults`: what every system
-/// theme bakes today, and what a theme an app bakes wears
-/// (`ExpressiveThemeSpec`, which carries no shapes).
+/// Compose's default corner scale, `ShapeDefaults`: what every theme bakes
+/// today.
 const ExpressiveBakedShapes expressiveComposeDefaultShapes =
     ExpressiveBakedShapes(
-      extraSmall: ShapeTokens.cornerExtraSmall,
-      small: ShapeTokens.cornerSmall,
-      medium: ShapeTokens.cornerMedium,
-      large: ShapeTokens.cornerLarge,
-      largeIncreased: ShapeTokens.cornerLargeIncreased,
-      extraLarge: ShapeTokens.cornerExtraLarge,
-      extraLargeIncreased: ShapeTokens.cornerExtraLargeIncreased,
-      extraExtraLarge: ShapeTokens.cornerExtraExtraLarge,
+      extraSmall: ExpressiveShapeTokens.cornerExtraSmall,
+      small: ExpressiveShapeTokens.cornerSmall,
+      medium: ExpressiveShapeTokens.cornerMedium,
+      large: ExpressiveShapeTokens.cornerLarge,
+      largeIncreased: ExpressiveShapeTokens.cornerLargeIncreased,
+      extraLarge: ExpressiveShapeTokens.cornerExtraLarge,
+      extraLargeIncreased: ExpressiveShapeTokens.cornerExtraLargeIncreased,
+      extraExtraLarge: ExpressiveShapeTokens.cornerExtraExtraLarge,
     );
 
 /// One token corner as a corner size: a length, or a share of the shorter
@@ -124,6 +123,6 @@ ExpressiveShapes expressiveResolveShapes(
     extraLarge: _cornerBorderOf(s.extraLarge),
     extraLargeIncreased: _cornerBorderOf(s.extraLargeIncreased),
     extraExtraLarge: _cornerBorderOf(s.extraExtraLarge),
-    full: _cornerBorderOf(ShapeTokens.cornerFull),
+    full: _cornerBorderOf(ExpressiveShapeTokens.cornerFull),
   );
 }

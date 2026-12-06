@@ -83,14 +83,14 @@ void main() {
     testWidgets('stands on the surface in primary, or full-bleed primary in '
         'onPrimary', (tester) async {
       for (final (ground, fill, ink)
-          in <(ExpressiveSplashScreenGround, Color, Color)>[
+          in <(ExpressiveSplashScreenBackground, Color, Color)>[
             (
-              ExpressiveSplashScreenGround.surface,
+              ExpressiveSplashScreenBackground.surface,
               _theme.colors.surface,
               _theme.colors.primary,
             ),
             (
-              ExpressiveSplashScreenGround.primary,
+              ExpressiveSplashScreenBackground.primary,
               _theme.colors.primary,
               _theme.colors.onPrimary,
             ),
@@ -99,7 +99,7 @@ void main() {
           _app(
             ExpressiveSplashScreenMark(
               wordmark: const Text('Fixture'),
-              ground: ground,
+              background: ground,
             ),
           ),
         );

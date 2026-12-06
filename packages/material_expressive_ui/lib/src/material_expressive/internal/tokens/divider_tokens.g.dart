@@ -9,7 +9,7 @@ import 'keys.g.dart';
 import 'token_types.g.dart';
 
 /// Compose's `DividerTokens`.
-abstract final class DividerTokens {
+abstract final class ExpressiveDividerTokens {
   /// md.comp.divider.color
   static const ExpressiveColorRole color = ExpressiveColorRole.outlineVariant;
 

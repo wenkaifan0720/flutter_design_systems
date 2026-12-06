@@ -9,7 +9,7 @@ import 'package:flutter/services.dart' show TextInputAction, TextInputType;
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import '../parts/state_face.dart';
+import '../parts/state_container.dart';
 import '../spacing.dart';
 import '../component_themes.dart';
 import '../theme.dart';
@@ -49,7 +49,7 @@ class ExpressiveInputGroup extends StatefulWidget {
     super.key,
   });
 
-  /// Stateful visual overrides for the frame, as a text field's: ground (backgroundColor), ink (foregroundColor), edge (side, outline) and outline (shape), per state.
+  /// Stateful visual overrides for the frame, as a text field's: background (backgroundColor), foreground (foregroundColor), side (side, outline) and outline (shape), per state.
   ///
   /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
   /// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,

@@ -53,7 +53,7 @@ class ExpressiveSheetPage<T> extends Page<T> {
 
   /// The theme the whole modal sheet wears — its container, handle and page
   /// — in place of the one around the navigator: a player tinted from the
-  /// playing artwork (`ExpressiveArtwork`). The route builds the sheet with
+  /// playing track's cover. The route builds the sheet with
   /// the navigator's themes, so a scope inside [child] would tint only the
   /// page, not the container under it. Called under the route whenever the
   /// sheet builds, with the navigator's theme ambient: a new page (the

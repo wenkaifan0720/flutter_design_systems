@@ -138,22 +138,20 @@ Widget _menu(
   bool? expanded,
   bool initiallyExpanded = false,
   ExpressiveFabSize size = ExpressiveFabSize.standard,
-}) => ExpressiveHeroMoment(
-  child: ExpressiveFabMenu(
-    icon: const Icon(_blank),
-    closeIcon: const Icon(_blank),
-    size: size,
-    expanded: expanded,
-    initiallyExpanded: initiallyExpanded,
-    items: [
-      for (final label in _labels.take(count))
-        ExpressiveFabMenuItem(
-          icon: const Icon(_blank),
-          label: Text(label),
-          onPressed: (_) {},
-        ),
-    ],
-  ),
+}) => ExpressiveFabMenu(
+  icon: const Icon(_blank),
+  closeIcon: const Icon(_blank),
+  size: size,
+  expanded: expanded,
+  initiallyExpanded: initiallyExpanded,
+  items: [
+    for (final label in _labels.take(count))
+      ExpressiveFabMenuItem(
+        icon: const Icon(_blank),
+        label: Text(label),
+        onPressed: (_) {},
+      ),
+  ],
 );
 
 /// Starts the value at [from] and flips it the way the oracle's

@@ -102,7 +102,7 @@ void main() {
   test('every style is its generated tokens, in Roboto Flex', () {
     expect(ExpressiveTypeKey.values, hasLength(30));
     for (final key in ExpressiveTypeKey.values) {
-      final token = TypographyTokens.of(key);
+      final token = ExpressiveTypographyTokens.of(key);
       final style = scale.of(key);
       final reason = key.name;
       expect(
@@ -144,8 +144,8 @@ void main() {
     }
   });
 
-  test('spot values against Compose\'s TypeScaleTokens', () {
-    // Read by hand from TypeScaleTokens.kt (v0_103): BodyLarge 16/24,
+  test('spot values against Compose\'s ExpressiveTypeScaleTokens', () {
+    // Read by hand from ExpressiveTypeScaleTokens.kt (v0_103): BodyLarge 16/24,
     // +0.5, W400; DisplayLarge 57/64, -0.2 (the jar over the DB's -0.25).
     final body = scale.bodyLarge;
     expect(
@@ -181,7 +181,7 @@ void main() {
       expect(dense.languageHeight, ExpressiveLanguageHeight.dense);
       expect(tall.languageHeight, ExpressiveLanguageHeight.tall);
       for (final key in ExpressiveTypeKey.values) {
-        final token = TypographyTokens.of(key);
+        final token = ExpressiveTypographyTokens.of(key);
         for (final s in [dense, tall]) {
           final style = s.of(key);
           expect(lineHeight(style), closeTo(token.lineHeight, 1e-9));
@@ -254,7 +254,7 @@ void main() {
         textDirection: TextDirection.ltr,
         textHeightBehavior: behavior,
       )..layout();
-      final token = TypographyTokens.of(key);
+      final token = ExpressiveTypographyTokens.of(key);
       final overhang = token.fontSize * font - token.lineHeight;
       final expected = 2 * token.lineHeight + (overhang > 0 ? overhang : 0);
       if (overhang > 0) short.add(key);

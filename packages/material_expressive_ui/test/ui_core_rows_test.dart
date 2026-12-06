@@ -10,8 +10,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 import 'package:material_expressive_ui/src/material_expressive/parts/focus_ring.dart'
     show expressivePaintFocusRing;
-import 'package:material_expressive_ui/src/material_expressive/parts/state_face.dart'
-    show ExpressiveStateFace;
+import 'package:material_expressive_ui/src/material_expressive/parts/state_container.dart'
+    show ExpressiveStateContainer;
 
 import 'world_checks.dart' show floorTapTargetGuideline;
 
@@ -834,18 +834,18 @@ void main() {
       await tester.pumpAndSettle();
       await expectLater(tester, meetsGuideline(floorTapTargetGuideline));
       await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
-      double faceHeight(String label) => tester
+      double containerHeight(String label) => tester
           .getSize(
             find
                 .ancestor(
                   of: find.text(label),
-                  matching: find.byType(ExpressiveStateFace),
+                  matching: find.byType(ExpressiveStateContainer),
                 )
                 .first,
           )
           .height;
-      expect(faceHeight('File'), 40);
-      expect(faceHeight('Amount'), 32);
+      expect(containerHeight('File'), 40);
+      expect(containerHeight('Amount'), 32);
       // The day's node is Compose's 48dp cell, past the floor.
       expect(tester.getSemantics(find.text('12')).rect.width, 48);
       // The multi-select's input is named on its own node.

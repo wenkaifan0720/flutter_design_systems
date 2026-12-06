@@ -4,11 +4,8 @@ library;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_expressive_ui/material_expressive_host.dart';
+import 'package:ui_core/ui_core.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
-
-import 'package:material_expressive_ui/src/material_expressive/parts/themes/baked_theme.dart';
-import 'package:material_expressive_ui/src/material_expressive/internal/themes/registry.g.dart';
 
 import 'palette_fixtures.dart';
 
@@ -127,10 +124,8 @@ void main() {
     }
   });
 
-  group('ExpressiveThemeData.preset', () {
-    test('offers the baked themes, baseline first and the default', () {
-      expect(testThemeIds, testBakedThemes.keys.toList());
-      expect(testThemeIds.first, 'baseline');
+  group('the test themes', () {
+    test('offers the test themes, baseline first', () {
       expect(testThemeIds.first, 'baseline');
     });
 
@@ -139,7 +134,6 @@ void main() {
         final t = ExpressiveThemeData.baseline(brightness);
         expect(t.id, 'baseline');
         expect(t.brightness, brightness);
-        expect(t.expression, ExpressiveExpression.balanced);
         expect(ExpressiveThemeData.baseline(brightness), t);
       }
     });
@@ -147,314 +141,19 @@ void main() {
     // Each part is its foundation's resolver's, in the brightness asked
     // for, and has value equality (the scope's updateShouldNotify reads
     // it). What each part holds is pinned in its foundation's own test.
-    test('composes one part per foundation, each from its resolver', () {
+    test('every theme wears the one type scale and the corner scale', () {
       for (final id in testThemeIds) {
-        final baked = testBakedThemes[id]!;
         for (final brightness in Brightness.values) {
           final t = testTheme(id, brightness);
-          expect(t.colors, expressiveResolveColors(baked, brightness));
-          expect(t.type, expressiveResolveTextTheme(baked, brightness));
-          expect(t.shapes, expressiveResolveShapes(baked, brightness));
-          expect(t.motion, expressiveResolveMotion(baked, brightness));
+          final baseline = ExpressiveThemeData.baseline(brightness);
+          expect(t.type, baseline.type);
+          expect(t.shapes, baseline.shapes);
         }
       }
     });
 
     test('refuses a theme it does not have', () {
       expect(() => testTheme('nope', Brightness.light), throwsArgumentError);
-    });
-  });
-
-  group('ExpressiveThemeData.fromBaked', () {
-    test('builds an app\'s baked theme as the preset of the same bake', () {
-      for (final id in testThemeIds) {
-        final spec = _specOf(testBakedThemes[id]!, id: 'app-$id');
-        for (final brightness in Brightness.values) {
-          final preset = testTheme(id, brightness);
-          final app = ExpressiveThemeData.fromBaked(spec, brightness);
-          expect(app.id, 'app-$id');
-          expect(app.brightness, brightness);
-          expect(app.expression, preset.expression);
-          expect(app.colors, preset.colors);
-          expect(app.type, preset.type);
-          expect(app.shapes, preset.shapes);
-          expect(app.motion, preset.motion);
-        }
-      }
-    });
-
-    test('reads its record: the motion scheme and the expression', () {
-      final slate = _specOf(testBakedThemes['slate']!, id: 'clinic');
-      final standard = ExpressiveThemeData.fromBaked(slate, Brightness.light);
-      expect(standard.motion.scheme, ExpressiveMotionScheme.standard);
-      expect(standard.expression, ExpressiveExpression.calm);
-
-      final bold = _specOf(
-        testBakedThemes['slate']!,
-        id: 'harbor',
-        motion: ExpressiveMotionScheme.expressive,
-        expression: ExpressiveExpression.bold,
-      );
-      final expressive = ExpressiveThemeData.fromBaked(bold, Brightness.dark);
-      expect(expressive.motion.scheme, ExpressiveMotionScheme.expressive);
-      expect(expressive.expression, ExpressiveExpression.bold);
-    });
-
-    test('wears the one type scale and Compose\'s corner scale', () {
-      final spec = _specOf(testBakedThemes['bloom']!, id: 'margin-paper');
-      final baseline = ExpressiveThemeData.baseline(Brightness.light);
-      final app = ExpressiveThemeData.fromBaked(spec, Brightness.light);
-      expect(app.type, baseline.type);
-      expect(app.shapes, baseline.shapes);
-    });
-
-    test('takes a const spec, and still checks its roles', () {
-      const spec = ExpressiveThemeSpec(
-        id: 'fixture',
-        seed: 0xFF6750A4,
-        variant: ExpressiveSchemeVariant.tonalSpot,
-        contrast: 0,
-        motion: ExpressiveMotionScheme.expressive,
-        expression: ExpressiveExpression.balanced,
-        light: <String, int>{},
-        dark: <String, int>{},
-      );
-      expect(
-        identical(
-          spec,
-          const ExpressiveThemeSpec(
-            id: 'fixture',
-            seed: 0xFF6750A4,
-            variant: ExpressiveSchemeVariant.tonalSpot,
-            contrast: 0,
-            motion: ExpressiveMotionScheme.expressive,
-            expression: ExpressiveExpression.balanced,
-            light: <String, int>{},
-            dark: <String, int>{},
-          ),
-        ),
-        isTrue,
-      );
-      expect(
-        () => ExpressiveThemeData.fromBaked(spec, Brightness.light),
-        throwsStateError,
-      );
-    });
-
-    test('refuses an id that is not a slug', () {
-      final slate = testBakedThemes['slate']!;
-      expect(
-        () => ExpressiveThemeData.fromBaked(
-          _specOf(slate, id: 'Not A Slug'),
-          Brightness.light,
-        ),
-        throwsArgumentError,
-      );
-    });
-
-    test('takes any variant and any contrast level as baked', () {
-      final slate = testBakedThemes['slate']!;
-      for (final spec in [
-        _specOf(
-          slate,
-          id: 'fixture',
-          variant: ExpressiveSchemeVariant.fidelity,
-        ),
-        _specOf(slate, id: 'fixture', contrast: -1),
-      ]) {
-        final theme = ExpressiveThemeData.fromBaked(spec, Brightness.light);
-        expect(theme.colors, testTheme('slate', Brightness.light).colors);
-      }
-    });
-
-    test('refuses colours without exactly the roles', () {
-      final slate = testBakedThemes['slate']!;
-      final missing = Map<String, int>.of(slate.colors.light)
-        ..remove('primary');
-      final extra = Map<String, int>.of(slate.colors.dark)
-        ..['brand'] = 0xFF000000;
-      expect(
-        () => ExpressiveThemeData.fromBaked(
-          _specOf(slate, id: 'fixture', light: missing),
-          Brightness.light,
-        ),
-        throwsA(
-          isA<StateError>().having(
-            (e) => e.message,
-            'message',
-            contains('has no role primary'),
-          ),
-        ),
-      );
-      expect(
-        () => ExpressiveThemeData.fromBaked(
-          _specOf(slate, id: 'fixture', dark: extra),
-          Brightness.dark,
-        ),
-        throwsA(
-          isA<StateError>().having(
-            (e) => e.message,
-            'message',
-            contains('unknown roles brand'),
-          ),
-        ),
-      );
-    });
-  });
-
-  group('ExpressiveThemeData.forApp', () {
-    final harbor = _specOf(
-      testBakedThemes['bloom']!,
-      id: 'harbor',
-      expression: ExpressiveExpression.bold,
-    );
-    final clinic = _specOf(testBakedThemes['slate']!, id: 'clinic');
-
-    test('finds an app theme by id', () {
-      for (final brightness in Brightness.values) {
-        expect(
-          ExpressiveThemeData.forApp('clinic', [harbor, clinic], brightness),
-          ExpressiveThemeData.fromBaked(clinic, brightness),
-        );
-      }
-    });
-
-    test('falls back to the system presets', () {
-      for (final id in expressiveBakedThemes.keys) {
-        for (final brightness in Brightness.values) {
-          expect(
-            ExpressiveThemeData.forApp(id, [harbor, clinic], brightness),
-            testTheme(id, brightness),
-          );
-          expect(
-            ExpressiveThemeData.forApp(id, const [], brightness),
-            testTheme(id, brightness),
-          );
-        }
-      }
-    });
-
-    test('reads the app\'s themes before the presets', () {
-      final slate = _specOf(testBakedThemes['bloom']!, id: 'slate');
-      final t = ExpressiveThemeData.forApp('slate', [slate], Brightness.light);
-      expect(t.colors, testTheme('bloom', Brightness.light).colors);
-    });
-
-    test('refuses an id neither has, naming both sets', () {
-      expect(
-        () => ExpressiveThemeData.forApp('nope', [
-          harbor,
-          clinic,
-        ], Brightness.light),
-        throwsA(
-          isA<ArgumentError>().having(
-            (e) => e.message,
-            'message',
-            allOf(
-              contains('harbor, clinic'),
-              contains(expressiveBakedThemes.keys.join(', ')),
-            ),
-          ),
-        ),
-      );
-    });
-
-    test('refuses two app themes with one id', () {
-      expect(
-        () => ExpressiveThemeData.forApp('baseline', [
-          clinic,
-          clinic,
-        ], Brightness.light),
-        throwsArgumentError,
-      );
-    });
-  });
-
-  group('ExpressiveArtwork', () {
-    final harbor = _specOf(testBakedThemes['slate']!, id: 'harbor');
-    // A picture's scheme: bloom's colours stand in for a baked cover.
-    final bloom = testBakedThemes['bloom']!.colors;
-    const none = <String, int>{};
-    final cover = ExpressiveArtworkScheme(
-      slot: 'show-cover',
-      image: '2252f6a33779',
-      source: 0xFFB5487A,
-      fallback: false,
-      contrast: 0,
-      light: bloom.light,
-      dark: bloom.dark,
-    );
-    final artwork = ExpressiveArtwork(
-      themes: const <String, double>{'harbor': 0},
-      schemes: <ExpressiveArtworkScheme>[cover],
-    );
-
-    test('retints an app theme with the picture\'s colours, only colours', () {
-      for (final brightness in Brightness.values) {
-        final theme = ExpressiveThemeData.forApp('harbor', [
-          harbor,
-        ], brightness);
-        final retinted = artwork.retint(theme, 'show-cover');
-        expect(retinted.colors, testTheme('bloom', brightness).colors);
-        expect(artwork.colorsFor('show-cover', theme), retinted.colors);
-        expect(retinted.id, theme.id);
-        expect(retinted.brightness, brightness);
-        expect(retinted.type, theme.type);
-        expect(retinted.shapes, theme.shapes);
-        expect(retinted.motion, theme.motion);
-        expect(retinted.expression, theme.expression);
-      }
-      expect(artwork.slots, <String>{'show-cover'});
-    });
-
-    test('never retints a system preset', () {
-      final baseline = ExpressiveThemeData.baseline(Brightness.dark);
-      expect(artwork.colorsFor('show-cover', baseline), isNull);
-      expect(artwork.retint(baseline, 'show-cover'), baseline);
-    });
-
-    test('refuses a slot with no scheme, or none at the theme\'s contrast', () {
-      final theme = ExpressiveThemeData.forApp('harbor', [
-        harbor,
-      ], Brightness.light);
-      expect(
-        () => artwork.retint(theme, 'show-other'),
-        throwsA(
-          isA<ArgumentError>().having(
-            (e) => e.message,
-            'message',
-            contains('show-cover'),
-          ),
-        ),
-      );
-      final unbaked = ExpressiveArtwork(
-        themes: const <String, double>{'harbor': 1},
-        schemes: <ExpressiveArtworkScheme>[cover],
-      );
-      expect(() => unbaked.retint(theme, 'show-cover'), throwsStateError);
-    });
-
-    test('refuses a scheme without every role', () {
-      final partial = ExpressiveArtworkScheme(
-        slot: 'show-cover',
-        image: '2252f6a33779',
-        source: 0xFFB5487A,
-        fallback: true,
-        contrast: 0,
-        light: none,
-        dark: bloom.dark,
-      );
-      expect(
-        () => partial.colors(Brightness.light),
-        throwsA(
-          isA<StateError>().having(
-            (e) => e.message,
-            'message',
-            contains('The artwork scheme of "show-cover" has no role'),
-          ),
-        ),
-      );
-      expect(partial.colors(Brightness.dark), isA<ExpressiveColorScheme>());
     });
   });
 
@@ -574,49 +273,27 @@ void main() {
       expect(read.brightness, Brightness.dark);
     });
 
-    testWidgets('follows a preview frame\'s register, never pinning one', (
+    testWidgets('follows the platform it is given (a preview\'s register)', (
       tester,
     ) async {
-      for (final platform in PreviewPlatform.values) {
+      for (final platform in <TargetPlatform>[
+        TargetPlatform.android,
+        TargetPlatform.iOS,
+      ]) {
         late TargetPlatform read;
         await tester.pumpWidget(
-          PreviewFrame(
+          ExpressiveHost(
             platform: platform,
-            child: ExpressiveHost(
-              child: Builder(
-                builder: (context) {
-                  read = Theme.of(context).platform;
-                  return const SizedBox.shrink();
-                },
-              ),
+            child: Builder(
+              builder: (context) {
+                read = Theme.of(context).platform;
+                return const SizedBox.shrink();
+              },
             ),
           ),
         );
-        expect(read, platform.targetPlatform);
+        expect(read, platform);
       }
     });
   });
 }
-
-/// [baked] as an app would bake the same `theme.json`, under [id], with
-/// any part given replaced.
-ExpressiveThemeSpec _specOf(
-  ExpressiveBakedTheme baked, {
-  required String id,
-  ExpressiveSchemeVariant? variant,
-  double? contrast,
-  ExpressiveMotionScheme? motion,
-  ExpressiveExpression? expression,
-  Map<String, int>? light,
-  Map<String, int>? dark,
-}) => ExpressiveThemeSpec(
-  id: id,
-  seed: baked.seed,
-  variant: variant ?? ExpressiveSchemeVariant.values.byName(baked.variant),
-  contrast: contrast ?? baked.contrast,
-  motion: motion ?? ExpressiveMotionScheme.values.byName(baked.motion.scheme),
-  expression:
-      expression ?? ExpressiveExpression.values.byName(baked.expression),
-  light: light ?? baked.colors.light,
-  dark: dark ?? baked.colors.dark,
-);

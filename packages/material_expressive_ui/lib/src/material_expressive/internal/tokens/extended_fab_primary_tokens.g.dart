@@ -10,7 +10,7 @@ import 'keys.g.dart';
 import 'token_types.g.dart';
 
 /// Compose's `ExtendedFabPrimaryTokens`.
-abstract final class ExtendedFabPrimaryTokens {
+abstract final class ExpressiveExtendedFabPrimaryTokens {
   /// md.comp.extended-fab.primary-container.container.color
   static const ExpressiveColorRole containerColor =
       ExpressiveColorRole.primaryContainer;

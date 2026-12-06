@@ -17,7 +17,7 @@ final OracleGroup feedbackScenes = OracleGroup(
     darkTheme: context.expressiveTheme,
     brightness: context.expressiveTheme.brightness,
     // The wavy indicators are hero widgets.
-    child: ExpressiveHeroMoment(child: scene),
+    child: scene,
   ),
   scenes: [
     OracleScene(

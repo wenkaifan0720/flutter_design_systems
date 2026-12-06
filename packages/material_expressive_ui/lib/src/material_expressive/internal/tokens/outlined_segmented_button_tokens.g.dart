@@ -10,7 +10,7 @@ import 'keys.g.dart';
 import 'token_types.g.dart';
 
 /// Compose's `OutlinedSegmentedButtonTokens`.
-abstract final class OutlinedSegmentedButtonTokens {
+abstract final class ExpressiveOutlinedSegmentedButtonTokens {
   /// md.comp.outlined-segmented-button.container.height
   static const ExpressiveDp containerHeight = ExpressiveDp(40.0);
 

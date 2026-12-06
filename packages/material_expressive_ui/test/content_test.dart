@@ -203,8 +203,7 @@ void main() {
       semantics.dispose();
     });
 
-    testWidgets('emphasized text draws with or without '
-        'an ExpressiveHeroMoment', (tester) async {
+    testWidgets('emphasized text draws', (tester) async {
       await tester.pumpWidget(
         _kit(const ExpressiveText.title('Unread', emphasized: true)),
       );
@@ -220,11 +219,7 @@ void main() {
       );
       expect(tester.takeException(), isNull);
       await tester.pumpWidget(
-        _kit(
-          const ExpressiveHeroMoment(
-            child: ExpressiveText.display('318', emphasized: true),
-          ),
-        ),
+        _kit(const ExpressiveText.display('318', emphasized: true)),
       );
       expect(tester.takeException(), isNull);
     });
@@ -284,9 +279,7 @@ void main() {
       semantics.dispose();
     });
 
-    testWidgets('an emphasized stat draws outside an ExpressiveHeroMoment', (
-      tester,
-    ) async {
+    testWidgets('an emphasized stat draws', (tester) async {
       await tester.pumpWidget(
         _kit(
           const SizedBox(

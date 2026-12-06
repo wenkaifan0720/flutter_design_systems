@@ -11,7 +11,6 @@ void constructors() {
     highContrastLight: d,
     highContrastDark: d,
   );
-  ExpressivePreview(child: d, light: d, dark: d);
   ExpressiveFormField(child: d, label: d, help: d, error: d);
   ExpressiveFileUpload(label: d, onBrowse: d, supportingText: d);
   ExpressiveMultiSelect<Object>(options: d, values: d, onChanged: d, label: d);
@@ -33,49 +32,45 @@ void fields(
   ExpressiveHost a1,
   ExpressiveHost a2,
   ExpressiveHost a3,
-  ExpressivePreview a4,
-  ExpressivePreview a5,
+  ExpressiveFormField a4,
+  ExpressiveFormField a5,
   ExpressiveFormField a6,
-  ExpressiveFormField a7,
-  ExpressiveFormField a8,
-  ExpressiveFileUpload a9,
-  ExpressiveFileUpload a10,
-  ExpressiveMultiSelect<Object> a11,
-  ExpressiveSelect<Object> a12,
-  ExpressiveCombobox<Object> a13,
-  ExpressivePasswordField a14,
-  ExpressiveNumberField a15,
-  ExpressiveInputOtp a16,
-  ExpressivePageDots a17,
-  ExpressivePageDots a18,
-  ExpressivePagination a19,
-  ExpressiveSwipeAction a20,
-  ExpressiveMenuItem a21,
-  ExpressiveMenuBarEntry a22,
-  ExpressiveDialogAction a23,
+  ExpressiveFileUpload a7,
+  ExpressiveFileUpload a8,
+  ExpressiveMultiSelect<Object> a9,
+  ExpressiveSelect<Object> a10,
+  ExpressiveCombobox<Object> a11,
+  ExpressivePasswordField a12,
+  ExpressiveNumberField a13,
+  ExpressiveInputOtp a14,
+  ExpressivePageDots a15,
+  ExpressivePageDots a16,
+  ExpressivePagination a17,
+  ExpressiveSwipeAction a18,
+  ExpressiveMenuItem a19,
+  ExpressiveMenuBarEntry a20,
+  ExpressiveDialogAction a21,
 ) {
   a0.light;
   a1.dark;
   a2.highContrastLight;
   a3.highContrastDark;
-  a4.light;
-  a5.dark;
-  a6.label;
-  a7.help;
-  a8.error;
+  a4.label;
+  a5.help;
+  a6.error;
+  a7.label;
+  a8.supportingText;
   a9.label;
-  a10.supportingText;
+  a10.label;
   a11.label;
   a12.label;
   a13.label;
-  a14.label;
-  a15.label;
-  a16.obscure;
+  a14.obscure;
+  a15.count;
+  a16.selectedIndex;
   a17.count;
-  a18.selectedIndex;
-  a19.count;
+  a18.destructive;
+  a19.destructive;
   a20.destructive;
   a21.destructive;
-  a22.destructive;
-  a23.destructive;
 }

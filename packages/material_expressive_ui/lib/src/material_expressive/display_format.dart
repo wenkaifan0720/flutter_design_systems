@@ -1,12 +1,12 @@
 /// English formats for amounts, counts, dates and times (the copy ui_core
-/// 0.8 carried as DisplayFormat). [DisplayFormat.relative] takes the time to
+/// 0.8 carried as ExpressiveDisplayFormat). [ExpressiveDisplayFormat.relative] takes the time to
 /// measure against.
 library;
 
 import 'package:flutter/widgets.dart';
 
 /// English display formats for amounts, counts and dates.
-abstract final class DisplayFormat {
+abstract final class ExpressiveDisplayFormat {
   static const List<String> _months = <String>[
     'January',
     'February',
@@ -79,14 +79,14 @@ abstract final class DisplayFormat {
 
   /// The time of day as the reader's device prints it: the 24-hour clock
   /// ("07:05", "21:30") when the platform asks for it
-  /// ([MediaQuery.alwaysUse24HourFormatOf]), else the 12-hour face
+  /// ([MediaQuery.alwaysUse24HourFormatOf]), else the 12-hour clock
   /// ("7:05 AM", "9:30 PM"). It never hard-codes either.
   static String time(BuildContext context, DateTime d) =>
       clock(d, twentyFourHour: MediaQuery.alwaysUse24HourFormatOf(context));
 
   /// The time of day on the clock asked for: [twentyFourHour] prints
   /// "07:05" (the hour zero-padded, as a 24-hour device prints it),
-  /// otherwise "7:05 AM" — no leading zero on a twelve-hour clock face.
+  /// otherwise "7:05 AM" — no leading zero on a twelve-hour clock.
   /// [time] is the one a screen calls; this is its pure core.
   static String clock(DateTime d, {required bool twentyFourHour}) {
     final minute = _two(d.minute);

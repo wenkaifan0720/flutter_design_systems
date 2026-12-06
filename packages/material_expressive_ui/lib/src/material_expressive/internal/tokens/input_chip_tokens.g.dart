@@ -9,7 +9,7 @@ import 'keys.g.dart';
 import 'token_types.g.dart';
 
 /// Compose's `InputChipTokens`.
-abstract final class InputChipTokens {
+abstract final class ExpressiveInputChipTokens {
   /// md.comp.input-chip.container.elevation
   static const ExpressiveElevationLevel containerElevation =
       ExpressiveElevationLevel.level0;

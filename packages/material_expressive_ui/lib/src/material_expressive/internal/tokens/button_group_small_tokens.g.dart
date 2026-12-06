@@ -9,7 +9,7 @@
 import 'token_types.g.dart';
 
 /// Compose's `ButtonGroupSmallTokens`.
-abstract final class ButtonGroupSmallTokens {
+abstract final class ExpressiveButtonGroupSmallTokens {
   /// md.comp.button-group.standard.small.between-space
   static const ExpressiveDp betweenSpace = ExpressiveDp(12.0);
 

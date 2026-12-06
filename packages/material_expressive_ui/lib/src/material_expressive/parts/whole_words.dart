@@ -1,5 +1,5 @@
 /// A label that breaks only between its words. Internal: the look wraps a
-/// narrow slot's label (a navigation bar item's, a tab's) once, here.
+/// narrow item's label (a navigation bar item's, a tab's) once, here.
 library;
 
 import 'dart:math' as math;
@@ -8,7 +8,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
 /// [child], a label, laid out as given while its longest word fits the
-/// width; when that word is wider (large text in a narrow slot), the whole
+/// width; when that word is wider (large text in a narrow item), the whole
 /// label prints smaller, just enough for the word to fit, rather than
 /// breaking the word across lines. Its other words still wrap between them.
 ///
@@ -27,7 +27,7 @@ class ExpressiveWholeWords extends SingleChildRenderObjectWidget {
       (renderObject as _RenderWholeWords).group = _WholeWordsScope.of(context);
 }
 
-/// The labels of a row of equal slots (a fixed tab row's tabs, a bar's or a
+/// The labels of a row of equal items (a fixed tab row's tabs, a bar's or a
 /// rail's items): one long word shrinks every label by the same scale, so
 /// the row's words stay one size.
 class ExpressiveWholeWordsGroup extends StatefulWidget {
@@ -93,7 +93,7 @@ class _RenderWholeWords extends RenderProxyBox {
   }
 
   /// The scale at which the child's longest word fits [constraints] — and,
-  /// in a group, every member's (their slots are as wide as this one).
+  /// in a group, every member's (their items are as wide as this one).
   double _scaleFor(RenderBox child, BoxConstraints constraints) {
     if (!constraints.hasBoundedWidth || constraints.maxWidth <= 0) return 1;
     var word = child.getMinIntrinsicWidth(double.infinity);
@@ -110,7 +110,7 @@ class _RenderWholeWords extends RenderProxyBox {
       ? constraints
       : BoxConstraints(maxWidth: constraints.maxWidth / scale);
 
-  // A slot measured by its label's height (a tab row) stands as tall as the
+  // An item measured by its label's height (a tab row) stands as tall as the
   // label prints: at a width that shrinks it, the shrunk label's height.
   double _heightAt(double width, double Function(RenderBox, double) height) {
     final child = this.child;

@@ -1,12 +1,14 @@
 // What a form does with ExpressiveTextField, as its doc and the README say:
-// the field is not a FormField, so a Form's reset() and validate() pass it
-// by and its text stays; clearing its controller empties it. The README's
-// Forms snippet empties the form after a save that way.
+// without a validator, onSaved or autovalidateMode a Form's reset() and
+// validate() pass it by and its text stays, and clearing its controller
+// empties it; with a validator it is one of the Form's fields. The README's
+// Forms advice empties the form after a save by clearing the controller.
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-// The README's Forms snippet, its save trimmed to what it clears.
+// The README's Forms advice: check on save, the problem in errorText, the
+// controller cleared after a save.
 class _AddBook extends StatefulWidget {
   const _AddBook({required this.saved});
 
@@ -89,6 +91,42 @@ void main() {
     title.clear();
     await tester.pump();
     expect(_shown(tester), isEmpty);
+  });
+
+  testWidgets("with a validator the field is one of the Form's fields", (
+    tester,
+  ) async {
+    final form = GlobalKey<FormState>();
+    final title = TextEditingController(text: 'Middlemarch');
+    final saved = <String>[];
+    addTearDown(title.dispose);
+    await tester.pumpWidget(
+      _app(
+        Form(
+          key: form,
+          child: ExpressiveTextField(
+            labelText: 'Title',
+            controller: title,
+            validator: (text) =>
+                text == null || text.trim().isEmpty ? 'Enter a title' : null,
+            onSaved: (text) => saved.add(text!),
+          ),
+        ),
+      ),
+    );
+    await tester.enterText(find.byType(EditableText), '');
+    await tester.pump();
+    expect(form.currentState!.validate(), isFalse);
+    await tester.pump();
+    expect(find.text('Enter a title'), findsOneWidget);
+    await tester.enterText(find.byType(EditableText), 'Emma');
+    await tester.pump();
+    expect(form.currentState!.validate(), isTrue);
+    form.currentState!.save();
+    expect(saved, ['Emma']);
+    form.currentState!.reset();
+    await tester.pump();
+    expect(title.text, 'Middlemarch');
   });
 
   testWidgets("the README's form is empty again after a save", (tester) async {

@@ -148,19 +148,17 @@ final raisedOverlays = <String, (Widget, Future<void> Function(WidgetTester))>{
     },
   ),
   'fab menu': (
-    ExpressiveHeroMoment(
-      child: ExpressiveFabMenu(
-        icon: const Icon(ExpressiveSymbols.add),
-        buttonKey: const ValueKey<String>('fab'),
-        items: [
-          for (final label in ['Note', 'Photo', 'List'])
-            ExpressiveFabMenuItem(
-              icon: const Icon(ExpressiveSymbols.edit),
-              label: Text(label),
-              onPressed: (_) {},
-            ),
-        ],
-      ),
+    ExpressiveFabMenu(
+      icon: const Icon(ExpressiveSymbols.add),
+      buttonKey: const ValueKey<String>('fab'),
+      items: [
+        for (final label in ['Note', 'Photo', 'List'])
+          ExpressiveFabMenuItem(
+            icon: const Icon(ExpressiveSymbols.edit),
+            label: Text(label),
+            onPressed: (_) {},
+          ),
+      ],
     ),
     (tester) => tester.tap(find.byKey(const ValueKey<String>('fab'))),
   ),

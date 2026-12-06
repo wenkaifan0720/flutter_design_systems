@@ -10,7 +10,7 @@ import 'keys.g.dart';
 import 'token_types.g.dart';
 
 /// Compose's `RadioButtonTokens`.
-abstract final class RadioButtonTokens {
+abstract final class ExpressiveRadioButtonTokens {
   /// md.comp.radio-button.disabled.selected.icon.color
   static const ExpressiveColorRole disabledSelectedIconColor =
       ExpressiveColorRole.onSurface;

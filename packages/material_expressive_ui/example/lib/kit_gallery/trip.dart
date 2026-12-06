@@ -8,7 +8,6 @@
 library;
 
 import 'package:material_expressive_ui/material_expressive_ui.dart';
-import 'package:material_expressive_ui/material_expressive_host.dart';
 
 import 'trip_words.dart';
 import 'kit_format.dart';
@@ -94,29 +93,25 @@ const List<String> _tabScreens = [
   TripScreens.preferences,
 ];
 
-List<NavTab> _tabs(TripWords w) => [
-  NavTab(
-    icon: ExpressiveSymbols.home,
-    label: w.tabHome,
-    location: '/home',
+List<ExpressiveNavItem> _tabs(TripWords w) => [
+  ExpressiveNavItem(
+    const Icon(ExpressiveSymbols.home),
+    Text(w.tabHome),
     key: const ValueKey('trip-tab-home'),
   ),
-  NavTab(
-    icon: ExpressiveSymbols.group,
-    label: w.tabShared,
-    location: '/shared',
+  ExpressiveNavItem(
+    const Icon(ExpressiveSymbols.group),
+    Text(w.tabShared),
     key: const ValueKey('trip-tab-shared'),
   ),
-  NavTab(
-    icon: ExpressiveSymbols.hiking,
-    label: w.tabKit,
-    location: '/kit',
+  ExpressiveNavItem(
+    const Icon(ExpressiveSymbols.hiking),
+    Text(w.tabKit),
     key: const ValueKey('trip-tab-kit'),
   ),
-  NavTab(
-    icon: ExpressiveSymbols.settings,
-    label: w.tabPreferences,
-    location: '/preferences',
+  ExpressiveNavItem(
+    const Icon(ExpressiveSymbols.settings),
+    Text(w.tabPreferences),
     key: const ValueKey('trip-tab-preferences'),
   ),
 ];
@@ -182,33 +177,40 @@ class _TripAppState extends State<TripApp> {
       trip: _trip,
       go: _go,
       gallery: widget.gallery,
-      child: ExpressiveShellScaffold(
-        tabs: _tabs(w),
+      child: ExpressiveAppShell(
+        destinations: _tabs(w),
         selectedIndex: _tab,
         onDestinationSelected: (i) => _go(_tabScreens[i]),
-        barVisible: !pushed,
+        showNavigation: !pushed,
         // From 600dp "add to this trip" stands in the rail's header, the
         // one FAB of every screen; on a phone Home holds it, as its FAB
         // menu, and Shared with you its own.
         action: rail
-            ? ExpressiveShellAction(
-                icon: ExpressiveSymbols.add,
-                semanticLabel: w.addToTrip,
-                onPressed: (context) => _addMenu(context, _trip, _go),
+            ? Builder(
+                builder: (context) => ExpressiveFloatingActionButton(
+                  icon: const Icon(ExpressiveSymbols.add),
+                  semanticLabel: w.addToTrip,
+                  onPressed: () => _addMenu(context, _trip, _go),
+                ),
               )
             : null,
-        accessory: !rail && _screen == TripScreens.kit
-            ? const _CheckoutBar()
-            : null,
-        body: KeyedSubtree(
-          key: ValueKey('trip/$_screen'),
-          child: switch (_screen) {
-            TripScreens.plan => _PlanScreen(key: _plan),
-            TripScreens.shared => const _SharedScreen(),
-            TripScreens.kit => const _KitScreen(),
-            TripScreens.preferences => const _PreferencesScreen(),
-            _ => const _HomeScreen(),
-          },
+        body: Column(
+          children: [
+            Expanded(
+              child: KeyedSubtree(
+                key: ValueKey('trip/$_screen'),
+                child: switch (_screen) {
+                  TripScreens.plan => _PlanScreen(key: _plan),
+                  TripScreens.shared => const _SharedScreen(),
+                  TripScreens.kit => const _KitScreen(),
+                  TripScreens.preferences => const _PreferencesScreen(),
+                  _ => const _HomeScreen(),
+                },
+              ),
+            ),
+            // On a phone the basket's total stands over the bar.
+            if (!rail && _screen == TripScreens.kit) const _CheckoutBar(),
+          ],
         ),
       ),
     );
@@ -681,65 +683,62 @@ class _HomeScreen extends StatelessWidget {
     final phone = width < ExpressiveChromeMetrics.railMinWindowWidth;
     // The one hero moment of the app: the trip's figure, its packing
     // progress and, on a phone, the FAB menu that adds to it.
-    return ExpressiveHeroMoment(
-      label: 'next trip',
-      child: _Screen(
-        title: TripScreens.titleIn(w, TripScreens.home),
-        actions: [
-          ExpressiveAppBarAction(
-            Icon(ExpressiveSymbols.edit),
-            label: w.planTitle,
-            onPressed: () => scope.go(TripScreens.plan),
-          ),
-        ],
-        floating: phone
-            ? ExpressiveFabMenu(
-                icon: Icon(ExpressiveSymbols.add),
-                semanticLabel: w.addToTrip,
-                // The screen's floating slot already stands it 16dp in,
-                // where the other screens' FAB stands.
-                padded: false,
-                items: [
-                  for (final k in _addKinds)
-                    ExpressiveFabMenuItem(
-                      icon: Icon(k.icon),
-                      label: Text(w.kind(k.group)),
-                      onPressed: (context) =>
-                          _add(context, trip, scope.go, k.group, k.icon),
-                    ),
-                ],
-              )
-            : null,
-        body: LayoutBuilder(
-          builder: (context, constraints) {
-            final wide = constraints.maxWidth >= _twoPanes;
-            final card = _TripCard(trip: trip);
-            final todo = _StillToDo(trip: trip, go: scope.go);
-            final lately = _Lately(trip: trip, go: scope.go);
-            if (!wide) {
-              return Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                spacing: 24,
-                children: [card, todo, lately],
-              );
-            }
-            return Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              spacing: 24,
-              children: [
-                Expanded(flex: 5, child: card),
-                Expanded(
-                  flex: 4,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    spacing: 24,
-                    children: [todo, lately],
-                  ),
-                ),
-              ],
-            );
-          },
+    return _Screen(
+      title: TripScreens.titleIn(w, TripScreens.home),
+      actions: [
+        ExpressiveAppBarAction(
+          Icon(ExpressiveSymbols.edit),
+          label: w.planTitle,
+          onPressed: () => scope.go(TripScreens.plan),
         ),
+      ],
+      floating: phone
+          ? ExpressiveFabMenu(
+              icon: Icon(ExpressiveSymbols.add),
+              semanticLabel: w.addToTrip,
+              // The screen's floating action already stands it 16dp in,
+              // where the other screens' FAB stands.
+              padded: false,
+              items: [
+                for (final k in _addKinds)
+                  ExpressiveFabMenuItem(
+                    icon: Icon(k.icon),
+                    label: Text(w.kind(k.group)),
+                    onPressed: (context) =>
+                        _add(context, trip, scope.go, k.group, k.icon),
+                  ),
+              ],
+            )
+          : null,
+      body: LayoutBuilder(
+        builder: (context, constraints) {
+          final wide = constraints.maxWidth >= _twoPanes;
+          final card = _TripCard(trip: trip);
+          final todo = _StillToDo(trip: trip, go: scope.go);
+          final lately = _Lately(trip: trip, go: scope.go);
+          if (!wide) {
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: 24,
+              children: [card, todo, lately],
+            );
+          }
+          return Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: 24,
+            children: [
+              Expanded(flex: 5, child: card),
+              Expanded(
+                flex: 4,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: 24,
+                  children: [todo, lately],
+                ),
+              ),
+            ],
+          );
+        },
       ),
     );
   }
@@ -759,106 +758,100 @@ class _TripCard extends StatelessWidget {
     final w = TripWords.of(context);
     final packed = trip.packed;
     final all = trip.packing.length;
-    // A card of its own: its lines share its keylines, not the page's.
-    return RawKeylineRegion(
-      label: 'Next trip',
-      child: ExpressiveSurface(
-        key: const ValueKey('trip-card'),
-        shape: t.shapes.extraLarge,
-        color: c.primaryContainer,
-        contentColor: c.onPrimaryContainer,
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  w.nextTrip,
-                  style: t.type.labelLarge.copyWith(
-                    color: c.onPrimaryContainer,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  trip.nameIn(w),
-                  style: t.type.headlineSmall.copyWith(
-                    color: c.onPrimaryContainer,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  w.datesWithEveryone(trip.datesIn(w)),
-                  style: t.type.bodyLarge.copyWith(color: c.onPrimaryContainer),
-                ),
-              ],
-            ),
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 24),
-              child: MergeSemantics(
-                key: const ValueKey('trip-days'),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.baseline,
-                  textBaseline: TextBaseline.alphabetic,
-                  spacing: 12,
-                  children: [
-                    Text(
-                      '${trip.daysToGo}',
-                      style: t.type.displayLargeEmphasized.copyWith(
-                        color: c.onPrimaryContainer,
-                      ),
-                    ),
-                    // At large text the words wrap beside the figure.
-                    Flexible(
-                      child: Text(
-                        w.daysToGo(trip.daysToGo),
-                        style: t.type.titleLarge.copyWith(
-                          color: c.onPrimaryContainer,
-                        ),
-                      ),
-                    ),
-                  ],
+    return ExpressiveSurface(
+      key: const ValueKey('trip-card'),
+      shape: t.shapes.extraLarge,
+      color: c.primaryContainer,
+      contentColor: c.onPrimaryContainer,
+      padding: const EdgeInsets.all(24),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                w.nextTrip,
+                style: t.type.labelLarge.copyWith(color: c.onPrimaryContainer),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                trip.nameIn(w),
+                style: t.type.headlineSmall.copyWith(
+                  color: c.onPrimaryContainer,
                 ),
               ),
-            ),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        w.packing,
-                        style: t.type.titleSmall.copyWith(
-                          color: c.onPrimaryContainer,
-                        ),
-                      ),
+              const SizedBox(height: 4),
+              Text(
+                w.datesWithEveryone(trip.datesIn(w)),
+                style: t.type.bodyLarge.copyWith(color: c.onPrimaryContainer),
+              ),
+            ],
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 24),
+            child: MergeSemantics(
+              key: const ValueKey('trip-days'),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.baseline,
+                textBaseline: TextBaseline.alphabetic,
+                spacing: 12,
+                children: [
+                  Text(
+                    '${trip.daysToGo}',
+                    style: t.type.displayLargeEmphasized.copyWith(
+                      color: c.onPrimaryContainer,
                     ),
-                    Text(
-                      w.packedOf(packed, all),
-                      style: t.type.bodyMedium.copyWith(
+                  ),
+                  // At large text the words wrap beside the figure.
+                  Flexible(
+                    child: Text(
+                      w.daysToGo(trip.daysToGo),
+                      style: t.type.titleLarge.copyWith(
                         color: c.onPrimaryContainer,
                       ),
                     ),
-                  ],
-                ),
-                const SizedBox(height: 8),
-                ExpressiveLinearProgressIndicator(
-                  value: packed / all,
-                  wavy: true,
-                  expand: true,
-                  // The track's secondaryContainer all but vanishes on the
-                  // card's primaryContainer, and the page's surface was a
-                  // groove at night: the card's content colour, faint.
-                  trackColor: c.onPrimaryContainer.withValues(alpha: .2),
-                  semanticLabel: w.packingProgress(packed, all),
-                ),
-              ],
+                  ),
+                ],
+              ),
             ),
-          ],
-        ),
+          ),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      w.packing,
+                      style: t.type.titleSmall.copyWith(
+                        color: c.onPrimaryContainer,
+                      ),
+                    ),
+                  ),
+                  Text(
+                    w.packedOf(packed, all),
+                    style: t.type.bodyMedium.copyWith(
+                      color: c.onPrimaryContainer,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 8),
+              ExpressiveLinearProgressIndicator(
+                value: packed / all,
+                wavy: true,
+                expand: true,
+                // The track's secondaryContainer all but vanishes on the
+                // card's primaryContainer, and the page's surface was a
+                // groove at night: the card's content colour, faint.
+                trackColor: c.onPrimaryContainer.withValues(alpha: .2),
+                semanticLabel: w.packingProgress(packed, all),
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }
@@ -1170,12 +1163,7 @@ class _PlanScreenState extends State<_PlanScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               spacing: 32,
               children: [
-                // Two panes, each with keylines of its own: the form's end is
-                // its own, not the summary's (a card, a region already).
-                Expanded(
-                  flex: 3,
-                  child: RawKeylineRegion(label: 'Trip form', child: form),
-                ),
+                Expanded(flex: 3, child: form),
                 Expanded(
                   flex: 2,
                   child: _PlanSummary(

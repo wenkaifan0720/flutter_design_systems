@@ -5,7 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import '../parts/state_face.dart';
+import '../parts/state_container.dart';
 import '../parts/part_style.dart';
 import '../parts/corners.dart';
 import '../parts/style_layers.dart';
@@ -127,7 +127,7 @@ class _ExpressiveColorPickerState extends State<ExpressiveColorPicker> {
     return Center(
       child: SizedBox.square(
         dimension: ExpressiveSpacing.s20,
-        child: ExpressiveStateFace(
+        child: ExpressiveStateContainer(
           states: states,
           shape: t.shapes.full,
           color: fill,

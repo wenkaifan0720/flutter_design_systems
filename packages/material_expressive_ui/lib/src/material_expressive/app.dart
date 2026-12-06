@@ -19,7 +19,7 @@ import 'theme.dart';
 /// as `CupertinoApp` is Cupertino's. One import draws an app.
 ///
 /// It mounts an [ExpressiveHost] over its navigator (the theme by day and by
-/// night, the ground, the snackbars), pushes its [routes] and named routes
+/// night, the background, the snackbars), pushes its [routes] and named routes
 /// on an [ExpressivePageRoute] (fade-forwards, and the slide with the edge
 /// swipe on iOS), scrolls as Material does (the stretch on Android, the bar
 /// on a desktop), and gives every part its words: ui_core's
@@ -70,6 +70,7 @@ class ExpressiveApp extends StatefulWidget {
     this.highContrastTheme,
     this.highContrastDarkTheme,
     this.brightness,
+    this.platform,
     this.density,
     this.locale,
     this.localizationsDelegates,
@@ -109,6 +110,7 @@ class ExpressiveApp extends StatefulWidget {
     this.highContrastTheme,
     this.highContrastDarkTheme,
     this.brightness,
+    this.platform,
     this.density,
     this.locale,
     this.localizationsDelegates,
@@ -212,6 +214,10 @@ class ExpressiveApp extends StatefulWidget {
 
   /// Pins the appearance; null follows the platform's.
   final Brightness? brightness;
+
+  /// The platform whose behaviour the app follows, as
+  /// [ExpressiveHost.platform]; null follows the device's.
+  final TargetPlatform? platform;
 
   /// How tight the controls stand, as [ExpressiveHost.density].
   final ExpressiveDensity? density;
@@ -381,6 +387,9 @@ class ExpressiveApp extends StatefulWidget {
         EnumProperty<Brightness>('brightness', brightness, defaultValue: null),
       )
       ..add(
+        EnumProperty<TargetPlatform>('platform', platform, defaultValue: null),
+      )
+      ..add(
         DiagnosticsProperty<ExpressiveDensity>(
           'density',
           density,
@@ -498,6 +507,7 @@ class _ExpressiveAppState extends State<ExpressiveApp> {
       highContrastTheme: widget.highContrastTheme,
       highContrastDarkTheme: widget.highContrastDarkTheme,
       brightness: widget.brightness,
+      platform: widget.platform,
       density: widget.density,
       child: app,
     );

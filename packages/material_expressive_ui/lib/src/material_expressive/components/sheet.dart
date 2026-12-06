@@ -180,7 +180,7 @@ class ExpressiveBottomSheet extends StatefulWidget {
   /// Whether a drag moves the sheet.
   final bool gesturesEnabled;
 
-  /// The drag handle over the content (Compose's `dragHandle` slot,
+  /// The drag handle over the content (Compose's `dragHandle`,
   /// `BottomSheetDefaults.DragHandle` by default); null draws none. The
   /// sheet makes it tappable and gives it the sheet's accessibility
   /// actions.
@@ -393,7 +393,7 @@ class _ExpressiveBottomSheetState extends State<ExpressiveBottomSheet>
         ExpressiveSheetValue.partiallyExpanded:
             fullHeight -
             math.min(
-              fullHeight * BottomSheetBehavior.partialHeightFraction,
+              fullHeight * ExpressiveBottomSheetBehavior.partialHeightFraction,
               sheetHeight,
             ),
       if (sheetHeight != 0)
@@ -561,11 +561,12 @@ class _ExpressiveBottomSheetState extends State<ExpressiveBottomSheet>
   ExpressiveSheetValue _computeTarget(double offset, double velocity) {
     final settled = _anchors![_current];
     if (settled == null || settled == offset) return _current;
-    if (velocity.abs() >= SheetDefaultsBehavior.velocityThreshold) {
+    if (velocity.abs() >= ExpressiveSheetDefaultsBehavior.velocityThreshold) {
       return _closest(offset, downwards: velocity > 0);
     }
     final neighbour = _closest(offset, downwards: offset > settled);
-    return (settled - offset).abs() <= SheetDefaultsBehavior.positionalThreshold
+    return (settled - offset).abs() <=
+            ExpressiveSheetDefaultsBehavior.positionalThreshold
         ? _current
         : neighbour;
   }
@@ -588,13 +589,16 @@ class _ExpressiveBottomSheetState extends State<ExpressiveBottomSheet>
   /// zone above the hidden anchor (`BottomSheetImpl`'s fling behaviour).
   double _dampedFling(double velocity) {
     if (velocity <= 0) return velocity;
-    const zone = SheetDefaultsBehavior.boundaryDampeningZone;
+    const zone = ExpressiveSheetDefaultsBehavior.boundaryDampeningZone;
     final floor = math.max(0.0, _maxAnchor - _position);
     if (floor >= zone) return velocity;
     final factor = floor / zone;
     var damped = velocity * factor * factor;
-    if (velocity >= SheetDefaultsBehavior.velocityThreshold) {
-      damped = math.max(damped, SheetDefaultsBehavior.velocityThreshold);
+    if (velocity >= ExpressiveSheetDefaultsBehavior.velocityThreshold) {
+      damped = math.max(
+        damped,
+        ExpressiveSheetDefaultsBehavior.velocityThreshold,
+      );
     }
     return damped;
   }
@@ -654,11 +658,11 @@ class _ExpressiveBottomSheetState extends State<ExpressiveBottomSheet>
     return (
       x: scale(
         _sheetWidth,
-        BottomSheetBehavior.predictiveBackMaxScaleXDistance,
+        ExpressiveBottomSheetBehavior.predictiveBackMaxScaleXDistance,
       ),
       y: scale(
         _sheetHeight,
-        BottomSheetBehavior.predictiveBackMaxScaleYDistance,
+        ExpressiveBottomSheetBehavior.predictiveBackMaxScaleYDistance,
       ),
     );
   }
@@ -692,7 +696,9 @@ class _ExpressiveBottomSheetState extends State<ExpressiveBottomSheet>
     // Compose's modal window insets: the safe drawing area's bottom, the
     // keyboard included.
     final bottomInset = math.max(media.padding.bottom, media.viewInsets.bottom);
-    final color = t.colors.role(SheetBottomTokens.dockedContainerColor);
+    final color = t.colors.role(
+      ExpressiveSheetBottomTokens.dockedContainerColor,
+    );
     final contentColor = t.colors.contentColorFor(color) ?? t.colors.onSurface;
     final localizations = Localizations.of<MaterialLocalizations>(
       context,
@@ -763,7 +769,7 @@ class _ExpressiveBottomSheetState extends State<ExpressiveBottomSheet>
         style: widget.style,
         componentStyle: t.bottomSheetTheme,
         states: {if (_dragging) WidgetState.dragged},
-        shape: t.shapes.of(SheetBottomTokens.dockedContainerShape),
+        shape: t.shapes.of(ExpressiveSheetBottomTokens.dockedContainerShape),
         color: color,
         contentColor: contentColor,
         child: Semantics(
@@ -875,7 +881,10 @@ class _RenderSheetLayout extends RenderShiftedBox {
     size = constraints.biggest;
     final child = this.child;
     if (child == null) return;
-    final width = math.min(size.width, SheetDefaultsBehavior.maxWidth);
+    final width = math.min(
+      size.width,
+      ExpressiveSheetDefaultsBehavior.maxWidth,
+    );
     child.layout(
       BoxConstraints(minWidth: width, maxWidth: width, maxHeight: size.height),
       parentUsesSize: true,
@@ -967,7 +976,7 @@ class _SheetScrollPosition extends ScrollPositionWithSingleContext {
 }
 
 /// `BottomSheetDefaults.DragHandle`: the 32×4dp bar
-/// (`SheetBottomTokens.DockedDragHandle*`, on-surface-variant, the
+/// (`ExpressiveSheetBottomTokens.DockedDragHandle*`, on-surface-variant, the
 /// extra-large shape) with 22dp above and below it. A sheet makes it
 /// tappable.
 class ExpressiveSheetDragHandle extends StatelessWidget {
@@ -986,8 +995,8 @@ class ExpressiveSheetDragHandle extends StatelessWidget {
   /// The bar inside a handle's box of [size]: what a focus ring goes round.
   static Rect barIn(Size size) => Rect.fromCenter(
     center: size.center(Offset.zero),
-    width: SheetBottomTokens.dockedDragHandleWidth,
-    height: SheetBottomTokens.dockedDragHandleHeight,
+    width: ExpressiveSheetBottomTokens.dockedDragHandleWidth,
+    height: ExpressiveSheetBottomTokens.dockedDragHandleHeight,
   );
 
   @override
@@ -1000,8 +1009,8 @@ class ExpressiveSheetDragHandle extends StatelessWidget {
     final layered = const ExpressiveComponentThemeData().layeredUnder(style);
     final size = own.minimumSize;
     final natural = Size(
-      size?.width ?? SheetBottomTokens.dockedDragHandleWidth,
-      size?.height ?? SheetBottomTokens.dockedDragHandleHeight,
+      size?.width ?? ExpressiveSheetBottomTokens.dockedDragHandleWidth,
+      size?.height ?? ExpressiveSheetBottomTokens.dockedDragHandleHeight,
     );
     // A style's own or most size over the token's (its least size stands
     // for the token's, as before).
@@ -1009,7 +1018,7 @@ class ExpressiveSheetDragHandle extends StatelessWidget {
     final most = own.maximumSize;
     final drawn = fixed == null && most == null
         ? natural
-        : expressiveFaceBounds(
+        : expressiveStyleBounds(
             natural,
             minimum: size,
             maximum: most,
@@ -1022,7 +1031,8 @@ class ExpressiveSheetDragHandle extends StatelessWidget {
         padding:
             own.padding ??
             const EdgeInsets.symmetric(
-              vertical: SheetDefaultsBehavior.dragHandleVerticalPadding,
+              vertical:
+                  ExpressiveSheetDefaultsBehavior.dragHandleVerticalPadding,
             ),
         child: SizedBox(
           width: drawn.width,
@@ -1031,7 +1041,9 @@ class ExpressiveSheetDragHandle extends StatelessWidget {
             decoration: ShapeDecoration(
               color:
                   own.background ??
-                  t.colors.role(SheetBottomTokens.dockedDragHandleColor),
+                  t.colors.role(
+                    ExpressiveSheetBottomTokens.dockedDragHandleColor,
+                  ),
               shape: expressiveOutline(
                 t,
                 layered,
@@ -1231,7 +1243,7 @@ class _ModalSheetRoute<T> extends PopupRoute<T> {
     _scrimShown = shown;
     _scrim.springTo(
       shown ? 1 : 0,
-      _springs.spring(ModalBottomSheetBehavior.scrimMotion),
+      _springs.spring(ExpressiveModalBottomSheetBehavior.scrimMotion),
     );
   }
 
@@ -1263,7 +1275,10 @@ class _ModalSheetRoute<T> extends PopupRoute<T> {
     sheet.hide();
     if (_scrimShown) {
       _scrimShown = false;
-      _scrim.springTo(0, _springs.spring(ModalBottomSheetBehavior.scrimMotion));
+      _scrim.springTo(
+        0,
+        _springs.spring(ExpressiveModalBottomSheetBehavior.scrimMotion),
+      );
     }
     // With motion off the route's own reverse, which takes no time, has
     // closed it: a second run would finalize the route twice.
@@ -1389,14 +1404,14 @@ class _ModalSheetRoute<T> extends PopupRoute<T> {
           child: Builder(
             builder: (context) {
               final scrim = context.expressiveTheme.colors.role(
-                ScrimTokens.containerColor,
+                ExpressiveScrimTokens.containerColor,
               );
               return AnimatedBuilder(
                 animation: _scrim,
                 builder: (context, _) => ColoredBox(
                   color: scrim.withValues(
                     alpha:
-                        ScrimTokens.containerOpacity *
+                        ExpressiveScrimTokens.containerOpacity *
                         _scrim.value.clamp(0.0, 1.0),
                   ),
                 ),
@@ -1518,7 +1533,7 @@ class _SheetBackObserver with WidgetsBindingObserver {
 /// gives a `fullscreenDialog` neither the edge swipe nor its parallax), so
 /// the swipe follows the modal sheet's: the page follows the finger down,
 /// and a release past the sheet's positional threshold or faster than its
-/// velocity threshold (`SheetDefaultsBehavior`) dismisses it, otherwise it
+/// velocity threshold (`ExpressiveSheetDefaultsBehavior`) dismisses it, otherwise it
 /// springs home.
 class _FullScreenDialogRoute<T> extends PageRoute<T>
     with ExpressivePredictiveBackRoute<T>, ExpressiveBackHandleRoute<T> {
@@ -1668,9 +1683,10 @@ class _FullScreenDialogRoute<T> extends PageRoute<T>
     if (!_dragging) return;
     final velocity = details.velocity.pixelsPerSecond.dy;
     final dragged = (1 - controller!.value) * _travel;
-    final dismiss = velocity.abs() >= SheetDefaultsBehavior.velocityThreshold
+    final dismiss =
+        velocity.abs() >= ExpressiveSheetDefaultsBehavior.velocityThreshold
         ? velocity > 0
-        : dragged > SheetDefaultsBehavior.positionalThreshold;
+        : dragged > ExpressiveSheetDefaultsBehavior.positionalThreshold;
     _endDrag(dismiss: dismiss);
   }
 

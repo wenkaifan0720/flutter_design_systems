@@ -25,7 +25,7 @@ import '../internal/tokens/drag_handle_tokens.g.dart';
 import '../states.dart';
 import 'icon_buttons.dart';
 import 'lists.dart' show ExpressiveDivider;
-import '../parts/slots.dart';
+import '../parts/child_widgets.dart';
 
 import '../glyphs.dart';
 
@@ -296,10 +296,13 @@ class _FrameRing extends CustomPainter {
 
 /// Compose's adaptive drag handle (`VerticalDragHandle`): a 4 x 48dp pill,
 /// 12 x 52dp while dragged.
-const Size _handle = Size(DragHandleTokens.width, DragHandleTokens.height);
+const Size _handle = Size(
+  ExpressiveDragHandleTokens.width,
+  ExpressiveDragHandleTokens.height,
+);
 const Size _handlePressed = Size(
-  DragHandleTokens.draggedWidth,
-  DragHandleTokens.draggedHeight,
+  ExpressiveDragHandleTokens.draggedWidth,
+  ExpressiveDragHandleTokens.draggedHeight,
 );
 
 /// [first] and [second] beside each other (or stacked, [axis] vertical)
@@ -372,7 +375,7 @@ class ExpressiveResizable extends StatelessWidget {
   /// Whether the drag handle takes focus when first built.
   final bool autofocus;
 
-  /// Stateful visual overrides for the grip: its ink (foregroundColor, per state: hovered, focused and pressed light it), its outline (shape) and the focus ring (outline, focused).
+  /// Stateful visual overrides for the grip: its colour (foregroundColor, per state: hovered, focused and pressed light it), its outline (shape) and the focus ring (outline, focused).
   ///
   /// Reads only `foregroundColor`, `outline`, `side`, `shape`, `corners`,
   /// `minimumSize`, `borderRadius`, `maximumSize` and `fixedSize`.
@@ -428,7 +431,7 @@ class ExpressiveResizable extends StatelessWidget {
               // A style's least, most or own size, as the grip is drawn.
               final drawn = minimum == null && most == null && fixed == null
                   ? value
-                  : expressiveFaceBounds(
+                  : expressiveStyleBounds(
                       value,
                       minimum: minimum,
                       maximum: most,
@@ -521,7 +524,7 @@ class ExpressiveSheet extends StatelessWidget {
     super.key,
   });
 
-  /// Stateful visual overrides before the sheet theme: its ground and ink
+  /// Stateful visual overrides before the sheet theme: its background and foreground
   /// (backgroundColor, foregroundColor), its outline (shape, corners), the
   /// title's words (textStyle) and the body's padding.
   ///
@@ -552,8 +555,8 @@ class ExpressiveSheet extends StatelessWidget {
         semanticLabel: title,
         barrierLabel: ExpressiveLocalizations.of(context).close,
         barrierColor: t.colors
-            .role(ScrimTokens.containerColor)
-            .withValues(alpha: ScrimTokens.containerOpacity),
+            .role(ExpressiveScrimTokens.containerColor)
+            .withValues(alpha: ExpressiveScrimTokens.containerOpacity),
         builder: (context, sheet) => themes.wrap(
           ExpressiveSheet(
             title: title == null ? null : Text(title),
@@ -650,7 +653,7 @@ class ExpressiveSheet extends StatelessWidget {
                             ? const SizedBox.shrink()
                             : Semantics(
                                 header: true,
-                                child: expressiveTextSlot(
+                                child: expressiveTextChild(
                                   title,
                                   maxLines: 2,
                                   overflow: TextOverflow.ellipsis,

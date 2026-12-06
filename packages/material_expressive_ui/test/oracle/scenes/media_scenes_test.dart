@@ -100,7 +100,7 @@ final OracleGroup mediaScenes = OracleGroup(
                 child: OracleTag(
                   'avatar-$name',
                   shape: context.expressiveTheme.shapes.of(
-                    ListTokens.itemLeadingAvatarShape,
+                    ExpressiveListTokens.itemLeadingAvatarShape,
                   ),
                   child: ExpressiveAvatar(
                     name: 'Mara Quist',
@@ -132,7 +132,6 @@ final OracleGroup mediaScenes = OracleGroup(
                     child: SizedBox.square(
                       dimension: 96,
                       child: ExpressiveMedia(
-                        slotId: 'oracle-$name',
                         aspectRatio: 1,
                         corner: corner,
                         placeholder: _flat(context),
@@ -147,26 +146,22 @@ final OracleGroup mediaScenes = OracleGroup(
     OracleScene(
       key: 'media/image/shaped',
       size: const Size(352, 128),
-      build: (context) => ExpressiveHeroMoment(
-        label: 'oracle',
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          spacing: 16,
-          children: [
-            for (final (name, shape) in mediaImageShapes)
-              OracleTag(
-                'image-$name',
-                child: SizedBox.square(
-                  dimension: 96,
-                  child: ExpressiveMedia.shaped(
-                    slotId: 'oracle-$name',
-                    shape: shape,
-                    placeholder: _flat(context),
-                  ),
+      build: (context) => Row(
+        mainAxisSize: MainAxisSize.min,
+        spacing: 16,
+        children: [
+          for (final (name, shape) in mediaImageShapes)
+            OracleTag(
+              'image-$name',
+              child: SizedBox.square(
+                dimension: 96,
+                child: ExpressiveMedia.shaped(
+                  shape: shape,
+                  placeholder: _flat(context),
                 ),
               ),
-          ],
-        ),
+            ),
+        ],
       ),
     ),
   ],

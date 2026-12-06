@@ -9,7 +9,7 @@
 import 'keys.g.dart';
 
 /// Compose's `OutlinedButtonTokens`.
-abstract final class OutlinedButtonTokens {
+abstract final class ExpressiveOutlinedButtonTokens {
   /// md.comp.button.outlined.disabled.container.opacity
   static const double disabledContainerOpacity = 0.1;
 

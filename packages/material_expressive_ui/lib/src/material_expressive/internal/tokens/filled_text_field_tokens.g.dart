@@ -10,7 +10,7 @@ import 'keys.g.dart';
 import 'token_types.g.dart';
 
 /// Compose's `FilledTextFieldTokens`.
-abstract final class FilledTextFieldTokens {
+abstract final class ExpressiveFilledTextFieldTokens {
   /// md.comp.filled-text-field.active-indicator.color
   static const ExpressiveColorRole activeIndicatorColor =
       ExpressiveColorRole.onSurfaceVariant;

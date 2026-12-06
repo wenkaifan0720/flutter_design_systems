@@ -36,9 +36,8 @@ import '../shape.dart';
 import '../states.dart';
 import '../strings.dart';
 import '../theme.dart';
-import 'hero.dart';
 import 'overlays.dart' show ExpressiveBackHandle;
-import '../parts/slots.dart';
+import '../parts/child_widgets.dart';
 
 /// The four split-button styles (`SplitButtonDefaults.LeadingButton` and
 /// its `Tonal…`, `Outlined…`, `Elevated…` forms).
@@ -72,13 +71,7 @@ enum ExpressiveSplitButtonSize {
   large,
 
   /// 136dp: a hero size.
-  extraLarge;
-
-  /// Whether the size is a hero moment (L, XL) by Material's guidance:
-  /// one per page, in an [ExpressiveHeroMoment]. Nothing checks it.
-  bool get isHero =>
-      this == ExpressiveSplitButtonSize.large ||
-      this == ExpressiveSplitButtonSize.extraLarge;
+  extraLarge,
 }
 
 /// One size's tokens: `SplitButton*Tokens` and the `ButtonDefaults` ladder
@@ -110,88 +103,91 @@ class _SplitMetrics {
   };
 
   static const _SplitMetrics _xs = _SplitMetrics(
-    height: SplitButtonXSmallTokens.containerHeight,
-    between: SplitButtonXSmallTokens.betweenSpace,
-    inner: SplitButtonXSmallTokens.innerCornerCornerSize,
-    innerPressed: SplitButtonXSmallTokens.innerPressedCornerCornerSize,
-    leadingStart: SplitButtonXSmallTokens.leadingButtonLeadingSpace,
-    leadingEnd: SplitButtonXSmallTokens.leadingButtonTrailingSpace,
-    trailingStart: SplitButtonXSmallTokens.trailingButtonLeadingSpace,
-    trailingEnd: SplitButtonXSmallTokens.trailingButtonTrailingSpace,
-    trailingIconSize: SplitButtonXSmallTokens.trailingIconSize,
-    checkedPercent:
-        SplitButtonXSmallTokens.trailingInnerSelectedCornerCornerSizePercent,
-    iconSize: ButtonXSmallTokens.iconSize,
+    height: ExpressiveSplitButtonXSmallTokens.containerHeight,
+    between: ExpressiveSplitButtonXSmallTokens.betweenSpace,
+    inner: ExpressiveSplitButtonXSmallTokens.innerCornerCornerSize,
+    innerPressed:
+        ExpressiveSplitButtonXSmallTokens.innerPressedCornerCornerSize,
+    leadingStart: ExpressiveSplitButtonXSmallTokens.leadingButtonLeadingSpace,
+    leadingEnd: ExpressiveSplitButtonXSmallTokens.leadingButtonTrailingSpace,
+    trailingStart: ExpressiveSplitButtonXSmallTokens.trailingButtonLeadingSpace,
+    trailingEnd: ExpressiveSplitButtonXSmallTokens.trailingButtonTrailingSpace,
+    trailingIconSize: ExpressiveSplitButtonXSmallTokens.trailingIconSize,
+    checkedPercent: ExpressiveSplitButtonXSmallTokens
+        .trailingInnerSelectedCornerCornerSizePercent,
+    iconSize: ExpressiveButtonXSmallTokens.iconSize,
     // ButtonDefaults.ExtraSmallIconSpacing (4dp in code).
-    iconSpacing: ButtonBehavior.extraSmallIconSpacing,
+    iconSpacing: ExpressiveButtonBehavior.extraSmallIconSpacing,
     textStyle: ExpressiveTypeKey.labelLarge,
   );
 
   static const _SplitMetrics _s = _SplitMetrics(
-    height: SplitButtonSmallTokens.containerHeight,
-    between: SplitButtonSmallTokens.betweenSpace,
-    inner: SplitButtonSmallTokens.innerCornerCornerSize,
-    innerPressed: SplitButtonSmallTokens.innerPressedCornerCornerSize,
-    leadingStart: SplitButtonSmallTokens.leadingButtonLeadingSpace,
-    leadingEnd: SplitButtonSmallTokens.leadingButtonTrailingSpace,
-    trailingStart: SplitButtonSmallTokens.trailingButtonLeadingSpace,
-    trailingEnd: SplitButtonSmallTokens.trailingButtonTrailingSpace,
-    trailingIconSize: SplitButtonSmallTokens.trailingIconSize,
-    checkedPercent:
-        SplitButtonSmallTokens.trailingInnerSelectedCornerCornerSizePercent,
-    iconSize: ButtonSmallTokens.iconSize,
-    iconSpacing: ButtonSmallTokens.iconLabelSpace,
+    height: ExpressiveSplitButtonSmallTokens.containerHeight,
+    between: ExpressiveSplitButtonSmallTokens.betweenSpace,
+    inner: ExpressiveSplitButtonSmallTokens.innerCornerCornerSize,
+    innerPressed: ExpressiveSplitButtonSmallTokens.innerPressedCornerCornerSize,
+    leadingStart: ExpressiveSplitButtonSmallTokens.leadingButtonLeadingSpace,
+    leadingEnd: ExpressiveSplitButtonSmallTokens.leadingButtonTrailingSpace,
+    trailingStart: ExpressiveSplitButtonSmallTokens.trailingButtonLeadingSpace,
+    trailingEnd: ExpressiveSplitButtonSmallTokens.trailingButtonTrailingSpace,
+    trailingIconSize: ExpressiveSplitButtonSmallTokens.trailingIconSize,
+    checkedPercent: ExpressiveSplitButtonSmallTokens
+        .trailingInnerSelectedCornerCornerSizePercent,
+    iconSize: ExpressiveButtonSmallTokens.iconSize,
+    iconSpacing: ExpressiveButtonSmallTokens.iconLabelSpace,
     textStyle: ExpressiveTypeKey.labelLarge,
   );
 
   static const _SplitMetrics _m = _SplitMetrics(
-    height: SplitButtonMediumTokens.containerHeight,
-    between: SplitButtonMediumTokens.betweenSpace,
-    inner: SplitButtonMediumTokens.innerCornerCornerSize,
-    innerPressed: SplitButtonMediumTokens.innerPressedCornerCornerSize,
-    leadingStart: SplitButtonMediumTokens.leadingButtonLeadingSpace,
-    leadingEnd: SplitButtonMediumTokens.leadingButtonTrailingSpace,
-    trailingStart: SplitButtonMediumTokens.trailingButtonLeadingSpace,
-    trailingEnd: SplitButtonMediumTokens.trailingButtonTrailingSpace,
-    trailingIconSize: SplitButtonMediumTokens.trailingIconSize,
-    checkedPercent:
-        SplitButtonMediumTokens.trailingInnerSelectedCornerCornerSizePercent,
-    iconSize: ButtonMediumTokens.iconSize,
-    iconSpacing: ButtonMediumTokens.iconLabelSpace,
+    height: ExpressiveSplitButtonMediumTokens.containerHeight,
+    between: ExpressiveSplitButtonMediumTokens.betweenSpace,
+    inner: ExpressiveSplitButtonMediumTokens.innerCornerCornerSize,
+    innerPressed:
+        ExpressiveSplitButtonMediumTokens.innerPressedCornerCornerSize,
+    leadingStart: ExpressiveSplitButtonMediumTokens.leadingButtonLeadingSpace,
+    leadingEnd: ExpressiveSplitButtonMediumTokens.leadingButtonTrailingSpace,
+    trailingStart: ExpressiveSplitButtonMediumTokens.trailingButtonLeadingSpace,
+    trailingEnd: ExpressiveSplitButtonMediumTokens.trailingButtonTrailingSpace,
+    trailingIconSize: ExpressiveSplitButtonMediumTokens.trailingIconSize,
+    checkedPercent: ExpressiveSplitButtonMediumTokens
+        .trailingInnerSelectedCornerCornerSizePercent,
+    iconSize: ExpressiveButtonMediumTokens.iconSize,
+    iconSpacing: ExpressiveButtonMediumTokens.iconLabelSpace,
     textStyle: ExpressiveTypeKey.titleMedium,
   );
 
   static const _SplitMetrics _l = _SplitMetrics(
-    height: SplitButtonLargeTokens.containerHeight,
-    between: SplitButtonLargeTokens.betweenSpace,
-    inner: SplitButtonLargeTokens.innerCornerCornerSize,
-    innerPressed: SplitButtonLargeTokens.innerPressedCornerCornerSize,
-    leadingStart: SplitButtonLargeTokens.leadingButtonLeadingSpace,
-    leadingEnd: SplitButtonLargeTokens.leadingButtonTrailingSpace,
-    trailingStart: SplitButtonLargeTokens.trailingButtonLeadingSpace,
-    trailingEnd: SplitButtonLargeTokens.trailingButtonTrailingSpace,
-    trailingIconSize: SplitButtonLargeTokens.trailingIconSize,
-    checkedPercent:
-        SplitButtonLargeTokens.trailingInnerSelectedCornerCornerSizePercent,
-    iconSize: ButtonLargeTokens.iconSize,
-    iconSpacing: ButtonLargeTokens.iconLabelSpace,
+    height: ExpressiveSplitButtonLargeTokens.containerHeight,
+    between: ExpressiveSplitButtonLargeTokens.betweenSpace,
+    inner: ExpressiveSplitButtonLargeTokens.innerCornerCornerSize,
+    innerPressed: ExpressiveSplitButtonLargeTokens.innerPressedCornerCornerSize,
+    leadingStart: ExpressiveSplitButtonLargeTokens.leadingButtonLeadingSpace,
+    leadingEnd: ExpressiveSplitButtonLargeTokens.leadingButtonTrailingSpace,
+    trailingStart: ExpressiveSplitButtonLargeTokens.trailingButtonLeadingSpace,
+    trailingEnd: ExpressiveSplitButtonLargeTokens.trailingButtonTrailingSpace,
+    trailingIconSize: ExpressiveSplitButtonLargeTokens.trailingIconSize,
+    checkedPercent: ExpressiveSplitButtonLargeTokens
+        .trailingInnerSelectedCornerCornerSizePercent,
+    iconSize: ExpressiveButtonLargeTokens.iconSize,
+    iconSpacing: ExpressiveButtonLargeTokens.iconLabelSpace,
     textStyle: ExpressiveTypeKey.headlineSmall,
   );
 
   static const _SplitMetrics _xl = _SplitMetrics(
-    height: SplitButtonXLargeTokens.containerHeight,
-    between: SplitButtonXLargeTokens.betweenSpace,
-    inner: SplitButtonXLargeTokens.innerCornerCornerSize,
-    innerPressed: SplitButtonXLargeTokens.innerPressedCornerCornerSize,
-    leadingStart: SplitButtonXLargeTokens.leadingButtonLeadingSpace,
-    leadingEnd: SplitButtonXLargeTokens.leadingButtonTrailingSpace,
-    trailingStart: SplitButtonXLargeTokens.trailingButtonLeadingSpace,
-    trailingEnd: SplitButtonXLargeTokens.trailingButtonTrailingSpace,
-    trailingIconSize: SplitButtonXLargeTokens.trailingIconSize,
-    checkedPercent:
-        SplitButtonXLargeTokens.trailingInnerSelectedCornerCornerSizePercent,
-    iconSize: ButtonXLargeTokens.iconSize,
-    iconSpacing: ButtonXLargeTokens.iconLabelSpace,
+    height: ExpressiveSplitButtonXLargeTokens.containerHeight,
+    between: ExpressiveSplitButtonXLargeTokens.betweenSpace,
+    inner: ExpressiveSplitButtonXLargeTokens.innerCornerCornerSize,
+    innerPressed:
+        ExpressiveSplitButtonXLargeTokens.innerPressedCornerCornerSize,
+    leadingStart: ExpressiveSplitButtonXLargeTokens.leadingButtonLeadingSpace,
+    leadingEnd: ExpressiveSplitButtonXLargeTokens.leadingButtonTrailingSpace,
+    trailingStart: ExpressiveSplitButtonXLargeTokens.trailingButtonLeadingSpace,
+    trailingEnd: ExpressiveSplitButtonXLargeTokens.trailingButtonTrailingSpace,
+    trailingIconSize: ExpressiveSplitButtonXLargeTokens.trailingIconSize,
+    checkedPercent: ExpressiveSplitButtonXLargeTokens
+        .trailingInnerSelectedCornerCornerSizePercent,
+    iconSize: ExpressiveButtonXLargeTokens.iconSize,
+    iconSpacing: ExpressiveButtonXLargeTokens.iconLabelSpace,
     textStyle: ExpressiveTypeKey.headlineLarge,
   );
 
@@ -215,12 +211,12 @@ class _SplitMetrics {
   /// SmallContainerHeight)`, which `SplitButtonLayout`'s intrinsic
   /// measure honours, so Compose draws an XS split button 40dp tall.
   double get minHeight =>
-      math.max(height, SplitButtonSmallTokens.containerHeight);
+      math.max(height, ExpressiveSplitButtonSmallTokens.containerHeight);
 }
 
 /// The outer corner: the container shape token's (fully round).
 ExpressiveCornerSize _outer(ExpressiveShapes shapes) =>
-    shapes.of(SplitButtonSmallTokens.containerShape).topStart;
+    shapes.of(ExpressiveSplitButtonSmallTokens.containerShape).topStart;
 
 /// `leadingButtonShapesFor(height)`: full start corners, the size's inner
 /// end corners, tightening when pressed; no checked shape.
@@ -302,29 +298,29 @@ Color _alpha(
 
 // ButtonDefaults.buttonElevation().
 const ExpressiveStateElevation _filledElevation = ExpressiveStateElevation(
-  rest: FilledButtonTokens.containerElevation,
-  pressed: FilledButtonTokens.pressedContainerElevation,
-  focused: FilledButtonTokens.focusedContainerElevation,
-  hovered: FilledButtonTokens.hoveredContainerElevation,
-  disabled: FilledButtonTokens.disabledContainerElevation,
+  rest: ExpressiveFilledButtonTokens.containerElevation,
+  pressed: ExpressiveFilledButtonTokens.pressedContainerElevation,
+  focused: ExpressiveFilledButtonTokens.focusedContainerElevation,
+  hovered: ExpressiveFilledButtonTokens.hoveredContainerElevation,
+  disabled: ExpressiveFilledButtonTokens.disabledContainerElevation,
 );
 
 // ButtonDefaults.filledTonalButtonElevation(): disabled is 0 in code.
 const ExpressiveStateElevation _tonalElevation = ExpressiveStateElevation(
-  rest: FilledTonalButtonTokens.containerElevation,
-  pressed: FilledTonalButtonTokens.pressedContainerElevation,
-  focused: FilledTonalButtonTokens.focusContainerElevation,
-  hovered: FilledTonalButtonTokens.hoverContainerElevation,
+  rest: ExpressiveFilledTonalButtonTokens.containerElevation,
+  pressed: ExpressiveFilledTonalButtonTokens.pressedContainerElevation,
+  focused: ExpressiveFilledTonalButtonTokens.focusContainerElevation,
+  hovered: ExpressiveFilledTonalButtonTokens.hoverContainerElevation,
   disabled: ExpressiveElevationLevel.level0,
 );
 
 // ButtonDefaults.elevatedButtonElevation().
 const ExpressiveStateElevation _elevatedElevation = ExpressiveStateElevation(
-  rest: ElevatedButtonTokens.containerElevation,
-  pressed: ElevatedButtonTokens.pressedContainerElevation,
-  focused: ElevatedButtonTokens.focusedContainerElevation,
-  hovered: ElevatedButtonTokens.hoveredContainerElevation,
-  disabled: ElevatedButtonTokens.disabledContainerElevation,
+  rest: ExpressiveElevatedButtonTokens.containerElevation,
+  pressed: ExpressiveElevatedButtonTokens.pressedContainerElevation,
+  focused: ExpressiveElevatedButtonTokens.focusedContainerElevation,
+  hovered: ExpressiveElevatedButtonTokens.hoveredContainerElevation,
+  disabled: ExpressiveElevatedButtonTokens.disabledContainerElevation,
 );
 
 /// `ButtonDefaults.buttonColors`, `filledTonalButtonColors`,
@@ -339,80 +335,91 @@ _SplitPaint _splitPaint(
     case ExpressiveSplitButtonKind.filled:
       return enabled
           ? _SplitPaint(
-              container: colors.role(FilledButtonTokens.containerColor),
-              content: colors.role(FilledButtonTokens.labelTextColor),
+              container: colors.role(
+                ExpressiveFilledButtonTokens.containerColor,
+              ),
+              content: colors.role(ExpressiveFilledButtonTokens.labelTextColor),
               elevation: _filledElevation,
             )
           : _SplitPaint(
               container: _alpha(
                 colors,
-                FilledButtonTokens.disabledContainerColor,
-                FilledButtonTokens.disabledContainerOpacity,
+                ExpressiveFilledButtonTokens.disabledContainerColor,
+                ExpressiveFilledButtonTokens.disabledContainerOpacity,
               ),
               content: _alpha(
                 colors,
-                FilledButtonTokens.disabledLabelTextColor,
-                FilledButtonTokens.disabledLabelTextOpacity,
+                ExpressiveFilledButtonTokens.disabledLabelTextColor,
+                ExpressiveFilledButtonTokens.disabledLabelTextOpacity,
               ),
               elevation: _filledElevation,
             );
     case ExpressiveSplitButtonKind.tonal:
       return enabled
           ? _SplitPaint(
-              container: colors.role(FilledTonalButtonTokens.containerColor),
-              content: colors.role(FilledTonalButtonTokens.labelTextColor),
+              container: colors.role(
+                ExpressiveFilledTonalButtonTokens.containerColor,
+              ),
+              content: colors.role(
+                ExpressiveFilledTonalButtonTokens.labelTextColor,
+              ),
               elevation: _tonalElevation,
             )
           : _SplitPaint(
               container: _alpha(
                 colors,
-                FilledTonalButtonTokens.disabledContainerColor,
-                FilledTonalButtonTokens.disabledContainerOpacity,
+                ExpressiveFilledTonalButtonTokens.disabledContainerColor,
+                ExpressiveFilledTonalButtonTokens.disabledContainerOpacity,
               ),
               content: _alpha(
                 colors,
-                FilledTonalButtonTokens.disabledLabelTextColor,
-                FilledTonalButtonTokens.disabledLabelTextOpacity,
+                ExpressiveFilledTonalButtonTokens.disabledLabelTextColor,
+                ExpressiveFilledTonalButtonTokens.disabledLabelTextOpacity,
               ),
               elevation: _tonalElevation,
             );
     case ExpressiveSplitButtonKind.outlined:
-      final outline = colors.role(OutlinedButtonTokens.outlineColor);
+      final outline = colors.role(ExpressiveOutlinedButtonTokens.outlineColor);
       return _SplitPaint(
         container: _transparent,
         content: enabled
-            ? colors.role(OutlinedButtonTokens.labelTextColor)
+            ? colors.role(ExpressiveOutlinedButtonTokens.labelTextColor)
             : _alpha(
                 colors,
-                OutlinedButtonTokens.disabledLabelTextColor,
-                OutlinedButtonTokens.disabledLabelTextOpacity,
+                ExpressiveOutlinedButtonTokens.disabledLabelTextColor,
+                ExpressiveOutlinedButtonTokens.disabledLabelTextOpacity,
               ),
         side: BorderSide(
-          width: ButtonSmallTokens.outlinedOutlineWidth,
+          width: ExpressiveButtonSmallTokens.outlinedOutlineWidth,
           color: enabled
               ? outline
               : outline.withValues(
-                  alpha: OutlinedButtonTokens.disabledContainerOpacity,
+                  alpha:
+                      ExpressiveOutlinedButtonTokens.disabledContainerOpacity,
                 ),
         ),
       );
     case ExpressiveSplitButtonKind.elevated:
       return enabled
           ? _SplitPaint(
-              container: colors.role(ElevatedButtonTokens.containerColor),
-              content: colors.role(ElevatedButtonTokens.labelTextColor),
+              container: colors.role(
+                ExpressiveElevatedButtonTokens.containerColor,
+              ),
+              content: colors.role(
+                ExpressiveElevatedButtonTokens.labelTextColor,
+              ),
               elevation: _elevatedElevation,
             )
           : _SplitPaint(
               container: _alpha(
                 colors,
-                ElevatedButtonTokens.disabledContainerColor,
-                ElevatedButtonTokens.disabledContainerOpacity,
+                ExpressiveElevatedButtonTokens.disabledContainerColor,
+                ExpressiveElevatedButtonTokens.disabledContainerOpacity,
               ),
               content: _alpha(
                 colors,
-                ElevatedButtonTokens.disabledLabelTextColor,
-                ElevatedButtonTokens.disabledLabelTextOpacity,
+                ExpressiveElevatedButtonTokens.disabledLabelTextColor,
+                ExpressiveElevatedButtonTokens.disabledLabelTextOpacity,
               ),
               elevation: _elevatedElevation,
             );
@@ -421,7 +428,7 @@ _SplitPaint _splitPaint(
 
 /// `SplitButtonLayout`: [trailing] at its own width, [leading] in what is
 /// left, both as tall as the taller, [spacing] apart (the size's
-/// `between-space` when null). The pair keeps the touch target (the floor);
+/// `between-space` when null). The pair keeps the touch target (the minimum size);
 /// its halves draw at their own size.
 class ExpressiveSplitButtonLayout extends StatelessWidget {
   /// A split button layout of [leading] and [trailing].
@@ -449,7 +456,7 @@ class ExpressiveSplitButtonLayout extends StatelessWidget {
   Widget build(BuildContext context) {
     // Read here, outside the halves' shrunk targets: the layout keeps the
     // touch target, so each half's node reaches it.
-    final touchHeight = ExpressiveMinimumInteractiveSize.floorAt(context)
+    final touchHeight = ExpressiveMinimumInteractiveSize.minimumSizeAt(context)
         .height;
     // Each half is a target of its own (one node each): the pair lays out
     // the touch band, one target round both would merge them into one.
@@ -648,7 +655,7 @@ class _RenderSplitPair extends RenderBox
   @override
   void paint(PaintingContext context, Offset offset) =>
       defaultPaint(context, offset);
-  // A tap in a half's touch band, above or below its face, presses the
+  // A tap in a half's touch band, above or below its container, presses the
   // half on its centre line: the band each half's node spans
   // (_RenderHalfTarget.semanticBounds).
   @override
@@ -733,7 +740,7 @@ class ExpressiveSplitLeadingButton extends StatelessWidget {
       componentStyle: theme.splitButtonTheme,
       shapes: _leadingShapes(theme.shapes, metrics),
       outerCorners: ExpressiveOuterCorners.start,
-      motion: SplitButtonBehavior.pressMotion,
+      motion: ExpressiveSplitButtonBehavior.pressMotion,
       color: paint.container,
       contentColor: paint.content,
       side: paint.side,
@@ -747,7 +754,7 @@ class ExpressiveSplitLeadingButton extends StatelessWidget {
         widthFactor: 1,
         child: ExpressiveStyledContent(
           minimumSize: Size(
-            SplitButtonBehavior.leadingButtonMinWidth,
+            ExpressiveSplitButtonBehavior.leadingButtonMinWidth,
             metrics.minHeight,
           ),
           padding: _snappedPadding(
@@ -918,7 +925,7 @@ class _ExpressiveSplitTrailingButtonState
     final shapes = _trailingShapes(theme.shapes, metrics);
     final content = ExpressiveStyledContent(
       minimumSize: Size(
-        SplitButtonBehavior.leadingButtonMinWidth,
+        ExpressiveSplitButtonBehavior.leadingButtonMinWidth,
         metrics.minHeight,
       ),
       iconSize: metrics.trailingIconSize,
@@ -935,7 +942,7 @@ class _ExpressiveSplitTrailingButtonState
       componentStyle: theme.splitButtonTheme,
       shapes: shapes,
       outerCorners: ExpressiveOuterCorners.end,
-      motion: SplitButtonBehavior.pressMotion,
+      motion: ExpressiveSplitButtonBehavior.pressMotion,
       color: paint.container,
       contentColor: paint.content,
       side: paint.side,
@@ -955,16 +962,16 @@ class _ExpressiveSplitTrailingButtonState
             // The height density gives the content (StyledContent's rule), so
             // the halves stand at one height at every density: a fixed 40
             // here stretched a compact leading half past its 32dp content.
-            // The width stays the half's own: its target keeps the floor.
+            // The width stays the half's own: its target keeps the minimum size.
             constraints: BoxConstraints(
-              minWidth: SplitButtonBehavior.leadingButtonMinWidth,
-              minHeight: theme.density.height(metrics.minHeight, floor: 0),
+              minWidth: ExpressiveSplitButtonBehavior.leadingButtonMinWidth,
+              minHeight: theme.density.height(metrics.minHeight, minimum: 0),
             ),
             // The pressable springs its shape on the same key to the same
             // target, so this spring tracks the drawn corners exactly.
             child: ExpressiveSpringShape(
               value: shapes.resolve(pressed: _pressed, selected: checked),
-              motion: SplitButtonBehavior.pressMotion,
+              motion: ExpressiveSplitButtonBehavior.pressMotion,
               child: content,
               builder: (context, shape, child) => _OpticalCenter(
                 shape: shape is OutlinedBorder
@@ -1001,7 +1008,7 @@ class _ExpressiveSplitTrailingButtonState
 }
 
 /// Compose's `Modifier.horizontalCenterOptically`: [child] shifted toward
-/// its rounder side by `SplitButtonBehavior.centerOpticallyCoefficient` of
+/// its rounder side by `ExpressiveSplitButtonBehavior.centerOpticallyCoefficient` of
 /// the difference between its start and end corner radii, clamped to
 /// [maxStart] toward the start and [maxEnd] toward the end, on the pixel
 /// grid.
@@ -1097,10 +1104,9 @@ class _RenderOpticalCenter extends RenderProxyBox {
     final start = (radii.topLeft.x + radii.bottomLeft.x) / 2;
     final end = (radii.topRight.x + radii.bottomRight.x) / 2;
     final correction =
-        (SplitButtonBehavior.centerOpticallyCoefficient * (start - end)).clamp(
-          -_maxStart,
-          _maxEnd,
-        );
+        (ExpressiveSplitButtonBehavior.centerOpticallyCoefficient *
+                (start - end))
+            .clamp(-_maxStart, _maxEnd);
     return (correction * _devicePixelRatio).roundToDouble() / _devicePixelRatio;
   }
 
@@ -1181,7 +1187,7 @@ class ExpressiveSplitButton extends StatefulWidget {
 
   /// Stateful visual overrides for this half or both halves.
   ///
-  /// Reads every slot.
+  /// Reads every property.
   ///
   /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
   /// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
@@ -1383,12 +1389,12 @@ class _ExpressiveSplitButtonState extends State<ExpressiveSplitButton> {
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
         if (widget.icon != null) ...<Widget>[
-          expressiveIconSlot(widget.icon!),
+          expressiveIconChild(widget.icon!),
           SizedBox(width: metrics.iconSpacing),
         ],
         Flexible(
-          child: expressiveFaceLabel(
-            expressiveTextSlot(
+          child: expressiveCapLabel(
+            expressiveTextChild(
               widget.label,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
@@ -1423,7 +1429,7 @@ class _ExpressiveSplitButtonState extends State<ExpressiveSplitButton> {
             turns: AlwaysStoppedAnimation(turns),
             child: child,
           ),
-          child: expressiveIconSlot(widget.trailingIcon),
+          child: expressiveIconChild(widget.trailingIcon),
         ),
       ),
     );
@@ -1494,7 +1500,7 @@ List<FocusNode> _menuRows(FocusScopeNode scope) =>
 /// menu: under the pair with its end edge on the pair's end, else with its
 /// start on the pair's start, else against the window edge on the pair's
 /// side; above the pair when it does not fit below. Always inside the
-/// window by `MenuBehavior`'s margins, so a split button at the page's start
+/// window by `ExpressiveMenuBehavior`'s margins, so a split button at the page's start
 /// never pushes its menu off the edge.
 class _MenuLayer extends StatefulWidget {
   const _MenuLayer({
@@ -1632,8 +1638,8 @@ class _MenuPlacement extends SingleChildLayoutDelegate {
   final Rect anchor;
   final TextDirection textDirection;
 
-  static const _h = MenuBehavior.horizontalMargin;
-  static const _v = MenuBehavior.verticalMargin;
+  static const _h = ExpressiveMenuBehavior.horizontalMargin;
+  static const _v = ExpressiveMenuBehavior.verticalMargin;
 
   @override
   BoxConstraints getConstraintsForChild(BoxConstraints constraints) =>
@@ -1694,7 +1700,7 @@ class _MenuPlacement extends SingleChildLayoutDelegate {
 }
 
 /// One half's node, as tall as the layout's touch target: Compose extends
-/// each half's touch bounds to `minimumTouchTargetSize` (here the floor) though it
+/// each half's touch bounds to `minimumTouchTargetSize` (here the minimum) though it
 /// draws at the size's height, and assistive technology reads those
 /// bounds. The half's own node merges into this one.
 class _HalfTarget extends SingleChildRenderObjectWidget {

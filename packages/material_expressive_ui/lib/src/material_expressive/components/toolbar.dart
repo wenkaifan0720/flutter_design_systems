@@ -25,7 +25,7 @@ import '../internal/tokens/fab_medium_tokens.g.dart';
 import '../internal/tokens/floating_toolbar_tokens.g.dart';
 import '../internal/tokens/keys.g.dart';
 import '../parts/style_layers.dart';
-import '../parts/slots.dart';
+import '../parts/child_widgets.dart';
 
 // ---------------------------------------------------------------------------
 // Colours and positions
@@ -36,7 +36,7 @@ enum ExpressiveToolbarKind {
   /// `surfaceContainer` with `onSurface` content; the FAB beside it in
   /// `primaryContainer`.
   standard(
-    FloatingToolbarTokens.standardContainerColor,
+    ExpressiveFloatingToolbarTokens.standardContainerColor,
     ExpressiveColorRole.primaryContainer,
   ),
 
@@ -44,7 +44,7 @@ enum ExpressiveToolbarKind {
   /// toolbar that leads the screen; the FAB beside it in
   /// `tertiaryContainer`.
   vibrant(
-    FloatingToolbarTokens.vibrantContainerColor,
+    ExpressiveFloatingToolbarTokens.vibrantContainerColor,
     ExpressiveColorRole.tertiaryContainer,
   );
 
@@ -75,7 +75,7 @@ enum ExpressiveDockedToolbarArrangement {
   /// Spread across the width, the first and last at the edges' padding.
   spaceBetween,
 
-  /// Centred, `DockedToolbarTokens.containerMaxSpacing` (32dp) apart.
+  /// Centred, `ExpressiveDockedToolbarTokens.containerMaxSpacing` (32dp) apart.
   fixed,
 }
 
@@ -152,7 +152,7 @@ class ExpressiveFloatingToolbar extends StatefulWidget {
   /// Standard or vibrant colours.
   final ExpressiveToolbarKind kind;
 
-  /// Stateful visual overrides; null slots fall through to the theme.
+  /// Stateful visual overrides; null properties fall through to the theme.
   ///
   /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
   /// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
@@ -195,13 +195,14 @@ class ExpressiveFloatingToolbar extends StatefulWidget {
   /// The custom accessibility action that collapses it.
   final String? collapseActionLabel;
 
-  /// The container's thickness: 64dp (`FloatingToolbarTokens.containerHeight`).
-  static const double containerSize = FloatingToolbarTokens.containerHeight;
+  /// The container's thickness: 64dp (`ExpressiveFloatingToolbarTokens.containerHeight`).
+  static const double containerSize =
+      ExpressiveFloatingToolbarTokens.containerHeight;
 
   /// The distance from the screen's edge a floating toolbar keeps
   /// (`FloatingToolbarDefaults.ScreenOffset`, 16dp).
   static const double screenOffset =
-      FloatingToolbarTokens.containerExternalPadding;
+      ExpressiveFloatingToolbarTokens.containerExternalPadding;
 
   @override
   State<ExpressiveFloatingToolbar> createState() =>
@@ -298,7 +299,7 @@ class _ExpressiveFloatingToolbarState extends State<ExpressiveFloatingToolbar> {
     final t = context.expressiveTheme;
     final container = t.colors.role(widget.kind.container);
     final content = _contentFor(context, container);
-    final shape = t.shapes.of(FloatingToolbarTokens.containerShape);
+    final shape = t.shapes.of(ExpressiveFloatingToolbarTokens.containerShape);
     final withFab = widget.floatingActionButton != null;
     final expandedElevation =
         widget.expandedElevation ??
@@ -330,7 +331,7 @@ class _ExpressiveFloatingToolbarState extends State<ExpressiveFloatingToolbar> {
       toolbar = _ScrollExit(
         behavior: behavior,
         docked: false,
-        motion: FloatingToolbarBehavior.snapMotion,
+        motion: ExpressiveFloatingToolbarBehavior.snapMotion,
         child: toolbar,
       );
     }
@@ -360,7 +361,7 @@ class _ExpressiveFloatingToolbarState extends State<ExpressiveFloatingToolbar> {
       color: container,
       contentColor: content,
       shadowElevation: elevation,
-      elevationMotion: FloatingToolbarBehavior.expandMotion,
+      elevationMotion: ExpressiveFloatingToolbarBehavior.expandMotion,
       child: ConstrainedBox(
         constraints: horizontal
             ? BoxConstraints(
@@ -468,7 +469,7 @@ class _ExpressiveFloatingToolbarState extends State<ExpressiveFloatingToolbar> {
     );
     return ExpressiveSpringValue(
       value: expanded ? 1 : 0,
-      motion: FloatingToolbarBehavior.expandMotion,
+      motion: ExpressiveFloatingToolbarBehavior.expandMotion,
       builder: (context, progress, _) => _ToolbarWithFab(
         axis: axis,
         containerSize: containerSize,
@@ -500,10 +501,10 @@ class _ExpressiveFloatingToolbarState extends State<ExpressiveFloatingToolbar> {
 
 /// `FloatingToolbarDefaults.ContentPadding`: 8dp all round.
 const EdgeInsetsDirectional _floatingPadding = EdgeInsetsDirectional.fromSTEB(
-  FloatingToolbarTokens.containerLeadingSpace,
-  FloatingToolbarTokens.containerLeadingSpace,
-  FloatingToolbarTokens.containerTrailingSpace,
-  FloatingToolbarTokens.containerTrailingSpace,
+  ExpressiveFloatingToolbarTokens.containerLeadingSpace,
+  ExpressiveFloatingToolbarTokens.containerLeadingSpace,
+  ExpressiveFloatingToolbarTokens.containerTrailingSpace,
+  ExpressiveFloatingToolbarTokens.containerTrailingSpace,
 );
 
 /// A row or column of [children], centred across [axis] (Compose's
@@ -533,7 +534,7 @@ class _Expand extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ExpressiveSpringValue(
     value: visible ? 1 : 0,
-    motion: FloatingToolbarBehavior.expandMotion,
+    motion: ExpressiveFloatingToolbarBehavior.expandMotion,
     child: child,
     builder: (context, share, child) {
       if (!visible && share <= 0) return const SizedBox.shrink();
@@ -678,7 +679,7 @@ class _BodyPainter extends CustomPainter {
 /// The two-child measure policy of `…FloatingToolbarWithFabLayout`: the
 /// toolbar (first child) takes `progress` of its maximum intrinsic length,
 /// the FAB (second) a square from 80dp collapsed to 56dp expanded, the two
-/// [FloatingToolbarBehavior.toolbarToFabGap] apart at full length.
+/// [ExpressiveFloatingToolbarBehavior.toolbarToFabGap] apart at full length.
 class _ToolbarWithFab extends MultiChildRenderObjectWidget {
   const _ToolbarWithFab({
     required this.axis,
@@ -782,8 +783,8 @@ class _RenderToolbarWithFab extends RenderBox
 
   /// `FloatingToolbarDefaults.FabSizeRange`: the baseline FAB's width to
   /// the medium FAB's.
-  static const double _fabMin = FabBaselineTokens.containerWidth;
-  static const double _fabMax = FabMediumTokens.containerWidth;
+  static const double _fabMin = ExpressiveFabBaselineTokens.containerWidth;
+  static const double _fabMax = ExpressiveFabMediumTokens.containerWidth;
 
   @override
   void setupParentData(RenderBox child) {
@@ -814,7 +815,7 @@ class _RenderToolbarWithFab extends RenderBox
   /// gap and the smallest FAB.
   double _length() =>
       _toolbarLength() +
-      _px(FloatingToolbarBehavior.toolbarToFabGap) +
+      _px(ExpressiveFloatingToolbarBehavior.toolbarToFabGap) +
       _px(_fabMin);
 
   /// The thickness across the axis: `defaultMinSize` of the largest FAB.
@@ -865,7 +866,7 @@ class _RenderToolbarWithFab extends RenderBox
     final available =
         (_horizontal ? size.width : size.height) -
         fabSide -
-        _px(FloatingToolbarBehavior.toolbarToFabGap);
+        _px(ExpressiveFloatingToolbarBehavior.toolbarToFabGap);
     final full = math.min(_toolbarLength(), math.max(0.0, available));
     final target = math.max(0.0, _floorToPixels(full * _progress, ratio));
     final container = _px(_containerSize);
@@ -969,7 +970,7 @@ class ExpressiveToolbarFab extends StatelessWidget {
   /// toolbar's).
   final ExpressiveToolbarKind kind;
 
-  /// Stateful visual overrides; null slots fall through to the theme.
+  /// Stateful visual overrides; null properties fall through to the theme.
   ///
   /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
   /// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
@@ -995,9 +996,9 @@ class ExpressiveToolbarFab extends StatelessWidget {
       style: style,
       componentStyle: t.floatingActionButtonTheme,
       shapes: ExpressivePressShapes.all(
-        t.shapes.of(FabBaselineTokens.containerShape),
+        t.shapes.of(ExpressiveFabBaselineTokens.containerShape),
       ),
-      motion: FloatingActionButtonBehavior.expandSizeMotion,
+      motion: ExpressiveFloatingActionButtonBehavior.expandSizeMotion,
       color: container,
       contentColor: _contentFor(context, container),
       onPressed: onPressed,
@@ -1017,8 +1018,8 @@ class ExpressiveToolbarFab extends StatelessWidget {
       autofocus: autofocus,
       child: SizedBox.expand(
         child: ExpressiveStyledContent(
-          iconSize: FabBaselineTokens.iconSize,
-          child: expressivePlainIconSlot(icon),
+          iconSize: ExpressiveFabBaselineTokens.iconSize,
+          child: expressivePlainIconChild(icon),
         ),
       ),
     );
@@ -1086,7 +1087,7 @@ class ExpressiveDockedToolbar extends StatelessWidget {
   /// Standard (`surfaceContainer`) or vibrant (`primaryContainer`).
   final ExpressiveToolbarKind kind;
 
-  /// Stateful visual overrides; null slots fall through to the theme.
+  /// Stateful visual overrides; null properties fall through to the theme.
   ///
   /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
   /// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
@@ -1114,7 +1115,7 @@ class ExpressiveDockedToolbar extends StatelessWidget {
     final t = context.expressiveTheme;
     final container = t.colors.role(
       kind == ExpressiveToolbarKind.standard
-          ? DockedToolbarTokens.containerColor
+          ? ExpressiveDockedToolbarTokens.containerColor
           : kind.container,
     );
     final insets = safeArea
@@ -1125,7 +1126,7 @@ class ExpressiveDockedToolbar extends StatelessWidget {
       mainAxisAlignment: fixed
           ? MainAxisAlignment.center
           : MainAxisAlignment.spaceBetween,
-      spacing: fixed ? DockedToolbarTokens.containerMaxSpacing : 0,
+      spacing: fixed ? ExpressiveDockedToolbarTokens.containerMaxSpacing : 0,
       children: children,
     );
     if (safeArea) {
@@ -1141,17 +1142,19 @@ class ExpressiveDockedToolbar extends StatelessWidget {
       style: style,
       componentStyle: t.toolbarTheme,
       padding: const EdgeInsetsDirectional.only(
-        start: DockedToolbarTokens.containerLeadingSpace,
-        end: DockedToolbarTokens.containerTrailingSpace,
+        start: ExpressiveDockedToolbarTokens.containerLeadingSpace,
+        end: ExpressiveDockedToolbarTokens.containerTrailingSpace,
       ),
-      shape: t.shapes.of(DockedToolbarTokens.containerShape),
+      shape: t.shapes.of(ExpressiveDockedToolbarTokens.containerShape),
       color: container,
       contentColor: _contentFor(context, container),
       child: Padding(
         padding: insets,
         child: ConstrainedBox(
           constraints: BoxConstraints(
-            minHeight: t.density.height(DockedToolbarTokens.containerHeight),
+            minHeight: t.density.height(
+              ExpressiveDockedToolbarTokens.containerHeight,
+            ),
           ),
           child: SizedBox(width: double.infinity, child: row),
         ),
@@ -1164,7 +1167,7 @@ class ExpressiveDockedToolbar extends StatelessWidget {
       bar = _ScrollExit(
         behavior: behavior,
         docked: true,
-        motion: DockedToolbarBehavior.snapMotion,
+        motion: ExpressiveDockedToolbarBehavior.snapMotion,
         child: bar,
       );
     }
@@ -1510,8 +1513,10 @@ class ExpressiveToolbarScrollExpansion extends StatefulWidget {
     required this.builder,
     required this.child,
     this.initiallyExpanded = true,
-    this.expandThreshold = FloatingToolbarBehavior.scrollDistanceThreshold,
-    this.collapseThreshold = FloatingToolbarBehavior.scrollDistanceThreshold,
+    this.expandThreshold =
+        ExpressiveFloatingToolbarBehavior.scrollDistanceThreshold,
+    this.collapseThreshold =
+        ExpressiveFloatingToolbarBehavior.scrollDistanceThreshold,
     super.key,
   });
 
@@ -1550,14 +1555,16 @@ class ExpressiveToolbarScrollExpansion extends StatefulWidget {
         DoubleProperty(
           'expandThreshold',
           expandThreshold,
-          defaultValue: FloatingToolbarBehavior.scrollDistanceThreshold,
+          defaultValue:
+              ExpressiveFloatingToolbarBehavior.scrollDistanceThreshold,
         ),
       )
       ..add(
         DoubleProperty(
           'collapseThreshold',
           collapseThreshold,
-          defaultValue: FloatingToolbarBehavior.scrollDistanceThreshold,
+          defaultValue:
+              ExpressiveFloatingToolbarBehavior.scrollDistanceThreshold,
         ),
       );
   }

@@ -10,7 +10,7 @@ import 'keys.g.dart';
 import 'token_types.g.dart';
 
 /// Compose's `PrimaryNavigationTabTokens`.
-abstract final class PrimaryNavigationTabTokens {
+abstract final class ExpressivePrimaryNavigationTabTokens {
   /// md.comp.primary-navigation-tab.active-indicator.color
   static const ExpressiveColorRole activeIndicatorColor =
       ExpressiveColorRole.primary;

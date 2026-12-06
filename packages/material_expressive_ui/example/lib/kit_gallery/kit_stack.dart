@@ -5,10 +5,10 @@
 /// keyed by it.
 library;
 
-import 'package:material_expressive_ui/material_expressive_host.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 
 import 'kit.dart';
+import 'kit_frame.dart';
 
 /// The page [location] stands for, keyed by [key].
 typedef KitPageBuilder = Page<void> Function(String location, LocalKey key);
@@ -33,7 +33,7 @@ class KitStack extends StatefulWidget {
   /// Makes the page a location stands for.
   final KitPageBuilder page;
 
-  /// The locations the app opens on, the root (the stack's floor) first.
+  /// The locations the app opens on, the root (the stack's bottom) first.
   final List<String> initial;
 
   /// Pushes the page [location] stands for over the nearest stack.
@@ -85,7 +85,7 @@ class _KitStackState extends State<KitStack> with WidgetsBindingObserver {
   }
 
   @override
-  Widget build(BuildContext context) => PreviewFrame(
+  Widget build(BuildContext context) => KitScreenFrame(
     platform: kitPlatform,
     brightness: widget.brightness,
     // Its own screen to assistive technology: its first route's barrier hides
@@ -97,6 +97,7 @@ class _KitStackState extends State<KitStack> with WidgetsBindingObserver {
         theme: kitTheme(Brightness.light),
         darkTheme: kitTheme(Brightness.dark),
         brightness: widget.brightness,
+        platform: kitPlatform,
         // The stack's own app reads in the page's direction (its English
         // locale would turn a right-to-left page's demo left to right).
         builder: (inner, _) => Directionality(

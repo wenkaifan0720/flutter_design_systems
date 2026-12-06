@@ -1,7 +1,7 @@
 // Five ways to make Material Expressive an app's own, written with the
-// look's public API only (README "Make it yours"). Each preset is a style
+// look's public API only (README "Colour"). Each preset is a style
 // and its own colours, apart: the style (corners, lettering, density,
-// motion, expression, library shapes, part themes) reads colours by role
+// motion, library shapes, part themes) reads colours by role
 // only, so it lays over any palette's theme (Baseline, an app's own, a
 // palette a demo offers), and the colours (a scheme variant, contrast and
 // status colours from one seed) give its theme by day and by night. Each
@@ -11,6 +11,7 @@
 // pill, stroke, depth, state-layer opacities) are an app's to take. Copy the
 // one nearest your brand and change what you like; none is part of the
 // package's API.
+import 'package:ui_core/ui_core.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 
 /// A preset: a style and its own colours.
@@ -39,7 +40,7 @@ class ExpressivePreset {
   final ExpressiveThemeData Function(Brightness brightness) colors;
 
   /// Its style over [palette], a theme in any palette's colours: corners,
-  /// lettering, density, motion, expression and part themes, the palette's
+  /// lettering, density, motion and part themes, the palette's
   /// colours kept.
   final ExpressiveThemeData Function(ExpressiveThemeData palette) style;
 
@@ -90,8 +91,9 @@ const expressivePresets = <ExpressivePreset>[
     id: 'monochrome',
     name: 'Monochrome',
     description:
-        'Ink on paper, its identity in its colours (greys only): '
-        'square small corners, a Jost display, chosen parts filled in ink.',
+        'Black on white, its identity in its colours (greys only): '
+        'square small corners, a Jost display, chosen parts filled in the '
+        'primary.',
     colors: monochromeColors,
     style: monochromeStyle,
   ),
@@ -100,7 +102,7 @@ const expressivePresets = <ExpressivePreset>[
     name: 'Vivid',
     description:
         'Colour first (full orange): rounder corners, heavy tight '
-        'headings, bold expression, a cookie button and avatars.',
+        'headings, a cookie button and avatars.',
     colors: vividColors,
     style: vividStyle,
   ),
@@ -120,7 +122,7 @@ ExpressiveThemeData ledgerColors(Brightness brightness) =>
     );
 
 /// Ledger, a quiet working tool: small corners, one density step closer,
-/// standard motion, calm expression, semibold titles and tracked labels, and
+/// standard motion, semibold titles and tracked labels, and
 /// cards and list rows outlined in a hairline of the palette's outline
 /// variant.
 ExpressiveThemeData ledgerStyle(ExpressiveThemeData palette) {
@@ -130,7 +132,6 @@ ExpressiveThemeData ledgerStyle(ExpressiveThemeData palette) {
     ),
   );
   return palette.copyWith(
-    expression: ExpressiveExpression.calm,
     motion: const ExpressiveMotion(scheme: ExpressiveMotionScheme.standard),
     density: ExpressiveDensity.comfortable,
     shapeScheme: const RawShapeScheme(
@@ -167,11 +168,10 @@ ExpressiveThemeData playgroundColors(Brightness brightness) =>
     );
 
 /// Playground, louder than the look: the largest corners the look's ranges
-/// keep, one density step looser, bold expression, Jost throughout with
+/// keep, one density step looser, Jost throughout with
 /// heavier headings, a sunny floating action button and clover avatars.
 ExpressiveThemeData playgroundStyle(ExpressiveThemeData palette) =>
     palette.copyWith(
-      expression: ExpressiveExpression.bold,
       density: const ExpressiveDensity(horizontal: 1, vertical: 1),
       shapeScheme: const RawShapeScheme(
         corners: RawCornerScale(
@@ -213,13 +213,12 @@ ExpressiveThemeData readerColors(Brightness brightness) =>
     );
 
 /// Reader, for long reading: corners a step under the look's, standard
-/// motion, calm expression, light display and headline weights and roomy
+/// motion, light display and headline weights and roomy
 /// body lines.
 /// Give it a serif of your own through `display:` and `text:` once your
 /// app bundles one.
 ExpressiveThemeData readerStyle(ExpressiveThemeData palette) =>
     palette.copyWith(
-      expression: ExpressiveExpression.calm,
       motion: const ExpressiveMotion(scheme: ExpressiveMotionScheme.standard),
       shapeScheme: const RawShapeScheme(
         corners: RawCornerScale(
@@ -247,8 +246,8 @@ ExpressiveThemeData monochromeColors(Brightness brightness) =>
       variant: ExpressiveSchemeVariant.monochrome,
     );
 
-/// Monochrome, ink on paper: square extra-small corners and small ones
-/// above, standard motion, calm expression, a Jost display over tracked
+/// Monochrome, black on white: square extra-small corners and small ones
+/// above, standard motion, a Jost display over tracked
 /// semibold labels, and the chosen chip, tab, row and segment filled in the
 /// palette's primary (the chosen destination's indicator in its outline),
 /// so a choice stands apart without a hue of its own.
@@ -263,7 +262,6 @@ ExpressiveThemeData monochromeStyle(ExpressiveThemeData palette) {
     ),
   );
   return palette.copyWith(
-    expression: ExpressiveExpression.calm,
     motion: const ExpressiveMotion(scheme: ExpressiveMotionScheme.standard),
     shapeScheme: const RawShapeScheme(
       corners: RawCornerScale(
@@ -288,7 +286,7 @@ ExpressiveThemeData monochromeStyle(ExpressiveThemeData palette) {
     listTileTheme: chosen,
     segmentedButtonTheme: chosen,
     // A destination's label stands outside its indicator, so the indicator
-    // alone darkens, under the icon's own ink.
+    // alone darkens, under the icon's own colour.
     navigationItemTheme: ExpressiveComponentThemeData(
       backgroundColor: WidgetStateProperty.resolveWith(
         (states) => states.contains(WidgetState.selected) ? c.outline : null,
@@ -308,7 +306,7 @@ ExpressiveThemeData vividColors(Brightness brightness) =>
     );
 
 /// Vivid, colour first: corners a step rounder than the look's, heavy tight
-/// display and headline lettering, bold expression, and a nine-sided cookie
+/// display and headline lettering, and a nine-sided cookie
 /// for the floating action button and the avatars.
 ExpressiveThemeData vividStyle(ExpressiveThemeData palette) {
   const cookie = ExpressiveComponentThemeData(
@@ -317,7 +315,6 @@ ExpressiveThemeData vividStyle(ExpressiveThemeData palette) {
     ),
   );
   return palette.copyWith(
-    expression: ExpressiveExpression.bold,
     shapeScheme: const RawShapeScheme(
       corners: RawCornerScale(
         extraSmall: 6,

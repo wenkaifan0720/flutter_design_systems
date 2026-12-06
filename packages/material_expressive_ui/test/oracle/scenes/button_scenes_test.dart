@@ -61,40 +61,40 @@ const Map<String, Size> _iconCrop = {
 
 /// `ButtonDefaults.iconSizeFor(height)`.
 double _iconSize(ExpressiveButtonSize size) => switch (size) {
-  ExpressiveButtonSize.extraSmall => ButtonXSmallTokens.iconSize,
-  ExpressiveButtonSize.small => ButtonSmallTokens.iconSize,
-  ExpressiveButtonSize.medium => ButtonMediumTokens.iconSize,
-  ExpressiveButtonSize.large => ButtonLargeTokens.iconSize,
-  ExpressiveButtonSize.extraLarge => ButtonXLargeTokens.iconSize,
+  ExpressiveButtonSize.extraSmall => ExpressiveButtonXSmallTokens.iconSize,
+  ExpressiveButtonSize.small => ExpressiveButtonSmallTokens.iconSize,
+  ExpressiveButtonSize.medium => ExpressiveButtonMediumTokens.iconSize,
+  ExpressiveButtonSize.large => ExpressiveButtonLargeTokens.iconSize,
+  ExpressiveButtonSize.extraLarge => ExpressiveButtonXLargeTokens.iconSize,
 };
 
 (ExpressiveShapeKey, ExpressiveShapeKey, ExpressiveShapeKey) _shapeKeys(
   ExpressiveButtonSize size,
 ) => switch (size) {
   ExpressiveButtonSize.extraSmall => (
-    ButtonXSmallTokens.containerShapeRound,
-    ButtonXSmallTokens.containerShapeSquare,
-    ButtonXSmallTokens.pressedContainerShape,
+    ExpressiveButtonXSmallTokens.containerShapeRound,
+    ExpressiveButtonXSmallTokens.containerShapeSquare,
+    ExpressiveButtonXSmallTokens.pressedContainerShape,
   ),
   ExpressiveButtonSize.small => (
-    ButtonSmallTokens.containerShapeRound,
-    ButtonSmallTokens.containerShapeSquare,
-    ButtonSmallTokens.pressedContainerShape,
+    ExpressiveButtonSmallTokens.containerShapeRound,
+    ExpressiveButtonSmallTokens.containerShapeSquare,
+    ExpressiveButtonSmallTokens.pressedContainerShape,
   ),
   ExpressiveButtonSize.medium => (
-    ButtonMediumTokens.containerShapeRound,
-    ButtonMediumTokens.containerShapeSquare,
-    ButtonMediumTokens.pressedContainerShape,
+    ExpressiveButtonMediumTokens.containerShapeRound,
+    ExpressiveButtonMediumTokens.containerShapeSquare,
+    ExpressiveButtonMediumTokens.pressedContainerShape,
   ),
   ExpressiveButtonSize.large => (
-    ButtonLargeTokens.containerShapeRound,
-    ButtonLargeTokens.containerShapeSquare,
-    ButtonLargeTokens.pressedContainerShape,
+    ExpressiveButtonLargeTokens.containerShapeRound,
+    ExpressiveButtonLargeTokens.containerShapeSquare,
+    ExpressiveButtonLargeTokens.pressedContainerShape,
   ),
   ExpressiveButtonSize.extraLarge => (
-    ButtonXLargeTokens.containerShapeRound,
-    ButtonXLargeTokens.containerShapeSquare,
-    ButtonXLargeTokens.pressedContainerShape,
+    ExpressiveButtonXLargeTokens.containerShapeRound,
+    ExpressiveButtonXLargeTokens.containerShapeSquare,
+    ExpressiveButtonXLargeTokens.pressedContainerShape,
   ),
 };
 
@@ -223,7 +223,7 @@ final OracleGroup buttonScenes = OracleGroup(
       theme: theme,
       darkTheme: theme,
       brightness: theme.brightness,
-      child: ExpressiveHeroMoment(child: scene),
+      child: scene,
     );
   },
   scenes: [
@@ -340,8 +340,8 @@ final OracleGroup buttonScenes = OracleGroup(
               ),
               shape: context.expressiveTheme.shapes.of(
                 checked
-                    ? ButtonSmallTokens.selectedContainerShapeSquare
-                    : ButtonSmallTokens.containerShapeRound,
+                    ? ExpressiveButtonSmallTokens.selectedContainerShapeSquare
+                    : ExpressiveButtonSmallTokens.containerShapeRound,
               ),
             ),
         ]),

@@ -9,7 +9,7 @@
 import 'keys.g.dart';
 
 /// Compose's `TextButtonTokens`.
-abstract final class TextButtonTokens {
+abstract final class ExpressiveTextButtonTokens {
   /// md.comp.button.text.disabled.container.color
   static const ExpressiveColorRole disabledContainerColor =
       ExpressiveColorRole.onSurface;

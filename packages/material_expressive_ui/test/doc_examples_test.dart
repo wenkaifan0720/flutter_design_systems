@@ -15,8 +15,8 @@ import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ui_core/ui_core.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
-import 'package:material_expressive_ui/material_expressive_host.dart';
 import 'package:material_expressive_ui/src/material_expressive/parts/corners.dart';
 import 'package:material_expressive_ui/src/material_expressive/parts/part_style.dart';
 
@@ -139,8 +139,8 @@ final Map<String, DocExample> _examples = {
     elevation: 3,
     child: SizedBox(width: 96, height: 40),
   ),
-  'expressiveFaceBounds': (context) =>
-      expressiveFaceBounds(const Size(64, 56), fixed: const Size(200, 40)),
+  'expressiveStyleBounds': (context) =>
+      expressiveStyleBounds(const Size(64, 56), fixed: const Size(200, 40)),
   'ExpressiveColorScheme.copyWith': (context) =>
       context.expressiveTheme.colors.copyWith(primary: const Color(0xFF006A60)),
   'ExpressiveComponentThemeData on a theme': (context) {
@@ -308,11 +308,12 @@ final Map<String, DocExample> _examples = {
     );
   },
   'ExpressiveCarouselView': (context) {
-    const trips = [(slot: 'trip-lisbon'), (slot: 'trip-porto')];
+    const trips = [(photo: 'assets/lisbon.jpg'), (photo: 'assets/porto.jpg')];
     return ExpressiveCarouselView.multiBrowse(
       itemCount: trips.length,
       height: 220,
-      itemBuilder: (context, i) => ExpressiveMedia(slotId: trips[i].slot),
+      itemBuilder: (context, i) =>
+          ExpressiveMedia(image: AssetImage(trips[i].photo)),
     );
   },
   'ExpressivePageDots': (context) {
@@ -670,20 +671,20 @@ final Map<String, DocExample> _examples = {
     );
   },
   'ExpressiveMedia': (context) => const ExpressiveMedia(
-    slotId: 'hero',
+    image: AssetImage('assets/harbour.jpg'),
     aspectRatio: 16 / 9,
     corner: ExpressiveCorner.extraLarge,
   ),
   'ExpressiveAvatar': (context) => const ExpressiveAvatar(
     name: 'Mara Quist',
-    slotId: 'face-mara',
+    image: AssetImage('assets/mara.jpg'),
     size: ExpressiveAvatarSize.large,
   ),
   'ExpressiveAvatarGroup': (context) => const ExpressiveAvatarGroup(
-    faces: [
-      ExpressiveFace('Noor Wahid'),
-      ExpressiveFace('Ada Kim'),
-      ExpressiveFace('Jon Ruiz'),
+    members: [
+      ExpressiveAvatarGroupMember('Noor Wahid'),
+      ExpressiveAvatarGroupMember('Ada Kim'),
+      ExpressiveAvatarGroupMember('Jon Ruiz'),
     ],
     total: 7,
   ),
@@ -797,11 +798,6 @@ final Map<String, DocExample> _examples = {
       onChanged: setDay,
     );
   },
-  'ExpressivePreview': (context) => const ExpressivePreview(
-    platform: PreviewPlatform.ios,
-    presentation: RawRoutePresentation.pushed,
-    child: TripPage(),
-  ),
   'ExpressiveLinearProgressIndicator': (context) =>
       const ExpressiveLinearProgressIndicator(
         value: 0.4,
@@ -929,22 +925,6 @@ final Map<String, DocExample> _examples = {
       builder: (context) => const ExpressiveListTile(title: Text('Share')),
     ),
   ),
-  'ExpressiveShellScaffold': (context) {
-    const tabs = [
-      NavTab(icon: ExpressiveSymbols.home, label: 'Home', location: '/'),
-      NavTab(icon: ExpressiveSymbols.search, label: 'Search', location: '/s'),
-    ];
-    const branches = <Widget>[Text('Home'), Text('Search')];
-    var tab = 0;
-    return StatefulBuilder(
-      builder: (context, setState) => ExpressiveShellScaffold(
-        tabs: tabs,
-        selectedIndex: tab,
-        onDestinationSelected: (i) => setState(() => tab = i),
-        body: IndexedStack(index: tab, children: branches),
-      ),
-    );
-  },
   'ExpressiveSlider': (context) {
     var volume = 0.4;
     return StatefulBuilder(
@@ -997,7 +977,7 @@ final Map<String, DocExample> _examples = {
   },
   'ExpressiveSplashScreenMark': (context) => const ExpressiveSplashScreenMark(
     wordmark: Text('Steady'),
-    ground: ExpressiveSplashScreenGround.primary,
+    background: ExpressiveSplashScreenBackground.primary,
   ),
   'ExpressiveSplashScreenSource': (context) {
     final t = context.expressiveTheme;
@@ -1089,11 +1069,6 @@ final Map<String, DocExample> _examples = {
   'ExpressiveDensity': (context) => ExpressiveThemeData.baseline().copyWith(
     density: ExpressiveDensity.compact,
   ),
-  'expressiveInventory': (context) {
-    expressiveInventory.verify();
-    return null;
-  },
-  'ExpressiveInventoryGallery': (context) => const ExpressiveInventoryGallery(),
   'ExpressiveMotion.copyWith': (context) => context.expressiveTheme.motion
       .copyWith(scheme: ExpressiveMotionScheme.standard),
   'ExpressiveStyleScope': (context) {
@@ -1150,6 +1125,19 @@ final Map<String, DocExample> _examples = {
     Widget app() => const ExpressiveFilledButton(child: Text('Save'));
     final child = app();
     return ExpressiveHost(density: ExpressiveDensity.compact, child: child);
+  },
+  'ExpressiveHost.platform': (context) {
+    // The app builder's child.
+    Widget app() => const ExpressiveFilledButton(child: Text('Save'));
+    final child = app();
+    return ExpressiveHost(platform: TargetPlatform.iOS, child: child);
+  },
+  'ExpressiveMediaTheme': (context) {
+    // The feed the page shows: full-bleed video or photographs.
+    const reel = ColoredBox(color: Color(0xFF000000));
+    return const ExpressiveMediaTheme(
+      child: ExpressiveScaffold(title: Text('Reel'), body: reel),
+    );
   },
   'ExpressiveAppShell.branches': (context) {
     var index = 0;
@@ -1266,23 +1254,12 @@ void booksMain() {
   );
 }
 
-/// expressiveLoadFonts's: the fonts loaded before the app runs.
-Future<void> appMain() async {
-  await expressiveLoadFonts();
-  runApp(const MyApp());
+/// expressiveLoadFonts's: the fonts loaded into a widget test.
+void fontTests() {
+  setUpAll(expressiveLoadFonts);
 }
 
-/// The app [appMain] runs.
-class MyApp extends StatelessWidget {
-  /// The app.
-  const MyApp({super.key});
-
-  @override
-  Widget build(BuildContext context) =>
-      const MaterialApp(home: ExpressiveHost(child: TripPage()));
-}
-
-/// The page [ExpressivePreview]'s example frames.
+/// A page.
 class TripPage extends StatelessWidget {
   /// The page.
   const TripPage({super.key});
@@ -1327,8 +1304,14 @@ const frenchDelegates = <LocalizationsDelegate<dynamic>>[
 
 // Files whose examples are a library's head, not code to run: the parts
 // library's imports, and the French words above (written out without the
-// imports they open with).
-const Set<String> _heads = {'material_expressive_parts.dart', 'strings.dart'};
+// imports they open with). And the media slot the package carries as its own
+// copy of ui_core_host's (internal, in no library): its example is
+// ui_core_host's.
+const Set<String> _heads = {
+  'material_expressive_parts.dart',
+  'strings.dart',
+  'media_slot.dart',
+};
 
 /// An Expressive app, its animations held still (a loader turns for ever).
 Widget _app(Widget child) => MaterialApp(

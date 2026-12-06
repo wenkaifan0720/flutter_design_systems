@@ -9,7 +9,7 @@ import 'keys.g.dart';
 import 'token_types.g.dart';
 
 /// Compose's `DialogTokens`.
-abstract final class DialogTokens {
+abstract final class ExpressiveDialogTokens {
   /// md.comp.dialog.action.focus.label-text.color
   static const ExpressiveColorRole actionFocusLabelTextColor =
       ExpressiveColorRole.primary;

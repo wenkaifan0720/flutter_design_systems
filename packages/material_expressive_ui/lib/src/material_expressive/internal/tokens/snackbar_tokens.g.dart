@@ -9,7 +9,7 @@ import 'keys.g.dart';
 import 'token_types.g.dart';
 
 /// Compose's `SnackbarTokens`.
-abstract final class SnackbarTokens {
+abstract final class ExpressiveSnackbarTokens {
   /// md.comp.snackbar.action.focus.label-text.color
   static const ExpressiveColorRole actionFocusLabelTextColor =
       ExpressiveColorRole.inversePrimary;

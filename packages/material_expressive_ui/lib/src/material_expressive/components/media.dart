@@ -5,7 +5,6 @@ import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:ui_core_host/ui_core_host.dart';
 
 import '../color.dart';
 import '../elevation.dart';
@@ -22,9 +21,8 @@ import '../parts/style_side.dart';
 import '../shape.dart';
 import '../spacing.dart';
 import '../theme.dart';
-import 'hero.dart';
 import '../parts/style_layers.dart';
-import '../parts/slots.dart';
+import '../parts/child_widgets.dart';
 import '../parts/corners.dart';
 import '../parts/part_style.dart';
 
@@ -48,7 +46,7 @@ int _stableHash(String text) {
 }
 
 /// The container family a placeholder or an avatar wears: one of the
-/// scheme's three accent containers, with its on-container ink.
+/// scheme's three accent containers, with its on-container colour.
 enum ExpressiveMediaTone {
   /// `primaryContainer` / `onPrimaryContainer` (Material's list avatar).
   primary,
@@ -59,21 +57,21 @@ enum ExpressiveMediaTone {
   /// `tertiaryContainer` / `onTertiaryContainer`.
   tertiary;
 
-  /// The tone [seed] always gets: a name or a slot id picks one of the
+  /// The tone [seed] always gets: a name or an id picks one of the
   /// three, the same one every time.
   static ExpressiveMediaTone of(String seed) =>
       values[_stableHash(seed) % values.length];
 
   /// The container colour of this tone in [colors].
   Color containerIn(ExpressiveColorScheme colors) => switch (this) {
-    primary => colors.role(ListTokens.itemLeadingAvatarColor),
+    primary => colors.role(ExpressiveListTokens.itemLeadingAvatarColor),
     secondary => colors.secondaryContainer,
     tertiary => colors.tertiaryContainer,
   };
 
-  /// The ink on [containerIn].
+  /// The colour on [containerIn].
   Color contentIn(ExpressiveColorScheme colors) => switch (this) {
-    primary => colors.role(ListTokens.itemLeadingAvatarLabelColor),
+    primary => colors.role(ExpressiveListTokens.itemLeadingAvatarLabelColor),
     secondary => colors.onSecondaryContainer,
     tertiary => colors.onTertiaryContainer,
   };
@@ -81,11 +79,11 @@ enum ExpressiveMediaTone {
 
 /// What stands in for a picture while it is pending or missing, in the
 /// look's own material: one tone's container, and on it two of Material's
-/// library shapes (a large one in the tone's ink, faint, running off an
+/// library shapes (a large one in the tone's on-container colour, faint, running off an
 /// edge, and a smaller one in another tone's container), as Material 3
 /// Expressive's own illustrations compose them. A box too small for the
 /// shapes to read (under 96dp on its short side) shows the `image` glyph
-/// in the tone's ink instead. [seed] (the slot id) picks the tone, the
+/// in the tone's on-container colour instead. [seed] (an id) picks the tone, the
 /// shapes and where they sit, so a grid of pending pictures is varied and
 /// stable.
 class ExpressiveImagePlaceholder extends StatelessWidget {
@@ -112,7 +110,7 @@ class ExpressiveImagePlaceholder extends StatelessWidget {
   /// `backgroundBuilder` and `foregroundBuilder`.
   final ExpressiveComponentThemeData? style;
 
-  /// What picks the tone: the slot id.
+  /// What picks the tone: any id, such as the picture's.
   final String seed;
 
   /// Whether the `image` glyph is drawn (off for a very small picture).
@@ -139,7 +137,7 @@ class ExpressiveImagePlaceholder extends StatelessWidget {
               ? (
                   ExpressiveSymbols.image,
                   visual.iconSize?.resolve(states) ??
-                      MediumIconButtonTokens.iconSize,
+                      ExpressiveMediumIconButtonTokens.iconSize,
                   visual.foregroundColor?.resolve(states) ??
                       tone.contentIn(colors),
                 )
@@ -166,7 +164,7 @@ class ExpressiveImagePlaceholder extends StatelessWidget {
                   ExpressiveSymbols.image,
                   size:
                       visual.iconSize?.resolve(states) ??
-                      MediumIconButtonTokens.iconSize,
+                      ExpressiveMediumIconButtonTokens.iconSize,
                   color:
                       visual.foregroundColor?.resolve(states) ??
                       tone.contentIn(colors),
@@ -202,7 +200,7 @@ class ExpressiveImagePlaceholder extends StatelessWidget {
 }
 
 /// The placeholder's art: the tone's container; on it a large library
-/// shape in the tone's ink, faint, off a corner, and a smaller one in the
+/// shape in the tone's on-container colour, faint, off a corner, and a smaller one in the
 /// next tone's container across from it, each turned. [seed] picks both
 /// shapes, the corner and the turns. Under [_artMinimum] on its short side
 /// the shapes would not read, and [glyph] (the `image` symbol, its size and
@@ -342,23 +340,22 @@ class _ShapeArtPainter extends CustomPainter {
       old.glyph != glyph;
 }
 
-/// A picture in a declared media slot (the shared resolver), filling
-/// its box by [fit], at [aspectRatio] when given, masked by [corner] on the
-/// theme's corner scale — or, with [ExpressiveMedia.shaped], by a library
-/// shape (a hero moment).
+/// A picture ([image]) filling its box by [fit], at [aspectRatio] when
+/// given, masked by [corner] on the theme's corner scale — or, with
+/// [ExpressiveMedia.shaped], by a library shape.
 ///
-/// While the picture is pending, and when it misses, [placeholder] stands
-/// in ([ExpressiveImagePlaceholder] when null): layout, first paint and
-/// publication never wait for it. Announced as an image of [semanticLabel];
-/// decorative (silent) when that is null.
+/// While the picture loads, when it fails, and when [image] is null,
+/// [placeholder] stands in ([ExpressiveImagePlaceholder] when null): layout
+/// and first paint never wait for it. Announced as an image of
+/// [semanticLabel]; decorative (silent) when that is null.
 ///
 /// ```dart
-/// ExpressiveMedia(slotId: 'hero', aspectRatio: 16 / 9, corner: ExpressiveCorner.extraLarge)
+/// ExpressiveMedia(image: const AssetImage('assets/harbour.jpg'), aspectRatio: 16 / 9, corner: ExpressiveCorner.extraLarge)
 /// ```
 class ExpressiveMedia extends StatelessWidget {
-  /// An image of the media slot [slotId].
+  /// [image] in a box of [aspectRatio], rounded by [corner].
   const ExpressiveMedia({
-    required this.slotId,
+    this.image,
     this.aspectRatio,
     this.fit = BoxFit.cover,
     this.alignment = Alignment.center,
@@ -370,11 +367,9 @@ class ExpressiveMedia extends StatelessWidget {
   }) : shape = null;
 
   /// A picture masked by the library [shape] (Compose's
-  /// `Modifier.clip(MaterialShapes.X.toShape())`), square by default: a
-  /// hero moment by Material's guidance (one per page, in an
-  /// [ExpressiveHeroMoment]).
+  /// `Modifier.clip(MaterialShapes.X.toShape())`), square by default.
   const ExpressiveMedia.shaped({
-    required this.slotId,
+    this.image,
     required ExpressiveMaterialShape this.shape,
     this.aspectRatio = 1,
     this.fit = BoxFit.cover,
@@ -394,8 +389,10 @@ class ExpressiveMedia extends StatelessWidget {
   /// `backgroundBuilder` and `foregroundBuilder`.
   final ExpressiveComponentThemeData? style;
 
-  /// The declared media slot the picture resolves from.
-  final String slotId;
+  /// The picture: an asset, a file, the network or bytes in memory, as
+  /// [Image.image] takes it. [placeholder] stands in while it loads, when it
+  /// fails, and when this is null.
+  final ImageProvider? image;
 
   /// The width-to-height ratio of the box; when null the picture fills the
   /// incoming constraints (square where they are unbounded).
@@ -436,14 +433,21 @@ class ExpressiveMedia extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = context.expressiveTheme;
-    Widget picture = MediaSlotImage(
-      slotId: slotId,
-      fit: fit,
-      alignment: alignment,
-      fallback:
-          placeholder ??
-          ExpressiveImagePlaceholder._plain(seed: slotId, style: style),
-    );
+    final ImageProvider? provider = image;
+    final fallback =
+        placeholder ??
+        ExpressiveImagePlaceholder._plain(
+          seed: '${provider ?? semanticLabel ?? ''}',
+          style: style,
+        );
+    Widget picture = provider == null
+        ? fallback
+        : _picture(
+            provider,
+            fit: fit,
+            alignment: alignment,
+            fallback: fallback,
+          );
     picture = SizedBox.expand(child: picture);
     picture = ExpressiveSurface(
       componentStyle: theme.imageTheme,
@@ -493,7 +497,9 @@ class ExpressiveMedia extends StatelessWidget {
           defaultValue: null,
         ),
       )
-      ..add(StringProperty('slotId', slotId))
+      ..add(
+        DiagnosticsProperty<ImageProvider>('image', image, defaultValue: null),
+      )
       ..add(DoubleProperty('aspectRatio', aspectRatio, defaultValue: 1))
       ..add(DiagnosticsProperty<BoxFit>('fit', fit, defaultValue: BoxFit.cover))
       ..add(
@@ -521,44 +527,44 @@ class ExpressiveMedia extends StatelessWidget {
   }
 }
 
-/// The avatar's sizes. `m` is Material's (`ListTokens.ItemLeadingAvatar*`:
+/// The avatar's sizes. `m` is Material's (`ExpressiveListTokens.ItemLeadingAvatar*`:
 /// 40dp, initials in `titleMedium`); the others take the sizes Material's
 /// own avatars wear elsewhere — the chip's 24, the app bar's 32 — and the
 /// icon button's containers (56, 96), each with that component's icon size.
 enum ExpressiveAvatarSize {
-  /// 24dp: a chip's avatar (`ChipsTokens.AvatarSize`), in a dense row or a
+  /// 24dp: a chip's avatar (`ExpressiveChipsTokens.AvatarSize`), in a dense row or a
   /// stack.
   extraSmall(
-    ChipsTokens.avatarSize,
-    ChipsTokens.leadingIconSize,
+    ExpressiveChipsTokens.avatarSize,
+    ExpressiveChipsTokens.leadingIconSize,
     ExpressiveTypeKey.labelSmall,
   ),
 
-  /// 32dp: an app bar's avatar (`AppBarTokens.AvatarSize`).
+  /// 32dp: an app bar's avatar (`ExpressiveAppBarTokens.AvatarSize`).
   small(
-    AppBarTokens.avatarSize,
-    XSmallIconButtonTokens.iconSize,
+    ExpressiveAppBarTokens.avatarSize,
+    ExpressiveXSmallIconButtonTokens.iconSize,
     ExpressiveTypeKey.labelLarge,
   ),
 
   /// 40dp: a list item's leading avatar, Material's avatar.
   medium(
-    ListTokens.itemLeadingAvatarSize,
-    ListTokens.itemLeadingIconSize,
-    ListTokens.itemLeadingAvatarLabelFont,
+    ExpressiveListTokens.itemLeadingAvatarSize,
+    ExpressiveListTokens.itemLeadingIconSize,
+    ExpressiveListTokens.itemLeadingAvatarLabelFont,
   ),
 
   /// 56dp: a profile header's avatar (the medium icon button's container).
   large(
-    MediumIconButtonTokens.containerHeight,
-    MediumIconButtonTokens.iconSize,
+    ExpressiveMediumIconButtonTokens.containerHeight,
+    ExpressiveMediumIconButtonTokens.iconSize,
     ExpressiveTypeKey.titleLarge,
   ),
 
   /// 96dp: a profile page's portrait (the large icon button's container).
   extraLarge(
-    LargeIconButtonTokens.containerHeight,
-    LargeIconButtonTokens.iconSize,
+    ExpressiveLargeIconButtonTokens.containerHeight,
+    ExpressiveLargeIconButtonTokens.iconSize,
     ExpressiveTypeKey.headlineLarge,
   );
 
@@ -574,27 +580,26 @@ enum ExpressiveAvatarSize {
   final ExpressiveTypeKey label;
 }
 
-/// A person's or an entity's face in a small fixed shape: the photo in
-/// [slotId] when given (the initials standing in while it is pending or
-/// missing), else [icon] when given, else the initials of [name] — on a
+/// A person or an entity in a small fixed shape: the photo
+/// [image] when given (the initials standing in while it loads or when it
+/// fails), else [icon] when given, else the initials of [name] — on a
 /// tone's container: [tone], or when that is null the tone [name] always
 /// picks, so a list of people is varied and each person keeps a colour
 /// (`ExpressiveMediaTone.primary` is Material's list avatar exactly).
 ///
-/// The shape is a circle (`ListTokens.ItemLeadingAvatarShape`, corner
-/// full); [shape] masks it with a library shape instead — a hero moment by
-/// Material's guidance (one per page, in an [ExpressiveHeroMoment]).
-/// Announced as an image of
+/// The shape is a circle (`ExpressiveListTokens.ItemLeadingAvatarShape`, corner
+/// full); [shape] masks it with a library shape instead, which Material's
+/// guidance keeps to one standout avatar a page. Announced as an image of
 /// [name].
 ///
 /// ```dart
-/// ExpressiveAvatar(name: 'Mara Quist', slotId: 'face-mara', size: ExpressiveAvatarSize.large)
+/// ExpressiveAvatar(name: 'Mara Quist', image: const AssetImage('assets/mara.jpg'), size: ExpressiveAvatarSize.large)
 /// ```
 class ExpressiveAvatar extends StatelessWidget {
-  /// An avatar for [name], showing the photo in [slotId] or [icon] when given.
+  /// An avatar for [name], showing the photo [image] or [icon] when given.
   const ExpressiveAvatar({
     required this.name,
-    this.slotId,
+    this.image,
     this.icon,
     this.size = ExpressiveAvatarSize.medium,
     this.tone,
@@ -611,11 +616,12 @@ class ExpressiveAvatar extends StatelessWidget {
   /// `elevation` and `shadows`.
   final ExpressiveComponentThemeData? style;
 
-  /// Whose face this is: its initials, and what a screen reader says.
+  /// Whose avatar this is: its initials, and what a screen reader says.
   final String name;
 
-  /// The declared media slot of the photo, if any.
-  final String? slotId;
+  /// Their photo, as [Image.image] takes it; the initials stand in while it
+  /// loads and when it fails.
+  final ImageProvider? image;
 
   /// A glyph in place of the initials (an entity, an unknown person).
   final Widget? icon;
@@ -626,7 +632,7 @@ class ExpressiveAvatar extends StatelessWidget {
   /// The container family; the one [name] picks when null.
   final ExpressiveMediaTone? tone;
 
-  /// A library shape mask in place of the circle (a hero moment).
+  /// A library shape mask in place of the circle.
   final ExpressiveMaterialShape? shape;
 
   /// The initials [name] prints: the first letter of each of its first two
@@ -692,13 +698,13 @@ class ExpressiveAvatar extends StatelessWidget {
       visual.overlayColor?.resolve(states) ?? expressiveTransparent,
       visual.backgroundColor?.resolve(states) ?? resolved.containerIn(colors),
     );
-    // A style's own or most size sets the face; it keeps the size's square
+    // A style's own or most size sets the avatar; it keeps the size's square
     // otherwise.
     final fixed = visual.fixedSize?.resolve(states);
     final most = visual.maximumSize?.resolve(states);
     final box = fixed == null && most == null
         ? Size.square(dimension)
-        : expressiveFaceBounds(
+        : expressiveStyleBounds(
             Size.square(dimension),
             minimum: visual.minimumSize?.resolve(states),
             maximum: most,
@@ -718,7 +724,7 @@ class ExpressiveAvatar extends StatelessWidget {
                 math.min(box.width, box.height) -
                 math.max(padding.horizontal, padding.vertical),
             child: glyph != null || initials.isEmpty
-                ? expressivePlainIconSlot(
+                ? expressivePlainIconChild(
                     glyph ?? const Icon(ExpressiveSymbols.person),
                     size: visual.iconSize?.resolve(states) ?? size.iconSize,
                     color: ink,
@@ -735,10 +741,16 @@ class ExpressiveAvatar extends StatelessWidget {
         ),
       ),
     );
-    final slot = slotId;
-    final Widget content = slot == null
+    final ImageProvider? photo = image;
+    final Widget content = photo == null
         ? face
-        : MediaSlotImage(slotId: slot, fallback: face);
+        : _picture(
+            photo,
+            fit: BoxFit.cover,
+            alignment: Alignment.center,
+            fallback: face,
+          );
+
     return Semantics(
       image: true,
       label: name,
@@ -779,7 +791,9 @@ class ExpressiveAvatar extends StatelessWidget {
         ),
       )
       ..add(StringProperty('name', name))
-      ..add(StringProperty('slotId', slotId, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<ImageProvider>('image', image, defaultValue: null),
+      )
       ..add(DiagnosticsProperty<Widget>('icon', icon, defaultValue: null))
       ..add(
         EnumProperty<ExpressiveAvatarSize>(
@@ -799,38 +813,34 @@ class ExpressiveAvatar extends StatelessWidget {
   }
 }
 
-/// One face of an [ExpressiveAvatarGroup]: whose, and their picture — an
-/// [image], or the app's picture slot [slotId] — with their initials
-/// standing in when there is none.
+/// One member of an [ExpressiveAvatarGroup]: whose, and their picture
+/// ([image]), with their initials standing in when there is none.
 @immutable
-class ExpressiveFace {
-  /// [name]'s face.
-  const ExpressiveFace(this.name, {this.slotId, this.image});
+class ExpressiveAvatarGroupMember {
+  /// [name], as a member.
+  const ExpressiveAvatarGroupMember(this.name, {this.image});
 
   /// Their name as the app shows it.
   final String name;
 
-  /// Their picture slot.
-  final String? slotId;
-
-  /// Their picture; it wins over [slotId].
+  /// Their picture.
   final ImageProvider? image;
 }
 
-/// Who is in: the first [max] faces side by side from the start, 4dp
+/// Who is in: the first [max] members side by side from the start, 4dp
 /// apart, then one `surfaceContainerHighest` disc counting the rest of
-/// [total] (`+3`). The faces never overlap: in Material two surfaces of one
-/// level stand beside each other, never one through the other. Each face is
+/// [total] (`+3`). The avatars never overlap: in Material two surfaces of one
+/// level stand beside each other, never one through the other. Each avatar is
 /// an [ExpressiveAvatar] at [size] (a picture in the same circle); a screen
 /// reader hears [semanticLabel], or the names shown and how many more.
 ///
 /// ```dart
-/// ExpressiveAvatarGroup(faces: const [ExpressiveFace('Noor Wahid'), ExpressiveFace('Ada Kim'), ExpressiveFace('Jon Ruiz')], total: 7)
+/// ExpressiveAvatarGroup(members: const [ExpressiveAvatarGroupMember('Noor Wahid'), ExpressiveAvatarGroupMember('Ada Kim'), ExpressiveAvatarGroupMember('Jon Ruiz')], total: 7)
 /// ```
 class ExpressiveAvatarGroup extends StatelessWidget {
-  /// A row of [faces].
+  /// A row of [members].
   const ExpressiveAvatarGroup({
-    required this.faces,
+    required this.members,
     this.total,
     this.max = 4,
     this.size = ExpressiveAvatarSize.small,
@@ -839,23 +849,23 @@ class ExpressiveAvatarGroup extends StatelessWidget {
     super.key,
   }) : assert(max > 0, 'a pile shows at least one face');
 
-  /// Stateful visual overrides for every face and the remaining count.
+  /// Stateful visual overrides for every avatar and the remaining count.
   ///
   /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
   /// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
   /// `textStyle`, `borderRadius`, `maximumSize`, `fixedSize`, `alignment`,
   /// `elevation`, `shadows`, `tapTargetSize`, `motion`, `backgroundBuilder` and
-  /// `foregroundBuilder`. `iconSize` doesn't apply: a group's faces show
+  /// `foregroundBuilder`. `iconSize` doesn't apply: a group's avatars show
   /// initials or pictures, never a glyph.
   final ExpressiveComponentThemeData? style;
 
-  /// The faces, in order; the first stands at the start.
-  final List<ExpressiveFace> faces;
+  /// The members, in order; the first stands at the start.
+  final List<ExpressiveAvatarGroupMember> members;
 
-  /// How many there are in all; the length of [faces] when null.
+  /// How many there are in all; the length of [members] when null.
   final int? total;
 
-  /// How many faces show before the count.
+  /// How many members show before the count.
   final int max;
 
   /// The avatars' size.
@@ -874,7 +884,7 @@ class ExpressiveAvatarGroup extends StatelessWidget {
     final mask =
         customMask ?? expressiveCornersOver(t, corners, const CircleBorder());
     final round = customMask == null && corners == null;
-    // No rim of its own: a face's edge is the style's side or outline.
+    // No rim of its own: an avatar's edge is the style's side or outline.
     final outline = expressiveStyleOutline(visual.outline, states);
     final side =
         expressiveStyleSide(visual.side, states) ??
@@ -902,21 +912,21 @@ class ExpressiveAvatarGroup extends StatelessWidget {
         math.max(padding.horizontal, padding.vertical) + 12,
       ),
     );
-    // A style's own or most size sets each face; the size's square otherwise.
+    // A style's own or most size sets each avatar; the size's square otherwise.
     final fixed = visual.fixedSize?.resolve(states);
     final most = visual.maximumSize?.resolve(states);
     final box = fixed == null && most == null
         ? Size.square(dimension)
-        : expressiveFaceBounds(
+        : expressiveStyleBounds(
             Size.square(dimension),
             minimum: visual.minimumSize?.resolve(states),
             maximum: most,
             fixed: fixed,
           ).constrain(Size.square(dimension));
-    // Each face stands the spacing scale's 4dp after the one before.
+    // Each avatar stands the spacing scale's 4dp after the one before.
     final step = box.width + ExpressiveSpacing.s4;
     // A styled rim shares its safe area with the initials and paints only
-    // once; the group casts each face's shadows, so the face casts none.
+    // once; the group casts each avatar's shadows, so the avatar casts none.
     final faceStyle = visual.isEmpty && customMask == null
         ? style
         : visual.copyWith(
@@ -935,26 +945,21 @@ class ExpressiveAvatarGroup extends StatelessWidget {
     final shadows = visual.shadows?.resolve(states);
     return LayoutBuilder(
       builder: (context, constraints) {
-        final all = math.max(total ?? faces.length, faces.length);
+        final all = math.max(total ?? members.length, members.length);
         final capacity = constraints.maxWidth.isFinite
             ? math.max(
                 1,
                 1 + ((constraints.maxWidth - box.width) / step).floor(),
               )
             : max + 1;
-        final desired = math.min(max, faces.length);
+        final desired = math.min(max, members.length);
         final shown = math.min(
           desired,
           math.max(0, capacity - (all > desired || desired > capacity ? 1 : 0)),
         );
         final rest = all - shown;
-        Widget face(ExpressiveFace value) => value.image == null
-            ? ExpressiveAvatar(
-                name: value.name,
-                slotId: value.slotId,
-                size: size,
-                style: faceStyle,
-              )
+        Widget face(ExpressiveAvatarGroupMember value) => value.image == null
+            ? ExpressiveAvatar(name: value.name, size: size, style: faceStyle)
             : ClipPath(
                 clipper: ShapeBorderClipper(shape: mask),
                 child: Image(
@@ -975,7 +980,7 @@ class ExpressiveAvatarGroup extends StatelessWidget {
           ),
         );
         final discs = <Widget>[
-          for (var i = 0; i < shown; i++) ringed(face(faces[i])),
+          for (var i = 0; i < shown; i++) ringed(face(members[i])),
           if (rest > 0)
             ringed(
               SizedBox(
@@ -1022,7 +1027,7 @@ class ExpressiveAvatarGroup extends StatelessWidget {
         final spoken =
             semanticLabel ??
             <String>[
-              for (var i = 0; i < shown; i++) faces[i].name,
+              for (var i = 0; i < shown; i++) members[i].name,
               if (rest > 0) '+$rest',
             ].join(', ');
         return Semantics(
@@ -1062,7 +1067,7 @@ class ExpressiveAvatarGroup extends StatelessWidget {
           defaultValue: null,
         ),
       )
-      ..add(IterableProperty<ExpressiveFace>('faces', faces))
+      ..add(IterableProperty<ExpressiveAvatarGroupMember>('members', members))
       ..add(IntProperty('total', total, defaultValue: null))
       ..add(IntProperty('max', max, defaultValue: 4))
       ..add(
@@ -1079,7 +1084,7 @@ class ExpressiveAvatarGroup extends StatelessWidget {
 // A circle fits any centered rectangle whose diagonal fits its diameter.
 // Using an inscribed square needlessly shrinks short initials and counts.
 //
-// Words are measured by their ink band (the line's ascent and descent, not
+// Words are measured by their glyph band (the line's ascent and descent, not
 // the style's leading), and every avatar of one size and style prints its
 // words at one scale: the one the widest pair of capitals ("MW") needs, so
 // "MO" sits beside "SR" and "Y" at the same size. Words wider still (three
@@ -1124,7 +1129,7 @@ Widget _fitAvatarContent(
     natural = Size.square(
       child.size ??
           IconTheme.of(context).size ??
-          ListTokens.itemLeadingIconSize,
+          ExpressiveListTokens.itemLeadingIconSize,
     );
     final diagonal = natural.width * math.sqrt2;
     scale = diagonal <= diameter ? 1.0 : math.max(0, diameter) / diagonal;
@@ -1138,3 +1143,21 @@ Widget _fitAvatarContent(
     child: fitted,
   );
 }
+
+/// [image] drawn by [fit] and [alignment], [fallback] in its place while it
+/// loads and when it fails.
+Widget _picture(
+  ImageProvider image, {
+  required BoxFit fit,
+  required AlignmentGeometry alignment,
+  required Widget fallback,
+}) => Image(
+  image: image,
+  fit: fit,
+  alignment: alignment,
+  excludeFromSemantics: true,
+  gaplessPlayback: true,
+  frameBuilder: (context, child, frame, wasSynchronouslyLoaded) =>
+      wasSynchronouslyLoaded || frame != null ? child : fallback,
+  errorBuilder: (context, error, stackTrace) => fallback,
+);

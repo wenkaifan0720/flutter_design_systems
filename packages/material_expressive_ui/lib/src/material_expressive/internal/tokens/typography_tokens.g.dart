@@ -12,309 +12,312 @@ import 'token_types.g.dart';
 import 'type_scale_tokens.g.dart';
 
 /// Compose's `TypographyTokens`.
-abstract final class TypographyTokens {
+abstract final class ExpressiveTypographyTokens {
   /// TypographyTokens.kt line 27: `TypographyTokens.BodyLarge`, which no DB
   /// token names.
   static const ExpressiveTextStyleToken bodyLarge = ExpressiveTextStyleToken(
-    fontFamily: TypeScaleTokens.bodyLargeFont,
-    fontWeight: TypeScaleTokens.bodyLargeWeight,
-    fontSize: TypeScaleTokens.bodyLargeSize,
-    lineHeight: TypeScaleTokens.bodyLargeLineHeight,
-    letterSpacing: TypeScaleTokens.bodyLargeTracking,
+    fontFamily: ExpressiveTypeScaleTokens.bodyLargeFont,
+    fontWeight: ExpressiveTypeScaleTokens.bodyLargeWeight,
+    fontSize: ExpressiveTypeScaleTokens.bodyLargeSize,
+    lineHeight: ExpressiveTypeScaleTokens.bodyLargeLineHeight,
+    letterSpacing: ExpressiveTypeScaleTokens.bodyLargeTracking,
   );
 
   /// TypographyTokens.kt line 37: `TypographyTokens.BodyMedium`, which no DB
   /// token names.
   static const ExpressiveTextStyleToken bodyMedium = ExpressiveTextStyleToken(
-    fontFamily: TypeScaleTokens.bodyMediumFont,
-    fontWeight: TypeScaleTokens.bodyMediumWeight,
-    fontSize: TypeScaleTokens.bodyMediumSize,
-    lineHeight: TypeScaleTokens.bodyMediumLineHeight,
-    letterSpacing: TypeScaleTokens.bodyMediumTracking,
+    fontFamily: ExpressiveTypeScaleTokens.bodyMediumFont,
+    fontWeight: ExpressiveTypeScaleTokens.bodyMediumWeight,
+    fontSize: ExpressiveTypeScaleTokens.bodyMediumSize,
+    lineHeight: ExpressiveTypeScaleTokens.bodyMediumLineHeight,
+    letterSpacing: ExpressiveTypeScaleTokens.bodyMediumTracking,
   );
 
   /// TypographyTokens.kt line 47: `TypographyTokens.BodySmall`, which no DB
   /// token names.
   static const ExpressiveTextStyleToken bodySmall = ExpressiveTextStyleToken(
-    fontFamily: TypeScaleTokens.bodySmallFont,
-    fontWeight: TypeScaleTokens.bodySmallWeight,
-    fontSize: TypeScaleTokens.bodySmallSize,
-    lineHeight: TypeScaleTokens.bodySmallLineHeight,
-    letterSpacing: TypeScaleTokens.bodySmallTracking,
+    fontFamily: ExpressiveTypeScaleTokens.bodySmallFont,
+    fontWeight: ExpressiveTypeScaleTokens.bodySmallWeight,
+    fontSize: ExpressiveTypeScaleTokens.bodySmallSize,
+    lineHeight: ExpressiveTypeScaleTokens.bodySmallLineHeight,
+    letterSpacing: ExpressiveTypeScaleTokens.bodySmallTracking,
   );
 
   /// TypographyTokens.kt line 57: `TypographyTokens.DisplayLarge`, which no DB
   /// token names.
   static const ExpressiveTextStyleToken displayLarge = ExpressiveTextStyleToken(
-    fontFamily: TypeScaleTokens.displayLargeFont,
-    fontWeight: TypeScaleTokens.displayLargeWeight,
-    fontSize: TypeScaleTokens.displayLargeSize,
-    lineHeight: TypeScaleTokens.displayLargeLineHeight,
-    letterSpacing: TypeScaleTokens.displayLargeTracking,
+    fontFamily: ExpressiveTypeScaleTokens.displayLargeFont,
+    fontWeight: ExpressiveTypeScaleTokens.displayLargeWeight,
+    fontSize: ExpressiveTypeScaleTokens.displayLargeSize,
+    lineHeight: ExpressiveTypeScaleTokens.displayLargeLineHeight,
+    letterSpacing: ExpressiveTypeScaleTokens.displayLargeTracking,
   );
 
   /// TypographyTokens.kt line 67: `TypographyTokens.DisplayMedium`, which no DB
   /// token names.
   static const ExpressiveTextStyleToken displayMedium =
       ExpressiveTextStyleToken(
-        fontFamily: TypeScaleTokens.displayMediumFont,
-        fontWeight: TypeScaleTokens.displayMediumWeight,
-        fontSize: TypeScaleTokens.displayMediumSize,
-        lineHeight: TypeScaleTokens.displayMediumLineHeight,
-        letterSpacing: TypeScaleTokens.displayMediumTracking,
+        fontFamily: ExpressiveTypeScaleTokens.displayMediumFont,
+        fontWeight: ExpressiveTypeScaleTokens.displayMediumWeight,
+        fontSize: ExpressiveTypeScaleTokens.displayMediumSize,
+        lineHeight: ExpressiveTypeScaleTokens.displayMediumLineHeight,
+        letterSpacing: ExpressiveTypeScaleTokens.displayMediumTracking,
       );
 
   /// TypographyTokens.kt line 77: `TypographyTokens.DisplaySmall`, which no DB
   /// token names.
   static const ExpressiveTextStyleToken displaySmall = ExpressiveTextStyleToken(
-    fontFamily: TypeScaleTokens.displaySmallFont,
-    fontWeight: TypeScaleTokens.displaySmallWeight,
-    fontSize: TypeScaleTokens.displaySmallSize,
-    lineHeight: TypeScaleTokens.displaySmallLineHeight,
-    letterSpacing: TypeScaleTokens.displaySmallTracking,
+    fontFamily: ExpressiveTypeScaleTokens.displaySmallFont,
+    fontWeight: ExpressiveTypeScaleTokens.displaySmallWeight,
+    fontSize: ExpressiveTypeScaleTokens.displaySmallSize,
+    lineHeight: ExpressiveTypeScaleTokens.displaySmallLineHeight,
+    letterSpacing: ExpressiveTypeScaleTokens.displaySmallTracking,
   );
 
   /// TypographyTokens.kt line 87: `TypographyTokens.HeadlineLarge`, which no DB
   /// token names.
   static const ExpressiveTextStyleToken headlineLarge =
       ExpressiveTextStyleToken(
-        fontFamily: TypeScaleTokens.headlineLargeFont,
-        fontWeight: TypeScaleTokens.headlineLargeWeight,
-        fontSize: TypeScaleTokens.headlineLargeSize,
-        lineHeight: TypeScaleTokens.headlineLargeLineHeight,
-        letterSpacing: TypeScaleTokens.headlineLargeTracking,
+        fontFamily: ExpressiveTypeScaleTokens.headlineLargeFont,
+        fontWeight: ExpressiveTypeScaleTokens.headlineLargeWeight,
+        fontSize: ExpressiveTypeScaleTokens.headlineLargeSize,
+        lineHeight: ExpressiveTypeScaleTokens.headlineLargeLineHeight,
+        letterSpacing: ExpressiveTypeScaleTokens.headlineLargeTracking,
       );
 
   /// TypographyTokens.kt line 97: `TypographyTokens.HeadlineMedium`, which no
   /// DB token names.
   static const ExpressiveTextStyleToken headlineMedium =
       ExpressiveTextStyleToken(
-        fontFamily: TypeScaleTokens.headlineMediumFont,
-        fontWeight: TypeScaleTokens.headlineMediumWeight,
-        fontSize: TypeScaleTokens.headlineMediumSize,
-        lineHeight: TypeScaleTokens.headlineMediumLineHeight,
-        letterSpacing: TypeScaleTokens.headlineMediumTracking,
+        fontFamily: ExpressiveTypeScaleTokens.headlineMediumFont,
+        fontWeight: ExpressiveTypeScaleTokens.headlineMediumWeight,
+        fontSize: ExpressiveTypeScaleTokens.headlineMediumSize,
+        lineHeight: ExpressiveTypeScaleTokens.headlineMediumLineHeight,
+        letterSpacing: ExpressiveTypeScaleTokens.headlineMediumTracking,
       );
 
   /// TypographyTokens.kt line 107: `TypographyTokens.HeadlineSmall`, which no
   /// DB token names.
   static const ExpressiveTextStyleToken headlineSmall =
       ExpressiveTextStyleToken(
-        fontFamily: TypeScaleTokens.headlineSmallFont,
-        fontWeight: TypeScaleTokens.headlineSmallWeight,
-        fontSize: TypeScaleTokens.headlineSmallSize,
-        lineHeight: TypeScaleTokens.headlineSmallLineHeight,
-        letterSpacing: TypeScaleTokens.headlineSmallTracking,
+        fontFamily: ExpressiveTypeScaleTokens.headlineSmallFont,
+        fontWeight: ExpressiveTypeScaleTokens.headlineSmallWeight,
+        fontSize: ExpressiveTypeScaleTokens.headlineSmallSize,
+        lineHeight: ExpressiveTypeScaleTokens.headlineSmallLineHeight,
+        letterSpacing: ExpressiveTypeScaleTokens.headlineSmallTracking,
       );
 
   /// TypographyTokens.kt line 117: `TypographyTokens.LabelLarge`, which no DB
   /// token names.
   static const ExpressiveTextStyleToken labelLarge = ExpressiveTextStyleToken(
-    fontFamily: TypeScaleTokens.labelLargeFont,
-    fontWeight: TypeScaleTokens.labelLargeWeight,
-    fontSize: TypeScaleTokens.labelLargeSize,
-    lineHeight: TypeScaleTokens.labelLargeLineHeight,
-    letterSpacing: TypeScaleTokens.labelLargeTracking,
+    fontFamily: ExpressiveTypeScaleTokens.labelLargeFont,
+    fontWeight: ExpressiveTypeScaleTokens.labelLargeWeight,
+    fontSize: ExpressiveTypeScaleTokens.labelLargeSize,
+    lineHeight: ExpressiveTypeScaleTokens.labelLargeLineHeight,
+    letterSpacing: ExpressiveTypeScaleTokens.labelLargeTracking,
   );
 
   /// TypographyTokens.kt line 127: `TypographyTokens.LabelMedium`, which no DB
   /// token names.
   static const ExpressiveTextStyleToken labelMedium = ExpressiveTextStyleToken(
-    fontFamily: TypeScaleTokens.labelMediumFont,
-    fontWeight: TypeScaleTokens.labelMediumWeight,
-    fontSize: TypeScaleTokens.labelMediumSize,
-    lineHeight: TypeScaleTokens.labelMediumLineHeight,
-    letterSpacing: TypeScaleTokens.labelMediumTracking,
+    fontFamily: ExpressiveTypeScaleTokens.labelMediumFont,
+    fontWeight: ExpressiveTypeScaleTokens.labelMediumWeight,
+    fontSize: ExpressiveTypeScaleTokens.labelMediumSize,
+    lineHeight: ExpressiveTypeScaleTokens.labelMediumLineHeight,
+    letterSpacing: ExpressiveTypeScaleTokens.labelMediumTracking,
   );
 
   /// TypographyTokens.kt line 137: `TypographyTokens.LabelSmall`, which no DB
   /// token names.
   static const ExpressiveTextStyleToken labelSmall = ExpressiveTextStyleToken(
-    fontFamily: TypeScaleTokens.labelSmallFont,
-    fontWeight: TypeScaleTokens.labelSmallWeight,
-    fontSize: TypeScaleTokens.labelSmallSize,
-    lineHeight: TypeScaleTokens.labelSmallLineHeight,
-    letterSpacing: TypeScaleTokens.labelSmallTracking,
+    fontFamily: ExpressiveTypeScaleTokens.labelSmallFont,
+    fontWeight: ExpressiveTypeScaleTokens.labelSmallWeight,
+    fontSize: ExpressiveTypeScaleTokens.labelSmallSize,
+    lineHeight: ExpressiveTypeScaleTokens.labelSmallLineHeight,
+    letterSpacing: ExpressiveTypeScaleTokens.labelSmallTracking,
   );
 
   /// TypographyTokens.kt line 147: `TypographyTokens.TitleLarge`, which no DB
   /// token names.
   static const ExpressiveTextStyleToken titleLarge = ExpressiveTextStyleToken(
-    fontFamily: TypeScaleTokens.titleLargeFont,
-    fontWeight: TypeScaleTokens.titleLargeWeight,
-    fontSize: TypeScaleTokens.titleLargeSize,
-    lineHeight: TypeScaleTokens.titleLargeLineHeight,
-    letterSpacing: TypeScaleTokens.titleLargeTracking,
+    fontFamily: ExpressiveTypeScaleTokens.titleLargeFont,
+    fontWeight: ExpressiveTypeScaleTokens.titleLargeWeight,
+    fontSize: ExpressiveTypeScaleTokens.titleLargeSize,
+    lineHeight: ExpressiveTypeScaleTokens.titleLargeLineHeight,
+    letterSpacing: ExpressiveTypeScaleTokens.titleLargeTracking,
   );
 
   /// TypographyTokens.kt line 157: `TypographyTokens.TitleMedium`, which no DB
   /// token names.
   static const ExpressiveTextStyleToken titleMedium = ExpressiveTextStyleToken(
-    fontFamily: TypeScaleTokens.titleMediumFont,
-    fontWeight: TypeScaleTokens.titleMediumWeight,
-    fontSize: TypeScaleTokens.titleMediumSize,
-    lineHeight: TypeScaleTokens.titleMediumLineHeight,
-    letterSpacing: TypeScaleTokens.titleMediumTracking,
+    fontFamily: ExpressiveTypeScaleTokens.titleMediumFont,
+    fontWeight: ExpressiveTypeScaleTokens.titleMediumWeight,
+    fontSize: ExpressiveTypeScaleTokens.titleMediumSize,
+    lineHeight: ExpressiveTypeScaleTokens.titleMediumLineHeight,
+    letterSpacing: ExpressiveTypeScaleTokens.titleMediumTracking,
   );
 
   /// TypographyTokens.kt line 167: `TypographyTokens.TitleSmall`, which no DB
   /// token names.
   static const ExpressiveTextStyleToken titleSmall = ExpressiveTextStyleToken(
-    fontFamily: TypeScaleTokens.titleSmallFont,
-    fontWeight: TypeScaleTokens.titleSmallWeight,
-    fontSize: TypeScaleTokens.titleSmallSize,
-    lineHeight: TypeScaleTokens.titleSmallLineHeight,
-    letterSpacing: TypeScaleTokens.titleSmallTracking,
+    fontFamily: ExpressiveTypeScaleTokens.titleSmallFont,
+    fontWeight: ExpressiveTypeScaleTokens.titleSmallWeight,
+    fontSize: ExpressiveTypeScaleTokens.titleSmallSize,
+    lineHeight: ExpressiveTypeScaleTokens.titleSmallLineHeight,
+    letterSpacing: ExpressiveTypeScaleTokens.titleSmallTracking,
   );
 
   /// Hand-added upstream, after the generated tokens.
   static const ExpressiveTextStyleToken bodyLargeEmphasized =
       ExpressiveTextStyleToken(
-        fontFamily: TypeScaleTokens.bodyLargeEmphasizedFont,
-        fontWeight: TypeScaleTokens.bodyLargeEmphasizedWeight,
-        fontSize: TypeScaleTokens.bodyLargeEmphasizedSize,
-        lineHeight: TypeScaleTokens.bodyLargeEmphasizedLineHeight,
-        letterSpacing: TypeScaleTokens.bodyLargeEmphasizedTracking,
+        fontFamily: ExpressiveTypeScaleTokens.bodyLargeEmphasizedFont,
+        fontWeight: ExpressiveTypeScaleTokens.bodyLargeEmphasizedWeight,
+        fontSize: ExpressiveTypeScaleTokens.bodyLargeEmphasizedSize,
+        lineHeight: ExpressiveTypeScaleTokens.bodyLargeEmphasizedLineHeight,
+        letterSpacing: ExpressiveTypeScaleTokens.bodyLargeEmphasizedTracking,
       );
 
   /// Hand-added upstream, after the generated tokens.
   static const ExpressiveTextStyleToken bodyMediumEmphasized =
       ExpressiveTextStyleToken(
-        fontFamily: TypeScaleTokens.bodyMediumEmphasizedFont,
-        fontWeight: TypeScaleTokens.bodyMediumEmphasizedWeight,
-        fontSize: TypeScaleTokens.bodyMediumEmphasizedSize,
-        lineHeight: TypeScaleTokens.bodyMediumEmphasizedLineHeight,
-        letterSpacing: TypeScaleTokens.bodyMediumEmphasizedTracking,
+        fontFamily: ExpressiveTypeScaleTokens.bodyMediumEmphasizedFont,
+        fontWeight: ExpressiveTypeScaleTokens.bodyMediumEmphasizedWeight,
+        fontSize: ExpressiveTypeScaleTokens.bodyMediumEmphasizedSize,
+        lineHeight: ExpressiveTypeScaleTokens.bodyMediumEmphasizedLineHeight,
+        letterSpacing: ExpressiveTypeScaleTokens.bodyMediumEmphasizedTracking,
       );
 
   /// Hand-added upstream, after the generated tokens.
   static const ExpressiveTextStyleToken bodySmallEmphasized =
       ExpressiveTextStyleToken(
-        fontFamily: TypeScaleTokens.bodySmallEmphasizedFont,
-        fontWeight: TypeScaleTokens.bodySmallEmphasizedWeight,
-        fontSize: TypeScaleTokens.bodySmallEmphasizedSize,
-        lineHeight: TypeScaleTokens.bodySmallEmphasizedLineHeight,
-        letterSpacing: TypeScaleTokens.bodySmallEmphasizedTracking,
+        fontFamily: ExpressiveTypeScaleTokens.bodySmallEmphasizedFont,
+        fontWeight: ExpressiveTypeScaleTokens.bodySmallEmphasizedWeight,
+        fontSize: ExpressiveTypeScaleTokens.bodySmallEmphasizedSize,
+        lineHeight: ExpressiveTypeScaleTokens.bodySmallEmphasizedLineHeight,
+        letterSpacing: ExpressiveTypeScaleTokens.bodySmallEmphasizedTracking,
       );
 
   /// Hand-added upstream, after the generated tokens.
   static const ExpressiveTextStyleToken displayLargeEmphasized =
       ExpressiveTextStyleToken(
-        fontFamily: TypeScaleTokens.displayLargeEmphasizedFont,
-        fontWeight: TypeScaleTokens.displayLargeEmphasizedWeight,
-        fontSize: TypeScaleTokens.displayLargeEmphasizedSize,
-        lineHeight: TypeScaleTokens.displayLargeEmphasizedLineHeight,
-        letterSpacing: TypeScaleTokens.displayLargeEmphasizedTracking,
+        fontFamily: ExpressiveTypeScaleTokens.displayLargeEmphasizedFont,
+        fontWeight: ExpressiveTypeScaleTokens.displayLargeEmphasizedWeight,
+        fontSize: ExpressiveTypeScaleTokens.displayLargeEmphasizedSize,
+        lineHeight: ExpressiveTypeScaleTokens.displayLargeEmphasizedLineHeight,
+        letterSpacing: ExpressiveTypeScaleTokens.displayLargeEmphasizedTracking,
       );
 
   /// Hand-added upstream, after the generated tokens.
   static const ExpressiveTextStyleToken displayMediumEmphasized =
       ExpressiveTextStyleToken(
-        fontFamily: TypeScaleTokens.displayMediumEmphasizedFont,
-        fontWeight: TypeScaleTokens.displayMediumEmphasizedWeight,
-        fontSize: TypeScaleTokens.displayMediumEmphasizedSize,
-        lineHeight: TypeScaleTokens.displayMediumEmphasizedLineHeight,
-        letterSpacing: TypeScaleTokens.displayMediumEmphasizedTracking,
+        fontFamily: ExpressiveTypeScaleTokens.displayMediumEmphasizedFont,
+        fontWeight: ExpressiveTypeScaleTokens.displayMediumEmphasizedWeight,
+        fontSize: ExpressiveTypeScaleTokens.displayMediumEmphasizedSize,
+        lineHeight: ExpressiveTypeScaleTokens.displayMediumEmphasizedLineHeight,
+        letterSpacing:
+            ExpressiveTypeScaleTokens.displayMediumEmphasizedTracking,
       );
 
   /// Hand-added upstream, after the generated tokens.
   static const ExpressiveTextStyleToken displaySmallEmphasized =
       ExpressiveTextStyleToken(
-        fontFamily: TypeScaleTokens.displaySmallEmphasizedFont,
-        fontWeight: TypeScaleTokens.displaySmallEmphasizedWeight,
-        fontSize: TypeScaleTokens.displaySmallEmphasizedSize,
-        lineHeight: TypeScaleTokens.displaySmallEmphasizedLineHeight,
-        letterSpacing: TypeScaleTokens.displaySmallEmphasizedTracking,
+        fontFamily: ExpressiveTypeScaleTokens.displaySmallEmphasizedFont,
+        fontWeight: ExpressiveTypeScaleTokens.displaySmallEmphasizedWeight,
+        fontSize: ExpressiveTypeScaleTokens.displaySmallEmphasizedSize,
+        lineHeight: ExpressiveTypeScaleTokens.displaySmallEmphasizedLineHeight,
+        letterSpacing: ExpressiveTypeScaleTokens.displaySmallEmphasizedTracking,
       );
 
   /// Hand-added upstream, after the generated tokens.
   static const ExpressiveTextStyleToken headlineLargeEmphasized =
       ExpressiveTextStyleToken(
-        fontFamily: TypeScaleTokens.headlineLargeEmphasizedFont,
-        fontWeight: TypeScaleTokens.headlineLargeEmphasizedWeight,
-        fontSize: TypeScaleTokens.headlineLargeEmphasizedSize,
-        lineHeight: TypeScaleTokens.headlineLargeEmphasizedLineHeight,
-        letterSpacing: TypeScaleTokens.headlineLargeEmphasizedTracking,
+        fontFamily: ExpressiveTypeScaleTokens.headlineLargeEmphasizedFont,
+        fontWeight: ExpressiveTypeScaleTokens.headlineLargeEmphasizedWeight,
+        fontSize: ExpressiveTypeScaleTokens.headlineLargeEmphasizedSize,
+        lineHeight: ExpressiveTypeScaleTokens.headlineLargeEmphasizedLineHeight,
+        letterSpacing:
+            ExpressiveTypeScaleTokens.headlineLargeEmphasizedTracking,
       );
 
   /// Hand-added upstream, after the generated tokens.
-  static const ExpressiveTextStyleToken headlineMediumEmphasized =
-      ExpressiveTextStyleToken(
-        fontFamily: TypeScaleTokens.headlineMediumEmphasizedFont,
-        fontWeight: TypeScaleTokens.headlineMediumEmphasizedWeight,
-        fontSize: TypeScaleTokens.headlineMediumEmphasizedSize,
-        lineHeight: TypeScaleTokens.headlineMediumEmphasizedLineHeight,
-        letterSpacing: TypeScaleTokens.headlineMediumEmphasizedTracking,
-      );
+  static const ExpressiveTextStyleToken
+  headlineMediumEmphasized = ExpressiveTextStyleToken(
+    fontFamily: ExpressiveTypeScaleTokens.headlineMediumEmphasizedFont,
+    fontWeight: ExpressiveTypeScaleTokens.headlineMediumEmphasizedWeight,
+    fontSize: ExpressiveTypeScaleTokens.headlineMediumEmphasizedSize,
+    lineHeight: ExpressiveTypeScaleTokens.headlineMediumEmphasizedLineHeight,
+    letterSpacing: ExpressiveTypeScaleTokens.headlineMediumEmphasizedTracking,
+  );
 
   /// Hand-added upstream, after the generated tokens.
   static const ExpressiveTextStyleToken headlineSmallEmphasized =
       ExpressiveTextStyleToken(
-        fontFamily: TypeScaleTokens.headlineSmallEmphasizedFont,
-        fontWeight: TypeScaleTokens.headlineSmallEmphasizedWeight,
-        fontSize: TypeScaleTokens.headlineSmallEmphasizedSize,
-        lineHeight: TypeScaleTokens.headlineSmallEmphasizedLineHeight,
-        letterSpacing: TypeScaleTokens.headlineSmallEmphasizedTracking,
+        fontFamily: ExpressiveTypeScaleTokens.headlineSmallEmphasizedFont,
+        fontWeight: ExpressiveTypeScaleTokens.headlineSmallEmphasizedWeight,
+        fontSize: ExpressiveTypeScaleTokens.headlineSmallEmphasizedSize,
+        lineHeight: ExpressiveTypeScaleTokens.headlineSmallEmphasizedLineHeight,
+        letterSpacing:
+            ExpressiveTypeScaleTokens.headlineSmallEmphasizedTracking,
       );
 
   /// Hand-added upstream, after the generated tokens.
   static const ExpressiveTextStyleToken labelLargeEmphasized =
       ExpressiveTextStyleToken(
-        fontFamily: TypeScaleTokens.labelLargeEmphasizedFont,
-        fontWeight: TypeScaleTokens.labelLargeEmphasizedWeight,
-        fontSize: TypeScaleTokens.labelLargeEmphasizedSize,
-        lineHeight: TypeScaleTokens.labelLargeEmphasizedLineHeight,
-        letterSpacing: TypeScaleTokens.labelLargeEmphasizedTracking,
+        fontFamily: ExpressiveTypeScaleTokens.labelLargeEmphasizedFont,
+        fontWeight: ExpressiveTypeScaleTokens.labelLargeEmphasizedWeight,
+        fontSize: ExpressiveTypeScaleTokens.labelLargeEmphasizedSize,
+        lineHeight: ExpressiveTypeScaleTokens.labelLargeEmphasizedLineHeight,
+        letterSpacing: ExpressiveTypeScaleTokens.labelLargeEmphasizedTracking,
       );
 
   /// Hand-added upstream, after the generated tokens.
   static const ExpressiveTextStyleToken labelMediumEmphasized =
       ExpressiveTextStyleToken(
-        fontFamily: TypeScaleTokens.labelMediumEmphasizedFont,
-        fontWeight: TypeScaleTokens.labelMediumEmphasizedWeight,
-        fontSize: TypeScaleTokens.labelMediumEmphasizedSize,
-        lineHeight: TypeScaleTokens.labelMediumEmphasizedLineHeight,
-        letterSpacing: TypeScaleTokens.labelMediumEmphasizedTracking,
+        fontFamily: ExpressiveTypeScaleTokens.labelMediumEmphasizedFont,
+        fontWeight: ExpressiveTypeScaleTokens.labelMediumEmphasizedWeight,
+        fontSize: ExpressiveTypeScaleTokens.labelMediumEmphasizedSize,
+        lineHeight: ExpressiveTypeScaleTokens.labelMediumEmphasizedLineHeight,
+        letterSpacing: ExpressiveTypeScaleTokens.labelMediumEmphasizedTracking,
       );
 
   /// Hand-added upstream, after the generated tokens.
   static const ExpressiveTextStyleToken labelSmallEmphasized =
       ExpressiveTextStyleToken(
-        fontFamily: TypeScaleTokens.labelSmallEmphasizedFont,
-        fontWeight: TypeScaleTokens.labelSmallEmphasizedWeight,
-        fontSize: TypeScaleTokens.labelSmallEmphasizedSize,
-        lineHeight: TypeScaleTokens.labelSmallEmphasizedLineHeight,
-        letterSpacing: TypeScaleTokens.labelSmallEmphasizedTracking,
+        fontFamily: ExpressiveTypeScaleTokens.labelSmallEmphasizedFont,
+        fontWeight: ExpressiveTypeScaleTokens.labelSmallEmphasizedWeight,
+        fontSize: ExpressiveTypeScaleTokens.labelSmallEmphasizedSize,
+        lineHeight: ExpressiveTypeScaleTokens.labelSmallEmphasizedLineHeight,
+        letterSpacing: ExpressiveTypeScaleTokens.labelSmallEmphasizedTracking,
       );
 
   /// Hand-added upstream, after the generated tokens.
   static const ExpressiveTextStyleToken titleLargeEmphasized =
       ExpressiveTextStyleToken(
-        fontFamily: TypeScaleTokens.titleLargeEmphasizedFont,
-        fontWeight: TypeScaleTokens.titleLargeEmphasizedWeight,
-        fontSize: TypeScaleTokens.titleLargeEmphasizedSize,
-        lineHeight: TypeScaleTokens.titleLargeEmphasizedLineHeight,
-        letterSpacing: TypeScaleTokens.titleLargeEmphasizedTracking,
+        fontFamily: ExpressiveTypeScaleTokens.titleLargeEmphasizedFont,
+        fontWeight: ExpressiveTypeScaleTokens.titleLargeEmphasizedWeight,
+        fontSize: ExpressiveTypeScaleTokens.titleLargeEmphasizedSize,
+        lineHeight: ExpressiveTypeScaleTokens.titleLargeEmphasizedLineHeight,
+        letterSpacing: ExpressiveTypeScaleTokens.titleLargeEmphasizedTracking,
       );
 
   /// Hand-added upstream, after the generated tokens.
   static const ExpressiveTextStyleToken titleMediumEmphasized =
       ExpressiveTextStyleToken(
-        fontFamily: TypeScaleTokens.titleMediumEmphasizedFont,
-        fontWeight: TypeScaleTokens.titleMediumEmphasizedWeight,
-        fontSize: TypeScaleTokens.titleMediumEmphasizedSize,
-        lineHeight: TypeScaleTokens.titleMediumEmphasizedLineHeight,
-        letterSpacing: TypeScaleTokens.titleMediumEmphasizedTracking,
+        fontFamily: ExpressiveTypeScaleTokens.titleMediumEmphasizedFont,
+        fontWeight: ExpressiveTypeScaleTokens.titleMediumEmphasizedWeight,
+        fontSize: ExpressiveTypeScaleTokens.titleMediumEmphasizedSize,
+        lineHeight: ExpressiveTypeScaleTokens.titleMediumEmphasizedLineHeight,
+        letterSpacing: ExpressiveTypeScaleTokens.titleMediumEmphasizedTracking,
       );
 
   /// Hand-added upstream, after the generated tokens.
   static const ExpressiveTextStyleToken titleSmallEmphasized =
       ExpressiveTextStyleToken(
-        fontFamily: TypeScaleTokens.titleSmallEmphasizedFont,
-        fontWeight: TypeScaleTokens.titleSmallEmphasizedWeight,
-        fontSize: TypeScaleTokens.titleSmallEmphasizedSize,
-        lineHeight: TypeScaleTokens.titleSmallEmphasizedLineHeight,
-        letterSpacing: TypeScaleTokens.titleSmallEmphasizedTracking,
+        fontFamily: ExpressiveTypeScaleTokens.titleSmallEmphasizedFont,
+        fontWeight: ExpressiveTypeScaleTokens.titleSmallEmphasizedWeight,
+        fontSize: ExpressiveTypeScaleTokens.titleSmallEmphasizedSize,
+        lineHeight: ExpressiveTypeScaleTokens.titleSmallEmphasizedLineHeight,
+        letterSpacing: ExpressiveTypeScaleTokens.titleSmallEmphasizedTracking,
       );
 
   /// The baseline type style of [key].

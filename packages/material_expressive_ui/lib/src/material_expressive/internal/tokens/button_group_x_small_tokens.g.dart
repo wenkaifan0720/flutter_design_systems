@@ -8,7 +8,7 @@ import 'token_types.g.dart';
 
 /// Compose's `ButtonGroupXSmallTokens` (not in the pinned jar; from the token
 /// DB).
-abstract final class ButtonGroupXSmallTokens {
+abstract final class ExpressiveButtonGroupXSmallTokens {
   /// md.comp.button-group.standard.xsmall.between-space
   static const ExpressiveDp betweenSpace = ExpressiveDp(18.0);
 

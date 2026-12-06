@@ -10,7 +10,7 @@ import 'keys.g.dart';
 import 'token_types.g.dart';
 
 /// Compose's `LoadingIndicatorTokens`.
-abstract final class LoadingIndicatorTokens {
+abstract final class ExpressiveLoadingIndicatorTokens {
   /// md.comp.loading-indicator.active-indicator.color
   static const ExpressiveColorRole activeIndicatorColor =
       ExpressiveColorRole.primary;

@@ -142,14 +142,14 @@ class _RenderReach extends RenderShiftedBox {
   Rect? describeSemanticsClip(RenderObject? child) => Offset.zero & size;
 }
 
-/// A field's line in a taller slot: its child (one line of text) centred
-/// on the slot's middle at its start edge, and a tap anywhere in the slot
+/// A field's line in a taller box: its child (one line of text) centred
+/// on the box's middle at its start edge, and a tap anywhere in the box
 /// taken by the line, at the nearest spot on it, as a tap anywhere on
-/// Flutter's decorated `TextField` places the caret. The slot is [height]
+/// Flutter's decorated `TextField` places the caret. The box is [height]
 /// tall, else at least [minHeight]; it fills the width it is given unless
 /// [fillWidth] is false.
 class ExpressiveLineReach extends SingleChildRenderObjectWidget {
-  /// A slot whose taps reach [child].
+  /// A box whose taps reach [child].
   const ExpressiveLineReach({
     this.height,
     this.minHeight = 0,
@@ -158,13 +158,13 @@ class ExpressiveLineReach extends SingleChildRenderObjectWidget {
     super.key,
   });
 
-  /// The slot's height, or null for the child's, at least [minHeight].
+  /// The box's height, or null for the child's, at least [minHeight].
   final double? height;
 
-  /// The least height of the slot.
+  /// The least height of the box.
   final double minHeight;
 
-  /// Whether the slot takes the whole width it is given.
+  /// Whether the box takes the whole width it is given.
   final bool fillWidth;
 
   @override

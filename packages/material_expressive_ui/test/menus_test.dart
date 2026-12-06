@@ -295,7 +295,10 @@ void main() {
     // from nothing) and grows out of the point where it meets the control.
     final early = tester.getRect(menu);
     final scale = early.width / settled.width;
-    expect(scale, greaterThanOrEqualTo(MenuBehavior.closedScale - 0.01));
+    expect(
+      scale,
+      greaterThanOrEqualTo(ExpressiveMenuBehavior.closedScale - 0.01),
+    );
     expect(scale, lessThan(0.97));
     expect(early.height / settled.height, closeTo(scale, 0.01));
     final originX = (early.left - scale * settled.left) / (1 - scale);
@@ -389,11 +392,11 @@ void main() {
       find.descendant(of: menu, matching: find.byType(ExpressiveSurface)).first,
     );
     // 44dp items, 4dp in from the group's sides.
-    expect(edit.height, SegmentedMenuTokens.item);
-    expect(edit.left - group.left, MenuBehavior.itemInset);
-    expect(group.right - edit.right, MenuBehavior.itemInset);
+    expect(edit.height, ExpressiveSegmentedMenuTokens.item);
+    expect(edit.left - group.left, ExpressiveMenuBehavior.itemInset);
+    expect(group.right - edit.right, ExpressiveMenuBehavior.itemInset);
     expect(
-      group.width - 2 * MenuBehavior.itemInset,
+      group.width - 2 * ExpressiveMenuBehavior.itemInset,
       inInclusiveRange(112, 280),
     );
     // Each item sits in its 48dp touch target: 4dp apart.
@@ -401,16 +404,16 @@ void main() {
     expect(duplicate.top - edit.bottom, 4);
     // The icon (20dp) sits 12dp in, the label 8dp after it.
     final icon = tester.getRect(find.byIcon(ExpressiveSymbols.edit));
-    expect(icon.left - edit.left, MenuBehavior.itemHorizontalPadding);
-    expect(icon.width, SegmentedMenuTokens.itemLeadingIconSize);
+    expect(icon.left - edit.left, ExpressiveMenuBehavior.itemHorizontalPadding);
+    expect(icon.width, ExpressiveSegmentedMenuTokens.itemLeadingIconSize);
     expect(
       tester.getRect(find.text('Edit')).left - icon.right,
-      MenuBehavior.itemIconSpacing,
+      ExpressiveMenuBehavior.itemIconSpacing,
     );
     // The shortcut ends 12dp from the item's end.
     expect(
       edit.right - tester.getRect(find.text('Ctrl+E')).right,
-      MenuBehavior.itemHorizontalPadding,
+      ExpressiveMenuBehavior.itemHorizontalPadding,
     );
     // Groups: 2dp apart; the first large on top and small below.
     final surfaces = tester
@@ -433,7 +436,7 @@ void main() {
     expect(groups, findsNWidgets(2));
     expect(
       tester.getRect(groups.last).top - tester.getRect(groups.first).bottom,
-      SegmentedMenuTokens.segmentedGap,
+      ExpressiveSegmentedMenuTokens.segmentedGap,
     );
     // The group label separates Edit from the top corners: one row shape,
     // the selected item's, lit or chosen alike.
@@ -625,8 +628,8 @@ void main() {
           )
           .first,
     );
-    expect(clip.width, SegmentedMenuTokens.itemLeadingIconSize);
-    expect(hidden.width, SegmentedMenuTokens.itemLeadingIconSize);
+    expect(clip.width, ExpressiveSegmentedMenuTokens.itemLeadingIconSize);
+    expect(hidden.width, ExpressiveSegmentedMenuTokens.itemLeadingIconSize);
   });
 
   testWidgets('a submenu opens beside its item; a choice closes both', (
@@ -730,9 +733,7 @@ void main() {
     expect(find.text('Closed'), findsOneWidget);
   });
 
-  testWidgets('a vibrant menu draws with or without an ExpressiveHeroMoment', (
-    tester,
-  ) async {
+  testWidgets('a vibrant menu draws on the tertiary container', (tester) async {
     final groups = [
       ExpressiveMenuGroup([
         ExpressiveMenuItem(const Text('Archive'), onPressed: () {}),
@@ -743,11 +744,7 @@ void main() {
     );
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(
-      host(
-        (context) => ExpressiveHeroMoment(
-          child: ExpressiveMenuSurface(vibrant: true, groups: groups),
-        ),
-      ),
+      host((context) => ExpressiveMenuSurface(vibrant: true, groups: groups)),
     );
     expect(tester.takeException(), isNull);
     final group = tester.widget<ExpressiveSurface>(

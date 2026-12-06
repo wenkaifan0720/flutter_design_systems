@@ -1,12 +1,10 @@
 /// The fab group's demo: the floating action button in its three sizes and
 /// six colour styles, the extended FAB (sizes, lowered, collapsing as a list
-/// scrolls), the FAB menu — the page's one hero moment, in each colour
-/// family and optionally dimming the page — and the shell's action drawing
-/// each kind of spec.
+/// scrolls) and the FAB menu — the page's one hero moment, in each colour
+/// family and optionally dimming the page.
 library;
 
 import 'package:material_expressive_ui/material_expressive_ui.dart';
-import 'package:material_expressive_ui/material_expressive_host.dart';
 
 import '../kit.dart';
 
@@ -20,7 +18,6 @@ Widget kitFabDemo(Brightness brightness) => kitScreen(
     _Extended(),
     _Scroll(),
     _Menu(),
-    _ShellAction(),
   ],
 );
 
@@ -34,7 +31,7 @@ Widget _captioned(BuildContext context, String caption, Widget child) {
     children: <Widget>[
       child,
       // Clear of the button's shadow (a level 3 shadow fades out about 24dp
-      // below the face), so the caption sits on the page.
+      // below the button), so the caption sits on the page.
       const SizedBox(height: ExpressiveSpacing.s24),
       Text(
         caption,
@@ -350,40 +347,37 @@ class _MenuState extends State<_Menu> {
             height: ExpressiveSpacing.s72 * (kitLargeText(context) ? 7 : 5),
             child: Align(
               alignment: AlignmentDirectional.bottomEnd,
-              child: ExpressiveHeroMoment(
-                label: 'FAB menu',
-                child: ExpressiveFabMenu(
-                  key: ValueKey<Object>((_color, _scrim)),
-                  icon: Icon(ExpressiveSymbols.add),
-                  semanticLabel: 'Create',
-                  color: _color,
-                  scrim: _scrim,
-                  overlayItems: _scrim,
-                  expanded: _open,
-                  onExpandedChanged: (open) => setState(() => _open = open),
-                  items: <ExpressiveFabMenuItem>[
-                    ExpressiveFabMenuItem(
-                      icon: Icon(ExpressiveSymbols.photoCamera),
-                      label: Text('Photo'),
-                      onPressed: (_) {},
-                    ),
-                    ExpressiveFabMenuItem(
-                      icon: Icon(ExpressiveSymbols.mic),
-                      label: Text('Voice note'),
-                      onPressed: (_) {},
-                    ),
-                    ExpressiveFabMenuItem(
-                      icon: Icon(ExpressiveSymbols.checklist),
-                      label: Text('Checklist'),
-                      onPressed: (_) {},
-                    ),
-                    ExpressiveFabMenuItem(
-                      icon: Icon(ExpressiveSymbols.description),
-                      label: Text('Note'),
-                      onPressed: (_) {},
-                    ),
-                  ],
-                ),
+              child: ExpressiveFabMenu(
+                key: ValueKey<Object>((_color, _scrim)),
+                icon: Icon(ExpressiveSymbols.add),
+                semanticLabel: 'Create',
+                color: _color,
+                scrim: _scrim,
+                overlayItems: _scrim,
+                expanded: _open,
+                onExpandedChanged: (open) => setState(() => _open = open),
+                items: <ExpressiveFabMenuItem>[
+                  ExpressiveFabMenuItem(
+                    icon: Icon(ExpressiveSymbols.photoCamera),
+                    label: Text('Photo'),
+                    onPressed: (_) {},
+                  ),
+                  ExpressiveFabMenuItem(
+                    icon: Icon(ExpressiveSymbols.mic),
+                    label: Text('Voice note'),
+                    onPressed: (_) {},
+                  ),
+                  ExpressiveFabMenuItem(
+                    icon: Icon(ExpressiveSymbols.checklist),
+                    label: Text('Checklist'),
+                    onPressed: (_) {},
+                  ),
+                  ExpressiveFabMenuItem(
+                    icon: Icon(ExpressiveSymbols.description),
+                    label: Text('Note'),
+                    onPressed: (_) {},
+                  ),
+                ],
               ),
             ),
           ),
@@ -391,58 +385,6 @@ class _MenuState extends State<_Menu> {
       ],
     );
   }
-}
-
-class _ShellAction extends StatelessWidget {
-  const _ShellAction();
-
-  @override
-  Widget build(BuildContext context) => kitSection(
-    'The shell\'s action — what ExpressiveShell draws',
-    children: <Widget>[
-      Wrap(
-        spacing: ExpressiveSpacing.s24,
-        runSpacing: ExpressiveSpacing.s16,
-        crossAxisAlignment: WrapCrossAlignment.end,
-        children: <Widget>[
-          _captioned(
-            context,
-            'Default',
-            ExpressiveShellAction(
-              action: ShellAction(
-                icon: ExpressiveSymbols.add,
-                label: 'New habit',
-                onPressed: (_) {},
-              ),
-            ),
-          ),
-          _captioned(
-            context,
-            'Accent',
-            ExpressiveShellAction(
-              action: ShellAction(
-                icon: ExpressiveSymbols.add,
-                label: 'New habit',
-                accent: true,
-                onPressed: (_) {},
-              ),
-            ),
-          ),
-          _captioned(
-            context,
-            'Labelled',
-            ExpressiveShellAction(
-              action: ExpressiveShellAction(
-                icon: ExpressiveSymbols.taskAlt,
-                label: 'Check in',
-                onPressed: (_) {},
-              ),
-            ),
-          ),
-        ],
-      ),
-    ],
-  );
 }
 
 /// The standard FAB on primary container.
@@ -468,29 +410,27 @@ Widget kitSpecimenExtendedFabCompose() => const Center(
 Widget kitSpecimenFabMenuOpen() => SafeArea(
   child: Align(
     alignment: AlignmentDirectional.bottomEnd,
-    child: ExpressiveHeroMoment(
-      child: ExpressiveFabMenu(
-        icon: Icon(ExpressiveSymbols.add),
-        semanticLabel: 'New',
-        initiallyExpanded: true,
-        items: <ExpressiveFabMenuItem>[
-          ExpressiveFabMenuItem(
-            icon: Icon(ExpressiveSymbols.mic),
-            label: Text('Voice note'),
-            onPressed: (_) {},
-          ),
-          ExpressiveFabMenuItem(
-            icon: Icon(ExpressiveSymbols.photoCamera),
-            label: Text('Photo'),
-            onPressed: (_) {},
-          ),
-          ExpressiveFabMenuItem(
-            icon: Icon(ExpressiveSymbols.checklist),
-            label: Text('Checklist'),
-            onPressed: (_) {},
-          ),
-        ],
-      ),
+    child: ExpressiveFabMenu(
+      icon: Icon(ExpressiveSymbols.add),
+      semanticLabel: 'New',
+      initiallyExpanded: true,
+      items: <ExpressiveFabMenuItem>[
+        ExpressiveFabMenuItem(
+          icon: Icon(ExpressiveSymbols.mic),
+          label: Text('Voice note'),
+          onPressed: (_) {},
+        ),
+        ExpressiveFabMenuItem(
+          icon: Icon(ExpressiveSymbols.photoCamera),
+          label: Text('Photo'),
+          onPressed: (_) {},
+        ),
+        ExpressiveFabMenuItem(
+          icon: Icon(ExpressiveSymbols.checklist),
+          label: Text('Checklist'),
+          onPressed: (_) {},
+        ),
+      ],
     ),
   ),
 );

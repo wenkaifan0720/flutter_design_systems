@@ -9,7 +9,7 @@ import 'keys.g.dart';
 import 'token_types.g.dart';
 
 /// Compose's `DragHandleTokens`.
-abstract final class DragHandleTokens {
+abstract final class ExpressiveDragHandleTokens {
   /// md.comp.drag-handle.color
   static const ExpressiveColorRole color = ExpressiveColorRole.outline;
 

@@ -19,10 +19,10 @@ import '../theme.dart';
 import 'loading.dart';
 import '../parts/part_style.dart';
 import '../component_themes.dart';
-import '../parts/slots.dart';
+import '../parts/child_widgets.dart';
 
 /// What the splash stands on.
-enum ExpressiveSplashScreenGround {
+enum ExpressiveSplashScreenBackground {
   /// The page's `surface`, the mark in `primary`.
   surface,
 
@@ -42,32 +42,32 @@ typedef ExpressiveSplashScreenMarkBuilder = Widget Function(
 const int _anchorFrames = 4;
 
 /// The large FAB's container: the box a shape mark's indicator runs in.
-const double _markBox = FabLargeTokens.containerHeight;
+const double _markBox = ExpressiveFabLargeTokens.containerHeight;
 
 /// The shape at rest inside that box, as large as the indicator draws its
 /// active shape (`activeSize` of `containerHeight`).
 const double _markShape =
     _markBox *
-    LoadingIndicatorTokens.activeSize /
-    LoadingIndicatorTokens.containerHeight;
+    ExpressiveLoadingIndicatorTokens.activeSize /
+    ExpressiveLoadingIndicatorTokens.containerHeight;
 
-/// The app's mark on its splash ground: a library [shape] (the shape
+/// The app's mark on its splash background: a library [shape] (the shape
 /// constructor) or an app's own mark ([ExpressiveSplashScreenMark.custom]), with
 /// an optional [wordmark] under it in `headlineMedium`.
 ///
 /// Inside an [ExpressiveSplashScreen] it is the overlay's mark and follows the
 /// host's restoring state; on its own (a splash route, a preview) it paints
-/// its [ground] full-bleed and runs its indicator when [restoring].
+/// its [background] full-bleed and runs its indicator when [restoring].
 ///
 /// ```dart
-/// ExpressiveSplashScreenMark(wordmark: Text('Steady'), ground: ExpressiveSplashScreenGround.primary)
+/// ExpressiveSplashScreenMark(wordmark: Text('Steady'), background: ExpressiveSplashScreenBackground.primary)
 /// ```
 class ExpressiveSplashScreenMark extends StatelessWidget {
   /// A library shape: the loading indicator's sequence while restoring.
   const ExpressiveSplashScreenMark({
     this.shape = ExpressiveMaterialShape.cookie9Sided,
     this.wordmark,
-    this.ground = ExpressiveSplashScreenGround.surface,
+    this.background = ExpressiveSplashScreenBackground.surface,
     this.restoring = false,
     this.style,
     super.key,
@@ -79,7 +79,7 @@ class ExpressiveSplashScreenMark extends StatelessWidget {
   const ExpressiveSplashScreenMark.custom({
     required ExpressiveSplashScreenMarkBuilder this.builder,
     this.wordmark,
-    this.ground = ExpressiveSplashScreenGround.surface,
+    this.background = ExpressiveSplashScreenBackground.surface,
     this.restoring = false,
     this.style,
     super.key,
@@ -95,31 +95,31 @@ class ExpressiveSplashScreenMark extends StatelessWidget {
   final Widget? wordmark;
 
   /// What the splash stands on.
-  final ExpressiveSplashScreenGround ground;
+  final ExpressiveSplashScreenBackground background;
 
   /// On its own: whether the mark runs its indicator. Inside an
   /// [ExpressiveSplashScreen] the host decides.
   final bool restoring;
 
-  /// Visual overrides: the ground (backgroundColor), the mark's ink (foregroundColor) and the wordmark's words (textStyle).
+  /// Visual overrides: the background (backgroundColor), the mark's colour (foregroundColor) and the wordmark's text style (textStyle).
   ///
   /// Reads only `backgroundColor`, `foregroundColor` and `textStyle`. `side`,
   /// `shape`, `corners` and `borderRadius` don't apply: the mark is a library
   /// shape or the app's own, drawn as the system splash drew it. `minimumSize`,
-  /// `maximumSize` and `fixedSize` don't apply either: the ground fills the
+  /// `maximumSize` and `fixedSize` don't apply either: the background fills the
   /// screen and the mark keeps the size the system splash handed over.
   final ExpressiveComponentThemeData? style;
 
-  /// The ground's colour in [theme].
-  Color groundColor(ExpressiveThemeData theme) => switch (ground) {
-    ExpressiveSplashScreenGround.surface => theme.colors.surface,
-    ExpressiveSplashScreenGround.primary => theme.colors.primary,
+  /// The background's colour in [theme].
+  Color backgroundColor(ExpressiveThemeData theme) => switch (background) {
+    ExpressiveSplashScreenBackground.surface => theme.colors.surface,
+    ExpressiveSplashScreenBackground.primary => theme.colors.primary,
   };
 
   /// The mark's colour in [theme]: what a shape mark is drawn in.
-  Color markColor(ExpressiveThemeData theme) => switch (ground) {
-    ExpressiveSplashScreenGround.surface => theme.colors.primary,
-    ExpressiveSplashScreenGround.primary => theme.colors.onPrimary,
+  Color markColor(ExpressiveThemeData theme) => switch (background) {
+    ExpressiveSplashScreenBackground.surface => theme.colors.primary,
+    ExpressiveSplashScreenBackground.primary => theme.colors.onPrimary,
   };
 
   @override
@@ -140,9 +140,9 @@ class ExpressiveSplashScreenMark extends StatelessWidget {
             color: ink,
             child: _ShapeMark(shape: shape, color: ink, running: running),
           );
-    final onGround = switch (ground) {
-      ExpressiveSplashScreenGround.surface => t.colors.onSurface,
-      ExpressiveSplashScreenGround.primary => t.colors.onPrimary,
+    final onBackground = switch (background) {
+      ExpressiveSplashScreenBackground.surface => t.colors.onSurface,
+      ExpressiveSplashScreenBackground.primary => t.colors.onPrimary,
     };
     Widget content = Center(
       child: Column(
@@ -151,12 +151,12 @@ class ExpressiveSplashScreenMark extends StatelessWidget {
           mark,
           if (wordmark != null) ...<Widget>[
             const SizedBox(height: ExpressiveSpacing.s24),
-            expressiveTextSlot(
+            expressiveTextChild(
               wordmark!,
               textAlign: TextAlign.center,
               style: t.type.headlineMedium
                   .merge(own.textStyle)
-                  .copyWith(color: own.textStyle?.color ?? onGround),
+                  .copyWith(color: own.textStyle?.color ?? onBackground),
             ),
           ],
         ],
@@ -164,7 +164,7 @@ class ExpressiveSplashScreenMark extends StatelessWidget {
     );
     if (frame == null) {
       content = ColoredBox(
-        color: own.background ?? groundColor(t),
+        color: own.background ?? backgroundColor(t),
         child: content,
       );
     }
@@ -192,10 +192,10 @@ class ExpressiveSplashScreenMark extends StatelessWidget {
         DiagnosticsProperty<Widget>('wordmark', wordmark, defaultValue: null),
       )
       ..add(
-        EnumProperty<ExpressiveSplashScreenGround>(
-          'ground',
-          ground,
-          defaultValue: ExpressiveSplashScreenGround.surface,
+        EnumProperty<ExpressiveSplashScreenBackground>(
+          'background',
+          background,
+          defaultValue: ExpressiveSplashScreenBackground.surface,
         ),
       )
       ..add(FlagProperty('restoring', value: restoring, ifTrue: 'restoring'))
@@ -253,7 +253,7 @@ class _ShapeMark extends StatelessWidget {
 /// shape) or else the corner step [corner], filled with [color], morphs
 /// into the first screen's anchor. A shape mark is its own source; a
 /// custom mark wraps the piece that should become the anchor (Steady's big
-/// block, Margin's front card) and the rest of it fades with the ground.
+/// block, Margin's front card) and the rest of it fades with the background.
 ///
 /// ```dart
 /// ExpressiveSplashScreenSource(corner: ExpressiveCorner.extraLarge, color: t.colors.primaryContainer, child: bigBlock)
@@ -338,8 +338,8 @@ class _SplashSourceState extends State<ExpressiveSplashScreenSource> {
 /// (the widget's own container colour: `primaryContainer` for a FAB,
 /// `primary` for a filled button). The mark morphs into it, then [child]
 /// fades in over it. Wrap one widget of the page the app opens on: a FAB
-/// (the shell's action anchors itself: `ExpressiveShellAction(splashAnchor:
-/// true)`), a button (`full`), a search bar, a tile.
+/// (the example's shell action, in `example/lib/shell/`, anchors itself), a
+/// button (`full`), a search bar, a tile.
 /// Outside an [ExpressiveSplashScreen], or once it is gone, it is only [child].
 ///
 /// ```dart
@@ -429,13 +429,13 @@ class _SplashAnchorState extends State<ExpressiveSplashScreenAnchor> {
 }
 
 /// The splash: an overlay above the app ([child], the router) that shows
-/// [mark] on its ground while [restoring], then hands off into the first
+/// [mark] on its background while [restoring], then hands off into the first
 /// screen's [ExpressiveSplashScreenAnchor] and unmounts.
 ///
 /// Mount it in the `MaterialApp.router` builder, inside [ExpressiveHost]
 /// (it reads the theme) and above the router's child, rebuilding when the
 /// session changes; the router keeps its splash route while the session
-/// restores (a plain ground: nothing on it is seen) and its guard
+/// restores (a plain background: nothing on it is seen) and its guard
 /// redirects when ready. [restoringLabel] is announced as a live region
 /// while restoring (the strings' `loading` when null); nothing is, after.
 ///
@@ -455,7 +455,7 @@ class ExpressiveSplashScreen extends StatefulWidget {
   /// Whether the app is still restoring; the handoff starts when it is not.
   final bool restoring;
 
-  /// The mark and its ground.
+  /// The mark and its background.
   final ExpressiveSplashScreenMark mark;
 
   /// The app under the overlay: the router.
@@ -727,7 +727,7 @@ class _ExpressiveSplashScreenState extends State<ExpressiveSplashScreen>
       key: _overlay,
       fit: StackFit.expand,
       children: <Widget>[
-        faded(ColoredBox(color: widget.mark.groundColor(t))),
+        faded(ColoredBox(color: widget.mark.backgroundColor(t))),
         faded(_SplashFrame(restoring: restoring, child: widget.mark)),
         if (_handoff != null)
           CustomPaint(
@@ -806,7 +806,7 @@ class _HandoffPainter extends CustomPainter {
 }
 
 /// Tells a mark inside the overlay the host's restoring state (and that it
-/// stands on the host's ground).
+/// stands on the host's background).
 class _SplashFrame extends InheritedWidget {
   const _SplashFrame({required this.restoring, required super.child});
 

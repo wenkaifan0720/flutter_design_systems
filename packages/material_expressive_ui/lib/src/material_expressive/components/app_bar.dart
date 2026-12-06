@@ -11,7 +11,6 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart' show SchedulerBinding, SchedulerPhase;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
-import 'package:ui_core/ui_core.dart';
 
 import '../chrome_metrics.dart';
 import '../component_themes.dart';
@@ -40,7 +39,9 @@ import 'menus.dart';
 import '../parts/style_layers.dart';
 import 'overlays.dart' show ExpressiveBackHandleRoute, expressiveSettleTime;
 import 'page.dart' show ExpressivePage;
-import '../parts/slots.dart';
+import '../parts/child_widgets.dart';
+
+import 'package:ui_core/ui_core.dart';
 
 import '../glyphs.dart';
 import '../parts/corners.dart';
@@ -60,10 +61,10 @@ const Curve _topTitleAlphaEasing = Cubic(0.8, 0, 0.8, 0.15);
 /// two-row bar's container colour over its collapsed fraction
 /// (`TopAppBarColors.containerColor`).
 const Curve _fastOutLinearIn = Cubic(
-  AppBarBehavior.containerColorEasingX1,
-  AppBarBehavior.containerColorEasingY1,
-  AppBarBehavior.containerColorEasingX2,
-  AppBarBehavior.containerColorEasingY2,
+  ExpressiveAppBarBehavior.containerColorEasingX1,
+  ExpressiveAppBarBehavior.containerColorEasingY1,
+  ExpressiveAppBarBehavior.containerColorEasingX2,
+  ExpressiveAppBarBehavior.containerColorEasingY2,
 );
 
 /// The overlapped fraction past which a single-row bar fills
@@ -435,19 +436,19 @@ class ExpressiveAppBar extends StatelessWidget {
   double _rowHeightOf(BuildContext context) {
     if (search != null) {
       return search!.heightOf(context) +
-          2 * SearchBarBehavior.appBarVerticalPadding;
+          2 * ExpressiveSearchBarBehavior.appBarVerticalPadding;
     }
     return math.max(
       context.expressiveTheme.density.height(
-        AppBarSmallTokens.containerHeight,
-        floor: 48,
+        ExpressiveAppBarSmallTokens.containerHeight,
+        minimum: 48,
       ),
       _titleBlockHeight(
         context,
         title,
         subtitle,
-        AppBarSmallTokens.titleFont,
-        AppBarSmallTokens.subtitleFont,
+        ExpressiveAppBarSmallTokens.titleFont,
+        ExpressiveAppBarSmallTokens.subtitleFont,
         style: style,
       ),
     );
@@ -460,27 +461,27 @@ class ExpressiveAppBar extends StatelessWidget {
     final medium = size == ExpressiveAppBarSize.medium;
     final double expanded = medium
         ? (subtitle == null
-              ? AppBarMediumFlexibleTokens.containerHeight
-              : AppBarMediumFlexibleTokens.largeContainerHeight)
+              ? ExpressiveAppBarMediumFlexibleTokens.containerHeight
+              : ExpressiveAppBarMediumFlexibleTokens.largeContainerHeight)
         : (subtitle == null
-              ? AppBarLargeFlexibleTokens.containerHeight
-              : AppBarLargeFlexibleTokens.largeContainerHeight);
+              ? ExpressiveAppBarLargeFlexibleTokens.containerHeight
+              : ExpressiveAppBarLargeFlexibleTokens.largeContainerHeight);
     return math.max(
       context.expressiveTheme.density.height(expanded) -
           context.expressiveTheme.density.height(
-            AppBarSmallTokens.containerHeight,
-            floor: 48,
+            ExpressiveAppBarSmallTokens.containerHeight,
+            minimum: 48,
           ),
       _titleBlockHeight(
         context,
         title,
         subtitle,
         medium
-            ? AppBarMediumFlexibleTokens.titleFont
-            : AppBarLargeFlexibleTokens.titleFont,
+            ? ExpressiveAppBarMediumFlexibleTokens.titleFont
+            : ExpressiveAppBarLargeFlexibleTokens.titleFont,
         medium
-            ? AppBarMediumFlexibleTokens.subtitleFont
-            : AppBarLargeFlexibleTokens.subtitleFont,
+            ? ExpressiveAppBarMediumFlexibleTokens.subtitleFont
+            : ExpressiveAppBarLargeFlexibleTokens.subtitleFont,
         style: style,
       ),
     );
@@ -604,7 +605,7 @@ double _titleBlockHeight(
     if (slot == null) return 0;
     final painter = TextPainter(
       text: TextSpan(
-        text: expressiveSlotText(slot) ?? ' ',
+        text: expressiveChildText(slot) ?? ' ',
         style: type
             .of(font)
             .merge(
@@ -680,7 +681,7 @@ class _ActionsRow extends StatelessWidget {
 }
 
 /// The bar's container at rest or [scrolled] under: the app bar theme's
-/// container slot (resolved with [WidgetState.scrolledUnder] when
+/// container colour (resolved with [WidgetState.scrolledUnder] when
 /// [scrolled]) over the token.
 Color _barContainer(ExpressiveThemeData t, {required bool scrolled}) =>
     ExpressiveComponentThemeData.resolve(
@@ -688,12 +689,12 @@ Color _barContainer(ExpressiveThemeData t, {required bool scrolled}) =>
       <WidgetState>{if (scrolled) WidgetState.scrolledUnder},
       t.colors.role(
         scrolled
-            ? AppBarTokens.onScrollContainerColor
-            : AppBarTokens.containerColor,
+            ? ExpressiveAppBarTokens.onScrollContainerColor
+            : ExpressiveAppBarTokens.containerColor,
       ),
     );
 
-/// A title, subtitle or icon colour: the app bar theme's content slot over
+/// A title, subtitle or icon colour: the app bar theme's content colour over
 /// [role].
 Color _barContent(BuildContext context, ExpressiveColorRole role) =>
     ExpressiveComponentThemeData.resolve(
@@ -702,46 +703,46 @@ Color _barContent(BuildContext context, ExpressiveColorRole role) =>
       context.expressiveTheme.colors.role(role),
     );
 
-/// The navigation icon's slot: 4dp in from the start edge, in the leading
+/// The navigation icon's box: 4dp in from the start edge, in the leading
 /// icon colour (`TopAppBarLayout`'s `navigationIcon` box).
 Widget? _navSlot(BuildContext context, Widget? leading) {
   if (leading == null) return null;
   final t = context.expressiveTheme;
   return Padding(
     padding: const EdgeInsetsDirectional.only(
-      start: AppBarBehavior.horizontalPadding,
+      start: ExpressiveAppBarBehavior.horizontalPadding,
     ),
     child: IconTheme.merge(
       data: IconThemeData(
-        color: _barContent(context, AppBarTokens.leadingIconColor),
+        color: _barContent(context, ExpressiveAppBarTokens.leadingIconColor),
         size:
             t.appBarTheme.iconSize?.resolve(
               ExpressiveStyleScope.maybeOf(context)?.states ??
                   const <WidgetState>{},
             ) ??
-            AppBarTokens.iconSize,
+            ExpressiveAppBarTokens.iconSize,
       ),
       child: leading,
     ),
   );
 }
 
-/// The actions' slot: 4dp in from the end edge, in the trailing icon colour.
+/// The actions' box: 4dp in from the end edge, in the trailing icon colour.
 Widget _actionsSlot(BuildContext context, Widget actions) {
   final t = context.expressiveTheme;
   return Padding(
     padding: const EdgeInsetsDirectional.only(
-      end: AppBarBehavior.horizontalPadding,
+      end: ExpressiveAppBarBehavior.horizontalPadding,
     ),
     child: IconTheme.merge(
       data: IconThemeData(
-        color: _barContent(context, AppBarTokens.trailingIconColor),
+        color: _barContent(context, ExpressiveAppBarTokens.trailingIconColor),
         size:
             t.appBarTheme.iconSize?.resolve(
               ExpressiveStyleScope.maybeOf(context)?.states ??
                   const <WidgetState>{},
             ) ??
-            AppBarTokens.iconSize,
+            ExpressiveAppBarTokens.iconSize,
       ),
       child: actions,
     ),
@@ -796,7 +797,7 @@ Widget _container(BuildContext context, Color color, Widget child) {
   Widget line(Widget text, ExpressiveTypeKey font, Color color, bool header) {
     Widget result = Opacity(
       opacity: alpha.clamp(0.0, 1.0),
-      child: expressiveTextSlot(
+      child: expressiveTextChild(
         text,
         style: t.type
             .of(font)
@@ -825,7 +826,7 @@ Widget _container(BuildContext context, Color color, Widget child) {
         : line(
             title,
             titleFont,
-            _barContent(context, AppBarTokens.titleColor),
+            _barContent(context, ExpressiveAppBarTokens.titleColor),
             true,
           ),
     subtitle: subtitle == null
@@ -833,7 +834,7 @@ Widget _container(BuildContext context, Color color, Widget child) {
         : line(
             subtitle,
             subtitleFont,
-            _barContent(context, AppBarTokens.subtitleColor),
+            _barContent(context, ExpressiveAppBarTokens.subtitleColor),
             false,
           ),
   );
@@ -870,13 +871,13 @@ class _SmallBar extends StatelessWidget {
       context,
       title: bar.title,
       subtitle: bar.subtitle,
-      titleFont: AppBarSmallTokens.titleFont,
-      subtitleFont: AppBarSmallTokens.subtitleFont,
+      titleFont: ExpressiveAppBarSmallTokens.titleFont,
+      subtitleFont: ExpressiveAppBarSmallTokens.subtitleFont,
       centered: bar.centered,
     );
     return ExpressiveSpringColor(
       value: target,
-      motion: AppBarBehavior.containerColorMotion,
+      motion: ExpressiveAppBarBehavior.containerColorMotion,
       builder: (context, color, child) => _container(context, color, child!),
       child: Padding(
         padding: EdgeInsets.only(
@@ -949,8 +950,8 @@ class _FlexibleBar extends StatelessWidget {
       context,
       title: bar.title,
       subtitle: bar.subtitle,
-      titleFont: AppBarSmallTokens.titleFont,
-      subtitleFont: AppBarSmallTokens.subtitleFont,
+      titleFont: ExpressiveAppBarSmallTokens.titleFont,
+      subtitleFont: ExpressiveAppBarSmallTokens.subtitleFont,
       centered: bar.centered,
       alpha: _topTitleAlphaEasing.transform(fraction),
       hideSemantics: hideTopSemantics,
@@ -960,11 +961,11 @@ class _FlexibleBar extends StatelessWidget {
       title: bar.title,
       subtitle: bar.subtitle,
       titleFont: medium
-          ? AppBarMediumFlexibleTokens.titleFont
-          : AppBarLargeFlexibleTokens.titleFont,
+          ? ExpressiveAppBarMediumFlexibleTokens.titleFont
+          : ExpressiveAppBarLargeFlexibleTokens.titleFont,
       subtitleFont: medium
-          ? AppBarMediumFlexibleTokens.subtitleFont
-          : AppBarLargeFlexibleTokens.subtitleFont,
+          ? ExpressiveAppBarMediumFlexibleTokens.subtitleFont
+          : ExpressiveAppBarLargeFlexibleTokens.subtitleFont,
       centered: bar.centered,
       alpha: 1 - fraction,
       hideSemantics: !hideTopSemantics,
@@ -1001,8 +1002,8 @@ class _FlexibleBar extends StatelessWidget {
               bottomAligned: true,
               centered: bar.centered,
               titleBottomPadding: medium
-                  ? AppBarBehavior.mediumTitleBottomPadding
-                  : AppBarBehavior.largeTitleBottomPadding,
+                  ? ExpressiveAppBarBehavior.mediumTitleBottomPadding
+                  : ExpressiveAppBarBehavior.largeTitleBottomPadding,
               title: large.title,
               subtitle: large.subtitle,
             ),
@@ -1013,7 +1014,7 @@ class _FlexibleBar extends StatelessWidget {
     if (!scroll.overlay) return _container(context, color, body);
     return ExpressiveSpringColor(
       value: color,
-      motion: AppBarBehavior.containerColorMotion,
+      motion: ExpressiveAppBarBehavior.containerColorMotion,
       builder: (context, color, child) => _container(context, color, child!),
       child: body,
     );
@@ -1160,10 +1161,10 @@ class _RenderTopAppBarLayout extends RenderBox
     ?_actions,
   ];
 
-  static const double _pad = AppBarBehavior.horizontalPadding;
+  static const double _pad = ExpressiveAppBarBehavior.horizontalPadding;
 
   /// `TopAppBarTitleInset`: 16dp less the title box's own padding.
-  static const double _titleInset = AppBarBehavior.titleStart - _pad;
+  static const double _titleInset = ExpressiveAppBarBehavior.titleStart - _pad;
 
   /// The row's natural height for a title block [block] tall
   /// (`maxLayoutHeight`), and its height at the offset.
@@ -1335,7 +1336,8 @@ class _SearchAppBar extends StatelessWidget {
     final sheet = ExpressiveAppBar.inSheet(context);
     final padding = MediaQuery.paddingOf(context);
     final height =
-        search.heightOf(context) + 2 * SearchBarBehavior.appBarVerticalPadding;
+        search.heightOf(context) +
+        2 * ExpressiveSearchBarBehavior.appBarVerticalPadding;
     final filled = scroll.overlappedFraction(height) > _overlapThreshold;
     final rest = _barContainer(t, scrolled: false);
     final target = filled
@@ -1346,7 +1348,7 @@ class _SearchAppBar extends StatelessWidget {
     final nav = leading;
     return ExpressiveSpringColor(
       value: target,
-      motion: AppBarBehavior.containerColorMotion,
+      motion: ExpressiveAppBarBehavior.containerColorMotion,
       builder: (context, color, child) => _container(context, color, child!),
       child: Padding(
         padding: EdgeInsets.only(
@@ -1361,20 +1363,20 @@ class _SearchAppBar extends StatelessWidget {
               if (nav != null)
                 Padding(
                   padding: const EdgeInsetsDirectional.only(
-                    start: SearchBarBehavior.appBarHorizontalPadding,
+                    start: ExpressiveSearchBarBehavior.appBarHorizontalPadding,
                   ),
                   child: IconTheme.merge(
                     data: IconThemeData(
                       color: _barContent(
                         context,
-                        AppBarTokens.leadingIconColor,
+                        ExpressiveAppBarTokens.leadingIconColor,
                       ),
                       size:
                           t.appBarTheme.iconSize?.resolve(
                             ExpressiveStyleScope.maybeOf(context)?.states ??
                                 const <WidgetState>{},
                           ) ??
-                          AppBarTokens.iconSize,
+                          ExpressiveAppBarTokens.iconSize,
                     ),
                     child: nav,
                   ),
@@ -1383,8 +1385,9 @@ class _SearchAppBar extends StatelessWidget {
                 child: Center(
                   child: Padding(
                     padding: const EdgeInsets.symmetric(
-                      horizontal: SearchBarBehavior.asTopBarPadding,
-                      vertical: SearchBarBehavior.appBarVerticalPadding,
+                      horizontal: ExpressiveSearchBarBehavior.asTopBarPadding,
+                      vertical:
+                          ExpressiveSearchBarBehavior.appBarVerticalPadding,
                     ),
                     child: _InAppBar(scrolled: filled, child: search),
                   ),
@@ -1392,17 +1395,20 @@ class _SearchAppBar extends StatelessWidget {
               ),
               Padding(
                 padding: const EdgeInsetsDirectional.only(
-                  end: SearchBarBehavior.appBarHorizontalPadding,
+                  end: ExpressiveSearchBarBehavior.appBarHorizontalPadding,
                 ),
                 child: IconTheme.merge(
                   data: IconThemeData(
-                    color: _barContent(context, AppBarTokens.trailingIconColor),
+                    color: _barContent(
+                      context,
+                      ExpressiveAppBarTokens.trailingIconColor,
+                    ),
                     size:
                         t.appBarTheme.iconSize?.resolve(
                           ExpressiveStyleScope.maybeOf(context)?.states ??
                               const <WidgetState>{},
                         ) ??
-                        AppBarTokens.iconSize,
+                        ExpressiveAppBarTokens.iconSize,
                   ),
                   child: actions,
                 ),
@@ -1496,7 +1502,7 @@ class ExpressiveSearchBar extends StatefulWidget {
         resolved.outlineIn(theme, states) ??
         (expressiveStyleSide(resolved.side, states) != null ||
                 expressiveStyleOutline(resolved.outline, states) != null
-            ? theme.shapes.of(SearchBarTokens.containerShape)
+            ? theme.shapes.of(ExpressiveSearchBarTokens.containerShape)
             : null);
     final side =
         expressiveStyleSide(resolved.side, states) ??
@@ -1669,9 +1675,9 @@ class ExpressiveSearchBarState extends State<ExpressiveSearchBar> {
         to: navigator.context,
       ),
       expand: ExpressiveMotion.of(context)
-          .spring(SearchBarBehavior.expandMotion),
+          .spring(ExpressiveSearchBarBehavior.expandMotion),
       collapse: ExpressiveMotion.of(context)
-          .spring(SearchBarBehavior.collapseMotion),
+          .spring(ExpressiveSearchBarBehavior.collapseMotion),
       platform: Theme.of(context).platform,
     );
     setState(() => _route = route);
@@ -1699,17 +1705,17 @@ class ExpressiveSearchBarState extends State<ExpressiveSearchBar> {
     final inAppBar = _InAppBar.maybeOf(context);
     final color = inAppBar?.scrolled ?? false
         ? t.colors.surfaceContainerHighest
-        : t.colors.role(SearchBarTokens.containerColor);
+        : t.colors.role(ExpressiveSearchBarTokens.containerColor);
     return LayoutBuilder(
       builder: (context, constraints) {
         // In a search app bar, `sizeIn(360.dp, 720.dp)` in the space given;
         // standing alone, the width given up to 720dp.
         final available = constraints.hasBoundedWidth
             ? constraints.maxWidth
-            : SearchBarBehavior.minWidth;
+            : ExpressiveSearchBarBehavior.minWidth;
         final width = inAppBar != null
-            ? math.min(available, SearchBarBehavior.minWidth)
-            : math.min(available, SearchBarBehavior.maxWidth);
+            ? math.min(available, ExpressiveSearchBarBehavior.minWidth)
+            : math.min(available, ExpressiveSearchBarBehavior.maxWidth);
         return Opacity(
           // The view draws the field while it is open (Compose hides the
           // collapsed bar under a full-screen view).
@@ -1718,15 +1724,11 @@ class ExpressiveSearchBarState extends State<ExpressiveSearchBar> {
             width: width,
             child: ListenableBuilder(
               listenable: _query,
-              // A faint pill on the page: marked, so the keyline and label
-              // checks take the bar as one item at its face.
-              builder: (context, _) => RawKeylineFace(
-                child: _CollapsedSearchBar(
-                  bar: widget,
-                  query: _query.text,
-                  color: color,
-                  onTap: open,
-                ),
+              builder: (context, _) => _CollapsedSearchBar(
+                bar: widget,
+                query: _query.text,
+                color: color,
+                onTap: open,
               ),
             ),
           ),
@@ -1759,11 +1761,11 @@ class _CollapsedSearchBar extends StatelessWidget {
       style: bar.style,
       componentStyle: t.searchTheme,
       shapes: ExpressivePressShapes.all(
-        t.shapes.of(SearchBarTokens.containerShape),
+        t.shapes.of(ExpressiveSearchBarTokens.containerShape),
       ),
       motion: ExpressiveMotionKey.fastSpatial,
       color: color,
-      contentColor: t.colors.role(SearchBarTokens.inputTextColor),
+      contentColor: t.colors.role(ExpressiveSearchBarTokens.inputTextColor),
       // `SearchBarDefaults.TonalElevation` and `ShadowElevation` are Level0
       // (the token's level3 is the pre-Expressive bar's).
       onPressed: onTap,
@@ -1785,12 +1787,14 @@ class _CollapsedSearchBar extends StatelessWidget {
                     RawGlyph.search,
                     color:
                         styled.foregroundColor?.resolve(states) ??
-                        t.colors.role(SearchBarTokens.leadingIconColor),
+                        t.colors.role(
+                          ExpressiveSearchBarTokens.leadingIconColor,
+                        ),
                   ),
               // The bar's words on its pill's middle, by their capitals
               // (the editable field's are not: its hint and typed text share
               // the line the input lays out, so typing never moves them).
-              text: expressiveFaceLabel(
+              text: expressiveCapLabel(
                 Text(
                   hasQuery
                       ? query
@@ -1800,12 +1804,14 @@ class _CollapsedSearchBar extends StatelessWidget {
                   softWrap: false,
                   overflow: TextOverflow.ellipsis,
                   style: t.type
-                      .of(SearchBarTokens.inputTextFont)
+                      .of(ExpressiveSearchBarTokens.inputTextFont)
                       .copyWith(
                         color: hasQuery
-                            ? t.colors.role(SearchBarTokens.inputTextColor)
+                            ? t.colors.role(
+                                ExpressiveSearchBarTokens.inputTextColor,
+                              )
                             : t.colors.role(
-                                SearchBarTokens.supportingTextColor,
+                                ExpressiveSearchBarTokens.supportingTextColor,
                               ),
                       )
                       .merge(styled.textStyle?.resolve(states))
@@ -1832,7 +1838,7 @@ class _CollapsedSearchBar extends StatelessWidget {
   }
 }
 
-/// The avatar at the end of a search bar: a 30dp circle in Compose's 48dp slot.
+/// The avatar at the end of a search bar: a 30dp circle in Compose's 48dp box.
 class _SearchAvatar extends StatelessWidget {
   const _SearchAvatar({required this.avatar, this.onTap, this.label});
 
@@ -1845,7 +1851,7 @@ class _SearchAvatar extends StatelessWidget {
     final t = context.expressiveTheme;
     const shape = CircleBorder();
     final circle = SizedBox.square(
-      dimension: SearchBarTokens.avatarSize,
+      dimension: ExpressiveSearchBarTokens.avatarSize,
       child: ClipPath(
         clipper: const ShapeBorderClipper(shape: shape),
         child: FittedBox(fit: BoxFit.cover, child: avatar),
@@ -1853,7 +1859,7 @@ class _SearchAvatar extends StatelessWidget {
     );
     final onTap = this.onTap;
     return SizedBox.square(
-      dimension: HostBehavior.minimumInteractiveComponentSize,
+      dimension: ExpressiveHostBehavior.minimumInteractiveComponentSize,
       child: Center(
         child: onTap == null
             ? Semantics(label: label, image: true, child: circle)
@@ -1861,9 +1867,11 @@ class _SearchAvatar extends StatelessWidget {
                 shapes: const ExpressivePressShapes.all(shape),
                 motion: ExpressiveMotionKey.fastSpatial,
                 color: t.colors
-                    .role(SearchBarTokens.containerColor)
+                    .role(ExpressiveSearchBarTokens.containerColor)
                     .withValues(alpha: 0),
-                contentColor: t.colors.role(SearchBarTokens.trailingIconColor),
+                contentColor: t.colors.role(
+                  ExpressiveSearchBarTokens.trailingIconColor,
+                ),
                 onPressed: onTap,
                 semanticLabel: label,
                 child: circle,
@@ -1874,8 +1882,8 @@ class _SearchAvatar extends StatelessWidget {
 }
 
 /// The input field's row (`TextFieldDefaults.decorator` without a label):
-/// a 48dp leading slot moved 4dp in, the text 4dp after it (16dp from the
-/// edge without it), and the trailing slot moved 4dp in.
+/// a 48dp leading box moved 4dp in, the text 4dp after it (16dp from the
+/// edge without it), and the trailing box moved 4dp in.
 class _SearchFieldRow extends StatelessWidget {
   const _SearchFieldRow({
     required this.text,
@@ -1894,17 +1902,17 @@ class _SearchFieldRow extends StatelessWidget {
   /// ([ExpressiveOutsideOutline]).
   final bool trailingOutsideOutline;
 
-  /// `textFieldHorizontalIconPadding`: the 24dp icon inside its 48dp slot.
+  /// `textFieldHorizontalIconPadding`: the 24dp icon inside its 48dp box.
   static const double _iconPadding =
-      (HostBehavior.minimumInteractiveComponentSize -
-          FilledTextFieldTokens.leadingIconSize) /
+      (ExpressiveHostBehavior.minimumInteractiveComponentSize -
+          ExpressiveFilledTextFieldTokens.leadingIconSize) /
       2;
 
   @override
   Widget build(BuildContext context) {
     final t = context.expressiveTheme;
     final rtl = Directionality.of(context) == TextDirection.rtl;
-    const pad = TextFieldBehavior.padding;
+    const pad = ExpressiveTextFieldBehavior.padding;
     final scope = ExpressiveStyleScope.maybeOf(context);
     final style = scope?.style ?? t.searchTheme;
     final states = scope?.states ?? const <WidgetState>{};
@@ -1925,22 +1933,25 @@ class _SearchFieldRow extends StatelessWidget {
                 Transform.translate(
                   offset: Offset(
                     rtl
-                        ? -SearchBarBehavior.iconOffsetX
-                        : SearchBarBehavior.iconOffsetX,
+                        ? -ExpressiveSearchBarBehavior.iconOffsetX
+                        : ExpressiveSearchBarBehavior.iconOffsetX,
                     0,
                   ),
                   child: SizedBox.square(
-                    dimension: HostBehavior.minimumInteractiveComponentSize,
+                    dimension:
+                        ExpressiveHostBehavior.minimumInteractiveComponentSize,
                     child: Center(
                       child: IconTheme.merge(
                         data: IconThemeData(
                           color:
                               style.iconColor?.resolve(states) ??
                               style.foregroundColor?.resolve(states) ??
-                              t.colors.role(SearchBarTokens.leadingIconColor),
+                              t.colors.role(
+                                ExpressiveSearchBarTokens.leadingIconColor,
+                              ),
                           size:
                               style.iconSize?.resolve(states) ??
-                              FilledTextFieldTokens.leadingIconSize,
+                              ExpressiveFilledTextFieldTokens.leadingIconSize,
                         ),
                         child: leading,
                       ),
@@ -1963,8 +1974,8 @@ class _SearchFieldRow extends StatelessWidget {
                 Transform.translate(
                   offset: Offset(
                     rtl
-                        ? SearchBarBehavior.iconOffsetX
-                        : -SearchBarBehavior.iconOffsetX,
+                        ? ExpressiveSearchBarBehavior.iconOffsetX
+                        : -ExpressiveSearchBarBehavior.iconOffsetX,
                     0,
                   ),
                   child: IconTheme.merge(
@@ -1972,10 +1983,12 @@ class _SearchFieldRow extends StatelessWidget {
                       color:
                           style.iconColor?.resolve(states) ??
                           style.foregroundColor?.resolve(states) ??
-                          t.colors.role(SearchBarTokens.trailingIconColor),
+                          t.colors.role(
+                            ExpressiveSearchBarTokens.trailingIconColor,
+                          ),
                       size:
                           style.iconSize?.resolve(states) ??
-                          FilledTextFieldTokens.trailingIconSize,
+                          ExpressiveFilledTextFieldTokens.trailingIconSize,
                     ),
                     child: trailingOutsideOutline
                         ? ExpressiveOutsideOutline(child: trailingRow)
@@ -2068,7 +2081,7 @@ class ExpressiveSearchField extends StatefulWidget {
   /// Told when the keyboard's search action submits the query.
   final ValueChanged<String>? onSubmitted;
 
-  /// With it, the leading slot is a back arrow that cancels the search.
+  /// With it, the leading icon is a back arrow that cancels the search.
   final VoidCallback? onCancel;
 
   /// Whether to take focus when first built.
@@ -2171,8 +2184,10 @@ class _ExpressiveSearchFieldState extends State<ExpressiveSearchField> {
       MaterialLocalizations,
     );
     final style = t.type
-        .of(SearchBarTokens.inputTextFont)
-        .copyWith(color: t.colors.role(SearchBarTokens.inputTextColor))
+        .of(ExpressiveSearchBarTokens.inputTextFont)
+        .copyWith(
+          color: t.colors.role(ExpressiveSearchBarTokens.inputTextColor),
+        )
         .merge(resolved.textStyle?.resolve(states))
         .copyWith(color: resolved.foregroundColor?.resolve(states));
     final Widget leading = widget.onCancel != null
@@ -2186,7 +2201,7 @@ class _ExpressiveSearchFieldState extends State<ExpressiveSearchField> {
                 RawGlyph.search,
                 color:
                     resolved.foregroundColor?.resolve(states) ??
-                    t.colors.role(SearchBarTokens.leadingIconColor),
+                    t.colors.role(ExpressiveSearchBarTokens.leadingIconColor),
               );
     final field = ListenableBuilder(
       listenable: _controller,
@@ -2209,7 +2224,7 @@ class _ExpressiveSearchFieldState extends State<ExpressiveSearchField> {
               // The words by their capitals on the field's middle: the
               // shift is the entry's, so the hint, the typed text and the
               // caret share it.
-              child: expressiveFaceLabel(
+              child: expressiveCapLabel(
                 Stack(
                   alignment: AlignmentDirectional.centerStart,
                   children: <Widget>[
@@ -2225,7 +2240,7 @@ class _ExpressiveSearchFieldState extends State<ExpressiveSearchField> {
                             color:
                                 resolved.foregroundColor?.resolve(states) ??
                                 t.colors.role(
-                                  SearchBarTokens.supportingTextColor,
+                                  ExpressiveSearchBarTokens.supportingTextColor,
                                 ),
                           ),
                         ),
@@ -2239,7 +2254,7 @@ class _ExpressiveSearchFieldState extends State<ExpressiveSearchField> {
                         decoration: null,
                         style: style,
                         cursorColor: t.colors.role(
-                          FilledTextFieldTokens.caretColor,
+                          ExpressiveFilledTextFieldTokens.caretColor,
                         ),
                         maxLines: 1,
                         textInputAction: TextInputAction.search,
@@ -2288,10 +2303,10 @@ class _ExpressiveSearchFieldState extends State<ExpressiveSearchField> {
           states: states,
           shape: widget._bare
               ? t.shapes.none
-              : t.shapes.of(SearchBarTokens.containerShape),
+              : t.shapes.of(ExpressiveSearchBarTokens.containerShape),
           color: widget._bare
               ? expressiveTransparent
-              : t.colors.role(SearchBarTokens.containerColor),
+              : t.colors.role(ExpressiveSearchBarTokens.containerColor),
           child: row,
         ),
       ),
@@ -2324,10 +2339,10 @@ class _SearchViewRoute extends PopupRoute<void>
   final Rect? collapsed;
   final CapturedThemes capturedThemes;
 
-  /// The spring the view opens on (`SearchBarBehavior.expandMotion`).
+  /// The spring the view opens on (`ExpressiveSearchBarBehavior.expandMotion`).
   final SpringDescription expand;
 
-  /// The spring the view closes on (`SearchBarBehavior.collapseMotion`).
+  /// The spring the view closes on (`ExpressiveSearchBarBehavior.collapseMotion`).
   final SpringDescription collapse;
   final TargetPlatform platform;
 
@@ -2538,7 +2553,7 @@ class _SearchViewState extends State<_SearchView> {
     final contained = bar.contained;
     final surfaceColor = contained
         ? t.colors.surfaceContainerLow
-        : t.colors.role(SearchBarTokens.containerColor);
+        : t.colors.role(ExpressiveSearchBarTokens.containerColor);
     final field = ExpressiveSearchField._view(
       style: bar.style,
       controller: widget.query,
@@ -2557,7 +2572,7 @@ class _SearchViewState extends State<_SearchView> {
           SizedBox(
             height: 1,
             child: ColoredBox(
-              color: t.colors.role(SearchViewTokens.dividerColor),
+              color: t.colors.role(ExpressiveSearchViewTokens.dividerColor),
             ),
           ),
         if (bar.filters.isNotEmpty)
@@ -2567,7 +2582,7 @@ class _SearchViewState extends State<_SearchView> {
               horizontal: ExpressiveChromeMetrics.margin,
             ),
             child: Row(
-              spacing: ChipBehavior.horizontalSpacing,
+              spacing: ExpressiveChipBehavior.horizontalSpacing,
               children: bar.filters,
             ),
           ),
@@ -2695,8 +2710,8 @@ expressiveSearchViewGeometry({
       const Rect.fromLTWH(
         0,
         0,
-        SearchBarBehavior.minWidth,
-        SearchBarTokens.containerHeight,
+        ExpressiveSearchBarBehavior.minWidth,
+        ExpressiveSearchBarTokens.containerHeight,
       );
   final collapsedWidth = bounds.width;
   final collapsedHeight = bounds.height;
@@ -2720,20 +2735,20 @@ expressiveSearchViewGeometry({
       : lerpDouble(collapsedHeight, endHeight, p)!.clamp(0.0, screen.height);
 
   final fieldPadding = contained
-      ? SearchBarBehavior.fullScreenExpandedHorizontalPadding
+      ? ExpressiveSearchBarBehavior.fullScreenExpandedHorizontalPadding
       : 0.0;
   final fieldWidth = lerpDouble(collapsedWidth, width - 2 * fieldPadding, p)!;
   final topPadding =
       topInset +
       (contained
-          ? SearchBarBehavior.appBarVerticalPadding
-          : SearchBarBehavior.verticalPadding);
+          ? ExpressiveSearchBarBehavior.appBarVerticalPadding
+          : ExpressiveSearchBarBehavior.verticalPadding);
   final animatedTopPadding = lerpDouble(0, topPadding, math.min(p, 1 - pb))!;
   final bottomPadding = contained
-      ? SearchBarBehavior.verticalPadding
-      : lerpDouble(0, SearchBarBehavior.verticalPadding, p)!;
+      ? ExpressiveSearchBarBehavior.verticalPadding
+      : lerpDouble(0, ExpressiveSearchBarBehavior.verticalPadding, p)!;
 
-  const margin = SearchBarBehavior.predictiveBackMinMargin;
+  const margin = ExpressiveSearchBarBehavior.predictiveBackMinMargin;
   // `coerceAtLeast(right - endWidth).coerceAtMost(left)`.
   final endOffsetX = math.min(
     math.max(
@@ -2745,7 +2760,7 @@ expressiveSearchViewGeometry({
   final available = math.max(0.0, (screen.height - backEndHeight) / 2 - margin);
   final totalOffsetY = math.min(
     available,
-    SearchBarBehavior.predictiveBackMaxOffsetY,
+    ExpressiveSearchBarBehavior.predictiveBackMaxOffsetY,
   );
   final relativeDeltaY = screen.height <= 0
       ? 0.0
@@ -2779,13 +2794,13 @@ expressiveSearchViewGeometry({
       width,
       math.max(0.0, height - (contentTop - surfaceTop)),
     ),
-    corner: SearchBarTokens.containerHeight / 2 * math.max(1 - p, pb),
+    corner: ExpressiveSearchBarTokens.containerHeight / 2 * math.max(1 - p, pb),
     surfaceAlpha: contained ? p : 1.0,
     contentAlpha: p,
   );
 }
 
-// A styled input grows for its text, preserving the 48dp icon slots.
+// A styled input grows for its text, preserving the 48dp icon boxes.
 double _searchRowHeight(
   BuildContext context,
   ExpressiveComponentThemeData style,
@@ -2796,7 +2811,7 @@ double _searchRowHeight(
     text: TextSpan(
       text: 'Ag',
       style: theme.type
-          .of(SearchBarTokens.inputTextFont)
+          .of(ExpressiveSearchBarTokens.inputTextFont)
           .merge(style.textStyle?.resolve(states)),
     ),
     textDirection: Directionality.of(context),
@@ -2804,7 +2819,10 @@ double _searchRowHeight(
     maxLines: 1,
   )..layout();
   final height = math.max(
-    theme.density.height(SearchBarTokens.containerHeight, floor: 48),
+    theme.density.height(
+      ExpressiveSearchBarTokens.containerHeight,
+      minimum: 48,
+    ),
     text.height,
   );
   text.dispose();

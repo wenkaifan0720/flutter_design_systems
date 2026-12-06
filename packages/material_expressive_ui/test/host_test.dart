@@ -8,7 +8,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_expressive_ui/material_expressive_host.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 import 'package:material_expressive_ui/src/material_expressive/internal/tokens/behavior.g.dart';
 
@@ -57,7 +56,7 @@ void main() {
       expect(
         material.textSelectionTheme.selectionColor,
         t.colors.primary.withValues(
-          alpha: HostBehavior.textSelectionBackgroundOpacity,
+          alpha: ExpressiveHostBehavior.textSelectionBackgroundOpacity,
         ),
       );
       expect(DefaultSelectionStyle.of(inside).cursorColor, t.colors.primary);
@@ -237,7 +236,40 @@ void main() {
     debugDefaultTargetPlatformOverride = null;
   });
 
-  testWidgets('asks Android for edge-to-edge outside a preview frame only', (
+  testWidgets(
+    'asks Android for edge-to-edge once, whatever platform it draws',
+    (tester) async {
+      final calls = <MethodCall>[];
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        (call) async {
+          calls.add(call);
+          return null;
+        },
+      );
+      debugDefaultTargetPlatformOverride = TargetPlatform.android;
+      // The system bars are the device's: a host drawing iOS on an Android
+      // device still asks.
+      await tester.pumpWidget(
+        const ExpressiveHost(
+          platform: TargetPlatform.iOS,
+          child: SizedBox.shrink(),
+        ),
+      );
+      await tester.pumpWidget(const ExpressiveHost(child: SizedBox.shrink()));
+      await tester.pumpWidget(
+        const ExpressiveHost(brightness: Brightness.dark, child: SizedBox()),
+      );
+      debugDefaultTargetPlatformOverride = null;
+      final modes = calls
+          .where((call) => call.method == 'SystemChrome.setEnabledSystemUIMode')
+          .toList();
+      expect(modes, hasLength(1));
+      expect(modes.single.arguments, 'SystemUiMode.edgeToEdge');
+    },
+  );
+
+  testWidgets('leaves the bars to the outermost host, and alone off Android', (
     tester,
   ) async {
     final calls = <MethodCall>[];
@@ -249,22 +281,23 @@ void main() {
       },
     );
     debugDefaultTargetPlatformOverride = TargetPlatform.android;
+    // A host inside another (a preview in an app) asks nothing of its own.
     await tester.pumpWidget(
-      const PreviewFrame(
-        platform: PreviewPlatform.android,
-        child: ExpressiveHost(child: SizedBox.shrink()),
+      const ExpressiveHost(
+        child: ExpressiveHost(
+          platform: TargetPlatform.android,
+          child: SizedBox.shrink(),
+        ),
       ),
     );
+    await tester.pumpWidget(const SizedBox.shrink());
+    debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
     await tester.pumpWidget(const ExpressiveHost(child: SizedBox.shrink()));
-    await tester.pumpWidget(
-      const ExpressiveHost(brightness: Brightness.dark, child: SizedBox()),
-    );
     debugDefaultTargetPlatformOverride = null;
     final modes = calls
         .where((call) => call.method == 'SystemChrome.setEnabledSystemUIMode')
         .toList();
     expect(modes, hasLength(1));
-    expect(modes.single.arguments, 'SystemUiMode.edgeToEdge');
   });
 
   testWidgets('clamps no text scale', (tester) async {
@@ -289,10 +322,9 @@ void main() {
     final t = testTheme('slate', Brightness.dark);
     expect(t.stateLayers, ExpressiveStateLayers.tokens);
     expect(t.elevation.colors, t.colors);
-    final calm = t.copyWith(expression: ExpressiveExpression.bold);
-    expect(calm.expression, ExpressiveExpression.bold);
-    expect(calm.colors, t.colors);
-    expect(calm.id, t.id);
+    final dense = t.copyWith(density: ExpressiveDensity.compact);
+    expect(dense.colors, t.colors);
+    expect(dense.id, t.id);
     expect(t.copyWith(), t);
   });
 }

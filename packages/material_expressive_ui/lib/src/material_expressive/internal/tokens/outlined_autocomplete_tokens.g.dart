@@ -10,7 +10,7 @@ import 'keys.g.dart';
 import 'token_types.g.dart';
 
 /// Compose's `OutlinedAutocompleteTokens`.
-abstract final class OutlinedAutocompleteTokens {
+abstract final class ExpressiveOutlinedAutocompleteTokens {
   /// OutlinedAutocompleteTokens.kt line 24:
   /// `OutlinedAutocompleteTokens.MenuContainerColor`, which no DB token names.
   static const ExpressiveColorRole menuContainerColor =

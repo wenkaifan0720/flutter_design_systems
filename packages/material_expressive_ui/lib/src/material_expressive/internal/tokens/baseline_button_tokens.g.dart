@@ -10,7 +10,7 @@ import 'keys.g.dart';
 import 'token_types.g.dart';
 
 /// Compose's `BaselineButtonTokens`.
-abstract final class BaselineButtonTokens {
+abstract final class ExpressiveBaselineButtonTokens {
   /// md.comp.button.container.color
   static const ExpressiveColorRole containerColor = ExpressiveColorRole.primary;
 

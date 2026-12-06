@@ -50,8 +50,8 @@ void main() {
         expect(e.shadowColor, t.colors.shadow);
       }
     }
-    expect(HostBehavior.tonalElevationAlphaSlope, 4.5);
-    expect(HostBehavior.tonalElevationAlphaIntercept, 2);
+    expect(ExpressiveHostBehavior.tonalElevationAlphaSlope, 4.5);
+    expect(ExpressiveHostBehavior.tonalElevationAlphaIntercept, 2);
   });
 
   test('the shadow light is HWUI\'s, over the top centre of the window', () {
@@ -227,17 +227,17 @@ void main() {
 
   test('elevation by state: disabled, pressed, dragged, focused, hovered', () {
     const e = ExpressiveStateElevation(
-      rest: ElevatedButtonTokens.containerElevation,
-      pressed: ElevatedButtonTokens.pressedContainerElevation,
-      focused: ElevatedButtonTokens.focusedContainerElevation,
-      hovered: ElevatedButtonTokens.hoveredContainerElevation,
-      disabled: ElevatedButtonTokens.disabledContainerElevation,
+      rest: ExpressiveElevatedButtonTokens.containerElevation,
+      pressed: ExpressiveElevatedButtonTokens.pressedContainerElevation,
+      focused: ExpressiveElevatedButtonTokens.focusedContainerElevation,
+      hovered: ExpressiveElevatedButtonTokens.hoveredContainerElevation,
+      disabled: ExpressiveElevatedButtonTokens.disabledContainerElevation,
     );
     expect(e.resolve(<WidgetState>{}), ExpressiveElevationLevel.level1);
     expect(e.resolve({WidgetState.hovered}), ExpressiveElevationLevel.level2);
     expect(
       e.resolve({WidgetState.hovered, WidgetState.pressed}),
-      ElevatedButtonTokens.pressedContainerElevation,
+      ExpressiveElevatedButtonTokens.pressedContainerElevation,
     );
     expect(
       e.resolve({WidgetState.pressed, WidgetState.disabled}),
@@ -246,7 +246,7 @@ void main() {
     // Dragged names no level here: it falls through to focused.
     expect(
       e.resolve({WidgetState.dragged, WidgetState.focused}),
-      ElevatedButtonTokens.focusedContainerElevation,
+      ExpressiveElevatedButtonTokens.focusedContainerElevation,
     );
     expect(
       const ExpressiveStateElevation.all(ExpressiveElevationLevel.level3)

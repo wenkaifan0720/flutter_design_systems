@@ -9,7 +9,7 @@ import 'keys.g.dart';
 import 'token_types.g.dart';
 
 /// Compose's `AssistChipTokens`.
-abstract final class AssistChipTokens {
+abstract final class ExpressiveAssistChipTokens {
   /// md.comp.assist-chip.container.height
   static const ExpressiveDp containerHeight = ExpressiveDp(32.0);
 

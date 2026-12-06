@@ -8,7 +8,7 @@
 import 'keys.g.dart';
 
 /// Compose's `PlainTooltipTokens`.
-abstract final class PlainTooltipTokens {
+abstract final class ExpressivePlainTooltipTokens {
   /// md.comp.plain-tooltip.container.color
   static const ExpressiveColorRole containerColor =
       ExpressiveColorRole.inverseSurface;

@@ -29,7 +29,7 @@ import '../states.dart';
 import '../strings.dart';
 import '../theme.dart';
 import '../parts/style_layers.dart';
-import '../parts/slots.dart';
+import '../parts/child_widgets.dart';
 
 import '../glyphs.dart';
 import '../parts/corners.dart';
@@ -58,7 +58,7 @@ enum ExpressiveSliderSize {
 
   /// The track's thickness.
   double get trackHeight => switch (this) {
-    extraSmall => SliderTokens.inactiveTrackHeight,
+    extraSmall => ExpressiveSliderTokens.inactiveTrackHeight,
     small => ExpressiveSpacing.s24,
     medium => ExpressiveSpacing.s40,
     large => ExpressiveSpacing.s56,
@@ -68,8 +68,8 @@ enum ExpressiveSliderSize {
   /// The handle's length across the track: the track plus the handle's
   /// padding above and below, never under the token handle.
   double get handleHeight => math.max(
-    SliderTokens.handleHeight,
-    trackHeight + SliderTokens.activeHandlePadding * 2,
+    ExpressiveSliderTokens.handleHeight,
+    trackHeight + ExpressiveSliderTokens.activeHandlePadding * 2,
   );
 
   /// The track's outer corner; null keeps Compose's default (half the
@@ -115,33 +115,33 @@ class _SliderColors {
     Color faded(ExpressiveColorRole r, double opacity) =>
         role(r).withValues(alpha: opacity);
     final base = _SliderColors._(
-      thumb: role(SliderTokens.handleColor),
-      activeTrack: role(SliderTokens.activeTrackColor),
-      activeTick: role(SliderTokens.inactiveTrackColor),
-      inactiveTrack: role(SliderTokens.inactiveTrackColor),
-      inactiveTick: role(SliderTokens.activeTrackColor),
+      thumb: role(ExpressiveSliderTokens.handleColor),
+      activeTrack: role(ExpressiveSliderTokens.activeTrackColor),
+      activeTick: role(ExpressiveSliderTokens.inactiveTrackColor),
+      inactiveTrack: role(ExpressiveSliderTokens.inactiveTrackColor),
+      inactiveTick: role(ExpressiveSliderTokens.activeTrackColor),
       disabledThumb: Color.alphaBlend(
         faded(
-          SliderTokens.disabledHandleColor,
-          SliderTokens.disabledHandleOpacity,
+          ExpressiveSliderTokens.disabledHandleColor,
+          ExpressiveSliderTokens.disabledHandleOpacity,
         ),
         t.colors.surface,
       ),
       disabledActiveTrack: faded(
-        SliderTokens.disabledActiveTrackColor,
-        SliderTokens.disabledActiveTrackOpacity,
+        ExpressiveSliderTokens.disabledActiveTrackColor,
+        ExpressiveSliderTokens.disabledActiveTrackOpacity,
       ),
       disabledActiveTick: faded(
-        SliderTokens.disabledInactiveTrackColor,
-        SliderTokens.disabledInactiveTrackOpacity,
+        ExpressiveSliderTokens.disabledInactiveTrackColor,
+        ExpressiveSliderTokens.disabledInactiveTrackOpacity,
       ),
       disabledInactiveTrack: faded(
-        SliderTokens.disabledInactiveTrackColor,
-        SliderTokens.disabledInactiveTrackOpacity,
+        ExpressiveSliderTokens.disabledInactiveTrackColor,
+        ExpressiveSliderTokens.disabledInactiveTrackOpacity,
       ),
       disabledInactiveTick: faded(
-        SliderTokens.disabledActiveTrackColor,
-        SliderTokens.disabledActiveTrackOpacity,
+        ExpressiveSliderTokens.disabledActiveTrackColor,
+        ExpressiveSliderTokens.disabledActiveTrackOpacity,
       ),
     );
     Color fill(Color fallback) => Color.alphaBlend(
@@ -242,16 +242,16 @@ String _semanticValue(double value) => ((value * 100).round() / 100).toString();
 /// One arrow-key step over [min]…[max] (`slideOnKeyEvents`).
 double _keyDelta(double min, double max, int steps) =>
     (max - min).abs() /
-    (steps > 0 ? steps + 1 : SliderBehavior.keyboardContinuousSteps);
+    (steps > 0 ? steps + 1 : ExpressiveSliderBehavior.keyboardContinuousSteps);
 
 /// How many key steps a Page key moves.
 int _pageSteps(int steps) {
   final actual = steps > 0
       ? steps + 1
-      : SliderBehavior.keyboardContinuousSteps.toInt();
-  return (actual ~/ SliderBehavior.keyboardPageDivisor).clamp(
+      : ExpressiveSliderBehavior.keyboardContinuousSteps.toInt();
+  return (actual ~/ ExpressiveSliderBehavior.keyboardPageDivisor).clamp(
     1,
-    SliderBehavior.keyboardMaxPageSteps.toInt(),
+    ExpressiveSliderBehavior.keyboardMaxPageSteps.toInt(),
   );
 }
 
@@ -393,7 +393,7 @@ class _TrackPainter extends CustomPainter {
   /// `drawStopIndicator`: a dot of the stop indicator's size.
   void _dot(Canvas canvas, Offset center, Color color) => canvas.drawCircle(
     center,
-    SliderTokens.stopIndicatorSize / 2,
+    ExpressiveSliderTokens.stopIndicatorSize / 2,
     Paint()..color = color,
   );
 
@@ -416,7 +416,7 @@ class _TrackPainter extends CustomPainter {
               cornerSize
         : sliderStart + (sliderEnd - sliderStart) * activeStart;
 
-    final insideCornerSize = SliderBehavior.trackInsideCornerSize;
+    final insideCornerSize = ExpressiveSliderBehavior.trackInsideCornerSize;
     final startGapPx = startGap > 0 ? startThumb / 2 + startGap : 0.0;
     final endGapPx = endGap > 0 ? endThumb / 2 + endGap : 0.0;
     final centerAxis = vertical ? center.dy : center.dx;
@@ -612,7 +612,7 @@ class _TrackPainter extends CustomPainter {
 // The handle and the value indicator
 // ---------------------------------------------------------------------------
 
-/// `ThumbContent`: a [box]-sized slot whose pill narrows to half its
+/// `ThumbContent`: a [box]-sized box whose pill narrows to half its
 /// length along the track while [narrowed] (pressed, dragged, focused).
 /// Under keyboard focus it also draws the focus ring round the pill, as
 /// every focusable part does (Material's web slider rings its handle;
@@ -673,13 +673,13 @@ class _HandleState extends State<_Handle> {
         expressiveStyleSide(
           scope.style.side,
           scope.states,
-          opacity: SliderTokens.disabledHandleOpacity,
+          opacity: ExpressiveSliderTokens.disabledHandleOpacity,
         ) ??
         BorderSide.none.copyWith(
           color: expressiveStyleOutline(
             scope.style.outline,
             scope.states,
-            opacity: SliderTokens.disabledHandleOpacity,
+            opacity: ExpressiveSliderTokens.disabledHandleOpacity,
           ),
         );
     // A style's outline, else its corners over the handle's own.
@@ -687,12 +687,14 @@ class _HandleState extends State<_Handle> {
       theme,
       scope.style,
       scope.states,
-      theme.shapes.of(SliderTokens.handleShape),
+      theme.shapes.of(ExpressiveSliderTokens.handleShape),
     ).copyWith(side: side);
     final lifted =
         scope.style.elevation?.resolve(scope.states) != null ||
         scope.style.shadows?.resolve(scope.states) != null;
-    final divisor = widget.narrowed ? SliderBehavior.interactedThumbDivisor : 1;
+    final divisor = widget.narrowed
+        ? ExpressiveSliderBehavior.interactedThumbDivisor
+        : 1;
     final box = widget.box;
     final size = widget.vertical
         ? Size(box.width, box.height / divisor)
@@ -808,9 +810,11 @@ class _ValueIndicator extends StatelessWidget {
                 textStyle: scope.style.textStyle,
                 foregroundColor: scope.style.foregroundColor,
               ),
-              color: t.colors.role(SliderTokens.valueIndicatorContainerColor),
+              color: t.colors.role(
+                ExpressiveSliderTokens.valueIndicatorContainerColor,
+              ),
               contentColor: t.colors.role(
-                SliderTokens.valueIndicatorLabelTextColor,
+                ExpressiveSliderTokens.valueIndicatorLabelTextColor,
               ),
               shape: t.shapes.full,
               padding: const EdgeInsets.symmetric(
@@ -819,7 +823,7 @@ class _ValueIndicator extends StatelessWidget {
               ),
               child: DefaultTextStyle.merge(
                 style: t.type
-                    .of(SliderTokens.valueIndicatorLabelTextFont)
+                    .of(ExpressiveSliderTokens.valueIndicatorLabelTextFont)
                     .merge(scope.style.textStyle?.resolve(scope.states)),
                 child: Text(text, textAlign: TextAlign.center, maxLines: 1),
               ),
@@ -898,11 +902,11 @@ class _RenderInsideWindow extends RenderProxyBox {
   }
 }
 
-/// The value indicator above [handle]: [SliderTokens
+/// The value indicator above [handle]: [ExpressiveSliderTokens
 /// .valueIndicatorActiveBottomSpace] over the handle's top, centred on it.
 Widget _indicatorAbove(Rect handle, String text, bool visible) => Positioned(
   left: handle.center.dx,
-  top: handle.top - SliderTokens.valueIndicatorActiveBottomSpace,
+  top: handle.top - ExpressiveSliderTokens.valueIndicatorActiveBottomSpace,
   child: FractionalTranslation(
     translation: const Offset(-0.5, -1),
     child: _ValueIndicator(text: text, visible: visible),
@@ -1012,8 +1016,6 @@ class ExpressiveSlider extends StatelessWidget {
   /// `elevation` and `shadows`.
   final ExpressiveComponentThemeData? style;
 
-  // The inactive track is faint on the page (its end would read at the stop
-  // dot): marked, the checks take the slider as one item, edge to edge.
   /// The cursor over the track and the handle; a [WidgetStateMouseCursor]
   /// resolves per state (disabled, dragged), as material_ui's `Slider`
   /// resolves its own. Null: a click over the track, a grab over the
@@ -1022,28 +1024,26 @@ class ExpressiveSlider extends StatelessWidget {
   final MouseCursor? mouseCursor;
 
   @override
-  Widget build(BuildContext context) => RawKeylineFace(
-    child: _SingleSlider(
-      style: style,
-      value: value,
-      onChanged: onChanged,
-      onChangeStart: onChangeStart,
-      onChangeEnd: onChangeEnd,
-      min: min,
-      max: max,
-      steps: steps,
-      size: size,
-      centered: centered,
-      icon: icon,
-      valueLabel: valueLabel,
-      enabled: enabled,
-      semanticLabel: semanticLabel,
-      focusNode: focusNode,
-      autofocus: autofocus,
-      mouseCursor: mouseCursor,
-      vertical: false,
-      topToBottom: true,
-    ),
+  Widget build(BuildContext context) => _SingleSlider(
+    style: style,
+    value: value,
+    onChanged: onChanged,
+    onChangeStart: onChangeStart,
+    onChangeEnd: onChangeEnd,
+    min: min,
+    max: max,
+    steps: steps,
+    size: size,
+    centered: centered,
+    icon: icon,
+    valueLabel: valueLabel,
+    enabled: enabled,
+    semanticLabel: semanticLabel,
+    focusNode: focusNode,
+    autofocus: autofocus,
+    mouseCursor: mouseCursor,
+    vertical: false,
+    topToBottom: true,
   );
 
   @override
@@ -1389,7 +1389,7 @@ class _SingleSliderState extends State<_SingleSlider> {
   /// the value it lands on, snapped to a step in value terms
   /// (`calculateSnappedValue`).
   void _dispatch(double delta) {
-    const thumb = SliderTokens.handleWidth;
+    const thumb = ExpressiveSliderTokens.handleWidth;
     final maxPx = math.max(_extent - thumb / 2, 0.0);
     final minPx = math.min(thumb / 2, maxPx);
     _raw += delta;
@@ -1486,16 +1486,16 @@ class _SingleSliderState extends State<_SingleSlider> {
     final colors = _SliderColors.of(t, resolved, states);
     final vertical = widget.vertical;
     final size = widget.size;
-    final thickness = t.density.height(size.trackHeight, floor: 8);
+    final thickness = t.density.height(size.trackHeight, minimum: 8);
     final corner = size.corner == null
         ? null
         : t.shapes.corner(size.corner!).topStart.dp;
-    // The handle's box: SliderTokens' width along the track, the size's
+    // The handle's box: ExpressiveSliderTokens' width along the track, the size's
     // handle across it (Compose's ThumbSize / VerticalThumbSize).
-    const thumbAlong = SliderTokens.handleWidth;
+    const thumbAlong = ExpressiveSliderTokens.handleWidth;
     final thumbAcross = math.max(
-      SliderTokens.handleHeight,
-      thickness + SliderTokens.activeHandlePadding * 2,
+      ExpressiveSliderTokens.handleHeight,
+      thickness + ExpressiveSliderTokens.activeHandlePadding * 2,
     );
     final thumbBox = vertical
         ? Size(thumbAcross, thumbAlong)
@@ -1555,8 +1555,10 @@ class _SingleSliderState extends State<_SingleSlider> {
           activeTickColor: colors.tickColor(enabled, active: true),
           startThumb: widget.centered && fraction <= 0.5 ? thumbAlong : 0,
           endThumb: !widget.centered || fraction >= 0.5 ? thumbAlong : 0,
-          startGap: widget.centered ? SliderTokens.activeHandleLeadingSpace : 0,
-          endGap: SliderTokens.activeHandleLeadingSpace,
+          startGap: widget.centered
+              ? ExpressiveSliderTokens.activeHandleLeadingSpace
+              : 0,
+          endGap: ExpressiveSliderTokens.activeHandleLeadingSpace,
           corner: corner,
           isRange: false,
           // Compose's default horizontal Track does not shrink corners;
@@ -1686,7 +1688,8 @@ class _SingleSliderState extends State<_SingleSlider> {
     if (glyph == null || iconSize == null) return null;
     if (widget.vertical || widget.centered) return null;
     const padding = ExpressiveSpacing.s10;
-    final gap = thumbAlong / 2 + SliderTokens.activeHandleLeadingSpace;
+    final gap =
+        thumbAlong / 2 + ExpressiveSliderTokens.activeHandleLeadingSpace;
     final double forward;
     final bool onActive;
     if (iconSize + padding * 2 <= along - gap) {
@@ -1704,7 +1707,7 @@ class _SingleSliderState extends State<_SingleSlider> {
           : trackRect.left + forward,
       top: trackRect.center.dy - iconSize / 2,
       child: IgnorePointer(
-        child: expressivePlainIconSlot(
+        child: expressivePlainIconChild(
           glyph,
           size: iconSize,
           color: colors.tickColor(enabled, active: onActive),
@@ -1904,9 +1907,10 @@ class _RangeSliderState extends State<ExpressiveRangeSlider> {
 
   double get _endValue => widget.end.clamp(_startValue, widget.max);
 
-  double get _maxPx => math.max(_width - SliderTokens.handleWidth / 2, 0.0);
+  double get _maxPx =>
+      math.max(_width - ExpressiveSliderTokens.handleWidth / 2, 0.0);
 
-  double get _minPx => math.min(SliderTokens.handleWidth / 2, _maxPx);
+  double get _minPx => math.min(ExpressiveSliderTokens.handleWidth / 2, _maxPx);
 
   double _toPx(double value) =>
       _lerp(_minPx, _maxPx, _fraction(widget.min, widget.max, value));
@@ -2130,15 +2134,15 @@ class _RangeSliderState extends State<ExpressiveRangeSlider> {
     final resolved = t.sliderTheme.layeredUnder(widget.style);
     final colors = _SliderColors.of(t, resolved, states);
     final size = widget.size;
-    final thickness = t.density.height(size.trackHeight, floor: 8);
+    final thickness = t.density.height(size.trackHeight, minimum: 8);
     final corner = size.corner == null
         ? null
         : t.shapes.corner(size.corner!).topStart.dp;
     final box = Size(
-      SliderTokens.handleWidth,
+      ExpressiveSliderTokens.handleWidth,
       math.max(
-        SliderTokens.handleHeight,
-        thickness + SliderTokens.activeHandlePadding * 2,
+        ExpressiveSliderTokens.handleHeight,
+        thickness + ExpressiveSliderTokens.activeHandlePadding * 2,
       ),
     );
     final ticks = _ticks;
@@ -2206,8 +2210,8 @@ class _RangeSliderState extends State<ExpressiveRangeSlider> {
                     activeTickColor: colors.tickColor(enabled, active: true),
                     startThumb: box.width,
                     endThumb: box.width,
-                    startGap: SliderTokens.activeHandleLeadingSpace,
-                    endGap: SliderTokens.activeHandleLeadingSpace,
+                    startGap: ExpressiveSliderTokens.activeHandleLeadingSpace,
+                    endGap: ExpressiveSliderTokens.activeHandleLeadingSpace,
                     corner: corner,
                     isRange: true,
                     cornerShrinking: false,
@@ -2277,7 +2281,7 @@ class _RangeSliderState extends State<ExpressiveRangeSlider> {
   }
 }
 
-/// The range slider's target, at the floor: each handle is a slider node of
+/// The range slider's target, at the minimum size: each handle is a slider node of
 /// its own, so the target adds none (a merging one would make the two one).
 class _RangeTarget extends StatelessWidget {
   const _RangeTarget({required this.child});
@@ -2285,7 +2289,7 @@ class _RangeTarget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ExpressiveGroupTapTarget(
-    minSize: ExpressiveMinimumInteractiveSize.floorAt(context),
+    minSize: ExpressiveMinimumInteractiveSize.minimumSizeAt(context),
     child: child,
   );
 }
@@ -2390,7 +2394,7 @@ class ExpressiveNumberField extends StatefulWidget {
 
   /// Stateful visual overrides for the buttons and value.
   ///
-  /// Reads every slot.
+  /// Reads every property.
   ///
   /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
   /// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
@@ -2533,17 +2537,22 @@ class _QuantityStepperState extends State<ExpressiveNumberField> {
         _enabled &&
         (direction < 0 ? widget.value > widget.min : widget.value < widget.max);
     final container = canStep
-        ? t.colors.role(FilledTonalIconButtonTokens.containerColor)
+        ? t.colors.role(ExpressiveFilledTonalIconButtonTokens.containerColor)
         : t.colors
-              .role(FilledTonalIconButtonTokens.disabledContainerColor)
+              .role(
+                ExpressiveFilledTonalIconButtonTokens.disabledContainerColor,
+              )
               .withValues(
-                alpha: FilledTonalIconButtonTokens.disabledContainerOpacity,
+                alpha: ExpressiveFilledTonalIconButtonTokens
+                    .disabledContainerOpacity,
               );
     final content = canStep
-        ? t.colors.role(FilledTonalIconButtonTokens.color)
+        ? t.colors.role(ExpressiveFilledTonalIconButtonTokens.color)
         : t.colors
-              .role(FilledTonalIconButtonTokens.disabledColor)
-              .withValues(alpha: FilledTonalIconButtonTokens.disabledOpacity);
+              .role(ExpressiveFilledTonalIconButtonTokens.disabledColor)
+              .withValues(
+                alpha: ExpressiveFilledTonalIconButtonTokens.disabledOpacity,
+              );
     return Listener(
       onPointerDown: canStep ? (_) => _start(direction) : null,
       onPointerUp: (_) => _release(),
@@ -2552,10 +2561,14 @@ class _QuantityStepperState extends State<ExpressiveNumberField> {
         style: widget.style,
         componentStyle: t.numberFieldTheme,
         shapes: ExpressivePressShapes(
-          shape: t.shapes.of(SmallIconButtonTokens.containerShapeRound),
-          pressed: t.shapes.of(SmallIconButtonTokens.pressedContainerShape),
+          shape: t.shapes.of(
+            ExpressiveSmallIconButtonTokens.containerShapeRound,
+          ),
+          pressed: t.shapes.of(
+            ExpressiveSmallIconButtonTokens.pressedContainerShape,
+          ),
         ),
-        motion: IconButtonBehavior.pressMotion,
+        motion: ExpressiveIconButtonBehavior.pressMotion,
         color: container,
         contentColor: content,
         onPressed: canStep ? () => _activate(direction) : null,
@@ -2566,18 +2579,13 @@ class _QuantityStepperState extends State<ExpressiveNumberField> {
         semanticLabel: (direction < 0
             ? ExpressiveLocalizations.of(context).decrease
             : ExpressiveLocalizations.of(context).increase)(_label(context)),
-        // A tonal circle the checks may not tell from the page: marked, it
-        // is read by its face, not by its glyph (a 2 px minus beside a
-        // 14 px plus).
-        child: RawKeylineFace(
-          child: ExpressiveStyledContent(
-            minimumSize: const Size.square(
-              SmallIconButtonTokens.containerHeight,
-            ),
-            iconSize: SmallIconButtonTokens.iconSize,
-            child: ExpressiveGlyph(
-              direction < 0 ? RawGlyph.remove : RawGlyph.add,
-            ),
+        child: ExpressiveStyledContent(
+          minimumSize: const Size.square(
+            ExpressiveSmallIconButtonTokens.containerHeight,
+          ),
+          iconSize: ExpressiveSmallIconButtonTokens.iconSize,
+          child: ExpressiveGlyph(
+            direction < 0 ? RawGlyph.remove : RawGlyph.add,
           ),
         ),
       ),
@@ -2601,7 +2609,7 @@ class _QuantityStepperState extends State<ExpressiveNumberField> {
           color: _enabled
               ? onSurface
               : onSurface.withValues(
-                  alpha: FilledTonalIconButtonTokens.disabledOpacity,
+                  alpha: ExpressiveFilledTonalIconButtonTokens.disabledOpacity,
                 ),
           fontFeatures: const <FontFeature>[FontFeature.tabularFigures()],
         )

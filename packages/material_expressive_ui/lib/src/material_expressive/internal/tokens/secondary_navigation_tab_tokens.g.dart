@@ -10,7 +10,7 @@ import 'keys.g.dart';
 import 'token_types.g.dart';
 
 /// Compose's `SecondaryNavigationTabTokens`.
-abstract final class SecondaryNavigationTabTokens {
+abstract final class ExpressiveSecondaryNavigationTabTokens {
   /// md.comp.secondary-navigation-tab.active.label-text.color
   static const ExpressiveColorRole activeLabelTextColor =
       ExpressiveColorRole.onSurface;

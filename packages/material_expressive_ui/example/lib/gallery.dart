@@ -1,6 +1,6 @@
 // The Material Expressive gallery (`flutter run -t lib/gallery.dart`): every
 // component, live, in an app built on the look itself, and the trip planner,
-// a small app built from it. The example app, lib/main.dart, is Shelf.
+// a small app built from it. Shelf, the reading list, is lib/shelf.dart.
 // Destinations stand in the wide navigation rail on a wide window and in
 // the modal drawer on a phone; the look's app bar names the destination,
 // and its secondary tabs pick the page within it. The trip planner opens
@@ -11,7 +11,6 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/services.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
-import 'package:material_expressive_ui/material_expressive_host.dart';
 
 import 'gallery_pages.dart';
 import 'kit_gallery/demos/buttons.dart';
@@ -44,14 +43,9 @@ typedef GalleryDestination = ({
 /// The overview's id: the one page that is the example's own.
 const String galleryOverview = 'overview';
 
-/// Pages kept as plain routes, out of the navigation: they exist for the
-/// package's own checks (the inventory of components every look shares,
-/// the host and the preview frame), not for a reader.
-const List<String> galleryPlainRoutes = ['inventory', 'host', 'preview'];
-
 /// The example's destinations in their order: the overview, the trip
 /// planner, then the component families. Every page of
-/// [galleryExamplePages] but [galleryPlainRoutes] stands in exactly one.
+/// [galleryExamplePages] stands in exactly one.
 const List<GalleryDestination> galleryDestinations = [
   (
     title: 'Overview',
@@ -93,9 +87,9 @@ const List<GalleryDestination> galleryDestinations = [
   ),
   (
     title: 'Navigation',
-    about: 'The navigation bar, rail and drawer, app bars, tabs, the shell, screens and pages.',
+    about: 'The navigation bar, rail and drawer, app bars, tabs, screens and pages.',
     icon: ExpressiveSymbols.explore,
-    pages: ['nav', 'app-bar', 'everyday-tabs', 'shell', 'screen', 'page'],
+    pages: ['nav', 'app-bar', 'everyday-tabs', 'screen', 'page'],
   ),
   (
     title: 'Lists and tables',
@@ -105,17 +99,9 @@ const List<GalleryDestination> galleryDestinations = [
   ),
   (
     title: 'Cards and media',
-    about: 'Cards, the carousel, images, text and numbers, the hero moment and badges.',
+    about: 'Cards, the carousel, images, text and numbers, and badges.',
     icon: ExpressiveSymbols.gridView,
-    pages: [
-      'cards',
-      'everyday-cards',
-      'carousel',
-      'media',
-      'content',
-      'hero',
-      'badge',
-    ],
+    pages: ['cards', 'everyday-cards', 'carousel', 'media', 'content', 'badge'],
   ),
   (
     title: 'Dialogs and sheets',
@@ -170,59 +156,9 @@ const double galleryRailWidth = 840;
 
 /// The same page builder the live example and its performance check use.
 Widget galleryBuildPage(GalleryPage page, Brightness brightness) =>
-    _GalleryAssetsScope(child: KitLiveViewport(child: page.build(brightness)));
+    KitLiveViewport(child: page.build(brightness));
 
-// This example intentionally shows the components' pending-media placeholders.
-// Consult the actual asset manifest before asking the web host for optional
-// demo photos, while preserving any bundled pictures and caller asset bundle.
-class _GalleryAssetsScope extends StatelessWidget {
-  const _GalleryAssetsScope({required this.child});
-
-  final Widget child;
-  static final _bundles = Expando<_GalleryAssets>();
-
-  @override
-  Widget build(BuildContext context) {
-    final parent = DefaultAssetBundle.of(context);
-    return DefaultAssetBundle(
-      bundle: _bundles[parent] ??= _GalleryAssets(parent),
-      child: child,
-    );
-  }
-}
-
-class _GalleryAssets extends CachingAssetBundle {
-  _GalleryAssets(this.parent);
-
-  final AssetBundle parent;
-  late final Future<Set<String>?> _keys = () async {
-    try {
-      return (await AssetManifest.loadFromAssetBundle(parent))
-          .listAssets()
-          .toSet();
-    } catch (_) {
-      // A caller's custom bundle need not provide an asset manifest.
-      return null;
-    }
-  }();
-
-  @override
-  Future<ByteData> load(String key) async {
-    if (key.startsWith('assets/media/')) {
-      final keys = await _keys;
-      if (keys != null && !keys.contains(key)) {
-        throw FlutterError('The example does not bundle demo media: $key');
-      }
-    }
-    return parent.load(key);
-  }
-}
-
-Future<void> main() async {
-  WidgetsFlutterBinding.ensureInitialized();
-  await expressiveLoadFonts();
-  runApp(const GalleryApp());
-}
+void main() => runApp(const GalleryApp());
 
 /// The example panel's settings, shared with its accessibility and pixel tests.
 class GalleryCustom {
@@ -854,19 +790,17 @@ class _Overview extends StatelessWidget {
             'Wavy progress',
             w.wavyProgress,
             w.wavyProgressText,
-            ExpressiveHeroMoment(
-              child: ExpressiveLinearProgressIndicator(
-                value: .66,
-                wavy: true,
-                expand: true,
-                // The track's secondaryContainer all but vanishes on the
-                // tile's container, and the page's surface was a groove at
-                // night: the tile's content colour, faint.
-                trackColor: context.expressiveTheme.colors.onSurface.withValues(
-                  alpha: .2,
-                ),
-                semanticLabel: w.twoThirdsDone,
+            ExpressiveLinearProgressIndicator(
+              value: .66,
+              wavy: true,
+              expand: true,
+              // The track's secondaryContainer all but vanishes on the
+              // tile's container, and the page's surface was a groove at
+              // night: the tile's content colour, faint.
+              trackColor: context.expressiveTheme.colors.onSurface.withValues(
+                alpha: .2,
               ),
+              semanticLabel: w.twoThirdsDone,
             ),
           ),
           (

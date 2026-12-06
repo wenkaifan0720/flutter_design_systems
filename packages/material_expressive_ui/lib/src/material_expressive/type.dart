@@ -18,7 +18,7 @@ import 'internal/type/language_height.g.dart';
 /// language.
 ///
 /// Every category wears the tokens' line heights exactly, as Compose's
-/// `MaterialExpressiveTheme` lays out every locale (`TypeScaleTokens` has
+/// `MaterialExpressiveTheme` lays out every locale (`ExpressiveTypeScaleTokens` has
 /// one line height per style, whatever the script). The category is
 /// informational: a caller may read it, the type scale does not vary by it.
 enum ExpressiveLanguageHeight {
@@ -35,8 +35,12 @@ enum ExpressiveLanguageHeight {
   /// The category of [locale]'s language.
   static ExpressiveLanguageHeight of(Locale locale) {
     final language = locale.languageCode;
-    if (LanguageHeightTokens.denseLanguages.contains(language)) return dense;
-    if (LanguageHeightTokens.tallLanguages.contains(language)) return tall;
+    if (ExpressiveLanguageHeightTokens.denseLanguages.contains(language)) {
+      return dense;
+    }
+    if (ExpressiveLanguageHeightTokens.tallLanguages.contains(language)) {
+      return tall;
+    }
     return englishLike;
   }
 
@@ -47,11 +51,11 @@ enum ExpressiveLanguageHeight {
 /// The type scale of one theme: the 30 styles by [ExpressiveTypeKey]
 /// ([of]) and by name.
 ///
-/// A brand's typeface replaces the faces ([display], [text]): the faces
+/// A brand's typeface replaces the typefaces ([display], [text]): the typefaces
 /// Expressive bundles ([robotoFlex], [jost]) come from where it bundles
 /// them, an app's own from the app's assets or the `package` it names.
-/// Roboto Flex draws Latin, Greek and Cyrillic; the faces an app ships for
-/// the scripts it lacks (Japanese, Arabic) are a face's `fallback`:
+/// Roboto Flex draws Latin, Greek and Cyrillic; the typefaces an app ships for
+/// the scripts it lacks (Japanese, Arabic) are a typeface's `fallback`:
 ///
 /// ```dart
 /// final type = const ExpressiveTextTheme().copyWith(
@@ -75,12 +79,12 @@ class ExpressiveTextTheme with Diagnosticable {
     this.overrides = const <ExpressiveTextRole, TextStyle>{},
   });
 
-  /// The face of the display and headline styles: Roboto Flex
-  /// ([robotoFlex]) unless the app gives its own. A face's `fallback` names
+  /// The typeface of the display and headline styles: Roboto Flex
+  /// ([robotoFlex]) unless the app gives its own. A typeface's `fallback` names
   /// the families that draw a letter it has no glyph for (the app's
   /// `'NotoSansJP'`, `'NotoSansArabic'`), and its `capHeight` the height of
   /// its capitals, by which every part centres its labels; a family
-  /// ui_core's `RawCapCenter.knownCapHeights` lists needs none. A face
+  /// ui_core's `RawCapCenter.knownCapHeights` lists needs none. A typeface
   /// Expressive bundles (`'RobotoFlex'`, `'Jost'`) named with no `package`
   /// comes from this package.
   ///
@@ -89,19 +93,19 @@ class ExpressiveTextTheme with Diagnosticable {
   /// ```
   final RawTypeface display;
 
-  /// The face of the title, body and label styles, as [display] is for the
+  /// The typeface of the title, body and label styles, as [display] is for the
   /// display and headline ones. The Material theme [ExpressiveHost] lays
   /// under the look's parts takes its `fallback`, as Material's
-  /// `ThemeData.fontFamilyFallback` does: on the web a face the app loads
+  /// `ThemeData.fontFamilyFallback` does: on the web a typeface the app loads
   /// at run time draws only where a style names it.
   final RawTypeface text;
 
   /// Styles laid over a role's three sizes (and their emphasized forms), as
   /// Material's `TextTheme` styles are given one by one: a heavier display
   /// (`FontWeight.w700`), tracked labels (`letterSpacing: 1.2`), an italic
-  /// body. A `fontWeight` turns the variable face's weight axis too, a
+  /// body. A `fontWeight` turns the variable font's weight axis too, a
   /// `fontSize` its optical size, unless the style gives its own
-  /// `fontVariations`. The face itself comes from [display] and [text].
+  /// `fontVariations`. The typeface itself comes from [display] and [text].
   /// Empty, the scale is Material's.
   final Map<ExpressiveTextRole, TextStyle> overrides;
 
@@ -119,10 +123,10 @@ class ExpressiveTextTheme with Diagnosticable {
   );
 
   /// The bundled variable Roboto Flex's family (declared in pubspec.yaml), in
-  /// [expressiveFontPackage] when a package bundles it.
+  /// [expressiveFontPackage].
   static const String family = 'RobotoFlex';
 
-  /// Roboto Flex, the face Expressive bundles and draws by default, its
+  /// Roboto Flex, the typeface Expressive bundles and draws by default, its
   /// capitals at 0.711 of its size.
   static const RawTypeface robotoFlex = RawTypeface(
     family: family,
@@ -130,7 +134,7 @@ class ExpressiveTextTheme with Diagnosticable {
     capHeight: 0.711,
   );
 
-  /// Jost, the geometric face Expressive bundles beside Roboto Flex (static
+  /// Jost, the geometric typeface Expressive bundles beside Roboto Flex (static
   /// weights 400, 500 and 600), centred as Roboto Flex is.
   static const RawTypeface jost = RawTypeface(
     family: 'Jost',
@@ -138,22 +142,22 @@ class ExpressiveTextTheme with Diagnosticable {
     capHeight: 0.711,
   );
 
-  /// The faces Expressive bundles, which come from [expressiveFontPackage].
+  /// The typefaces Expressive bundles, which come from [expressiveFontPackage].
   static const Set<String> _bundled = <String>{family, 'Jost'};
 
-  /// [face] as a style names it: a face Expressive bundles named with no
+  /// [typeface] as a style names it: a typeface Expressive bundles named with no
   /// package comes from Expressive's.
-  static RawTypeface _resolved(RawTypeface face) =>
-      face.package == null && _bundled.contains(face.family)
+  static RawTypeface _resolved(RawTypeface typeface) =>
+      typeface.package == null && _bundled.contains(typeface.family)
       ? RawTypeface(
-          family: face.family,
+          family: typeface.family,
           package: expressiveFontPackage,
-          fallback: face.fallback,
-          capHeight: face.capHeight,
+          fallback: typeface.fallback,
+          capHeight: typeface.capHeight,
         )
-      : face;
+      : typeface;
 
-  /// The faces in use, as the theme's `RawTypefaceScope` lists them: what
+  /// The typefaces in use, as the theme's `RawTypefaceScope` lists them: what
   /// centres each label by its own capitals.
   List<RawTypeface> get typefaces {
     final shown = _resolved(display);
@@ -186,14 +190,14 @@ class ExpressiveTextTheme with Diagnosticable {
   ) => t < .5 ? a : b;
 
   TextStyle _build(ExpressiveTypeKey key) {
-    final token = TypographyTokens.of(key);
+    final token = ExpressiveTypographyTokens.of(key);
     final double size = token.fontSize;
     final isDisplay =
         key.name.startsWith('display') || key.name.startsWith('headline');
     final weight = token.fontWeight;
     final face = _resolved(isDisplay ? display : text);
     final base = TextStyle(
-      // The face under the name its package registers it by, rather than
+      // The typeface under the name its package registers it by, rather than
       // through `package`, which would prefix the fallback families too:
       // those are the app's own.
       fontFamily: face.fontFamily,

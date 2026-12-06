@@ -6,7 +6,6 @@ import 'package:material_ui/material_ui.dart' show InkResponse, MaterialApp;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
-import 'package:material_expressive_ui/material_expressive_host.dart';
 import 'package:material_expressive_ui/src/material_expressive/components/overlays.dart'
     show expressiveSettleTime;
 import 'package:material_expressive_ui/src/material_expressive/internal/tokens/behavior.g.dart';
@@ -394,11 +393,16 @@ void main() {
       await tester.tap(find.byType(ExpressiveSearchBar));
       await tester.pumpAndSettle();
       final route = ModalRoute.of(tester.element(find.byType(EditableText)))!;
-      final expand = motion.spring(SearchBarBehavior.expandMotion);
-      final collapse = motion.spring(SearchBarBehavior.collapseMotion);
-      expect(SearchBarBehavior.expandMotion, ExpressiveMotionKey.slowSpatial);
+      final expand = motion.spring(ExpressiveSearchBarBehavior.expandMotion);
+      final collapse = motion.spring(
+        ExpressiveSearchBarBehavior.collapseMotion,
+      );
       expect(
-        SearchBarBehavior.collapseMotion,
+        ExpressiveSearchBarBehavior.expandMotion,
+        ExpressiveMotionKey.slowSpatial,
+      );
+      expect(
+        ExpressiveSearchBarBehavior.collapseMotion,
         ExpressiveMotionKey.defaultSpatial,
       );
       expect(route.transitionDuration, expressiveSettleTime(expand));
@@ -612,7 +616,9 @@ void main() {
         // The ripple is the pressable's own, in the bar's input text colour.
         expect(
           barInk(tester).splashColor,
-          _c.role(SearchBarTokens.inputTextColor).withValues(alpha: 0.1),
+          _c
+              .role(ExpressiveSearchBarTokens.inputTextColor)
+              .withValues(alpha: 0.1),
         );
       });
 

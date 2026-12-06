@@ -21,12 +21,12 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'component_themes.dart';
-import 'internal/tokens/behavior.g.dart' show HostBehavior;
+import 'internal/tokens/behavior.g.dart' show ExpressiveHostBehavior;
 import 'elevation.dart';
 import 'parts/focus_ring.dart';
 import 'parts/group_tap_target.dart';
 import 'parts/style_side.dart';
-import 'parts/squeeze_floor.dart';
+import 'parts/squeeze_limit.dart';
 import 'parts/width_probe.dart';
 import 'parts/corners.dart';
 import 'parts/part_style.dart';
@@ -200,7 +200,7 @@ class ExpressivePressable extends StatefulWidget {
     this.colorMotion = ExpressiveMotionKey.fastEffects,
     this.bounded = true,
     this.rippleRadius,
-    this.inkRect,
+    this.rippleRect,
     this.minimumInteractiveSize = true,
     this.tapTargetAlignment = AlignmentDirectional.center,
     this.focusNode,
@@ -212,7 +212,6 @@ class ExpressivePressable extends StatefulWidget {
     this.focusShape,
     this.focusInward = false,
     this.focusRing = true,
-    this.markFace = false,
     this.focusTarget,
     this.outerCorners = ExpressiveOuterCorners.all,
     super.key,
@@ -265,7 +264,7 @@ class ExpressivePressable extends StatefulWidget {
   final ValueChanged<bool>? onPressedChanged;
 
   /// Waiting on its own action (the shared busy press): it keeps its
-  /// focus, its face and its node for a screen reader, draws no ripple, and
+  /// focus, its container and its node for a screen reader, draws no ripple, and
   /// a press does nothing, so a control at work changes neither its node
   /// nor its actions.
   final bool busy;
@@ -330,13 +329,13 @@ class ExpressivePressable extends StatefulWidget {
 
   /// Where the unbounded ripple and state layers centre: the rect, in the
   /// pressable's own box of [Size], they are drawn around (a part that
-  /// moves, like the switch's thumb, is read again each time ink starts).
-  /// The whole pressable when null; ignored when [bounded]. The ink then
+  /// moves, like the switch's thumb, is read again each time a ripple starts).
+  /// The whole pressable when null; ignored when [bounded]. The ripple then
   /// reaches [rippleRadius] past the pressable, so a circle about a part at
   /// its edge is drawn whole.
-  final Rect Function(Size size)? inkRect;
+  final Rect Function(Size size)? rippleRect;
 
-  /// Whether a smaller container keeps the touch target, the floor, around
+  /// Whether a smaller container keeps the touch target, the minimum size, around
   /// it ([ExpressiveMinimumInteractiveSize]).
   final bool minimumInteractiveSize;
 
@@ -384,12 +383,6 @@ class ExpressivePressable extends StatefulWidget {
   /// shows where it stands another way: a menu's row the pointer lit keeps
   /// the focus (the keys go on from it) on the hover layer, with no ring.
   final bool focusRing;
-
-  /// Whether its drawn face (the surface, inside any touch target around it)
-  /// is marked for the alignment checks ([RawKeylineFace]): a face too
-  /// faint on its page to read by its pixels (an unchosen tonal segment) is
-  /// then read by the face's own box, never by the target around it.
-  final bool markFace;
 
   /// What takes the keyboard focus in the pressable's place, laid over it:
   /// a radio's `RawRadio`, which keeps the focus, its group's keys and the
@@ -503,7 +496,10 @@ class ExpressivePressable extends StatefulWidget {
       ..add(DiagnosticsProperty<bool>('bounded', bounded, defaultValue: true))
       ..add(DoubleProperty('rippleRadius', rippleRadius, defaultValue: null))
       ..add(
-        ObjectFlagProperty<Rect Function(Size size)?>.has('inkRect', inkRect),
+        ObjectFlagProperty<Rect Function(Size size)?>.has(
+          'rippleRect',
+          rippleRect,
+        ),
       )
       ..add(
         DiagnosticsProperty<bool>(
@@ -567,7 +563,6 @@ class ExpressivePressable extends StatefulWidget {
       ..add(
         FlagProperty('focusRing', value: focusRing, ifFalse: 'no focus ring'),
       )
-      ..add(FlagProperty('markFace', value: markFace, ifTrue: 'markFace'))
       ..add(
         DiagnosticsProperty<Widget?>(
           'focusTarget',
@@ -709,7 +704,7 @@ class _ExpressivePressableState extends State<ExpressivePressable> {
     final glyphSize = resolved.iconSize?.resolve(states);
     final front = resolved.foregroundBuilder;
     final behind = resolved.backgroundBuilder;
-    // A style's least size holds the face too (the content under it takes
+    // A style's least size holds the container too (the content under it takes
     // the same least, so a part's own drawing is unchanged).
     final sizing = expressiveSizeConstraints(
       resolved.minimumSize?.resolve(states),
@@ -717,7 +712,7 @@ class _ExpressivePressableState extends State<ExpressivePressable> {
       resolved.fixedSize?.resolve(states),
     );
     // Centred in a style's own or most size; a least size alone leaves the
-    // face as the part lays it out.
+    // container as the part lays it out.
     final alignment =
         resolved.alignment ??
         (resolved.maximumSize == null && resolved.fixedSize == null
@@ -840,7 +835,7 @@ class _ExpressivePressableState extends State<ExpressivePressable> {
                       thickness: ExpressiveFocusRing.thickness,
                     )
                   : null,
-              child: widget.markFace ? RawKeylineFace(child: surface) : surface,
+              child: surface,
             );
           },
         );
@@ -882,9 +877,12 @@ class _ExpressivePressableState extends State<ExpressivePressable> {
     pressable = ExpressiveWidthProbe(child: pressable);
     // How far a group may squeeze an icon-only button: under the semantics,
     // so the control's own render object still owns its node.
-    final squeezeFloor = ExpressiveSqueezeFloorScope.maybeOf(context);
-    if (squeezeFloor != null) {
-      pressable = ExpressiveSqueezeFloor(floor: squeezeFloor, child: pressable);
+    final squeezeLimit = ExpressiveSqueezeLimitScope.maybeOf(context);
+    if (squeezeLimit != null) {
+      pressable = ExpressiveSqueezeLimit(
+        minWidth: squeezeLimit,
+        child: pressable,
+      );
     }
     return ExpressiveSemanticsGroup(
       interactive: enabled,
@@ -926,7 +924,7 @@ class _ExpressivePressableState extends State<ExpressivePressable> {
   }
 
   /// Places [ink] over the content: over the whole pressable, or, when the
-  /// ink is unbounded, reaching the ripple's radius past it.
+  /// ripple is unbounded, reaching the ripple's radius past it.
   Widget _inkLayer(Widget ink) {
     final overhang = _inkOverhang;
     if (overhang == 0) return Positioned.fill(child: ink);
@@ -940,7 +938,7 @@ class _ExpressivePressableState extends State<ExpressivePressable> {
   }
 
   /// Extend the material by the halo radius so Flutter can paint the entire
-  /// circular ink response around a smaller control.
+  /// circular ripple around a smaller control.
   double get _inkOverhang => widget.bounded ? 0 : widget.rippleRadius ?? 0;
 
   /// An unbounded halo's shape when it is not Compose's circle: the
@@ -964,7 +962,7 @@ class _ExpressivePressableState extends State<ExpressivePressable> {
         : null;
   }
 
-  /// The ink layer over the content: Flutter's ink (the host's splash
+  /// The ripple layer over the content: Flutter's ink (the host's splash
   /// factory) on a transparent material, drawing the ripple and the hover
   /// and focus layers in the content colour.
   Widget _ink(
@@ -1015,10 +1013,10 @@ class _ExpressivePressableState extends State<ExpressivePressable> {
               : layers.layerOf(content, states)),
     );
     final overhang = _inkOverhang;
-    final inkRect = widget.inkRect;
+    final rippleRect = widget.rippleRect;
     final halo = _haloShape(shape);
-    if (overhang > 0 && (inkRect != null || halo != null)) {
-      // Unbounded ink about a part of the pressable ([inkRect]), or about
+    if (overhang > 0 && (rippleRect != null || halo != null)) {
+      // An unbounded ripple about a part of the pressable ([rippleRect]), or about
       // its centre in a halo of the part's own corner-family shape.
       final radius = widget.rippleRadius!;
       return Material(
@@ -1026,7 +1024,9 @@ class _ExpressivePressableState extends State<ExpressivePressable> {
         child: _CentredInkResponse(
           rect: (box) {
             final own = (Offset.zero & box).deflate(overhang);
-            if (inkRect != null) return inkRect(own.size).shift(own.topLeft);
+            if (rippleRect != null) {
+              return rippleRect(own.size).shift(own.topLeft);
+            }
             return Rect.fromCircle(center: own.center, radius: radius);
           },
           onTap: widget.busy ? _wait : widget.onPressed,
@@ -1071,16 +1071,16 @@ class _ExpressivePressableState extends State<ExpressivePressable> {
     );
   }
 
-  /// [ExpressivePressable.focusTarget] inside the ink: its focus is then
-  /// the ink's, which shows the focus layer, and the ring, while it lasts.
+  /// [ExpressivePressable.focusTarget] inside the ripple layer: its focus is then
+  /// the ripple layer's, which shows the focus layer, and the ring, while it lasts.
   Widget? get _focusTarget {
     final target = widget.focusTarget;
     return target == null ? null : _InkFocusTarget(child: target);
   }
 }
 
-/// Holds an [ExpressivePressable.focusTarget] inside the pressable's ink.
-/// Enter (and the numeric pad's) on the target goes to the ink's own
+/// Holds an [ExpressivePressable.focusTarget] inside the pressable's ripple layer.
+/// Enter (and the numeric pad's) on the target goes to the ripple layer's own
 /// activation, the ripple and press it shows from the keyboard, as on a
 /// pressable that holds its own focus; the target's activation is not run.
 class _InkFocusTarget extends StatelessWidget {
@@ -1098,7 +1098,7 @@ class _InkFocusTarget extends StatelessWidget {
     shortcuts: _keys,
     child: Actions(
       actions: <Type, Action<Intent>>{
-        // This widget's context is under the ink's own actions.
+        // This widget's context is under the ripple layer's own actions.
         _InkActivateIntent: CallbackAction<_InkActivateIntent>(
           onInvoke: (_) => Actions.maybeInvoke(context, const ActivateIntent()),
         ),
@@ -1177,19 +1177,19 @@ class _FocusRingPainter extends CustomPainter {
       old.textDirection != textDirection;
 }
 
-/// The ink an Expressive press draws on [platform] (Compose's ripple): the
+/// The ripple an Expressive press draws on [platform] (Compose's ripple): the
 /// sparkle ripple on Android, the radial ripple elsewhere and on the web —
 /// what Material 3's `ThemeData` picks by default. Pinned in every
 /// pressable, so a host's `splashFactory` (`NoSplash`, `InkSplash`) leaves
-/// Expressive's ink as it is. Private: Material's ink type stays out of the
+/// Expressive's ripple as it is. Private: Material's ripple type stays out of the
 /// look's API.
 InteractiveInkFeatureFactory _splashFactory(TargetPlatform platform) =>
     platform == TargetPlatform.android && !kIsWeb
     ? InkSparkle.splashFactory
     : InkRipple.splashFactory;
 
-/// Flutter's [InkResponse], its unbounded ink centred on [rect] of its box
-/// ([ExpressivePressable.inkRect]).
+/// Flutter's [InkResponse], its unbounded ripple centred on [rect] of its box
+/// ([ExpressivePressable.rippleRect]).
 class _CentredInkResponse extends InkResponse {
   const _CentredInkResponse({
     required this.rect,
@@ -1219,12 +1219,12 @@ class _CentredInkResponse extends InkResponse {
 }
 
 /// A pressable's layers, first to last: its content, the drag layer and
-/// the ink. The ink paints over the content (Compose draws the indication
+/// the ripple. The ripple paints over the content (Compose draws the indication
 /// over it) but is hit-tested after it, never instead of it — a [Stack]
-/// stops at its topmost hit child, which would give the ink every touch —
+/// stops at its topmost hit child, which would give the ripple every touch —
 /// so a control inside takes its own taps, as a child `clickable` does in
 /// Compose. A touch on a pressable inside that takes input is that one's
-/// alone (Compose's child consumes the press): this ink is not hit, so this
+/// alone (Compose's child consumes the press): this ripple is not hit, so this
 /// pressable neither ripples nor presses under it. A disabled one consumes
 /// nothing, and the touch is this pressable's.
 class _PressableLayers extends Stack {
@@ -1531,7 +1531,7 @@ class _MergeSemanticsRegistry {
 
 /// Compose's `Modifier.minimumInteractiveComponentSize()` on ui_core's
 /// padded tap target ([RawTapTargetPadding]): [child] keeps its size, centred in
-/// at least [size] × [size] (the floor at the context when null:
+/// at least [size] × [size] (the minimum at the context when null:
 /// [RawTapTargets.floorOn], 48dp under Expressive's theme), and a tap
 /// anywhere in that area reaches it. The layout, the area a
 /// tap reaches and the box a screen reader outlines are one: the target is
@@ -1539,7 +1539,7 @@ class _MergeSemanticsRegistry {
 /// a group.
 class ExpressiveMinimumInteractiveSize extends StatelessWidget {
   /// A scope keeping [child] at least [size] square to touch, or at the
-  /// floor at the context when [size] is null.
+  /// minimum at the context when [size] is null.
   const ExpressiveMinimumInteractiveSize({
     this.child,
     this.size,
@@ -1578,20 +1578,22 @@ class ExpressiveMinimumInteractiveSize extends StatelessWidget {
   /// left.
   final AlignmentGeometry alignment;
 
-  /// The smallest touch target, in dp; null: the floor at the context
+  /// The smallest touch target, in dp; null: the minimum at the context
   /// ([RawTapTargets.floorOn]).
   final double? size;
 
-  /// Expressive's floors ([RawTapTargetScope] in [ExpressiveTheme]):
+  /// Expressive's minimum sizes ([RawTapTargetScope] in [ExpressiveTheme]):
   /// Compose's `minimumInteractiveComponentSize`, 48 × 48
-  /// ([HostBehavior.minimumInteractiveComponentSize]), for a finger and for
+  /// ([ExpressiveHostBehavior.minimumInteractiveComponentSize]), for a finger and for
   /// a pointer alike, as Compose keeps one on every platform. An app's
   /// [RawTapTargetScope] under the theme sets others (an
   /// [ExpressiveShrinkTapTargets] drops them). Density tightens a control's
-  /// face (compact under a pointer), never its target.
+  /// container (compact under a pointer), never its target.
   static const RawTapTargets targets = RawTapTargets(
-    touch: Size.square(HostBehavior.minimumInteractiveComponentSize),
-    pointer: Size.square(HostBehavior.minimumInteractiveComponentSize),
+    touch: Size.square(ExpressiveHostBehavior.minimumInteractiveComponentSize),
+    pointer: Size.square(
+      ExpressiveHostBehavior.minimumInteractiveComponentSize,
+    ),
   );
 
   /// Whether touch targets are kept at [context]: false inside an
@@ -1602,10 +1604,10 @@ class ExpressiveMinimumInteractiveSize extends StatelessWidget {
               ?.shrink ??
           false);
 
-  /// The least target at [context]: the floor ([RawTapTargets.floorOn] of
+  /// The least target at [context]: the minimum ([RawTapTargets.floorOn] of
   /// the nearest [RawTapTargetScope], 48 × 48 under Expressive's theme), or
   /// none inside an [ExpressiveShrinkTapTargets].
-  static Size floorAt(BuildContext context) =>
+  static Size minimumSizeAt(BuildContext context) =>
       enforcedAt(context) ? RawTapTargets.of(context).floorOn() : Size.zero;
 
   @override
@@ -1614,7 +1616,7 @@ class ExpressiveMinimumInteractiveSize extends StatelessWidget {
     final minSize =
         _target ??
         (size == null
-            ? floorAt(context)
+            ? minimumSizeAt(context)
             : Size.square(enforcedAt(context) ? size : 0));
     final child = this.child ?? const SizedBox.shrink();
     if (_node) {
@@ -1653,7 +1655,7 @@ class ExpressiveShrinkTapTargets extends StatelessWidget {
   const ExpressiveShrinkTapTargets({required this.child, super.key})
     : shrink = true;
 
-  /// Gives the touch targets below a shrinking ancestor their floor back: a
+  /// Gives the touch targets below a shrinking ancestor their minimum size back: a
   /// control a dense layout holds that still stands on its own (a kit's
   /// composite at the end of a list item).
   const ExpressiveShrinkTapTargets.restore({required this.child, super.key})

@@ -9,7 +9,7 @@
 import 'token_types.g.dart';
 
 /// Compose's `LinearProgressIndicatorTokens`.
-abstract final class LinearProgressIndicatorTokens {
+abstract final class ExpressiveLinearProgressIndicatorTokens {
   /// md.comp.progress-indicator.linear.active-indicator.thickness
   static const ExpressiveDp activeThickness = ExpressiveDp(4.0);
 

@@ -11,7 +11,7 @@ import 'shape_tokens.g.dart';
 import 'token_types.g.dart';
 
 /// Compose's `ConnectedButtonGroupSmallTokens`.
-abstract final class ConnectedButtonGroupSmallTokens {
+abstract final class ExpressiveConnectedButtonGroupSmallTokens {
   /// md.comp.button-group.connected.small.between-space
   static const ExpressiveDp betweenSpace = ExpressiveDp(2.0);
 
@@ -24,11 +24,11 @@ abstract final class ConnectedButtonGroupSmallTokens {
 
   /// md.comp.button-group.connected.small.inner-corner.corner-size
   static const ExpressiveDp innerCornerCornerSize =
-      ShapeTokens.cornerValueSmall;
+      ExpressiveShapeTokens.cornerValueSmall;
 
   /// md.comp.button-group.connected.small.pressed.inner-corner.corner-size
   static const ExpressiveDp pressedInnerCornerCornerSize =
-      ShapeTokens.cornerValueExtraSmall;
+      ExpressiveShapeTokens.cornerValueExtraSmall;
 
   /// md.comp.button-group.connected.small.selected.inner-corner.corner-size
   static const ExpressivePercent selectedInnerCornerCornerSizePercent =

@@ -1,5 +1,5 @@
 /// The elevation group's demo: the six levels as shadows on the
-/// surface-container ground, tonal elevation on the surface role, and a
+/// surface-container background, tonal elevation on the surface role, and a
 /// nested surface adding its tone to its parent's.
 library;
 

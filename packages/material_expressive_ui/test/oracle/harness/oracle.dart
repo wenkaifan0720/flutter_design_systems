@@ -12,8 +12,6 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
-import 'package:material_expressive_ui/src/material_expressive/parts/color/baked_colors.dart';
-import 'package:material_expressive_ui/src/material_expressive/internal/themes/registry.g.dart';
 
 import '../../palette_fixtures.dart';
 
@@ -235,28 +233,18 @@ class OracleRun {
 }
 
 /// A theme label (`bloom`, `bloom.c1`) as the Expressive theme it paints:
-/// the preset at its own contrast, or its colours baked at `c<level>`.
+/// the theme at standard contrast, or at the level `c<level>` names.
 ExpressiveThemeData oracleTheme(String label, Brightness brightness) {
   final match = RegExp(r'^([a-z0-9]+(?:-[a-z0-9]+)*)(?:\.c(0|0\.5|1))?$')
       .firstMatch(label);
   if (match == null) {
     throw ArgumentError.value(label, 'label', 'not <id> or <id>.c<level>');
   }
-  final id = match.group(1)!;
-  final preset = testTheme(id, brightness);
   final level = match.group(2);
-  if (level == null) return preset;
-  final baked = expressiveBakedThemes[id]!;
-  final contrast = double.parse(level);
-  if (contrast == baked.contrast) return preset;
-  return ExpressiveThemeData(
-    id: preset.id,
-    brightness: brightness,
-    expression: preset.expression,
-    colors: expressiveResolveColors(baked, brightness, contrast: contrast),
-    type: preset.type,
-    shapeScheme: preset.shapeScheme,
-    motion: preset.motion,
+  return testTheme(
+    match.group(1)!,
+    brightness,
+    contrastLevel: level == null ? 0 : double.parse(level),
   );
 }
 

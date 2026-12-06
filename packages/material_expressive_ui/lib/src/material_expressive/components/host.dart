@@ -5,7 +5,6 @@ import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:ui_core/ui_core.dart' show RawMotionMode, RawMotionScope;
-import 'package:ui_core_host/ui_core_host.dart';
 
 import '../color.dart';
 import '../parts/snack_host.dart';
@@ -17,13 +16,15 @@ import 'page_transitions.dart' show expressivePageTransitions;
 /// The app's host: mounts the Expressive theme in force (light or dark by
 /// [brightness], or by the platform's when null) on an
 /// [ExpressiveTheme]; under it a thin Material [ThemeData] for the
-/// primitives Expressive builds on (ink, text editing and selection,
-/// scrolling, page transitions), whose platform is the ambient one; the
-/// ground (the `surface` role); the text and icon defaults (Compose's
+/// primitives Expressive builds on (ripples, text editing and selection,
+/// scrolling, page transitions), whose platform is [platform] or the
+/// device's; the
+/// background (the `surface` role); the text and icon defaults (Compose's
 /// `bodyLarge` in `onSurface`); the text-selection colours (primary, its
-/// background at `HostBehavior.textSelectionBackgroundOpacity`); and on
+/// background at `ExpressiveHostBehavior.textSelectionBackgroundOpacity`); and on
 /// Android, edge-to-edge system bars: transparent, their icons contrasting
-/// with the ground.
+/// with the background (asked of the device by the outermost host on an Android
+/// device, whatever [platform] says).
 ///
 /// Mounted once, around the router's Navigator:
 /// `MaterialApp.router(builder: (context, child) => ExpressiveHost(child: child!))`.
@@ -45,6 +46,7 @@ class ExpressiveHost extends StatefulWidget {
     this.highContrastTheme,
     this.highContrastDarkTheme,
     this.brightness,
+    this.platform,
     this.density,
     super.key,
   });
@@ -83,6 +85,20 @@ class ExpressiveHost extends StatefulWidget {
   /// The brightness to wear; null follows the platform's.
   final Brightness? brightness;
 
+  /// The platform whose behaviour the app follows — scroll physics, text
+  /// selection, back gestures — as `ThemeData.platform` does; null follows
+  /// the device's (`defaultTargetPlatform`). A preview that draws one
+  /// platform's phone on another device passes the platform it draws.
+  /// The system bars are the device's, not the drawn platform's: the
+  /// outermost host asks for edge-to-edge whenever the device is Android,
+  /// whatever this says, and a host inside another (a preview in an app)
+  /// leaves them to the outer one.
+  ///
+  /// ```dart
+  /// ExpressiveHost(platform: TargetPlatform.iOS, child: child)
+  /// ```
+  final TargetPlatform? platform;
+
   /// How tight the controls stand, by day and by night, in whichever theme
   /// the host wears ([ExpressiveDensity.standard], `comfortable` or
   /// `compact`); null leaves each theme's own, which adapts to the platform
@@ -118,12 +134,12 @@ class ExpressiveHost extends StatefulWidget {
       brightness: theme.brightness,
       platform: platform,
       colorScheme: _materialColorScheme(c, theme.brightness),
-      // The theme's text face, under the name Flutter registers it by
+      // The theme's text typeface, under the name Flutter registers it by
       // (`packages/<package>/<family>` from a package), so Flutter's own
       // widgets (a Material list tile, a tooltip) wear an app's typeface as
       // Expressive's parts do.
       fontFamily: theme.type.bodyLarge.fontFamily,
-      // And the faces it falls back to for a script that face lacks.
+      // And the typefaces it falls back to for a script that typeface lacks.
       fontFamilyFallback: theme.type.bodyLarge.fontFamilyFallback,
       scaffoldBackgroundColor: c.surface,
       canvasColor: c.surface,
@@ -197,11 +213,12 @@ class ExpressiveHost extends StatefulWidget {
     surfaceTint: c.surfaceTint,
   );
 
-  static Color _selectionOf(ExpressiveColorScheme c) =>
-      c.primary.withValues(alpha: HostBehavior.textSelectionBackgroundOpacity);
+  static Color _selectionOf(ExpressiveColorScheme c) => c.primary.withValues(
+    alpha: ExpressiveHostBehavior.textSelectionBackgroundOpacity,
+  );
 
-  /// Android's edge-to-edge system bars over [theme]'s ground: transparent,
-  /// no contrast scrim, icons dark on a light ground and light on a dark
+  /// Android's edge-to-edge system bars over [theme]'s background: transparent,
+  /// no contrast scrim, icons dark on a light background and light on a dark
   /// one.
   static SystemUiOverlayStyle systemBarsOf(ExpressiveThemeData theme) {
     final dark = theme.brightness == Brightness.dark;
@@ -220,9 +237,9 @@ class ExpressiveHost extends StatefulWidget {
     );
   }
 
-  /// The theme a media ground wears under the nearest host (design_kit's
-  /// `ChromeGround.media`): the host's dark theme, whatever brightness the
-  /// app is in; Baseline's dark theme outside any host.
+  /// The theme a media page ([ExpressiveMediaTheme]) wears under the
+  /// nearest host: the host's dark theme, whatever brightness the app is in;
+  /// Baseline's dark theme outside any host.
   static ExpressiveThemeData mediaThemeOf(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<_ExpressiveHostDark>()?.dark ??
       ExpressiveThemeData.baseline(Brightness.dark);
@@ -270,6 +287,9 @@ class ExpressiveHost extends StatefulWidget {
         ),
       )
       ..add(
+        EnumProperty<TargetPlatform?>('platform', platform, defaultValue: null),
+      )
+      ..add(
         DiagnosticsProperty<ExpressiveDensity?>(
           'density',
           density,
@@ -279,35 +299,50 @@ class ExpressiveHost extends StatefulWidget {
   }
 }
 
-/// The dark theme a host wears, published for [ExpressiveMediaGround].
+/// The dark theme a host wears and the platform it follows, published for
+/// [ExpressiveMediaTheme].
 class _ExpressiveHostDark extends InheritedWidget {
-  const _ExpressiveHostDark({required this.dark, required super.child});
+  const _ExpressiveHostDark({
+    required this.dark,
+    required this.platform,
+    required super.child,
+  });
 
   final ExpressiveThemeData dark;
 
+  final TargetPlatform platform;
+
   @override
   bool updateShouldNotify(_ExpressiveHostDark oldWidget) =>
-      dark != oldWidget.dark;
+      dark != oldWidget.dark || platform != oldWidget.platform;
 }
 
-/// A subtree on a media ground (design_kit's `ChromeGround.media`): the
-/// host's dark theme ([ExpressiveHost.mediaThemeOf]), the primitives it
-/// reads and its system bars — light icons — whatever brightness the app
-/// is in. The host library's `ExpressiveShellScaffold` mounts it around its
-/// bar on a media tab and `ExpressiveScaffold` around a page that stands on
-/// media, so a feed's bar and a pushed player's back arrow are drawn in the
-/// dark scheme; wrap a part of your own that stands on media the same way.
-class ExpressiveMediaGround extends StatelessWidget {
-  /// A media ground around [child].
-  const ExpressiveMediaGround({required this.child, super.key});
+/// A subtree on a media background — a full-bleed feed of video or photographs:
+/// the host's dark theme ([ExpressiveHost.mediaThemeOf]), the primitives it
+/// reads on the host's platform and its system bars — light icons —
+/// whatever brightness the app is in. Wrap a page that stands on media (a
+/// feed's root, a pushed player) in one, so its app bar and back arrow are
+/// drawn in the dark scheme, and a part of your own that stands on media the
+/// same way; the gallery's shell mounts one around its bar on a media tab.
+///
+/// ```dart
+/// ExpressiveMediaTheme(child: ExpressiveScaffold(title: Text('Reel'), body: reel))
+/// ```
+class ExpressiveMediaTheme extends StatelessWidget {
+  /// A media theme around [child].
+  const ExpressiveMediaTheme({required this.child, super.key});
 
-  /// What stands on the media ground.
+  /// What stands on the media background.
   final Widget child;
 
   @override
   Widget build(BuildContext context) {
     final theme = ExpressiveHost.mediaThemeOf(context);
-    final platform = PreviewFrame.targetPlatformOf(context);
+    final platform =
+        context
+            .dependOnInheritedWidgetOfExactType<_ExpressiveHostDark>()
+            ?.platform ??
+        defaultTargetPlatform;
     return ExpressiveTheme(
       data: theme,
       child: Theme(
@@ -323,7 +358,9 @@ class ExpressiveMediaGround extends StatelessWidget {
 
 class _ExpressiveHostState extends State<ExpressiveHost> {
   /// Whether this host has asked Android for edge-to-edge: once, when it
-  /// first runs on Android (never in a preview frame, whose bars are drawn).
+  /// first runs on an Android device as the outermost host (a host inside
+  /// another, a preview's, leaves the bars to the outer one). The device
+  /// decides, never [ExpressiveHost.platform].
   bool _edgeToEdge = false;
 
   @override
@@ -331,8 +368,8 @@ class _ExpressiveHostState extends State<ExpressiveHost> {
     super.didChangeDependencies();
     if (!_edgeToEdge &&
         !kIsWeb &&
-        PreviewFrame.maybeOf(context) == null &&
-        PreviewFrame.targetPlatformOf(context) == TargetPlatform.android) {
+        defaultTargetPlatform == TargetPlatform.android &&
+        context.getInheritedWidgetOfExactType<_ExpressiveHostDark>() == null) {
       _edgeToEdge = true;
       SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
     }
@@ -365,9 +402,9 @@ class _ExpressiveHostState extends State<ExpressiveHost> {
                 widget.theme ??
                 fallback(Brightness.light),
           );
-    // Behaviour follows the platform: never pinned, and a
-    // preview frame's register inside one.
-    final platform = PreviewFrame.targetPlatformOf(context);
+    // Behaviour follows the device's platform unless the host is given one
+    // (a preview's register).
+    final platform = widget.platform ?? defaultTargetPlatform;
     // Reduce Motion cuts, as Compose does when the platform turns
     // animations off and as Material's parts take no time under
     // MediaQuery.disableAnimations: below the host every spring lands at
@@ -383,6 +420,7 @@ class _ExpressiveHostState extends State<ExpressiveHost> {
       mode: motion,
       child: _ExpressiveHostDark(
         dark: dark,
+        platform: platform,
         child: ExpressiveSpringTween<ExpressiveThemeData>(
           value: theme,
           motion: ExpressiveMotionKey.defaultEffects,

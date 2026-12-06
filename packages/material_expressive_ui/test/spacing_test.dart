@@ -3,7 +3,6 @@ library;
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
-import 'package:material_expressive_ui/material_expressive_host.dart';
 import 'package:material_expressive_ui/src/material_expressive/internal/spacing/spacing.g.dart';
 
 void main() {
@@ -11,7 +10,7 @@ void main() {
     expect(ExpressiveSpacing.scale, <double>[
       0, 2, 4, 6, 8, 10, 12, 14, 16, 20, 24, 32, 36, 40, 48, 56, 64, 72, //
     ]);
-    expect(ExpressiveSpacing.scale, SpacingTokens.scale);
+    expect(ExpressiveSpacing.scale, ExpressiveSpacingTokens.scale);
   });
 
   test('each member is named for its length', () {

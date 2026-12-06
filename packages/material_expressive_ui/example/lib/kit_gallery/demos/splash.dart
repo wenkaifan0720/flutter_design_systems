@@ -42,7 +42,7 @@ class _Marks extends StatelessWidget {
         child: ExpressiveSplashScreenMark(
           shape: ExpressiveMaterialShape.sunny,
           wordmark: Text('Isobar'),
-          ground: ExpressiveSplashScreenGround.primary,
+          background: ExpressiveSplashScreenBackground.primary,
         ),
       ),
       _Window(

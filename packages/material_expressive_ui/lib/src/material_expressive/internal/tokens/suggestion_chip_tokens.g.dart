@@ -10,7 +10,7 @@ import 'keys.g.dart';
 import 'token_types.g.dart';
 
 /// Compose's `SuggestionChipTokens`.
-abstract final class SuggestionChipTokens {
+abstract final class ExpressiveSuggestionChipTokens {
   /// md.comp.suggestion-chip.container.height
   static const ExpressiveDp containerHeight = ExpressiveDp(32.0);
 

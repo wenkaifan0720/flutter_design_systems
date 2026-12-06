@@ -9,7 +9,7 @@
 import 'keys.g.dart';
 
 /// Compose's `StandardIconButtonTokens`.
-abstract final class StandardIconButtonTokens {
+abstract final class ExpressiveStandardIconButtonTokens {
   /// md.comp.icon-button.standard.disabled.icon.color
   static const ExpressiveColorRole disabledColor =
       ExpressiveColorRole.onSurface;

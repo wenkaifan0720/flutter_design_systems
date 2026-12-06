@@ -2,7 +2,6 @@
 import 'package:flutter/widgets.dart';
 
 import 'kit_gallery/demos/foundations.dart';
-import 'kit_gallery/demos/inventory.dart';
 import 'kit_gallery/demos/color.dart';
 import 'kit_gallery/demos/type.dart';
 import 'kit_gallery/demos/shape.dart';
@@ -11,9 +10,6 @@ import 'kit_gallery/demos/spacing.dart';
 import 'kit_gallery/demos/icons.dart';
 import 'kit_gallery/demos/elevation.dart';
 import 'kit_gallery/demos/states.dart';
-import 'kit_gallery/demos/host.dart';
-import 'kit_gallery/demos/preview.dart';
-import 'kit_gallery/demos/shell.dart';
 import 'kit_gallery/demos/nav.dart';
 import 'kit_gallery/demos/fab.dart';
 import 'kit_gallery/demos/app_bar.dart';
@@ -38,7 +34,6 @@ import 'kit_gallery/demos/panes.dart';
 import 'kit_gallery/demos/media.dart';
 import 'kit_gallery/demos/content.dart';
 import 'kit_gallery/demos/chart.dart';
-import 'kit_gallery/demos/hero.dart';
 import 'kit_gallery/demos/badge.dart';
 import 'kit_gallery/demos/progress.dart';
 import 'kit_gallery/demos/loading.dart';
@@ -59,7 +54,6 @@ typedef GalleryPage = ({
 /// Every page, in the gallery's order.
 const List<GalleryPage> galleryPages = [
   (id: 'foundations', title: 'Foundations', build: kitFoundationsDemo),
-  (id: 'inventory', title: 'Inventory', build: kitInventoryDemo),
   (id: 'color', title: 'Colour', build: kitColorDemo),
   (id: 'type', title: 'Type', build: kitTypeDemo),
   (id: 'shape', title: 'Shape', build: kitShapeDemo),
@@ -68,9 +62,6 @@ const List<GalleryPage> galleryPages = [
   (id: 'icons', title: 'Icons', build: kitIconsDemo),
   (id: 'elevation', title: 'Elevation', build: kitElevationDemo),
   (id: 'states', title: 'Interaction states', build: kitStatesDemo),
-  (id: 'host', title: 'Host', build: kitHostDemo),
-  (id: 'preview', title: 'Preview', build: kitPreviewDemo),
-  (id: 'shell', title: 'Shell', build: kitShellDemo),
   (id: 'nav', title: 'Navigation', build: kitNavDemo),
   (id: 'fab', title: 'Floating action button', build: kitFabDemo),
   (id: 'app-bar', title: 'App bars', build: kitAppBarDemo),
@@ -95,7 +86,6 @@ const List<GalleryPage> galleryPages = [
   (id: 'media', title: 'Media', build: kitMediaDemo),
   (id: 'content', title: 'Content', build: kitContentDemo),
   (id: 'chart', title: 'Chart', build: kitChartDemo),
-  (id: 'hero', title: 'Hero', build: kitHeroDemo),
   (id: 'badge', title: 'Badges', build: kitBadgeDemo),
   (id: 'progress', title: 'Progress', build: kitProgressDemo),
   (id: 'loading', title: 'Loading indicator', build: kitLoadingDemo),

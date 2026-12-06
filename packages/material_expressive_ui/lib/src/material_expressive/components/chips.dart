@@ -25,7 +25,7 @@ import '../states.dart';
 import '../parts/styled_content.dart';
 import '../strings.dart';
 import '../theme.dart';
-import '../parts/slots.dart';
+import '../parts/child_widgets.dart';
 
 import '../glyphs.dart';
 
@@ -40,7 +40,7 @@ enum _ChipKind { assist, filter, input, suggestion }
 ///   `ElevatedAssistChip`), its icon in `primary`.
 /// - [ExpressiveChip.filter]: a toggle among options (`FilterChip`,
 ///   `ElevatedFilterChip`); selected, it fills with `secondaryContainer`
-///   and its leading slot shows the check (the pattern Compose's samples
+///   and its leading icon shows the check (the pattern Compose's samples
 ///   and Material's guidance give), springing open.
 /// - [ExpressiveChip.input]: a piece of entered information
 ///   (`InputChip`), with an avatar or icon and a remove control.
@@ -52,7 +52,7 @@ enum _ChipKind { assist, filter, input, suggestion }
 /// assist chip. A press is [onPressed] on every kind; a filter chip's
 /// handler flips the selection it is given.
 ///
-/// 32dp tall on its token shape, inside its touch target (the floor,
+/// 32dp tall on its token shape, inside its touch target (the minimum,
 /// [RawTapTargets.floorOn]).
 ///
 /// ```dart
@@ -162,7 +162,7 @@ class ExpressiveChip extends StatelessWidget {
 
   /// Stateful visual overrides before the chip theme.
   ///
-  /// Reads every slot.
+  /// Reads every property.
   ///
   /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
   /// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
@@ -235,9 +235,9 @@ class ExpressiveChip extends StatelessWidget {
     );
     final shapes = morph && _selectable
         ? ExpressivePressShapes(
-            shape: t.shapes.of(ChipsTokens.unselectedShape),
-            selected: t.shapes.of(ChipsTokens.selectedShape),
-            pressed: t.shapes.of(ChipsTokens.pressedShape),
+            shape: t.shapes.of(ExpressiveChipsTokens.unselectedShape),
+            selected: t.shapes.of(ExpressiveChipsTokens.selectedShape),
+            pressed: t.shapes.of(ExpressiveChipsTokens.pressedShape),
           )
         : ExpressivePressShapes.all(t.shapes.of(s.shape));
 
@@ -253,11 +253,11 @@ class ExpressiveChip extends StatelessWidget {
           // denser chip (compact on desktop: 24dp) keeps that 4dp and the
           // avatar gives way, so it never sits on the outline.
           final avatarSize = math.min(
-            InputChipTokens.avatarSize,
+            ExpressiveInputChipTokens.avatarSize,
             math.max(
               0.0,
-              t.density.height(ChipsTokens.height, floor: 0) -
-                  2 * InputChipBehavior.compactPadding,
+              t.density.height(ExpressiveChipsTokens.height, minimum: 0) -
+                  2 * ExpressiveInputChipBehavior.compactPadding,
             ),
           );
           // Density trims the chip's 4dp start padding too (compact: to 0);
@@ -265,13 +265,15 @@ class ExpressiveChip extends StatelessWidget {
           // the outline at its start as well.
           final startLost = scoped.padding?.resolve(states) == null
               ? (-t.density.horizontal * 2)
-                    .clamp(0.0, InputChipBehavior.compactPadding)
+                    .clamp(0.0, ExpressiveInputChipBehavior.compactPadding)
                     .toDouble()
               : 0.0;
           leading = Padding(
             padding: EdgeInsetsDirectional.only(start: startLost),
             child: Opacity(
-              opacity: enabled ? 1 : InputChipTokens.disabledAvatarOpacity,
+              opacity: enabled
+                  ? 1
+                  : ExpressiveInputChipTokens.disabledAvatarOpacity,
               child: ClipPath(
                 clipper: const ShapeBorderClipper(shape: CircleBorder()),
                 child: SizedBox.square(dimension: avatarSize, child: avatar),
@@ -284,7 +286,7 @@ class ExpressiveChip extends StatelessWidget {
               : icon;
           leading = glyph == null
               ? null
-              : expressivePlainIconSlot(
+              : expressivePlainIconChild(
                   glyph,
                   size: scoped.iconSize?.resolve(states) ?? s.iconSize,
                   color: s.leadingColor,
@@ -296,11 +298,11 @@ class ExpressiveChip extends StatelessWidget {
             RawGlyph.close,
             size:
                 scoped.iconSize?.resolve(states) ??
-                InputChipTokens.trailingIconSize,
+                ExpressiveInputChipTokens.trailingIconSize,
             color: s.trailingColor,
           );
         } else if (trailingIcon != null) {
-          trailing = expressivePlainIconSlot(
+          trailing = expressivePlainIconChild(
             trailingIcon!,
             size: scoped.iconSize?.resolve(states) ?? s.iconSize,
             color: s.trailingColor,
@@ -313,18 +315,18 @@ class ExpressiveChip extends StatelessWidget {
           // InputChipDefaults.contentPadding(hasAvatar, hasLeadingIcon,
           // hasTrailingIcon).
           start = avatar != null || icon == null
-              ? InputChipBehavior.compactPadding
-              : InputChipBehavior.iconPadding;
+              ? ExpressiveInputChipBehavior.compactPadding
+              : ExpressiveInputChipBehavior.iconPadding;
           end = trailing != null
-              ? InputChipBehavior.iconPadding
-              : InputChipBehavior.compactPadding;
+              ? ExpressiveInputChipBehavior.iconPadding
+              : ExpressiveInputChipBehavior.compactPadding;
         } else {
-          start = ChipBehavior.contentPadding;
-          end = ChipBehavior.contentPadding;
+          start = ExpressiveChipBehavior.contentPadding;
+          end = ExpressiveChipBehavior.contentPadding;
         }
 
-        final text = expressiveFaceLabel(
-          expressiveTextSlot(
+        final text = expressiveCapLabel(
+          expressiveTextChild(
             label,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
@@ -335,15 +337,15 @@ class ExpressiveChip extends StatelessWidget {
           ),
         );
         // ChipContent / AnimatingChipContent: leading, label, trailing, always
-        // three slots (an empty slot is 0 wide) in a `ChipArrangement`: 8dp
+        // three boxes (an empty one is 0 wide) in a `ChipArrangement`: 8dp
         // apart, except the Expressive (morphing) overloads' compact
         // arrangement (`FilterChipDefaults`/`InputChipDefaults`
         // `.horizontalArrangement(has…)`): 4dp beside a present icon or
         // avatar. `ChipArrangement(lead, trail)` spaces the row by their sum
-        // and puts the label `lead` after a present leading slot (`trail`
-        // after an empty one); the rest goes before the trailing slot.
-        const wide = ChipBehavior.horizontalSpacing;
-        const compact = ChipBehavior.compactHorizontalSpacing;
+        // and puts the label `lead` after a present leading box (`trail`
+        // after an empty one); the rest goes before the trailing box.
+        const wide = ExpressiveChipBehavior.horizontalSpacing;
+        const compact = ExpressiveChipBehavior.compactHorizontalSpacing;
         final hasLead = leading != null;
         final hasTrail = trailing != null;
         final compactArrangement = morph && _selectable;
@@ -352,9 +354,11 @@ class ExpressiveChip extends StatelessWidget {
         final beforeLabel = hasLead ? lead : trail;
         final afterLabel = lead + trail - beforeLabel;
         return ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: ChipBehavior.maxWidth),
+          constraints: const BoxConstraints(
+            maxWidth: ExpressiveChipBehavior.maxWidth,
+          ),
           child: ExpressiveStyledContent(
-            minimumSize: const Size(0, ChipsTokens.height),
+            minimumSize: const Size(0, ExpressiveChipsTokens.height),
             padding: EdgeInsetsDirectional.only(start: start, end: end),
             child: Row(
               mainAxisSize: MainAxisSize.min,
@@ -391,7 +395,7 @@ class ExpressiveChip extends StatelessWidget {
       style: style,
       componentStyle: t.chipTheme,
       shapes: shapes,
-      motion: ChipBehavior.shapeMotion,
+      motion: ExpressiveChipBehavior.shapeMotion,
       color: s.container,
       // The ripple and state layers: Surface's content colour.
       contentColor: c.contentColorFor(s.container) ?? c.onSurface,
@@ -412,19 +416,19 @@ class ExpressiveChip extends StatelessWidget {
       child: content,
     );
     if (_kind != _ChipKind.input || onDeleted == null) return chip;
-    // The remove glyph is its own target over the chip's ink: the end
+    // The remove glyph is its own target over the chip's ripple: the end
     // padding, the glyph and half the gap before it, the chip's full height
-    // — and, where touch targets are enforced, at least the floor wide (as
+    // — and, where touch targets are enforced, at least the minimum wide (as
     // Flutter widens a chip's delete button), over the label's end.
     final glyphTarget =
-        InputChipBehavior.iconPadding +
-        InputChipTokens.trailingIconSize +
-        ChipBehavior.compactHorizontalSpacing;
+        ExpressiveInputChipBehavior.iconPadding +
+        ExpressiveInputChipTokens.trailingIconSize +
+        ExpressiveChipBehavior.compactHorizontalSpacing;
     final enforced = ExpressiveMinimumInteractiveSize.enforcedAt(context);
-    final floor = ExpressiveMinimumInteractiveSize.floorAt(context).width;
+    final floor = ExpressiveMinimumInteractiveSize.minimumSizeAt(context).width;
     final removeWidth = math.max(glyphTarget, floor);
     // A chip that acts and removes holds two targets side by side: at least
-    // the floor for its body beside the remove target's.
+    // the minimum for its body beside the remove target's.
     final body = _action != null && enforced
         ? ConstrainedBox(
             constraints: BoxConstraints(minWidth: removeWidth + floor),
@@ -435,7 +439,7 @@ class ExpressiveChip extends StatelessWidget {
         // a control: they join the node round it (the tag's, with its
         // Remove action), not a disabled button of their own.
         ? Semantics(
-            label: expressiveSlotText(label),
+            label: expressiveChildText(label),
             excludeSemantics: true,
             child: chip,
           )
@@ -453,7 +457,7 @@ class ExpressiveChip extends StatelessWidget {
             width: removeWidth,
             child: _RemoveTarget(
               label: deleteLabel,
-              chipLabel: expressiveSlotText(label) ?? '',
+              chipLabel: expressiveChildText(label) ?? '',
               onDeleted: enabled ? onDeleted : null,
             ),
           ),
@@ -468,111 +472,128 @@ class ExpressiveChip extends StatelessWidget {
     switch (_kind) {
       case _ChipKind.assist:
         return _ChipStyle(
-          shape: AssistChipTokens.containerShape,
-          font: AssistChipTokens.labelTextFont,
-          iconSize: AssistChipTokens.iconSize,
+          shape: ExpressiveAssistChipTokens.containerShape,
+          font: ExpressiveAssistChipTokens.labelTextFont,
+          iconSize: ExpressiveAssistChipTokens.iconSize,
           container: elevated
               ? enabled
-                    ? c.role(AssistChipTokens.elevatedContainerColor)
+                    ? c.role(ExpressiveAssistChipTokens.elevatedContainerColor)
                     : faded(
-                        AssistChipTokens.elevatedDisabledContainerColor,
-                        AssistChipTokens.elevatedDisabledContainerOpacity,
+                        ExpressiveAssistChipTokens
+                            .elevatedDisabledContainerColor,
+                        ExpressiveAssistChipTokens
+                            .elevatedDisabledContainerOpacity,
                       )
               : _clear,
           labelColor: enabled
-              ? c.role(AssistChipTokens.labelTextColor)
+              ? c.role(ExpressiveAssistChipTokens.labelTextColor)
               : faded(
-                  AssistChipTokens.disabledLabelTextColor,
-                  AssistChipTokens.disabledLabelTextOpacity,
+                  ExpressiveAssistChipTokens.disabledLabelTextColor,
+                  ExpressiveAssistChipTokens.disabledLabelTextOpacity,
                 ),
           leadingColor: enabled
-              ? c.role(AssistChipTokens.iconColor)
+              ? c.role(ExpressiveAssistChipTokens.iconColor)
               : faded(
-                  AssistChipTokens.disabledIconColor,
-                  AssistChipTokens.disabledIconOpacity,
+                  ExpressiveAssistChipTokens.disabledIconColor,
+                  ExpressiveAssistChipTokens.disabledIconOpacity,
                 ),
           trailingColor: enabled
-              ? c.role(AssistChipTokens.iconColor)
+              ? c.role(ExpressiveAssistChipTokens.iconColor)
               : faded(
-                  AssistChipTokens.disabledIconColor,
-                  AssistChipTokens.disabledIconOpacity,
+                  ExpressiveAssistChipTokens.disabledIconColor,
+                  ExpressiveAssistChipTokens.disabledIconOpacity,
                 ),
           side: elevated
               ? BorderSide.none
               : BorderSide(
                   color: enabled
-                      ? c.role(AssistChipTokens.flatOutlineColor)
+                      ? c.role(ExpressiveAssistChipTokens.flatOutlineColor)
                       : faded(
-                          AssistChipTokens.flatDisabledOutlineColor,
-                          AssistChipTokens.flatDisabledOutlineOpacity,
+                          ExpressiveAssistChipTokens.flatDisabledOutlineColor,
+                          ExpressiveAssistChipTokens.flatDisabledOutlineOpacity,
                         ),
-                  width: AssistChipTokens.flatOutlineWidth,
+                  width: ExpressiveAssistChipTokens.flatOutlineWidth,
                 ),
           elevation: elevated
               ? const ExpressiveStateElevation(
-                  rest: AssistChipTokens.elevatedContainerElevation,
-                  pressed: AssistChipTokens.elevatedPressedContainerElevation,
-                  focused: AssistChipTokens.elevatedFocusContainerElevation,
-                  hovered: AssistChipTokens.elevatedHoverContainerElevation,
-                  dragged: AssistChipTokens.draggedContainerElevation,
-                  disabled: AssistChipTokens.elevatedDisabledContainerElevation,
+                  rest: ExpressiveAssistChipTokens.elevatedContainerElevation,
+                  pressed: ExpressiveAssistChipTokens
+                      .elevatedPressedContainerElevation,
+                  focused: ExpressiveAssistChipTokens
+                      .elevatedFocusContainerElevation,
+                  hovered: ExpressiveAssistChipTokens
+                      .elevatedHoverContainerElevation,
+                  dragged: ExpressiveAssistChipTokens.draggedContainerElevation,
+                  disabled: ExpressiveAssistChipTokens
+                      .elevatedDisabledContainerElevation,
                 )
               : const ExpressiveStateElevation(
-                  rest: AssistChipTokens.flatContainerElevation,
-                  dragged: AssistChipTokens.draggedContainerElevation,
+                  rest: ExpressiveAssistChipTokens.flatContainerElevation,
+                  dragged: ExpressiveAssistChipTokens.draggedContainerElevation,
                 ),
         );
       case _ChipKind.suggestion:
         return _ChipStyle(
-          shape: SuggestionChipTokens.containerShape,
-          font: SuggestionChipTokens.labelTextFont,
-          iconSize: SuggestionChipTokens.leadingIconSize,
+          shape: ExpressiveSuggestionChipTokens.containerShape,
+          font: ExpressiveSuggestionChipTokens.labelTextFont,
+          iconSize: ExpressiveSuggestionChipTokens.leadingIconSize,
           container: elevated
               ? enabled
-                    ? c.role(SuggestionChipTokens.elevatedContainerColor)
+                    ? c.role(
+                        ExpressiveSuggestionChipTokens.elevatedContainerColor,
+                      )
                     : faded(
-                        SuggestionChipTokens.elevatedDisabledContainerColor,
-                        SuggestionChipTokens.elevatedDisabledContainerOpacity,
+                        ExpressiveSuggestionChipTokens
+                            .elevatedDisabledContainerColor,
+                        ExpressiveSuggestionChipTokens
+                            .elevatedDisabledContainerOpacity,
                       )
               : _clear,
           labelColor: enabled
-              ? c.role(SuggestionChipTokens.labelTextColor)
+              ? c.role(ExpressiveSuggestionChipTokens.labelTextColor)
               : faded(
-                  SuggestionChipTokens.disabledLabelTextColor,
-                  SuggestionChipTokens.disabledLabelTextOpacity,
+                  ExpressiveSuggestionChipTokens.disabledLabelTextColor,
+                  ExpressiveSuggestionChipTokens.disabledLabelTextOpacity,
                 ),
           leadingColor: enabled
-              ? c.role(SuggestionChipTokens.leadingIconColor)
+              ? c.role(ExpressiveSuggestionChipTokens.leadingIconColor)
               : faded(
-                  SuggestionChipTokens.disabledLeadingIconColor,
-                  SuggestionChipTokens.disabledLeadingIconOpacity,
+                  ExpressiveSuggestionChipTokens.disabledLeadingIconColor,
+                  ExpressiveSuggestionChipTokens.disabledLeadingIconOpacity,
                 ),
           trailingColor: _clear,
           side: elevated
               ? BorderSide.none
               : BorderSide(
                   color: enabled
-                      ? c.role(SuggestionChipTokens.flatOutlineColor)
+                      ? c.role(ExpressiveSuggestionChipTokens.flatOutlineColor)
                       : faded(
-                          SuggestionChipTokens.flatDisabledOutlineColor,
-                          SuggestionChipTokens.flatDisabledOutlineOpacity,
+                          ExpressiveSuggestionChipTokens
+                              .flatDisabledOutlineColor,
+                          ExpressiveSuggestionChipTokens
+                              .flatDisabledOutlineOpacity,
                         ),
-                  width: SuggestionChipTokens.flatOutlineWidth,
+                  width: ExpressiveSuggestionChipTokens.flatOutlineWidth,
                 ),
           elevation: elevated
               ? const ExpressiveStateElevation(
-                  rest: SuggestionChipTokens.elevatedContainerElevation,
-                  pressed:
-                      SuggestionChipTokens.elevatedPressedContainerElevation,
-                  focused: SuggestionChipTokens.elevatedFocusContainerElevation,
-                  hovered: SuggestionChipTokens.elevatedHoverContainerElevation,
-                  dragged: SuggestionChipTokens.draggedContainerElevation,
-                  disabled:
-                      SuggestionChipTokens.elevatedDisabledContainerElevation,
+                  rest:
+                      ExpressiveSuggestionChipTokens.elevatedContainerElevation,
+                  pressed: ExpressiveSuggestionChipTokens
+                      .elevatedPressedContainerElevation,
+                  focused: ExpressiveSuggestionChipTokens
+                      .elevatedFocusContainerElevation,
+                  hovered: ExpressiveSuggestionChipTokens
+                      .elevatedHoverContainerElevation,
+                  dragged:
+                      ExpressiveSuggestionChipTokens.draggedContainerElevation,
+                  disabled: ExpressiveSuggestionChipTokens
+                      .elevatedDisabledContainerElevation,
                 )
               : const ExpressiveStateElevation(
-                  rest: SuggestionChipTokens.flatContainerElevation,
-                  dragged: SuggestionChipTokens.draggedContainerElevation,
+                  rest: ExpressiveSuggestionChipTokens.flatContainerElevation,
+                  dragged:
+                      ExpressiveSuggestionChipTokens.draggedContainerElevation,
                 ),
         );
       case _ChipKind.filter:
@@ -581,85 +602,98 @@ class ExpressiveChip extends StatelessWidget {
           container = enabled
               ? c.role(
                   selected
-                      ? FilterChipTokens.elevatedSelectedContainerColor
-                      : FilterChipTokens.elevatedUnselectedContainerColor,
+                      ? ExpressiveFilterChipTokens
+                            .elevatedSelectedContainerColor
+                      : ExpressiveFilterChipTokens
+                            .elevatedUnselectedContainerColor,
                 )
               : faded(
-                  FilterChipTokens.elevatedDisabledContainerColor,
-                  FilterChipTokens.elevatedDisabledContainerOpacity,
+                  ExpressiveFilterChipTokens.elevatedDisabledContainerColor,
+                  ExpressiveFilterChipTokens.elevatedDisabledContainerOpacity,
                 );
         } else if (!selected) {
           container = _clear;
         } else {
           container = enabled
-              ? c.role(FilterChipTokens.flatSelectedContainerColor)
+              ? c.role(ExpressiveFilterChipTokens.flatSelectedContainerColor)
               : faded(
-                  FilterChipTokens.flatDisabledSelectedContainerColor,
-                  FilterChipTokens.flatDisabledSelectedContainerOpacity,
+                  ExpressiveFilterChipTokens.flatDisabledSelectedContainerColor,
+                  ExpressiveFilterChipTokens
+                      .flatDisabledSelectedContainerOpacity,
                 );
         }
         return _ChipStyle(
-          shape: FilterChipTokens.containerShape,
-          font: FilterChipTokens.labelTextFont,
-          iconSize: FilterChipTokens.iconSize,
+          shape: ExpressiveFilterChipTokens.containerShape,
+          font: ExpressiveFilterChipTokens.labelTextFont,
+          iconSize: ExpressiveFilterChipTokens.iconSize,
           container: container,
           labelColor: !enabled
               ? faded(
-                  FilterChipTokens.disabledLabelTextColor,
-                  FilterChipTokens.disabledLabelTextOpacity,
+                  ExpressiveFilterChipTokens.disabledLabelTextColor,
+                  ExpressiveFilterChipTokens.disabledLabelTextOpacity,
                 )
               : c.role(
                   selected
-                      ? FilterChipTokens.selectedLabelTextColor
-                      : FilterChipTokens.unselectedLabelTextColor,
+                      ? ExpressiveFilterChipTokens.selectedLabelTextColor
+                      : ExpressiveFilterChipTokens.unselectedLabelTextColor,
                 ),
           leadingColor: !enabled
               ? faded(
-                  FilterChipTokens.disabledLeadingIconColor,
-                  FilterChipTokens.disabledLeadingIconOpacity,
+                  ExpressiveFilterChipTokens.disabledLeadingIconColor,
+                  ExpressiveFilterChipTokens.disabledLeadingIconOpacity,
                 )
               : c.role(
                   selected
-                      ? FilterChipTokens.selectedLeadingIconColor
-                      : FilterChipTokens.unselectedLeadingIconColor,
+                      ? ExpressiveFilterChipTokens.selectedLeadingIconColor
+                      : ExpressiveFilterChipTokens.unselectedLeadingIconColor,
                 ),
           trailingColor: !enabled
               ? faded(
-                  FilterChipTokens.disabledTrailingIconColor,
-                  FilterChipTokens.disabledTrailingIconOpacity,
+                  ExpressiveFilterChipTokens.disabledTrailingIconColor,
+                  ExpressiveFilterChipTokens.disabledTrailingIconOpacity,
                 )
               : c.role(
                   selected
-                      ? FilterChipTokens.selectedTrailingIconColor
-                      : FilterChipTokens.unselectedTrailingIconColor,
+                      ? ExpressiveFilterChipTokens.selectedTrailingIconColor
+                      : ExpressiveFilterChipTokens.unselectedTrailingIconColor,
                 ),
           side: elevated || selected
               ? BorderSide.none
               : BorderSide(
                   color: enabled
-                      ? c.role(FilterChipTokens.flatUnselectedOutlineColor)
+                      ? c.role(
+                          ExpressiveFilterChipTokens.flatUnselectedOutlineColor,
+                        )
                       : faded(
-                          FilterChipTokens.flatDisabledUnselectedOutlineColor,
-                          FilterChipTokens.flatDisabledUnselectedOutlineOpacity,
+                          ExpressiveFilterChipTokens
+                              .flatDisabledUnselectedOutlineColor,
+                          ExpressiveFilterChipTokens
+                              .flatDisabledUnselectedOutlineOpacity,
                         ),
-                  width: FilterChipTokens.flatUnselectedOutlineWidth,
+                  width: ExpressiveFilterChipTokens.flatUnselectedOutlineWidth,
                 ),
           elevation: elevated
               ? const ExpressiveStateElevation(
-                  rest: FilterChipTokens.elevatedContainerElevation,
-                  pressed: FilterChipTokens.elevatedPressedContainerElevation,
-                  focused: FilterChipTokens.elevatedFocusContainerElevation,
-                  hovered: FilterChipTokens.elevatedHoverContainerElevation,
-                  dragged: FilterChipTokens.draggedContainerElevation,
-                  disabled: FilterChipTokens.elevatedDisabledContainerElevation,
+                  rest: ExpressiveFilterChipTokens.elevatedContainerElevation,
+                  pressed: ExpressiveFilterChipTokens
+                      .elevatedPressedContainerElevation,
+                  focused: ExpressiveFilterChipTokens
+                      .elevatedFocusContainerElevation,
+                  hovered: ExpressiveFilterChipTokens
+                      .elevatedHoverContainerElevation,
+                  dragged: ExpressiveFilterChipTokens.draggedContainerElevation,
+                  disabled: ExpressiveFilterChipTokens
+                      .elevatedDisabledContainerElevation,
                 )
               : const ExpressiveStateElevation(
-                  rest: FilterChipTokens.flatContainerElevation,
-                  pressed:
-                      FilterChipTokens.flatSelectedPressedContainerElevation,
-                  focused: FilterChipTokens.flatSelectedFocusContainerElevation,
-                  hovered: FilterChipTokens.flatSelectedHoverContainerElevation,
-                  dragged: FilterChipTokens.draggedContainerElevation,
+                  rest: ExpressiveFilterChipTokens.flatContainerElevation,
+                  pressed: ExpressiveFilterChipTokens
+                      .flatSelectedPressedContainerElevation,
+                  focused: ExpressiveFilterChipTokens
+                      .flatSelectedFocusContainerElevation,
+                  hovered: ExpressiveFilterChipTokens
+                      .flatSelectedHoverContainerElevation,
+                  dragged: ExpressiveFilterChipTokens.draggedContainerElevation,
                 ),
         );
       case _ChipKind.input:
@@ -668,61 +702,63 @@ class ExpressiveChip extends StatelessWidget {
           container = _clear;
         } else {
           container = enabled
-              ? c.role(InputChipTokens.selectedContainerColor)
+              ? c.role(ExpressiveInputChipTokens.selectedContainerColor)
               : faded(
-                  InputChipTokens.disabledSelectedContainerColor,
-                  InputChipTokens.disabledSelectedContainerOpacity,
+                  ExpressiveInputChipTokens.disabledSelectedContainerColor,
+                  ExpressiveInputChipTokens.disabledSelectedContainerOpacity,
                 );
         }
         return _ChipStyle(
-          shape: InputChipTokens.containerShape,
-          font: InputChipTokens.labelTextFont,
-          iconSize: InputChipTokens.leadingIconSize,
+          shape: ExpressiveInputChipTokens.containerShape,
+          font: ExpressiveInputChipTokens.labelTextFont,
+          iconSize: ExpressiveInputChipTokens.leadingIconSize,
           container: container,
           labelColor: !enabled
               ? faded(
-                  InputChipTokens.disabledLabelTextColor,
-                  InputChipTokens.disabledLabelTextOpacity,
+                  ExpressiveInputChipTokens.disabledLabelTextColor,
+                  ExpressiveInputChipTokens.disabledLabelTextOpacity,
                 )
               : c.role(
                   selected
-                      ? InputChipTokens.selectedLabelTextColor
-                      : InputChipTokens.unselectedLabelTextColor,
+                      ? ExpressiveInputChipTokens.selectedLabelTextColor
+                      : ExpressiveInputChipTokens.unselectedLabelTextColor,
                 ),
           leadingColor: !enabled
               ? faded(
-                  InputChipTokens.disabledLeadingIconColor,
-                  InputChipTokens.disabledLeadingIconOpacity,
+                  ExpressiveInputChipTokens.disabledLeadingIconColor,
+                  ExpressiveInputChipTokens.disabledLeadingIconOpacity,
                 )
               : c.role(
                   selected
-                      ? InputChipTokens.selectedLeadingIconColor
-                      : InputChipTokens.unselectedLeadingIconColor,
+                      ? ExpressiveInputChipTokens.selectedLeadingIconColor
+                      : ExpressiveInputChipTokens.unselectedLeadingIconColor,
                 ),
           trailingColor: !enabled
               ? faded(
-                  InputChipTokens.disabledTrailingIconColor,
-                  InputChipTokens.disabledTrailingIconOpacity,
+                  ExpressiveInputChipTokens.disabledTrailingIconColor,
+                  ExpressiveInputChipTokens.disabledTrailingIconOpacity,
                 )
               : c.role(
                   selected
-                      ? InputChipTokens.selectedTrailingIconColor
-                      : InputChipTokens.unselectedTrailingIconColor,
+                      ? ExpressiveInputChipTokens.selectedTrailingIconColor
+                      : ExpressiveInputChipTokens.unselectedTrailingIconColor,
                 ),
           side: selected
               ? BorderSide.none
               : BorderSide(
                   color: enabled
-                      ? c.role(InputChipTokens.unselectedOutlineColor)
+                      ? c.role(ExpressiveInputChipTokens.unselectedOutlineColor)
                       : faded(
-                          InputChipTokens.disabledUnselectedOutlineColor,
-                          InputChipTokens.disabledUnselectedOutlineOpacity,
+                          ExpressiveInputChipTokens
+                              .disabledUnselectedOutlineColor,
+                          ExpressiveInputChipTokens
+                              .disabledUnselectedOutlineOpacity,
                         ),
-                  width: InputChipTokens.unselectedOutlineWidth,
+                  width: ExpressiveInputChipTokens.unselectedOutlineWidth,
                 ),
           elevation: const ExpressiveStateElevation(
-            rest: InputChipTokens.containerElevation,
-            dragged: InputChipTokens.draggedContainerElevation,
+            rest: ExpressiveInputChipTokens.containerElevation,
+            dragged: ExpressiveInputChipTokens.draggedContainerElevation,
           ),
         );
     }
@@ -791,8 +827,8 @@ class _ChipStyle {
   final BorderSide side;
   final ExpressiveStateElevation elevation;
 
-  /// This with [theme]'s slots for [states] over it: the content slot
-  /// paints the label and both icons, the outline slot recolours the
+  /// This with [theme]'s properties for [states] over it: the content colour
+  /// paints the label and both icons, the outline colour recolours the
   /// outline where there is one.
   _ChipStyle themed(
     ExpressiveComponentThemeData theme,
@@ -830,7 +866,7 @@ class _ChipStyle {
   }
 }
 
-/// An icon slot of a selectable chip (`AnimatingChipContent`): it springs
+/// An icon of a selectable chip (`AnimatingChipContent`): it springs
 /// open from its edge and fades in when it gains content, and closes and
 /// fades out when it loses it, keeping the last content while it goes
 /// (`rememberRetainedState`). Compose's specs: expand fast spatial, fade in
@@ -981,8 +1017,8 @@ class _RenderSemanticsEndCut extends RenderProxyBox {
 
 /// Chips in a row: flowing onto more lines when they do not fit (Compose's
 /// `FlowRow` the chip samples use), or, [scrollable], one line that
-/// scrolls sideways. 8dp apart (`ChipBehavior.horizontalSpacing`), line
-/// to line too: the touch targets take the room between the faces
+/// scrolls sideways. 8dp apart (`ExpressiveChipBehavior.horizontalSpacing`), line
+/// to line too: the touch targets take the room between the containers
 /// ([RawChipGroup]).
 ///
 /// A scrolling row belongs edge to edge, so the chips cut off at the
@@ -1017,8 +1053,8 @@ class ExpressiveChipRow extends StatelessWidget {
   Widget build(BuildContext context) {
     if (!scrollable) {
       return RawChipGroup(
-        spacing: ChipBehavior.horizontalSpacing,
-        runSpacing: ChipBehavior.horizontalSpacing,
+        spacing: ExpressiveChipBehavior.horizontalSpacing,
+        runSpacing: ExpressiveChipBehavior.horizontalSpacing,
         crossAxisAlignment: WrapCrossAlignment.center,
         children: children,
       );
@@ -1046,7 +1082,7 @@ class ExpressiveChipRow extends StatelessWidget {
 }
 
 /// An input chip and its remove target, side by side in a [Stack]: to a
-/// parent that lays out controls by their faces ([RawChipGroup]) its face is
+/// parent that lays out controls by their containers ([RawChipGroup]) its container is
 /// the chip body's, not the box round both targets. It takes no node and
 /// sends no hit elsewhere: the body and the remove target take their own.
 class _InputChipFace extends SingleChildRenderObjectWidget {
@@ -1060,7 +1096,7 @@ class _InputChipFace extends SingleChildRenderObjectWidget {
 class _RenderInputChipFace extends RenderTapTargetPadding {
   _RenderInputChipFace() : super(Size.zero);
 
-  // The body's target as it last placed its face, through the body's
+  // The body's target as it last placed its container, through the body's
   // single-child wrappers, by layout offsets alone: a parent reads this in
   // its own layout, where its grandchildren's sizes are not its to read.
   @override

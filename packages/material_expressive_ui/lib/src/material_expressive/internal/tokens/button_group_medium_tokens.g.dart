@@ -8,7 +8,7 @@ import 'token_types.g.dart';
 
 /// Compose's `ButtonGroupMediumTokens` (not in the pinned jar; from the token
 /// DB).
-abstract final class ButtonGroupMediumTokens {
+abstract final class ExpressiveButtonGroupMediumTokens {
   /// md.comp.button-group.standard.medium.between-space
   static const ExpressiveDp betweenSpace = ExpressiveDp(8.0);
 

@@ -43,8 +43,9 @@ class ExpressiveElevation {
   Color surfaceAt(double elevationDp) {
     if (elevationDp <= 0) return colors.surface;
     final alpha =
-        (HostBehavior.tonalElevationAlphaSlope * math.log(elevationDp + 1) +
-            HostBehavior.tonalElevationAlphaIntercept) /
+        (ExpressiveHostBehavior.tonalElevationAlphaSlope *
+                math.log(elevationDp + 1) +
+            ExpressiveHostBehavior.tonalElevationAlphaIntercept) /
         100;
     return Color.alphaBlend(
       colors.surfaceTint.withValues(alpha: alpha),
@@ -77,7 +78,7 @@ class ExpressiveElevation {
   /// (`GrShadowRRectOp`): the ambient is the shape outset by
   /// `z · ambientGeomFactor / ambientHeightDivisor` with a falloff that
   /// width times `1 + z_px / ambientHeightDivisor` wide; the spot is the
-  /// shape projected from the light onto the ground (`p + r · (p − light)`,
+  /// shape projected from the light onto the background (`p + r · (p − light)`,
   /// `r = z / (lightZ − z)`) with a penumbra `lightRadius · r` either side
   /// of its edge. Ganesh's falloff, `exp(−4(1 − t)²) − 0.018` across the
   /// band, is drawn as a Gaussian edge (a blurred, re-sized shape) fitted to

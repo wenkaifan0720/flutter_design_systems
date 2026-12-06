@@ -10,7 +10,7 @@ import 'dart:ui' show FontWeight;
 import 'token_types.g.dart';
 
 /// Compose's `TypefaceTokens`.
-abstract final class TypefaceTokens {
+abstract final class ExpressiveTypefaceTokens {
   /// md.ref.typeface.brand — the jar's value, over the DB's str:Roboto
   /// (overrides.yaml platform-font-family).
   static const ExpressiveFontFamilyToken brand =

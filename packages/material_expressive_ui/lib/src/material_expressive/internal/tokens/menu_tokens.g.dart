@@ -8,7 +8,7 @@
 import 'keys.g.dart';
 
 /// Compose's `MenuTokens`.
-abstract final class MenuTokens {
+abstract final class ExpressiveMenuTokens {
   /// md.comp.menu.container.color
   static const ExpressiveColorRole containerColor =
       ExpressiveColorRole.surfaceContainer;

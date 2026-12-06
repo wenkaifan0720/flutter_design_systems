@@ -1,6 +1,6 @@
 /// The progress family: the indicators' geometry from the generated tokens
 /// (flat and wavy, linear and circular), the 240dp default and `expand`,
-/// the progress semantics, the wavy variants' hero requirement, the
+/// the progress semantics, the wavy variants, the
 /// indeterminate indicators running without error, and the step
 /// indicator's steps and semantics.
 library;
@@ -16,25 +16,22 @@ final ExpressiveThemeData _theme = ExpressiveThemeData.baseline(
   Brightness.light,
 );
 
-Widget _app(Widget child, {double width = 360, bool hero = false}) =>
-    ExpressiveHost(
-      theme: _theme,
-      brightness: Brightness.light,
-      child: Directionality(
-        textDirection: TextDirection.ltr,
-        child: MediaQuery(
-          data: const MediaQueryData(),
-          child: Center(
-            child: SizedBox(
-              width: width,
-              child: Center(
-                child: hero ? ExpressiveHeroMoment(child: child) : child,
-              ),
-            ),
-          ),
+Widget _app(Widget child, {double width = 360}) => ExpressiveHost(
+  theme: _theme,
+  brightness: Brightness.light,
+  child: Directionality(
+    textDirection: TextDirection.ltr,
+    child: MediaQuery(
+      data: const MediaQueryData(),
+      child: Center(
+        child: SizedBox(
+          width: width,
+          child: Center(child: child),
         ),
       ),
-    );
+    ),
+  ),
+);
 
 Size _paint(WidgetTester tester, Type type) => tester.getSize(
   find.descendant(of: find.byType(type), matching: find.byType(CustomPaint)),
@@ -52,8 +49,8 @@ void main() {
         _paint(tester, ExpressiveLinearProgressIndicator),
         const Size(240, 4),
       );
-      expect(ProgressIndicatorBehavior.linearWidth, 240);
-      expect(LinearProgressIndicatorTokens.height, 4);
+      expect(ExpressiveProgressIndicatorBehavior.linearWidth, 240);
+      expect(ExpressiveLinearProgressIndicatorTokens.height, 4);
 
       await tester.pumpWidget(
         _app(const ExpressiveLinearProgressIndicator(value: 0.4, expand: true)),
@@ -71,7 +68,8 @@ void main() {
       '(IncreaseVerticalSemanticsBounds)',
       (tester) async {
         final handle = tester.ensureSemantics();
-        final pad = ProgressIndicatorBehavior.verticalSemanticsBoundsPadding;
+        final pad =
+            ExpressiveProgressIndicatorBehavior.verticalSemanticsBoundsPadding;
         expect(pad, 10);
         for (final wavy in [false, true]) {
           await tester.pumpWidget(
@@ -81,12 +79,11 @@ void main() {
                 wavy: wavy,
                 semanticLabel: 'Upload',
               ),
-              hero: true,
             ),
           );
           final height = wavy
-              ? LinearProgressIndicatorTokens.waveHeight
-              : LinearProgressIndicatorTokens.height;
+              ? ExpressiveLinearProgressIndicatorTokens.waveHeight
+              : ExpressiveLinearProgressIndicatorTokens.height;
           expect(
             tester
                 .getSize(find.byType(ExpressiveLinearProgressIndicator))
@@ -103,16 +100,13 @@ void main() {
 
     testWidgets('wavy linear is the wave height, 10dp', (tester) async {
       await tester.pumpWidget(
-        _app(
-          const ExpressiveLinearProgressIndicator(value: 0.5, wavy: true),
-          hero: true,
-        ),
+        _app(const ExpressiveLinearProgressIndicator(value: 0.5, wavy: true)),
       );
       expect(
         _paint(tester, ExpressiveLinearProgressIndicator),
-        const Size(240, LinearProgressIndicatorTokens.waveHeight),
+        const Size(240, ExpressiveLinearProgressIndicatorTokens.waveHeight),
       );
-      expect(LinearProgressIndicatorTokens.waveHeight, 10);
+      expect(ExpressiveLinearProgressIndicatorTokens.waveHeight, 10);
     });
 
     testWidgets('circular: 40dp, wavy 48dp', (tester) async {
@@ -124,20 +118,17 @@ void main() {
         const Size(40, 40),
       );
       await tester.pumpWidget(
-        _app(
-          const ExpressiveCircularProgressIndicator(value: 0.3, wavy: true),
-          hero: true,
-        ),
+        _app(const ExpressiveCircularProgressIndicator(value: 0.3, wavy: true)),
       );
       expect(
         _paint(tester, ExpressiveCircularProgressIndicator),
-        const Size.square(CircularProgressIndicatorTokens.waveSize),
+        const Size.square(ExpressiveCircularProgressIndicatorTokens.waveSize),
       );
-      expect(CircularProgressIndicatorTokens.waveSize, 48);
+      expect(ExpressiveCircularProgressIndicatorTokens.waveSize, 48);
     });
   });
 
-  group('semantics and heroes', () {
+  group('semantics and wavy', () {
     testWidgets('a determinate indicator reads as a percentage', (
       tester,
     ) async {
@@ -157,26 +148,20 @@ void main() {
       handle.dispose();
     });
 
-    testWidgets(
-      'a wavy indicator draws with or without an ExpressiveHeroMoment',
-      (tester) async {
-        await tester.pumpWidget(
-          _app(const ExpressiveLinearProgressIndicator(value: 0.5, wavy: true)),
-        );
-        expect(tester.takeException(), isNull);
-        await tester.pumpWidget(
-          _app(const ExpressiveCircularProgressIndicator(wavy: true)),
-        );
-        expect(tester.takeException(), isNull);
-        await tester.pumpWidget(
-          _app(
-            const ExpressiveCircularProgressIndicator(wavy: true),
-            hero: true,
-          ),
-        );
-        expect(tester.takeException(), isNull);
-      },
-    );
+    testWidgets('a wavy indicator draws', (tester) async {
+      await tester.pumpWidget(
+        _app(const ExpressiveLinearProgressIndicator(value: 0.5, wavy: true)),
+      );
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(
+        _app(const ExpressiveCircularProgressIndicator(wavy: true)),
+      );
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(
+        _app(const ExpressiveCircularProgressIndicator(wavy: true)),
+      );
+      expect(tester.takeException(), isNull);
+    });
   });
 
   group('motion', () {
@@ -192,7 +177,6 @@ void main() {
               ExpressiveCircularProgressIndicator(wavy: true),
             ],
           ),
-          hero: true,
         ),
       );
       // Across a full circular cycle (6 s) and several linear ones.
@@ -212,10 +196,8 @@ void main() {
     testWidgets('a wavy indicator flattens past 95% on a spring', (
       tester,
     ) async {
-      Widget at(double v) => _app(
-        ExpressiveLinearProgressIndicator(value: v, wavy: true),
-        hero: true,
-      );
+      Widget at(double v) =>
+          _app(ExpressiveLinearProgressIndicator(value: v, wavy: true));
       await tester.pumpWidget(at(0.5));
       await tester.pump(const Duration(milliseconds: 100));
       await tester.pumpWidget(at(1));

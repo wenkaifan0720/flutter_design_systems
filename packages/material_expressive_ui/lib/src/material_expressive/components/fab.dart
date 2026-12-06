@@ -34,10 +34,9 @@ import '../internal/tokens/fab_secondary_container_tokens.g.dart';
 import '../internal/tokens/filled_button_tokens.g.dart';
 import '../internal/tokens/keys.g.dart';
 import '../internal/tokens/scrim_tokens.g.dart';
-import 'hero.dart';
 import '../parts/style_layers.dart';
 import 'overlays.dart' show ExpressiveBackHandle;
-import '../parts/slots.dart';
+import '../parts/child_widgets.dart';
 
 import 'package:ui_core/ui_core.dart';
 
@@ -52,17 +51,17 @@ import '../parts/corners.dart';
 /// vibrant ones.
 enum ExpressiveFabColor {
   /// `primaryContainer` / `onPrimaryContainer` (Compose's default,
-  /// `FabPrimaryContainerTokens`).
+  /// `ExpressiveFabPrimaryContainerTokens`).
   primaryContainer(
-    FabPrimaryContainerTokens.containerColor,
-    FabPrimaryContainerTokens.iconColor,
+    ExpressiveFabPrimaryContainerTokens.containerColor,
+    ExpressiveFabPrimaryContainerTokens.iconColor,
   ),
 
   /// `secondaryContainer` / `onSecondaryContainer`
-  /// (`FabSecondaryContainerTokens`).
+  /// (`ExpressiveFabSecondaryContainerTokens`).
   secondaryContainer(
-    FabSecondaryContainerTokens.containerColor,
-    FabSecondaryContainerTokens.iconColor,
+    ExpressiveFabSecondaryContainerTokens.containerColor,
+    ExpressiveFabSecondaryContainerTokens.iconColor,
   ),
 
   /// `tertiaryContainer` / `onTertiaryContainer`.
@@ -90,7 +89,7 @@ enum ExpressiveFabColor {
 }
 
 /// A FAB's container and content: [color]'s roles, or, with no action, the
-/// filled button's disabled ink (`onSurface` at 10% and 38%). Compose's FAB
+/// filled button's disabled colours (`onSurface` at 10% and 38%). Compose's FAB
 /// has no disabled look and keeps its colours; a FAB an app disables here
 /// reads as disabled, at the same size.
 (Color, Color) _fabInk(
@@ -101,11 +100,15 @@ enum ExpressiveFabColor {
     ? (colors.role(color.container), colors.role(color.content))
     : (
         colors
-            .role(FilledButtonTokens.disabledContainerColor)
-            .withValues(alpha: FilledButtonTokens.disabledContainerOpacity),
+            .role(ExpressiveFilledButtonTokens.disabledContainerColor)
+            .withValues(
+              alpha: ExpressiveFilledButtonTokens.disabledContainerOpacity,
+            ),
         colors
-            .role(FilledButtonTokens.disabledLabelTextColor)
-            .withValues(alpha: FilledButtonTokens.disabledLabelTextOpacity),
+            .role(ExpressiveFilledButtonTokens.disabledLabelTextColor)
+            .withValues(
+              alpha: ExpressiveFilledButtonTokens.disabledLabelTextOpacity,
+            ),
       );
 
 /// A FAB's size. The plain FAB is 56, 80 or 96dp square; the extended FAB is
@@ -125,17 +128,20 @@ enum ExpressiveFabSize {
 /// and `.loweredElevation`).
 ExpressiveStateElevation _elevation({required bool lowered}) => lowered
     ? const ExpressiveStateElevation(
-        rest: ExtendedFabPrimaryTokens.loweredContainerElevation,
-        pressed: ExtendedFabPrimaryTokens.loweredPressedContainerElevation,
-        focused: ExtendedFabPrimaryTokens.loweredFocusContainerElevation,
-        hovered: ExtendedFabPrimaryTokens.loweredHoverContainerElevation,
+        rest: ExpressiveExtendedFabPrimaryTokens.loweredContainerElevation,
+        pressed:
+            ExpressiveExtendedFabPrimaryTokens.loweredPressedContainerElevation,
+        focused:
+            ExpressiveExtendedFabPrimaryTokens.loweredFocusContainerElevation,
+        hovered:
+            ExpressiveExtendedFabPrimaryTokens.loweredHoverContainerElevation,
         disabled: ExpressiveElevationLevel.level0,
       )
     : const ExpressiveStateElevation(
-        rest: FabPrimaryContainerTokens.containerElevation,
-        pressed: FabPrimaryContainerTokens.pressedContainerElevation,
-        focused: FabPrimaryContainerTokens.focusedContainerElevation,
-        hovered: FabPrimaryContainerTokens.hoveredContainerElevation,
+        rest: ExpressiveFabPrimaryContainerTokens.containerElevation,
+        pressed: ExpressiveFabPrimaryContainerTokens.pressedContainerElevation,
+        focused: ExpressiveFabPrimaryContainerTokens.focusedContainerElevation,
+        hovered: ExpressiveFabPrimaryContainerTokens.hoveredContainerElevation,
         disabled: ExpressiveElevationLevel.level0,
       );
 
@@ -149,19 +155,19 @@ const ExpressiveMotionKey _elevationMotion = ExpressiveMotionKey.fastEffects;
   ExpressiveFabSize size,
 ) => switch (size) {
   ExpressiveFabSize.standard => (
-    side: FabBaselineTokens.containerHeight,
-    icon: FabBaselineTokens.iconSize,
-    shape: FabBaselineTokens.containerShape,
+    side: ExpressiveFabBaselineTokens.containerHeight,
+    icon: ExpressiveFabBaselineTokens.iconSize,
+    shape: ExpressiveFabBaselineTokens.containerShape,
   ),
   ExpressiveFabSize.medium => (
-    side: FabMediumTokens.containerHeight,
-    icon: FabMediumTokens.iconSize,
-    shape: FloatingActionButtonBehavior.mediumShape,
+    side: ExpressiveFabMediumTokens.containerHeight,
+    icon: ExpressiveFabMediumTokens.iconSize,
+    shape: ExpressiveFloatingActionButtonBehavior.mediumShape,
   ),
   ExpressiveFabSize.large => (
-    side: FabLargeTokens.containerHeight,
-    icon: FloatingActionButtonBehavior.largeIconSize,
-    shape: FabLargeTokens.containerShape,
+    side: ExpressiveFabLargeTokens.containerHeight,
+    icon: ExpressiveFloatingActionButtonBehavior.largeIconSize,
+    shape: ExpressiveFabLargeTokens.containerShape,
   ),
 };
 
@@ -178,32 +184,32 @@ const ExpressiveMotionKey _elevationMotion = ExpressiveMotionKey.fastEffects;
 })
 _extendedGeometry(ExpressiveFabSize size) => switch (size) {
   ExpressiveFabSize.standard => (
-    height: ExtendedFabSmallTokens.containerHeight,
-    icon: ExtendedFabSmallTokens.iconSize,
-    leading: ExtendedFabSmallTokens.leadingSpace,
-    trailing: ExtendedFabSmallTokens.trailingSpace,
-    gap: ExtendedFabSmallTokens.iconLabelSpace,
-    shape: ExtendedFabSmallTokens.containerShape,
+    height: ExpressiveExtendedFabSmallTokens.containerHeight,
+    icon: ExpressiveExtendedFabSmallTokens.iconSize,
+    leading: ExpressiveExtendedFabSmallTokens.leadingSpace,
+    trailing: ExpressiveExtendedFabSmallTokens.trailingSpace,
+    gap: ExpressiveExtendedFabSmallTokens.iconLabelSpace,
+    shape: ExpressiveExtendedFabSmallTokens.containerShape,
     // `SmallExtendedFabTextStyle = TypographyKeyTokens.TitleMedium`.
     text: ExpressiveTypeKey.titleMedium,
   ),
   ExpressiveFabSize.medium => (
-    height: ExtendedFabMediumTokens.containerHeight,
-    icon: ExtendedFabMediumTokens.iconSize,
-    leading: ExtendedFabMediumTokens.leadingSpace,
-    trailing: ExtendedFabMediumTokens.trailingSpace,
-    gap: FloatingActionButtonBehavior.mediumExtendedFabIconPadding,
-    shape: FloatingActionButtonBehavior.mediumExtendedFabShape,
+    height: ExpressiveExtendedFabMediumTokens.containerHeight,
+    icon: ExpressiveExtendedFabMediumTokens.iconSize,
+    leading: ExpressiveExtendedFabMediumTokens.leadingSpace,
+    trailing: ExpressiveExtendedFabMediumTokens.trailingSpace,
+    gap: ExpressiveFloatingActionButtonBehavior.mediumExtendedFabIconPadding,
+    shape: ExpressiveFloatingActionButtonBehavior.mediumExtendedFabShape,
     // `MediumExtendedFabTextStyle = TypographyKeyTokens.TitleLarge`.
     text: ExpressiveTypeKey.titleLarge,
   ),
   ExpressiveFabSize.large => (
-    height: ExtendedFabLargeTokens.containerHeight,
-    icon: ExtendedFabLargeTokens.iconSize,
-    leading: ExtendedFabLargeTokens.leadingSpace,
-    trailing: ExtendedFabLargeTokens.trailingSpace,
-    gap: FloatingActionButtonBehavior.largeExtendedFabIconPadding,
-    shape: ExtendedFabLargeTokens.containerShape,
+    height: ExpressiveExtendedFabLargeTokens.containerHeight,
+    icon: ExpressiveExtendedFabLargeTokens.iconSize,
+    leading: ExpressiveExtendedFabLargeTokens.leadingSpace,
+    trailing: ExpressiveExtendedFabLargeTokens.trailingSpace,
+    gap: ExpressiveFloatingActionButtonBehavior.largeExtendedFabIconPadding,
+    shape: ExpressiveExtendedFabLargeTokens.containerShape,
     // `LargeExtendedFabTextStyle = TypographyKeyTokens.HeadlineSmall`.
     text: ExpressiveTypeKey.headlineSmall,
   ),
@@ -241,7 +247,7 @@ class ExpressiveFloatingActionButton extends StatelessWidget {
   /// An extended FAB (Flutter's `FloatingActionButton.extended`): the icon and a label on a pill 56, 80 or 96dp tall
   /// (Compose's `Small`/`Medium`/`LargeExtendedFloatingActionButton` with
   /// `expanded`). When [expanded] turns false the width springs down to the
-  /// plain FAB's square and the label fades (`FloatingActionButtonBehavior`
+  /// plain FAB's square and the label fades (`ExpressiveFloatingActionButtonBehavior`
   /// `expandSizeMotion`, `expandOpacityMotion`); [ExpressiveFabScrollExpansion]
   /// drives it from a scroll.
   const ExpressiveFloatingActionButton.extended({
@@ -263,7 +269,7 @@ class ExpressiveFloatingActionButton extends StatelessWidget {
   /// The glyph: one of [ExpressiveSymbols].
   final Widget icon;
 
-  /// What a tap does; null disables it: the filled button's disabled ink
+  /// What a tap does; null disables it: the filled button's disabled colours
   /// (Compose's FAB has no disabled look of its own), at the same size.
   final VoidCallback? onPressed;
 
@@ -283,7 +289,7 @@ class ExpressiveFloatingActionButton extends StatelessWidget {
 
   /// Stateful visual overrides before the FAB theme.
   ///
-  /// Reads every slot.
+  /// Reads every property.
   ///
   /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
   /// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
@@ -328,7 +334,7 @@ class ExpressiveFloatingActionButton extends StatelessWidget {
       style: style,
       componentStyle: t.floatingActionButtonTheme,
       shapes: ExpressivePressShapes.all(t.shapes.of(g.shape)),
-      motion: FloatingActionButtonBehavior.expandSizeMotion,
+      motion: ExpressiveFloatingActionButtonBehavior.expandSizeMotion,
       color: container,
       contentColor: content,
       onPressed: onPressed,
@@ -336,13 +342,13 @@ class ExpressiveFloatingActionButton extends StatelessWidget {
       tooltip: tooltip,
       elevation: _elevation(lowered: lowered),
       elevationMotion: _elevationMotion,
-      tonalElevation: FabPrimaryContainerTokens.containerElevation,
+      tonalElevation: ExpressiveFabPrimaryContainerTokens.containerElevation,
       focusNode: focusNode,
       autofocus: autofocus,
       child: ExpressiveStyledContent(
         minimumSize: Size.square(g.side),
         iconSize: g.icon,
-        child: expressivePlainIconSlot(icon),
+        child: expressivePlainIconChild(icon),
       ),
     );
   }
@@ -359,15 +365,15 @@ class ExpressiveFloatingActionButton extends StatelessWidget {
       style: style,
       componentStyle: t.floatingActionButtonTheme,
       shapes: ExpressivePressShapes.all(t.shapes.of(g.shape)),
-      motion: FloatingActionButtonBehavior.expandSizeMotion,
+      motion: ExpressiveFloatingActionButtonBehavior.expandSizeMotion,
       color: container,
       contentColor: content,
       onPressed: onPressed,
-      semanticLabel: expressiveSlotText(label),
+      semanticLabel: expressiveChildText(label),
       tooltip: tooltip,
       elevation: _elevation(lowered: lowered),
       elevationMotion: _elevationMotion,
-      tonalElevation: FabPrimaryContainerTokens.containerElevation,
+      tonalElevation: ExpressiveFabPrimaryContainerTokens.containerElevation,
       focusNode: focusNode,
       autofocus: autofocus,
       child: _ExpandTransition(
@@ -395,7 +401,7 @@ class ExpressiveFloatingActionButton extends StatelessWidget {
                       child: SizedBox.square(dimension: g.icon, child: mark),
                     )
                   else
-                    expressivePlainIconSlot(icon),
+                    expressivePlainIconChild(icon),
                   if (!collapsed)
                     Flexible(
                       child: ExcludeSemantics(
@@ -403,8 +409,8 @@ class ExpressiveFloatingActionButton extends StatelessWidget {
                           opacity: alpha.clamp(0.0, 1.0),
                           child: Padding(
                             padding: EdgeInsetsDirectional.only(start: g.gap),
-                            child: expressiveFaceLabel(
-                              expressiveTextSlot(
+                            child: expressiveCapLabel(
+                              expressiveTextChild(
                                 label!,
                                 maxLines: 1,
                                 softWrap: false,
@@ -528,8 +534,8 @@ class _StaggerSimulation extends Simulation {
 }
 
 /// The extended FAB's `updateTransition` on `expanded`: the width progress
-/// on [FloatingActionButtonBehavior.expandSizeMotion] and the label alpha on
-/// [FloatingActionButtonBehavior.expandOpacityMotion], both 0 (collapsed)
+/// on [ExpressiveFloatingActionButtonBehavior.expandSizeMotion] and the label alpha on
+/// [ExpressiveFloatingActionButtonBehavior.expandOpacityMotion], both 0 (collapsed)
 /// to 1 (expanded), settling where Compose's do ([_transitionTolerance]).
 class _ExpandTransition extends StatefulWidget {
   const _ExpandTransition({required this.expanded, required this.builder});
@@ -562,12 +568,12 @@ class _ExpandTransitionState extends State<_ExpandTransition>
     final target = widget.expanded ? 1.0 : 0.0;
     _width.springTo(
       target,
-      motion.spring(FloatingActionButtonBehavior.expandSizeMotion),
+      motion.spring(ExpressiveFloatingActionButtonBehavior.expandSizeMotion),
       tolerance: _transitionTolerance,
     );
     _alpha.springTo(
       target,
-      motion.spring(FloatingActionButtonBehavior.expandOpacityMotion),
+      motion.spring(ExpressiveFloatingActionButtonBehavior.expandOpacityMotion),
       tolerance: _transitionTolerance,
     );
   }
@@ -851,14 +857,13 @@ enum ExpressiveFabMenuColor {
 /// The FAB menu: a FAB that opens into related acts stacked above it
 /// (Compose's `FloatingActionButtonMenu` + `ToggleFloatingActionButton`).
 /// Opening morphs the FAB into the round close button (size, corner, colour
-/// and glyph on `FloatingActionButtonMenuBehavior.toggleMotion`) and the
+/// and glyph on `ExpressiveFloatingActionButtonMenuBehavior.toggleMotion`) and the
 /// items stagger in from the one nearest the button (`staggerMotion`; each
 /// item's width and opacity on `itemWidthMotion`, `itemAlphaMotion`).
 ///
-/// A hero moment by Material's guidance: one per page, inside an
-/// [ExpressiveHeroMoment], two to five items (Material allows six), and
-/// not beside a toolbar or rail. Those are the look's advice, not checks:
-/// any count is laid out, and it opens wherever it is built. Its button is
+/// Material's guidance: one per page, two to five items (Material allows
+/// six), and not beside a toolbar or rail. That is advice, not a check: any
+/// count is laid out, and it opens wherever it is built. Its button is
 /// always the toggle FAB.
 ///
 /// Uncontrolled by default (starts closed, or [initiallyExpanded]); pass
@@ -951,12 +956,12 @@ class ExpressiveFabMenu extends StatefulWidget {
   /// toggle, rather than in the menu's own box. True, the menu's box stays
   /// the closed toggle's size however far it is open: what the shell's
   /// action needs, since the shell measures the band its action stands in
-  /// (Compose's Scaffold never pads the content for its FAB slot). The items
+  /// (Compose's Scaffold never pads the content for its FAB). The items
   /// still sit 8dp above the toggle and stay hit-testable.
   final bool overlayItems;
 
   /// Whether the open menu dims the screen behind it: the scrim role at
-  /// the scrim's opacity (`ScrimTokens`), fading on the toggle's spring,
+  /// the scrim's opacity (`ExpressiveScrimTokens`), fading on the toggle's spring,
   /// with a tap on it closing the menu. Compose's menu draws none; an app
   /// adds one (Keep's M3 Expressive menu does) where the items would
   /// otherwise sit on busy, tinted content. Needs [overlayItems]: the
@@ -970,15 +975,6 @@ class ExpressiveFabMenu extends StatefulWidget {
   /// Wraps the toggle, each item and its label for widget tests.
   @visibleForTesting
   static Widget Function(String part, Widget child)? debugPartWrapper;
-
-  static final Expando<int> _menusByRoute = Expando<int>('ExpressiveFabMenu');
-  static int _unrouted = 0;
-
-  /// How many FAB menus are mounted on [route] now (null counts the menus
-  /// outside any route): what a toolbar or rail reads to keep the "no FAB
-  /// menu beside a toolbar or rail" rule.
-  static int countOn(Route<Object?>? route) =>
-      route == null ? _unrouted : (_menusByRoute[route] ?? 0);
 
   @override
   State<ExpressiveFabMenu> createState() => _ExpressiveFabMenuState();
@@ -1104,8 +1100,6 @@ class _ExpressiveFabMenuState extends State<ExpressiveFabMenu>
   FocusNode? _pointerFocus;
   final Set<int> _pending = <int>{};
   bool _startScheduled = false;
-  Route<Object?>? _route;
-  bool _registered = false;
 
   /// [ExpressiveFabMenu.overlayItems]: the toggle's anchor, and the portal
   /// that keeps the items in the overlay (shown for the menu's life; it
@@ -1196,44 +1190,20 @@ class _ExpressiveFabMenuState extends State<ExpressiveFabMenu>
       if (i >= _widths.length) continue;
       _widths[i].springTo(
         _targets[i],
-        motion.spring(FloatingActionButtonMenuBehavior.itemWidthMotion),
+        motion.spring(
+          ExpressiveFloatingActionButtonMenuBehavior.itemWidthMotion,
+        ),
         tolerance: _transitionTolerance,
       );
       _alphas[i].springTo(
         _targets[i],
-        motion.spring(FloatingActionButtonMenuBehavior.itemAlphaMotion),
+        motion.spring(
+          ExpressiveFloatingActionButtonMenuBehavior.itemAlphaMotion,
+        ),
         tolerance: _transitionTolerance,
       );
     }
     _pending.clear();
-  }
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    final route = ModalRoute.of(context);
-    if (_registered && route == _route) return;
-    _unregister();
-    _route = route;
-    if (route == null) {
-      ExpressiveFabMenu._unrouted++;
-    } else {
-      ExpressiveFabMenu._menusByRoute[route] =
-          (ExpressiveFabMenu._menusByRoute[route] ?? 0) + 1;
-    }
-    _registered = true;
-  }
-
-  void _unregister() {
-    if (!_registered) return;
-    final route = _route;
-    if (route == null) {
-      ExpressiveFabMenu._unrouted--;
-    } else {
-      ExpressiveFabMenu._menusByRoute[route] =
-          (ExpressiveFabMenu._menusByRoute[route] ?? 1) - 1;
-    }
-    _registered = false;
   }
 
   @override
@@ -1259,7 +1229,6 @@ class _ExpressiveFabMenuState extends State<ExpressiveFabMenu>
   @override
   void dispose() {
     _back.dispose();
-    _unregister();
     _stagger.removeListener(_staggered);
     _toggle.dispose();
     _stagger.dispose();
@@ -1282,12 +1251,12 @@ class _ExpressiveFabMenuState extends State<ExpressiveFabMenu>
     // ([_StaggerSimulation]).
     _toggle.springTo(
       expanded ? 1 : 0,
-      motion.spring(FloatingActionButtonMenuBehavior.toggleMotion),
+      motion.spring(ExpressiveFloatingActionButtonMenuBehavior.toggleMotion),
       tolerance: _transitionTolerance,
     );
     _stagger.animateWith(
       _StaggerSimulation(
-        motion.spring(FloatingActionButtonMenuBehavior.staggerMotion),
+        motion.spring(ExpressiveFloatingActionButtonMenuBehavior.staggerMotion),
         _stagger.value,
         expanded ? widget.items.length.toDouble() : 0,
         _stagger.velocity,
@@ -1320,17 +1289,18 @@ class _ExpressiveFabMenuState extends State<ExpressiveFabMenu>
     _back.sync(context, open: _expanded);
     final t = context.expressiveTheme;
     final horizontal = widget.padded
-        ? FloatingActionButtonMenuBehavior.paddingHorizontal
+        ? ExpressiveFloatingActionButtonMenuBehavior.paddingHorizontal
         : 0.0;
     final bottom = widget.padded
-        ? FloatingActionButtonMenuBehavior.buttonPaddingBottom
+        ? ExpressiveFloatingActionButtonMenuBehavior.buttonPaddingBottom
         : 0.0;
     final button = _button(t);
     // Compose spaces the items by `FabMenuItemSpacingVertical.roundToPx()`:
     // whole device pixels.
     final dpr = MediaQuery.devicePixelRatioOf(context);
     final spacing =
-        (FabMenuBaselineTokens.listItemBetweenSpace * dpr).roundToDouble() /
+        (ExpressiveFabMenuBaselineTokens.listItemBetweenSpace * dpr)
+            .roundToDouble() /
         dpr;
     Widget items() => FocusTraversalGroup(
       // A key among the items: the keys' item is the lit one. Escape
@@ -1390,7 +1360,7 @@ class _ExpressiveFabMenuState extends State<ExpressiveFabMenu>
           followerAnchor: flip(follower),
           offset: const Offset(
             0,
-            -FabMenuBaselineTokens.closeButtonBetweenSpace,
+            -ExpressiveFabMenuBaselineTokens.closeButtonBetweenSpace,
           ),
           child: AnimatedBuilder(
             animation: itemMotion,
@@ -1465,7 +1435,8 @@ class _ExpressiveFabMenuState extends State<ExpressiveFabMenu>
                   else
                     items(),
                   const SizedBox(
-                    height: FabMenuBaselineTokens.closeButtonBetweenSpace,
+                    height:
+                        ExpressiveFabMenuBaselineTokens.closeButtonBetweenSpace,
                   ),
                 ] else
                   ClipRect(
@@ -1527,7 +1498,7 @@ class _ExpressiveFabMenuState extends State<ExpressiveFabMenu>
     );
   }
 
-  /// [ExpressiveFabMenu.scrim]: the scrim role at `ScrimTokens`' opacity,
+  /// [ExpressiveFabMenu.scrim]: the scrim role at `ExpressiveScrimTokens`' opacity,
   /// following the toggle's progress (so it fades in and out with the
   /// morph), taking a tap as a close while the menu is open and letting
   /// every pointer through once it is closing.
@@ -1545,8 +1516,10 @@ class _ExpressiveFabMenuState extends State<ExpressiveFabMenu>
           onTap: () => _request(false),
           child: ColoredBox(
             color: t.colors
-                .role(ScrimTokens.containerColor)
-                .withValues(alpha: ScrimTokens.containerOpacity * shown),
+                .role(ExpressiveScrimTokens.containerColor)
+                .withValues(
+                  alpha: ExpressiveScrimTokens.containerOpacity * shown,
+                ),
           ),
         ),
       );
@@ -1564,8 +1537,8 @@ class _ExpressiveFabMenuState extends State<ExpressiveFabMenu>
     };
     final label = _debugWrap(
       'item-$i-label',
-      expressiveFaceLabel(
-        expressiveTextSlot(
+      expressiveCapLabel(
+        expressiveTextChild(
           item.label,
           maxLines: 1,
           softWrap: false,
@@ -1614,15 +1587,15 @@ class _ExpressiveFabMenuState extends State<ExpressiveFabMenu>
       componentStyle: t.floatingActionButtonTheme,
       focusRing: ring,
       shapes: ExpressivePressShapes.all(
-        t.shapes.of(FabMenuBaselineTokens.listItemContainerShape),
+        t.shapes.of(ExpressiveFabMenuBaselineTokens.listItemContainerShape),
       ),
-      motion: FloatingActionButtonMenuBehavior.itemWidthMotion,
+      motion: ExpressiveFloatingActionButtonMenuBehavior.itemWidthMotion,
       color: lit(t.colors.role(widget.color.container)),
       contentColor: content,
       // Compose's items provide LocalMinimumInteractiveComponentSize 0.
       minimumInteractiveSize: false,
       focusNode: _itemFocus[i],
-      semanticLabel: expressiveSlotText(item.label),
+      semanticLabel: expressiveChildText(item.label),
       onPressed: visible
           ? () {
               item.onPressed(context);
@@ -1636,7 +1609,7 @@ class _ExpressiveFabMenuState extends State<ExpressiveFabMenu>
       child: !visible
           ? SizedBox(
               width: 0,
-              height: FabMenuBaselineTokens.listItemContainerHeight,
+              height: ExpressiveFabMenuBaselineTokens.listItemContainerHeight,
               child: OverflowBox(
                 alignment: AlignmentDirectional.topStart,
                 minWidth: 0,
@@ -1651,21 +1624,22 @@ class _ExpressiveFabMenuState extends State<ExpressiveFabMenu>
               widthFactor: math.max(0, _widths[i].value),
               child: ExpressiveStyledContent(
                 minimumSize: const Size.square(
-                  FabMenuBaselineTokens.listItemContainerHeight,
+                  ExpressiveFabMenuBaselineTokens.listItemContainerHeight,
                 ),
                 padding: const EdgeInsetsDirectional.only(
-                  start: FabMenuBaselineTokens.listItemLeadingSpace,
-                  end: FabMenuBaselineTokens.listItemTrailingSpace,
+                  start: ExpressiveFabMenuBaselineTokens.listItemLeadingSpace,
+                  end: ExpressiveFabMenuBaselineTokens.listItemTrailingSpace,
                 ),
                 textStyle: t.type.of(ExpressiveTypeKey.titleMedium),
-                iconSize: FabMenuBaselineTokens.listItemIconSize,
+                iconSize: ExpressiveFabMenuBaselineTokens.listItemIconSize,
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: <Widget>[
-                    expressivePlainIconSlot(item.icon),
+                    expressivePlainIconChild(item.icon),
                     const SizedBox(
-                      width: FabMenuBaselineTokens.listItemIconLabelSpace,
+                      width: ExpressiveFabMenuBaselineTokens
+                          .listItemIconLabelSpace,
                     ),
                     Flexible(child: ExcludeSemantics(child: label)),
                   ],
@@ -1725,24 +1699,27 @@ class _ExpressiveFabMenuState extends State<ExpressiveFabMenu>
   Widget _button(ExpressiveThemeData t) {
     final (double side, double corner, double icon) = switch (widget.size) {
       ExpressiveFabSize.standard => (
-        FabBaselineTokens.containerHeight,
-        FloatingActionButtonMenuBehavior.toggleInitialCornerRadius,
-        FabBaselineTokens.iconSize,
+        ExpressiveFabBaselineTokens.containerHeight,
+        ExpressiveFloatingActionButtonMenuBehavior.toggleInitialCornerRadius,
+        ExpressiveFabBaselineTokens.iconSize,
       ),
       ExpressiveFabSize.medium => (
-        FabMediumTokens.containerHeight,
-        FloatingActionButtonMenuBehavior.toggleMediumInitialCornerRadius,
-        FabMediumTokens.iconSize,
+        ExpressiveFabMediumTokens.containerHeight,
+        ExpressiveFloatingActionButtonMenuBehavior
+            .toggleMediumInitialCornerRadius,
+        ExpressiveFabMediumTokens.iconSize,
       ),
       ExpressiveFabSize.large => (
-        FabLargeTokens.containerHeight,
-        FloatingActionButtonMenuBehavior.toggleLargeInitialCornerRadius,
-        FloatingActionButtonMenuBehavior.toggleLargeInitialIconSize,
+        ExpressiveFabLargeTokens.containerHeight,
+        ExpressiveFloatingActionButtonMenuBehavior
+            .toggleLargeInitialCornerRadius,
+        ExpressiveFloatingActionButtonMenuBehavior.toggleLargeInitialIconSize,
       ),
     };
-    const openSide = FabMenuBaselineTokens.closeButtonContainerHeight;
-    const openCorner = FabMenuBaselineTokens.closeButtonContainerHeight * 0.5;
-    const openIcon = FabMenuBaselineTokens.closeButtonIconSize;
+    const openSide = ExpressiveFabMenuBaselineTokens.closeButtonContainerHeight;
+    const openCorner =
+        ExpressiveFabMenuBaselineTokens.closeButtonContainerHeight * 0.5;
+    const openIcon = ExpressiveFabMenuBaselineTokens.closeButtonIconSize;
     final expanded = _expanded;
     // The pressable springs the corner and the colours to their targets on
     // the toggle's own spring (the curve [_toggle] runs); the size and the
@@ -1756,8 +1733,8 @@ class _ExpressiveFabMenuState extends State<ExpressiveFabMenu>
           ExpressiveCornerSize.dp(expanded ? openCorner : corner),
         ),
       ),
-      motion: FloatingActionButtonMenuBehavior.toggleMotion,
-      colorMotion: FloatingActionButtonMenuBehavior.toggleMotion,
+      motion: ExpressiveFloatingActionButtonMenuBehavior.toggleMotion,
+      colorMotion: ExpressiveFloatingActionButtonMenuBehavior.toggleMotion,
       color: t.colors.role(
         expanded ? widget.color.open : widget.color.container,
       ),
@@ -1765,7 +1742,7 @@ class _ExpressiveFabMenuState extends State<ExpressiveFabMenu>
         expanded ? widget.color.onOpen : widget.color.onContainer,
       ),
       elevation: const ExpressiveStateElevation.all(
-        FabPrimaryContainerTokens.containerElevation,
+        ExpressiveFabPrimaryContainerTokens.containerElevation,
       ),
       role: ExpressivePressRole.toggle,
       selected: expanded,
@@ -1781,7 +1758,7 @@ class _ExpressiveFabMenuState extends State<ExpressiveFabMenu>
           return ExpressiveStyledContent(
             minimumSize: Size.square(s),
             iconSize: i,
-            child: expressivePlainIconSlot(
+            child: expressivePlainIconChild(
               p > 0.5 ? widget.closeIcon : widget.icon,
             ),
           );

@@ -12,7 +12,7 @@ import 'package:material_expressive_ui/material_expressive_ui.dart';
 // reads their pages from there.
 // ignore_for_file: avoid_relative_lib_imports
 import '../example/lib/gallery.dart';
-import '../example/lib/main.dart' show Shelf, ShelfApp;
+import '../example/lib/shelf.dart' show Shelf, ShelfApp;
 import 'flutter_test_config.dart' show longWalkLeakTesting;
 import 'gallery_support.dart';
 import 'overlay_fixtures.dart';
@@ -116,11 +116,9 @@ void main() {
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = const Size(1440, 24000);
     addTearDown(tester.view.reset);
-    // Every page a link reaches: the destinations' and the plain routes
-    // (the inventory), which stand outside the navigation.
+    // Every page a link reaches: the destinations'.
     for (final pages in [
       for (final destination in galleryDestinations) destination.pages,
-      galleryPlainRoutes,
     ]) {
       for (final page in pages) {
         await tester.pumpWidget(

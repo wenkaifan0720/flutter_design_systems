@@ -5,7 +5,6 @@
 library;
 
 import 'package:material_expressive_ui/material_expressive_ui.dart';
-import 'package:material_expressive_ui/material_expressive_host.dart';
 
 import '../kit.dart';
 
@@ -26,7 +25,6 @@ class _Theme extends StatelessWidget {
       'Theme',
       children: <Widget>[
         Text('${t.id} · ${t.brightness.name}'),
-        Text('Expression: ${t.expression.name}'),
         Text('Themes: ${kitPresetIds.join(', ')}'),
         Text('Motion: ${t.motion.scheme.name} springs'),
         Text('Corners: ${ExpressiveCorner.values.length} steps'),

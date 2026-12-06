@@ -10,7 +10,7 @@ import 'keys.g.dart';
 import 'token_types.g.dart';
 
 /// Compose's `FloatingToolbarTokens`.
-abstract final class FloatingToolbarTokens {
+abstract final class ExpressiveFloatingToolbarTokens {
   /// md.comp.toolbar.floating.container.between-space
   static const ExpressiveDp containerBetweenSpace = ExpressiveDp(4.0);
 

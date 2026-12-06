@@ -1,11 +1,11 @@
-# material_expressive_ui's renames in 0.5.0, which `dart fix` makes. Each lists the package's libraries, as dart fix renames a
+# material_expressive_ui's renames and moves, which `dart fix` makes. Each lists the package's libraries, as dart fix renames a
 # name only where it is imported through a listed library.
 version: 1
 transforms:
   - title: "Rename to 'theme'"
     date: 2026-11-22
     element:
-      uris: &uris ['material_expressive_ui.dart', 'package:material_expressive_ui/material_expressive_parts.dart', 'package:material_expressive_ui/material_expressive_host.dart']
+      uris: &uris ['material_expressive_ui.dart', 'package:material_expressive_ui/material_expressive_parts.dart']
       constructor: ''
       inClass: 'ExpressiveHost'
     changes:
@@ -78,44 +78,6 @@ transforms:
     changes:
       - kind: 'rename'
         newName: 'highContrastDarkTheme'
-  - title: "Rename to 'theme'"
-    date: 2026-11-22
-    element:
-      uris: *uris
-      constructor: ''
-      inClass: 'ExpressivePreview'
-    changes:
-      - kind: 'renameParameter'
-        oldName: 'light'
-        newName: 'theme'
-  - title: "Rename to 'theme'"
-    date: 2026-11-22
-    element:
-      uris: *uris
-      field: 'light'
-      inClass: 'ExpressivePreview'
-    changes:
-      - kind: 'rename'
-        newName: 'theme'
-  - title: "Rename to 'darkTheme'"
-    date: 2026-11-22
-    element:
-      uris: *uris
-      constructor: ''
-      inClass: 'ExpressivePreview'
-    changes:
-      - kind: 'renameParameter'
-        oldName: 'dark'
-        newName: 'darkTheme'
-  - title: "Rename to 'darkTheme'"
-    date: 2026-11-22
-    element:
-      uris: *uris
-      field: 'dark'
-      inClass: 'ExpressivePreview'
-    changes:
-      - kind: 'rename'
-        newName: 'darkTheme'
   - title: "Rename to 'labelText'"
     date: 2026-11-22
     element:
@@ -515,3 +477,389 @@ transforms:
     changes:
       - kind: 'rename'
         newName: 'stateLayers'
+  - title: "Rename to 'ExpressiveAvatarGroupMember'"
+    date: 2026-12-05
+    element:
+      uris: *uris
+      class: 'ExpressiveFace'
+    changes:
+      - kind: 'rename'
+        newName: 'ExpressiveAvatarGroupMember'
+  - title: "Rename to 'ExpressiveMediaTheme'"
+    date: 2026-12-05
+    element:
+      uris: *uris
+      class: 'ExpressiveMediaGround'
+    changes:
+      - kind: 'rename'
+        newName: 'ExpressiveMediaTheme'
+  - title: "Rename to 'ExpressiveDestinationStyle'"
+    date: 2026-12-05
+    element:
+      uris: *uris
+      class: 'ExpressiveDestinationFaces'
+    changes:
+      - kind: 'rename'
+        newName: 'ExpressiveDestinationStyle'
+  - title: "Rename to 'ExpressiveShellDestination'"
+    date: 2026-12-05
+    element:
+      uris: *uris
+      class: 'ExpressiveShellFace'
+    changes:
+      - kind: 'rename'
+        newName: 'ExpressiveShellDestination'
+  - title: "Rename to 'ExpressiveSqueezeLimitScope'"
+    date: 2026-12-05
+    element:
+      uris: *uris
+      class: 'ExpressiveSqueezeFloorScope'
+    changes:
+      - kind: 'rename'
+        newName: 'ExpressiveSqueezeLimitScope'
+  - title: "Rename to 'ExpressiveSqueezeLimit'"
+    date: 2026-12-05
+    element:
+      uris: *uris
+      class: 'ExpressiveSqueezeFloor'
+    changes:
+      - kind: 'rename'
+        newName: 'ExpressiveSqueezeLimit'
+  - title: "Rename to 'ExpressiveStateContainer'"
+    date: 2026-12-05
+    element:
+      uris: *uris
+      class: 'ExpressiveStateFace'
+    changes:
+      - kind: 'rename'
+        newName: 'ExpressiveStateContainer'
+  - title: "Rename to 'ExpressiveSplashScreenBackground'"
+    date: 2026-12-05
+    element:
+      uris: *uris
+      enum: 'ExpressiveSplashScreenGround'
+    changes:
+      - kind: 'rename'
+        newName: 'ExpressiveSplashScreenBackground'
+  - title: "Rename to 'ExpressiveGroupRadioBuilder'"
+    date: 2026-12-05
+    element:
+      uris: *uris
+      typedef: 'ExpressiveGroupRadioFace'
+    changes:
+      - kind: 'rename'
+        newName: 'ExpressiveGroupRadioBuilder'
+  - title: "Rename to 'expressiveSqueezeLimitOf'"
+    date: 2026-12-05
+    element:
+      uris: *uris
+      function: 'expressiveSqueezeFloorOf'
+    changes:
+      - kind: 'rename'
+        newName: 'expressiveSqueezeLimitOf'
+  - title: "Rename to 'expressiveCapLabel'"
+    date: 2026-12-05
+    element:
+      uris: *uris
+      function: 'expressiveFaceLabel'
+    changes:
+      - kind: 'rename'
+        newName: 'expressiveCapLabel'
+  - title: "Rename to 'expressiveStyleBounds'"
+    date: 2026-12-05
+    element:
+      uris: *uris
+      function: 'expressiveFaceBounds'
+    changes:
+      - kind: 'rename'
+        newName: 'expressiveStyleBounds'
+  - title: "Rename to 'expressiveChildText'"
+    date: 2026-12-05
+    element:
+      uris: *uris
+      function: 'expressiveSlotText'
+    changes:
+      - kind: 'rename'
+        newName: 'expressiveChildText'
+  - title: "Rename to 'expressiveTextChild'"
+    date: 2026-12-05
+    element:
+      uris: *uris
+      function: 'expressiveTextSlot'
+    changes:
+      - kind: 'rename'
+        newName: 'expressiveTextChild'
+  - title: "Rename to 'expressiveIconChild'"
+    date: 2026-12-05
+    element:
+      uris: *uris
+      function: 'expressiveIconSlot'
+    changes:
+      - kind: 'rename'
+        newName: 'expressiveIconChild'
+  - title: "Rename to 'expressivePlainIconChild'"
+    date: 2026-12-05
+    element:
+      uris: *uris
+      function: 'expressivePlainIconSlot'
+    changes:
+      - kind: 'rename'
+        newName: 'expressivePlainIconChild'
+  - title: "Rename to 'members'"
+    date: 2026-12-05
+    element:
+      uris: *uris
+      field: 'faces'
+      inClass: 'ExpressiveAvatarGroup'
+    changes:
+      - kind: 'rename'
+        newName: 'members'
+  - title: "Rename to 'members'"
+    date: 2026-12-05
+    element:
+      uris: *uris
+      constructor: ''
+      inClass: 'ExpressiveAvatarGroup'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'faces'
+        newName: 'members'
+  - title: "Rename to 'background'"
+    date: 2026-12-05
+    element:
+      uris: *uris
+      field: 'ground'
+      inClass: 'ExpressiveSplashScreenMark'
+    changes:
+      - kind: 'rename'
+        newName: 'background'
+  - title: "Rename to 'background'"
+    date: 2026-12-05
+    element:
+      uris: *uris
+      constructor: ''
+      inClass: 'ExpressiveSplashScreenMark'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'ground'
+        newName: 'background'
+  - title: "Rename to 'background'"
+    date: 2026-12-05
+    element:
+      uris: *uris
+      constructor: 'custom'
+      inClass: 'ExpressiveSplashScreenMark'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'ground'
+        newName: 'background'
+  - title: "Rename to 'backgroundColor'"
+    date: 2026-12-05
+    element:
+      uris: *uris
+      method: 'groundColor'
+      inClass: 'ExpressiveSplashScreenMark'
+    changes:
+      - kind: 'rename'
+        newName: 'backgroundColor'
+  - title: "Rename to 'rippleRect'"
+    date: 2026-12-05
+    element:
+      uris: *uris
+      field: 'inkRect'
+      inClass: 'ExpressivePressable'
+    changes:
+      - kind: 'rename'
+        newName: 'rippleRect'
+  - title: "Rename to 'rippleRect'"
+    date: 2026-12-05
+    element:
+      uris: *uris
+      constructor: ''
+      inClass: 'ExpressivePressable'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'inkRect'
+        newName: 'rippleRect'
+  - title: "Rename to 'minimumSizeAt'"
+    date: 2026-12-05
+    element:
+      uris: *uris
+      method: 'floorAt'
+      inClass: 'ExpressiveMinimumInteractiveSize'
+      static: true
+    changes:
+      - kind: 'rename'
+        newName: 'minimumSizeAt'
+  - title: "Rename to 'minimum'"
+    date: 2026-12-05
+    element:
+      uris: *uris
+      method: 'width'
+      inClass: 'ExpressiveDensity'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'floor'
+        newName: 'minimum'
+  - title: "Rename to 'minimum'"
+    date: 2026-12-05
+    element:
+      uris: *uris
+      method: 'height'
+      inClass: 'ExpressiveDensity'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'floor'
+        newName: 'minimum'
+  - title: "Rename to 'builder'"
+    date: 2026-12-05
+    element:
+      uris: *uris
+      constructor: 'face'
+      inClass: 'ExpressiveGroupRadio'
+    changes:
+      - kind: 'rename'
+        newName: 'builder'
+      - kind: 'renameParameter'
+        oldName: 'face'
+        newName: 'builder'
+  - title: "Rename to 'builder'"
+    date: 2026-12-05
+    element:
+      uris: *uris
+      field: 'face'
+      inClass: 'ExpressiveGroupRadio'
+    changes:
+      - kind: 'rename'
+        newName: 'builder'
+  - title: "Rename to 'layered'"
+    date: 2026-12-05
+    element:
+      uris: *uris
+      field: 'slots'
+      inClass: 'ExpressivePartStyle'
+    changes:
+      - kind: 'rename'
+        newName: 'layered'
+  - title: "Rename to 'minWidth'"
+    date: 2026-12-05
+    element:
+      uris: *uris
+      field: 'floor'
+      inClass: 'ExpressiveSqueezeFloorScope'
+    changes:
+      - kind: 'rename'
+        newName: 'minWidth'
+  - title: "Rename to 'minWidth'"
+    date: 2026-12-05
+    element:
+      uris: *uris
+      constructor: ''
+      inClass: 'ExpressiveSqueezeFloorScope'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'floor'
+        newName: 'minWidth'
+  - title: "Rename to 'minWidth'"
+    date: 2026-12-05
+    element:
+      uris: *uris
+      field: 'floor'
+      inClass: 'ExpressiveSqueezeFloor'
+    changes:
+      - kind: 'rename'
+        newName: 'minWidth'
+  - title: "Rename to 'minWidth'"
+    date: 2026-12-05
+    element:
+      uris: *uris
+      constructor: ''
+      inClass: 'ExpressiveSqueezeFloor'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'floor'
+        newName: 'minWidth'
+  - title: "Rename to 'containerHeight'"
+    date: 2026-12-05
+    element:
+      uris: *uris
+      field: 'faceHeight'
+      inClass: 'ExpressiveFocusRingBox'
+    changes:
+      - kind: 'rename'
+        newName: 'containerHeight'
+  - title: "Rename to 'containerHeight'"
+    date: 2026-12-05
+    element:
+      uris: *uris
+      constructor: ''
+      inClass: 'ExpressiveFocusRingBox'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'faceHeight'
+        newName: 'containerHeight'
+  - title: "Rename to 'valueField'"
+    date: 2026-12-05
+    element:
+      uris: *uris
+      field: 'valueFace'
+      inMixin: 'ExpressiveValueStart'
+    changes:
+      - kind: 'rename'
+        newName: 'valueField'
+  - title: "Rename to 'ExpressiveDisplayFormat'"
+    date: 2026-12-05
+    element:
+      uris: *uris
+      class: 'DisplayFormat'
+    changes:
+      - kind: 'rename'
+        newName: 'ExpressiveDisplayFormat'
+  - title: "Rename to 'ExpressiveShapeTokens'"
+    date: 2026-12-05
+    element:
+      uris: *uris
+      class: 'ShapeTokens'
+    changes:
+      - kind: 'rename'
+        newName: 'ExpressiveShapeTokens'
+  - title: "Rename to 'expressiveWithPlatformWords'"
+    date: 2026-12-05
+    element:
+      uris: *uris
+      function: 'withPlatformWords'
+    changes:
+      - kind: 'rename'
+        newName: 'expressiveWithPlatformWords'
+  - title: "Rename to 'expressivePredictiveBackGeometry'"
+    date: 2026-12-05
+    element:
+      uris: *uris
+      function: 'predictiveBackGeometry'
+    changes:
+      - kind: 'rename'
+        newName: 'expressivePredictiveBackGeometry'
+  - title: "Rename to 'expressiveInsetRingOuterWidth'"
+    date: 2026-12-05
+    element:
+      uris: *uris
+      variable: 'insetOuterWidth'
+    changes:
+      - kind: 'rename'
+        newName: 'expressiveInsetRingOuterWidth'
+  - title: "Rename to 'expressiveInsetRingInnerInset'"
+    date: 2026-12-05
+    element:
+      uris: *uris
+      variable: 'insetInnerInset'
+    changes:
+      - kind: 'rename'
+        newName: 'expressiveInsetRingInnerInset'
+  - title: "Rename to 'expressiveInsetRingInnerWidth'"
+    date: 2026-12-05
+    element:
+      uris: *uris
+      variable: 'insetInnerWidth'
+    changes:
+      - kind: 'rename'
+        newName: 'expressiveInsetRingInnerWidth'

@@ -70,19 +70,16 @@ final OracleGroup menusScenes = OracleGroup(
       size: const Size(152, 128),
       build: (context) => const OracleTag(
         'menu',
-        child: ExpressiveHeroMoment(
-          label: 'oracle',
-          child: ExpressiveMenuSurface(
-            vibrant: true,
-            groups: <ExpressiveMenuGroup>[
-              ExpressiveMenuGroup(<ExpressiveMenuEntry>[
-                ExpressiveMenuItem(Text('Favourite'), onPressed: _none),
-              ]),
-              ExpressiveMenuGroup(<ExpressiveMenuEntry>[
-                ExpressiveMenuItem(Text('Delete'), onPressed: _none),
-              ]),
-            ],
-          ),
+        child: ExpressiveMenuSurface(
+          vibrant: true,
+          groups: <ExpressiveMenuGroup>[
+            ExpressiveMenuGroup(<ExpressiveMenuEntry>[
+              ExpressiveMenuItem(Text('Favourite'), onPressed: _none),
+            ]),
+            ExpressiveMenuGroup(<ExpressiveMenuEntry>[
+              ExpressiveMenuItem(Text('Delete'), onPressed: _none),
+            ]),
+          ],
         ),
       ),
     ),

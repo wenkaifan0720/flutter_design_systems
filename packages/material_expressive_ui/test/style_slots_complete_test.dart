@@ -11,8 +11,9 @@ import 'dart:ui' as ui;
 import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ui_core/ui_core.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
-import 'package:material_expressive_ui/src/material_expressive/parts/state_face.dart';
+import 'package:material_expressive_ui/src/material_expressive/parts/state_container.dart';
 
 Widget _app(
   Widget child, {
@@ -488,7 +489,10 @@ void main() {
       await tester.pumpWidget(
         _app(
           ExpressiveAvatarGroup(
-            faces: const [ExpressiveFace('Ada'), ExpressiveFace('Bo')],
+            members: const [
+              ExpressiveAvatarGroupMember('Ada'),
+              ExpressiveAvatarGroupMember('Bo'),
+            ],
             style: _style(fixed: const Size(48, 48)),
           ),
         ),
@@ -542,7 +546,7 @@ void main() {
     Finder segment() => find
         .descendant(
           of: find.byType(ExpressiveToggleGroup<int>),
-          matching: find.byType(ExpressiveStateFace),
+          matching: find.byType(ExpressiveStateContainer),
         )
         .first;
 
@@ -635,7 +639,10 @@ void main() {
       final face = find
           .descendant(
             of: find.byType(ExpressiveTextField),
-            matching: find.byType(RawKeylineFace),
+            // The field's container, its private layout widget.
+            matching: find.byWidgetPredicate(
+              (w) => '${w.runtimeType}' == '_FieldLayout',
+            ),
           )
           .first;
       final origin = tester.getTopLeft(find.byType(ExpressiveTextField));
@@ -1285,7 +1292,10 @@ void main() {
     Finder face() => find
         .descendant(
           of: find.byType(ExpressiveTextField),
-          matching: find.byType(RawKeylineFace),
+          // The field's container, its private layout widget.
+          matching: find.byWidgetPredicate(
+            (w) => '${w.runtimeType}' == '_FieldLayout',
+          ),
         )
         .first;
 

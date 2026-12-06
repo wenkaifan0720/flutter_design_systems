@@ -9,7 +9,7 @@
 import 'keys.g.dart';
 
 /// Compose's `RichTooltipTokens`.
-abstract final class RichTooltipTokens {
+abstract final class ExpressiveRichTooltipTokens {
   /// md.comp.rich-tooltip.action.focus.label-text.color
   static const ExpressiveColorRole actionFocusLabelTextColor =
       ExpressiveColorRole.primary;

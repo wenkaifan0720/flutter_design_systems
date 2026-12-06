@@ -9,7 +9,7 @@ import 'keys.g.dart';
 import 'token_types.g.dart';
 
 /// Compose's `SearchBarTokens`.
-abstract final class SearchBarTokens {
+abstract final class ExpressiveSearchBarTokens {
   /// md.comp.search-bar.avatar.shape
   static const ExpressiveShapeKey avatarShape = ExpressiveShapeKey.cornerFull;
 

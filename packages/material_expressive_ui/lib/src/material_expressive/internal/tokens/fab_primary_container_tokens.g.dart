@@ -9,7 +9,7 @@
 import 'keys.g.dart';
 
 /// Compose's `FabPrimaryContainerTokens`.
-abstract final class FabPrimaryContainerTokens {
+abstract final class ExpressiveFabPrimaryContainerTokens {
   /// md.comp.fab.primary-container.container.color
   static const ExpressiveColorRole containerColor =
       ExpressiveColorRole.primaryContainer;

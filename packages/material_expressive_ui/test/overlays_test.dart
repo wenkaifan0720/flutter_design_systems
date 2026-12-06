@@ -11,6 +11,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ui_core/ui_core.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 import 'package:material_expressive_ui/src/material_expressive/internal/tokens/behavior.g.dart';
 
@@ -117,7 +118,10 @@ void main() {
         ),
       );
       final box = tester.getRect(dialog);
-      expect(box.width, greaterThanOrEqualTo(AlertDialogBehavior.minWidth));
+      expect(
+        box.width,
+        greaterThanOrEqualTo(ExpressiveAlertDialogBehavior.minWidth),
+      );
       final surface = tester.widget<ExpressiveSurface>(
         find
             .descendant(of: dialog, matching: find.byType(ExpressiveSurface))
@@ -130,11 +134,14 @@ void main() {
       );
       // The icon: 24dp in `secondary`, centred, 24dp from the top.
       final icon = tester.getRect(find.byIcon(ExpressiveSymbols.delete));
-      expect(icon.top - box.top, AlertDialogBehavior.padding);
+      expect(icon.top - box.top, ExpressiveAlertDialogBehavior.padding);
       expect(icon.center.dx, closeTo(box.center.dx, 0.01));
       // The headline centres under an icon, 16dp below it.
       final title = tester.getRect(find.text('Delete this trip?'));
-      expect(title.top - icon.bottom, AlertDialogBehavior.iconPaddingBottom);
+      expect(
+        title.top - icon.bottom,
+        ExpressiveAlertDialogBehavior.iconPaddingBottom,
+      );
       expect(title.center.dx, closeTo(box.center.dx, 0.5));
       final style = tester.widget<Text>(find.text('Delete this trip?')).style!;
       expect(style.fontSize, bloom.type.headlineSmall.fontSize);
@@ -151,7 +158,10 @@ void main() {
             )
             .first,
       );
-      expect(box.right - confirmButton.right, AlertDialogBehavior.padding);
+      expect(
+        box.right - confirmButton.right,
+        ExpressiveAlertDialogBehavior.padding,
+      );
       expect(confirmButton.height, 40);
       expect(
         tester
@@ -352,12 +362,12 @@ void main() {
         final text = tester.getRect(find.text('Add to favourites'));
         expect(
           text.top - box.top,
-          TooltipBehavior.plainVerticalPadding,
+          ExpressiveTooltipBehavior.plainVerticalPadding,
           reason: '$density',
         );
         expect(
           box.bottom - text.bottom,
-          TooltipBehavior.plainVerticalPadding,
+          ExpressiveTooltipBehavior.plainVerticalPadding,
           reason: '$density',
         );
       }
@@ -388,10 +398,13 @@ void main() {
       // Above the anchor, 4dp clear, centred on it.
       expect(
         anchor.top - rect.bottom,
-        closeTo(TooltipBehavior.anchorSpacing, 0.01),
+        closeTo(ExpressiveTooltipBehavior.anchorSpacing, 0.01),
       );
       expect(rect.center.dx, closeTo(anchor.center.dx, 0.01));
-      expect(rect.height, greaterThanOrEqualTo(TooltipBehavior.minHeight));
+      expect(
+        rect.height,
+        greaterThanOrEqualTo(ExpressiveTooltipBehavior.minHeight),
+      );
       final surface = tester.widget<ExpressiveSurface>(
         find.descendant(of: bubble, matching: find.byType(ExpressiveSurface)),
       );
@@ -451,7 +464,10 @@ void main() {
       final bubble = find.byType(ExpressiveRichTooltip);
       expect(bubble, findsOneWidget);
       final rect = tester.getRect(bubble);
-      expect(rect.width, lessThanOrEqualTo(TooltipBehavior.richMaxWidth));
+      expect(
+        rect.width,
+        lessThanOrEqualTo(ExpressiveTooltipBehavior.richMaxWidth),
+      );
       final surface = tester.widget<ExpressiveSurface>(
         find
             .descendant(of: bubble, matching: find.byType(ExpressiveSurface))
@@ -504,7 +520,8 @@ void main() {
     expect(
       rect.top - anchor.bottom,
       closeTo(
-        TooltipBehavior.anchorSpacing + TooltipBehavior.caretHeight,
+        ExpressiveTooltipBehavior.anchorSpacing +
+            ExpressiveTooltipBehavior.caretHeight,
         0.01,
       ),
     );
@@ -552,7 +569,7 @@ void main() {
           .shape
           .getOuterPath(rect, textDirection: direction);
       // Just under the bottom edge, inside the caret's triangle.
-      final y = rect.bottom + TooltipBehavior.caretHeight / 2;
+      final y = rect.bottom + ExpressiveTooltipBehavior.caretHeight / 2;
       final start = direction == TextDirection.ltr
           ? rect.left + 24
           : rect.right - 24;
@@ -680,7 +697,8 @@ void main() {
       expect(
         bubble.bottom - drawn.top,
         greaterThanOrEqualTo(
-          TooltipBehavior.actionMinHeight + TooltipBehavior.actionBottomPadding,
+          ExpressiveTooltipBehavior.actionMinHeight +
+              ExpressiveTooltipBehavior.actionBottomPadding,
         ),
       );
       expect(bubble.height, lessThanOrEqualTo(withText.height));

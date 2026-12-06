@@ -1,14 +1,13 @@
-/// Media placeholders, bundled and delayed images, retry handling, shape
-/// masks and avatar semantics.
+/// Media placeholders, pending, loaded and failed images, shape masks and
+/// avatar semantics.
 library;
 
 import 'dart:async';
 import 'dart:convert';
-import 'dart:io';
+import 'dart:typed_data';
 
-import 'package:flutter/services.dart';
+import 'package:flutter/foundation.dart' show SynchronousFuture;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_expressive_ui/material_expressive_host.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 import 'package:material_expressive_ui/src/material_expressive/internal/tokens/list_tokens.g.dart';
 
@@ -21,70 +20,36 @@ final Uint8List _png = base64Decode(
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',
 );
 
-class _ManifestBundle extends CachingAssetBundle {
+/// A picture that never arrives, as on a slow network.
+class _PendingImage extends ImageProvider<_PendingImage> {
+  const _PendingImage();
+
   @override
-  Future<ByteData> load(String key) async => ByteData.sublistView(
-    Uint8List.fromList(
-      utf8.encode('{"slots":{"hero":"https://media.example/hero.jpg"}}'),
-    ),
+  Future<_PendingImage> obtainKey(ImageConfiguration configuration) =>
+      SynchronousFuture<_PendingImage>(this);
+
+  @override
+  ImageStreamCompleter loadImage(
+    _PendingImage key,
+    ImageDecoderCallback decode,
+  ) => OneFrameImageStreamCompleter(Completer<ImageInfo>().future);
+}
+
+/// A picture that fails to load, as offline.
+class _BrokenImage extends ImageProvider<_BrokenImage> {
+  const _BrokenImage();
+
+  @override
+  Future<_BrokenImage> obtainKey(ImageConfiguration configuration) =>
+      SynchronousFuture<_BrokenImage>(this);
+
+  @override
+  ImageStreamCompleter loadImage(
+    _BrokenImage key,
+    ImageDecoderCallback decode,
+  ) => OneFrameImageStreamCompleter(
+    Future<ImageInfo>.error(StateError('offline')),
   );
-}
-
-class _OfflineBundle extends CachingAssetBundle {
-  final manifest = Completer<String>();
-  @override
-  Future<String> loadString(String key, {bool cache = true}) =>
-      key == 'assets/media/remote.json'
-      ? manifest.future
-      : super.loadString(key, cache: cache);
-  @override
-  Future<ByteData> load(String key) => key == 'assets/media/hero.jpg'
-      ? Future.value(ByteData.sublistView(_png))
-      : rootBundle.load(key);
-}
-
-class _Client extends Fake implements HttpClient {
-  _Client(this.respond);
-  final Future<HttpClientResponse> Function() respond;
-  int requests = 0;
-  @override
-  Future<HttpClientRequest> getUrl(Uri url) async {
-    requests += 1;
-    return _Request(respond);
-  }
-}
-
-class _Request extends Fake implements HttpClientRequest {
-  _Request(this.respond);
-  final Future<HttpClientResponse> Function() respond;
-  @override
-  Future<HttpClientResponse> close() => respond();
-}
-
-class _Response extends Stream<List<int>> implements HttpClientResponse {
-  _Response(this.statusCode, [this.bytes = const []]);
-  @override
-  final int statusCode;
-  final List<int> bytes;
-  @override
-  int get contentLength => bytes.length;
-  @override
-  HttpClientResponseCompressionState get compressionState =>
-      HttpClientResponseCompressionState.notCompressed;
-  @override
-  StreamSubscription<List<int>> listen(
-    void Function(List<int>)? onData, {
-    Function? onError,
-    void Function()? onDone,
-    bool? cancelOnError,
-  }) => Stream<List<int>>.value(bytes).listen(
-    onData,
-    onError: onError,
-    onDone: onDone,
-    cancelOnError: cancelOnError,
-  );
-  @override
-  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
 /// [child] themed, in a text direction.
@@ -93,21 +58,29 @@ Widget _themed(Widget child) => Directionality(
   child: ExpressiveTheme(data: _theme, child: child),
 );
 
-Widget _app(AssetBundle bundle) => DefaultAssetBundle(
-  bundle: bundle,
-  child: _themed(
-    const Center(
-      child: SizedBox(
-        width: 100,
-        height: 100,
-        child: ExpressiveMedia(
-          slotId: 'hero',
-          placeholder: Text('placeholder'),
-        ),
+/// A 100dp [ExpressiveMedia] showing [image], with a text placeholder.
+Widget _media(ImageProvider image) => _themed(
+  Center(
+    child: SizedBox(
+      width: 100,
+      height: 100,
+      child: ExpressiveMedia(
+        image: image,
+        placeholder: const Text('placeholder'),
       ),
     ),
   ),
 );
+
+/// Pumps until [done] or 50 rounds, letting the engine decode between them.
+Future<void> _decode(WidgetTester tester, bool Function() done) async {
+  for (var i = 0; i < 50 && !done(); i++) {
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 10)),
+    );
+    await tester.pump();
+  }
+}
 
 /// [testWidgets] that lets go of the images it loaded before it ends. The
 /// image cache keeps a loaded image alive past the widget that showed it, as
@@ -129,19 +102,7 @@ void _imageTest(String description, WidgetTesterCallback body) {
   });
 }
 
-void _mediaTest(String description, Future<void> Function(WidgetTester) body) {
-  _imageTest(description, (tester) async {
-    try {
-      await body(tester);
-    } finally {
-      debugNetworkImageHttpClientProvider = null;
-    }
-  });
-}
-
 void main() {
-  tearDown(() => debugNetworkImageHttpClientProvider = null);
-
   _imageTest(
     'a face pile reserves space for its remaining count at narrow widths',
     (tester) async {
@@ -151,11 +112,11 @@ void main() {
             child: SizedBox(
               width: 120,
               child: ExpressiveAvatarGroup(
-                faces: [
-                  ExpressiveFace('Ada Kim'),
-                  ExpressiveFace('Noor Ali'),
-                  ExpressiveFace('Sam Reed'),
-                  ExpressiveFace('Jo Wu'),
+                members: [
+                  ExpressiveAvatarGroupMember('Ada Kim'),
+                  ExpressiveAvatarGroupMember('Noor Ali'),
+                  ExpressiveAvatarGroupMember('Sam Reed'),
+                  ExpressiveAvatarGroupMember('Jo Wu'),
                 ],
                 total: 9,
               ),
@@ -174,7 +135,7 @@ void main() {
     },
   );
 
-  _imageTest('alignment reaches the slot picture', (tester) async {
+  _imageTest('alignment and fit reach the picture', (tester) async {
     await tester.pumpWidget(
       _themed(
         const Center(
@@ -182,124 +143,46 @@ void main() {
             width: 100,
             height: 100,
             child: ExpressiveMedia(
-              slotId: 'missing',
+              // A picture still on its way: the test reads the widget, so no
+              // decode is left running past its end.
+              image: _PendingImage(),
               aspectRatio: 4 / 3,
+              fit: BoxFit.contain,
               alignment: Alignment.bottomCenter,
             ),
           ),
         ),
       ),
     );
-    expect(
-      tester.widget<MediaSlotImage>(find.byType(MediaSlotImage)).alignment,
-      Alignment.bottomCenter,
-    );
+    final image = tester.widget<Image>(find.byType(Image));
+    expect(image.alignment, Alignment.bottomCenter);
+    expect(image.fit, BoxFit.contain);
   });
 
-  group('ExpressiveMedia', () {
-    _mediaTest('bundled photos render while the optional manifest is pending', (
-      tester,
-    ) async {
-      final bundle = _OfflineBundle();
-      await tester.pumpWidget(_app(bundle));
-      for (var i = 0; i < 50; i++) {
-        await tester.pump();
-        await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 10)),
-        );
-        final images = tester.widgetList<RawImage>(find.byType(RawImage));
-        if (images.any((image) => image.image != null)) break;
-      }
+  group('ExpressiveMedia image', () {
+    _imageTest('a pending image shows the placeholder', (tester) async {
+      await tester.pumpWidget(_media(const _PendingImage()));
       await tester.pump();
-      expect(bundle.manifest.isCompleted, isFalse);
-      expect(tester.widget<RawImage>(find.byType(RawImage)).image, isNotNull);
-      expect(find.text('placeholder'), findsNothing);
-      await tester.pumpWidget(const SizedBox());
-      bundle.manifest.complete('{"slots":{}}');
-      await tester.pump();
+      expect(find.text('placeholder'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
 
-    _mediaTest(
-      'a late image replaces the placeholder without rebuilding the app',
-      (tester) async {
-        final response = Completer<HttpClientResponse>();
-        final client = _Client(() => response.future);
-        debugNetworkImageHttpClientProvider = () => client;
-        await tester.pumpWidget(_app(_ManifestBundle()));
-        await tester.pump();
-        expect(find.text('placeholder'), findsOneWidget);
-        response.complete(_Response(200, _png));
-        for (
-          var i = 0;
-          i < 50 && find.text('placeholder').evaluate().isNotEmpty;
-          i++
-        ) {
-          await tester.pump();
-          await tester.runAsync(
-            () => Future<void>.delayed(const Duration(milliseconds: 10)),
-          );
-        }
-        await tester.pump();
-        expect(find.text('placeholder'), findsNothing);
-        expect(tester.widget<RawImage>(find.byType(RawImage)).image, isNotNull);
-        expect(client.requests, 1);
-        await tester.pumpWidget(const SizedBox());
-        expect(tester.takeException(), isNull);
-      },
-    );
+    _imageTest('a loaded image replaces the placeholder', (tester) async {
+      await tester.pumpWidget(_media(MemoryImage(_png)));
+      await _decode(tester, () => find.text('placeholder').evaluate().isEmpty);
+      expect(find.text('placeholder'), findsNothing);
+      expect(tester.widget<RawImage>(find.byType(RawImage)).image, isNotNull);
+      await tester.pumpWidget(const SizedBox());
+      expect(tester.takeException(), isNull);
+    });
 
-    _mediaTest(
-      'a pending image paints its placeholder without waiting for the request',
-      (tester) async {
-        final response = Completer<HttpClientResponse>();
-        final client = _Client(() => response.future);
-        debugNetworkImageHttpClientProvider = () => client;
-        await tester.pumpWidget(_app(_ManifestBundle()));
-        await tester.pump();
-        expect(find.text('placeholder'), findsOneWidget);
-        expect(client.requests, 1);
-        await tester.pumpWidget(const SizedBox());
-        response.complete(_Response(404));
-        await tester.pump();
-        expect(tester.takeException(), isNull);
-      },
-    );
-
-    _mediaTest(
-      '202 retries while mounted and disposal cancels future polling',
-      (tester) async {
-        final client = _Client(() async => _Response(202));
-        debugNetworkImageHttpClientProvider = () => client;
-        await tester.pumpWidget(_app(_ManifestBundle()));
-        await tester.pump();
-        await tester.pump();
-        expect(client.requests, 1);
-        expect(find.text('placeholder'), findsOneWidget);
-        await tester.pump(const Duration(seconds: 2));
-        await tester.pump();
-        await tester.pump();
-        expect(client.requests, 2);
-        await tester.pumpWidget(const SizedBox());
-        await tester.pump(const Duration(seconds: 30));
-        expect(client.requests, 2);
-        expect(tester.takeException(), isNull);
-      },
-    );
-
-    _mediaTest(
-      'a terminal missing image keeps its placeholder without polling',
-      (tester) async {
-        final client = _Client(() async => _Response(404));
-        debugNetworkImageHttpClientProvider = () => client;
-        await tester.pumpWidget(_app(_ManifestBundle()));
-        await tester.pump();
-        await tester.pump(const Duration(seconds: 30));
-        expect(client.requests, 1);
-        expect(find.text('placeholder'), findsOneWidget);
-        expect(tester.takeException(), isNull);
-      },
-    );
+    _imageTest('a failed image keeps the placeholder', (tester) async {
+      await tester.pumpWidget(_media(const _BrokenImage()));
+      await tester.pump();
+      await tester.pump();
+      expect(find.text('placeholder'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
   });
 
   group('ExpressiveMedia', () {
@@ -317,15 +200,11 @@ void main() {
                   children: <Widget>[
                     ExpressiveMedia(
                       key: ValueKey<String>('wide'),
-                      slotId: 'wide',
                       aspectRatio: 16 / 9,
                       corner: ExpressiveCorner.extraLarge,
                       semanticLabel: 'The harbour',
                     ),
-                    ExpressiveMedia(
-                      key: ValueKey<String>('free'),
-                      slotId: 'free',
-                    ),
+                    ExpressiveMedia(key: ValueKey<String>('free')),
                   ],
                 ),
               ),
@@ -354,7 +233,6 @@ void main() {
             child: SizedBox(
               width: 200,
               child: ExpressiveMedia(
-                slotId: 'x',
                 aspectRatio: 1,
                 corner: ExpressiveCorner.extraLarge,
               ),
@@ -367,16 +245,13 @@ void main() {
       expect(border, _theme.shapes.corner(ExpressiveCorner.extraLarge));
     });
 
-    _imageTest('a shaped image draws with or without an ExpressiveHeroMoment', (
-      tester,
-    ) async {
+    _imageTest('a shaped image draws', (tester) async {
       await tester.pumpWidget(
         _themed(
           const Center(
             child: SizedBox(
               width: 96,
               child: ExpressiveMedia.shaped(
-                slotId: 'x',
                 shape: ExpressiveMaterialShape.cookie9Sided,
               ),
             ),
@@ -388,14 +263,10 @@ void main() {
       await tester.pumpWidget(
         _themed(
           const Center(
-            child: ExpressiveHeroMoment(
-              label: 'cover',
-              child: SizedBox(
-                width: 96,
-                child: ExpressiveMedia.shaped(
-                  slotId: 'x',
-                  shape: ExpressiveMaterialShape.cookie9Sided,
-                ),
+            child: SizedBox(
+              width: 96,
+              child: ExpressiveMedia.shaped(
+                shape: ExpressiveMaterialShape.cookie9Sided,
               ),
             ),
           ),
@@ -412,12 +283,12 @@ void main() {
       expect(tester.getSize(find.byType(ExpressiveMedia)), const Size(96, 96));
     });
 
-    test('a placeholder tone is stable per slot', () {
-      for (final seed in <String>['hero', 'face-mara', 'album-tide']) {
+    test('a placeholder tone is stable per seed', () {
+      for (final seed in <String>['cover', 'mara', 'album-tide']) {
         expect(ExpressiveMediaTone.of(seed), ExpressiveMediaTone.of(seed));
       }
       final tones = <ExpressiveMediaTone>{
-        for (var i = 0; i < 30; i++) ExpressiveMediaTone.of('slot-$i'),
+        for (var i = 0; i < 30; i++) ExpressiveMediaTone.of('picture-$i'),
       };
       expect(tones, ExpressiveMediaTone.values.toSet());
     });
@@ -446,9 +317,9 @@ void main() {
       );
       expect(
         tester.getSize(find.byType(ExpressiveAvatar)),
-        const Size.square(ListTokens.itemLeadingAvatarSize),
+        const Size.square(ExpressiveListTokens.itemLeadingAvatarSize),
       );
-      expect(ListTokens.itemLeadingAvatarSize, 40);
+      expect(ExpressiveListTokens.itemLeadingAvatarSize, 40);
       final box = tester.widget<ColoredBox>(
         find.descendant(
           of: find.byType(ExpressiveAvatar),
@@ -487,7 +358,10 @@ void main() {
                   icon: Icon(ExpressiveSymbols.group),
                 ),
                 const ExpressiveAvatar(name: ''),
-                const ExpressiveAvatar(name: 'Theo Park', slotId: 'face-theo'),
+                const ExpressiveAvatar(
+                  name: 'Theo Park',
+                  image: _PendingImage(),
+                ),
               ],
             ),
           ),
@@ -507,7 +381,39 @@ void main() {
       }
       expect(find.byIcon(ExpressiveSymbols.group), findsOneWidget);
       expect(find.byIcon(ExpressiveSymbols.person), findsOneWidget);
-      // The photo is pending (no bundled picture): the initials stand in.
+      // The photo is pending: the initials stand in.
+      expect(find.text('TP'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    _imageTest('a loaded photo stands in for the initials', (tester) async {
+      await tester.pumpWidget(
+        _themed(
+          Center(
+            child: ExpressiveAvatar(
+              name: 'Theo Park',
+              image: MemoryImage(_png),
+            ),
+          ),
+        ),
+      );
+      await _decode(tester, () => find.text('TP').evaluate().isEmpty);
+      expect(find.text('TP'), findsNothing);
+      expect(tester.widget<RawImage>(find.byType(RawImage)).image, isNotNull);
+      await tester.pumpWidget(const SizedBox());
+      expect(tester.takeException(), isNull);
+    });
+
+    _imageTest('a failed photo keeps the initials', (tester) async {
+      await tester.pumpWidget(
+        _themed(
+          const Center(
+            child: ExpressiveAvatar(name: 'Theo Park', image: _BrokenImage()),
+          ),
+        ),
+      );
+      await tester.pump();
+      await tester.pump();
       expect(find.text('TP'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
@@ -550,9 +456,7 @@ void main() {
       expect(heights[2], moreOrLessEquals(heights[0], epsilon: 0.01));
     });
 
-    _imageTest('a shaped avatar draws outside an ExpressiveHeroMoment', (
-      tester,
-    ) async {
+    _imageTest('a shaped avatar draws', (tester) async {
       await tester.pumpWidget(
         _themed(
           const Center(

@@ -34,7 +34,9 @@ Widget _snackbar(
   width: width,
   child: OracleTag(
     'container',
-    shape: context.expressiveTheme.shapes.of(SnackbarTokens.containerShape),
+    shape: context.expressiveTheme.shapes.of(
+      ExpressiveSnackbarTokens.containerShape,
+    ),
     child: ExpressiveSnackBar(
       Text(message),
       content: OracleTag('message', child: Text(message)),
@@ -52,7 +54,7 @@ Widget _snackbar(
 /// `LaunchedEffect`, around `Snackbar(snackbarData)`'s margin.
 Widget _enter(BuildContext context) => ExpressiveSnackBarTransition(
   child: Padding(
-    padding: const EdgeInsets.all(SnackbarBehavior.margin),
+    padding: const EdgeInsets.all(ExpressiveSnackbarBehavior.margin),
     child: _snackbar(
       context,
       'Draft saved',

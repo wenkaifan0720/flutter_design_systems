@@ -9,7 +9,7 @@
 import 'keys.g.dart';
 
 /// Compose's `StandardMenuTokens`.
-abstract final class StandardMenuTokens {
+abstract final class ExpressiveStandardMenuTokens {
   /// StandardMenuTokens.kt line 22:
   /// `StandardMenuTokens.ButtonDisabledIconIconColor`, which no DB token names.
   static const ExpressiveColorRole buttonDisabledIconIconColor =

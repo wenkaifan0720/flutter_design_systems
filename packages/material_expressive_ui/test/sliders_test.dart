@@ -154,12 +154,12 @@ void main() {
       // its 44dp handle.
       expect(tester.getSize(slider).height, 48);
       final pill = _pill(tester, slider);
-      expect(pill.width, SliderTokens.handleWidth);
-      expect(pill.height, SliderTokens.handleHeight);
+      expect(pill.width, ExpressiveSliderTokens.handleWidth);
+      expect(pill.height, ExpressiveSliderTokens.handleHeight);
       final track = _track(tester, slider);
-      expect(track.height, SliderTokens.inactiveTrackHeight);
+      expect(track.height, ExpressiveSliderTokens.inactiveTrackHeight);
       // The track spans the slider less half a handle at each end.
-      expect(track.width, 300 - SliderTokens.handleWidth);
+      expect(track.width, 300 - ExpressiveSliderTokens.handleWidth);
       // At 0.5 the handle sits at the track's middle.
       expect(pill.center.dx, closeTo(track.center.dx, 0.01));
     });
@@ -212,11 +212,12 @@ void main() {
       await tester.pump();
       expect(
         _pill(tester, slider).width,
-        SliderTokens.handleWidth / SliderBehavior.interactedThumbDivisor,
+        ExpressiveSliderTokens.handleWidth /
+            ExpressiveSliderBehavior.interactedThumbDivisor,
       );
       await gesture.up();
       await tester.pump();
-      expect(_pill(tester, slider).width, SliderTokens.handleWidth);
+      expect(_pill(tester, slider).width, ExpressiveSliderTokens.handleWidth);
     });
 
     testWidgets('an inset icon sits in the active track, else past it', (
@@ -340,7 +341,7 @@ void main() {
       expect(
         _pill(tester, slider).left,
         closeTo(
-          _track(tester, slider).left - SliderTokens.handleWidth / 2,
+          _track(tester, slider).left - ExpressiveSliderTokens.handleWidth / 2,
           0.01,
         ),
       );
@@ -369,7 +370,8 @@ void main() {
       // Focus narrows the handle, as a press does.
       expect(
         _pill(tester, find.byType(ExpressiveSlider)).width,
-        SliderTokens.handleWidth / SliderBehavior.interactedThumbDivisor,
+        ExpressiveSliderTokens.handleWidth /
+            ExpressiveSliderBehavior.interactedThumbDivisor,
       );
       await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
       await tester.pump();
@@ -443,7 +445,7 @@ void main() {
       expect(reported, isFalse);
       expect(
         _pill(tester, find.byType(ExpressiveSlider)).width,
-        SliderTokens.handleWidth,
+        ExpressiveSliderTokens.handleWidth,
       );
     });
 
@@ -466,10 +468,13 @@ void main() {
         ),
       );
       final slider = find.byType(ExpressiveVerticalSlider);
-      expect(_track(tester, slider).width, SliderTokens.inactiveTrackHeight);
+      expect(
+        _track(tester, slider).width,
+        ExpressiveSliderTokens.inactiveTrackHeight,
+      );
       final pill = _pill(tester, slider);
-      expect(pill.width, SliderTokens.handleHeight);
-      expect(pill.height, SliderTokens.handleWidth);
+      expect(pill.width, ExpressiveSliderTokens.handleHeight);
+      expect(pill.height, ExpressiveSliderTokens.handleWidth);
       await tester.drag(slider, const Offset(0, -60));
       await tester.pump();
       expect(value, greaterThan(0.5));
@@ -687,7 +692,9 @@ void main() {
       final pill = _pill(tester, find.byType(ExpressiveSlider));
       expect(
         tester.getRect(label).bottom,
-        lessThan(pill.top - SliderTokens.valueIndicatorActiveBottomSpace),
+        lessThan(
+          pill.top - ExpressiveSliderTokens.valueIndicatorActiveBottomSpace,
+        ),
       );
       await gesture.up();
       await tester.pumpAndSettle();
@@ -780,7 +787,7 @@ void main() {
           .first;
       expect(
         tester.getSize(box),
-        const Size.square(SmallIconButtonTokens.containerHeight),
+        const Size.square(ExpressiveSmallIconButtonTokens.containerHeight),
       );
       expect(find.text('0'), findsOneWidget);
       handle.dispose();

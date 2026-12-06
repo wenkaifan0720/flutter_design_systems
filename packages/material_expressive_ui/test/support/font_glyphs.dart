@@ -8,11 +8,8 @@ import 'package:flutter/services.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 
 /// [file] under `assets/fonts/`, from the package that bundles it.
-Future<ByteData> loadBundledFont(String file) => rootBundle.load(
-  expressiveFontPackage == null
-      ? 'assets/fonts/$file'
-      : 'packages/$expressiveFontPackage/assets/fonts/$file',
-);
+Future<ByteData> loadBundledFont(String file) =>
+    rootBundle.load('packages/$expressiveFontPackage/assets/fonts/$file');
 
 /// The glyph each codepoint of [font] maps to (its cmap's format 4 and 12
 /// subtables), keeping only glyphs with an outline (glyf/loca): what a

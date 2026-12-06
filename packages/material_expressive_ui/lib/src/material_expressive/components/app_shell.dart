@@ -5,7 +5,7 @@ library;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
-import '../parts/slots.dart';
+import '../parts/child_widgets.dart';
 
 import 'package:ui_core/ui_core.dart';
 
@@ -202,9 +202,9 @@ class ExpressiveAppShell extends StatelessWidget {
     final raw = [
       for (final item in destinations)
         RawNavigationDestination(
-          label: expressiveSlotText(item.label) ?? '',
+          label: expressiveChildText(item.label) ?? '',
           labelWidget: item.label,
-          // The shell draws each destination's own face.
+          // The shell draws each destination's own indicator and label.
           icon: item.icon,
           selectedIcon: item.selectedIcon,
           enabled: item.enabled,
@@ -214,7 +214,10 @@ class ExpressiveAppShell extends StatelessWidget {
       BuildContext context,
       RawNavigationDestination _,
       RawDestinationDetails details,
-    ) => ExpressiveShellFace(index: details.index, states: details.states);
+    ) => ExpressiveShellDestination(
+      index: details.index,
+      states: details.states,
+    );
     Widget navigation(BuildContext context, RawNavigationDetails details) =>
         ExpressiveShellDestinations(
           destinations: details.destinations,

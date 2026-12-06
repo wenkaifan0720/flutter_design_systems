@@ -62,7 +62,7 @@ class ExpressiveSelectOption<T> {
 }
 
 /// `ExposedDropdownMenuDefaults.TrailingIcon`: `arrow_drop_down`, pointing
-/// up while [expanded]. Size and colour come from the field's icon slot.
+/// up while [expanded]. Size and colour come from the field's icon theme.
 class ExpressiveSelectTrailingIcon extends StatelessWidget {
   /// A trailing icon, pointing up while [expanded].
   const ExpressiveSelectTrailingIcon({
@@ -71,7 +71,7 @@ class ExpressiveSelectTrailingIcon extends StatelessWidget {
     super.key,
   });
 
-  /// Visual overrides: the arrow's ink (foregroundColor) and size (iconSize).
+  /// Visual overrides: the arrow's colour (foregroundColor) and size (iconSize).
   ///
   /// Reads only `foregroundColor` and `iconSize`.
   final ExpressiveComponentThemeData? style;
@@ -419,7 +419,7 @@ class _ExpressiveSelectState<T> extends State<ExpressiveSelect<T>>
             context,
             [for (final option in widget.options) option.label],
             ExpressiveTextField(
-              key: valueFace,
+              key: valueField,
               controller: _text,
               focusNode: widget.focusNode,
               kind: widget.kind,
@@ -605,7 +605,7 @@ class ExpressiveCombobox<T> extends StatefulWidget {
   final String? semanticLabel;
 
   /// What the menu says while the field holds words no option fits, in the
-  /// menu's supporting type and ink. Null, the default, closes the menu on a
+  /// menu's supporting text style and colour. Null, the default, closes the menu on a
   /// miss, as Compose's `ExposedDropdownMenu` does
   /// (`if (filteredOptions.isNotEmpty())`), and brings it back with the
   /// first match. [noResults] says the look's
@@ -949,7 +949,7 @@ class _ExpressiveComboboxState<T> extends State<ExpressiveCombobox<T>>
           skipTraversal: true,
           onKeyEvent: _onKey,
           child: ExpressiveTextField(
-            key: valueFace,
+            key: valueField,
             controller: _text,
             focusNode: _focus,
             kind: widget.kind,
@@ -1025,11 +1025,12 @@ class _ComboboxToggle extends StatelessWidget {
         behavior: HitTestBehavior.opaque,
         excludeFromSemantics: true,
         onTap: enabled ? onToggle : null,
-        // The whole of the field's 48dp icon slot is the toggle's, so its
+        // The whole of the field's 48dp icon box is the toggle's, so its
         // node is the touch target's size, not the glyph's.
         child: ExpressiveMinimumInteractiveSize.enforcedAt(context)
             ? SizedBox.square(
-                dimension: HostBehavior.minimumInteractiveComponentSize,
+                dimension:
+                    ExpressiveHostBehavior.minimumInteractiveComponentSize,
                 child: Center(
                   child: ExpressiveSelectTrailingIcon(expanded: expanded),
                 ),

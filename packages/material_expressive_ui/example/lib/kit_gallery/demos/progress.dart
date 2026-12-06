@@ -195,51 +195,48 @@ class _Wavy extends StatelessWidget {
   Widget build(BuildContext context) => kitSection(
     'Wavy · hero',
     children: <Widget>[
-      ExpressiveHeroMoment(
-        label: 'wavy progress',
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: <Widget>[
-            _Upload(
-              builder: (context, value) => Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: <Widget>[
-                  _caption(context, 'Exporting your film', _percent(value)),
-                  const SizedBox(height: kitGap),
-                  ExpressiveLinearProgressIndicator(
-                    value: value,
-                    wavy: true,
-                    expand: true,
-                    semanticLabel: 'Export',
-                  ),
-                  const SizedBox(height: kitGap),
-                  Row(
-                    children: <Widget>[
-                      ExpressiveCircularProgressIndicator(
-                        value: value,
-                        wavy: true,
-                        semanticLabel: 'Export',
-                      ),
-                      const SizedBox(width: kitGap * 2),
-                      const ExpressiveCircularProgressIndicator(
-                        wavy: true,
-                        semanticLabel: 'Rendering',
-                      ),
-                    ],
-                  ),
-                ],
-              ),
+      Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          _Upload(
+            builder: (context, value) => Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                _caption(context, 'Exporting your film', _percent(value)),
+                const SizedBox(height: kitGap),
+                ExpressiveLinearProgressIndicator(
+                  value: value,
+                  wavy: true,
+                  expand: true,
+                  semanticLabel: 'Export',
+                ),
+                const SizedBox(height: kitGap),
+                Row(
+                  children: <Widget>[
+                    ExpressiveCircularProgressIndicator(
+                      value: value,
+                      wavy: true,
+                      semanticLabel: 'Export',
+                    ),
+                    const SizedBox(width: kitGap * 2),
+                    const ExpressiveCircularProgressIndicator(
+                      wavy: true,
+                      semanticLabel: 'Rendering',
+                    ),
+                  ],
+                ),
+              ],
             ),
-            const SizedBox(height: kitGap),
-            _caption(context, 'Preparing preview'),
-            const SizedBox(height: kitGap),
-            const ExpressiveLinearProgressIndicator(
-              wavy: true,
-              expand: true,
-              semanticLabel: 'Preparing preview',
-            ),
-          ],
-        ),
+          ),
+          const SizedBox(height: kitGap),
+          _caption(context, 'Preparing preview'),
+          const SizedBox(height: kitGap),
+          const ExpressiveLinearProgressIndicator(
+            wavy: true,
+            expand: true,
+            semanticLabel: 'Preparing preview',
+          ),
+        ],
       ),
     ],
   );
@@ -306,13 +303,7 @@ Widget kitSpecimenLinearProgressWavy() => const Column(
   children: <Widget>[
     ExpressiveLinearProgressIndicator(value: 0.66, expand: true),
     SizedBox(height: ExpressiveSpacing.s24),
-    ExpressiveHeroMoment(
-      child: ExpressiveLinearProgressIndicator(
-        value: 0.66,
-        wavy: true,
-        expand: true,
-      ),
-    ),
+    ExpressiveLinearProgressIndicator(value: 0.66, wavy: true, expand: true),
   ],
 );
 
@@ -321,9 +312,7 @@ Widget kitSpecimenCircularProgressWavy() => const Row(
   mainAxisAlignment: MainAxisAlignment.spaceEvenly,
   children: <Widget>[
     ExpressiveCircularProgressIndicator(value: 0.66),
-    ExpressiveHeroMoment(
-      child: ExpressiveCircularProgressIndicator(value: 0.66, wavy: true),
-    ),
+    ExpressiveCircularProgressIndicator(value: 0.66, wavy: true),
   ],
 );
 

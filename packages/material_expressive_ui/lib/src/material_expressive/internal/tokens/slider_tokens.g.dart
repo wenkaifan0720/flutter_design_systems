@@ -9,7 +9,7 @@ import 'keys.g.dart';
 import 'token_types.g.dart';
 
 /// Compose's `SliderTokens`.
-abstract final class SliderTokens {
+abstract final class ExpressiveSliderTokens {
   /// SliderTokens.kt line 24: `SliderTokens.ActiveContainerOpacity`, which no
   /// DB token names.
   static const double activeContainerOpacity = 1.0;

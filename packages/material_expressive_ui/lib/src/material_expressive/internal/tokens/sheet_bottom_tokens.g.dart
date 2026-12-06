@@ -10,7 +10,7 @@ import 'keys.g.dart';
 import 'token_types.g.dart';
 
 /// Compose's `SheetBottomTokens`.
-abstract final class SheetBottomTokens {
+abstract final class ExpressiveSheetBottomTokens {
   /// md.comp.sheet.bottom.docked.container.color
   static const ExpressiveColorRole dockedContainerColor =
       ExpressiveColorRole.surfaceContainerLow;

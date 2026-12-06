@@ -148,7 +148,7 @@ void main() {
         // may be (280dp, with the group's sides), never the window's width.
         final words = tester.getSize(find.text('Photography'));
         expect(words.height, lessThan(30));
-        expect(open.width, lessThan(MenuBehavior.itemMaxWidth));
+        expect(open.width, lessThan(ExpressiveMenuBehavior.itemMaxWidth));
         expect(
           direction == TextDirection.ltr ? open.left : open.right,
           direction == TextDirection.ltr ? field.left : field.right,
@@ -184,8 +184,8 @@ void main() {
       await tester.tap(find.byType(ExpressiveMenu));
       await tester.pumpAndSettle();
       final open = tester.getRect(list);
-      expect(open.width, 390 - 2 * MenuBehavior.horizontalMargin);
-      expect(open.left, MenuBehavior.horizontalMargin);
+      expect(open.width, 390 - 2 * ExpressiveMenuBehavior.horizontalMargin);
+      expect(open.left, ExpressiveMenuBehavior.horizontalMargin);
     });
   });
 

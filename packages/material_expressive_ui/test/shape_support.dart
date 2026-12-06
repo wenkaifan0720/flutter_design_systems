@@ -240,6 +240,8 @@ Set<String> exportedWidgets() {
 const paintNothingWidgets = <String, String>{
   'AnimatedExpressiveTheme': 'a theme scope that eases between themes',
   'ExpressiveLocalizationsScope': 'an inherited set of strings',
-  'ExpressiveMediaGround': "a theme scope (the host's dark scheme)",
+  'ExpressiveMediaTheme': "a theme scope (the host's dark scheme)",
+  'ExpressiveOwned':
+      'a parts helper that builds its child with a notifier it owns',
   'ExpressiveSpringSize': 'a spring tween other parts animate with',
 };

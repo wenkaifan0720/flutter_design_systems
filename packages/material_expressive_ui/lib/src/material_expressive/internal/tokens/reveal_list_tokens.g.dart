@@ -9,7 +9,7 @@
 import 'keys.g.dart';
 
 /// Compose's `RevealListTokens`.
-abstract final class RevealListTokens {
+abstract final class ExpressiveRevealListTokens {
   /// RevealListTokens.kt line 22:
   /// `RevealListTokens.ItemActionButtonIconIconColor`, which no DB token names.
   static const ExpressiveColorRole itemActionButtonIconIconColor =

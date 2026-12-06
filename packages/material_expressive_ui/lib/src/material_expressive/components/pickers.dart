@@ -20,7 +20,7 @@ import '../parts/field_node.dart';
 import '../parts/focus_ring.dart';
 import '../parts/style_side.dart';
 import '../parts/styled_content.dart';
-import '../parts/state_face.dart';
+import '../parts/state_container.dart';
 import '../elevation.dart';
 import '../display_format.dart';
 import '../icons.dart';
@@ -46,7 +46,7 @@ import 'menus.dart';
 import 'overlays.dart';
 import 'text_fields.dart';
 import '../parts/style_layers.dart';
-import '../parts/slots.dart';
+import '../parts/child_widgets.dart';
 
 import '../glyphs.dart';
 
@@ -106,7 +106,7 @@ String _fieldDate(BuildContext context, DateTime d) {
   if (words.dateFieldPattern ==
           const DefaultRawWidgetsLocalizations().dateFieldPattern &&
       words.formatDecimal(0) == '0') {
-    return DisplayFormat.date(d);
+    return ExpressiveDisplayFormat.date(d);
   }
   String digits(int n, int width) {
     final said = words.formatDecimal(n);
@@ -211,8 +211,8 @@ _Selectable _selectableOf({
   DateTime? lastDate,
   bool Function(DateTime day)? predicate,
 }) => _Selectable(
-  firstYear: firstYear ?? DatePickerBehavior.firstYear.toInt(),
-  lastYear: lastYear ?? DatePickerBehavior.lastYear.toInt(),
+  firstYear: firstYear ?? ExpressiveDatePickerBehavior.firstYear.toInt(),
+  lastYear: lastYear ?? ExpressiveDatePickerBehavior.lastYear.toInt(),
   firstDate: firstDate,
   lastDate: lastDate,
   predicate: predicate,
@@ -225,44 +225,55 @@ _Selectable _selectableOf({
 @immutable
 class _DateColors {
   _DateColors.of(ExpressiveThemeData t)
-    : container = t.colors.role(DatePickerModalTokens.containerColor),
-      title = t.colors.role(DatePickerModalTokens.headerSupportingTextColor),
-      headline = t.colors.role(DatePickerModalTokens.headerHeadlineColor),
-      weekday = t.colors.role(DatePickerModalTokens.weekdaysLabelTextColor),
+    : container = t.colors.role(ExpressiveDatePickerModalTokens.containerColor),
+      title = t.colors.role(
+        ExpressiveDatePickerModalTokens.headerSupportingTextColor,
+      ),
+      headline = t.colors.role(
+        ExpressiveDatePickerModalTokens.headerHeadlineColor,
+      ),
+      weekday = t.colors.role(
+        ExpressiveDatePickerModalTokens.weekdaysLabelTextColor,
+      ),
       subhead = t.colors.role(
-        DatePickerModalTokens.rangeSelectionMonthSubheadColor,
+        ExpressiveDatePickerModalTokens.rangeSelectionMonthSubheadColor,
       ),
       navigation = t.colors.onSurfaceVariant,
       year = t.colors.role(
-        DatePickerModalTokens.selectionYearUnselectedLabelTextColor,
+        ExpressiveDatePickerModalTokens.selectionYearUnselectedLabelTextColor,
       ),
       currentYear = t.colors.role(
-        DatePickerModalTokens.dateTodayLabelTextColor,
+        ExpressiveDatePickerModalTokens.dateTodayLabelTextColor,
       ),
       selectedYear = t.colors.role(
-        DatePickerModalTokens.selectionYearSelectedLabelTextColor,
+        ExpressiveDatePickerModalTokens.selectionYearSelectedLabelTextColor,
       ),
       selectedYearContainer = t.colors.role(
-        DatePickerModalTokens.selectionYearSelectedContainerColor,
+        ExpressiveDatePickerModalTokens.selectionYearSelectedContainerColor,
       ),
-      day = t.colors.role(DatePickerModalTokens.dateUnselectedLabelTextColor),
+      day = t.colors.role(
+        ExpressiveDatePickerModalTokens.dateUnselectedLabelTextColor,
+      ),
       selectedDay = t.colors.role(
-        DatePickerModalTokens.dateSelectedLabelTextColor,
+        ExpressiveDatePickerModalTokens.dateSelectedLabelTextColor,
       ),
       selectedDayContainer = t.colors.role(
-        DatePickerModalTokens.dateSelectedContainerColor,
+        ExpressiveDatePickerModalTokens.dateSelectedContainerColor,
       ),
-      today = t.colors.role(DatePickerModalTokens.dateTodayLabelTextColor),
+      today = t.colors.role(
+        ExpressiveDatePickerModalTokens.dateTodayLabelTextColor,
+      ),
       todayBorder = t.colors.role(
-        DatePickerModalTokens.dateTodayContainerOutlineColor,
+        ExpressiveDatePickerModalTokens.dateTodayContainerOutlineColor,
       ),
       inRange = t.colors.role(
-        DatePickerModalTokens.selectionDateInRangeLabelTextColor,
+        ExpressiveDatePickerModalTokens.selectionDateInRangeLabelTextColor,
       ),
       rangeContainer = t.colors.role(
-        DatePickerModalTokens.rangeSelectionActiveIndicatorContainerColor,
+        ExpressiveDatePickerModalTokens
+            .rangeSelectionActiveIndicatorContainerColor,
       ),
-      divider = t.colors.role(DividerTokens.color);
+      divider = t.colors.role(ExpressiveDividerTokens.color);
 
   final Color container;
   final Color title;
@@ -284,7 +295,7 @@ class _DateColors {
   final Color divider;
 
   static Color faded(Color c) =>
-      c.withValues(alpha: c.a * DatePickerBehavior.disabledAlpha);
+      c.withValues(alpha: c.a * ExpressiveDatePickerBehavior.disabledAlpha);
 
   /// `DatePickerColors.dayContentColor`.
   Color dayContent({
@@ -380,7 +391,7 @@ void _springToPage(
 // ---------------------------------------------------------------------------
 // The date picker.
 
-/// Which face a date picker shows (Compose's `DisplayMode`).
+/// Which mode a date picker shows (Compose's `DisplayMode`).
 enum ExpressiveDatePickerMode {
   /// The calendar.
   picker,
@@ -452,10 +463,10 @@ class ExpressiveDatePicker extends StatefulWidget {
   /// The month shown first; [selected]'s (or [currentDate]'s) when null.
   final DateTime? initialMonth;
 
-  /// The face shown first.
+  /// The mode shown first.
   final ExpressiveDatePickerMode initialMode;
 
-  /// Called when the user switches faces.
+  /// Called when the user switches modes.
   final ValueChanged<ExpressiveDatePickerMode>? onModeChanged;
 
   /// The header's title; "Select date" ("Enter date" typing) when null.
@@ -638,7 +649,7 @@ class _ExpressiveDatePickerState extends State<ExpressiveDatePicker> {
     final spoken = selected != null
         ? '${typing ? ExpressiveLocalizations.of(context).enteredDate : ExpressiveLocalizations.of(context).selectedDate}: '
               '${_spokenDay(context, selected)}'
-        : expressiveSlotText(headline) ?? '';
+        : expressiveChildText(headline) ?? '';
     return _DateEntryContainer(
       colors: colors,
       title: widget.showHeader
@@ -659,16 +670,18 @@ class _ExpressiveDatePickerState extends State<ExpressiveDatePicker> {
               child: _HeaderHeadline(
                 spoken: spoken,
                 colors: colors,
-                style: t.type.of(DatePickerModalTokens.headerHeadlineFont),
+                style: t.type.of(
+                  ExpressiveDatePickerModalTokens.headerHeadlineFont,
+                ),
                 range: false,
-                child: expressiveTextSlot(headline),
+                child: expressiveTextChild(headline),
               ),
             )
           : null,
       modeToggle: widget.showHeader && widget.showModeToggle
           ? _ModeToggle(mode: _mode, onChanged: _setMode)
           : null,
-      headerMinHeight: DatePickerModalTokens.headerContainerHeight,
+      headerMinHeight: ExpressiveDatePickerModalTokens.headerContainerHeight,
       child: _ModeSwitch(
         mode: _mode,
         child: switch (_mode) {
@@ -696,7 +709,7 @@ class _ExpressiveDatePickerState extends State<ExpressiveDatePicker> {
 }
 
 /// `DateEntryContainer`: the header over the content, on the container
-/// colour, at least `DatePickerModalTokens.containerWidth` wide where the
+/// colour, at least `ExpressiveDatePickerModalTokens.containerWidth` wide where the
 /// parent leaves room (Compose's `sizeIn(minWidth)`).
 class _DateEntryContainer extends StatelessWidget {
   const _DateEntryContainer({
@@ -761,7 +774,7 @@ class _DateEntryContainer extends StatelessWidget {
         : null;
     return ConstrainedBox(
       constraints: const BoxConstraints(
-        minWidth: DatePickerModalTokens.containerWidth,
+        minWidth: ExpressiveDatePickerModalTokens.containerWidth,
       ),
       child: ExpressiveSurface(
         componentStyle: context.expressiveTheme.datePickerTheme,
@@ -772,9 +785,10 @@ class _DateEntryContainer extends StatelessWidget {
         ),
         color: colors.container,
         child: _PickerViewport(
-          naturalWidth: DatePickerModalTokens.containerWidth,
-          minimumWidth: DatePickerBehavior.cellSize * DateTime.daysPerWeek,
-          naturalHeight: DatePickerModalTokens.containerHeight,
+          naturalWidth: ExpressiveDatePickerModalTokens.containerWidth,
+          minimumWidth:
+              ExpressiveDatePickerBehavior.cellSize * DateTime.daysPerWeek,
+          naturalHeight: ExpressiveDatePickerModalTokens.containerHeight,
           child: Semantics(
             container: true,
             explicitChildNodes: true,
@@ -783,7 +797,7 @@ class _DateEntryContainer extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: <Widget>[
                 ?header,
-                // A box shorter than the picker (a bounded slot at large
+                // A box shorter than the picker (a bounded space at large
                 // text, where the headings wrap) scrolls the body under the
                 // header, as the dialog scrolls the whole picker; with room
                 // to spare nothing moves or clips.
@@ -812,7 +826,7 @@ class _Divider extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => SizedBox(
-    height: DividerTokens.thickness,
+    height: ExpressiveDividerTokens.thickness,
     child: ColoredBox(color: color),
   );
 }
@@ -831,15 +845,15 @@ class _HeaderTitle extends StatelessWidget {
     return Padding(
       padding: EdgeInsetsDirectional.only(
         start: range
-            ? DateRangePickerBehavior.titlePaddingStart
-            : DatePickerBehavior.titlePaddingStart,
-        end: DatePickerBehavior.titlePaddingEnd,
-        top: range ? 0 : DatePickerBehavior.titlePaddingTop,
+            ? ExpressiveDateRangePickerBehavior.titlePaddingStart
+            : ExpressiveDatePickerBehavior.titlePaddingStart,
+        end: ExpressiveDatePickerBehavior.titlePaddingEnd,
+        top: range ? 0 : ExpressiveDatePickerBehavior.titlePaddingTop,
       ),
-      child: expressiveTextSlot(
+      child: expressiveTextChild(
         text,
         style: t.type
-            .of(DatePickerModalTokens.headerSupportingTextFont)
+            .of(ExpressiveDatePickerModalTokens.headerSupportingTextFont)
             .merge(t.datePickerTheme.textStyle?.resolve(const <WidgetState>{}))
             .copyWith(
               color:
@@ -874,10 +888,10 @@ class _HeaderHeadline extends StatelessWidget {
   Widget build(BuildContext context) => Padding(
     padding: EdgeInsetsDirectional.only(
       start: range
-          ? DateRangePickerBehavior.titlePaddingStart
-          : DatePickerBehavior.titlePaddingStart,
-      end: DatePickerBehavior.titlePaddingEnd,
-      bottom: DatePickerBehavior.headlinePaddingBottom,
+          ? ExpressiveDateRangePickerBehavior.titlePaddingStart
+          : ExpressiveDatePickerBehavior.titlePaddingStart,
+      end: ExpressiveDatePickerBehavior.titlePaddingEnd,
+      bottom: ExpressiveDatePickerBehavior.headlinePaddingBottom,
     ),
     child: Semantics(
       liveRegion: true,
@@ -926,14 +940,16 @@ class _RangeHeadlineRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Wrap(
-    spacing: DateRangePickerBehavior.headlineSpacing,
+    spacing: ExpressiveDateRangePickerBehavior.headlineSpacing,
     crossAxisAlignment: WrapCrossAlignment.center,
     children: <Widget>[
       Row(
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
           Flexible(child: Text(start)),
-          const SizedBox(width: DateRangePickerBehavior.headlineSpacing),
+          const SizedBox(
+            width: ExpressiveDateRangePickerBehavior.headlineSpacing,
+          ),
           const Text(_dash),
         ],
       ),
@@ -942,7 +958,7 @@ class _RangeHeadlineRow extends StatelessWidget {
   );
 }
 
-/// `DisplayModeToggleButton`: an icon button switching the face.
+/// `DisplayModeToggleButton`: an icon button switching the mode.
 class _ModeToggle extends StatelessWidget {
   const _ModeToggle({required this.mode, required this.onChanged});
 
@@ -957,8 +973,8 @@ class _ModeToggle extends StatelessWidget {
         : ExpressiveLocalizations.of(context).toCalendar;
     return Padding(
       padding: const EdgeInsetsDirectional.only(
-        end: DatePickerBehavior.modeTogglePaddingEnd,
-        bottom: DatePickerBehavior.modeTogglePaddingBottom,
+        end: ExpressiveDatePickerBehavior.modeTogglePaddingEnd,
+        bottom: ExpressiveDatePickerBehavior.modeTogglePaddingBottom,
       ),
       child: ExpressiveIconButton(
         toInput
@@ -976,7 +992,7 @@ class _ModeToggle extends StatelessWidget {
   }
 }
 
-/// `SwitchableDateEntryContent`'s transition, incoming half: the new face
+/// `SwitchableDateEntryContent`'s transition, incoming half: the new mode
 /// fades in on the default effects spring as it slides in on the default
 /// spatial spring — from below into input, from the parallax offset above
 /// back into the calendar.
@@ -1034,8 +1050,8 @@ class _ModeSwitchState extends State<_ModeSwitch>
       builder: (context, child) {
         final remaining = 1 - _slide.value;
         final dy = _fromBelow
-            ? remaining * DatePickerBehavior.modeParallax
-            : -remaining * DatePickerBehavior.modeParallax;
+            ? remaining * ExpressiveDatePickerBehavior.modeParallax
+            : -remaining * ExpressiveDatePickerBehavior.modeParallax;
         return Opacity(
           opacity: _fade.value.clamp(0.0, 1.0),
           child: Transform.translate(offset: Offset(0, dy), child: child),
@@ -1112,8 +1128,8 @@ class _CalendarContentState extends State<_CalendarContent> {
         view.localToGlobal(view.size.bottomLeft(Offset.zero)).dy;
     if (over <= 0) return;
     final least =
-        3 * DatePickerModalTokens.selectionYearContainerHeight +
-        2 * DatePickerBehavior.yearsVerticalSpacing;
+        3 * ExpressiveDatePickerModalTokens.selectionYearContainerHeight +
+        2 * ExpressiveDatePickerBehavior.yearsVerticalSpacing;
     final cut = math.min(over, math.max(0.0, grid.size.height - least));
     if (cut > 0) setState(() => _yearsCut = cut);
     if (over - cut <= 0) return;
@@ -1161,10 +1177,11 @@ class _CalendarContentState extends State<_CalendarContent> {
     final month = selectable.monthAt(_index);
     final motion = ExpressiveMotion.of(context);
     const calendarHeight =
-        DatePickerBehavior.cellSize * DatePickerBehavior.maxCalendarRows;
+        ExpressiveDatePickerBehavior.cellSize *
+        ExpressiveDatePickerBehavior.maxCalendarRows;
     final calendar = Padding(
       padding: const EdgeInsets.symmetric(
-        horizontal: DatePickerBehavior.horizontalPadding,
+        horizontal: ExpressiveDatePickerBehavior.horizontalPadding,
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -1274,7 +1291,7 @@ class _RevealState extends State<_Reveal> with TickerProviderStateMixin {
     _size.springTo(widget.open ? 1 : 0, motion.defaultEffects);
     if (widget.open) {
       _fade
-        ..value = DatePickerBehavior.yearsFadeInAlpha
+        ..value = ExpressiveDatePickerBehavior.yearsFadeInAlpha
         ..springTo(1, motion.defaultEffects);
     } else {
       _fade.springTo(0, motion.fastEffects);
@@ -1328,11 +1345,11 @@ class _MonthsNavigation extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.symmetric(
-      horizontal: DatePickerBehavior.horizontalPadding,
+      horizontal: ExpressiveDatePickerBehavior.horizontalPadding,
     ),
     child: ConstrainedBox(
       constraints: const BoxConstraints(
-        minHeight: DatePickerBehavior.monthYearHeight,
+        minHeight: ExpressiveDatePickerBehavior.monthYearHeight,
       ),
       // The row is as wide as the grid under it (the same padding), so its
       // sevenths are the grid's columns.
@@ -1384,7 +1401,7 @@ class _MonthArrows extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = ExpressiveLocalizations.of(context);
-    final slot = math.max(column, DatePickerBehavior.cellSize);
+    final slot = math.max(column, ExpressiveDatePickerBehavior.cellSize);
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
@@ -1480,23 +1497,23 @@ class _YearMenuButton extends StatelessWidget {
       shapes: ExpressivePressShapes.all(
         t.shapes.of(ExpressiveShapeKey.cornerFull),
       ),
-      motion: ButtonBehavior.pressMotion,
+      motion: ExpressiveButtonBehavior.pressMotion,
       color: ambient.withValues(alpha: 0),
       contentColor: ambient,
       onPressed: onTap,
       semanticLabel:
           '$label, ${expanded ? ExpressiveLocalizations.of(context).toDays : ExpressiveLocalizations.of(context).toYears}',
       child: ExpressiveStyledContent(
-        minimumSize: const Size(0, ButtonSmallTokens.containerHeight),
+        minimumSize: const Size(0, ExpressiveButtonSmallTokens.containerHeight),
         padding: const EdgeInsets.symmetric(
-          horizontal: AlertDialogBehavior.actionHorizontalPadding,
+          horizontal: ExpressiveAlertDialogBehavior.actionHorizontalPadding,
         ),
         // The month stands on the header's start line, under the title and
         // the headline, at every density: compact density (a desktop's)
         // drew it 4dp before them.
         keylineSides: true,
         textStyle: t.type.labelLarge.copyWith(color: color),
-        iconSize: DialogTokens.iconSize,
+        iconSize: ExpressiveDialogTokens.iconSize,
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
@@ -1510,7 +1527,7 @@ class _YearMenuButton extends StatelessWidget {
                 ),
               ),
             ),
-            const SizedBox(width: ButtonSmallTokens.iconLabelSpace),
+            const SizedBox(width: ExpressiveButtonSmallTokens.iconLabelSpace),
             Transform.rotate(
               angle: expanded ? math.pi : 0,
               child: const ExpressiveGlyph(RawGlyph.dropdown),
@@ -1544,7 +1561,7 @@ class _WeekDays extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.expressiveTheme;
     final style = t.type
-        .of(DatePickerModalTokens.weekdaysLabelTextFont)
+        .of(ExpressiveDatePickerModalTokens.weekdaysLabelTextFont)
         .merge(t.datePickerTheme.textStyle?.resolve(const <WidgetState>{}))
         .copyWith(
           color:
@@ -1561,7 +1578,7 @@ class _WeekDays extends StatelessWidget {
     return MediaQuery.withClampedTextScaling(
       maxScaleFactor: 2,
       child: SizedBox(
-        height: DatePickerBehavior.cellSize,
+        height: ExpressiveDatePickerBehavior.cellSize,
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceEvenly,
           children: <Widget>[
@@ -1577,7 +1594,10 @@ class _WeekDays extends StatelessWidget {
                   );
                   // The letter in the app's words; the name read aloud is
                   // the kit's (the shared words name a weekday only short).
-                  final name = DisplayFormat.weekday(day, short: false);
+                  final name = ExpressiveDisplayFormat.weekday(
+                    day,
+                    short: false,
+                  );
                   final letter = _weekdayLetter(context, day.weekday);
                   return Expanded(
                     child: Semantics(
@@ -1655,8 +1675,8 @@ class _RangePainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     const week = DateTime.daysPerWeek;
-    const cell = DatePickerBehavior.cellSize;
-    const layer = DatePickerModalTokens.dateStateLayerHeight;
+    const cell = ExpressiveDatePickerBehavior.cellSize;
+    const layer = ExpressiveDatePickerModalTokens.dateStateLayerHeight;
     const halfCell = cell / 2;
     const pad = (cell - layer) / 2;
     final space = (size.width - week * cell) / week;
@@ -1772,7 +1792,8 @@ class _Month extends StatelessWidget {
         // Where seven do not fit, the outer days stand flush with the
         // month's edges, so the pager's clip leaves their whole target.
         final narrow =
-            box.maxWidth < DatePickerBehavior.cellSize * DateTime.daysPerWeek;
+            box.maxWidth <
+            ExpressiveDatePickerBehavior.cellSize * DateTime.daysPerWeek;
         AlignmentGeometry align(int d) => !narrow
             ? Alignment.center
             : d == 0
@@ -1785,11 +1806,11 @@ class _Month extends StatelessWidget {
           children: <Widget>[
             for (
               var week = 0;
-              week < DatePickerBehavior.maxCalendarRows;
+              week < ExpressiveDatePickerBehavior.maxCalendarRows;
               week++
             )
               SizedBox(
-                height: DatePickerBehavior.cellSize,
+                height: ExpressiveDatePickerBehavior.cellSize,
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                   children: <Widget>[
@@ -1799,7 +1820,7 @@ class _Month extends StatelessWidget {
                       Expanded(
                         child: Center(
                           child: OverflowBox(
-                            maxWidth: DatePickerBehavior.cellSize,
+                            maxWidth: ExpressiveDatePickerBehavior.cellSize,
                             alignment: align(d),
                             child: cell(week * DateTime.daysPerWeek + d),
                           ),
@@ -1871,11 +1892,11 @@ class _Day extends StatelessWidget {
       if (today) ExpressiveLocalizations.of(context).today,
       _spokenDay(context, date),
     ].join(', ');
-    final style = t.type.of(DatePickerModalTokens.dateLabelTextFont);
+    final style = t.type.of(ExpressiveDatePickerModalTokens.dateLabelTextFont);
     return ExpressivePressable(
       componentStyle: _pickerControlStyle(t.datePickerTheme),
       shapes: ExpressivePressShapes.all(
-        t.shapes.of(DatePickerModalTokens.dateContainerShape),
+        t.shapes.of(ExpressiveDatePickerModalTokens.dateContainerShape),
       ),
       motion: ExpressiveMotionKey.defaultSpatial,
       color: container,
@@ -1884,7 +1905,8 @@ class _Day extends StatelessWidget {
       side: today && !selected
           ? BorderSide(
               color: colors.todayBorder,
-              width: DatePickerModalTokens.dateTodayContainerOutlineWidth,
+              width: ExpressiveDatePickerModalTokens
+                  .dateTodayContainerOutlineWidth,
             )
           : BorderSide.none,
       role: ExpressivePressRole.tab,
@@ -1898,8 +1920,8 @@ class _Day extends StatelessWidget {
           final custom = inset.horizontal > 0 || inset.vertical > 0;
           return SizedBox.square(
             dimension: custom
-                ? DatePickerBehavior.cellSize
-                : DatePickerModalTokens.dateContainerWidth,
+                ? ExpressiveDatePickerBehavior.cellSize
+                : ExpressiveDatePickerModalTokens.dateContainerWidth,
             child: ExpressiveStyledContent(
               textStyle: style,
               child: ExcludeSemantics(
@@ -1912,7 +1934,9 @@ class _Day extends StatelessWidget {
                   textAlign: TextAlign.center,
                   shape: custom
                       ? null
-                      : t.shapes.of(DatePickerModalTokens.dateContainerShape),
+                      : t.shapes.of(
+                          ExpressiveDatePickerModalTokens.dateContainerShape,
+                        ),
                 ),
               ),
             ),
@@ -1950,14 +1974,14 @@ class _YearPickerState extends State<_YearPicker> {
   );
 
   double get _initialOffset {
-    final perRow = DatePickerBehavior.yearsInRow.toInt();
+    final perRow = ExpressiveDatePickerBehavior.yearsInRow.toInt();
     final index = math.max(
       0,
       widget.displayedYear - widget.selectable.firstYear - perRow,
     );
     return (index ~/ perRow) *
-        (DatePickerModalTokens.selectionYearContainerHeight +
-            DatePickerBehavior.yearsVerticalSpacing);
+        (ExpressiveDatePickerModalTokens.selectionYearContainerHeight +
+            ExpressiveDatePickerBehavior.yearsVerticalSpacing);
   }
 
   @override
@@ -1973,15 +1997,16 @@ class _YearPickerState extends State<_YearPicker> {
       color: widget.colors.container,
       child: Padding(
         padding: const EdgeInsets.symmetric(
-          horizontal: DatePickerBehavior.horizontalPadding,
+          horizontal: ExpressiveDatePickerBehavior.horizontalPadding,
         ),
         child: GridView.builder(
           controller: _scroll,
           padding: EdgeInsets.zero,
           gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: DatePickerBehavior.yearsInRow.toInt(),
-            mainAxisExtent: DatePickerModalTokens.selectionYearContainerHeight,
-            mainAxisSpacing: DatePickerBehavior.yearsVerticalSpacing,
+            crossAxisCount: ExpressiveDatePickerBehavior.yearsInRow.toInt(),
+            mainAxisExtent:
+                ExpressiveDatePickerModalTokens.selectionYearContainerHeight,
+            mainAxisSpacing: ExpressiveDatePickerBehavior.yearsVerticalSpacing,
           ),
           itemCount: s.lastYear - s.firstYear + 1,
           itemBuilder: (context, i) {
@@ -2033,7 +2058,9 @@ class _Year extends StatelessWidget {
     return ExpressivePressable(
       componentStyle: _pickerControlStyle(t.datePickerTheme),
       shapes: ExpressivePressShapes.all(
-        t.shapes.of(DatePickerModalTokens.selectionYearStateLayerShape),
+        t.shapes.of(
+          ExpressiveDatePickerModalTokens.selectionYearStateLayerShape,
+        ),
       ),
       motion: ExpressiveMotionKey.defaultSpatial,
       color: colors.yearContainer(selected: selected, enabled: enabled),
@@ -2042,7 +2069,8 @@ class _Year extends StatelessWidget {
       side: current && !selected
           ? BorderSide(
               color: colors.todayBorder,
-              width: DatePickerModalTokens.dateTodayContainerOutlineWidth,
+              width: ExpressiveDatePickerModalTokens
+                  .dateTodayContainerOutlineWidth,
             )
           : BorderSide.none,
       role: ExpressivePressRole.tab,
@@ -2051,11 +2079,11 @@ class _Year extends StatelessWidget {
       semanticLabel: ExpressiveLocalizations.of(context).goToYear(year),
       onPressed: enabled ? onTap : null,
       child: SizedBox(
-        width: DatePickerModalTokens.selectionYearContainerWidth,
-        height: DatePickerModalTokens.selectionYearContainerHeight,
+        width: ExpressiveDatePickerModalTokens.selectionYearContainerWidth,
+        height: ExpressiveDatePickerModalTokens.selectionYearContainerHeight,
         child: ExpressiveStyledContent(
           textStyle: t.type.of(
-            DatePickerModalTokens.selectionYearLabelTextFont,
+            ExpressiveDatePickerModalTokens.selectionYearLabelTextFont,
           ),
           child: Builder(
             builder: (context) {
@@ -2068,7 +2096,8 @@ class _Year extends StatelessWidget {
                   singleLine: false,
                   shape: inset == EdgeInsets.zero
                       ? t.shapes.of(
-                          DatePickerModalTokens.selectionYearStateLayerShape,
+                          ExpressiveDatePickerModalTokens
+                              .selectionYearStateLayerShape,
                         )
                       : null,
                 ),
@@ -2181,16 +2210,16 @@ class _DateFieldState extends State<_DateField> {
 
   @override
   Widget build(BuildContext context) => Padding(
-    // Compose always passes `supportingText`, so its slot keeps
+    // Compose always passes `supportingText`, so its space keeps
     // `MinSupportingTextLineHeight` under the field even when blank; a shown
     // error's line brings its own top padding, which comes off the bottom
     // padding so the content keeps its height (`DateInputTextField`).
     padding: EdgeInsets.only(
       bottom: _error == null
-          ? DateInputBehavior.fieldPaddingBottom +
-                TextFieldBehavior.minSupportingTextLineHeight
-          : DateInputBehavior.fieldPaddingBottom -
-                TextFieldBehavior.supportingTopPadding,
+          ? ExpressiveDateInputBehavior.fieldPaddingBottom +
+                ExpressiveTextFieldBehavior.minSupportingTextLineHeight
+          : ExpressiveDateInputBehavior.fieldPaddingBottom -
+                ExpressiveTextFieldBehavior.supportingTopPadding,
     ),
     child: ExpressiveTextField(
       style: _pickerControlStyle(context.expressiveTheme.datePickerTheme),
@@ -2224,9 +2253,9 @@ class _DateInputContent extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.only(
-      left: DateInputBehavior.fieldPaddingHorizontal,
-      right: DateInputBehavior.fieldPaddingHorizontal,
-      top: DateInputBehavior.fieldPaddingTop,
+      left: ExpressiveDateInputBehavior.fieldPaddingHorizontal,
+      right: ExpressiveDateInputBehavior.fieldPaddingHorizontal,
+      top: ExpressiveDateInputBehavior.fieldPaddingTop,
     ),
     child: _DateField(
       label: ExpressiveLocalizations.of(context).date,
@@ -2301,7 +2330,7 @@ class ExpressiveDateRangePicker extends StatefulWidget {
   /// The month scrolled to first; [start]'s (or [currentDate]'s) when null.
   final DateTime? initialMonth;
 
-  /// The face shown first.
+  /// The mode shown first.
   final ExpressiveDatePickerMode initialMode;
 
   /// The header's title; "Select dates" ("Enter dates" typing) when null.
@@ -2464,7 +2493,7 @@ class _ExpressiveDateRangePickerState extends State<ExpressiveDateRangePicker> {
         spoken: spoken,
         colors: colors,
         style: t.type.of(
-          DatePickerModalTokens.rangeSelectionHeaderHeadlineFont,
+          ExpressiveDatePickerModalTokens.rangeSelectionHeaderHeadlineFont,
         ),
         range: true,
         child: _RangeHeadlineRow(
@@ -2483,8 +2512,8 @@ class _ExpressiveDateRangePickerState extends State<ExpressiveDateRangePicker> {
             )
           : null,
       headerMinHeight:
-          DatePickerModalTokens.rangeSelectionHeaderContainerHeight -
-          DateRangePickerBehavior.headerHeightOffset,
+          ExpressiveDatePickerModalTokens.rangeSelectionHeaderContainerHeight -
+          ExpressiveDateRangePickerBehavior.headerHeightOffset,
       child: _ModeSwitch(
         mode: _mode,
         child: switch (_mode) {
@@ -2502,13 +2531,13 @@ class _ExpressiveDateRangePickerState extends State<ExpressiveDateRangePicker> {
           ),
           ExpressiveDatePickerMode.input => Padding(
             padding: const EdgeInsets.only(
-              left: DateInputBehavior.fieldPaddingHorizontal,
-              right: DateInputBehavior.fieldPaddingHorizontal,
-              top: DateInputBehavior.fieldPaddingTop,
+              left: ExpressiveDateInputBehavior.fieldPaddingHorizontal,
+              right: ExpressiveDateInputBehavior.fieldPaddingHorizontal,
+              top: ExpressiveDateInputBehavior.fieldPaddingTop,
             ),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
-              spacing: DateInputBehavior.rangeFieldSpacing,
+              spacing: ExpressiveDateInputBehavior.rangeFieldSpacing,
               children: <Widget>[
                 Expanded(
                   child: _DateField(
@@ -2580,7 +2609,8 @@ class _RangeCalendar extends StatefulWidget {
 
 class _RangeCalendarState extends State<_RangeCalendar> {
   static const double _gridExtent =
-      DatePickerBehavior.cellSize * DatePickerBehavior.maxCalendarRows;
+      ExpressiveDatePickerBehavior.cellSize *
+      ExpressiveDatePickerBehavior.maxCalendarRows;
 
   ScrollController? _scroll;
   double _extent = _gridExtent;
@@ -2604,7 +2634,7 @@ class _RangeCalendarState extends State<_RangeCalendar> {
   Widget _calendar(BuildContext context) {
     final t = context.expressiveTheme;
     final subhead = t.type
-        .of(DatePickerModalTokens.rangeSelectionMonthSubheadFont)
+        .of(ExpressiveDatePickerModalTokens.rangeSelectionMonthSubheadFont)
         .copyWith(color: widget.colors.subhead);
     // A month's extent: its subhead (padding and one title-small line) and
     // its six rows.
@@ -2613,8 +2643,8 @@ class _RangeCalendarState extends State<_RangeCalendar> {
     // Whole pixels: two thousand fractional extents add up past the
     // sliver's precision.
     final extent =
-        (DateRangePickerBehavior.monthSubheadPaddingTop +
-                DateRangePickerBehavior.monthSubheadPaddingBottom +
+        (ExpressiveDateRangePickerBehavior.monthSubheadPaddingTop +
+                ExpressiveDateRangePickerBehavior.monthSubheadPaddingBottom +
                 line +
                 _gridExtent)
             .ceilToDouble();
@@ -2642,9 +2672,11 @@ class _RangeCalendarState extends State<_RangeCalendar> {
           children: <Widget>[
             Padding(
               padding: const EdgeInsetsDirectional.only(
-                start: DateRangePickerBehavior.monthSubheadPaddingStart,
-                top: DateRangePickerBehavior.monthSubheadPaddingTop,
-                bottom: DateRangePickerBehavior.monthSubheadPaddingBottom,
+                start:
+                    ExpressiveDateRangePickerBehavior.monthSubheadPaddingStart,
+                top: ExpressiveDateRangePickerBehavior.monthSubheadPaddingTop,
+                bottom:
+                    ExpressiveDateRangePickerBehavior.monthSubheadPaddingBottom,
               ),
               child: Text(
                 _monthYear(context, month),
@@ -2670,7 +2702,7 @@ class _RangeCalendarState extends State<_RangeCalendar> {
     );
     return Padding(
       padding: const EdgeInsets.symmetric(
-        horizontal: DatePickerBehavior.horizontalPadding,
+        horizontal: ExpressiveDatePickerBehavior.horizontalPadding,
       ),
       child: LayoutBuilder(
         builder: (context, constraints) => Column(
@@ -2686,8 +2718,8 @@ class _RangeCalendarState extends State<_RangeCalendar> {
             else
               SizedBox(
                 height:
-                    DatePickerBehavior.cellSize *
-                    (DatePickerBehavior.maxCalendarRows + 1),
+                    ExpressiveDatePickerBehavior.cellSize *
+                    (ExpressiveDatePickerBehavior.maxCalendarRows + 1),
                 child: list,
               ),
           ],
@@ -2890,7 +2922,7 @@ class _ExpressiveDockedDatePickerState
       // it has rather than covering the field.
       builder: (context) => SingleChildScrollView(
         child: SizedBox(
-          width: DatePickerModalTokens.containerWidth,
+          width: ExpressiveDatePickerModalTokens.containerWidth,
           child: StatefulBuilder(
             builder: (context, update) => ExpressiveDatePicker(
               style: widget.style,
@@ -2982,8 +3014,8 @@ class ExpressiveDatePickerDialog extends StatelessWidget {
     final t = context.expressiveTheme;
     return ConstrainedBox(
       constraints: const BoxConstraints(
-        maxWidth: DatePickerModalTokens.containerWidth,
-        maxHeight: DatePickerModalTokens.containerHeight,
+        maxWidth: ExpressiveDatePickerModalTokens.containerWidth,
+        maxHeight: ExpressiveDatePickerModalTokens.containerHeight,
       ),
       child: ExpressiveSurface(
         style: style,
@@ -2991,10 +3023,10 @@ class ExpressiveDatePickerDialog extends StatelessWidget {
         padding: EdgeInsets.symmetric(
           horizontal: _dateDialogMargin(constraints.maxWidth),
         ),
-        shape: t.shapes.of(DatePickerModalTokens.containerShape),
-        color: t.colors.role(DatePickerModalTokens.containerColor),
+        shape: t.shapes.of(ExpressiveDatePickerModalTokens.containerShape),
+        color: t.colors.role(ExpressiveDatePickerModalTokens.containerColor),
         contentColor: t.colors.onSurface,
-        tonalElevation: DatePickerModalTokens.containerElevation,
+        tonalElevation: ExpressiveDatePickerModalTokens.containerElevation,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -3048,7 +3080,7 @@ class ExpressiveDatePickerDialog extends StatelessWidget {
 // the calendar pans, and a 16 margin round the picker keeps the header inside
 // the corners.
 double _dateDialogMargin(double width) =>
-    width < DatePickerBehavior.cellSize * DateTime.daysPerWeek
+    width < ExpressiveDatePickerBehavior.cellSize * DateTime.daysPerWeek
     ? ExpressiveSpacing.s16
     : 0;
 
@@ -3240,7 +3272,7 @@ class ExpressiveTimePickerController extends ChangeNotifier {
   /// Whether the hour is in the afternoon (12–23).
   bool get isPm => _hour >= _half;
 
-  /// The hour as the clock face prints it: 0–23 on the 24-hour clock, else
+  /// The hour as the clock dial prints it: 0–23 on the 24-hour clock, else
   /// 1–12 (`hourForDisplay`).
   int get hourForDisplay {
     if (_is24Hour) return _hour;
@@ -3258,13 +3290,13 @@ class ExpressiveTimePickerController extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Switches to AM ([pm] false) or PM, keeping the clock-face hour.
+  /// Switches to AM ([pm] false) or PM, keeping the clock-dial hour.
   void setPeriod({required bool pm}) {
     if (pm == isPm) return;
     hour = pm ? _hour + _half : _hour - _half;
   }
 
-  /// Sets the hour from a clock-face [value] (1–12, or 0–23 on the 24-hour
+  /// Sets the hour from a clock-dial [value] (1–12, or 0–23 on the 24-hour
   /// clock), keeping the period.
   void setDisplayHour(int value) {
     hour = _is24Hour ? value : value % _half + (isPm ? _half : 0);
@@ -3287,15 +3319,15 @@ class _TimeColors {
   _TimeColors.of(ExpressiveThemeData t, {required this.vibrant})
     : dial = vibrant
           ? t.colors.surfaceContainerLowest
-          : t.colors.role(TimePickerTokens.clockDialColor),
+          : t.colors.role(ExpressiveTimePickerTokens.clockDialColor),
       dialSelectedContent = t.colors.role(
-        TimePickerTokens.clockDialSelectedLabelTextColor,
+        ExpressiveTimePickerTokens.clockDialSelectedLabelTextColor,
       ),
       dialContent = t.colors.role(
-        TimePickerTokens.clockDialUnselectedLabelTextColor,
+        ExpressiveTimePickerTokens.clockDialUnselectedLabelTextColor,
       ),
       selector = t.colors.role(
-        TimePickerTokens.clockDialSelectorHandleContainerColor,
+        ExpressiveTimePickerTokens.clockDialSelectorHandleContainerColor,
       ),
       periodSelectedContainer = t.colors.primaryContainer,
       // Compose's colors(): the unselected period is transparent inside
@@ -3305,26 +3337,32 @@ class _TimeColors {
           : expressiveTransparent,
       periodOutline = vibrant
           ? null
-          : t.colors.role(TimePickerTokens.periodSelectorOutlineColor),
+          : t.colors.role(
+              ExpressiveTimePickerTokens.periodSelectorOutlineColor,
+            ),
       periodSelectedContent = t.colors.onPrimaryContainer,
       periodContent = t.colors.role(
-        TimePickerTokens.periodSelectorUnselectedLabelTextColor,
+        ExpressiveTimePickerTokens.periodSelectorUnselectedLabelTextColor,
       ),
       fieldSelectedContainer = vibrant
           ? t.colors.surfaceContainerLowest
-          : t.colors.role(TimePickerTokens.timeSelectorSelectedContainerColor),
+          : t.colors.role(
+              ExpressiveTimePickerTokens.timeSelectorSelectedContainerColor,
+            ),
       fieldContainer = vibrant
           ? t.colors.surfaceContainerLowest
           : t.colors.role(
-              TimePickerTokens.timeSelectorUnselectedContainerColor,
+              ExpressiveTimePickerTokens.timeSelectorUnselectedContainerColor,
             ),
       fieldSelectedContent = vibrant
           ? t.colors.primary
-          : t.colors.role(TimePickerTokens.timeSelectorSelectedLabelTextColor),
+          : t.colors.role(
+              ExpressiveTimePickerTokens.timeSelectorSelectedLabelTextColor,
+            ),
       fieldContent = vibrant
           ? t.colors.onSurface
           : t.colors.role(
-              TimePickerTokens.timeSelectorUnselectedLabelTextColor,
+              ExpressiveTimePickerTokens.timeSelectorUnselectedLabelTextColor,
             ),
       // `timeTextFieldColors`: `focusedBorderColor` and
       // `unfocusedBorderColor` are both `Outline` (not the spec's
@@ -3332,11 +3370,13 @@ class _TimeColors {
       fieldBorder = t.colors.outline,
       separator =
           t.timePickerTheme.foregroundColor?.resolve({}) ??
-          t.colors.role(TimeInputTokens.timeFieldSeparatorColor),
+          t.colors.role(ExpressiveTimeInputTokens.timeFieldSeparatorColor),
       error = t.colors.error,
       errorContainer = t.colors.errorContainer,
       onErrorContainer = t.colors.onErrorContainer,
-      supporting = t.colors.role(TimeInputTokens.timeFieldSupportingTextColor),
+      supporting = t.colors.role(
+        ExpressiveTimeInputTokens.timeFieldSupportingTextColor,
+      ),
       primary = t.colors.primary;
 
   final bool vibrant;
@@ -3447,21 +3487,27 @@ class ExpressiveTimePicker extends StatelessWidget {
         final naturalWidth = horizontal
             ? displayWidth +
                   (vibrant
-                      ? TimePickerBehavior.vibrantHorizontalGap
-                      : TimePickerBehavior.clockDisplayBottomMargin) +
-                  TimePickerTokens.clockDialContainerSize
-            : math.max(displayWidth, TimePickerTokens.clockDialContainerSize);
+                      ? ExpressiveTimePickerBehavior.vibrantHorizontalGap
+                      : ExpressiveTimePickerBehavior.clockDisplayBottomMargin) +
+                  ExpressiveTimePickerTokens.clockDialContainerSize
+            : math.max(
+                displayWidth,
+                ExpressiveTimePickerTokens.clockDialContainerSize,
+              );
         return _PickerViewport(
           naturalWidth: naturalWidth,
           naturalHeight: horizontal
-              ? TimePickerTokens.clockDialContainerSize
+              ? ExpressiveTimePickerTokens.clockDialContainerSize
               : (vibrant
-                        ? TimePickerBehavior.vibrantFieldHeight +
-                              TimePickerBehavior.vibrantVerticalGap
-                        : TimePickerTokens.timeSelectorContainerHeight +
-                              TimePickerBehavior.clockDisplayBottomMargin +
-                              TimePickerBehavior.clockFaceBottomMargin) +
-                    TimePickerTokens.clockDialContainerSize,
+                        ? ExpressiveTimePickerBehavior.vibrantFieldHeight +
+                              ExpressiveTimePickerBehavior.vibrantVerticalGap
+                        : ExpressiveTimePickerTokens
+                                  .timeSelectorContainerHeight +
+                              ExpressiveTimePickerBehavior
+                                  .clockDisplayBottomMargin +
+                              ExpressiveTimePickerBehavior
+                                  .clockFaceBottomMargin) +
+                    ExpressiveTimePickerTokens.clockDialContainerSize,
           child: Semantics(
             explicitChildNodes: true,
             child: horizontal
@@ -3471,8 +3517,9 @@ class ExpressiveTimePicker extends StatelessWidget {
                       display,
                       SizedBox(
                         width: vibrant
-                            ? TimePickerBehavior.vibrantHorizontalGap
-                            : TimePickerBehavior.clockDisplayBottomMargin,
+                            ? ExpressiveTimePickerBehavior.vibrantHorizontalGap
+                            : ExpressiveTimePickerBehavior
+                                  .clockDisplayBottomMargin,
                       ),
                       dial,
                     ],
@@ -3483,13 +3530,15 @@ class ExpressiveTimePicker extends StatelessWidget {
                       display,
                       SizedBox(
                         height: vibrant
-                            ? TimePickerBehavior.vibrantVerticalGap
-                            : TimePickerBehavior.clockDisplayBottomMargin,
+                            ? ExpressiveTimePickerBehavior.vibrantVerticalGap
+                            : ExpressiveTimePickerBehavior
+                                  .clockDisplayBottomMargin,
                       ),
                       dial,
                       if (!vibrant)
                         const SizedBox(
-                          height: TimePickerBehavior.clockFaceBottomMargin,
+                          height: ExpressiveTimePickerBehavior
+                              .clockFaceBottomMargin,
                         ),
                     ],
                   ),
@@ -3554,15 +3603,17 @@ class _ClockDisplay extends StatelessWidget {
     final vibrant = colors.vibrant;
     final fieldWidth = vibrant
         ? (!horizontal && controller.is24Hour
-              ? TimePickerBehavior.vibrantFieldWidthPortrait
-              : TimePickerBehavior.vibrantFieldWidth)
+              ? ExpressiveTimePickerBehavior.vibrantFieldWidthPortrait
+              : ExpressiveTimePickerBehavior.vibrantFieldWidth)
         // Compose's ClockDisplay reads `TimeSelectorContainerWidth` for every
         // non-vibrant layout; only the vibrant width widens in portrait 24h.
-        : TimePickerTokens.timeSelectorContainerWidth;
+        : ExpressiveTimePickerTokens.timeSelectorContainerWidth;
     final fieldHeight = vibrant
-        ? TimePickerBehavior.vibrantFieldHeight
-        : TimePickerTokens.timeSelectorContainerHeight;
-    final style = t.type.of(TimePickerTokens.timeSelectorLabelTextFont);
+        ? ExpressiveTimePickerBehavior.vibrantFieldHeight
+        : ExpressiveTimePickerTokens.timeSelectorContainerHeight;
+    final style = t.type.of(
+      ExpressiveTimePickerTokens.timeSelectorLabelTextFont,
+    );
     final numbers = Directionality(
       textDirection: TextDirection.ltr,
       child: Row(
@@ -3579,10 +3630,12 @@ class _ClockDisplay extends StatelessWidget {
           ),
           _Separator(
             width: vibrant
-                ? TimePickerBehavior.vibrantSeparatorWidth
-                : TimePickerBehavior.separatorWidth,
+                ? ExpressiveTimePickerBehavior.vibrantSeparatorWidth
+                : ExpressiveTimePickerBehavior.separatorWidth,
             height: fieldHeight,
-            style: t.type.of(TimePickerTokens.timeSelectorSeparatorFont),
+            style: t.type.of(
+              ExpressiveTimePickerTokens.timeSelectorSeparatorFont,
+            ),
             color: colors.separator,
           ),
           _TimeSelector(
@@ -3605,19 +3658,22 @@ class _ClockDisplay extends StatelessWidget {
           numbers,
           Padding(
             padding: const EdgeInsets.only(
-              top: TimePickerBehavior.vibrantPeriodToggleLargePadding,
+              top: ExpressiveTimePickerBehavior.vibrantPeriodToggleLargePadding,
             ),
             child: _PeriodToggle(
               controller: controller,
               colors: colors,
               horizontal: true,
-              width: TimePickerTokens.periodSelectorHorizontalContainerWidth,
+              width: ExpressiveTimePickerTokens
+                  .periodSelectorHorizontalContainerWidth,
               height: vibrant
-                  ? TimePickerBehavior.vibrantPeriodToggleHorizontalHeight
-                  : TimePickerTokens.periodSelectorHorizontalContainerHeight,
+                  ? ExpressiveTimePickerBehavior
+                        .vibrantPeriodToggleHorizontalHeight
+                  : ExpressiveTimePickerTokens
+                        .periodSelectorHorizontalContainerHeight,
               gap: vibrant
-                  ? TimePickerBehavior.vibrantPeriodTogglePadding
-                  : TimePickerBehavior.periodTogglePadding,
+                  ? ExpressiveTimePickerBehavior.vibrantPeriodTogglePadding
+                  : ExpressiveTimePickerBehavior.periodTogglePadding,
             ),
           ),
         ],
@@ -3630,22 +3686,24 @@ class _ClockDisplay extends StatelessWidget {
         Padding(
           padding: EdgeInsetsDirectional.only(
             start: vibrant
-                ? TimePickerBehavior.vibrantPeriodToggleLargePadding
-                : TimePickerBehavior.periodTogglePadding,
+                ? ExpressiveTimePickerBehavior.vibrantPeriodToggleLargePadding
+                : ExpressiveTimePickerBehavior.periodTogglePadding,
           ),
           child: _PeriodToggle(
             controller: controller,
             colors: colors,
             horizontal: false,
             width: vibrant
-                ? TimePickerBehavior.vibrantPeriodToggleWidth
-                : TimePickerTokens.periodSelectorVerticalContainerWidth,
+                ? ExpressiveTimePickerBehavior.vibrantPeriodToggleWidth
+                : ExpressiveTimePickerTokens
+                      .periodSelectorVerticalContainerWidth,
             height: vibrant
-                ? TimePickerBehavior.vibrantPeriodToggleHeight
-                : TimePickerTokens.periodSelectorVerticalContainerHeight,
+                ? ExpressiveTimePickerBehavior.vibrantPeriodToggleHeight
+                : ExpressiveTimePickerTokens
+                      .periodSelectorVerticalContainerHeight,
             gap: vibrant
-                ? TimePickerBehavior.vibrantPeriodTogglePadding
-                : TimePickerBehavior.periodTogglePadding,
+                ? ExpressiveTimePickerBehavior.vibrantPeriodTogglePadding
+                : ExpressiveTimePickerBehavior.periodTogglePadding,
           ),
         ),
       ],
@@ -3704,7 +3762,7 @@ class _TimeSelector extends StatelessWidget {
         : colors.fieldContent;
     final shape = colors.vibrant
         ? t.shapes.of(ExpressiveShapeKey.cornerLarge)
-        : t.shapes.of(TimePickerTokens.timeSelectorContainerShape);
+        : t.shapes.of(ExpressiveTimePickerTokens.timeSelectorContainerShape);
     final spoken = _spokenNumber(
       selection,
       strings: ExpressiveLocalizations.of(context),
@@ -3720,7 +3778,7 @@ class _TimeSelector extends StatelessWidget {
       side: colors.vibrant && selected
           ? BorderSide(
               color: valid ? colors.primary : colors.error,
-              width: TimePickerBehavior.selectedFieldBorder,
+              width: ExpressiveTimePickerBehavior.selectedFieldBorder,
             )
           : BorderSide.none,
       role: ExpressivePressRole.radio,
@@ -3744,7 +3802,7 @@ class _TimeSelector extends StatelessWidget {
 }
 
 /// `DisplaySeparator`: the colon, centred in [width] × [height], lifted
-/// [TimePickerBehavior.separatorLift].
+/// [ExpressiveTimePickerBehavior.separatorLift].
 class _Separator extends StatelessWidget {
   const _Separator({
     required this.width,
@@ -3775,7 +3833,7 @@ class _Separator extends StatelessWidget {
         // height, so the trimmed box is the evenly distributed line box
         // (the style's leading distribution) centred in the separator.
         child: Transform.translate(
-          offset: const Offset(0, -TimePickerBehavior.separatorLift),
+          offset: const Offset(0, -ExpressiveTimePickerBehavior.separatorLift),
           child: Text(
             ':',
             textAlign: TextAlign.center,
@@ -3794,8 +3852,8 @@ class _Separator extends StatelessWidget {
               Size(
                 double.infinity,
                 height -
-                    TimePickerBehavior.separatorLift -
-                    TimePickerBehavior.separatorLift,
+                    ExpressiveTimePickerBehavior.separatorLift -
+                    ExpressiveTimePickerBehavior.separatorLift,
               ),
               text: ':',
             ),
@@ -3830,7 +3888,8 @@ class _PeriodToggle extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = context.expressiveTheme;
-    final touch = ExpressiveMinimumInteractiveSize.floorAt(context).height;
+    final touch = ExpressiveMinimumInteractiveSize.minimumSizeAt(context)
+        .height;
     final customized = theme.timePickerTheme.shape != null;
     // Custom outlines reserve content insets inside both buttons. Give their
     // actual targets room instead of extending semantics beyond a short pair.
@@ -3873,7 +3932,7 @@ class _PeriodToggle extends StatelessWidget {
 
 /// One period button's node, at least [touch] square, centred on the
 /// button: Compose's `ToggleButton` is a toggleable `Surface`, which takes
-/// `minimumInteractiveComponentSize()`, so its node reaches the floor though the
+/// `minimumInteractiveComponentSize()`, so its node reaches the minimum size though the
 /// toggle draws each half shorter. The layout and the drawing keep the
 /// halves' size; the node merges the button's own.
 class _PeriodTarget extends SingleChildRenderObjectWidget {
@@ -3945,7 +4004,9 @@ class _PeriodItem extends StatelessWidget {
     final content = checked
         ? colors.periodSelectedContent
         : colors.periodContent;
-    final base = t.type.of(TimePickerTokens.periodSelectorLabelTextFont);
+    final base = t.type.of(
+      ExpressiveTimePickerTokens.periodSelectorLabelTextFont,
+    );
     return ExpressivePressable(
       componentStyle: _pickerControlStyle(t.timePickerTheme),
       shapes: ExpressivePressShapes(
@@ -3953,13 +4014,13 @@ class _PeriodItem extends StatelessWidget {
         pressed: rounded,
         selected: rounded,
       ),
-      motion: ButtonBehavior.pressMotion,
+      motion: ExpressiveButtonBehavior.pressMotion,
       color: checked ? colors.periodSelectedContainer : colors.periodContainer,
       contentColor: content,
       side: switch (colors.periodOutline) {
         final outline? when !checked => BorderSide(
           color: outline,
-          width: TimePickerTokens.periodSelectorOutlineWidth,
+          width: ExpressiveTimePickerTokens.periodSelectorOutlineWidth,
         ),
         _ => BorderSide.none,
       },
@@ -4008,16 +4069,17 @@ TextStyle _bold(TextStyle style) => style.copyWith(
 
 /// The selector's handle radius.
 const double _handleRadius =
-    TimePickerTokens.clockDialSelectorHandleContainerSize / 2;
+    ExpressiveTimePickerTokens.clockDialSelectorHandleContainerSize / 2;
 
 /// The dial's centre, from its top left.
-const double _dialCentre = TimePickerTokens.clockDialContainerSize / 2;
+const double _dialCentre =
+    ExpressiveTimePickerTokens.clockDialContainerSize / 2;
 
 /// `ClockFace`: the 256dp dial, its numbers on a circle (and a second,
 /// inner circle for the 24-hour clock's afternoon hours), the selector — a
 /// 48dp handle on a 2dp track from an 8dp centre — springing to the value
 /// on the default spatial spring, the numbers under the handle in the
-/// selected colour, and the hour and minute faces crossfading on the
+/// selected colour, and the hour and minute dials crossfading on the
 /// default effects spring.
 class _ClockFace extends StatefulWidget {
   const _ClockFace({
@@ -4045,7 +4107,7 @@ class _ClockFaceState extends State<_ClockFace> with TickerProviderStateMixin {
     value: _targetAngle,
   );
 
-  /// The crossfade between the hour and minute faces: 1 shows [_face].
+  /// The crossfade between the hour and minute dials: 1 shows [_face].
   late final AnimationController _fade = AnimationController.unbounded(
     vsync: this,
     value: 1,
@@ -4133,7 +4195,7 @@ class _ClockFaceState extends State<_ClockFace> with TickerProviderStateMixin {
     if (c.selection == ExpressiveTimeSelection.hour) {
       final h = (fromTwelve / (_full / _half)).round() % _half;
       final pm = c.is24Hour
-          ? v.distance < TimePickerBehavior.innerRingDistance
+          ? v.distance < ExpressiveTimePickerBehavior.innerRingDistance
           : c.isPm;
       c.hour = h + (pm ? _half : 0);
     } else {
@@ -4148,7 +4210,9 @@ class _ClockFaceState extends State<_ClockFace> with TickerProviderStateMixin {
     if (!widget.autoSwitchToMinute) return;
     _switch?.cancel();
     _switch = Timer(
-      const Duration(milliseconds: TimePickerBehavior.autoSwitchDelay),
+      const Duration(
+        milliseconds: ExpressiveTimePickerBehavior.autoSwitchDelay,
+      ),
       () {
         if (mounted) _c.selection = ExpressiveTimeSelection.minute;
       },
@@ -4295,7 +4359,7 @@ class _ClockFaceState extends State<_ClockFace> with TickerProviderStateMixin {
     Color color, {
     required bool semantics,
   }) {
-    const target = TimePickerBehavior.numberTarget;
+    const target = ExpressiveTimePickerBehavior.numberTarget;
     const halfTarget = target / 2;
     final (outer, inner) = _values(face);
     Iterable<Widget> ring(List<int> values, double radius) sync* {
@@ -4322,8 +4386,8 @@ class _ClockFaceState extends State<_ClockFace> with TickerProviderStateMixin {
 
     return Stack(
       children: <Widget>[
-        ...ring(outer, TimePickerBehavior.outerCircleRadius),
-        ...ring(inner, TimePickerBehavior.innerCircleRadius),
+        ...ring(outer, ExpressiveTimePickerBehavior.outerCircleRadius),
+        ...ring(inner, ExpressiveTimePickerBehavior.innerCircleRadius),
       ],
     );
   }
@@ -4334,8 +4398,8 @@ class _ClockFaceState extends State<_ClockFace> with TickerProviderStateMixin {
     final inner =
         c.is24Hour && c.isPm && c.selection == ExpressiveTimeSelection.hour;
     final length = inner
-        ? TimePickerBehavior.innerCircleRadius
-        : TimePickerBehavior.outerCircleRadius;
+        ? ExpressiveTimePickerBehavior.innerCircleRadius
+        : ExpressiveTimePickerBehavior.outerCircleRadius;
     final a = _angle.value;
     return Offset(
       _dialCentre + length * math.cos(a),
@@ -4350,7 +4414,7 @@ class _ClockFaceState extends State<_ClockFace> with TickerProviderStateMixin {
     final states = <WidgetState>{if (_dragging) WidgetState.dragged};
     final visual = t.timePickerTheme;
     final style = t.type
-        .of(TimePickerTokens.clockDialLabelTextFont)
+        .of(ExpressiveTimePickerTokens.clockDialLabelTextFont)
         .merge(visual.textStyle?.resolve(states));
     final fill = Color.alphaBlend(
       visual.overlayColor?.resolve(states) ?? expressiveTransparent,
@@ -4394,7 +4458,7 @@ class _ClockFaceState extends State<_ClockFace> with TickerProviderStateMixin {
           }
         },
         child: SizedBox.square(
-          dimension: TimePickerTokens.clockDialContainerSize,
+          dimension: ExpressiveTimePickerTokens.clockDialContainerSize,
           child: AnimatedBuilder(
             animation: Listenable.merge(<Listenable>[_angle, _fade]),
             builder: (context, _) {
@@ -4437,7 +4501,7 @@ class _ClockFaceState extends State<_ClockFace> with TickerProviderStateMixin {
                       painter: _DialPainter(
                         dial: fill,
                         side: side,
-                        trackWidth: TimePickerTokens
+                        trackWidth: ExpressiveTimePickerTokens
                             .clockDialSelectorTrackContainerWidth,
                         selector: colors.selector,
                         handle: handle,
@@ -4512,7 +4576,7 @@ class _DialPainter extends CustomPainter {
     );
     canvas.drawCircle(
       center,
-      TimePickerTokens.clockDialSelectorCenterContainerSize / 2,
+      ExpressiveTimePickerTokens.clockDialSelectorCenterContainerSize / 2,
       paint,
     );
   }
@@ -4587,10 +4651,10 @@ class ExpressiveTimeInput extends StatelessWidget {
         final t = context.expressiveTheme;
         final style = vibrant
             ? t.type.displayLarge
-            : t.type.of(TimeInputTokens.timeFieldLabelTextFont);
+            : t.type.of(ExpressiveTimeInputTokens.timeFieldLabelTextFont);
         final fieldHeight = vibrant
-            ? TimePickerBehavior.vibrantFieldHeight
-            : TimeInputTokens.timeFieldContainerHeight;
+            ? ExpressiveTimePickerBehavior.vibrantFieldHeight
+            : ExpressiveTimeInputTokens.timeFieldContainerHeight;
         return _PickerViewport(
           naturalHeight:
               fieldHeight + (vibrant ? 0 : _timeSupportingHeight(context)),
@@ -4618,13 +4682,14 @@ class ExpressiveTimeInput extends StatelessWidget {
                       ),
                       _Separator(
                         width: vibrant
-                            ? TimePickerBehavior.vibrantSeparatorWidth
-                            : TimePickerBehavior.separatorWidth,
+                            ? ExpressiveTimePickerBehavior.vibrantSeparatorWidth
+                            : ExpressiveTimePickerBehavior.separatorWidth,
                         // DisplaySeparator reads LocalTextStyle: the field's
                         // style, 72dp tall unless vibrant.
                         height: vibrant
                             ? fieldHeight
-                            : TimeInputTokens.periodSelectorContainerHeight,
+                            : ExpressiveTimeInputTokens
+                                  .periodSelectorContainerHeight,
                         style: style,
                         color: colors.separator,
                       ),
@@ -4640,21 +4705,26 @@ class ExpressiveTimeInput extends StatelessWidget {
                 if (!controller.is24Hour)
                   Padding(
                     padding: const EdgeInsetsDirectional.only(
-                      start: TimePickerBehavior.periodTogglePadding,
+                      start: ExpressiveTimePickerBehavior.periodTogglePadding,
                     ),
                     child: _PeriodToggle(
                       controller: controller,
                       colors: colors,
                       horizontal: false,
                       width: vibrant
-                          ? TimePickerBehavior.vibrantPeriodToggleWidth
-                          : TimeInputTokens.periodSelectorContainerWidth,
+                          ? ExpressiveTimePickerBehavior
+                                .vibrantPeriodToggleWidth
+                          : ExpressiveTimeInputTokens
+                                .periodSelectorContainerWidth,
                       height: vibrant
-                          ? TimePickerBehavior.vibrantPeriodToggleHeight
-                          : TimeInputTokens.periodSelectorContainerHeight,
+                          ? ExpressiveTimePickerBehavior
+                                .vibrantPeriodToggleHeight
+                          : ExpressiveTimeInputTokens
+                                .periodSelectorContainerHeight,
                       gap: vibrant
-                          ? TimePickerBehavior.vibrantPeriodTogglePadding
-                          : TimePickerBehavior.periodTogglePadding,
+                          ? ExpressiveTimePickerBehavior
+                                .vibrantPeriodTogglePadding
+                          : ExpressiveTimePickerBehavior.periodTogglePadding,
                     ),
                   ),
               ],
@@ -4871,11 +4941,11 @@ class _TimeFieldState extends State<_TimeField> {
     final colors = widget.colors;
     final vibrant = colors.vibrant;
     final width = vibrant
-        ? TimePickerBehavior.vibrantFieldWidth
-        : TimeInputTokens.timeFieldContainerWidth;
+        ? ExpressiveTimePickerBehavior.vibrantFieldWidth
+        : ExpressiveTimeInputTokens.timeFieldContainerWidth;
     final height = vibrant
-        ? TimePickerBehavior.vibrantFieldHeight
-        : TimeInputTokens.timeFieldContainerHeight;
+        ? ExpressiveTimePickerBehavior.vibrantFieldHeight
+        : ExpressiveTimeInputTokens.timeFieldContainerHeight;
     final selected = _selected;
     final Widget box;
     if (!selected) {
@@ -4892,7 +4962,7 @@ class _TimeFieldState extends State<_TimeField> {
     } else {
       final shape = vibrant
           ? t.shapes.of(ExpressiveShapeKey.cornerLarge)
-          : t.shapes.of(TimeInputTokens.timeFieldContainerShape);
+          : t.shapes.of(ExpressiveTimeInputTokens.timeFieldContainerShape);
       final text = _valid ? colors.fieldSelectedContent : colors.error;
       final focused = _focus.hasFocus;
       // The whole box is the field: a tap above or below the digits
@@ -4905,91 +4975,88 @@ class _TimeFieldState extends State<_TimeField> {
         child: SizedBox(
           width: width,
           height: height,
-          // The plate is the field's face (the editable inside is one line):
+          // The plate is the field's container (the editable inside is one line):
           // the checks read the field by it, beside the selector boxes.
-          child: RawKeylineFace(
-            child: _TimeInputPlate(
-              states: {
-                WidgetState.selected,
-                if (focused) WidgetState.focused,
-                if (_hovered) WidgetState.hovered,
-                if (!_valid) WidgetState.error,
-              },
-              shape: shape,
-              color: _valid
-                  ? colors.fieldSelectedContainer
-                  : colors.errorContainer,
-              side: _valid && vibrant && !focused
-                  ? BorderSide.none
-                  : BorderSide(
-                      color: !_valid
-                          ? colors.error
-                          : vibrant
-                          ? colors.primary
-                          : colors.fieldBorder,
-                      width: focused
-                          ? TimeInputTokens.timeFieldFocusOutlineWidth
-                          : OutlinedTextFieldTokens.outlineWidth,
-                    ),
-              child: MouseRegion(
-                onEnter: (_) => setState(() => _hovered = true),
-                onExit: (_) => setState(() => _hovered = false),
-                child: LayoutBuilder(
-                  builder: (context, constraints) {
-                    final states = <WidgetState>{
-                      WidgetState.selected,
-                      if (focused) WidgetState.focused,
-                      if (_hovered) WidgetState.hovered,
-                      if (!_valid) WidgetState.error,
-                    };
-                    final visual = t.timePickerTheme;
-                    final fieldStyle = widget.style
-                        .merge(visual.textStyle?.resolve(states))
-                        .copyWith(
-                          color:
-                              visual.foregroundColor?.resolve(states) ?? text,
-                        );
-                    // The digits by their capitals on the plate's middle, as
-                    // the selector boxes' are.
-                    return Center(
-                      child: expressiveFaceLabel(
-                        Material(
-                          type: MaterialType.transparency,
-                          child: TextField(
-                            controller: _text,
-                            focusNode: _focus,
-                            contextMenuBuilder: expressiveContextMenu,
-                            decoration: null,
-                            textAlign: TextAlign.center,
-                            style: _fitPickerFieldStyle(
-                              context,
-                              fieldStyle,
-                              constraints.biggest,
-                            ),
-                            cursorColor: _valid ? colors.primary : colors.error,
-                            keyboardType: TextInputType.number,
-                            textInputAction: _isHour
-                                ? TextInputAction.next
-                                : TextInputAction.done,
-                            inputFormatters: <TextInputFormatter>[
-                              _TimeDigitsFormatter(
-                                RawWidgetsLocalizations.of(context)
-                                    .formatDecimal(0),
-                              ),
-                            ],
-                            onChanged: _changed,
-                            onSubmitted: (_) {
-                              if (_isHour && _valid) {
-                                widget.controller.selection =
-                                    ExpressiveTimeSelection.minute;
-                              }
-                            },
+          child: _TimeInputPlate(
+            states: {
+              WidgetState.selected,
+              if (focused) WidgetState.focused,
+              if (_hovered) WidgetState.hovered,
+              if (!_valid) WidgetState.error,
+            },
+            shape: shape,
+            color: _valid
+                ? colors.fieldSelectedContainer
+                : colors.errorContainer,
+            side: _valid && vibrant && !focused
+                ? BorderSide.none
+                : BorderSide(
+                    color: !_valid
+                        ? colors.error
+                        : vibrant
+                        ? colors.primary
+                        : colors.fieldBorder,
+                    width: focused
+                        ? ExpressiveTimeInputTokens.timeFieldFocusOutlineWidth
+                        : ExpressiveOutlinedTextFieldTokens.outlineWidth,
+                  ),
+            child: MouseRegion(
+              onEnter: (_) => setState(() => _hovered = true),
+              onExit: (_) => setState(() => _hovered = false),
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  final states = <WidgetState>{
+                    WidgetState.selected,
+                    if (focused) WidgetState.focused,
+                    if (_hovered) WidgetState.hovered,
+                    if (!_valid) WidgetState.error,
+                  };
+                  final visual = t.timePickerTheme;
+                  final fieldStyle = widget.style
+                      .merge(visual.textStyle?.resolve(states))
+                      .copyWith(
+                        color: visual.foregroundColor?.resolve(states) ?? text,
+                      );
+                  // The digits by their capitals on the plate's middle, as
+                  // the selector boxes' are.
+                  return Center(
+                    child: expressiveCapLabel(
+                      Material(
+                        type: MaterialType.transparency,
+                        child: TextField(
+                          controller: _text,
+                          focusNode: _focus,
+                          contextMenuBuilder: expressiveContextMenu,
+                          decoration: null,
+                          textAlign: TextAlign.center,
+                          style: _fitPickerFieldStyle(
+                            context,
+                            fieldStyle,
+                            constraints.biggest,
                           ),
+                          cursorColor: _valid ? colors.primary : colors.error,
+                          keyboardType: TextInputType.number,
+                          textInputAction: _isHour
+                              ? TextInputAction.next
+                              : TextInputAction.done,
+                          inputFormatters: <TextInputFormatter>[
+                            _TimeDigitsFormatter(
+                              RawWidgetsLocalizations.of(context)
+                                  .formatDecimal(0),
+                            ),
+                          ],
+                          onChanged: _changed,
+                          onSubmitted: (_) {
+                            if (_isHour && _valid) {
+                              widget.controller.selection =
+                                  ExpressiveTimeSelection.minute;
+                            }
+                          },
                         ),
                       ),
-                    );
-                  },
-                ),
+                    ),
+                  );
+                },
               ),
             ),
           ),
@@ -5019,12 +5086,12 @@ class _TimeFieldState extends State<_TimeField> {
           if (showSupporting)
             Padding(
               padding: const EdgeInsets.only(
-                top: TimePickerBehavior.supportingTextTop,
+                top: ExpressiveTimePickerBehavior.supportingTextTop,
               ),
               // One style for the label and the two-line reserve.
               child: DefaultTextStyle(
                 style: t.type
-                    .of(TimeInputTokens.timeFieldSupportingTextFont)
+                    .of(ExpressiveTimeInputTokens.timeFieldSupportingTextFont)
                     .merge(
                       t.timePickerTheme.textStyle?.resolve({
                         if (!_valid) WidgetState.error,
@@ -5066,7 +5133,7 @@ class _TimeFieldState extends State<_TimeField> {
 
 /// Compose's `ScrollField`: a
 /// vertically paged wheel of [itemCount] numbers that wraps around, each in a
-/// slot [ScrollFieldBehavior.itemHeight] tall, the centred one selected and
+/// row [ExpressiveScrollFieldBehavior.itemHeight] tall, the centred one selected and
 /// its neighbours cut off at the field's edges —
 /// drawn larger and in `onSurface` as it springs in, the others in
 /// `outline` — on the lowest container with the large corner. A fling
@@ -5084,7 +5151,7 @@ class ExpressiveScrollField extends StatefulWidget {
     this.itemLabel,
     this.spokenItem,
     this.width,
-    this.height = ScrollFieldBehavior.height,
+    this.height = ExpressiveScrollFieldBehavior.height,
     this.style,
     this.focusNode,
     this.autofocus = false,
@@ -5184,7 +5251,7 @@ class ExpressiveScrollField extends StatefulWidget {
         DoubleProperty(
           'height',
           height,
-          defaultValue: ScrollFieldBehavior.height,
+          defaultValue: ExpressiveScrollFieldBehavior.height,
         ),
       );
   }
@@ -5225,7 +5292,7 @@ class _ExpressiveScrollFieldState extends State<ExpressiveScrollField> {
 
   PageController _make() => PageController(
     initialPage: _page,
-    viewportFraction: ScrollFieldBehavior.itemHeight / widget.height,
+    viewportFraction: ExpressiveScrollFieldBehavior.itemHeight / widget.height,
   );
 
   @override
@@ -5403,9 +5470,9 @@ class _ExpressiveScrollFieldState extends State<ExpressiveScrollField> {
                           behavior: HitTestBehavior.opaque,
                           onTap: enabled ? () => _springTo(page) : null,
                           // The larger selected number stays centred on its
-                          // slot and overlaps its neighbours, as Compose's
+                          // row and overlaps its neighbours, as Compose's
                           // `wrapContentHeight(unbounded = true)` lets it; the
-                          // tap stays one slot tall.
+                          // tap stays one row tall.
                           child: OverflowBox(
                             maxHeight: double.infinity,
                             child: _ScrollItem(
@@ -5430,7 +5497,7 @@ class _ExpressiveScrollFieldState extends State<ExpressiveScrollField> {
 }
 
 /// The wheel's focus ring: the M3 focus indicator, [thickness] in `secondary`
-/// 2dp out from [shape], as ExpressiveStateFace draws it.
+/// 2dp out from [shape], as ExpressiveStateContainer draws it.
 class _WheelRing extends CustomPainter {
   const _WheelRing({
     required this.shape,
@@ -5550,16 +5617,16 @@ class ExpressiveTimeScroll extends StatelessWidget {
         final hourCount = c.is24Hour ? Duration.hoursPerDay : _half;
         // 12-hour: index 0 is 1 o'clock, 11 is 12.
         final hourIndex = c.is24Hour ? c.hour : c.hourForDisplay - 1;
-        const height = TimePickerBehavior.vibrantFieldHeight;
+        const height = ExpressiveTimePickerBehavior.vibrantFieldHeight;
         return _PickerViewport(
           naturalHeight: height,
           naturalWidth:
-              TimePickerBehavior.scrollFieldWidth * 2 +
-              TimePickerBehavior.vibrantSeparatorWidth +
+              ExpressiveTimePickerBehavior.scrollFieldWidth * 2 +
+              ExpressiveTimePickerBehavior.vibrantSeparatorWidth +
               (c.is24Hour
                   ? 0
-                  : TimePickerBehavior.vibrantPeriodTogglePadding +
-                        TimePickerBehavior.vibrantPeriodToggleWidth),
+                  : ExpressiveTimePickerBehavior.vibrantPeriodTogglePadding +
+                        ExpressiveTimePickerBehavior.vibrantPeriodToggleWidth),
           child: Semantics(
             explicitChildNodes: true,
             child: Row(
@@ -5573,7 +5640,7 @@ class ExpressiveTimeScroll extends StatelessWidget {
                       ExpressiveScrollField(
                         itemCount: hourCount,
                         value: hourIndex,
-                        width: TimePickerBehavior.scrollFieldWidth,
+                        width: ExpressiveTimePickerBehavior.scrollFieldWidth,
                         height: height,
                         label: ExpressiveLocalizations.of(context).selectHour,
                         itemLabel: (i) =>
@@ -5588,7 +5655,8 @@ class ExpressiveTimeScroll extends StatelessWidget {
                             c.setDisplayHour(c.is24Hour ? i : i + 1),
                       ),
                       _Separator(
-                        width: TimePickerBehavior.vibrantSeparatorWidth,
+                        width:
+                            ExpressiveTimePickerBehavior.vibrantSeparatorWidth,
                         height: height,
                         style: t.type.displayLarge,
                         color: colors.separator,
@@ -5596,7 +5664,7 @@ class ExpressiveTimeScroll extends StatelessWidget {
                       ExpressiveScrollField(
                         itemCount: Duration.minutesPerHour,
                         value: c.minute,
-                        width: TimePickerBehavior.scrollFieldWidth,
+                        width: ExpressiveTimePickerBehavior.scrollFieldWidth,
                         height: height,
                         label: ExpressiveLocalizations.of(context).selectMinute,
                         spokenItem: (i) => _spokenNumber(
@@ -5613,15 +5681,19 @@ class ExpressiveTimeScroll extends StatelessWidget {
                 if (!c.is24Hour)
                   Padding(
                     padding: const EdgeInsetsDirectional.only(
-                      start: TimePickerBehavior.vibrantPeriodTogglePadding,
+                      start: ExpressiveTimePickerBehavior
+                          .vibrantPeriodTogglePadding,
                     ),
                     child: _PeriodToggle(
                       controller: c,
                       colors: colors,
                       horizontal: false,
-                      width: TimePickerBehavior.vibrantPeriodToggleWidth,
-                      height: TimePickerBehavior.vibrantPeriodToggleHeight,
-                      gap: TimePickerBehavior.vibrantPeriodTogglePadding,
+                      width:
+                          ExpressiveTimePickerBehavior.vibrantPeriodToggleWidth,
+                      height: ExpressiveTimePickerBehavior
+                          .vibrantPeriodToggleHeight,
+                      gap: ExpressiveTimePickerBehavior
+                          .vibrantPeriodTogglePadding,
                     ),
                   ),
               ],
@@ -5655,7 +5727,7 @@ class ExpressiveTimeScroll extends StatelessWidget {
 // ---------------------------------------------------------------------------
 // The time picker dialogs.
 
-/// Which face a time picker dialog shows (Compose's
+/// Which mode a time picker dialog shows (Compose's
 /// `TimePickerDisplayMode`).
 enum ExpressiveTimePickerMode {
   /// The dial ([ExpressiveTimePicker]).
@@ -5683,7 +5755,7 @@ class ExpressiveTimePickerModeToggle extends StatelessWidget {
     super.key,
   });
 
-  /// The face shown.
+  /// The mode shown.
   final ExpressiveTimePickerMode mode;
 
   /// The toggle's focus node; one is made when null.
@@ -5692,10 +5764,10 @@ class ExpressiveTimePickerModeToggle extends StatelessWidget {
   /// Whether the toggle takes focus when first built.
   final bool autofocus;
 
-  /// Called with the face to switch to.
+  /// Called with the mode to switch to.
   final ValueChanged<ExpressiveTimePickerMode> onChanged;
 
-  /// Whether the other face is the scroll fields rather than the dial.
+  /// Whether the other mode is the scroll fields rather than the dial.
   final bool scroll;
 
   /// Visual overrides for the icon button.
@@ -5825,18 +5897,18 @@ class ExpressiveTimePickerDialog extends StatelessWidget {
   Widget _buildDialog(BuildContext context) {
     final t = context.expressiveTheme;
     final pad = vibrant
-        ? TimePickerDialogBehavior.vibrantPadding
-        : TimePickerDialogBehavior.contentPadding;
+        ? ExpressiveTimePickerDialogBehavior.vibrantPadding
+        : ExpressiveTimePickerDialogBehavior.contentPadding;
     return IntrinsicWidth(
       child: ExpressiveSurface(
         style: style,
         componentStyle: t.timePickerTheme,
-        shape: t.shapes.of(TimePickerTokens.containerShape),
+        shape: t.shapes.of(ExpressiveTimePickerTokens.containerShape),
         color: vibrant
             ? t.colors.surfaceContainer
-            : t.colors.role(TimePickerTokens.containerColor),
+            : t.colors.role(ExpressiveTimePickerTokens.containerColor),
         contentColor: t.colors.onSurface,
-        tonalElevation: TimePickerTokens.containerElevation,
+        tonalElevation: ExpressiveTimePickerTokens.containerElevation,
         child: Padding(
           padding: EdgeInsets.all(pad),
           child: Column(
@@ -5846,17 +5918,20 @@ class ExpressiveTimePickerDialog extends StatelessWidget {
               if (!vibrant && title != null)
                 Padding(
                   padding: const EdgeInsets.only(
-                    bottom: TimePickerDialogBehavior.titleBottomPadding,
+                    bottom:
+                        ExpressiveTimePickerDialogBehavior.titleBottomPadding,
                   ),
-                  child: expressiveTextSlot(
+                  child: expressiveTextChild(
                     title!,
                     style: t.type
-                        .of(TimePickerTokens.headlineFont)
+                        .of(ExpressiveTimePickerTokens.headlineFont)
                         .merge(t.timePickerTheme.textStyle?.resolve({}))
                         .copyWith(
                           color:
                               t.timePickerTheme.foregroundColor?.resolve({}) ??
-                              t.colors.role(TimePickerTokens.headlineColor),
+                              t.colors.role(
+                                ExpressiveTimePickerTokens.headlineColor,
+                              ),
                         ),
                   ),
                 ),
@@ -5864,10 +5939,12 @@ class ExpressiveTimePickerDialog extends StatelessWidget {
                 child: SingleChildScrollView(child: Center(child: child)),
               ),
               if (vibrant)
-                const SizedBox(height: TimePickerDialogBehavior.vibrantPadding),
+                const SizedBox(
+                  height: ExpressiveTimePickerDialogBehavior.vibrantPadding,
+                ),
               _TimeDialogActions(
                 hasModeToggle: modeToggle != null,
-                spacing: TimePickerDialogBehavior.actionsSpacing,
+                spacing: ExpressiveTimePickerDialogBehavior.actionsSpacing,
                 children: <Widget>[
                   ?modeToggle,
                   const Spacer(),
@@ -6002,8 +6079,8 @@ class _RenderTimeDialogActions extends RenderFlex {
 
 /// Raises a time picker in an [ExpressiveTimePickerDialog] and resolves to
 /// the time confirmed with OK, or null when cancelled. [initialMode] picks
-/// the face (the dialog's toggle switches to typing and back); [vibrant]
-/// the vibrant dialog (always so for the scroll face); [is24Hour] follows
+/// the mode (the dialog's toggle switches to typing and back); [vibrant]
+/// the vibrant dialog (always so for the scroll mode); [is24Hour] follows
 /// the platform's setting when null.
 Future<({int hour, int minute})?> showExpressiveTimePicker({
   required BuildContext context,
@@ -6215,8 +6292,8 @@ class _PickerLabel extends StatelessWidget {
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, constraints) {
       final shape = this.shape;
-      // A number or a period on its cell's face, centred by its capitals.
-      final child = expressiveFaceLabel(
+      // A number or a period on its cell's container, centred by its capitals.
+      final child = expressiveCapLabel(
         Text(
           text,
           textAlign: textAlign,
@@ -6390,36 +6467,37 @@ double _timeDisplayWidth({
 }) {
   final field = vibrant
       ? (!horizontal && is24Hour
-            ? TimePickerBehavior.vibrantFieldWidthPortrait
-            : TimePickerBehavior.vibrantFieldWidth)
-      : TimePickerTokens.timeSelectorContainerWidth;
+            ? ExpressiveTimePickerBehavior.vibrantFieldWidthPortrait
+            : ExpressiveTimePickerBehavior.vibrantFieldWidth)
+      : ExpressiveTimePickerTokens.timeSelectorContainerWidth;
   return field * 2 +
       (vibrant
-          ? TimePickerBehavior.vibrantSeparatorWidth
-          : TimePickerBehavior.separatorWidth) +
+          ? ExpressiveTimePickerBehavior.vibrantSeparatorWidth
+          : ExpressiveTimePickerBehavior.separatorWidth) +
       (is24Hour || horizontal
           ? 0
           : (vibrant
-                ? TimePickerBehavior.vibrantPeriodToggleLargePadding +
-                      TimePickerBehavior.vibrantPeriodToggleWidth
-                : TimePickerBehavior.periodTogglePadding +
-                      TimePickerTokens.periodSelectorVerticalContainerWidth));
+                ? ExpressiveTimePickerBehavior.vibrantPeriodToggleLargePadding +
+                      ExpressiveTimePickerBehavior.vibrantPeriodToggleWidth
+                : ExpressiveTimePickerBehavior.periodTogglePadding +
+                      ExpressiveTimePickerTokens
+                          .periodSelectorVerticalContainerWidth));
 }
 
 double _timeInputWidth({required bool vibrant, required bool is24Hour}) =>
     (vibrant
-            ? TimePickerBehavior.vibrantFieldWidth
-            : TimeInputTokens.timeFieldContainerWidth) *
+            ? ExpressiveTimePickerBehavior.vibrantFieldWidth
+            : ExpressiveTimeInputTokens.timeFieldContainerWidth) *
         2 +
     (vibrant
-        ? TimePickerBehavior.vibrantSeparatorWidth
-        : TimePickerBehavior.separatorWidth) +
+        ? ExpressiveTimePickerBehavior.vibrantSeparatorWidth
+        : ExpressiveTimePickerBehavior.separatorWidth) +
     (is24Hour
         ? 0
-        : TimePickerBehavior.periodTogglePadding +
+        : ExpressiveTimePickerBehavior.periodTogglePadding +
               (vibrant
-                  ? TimePickerBehavior.vibrantPeriodToggleWidth
-                  : TimeInputTokens.periodSelectorContainerWidth));
+                  ? ExpressiveTimePickerBehavior.vibrantPeriodToggleWidth
+                  : ExpressiveTimeInputTokens.periodSelectorContainerWidth));
 
 TextStyle _fitPickerFieldStyle(
   BuildContext context,
@@ -6451,13 +6529,14 @@ double _timeSupportingHeight(BuildContext context) {
     text: TextSpan(
       text: '\n',
       style: context.expressiveTheme.type.of(
-        TimeInputTokens.timeFieldSupportingTextFont,
+        ExpressiveTimeInputTokens.timeFieldSupportingTextFont,
       ),
     ),
     textDirection: TextDirection.ltr,
     textScaler: MediaQuery.textScalerOf(context),
   )..layout();
-  final height = painter.height + TimePickerBehavior.supportingTextTop;
+  final height =
+      painter.height + ExpressiveTimePickerBehavior.supportingTextTop;
   painter.dispose();
   return height;
 }
@@ -6556,7 +6635,7 @@ class ExpressiveCalendar extends StatefulWidget {
   final bool autofocus;
 
   /// Stateful visual overrides before the calendar theme: each day's
-  /// ground, ink, outline and words (textStyle), resolved selected for a
+  /// background, foreground, outline and text style (textStyle), resolved selected for a
   /// chosen day and disabled for one that can't be chosen; today's ring
   /// (side) and the range band (outline).
   ///
@@ -6680,7 +6759,7 @@ class _ExpressiveCalendarState extends State<ExpressiveCalendar> {
       showOutsideDays: false,
       // Where seven 48dp cells do not fit, a day keeps its 48dp cell and
       // overhangs its seventh, as the date picker's days do.
-      minDayWidth: DatePickerBehavior.cellSize,
+      minDayWidth: ExpressiveDatePickerBehavior.cellSize,
       focusNode: widget.focusNode,
       autofocus: widget.autofocus,
       onChanged: enabled ? _changed : null,
@@ -6692,7 +6771,7 @@ class _ExpressiveCalendarState extends State<ExpressiveCalendar> {
       // The month's width is its grid's: the arrows stand on the columns of
       // the week's last two days.
       headerBuilder: (context, header) => SizedBox(
-        height: DatePickerBehavior.monthYearHeight,
+        height: ExpressiveDatePickerBehavior.monthYearHeight,
         child: LayoutBuilder(
           builder: (context, constraints) => Row(
             children: <Widget>[
@@ -6716,13 +6795,13 @@ class _ExpressiveCalendarState extends State<ExpressiveCalendar> {
         ),
       ),
       weekdayBuilder: (context, weekday, label) => SizedBox(
-        width: DatePickerBehavior.cellSize,
-        height: DatePickerBehavior.cellSize,
+        width: ExpressiveDatePickerBehavior.cellSize,
+        height: ExpressiveDatePickerBehavior.cellSize,
         child: Center(
           child: Text(
             _weekdayLetter(context, weekday),
             style: t.type
-                .of(DatePickerModalTokens.weekdaysLabelTextFont)
+                .of(ExpressiveDatePickerModalTokens.weekdaysLabelTextFont)
                 .copyWith(color: colors.weekday),
           ),
         ),
@@ -6734,10 +6813,10 @@ class _ExpressiveCalendarState extends State<ExpressiveCalendar> {
         // keyboard's): its band stops there with a finished end's round cap.
         final previewEnd = day.isPreviewEnd && !day.inRange;
         final ltr = Directionality.of(context) == TextDirection.ltr;
-        final half = DatePickerBehavior.cellSize / 2;
+        final half = ExpressiveDatePickerBehavior.cellSize / 2;
         final inset =
-            (DatePickerBehavior.cellSize -
-                DatePickerModalTokens.dateContainerWidth) /
+            (ExpressiveDatePickerBehavior.cellSize -
+                ExpressiveDatePickerModalTokens.dateContainerWidth) /
             2;
         final own = ExpressivePartStyle(t.calendarTheme, widget.style, {
           ...states,
@@ -6745,15 +6824,15 @@ class _ExpressiveCalendarState extends State<ExpressiveCalendar> {
           if (!day.enabled) WidgetState.disabled,
         });
         final rangeColor = own.outline ?? colors.rangeContainer;
-        final face = ExpressiveStateFace(
+        final face = ExpressiveStateContainer(
           states: states,
           // A style's shape or radius, else its corners over the day's
           // circle.
           shape: expressiveOutline(
             t,
-            own.slots,
+            own.layered,
             own.states,
-            t.shapes.of(DatePickerModalTokens.dateContainerShape),
+            t.shapes.of(ExpressiveDatePickerModalTokens.dateContainerShape),
           ),
           color:
               own.background ??
@@ -6770,19 +6849,19 @@ class _ExpressiveCalendarState extends State<ExpressiveCalendar> {
               ? own.side ??
                     BorderSide(
                       color: colors.todayBorder,
-                      width:
-                          DatePickerModalTokens.dateTodayContainerOutlineWidth,
+                      width: ExpressiveDatePickerModalTokens
+                          .dateTodayContainerOutlineWidth,
                     )
               : BorderSide.none,
           child: SizedBox.square(
-            dimension: DatePickerModalTokens.dateContainerWidth,
-            // The day's number on its face's middle, by its capitals.
+            dimension: ExpressiveDatePickerModalTokens.dateContainerWidth,
+            // The day's number on its container's middle, by its capitals.
             child: Center(
-              child: expressiveFaceLabel(
+              child: expressiveCapLabel(
                 Text(
                   day.label,
                   style: t.type
-                      .of(DatePickerModalTokens.dateLabelTextFont)
+                      .of(ExpressiveDatePickerModalTokens.dateLabelTextFont)
                       .merge(own.textStyle),
                 ),
               ),
@@ -6790,7 +6869,7 @@ class _ExpressiveCalendarState extends State<ExpressiveCalendar> {
           ),
         );
         return SizedBox.square(
-          dimension: DatePickerBehavior.cellSize,
+          dimension: ExpressiveDatePickerBehavior.cellSize,
           child: Stack(
             alignment: Alignment.center,
             children: <Widget>[
@@ -6799,7 +6878,8 @@ class _ExpressiveCalendarState extends State<ExpressiveCalendar> {
                   child: CustomPaint(
                     painter: _PreviewEndPainter(
                       color: rangeColor.withValues(alpha: 0.5),
-                      diameter: DatePickerModalTokens.dateContainerWidth,
+                      diameter:
+                          ExpressiveDatePickerModalTokens.dateContainerWidth,
                       ltr: ltr,
                     ),
                   ),
@@ -6827,7 +6907,7 @@ class _ExpressiveCalendarState extends State<ExpressiveCalendar> {
   }
 }
 
-/// A range preview's end, as one shape so its translucent wash is laid
+/// A range preview's end, as one shape so its translucent tint is laid
 /// once: the band from the cell's start edge to the day's centre, then the
 /// day's own circle (a finished range's end), measured from the cell as laid
 /// out (a day is wider than its circle where seven cells share the width).

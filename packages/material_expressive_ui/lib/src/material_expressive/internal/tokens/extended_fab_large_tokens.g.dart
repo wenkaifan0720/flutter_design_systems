@@ -10,7 +10,7 @@ import 'keys.g.dart';
 import 'token_types.g.dart';
 
 /// Compose's `ExtendedFabLargeTokens`.
-abstract final class ExtendedFabLargeTokens {
+abstract final class ExpressiveExtendedFabLargeTokens {
   /// md.comp.extended-fab.large.container.height
   static const ExpressiveDp containerHeight = ExpressiveDp(96.0);
 

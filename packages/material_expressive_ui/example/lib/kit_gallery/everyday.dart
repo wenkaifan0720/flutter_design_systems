@@ -5,7 +5,6 @@ library;
 import 'dart:math' as math;
 
 import 'package:material_expressive_ui/material_expressive_ui.dart';
-import 'package:material_expressive_ui/material_expressive_host.dart';
 
 import 'kit.dart';
 import 'trip.dart';
@@ -81,6 +80,7 @@ class _EverydayHost extends StatelessWidget {
         theme: kitTheme(Brightness.light),
         darkTheme: kitTheme(Brightness.dark),
         brightness: brightness,
+        platform: kitFramePlatform(context),
         // The trip planner reads in the page's direction (its own app's
         // English locale would turn a right-to-left page left to right).
         builder: (inner, _) => Directionality(
@@ -133,7 +133,7 @@ class _Frame extends StatelessWidget {
     // The bar's title starts on the content column's edge: the bar keeps
     // its row clear of the window's side insets, so the column's margin
     // (less the 16dp the title already stands in) joins them. The bar's
-    // ground still runs the full width.
+    // background still runs the full width.
     final media = MediaQuery.of(context);
     final window = media.size.width;
     final column = math.min(maxWidth, math.max(0.0, window - 2 * _margin));

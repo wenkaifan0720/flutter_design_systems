@@ -6,7 +6,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import '../parts/state_face.dart';
+import '../parts/state_container.dart';
 import '../parts/part_style.dart';
 import '../parts/corners.dart';
 import '../component_themes.dart';
@@ -33,7 +33,7 @@ export 'package:ui_core/ui_core.dart'
         RawDataRowDetails;
 
 /// A sorted header's arrow: Material's small icon (a chip's 18dp).
-const double _arrow = AssistChipTokens.iconSize;
+const double _arrow = ExpressiveAssistChipTokens.iconSize;
 
 /// The rows a [RawDataTableController] holds, a page at a time, under a
 /// header that sorts (shadcn's `DataTable`; Material's data table): rows
@@ -43,7 +43,7 @@ const double _arrow = AssistChipTokens.iconSize;
 /// the focus ring inside it. With [selectable] a checkbox stands before
 /// each row and a tristate one before the header, which takes the page.
 /// A sortable header is a pill: its label and an arrow pointing the sort's
-/// way, its state layer on the pill, its target the touch floor tall. Past one page,
+/// way, its state layer on the pill, its target the minimum touch target tall. Past one page,
 /// [ExpressivePagination] stands under the rows.
 ///
 /// The keys are ui_core's: one tab stop for the rows, Up and Down between
@@ -68,7 +68,7 @@ class ExpressiveDataTable<R> extends StatelessWidget {
 
   /// Stateful visual overrides before the data table theme: the header's
   /// words (textStyle, foregroundColor; a sorted column resolves in the
-  /// selected state) and the rows' ground, ink and outline (a chosen row
+  /// selected state) and the rows' background, foreground and outline (a chosen row
   /// resolves selected).
   ///
   /// Reads only `backgroundColor`, `foregroundColor`, `shape`, `corners`,
@@ -146,7 +146,7 @@ class ExpressiveDataTable<R> extends StatelessWidget {
             ),
             if (empty)
               SizedBox(
-                height: ListTokens.itemOneLineContainerHeight,
+                height: ExpressiveListTokens.itemOneLineContainerHeight,
                 child: Center(
                   child: Text(
                     strings.noResults,
@@ -174,7 +174,7 @@ class ExpressiveDataTable<R> extends StatelessWidget {
     );
   }
 
-  /// One line of the table: the checkbox slot, then the cells in their
+  /// One line of the table: the checkbox, then the cells in their
   /// shares, inset as a list item.
   Widget _line(
     BuildContext context, {
@@ -185,7 +185,7 @@ class ExpressiveDataTable<R> extends StatelessWidget {
     final t = context.expressiveTheme;
     return ConstrainedBox(
       constraints: const BoxConstraints(
-        minHeight: ListTokens.itemOneLineContainerHeight,
+        minHeight: ExpressiveListTokens.itemOneLineContainerHeight,
       ),
       child: Padding(
         // A style's padding: the room at a line's ends.
@@ -193,9 +193,9 @@ class ExpressiveDataTable<R> extends StatelessWidget {
             ExpressivePartStyle(t.dataTableTheme, style).padding ??
             EdgeInsetsDirectional.only(
               start: lead == null
-                  ? ListTokens.itemLeadingSpace
+                  ? ExpressiveListTokens.itemLeadingSpace
                   : ExpressiveSpacing.s4,
-              end: ListTokens.itemTrailingSpace,
+              end: ExpressiveListTokens.itemTrailingSpace,
             ),
         child: Row(
           children: <Widget>[
@@ -207,7 +207,8 @@ class ExpressiveDataTable<R> extends StatelessWidget {
               const SizedBox(width: ExpressiveSpacing.s4),
             ],
             for (var i = 0; i < cells.length; i++) ...<Widget>[
-              if (i > 0) const SizedBox(width: ListTokens.itemBetweenSpace),
+              if (i > 0)
+                const SizedBox(width: ExpressiveListTokens.itemBetweenSpace),
               Expanded(
                 flex: i < columns.length ? columnFlex[columns[i].id] ?? 1 : 1,
                 child: cells[i],
@@ -250,13 +251,13 @@ class ExpressiveDataTable<R> extends StatelessWidget {
     // lines up with the cells under it.
     final rtl = Directionality.of(context) == TextDirection.rtl;
     final shift = (column.numeric ? 1 : -1) * (rtl ? -1 : 1) * 8.0;
-    // The pill keeps its 32dp; the header's target is the floor tall.
+    // The pill keeps its 32dp; the header's target is the minimum touch target tall.
     return ExpressiveMinimumInteractiveSize(
       child: Align(
         alignment: align,
         child: Transform.translate(
           offset: Offset(shift, 0),
-          child: ExpressiveStateFace(
+          child: ExpressiveStateContainer(
             states: states,
             shape: t.shapes.full,
             color: expressiveTransparent,
@@ -309,11 +310,11 @@ class ExpressiveDataTable<R> extends StatelessWidget {
       if (row.selected) WidgetState.selected,
     });
     final words = own.text(
-      t.type.of(ListTokens.itemLabelTextFont),
+      t.type.of(ExpressiveListTokens.itemLabelTextFont),
       color: c.role(
         row.selected
-            ? ListTokens.itemSelectedLabelTextColor
-            : ListTokens.itemLabelTextColor,
+            ? ExpressiveListTokens.itemSelectedLabelTextColor
+            : ExpressiveListTokens.itemLabelTextColor,
       ),
     );
     final content = words.color!;
@@ -322,18 +323,18 @@ class ExpressiveDataTable<R> extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
         if (row.index > 0) const ExpressiveDivider(),
-        ExpressiveStateFace(
+        ExpressiveStateContainer(
           states: row.states,
           shape: expressiveOutline(
             t,
-            own.slots,
+            own.layered,
             own.states,
-            t.shapes.of(ListTokens.itemContainerShape),
+            t.shapes.of(ExpressiveListTokens.itemContainerShape),
           ),
           color:
               own.background ??
               (row.selected
-                  ? c.role(ListTokens.itemSelectedContainerColor)
+                  ? c.role(ExpressiveListTokens.itemSelectedContainerColor)
                   : expressiveTransparent),
           contentColor: content,
           focusInward: true,

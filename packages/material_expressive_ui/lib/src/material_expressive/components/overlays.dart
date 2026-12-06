@@ -31,7 +31,7 @@ import '../states.dart';
 import '../theme.dart';
 import 'buttons.dart';
 import '../parts/style_layers.dart';
-import '../parts/slots.dart';
+import '../parts/child_widgets.dart';
 
 // ---------------------------------------------------------------------------
 // The popup route.
@@ -482,7 +482,7 @@ class ExpressiveDialog extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.expressiveTheme;
     final c = t.colors;
-    final body = text != null ? expressiveTextSlot(text!) : content;
+    final body = text != null ? expressiveTextChild(text!) : content;
     final theme = t.dialogTheme.layeredUnder(style);
     Color on(ExpressiveColorRole role) => ExpressiveComponentThemeData.resolve(
       theme.foregroundColor,
@@ -491,8 +491,8 @@ class ExpressiveDialog extends StatelessWidget {
     );
     return ConstrainedBox(
       constraints: const BoxConstraints(
-        minWidth: AlertDialogBehavior.minWidth,
-        maxWidth: AlertDialogBehavior.maxWidth,
+        minWidth: ExpressiveAlertDialogBehavior.minWidth,
+        maxWidth: ExpressiveAlertDialogBehavior.maxWidth,
       ),
       // Raised by showExpressiveDialog, the route's node is the dialog (its
       // role, and the title names it); laid out in place, the dialog scopes
@@ -505,12 +505,12 @@ class ExpressiveDialog extends StatelessWidget {
         child: ExpressiveSurface(
           style: style,
           componentStyle: t.dialogTheme,
-          padding: const EdgeInsets.all(AlertDialogBehavior.padding),
-          shape: t.shapes.of(DialogTokens.containerShape),
+          padding: const EdgeInsets.all(ExpressiveAlertDialogBehavior.padding),
+          shape: t.shapes.of(ExpressiveDialogTokens.containerShape),
           color: ExpressiveComponentThemeData.resolve(
             theme.backgroundColor,
             const <WidgetState>{},
-            c.role(DialogTokens.containerColor),
+            c.role(ExpressiveDialogTokens.containerColor),
           ),
           // The text shrinks (and scrolls) only where the height is bounded:
           // laid out in place in a scrolling page, the dialog is as tall as
@@ -527,36 +527,40 @@ class ExpressiveDialog extends StatelessWidget {
                     if (icon != null)
                       Padding(
                         padding: const EdgeInsets.only(
-                          bottom: AlertDialogBehavior.iconPaddingBottom,
+                          bottom:
+                              ExpressiveAlertDialogBehavior.iconPaddingBottom,
                         ),
                         child: Center(
-                          child: expressivePlainIconSlot(
+                          child: expressivePlainIconChild(
                             icon!,
                             size:
                                 theme.iconSize?.resolve(const {}) ??
-                                DialogTokens.iconSize,
-                            color: c.role(DialogTokens.iconColor),
+                                ExpressiveDialogTokens.iconSize,
+                            color: c.role(ExpressiveDialogTokens.iconColor),
                           ),
                         ),
                       ),
                     if (title != null)
                       Padding(
                         padding: const EdgeInsets.only(
-                          bottom: AlertDialogBehavior.titlePaddingBottom,
+                          bottom:
+                              ExpressiveAlertDialogBehavior.titlePaddingBottom,
                         ),
                         child: Semantics(
                           header: true,
                           namesRoute: true,
-                          child: expressiveTextSlot(
+                          child: expressiveTextChild(
                             title!,
                             textAlign: icon == null
                                 ? TextAlign.start
                                 : TextAlign.center,
                             style: t.type
-                                .of(DialogTokens.headlineFont)
+                                .of(ExpressiveDialogTokens.headlineFont)
                                 .merge(theme.textStyle?.resolve(const {}))
                                 .copyWith(
-                                  color: on(DialogTokens.headlineColor),
+                                  color: on(
+                                    ExpressiveDialogTokens.headlineColor,
+                                  ),
                                 ),
                           ),
                         ),
@@ -565,15 +569,19 @@ class ExpressiveDialog extends StatelessWidget {
                       text(
                         Padding(
                           padding: const EdgeInsets.only(
-                            bottom: AlertDialogBehavior.textPaddingBottom,
+                            bottom:
+                                ExpressiveAlertDialogBehavior.textPaddingBottom,
                           ),
                           child: SingleChildScrollView(
                             child: DefaultTextStyle.merge(
                               style: t.type
-                                  .of(DialogTokens.supportingTextFont)
+                                  .of(ExpressiveDialogTokens.supportingTextFont)
                                   .merge(theme.textStyle?.resolve(const {}))
                                   .copyWith(
-                                    color: on(DialogTokens.supportingTextColor),
+                                    color: on(
+                                      ExpressiveDialogTokens
+                                          .supportingTextColor,
+                                    ),
                                   ),
                               child: body,
                             ),
@@ -634,16 +642,16 @@ class _DialogActions extends StatelessWidget {
     // comes off the stacked spacing (`buttonPaddingFromMICS`).
     final touch = math.max(
       0.0,
-      ExpressiveMinimumInteractiveSize.floorAt(context).height -
-          ButtonSmallTokens.containerHeight,
+      ExpressiveMinimumInteractiveSize.minimumSizeAt(context).height -
+          ExpressiveButtonSmallTokens.containerHeight,
     );
     final runSpacing = clampDouble(
-      AlertDialogBehavior.actionRunSpacing - touch,
+      ExpressiveAlertDialogBehavior.actionRunSpacing - touch,
       0,
-      AlertDialogBehavior.actionRunSpacing,
+      ExpressiveAlertDialogBehavior.actionRunSpacing,
     );
     return RawActionBar(
-      spacing: AlertDialogBehavior.actionSpacing,
+      spacing: ExpressiveAlertDialogBehavior.actionSpacing,
       overflowSpacing: runSpacing,
       children: <Widget>[
         for (final action in actions) _action(context, action),
@@ -707,16 +715,20 @@ class _TextAction extends StatelessWidget {
     final c = t.colors;
     final enabled = onPressed != null;
     final content = enabled
-        ? (destructive ? c.error : c.role(TextButtonTokens.labelColor))
+        ? (destructive
+              ? c.error
+              : c.role(ExpressiveTextButtonTokens.labelColor))
         : c
-              .role(TextButtonTokens.disabledLabelColor)
-              .withValues(alpha: TextButtonTokens.disabledLabelOpacity);
+              .role(ExpressiveTextButtonTokens.disabledLabelColor)
+              .withValues(
+                alpha: ExpressiveTextButtonTokens.disabledLabelOpacity,
+              );
     return ExpressivePressable(
       componentStyle: t.buttonTheme.layeredUnder(t.textButtonTheme),
       shapes: ExpressivePressShapes.all(
-        t.shapes.of(ButtonSmallTokens.containerShapeRound),
+        t.shapes.of(ExpressiveButtonSmallTokens.containerShapeRound),
       ),
-      motion: ButtonBehavior.pressMotion,
+      motion: ExpressiveButtonBehavior.pressMotion,
       color: content.withValues(alpha: 0),
       contentColor: content,
       onPressed: onPressed,
@@ -730,20 +742,20 @@ class _TextAction extends StatelessWidget {
           heightFactor: 1,
           child: ExpressiveStyledContent(
             minimumSize: const Size(
-              AlertDialogBehavior.actionMinWidth,
-              ButtonSmallTokens.containerHeight,
+              ExpressiveAlertDialogBehavior.actionMinWidth,
+              ExpressiveButtonSmallTokens.containerHeight,
             ),
             padding: const EdgeInsets.symmetric(
-              horizontal: AlertDialogBehavior.actionHorizontalPadding,
+              horizontal: ExpressiveAlertDialogBehavior.actionHorizontalPadding,
               // The small button's top and bottom: at large text a text
               // action stands as tall as a filled confirm beside it.
-              vertical: ButtonBehavior.smallVerticalPadding,
+              vertical: ExpressiveButtonBehavior.smallVerticalPadding,
             ),
-            textStyle: t.type.of(DialogTokens.actionLabelTextFont),
+            textStyle: t.type.of(ExpressiveDialogTokens.actionLabelTextFont),
             // Compose's TextButton text wraps: a label wider than the
             // dialog (large text) breaks between its words rather than
             // losing its end.
-            child: expressiveTextSlot(label, textAlign: TextAlign.center),
+            child: expressiveTextChild(label, textAlign: TextAlign.center),
           ),
         ),
       ),
@@ -782,8 +794,8 @@ Future<T?> showExpressiveDialog<T>({
       dampingRatio: spring.dampingRatio,
       stiffness: spring.stiffness,
       barrierColor: colors
-          .role(ScrimTokens.containerColor)
-          .withValues(alpha: ScrimTokens.containerOpacity),
+          .role(ExpressiveScrimTokens.containerColor)
+          .withValues(alpha: ExpressiveScrimTokens.containerOpacity),
       barrierDismissible: barrierDismissible,
       barrierLabel: Localizations.of<MaterialLocalizations>(
         context,
@@ -798,7 +810,7 @@ Future<T?> showExpressiveDialog<T>({
             child: Padding(
               padding:
                   MediaQuery.viewInsetsOf(context) +
-                  const EdgeInsets.all(AlertDialogBehavior.padding),
+                  const EdgeInsets.all(ExpressiveAlertDialogBehavior.padding),
               child: Center(child: Builder(builder: builder)),
             ),
           ),
@@ -922,39 +934,41 @@ class ExpressivePlainTooltip extends StatelessWidget {
     final scoped = t.tooltipTheme.layeredUnder(style);
     return ConstrainedBox(
       constraints: const BoxConstraints(
-        minWidth: TooltipBehavior.minWidth,
-        maxWidth: TooltipBehavior.plainMaxWidth,
-        minHeight: TooltipBehavior.minHeight,
+        minWidth: ExpressiveTooltipBehavior.minWidth,
+        maxWidth: ExpressiveTooltipBehavior.plainMaxWidth,
+        minHeight: ExpressiveTooltipBehavior.minHeight,
       ),
       child: ExpressiveSurface(
         style: style,
         componentStyle: t.tooltipTheme,
         shapeDecorator: (shape) => _withCaret(shape, caret),
         shape: _withCaret(
-          t.shapes.of(PlainTooltipTokens.containerShape),
+          t.shapes.of(ExpressivePlainTooltipTokens.containerShape),
           caret,
         ),
-        color: t.colors.role(PlainTooltipTokens.containerColor),
+        color: t.colors.role(ExpressivePlainTooltipTokens.containerColor),
         clipBehavior: Clip.none,
         padding: const EdgeInsets.symmetric(
-          horizontal: TooltipBehavior.plainHorizontalPadding,
+          horizontal: ExpressiveTooltipBehavior.plainHorizontalPadding,
         ),
         // Above and below the text as Compose pads it, not moved by
         // density: a denser surface would lose it while the least height
         // stays, and the text would ride the top edge.
         child: Padding(
           padding: const EdgeInsets.symmetric(
-            vertical: TooltipBehavior.plainVerticalPadding,
+            vertical: ExpressiveTooltipBehavior.plainVerticalPadding,
           ),
-          child: expressiveTextSlot(
+          child: expressiveTextChild(
             message,
             style: t.type
-                .of(PlainTooltipTokens.supportingTextFont)
+                .of(ExpressivePlainTooltipTokens.supportingTextFont)
                 .merge(scoped.textStyle?.resolve(const {}))
                 .copyWith(
                   color:
                       scoped.foregroundColor?.resolve(const {}) ??
-                      t.colors.role(PlainTooltipTokens.supportingTextColor),
+                      t.colors.role(
+                        ExpressivePlainTooltipTokens.supportingTextColor,
+                      ),
                 ),
           ),
         ),
@@ -990,7 +1004,7 @@ class ExpressivePlainTooltip extends StatelessWidget {
 /// side, 320dp wide at most.
 ///
 /// The action is a text button ([actionLabel] running [onAction]), or a
-/// widget of the caller's own ([action], Compose's `action` slot), drawn in
+/// widget of the caller's own ([action], Compose's `action`), drawn in
 /// the same row; a caller passes one or the other, never both.
 class ExpressiveRichTooltip extends StatelessWidget {
   /// A rich tooltip showing [text], with an optional [title] and action.
@@ -1031,9 +1045,9 @@ class ExpressiveRichTooltip extends StatelessWidget {
   final VoidCallback? onAction;
 
   /// The action as a widget of the caller's own, in place of the text
-  /// action: Compose's `RichTooltip(action = …)` slot. It stands where the
+  /// action: Compose's `RichTooltip(action = …)`. It stands where the
   /// text action stands (at the start of the action row, the row at least
-  /// its least height, over its bottom gap) and wears what Compose's slot
+  /// its least height, over its bottom gap) and wears what Compose's `action`
   /// provides: the action label's type (`labelLarge`) in its colour
   /// (`primary`) as its default text style and icon colour.
   final Widget? action;
@@ -1052,43 +1066,46 @@ class ExpressiveRichTooltip extends StatelessWidget {
     final slot = action;
     final hasAction = slot != null || actionLabel != null;
     final textStyle = t.type
-        .of(RichTooltipTokens.supportingTextFont)
+        .of(ExpressiveRichTooltipTokens.supportingTextFont)
         .merge(scoped.textStyle?.resolve(const {}))
-        .copyWith(color: on(RichTooltipTokens.supportingTextColor));
+        .copyWith(color: on(ExpressiveRichTooltipTokens.supportingTextColor));
     // `Modifier.textVerticalPadding`: from the baseline under a subhead or
     // over an action, else the plain tooltip's padding.
     final Widget body = hasTitle || hasAction
         ? Padding(
             padding: const EdgeInsets.only(
-              bottom: TooltipBehavior.textBottomPadding,
+              bottom: ExpressiveTooltipBehavior.textBottomPadding,
             ),
             child: _FromBaseline(
-              TooltipBehavior.textBaseline,
-              child: expressiveTextSlot(text, style: textStyle),
+              ExpressiveTooltipBehavior.textBaseline,
+              child: expressiveTextChild(text, style: textStyle),
             ),
           )
         : Padding(
             padding: const EdgeInsets.symmetric(
-              vertical: TooltipBehavior.plainVerticalPadding,
+              vertical: ExpressiveTooltipBehavior.plainVerticalPadding,
             ),
-            child: expressiveTextSlot(text, style: textStyle),
+            child: expressiveTextChild(text, style: textStyle),
           );
     return ConstrainedBox(
       constraints: const BoxConstraints(
-        minWidth: TooltipBehavior.minWidth,
-        maxWidth: TooltipBehavior.richMaxWidth,
-        minHeight: TooltipBehavior.minHeight,
+        minWidth: ExpressiveTooltipBehavior.minWidth,
+        maxWidth: ExpressiveTooltipBehavior.richMaxWidth,
+        minHeight: ExpressiveTooltipBehavior.minHeight,
       ),
       child: ExpressiveSurface(
         style: style,
         componentStyle: t.tooltipTheme,
         shapeDecorator: (shape) => _withCaret(shape, caret),
-        shape: _withCaret(t.shapes.of(RichTooltipTokens.containerShape), caret),
-        color: c.role(RichTooltipTokens.containerColor),
-        shadowElevation: RichTooltipTokens.containerElevation,
+        shape: _withCaret(
+          t.shapes.of(ExpressiveRichTooltipTokens.containerShape),
+          caret,
+        ),
+        color: c.role(ExpressiveRichTooltipTokens.containerColor),
+        shadowElevation: ExpressiveRichTooltipTokens.containerElevation,
         clipBehavior: Clip.none,
         padding: const EdgeInsets.symmetric(
-          horizontal: TooltipBehavior.richHorizontalPadding,
+          horizontal: ExpressiveTooltipBehavior.richHorizontalPadding,
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -1096,24 +1113,26 @@ class ExpressiveRichTooltip extends StatelessWidget {
           children: <Widget>[
             if (hasTitle)
               _FromBaseline(
-                TooltipBehavior.titleBaseline,
-                child: expressiveTextSlot(
+                ExpressiveTooltipBehavior.titleBaseline,
+                child: expressiveTextChild(
                   title!,
                   style: t.type
-                      .of(RichTooltipTokens.subheadFont)
+                      .of(ExpressiveRichTooltipTokens.subheadFont)
                       .merge(scoped.textStyle?.resolve(const {}))
-                      .copyWith(color: on(RichTooltipTokens.subheadColor)),
+                      .copyWith(
+                        color: on(ExpressiveRichTooltipTokens.subheadColor),
+                      ),
                 ),
               ),
             body,
             if (hasAction)
               Padding(
                 padding: const EdgeInsets.only(
-                  bottom: TooltipBehavior.actionBottomPadding,
+                  bottom: ExpressiveTooltipBehavior.actionBottomPadding,
                 ),
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(
-                    minHeight: TooltipBehavior.actionMinHeight,
+                    minHeight: ExpressiveTooltipBehavior.actionMinHeight,
                   ),
                   child: slot == null
                       ? _TextAction(label: actionLabel!, onPressed: onAction)
@@ -1157,11 +1176,11 @@ class ExpressiveRichTooltip extends StatelessWidget {
   }
 }
 
-/// What Compose's `RichTooltip` provides its `action` slot
+/// What Compose's `RichTooltip` provides its `action`
 /// (`CompositionLocalProvider(LocalContentColor provides
 /// actionContentColor, LocalTextStyle provides actionLabelTextStyle)`): the
 /// action label's colour and type as the default text style and the icon
-/// colour, the slot at the row's top start as its `Box` places it.
+/// colour, the action at the row's top start as its `Box` places it.
 class _ActionSlot extends StatelessWidget {
   const _ActionSlot({required this.child});
 
@@ -1170,7 +1189,9 @@ class _ActionSlot extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.expressiveTheme;
-    final color = t.colors.role(RichTooltipTokens.actionLabelTextColor);
+    final color = t.colors.role(
+      ExpressiveRichTooltipTokens.actionLabelTextColor,
+    );
     return Align(
       alignment: AlignmentDirectional.topStart,
       widthFactor: 1,
@@ -1179,7 +1200,7 @@ class _ActionSlot extends StatelessWidget {
         data: IconThemeData(color: color),
         child: DefaultTextStyle(
           style: t.type
-              .of(RichTooltipTokens.actionLabelTextFont)
+              .of(ExpressiveRichTooltipTokens.actionLabelTextFont)
               .copyWith(color: color),
           child: child,
         ),
@@ -1277,7 +1298,7 @@ class _CaretBorder extends ShapeBorder {
       _CaretBorder(shape.scale(t) as OutlinedBorder, caret);
 
   Path _caret(Rect rect, TextDirection? textDirection) {
-    const half = TooltipBehavior.caretWidth / 2;
+    const half = ExpressiveTooltipBehavior.caretWidth / 2;
     final radii = switch (shape) {
       final ExpressiveCornerBorder corners => corners.radiiOn(rect),
       _ => BorderRadius.zero,
@@ -1293,8 +1314,8 @@ class _CaretBorder extends ShapeBorder {
     final x = low > high ? rect.center.dx : clampDouble(along, low, high);
     final edge = caret.below ? rect.top : rect.bottom;
     final tip = caret.below
-        ? edge - TooltipBehavior.caretHeight
-        : edge + TooltipBehavior.caretHeight;
+        ? edge - ExpressiveTooltipBehavior.caretHeight
+        : edge + ExpressiveTooltipBehavior.caretHeight;
     return Path()
       ..moveTo(x - half, edge)
       ..lineTo(x, tip)
@@ -1561,7 +1582,7 @@ class _ExpressiveTooltipState extends State<ExpressiveTooltip> {
   @override
   Widget build(BuildContext context) => MergeSemantics(
     child: Semantics(
-      tooltip: expressiveSlotText(widget.message ?? widget.text),
+      tooltip: expressiveChildText(widget.message ?? widget.text),
       onLongPress: _showByUser,
       child: Focus(
         canRequestFocus: false,
@@ -1603,7 +1624,7 @@ class _ExpressiveTooltipState extends State<ExpressiveTooltip> {
 ///
 /// Its action is a text button ([actionLabel], [onAction]: the coach mark
 /// closes first, then tells [onDismissed] and runs [onAction]) or a widget
-/// of the caller's own ([action], Compose's `RichTooltip` `action` slot),
+/// of the caller's own ([action], Compose's `RichTooltip` `action`),
 /// which closes it as the caller decides (it sets [visible] false). A tap
 /// outside, Back and Escape close it too, and [onDismissed] tells the app,
 /// which stops showing it.
@@ -1908,7 +1929,9 @@ class _TooltipPresenter {
     _timer?.cancel();
     _timer = timeout
         ? Timer(
-            const Duration(milliseconds: TooltipBehavior.showDuration),
+            const Duration(
+              milliseconds: ExpressiveTooltipBehavior.showDuration,
+            ),
             hide,
           )
         : null;
@@ -2018,7 +2041,7 @@ class _TooltipPresenter {
 }
 
 /// The overlay layer a tooltip lives in: the bubble placed beside its
-/// anchor, scaling from [TooltipBehavior.closedScale] and fading as [shown]
+/// anchor, scaling from [ExpressiveTooltipBehavior.closedScale] and fading as [shown]
 /// turns.
 class _TooltipLayer extends StatefulWidget {
   const _TooltipLayer({
@@ -2065,7 +2088,7 @@ class _TooltipLayerState extends State<_TooltipLayer>
     with TickerProviderStateMixin {
   late final AnimationController _scale = AnimationController.unbounded(
     vsync: this,
-    value: TooltipBehavior.closedScale,
+    value: ExpressiveTooltipBehavior.closedScale,
   );
   late final AnimationController _alpha = AnimationController(vsync: this);
   final _TooltipGeometry _geometry = _TooltipGeometry();
@@ -2088,10 +2111,10 @@ class _TooltipLayerState extends State<_TooltipLayer>
     final motion = widget.motion;
     final shown = widget.shown.value;
     _scale.springTo(
-      shown ? 1 : TooltipBehavior.closedScale,
-      motion.spring(TooltipBehavior.scaleMotion),
+      shown ? 1 : ExpressiveTooltipBehavior.closedScale,
+      motion.spring(ExpressiveTooltipBehavior.scaleMotion),
     );
-    final effects = motion.spring(TooltipBehavior.alphaMotion);
+    final effects = motion.spring(ExpressiveTooltipBehavior.alphaMotion);
     if (shown) {
       _alpha.animateWith(
         rawSpringSimulation(effects, from: _alpha.value, to: 1),
@@ -2157,8 +2180,9 @@ class _TooltipLayerState extends State<_TooltipLayer>
         anchor: widget.anchor(),
         position: widget.position,
         spacing: widget.caret
-            ? TooltipBehavior.anchorSpacing + TooltipBehavior.caretHeight
-            : TooltipBehavior.anchorSpacing,
+            ? ExpressiveTooltipBehavior.anchorSpacing +
+                  ExpressiveTooltipBehavior.caretHeight
+            : ExpressiveTooltipBehavior.anchorSpacing,
         geometry: _geometry,
       ),
       child: FadeTransition(

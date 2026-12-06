@@ -144,24 +144,21 @@ class _Hero extends StatelessWidget {
   Widget build(BuildContext context) => kitSection(
     'Hero sizes · L 96 · XL 136',
     children: <Widget>[
-      ExpressiveHeroMoment(
-        label: 'record',
-        child: _wrap(const <Widget>[
-          ExpressiveIconButton.filledTonal(
-            Icon(ExpressiveSymbols.pause),
-            size: ExpressiveIconButtonSize.large,
-            semanticLabel: 'Pause',
-            onPressed: _noop,
-          ),
-          ExpressiveIconButton.filled(
-            Icon(ExpressiveSymbols.mic),
-            size: ExpressiveIconButtonSize.extraLarge,
-            shape: ExpressiveIconButtonShape.square,
-            semanticLabel: 'Record',
-            onPressed: _noop,
-          ),
-        ]),
-      ),
+      _wrap(const <Widget>[
+        ExpressiveIconButton.filledTonal(
+          Icon(ExpressiveSymbols.pause),
+          size: ExpressiveIconButtonSize.large,
+          semanticLabel: 'Pause',
+          onPressed: _noop,
+        ),
+        ExpressiveIconButton.filled(
+          Icon(ExpressiveSymbols.mic),
+          size: ExpressiveIconButtonSize.extraLarge,
+          shape: ExpressiveIconButtonShape.square,
+          semanticLabel: 'Record',
+          onPressed: _noop,
+        ),
+      ]),
       const _Caption('One hero moment per page: the primary action only.'),
     ],
   );

@@ -1,5 +1,5 @@
 /// The interaction states: the state-layer opacities from the generated
-/// `StateTokens`, and the shared pressable every pressable component builds
+/// `ExpressiveStateTokens`, and the shared pressable every pressable component builds
 /// on — taps and keyboard activation, the press and selected shape morph on
 /// the component's spring, the ripple and state-layer colours, semantics
 /// by role, elevation by state and the touch target (ui_core's floor).
@@ -47,7 +47,7 @@ Widget _pressable({
   bool selected = false,
   ExpressivePressRole role = ExpressivePressRole.button,
   ExpressiveStateElevation elevation = ExpressiveStateElevation.none,
-  double size = HostBehavior.minimumInteractiveComponentSize + 8,
+  double size = ExpressiveHostBehavior.minimumInteractiveComponentSize + 8,
   FocusNode? focusNode,
   Key? key,
 }) => ExpressivePressable(
@@ -57,7 +57,7 @@ Widget _pressable({
     pressed: _pressed,
     selected: _selected,
   ),
-  motion: ButtonBehavior.pressMotion,
+  motion: ExpressiveButtonBehavior.pressMotion,
   color: _theme.colors.primary,
   contentColor: _theme.colors.onPrimary,
   onPressed: onPressed,
@@ -75,12 +75,18 @@ ShapeBorder _shapeOf(WidgetTester tester) =>
 
 void main() {
   group('ExpressiveStateLayers', () {
-    test('are the generated StateTokens, on every theme', () {
+    test('are the generated ExpressiveStateTokens, on every theme', () {
       const layers = ExpressiveStateLayers.tokens;
-      expect(layers.hoverOpacity, StateTokens.hoverStateLayerOpacity);
-      expect(layers.focusOpacity, StateTokens.focusStateLayerOpacity);
-      expect(layers.pressedOpacity, StateTokens.pressedStateLayerOpacity);
-      expect(layers.draggedOpacity, StateTokens.draggedStateLayerOpacity);
+      expect(layers.hoverOpacity, ExpressiveStateTokens.hoverStateLayerOpacity);
+      expect(layers.focusOpacity, ExpressiveStateTokens.focusStateLayerOpacity);
+      expect(
+        layers.pressedOpacity,
+        ExpressiveStateTokens.pressedStateLayerOpacity,
+      );
+      expect(
+        layers.draggedOpacity,
+        ExpressiveStateTokens.draggedStateLayerOpacity,
+      );
       expect(
         <double>[
           layers.hoverOpacity,
@@ -174,7 +180,7 @@ void main() {
               hovered: hovered,
               focused: focused,
             ),
-            motion: ButtonBehavior.pressMotion,
+            motion: ExpressiveButtonBehavior.pressMotion,
             color: _theme.colors.primary,
             contentColor: _theme.colors.onPrimary,
             focusNode: node,
@@ -330,7 +336,7 @@ void main() {
       }),
     );
 
-    testWidgets('inkRect centres the unbounded ink on a part, drawn whole', (
+    testWidgets('rippleRect centres the unbounded ink on a part, drawn whole', (
       tester,
     ) async {
       const part = Rect.fromLTWH(4, 8, 16, 16);
@@ -338,12 +344,12 @@ void main() {
         _app(
           ExpressivePressable(
             shapes: ExpressivePressShapes.all(_rest),
-            motion: ButtonBehavior.pressMotion,
+            motion: ExpressiveButtonBehavior.pressMotion,
             color: _theme.colors.primary,
             contentColor: _theme.colors.onPrimary,
             bounded: false,
             rippleRadius: 20,
-            inkRect: (size) => part,
+            rippleRect: (size) => part,
             onPressed: () {},
             child: const SizedBox(width: 52, height: 32),
           ),
@@ -490,7 +496,7 @@ void main() {
         _app(
           ExpressivePressable(
             shapes: ExpressivePressShapes.all(_rest),
-            motion: ButtonBehavior.pressMotion,
+            motion: ExpressiveButtonBehavior.pressMotion,
             color: _theme.colors.secondaryContainer,
             contentColor: _theme.colors.onSecondaryContainer,
             onPressed: () {},
@@ -521,7 +527,7 @@ void main() {
       }) => _app(
         ExpressivePressable(
           shapes: ExpressivePressShapes.all(_rest),
-          motion: ButtonBehavior.pressMotion,
+          motion: ExpressiveButtonBehavior.pressMotion,
           color: _theme.colors.surfaceContainer,
           contentColor: _theme.colors.onSurface,
           onPressed: onPressed,

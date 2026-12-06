@@ -4,6 +4,7 @@
 library;
 
 import 'package:flutter/foundation.dart';
+import 'package:material_ui/material_ui.dart' show MaterialScrollBehavior;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core_test/ui_core_test.dart';
@@ -52,6 +53,18 @@ String? _misread(String what, String problem) {
     return "a toggle group's button: its own 32dp face at compact density "
         'in its 48dp touch target (the target read as its cell)';
   }
+  // The trip planner's wide navigation rail (ExpressiveAppShell at 1440):
+  // its chosen item's indicator hugs the icon and label, as Compose's
+  // WideNavigationRailItem draws it; the row is the item's target, not a
+  // cell drawn.
+  if (what.startsWith('trip ') &&
+      what.endsWith(' 1440') &&
+      RegExp(
+        r'^compact · a control "[^"]*\nTab \d+ of \d+": its chosen fill is '
+        r'[\d.]+ by 48 px in its cell of [\d.]+ by 48;',
+      ).hasMatch(problem)) {
+    return "a wide rail's chosen item: its indicator hugs its icon and label";
+  }
   if ((what == 'nav' || what == 'badge') &&
       RegExp(
         r'^\w+ · a control "[^"]*": the capitals of "\d+" are drawn [\d.]+ '
@@ -88,7 +101,12 @@ Future<void> _sweep(
 ) async {
   final report = await _check.checkDensities(
     densities: {_density: (context, child) => child},
-    screen: (context) => screen(),
+    // In the scrolling an Expressive app gives its pages (ExpressiveApp's):
+    // a page here stands alone, outside the example's app.
+    screen: (context) => ScrollConfiguration(
+      behavior: const MaterialScrollBehavior(),
+      child: screen(),
+    ),
     pump: (widget) async {
       await tester.pumpWidget(widget);
       await settle(tester);

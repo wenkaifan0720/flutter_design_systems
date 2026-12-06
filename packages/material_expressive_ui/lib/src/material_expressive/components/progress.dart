@@ -21,9 +21,8 @@ import '../parts/style_side.dart';
 import '../spacing.dart';
 import '../strings.dart';
 import '../theme.dart';
-import 'hero.dart';
 import '../parts/style_layers.dart';
-import '../parts/slots.dart';
+import '../parts/child_widgets.dart';
 
 import 'package:ui_core/ui_core.dart';
 
@@ -56,18 +55,18 @@ double _bezier(double x1, double y1, double x2, double y2, double x) {
 }
 
 double _emphasizedAccelerate(double x) => _bezier(
-  ProgressEasingBehavior.emphasizedAccelerateX1,
-  ProgressEasingBehavior.emphasizedAccelerateY1,
-  ProgressEasingBehavior.emphasizedAccelerateX2,
-  ProgressEasingBehavior.emphasizedAccelerateY2,
+  ExpressiveProgressEasingBehavior.emphasizedAccelerateX1,
+  ExpressiveProgressEasingBehavior.emphasizedAccelerateY1,
+  ExpressiveProgressEasingBehavior.emphasizedAccelerateX2,
+  ExpressiveProgressEasingBehavior.emphasizedAccelerateY2,
   x,
 );
 
 double _standard(double x) => _bezier(
-  ProgressEasingBehavior.standardX1,
-  ProgressEasingBehavior.standardY1,
-  ProgressEasingBehavior.standardX2,
-  ProgressEasingBehavior.standardY2,
+  ExpressiveProgressEasingBehavior.standardX1,
+  ExpressiveProgressEasingBehavior.standardY1,
+  ExpressiveProgressEasingBehavior.standardX2,
+  ExpressiveProgressEasingBehavior.standardY2,
   x,
 );
 
@@ -86,27 +85,27 @@ double _lineEnd(double ms, int delay, int duration) {
 /// The four line ends of the linear indeterminate indicator at [elapsed]:
 /// first head, first tail, second head, second tail.
 List<double> _linearIndeterminateEnds(Duration elapsed) {
-  final ms = _ms(elapsed) % ProgressIndicatorBehavior.linearDuration;
+  final ms = _ms(elapsed) % ExpressiveProgressIndicatorBehavior.linearDuration;
   return <double>[
     _lineEnd(
       ms,
-      ProgressIndicatorBehavior.firstLineHeadDelay,
-      ProgressIndicatorBehavior.firstLineHeadDuration,
+      ExpressiveProgressIndicatorBehavior.firstLineHeadDelay,
+      ExpressiveProgressIndicatorBehavior.firstLineHeadDuration,
     ),
     _lineEnd(
       ms,
-      ProgressIndicatorBehavior.firstLineTailDelay,
-      ProgressIndicatorBehavior.firstLineTailDuration,
+      ExpressiveProgressIndicatorBehavior.firstLineTailDelay,
+      ExpressiveProgressIndicatorBehavior.firstLineTailDuration,
     ),
     _lineEnd(
       ms,
-      ProgressIndicatorBehavior.secondLineHeadDelay,
-      ProgressIndicatorBehavior.secondLineHeadDuration,
+      ExpressiveProgressIndicatorBehavior.secondLineHeadDelay,
+      ExpressiveProgressIndicatorBehavior.secondLineHeadDuration,
     ),
     _lineEnd(
       ms,
-      ProgressIndicatorBehavior.secondLineTailDelay,
-      ProgressIndicatorBehavior.secondLineTailDuration,
+      ExpressiveProgressIndicatorBehavior.secondLineTailDelay,
+      ExpressiveProgressIndicatorBehavior.secondLineTailDuration,
     ),
   ];
 }
@@ -118,19 +117,22 @@ List<double> _linearIndeterminateEnds(Duration elapsed) {
 ({double rotation, double sweep}) _circularIndeterminateState(
   Duration elapsed,
 ) {
-  const duration = ProgressIndicatorBehavior.circularDuration;
-  const delay = ProgressIndicatorBehavior.circularRotationDelay;
-  const step = ProgressIndicatorBehavior.circularRotationDuration;
+  const duration = ExpressiveProgressIndicatorBehavior.circularDuration;
+  const delay = ExpressiveProgressIndicatorBehavior.circularRotationDelay;
+  const step = ExpressiveProgressIndicatorBehavior.circularRotationDuration;
   final ms = _ms(elapsed) % duration;
   final global =
-      ms / duration * ProgressIndicatorBehavior.circularGlobalRotationTarget;
+      ms /
+      duration *
+      ExpressiveProgressIndicatorBehavior.circularGlobalRotationTarget;
   final quarter =
-      ProgressIndicatorBehavior.circularRotationTarget / (duration ~/ delay);
+      ExpressiveProgressIndicatorBehavior.circularRotationTarget /
+      (duration ~/ delay);
   final k = ms ~/ delay;
   final within = ms - k * delay;
   final additional = k * quarter + math.min(1.0, within / step) * quarter;
-  const min = ProgressIndicatorBehavior.circularMinProgress;
-  const max = ProgressIndicatorBehavior.circularMaxProgress;
+  const min = ExpressiveProgressIndicatorBehavior.circularMinProgress;
+  const max = ExpressiveProgressIndicatorBehavior.circularMaxProgress;
   final half = duration / 2;
   final sweep = ms < half
       ? min + (max - min) * (ms / half)
@@ -208,8 +210,8 @@ abstract class _ProgressState<T extends StatefulWidget> extends State<T>
     if (!wavy) return 0;
     final v = value;
     if (v == null) return 1;
-    return v <= WavyProgressIndicatorBehavior.amplitudeLowProgress ||
-            v >= WavyProgressIndicatorBehavior.amplitudeHighProgress
+    return v <= ExpressiveWavyProgressIndicatorBehavior.amplitudeLowProgress ||
+            v >= ExpressiveWavyProgressIndicatorBehavior.amplitudeHighProgress
         ? 0
         : 1;
   }
@@ -256,7 +258,7 @@ abstract class _ProgressState<T extends StatefulWidget> extends State<T>
 
   /// The frame a still indeterminate indicator holds.
   static const Duration _stillFrame = Duration(
-    milliseconds: ProgressIndicatorBehavior.firstLineTailDelay,
+    milliseconds: ExpressiveProgressIndicatorBehavior.firstLineTailDelay,
   );
 
   @override
@@ -303,7 +305,8 @@ class _VerticalSemanticsBounds extends SingleChildRenderObjectWidget {
   /// The padding in whole device pixels, as Compose's `roundToPx` takes it.
   static double _padding(BuildContext context) {
     final ratio = MediaQuery.maybeDevicePixelRatioOf(context) ?? 1;
-    return (ProgressIndicatorBehavior.verticalSemanticsBoundsPadding * ratio)
+    return (ExpressiveProgressIndicatorBehavior.verticalSemanticsBoundsPadding *
+                ratio)
             .roundToDouble() /
         ratio;
   }
@@ -376,7 +379,7 @@ class ExpressiveLinearProgressIndicator extends StatefulWidget {
     super.key,
   });
 
-  /// Stateful slots for the frame; foreground colours its data ink.
+  /// State-dependent overrides for the frame; foregroundColor colours its data.
   ///
   /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
   /// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
@@ -388,18 +391,18 @@ class ExpressiveLinearProgressIndicator extends StatefulWidget {
   /// The progress 0–1, or null while indeterminate.
   final double? value;
 
-  /// Whether the active indicator displays a travelling wave: a hero moment
-  /// by Material's guidance (one per page, in an [ExpressiveHeroMoment]).
+  /// Whether the active indicator displays a travelling wave, which
+  /// Material's guidance keeps to one standout indicator a page.
   final bool wavy;
 
   /// Whether the indicator fills the width available instead of its 240dp.
   final bool expand;
 
   /// The active indicator's colour
-  /// (`ProgressIndicatorTokens.activeIndicatorColor`).
+  /// (`ExpressiveProgressIndicatorTokens.activeIndicatorColor`).
   final Color? color;
 
-  /// The track's colour (`ProgressIndicatorTokens.trackColor`).
+  /// The track's colour (`ExpressiveProgressIndicatorTokens.trackColor`).
   final Color? trackColor;
 
   /// What a screen reader calls the indicator.
@@ -451,7 +454,7 @@ class ExpressiveMeter extends StatelessWidget {
     super.key,
   }) : assert(limit > 0, 'a meter measures against a positive limit');
 
-  /// Stateful slots for the frame; foreground colours its data ink.
+  /// State-dependent overrides for the frame; foregroundColor colours its data.
   ///
   /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
   /// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
@@ -499,8 +502,8 @@ class ExpressiveMeter extends StatelessWidget {
       padding: EdgeInsets.zero,
       child: Semantics(
         container: true,
-        label: expressiveSlotText(label),
-        value: <String>[figure, ?expressiveSlotText(note)].join(', '),
+        label: expressiveChildText(label),
+        value: <String>[figure, ?expressiveChildText(note)].join(', '),
         child: ExcludeSemantics(
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -521,7 +524,7 @@ class ExpressiveMeter extends StatelessWidget {
                           FontFeature.tabularFigures(),
                         ],
                       );
-                  final title = expressiveTextSlot(label, style: titleStyle);
+                  final title = expressiveTextChild(label, style: titleStyle);
                   final amount = Text(
                     figure,
                     style: valueStyle,
@@ -537,7 +540,7 @@ class ExpressiveMeter extends StatelessWidget {
                     textScaler: MediaQuery.textScalerOf(context),
                   )..layout();
                   final titleSize = measure(
-                    expressiveSlotText(label) ?? ' ',
+                    expressiveChildText(label) ?? ' ',
                     titleStyle,
                     Directionality.of(context),
                   );
@@ -579,7 +582,7 @@ class ExpressiveMeter extends StatelessWidget {
               ),
               if (note != null) ...<Widget>[
                 const SizedBox(height: ExpressiveSpacing.s4),
-                expressiveTextSlot(
+                expressiveTextChild(
                   note,
                   style: t.type.bodySmall
                       .merge(typography)
@@ -637,12 +640,13 @@ class _ExpressiveLinearProgressState
     final color =
         visual.foregroundColor?.resolve(states) ??
         widget.color ??
-        t.colors.role(ProgressIndicatorTokens.activeIndicatorColor);
+        t.colors.role(ExpressiveProgressIndicatorTokens.activeIndicatorColor);
     final track =
-        widget.trackColor ?? t.colors.role(ProgressIndicatorTokens.trackColor);
+        widget.trackColor ??
+        t.colors.role(ExpressiveProgressIndicatorTokens.trackColor);
     final height = widget.wavy
-        ? LinearProgressIndicatorTokens.waveHeight
-        : LinearProgressIndicatorTokens.height;
+        ? ExpressiveLinearProgressIndicatorTokens.waveHeight
+        : ExpressiveLinearProgressIndicatorTokens.height;
     final direction = Directionality.of(context);
     return ExpressiveSurface(
       componentStyle: visual,
@@ -659,7 +663,7 @@ class _ExpressiveLinearProgressState
               final width = widget.expand && constraints.hasBoundedWidth
                   ? constraints.maxWidth
                   : math.min(
-                      ProgressIndicatorBehavior.linearWidth,
+                      ExpressiveProgressIndicatorBehavior.linearWidth,
                       constraints.maxWidth,
                     );
               // Its own layer: an indeterminate or wavy bar repaints every
@@ -734,7 +738,8 @@ class _LinearPainter extends CustomPainter {
     final track = _stroke(trackColor, stroke)..strokeCap = StrokeCap.round;
     // Round caps: the gap grows by the stroke (Compose's adjustedGapSize).
     final gap =
-        (LinearProgressIndicatorTokens.trackActiveSpace + stroke) / size.width;
+        (ExpressiveLinearProgressIndicatorTokens.trackActiveSpace + stroke) /
+        size.width;
     final v = value;
     if (v != null) {
       final p = v.clamp(0.0, 1.0);
@@ -771,10 +776,13 @@ class _LinearPainter extends CustomPainter {
   /// `ProgressIndicatorDefaults.drawStopIndicator`: a round dot at the
   /// track's end.
   void _stop(Canvas canvas, Size size) {
-    final stop = math.min(LinearProgressIndicatorTokens.stopSize, size.height);
+    final stop = math.min(
+      ExpressiveLinearProgressIndicatorTokens.stopSize,
+      size.height,
+    );
     final offset = math.min(
       (size.height - stop) / 2,
-      ProgressIndicatorBehavior.stopTrailingSpace,
+      ExpressiveProgressIndicatorBehavior.stopTrailingSpace,
     );
     final radius = stop / 2;
     final x = size.width - radius - offset;
@@ -855,13 +863,14 @@ class _LinearWavyPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    const stroke = LinearProgressIndicatorTokens.activeThickness;
-    const trackStroke = LinearProgressIndicatorTokens.trackThickness;
+    const stroke = ExpressiveLinearProgressIndicatorTokens.activeThickness;
+    const trackStroke = ExpressiveLinearProgressIndicatorTokens.trackThickness;
     final amplitude = clock.amplitude.clamp(0.0, 1.0);
     final v = value;
     final wavelength = v == null
-        ? LinearProgressIndicatorTokens.indeterminateActiveWaveWavelength
-        : LinearProgressIndicatorTokens.activeWaveWavelength;
+        ? ExpressiveLinearProgressIndicatorTokens
+              .indeterminateActiveWaveWavelength
+        : ExpressiveLinearProgressIndicatorTokens.activeWaveWavelength;
     cache.update(size, amplitude, stroke, wavelength);
     // One wavelength per second (waveSpeed = wavelength).
     final offset = amplitude > 0
@@ -879,7 +888,7 @@ class _LinearWavyPainter extends CustomPainter {
     final width = size.width;
     final half = size.height / 2;
     final cap = math.max(stroke / 2, trackStroke / 2);
-    double gap = LinearProgressIndicatorTokens.trackActiveSpace;
+    double gap = ExpressiveLinearProgressIndicatorTokens.trackActiveSpace;
     var visible = false;
     var nextEnd = width - cap;
     final trackPath = Path()..moveTo(nextEnd, half);
@@ -892,7 +901,7 @@ class _LinearWavyPainter extends CustomPainter {
             ? 0
             : math.min(
                 head - cap,
-                LinearProgressIndicatorTokens.trackActiveSpace,
+                ExpressiveLinearProgressIndicatorTokens.trackActiveSpace,
               );
         visible = head >= cap;
       }
@@ -947,7 +956,10 @@ class _LinearWavyPainter extends CustomPainter {
     double insets,
     double trackStroke,
   ) {
-    double stop = math.min(trackStroke, LinearProgressIndicatorTokens.stopSize);
+    double stop = math.min(
+      trackStroke,
+      ExpressiveLinearProgressIndicatorTokens.stopSize,
+    );
     final inset = stop == trackStroke ? 0.0 : trackStroke / 4;
     var x = size.width - stop - inset;
     final progressX = size.width * end + insets;
@@ -996,7 +1008,7 @@ class ExpressiveCircularProgressIndicator extends StatefulWidget {
     super.key,
   });
 
-  /// Stateful slots for the frame; foreground colours its data ink.
+  /// State-dependent overrides for the frame; foregroundColor colours its data.
   ///
   /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
   /// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
@@ -1063,17 +1075,17 @@ class _ExpressiveCircularProgressState
     final color =
         visual.foregroundColor?.resolve(states) ??
         widget.color ??
-        t.colors.role(ProgressIndicatorTokens.activeIndicatorColor);
+        t.colors.role(ExpressiveProgressIndicatorTokens.activeIndicatorColor);
     final track =
         widget.trackColor ??
         (widget.value == null && !widget.wavy
             ? null
-            : t.colors.role(ProgressIndicatorTokens.trackColor));
+            : t.colors.role(ExpressiveProgressIndicatorTokens.trackColor));
     final side =
         visual.iconSize?.resolve(states) ??
         (widget.wavy
-            ? CircularProgressIndicatorTokens.waveSize
-            : CircularProgressIndicatorTokens.size);
+            ? ExpressiveCircularProgressIndicatorTokens.waveSize
+            : ExpressiveCircularProgressIndicatorTokens.size);
     return ExpressiveSurface(
       componentStyle: visual,
       clipBehavior: visual.outlineIn(t, states) == null
@@ -1143,12 +1155,12 @@ class _CircularPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    const stroke = CircularProgressIndicatorTokens.trackThickness;
+    const stroke = ExpressiveCircularProgressIndicatorTokens.trackThickness;
     final active = _arcStroke(color, stroke);
     final track = trackColor;
     // Round caps: the gap grows by the stroke, as a sweep of the circle.
     final gapSweep =
-        (CircularProgressIndicatorTokens.trackActiveSpace + stroke) /
+        (ExpressiveCircularProgressIndicatorTokens.trackActiveSpace + stroke) /
         (math.pi * size.width) *
         360;
     final v = value;
@@ -1213,8 +1225,11 @@ class _CircularWavyCache {
     if (_size != size) {
       final r = size.shortestSide / 2 - stroke / 2;
       final count = math.max(
-        WavyProgressIndicatorBehavior.circularMinVertexCount.toInt(),
-        (2 * math.pi * r / CircularProgressIndicatorTokens.activeWaveWavelength)
+        ExpressiveWavyProgressIndicatorBehavior.circularMinVertexCount.toInt(),
+        (2 *
+                math.pi *
+                r /
+                ExpressiveCircularProgressIndicatorTokens.activeWaveWavelength)
             .round(),
       );
       if (count != _vertices) {
@@ -1223,13 +1238,13 @@ class _CircularWavyCache {
             .normalized();
         final star = ExpressiveRoundedPolygon.star(
           numVerticesPerRadius: count,
-          innerRadius: WavyProgressIndicatorBehavior.starInnerRadius,
+          innerRadius: ExpressiveWavyProgressIndicatorBehavior.starInnerRadius,
           rounding: const ExpressiveCornerRounding(
-            radius: WavyProgressIndicatorBehavior.starRounding,
-            smoothing: WavyProgressIndicatorBehavior.starSmoothing,
+            radius: ExpressiveWavyProgressIndicatorBehavior.starRounding,
+            smoothing: ExpressiveWavyProgressIndicatorBehavior.starSmoothing,
           ),
           innerRounding: const ExpressiveCornerRounding(
-            radius: WavyProgressIndicatorBehavior.starInnerRounding,
+            radius: ExpressiveWavyProgressIndicatorBehavior.starInnerRounding,
           ),
         ).normalized();
         _morph = ExpressivePolygonMorph(_circle!, star);
@@ -1342,8 +1357,9 @@ class _CircularWavyPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    const stroke = CircularProgressIndicatorTokens.activeThickness;
-    const trackStroke = CircularProgressIndicatorTokens.trackThickness;
+    const stroke = ExpressiveCircularProgressIndicatorTokens.activeThickness;
+    const trackStroke =
+        ExpressiveCircularProgressIndicatorTokens.trackThickness;
     final amplitude = clock.amplitude.clamp(0.0, 1.0);
     cache.update(size, amplitude, stroke);
     // One wavelength per second: a lap of the wave takes a second a vertex.
@@ -1361,7 +1377,7 @@ class _CircularWavyPainter extends CustomPainter {
       end = state.sweep;
       rotation =
           state.rotation +
-          WavyProgressIndicatorBehavior.indeterminateRotationOffset;
+          ExpressiveWavyProgressIndicatorBehavior.indeterminateRotationOffset;
     } else {
       end = v.clamp(0.0, 1.0);
     }
@@ -1375,7 +1391,11 @@ class _CircularWavyPainter extends CustomPainter {
     final track = trackColor;
     if (track != null) {
       canvas.drawPath(
-        cache.track(end, CircularProgressIndicatorTokens.trackActiveSpace, cap),
+        cache.track(
+          end,
+          ExpressiveCircularProgressIndicatorTokens.trackActiveSpace,
+          cap,
+        ),
         _stroke(track, trackStroke)..strokeCap = butt,
       );
     }
@@ -1445,7 +1465,7 @@ class ExpressiveStepProgress extends StatelessWidget {
   /// Numbered markers or flat segments.
   final ExpressiveStepProgressKind kind;
 
-  /// Stateful visual slots for step markers and their labels.
+  /// State-dependent overrides for step markers and their labels.
   ///
   /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
   /// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
@@ -1463,7 +1483,7 @@ class ExpressiveStepProgress extends StatelessWidget {
     final named = labels != null || builder != null;
     Widget? given(int i) => builder?.call(context, i);
     String? words(int i) => builder != null
-        ? expressiveSlotText(given(i))
+        ? expressiveChildText(given(i))
         : i < (labels?.length ?? 0)
         ? labels![i]
         : null;
@@ -1471,9 +1491,11 @@ class ExpressiveStepProgress extends StatelessWidget {
     Set<WidgetState> states(int i) => <WidgetState>{
       if (i <= currentStep) WidgetState.selected,
     };
-    final active = t.colors.role(ProgressIndicatorTokens.activeIndicatorColor);
-    final track = t.colors.role(ProgressIndicatorTokens.trackColor);
-    final shape = t.shapes.of(ProgressIndicatorTokens.trackShape);
+    final active = t.colors.role(
+      ExpressiveProgressIndicatorTokens.activeIndicatorColor,
+    );
+    final track = t.colors.role(ExpressiveProgressIndicatorTokens.trackColor);
+    final shape = t.shapes.of(ExpressiveProgressIndicatorTokens.trackShape);
     final strings = ExpressiveLocalizations.of(context);
     final label = currentStep < count
         ? strings.stepOf(currentStep + 1, count) +
@@ -1495,7 +1517,7 @@ class ExpressiveStepProgress extends StatelessWidget {
         shape: shape,
         color: color,
         child: const SizedBox(
-          height: LinearProgressIndicatorTokens.trackThickness,
+          height: ExpressiveLinearProgressIndicatorTokens.trackThickness,
         ),
       ),
     );
@@ -1536,7 +1558,7 @@ class ExpressiveStepProgress extends StatelessWidget {
         container: true,
         child: ExcludeSemantics(
           child: Row(
-            spacing: LinearProgressIndicatorTokens.trackActiveSpace,
+            spacing: ExpressiveLinearProgressIndicatorTokens.trackActiveSpace,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
               for (var i = 0; i < count; i++)
@@ -1564,7 +1586,8 @@ class ExpressiveStepProgress extends StatelessWidget {
           Expanded(
             child: Padding(
               padding: const EdgeInsets.symmetric(
-                horizontal: LinearProgressIndicatorTokens.trackActiveSpace,
+                horizontal:
+                    ExpressiveLinearProgressIndicatorTokens.trackActiveSpace,
               ),
               child: bar(i <= currentStep),
             ),
@@ -1574,7 +1597,9 @@ class ExpressiveStepProgress extends StatelessWidget {
       markers.add(_StepMarker(index: i, current: currentStep, style: visual));
     }
     var minimumWidth =
-        (count - 1) * LinearProgressIndicatorTokens.trackActiveSpace * 2;
+        (count - 1) *
+        ExpressiveLinearProgressIndicatorTokens.trackActiveSpace *
+        2;
     for (var i = 0; i < count; i++) {
       final state = states(i);
       final border = visual.outlineIn(t, state);
@@ -1605,7 +1630,9 @@ class ExpressiveStepProgress extends StatelessWidget {
     // One marker's width (the markers' share of the row's minimum).
     final markerExtent =
         (minimumWidth -
-            (count - 1) * LinearProgressIndicatorTokens.trackActiveSpace * 2) /
+            (count - 1) *
+                ExpressiveLinearProgressIndicatorTokens.trackActiveSpace *
+                2) /
         count;
     return LayoutBuilder(
       builder: (context, constraints) => SingleChildScrollView(
@@ -1898,8 +1925,10 @@ class _StepMarker extends StatelessWidget {
     final fill =
         style.backgroundColor?.resolve(states) ??
         (reached
-            ? t.colors.role(ProgressIndicatorTokens.activeIndicatorColor)
-            : t.colors.role(ProgressIndicatorTokens.trackColor));
+            ? t.colors.role(
+                ExpressiveProgressIndicatorTokens.activeIndicatorColor,
+              )
+            : t.colors.role(ExpressiveProgressIndicatorTokens.trackColor));
     final ink =
         style.foregroundColor?.resolve(states) ??
         (reached ? t.colors.onPrimary : t.colors.onSecondaryContainer);
@@ -1942,6 +1971,6 @@ double _stepExtent(
   ExpressiveComponentThemeData style,
   Set<WidgetState> states,
 ) => math.max(
-  theme.density.width(ExpressiveSpacing.s24, floor: ExpressiveSpacing.s24),
+  theme.density.width(ExpressiveSpacing.s24, minimum: ExpressiveSpacing.s24),
   style.iconSize?.resolve(states) ?? 0,
 );

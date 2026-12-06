@@ -4,9 +4,8 @@ library;
 import 'dart:math' as math;
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ui_core/ui_core.dart' show RawPalette;
 import 'package:material_expressive_ui/material_expressive_ui.dart';
-import 'package:material_expressive_ui/src/material_expressive/parts/themes/baked_theme.dart';
-import 'package:material_expressive_ui/src/material_expressive/internal/themes/registry.g.dart';
 
 import 'palette_fixtures.dart';
 
@@ -111,15 +110,15 @@ void main() {
     });
 
     test('light is expressiveLightColorScheme(): four roles at tone 30', () {
-      final light = testBakedThemes['baseline']!.colors.light;
+      final light = ExpressiveThemeData.baseline(Brightness.light).colors;
       // ColorLightTokens has these at tone 10; expressiveLightColorScheme()
       // passes PaletteTokens.*30 instead.
-      expect(light['onPrimaryContainer'], 0xFF4F378B);
-      expect(light['onSecondaryContainer'], 0xFF4A4458);
-      expect(light['onTertiaryContainer'], 0xFF633B48);
-      expect(light['onErrorContainer'], 0xFF8C1D18);
+      expect(light.onPrimaryContainer, const Color(0xFF4F378B));
+      expect(light.onSecondaryContainer, const Color(0xFF4A4458));
+      expect(light.onTertiaryContainer, const Color(0xFF633B48));
+      expect(light.onErrorContainer, const Color(0xFF8C1D18));
       // The fixed roles keep ColorLightTokens' tone 10.
-      expect(light['onPrimaryFixed'], 0xFF21005D);
+      expect(light.onPrimaryFixed, const Color(0xFF21005D));
     });
 
     test('surfaceTint is primary, as lightColorScheme() defaults it', () {
@@ -131,45 +130,8 @@ void main() {
   });
 
   group('the seeded themes', () {
-    // slate and bloom carry no brand identity: slate's seed is a desaturated
-    // blue-grey (#52667A) and bloom's a muted orchid rose (#B5487A), picked
-    // for their variant's character (neutral: calm, near-grey; vibrant: a
-    // warm, saturated accent) and far from Material's baseline purple and
-    // any well-known brand colour. grove (#2E7D5B, a forest green, tonal
-    // spot) and ember (#C25A1F, a burnt orange, the hue-rotating expressive
-    // variant) complete the five presets, on the
-    // two variants slate and bloom leave out.
-    test('slate is neutral, standard motion, calm; bloom vibrant, bold; '
-        'grove tonal spot, balanced; ember expressive, bold', () {
-      final slate = testBakedThemes['slate']!;
-      final bloom = testBakedThemes['bloom']!;
-      expect(slate.seed, 0xFF52667A);
-      expect(slate.variant, 'neutral');
-      expect(slate.expression, 'calm');
-      expect(slate.motion.scheme, 'standard');
-      expect(bloom.seed, 0xFFB5487A);
-      expect(bloom.variant, 'vibrant');
-      expect(bloom.expression, 'bold');
-      expect(bloom.motion.scheme, 'expressive');
-      final grove = testBakedThemes['grove']!;
-      final ember = testBakedThemes['ember']!;
-      expect(grove.seed, 0xFF2E7D5B);
-      expect(grove.variant, 'tonalSpot');
-      expect(grove.expression, 'balanced');
-      expect(grove.motion.scheme, 'expressive');
-      expect(ember.seed, 0xFFC25A1F);
-      expect(ember.variant, 'vibrant');
-      expect(ember.expression, 'bold');
-      expect(ember.motion.scheme, 'expressive');
-      for (final theme in <ExpressiveBakedTheme>[slate, bloom, grove, ember]) {
-        expect(theme.source, isNull);
-        expect(theme.contrast, 0);
-      }
-    });
-
-    test('are the presets after baseline, the default', () {
-      expect(expressiveDefaultThemeId, 'baseline');
-      expect(testBakedThemes.keys, <String>[
+    test('are the themes after baseline, the default', () {
+      expect(testThemeIds, <String>[
         'baseline',
         'slate',
         'bloom',
@@ -179,7 +141,7 @@ void main() {
       ]);
     });
 
-    test('dark is baked, not light inverted', () {
+    test('dark is its own scheme, not light inverted', () {
       for (final id in <String>['slate', 'bloom', 'grove', 'ember', 'tide']) {
         final light = testTheme(id, Brightness.light).colors;
         final dark = testTheme(id, Brightness.dark).colors;
@@ -201,25 +163,14 @@ void main() {
   });
 
   group('every preset in both brightnesses', () {
-    for (final id in testBakedThemes.keys) {
+    for (final id in testThemeIds) {
       for (final brightness in _brightnesses) {
         final label = '$id ${brightness.name}';
 
-        test('$label carries exactly the ExpressiveColorRoles', () {
-          final baked = brightness == Brightness.dark
-              ? testBakedThemes[id]!.colors.dark
-              : testBakedThemes[id]!.colors.light;
-          expect(
-            baked.keys.toSet(),
-            ExpressiveColorRole.values.map((role) => role.name).toSet(),
-          );
+        test('$label gives every ExpressiveColorRole, opaque', () {
           final c = testTheme(id, brightness).colors;
           for (final role in ExpressiveColorRole.values) {
-            expect(
-              c.role(role).toARGB32(),
-              baked[role.name],
-              reason: role.name,
-            );
+            expect(c.role(role).a, 1, reason: role.name);
           }
           expect(c.shadow, const Color(0xFF000000));
           expect(c.scrim.a, 1);
@@ -230,22 +181,12 @@ void main() {
 
   // Seeded themes include both regular and high-contrast palettes.
   group('contrast levels', () {
-    test('seeded themes resolve at 0, 0.5 and 1; baseline only at 0', () {
-      for (final id in <String>['slate', 'bloom', 'grove', 'ember', 'tide']) {
-        final baked = testBakedThemes[id]!;
-        expect(baked.colors.atContrast.keys.toSet(), <String>{'0.5', '1'});
+    test('every theme widens its primary pair at high contrast', () {
+      for (final id in testThemeIds) {
         for (final brightness in _brightnesses) {
-          final own = expressiveResolveColors(baked, brightness);
-          expect(expressiveResolveColors(baked, brightness, contrast: 0), own);
-          final high = expressiveResolveColors(baked, brightness, contrast: 1);
-          expect(high, isNot(own));
-          expect(
-            high.primary.toARGB32(),
-            (brightness == Brightness.dark
-                ? baked.colors.atContrast['1']!.dark
-                : baked.colors.atContrast['1']!.light)['primary'],
-          );
-          // Raising contrast widens the primary pair.
+          final own = testTheme(id, brightness).colors;
+          final high = testTheme(id, brightness, contrastLevel: 1).colors;
+          expect(high, isNot(own), reason: '$id ${brightness.name}');
           expect(
             _contrast(high.onPrimary, high.primary),
             greaterThanOrEqualTo(_contrast(own.onPrimary, own.primary)),
@@ -253,61 +194,35 @@ void main() {
           );
         }
       }
-      final baseline = testBakedThemes['baseline']!;
-      expect(baseline.colors.atContrast, isEmpty);
-      expect(
-        () => expressiveResolveColors(baseline, Brightness.light, contrast: 1),
-        throwsStateError,
-      );
     });
 
-    test('every preset comes at standard and high contrast', () {
+    test('only the colours move with the contrast level', () {
       for (final id in testThemeIds) {
-        final baked = testBakedThemes[id]!;
         for (final brightness in _brightnesses) {
           final own = testTheme(id, brightness);
           expect(testTheme(id, brightness, contrastLevel: 0), own);
-          for (final level in const [1.0]) {
-            final at = testTheme(id, brightness, contrastLevel: level);
-            final label = '$id ${brightness.name} at $level';
-            // Only the colours (the chart's too) move: the id, motion, type
-            // and shapes stay.
-            expect(
-              at.copyWith(colors: own.colors, chartColors: own.chartColors),
-              own,
-              reason: label,
-            );
-            expect(at.colors, isNot(own.colors), reason: label);
-            // The baked level where there is one; baseline, Compose's fixed
-            // scheme, from its seed.
-            expect(
-              at.colors,
-              baked.colors.atContrast.isEmpty
-                  ? ExpressiveThemeData.from(
-                      seed: Color(baked.seed),
-                      brightness: brightness,
-                      contrastLevel: level,
-                    ).colors
-                  : expressiveResolveColors(baked, brightness, contrast: level),
-              reason: label,
-            );
-          }
+          final at = testTheme(id, brightness, contrastLevel: 1);
+          final label = '$id ${brightness.name} at 1';
+          // The id, motion, type and shapes stay.
+          expect(
+            at.copyWith(colors: own.colors, chartColors: own.chartColors),
+            own,
+            reason: label,
+          );
+          expect(at.colors, isNot(own.colors), reason: label);
         }
       }
-      // A baked level is used as baked; any other comes from the seed and
-      // the theme's variant.
-      final grove = testBakedThemes['grove']!;
-      expect(
-        testTheme('grove', Brightness.light, contrastLevel: .5).colors,
-        expressiveResolveColors(grove, Brightness.light, contrast: .5),
-      );
-      expect(
-        testTheme('grove', Brightness.light, contrastLevel: .3).colors,
-        ExpressiveThemeData.from(
-          seed: Color(grove.seed),
-          contrastLevel: .3,
-        ).colors,
-      );
+      // Baseline, Compose's fixed scheme, takes other levels from its seed.
+      for (final brightness in _brightnesses) {
+        expect(
+          ExpressiveThemeData.baseline(brightness, 1).colors,
+          ExpressiveThemeData.from(
+            seed: const Color(0xFF6750A4),
+            brightness: brightness,
+            contrastLevel: 1,
+          ).colors,
+        );
+      }
     });
   });
 

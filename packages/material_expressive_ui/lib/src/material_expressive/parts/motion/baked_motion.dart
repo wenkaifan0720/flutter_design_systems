@@ -32,13 +32,13 @@ ExpressiveMotion expressiveResolveMotion(
 );
 
 /// The generated spring token of [key] in [scheme]: Compose's
-/// `ExpressiveMotionTokens` or `StandardMotionTokens`.
+/// `ExpressiveMotionTokens` or `ExpressiveStandardMotionTokens`.
 ExpressiveSpringSpec expressiveSpringTokenOf(
   ExpressiveMotionScheme scheme,
   ExpressiveMotionKey key,
 ) => switch (scheme) {
   ExpressiveMotionScheme.expressive => ExpressiveMotionTokens.of(key),
-  ExpressiveMotionScheme.standard => StandardMotionTokens.of(key),
+  ExpressiveMotionScheme.standard => ExpressiveStandardMotionTokens.of(key),
   ExpressiveMotionScheme.none => _snap,
 };
 

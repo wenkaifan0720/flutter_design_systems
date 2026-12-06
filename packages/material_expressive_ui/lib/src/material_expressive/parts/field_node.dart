@@ -1,10 +1,10 @@
-/// What a text field's node says for the control it is the face of.
+/// What a text field's node says for the control it stands for.
 library;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
-/// Marks the text fields below as the face of a control whose menu opens
+/// Marks the text fields below as standing for a control whose menu opens
 /// from them (a select's, a combobox's): the field's own node, over its
 /// container, says whether the menu is [expanded]. The node stays the
 /// field's, so a screen reader outlines what a tap reaches, and the

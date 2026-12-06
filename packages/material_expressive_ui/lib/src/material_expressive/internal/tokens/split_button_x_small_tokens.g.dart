@@ -11,7 +11,7 @@ import 'shape_tokens.g.dart';
 import 'token_types.g.dart';
 
 /// Compose's `SplitButtonXSmallTokens`.
-abstract final class SplitButtonXSmallTokens {
+abstract final class ExpressiveSplitButtonXSmallTokens {
   /// md.comp.split-button.xsmall.between-space
   static const ExpressiveDp betweenSpace = ExpressiveDp(2.0);
 
@@ -24,19 +24,19 @@ abstract final class SplitButtonXSmallTokens {
 
   /// md.comp.split-button.xsmall.inner-corner.corner-size
   static const ExpressiveDp innerCornerCornerSize =
-      ShapeTokens.cornerValueExtraSmall;
+      ExpressiveShapeTokens.cornerValueExtraSmall;
 
   /// SplitButtonXSmallTokens.kt line 35:
   /// `SplitButtonXSmallTokens.InnerHoveredCornerCornerSize`, which no DB token
   /// names.
   static const ExpressiveDp innerHoveredCornerCornerSize =
-      ShapeTokens.cornerValueSmall;
+      ExpressiveShapeTokens.cornerValueSmall;
 
   /// SplitButtonXSmallTokens.kt line 36:
   /// `SplitButtonXSmallTokens.InnerPressedCornerCornerSize`, which no DB token
   /// names.
   static const ExpressiveDp innerPressedCornerCornerSize =
-      ShapeTokens.cornerValueSmall;
+      ExpressiveShapeTokens.cornerValueSmall;
 
   /// md.comp.split-button.xsmall.leading-button.leading-space
   static const ExpressiveDp leadingButtonLeadingSpace = ExpressiveDp(12.0);

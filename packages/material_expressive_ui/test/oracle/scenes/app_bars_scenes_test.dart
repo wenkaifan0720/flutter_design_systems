@@ -17,7 +17,6 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart' show DefaultMaterialLocalizations;
 import 'package:material_expressive_ui/material_expressive_ui.dart';
-import 'package:material_expressive_ui/material_expressive_host.dart';
 import 'package:material_expressive_ui/src/material_expressive/internal/tokens/behavior.g.dart';
 
 import '../harness/oracle.dart';
@@ -206,7 +205,8 @@ class _CollapsingState extends State<_Collapsing>
       if (!mounted) return;
       _offset.animateWith(
         rawSpringSimulation(
-          ExpressiveMotion.of(context).spring(AppBarBehavior.topSnapMotion),
+          ExpressiveMotion.of(context)
+              .spring(ExpressiveAppBarBehavior.topSnapMotion),
           from: _offset.value,
           to: -_largeRange,
         ),

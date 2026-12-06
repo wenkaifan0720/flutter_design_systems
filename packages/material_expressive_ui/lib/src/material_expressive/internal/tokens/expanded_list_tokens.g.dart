@@ -9,7 +9,7 @@
 import 'keys.g.dart';
 
 /// Compose's `ExpandedListTokens`.
-abstract final class ExpandedListTokens {
+abstract final class ExpressiveExpandedListTokens {
   /// ExpandedListTokens.kt line 22:
   /// `ExpandedListTokens.CollapsedItemTrailingIconContainerColor`, which no DB
   /// token names.

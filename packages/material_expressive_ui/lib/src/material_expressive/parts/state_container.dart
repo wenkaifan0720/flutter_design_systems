@@ -25,9 +25,9 @@ import '../component_themes.dart';
 
 /// [child] on [shape] filled with [color] and [states]' state layer of
 /// [contentColor], ringed under keyboard focus.
-class ExpressiveStateFace extends StatelessWidget {
-  /// A face for [states].
-  const ExpressiveStateFace({
+class ExpressiveStateContainer extends StatelessWidget {
+  /// A container for [states].
+  const ExpressiveStateContainer({
     required this.states,
     required this.shape,
     required this.color,
@@ -43,7 +43,7 @@ class ExpressiveStateFace extends StatelessWidget {
     super.key,
   });
 
-  /// Slots the face's surface reads under its own: a style's elevation and
+  /// Properties the container's surface reads under its own: a style's elevation and
   /// shadows, say.
   final ExpressiveComponentThemeData? componentStyle;
 
@@ -186,7 +186,7 @@ class _Ring extends CustomPainter {
     required this.inward,
     required this.textDirection,
     this.halo,
-    this.faceHeight,
+    this.containerHeight,
   });
 
   final OutlinedBorder shape;
@@ -194,8 +194,8 @@ class _Ring extends CustomPainter {
   final double thickness;
   final bool inward;
 
-  /// The face's height inside the painted box, centred; all of it if null.
-  final double? faceHeight;
+  /// The container's height inside the painted box, centred; all of it if null.
+  final double? containerHeight;
 
   /// An inward ring's halo, under its stroke.
   final Color? halo;
@@ -207,7 +207,7 @@ class _Ring extends CustomPainter {
     Rect.fromCenter(
       center: size.center(Offset.zero),
       width: size.width,
-      height: math.min(size.height, faceHeight ?? size.height),
+      height: math.min(size.height, containerHeight ?? size.height),
     ),
     shape,
     color: color,
@@ -225,7 +225,7 @@ class _Ring extends CustomPainter {
       old.color != color ||
       old.thickness != thickness ||
       old.inward != inward ||
-      old.faceHeight != faceHeight ||
+      old.containerHeight != containerHeight ||
       old.textDirection != textDirection;
 }
 
@@ -243,7 +243,7 @@ class ExpressiveFieldFrame extends StatelessWidget {
     super.key,
   });
 
-  /// The frame's edge (side), ground, ink and outline, resolved for
+  /// The frame's side, background, foreground and outline, resolved for
   /// [states]; the outlined text field's where it gives none.
   ///
   /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
@@ -278,29 +278,31 @@ class ExpressiveFieldFrame extends StatelessWidget {
     final Color color;
     if (states.contains(WidgetState.disabled)) {
       color = c
-          .role(OutlinedTextFieldTokens.disabledOutlineColor)
-          .withValues(alpha: OutlinedTextFieldTokens.disabledOutlineOpacity);
+          .role(ExpressiveOutlinedTextFieldTokens.disabledOutlineColor)
+          .withValues(
+            alpha: ExpressiveOutlinedTextFieldTokens.disabledOutlineOpacity,
+          );
     } else if (error) {
       color = c.role(
         focused
-            ? OutlinedTextFieldTokens.errorFocusOutlineColor
+            ? ExpressiveOutlinedTextFieldTokens.errorFocusOutlineColor
             : hovered
-            ? OutlinedTextFieldTokens.errorHoverOutlineColor
-            : OutlinedTextFieldTokens.errorOutlineColor,
+            ? ExpressiveOutlinedTextFieldTokens.errorHoverOutlineColor
+            : ExpressiveOutlinedTextFieldTokens.errorOutlineColor,
       );
     } else {
       color = c.role(
         focused
-            ? OutlinedTextFieldTokens.focusOutlineColor
+            ? ExpressiveOutlinedTextFieldTokens.focusOutlineColor
             : hovered
-            ? OutlinedTextFieldTokens.hoverOutlineColor
-            : OutlinedTextFieldTokens.outlineColor,
+            ? ExpressiveOutlinedTextFieldTokens.hoverOutlineColor
+            : ExpressiveOutlinedTextFieldTokens.outlineColor,
       );
     }
     final width = t.lineWidth(
       focused
-          ? OutlinedTextFieldTokens.focusOutlineWidth
-          : OutlinedTextFieldTokens.outlineWidth,
+          ? ExpressiveOutlinedTextFieldTokens.focusOutlineWidth
+          : ExpressiveOutlinedTextFieldTokens.outlineWidth,
     );
     // A style's side sets the edge; a plain one (the same out of error)
     // keeps the error colour in error, at its own width.
@@ -315,8 +317,11 @@ class ExpressiveFieldFrame extends StatelessWidget {
     // As tall as the text field beside it at the theme's density (48dp
     // when compact), not a fixed 56dp that stood out among them; a style's
     // own or most size holds (an app's 40dp frame is 40dp).
-    final bounds = expressiveFaceBounds(
-      Size(0, t.density.height(OutlinedTextFieldTokens.containerHeight)),
+    final bounds = expressiveStyleBounds(
+      Size(
+        0,
+        t.density.height(ExpressiveOutlinedTextFieldTokens.containerHeight),
+      ),
       minimum: own?.minimumSize,
       maximum: own?.maximumSize,
       fixed: own?.fixedSize,
@@ -327,7 +332,7 @@ class ExpressiveFieldFrame extends StatelessWidget {
         shape:
             own?.shape ??
             shape ??
-            t.shapes.of(OutlinedTextFieldTokens.containerShape),
+            t.shapes.of(ExpressiveOutlinedTextFieldTokens.containerShape),
         color: own?.background ?? const Color(0x00000000),
         contentColor: own?.foreground ?? c.onSurface,
         side: edge == null
@@ -400,7 +405,7 @@ class ExpressiveBareField extends StatelessWidget {
     this.textInputAction,
     this.semanticLabel,
     this.expanded,
-    this.minHeight = HostBehavior.minimumInteractiveComponentSize,
+    this.minHeight = ExpressiveHostBehavior.minimumInteractiveComponentSize,
     super.key,
   });
 
@@ -475,7 +480,7 @@ class ExpressiveBareField extends StatelessWidget {
         onEditingComplete: onEditingComplete,
         onChanged: onChanged,
         style: style,
-        cursorColor: c.role(OutlinedTextFieldTokens.caretColor),
+        cursorColor: c.role(ExpressiveOutlinedTextFieldTokens.caretColor),
         decoration: null,
       ),
     );
@@ -485,7 +490,7 @@ class ExpressiveBareField extends StatelessWidget {
       fillWidth: false,
       // The line by its capitals on the box's middle: the shift is the
       // entry's, so the hint, the typed text and the caret share it.
-      child: expressiveFaceLabel(
+      child: expressiveCapLabel(
         hint == null
             ? input
             : Stack(
@@ -576,7 +581,7 @@ class ExpressiveBareField extends StatelessWidget {
         DoubleProperty(
           'minHeight',
           minHeight,
-          defaultValue: HostBehavior.minimumInteractiveComponentSize,
+          defaultValue: ExpressiveHostBehavior.minimumInteractiveComponentSize,
         ),
       );
   }
@@ -590,14 +595,14 @@ class ExpressiveFocusRingBox extends StatelessWidget {
     required this.focused,
     required this.shape,
     required this.child,
-    this.faceHeight,
+    this.containerHeight,
     super.key,
   });
 
   /// The part's visible height, centred in [child]'s box, when its box is
-  /// taller (a chip's touch target round its 32dp face): the ring
-  /// follows the face, not the target.
-  final double? faceHeight;
+  /// taller (a chip's touch target round its 32dp container): the ring
+  /// follows the container, not the target.
+  final double? containerHeight;
 
   /// Whether the keyboard is on the part.
   final bool focused;
@@ -622,7 +627,7 @@ class ExpressiveFocusRingBox extends StatelessWidget {
           thickness: ExpressiveFocusRing.thickness,
           inward: false,
           textDirection: Directionality.maybeOf(context),
-          faceHeight: faceHeight,
+          containerHeight: containerHeight,
         ),
         child: child,
       ),
@@ -633,7 +638,9 @@ class ExpressiveFocusRingBox extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(DoubleProperty('faceHeight', faceHeight, defaultValue: null))
+      ..add(
+        DoubleProperty('containerHeight', containerHeight, defaultValue: null),
+      )
       ..add(FlagProperty('focused', value: focused, ifTrue: 'focused'))
       ..add(DiagnosticsProperty<OutlinedBorder>('shape', shape));
   }

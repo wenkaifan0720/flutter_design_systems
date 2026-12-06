@@ -10,7 +10,7 @@ import 'package:flutter/widgets.dart';
 /// Density in Flutter's four-pixel steps: [standard], [comfortable] and
 /// [compact], as Flutter names them, and [adaptivePlatformDensity], compact
 /// where a pointer is the norm (macOS, Windows, Linux) and standard on
-/// touch. A part keeps each visual's floor at every density, and the
+/// touch. A part keeps each visual's minimum at every density, and the
 /// pressable keeps every touch target's accessible minimum.
 ///
 /// ```dart
@@ -19,7 +19,7 @@ import 'package:flutter/widgets.dart';
 @immutable
 class ExpressiveDensity with Diagnosticable {
   /// Horizontal and vertical steps: Flutter's own run from -4 to 4, and
-  /// any step past them is drawn too (a part's visual floor still holds).
+  /// any step past them is drawn too (a part's visual minimum still holds).
   const ExpressiveDensity({this.horizontal = 0, this.vertical = 0});
 
   /// Horizontal four-pixel steps.
@@ -55,13 +55,13 @@ class ExpressiveDensity with Diagnosticable {
   static ExpressiveDensity get adaptivePlatformDensity =>
       defaultDensityForPlatform(defaultTargetPlatform);
 
-  /// Adjusts a visual width without reducing it below [floor].
-  double width(double own, {double floor = 24}) =>
-      (own + horizontal * 4).clamp(floor, double.infinity);
+  /// Adjusts a visual width without reducing it below [minimum].
+  double width(double own, {double minimum = 24}) =>
+      (own + horizontal * 4).clamp(minimum, double.infinity);
 
-  /// Adjusts a visual height without reducing it below [floor].
-  double height(double own, {double floor = 24}) =>
-      (own + vertical * 4).clamp(floor, double.infinity);
+  /// Adjusts a visual height without reducing it below [minimum].
+  double height(double own, {double minimum = 24}) =>
+      (own + vertical * 4).clamp(minimum, double.infinity);
 
   /// Adjusts each side's padding without negative insets.
   EdgeInsets padding(EdgeInsets own) => EdgeInsets.fromLTRB(

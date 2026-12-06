@@ -12,7 +12,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
-import 'package:material_expressive_ui/material_expressive_host.dart';
+import 'package:ui_core/ui_core.dart';
 
 import 'support/page_stack.dart';
 import 'support/pressable.dart';
@@ -20,16 +20,16 @@ import 'palette_fixtures.dart';
 
 // The pinned Compose values, restated.
 
-/// `SheetBottomTokens.DockedContainerShape` = CornerExtraLargeTop: 28dp.
+/// `ExpressiveSheetBottomTokens.DockedContainerShape` = CornerExtraLargeTop: 28dp.
 const double _corner = 28;
 
-/// `SheetBottomTokens.DockedDragHandleWidth` / `…Height`.
+/// `ExpressiveSheetBottomTokens.DockedDragHandleWidth` / `…Height`.
 const Size _handle = Size(32, 4);
 
 /// `SheetDefaults.kt` `DragHandleVerticalPadding`.
 const double _handlePadding = 22;
 
-/// `ScrimTokens.ContainerOpacity`.
+/// `ExpressiveScrimTokens.ContainerOpacity`.
 const double _scrimOpacity = 0.32;
 
 /// `BottomSheetDefaults.SheetMaxWidth`.
@@ -42,7 +42,7 @@ const double _backY = 24;
 /// `PredictiveBack.transform`: `CubicBezierEasing(0.1f, 0.1f, 0f, 1f)`.
 const Cubic _backEasing = Cubic(0.1, 0.1, 0, 1);
 
-/// `ListTokens`: one-line item height.
+/// `ExpressiveListTokens`: one-line item height.
 const double _rowHeight = 56;
 
 const Size _screen = Size(412, 892);
@@ -286,34 +286,40 @@ void main() {
     expect(sheet.height, lessThan(_screen.height / 2));
   });
 
-  testWidgets('the sheet wears SheetBottomTokens: the container and the '
-      '32×4 drag handle', (tester) async {
-    final router = await _mount(tester);
-    router.go('/short');
-    await tester.pumpAndSettle();
-    final t = _themeOf(tester);
-    final sheet = _sheetRect(tester);
-    final surface = tester.widget<ExpressiveSurface>(_container);
-    expect(surface.color, t.colors.surfaceContainerLow);
-    expect(surface.contentColor, t.colors.onSurface);
+  testWidgets(
+    'the sheet wears ExpressiveSheetBottomTokens: the container and the '
+    '32×4 drag handle',
+    (tester) async {
+      final router = await _mount(tester);
+      router.go('/short');
+      await tester.pumpAndSettle();
+      final t = _themeOf(tester);
+      final sheet = _sheetRect(tester);
+      final surface = tester.widget<ExpressiveSurface>(_container);
+      expect(surface.color, t.colors.surfaceContainerLow);
+      expect(surface.contentColor, t.colors.onSurface);
 
-    final box = tester.getRect(_handleBox);
-    expect(box.size, Size(_handle.width, _handle.height + 2 * _handlePadding));
-    expect(box.top, sheet.top);
-    expect(box.center.dx, sheet.center.dx);
-    final bar = tester.widget<DecoratedBox>(
-      find.descendant(of: _handleBox, matching: find.byType(DecoratedBox)),
-    );
-    final decoration = bar.decoration as ShapeDecoration;
-    expect(decoration.color, t.colors.onSurfaceVariant);
-    expect(
-      tester.getSize(
+      final box = tester.getRect(_handleBox);
+      expect(
+        box.size,
+        Size(_handle.width, _handle.height + 2 * _handlePadding),
+      );
+      expect(box.top, sheet.top);
+      expect(box.center.dx, sheet.center.dx);
+      final bar = tester.widget<DecoratedBox>(
         find.descendant(of: _handleBox, matching: find.byType(DecoratedBox)),
-      ),
-      _handle,
-    );
-    expect(find.bySemanticsLabel('Drag handle'), findsOneWidget);
-  });
+      );
+      final decoration = bar.decoration as ShapeDecoration;
+      expect(decoration.color, t.colors.onSurfaceVariant);
+      expect(
+        tester.getSize(
+          find.descendant(of: _handleBox, matching: find.byType(DecoratedBox)),
+        ),
+        _handle,
+      );
+      expect(find.bySemanticsLabel('Drag handle'), findsOneWidget);
+    },
+  );
 
   testWidgets("a sheet page's theme reaches the container and the handle, "
       'and a change repaints them', (tester) async {

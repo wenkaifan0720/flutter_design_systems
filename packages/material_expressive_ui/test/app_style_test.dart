@@ -14,6 +14,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ui_core/ui_core.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 
 import 'gallery_support.dart' show loadExpressiveFonts;
@@ -316,7 +317,10 @@ Map<String, List<double>> _rects(WidgetTester tester, {required bool app}) {
       part(
         find.descendant(
           of: find.byType(ExpressiveTextField),
-          matching: find.byType(RawKeylineFace),
+          // The field's container, its private layout widget.
+          matching: find.byWidgetPredicate(
+            (w) => '${w.runtimeType}' == '_FieldLayout',
+          ),
         ),
       ),
     ),

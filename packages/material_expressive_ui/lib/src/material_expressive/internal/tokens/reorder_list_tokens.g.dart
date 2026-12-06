@@ -9,7 +9,7 @@
 import 'keys.g.dart';
 
 /// Compose's `ReorderListTokens`.
-abstract final class ReorderListTokens {
+abstract final class ExpressiveReorderListTokens {
   /// ReorderListTokens.kt line 22: `ReorderListTokens.ItemContainerColor`,
   /// which no DB token names.
   static const ExpressiveColorRole itemContainerColor =

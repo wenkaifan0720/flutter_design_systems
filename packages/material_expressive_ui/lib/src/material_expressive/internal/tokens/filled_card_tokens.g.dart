@@ -10,7 +10,7 @@ import 'keys.g.dart';
 import 'token_types.g.dart';
 
 /// Compose's `FilledCardTokens`.
-abstract final class FilledCardTokens {
+abstract final class ExpressiveFilledCardTokens {
   /// md.comp.filled-card.container.color
   static const ExpressiveColorRole containerColor =
       ExpressiveColorRole.surfaceContainerHighest;

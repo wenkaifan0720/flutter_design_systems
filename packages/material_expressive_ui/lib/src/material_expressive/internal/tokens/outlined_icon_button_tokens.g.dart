@@ -9,7 +9,7 @@
 import 'keys.g.dart';
 
 /// Compose's `OutlinedIconButtonTokens`.
-abstract final class OutlinedIconButtonTokens {
+abstract final class ExpressiveOutlinedIconButtonTokens {
   /// md.comp.icon-button.outlined.disabled.icon.color
   static const ExpressiveColorRole disabledColor =
       ExpressiveColorRole.onSurface;

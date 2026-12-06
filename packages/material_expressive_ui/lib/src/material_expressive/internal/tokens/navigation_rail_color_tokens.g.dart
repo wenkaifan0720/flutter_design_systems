@@ -9,7 +9,7 @@
 import 'keys.g.dart';
 
 /// Compose's `NavigationRailColorTokens`.
-abstract final class NavigationRailColorTokens {
+abstract final class ExpressiveNavigationRailColorTokens {
   /// md.comp.nav-rail.item.active.focused.state-layer.color
   static const ExpressiveColorRole itemActiveFocusedStateLayer =
       ExpressiveColorRole.onSecondaryContainer;

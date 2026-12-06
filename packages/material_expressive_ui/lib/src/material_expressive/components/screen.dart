@@ -7,7 +7,6 @@ import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart' show Theme;
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
-import 'package:ui_core_host/ui_core_host.dart' show ChromeGround;
 
 import '../chrome_metrics.dart';
 import '../internal/tokens/behavior.g.dart';
@@ -15,10 +14,8 @@ import '../motion.dart';
 import '../spacing.dart';
 import '../theme.dart';
 import 'app_bar.dart';
-import 'host.dart';
 import '../parts/part_style.dart';
 import '../component_themes.dart';
-import '../parts/slots.dart';
 
 /// How a scroll treats the keyboard, by platform: on iOS and
 /// macOS a drag dismisses it, as UIKit's `keyboardDismissMode` does in
@@ -108,7 +105,7 @@ class ExpressiveScaffold extends StatefulWidget {
   /// `MediaQuery` top padding.
   final bool fullBleed;
 
-  /// Visual overrides: the page's ground (backgroundColor).
+  /// Visual overrides: the page's background (backgroundColor).
   ///
   /// Reads only `backgroundColor` and `padding`. `minimumSize`, `maximumSize`
   /// and `fixedSize` don't apply: the scaffold fills its route.
@@ -203,7 +200,8 @@ class _ExpressiveScreenState extends State<ExpressiveScaffold>
     _snap
         .animateWith(
           rawSpringSimulation(
-            ExpressiveMotion.of(context).spring(AppBarBehavior.topSnapMotion),
+            ExpressiveMotion.of(context)
+                .spring(ExpressiveAppBarBehavior.topSnapMotion),
             from: pixels,
             to: target,
           ),
@@ -226,16 +224,8 @@ class _ExpressiveScreenState extends State<ExpressiveScaffold>
     return false;
   }
 
-  /// A page on a media ground (a feed root, a pushed player) is drawn in
-  /// the host's dark theme, its bar and back arrow with it
-  /// ([ExpressiveMediaGround]).
   @override
-  Widget build(BuildContext context) =>
-      ChromeGround.of(context) == ChromeGround.media
-      ? ExpressiveMediaGround(child: Builder(builder: _build))
-      : _build(context);
-
-  Widget _build(BuildContext context) {
+  Widget build(BuildContext context) {
     final t = context.expressiveTheme;
     final media = MediaQuery.of(context);
     final bar = _resolveBar(context);
@@ -277,14 +267,6 @@ class _ExpressiveScreenState extends State<ExpressiveScaffold>
         bar.isFlexible &&
         bar.collapsing;
 
-    // The screen's content is one keyline region (ui_core's keyline check;
-    // it paints nothing) at the window's full width, so its cards and
-    // sections are held to the page's margins; the bar stands outside it.
-    Widget region(Widget child) => RawKeylineRegion(
-      label: expressiveSlotText(widget.title) ?? 'screen',
-      child: child,
-    );
-
     Widget content;
     if (collapsing) {
       final range = bar.collapseRangeOf(context);
@@ -308,14 +290,12 @@ class _ExpressiveScreenState extends State<ExpressiveScaffold>
               SliverPadding(
                 padding: scrollPadding.copyWith(left: 0, right: 0),
                 sliver: SliverToBoxAdapter(
-                  child: region(
-                    Padding(
-                      padding: EdgeInsets.only(
-                        left: scrollPadding.left,
-                        right: scrollPadding.right,
-                      ),
-                      child: widget.body,
+                  child: Padding(
+                    padding: EdgeInsets.only(
+                      left: scrollPadding.left,
+                      right: scrollPadding.right,
                     ),
+                    child: widget.body,
                   ),
                 ),
               ),
@@ -348,13 +328,11 @@ class _ExpressiveScreenState extends State<ExpressiveScaffold>
           data: bodyMedia.copyWith(
             padding: bodyMedia.padding.copyWith(top: bodyTop),
           ),
-          child: region(
-            SingleChildScrollView(
-              controller: _scroll,
-              keyboardDismissBehavior: _keyboardDismiss(context),
-              padding: scrollPadding,
-              child: widget.body,
-            ),
+          child: SingleChildScrollView(
+            controller: _scroll,
+            keyboardDismissBehavior: _keyboardDismiss(context),
+            padding: scrollPadding,
+            child: widget.body,
           ),
         );
       } else {
@@ -367,7 +345,7 @@ class _ExpressiveScreenState extends State<ExpressiveScaffold>
               bottom: bottomReserve,
             ),
           ),
-          child: region(widget.body),
+          child: widget.body,
         );
       }
       body = NotificationListener<ScrollNotification>(
@@ -469,7 +447,9 @@ class _ExpressiveScreenState extends State<ExpressiveScaffold>
                     ? media.padding.left
                     : media.padding.right),
             bottom: ExpressiveChromeMetrics.fabMargin + media.padding.bottom,
-            child: floating,
+            // Snackbars step over the button, as Material's Scaffold
+            // raises a snackbar above its floating action button.
+            child: RawToasterKeepClear(child: floating),
           ),
         ],
       );

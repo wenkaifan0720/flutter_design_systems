@@ -18,7 +18,7 @@ import '../theme.dart';
 import 'buttons.dart';
 import 'loading.dart';
 import '../parts/style_layers.dart';
-import '../parts/slots.dart';
+import '../parts/child_widgets.dart';
 
 import 'package:ui_core/ui_core.dart';
 
@@ -86,7 +86,7 @@ class ExpressiveBanner extends StatelessWidget {
 
   /// Stateful visual overrides before the banner theme.
   ///
-  /// Reads every slot.
+  /// Reads every property.
   ///
   /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
   /// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
@@ -117,7 +117,7 @@ class ExpressiveBanner extends StatelessWidget {
     final c = t.colors;
     final (container, content) = switch (tone) {
       ExpressiveTone.neutral => (
-        c.role(FilledCardTokens.containerColor),
+        c.role(ExpressiveFilledCardTokens.containerColor),
         c.onSurface,
       ),
       ExpressiveTone.primary => (c.secondaryContainer, c.onSecondaryContainer),
@@ -139,7 +139,7 @@ class ExpressiveBanner extends StatelessWidget {
     final resolved = t.bannerTheme.layeredUnder(style);
     final ink = resolved.foregroundColor?.resolve(states) ?? content;
     final textStyle = resolved.textStyle?.resolve(states);
-    final frame = t.shapes.of(FilledCardTokens.containerShape);
+    final frame = t.shapes.of(ExpressiveFilledCardTokens.containerShape);
     final gap = t.density
         .padding(const EdgeInsets.all(ExpressiveSpacing.s8))
         .bottom;
@@ -155,8 +155,8 @@ class ExpressiveBanner extends StatelessWidget {
       shape: WidgetStatePropertyAll(actionShape),
       minimumSize: WidgetStatePropertyAll(
         Size(
-          t.density.width(ButtonBehavior.minWidth, floor: 0),
-          HostBehavior.minimumInteractiveComponentSize,
+          t.density.width(ExpressiveButtonBehavior.minWidth, minimum: 0),
+          ExpressiveHostBehavior.minimumInteractiveComponentSize,
         ),
       ),
     ).layeredUnder(t.buttonTheme.layeredUnder(t.textButtonTheme));
@@ -189,7 +189,7 @@ class ExpressiveBanner extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
                   if (glyph != null) ...<Widget>[
-                    expressiveIconSlot(
+                    expressiveIconChild(
                       glyph,
                       size:
                           resolved.iconSize?.resolve(states) ??
@@ -204,7 +204,7 @@ class ExpressiveBanner extends StatelessWidget {
                       mainAxisSize: MainAxisSize.min,
                       children: <Widget>[
                         if (heading != null) ...<Widget>[
-                          expressiveTextSlot(
+                          expressiveTextChild(
                             heading,
                             style: t.type.titleMedium
                                 .merge(textStyle)
@@ -212,7 +212,7 @@ class ExpressiveBanner extends StatelessWidget {
                           ),
                           const SizedBox(height: ExpressiveSpacing.s4),
                         ],
-                        expressiveTextSlot(
+                        expressiveTextChild(
                           message,
                           style: t.type.bodyMedium
                               .merge(textStyle)
@@ -299,7 +299,7 @@ class ExpressiveBanner extends StatelessWidget {
 
 /// A skeleton: the tonal shape of content still loading — a block, a
 /// circle (an avatar) or lines of text — in the secondary container (the
-/// look's tonal ground, not a grey), on Material's shape scale (a block on
+/// look's tonal colour, not a grey), on Material's shape scale (a block on
 /// the large corner, a line fully rounded), pulsing gently on the slow
 /// effects spring until the content arrives (still under Reduce Motion). Screen readers skip it; announce
 /// the wait with the page's loading state or a label.
@@ -617,7 +617,7 @@ class _BalancedText extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final plain = expressiveTextSlot(
+    final plain = expressiveTextChild(
       text,
       textAlign: TextAlign.center,
       style: style,
@@ -736,7 +736,7 @@ class ExpressiveLoadingState extends StatelessWidget {
 }
 
 /// The page's error state: an error glyph on a round `errorContainer`
-/// ground (the empty and success states' sibling), what failed and why,
+/// background (the empty and success states' sibling), what failed and why,
 /// and a tonal retry — centred and announced; the render state of any page
 /// that can fail. Where the page already shows a mark above it (a hero that
 /// stays mounted through the error), [icon] null leaves the glyph out, so
@@ -798,7 +798,7 @@ class ExpressiveErrorState extends StatelessWidget {
                 color: t.colors.errorContainer,
                 shape: t.shapes.full,
                 child: Center(
-                  child: expressiveIconSlot(
+                  child: expressiveIconChild(
                     glyph,
                     size:
                         t.statusViewTheme.layeredUnder(style).iconSize?.resolve(
@@ -869,7 +869,7 @@ class ExpressiveErrorState extends StatelessWidget {
   }
 }
 
-/// The page's empty state: a glyph on a round tonal ground, what is
+/// The page's empty state: a glyph on a round tonal background, what is
 /// missing, what to do about it and a tonal call to action — the render
 /// state of any page that lists things.
 ///
@@ -925,7 +925,7 @@ class ExpressiveEmptyState extends StatelessWidget {
           color: t.colors.surfaceContainerHighest,
           shape: t.shapes.full,
           child: Center(
-            child: expressiveIconSlot(
+            child: expressiveIconChild(
               icon,
               size:
                   t.statusViewTheme
@@ -976,10 +976,10 @@ class ExpressiveEmptyState extends StatelessWidget {
   }
 }
 
-/// The page's success state: a check on a round primary ground, what is
+/// The page's success state: a check on a round primary background, what is
 /// done, what follows from it and a tonal next step — centred and announced;
 /// the render state a task ends on (a booking made, a payment sent). The
-/// ground is `primaryContainer`, the theme's own: Expressive keeps no
+/// background is `primaryContainer`, the theme's own: Expressive keeps no
 /// success colour.
 ///
 /// ```dart
@@ -1034,7 +1034,7 @@ class ExpressiveSuccessState extends StatelessWidget {
           color: t.colors.primaryContainer,
           shape: t.shapes.full,
           child: Center(
-            child: expressiveIconSlot(
+            child: expressiveIconChild(
               icon,
               size:
                   t.statusViewTheme
@@ -1111,7 +1111,7 @@ enum ExpressiveStatus {
 /// [ExpressiveStatusView.error] (an error glyph, what failed and why, and a
 /// tonal retry, as [ExpressiveErrorState]) and
 /// [ExpressiveStatusView.success] (a check on a round `primaryContainer`
-/// ground, what is done and a tonal next step, as [ExpressiveSuccessState]).
+/// background, what is done and a tonal next step, as [ExpressiveSuccessState]).
 ///
 /// ```dart
 /// ExpressiveStatusView.error(title: const Text('Could not load'), message: const Text('Check your connection'), onRetry: reload)

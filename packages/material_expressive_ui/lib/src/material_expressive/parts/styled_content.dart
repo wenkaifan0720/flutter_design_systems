@@ -7,7 +7,7 @@ import 'package:flutter/widgets.dart';
 import '../states.dart';
 import '../theme.dart';
 
-/// Applies a pressable's stateful content slots and reserves its outline inset.
+/// Applies a pressable's stateful content colours and reserves its outline inset.
 class ExpressiveStyledContent extends StatelessWidget {
   /// Lays out a control's content inside its resolved visual outline.
   const ExpressiveStyledContent({
@@ -84,10 +84,11 @@ class ExpressiveStyledContent extends StatelessWidget {
     return ConstrainedBox(
       constraints: BoxConstraints(
         minWidth:
-            minimum?.width ?? theme.density.width(minimumSize.width, floor: 0),
+            minimum?.width ??
+            theme.density.width(minimumSize.width, minimum: 0),
         minHeight:
             minimum?.height ??
-            theme.density.height(minimumSize.height, floor: 0),
+            theme.density.height(minimumSize.height, minimum: 0),
       ),
       child: Padding(
         padding: space,
