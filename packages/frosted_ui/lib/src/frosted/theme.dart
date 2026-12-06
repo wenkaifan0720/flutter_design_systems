@@ -399,7 +399,7 @@ abstract final class FrostedBreakpoints {
   /// Fuchsia, the pointer's on the desktop.
   static double hitTargetOf(BuildContext context) =>
       (RawTapTargets.maybeOf(context) ?? _targetsOf(context))
-          .floorOn(Theme.of(context).platform)
+          .sizeOn(Theme.of(context).platform)
           .shortestSide;
 
   /// The finger's floor in force at [context] on every platform: what an
@@ -2300,7 +2300,7 @@ class FrostedThemeData with Diagnosticable {
     // ([FrostedThemeData.from]) names its act's fill and words apart from
     // the accent its light and spectrum turn from.
     final act = seeded?.fill ?? c.accent;
-    final onAct = seeded?.ink ?? c.onAccent;
+    final onAct = seeded?.foreground ?? c.onAccent;
     final categories = [for (var i = 0; i < 8; i++) hue(accent.hue + i * 45)];
     final objects = [
       for (var i = 0; i < 6; i++) hue(accent.hue + 120 + i * 60),
@@ -2811,7 +2811,7 @@ class FrostedThemeData with Diagnosticable {
     // The act's fill and words, as Material pairs a primary and its
     // on-primary: the accent as given.
     RawAccentFill seed(bool dark) =>
-        RawAccentFill(fill: accent, ink: on(accent));
+        RawAccentFill(fill: accent, foreground: on(accent));
     FrostedTokenColors dress(FrostedTokenColors c, bool dark) {
       Color subtle(Color ink) =>
           Color.alphaBlend(ink.withValues(alpha: dark ? .2 : .1), c.surface);
@@ -2822,7 +2822,7 @@ class FrostedThemeData with Diagnosticable {
       final careful = warning;
       return c.copyWith(
         accent: accent,
-        onAccent: seed(dark).ink,
+        onAccent: seed(dark).foreground,
         accentSubtle: subtle(accent),
         accentText: accent,
         success: good,

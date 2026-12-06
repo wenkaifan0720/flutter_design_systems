@@ -27,7 +27,7 @@ void main() {
         addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
         await pumpGalleryPage(t, _page(id), kitPreset, brightness);
         t.takeException();
-        final report = await const DesignFaceInsetCheck(look: 'Frosted')
+        final report = await const DesignFaceInsetCheck(label: 'Frosted')
             .check(t.binding.rootElement!, runAsync: t.runAsync);
         expect(report.problems, isEmpty);
       });

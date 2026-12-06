@@ -65,10 +65,10 @@ FrostedThemeData duneTheme(Brightness brightness) {
       button: const FrostedStyle(shape: round),
       chip: const FrostedStyle(shape: round),
       listTile: FrostedStyle(
-        fill: WidgetStateProperty.resolveWith(
+        backgroundColor: WidgetStateProperty.resolveWith(
           (s) => s.contains(WidgetState.selected) ? c.accentSubtle : null,
         ),
-        foreground: WidgetStateProperty.resolveWith(
+        foregroundColor: WidgetStateProperty.resolveWith(
           (s) => s.contains(WidgetState.selected) ? c.accentText : null,
         ),
       ),

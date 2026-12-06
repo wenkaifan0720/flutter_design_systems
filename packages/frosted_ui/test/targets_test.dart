@@ -54,7 +54,7 @@ void main() {
     expect(t.getSize(find.byType(FrostedSwitch)), Size(44, target.height));
     await expectLater(t, meetsGuideline(touchFloorGuideline));
     await expectLater(t, meetsGuideline(labeledTapTargetGuideline));
-    final report = const DesignTapTargetCheck(look: 'Frosted')
+    final report = const DesignTapTargetCheck(label: 'Frosted')
         .check(t.element(find.byKey(const Key('page'))));
     expect(report.problems, isEmpty);
     // Edge to edge, a press 2 inside a target's edge reaches that control

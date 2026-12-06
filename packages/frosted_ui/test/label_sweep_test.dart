@@ -112,7 +112,7 @@ void main() {
           await _painted(tester);
           final report =
               await const DesignLabelCheck(
-                look: 'Frosted',
+                label: 'Frosted',
                 drawnTolerance: 0.5,
               ).check(
                 tester.element(find.byKey(_screen)),

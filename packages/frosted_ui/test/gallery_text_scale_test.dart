@@ -39,7 +39,7 @@ void main() {
           ].join('\n'),
         );
         // What ui_core's check reads from the layout, past what Flutter reports.
-        const DesignOverflowCheck(look: 'Frosted')
+        const DesignOverflowCheck(label: 'Frosted')
             .check(tester.binding.rootElement!)
             .verify();
       },

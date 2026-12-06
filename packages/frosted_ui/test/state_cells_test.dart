@@ -678,7 +678,7 @@ void main() {
             ),
           );
           await tester.pumpAndSettle();
-          (await const DesignRadioGroupCheck(look: 'Frosted').check(
+          (await const DesignRadioGroupCheck(label: 'Frosted').check(
             tester.element(find.byKey(const ValueKey('radios'))),
             before: before,
             sendKeyEvent: tester.sendKeyEvent,

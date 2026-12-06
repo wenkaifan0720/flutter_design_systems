@@ -233,33 +233,33 @@ void main() {
 
     test('a style layers slot by slot, the first that answers wins', () {
       const widget = FrostedStyle(
-        fill: WidgetStatePropertyAll(Color(0xFF000001)),
+        backgroundColor: WidgetStatePropertyAll(Color(0xFF000001)),
       );
       final theme = FrostedStyle(
-        fill: const WidgetStatePropertyAll(Color(0xFF000002)),
-        foreground: WidgetStateProperty.resolveWith(
+        backgroundColor: const WidgetStatePropertyAll(Color(0xFF000002)),
+        foregroundColor: WidgetStateProperty.resolveWith(
           (s) =>
               s.contains(WidgetState.pressed) ? const Color(0xFF000003) : null,
         ),
       );
       final layered = FrostedStyle.layered([widget, null, theme]);
-      expect(layered.fill!.resolve({}), const Color(0xFF000001));
-      expect(layered.foreground!.resolve({}), isNull);
+      expect(layered.backgroundColor!.resolve({}), const Color(0xFF000001));
+      expect(layered.foregroundColor!.resolve({}), isNull);
       expect(
-        layered.foreground!.resolve({WidgetState.pressed}),
+        layered.foregroundColor!.resolve({WidgetState.pressed}),
         const Color(0xFF000003),
       );
       expect(
         FrostedStyle.first<Color>(
           [null, widget, theme],
-          (s) => s.foreground,
+          (s) => s.foregroundColor,
           {WidgetState.pressed},
         ),
         const Color(0xFF000003),
       );
       expect(const FrostedStyle().isEmpty, isTrue);
-      expect(widget.merge(theme).fill, widget.fill);
-      expect(widget.merge(theme).foreground, theme.foreground);
+      expect(widget.merge(theme).backgroundColor, widget.backgroundColor);
+      expect(widget.merge(theme).foregroundColor, theme.foregroundColor);
       final mid = FrostedStyle.lerp(
         const FrostedStyle(iconSize: WidgetStatePropertyAll(10)),
         const FrostedStyle(iconSize: WidgetStatePropertyAll(20)),

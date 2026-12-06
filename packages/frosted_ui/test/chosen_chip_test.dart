@@ -73,7 +73,9 @@ void main() {
               key: chosen,
               selected: true,
               onPressed: () {},
-              style: const FrostedStyle(fill: WidgetStatePropertyAll(fill)),
+              style: const FrostedStyle(
+                backgroundColor: WidgetStatePropertyAll(fill),
+              ),
             ),
           ),
         ),

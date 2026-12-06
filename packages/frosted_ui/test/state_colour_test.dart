@@ -161,7 +161,7 @@ void main() {
         "the app's", (tester) async {
       final named = FrostedStyle(
         side: const WidgetStatePropertyAll(_side),
-        overlay: WidgetStateProperty.resolveWith(
+        overlayColor: WidgetStateProperty.resolveWith(
           (s) => s.contains(WidgetState.error) ? _green : null,
         ),
       );

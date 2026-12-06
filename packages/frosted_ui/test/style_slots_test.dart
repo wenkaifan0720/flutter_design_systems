@@ -76,7 +76,7 @@ FrostedStyle _style({
   minimumSize: minimumSize,
   shape: shape,
   depth: depth,
-  fill: fill,
+  backgroundColor: fill,
 );
 
 void main() {

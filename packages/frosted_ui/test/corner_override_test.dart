@@ -348,7 +348,7 @@ void main() {
         const FrostedButton.glass(
           onPressed: _none,
           style: FrostedStyle(
-            fill: WidgetStatePropertyAll(_opaque),
+            backgroundColor: WidgetStatePropertyAll(_opaque),
             corners: WidgetStatePropertyAll(_diagonal),
           ),
           child: Text('Save'),
@@ -635,7 +635,7 @@ void main() {
   ) async {
     // Hovered, the key squares every corner; it eases there.
     final style = FrostedStyle(
-      fill: const WidgetStatePropertyAll(_opaque),
+      backgroundColor: const WidgetStatePropertyAll(_opaque),
       corners: WidgetStateProperty.resolveWith(
         (states) => states.contains(WidgetState.hovered)
             ? const RawCorners.all(RawCorner.none)
@@ -779,7 +779,9 @@ void main() {
           width: 260,
           height: 120,
           child: FrostedCard(
-            style: FrostedStyle(fill: WidgetStatePropertyAll(_opaque)),
+            style: FrostedStyle(
+              backgroundColor: WidgetStatePropertyAll(_opaque),
+            ),
             child: SizedBox.expand(),
           ),
         ),

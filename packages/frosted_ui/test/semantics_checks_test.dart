@@ -11,8 +11,8 @@ import 'package:frosted_ui/frosted_ui.dart';
 import '../example/lib/main.dart';
 import 'gallery_support.dart';
 
-const _nodes = DesignControlNodesCheck(look: 'Frosted');
-const _fields = DesignFieldSemanticsCheck(look: 'Frosted');
+const _nodes = DesignControlNodesCheck(label: 'Frosted');
+const _fields = DesignFieldSemanticsCheck(label: 'Frosted');
 
 Future<void> _shelf(WidgetTester t, double width) async {
   t.view.physicalSize = Size(width, width < 600 ? 844 : 900);
@@ -99,7 +99,7 @@ void main() {
         await _shelf(t, width);
         await t.tap(find.text('Middlemarch'));
         await t.pumpAndSettle();
-        const DesignNavigationCheck(look: 'Frosted')
+        const DesignNavigationCheck(label: 'Frosted')
             .check(
               t.element(find.byType(ShelfApp)),
               destinations: ['Books', 'Reading', 'Settings'],

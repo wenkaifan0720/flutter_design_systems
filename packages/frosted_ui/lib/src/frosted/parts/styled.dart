@@ -46,16 +46,16 @@ class FrostedStyleLayers {
       FrostedStyle.first([own, theme], slot, states);
 
   /// The face's fill.
-  Color? get fill => _first((s) => s.fill);
+  Color? get fill => _first((s) => s.backgroundColor);
 
   /// The words', glyphs' or mark's colour.
-  Color? get foreground => _first((s) => s.foreground);
+  Color? get foreground => _first((s) => s.foregroundColor);
 
   /// The edge's colour.
-  Color? get edge => _first((s) => s.edge);
+  Color? get edge => _first((s) => s.sideColor);
 
   /// The wash over the face.
-  Color? get overlay => _first((s) => s.overlay);
+  Color? get overlay => _first((s) => s.overlayColor);
 
   /// The whole edge.
   BorderSide? get side => _first((s) => s.side);
@@ -610,7 +610,7 @@ class FrostedStyled extends StatelessWidget {
     final t = context.frostedTheme;
     final look = FrostedStyleOf(layers, states);
     Widget out = child;
-    final ink = look.foreground;
+    final ink = look.foregroundColor;
     final words = look.textStyle;
     final glyph = look.iconColor ?? ink;
     final size = look.iconSize;
@@ -636,9 +636,9 @@ class FrostedStyled extends StatelessWidget {
     if (face) {
       final radius = look.borderRadius;
       out = FrostedPartFace(
-        fill: look.fill,
-        overlay: FrostedStyle.first(layers, (s) => s.overlay, states),
-        edge: look.edge,
+        fill: look.backgroundColor,
+        overlay: FrostedStyle.first(layers, (s) => s.overlayColor, states),
+        edge: look.sideColor,
         side: look.side,
         shape: look.shape,
         borderRadius: radius,
@@ -653,8 +653,8 @@ class FrostedStyled extends StatelessWidget {
       if (depth != null) out = FrostedPartFace(depth: depth, child: out);
       if (padding != null) out = Padding(padding: padding, child: out);
     }
-    final fill = face ? null : look.fill;
-    final edge = look.edge;
+    final fill = face ? null : look.backgroundColor;
+    final edge = look.sideColor;
     final side = face
         ? null
         : look.side ?? (edge == null ? null : BorderSide(color: edge));

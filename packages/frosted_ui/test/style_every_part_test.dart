@@ -9,9 +9,9 @@ import 'package:frosted_ui/frosted_ui.dart';
 // fields that wrap a text field or a well of their own, the pickers, the
 // sheets and the range slider) draw it, and draw as before without it.
 const _style = FrostedStyle(
-  fill: WidgetStatePropertyAll(Color(0xFFE0457B)),
-  foreground: WidgetStatePropertyAll(Color(0xFF1B5E20)),
-  edge: WidgetStatePropertyAll(Color(0xFF0D47A1)),
+  backgroundColor: WidgetStatePropertyAll(Color(0xFFE0457B)),
+  foregroundColor: WidgetStatePropertyAll(Color(0xFF1B5E20)),
+  sideColor: WidgetStatePropertyAll(Color(0xFF0D47A1)),
 );
 
 const _shot = Key('shot');

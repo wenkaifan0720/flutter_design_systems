@@ -83,7 +83,7 @@ void main() {
             FrostedButton(
               onPressed: () {},
               style: const FrostedStyle(
-                fill: WidgetStatePropertyAll(_blue),
+                backgroundColor: WidgetStatePropertyAll(_blue),
                 textStyle: WidgetStatePropertyAll(TextStyle(letterSpacing: 2)),
               ),
               child: const Text('Save'),
@@ -114,7 +114,7 @@ void main() {
         FrostedButton.glass(
           onPressed: () {},
           style: FrostedStyle(
-            fill: WidgetStateProperty.resolveWith(
+            backgroundColor: WidgetStateProperty.resolveWith(
               (states) => states.contains(WidgetState.pressed) ? _red : null,
             ),
           ),
@@ -136,7 +136,7 @@ void main() {
     testWidgets('wins over the theme\'s component style', (t) async {
       final theme = FrostedThemeData.opal().copyWith(
         components: const FrostedComponentThemes(
-          chip: FrostedStyle(fill: WidgetStatePropertyAll(_red)),
+          chip: FrostedStyle(backgroundColor: WidgetStatePropertyAll(_red)),
         ),
       );
       await _pump(
@@ -147,7 +147,9 @@ void main() {
             FrostedChip(
               const Text('Own'),
               onPressed: () {},
-              style: const FrostedStyle(fill: WidgetStatePropertyAll(_blue)),
+              style: const FrostedStyle(
+                backgroundColor: WidgetStatePropertyAll(_blue),
+              ),
             ),
           ],
         ),
@@ -185,7 +187,7 @@ void main() {
             value: '',
             onChanged: (_) {},
             style: FrostedStyle(
-              edge: WidgetStateProperty.resolveWith(
+              sideColor: WidgetStateProperty.resolveWith(
                 (states) => states.contains(WidgetState.focused) ? _blue : null,
               ),
             ),
