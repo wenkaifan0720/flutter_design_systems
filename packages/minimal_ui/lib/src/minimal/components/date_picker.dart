@@ -482,7 +482,7 @@ class _MinimalDatePickerState extends State<MinimalDatePicker> {
         // A value in a hairline on the ground, as a field's; no grey well.
         decoration: minimalFrame(
           pillShape,
-          fill: so.fill,
+          fill: so.backgroundColor,
           side:
               so.sideIn(wrong ? t.destructive : null) ??
               minimalLineSide(
@@ -517,11 +517,13 @@ class _MinimalDatePickerState extends State<MinimalDatePicker> {
                         )
                         .c(t.mutedForeground)
                   : enabled
-                  ? (so.textStyle == null && so.foreground == null
+                  ? (so.textStyle == null && so.foregroundColor == null
                         ? t.monoValue.medium
                         : so.text(
                             t.monoValue.medium,
-                            so.foreground ?? t.monoValue.color ?? t.foreground,
+                            so.foregroundColor ??
+                                t.monoValue.color ??
+                                t.foreground,
                           ))
                   : t.monoValue.c(t.mutedForeground),
             ),
@@ -686,7 +688,7 @@ class _MinimalDatePickerState extends State<MinimalDatePicker> {
             ),
         decoration: minimalFrame(
           shape,
-          fill: so.fill ?? (enabled ? t.card : t.sunken),
+          fill: so.backgroundColor ?? (enabled ? t.card : t.sunken),
           side: so.rim(wrong ? t.destructive : t.border, t.rim),
           shadows: so.lift(t, null),
         ),
@@ -703,7 +705,7 @@ class _MinimalDatePickerState extends State<MinimalDatePicker> {
                   // cell of its own); unset, in the quiet ink, as a hint.
                   style: so.text(
                     t.body,
-                    so.foreground ??
+                    so.foregroundColor ??
                         (enabled && !unset ? t.foreground : t.mutedForeground),
                   ),
                 ),

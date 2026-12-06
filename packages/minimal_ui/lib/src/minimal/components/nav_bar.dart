@@ -102,7 +102,7 @@ class MinimalNavigationBar extends StatelessWidget {
             safeBottom,
         padding: room + EdgeInsets.only(bottom: safeBottom),
         decoration: BoxDecoration(
-          color: so.fill ?? t.background,
+          color: so.backgroundColor ?? t.background,
           border: Border(top: so.rule(t.rule)),
           boxShadow: so.lift(t, null),
         ),

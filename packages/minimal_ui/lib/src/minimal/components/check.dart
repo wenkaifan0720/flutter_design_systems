@@ -230,7 +230,7 @@ class _CheckFace extends StatelessWidget {
       height: box.height,
       decoration: minimalFrame(
         _outline(t, so, box),
-        fill: so.fill ?? (value ? t.primary : t.card),
+        fill: so.backgroundColor ?? (value ? t.primary : t.card),
         // The edge keeps its width in both states so the square never
         // changes size as it fills. Idle, it is the control edge (3:1 on
         // every ground), never a hairline an empty box would vanish into.
@@ -242,7 +242,7 @@ class _CheckFace extends StatelessWidget {
         curve: MinimalMotion.of(context).curve,
         child: CustomPaint(
           painter: _TickPainter(
-            so.foreground ?? t.primaryForeground,
+            so.foregroundColor ?? t.primaryForeground,
             t.iconStroke,
           ),
           size: box,

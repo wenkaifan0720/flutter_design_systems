@@ -83,7 +83,7 @@ class MinimalBreadcrumb extends StatelessWidget {
         crumb.mono
             ? t.mono.copyWith(fontSize: MinimalControlMetrics.pillLabel)
             : t.bodySmall.copyWith(fontSize: MinimalControlMetrics.pillLabel),
-        at.foreground ?? (current ? t.foreground : t.mutedForeground),
+        at.foregroundColor ?? (current ? t.foreground : t.mutedForeground),
       );
     }
 

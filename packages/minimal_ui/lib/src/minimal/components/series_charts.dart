@@ -411,7 +411,7 @@ class _SeriesChartState extends State<_SeriesChart> {
   Widget build(BuildContext context) {
     final t = context.minimalTheme;
     final so = RawStyleOf(widget.styles, const {});
-    final ruleColour = so.side?.color ?? so.edge ?? t.border;
+    final ruleColour = so.side?.color ?? so.sideColor ?? t.border;
     final ruleWidth = so.side?.width ?? t.hairline;
     final frame = so.outlineOr(t, RawCorner.small, t.shapes.small);
     final palette = minimalChartPalette(t);
@@ -429,9 +429,9 @@ class _SeriesChartState extends State<_SeriesChart> {
           )
         : null;
     final n = _count;
-    final figure = so.textStyle == null && so.foreground == null
+    final figure = so.textStyle == null && so.foregroundColor == null
         ? t.countFigure.c(t.mutedForeground)
-        : so.text(t.countFigure, so.foreground ?? t.mutedForeground);
+        : so.text(t.countFigure, so.foregroundColor ?? t.mutedForeground);
     final scaler = MediaQuery.textScalerOf(context);
     final (:head, :strip) = _bands(figure, scaler);
     final height = widget.height ?? so.faceSize(const Size(0, 180)).height;
@@ -539,7 +539,7 @@ class _SeriesChartState extends State<_SeriesChart> {
                         format: _say,
                         rule: ruleColour,
                         guide: t.textTertiary,
-                        ground: so.fill ?? t.card,
+                        ground: so.backgroundColor ?? t.card,
                         figure: figure,
                         stroke: ruleWidth,
                         axis: axis,
@@ -1172,7 +1172,7 @@ class _MinimalPieChartState extends State<MinimalPieChart> {
     final so = RawStyleOf([widget.style, t.components.pieChart], const {});
     final size =
         widget.size ?? so.faceSize(const Size.square(168)).shortestSide;
-    final gap = so.fill ?? t.card;
+    final gap = so.backgroundColor ?? t.card;
     final l = MinimalLocalizations.of(context);
     final format = widget.format ?? (v) => minimalChartFigure(context, v);
     final palette = minimalChartPalette(t);
@@ -1204,7 +1204,9 @@ class _MinimalPieChartState extends State<MinimalPieChart> {
             thickness: widget.thickness,
             // The empty ring is a placeholder's grey: by night the strong
             // hairline's, as the skeleton and a progress track take.
-            track: so.edge ?? (t.isLightAppearance ? t.border : t.borderStrong),
+            track:
+                so.sideColor ??
+                (t.isLightAppearance ? t.border : t.borderStrong),
             gap: gap,
             at: null,
           ),
@@ -1266,7 +1268,7 @@ class _MinimalPieChartState extends State<MinimalPieChart> {
                     ],
                     colours: colours,
                     thickness: widget.thickness,
-                    track: so.edge ?? t.border,
+                    track: so.sideColor ?? t.border,
                     gap: gap,
                     at: active,
                     rtl: rtl,
@@ -1282,7 +1284,7 @@ class _MinimalPieChartState extends State<MinimalPieChart> {
                                 : share(picked.value),
                             style: so.text(
                               t.figure,
-                              so.foreground ?? t.foreground,
+                              so.foregroundColor ?? t.foreground,
                             ),
                           ),
                           if (picked != null || widget.centerLabel != null)

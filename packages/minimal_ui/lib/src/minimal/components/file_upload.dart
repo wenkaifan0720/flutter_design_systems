@@ -156,8 +156,9 @@ class MinimalFileUpload extends StatelessWidget {
     Widget face = CustomPaint(
       painter: _DashPainter(
         shape: shape,
-        color: dash?.color ?? so.edge ?? (dragOver ? t.foreground : t.input),
-        fill: so.fill ?? t.card,
+        color:
+            dash?.color ?? so.sideColor ?? (dragOver ? t.foreground : t.input),
+        fill: so.backgroundColor ?? t.card,
         width: dash?.width ?? t.rim,
         textDirection: Directionality.of(context),
       ),
@@ -183,7 +184,10 @@ class MinimalFileUpload extends StatelessWidget {
               Text.rich(
                 _title(t),
                 textAlign: TextAlign.center,
-                style: so.text(t.body.medium, so.foreground ?? t.foreground),
+                style: so.text(
+                  t.body.medium,
+                  so.foregroundColor ?? t.foreground,
+                ),
               ),
               if (hint != null) ...[
                 const SizedBox.square(dimension: MinimalSpacing.s4),

@@ -60,10 +60,10 @@ MinimalThemeData _headings(
 }
 
 MinimalStyle _chosenIn(Color ink) => MinimalStyle(
-  foreground: WidgetStateProperty.resolveWith(
+  foregroundColor: WidgetStateProperty.resolveWith(
     (s) => s.contains(WidgetState.selected) ? ink : null,
   ),
-  edge: WidgetStateProperty.resolveWith(
+  sideColor: WidgetStateProperty.resolveWith(
     (s) => s.contains(WidgetState.selected) ? ink : null,
   ),
 );

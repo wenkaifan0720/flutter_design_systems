@@ -70,7 +70,10 @@ class MinimalTimeline extends StatelessWidget {
           padding: const EdgeInsets.symmetric(vertical: _ActivityMetrics.pad),
           child: minimalWords(
             emptyLabel ?? Text(MinimalLocalizations.of(context).noActivity),
-            style: so.text(t.bodySmall, so.foreground ?? t.mutedForeground),
+            style: so.text(
+              t.bodySmall,
+              so.foregroundColor ?? t.mutedForeground,
+            ),
           ),
         ),
         own: null,
@@ -226,11 +229,11 @@ class MinimalActivity extends StatelessWidget {
     final figure = this.figure;
     final tone = this.tone;
     final slot = tone != null || _DotSlot.keptIn(context);
-    final event = so.textStyle == null && so.foreground == null
+    final event = so.textStyle == null && so.foregroundColor == null
         ? t.bodySmall
         : so.text(
             t.bodySmall,
-            so.foreground ?? t.bodySmall.color ?? t.foreground,
+            so.foregroundColor ?? t.bodySmall.color ?? t.foreground,
           );
     // Data, written left to right whatever the line's direction
     // (`28 Aug 09:06` keeps its order in Arabic), at its column's start.
@@ -299,7 +302,7 @@ class MinimalActivity extends StatelessWidget {
     final ruled = last
         ? null
         : BoxDecoration(border: Border(bottom: so.rule(t.rule)));
-    final faced = so.fill != null || face != null || lift != null;
+    final faced = so.backgroundColor != null || face != null || lift != null;
     // An entry that opens stands at least the tap floor (40 at a finger),
     // its lines centred in it.
     final box = so.faceBox(
@@ -316,7 +319,7 @@ class MinimalActivity extends StatelessWidget {
       decoration: faced
           ? minimalFrame(
               face ?? const RoundedRectangleBorder(),
-              fill: so.fill,
+              fill: so.backgroundColor,
               shadows: lift,
             )
           : ruled,

@@ -281,55 +281,67 @@ void main() {
 
   group('MinimalStyle', () {
     const red = Color(0xFFFF0000), blue = Color(0xFF0000FF);
-    const own = MinimalStyle(fill: WidgetStatePropertyAll(red));
+    const own = MinimalStyle(backgroundColor: WidgetStatePropertyAll(red));
     const theme = MinimalStyle(
-      fill: WidgetStatePropertyAll(blue),
-      edge: WidgetStatePropertyAll(blue),
+      backgroundColor: WidgetStatePropertyAll(blue),
+      sideColor: WidgetStatePropertyAll(blue),
     );
 
     test('first reads the widget, then the theme, then gives up', () {
-      expect(MinimalStyle.first([own, theme], (s) => s.fill, {}), red);
-      expect(MinimalStyle.first([own, theme], (s) => s.edge, {}), blue);
+      expect(
+        MinimalStyle.first([own, theme], (s) => s.backgroundColor, {}),
+        red,
+      );
+      expect(MinimalStyle.first([own, theme], (s) => s.sideColor, {}), blue);
       expect(MinimalStyle.first([own, theme], (s) => s.side, {}), isNull);
-      expect(MinimalStyle.first([null, theme], (s) => s.fill, {}), blue);
+      expect(
+        MinimalStyle.first([null, theme], (s) => s.backgroundColor, {}),
+        blue,
+      );
     });
 
     test('a state resolves its slot', () {
       final pressed = MinimalStyle(
-        fill: WidgetStateProperty.resolveWith(
+        backgroundColor: WidgetStateProperty.resolveWith(
           (s) => s.contains(WidgetState.pressed) ? red : null,
         ),
       );
       expect(
         MinimalStyle.first(
           [pressed, theme],
-          (s) => s.fill,
+          (s) => s.backgroundColor,
           {WidgetState.pressed},
         ),
         red,
       );
-      expect(MinimalStyle.first([pressed, theme], (s) => s.fill, {}), blue);
+      expect(
+        MinimalStyle.first([pressed, theme], (s) => s.backgroundColor, {}),
+        blue,
+      );
     });
 
     test('merge, copyWith, lerp and equality', () {
       final merged = own.merge(theme);
-      expect(merged.fill!.resolve({}), red);
-      expect(merged.edge!.resolve({}), blue);
+      expect(merged.backgroundColor!.resolve({}), red);
+      expect(merged.sideColor!.resolve({}), blue);
       expect(own.merge(null), own);
       expect(
         own
-            .copyWith(edge: const WidgetStatePropertyAll(blue))
-            .edge!
+            .copyWith(sideColor: const WidgetStatePropertyAll(blue))
+            .sideColor!
             .resolve({}),
         blue,
       );
       expect(
-        MinimalStyle.lerp(own, theme, .5)!.fill!.resolve({}),
+        MinimalStyle.lerp(own, theme, .5)!.backgroundColor!.resolve({}),
         Color.lerp(red, blue, .5),
       );
       expect(MinimalStyle.lerp(null, null, .5), isNull);
       expect(const MinimalStyle().isEmpty, isTrue);
-      expect(own, const MinimalStyle(fill: WidgetStatePropertyAll(red)));
+      expect(
+        own,
+        const MinimalStyle(backgroundColor: WidgetStatePropertyAll(red)),
+      );
     });
 
     test('the component themes copy, lerp and compare', () {
@@ -340,7 +352,11 @@ void main() {
       expect(some.isEmpty, isFalse);
       expect(some, none.copyWith(chip: own));
       expect(
-        MinimalComponentThemes.lerp(none, some, 1).chip!.fill!.resolve({}),
+        MinimalComponentThemes.lerp(
+          none,
+          some,
+          1,
+        ).chip!.backgroundColor!.resolve({}),
         red,
       );
       expect(light.copyWith(components: some).components.chip, own);

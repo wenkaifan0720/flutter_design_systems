@@ -122,7 +122,7 @@ class MinimalCarouselView extends StatelessWidget {
     final so = RawStyleOf([style, t.components.carousel], const {});
     final shape = so.outlineOr(t, RawCorner.medium, t.shapes.medium);
     final slides = height ?? so.faceSize(const Size(0, 200)).height;
-    final ground = so.fill;
+    final ground = so.backgroundColor;
     final lift = so.lift(t, null);
     final rim = so.rim(null, t.hairline);
     return RawCarousel(

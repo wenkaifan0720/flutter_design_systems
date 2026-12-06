@@ -206,9 +206,9 @@ class _MinimalRatingState extends State<MinimalRating> {
       {if (!live) WidgetState.disabled},
     );
     final size = widget.size ?? so.iconSize ?? 20;
-    final ink = so.iconColor ?? so.foreground ?? t.foreground;
+    final ink = so.iconColor ?? so.foregroundColor ?? t.foreground;
     final rimSide = so.side;
-    final edge = rimSide?.color ?? so.edge ?? t.input;
+    final edge = rimSide?.color ?? so.sideColor ?? t.input;
     final stroke = rimSide?.width ?? t.rim;
     final value = widget.value.clamp(0.0, widget.max.toDouble());
     final cell = size + MinimalSpacing.s4;

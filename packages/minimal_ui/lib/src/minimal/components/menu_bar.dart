@@ -259,7 +259,7 @@ class MinimalMenuBar extends StatelessWidget {
             padding: room,
             decoration: minimalFrame(
               outline,
-              fill: strip.fill ?? t.card,
+              fill: strip.backgroundColor ?? t.card,
               side: rim,
               shadows: strip.lift(t, null),
             ),

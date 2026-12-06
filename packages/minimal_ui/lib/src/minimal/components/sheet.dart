@@ -265,7 +265,7 @@ class MinimalBottomSheet extends StatelessWidget {
     final so = RawStyleOf([style, t.components.bottomSheet], const {});
     return minimalFrame(
       shapeOf(t, floating: floating, style: style),
-      fill: so.fill ?? t.card,
+      fill: so.backgroundColor ?? t.card,
       side: so.rim(t.border, t.rim),
       shadows: so.lift(t, t.shadowLg),
     );
@@ -284,7 +284,10 @@ class MinimalBottomSheet extends StatelessWidget {
       shapeOf(t, floating: floating, style: style),
       child: MinimalGroundFill(
         fill:
-            RawStyleOf([style, t.components.bottomSheet], const {}).fill ??
+            RawStyleOf([
+              style,
+              t.components.bottomSheet,
+            ], const {}).backgroundColor ??
             t.card,
         child: child,
       ),
@@ -372,11 +375,13 @@ class MinimalBottomSheet extends StatelessWidget {
     final gap = floating ? bottomGap(context) : 0.0;
     final maxHeight = cap(context, floating: floating);
     return RawBottomSheetRoute<T>(
+      motion: const RawMotion.spring(
+        dampingRatio: MinimalChromeMetrics.routeDamping,
+        stiffness: MinimalChromeMetrics.sheetStiffness,
+      ),
       settings: settings,
       barrierColor: t.overlay,
       barrierLabel: MinimalLocalizations.of(context).dismiss,
-      dampingRatio: MinimalChromeMetrics.routeDamping,
-      stiffness: MinimalChromeMetrics.sheetStiffness,
       builder: (sheetContext, details) => _rising(
         floating: floating,
         gap: gap,
@@ -626,11 +631,13 @@ Future<T?> showMinimalBottomSheet<T>(
   final themes = InheritedTheme.capture(from: context, to: navigator.context);
   return navigator.push<T>(
     RawBottomSheetRoute<T>(
+      motion: const RawMotion.spring(
+        dampingRatio: MinimalChromeMetrics.routeDamping,
+        stiffness: MinimalChromeMetrics.sheetStiffness,
+      ),
       barrierColor: t.overlay,
       barrierLabel: MinimalLocalizations.of(context).dismiss,
       semanticLabel: minimalSlotText(title),
-      dampingRatio: MinimalChromeMetrics.routeDamping,
-      stiffness: MinimalChromeMetrics.sheetStiffness,
       // The cap applies to the card inside its bottom gap, exactly as
       // [MinimalBottomSheet.pageRoute] applies it, so a shown card and a
       // sheet page of the same content stand the same height. On a wide

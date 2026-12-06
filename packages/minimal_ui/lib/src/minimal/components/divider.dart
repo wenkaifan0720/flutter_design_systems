@@ -74,7 +74,7 @@ class MinimalDivider extends StatelessWidget {
     final t = context.minimalTheme;
     final so = RawStyleOf([style, t.components.divider], const {});
     final line0 = so.side;
-    final ink = line0?.color ?? so.edge ?? t.border;
+    final ink = line0?.color ?? so.sideColor ?? t.border;
     final thick = line0?.width ?? t.hairline;
     final rule = ColoredBox(color: ink);
     final room = so.paddingIn(context) ?? EdgeInsets.zero;
@@ -146,7 +146,7 @@ class MinimalDivider extends StatelessWidget {
                       textAlign: TextAlign.center,
                       style: so.text(
                         t.caption,
-                        so.foreground ?? t.textTertiary,
+                        so.foregroundColor ?? t.textTertiary,
                       ),
                     ),
                   ),

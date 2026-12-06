@@ -75,7 +75,7 @@ class MinimalTabFace extends StatelessWidget {
     final t = context.minimalTheme;
     final so = RawStyleOf(styles, {if (selected) WidgetState.selected});
     final inkTo =
-        so.foreground ?? (selected ? t.foreground : t.mutedForeground);
+        so.foregroundColor ?? (selected ? t.foreground : t.mutedForeground);
     final label = item.label;
     return MinimalFace(
       height: MinimalChromeMetrics.tabHeight,
@@ -145,7 +145,7 @@ class MinimalRailFace extends StatelessWidget {
     final t = context.minimalTheme;
     final so = RawStyleOf(styles, {if (selected) WidgetState.selected});
     final inkTo =
-        so.foreground ?? (selected ? t.foreground : t.mutedForeground);
+        so.foregroundColor ?? (selected ? t.foreground : t.mutedForeground);
     final label = item.label;
     final caption = t.caption.copyWith(fontSize: MinimalChromeMetrics.tabLabel);
     return MinimalFace(
@@ -209,7 +209,7 @@ class MinimalSidebarFace extends StatelessWidget {
     final t = context.minimalTheme;
     final so = RawStyleOf(styles, {if (selected) WidgetState.selected});
     final inkTo =
-        so.foreground ?? (selected ? t.foreground : t.mutedForeground);
+        so.foregroundColor ?? (selected ? t.foreground : t.mutedForeground);
     final label = item.label ?? item.semanticLabel ?? '';
     return MinimalFace(
       height: t.density.height(MinimalChromeMetrics.control),

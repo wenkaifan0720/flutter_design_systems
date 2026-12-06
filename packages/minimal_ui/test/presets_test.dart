@@ -201,7 +201,7 @@ void main() {
         // A choice said in ink: no part fills its chosen state.
         for (final part in _parts(t)) {
           expect(
-            part?.fill?.resolve({WidgetState.selected}),
+            part?.backgroundColor?.resolve({WidgetState.selected}),
             isNull,
             reason: why,
           );

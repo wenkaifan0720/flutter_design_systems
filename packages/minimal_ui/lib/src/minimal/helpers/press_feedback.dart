@@ -98,7 +98,7 @@ class MinimalPressFeedback extends StatelessWidget {
     // The look's wash: the ink at 8% while pressed. Hover leaves the face
     // as it is; an app's overlay may say otherwise.
     final wash =
-        so.overlay?.resolve(states) ??
+        so.overlayColor?.resolve(states) ??
         minimalPressInk(
           t,
           face: face,

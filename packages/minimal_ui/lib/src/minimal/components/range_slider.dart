@@ -123,11 +123,11 @@ class MinimalRangeSlider extends StatelessWidget {
     final enabled = onChanged != null;
     final layers = <MinimalStyle?>[style, t.components.slider];
     final so = RawStyleOf(layers, minimalStates(enabled: enabled));
-    final fill = so.fill ?? t.primary;
+    final fill = so.backgroundColor ?? t.primary;
     // The thumbs: 16 px, or as a style's `minimumSize`, `fixedSize` and
     // `maximumSize` hold them; the 4 px track keeps its thickness.
     final knob = so.faceSize(const Size.square(_thumb)).shortestSide;
-    final floor = RawTapTargets.of(context).floorOn();
+    final floor = RawTapTargets.of(context).sizeOn();
     final unitWords = unit;
     final named = switch (minimalSlotText(label)) {
       final words? => '$words, ',
@@ -158,7 +158,7 @@ class MinimalRangeSlider extends StatelessWidget {
           end: track.end,
           rtl: Directionality.of(context) == TextDirection.rtl,
           divisions: divisions,
-          rail: so.edge ?? t.border,
+          rail: so.sideColor ?? t.border,
           fill: fill,
           tick: t.textTertiary,
           slot: so.outline(t, RawCorner.full),
@@ -200,7 +200,7 @@ class MinimalRangeSlider extends StatelessWidget {
                 height: knob,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: ts.foreground ?? t.card,
+                  color: ts.foregroundColor ?? t.card,
                   border: rim.width <= 0 ? null : Border.fromBorderSide(rim),
                 ),
               ),

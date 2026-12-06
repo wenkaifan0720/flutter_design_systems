@@ -160,8 +160,8 @@ class MinimalIconButton extends StatelessWidget {
       selected: selected,
       style: rest.press,
       shape: rest.outline(t, RawCorner.small),
-      face: rest.fill ?? bg,
-      ink: rest.foreground ?? fg,
+      face: rest.backgroundColor ?? bg,
+      ink: rest.foregroundColor ?? fg,
       builder: (context, states) {
         final so = RawStyleOf(layers, states);
         // A style's `minimumSize`, `fixedSize` and `maximumSize` size the
@@ -173,11 +173,11 @@ class MinimalIconButton extends StatelessWidget {
           height: face.height,
           decoration: minimalFrame(
             so.outline(t, RawCorner.small),
-            fill: so.fill ?? bg ?? const Color(0x00000000),
+            fill: so.backgroundColor ?? bg ?? const Color(0x00000000),
             side: so.rim(border, t.rim),
             shadows: so.lift(t, null),
           ),
-          ink: so.foreground ?? fg,
+          ink: so.foregroundColor ?? fg,
           builder: (context, ink) => minimalGlyph(
             icon,
             size:

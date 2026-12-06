@@ -128,14 +128,14 @@ class MinimalTooltip extends StatelessWidget {
               ),
           decoration: minimalFrame(
             so.outline(t, RawCorner.small),
-            fill: so.fill ?? t.surfaceInverse,
+            fill: so.backgroundColor ?? t.surfaceInverse,
             side: so.rim(null, t.rim),
             shadows: so.lift(t, null),
           ),
           // The overlay may sit above any text style of the app's: the
           // words carry their whole style with them.
           child: DefaultTextStyle(
-            style: so.text(t.caption, so.foreground ?? t.textInverse),
+            style: so.text(t.caption, so.foregroundColor ?? t.textInverse),
             child: Text(message),
           ),
         ),

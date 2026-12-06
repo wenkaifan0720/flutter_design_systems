@@ -101,11 +101,13 @@ class MinimalActionBar extends StatelessWidget {
                 children: [
                   minimalWords(
                     summary!,
-                    style: so.textStyle == null && so.foreground == null
+                    style: so.textStyle == null && so.foregroundColor == null
                         ? t.figure
                         : so.text(
                             t.figure,
-                            so.foreground ?? t.figure.color ?? t.foreground,
+                            so.foregroundColor ??
+                                t.figure.color ??
+                                t.foreground,
                           ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -158,7 +160,7 @@ class MinimalActionBar extends StatelessWidget {
       },
     );
     if (!floating) {
-      final fill = so.fill;
+      final fill = so.backgroundColor;
       final lift = so.lift(t, null);
       final rim = so.rim(null, t.hairline);
       final room = so.paddingIn(context);
@@ -190,8 +192,8 @@ class MinimalActionBar extends StatelessWidget {
           ),
       decoration: minimalFrame(
         so.outlineOr(t, RawCorner.medium, t.shapes.medium),
-        fill: so.fill ?? t.card,
-        side: so.side ?? minimalLineSide(so.edge ?? t.border, t.hairline),
+        fill: so.backgroundColor ?? t.card,
+        side: so.side ?? minimalLineSide(so.sideColor ?? t.border, t.hairline),
         shadows: so.lift(t, t.shadowMd),
       ),
       constraints: so.faceBox(

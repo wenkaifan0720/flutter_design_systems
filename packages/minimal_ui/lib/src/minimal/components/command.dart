@@ -528,7 +528,7 @@ class _ResultRow extends StatelessWidget {
                 const EdgeInsets.symmetric(horizontal: _CommandMetrics.rowPad),
             decoration: minimalFrame(
               shape,
-              fill: so.fill ?? (highlighted ? t.selection : null),
+              fill: so.backgroundColor ?? (highlighted ? t.selection : null),
               side: so.rim(null, t.rim),
             ),
             foregroundDecoration: pressed
@@ -544,7 +544,7 @@ class _ResultRow extends StatelessWidget {
                     icon,
                     size: so.iconSize ?? MinimalIconSize.i16,
                     color:
-                        so.foreground ??
+                        so.foregroundColor ??
                         (highlighted ? t.foreground : t.mutedForeground),
                   ),
                   const SizedBox.square(

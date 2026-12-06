@@ -110,7 +110,7 @@ class MinimalCodeBlock extends StatelessWidget {
     );
     final layered = so.textStyle;
     final style = (layered == null ? grid : grid.merge(layered)).copyWith(
-      color: so.foreground,
+      color: so.foregroundColor,
     );
     final room = so.paddingIn(context);
     final rtl = Directionality.of(context) == TextDirection.rtl;
@@ -236,8 +236,8 @@ class MinimalCodeBlock extends StatelessWidget {
       constraints: so.faceBox(),
       decoration: minimalFrame(
         so.outlineOr(t, RawCorner.small, t.shapes.small),
-        fill: so.fill ?? t.sunken,
-        side: so.side ?? minimalLineSide(so.edge ?? t.border, t.hairline),
+        fill: so.backgroundColor ?? t.sunken,
+        side: so.side ?? minimalLineSide(so.sideColor ?? t.border, t.hairline),
         shadows: so.lift(t, null),
       ),
       child: label != null
@@ -393,12 +393,12 @@ class MinimalKbd extends StatelessWidget {
     final t = context.minimalTheme;
     final so = RawStyleOf([style, t.components.kbd], const {});
     final modifier = _modifiers[keyLabel];
-    final ink = so.foreground ?? t.mutedForeground;
+    final ink = so.foregroundColor ?? t.mutedForeground;
     final type = so.text(
       t.mono.copyWith(fontSize: _CodeMetrics.kbdType).medium,
       ink,
     );
-    final edge = so.edge;
+    final edge = so.sideColor;
     return Semantics(
       label: spokenName(keyLabel),
       child: ExcludeSemantics(
@@ -416,7 +416,7 @@ class MinimalKbd extends StatelessWidget {
           // falls on Minimal, so no edge is heavier than another.
           decoration: minimalFrame(
             so.outlineOr(t, RawCorner.extraSmall, t.shapes.mark),
-            fill: so.fill ?? t.muted,
+            fill: so.backgroundColor ?? t.muted,
             side:
                 so.side ??
                 (edge == null ? t.rule : t.rule.copyWith(color: edge)),

@@ -138,7 +138,7 @@ class MinimalSheet extends StatelessWidget {
         child: DecoratedBox(
           decoration: minimalFrame(
             shape,
-            fill: so.fill ?? t.card,
+            fill: so.backgroundColor ?? t.card,
             side: so.rim(t.border, t.rim),
             shadows: so.lift(t, t.shadowLg),
           ),
@@ -264,6 +264,10 @@ Future<T?> showMinimalSheet<T>(
   final words = MinimalLocalizations.of(context);
   return Navigator.of(context, rootNavigator: true).push<T>(
     RawSideSheetRoute<T>(
+      motion: const RawMotion.spring(
+        dampingRatio: MinimalChromeMetrics.routeDamping,
+        stiffness: MinimalChromeMetrics.sheetStiffness,
+      ),
       edge: side == MinimalSide.start ? RawSheetEdge.start : RawSheetEdge.end,
       // A style's `minimumSize`, `fixedSize` and `maximumSize` hold
       // [width].
@@ -274,8 +278,6 @@ Future<T?> showMinimalSheet<T>(
       barrierColor: t.overlay,
       barrierLabel: words.close,
       semanticLabel: minimalSlotText(title),
-      dampingRatio: MinimalChromeMetrics.routeDamping,
-      stiffness: MinimalChromeMetrics.sheetStiffness,
       builder: (context, sheet) => MinimalSheet(
         title: title,
         subtitle: subtitle,

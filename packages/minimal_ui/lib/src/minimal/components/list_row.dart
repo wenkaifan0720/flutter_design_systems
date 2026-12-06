@@ -217,7 +217,7 @@ class MinimalListTile extends StatelessWidget {
         ? t.destructiveInk
         : muted
         ? t.mutedForeground
-        : so.foreground ?? t.foreground;
+        : so.foregroundColor ?? t.foreground;
     final titleStyle = so.text(t.body.medium, titleColor);
     final glyphSize = so.iconSize ?? MinimalIconSize.i18;
     // At large text what follows the title (its trailing part and meta)
@@ -329,14 +329,15 @@ class MinimalListTile extends StatelessWidget {
     // and the vertical breath belongs to the words alone.
     // The selection wash fades in and out (Minimal's short fade).
     final fill =
-        so.fill ?? (chosen ? t.selection : t.selection.withValues(alpha: 0));
+        so.backgroundColor ??
+        (chosen ? t.selection : t.selection.withValues(alpha: 0));
     // A face the style shapes, rules or lifts; else the square wash.
     final OutlinedBorder? face =
         so.shape != null ||
             so.borderRadius != null ||
             so.corners != null ||
             so.side != null ||
-            so.edge != null ||
+            so.sideColor != null ||
             so.shadows != null ||
             so.depth != null
         ? so.outline(t, RawCorner.none)

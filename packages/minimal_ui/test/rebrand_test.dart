@@ -34,10 +34,10 @@ MinimalThemeData kiln(Brightness brightness) {
   );
   final ink = base.colors.primaryInk;
   final chosen = MinimalStyle(
-    foreground: WidgetStateProperty.resolveWith(
+    foregroundColor: WidgetStateProperty.resolveWith(
       (s) => s.contains(WidgetState.selected) ? ink : null,
     ),
-    edge: WidgetStateProperty.resolveWith(
+    sideColor: WidgetStateProperty.resolveWith(
       (s) => s.contains(WidgetState.selected) ? ink : null,
     ),
   );

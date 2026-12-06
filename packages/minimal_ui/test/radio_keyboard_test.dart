@@ -246,7 +246,7 @@ void main() {
           ),
         );
         await tester.pumpAndSettle();
-        (await const DesignRadioGroupCheck(look: 'Minimal').check(
+        (await const DesignRadioGroupCheck(label: 'Minimal').check(
           tester.element(find.byKey(_group)),
           before: before,
           sendKeyEvent: tester.sendKeyEvent,
@@ -394,7 +394,7 @@ void main() {
           ),
         );
         await tester.pumpAndSettle();
-        (await const DesignRadioGroupCheck(look: 'Minimal').check(
+        (await const DesignRadioGroupCheck(label: 'Minimal').check(
           tester.element(find.byKey(_group)),
           before: before,
           sendKeyEvent: tester.sendKeyEvent,
@@ -571,7 +571,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    (await const DesignRadioGroupCheck(look: 'Minimal').check(
+    (await const DesignRadioGroupCheck(label: 'Minimal').check(
       tester.element(find.byKey(_group)),
       before: before,
       sendKeyEvent: tester.sendKeyEvent,

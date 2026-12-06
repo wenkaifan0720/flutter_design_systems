@@ -272,9 +272,9 @@ class _MinimalSearchFieldState extends State<MinimalSearchField>
       },
     );
     final layered = so.textStyle;
-    final query = layered == null && so.foreground == null
+    final query = layered == null && so.foregroundColor == null
         ? t.body
-        : so.text(t.body, so.foreground ?? t.body.color ?? t.foreground);
+        : so.text(t.body, so.foregroundColor ?? t.body.color ?? t.foreground);
     // The text field's height at the theme's density, so the two line up,
     // grown as the text field's is with larger text: the query keeps its
     // air above and below.
@@ -319,11 +319,11 @@ class _MinimalSearchFieldState extends State<MinimalSearchField>
       decoration: minimalFrame(
         so.outlineOr(t, RawCorner.small, t.shapes.small),
         // Disabled, it sinks onto the quiet fill, as a text field does.
-        fill: so.fill ?? (widget.enabled ? t.card : t.sunken),
+        fill: so.backgroundColor ?? (widget.enabled ? t.card : t.sunken),
         side:
             so.side ??
             minimalLineSide(
-              so.edge ?? (focused ? t.ring : t.border),
+              so.sideColor ?? (focused ? t.ring : t.border),
               t.hairline,
             ),
         shadows: so.lift(t, toolbar ? t.shadowMd : null),
@@ -653,8 +653,10 @@ class MinimalSearchEntry extends StatelessWidget {
           // disabled field does.
           decoration: minimalFrame(
             so.outlineOr(t, RawCorner.small, t.shapes.small),
-            fill: so.fill ?? (onPressed != null ? t.card : t.sunken),
-            side: so.side ?? minimalLineSide(so.edge ?? t.border, t.hairline),
+            fill: so.backgroundColor ?? (onPressed != null ? t.card : t.sunken),
+            side:
+                so.side ??
+                minimalLineSide(so.sideColor ?? t.border, t.hairline),
             shadows: so.lift(t, null),
           ),
           child: Row(
@@ -674,7 +676,7 @@ class MinimalSearchEntry extends StatelessWidget {
                       label,
                       style: so.text(
                         t.body,
-                        so.foreground ?? t.mutedForeground,
+                        so.foregroundColor ?? t.mutedForeground,
                       ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,

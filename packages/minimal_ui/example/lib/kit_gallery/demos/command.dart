@@ -213,7 +213,7 @@ class _Panel extends StatelessWidget {
     final box =
         t.density.height(MinimalChromeMetrics.control) +
         math.max(0.0, line - 16);
-    final floor = MinimalLayout.tapTargets.floorOn().height;
+    final floor = MinimalLayout.tapTargets.sizeOn().height;
     final air = math.max(0.0, (floor - box) / 2);
     return MinimalCard(
       padding: EdgeInsets.fromLTRB(

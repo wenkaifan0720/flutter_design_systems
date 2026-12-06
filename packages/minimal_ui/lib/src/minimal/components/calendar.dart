@@ -95,7 +95,7 @@ class _Grid extends StatelessWidget {
         if (!d.enabled) WidgetState.disabled,
       });
       final ink =
-          ds.foreground ??
+          ds.foregroundColor ??
           (marked
               ? t.primaryForeground
               : !d.enabled || !d.inMonth
@@ -149,7 +149,7 @@ class _Grid extends StatelessWidget {
                 shape,
                 fill: previewEnd
                     ? band
-                    : ds.fill ?? (marked ? t.primary : null),
+                    : ds.backgroundColor ?? (marked ? t.primary : null),
                 side: previewEnd
                     ? minimalLineSide(t.primary, t.hairline)
                     : ds.rim(null, t.hairline),
@@ -665,7 +665,7 @@ class _MinimalDateRangePickerState extends State<MinimalDateRangePicker> {
                 ),
             decoration: minimalFrame(
               shape,
-              fill: so.fill ?? (enabled ? t.card : t.sunken),
+              fill: so.backgroundColor ?? (enabled ? t.card : t.sunken),
               side: so.rim(anchor.isOpen ? t.ring : t.border, t.rim),
               shadows: so.lift(t, null),
             ),
@@ -685,7 +685,7 @@ class _MinimalDateRangePickerState extends State<MinimalDateRangePicker> {
                       // in every field's placeholder face.
                       style: so.text(
                         value == null ? t.body : t.monoValue,
-                        so.foreground ??
+                        so.foregroundColor ??
                             (value == null ? t.mutedForeground : t.foreground),
                       ),
                       maxLines: 1,

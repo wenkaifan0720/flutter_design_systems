@@ -78,7 +78,7 @@ class MinimalLink extends StatelessWidget {
       [style, t.components.link],
       {if (!live) WidgetState.disabled},
     );
-    final ink = so.foreground ?? (live ? t.primaryInk : t.mutedForeground);
+    final ink = so.foregroundColor ?? (live ? t.primaryInk : t.mutedForeground);
     final layered = so.textStyle;
     final own = textStyle ?? t.body;
     final base = (layered == null ? own : own.merge(layered)).copyWith(

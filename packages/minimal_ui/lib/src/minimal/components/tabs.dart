@@ -280,9 +280,9 @@ class _MinimalTabBarState extends State<MinimalTabBar>
         if (selected) WidgetState.selected,
         if (!enabled) WidgetState.disabled,
       });
-      final quiet = so.foreground ?? t.mutedForeground;
+      final quiet = so.foregroundColor ?? t.mutedForeground;
       final inkTo =
-          so.foreground ?? (selected ? t.foreground : t.mutedForeground);
+          so.foregroundColor ?? (selected ? t.foreground : t.mutedForeground);
       Widget face = SizedBox(
         height: height,
         child: Stack(
@@ -388,7 +388,9 @@ class _MinimalTabBarState extends State<MinimalTabBar>
                 decoration: BoxDecoration(
                   color: selected
                       ? inkTo
-                      : (so.foreground ?? t.foreground).withValues(alpha: 0),
+                      : (so.foregroundColor ?? t.foreground).withValues(
+                          alpha: 0,
+                        ),
                   borderRadius: const BorderRadius.vertical(
                     top: Radius.circular(_underline / 2),
                   ),
@@ -431,7 +433,7 @@ class _MinimalTabBarState extends State<MinimalTabBar>
         }
         return DecoratedBox(
           decoration: BoxDecoration(
-            color: strip.fill,
+            color: strip.backgroundColor,
             border: Border(bottom: strip.rule(t.rule)),
             boxShadow: strip.lift(t, null),
           ),

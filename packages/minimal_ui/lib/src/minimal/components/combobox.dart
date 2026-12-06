@@ -645,7 +645,7 @@ class _MinimalMultiSelectState<T extends Object>
           ),
           decoration: minimalFrame(
             shape,
-            fill: so.fill ?? (states.off ? t.sunken : t.card),
+            fill: so.backgroundColor ?? (states.off ? t.sunken : t.card),
             side: so.rim(
               states.wrong
                   ? t.destructive

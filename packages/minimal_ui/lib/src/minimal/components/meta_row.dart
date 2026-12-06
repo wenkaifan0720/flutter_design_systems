@@ -73,11 +73,11 @@ class MinimalMetaRow extends StatelessWidget {
     final room = so.paddingIn(context);
     Widget framed(Widget row) =>
         so.sized(room == null ? row : Padding(padding: room, child: row));
-    final middleType = so.textStyle == null && so.foreground == null
+    final middleType = so.textStyle == null && so.foregroundColor == null
         ? t.bodySmall
         : so.text(
             t.bodySmall,
-            so.foreground ?? t.bodySmall.color ?? t.foreground,
+            so.foregroundColor ?? t.bodySmall.color ?? t.foreground,
           );
     final figure = t.mono.c(t.mutedForeground);
     final slot = leadingWidth;

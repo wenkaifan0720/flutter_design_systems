@@ -151,7 +151,7 @@ void main() {
       testWidgets('a plain edge colour keeps the danger colour in error', (
         tester,
       ) async {
-        const edged = MinimalStyle(edge: WidgetStatePropertyAll(_grey));
+        const edged = MinimalStyle(sideColor: WidgetStatePropertyAll(_grey));
         final drawn = await rims(tester, name, edged, error: true);
         expect(drawn.where((s) => s.color == danger), isNotEmpty);
         expect(drawn.where((s) => s.color == _grey), isEmpty);

@@ -147,7 +147,7 @@ class MinimalRadio extends StatelessWidget {
         alignment: Alignment.center,
         decoration: minimalFrame(
           shape,
-          fill: so.fill ?? t.card,
+          fill: so.backgroundColor ?? t.card,
           side: so.rim(selected ? t.primary : t.input, t.rim),
         ),
         child: AnimatedScale(
@@ -159,7 +159,7 @@ class MinimalRadio extends StatelessWidget {
             width: dot,
             height: dot,
             decoration: ShapeDecoration(
-              color: so.foreground ?? t.primary,
+              color: so.foregroundColor ?? t.primary,
               shape: MinimalShapes.inset(shape, (box.shortestSide - dot) / 2),
             ),
           ),

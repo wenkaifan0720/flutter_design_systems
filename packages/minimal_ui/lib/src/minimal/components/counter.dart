@@ -93,7 +93,7 @@ class _MinimalCounterState extends State<MinimalCounter> {
     final own =
         widget.textStyle ??
         (layered == null ? t.figure : t.figure.merge(layered));
-    final ink = so.foreground;
+    final ink = so.foregroundColor;
     final style = ink == null ? own : own.c(ink);
     final text = (widget.format ?? _plain)(widget.value);
     final chars = text.characters.toList();

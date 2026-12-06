@@ -93,9 +93,9 @@ class MinimalFormSection extends StatelessWidget {
               header: true,
               child: Text(
                 title.toUpperCase(),
-                style: so.textStyle == null && so.foreground == null
+                style: so.textStyle == null && so.foregroundColor == null
                     ? t.label
-                    : so.text(t.label, so.foreground ?? t.label.color!),
+                    : so.text(t.label, so.foregroundColor ?? t.label.color!),
               ),
             ),
           ),
@@ -210,9 +210,9 @@ class MinimalFormRow extends StatelessWidget {
           child: minimalCapLabel(
             minimalWords(
               label,
-              style: so.textStyle == null && so.foreground == null
+              style: so.textStyle == null && so.foregroundColor == null
                   ? t.body
-                  : so.text(t.body, so.foreground ?? t.body.color!),
+                  : so.text(t.body, so.foregroundColor ?? t.body.color!),
             ),
           ),
         ),
@@ -230,11 +230,11 @@ class MinimalFormRow extends StatelessWidget {
       padding:
           so.paddingIn(context) ??
           const EdgeInsets.symmetric(vertical: MinimalSpacing.s4),
-      decoration: so.fill == null && lift == null && face == null
+      decoration: so.backgroundColor == null && lift == null && face == null
           ? null
           : minimalFrame(
               face ?? const RoundedRectangleBorder(),
-              fill: so.fill,
+              fill: so.backgroundColor,
               shadows: lift,
             ),
       // Painted over the row's foot: what the row holds is centred on the
@@ -513,17 +513,17 @@ class _MinimalInputRowState extends State<MinimalInputRow> {
       },
     );
     final ruleColor =
-        so.edge ??
+        so.sideColor ??
         (error != null
             ? t.destructive
             : _focused
             ? t.ring
             : t.border);
     final own = widget.mono ? t.monoValue : t.body;
-    final valueType = so.textStyle == null && so.foreground == null
+    final valueType = so.textStyle == null && so.foregroundColor == null
         ? own
-        : so.text(own, so.foreground ?? own.color ?? t.foreground);
-    final fill = so.fill;
+        : so.text(own, so.foregroundColor ?? own.color ?? t.foreground);
+    final fill = so.backgroundColor;
     final lift = so.lift(t, null);
     final field = Semantics(
       label: widget.labelText,

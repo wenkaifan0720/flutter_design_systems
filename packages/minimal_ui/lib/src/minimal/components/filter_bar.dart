@@ -146,7 +146,7 @@ class MinimalFilter extends StatelessWidget {
             decoration: minimalFrame(
               outline,
               fill:
-                  so.fill ??
+                  so.backgroundColor ??
                   t.foreground.withValues(
                     alpha: states.contains(WidgetState.hovered) ? 0.07 : 0,
                   ),
@@ -156,7 +156,7 @@ class MinimalFilter extends StatelessWidget {
               side:
                   so.side ??
                   minimalLineSide(
-                    so.edge ??
+                    so.sideColor ??
                         (selected
                             ? t.foreground
                             : t.foreground.withValues(alpha: 0)),
@@ -187,7 +187,7 @@ class MinimalFilter extends StatelessWidget {
                     label,
                     style: so.text(
                       selected ? t.bodySmall.medium : t.bodySmall,
-                      so.foreground ?? ink,
+                      so.foregroundColor ?? ink,
                     ),
                     maxLines: 1,
                   ),
@@ -309,7 +309,7 @@ class MinimalFilterBar extends StatelessWidget {
     return Container(
       constraints: so.faceBox(),
       decoration: BoxDecoration(
-        color: so.fill,
+        color: so.backgroundColor,
         border: divider ? Border(bottom: so.rule(t.rule)) : null,
         boxShadow: so.lift(t, null),
       ),

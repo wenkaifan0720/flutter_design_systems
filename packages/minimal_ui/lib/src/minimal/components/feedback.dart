@@ -131,11 +131,12 @@ class _MinimalCircularProgressIndicatorState
               // By night the stronger hairline: a ring this thin in the
               // hairline's grey all but sinks into the dark ground.
               track:
-                  so.fill ?? (t.isLightAppearance ? t.border : t.borderStrong),
+                  so.backgroundColor ??
+                  (t.isLightAppearance ? t.border : t.borderStrong),
               // A wait is no act to take: the default ring turns in the
               // ink, as a loading page's spinner does, never the accent.
               arc:
-                  so.foreground ??
+                  so.foregroundColor ??
                   (widget.tone == MinimalTone.primary
                       ? t.foreground
                       : t.tone(widget.tone).indicator),
@@ -327,7 +328,8 @@ class _MinimalSkeletonState extends State<MinimalSkeleton>
     // The hairline's grey, not the quiet fill: pulsed down to half, the
     // quiet fill all but vanishes on a white page. By night the stronger
     // hairline's, for the same reason on the dark ground.
-    final fill = so.fill ?? (t.isLightAppearance ? t.border : t.borderStrong);
+    final fill =
+        so.backgroundColor ?? (t.isLightAppearance ? t.border : t.borderStrong);
     final rim = so.rim(null, t.hairline);
     final face = so.faceSize(
       Size(widget.width ?? double.infinity, widget.height ?? 12),
@@ -441,7 +443,7 @@ class MinimalMeter extends StatelessWidget {
         ? t.destructive
         : warn != null && f >= warn
         ? t.warning
-        : so.foreground ?? t.foreground;
+        : so.foregroundColor ?? t.foreground;
     final reading = valueLabel ?? '${(f * 100).round()}%';
     final shape = so.outlineOr(t, RawCorner.full, t.shapes.pill);
     final rim = so.rim(null, t.hairline);
@@ -478,7 +480,7 @@ class MinimalMeter extends StatelessWidget {
               width: bar.width.isFinite ? bar.width : null,
               decoration: minimalFrame(
                 shape,
-                fill: so.fill ?? t.border,
+                fill: so.backgroundColor ?? t.border,
                 side: rim,
               ),
               child: minimalClip(

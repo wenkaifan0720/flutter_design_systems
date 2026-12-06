@@ -183,9 +183,9 @@ class _MinimalNumberFieldState extends State<MinimalNumberField> {
     );
     final layered = so.textStyle;
     final style = layered == null ? t.monoValue : t.monoValue.merge(layered);
-    final ink = so.foreground ?? t.foreground;
+    final ink = so.foregroundColor ?? t.foreground;
     final outline = so.outlineOr(t, RawCorner.small, t.shapes.small);
-    final rimColour = so.side?.color ?? so.edge ?? t.border;
+    final rimColour = so.side?.color ?? so.sideColor ?? t.border;
     // The unit word is Geist at the value's size, quieter than the figure.
     final unitStyle = t.body.copyWith(
       fontSize: style.fontSize,
@@ -292,7 +292,7 @@ class _MinimalNumberFieldState extends State<MinimalNumberField> {
       height: side,
       decoration: minimalFrame(
         outline,
-        fill: so.fill ?? t.card,
+        fill: so.backgroundColor ?? t.card,
         side: so.side ?? minimalLineSide(rimColour, t.hairline),
         shadows: so.lift(t, null),
       ),

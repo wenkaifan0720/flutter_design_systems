@@ -162,7 +162,7 @@ class MinimalToggleGroup<T> extends StatelessWidget {
       final so = RawStyleOf(layers, states);
       final on = states.chosen;
       final inkTo =
-          so.foreground ??
+          so.foregroundColor ??
           (states.off
               ? t.textTertiary
               : on
@@ -194,7 +194,7 @@ class MinimalToggleGroup<T> extends StatelessWidget {
               horizontal: words == null ? 0 : MinimalControlMetrics.segmentPad,
             ),
         // On is said in ink and weight, not a fill (no tinted cell).
-        decoration: minimalFrame(cell, fill: so.fill),
+        decoration: minimalFrame(cell, fill: so.backgroundColor),
         foregroundDecoration: minimalStateLayer(
           t,
           cell,
@@ -265,7 +265,7 @@ class MinimalToggleGroup<T> extends StatelessWidget {
                   ? Container(
                       width: t.hairline,
                       height: height - 2 * rim,
-                      color: strip.edge ?? t.border,
+                      color: strip.sideColor ?? t.border,
                     )
                   : const SizedBox.square(dimension: MinimalSpacing.s2),
             cell,

@@ -24,7 +24,7 @@ MinimalThemeData brand(MinimalThemeData theme) => theme.copyWith(
 Widget saveButton(VoidCallback onSave) => MinimalButton(
   onPressed: onSave,
   style: MinimalStyle(
-    fill: WidgetStateProperty.resolveWith(
+    backgroundColor: WidgetStateProperty.resolveWith(
       (states) => states.contains(WidgetState.pressed)
           ? const Color(0xFF0B5F59)
           : const Color(0xFF0F766E),

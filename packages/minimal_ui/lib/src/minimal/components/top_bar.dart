@@ -209,7 +209,7 @@ class MinimalAppBar extends StatelessWidget {
           start: MinimalChromeMetrics.barInsetStart,
           end: MinimalChromeMetrics.barInsetEnd,
         ).resolve(Directionality.of(context));
-    final fill = so.fill ?? t.background;
+    final fill = so.backgroundColor ?? t.background;
     final rule = so.rule(t.rule);
     final shaped =
         so.shape != null || so.borderRadius != null || so.corners != null;
@@ -255,7 +255,7 @@ class MinimalAppBar extends StatelessWidget {
 /// [own] with a bar style's type merged over it and its `foreground` (else
 /// [own]'s ink).
 TextStyle _barWords(RawStyleOf so, TextStyle own, Color ink) =>
-    so.text(own, so.foreground ?? own.color ?? ink);
+    so.text(own, so.foregroundColor ?? own.color ?? ink);
 
 /// The root register's title: 17 px semibold, the mono meta on its
 /// baseline. The title is primary: it takes the width it needs before the

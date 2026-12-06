@@ -669,7 +669,7 @@ class _PopoverRoute<T> extends PopupRoute<T> {
                     child: Container(
                       decoration: minimalFrame(
                         shape,
-                        fill: so.fill ?? t.card,
+                        fill: so.backgroundColor ?? t.card,
                         side: so.rim(t.border, t.rim),
                         shadows: so.lift(t, t.shadowMd),
                       ),

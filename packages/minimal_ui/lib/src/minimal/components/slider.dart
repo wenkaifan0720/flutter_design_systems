@@ -367,10 +367,10 @@ class _MinimalSliderState extends State<MinimalSlider> {
                       fraction: f,
                       rtl: rtl,
                       divisions: widget.divisions,
-                      track: so.edge ?? t.border,
-                      fill: so.fill ?? t.primary,
+                      track: so.sideColor ?? t.border,
+                      fill: so.backgroundColor ?? t.primary,
                       tick: t.textTertiary,
-                      thumb: so.foreground ?? t.card,
+                      thumb: so.foregroundColor ?? t.card,
                       halo: _down
                           ? so.wash ?? t.primary.withValues(alpha: 0.16)
                           : null,

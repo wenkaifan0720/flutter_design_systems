@@ -31,14 +31,14 @@ class MinimalHitTarget extends SingleChildRenderObjectWidget {
 
   @override
   RenderObject createRenderObject(BuildContext context) =>
-      _RenderHitTarget(line, inset, RawTapTargets.of(context).floorOn().height);
+      _RenderHitTarget(line, inset, RawTapTargets.of(context).sizeOn().height);
 
   @override
   void updateRenderObject(BuildContext context, RenderObject renderObject) {
     (renderObject as _RenderHitTarget)
       ..line = line
       ..inset = inset
-      ..floor = RawTapTargets.of(context).floorOn().height;
+      ..floor = RawTapTargets.of(context).sizeOn().height;
   }
 
   @override

@@ -177,8 +177,8 @@ class MinimalAvatar extends StatelessWidget {
 
   Widget _initials(MinimalThemeData t, RawStyleOf so, Size box) {
     final colors = colorsOf(name, t);
-    final fill = so.fill ?? colors.fill;
-    final ink = so.foreground ?? colors.ink;
+    final fill = so.backgroundColor ?? colors.fill;
+    final ink = so.foregroundColor ?? colors.ink;
     // A faint ring in the face's own ink, so a quiet fill still reads as a
     // disc on the page ground.
     final ring = so.rim(colors.ink.withValues(alpha: 0.18), t.hairline);
@@ -291,7 +291,7 @@ class MinimalAvatarGroup extends StatelessWidget {
     final so = RawStyleOf([style, t.components.avatarGroup], const {});
     final ground =
         so.side?.color ??
-        so.edge ??
+        so.sideColor ??
         MinimalCard.groundOf(context) ??
         t.background;
     final ring = so.side?.width ?? _ring;
@@ -355,11 +355,11 @@ class MinimalAvatarGroup extends StatelessWidget {
                       decoration: disc != null
                           ? minimalFrame(
                               disc,
-                              fill: so.fill ?? t.muted,
+                              fill: so.backgroundColor ?? t.muted,
                               side: minimalLineSide(t.border, t.hairline),
                             )
                           : BoxDecoration(
-                              color: so.fill ?? t.muted,
+                              color: so.backgroundColor ?? t.muted,
                               shape: BoxShape.circle,
                               border: Border.fromBorderSide(
                                 minimalLineSide(t.border, t.hairline),
@@ -377,7 +377,7 @@ class MinimalAvatarGroup extends StatelessWidget {
                             fontSize: size * 0.36,
                             height: 1,
                           ),
-                          so.foreground ?? t.foreground,
+                          so.foregroundColor ?? t.foreground,
                         ),
                       ),
                     ),

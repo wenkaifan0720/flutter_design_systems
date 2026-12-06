@@ -27,7 +27,7 @@ Set<WidgetState> minimalStates({
 /// What Minimal's parts read from their layers beyond ui_core's getters.
 extension MinimalStyleReading on RawStyleOf {
   /// The first layer's state wash in these states.
-  Color? get wash => RawStyle.first(layers, (s) => s.overlay, states);
+  Color? get wash => RawStyle.first(layers, (s) => s.overlayColor, states);
 
   /// The first layer's padding, for [context]'s direction.
   EdgeInsets? paddingIn(BuildContext context) =>
@@ -45,7 +45,7 @@ extension MinimalStyleReading on RawStyleOf {
     OutlinedBorder own,
   ) => shaped ? outline(t, corner) : own;
 
-  /// The rim: a [side] wins; else an [edge] (or the part's [own] colour) at
+  /// The rim: a [side] wins; else an [sideColor] (or the part's [own] colour) at
   /// [width]; none when neither says a colour. In the error state a side or
   /// edge the layers give alike with and without the error takes [own], the
   /// part's error colour ([sideIn], [edgeIn]).
@@ -71,11 +71,11 @@ extension MinimalStyleReading on RawStyleOf {
         : whole;
   }
 
-  /// A layer's [edge] in these states; null in the error state when the
+  /// A layer's [sideColor] in these states; null in the error state when the
   /// layers give it alike with and without the error, so the part's error
   /// colour shows.
   Color? get edgeIn =>
-      edge != null && _plainInError((l) => l.edge) ? null : edge;
+      sideColor != null && _plainInError((l) => l.sideColor) ? null : sideColor;
 
   /// Whether these states hold an error and [slot] resolves through the
   /// layers to the same value without it.
@@ -87,9 +87,9 @@ extension MinimalStyleReading on RawStyleOf {
   }
 
   /// A one-sided rule (a bar's foot, a rail's end): a layer's [side] as
-  /// given, else [own] in a layer's [edge] colour, else [own].
+  /// given, else [own] in a layer's [sideColor] colour, else [own].
   BorderSide rule(BorderSide own) =>
-      side ?? (edge == null ? own : own.copyWith(color: edge));
+      side ?? (sideColor == null ? own : own.copyWith(color: sideColor));
 
   /// The words' style: the look's [own], with a layer's text style merged
   /// over it and [colour] last.
@@ -104,8 +104,8 @@ extension MinimalStyleReading on RawStyleOf {
   RawStyle? get press {
     if (layers.every((l) => l == null)) return null;
     return RawStyle(
-      overlay: WidgetStateProperty.resolveWith(
-        (s) => RawStyle.first(layers, (l) => l.overlay, s),
+      overlayColor: WidgetStateProperty.resolveWith(
+        (s) => RawStyle.first(layers, (l) => l.overlayColor, s),
       ),
       shape: WidgetStateProperty.resolveWith(
         (s) => RawStyle.first(layers, (l) => l.shape, s),
@@ -120,8 +120,8 @@ extension MinimalStyleReading on RawStyleOf {
   RawStyle? get pressWash {
     if (layers.every((l) => l == null)) return null;
     return RawStyle(
-      overlay: WidgetStateProperty.resolveWith(
-        (s) => RawStyle.first(layers, (l) => l.overlay, s),
+      overlayColor: WidgetStateProperty.resolveWith(
+        (s) => RawStyle.first(layers, (l) => l.overlayColor, s),
       ),
       tapTargetSize: tapTargetSize,
     );
@@ -224,7 +224,7 @@ extension MinimalStyleReading on RawStyleOf {
   }) {
     final room = paddingIn(context);
     final inner = room == null ? rows : Padding(padding: room, child: rows);
-    if (!shaped && fill == null) {
+    if (!shaped && backgroundColor == null) {
       if (own == null) return inner;
       final ruled = BoxDecoration(border: Border(top: rule(own)));
       return ruleTakesRoom
@@ -235,7 +235,7 @@ extension MinimalStyleReading on RawStyleOf {
     return DecoratedBox(
       decoration: minimalFrame(
         frame,
-        fill: fill,
+        fill: backgroundColor,
         side: rim(null, t.hairline),
         shadows: lift(t, null),
       ),
@@ -291,7 +291,7 @@ RawCorner _ownStep(MinimalThemeData t, RawCorner own) =>
 /// floor); null, the floor itself.
 Size? minimalRaisedTarget(BuildContext context, Size? want) {
   if (want == null) return null;
-  final floor = RawTapTargets.of(context).floorOn();
+  final floor = RawTapTargets.of(context).sizeOn();
   return Size(
     math.max(want.width, floor.width),
     math.max(want.height, floor.height),
@@ -409,11 +409,11 @@ MinimalStyle? minimalLayered(List<MinimalStyle?> layers) {
   }
 
   return MinimalStyle(
-    fill: each((s) => s.fill),
-    foreground: each((s) => s.foreground),
+    backgroundColor: each((s) => s.backgroundColor),
+    foregroundColor: each((s) => s.foregroundColor),
     iconColor: each((s) => s.iconColor),
-    edge: each((s) => s.edge),
-    overlay: each((s) => s.overlay),
+    sideColor: each((s) => s.sideColor),
+    overlayColor: each((s) => s.overlayColor),
     side: each((s) => s.side),
     shape: each((s) => s.shape),
     borderRadius: each((s) => s.borderRadius),

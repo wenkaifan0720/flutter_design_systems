@@ -138,7 +138,7 @@ class MinimalSplitButton extends StatelessWidget {
 
     Widget half(RawSplitPart part, Set<WidgetState> states, bool open) {
       final so = RawStyleOf(layers, states);
-      final ink = so.foreground ?? fg;
+      final ink = so.foregroundColor ?? fg;
       final whole = so.outline(t, RawCorner.small);
       final held = so.heldCorners(t, RawCorner.small);
       final main = part == RawSplitPart.main;
@@ -155,14 +155,14 @@ class MinimalSplitButton extends StatelessWidget {
             ? (so.paddingIn(context) ?? EdgeInsets.symmetric(horizontal: pad))
             : null,
         alignment: Alignment.center,
-        decoration: minimalFrame(cell, fill: so.fill ?? bg),
+        decoration: minimalFrame(cell, fill: so.backgroundColor ?? bg),
         // The button's ring, outside the half's own share of the outline;
         // the focused half paints over its neighbour (_Halves).
         foregroundDecoration: minimalStateLayer(
           t,
           cell,
           states,
-          face: so.fill ?? bg,
+          face: so.backgroundColor ?? bg,
           faceInk: ink,
           ground: ground,
         ),
@@ -211,12 +211,12 @@ class MinimalSplitButton extends StatelessWidget {
       ],
       layoutBuilder: (context, mainHalf, toggle) {
         final so = RawStyleOf(layers, const {});
-        final face = so.fill ?? bg;
+        final face = so.backgroundColor ?? bg;
         // The seam: the rim on the outlined register, a hairline of the
         // face's own ink on a filled one, laid on the face so no ground
         // shows through it; a bare (ghost) pair has none, space divides it.
         final seamInk =
-            so.edge ??
+            so.sideColor ??
             edge ??
             (face == null ? null : fg.withValues(alpha: 0.28));
         final seamColour = seamInk == null

@@ -148,7 +148,7 @@ class MinimalPagination extends StatelessWidget {
                         textAlign: TextAlign.center,
                         style: so.text(
                           t.bodySmall,
-                          so.foreground ?? t.mutedForeground,
+                          so.foregroundColor ?? t.mutedForeground,
                         ),
                       ),
                     ),
@@ -242,7 +242,7 @@ class _PageCell extends StatelessWidget {
     });
     final shape = so.outlineOr(t, RawCorner.small, t.shapes.small);
     final size = t.density.height(MinimalChromeMetrics.control);
-    final edge = so.edge;
+    final edge = so.sideColor;
     // The current page is no control (pressing it would go nowhere), so the
     // pressable hands back its bare face; its own node still says which page
     // this is and that it is the current one.
@@ -261,7 +261,7 @@ class _PageCell extends StatelessWidget {
             const EdgeInsets.symmetric(horizontal: MinimalSpacing.s4),
         decoration: minimalFrame(
           shape,
-          fill: so.fill ?? (current ? t.card : null),
+          fill: so.backgroundColor ?? (current ? t.card : null),
           side:
               so.side ??
               (current || edge != null
@@ -280,7 +280,8 @@ class _PageCell extends StatelessWidget {
                 '$number',
                 style: so.text(
                   current ? t.mono.semibold : t.mono,
-                  so.foreground ?? (current ? t.foreground : t.mutedForeground),
+                  so.foregroundColor ??
+                      (current ? t.foreground : t.mutedForeground),
                 ),
               ),
             ),
@@ -451,8 +452,8 @@ class _MinimalPageDotsState extends State<MinimalPageDots> {
     _pitch = dot.width + air.horizontal;
     _longCell = dot.width + grow + air.horizontal;
     final cell = math.max(MinimalPageDots._cell, dot.height + air.vertical);
-    final idle = so.fill ?? t.input;
-    final lit = on.fill ?? t.foreground;
+    final idle = so.backgroundColor ?? t.input;
+    final lit = on.backgroundColor ?? t.foreground;
     final press = widget.onPageChanged;
     final rtl = Directionality.of(context) == TextDirection.rtl;
     // How much of the current page's long dot dot [i] wears: whole on the
@@ -697,7 +698,7 @@ class MinimalStepProgress extends StatelessWidget {
                   : TextAlign.center,
               style: named.text(
                 i == current ? t.caption.medium : t.caption,
-                named.foreground ??
+                named.foregroundColor ??
                     (i == current ? t.foreground : t.mutedForeground),
               ),
             ),
@@ -735,7 +736,9 @@ class MinimalStepProgress extends StatelessWidget {
                   ' · ${steps[current.clamp(0, steps.length - 1)]}',
                   style: RawStyleOf(styles, {WidgetState.selected}).text(
                     t.caption.medium,
-                    RawStyleOf(styles, {WidgetState.selected}).foreground ??
+                    RawStyleOf(styles, {
+                          WidgetState.selected,
+                        }).foregroundColor ??
                         t.foreground,
                   ),
                 ),
@@ -808,12 +811,12 @@ class _StepMark extends StatelessWidget {
       alignment: Alignment.center,
       decoration: minimalFrame(
         shape,
-        fill: so.fill ?? (done ? t.foreground : t.card),
+        fill: so.backgroundColor ?? (done ? t.foreground : t.card),
         side:
             so.side ??
             BorderSide(
               color:
-                  so.edge ??
+                  so.sideColor ??
                   (done
                       ? t.foreground
                       : current
@@ -837,7 +840,8 @@ class _StepMark extends StatelessWidget {
               style: so.text(
                 t.mono.copyWith(fontSize: 11),
                 // An upcoming step's number is read: the secondary ink.
-                so.foreground ?? (current ? t.foreground : t.mutedForeground),
+                so.foregroundColor ??
+                    (current ? t.foreground : t.mutedForeground),
               ),
             ),
     );

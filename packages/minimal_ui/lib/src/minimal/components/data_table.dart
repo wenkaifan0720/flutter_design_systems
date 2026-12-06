@@ -564,7 +564,7 @@ class _MinimalDataTableState<R> extends State<MinimalDataTable<R>> {
             textAlign: c.numeric ? TextAlign.end : TextAlign.start,
             style: so.text(
               c.numeric || c.mono ? t.monoValue : t.bodySmall,
-              so.foreground ?? t.foreground,
+              so.foregroundColor ?? t.foreground,
             ),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
@@ -578,7 +578,7 @@ class _MinimalDataTableState<R> extends State<MinimalDataTable<R>> {
           RawCorner.none,
           const RoundedRectangleBorder(),
         );
-        final fill = at.fill ?? (row.selected ? t.selection : null);
+        final fill = at.backgroundColor ?? (row.selected ? t.selection : null);
         final foot = at.rule(t.rule);
         final grounded = MinimalTableGround.of(context);
         Widget line = Container(

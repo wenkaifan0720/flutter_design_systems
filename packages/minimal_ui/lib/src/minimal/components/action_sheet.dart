@@ -222,7 +222,7 @@ class _Row extends StatelessWidget {
     );
     final ink = action.destructive
         ? t.destructiveInk
-        : (quiet ? t.mutedForeground : so.foreground ?? t.foreground);
+        : (quiet ? t.mutedForeground : so.foregroundColor ?? t.foreground);
     final icon = action.icon;
     return MinimalPressable(
       onPressed: action.onPressed,
@@ -291,11 +291,13 @@ Future<void> showMinimalActionSheet(
   final themes = InheritedTheme.capture(from: context, to: navigator.context);
   return navigator.push<void>(
     RawBottomSheetRoute<void>(
+      motion: const RawMotion.spring(
+        dampingRatio: MinimalChromeMetrics.routeDamping,
+        stiffness: MinimalChromeMetrics.sheetStiffness,
+      ),
       barrierColor: t.overlay,
       barrierLabel: MinimalLocalizations.of(context).dismiss,
       semanticLabel: minimalSlotText(title),
-      dampingRatio: MinimalChromeMetrics.routeDamping,
-      stiffness: MinimalChromeMetrics.sheetStiffness,
       builder: (sheet, details) {
         void close() => Navigator.of(sheet).pop();
         return themes.wrap(

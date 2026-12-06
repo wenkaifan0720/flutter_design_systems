@@ -135,7 +135,7 @@ class MinimalCard extends StatelessWidget {
         const EdgeInsets.all(inset);
     final treatment = this.treatment ?? t.cardTreatment;
     final fill =
-        so.fill ??
+        so.backgroundColor ??
         switch (treatment) {
           MinimalCardTreatment.outlined ||
           MinimalCardTreatment.raised => t.card,
@@ -177,7 +177,7 @@ class MinimalCard extends StatelessWidget {
     final rimless =
         treatment == MinimalCardTreatment.raised ||
         treatment == MinimalCardTreatment.tinted;
-    final side = rimless && !chosen && so.side == null && so.edge == null
+    final side = rimless && !chosen && so.side == null && so.sideColor == null
         ? BorderSide.none
         : so.rim(chosen ? t.foreground : t.border, t.rim);
     return MinimalFace(

@@ -1365,7 +1365,7 @@ void main() {
         // presses a thumb while it is dragged.
         press: (tester, part) {
           final r = tester.getRect(part);
-          final floor = RawTapTargets.of(tester.element(part)).floorOn().width;
+          final floor = RawTapTargets.of(tester.element(part)).sizeOn().width;
           return Offset(
             r.left + floor / 2 + 0.2 * (r.width - floor),
             r.center.dy,

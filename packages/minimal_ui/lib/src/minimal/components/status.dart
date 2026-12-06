@@ -626,11 +626,11 @@ class MinimalStatusBadge extends StatelessWidget {
       constraints: so.faceBox(),
       decoration: minimalFrame(
         so.outlineOr(t, RawCorner.extraSmall, t.shapes.mark),
-        fill: so.fill,
+        fill: so.backgroundColor,
         side:
             so.side ??
             minimalLineSide(
-              so.edge ??
+              so.sideColor ??
                   (loud ? colors.indicator.withValues(alpha: 0.35) : t.border),
               t.hairline,
             ),
@@ -658,7 +658,7 @@ class MinimalStatusBadge extends StatelessWidget {
               },
               style: so.text(
                 labelStyleOf(t),
-                so.foreground ?? (loud ? colors.foreground : t.foreground),
+                so.foregroundColor ?? (loud ? colors.foreground : t.foreground),
               ),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,

@@ -258,7 +258,7 @@ class _ActionCell extends StatelessWidget {
     final so = RawStyleOf(styles, states);
     // The accent is the page's one act, so a swipe's word never wears it.
     final ink =
-        so.foreground ??
+        so.foregroundColor ??
         switch (action.resolvedTone) {
           MinimalTone.primary => t.foreground,
           MinimalTone.success => t.successInk,
@@ -291,7 +291,7 @@ class _ActionCell extends StatelessWidget {
       child: ExcludeSemantics(
         child: DecoratedBox(
           decoration: BoxDecoration(
-            color: so.fill ?? t.muted,
+            color: so.backgroundColor ?? t.muted,
             // The strip runs from the row's edge inward (ui_core reverses
             // the end side), so the side toward the row is the end.
             border: BorderDirectional(end: so.rule(t.rule)),
@@ -406,7 +406,7 @@ class MinimalDismissible extends StatelessWidget {
     final styles = [style, t.components.dismissible];
     final so = RawStyleOf(styles, const {});
     final words = label ?? MinimalLocalizations.of(context).delete;
-    final type = so.text(t.control, so.foreground ?? t.destructiveInk);
+    final type = so.text(t.control, so.foregroundColor ?? t.destructiveInk);
     final glyph = so.iconSize ?? MinimalIconSize.i16;
     final direction = Directionality.of(context);
     final gutter =
@@ -474,7 +474,7 @@ class MinimalDismissible extends StatelessWidget {
                       minWidth: math.max(c.maxWidth, extent),
                       maxWidth: math.max(c.maxWidth, extent),
                       child: ColoredBox(
-                        color: ds.fill ?? t.muted,
+                        color: ds.backgroundColor ?? t.muted,
                         child: Padding(
                           padding: gutter,
                           child: Align(
@@ -495,7 +495,7 @@ class MinimalDismissible extends StatelessWidget {
                                     words,
                                     style: ds.text(
                                       t.control,
-                                      ds.foreground ?? t.destructiveInk,
+                                      ds.foregroundColor ?? t.destructiveInk,
                                     ),
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,

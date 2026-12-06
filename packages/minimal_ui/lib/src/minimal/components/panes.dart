@@ -309,7 +309,7 @@ class MinimalResizable extends StatelessWidget {
         final own = ds.side;
         final line =
             own?.color ??
-            ds.edge ??
+            ds.sideColor ??
             (ring
                 ? t.ring
                 : held
@@ -343,7 +343,7 @@ class MinimalResizable extends StatelessWidget {
                     height: grip.height,
                     decoration: minimalFrame(
                       gripShape,
-                      fill: ds.fill ?? t.card,
+                      fill: ds.backgroundColor ?? t.card,
                       side: minimalLineSide(line, t.rim),
                       shadows: ds.lift(t, null),
                     ),

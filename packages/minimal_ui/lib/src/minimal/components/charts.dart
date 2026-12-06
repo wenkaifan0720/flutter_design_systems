@@ -105,7 +105,7 @@ class MinimalBarChart extends StatelessWidget {
         [style, t.components.barChart],
         {if (on) WidgetState.selected},
       );
-      final ink = bs.fill ?? (on ? t.foreground : t.textTertiary);
+      final ink = bs.backgroundColor ?? (on ? t.foreground : t.textTertiary);
       final fraction = (v / scale).clamp(0.0, 1.0);
       final column = SizedBox(
         height: height,
@@ -147,11 +147,11 @@ class MinimalBarChart extends StatelessWidget {
               maxScaleFactor: maxLabelScale,
               child: Text(
                 name ?? '',
-                style: bs.textStyle == null && bs.foreground == null
+                style: bs.textStyle == null && bs.foregroundColor == null
                     ? (on ? labelStyle.c(t.foreground).medium : labelStyle)
                     : bs.text(
                         on ? labelStyle.medium : labelStyle,
-                        bs.foreground ??
+                        bs.foregroundColor ??
                             (on ? t.foreground : t.mutedForeground),
                       ),
                 maxLines: 1,
@@ -277,7 +277,7 @@ class MinimalSparkline extends StatelessWidget {
       child: CustomPaint(
         painter: _SparklinePainter(
           data,
-          color ?? so.foreground ?? t.primary,
+          color ?? so.foregroundColor ?? t.primary,
           area: area,
           endDot: endDot,
           rtl: Directionality.of(context) == TextDirection.rtl,

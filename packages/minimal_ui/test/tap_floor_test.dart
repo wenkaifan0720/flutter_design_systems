@@ -59,14 +59,14 @@ double _floor(double? touch) =>
     (touch == null
             ? RawTapTargets.fallback
             : RawTapTargets(touch: Size.square(touch)))
-        .floorOn()
+        .sizeOn()
         .height;
 
 /// The face [target] (a RawTapTargetPadding) lays out inside its tap target,
 /// in global coordinates.
 Rect _face(WidgetTester tester, Finder target) {
   final box = tester.renderObject<RenderTapTargetPadding>(target);
-  final face = box.faceRect ?? Offset.zero & box.size;
+  final face = box.visibleRect ?? Offset.zero & box.size;
   return box.localToGlobal(face.topLeft) & face.size;
 }
 

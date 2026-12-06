@@ -135,7 +135,7 @@ class MinimalSegmentBar extends StatelessWidget {
               children: [
                 TextSpan(
                   text: '$filled',
-                  style: so.textStyle == null && so.foreground == null
+                  style: so.textStyle == null && so.foregroundColor == null
                       ? t.bodySmall.semibold.copyWith(
                           fontFeatures: t.mono.fontFeatures,
                         )
@@ -143,7 +143,9 @@ class MinimalSegmentBar extends StatelessWidget {
                           t.bodySmall.semibold.copyWith(
                             fontFeatures: t.mono.fontFeatures,
                           ),
-                          so.foreground ?? t.bodySmall.color ?? t.foreground,
+                          so.foregroundColor ??
+                              t.bodySmall.color ??
+                              t.foreground,
                         ),
                 ),
                 TextSpan(
@@ -257,7 +259,7 @@ class MinimalSegmentBar extends StatelessWidget {
       [style, t.components.segmentBar],
       {if (on) WidgetState.selected},
     );
-    final ink = so.fill ?? (on ? t.tone(tone).indicator : t.border);
+    final ink = so.backgroundColor ?? (on ? t.tone(tone).indicator : t.border);
     return AnimatedContainer(
       duration: duration,
       height: height,
@@ -369,8 +371,8 @@ class MinimalWeekDots extends StatelessWidget {
       {if (kept) WidgetState.selected},
     );
     final ink = kept
-        ? color ?? so.fill ?? t.foreground.withValues(alpha: 0.78)
-        : so.fill ?? t.border;
+        ? color ?? so.backgroundColor ?? t.foreground.withValues(alpha: 0.78)
+        : so.backgroundColor ?? t.border;
     final rim = today
         ? so.side ?? BorderSide(color: t.foreground, width: ring)
         : BorderSide.none;

@@ -29,8 +29,8 @@ void main() {
       final theme = MinimalThemeData.standard().copyWith(
         components: const MinimalComponentThemes(
           listTile: MinimalStyle(
-            fill: WidgetStatePropertyAll(_red),
-            foreground: WidgetStatePropertyAll(_red),
+            backgroundColor: WidgetStatePropertyAll(_red),
+            foregroundColor: WidgetStatePropertyAll(_red),
             iconColor: WidgetStatePropertyAll(_red),
             iconSize: WidgetStatePropertyAll(24),
             minimumSize: WidgetStatePropertyAll(Size.fromHeight(64)),
@@ -59,7 +59,7 @@ void main() {
     ) async {
       final theme = MinimalThemeData.standard().copyWith(
         components: const MinimalComponentThemes(
-          listTile: MinimalStyle(fill: WidgetStatePropertyAll(_red)),
+          listTile: MinimalStyle(backgroundColor: WidgetStatePropertyAll(_red)),
         ),
       );
       const blue = Color(0xFF3050D0);
@@ -69,7 +69,7 @@ void main() {
             title: const Text('Inbox'),
             onTap: () {},
             style: const MinimalStyle(
-              fill: WidgetStatePropertyAll(blue),
+              backgroundColor: WidgetStatePropertyAll(blue),
               padding: WidgetStatePropertyAll(
                 EdgeInsets.symmetric(horizontal: 30, vertical: 10),
               ),
@@ -104,9 +104,9 @@ void main() {
         theme: themed(
           const MinimalComponentThemes(
             appBar: MinimalStyle(
-              fill: WidgetStatePropertyAll(_red),
+              backgroundColor: WidgetStatePropertyAll(_red),
               fixedSize: WidgetStatePropertyAll(Size.fromHeight(64)),
-              foreground: WidgetStatePropertyAll(_red),
+              foregroundColor: WidgetStatePropertyAll(_red),
             ),
           ),
         ),
@@ -137,8 +137,8 @@ void main() {
         theme: themed(
           MinimalComponentThemes(
             navigationBar: MinimalStyle(
-              fill: const WidgetStatePropertyAll(_red),
-              foreground: WidgetStateProperty.resolveWith(
+              backgroundColor: const WidgetStatePropertyAll(_red),
+              foregroundColor: WidgetStateProperty.resolveWith(
                 (s) => s.contains(WidgetState.selected) ? blue : _red,
               ),
             ),
@@ -164,7 +164,7 @@ void main() {
         theme: themed(
           const MinimalComponentThemes(
             tabBar: MinimalStyle(
-              foreground: WidgetStatePropertyAll(_red),
+              foregroundColor: WidgetStatePropertyAll(_red),
               minimumSize: WidgetStatePropertyAll(Size.fromHeight(56)),
             ),
           ),
@@ -193,7 +193,7 @@ void main() {
         theme: themed(
           const MinimalComponentThemes(
             select: MinimalStyle(
-              foreground: WidgetStatePropertyAll(_red),
+              foregroundColor: WidgetStatePropertyAll(_red),
               minimumSize: WidgetStatePropertyAll(Size.fromHeight(60)),
             ),
           ),
@@ -217,8 +217,8 @@ void main() {
           child: MinimalTag(
             Text('Bug'),
             style: MinimalStyle(
-              fill: WidgetStatePropertyAll(_red),
-              foreground: WidgetStatePropertyAll(Color(0xFFFFFFFF)),
+              backgroundColor: WidgetStatePropertyAll(_red),
+              foregroundColor: WidgetStatePropertyAll(Color(0xFFFFFFFF)),
               minimumSize: WidgetStatePropertyAll(Size(0, 28)),
             ),
           ),
@@ -247,7 +247,7 @@ void main() {
         theme: themed(
           const MinimalComponentThemes(
             table: MinimalStyle(
-              foreground: WidgetStatePropertyAll(_red),
+              foregroundColor: WidgetStatePropertyAll(_red),
               minimumSize: WidgetStatePropertyAll(Size.fromHeight(52)),
             ),
           ),
@@ -309,7 +309,7 @@ void main() {
             const MinimalBreadcrumbItem('HAB-4'),
           ],
           style: MinimalStyle(
-            foreground: WidgetStateProperty.resolveWith(
+            foregroundColor: WidgetStateProperty.resolveWith(
               (s) => s.contains(WidgetState.selected) ? blue : _red,
             ),
           ),
@@ -330,8 +330,8 @@ void main() {
         theme: themed(
           const MinimalComponentThemes(
             progress: MinimalStyle(
-              fill: WidgetStatePropertyAll(_red),
-              foreground: WidgetStatePropertyAll(blue),
+              backgroundColor: WidgetStatePropertyAll(_red),
+              foregroundColor: WidgetStatePropertyAll(blue),
               fixedSize: WidgetStatePropertyAll(Size.fromHeight(8)),
             ),
           ),
@@ -381,7 +381,7 @@ void main() {
           alignment: Alignment.topLeft,
           child: MinimalSkeleton(
             style: MinimalStyle(
-              fill: WidgetStatePropertyAll(_red),
+              backgroundColor: WidgetStatePropertyAll(_red),
               fixedSize: WidgetStatePropertyAll(Size(40, 20)),
             ),
           ),
@@ -405,7 +405,7 @@ void main() {
           label: Text('Storage'),
           value: 0.3,
           style: MinimalStyle(
-            foreground: WidgetStatePropertyAll(_red),
+            foregroundColor: WidgetStatePropertyAll(_red),
             textStyle: WidgetStatePropertyAll(TextStyle(fontSize: 18)),
           ),
         ),
@@ -435,7 +435,7 @@ void main() {
         theme: themed(
           const MinimalComponentThemes(
             disclosure: MinimalStyle(
-              foreground: WidgetStatePropertyAll(_red),
+              foregroundColor: WidgetStatePropertyAll(_red),
               minimumSize: WidgetStatePropertyAll(Size.fromHeight(64)),
             ),
           ),
@@ -457,7 +457,7 @@ void main() {
         theme: themed(
           MinimalComponentThemes(
             pagination: MinimalStyle(
-              foreground: WidgetStateProperty.resolveWith(
+              foregroundColor: WidgetStateProperty.resolveWith(
                 (s) => s.contains(WidgetState.selected) ? blue : _red,
               ),
             ),
@@ -476,7 +476,7 @@ void main() {
           pageCount: 3,
           page: 1,
           style: MinimalStyle(
-            fill: WidgetStateProperty.resolveWith(
+            backgroundColor: WidgetStateProperty.resolveWith(
               (s) => s.contains(WidgetState.selected) ? _red : null,
             ),
           ),
@@ -504,7 +504,7 @@ void main() {
         theme: themed(
           MinimalComponentThemes(
             stepProgress: MinimalStyle(
-              foreground: WidgetStateProperty.resolveWith(
+              foregroundColor: WidgetStateProperty.resolveWith(
                 (s) => s.contains(WidgetState.selected)
                     ? blue
                     : s.contains(WidgetState.disabled)
@@ -531,7 +531,7 @@ void main() {
           labelOf: (s) => s,
           iconBuilder: (_, _, _) => const Icon(IconData(0xe000)),
           style: const MinimalStyle(
-            foreground: WidgetStatePropertyAll(_red),
+            foregroundColor: WidgetStatePropertyAll(_red),
             iconSize: WidgetStatePropertyAll(20),
             minimumSize: WidgetStatePropertyAll(Size.fromHeight(56)),
           ),
@@ -559,7 +559,7 @@ void main() {
         theme: themed(
           const MinimalComponentThemes(
             table: MinimalStyle(
-              foreground: WidgetStatePropertyAll(_red),
+              foregroundColor: WidgetStatePropertyAll(_red),
               minimumSize: WidgetStatePropertyAll(Size.fromHeight(52)),
             ),
           ),
@@ -586,7 +586,7 @@ void main() {
         theme: themed(
           const MinimalComponentThemes(
             statusView: MinimalStyle(
-              foreground: WidgetStatePropertyAll(_red),
+              foregroundColor: WidgetStatePropertyAll(_red),
               iconSize: WidgetStatePropertyAll(32),
             ),
           ),
@@ -627,8 +627,8 @@ void main() {
           child: MinimalStatusBadge(
             Text('Late'),
             style: MinimalStyle(
-              fill: WidgetStatePropertyAll(_red),
-              foreground: WidgetStatePropertyAll(Color(0xFFFFFFFF)),
+              backgroundColor: WidgetStatePropertyAll(_red),
+              foregroundColor: WidgetStatePropertyAll(Color(0xFFFFFFFF)),
               iconColor: WidgetStatePropertyAll(Color(0xFFFFFFFF)),
             ),
           ),
@@ -658,7 +658,7 @@ void main() {
         ),
         theme: themed(
           const MinimalComponentThemes(
-            link: MinimalStyle(foreground: WidgetStatePropertyAll(_red)),
+            link: MinimalStyle(foregroundColor: WidgetStatePropertyAll(_red)),
           ),
         ),
       ),
@@ -676,7 +676,7 @@ void main() {
           child: MinimalIconTile(
             Icon(IconData(0xe000)),
             style: MinimalStyle(
-              fill: WidgetStatePropertyAll(_red),
+              backgroundColor: WidgetStatePropertyAll(_red),
               fixedSize: WidgetStatePropertyAll(Size.square(40)),
             ),
           ),
@@ -706,8 +706,8 @@ void main() {
         theme: themed(
           const MinimalComponentThemes(
             codeBlock: MinimalStyle(
-              fill: WidgetStatePropertyAll(_red),
-              foreground: WidgetStatePropertyAll(Color(0xFFFFFFFF)),
+              backgroundColor: WidgetStatePropertyAll(_red),
+              foregroundColor: WidgetStatePropertyAll(Color(0xFFFFFFFF)),
             ),
           ),
         ),
@@ -735,7 +735,9 @@ void main() {
           alignment: Alignment.topLeft,
           child: MinimalKbd.chord(
             'K',
-            style: const MinimalStyle(foreground: WidgetStatePropertyAll(_red)),
+            style: const MinimalStyle(
+              foregroundColor: WidgetStatePropertyAll(_red),
+            ),
           ),
         ),
       ),
@@ -752,8 +754,8 @@ void main() {
         theme: themed(
           const MinimalComponentThemes(
             stat: MinimalStyle(
-              fill: WidgetStatePropertyAll(_red),
-              foreground: WidgetStatePropertyAll(Color(0xFFFFFFFF)),
+              backgroundColor: WidgetStatePropertyAll(_red),
+              foregroundColor: WidgetStatePropertyAll(Color(0xFFFFFFFF)),
             ),
           ),
         ),
@@ -777,7 +779,7 @@ void main() {
   testWidgets("a form text field hands its style to the field's box", (
     tester,
   ) async {
-    const box = MinimalStyle(fill: WidgetStatePropertyAll(_red));
+    const box = MinimalStyle(backgroundColor: WidgetStatePropertyAll(_red));
     await tester.pumpWidget(columnHost(const MinimalTextFormField(style: box)));
     final field = tester.widget<MinimalTextField>(
       find.byType(MinimalTextField),
@@ -794,7 +796,7 @@ void main() {
         theme: themed(
           const MinimalComponentThemes(
             sectionHeader: MinimalStyle(
-              foreground: WidgetStatePropertyAll(_red),
+              foregroundColor: WidgetStatePropertyAll(_red),
               padding: WidgetStatePropertyAll(EdgeInsets.all(20)),
             ),
           ),
@@ -821,8 +823,8 @@ void main() {
         theme: themed(
           const MinimalComponentThemes(
             formSection: MinimalStyle(
-              fill: WidgetStatePropertyAll(_red),
-              foreground: WidgetStatePropertyAll(_red),
+              backgroundColor: WidgetStatePropertyAll(_red),
+              foregroundColor: WidgetStatePropertyAll(_red),
               borderRadius: WidgetStatePropertyAll(
                 BorderRadius.all(Radius.circular(12)),
               ),
@@ -860,8 +862,8 @@ void main() {
           const MinimalFormRow(
             label: Text('Remind me'),
             style: MinimalStyle(
-              fill: WidgetStatePropertyAll(_red),
-              foreground: WidgetStatePropertyAll(_red),
+              backgroundColor: WidgetStatePropertyAll(_red),
+              foregroundColor: WidgetStatePropertyAll(_red),
               minimumSize: WidgetStatePropertyAll(Size.fromHeight(64)),
             ),
           ),
@@ -928,7 +930,7 @@ void main() {
         theme: themed(
           const MinimalComponentThemes(
             searchField: MinimalStyle(
-              fill: WidgetStatePropertyAll(_red),
+              backgroundColor: WidgetStatePropertyAll(_red),
               minimumSize: WidgetStatePropertyAll(Size.fromHeight(56)),
             ),
           ),
@@ -949,8 +951,8 @@ void main() {
           label: 'Search habits',
           onPressed: () {},
           style: const MinimalStyle(
-            fill: WidgetStatePropertyAll(_red),
-            foreground: WidgetStatePropertyAll(_red),
+            backgroundColor: WidgetStatePropertyAll(_red),
+            foregroundColor: WidgetStatePropertyAll(_red),
           ),
         ),
       ),
@@ -986,8 +988,8 @@ void main() {
           theme: themed(
             const MinimalComponentThemes(
               numberField: MinimalStyle(
-                fill: WidgetStatePropertyAll(_red),
-                foreground: WidgetStatePropertyAll(_red),
+                backgroundColor: WidgetStatePropertyAll(_red),
+                foregroundColor: WidgetStatePropertyAll(_red),
                 fixedSize: WidgetStatePropertyAll(Size.fromHeight(48)),
               ),
             ),
@@ -1032,7 +1034,7 @@ void main() {
         theme: themed(
           const MinimalComponentThemes(
             descriptionList: MinimalStyle(
-              fill: WidgetStatePropertyAll(_red),
+              backgroundColor: WidgetStatePropertyAll(_red),
               borderRadius: WidgetStatePropertyAll(
                 BorderRadius.all(Radius.circular(10)),
               ),
@@ -1065,8 +1067,8 @@ void main() {
         theme: themed(
           const MinimalComponentThemes(
             property: MinimalStyle(
-              fill: WidgetStatePropertyAll(_red),
-              foreground: WidgetStatePropertyAll(_red),
+              backgroundColor: WidgetStatePropertyAll(_red),
+              foregroundColor: WidgetStatePropertyAll(_red),
               iconSize: WidgetStatePropertyAll(24),
             ),
           ),
@@ -1110,8 +1112,8 @@ void main() {
             label: 'Goal',
             onPressed: () {},
             style: const MinimalStyle(
-              fill: WidgetStatePropertyAll(_red),
-              foreground: WidgetStatePropertyAll(_red),
+              backgroundColor: WidgetStatePropertyAll(_red),
+              foregroundColor: WidgetStatePropertyAll(_red),
             ),
           ),
         ),
@@ -1139,7 +1141,7 @@ void main() {
         const MinimalMetaRow(
           middle: Text('Hanna Berg'),
           style: MinimalStyle(
-            foreground: WidgetStatePropertyAll(_red),
+            foregroundColor: WidgetStatePropertyAll(_red),
             padding: WidgetStatePropertyAll(EdgeInsets.all(12)),
           ),
         ),
@@ -1165,7 +1167,7 @@ void main() {
         const MinimalSection(
           title: 'Last weeks',
           style: MinimalStyle(
-            foreground: WidgetStatePropertyAll(_red),
+            foregroundColor: WidgetStatePropertyAll(_red),
             padding: WidgetStatePropertyAll(EdgeInsets.all(16)),
           ),
           child: SizedBox(height: 10),
@@ -1191,7 +1193,7 @@ void main() {
         theme: themed(
           const MinimalComponentThemes(
             actionBar: MinimalStyle(
-              fill: WidgetStatePropertyAll(_red),
+              backgroundColor: WidgetStatePropertyAll(_red),
               minimumSize: WidgetStatePropertyAll(Size.fromHeight(80)),
             ),
           ),
@@ -1224,8 +1226,8 @@ void main() {
         theme: themed(
           const MinimalComponentThemes(
             filter: MinimalStyle(
-              fill: WidgetStatePropertyAll(_red),
-              foreground: WidgetStatePropertyAll(_red),
+              backgroundColor: WidgetStatePropertyAll(_red),
+              foregroundColor: WidgetStatePropertyAll(_red),
             ),
           ),
         ),
@@ -1255,7 +1257,7 @@ void main() {
       columnHost(
         const MinimalFilterBar(
           style: MinimalStyle(
-            fill: WidgetStatePropertyAll(_red),
+            backgroundColor: WidgetStatePropertyAll(_red),
             padding: WidgetStatePropertyAll(EdgeInsets.all(20)),
           ),
           children: [MinimalFilter(Text('All'))],
@@ -1302,7 +1304,9 @@ void main() {
         const Align(alignment: Alignment.topLeft, child: MinimalCounter(12)),
         theme: themed(
           const MinimalComponentThemes(
-            counter: MinimalStyle(foreground: WidgetStatePropertyAll(_red)),
+            counter: MinimalStyle(
+              foregroundColor: WidgetStatePropertyAll(_red),
+            ),
           ),
         ),
       ),
@@ -1354,8 +1358,8 @@ void main() {
         theme: themed(
           const MinimalComponentThemes(
             actionSheet: MinimalStyle(
-              fill: WidgetStatePropertyAll(_red),
-              foreground: WidgetStatePropertyAll(_red),
+              backgroundColor: WidgetStatePropertyAll(_red),
+              foregroundColor: WidgetStatePropertyAll(_red),
             ),
           ),
         ),
@@ -1389,7 +1393,7 @@ void main() {
         theme: themed(
           const MinimalComponentThemes(
             barChart: MinimalStyle(
-              fill: WidgetStateMapper({
+              backgroundColor: WidgetStateMapper({
                 WidgetState.selected: _red,
                 WidgetState.any: Color(0xFF00A000),
               }),
@@ -1430,7 +1434,7 @@ void main() {
         theme: themed(
           const MinimalComponentThemes(
             sparkline: MinimalStyle(
-              foreground: WidgetStatePropertyAll(_red),
+              foregroundColor: WidgetStatePropertyAll(_red),
               fixedSize: WidgetStatePropertyAll(Size.fromHeight(30)),
             ),
           ),
@@ -1487,7 +1491,7 @@ void main() {
         theme: themed(
           const MinimalComponentThemes(
             pieChart: MinimalStyle(
-              foreground: WidgetStatePropertyAll(_red),
+              foregroundColor: WidgetStatePropertyAll(_red),
               fixedSize: WidgetStatePropertyAll(Size.square(120)),
             ),
           ),
@@ -1518,7 +1522,7 @@ void main() {
           levels: [0, 1, 2, 2, 0, 1, 2],
           today: 6,
           style: MinimalStyle(
-            fill: WidgetStatePropertyAll(_red),
+            backgroundColor: WidgetStatePropertyAll(_red),
             side: WidgetStatePropertyAll(BorderSide(color: blue)),
           ),
         ),
@@ -1543,7 +1547,7 @@ void main() {
         theme: themed(
           const MinimalComponentThemes(
             segmentBar: MinimalStyle(
-              fill: WidgetStateMapper({WidgetState.selected: _red}),
+              backgroundColor: WidgetStateMapper({WidgetState.selected: _red}),
             ),
           ),
         ),
@@ -1566,7 +1570,7 @@ void main() {
           child: MinimalWeekDots(
             completedDays: [true, false, false, false, false, false, false],
             style: MinimalStyle(
-              fill: WidgetStateMapper({WidgetState.selected: _red}),
+              backgroundColor: WidgetStateMapper({WidgetState.selected: _red}),
               fixedSize: WidgetStatePropertyAll(Size.square(10)),
             ),
           ),
@@ -1609,7 +1613,7 @@ void main() {
             ),
           ],
           style: const MinimalStyle(
-            fill: WidgetStatePropertyAll(_red),
+            backgroundColor: WidgetStatePropertyAll(_red),
             borderRadius: WidgetStatePropertyAll(
               BorderRadius.all(Radius.circular(8)),
             ),
@@ -1637,8 +1641,8 @@ void main() {
         theme: themed(
           const MinimalComponentThemes(
             activity: MinimalStyle(
-              fill: WidgetStatePropertyAll(_red),
-              foreground: WidgetStatePropertyAll(_red),
+              backgroundColor: WidgetStatePropertyAll(_red),
+              foregroundColor: WidgetStatePropertyAll(_red),
             ),
           ),
         ),
@@ -1683,8 +1687,8 @@ void main() {
             ['Hanna Berg', 'Oskar Lind', 'Ines Duarte'],
             max: 1,
             style: MinimalStyle(
-              fill: WidgetStatePropertyAll(_red),
-              foreground: WidgetStatePropertyAll(Color(0xFFFFFFFF)),
+              backgroundColor: WidgetStatePropertyAll(_red),
+              foregroundColor: WidgetStatePropertyAll(Color(0xFFFFFFFF)),
               fixedSize: WidgetStatePropertyAll(Size.square(32)),
             ),
           ),
@@ -1725,7 +1729,7 @@ void main() {
           child: MinimalPaletteSwatch(
             palette,
             style: MinimalStyle(
-              edge: WidgetStatePropertyAll(_red),
+              sideColor: WidgetStatePropertyAll(_red),
               fixedSize: WidgetStatePropertyAll(Size.square(24)),
             ),
           ),
@@ -1759,7 +1763,7 @@ void main() {
         theme: themed(
           const MinimalComponentThemes(
             media: MinimalStyle(
-              edge: WidgetStatePropertyAll(_red),
+              sideColor: WidgetStatePropertyAll(_red),
               fixedSize: WidgetStatePropertyAll(Size.fromHeight(90)),
             ),
           ),
@@ -1794,8 +1798,8 @@ void main() {
           mode: MinimalDatePickerMode.date,
           onChanged: (_) {},
           style: const MinimalStyle(
-            fill: WidgetStatePropertyAll(_red),
-            foreground: WidgetStatePropertyAll(_red),
+            backgroundColor: WidgetStatePropertyAll(_red),
+            foregroundColor: WidgetStatePropertyAll(_red),
           ),
         ),
       ),
@@ -1834,9 +1838,11 @@ void main() {
         theme: themed(
           const MinimalComponentThemes(
             textField: MinimalStyle(
-              fill: WidgetStatePropertyAll(Color(0xFF00FF00)),
+              backgroundColor: WidgetStatePropertyAll(Color(0xFF00FF00)),
             ),
-            datePicker: MinimalStyle(fill: WidgetStatePropertyAll(_red)),
+            datePicker: MinimalStyle(
+              backgroundColor: WidgetStatePropertyAll(_red),
+            ),
           ),
         ),
       ),
@@ -1864,7 +1870,9 @@ void main() {
           labelText: 'Remind me at',
           value: DateTime(2026, 8, 28, 9, 30),
           onChanged: (_) {},
-          style: const MinimalStyle(fill: WidgetStatePropertyAll(_red)),
+          style: const MinimalStyle(
+            backgroundColor: WidgetStatePropertyAll(_red),
+          ),
         ),
       ),
     );
@@ -1895,7 +1903,7 @@ void main() {
         theme: themed(
           MinimalComponentThemes(
             calendar: MinimalStyle(
-              fill: WidgetStateProperty.resolveWith(
+              backgroundColor: WidgetStateProperty.resolveWith(
                 (s) => s.contains(WidgetState.selected) ? _red : null,
               ),
               fixedSize: const WidgetStatePropertyAll(Size.square(28)),
@@ -1929,8 +1937,8 @@ void main() {
           hintText: 'Pick dates',
           onChanged: (_) {},
           style: const MinimalStyle(
-            fill: WidgetStatePropertyAll(_red),
-            foreground: WidgetStatePropertyAll(_red),
+            backgroundColor: WidgetStatePropertyAll(_red),
+            foregroundColor: WidgetStatePropertyAll(_red),
           ),
         ),
       ),
@@ -1957,7 +1965,7 @@ void main() {
         const MinimalCarouselView(
           showControls: false,
           style: MinimalStyle(
-            fill: WidgetStatePropertyAll(_red),
+            backgroundColor: WidgetStatePropertyAll(_red),
             fixedSize: WidgetStatePropertyAll(Size.fromHeight(120)),
           ),
           children: [SizedBox.expand(), SizedBox.expand()],
@@ -1984,7 +1992,7 @@ void main() {
         MinimalColorPicker(value: const Color(0xFF2563EB), onChanged: (_) {}),
         theme: themed(
           const MinimalComponentThemes(
-            colorPicker: MinimalStyle(edge: WidgetStatePropertyAll(_red)),
+            colorPicker: MinimalStyle(sideColor: WidgetStatePropertyAll(_red)),
           ),
         ),
       ),
@@ -2017,8 +2025,8 @@ void main() {
         theme: themed(
           const MinimalComponentThemes(
             composer: MinimalStyle(
-              fill: WidgetStatePropertyAll(_red),
-              foreground: WidgetStatePropertyAll(_red),
+              backgroundColor: WidgetStatePropertyAll(_red),
+              foregroundColor: WidgetStatePropertyAll(_red),
             ),
           ),
         ),
@@ -2057,7 +2065,7 @@ void main() {
           child: MinimalComposerAction(
             onPressed: () {},
             style: const MinimalStyle(
-              fill: WidgetStatePropertyAll(_red),
+              backgroundColor: WidgetStatePropertyAll(_red),
               fixedSize: WidgetStatePropertyAll(Size.square(36)),
             ),
           ),
@@ -2094,7 +2102,7 @@ void main() {
           title: 'Drop a CSV here',
           onBrowse: () {},
           style: const MinimalStyle(
-            foreground: WidgetStatePropertyAll(_red),
+            foregroundColor: WidgetStatePropertyAll(_red),
             fixedSize: WidgetStatePropertyAll(Size.fromHeight(160)),
           ),
         ),
@@ -2127,8 +2135,8 @@ void main() {
         theme: themed(
           const MinimalComponentThemes(
             resizable: MinimalStyle(
-              edge: WidgetStatePropertyAll(_red),
-              fill: WidgetStatePropertyAll(_red),
+              sideColor: WidgetStatePropertyAll(_red),
+              backgroundColor: WidgetStatePropertyAll(_red),
             ),
           ),
         ),
@@ -2162,8 +2170,8 @@ void main() {
           initiallyOpen: true,
           trailing: [MinimalSwipeAction('Delete', onPressed: () {})],
           style: const MinimalStyle(
-            fill: WidgetStatePropertyAll(_red),
-            foreground: WidgetStatePropertyAll(_red),
+            backgroundColor: WidgetStatePropertyAll(_red),
+            foregroundColor: WidgetStatePropertyAll(_red),
           ),
           child: const SizedBox(height: 44, child: Text('Row')),
         ),
@@ -2201,8 +2209,8 @@ void main() {
         theme: themed(
           const MinimalComponentThemes(
             dismissible: MinimalStyle(
-              fill: WidgetStatePropertyAll(_red),
-              foreground: WidgetStatePropertyAll(_red),
+              backgroundColor: WidgetStatePropertyAll(_red),
+              foregroundColor: WidgetStatePropertyAll(_red),
             ),
           ),
         ),

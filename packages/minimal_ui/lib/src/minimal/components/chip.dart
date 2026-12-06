@@ -116,7 +116,7 @@ class MinimalChip extends StatelessWidget {
       builder: (context, states) {
         final so = RawStyleOf(layers, states);
         final inkTo =
-            so.foreground ??
+            so.foregroundColor ??
             (selected && enabled ? t.foreground : t.mutedForeground);
         final least = so.minimumSize;
         // The face and its ink lerp to each state (Minimal's short fade).
@@ -139,7 +139,7 @@ class MinimalChip extends StatelessWidget {
               EdgeInsetsDirectional.only(start: pad.left, end: pad.right),
           decoration: minimalFrame(
             so.outline(t, RawCorner.full),
-            fill: so.fill ?? t.card,
+            fill: so.backgroundColor ?? t.card,
             side: so.rim(selected ? chosenInk : t.border, t.rim),
             shadows: so.lift(t, null),
           ),

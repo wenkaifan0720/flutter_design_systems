@@ -389,8 +389,8 @@ void main() {
             colors: base.colors.copyWith(border: well, foreground: plate),
           );
           const style = MinimalStyle(
-            fill: WidgetStatePropertyAll(well),
-            foreground: WidgetStatePropertyAll(plate),
+            backgroundColor: WidgetStatePropertyAll(well),
+            foregroundColor: WidgetStatePropertyAll(plate),
           );
           Future<(Rect, Rect)> measure(Widget part) async {
             await _stage(
@@ -428,9 +428,9 @@ void main() {
             const MinimalRadio.mark(
               selected: true,
               style: MinimalStyle(
-                fill: WidgetStatePropertyAll(well),
-                edge: WidgetStatePropertyAll(well),
-                foreground: WidgetStatePropertyAll(plate),
+                backgroundColor: WidgetStatePropertyAll(well),
+                sideColor: WidgetStatePropertyAll(well),
+                foregroundColor: WidgetStatePropertyAll(plate),
               ),
             ),
           );

@@ -175,14 +175,14 @@ class MinimalMedia extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       decoration: minimalFrame(
         frame.copyWith(side: BorderSide.none),
-        fill: so.fill,
+        fill: so.backgroundColor,
         shadows: so.lift(t, null),
       ),
       // The hairline sits over the picture, so a photograph and a
       // placeholder share one edge with the page's other objects.
       foregroundDecoration: minimalFrame(
         frame,
-        side: so.side ?? minimalLineSide(so.edge ?? t.border, t.hairline),
+        side: so.side ?? minimalLineSide(so.sideColor ?? t.border, t.hairline),
       ),
       child: content,
     );

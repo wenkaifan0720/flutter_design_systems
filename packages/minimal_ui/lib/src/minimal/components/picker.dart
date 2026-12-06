@@ -276,7 +276,7 @@ class _MinimalSelectState<T> extends State<MinimalSelect<T>> {
     // Disabled, the value prints in the label's quiet ink: in the full ink
     // it would read stronger, once dimmed, than an enabled row's prompt.
     final valueInk =
-        so.foreground ?? (_enabled ? t.foreground : t.mutedForeground);
+        so.foregroundColor ?? (_enabled ? t.foreground : t.mutedForeground);
     final OutlinedBorder? face =
         so.shape != null || so.borderRadius != null || so.corners != null
         ? so.outline(t, RawCorner.none)
@@ -309,11 +309,13 @@ class _MinimalSelectState<T> extends State<MinimalSelect<T>> {
                 so.paddingIn(context) ??
                 const EdgeInsets.symmetric(vertical: MinimalSpacing.s8),
             decoration:
-                so.fill == null && so.shadows == null && so.depth == null
+                so.backgroundColor == null &&
+                    so.shadows == null &&
+                    so.depth == null
                 ? null
                 : minimalFrame(
                     face ?? const RoundedRectangleBorder(),
-                    fill: so.fill,
+                    fill: so.backgroundColor,
                     shadows: so.lift(t, null),
                   ),
             // The row's own height in a loose box (a dialog, a centred

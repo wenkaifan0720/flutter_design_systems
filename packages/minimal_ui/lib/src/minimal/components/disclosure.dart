@@ -163,7 +163,7 @@ class _MinimalDisclosureState extends State<MinimalDisclosure> {
     final OutlinedBorder? face = so.shaped
         ? so.outline(t, RawCorner.none)
         : null;
-    final fill = so.fill;
+    final fill = so.backgroundColor;
     final lift = so.lift(t, null);
     final glyph = so.iconSize ?? MinimalIconSize.i16;
     final ink = so.iconColor;
@@ -184,7 +184,10 @@ class _MinimalDisclosureState extends State<MinimalDisclosure> {
               children: [
                 minimalWords(
                   widget.title,
-                  style: so.text(t.body.medium, so.foreground ?? t.foreground),
+                  style: so.text(
+                    t.body.medium,
+                    so.foregroundColor ?? t.foreground,
+                  ),
                 ),
                 if (subtitle != null)
                   minimalWords(

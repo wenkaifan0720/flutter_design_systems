@@ -621,7 +621,7 @@ TextStyle _cellStyle(
         ? t.tone(tone).foreground
         : mono && !cell.strong
         ? t.mutedForeground
-        : so.foreground ?? t.foreground,
+        : so.foregroundColor ?? t.foreground,
   );
   return cell.strong ? style.medium : style;
 }
@@ -884,7 +884,7 @@ class _BodyRow extends StatelessWidget {
     // across the frame.
     final grounded = MinimalTableGround.of(context);
     final so = RawStyleOf(styles, {if (row.selected) WidgetState.selected});
-    final fill = so.fill ?? (row.selected ? t.selection : null);
+    final fill = so.backgroundColor ?? (row.selected ? t.selection : null);
     final rule = so.rule(t.rule);
     final OutlinedBorder? face =
         so.shape != null || so.borderRadius != null || so.corners != null

@@ -198,7 +198,7 @@ class MinimalProperty extends StatelessWidget {
     final type = t.bodySmall.copyWith(fontSize: _PropertyMetrics.valueType);
     final monoType = t.mono.copyWith(fontSize: _PropertyMetrics.monoType);
     final layered = so.textStyle;
-    final ink = so.foreground;
+    final ink = so.foregroundColor;
     final valueType = layered == null ? type : type.merge(layered);
     final valueMono = layered == null ? monoType : monoType.merge(layered);
     final shownType = mono ? valueMono : valueType;
@@ -333,11 +333,11 @@ class MinimalProperty extends StatelessWidget {
         ),
       ),
       padding: so.paddingIn(context),
-      decoration: so.fill == null && lift == null && face == null
+      decoration: so.backgroundColor == null && lift == null && face == null
           ? null
           : minimalFrame(
               face ?? const RoundedRectangleBorder(),
-              fill: so.fill,
+              fill: so.backgroundColor,
               shadows: lift,
             ),
       // Painted over the row's foot: the label and value are centred on
@@ -535,7 +535,8 @@ class MinimalPropertyPill extends StatelessWidget {
       RawCorner.small,
       MinimalShapes.inset(t.shapes.small, 1),
     );
-    final ink = so.foreground ?? (hasValue ? t.foreground : t.mutedForeground);
+    final ink =
+        so.foregroundColor ?? (hasValue ? t.foreground : t.mutedForeground);
     final type = mono
         ? t.mono.copyWith(fontSize: _PropertyMetrics.pillType).medium
         : t.control.copyWith(fontSize: _PropertyMetrics.pillType);
@@ -569,8 +570,10 @@ class MinimalPropertyPill extends StatelessWidget {
               outline,
               // A set value prints in the ink, an unset name in the muted ink;
               // neither is filled (nothing on the page is a tinted pill).
-              fill: so.fill,
-              side: so.side ?? minimalLineSide(so.edge ?? t.border, t.hairline),
+              fill: so.backgroundColor,
+              side:
+                  so.side ??
+                  minimalLineSide(so.sideColor ?? t.border, t.hairline),
               shadows: so.lift(t, null),
             ),
             child: Row(

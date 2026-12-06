@@ -178,11 +178,14 @@ class MinimalBanner extends StatelessWidget {
         DecoratedBox(
           decoration: minimalFrame(
             shape,
-            fill: so.fill ?? t.card,
+            fill: so.backgroundColor ?? t.card,
             side: rim,
             shadows: so.lift(t, null),
           ),
-          child: MinimalGroundFill(fill: so.fill ?? t.card, child: body),
+          child: MinimalGroundFill(
+            fill: so.backgroundColor ?? t.card,
+            child: body,
+          ),
         ),
       ),
     );

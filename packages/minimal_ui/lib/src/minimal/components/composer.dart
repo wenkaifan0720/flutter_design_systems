@@ -310,7 +310,7 @@ class _MinimalComposerState extends State<MinimalComposer> {
           autofocus: widget.autofocus,
           minLines: assistant ? 3 : 1,
           maxLines: assistant ? 10 : 6,
-          style: so.text(t.body, so.foreground ?? t.foreground),
+          style: so.text(t.body, so.foregroundColor ?? t.foreground),
           textCapitalization: TextCapitalization.sentences,
           keyboardType: TextInputType.multiline,
           textInputAction: TextInputAction.newline,
@@ -562,7 +562,7 @@ class _MinimalComposerState extends State<MinimalComposer> {
                     ),
                     decoration: minimalFrame(
                       frame,
-                      fill: so.fill ?? t.card,
+                      fill: so.backgroundColor ?? t.card,
                       side: so.rim(
                         _focused && enabled ? t.ring : t.border,
                         t.hairline,
@@ -737,8 +737,8 @@ class _Seat extends StatelessWidget {
       small ? 2 : MinimalSpacing.s4,
     );
     final seat = style?.outlineOr(t, RawCorner.small, inset) ?? inset;
-    final face = style?.fill ?? fill;
-    final ink = style?.iconColor ?? style?.foreground ?? glyph;
+    final face = style?.backgroundColor ?? fill;
+    final ink = style?.iconColor ?? style?.foregroundColor ?? glyph;
     return MinimalPressable(
       focusNode: focusNode,
       autofocus: autofocus,

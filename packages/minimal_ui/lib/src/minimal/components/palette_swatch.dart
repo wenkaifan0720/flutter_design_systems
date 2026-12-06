@@ -77,7 +77,8 @@ class MinimalPaletteSwatch extends StatelessWidget {
     final size = this.size ?? so.faceSize(const Size.square(16)).shortestSide;
     final ground = swatches.length > 1 ? swatches[1] : t.background;
     final rim =
-        so.side ?? minimalLineSide(so.edge ?? t.mutedForeground, t.hairline);
+        so.side ??
+        minimalLineSide(so.sideColor ?? t.mutedForeground, t.hairline);
     final lift = so.lift(t, null);
     final face = SizedBox.square(
       dimension: size,

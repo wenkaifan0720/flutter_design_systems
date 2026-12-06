@@ -83,13 +83,13 @@ class MinimalBadge extends StatelessWidget {
     // A plain count is a neutral tag's: the muted fill in a hairline, the
     // figure in the ink. A mid-grey capsule reads as switched off.
     final plain = n != null && tone == MinimalTone.neutral;
-    final fill = so.fill ?? (plain ? t.muted : colours.indicator);
-    final ink = so.foreground ?? _on(t, tone);
+    final fill = so.backgroundColor ?? (plain ? t.muted : colours.indicator);
+    final ink = so.foregroundColor ?? _on(t, tone);
     // The ring is the ground's colour, drawn outside the edge.
     final ring =
         so.side ??
         minimalLineSide(
-          so.edge ?? t.background,
+          so.sideColor ?? t.background,
           t.focusWidth,
         ).copyWith(strokeAlign: BorderSide.strokeAlignOutside);
     final least = so.minimumSize;
@@ -115,7 +115,7 @@ class MinimalBadge extends StatelessWidget {
             decoration: minimalFrame(shape, fill: fill, side: ring),
             // The plain count's hairline, inside its edge, so it still reads
             // as a capsule where its fill is nearly the ground.
-            foregroundDecoration: plain && so.fill == null
+            foregroundDecoration: plain && so.backgroundColor == null
                 ? minimalFrame(shape, side: t.rule)
                 : null,
             // Centred, and hugging: the capsule is as wide as its count,

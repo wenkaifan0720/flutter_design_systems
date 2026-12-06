@@ -246,7 +246,7 @@ class _MinimalSegmentedButtonState<T> extends State<MinimalSegmentedButton<T>> {
               // A choice is said in ink, not a raised or tinted thumb: the
               // chosen segment's hairline turns to the ink, on the ground
               // (the muted ink while the control is disabled).
-              fill: chosen.fill,
+              fill: chosen.backgroundColor,
               side: minimalLineSide(
                 enabled ? t.foreground : t.mutedForeground,
                 t.rim,
@@ -279,7 +279,7 @@ class _MinimalSegmentedButtonState<T> extends State<MinimalSegmentedButton<T>> {
           if (selected) WidgetState.selected,
         });
         final inkTo =
-            so.foreground ?? (strong ? t.foreground : t.mutedForeground);
+            so.foregroundColor ?? (strong ? t.foreground : t.mutedForeground);
         final icon = segment.icon;
         // The segment's ink lerps to each state (Minimal's short fade).
         return MinimalFace(

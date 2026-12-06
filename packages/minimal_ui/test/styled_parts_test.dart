@@ -209,7 +209,7 @@ const Color _byTheme = Color(0xFF00AA55);
 const Color _byStyle = Color(0xFFAA0055);
 
 MinimalStyle _filled(Color c) =>
-    MinimalStyle(fill: WidgetStatePropertyAll<Color?>(c));
+    MinimalStyle(backgroundColor: WidgetStatePropertyAll<Color?>(c));
 
 /// What [root] paints, as lines: each canvas call with its arguments, each
 /// paragraph's words and colours, each opacity.
@@ -570,7 +570,7 @@ void main() {
         _look,
         variant: MinimalButtonVariant.primary,
         style: MinimalStyle(
-          fill: WidgetStateProperty.resolveWith(
+          backgroundColor: WidgetStateProperty.resolveWith(
             (s) => s.contains(WidgetState.pressed) ? pressed : null,
           ),
         ),
@@ -653,14 +653,18 @@ void main() {
     const a = Color(0xFF111111);
     const b = Color(0xFF222222);
     final top = MinimalStyle(
-      fill: WidgetStateProperty.resolveWith(
+      backgroundColor: WidgetStateProperty.resolveWith(
         (s) => s.contains(WidgetState.pressed) ? a : null,
       ),
     );
     final under = _filled(b);
-    expect(MinimalStyle.first([top, under], (s) => s.fill, {}), b);
+    expect(MinimalStyle.first([top, under], (s) => s.backgroundColor, {}), b);
     expect(
-      MinimalStyle.first([top, under], (s) => s.fill, {WidgetState.pressed}),
+      MinimalStyle.first(
+        [top, under],
+        (s) => s.backgroundColor,
+        {WidgetState.pressed},
+      ),
       a,
     );
   });

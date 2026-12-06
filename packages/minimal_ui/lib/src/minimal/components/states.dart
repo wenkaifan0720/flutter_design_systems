@@ -392,11 +392,12 @@ class _CenteredState extends StatelessWidget {
     );
     final layered = so.textStyle;
     final titleType = (layered == null ? t.h3 : t.h3.merge(layered)).copyWith(
-      color: so.foreground,
+      color: so.foregroundColor,
     );
     final rim = so.rim(null, t.hairline);
     final lift = so.lift(t, null);
-    final panel = so.fill != null || rim != BorderSide.none || lift != null;
+    final panel =
+        so.backgroundColor != null || rim != BorderSide.none || lift != null;
     Widget body = Padding(
       padding: so.paddingIn(context) ?? MinimalInsets.all24,
       child: Column(
@@ -429,7 +430,7 @@ class _CenteredState extends StatelessWidget {
       body = DecoratedBox(
         decoration: minimalFrame(
           so.outline(t, RawCorner.large),
-          fill: so.fill,
+          fill: so.backgroundColor,
           side: rim,
           shadows: lift,
         ),

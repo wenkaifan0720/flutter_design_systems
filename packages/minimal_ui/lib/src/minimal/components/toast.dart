@@ -209,6 +209,7 @@ class _MinimalToasterState extends State<MinimalToaster> {
         ) +
         MinimalChromeMetrics.floatingGap;
     return RawToaster(
+      motion: const RawMotion.spring(dampingRatio: 1, stiffness: 900),
       key: _toaster,
       maxVisible: 1,
       padding: EdgeInsets.fromLTRB(
@@ -219,7 +220,6 @@ class _MinimalToasterState extends State<MinimalToaster> {
       ),
       constraints: const BoxConstraints(maxWidth: 560),
       regionLabel: MinimalLocalizations.of(context).notifications,
-      stiffness: 900,
       toastBuilder: _toast,
       child: widget.child,
     );
@@ -276,7 +276,7 @@ class MinimalSnackBar extends StatelessWidget {
     final actionLabel = this.actionLabel;
     final so = RawStyleOf([style, t.components.snackBar], const {});
     final rim = so.rim(t.border, t.rim);
-    final ink = so.foreground;
+    final ink = so.foregroundColor;
     final shape = so.outline(t, RawCorner.medium);
     final padding =
         so.paddingIn(context) ??
@@ -321,7 +321,7 @@ class MinimalSnackBar extends StatelessWidget {
         ),
         if (actionLabel != null)
           MinimalGroundFill(
-            fill: so.fill ?? t.card,
+            fill: so.backgroundColor ?? t.card,
             child: MinimalPressable(
               onPressed: onAction ?? () {},
               focusInside: true,
@@ -368,7 +368,7 @@ class MinimalSnackBar extends StatelessWidget {
       padding: padding,
       decoration: minimalFrame(
         shape,
-        fill: so.fill ?? t.card,
+        fill: so.backgroundColor ?? t.card,
         side: rim,
         shadows: so.lift(t, t.shadowMd),
       ),

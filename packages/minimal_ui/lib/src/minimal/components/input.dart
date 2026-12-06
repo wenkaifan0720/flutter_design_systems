@@ -596,7 +596,7 @@ class _MinimalTextFieldState extends State<MinimalTextField>
           ),
       decoration: minimalFrame(
         shape,
-        fill: so.fill ?? (muted ? t.sunken : t.card),
+        fill: so.backgroundColor ?? (muted ? t.sunken : t.card),
         side: so.rim(ruleColor, t.rim),
         shadows: so.lift(t, null),
       ),

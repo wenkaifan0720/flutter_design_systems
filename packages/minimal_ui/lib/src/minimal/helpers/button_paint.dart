@@ -159,8 +159,8 @@ class MinimalButtonPaint {
   (Color?, Color) colors(RawStyleOf style) {
     final disabled = style.states.contains(WidgetState.disabled);
     return (
-      style.fill ?? (disabled && bg != null ? t.muted : bg),
-      style.foreground ?? (disabled ? t.foreground : fg),
+      style.backgroundColor ?? (disabled && bg != null ? t.muted : bg),
+      style.foregroundColor ?? (disabled ? t.foreground : fg),
     );
   }
 

@@ -153,13 +153,13 @@ class MinimalTag extends StatelessWidget {
     final colors = t.tone(mark == null ? tone : MinimalTone.neutral);
     final so = RawStyleOf([style, t.components.tag], const {});
     final ink =
-        so.foreground ?? (mark == null ? colors.foreground : t.foreground);
+        so.foregroundColor ?? (mark == null ? colors.foreground : t.foreground);
     final glyph = icon;
     final shape = so.outline(t, RawCorner.extraSmall);
     final edge =
         so.side ??
-        (so.edge != null || neutral
-            ? minimalLineSide(so.edge ?? t.border, t.hairline)
+        (so.sideColor != null || neutral
+            ? minimalLineSide(so.sideColor ?? t.border, t.hairline)
             : null);
     // The glyph grows with the reader's text, as the words do; the dot is a
     // mark of colour and keeps its 6 px.
@@ -174,7 +174,7 @@ class MinimalTag extends StatelessWidget {
           ),
       decoration: minimalFrame(
         shape,
-        fill: so.fill ?? colors.background,
+        fill: so.backgroundColor ?? colors.background,
         shadows: so.lift(t, null),
       ),
       // The neutral tag's hairline, inside its edge, so it stands as tall

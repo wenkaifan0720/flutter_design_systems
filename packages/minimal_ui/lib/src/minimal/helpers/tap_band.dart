@@ -364,7 +364,7 @@ class _RenderBandNode extends RenderProxyBox {
 /// The tap floor's height of the band a face stands in: under
 /// [minimalInlineTargets], the floor outside it, else [minimalTapFloor].
 double minimalBandFloor(BuildContext context) =>
-    _BandTargets.maybeOf(context)?.floorOn().height ?? minimalTapFloor(context);
+    _BandTargets.maybeOf(context)?.sizeOn().height ?? minimalTapFloor(context);
 
 class _BandTargets extends InheritedWidget {
   const _BandTargets({required this.targets, required super.child});

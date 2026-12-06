@@ -126,7 +126,7 @@ class MinimalButtonGroup extends StatelessWidget {
         height: height,
         decoration: minimalFrame(
           frame,
-          fill: so.fill ?? t.card,
+          fill: so.backgroundColor ?? t.card,
           side: rim,
           shadows: so.lift(t, null),
         ),
@@ -226,7 +226,7 @@ class _Cell extends StatelessWidget {
       semanticLabel: item.semanticLabel,
       builder: (context, states) {
         final so = RawStyleOf(layers, states);
-        final ink = so.foreground ?? t.foreground;
+        final ink = so.foregroundColor ?? t.foreground;
         final glyph = icon == null
             ? null
             : minimalGlyph(

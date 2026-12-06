@@ -343,7 +343,7 @@ class _MinimalInputGroupState extends State<MinimalInputGroup>
           ),
           decoration: minimalFrame(
             shape,
-            fill: so.fill ?? (states.off ? t.sunken : t.card),
+            fill: so.backgroundColor ?? (states.off ? t.sunken : t.card),
             side: so.rim(
               states.wrong
                   ? t.destructive
@@ -872,7 +872,7 @@ class MinimalInputOtp extends StatelessWidget {
             DecoratedBox(
               decoration: minimalFrame(
                 whole,
-                fill: frame.fill ?? (enabled ? t.card : t.sunken),
+                fill: frame.backgroundColor ?? (enabled ? t.card : t.sunken),
                 side: edge,
               ),
               child: Row(

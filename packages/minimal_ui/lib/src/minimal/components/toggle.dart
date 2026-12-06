@@ -269,8 +269,8 @@ class _MinimalSwitchState extends State<MinimalSwitch> {
     final on = RawStyleOf(layers, _at(states, true));
     final now = fraction >= 0.5 ? on : off;
     final fill = Color.lerp(
-      off.fill ?? t.input,
-      on.fill ?? t.primary,
+      off.backgroundColor ?? t.input,
+      on.backgroundColor ?? t.primary,
       fraction,
     );
     // Under a hovering pointer, a neutral halo just outside the track.
@@ -306,7 +306,7 @@ class _MinimalSwitchState extends State<MinimalSwitch> {
     final shape = MinimalShapes.inset(so.shape ?? track, inset);
     return minimalFrame(
       shape is StadiumBorder ? const CircleBorder() : shape,
-      fill: so.foreground ?? own,
+      fill: so.foregroundColor ?? own,
       shadows: so.lift(t, null),
     );
   }

@@ -2623,8 +2623,8 @@ MinimalColors _derive(Color primary, Color? neutral, Brightness brightness) {
     fill,
     brightness: brightness,
     rule: RawAccentRule.named,
-    lightInk: _white,
-    darkInk: dark ? background : text1,
+    lightForeground: _white,
+    darkForeground: dark ? background : text1,
     ratio: 4.5,
   );
   final accentSubtle = Color.lerp(background, fill, dark ? 0.16 : 0.1)!;
@@ -2678,7 +2678,7 @@ MinimalColors _derive(Color primary, Color? neutral, Brightness brightness) {
     ),
     textInverse: textInverse,
     primary: fill,
-    primaryForeground: accent.ink,
+    primaryForeground: accent.foreground,
     primarySubtle: accentSubtle,
     primaryInk: accentInk,
     success: success.fill,

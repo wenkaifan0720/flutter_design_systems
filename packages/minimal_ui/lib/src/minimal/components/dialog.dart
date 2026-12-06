@@ -166,7 +166,7 @@ class MinimalDialog extends StatelessWidget {
         .copyWith(minWidth: across, maxWidth: across);
     final shape = so.outline(t, RawCorner.large);
     final rim = so.rim(t.border, t.rim);
-    final fill = so.fill ?? t.card;
+    final fill = so.backgroundColor ?? t.card;
     // What stands inside the rim: the shape drawn the rim's width in.
     final within = MinimalShapes.inset(shape, rim.width);
     final rounded = within is RoundedRectangleBorder;
@@ -291,8 +291,8 @@ class MinimalDialog extends StatelessWidget {
                   t,
                   paint.rest.shape ?? t.shapes.small,
                   states,
-                  face: paint.rest.fill ?? paint.bg,
-                  faceInk: paint.rest.foreground ?? paint.fg,
+                  face: paint.rest.backgroundColor ?? paint.bg,
+                  faceInk: paint.rest.foregroundColor ?? paint.fg,
                   ground: fill,
                 ),
                 content: (so, ink) => Align(
@@ -482,12 +482,14 @@ Future<T?> showMinimalDialog<T>(
   final themes = InheritedTheme.capture(from: context, to: navigator.context);
   return navigator.push<T>(
     RawModalDialogRoute<T>(
+      motion: const RawMotion.spring(
+        dampingRatio: MinimalChromeMetrics.routeDamping,
+        stiffness: MinimalChromeMetrics.dialogStiffness,
+      ),
       isAlert: isAlert,
       barrierColor: t.overlay,
       barrierDismissible: barrierDismissible,
       barrierLabel: MinimalLocalizations.of(context).dismiss,
-      dampingRatio: MinimalChromeMetrics.routeDamping,
-      stiffness: MinimalChromeMetrics.dialogStiffness,
       builder: (dialogContext, details) => themes.wrap(
         AnimatedBuilder(
           animation: details.animation,

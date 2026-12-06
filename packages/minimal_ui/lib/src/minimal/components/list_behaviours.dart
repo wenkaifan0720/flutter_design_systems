@@ -459,13 +459,13 @@ class _MinimalTreeViewState<T extends Object>
         final glyph = widget.iconBuilder?.call(context, node, item.expanded);
         // With nothing selected no row is "the rest": all stand in the ink.
         final ink =
-            so.foreground ??
+            so.foregroundColor ??
             (item.selected || _tree.selected.isEmpty
                 ? t.foreground
                 : t.mutedForeground);
         final room = so.paddingIn(context);
         final indent = 16.0 * item.row.depth;
-        final fill = so.fill;
+        final fill = so.backgroundColor;
         final rim = so.rim(null, t.hairline);
         final lift = so.lift(t, null);
         return Container(

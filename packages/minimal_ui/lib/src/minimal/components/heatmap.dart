@@ -108,9 +108,9 @@ class MinimalHeatmap extends StatelessWidget {
     assert(weeks == null || weeks! > 0, 'weeks is at least 1');
     final t = context.minimalTheme;
     final so = RawStyleOf([style, t.components.heatmap], const {});
-    final full = so.fill;
+    final full = so.backgroundColor;
     Color levelOf(int level) => switch (level) {
-      <= 0 => so.edge ?? levelColor(t, 0),
+      <= 0 => so.sideColor ?? levelColor(t, 0),
       1 =>
         full == null
             ? levelColor(t, 1)
@@ -120,9 +120,12 @@ class MinimalHeatmap extends StatelessWidget {
       _ => full ?? levelColor(t, 2),
     };
     final square = so.faceSize(const Size.square(cell)).shortestSide;
-    final words = so.textStyle == null && so.foreground == null
+    final words = so.textStyle == null && so.foregroundColor == null
         ? t.caption
-        : so.text(t.caption, so.foreground ?? t.caption.color ?? t.foreground);
+        : so.text(
+            t.caption,
+            so.foregroundColor ?? t.caption.color ?? t.foreground,
+          );
     final columns = weeks ?? (levels.length / 7).ceil();
     final kept = levels.where((l) => l > 0).length;
     final grid = LayoutBuilder(

@@ -343,7 +343,7 @@ class MinimalKitPanel extends StatelessWidget {
     Widget panel = DecoratedBox(
       decoration: minimalFrame(
         shape,
-        fill: so.fill ?? t.card,
+        fill: so.backgroundColor ?? t.card,
         side: so.rim(t.border, t.rim),
         shadows: so.lift(t, t.shadowMd),
       ),
@@ -353,7 +353,10 @@ class MinimalKitPanel extends StatelessWidget {
           padding: so.paddingIn(context) ?? padding,
           child: DefaultTextStyle(
             style: so.text(t.bodySmall, t.foreground),
-            child: MinimalGroundFill(fill: so.fill ?? t.card, child: child),
+            child: MinimalGroundFill(
+              fill: so.backgroundColor ?? t.card,
+              child: child,
+            ),
           ),
         ),
       ),

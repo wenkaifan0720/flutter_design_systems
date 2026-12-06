@@ -202,7 +202,7 @@ class MinimalStat extends StatelessWidget {
   TextStyle _valued(MinimalThemeData t, TextStyle own, RawStyleOf so) {
     final layered = so.textStyle;
     final inked = _inked(t, layered == null ? own : own.merge(layered));
-    final ink = so.foreground;
+    final ink = so.foregroundColor;
     return ink == null ? inked : inked.c(ink);
   }
 
@@ -236,8 +236,8 @@ class MinimalStat extends StatelessWidget {
       constraints: so.faceBox(),
       decoration: minimalFrame(
         face,
-        fill: so.fill ?? t.card,
-        side: so.side ?? minimalLineSide(so.edge ?? t.border, t.hairline),
+        fill: so.backgroundColor ?? t.card,
+        side: so.side ?? minimalLineSide(so.sideColor ?? t.border, t.hairline),
         shadows: so.lift(t, null),
       ),
       child: Column(
