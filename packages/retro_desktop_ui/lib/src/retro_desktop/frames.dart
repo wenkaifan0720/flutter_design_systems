@@ -29,6 +29,7 @@ import 'desk.dart' show RetroDesktopPattern;
 import 'tokens.dart';
 import 'parts/glyph.dart';
 import 'parts/words.dart';
+import 'parts/face_bounds.dart';
 
 /// What a window's content may ask: is this the active window, and should a star draw small.
 ///
@@ -1427,18 +1428,20 @@ class RetroDesktopWell extends StatelessWidget implements RetroDesktopFlush {
     final t = RetroDesktopTheme.of(context);
     // To ui_core's keyline check the well is one item at its frame, whatever
     // it holds (a table's heads and rows have the well's own keylines).
-    return retroDesktopFace(
-      states: const {},
-      component: t.wellTheme.over(
-        RetroDesktopStyle(
-          backgroundColor: WidgetStatePropertyAll(t.colors.paper),
+    return RetroDesktopFaceBounds(
+      child: retroDesktopFace(
+        states: const {},
+        component: t.wellTheme.over(
+          RetroDesktopStyle(
+            backgroundColor: WidgetStatePropertyAll(t.colors.paper),
+          ),
         ),
+        scale: RetroDesktopFaceScale.surface,
+        sunken: true,
+        style: style,
+        padding: padding ?? EdgeInsets.zero,
+        child: child,
       ),
-      scale: RetroDesktopFaceScale.surface,
-      sunken: true,
-      style: style,
-      padding: padding ?? EdgeInsets.zero,
-      child: child,
     );
   }
 

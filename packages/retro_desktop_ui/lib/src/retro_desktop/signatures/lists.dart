@@ -29,6 +29,7 @@ import '../parts/caps.dart';
 import '../tokens.dart';
 import '../parts/glyph.dart';
 import '../parts/words.dart';
+import '../parts/face_bounds.dart';
 import '../parts/face.dart' show retroDesktopPartStyled;
 
 // Keep specified columns readable on narrow screens by scrolling the full table, with the look's scroll bar under it:
@@ -1523,7 +1524,10 @@ class RetroDesktopFolderGrid extends StatelessWidget
       // A tile has no face of its own (a picture, its name, a note), so to
       // the shared checks it is its cell: the chosen one's lit name is not
       // its outline, nor is the others' picture.
-      final held = KeyedSubtree(key: f.key, child: retroDesktopFillHeight(box));
+      final held = KeyedSubtree(
+        key: f.key,
+        child: retroDesktopFillHeight(RetroDesktopFaceBounds(child: box)),
+      );
       if (f.onPressed == null) return held;
       return RetroDesktopPressable(
         button: true,
@@ -1766,7 +1770,10 @@ class RetroDesktopFileGrid extends StatelessWidget
       // A tile has no face of its own (a picture, its name, a note), so to
       // the shared checks it is its cell: the chosen one's lit name is not
       // its outline, nor is the others' picture.
-      final held = KeyedSubtree(key: f.key, child: retroDesktopFillHeight(box));
+      final held = KeyedSubtree(
+        key: f.key,
+        child: retroDesktopFillHeight(RetroDesktopFaceBounds(child: box)),
+      );
       if (f.onPressed == null) return held;
       return RetroDesktopPressable(
         button: true,
@@ -2239,7 +2246,7 @@ class RetroDesktopChecklist extends StatelessWidget {
       checked: item.value,
       label: item.text,
       onPressed: () => toggle(!item.value),
-      child: drawn,
+      child: RetroDesktopFaceBounds(child: drawn),
     );
   }
 

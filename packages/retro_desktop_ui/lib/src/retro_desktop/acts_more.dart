@@ -21,6 +21,7 @@ import 'parts/caps.dart';
 import 'tokens.dart';
 import 'parts/glyph.dart';
 import 'parts/words.dart';
+import 'parts/face_bounds.dart';
 
 /// The style a joined strip was given: its frame's, and its segments' sizes, padding, words and glyphs.
 class _StripStyle extends InheritedWidget {
@@ -53,11 +54,13 @@ double _stripInset(BuildContext context) => math.max(
 // The painted face sits inside the segment's pointer target.
 Widget _cell(BuildContext context, Widget shown) => Padding(
   padding: EdgeInsets.symmetric(vertical: _stripInset(context)),
-  child: Padding(
-    padding: EdgeInsets.symmetric(
-      vertical: retroDesktopFaceRim(RetroDesktopTheme.of(context)),
+  child: RetroDesktopFaceBounds(
+    child: Padding(
+      padding: EdgeInsets.symmetric(
+        vertical: retroDesktopFaceRim(RetroDesktopTheme.of(context)),
+      ),
+      child: shown,
     ),
-    child: shown,
   ),
 );
 

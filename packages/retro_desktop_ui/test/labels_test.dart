@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core_test/ui_core_test.dart';
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
+import 'package:retro_desktop_ui/src/retro_desktop/parts/face_bounds.dart';
 
 import '../example/lib/kit_gallery/demos/charts.dart';
 import '../example/lib/kit_gallery/demos/chrome.dart';
@@ -94,6 +95,8 @@ void main() {
             final report = await const DesignLabelCheck(
               label: 'Retro Desktop',
               drawnTolerance: 0.5,
+              // Faces whose pixels don't show their edge, taken by their box.
+              faces: {RetroDesktopFaceBounds},
             ).check(tester.binding.rootElement!, runAsync: tester.runAsync);
             for (final p in report.problems) {
               debugPrint(

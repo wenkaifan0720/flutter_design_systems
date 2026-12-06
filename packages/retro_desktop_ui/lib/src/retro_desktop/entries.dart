@@ -26,6 +26,7 @@ import 'parts/field_hooks.dart';
 import 'tokens.dart';
 import 'parts/glyph.dart';
 import 'parts/words.dart';
+import 'parts/face_bounds.dart';
 
 Widget _labelled(
   BuildContext context,
@@ -1270,45 +1271,47 @@ class _SelectState<T> extends State<RetroDesktopSelect<T>> {
             // a Chisel button is: its shade row on top sits barely off the
             // window's grey by night, and read from the pixels the face
             // started a row late.
-            ? retroDesktopFace(
-                states: states,
-                sunken: true,
-                component: t.optionTheme.over(
-                  RetroDesktopStyle(
-                    backgroundColor: WidgetStatePropertyAll(t.colors.paper),
+            ? RetroDesktopFaceBounds(
+                child: retroDesktopFace(
+                  states: states,
+                  sunken: true,
+                  component: t.optionTheme.over(
+                    RetroDesktopStyle(
+                      backgroundColor: WidgetStatePropertyAll(t.colors.paper),
+                    ),
                   ),
-                ),
-                style: widget.style,
-                // Its words start where a field's do (8 in).
-                padding: const EdgeInsetsDirectional.fromSTEB(
-                  RetroDesktopSpacing.s8,
-                  RetroDesktopSpacing.s2,
-                  RetroDesktopSpacing.s2,
-                  RetroDesktopSpacing.s2,
-                ),
-                child: IntrinsicHeight(
-                  child: Row(
-                    mainAxisSize: MainAxisSize.max,
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      choice(
-                        padding: const EdgeInsets.symmetric(
-                          vertical: RetroDesktopSpacing.s6,
-                        ),
-                      ),
-                      const SizedBox(width: RetroDesktopSpacing.s6),
-                      SizedBox(
-                        width: 18,
-                        child: RetroDesktopPixelPaint(
-                          painter: RetroDesktopArrowButtonPainter(
-                            t.colors,
-                            states.contains(WidgetState.pressed),
-                            t.strokes.regular,
-                            t.strokes.hairline,
+                  style: widget.style,
+                  // Its words start where a field's do (8 in).
+                  padding: const EdgeInsetsDirectional.fromSTEB(
+                    RetroDesktopSpacing.s8,
+                    RetroDesktopSpacing.s2,
+                    RetroDesktopSpacing.s2,
+                    RetroDesktopSpacing.s2,
+                  ),
+                  child: IntrinsicHeight(
+                    child: Row(
+                      mainAxisSize: MainAxisSize.max,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        choice(
+                          padding: const EdgeInsets.symmetric(
+                            vertical: RetroDesktopSpacing.s6,
                           ),
                         ),
-                      ),
-                    ],
+                        const SizedBox(width: RetroDesktopSpacing.s6),
+                        SizedBox(
+                          width: 18,
+                          child: RetroDesktopPixelPaint(
+                            painter: RetroDesktopArrowButtonPainter(
+                              t.colors,
+                              states.contains(WidgetState.pressed),
+                              t.strokes.regular,
+                              t.strokes.hairline,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               )
@@ -2506,63 +2509,70 @@ class _ChoiceState<T> extends State<_ChoiceGroup<T>>
                 // frame's rim above and below it included: what the eye
                 // reads as its top and bottom beside a button, whether a
                 // chosen cell's own top row is ink or shade.
-                Padding(
-                  padding: EdgeInsets.symmetric(vertical: vertical ? 0 : rim),
-                  child: ConstrainedBox(
-                    constraints: vertical
-                        ? BoxConstraints(minHeight: reachHeight)
-                        : BoxConstraints.tightFor(height: cellHeight),
-                    child: retroDesktopFace(
-                      // The chosen cell stays pressed in; its label never moves.
-                      states: chosen
-                          ? {...states, WidgetState.selected}
-                          : states,
-                      sunken: chosen,
-                      // Flush in the row: an outside ring would cross its
-                      // neighbours.
-                      ringInside: true,
-                      gradient: LinearGradient(
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                        colors: states.contains(WidgetState.pressed)
-                            ? [t.colors.platinum, t.colors.platinumDark]
-                            : [t.colors.platinumLight, t.colors.platinum],
-                      ),
-                      component: t.segmentedButtonTheme.over(
-                        RetroDesktopStyle(
-                          backgroundColor: chosen
-                              ? WidgetStatePropertyAll(t.colors.highlight)
-                              : null,
+                RetroDesktopFaceBounds(
+                  child: Padding(
+                    padding: EdgeInsets.symmetric(vertical: vertical ? 0 : rim),
+                    child: ConstrainedBox(
+                      constraints: vertical
+                          ? BoxConstraints(minHeight: reachHeight)
+                          : BoxConstraints.tightFor(height: cellHeight),
+                      child: retroDesktopFace(
+                        // The chosen cell stays pressed in; its label never moves.
+                        states: chosen
+                            ? {...states, WidgetState.selected}
+                            : states,
+                        sunken: chosen,
+                        // Flush in the row: an outside ring would cross its
+                        // neighbours.
+                        ringInside: true,
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: states.contains(WidgetState.pressed)
+                              ? [t.colors.platinum, t.colors.platinumDark]
+                              : [t.colors.platinumLight, t.colors.platinum],
                         ),
-                      ),
-                      style: (widget.style ?? const RetroDesktopStyle()).over(
-                        RetroDesktopStyle(
-                          shape: WidgetStatePropertyAll(cell),
-                          side: rim == 0
-                              ? null
-                              : const WidgetStatePropertyAll(BorderSide.none),
+                        component: t.segmentedButtonTheme.over(
+                          RetroDesktopStyle(
+                            backgroundColor: chosen
+                                ? WidgetStatePropertyAll(t.colors.highlight)
+                                : null,
+                          ),
                         ),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          if (option.icon != null) ...[
-                            // The glyph grows with the words beside it.
-                            IconTheme.merge(
-                              data: const IconThemeData(applyTextScaling: true),
-                              child: retroDesktopGlyph(option.icon),
-                            ),
-                            const SizedBox(width: RetroDesktopSpacing.s6),
-                          ],
-                          Flexible(
-                            child: fresh(
-                              RetroDesktopCaps(
-                                Text(option.label, textAlign: TextAlign.center),
+                        style: (widget.style ?? const RetroDesktopStyle()).over(
+                          RetroDesktopStyle(
+                            shape: WidgetStatePropertyAll(cell),
+                            side: rim == 0
+                                ? null
+                                : const WidgetStatePropertyAll(BorderSide.none),
+                          ),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            if (option.icon != null) ...[
+                              // The glyph grows with the words beside it.
+                              IconTheme.merge(
+                                data: const IconThemeData(
+                                  applyTextScaling: true,
+                                ),
+                                child: retroDesktopGlyph(option.icon),
+                              ),
+                              const SizedBox(width: RetroDesktopSpacing.s6),
+                            ],
+                            Flexible(
+                              child: fresh(
+                                RetroDesktopCaps(
+                                  Text(
+                                    option.label,
+                                    textAlign: TextAlign.center,
+                                  ),
+                                ),
                               ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
                     ),
                   ),

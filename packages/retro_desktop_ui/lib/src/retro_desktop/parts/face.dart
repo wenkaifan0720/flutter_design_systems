@@ -16,6 +16,7 @@ import '../shapes.dart';
 import '../tokens.dart';
 import 'glyph.dart';
 import 'words.dart';
+import 'face_bounds.dart';
 
 /// Internal surface scale; public shape slots remain OutlinedBorder values.
 enum RetroDesktopFaceScale {
@@ -828,7 +829,7 @@ class _Face extends StatelessWidget {
         ),
       ),
     );
-    final drawn = raisedChisel ? face : face;
+    final drawn = raisedChisel ? RetroDesktopFaceBounds(child: face) : face;
     // A style's cursor stands over the press's own.
     final cursor = slot((s) => s.mouseCursor);
     return cursor == null ? drawn : MouseRegion(cursor: cursor, child: drawn);

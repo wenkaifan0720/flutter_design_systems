@@ -29,6 +29,7 @@ import 'parts/field_hooks.dart';
 import 'tokens.dart';
 import 'parts/glyph.dart';
 import 'parts/words.dart';
+import 'parts/face_bounds.dart';
 
 /// A button with one icon, or a [triangle], in the family's control shape, and a [semanticLabel] for a screen reader.
 ///
@@ -3621,68 +3622,72 @@ class _TabBarState extends State<RetroDesktopTabBar>
                 ),
                 // The tab's own face, not the panel's rule that shows
                 // under a closed tab, is what its label is centred on.
-                child: retroDesktopJoinedRing(
-                  shape: tabShape ?? const RoundedRectangleBorder(),
-                  rim: retroDesktopFaceRim(t),
-                  child: retroDesktopFace(
-                    openBottom: selected && widget.child != null,
-                    openDepth: join - rule,
-                    states: details.states,
-                    component: t.tabBarTheme.over(
-                      RetroDesktopStyle(
-                        backgroundColor: WidgetStatePropertyAll(
-                          selected ? selectedFill : t.colors.platinumDark,
-                        ),
-                        shape: tabShape == null
-                            ? null
-                            : WidgetStatePropertyAll(tabShape),
-                        // A closed tab's words in full ink, as the
-                        // period's were: grey type means
-                        // unavailable (the state law).
-                        foregroundColor: WidgetStatePropertyAll(t.colors.text),
-                        textStyle: WidgetStatePropertyAll(t.textTheme.chrome),
-                      ),
-                    ),
-                    style: widget.style,
-                    // The chosen tab stands 4 taller, all of it above
-                    // its words: every label keeps one centre line.
-                    padding: EdgeInsets.fromLTRB(
-                      12,
-                      selected ? 10 : 6,
-                      12,
-                      selected && widget.child != null ? 6 + join : 6,
-                    ),
-                    // A tab stands no wider than the strip: a label longer than its room ends in an
-                    // ellipsis (a screen reader hears it whole, the tab's label), never cut mid-word at the
-                    // strip's edge.
-                    child: ValueListenableBuilder<double?>(
-                      valueListenable: _room,
-                      builder: (context, room, row) => ConstrainedBox(
-                        constraints: BoxConstraints(
-                          maxWidth: math.max(
-                            0,
-                            (room ?? MediaQuery.sizeOf(context).width) - 32,
+                child: RetroDesktopFaceBounds(
+                  child: retroDesktopJoinedRing(
+                    shape: tabShape ?? const RoundedRectangleBorder(),
+                    rim: retroDesktopFaceRim(t),
+                    child: retroDesktopFace(
+                      openBottom: selected && widget.child != null,
+                      openDepth: join - rule,
+                      states: details.states,
+                      component: t.tabBarTheme.over(
+                        RetroDesktopStyle(
+                          backgroundColor: WidgetStatePropertyAll(
+                            selected ? selectedFill : t.colors.platinumDark,
                           ),
+                          shape: tabShape == null
+                              ? null
+                              : WidgetStatePropertyAll(tabShape),
+                          // A closed tab's words in full ink, as the
+                          // period's were: grey type means
+                          // unavailable (the state law).
+                          foregroundColor: WidgetStatePropertyAll(
+                            t.colors.text,
+                          ),
+                          textStyle: WidgetStatePropertyAll(t.textTheme.chrome),
                         ),
-                        child: row,
                       ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Flexible(
-                            child: RetroDesktopCaps(
-                              RetroDesktopWords(
-                                widget.tabs[i],
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                              ),
+                      style: widget.style,
+                      // The chosen tab stands 4 taller, all of it above
+                      // its words: every label keeps one centre line.
+                      padding: EdgeInsets.fromLTRB(
+                        12,
+                        selected ? 10 : 6,
+                        12,
+                        selected && widget.child != null ? 6 + join : 6,
+                      ),
+                      // A tab stands no wider than the strip: a label longer than its room ends in an
+                      // ellipsis (a screen reader hears it whole, the tab's label), never cut mid-word at the
+                      // strip's edge.
+                      child: ValueListenableBuilder<double?>(
+                        valueListenable: _room,
+                        builder: (context, room, row) => ConstrainedBox(
+                          constraints: BoxConstraints(
+                            maxWidth: math.max(
+                              0,
+                              (room ?? MediaQuery.sizeOf(context).width) - 32,
                             ),
                           ),
-                          if (count != null) ...[
-                            const SizedBox(width: RetroDesktopSpacing.s6),
-                            RetroDesktopCaps(Text(count)),
+                          child: row,
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Flexible(
+                              child: RetroDesktopCaps(
+                                RetroDesktopWords(
+                                  widget.tabs[i],
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
+                            ),
+                            if (count != null) ...[
+                              const SizedBox(width: RetroDesktopSpacing.s6),
+                              RetroDesktopCaps(Text(count)),
+                            ],
                           ],
-                        ],
+                        ),
                       ),
                     ),
                   ),
