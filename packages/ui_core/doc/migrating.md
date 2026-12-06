@@ -51,8 +51,7 @@ Each break, and what to write instead. `dart fix --apply` makes the one marked "
   `package:ui_core_host/ui_core_host.dart`: `NavTab`, `ShellAction`, `ChromeGround`, `ChromeGroundScope`,
   `PreviewPlatform`, `PreviewDevice`, `PreviewFrameData`, `PreviewFrame`, `PreviewStage`, `PreviewPlatformDevice`
   and `MediaSlotImage` keep their names and behaviour. A design system's host library re-exports it, as
-  it re-exported `host.dart`. 1.0.0 is its last release: it is discontinued, and the looks' examples carry what they
-  used of it as code to copy.
+  it re-exported `host.dart`. 1.0.0 is its last release: it is discontinued.
 - **`package:ui_core/inventory.dart` is the `ui_core_inventory` package.** Add `ui_core_inventory: ^1.0.0` and import
   `package:ui_core_inventory/ui_core_inventory.dart`: `RawInventory`, `RawInventoryRow`, `RawInventoryEntry`,
   `RawInventoryError`, `RawInventoryGallery`, `RawInventoryRowBuilder` and `RawInventoryGroupBuilder` keep their names
