@@ -111,7 +111,10 @@ class RawNamedPalette with Diagnosticable {
 ///   brightness: Brightness.dark,
 ///   ratio: 3,
 /// );
-/// final ink = RawPalette.mostReadable([ink1, ink2], on: [brand]);
+/// final foreground = RawPalette.mostReadable(
+///   [page, const Color(0xFF111111)],
+///   on: [brand],
+/// );
 /// ```
 ///
 /// {@category Colour}

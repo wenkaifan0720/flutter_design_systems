@@ -594,7 +594,7 @@ final Map<String, DocExample> _examples = {
   },
   'RawRadioGroupTraversal, a look\'s radio': (context) {
     final focusNode = _own(FocusNode());
-    Widget radioFace(Set<WidgetState> states, bool chosen) =>
+    Widget radioBox(Set<WidgetState> states, bool chosen) =>
         Text(chosen ? 'Day, chosen' : 'Day');
     return RadioGroup<String>(
       groupValue: 'Day',
@@ -614,7 +614,7 @@ final Map<String, DocExample> _examples = {
               builder: (context, radio) => Semantics(
                 label: 'Day',
                 child: ExcludeSemantics(
-                  child: radioFace({
+                  child: radioBox({
                     ...radio.states,
                     if (radio.downPosition != null) WidgetState.pressed,
                   }, radio.value ?? false),
@@ -1214,20 +1214,21 @@ final Map<String, DocExample> _examples = {
     const brand = Color(0xFF1F3A68);
     const page = Color(0xFF121212);
     const panel = Color(0xFF1E1E1E);
-    const ink1 = Color(0xFFFFFFFF);
-    const ink2 = Color(0xFF111111);
     final words = RawPalette.readableTone(brand, on: [page, panel], ratio: 3);
     final button = RawPalette.accentFill(
       brand,
       brightness: Brightness.dark,
       ratio: 3,
     );
-    final ink = RawPalette.mostReadable([ink1, ink2], on: [brand]);
+    final foreground = RawPalette.mostReadable(
+      [page, const Color(0xFF111111)],
+      on: [brand],
+    );
     return ColoredBox(
       color: button.fill,
       child: Text(
         'Go',
-        style: TextStyle(color: words, backgroundColor: ink),
+        style: TextStyle(color: words, backgroundColor: foreground),
       ),
     );
   },

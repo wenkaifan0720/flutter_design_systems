@@ -30,7 +30,7 @@ import 'package:flutter/widgets.dart';
 /// and the group still says it is a radio group and answers Space.
 ///
 /// A design system's radio, inside the group (here a `String`'s, its visible
-/// box drawn by the design system's `radioFace`):
+/// box drawn by the design system's `radioBox`):
 ///
 /// ```dart
 /// MergeSemantics(
@@ -45,7 +45,7 @@ import 'package:flutter/widgets.dart';
 ///     builder: (context, radio) => Semantics(
 ///       label: 'Day',
 ///       child: ExcludeSemantics(
-///         child: radioFace({
+///         child: radioBox({
 ///           ...radio.states,
 ///           if (radio.downPosition != null) WidgetState.pressed,
 ///         }, radio.value ?? false),
