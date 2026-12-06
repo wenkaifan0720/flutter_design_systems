@@ -154,16 +154,6 @@ final List<ExamplePage> examplePages = [
   ),
 ];
 
-/// The preview's three presentations and a nested MinimalHost: for a
-/// tool that previews one page of an app, linked as `?page=host-and-preview`,
-/// out of the navigation (the apps show the shell itself).
-final ExamplePage previewPage = (
-  name: 'Host and preview',
-  icon: LucideIcons.appWindow,
-  about: 'One page previewed as a root, pushed or raised; a nested host',
-  shows: [_group('preview')],
-);
-
 /// One app of the example: its link (`?app=habits`), its name and glyph, a
 /// line on what it is, and the app itself, given its way out and the screen
 /// it opens at (null for its first).
@@ -270,9 +260,8 @@ class GalleryApp extends StatefulWidget {
   State<GalleryApp> createState() => _GalleryAppState();
 }
 
-/// Every page a link can open: the navigation's, then the inventory and the
-/// preview.
-final List<ExamplePage> galleryPagesAll = [...examplePages, previewPage];
+/// Every page a link can open: the navigation's.
+final List<ExamplePage> galleryPagesAll = examplePages;
 
 class _GalleryAppState extends State<GalleryApp> {
   late var _page = widget.initialPage;
