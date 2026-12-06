@@ -252,12 +252,26 @@ class Fluent2Pressable extends StatelessWidget {
     return KeyEventResult.handled;
   }
 
+  // What a screen reader hears it as ([semantics] false: nothing): a link, a
+  // switch, one of a group, a checkbox, else a button.
+  RawButtonRole _buttonRole(bool oneChoice) {
+    if (!semantics) return RawButtonRole.none;
+    if (role == Fluent2PressRole.link) return RawButtonRole.link;
+    if (toggled != null) return RawButtonRole.toggleSwitch;
+    if (inGroup || oneChoice) return RawButtonRole.radio;
+    if (checked != null || mixed) return RawButtonRole.checkbox;
+    return role == Fluent2PressRole.button
+        ? RawButtonRole.button
+        : RawButtonRole.none;
+  }
+
   @override
   Widget build(BuildContext context) {
     final on = (selected ?? false) || (checked ?? false) || (toggled ?? false);
     // One choice of a set (a segment, a tag of a one-choice group) is a radio,
     // checked or not, as ui_core's RawSegmentedButton announces a segment.
     final oneChoice = selected != null && Fluent2OneChoice.of(context);
+    final buttonRole = _buttonRole(oneChoice);
     final drawn = builder;
     final face = child;
     return RawButton(
@@ -273,14 +287,11 @@ class Fluent2Pressable extends StatelessWidget {
       semanticLabel: semantics ? semanticLabel : null,
       semanticValue: semantics ? value : null,
       semanticHint: semantics ? hint : null,
-      button: semantics && role == Fluent2PressRole.button && !oneChoice,
-      link: semantics && role == Fluent2PressRole.link,
+      role: buttonRole,
       semanticSelected: semantics && !oneChoice ? selected : null,
-      checked: semantics ? (oneChoice ? selected : checked) : null,
-      mixed: semantics && mixed,
-      toggled: semantics ? toggled : null,
+      checked: semantics ? toggled ?? (oneChoice ? selected : checked) : null,
+      mixed: buttonRole == RawButtonRole.checkbox && mixed,
       expanded: semantics ? expanded : null,
-      inMutuallyExclusiveGroup: semantics && (inGroup || oneChoice),
       excludeSemantics: !semantics || (excludeChild && semanticLabel != null),
       mergeSemantics: mergeSemantics,
       // Fluent's controls answer a press with their own face, not a click.
