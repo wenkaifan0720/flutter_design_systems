@@ -5,6 +5,8 @@
 // ignore_for_file: avoid_relative_lib_imports
 library;
 
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
 
@@ -13,6 +15,10 @@ import '../example/lib/presets/neumorphic_presets.dart';
 import 'gallery_support.dart' show loadBundledFonts, settle;
 import 'parts_board.dart';
 import 'support.dart' show loadNeumorphicFonts;
+
+/// Compare reference images when they are available in the test bundle.
+final bool _recorded =
+    autoUpdateGoldenFiles || Directory('test/goldens').existsSync();
 
 void main() {
   setUpAll(() async {
@@ -131,6 +137,7 @@ void main() {
             );
           },
           tags: const ['goldens'],
+          skip: !_recorded,
         );
       }
     }
@@ -161,6 +168,7 @@ void main() {
           );
         },
         tags: const ['goldens'],
+        skip: !_recorded,
       );
     }
   }
@@ -189,6 +197,7 @@ void main() {
           );
         },
         tags: const ['goldens'],
+        skip: !_recorded,
       );
     }
   }

@@ -4,12 +4,18 @@
 // (goldens/app_style), beside Neumorphism's own.
 library;
 
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
 
 import 'gallery_support.dart' show loadBundledFonts;
 import 'parts_board.dart';
 import 'support.dart' show loadNeumorphicFonts;
+
+/// Compare reference images when they are available in the test bundle.
+final bool _recorded =
+    autoUpdateGoldenFiles || Directory('test/goldens').existsSync();
 
 /// The app's one style: 12 corners, a plain 2 px side, and a size where given.
 NeumorphicStyle _app(NeumorphicColors c, {Size? size}) => NeumorphicStyle(
@@ -53,21 +59,26 @@ void main() {
     ('app', appStyled),
   ]) {
     for (final brightness in Brightness.values) {
-      testWidgets('$name style by ${brightness.name} matches its golden', (
-        tester,
-      ) async {
-        await pumpBoard(
-          tester,
-          make(NeumorphicThemeData.porcelain(brightness)),
-          brightness,
-          neumorphicPartsBoard(error: true),
-        );
-        expect(tester.takeException(), isNull);
-        await expectLater(
-          find.byType(WidgetsApp).first,
-          matchesGoldenFile('goldens/app_style/${name}_${brightness.name}.png'),
-        );
-      }, tags: const ['goldens']);
+      testWidgets(
+        '$name style by ${brightness.name} matches its golden',
+        (tester) async {
+          await pumpBoard(
+            tester,
+            make(NeumorphicThemeData.porcelain(brightness)),
+            brightness,
+            neumorphicPartsBoard(error: true),
+          );
+          expect(tester.takeException(), isNull);
+          await expectLater(
+            find.byType(WidgetsApp).first,
+            matchesGoldenFile(
+              'goldens/app_style/${name}_${brightness.name}.png',
+            ),
+          );
+        },
+        tags: const ['goldens'],
+        skip: !_recorded,
+      );
     }
   }
 

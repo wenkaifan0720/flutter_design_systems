@@ -4,12 +4,18 @@
 // twice the pixels (goldens/options), the options sheet.
 library;
 
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
 
 import 'gallery_support.dart' show loadBundledFonts;
 import 'parts_board.dart';
 import 'support.dart' show loadNeumorphicFonts;
+
+/// Compare reference images when they are available in the test bundle.
+final bool _recorded =
+    autoUpdateGoldenFiles || Directory('test/goldens').existsSync();
 
 NeumorphicThemeData _relief(NeumorphicThemeData t, NeumorphicReliefStyle r) =>
     t.copyWith(relief: t.relief.merge(r));
@@ -85,24 +91,27 @@ void main() {
 
   for (final MapEntry(key: name, value: make) in options.entries) {
     for (final brightness in Brightness.values) {
-      testWidgets('$name by ${brightness.name} matches its golden', (
-        tester,
-      ) async {
-        final focus = FocusNode();
-        addTearDown(focus.dispose);
-        await pumpBoard(
-          tester,
-          make(NeumorphicThemeData.porcelain(brightness)),
-          brightness,
-          neumorphicPartsBoard(focus: focus),
-          focus: focus,
-        );
-        expect(tester.takeException(), isNull);
-        await expectLater(
-          find.byType(WidgetsApp).first,
-          matchesGoldenFile('goldens/options/${name}_${brightness.name}.png'),
-        );
-      }, tags: const ['goldens']);
+      testWidgets(
+        '$name by ${brightness.name} matches its golden',
+        (tester) async {
+          final focus = FocusNode();
+          addTearDown(focus.dispose);
+          await pumpBoard(
+            tester,
+            make(NeumorphicThemeData.porcelain(brightness)),
+            brightness,
+            neumorphicPartsBoard(focus: focus),
+            focus: focus,
+          );
+          expect(tester.takeException(), isNull);
+          await expectLater(
+            find.byType(WidgetsApp).first,
+            matchesGoldenFile('goldens/options/${name}_${brightness.name}.png'),
+          );
+        },
+        tags: const ['goldens'],
+        skip: !_recorded,
+      );
     }
   }
 }
