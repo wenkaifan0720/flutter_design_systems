@@ -99,14 +99,16 @@ class BrutalPopover extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => RawPopover(
+    motion: RawMotion.spring(
+      dampingRatio: BrutalTheme.of(context).motion.overlaySpring.dampingRatio,
+      stiffness: BrutalTheme.of(context).motion.overlaySpring.stiffness,
+    ),
     semanticLabel: semanticLabel,
     placement: const RawPopoverPlacement(
       gap: BrutalSpacing.small,
       margin: BrutalSpacing.small,
       matchAnchorWidth: false,
     ),
-    dampingRatio: BrutalTheme.of(context).motion.overlaySpring.dampingRatio,
-    stiffness: BrutalTheme.of(context).motion.overlaySpring.stiffness,
     anchorBuilder: (context, anchor) =>
         builder(context, anchor.toggle, anchor.isOpen),
     overlayBuilder: (context, info) => FadeTransition(
@@ -172,6 +174,10 @@ class BrutalHoverCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => RawPopover(
+    motion: RawMotion.spring(
+      dampingRatio: BrutalTheme.of(context).motion.overlaySpring.dampingRatio,
+      stiffness: BrutalTheme.of(context).motion.overlaySpring.stiffness,
+    ),
     trigger: RawPopoverTrigger.hover,
     focusOnOpen: false,
     placement: const RawPopoverPlacement(
@@ -179,8 +185,6 @@ class BrutalHoverCard extends StatelessWidget {
       margin: BrutalSpacing.small,
       matchAnchorWidth: false,
     ),
-    dampingRatio: BrutalTheme.of(context).motion.overlaySpring.dampingRatio,
-    stiffness: BrutalTheme.of(context).motion.overlaySpring.stiffness,
     anchorBuilder: (context, anchor) => child,
     overlayBuilder: (context, info) => FadeTransition(
       opacity: info.animation,
@@ -255,7 +259,7 @@ class BrutalTooltip extends StatelessWidget {
               child: ConstrainedBox(
                 constraints: layered.boxOf(const BoxConstraints(maxWidth: 240)),
                 child: ColoredBox(
-                  color: layered.fill ?? c.ink,
+                  color: layered.backgroundColor ?? c.ink,
                   child: Padding(
                     padding:
                         layered.padding(Directionality.of(context)) ??
@@ -268,8 +272,8 @@ class BrutalTooltip extends StatelessWidget {
                       style: layered.text(
                         theme.textTheme.caption.copyWith(
                           color:
-                              layered.foreground ??
-                              c.onColor(layered.fill ?? c.ink),
+                              layered.foregroundColor ??
+                              c.onColor(layered.backgroundColor ?? c.ink),
                         ),
                       ),
                     ),
@@ -440,15 +444,15 @@ class _SidePanel extends StatelessWidget {
     final pad = MediaQuery.paddingOf(context);
     final words = RawWidgetsLocalizations.of(context);
     final layered = RawStyleOf([style, theme.sideSheetStyle], const {});
-    final edge = layered.side?.color ?? layered.edge ?? theme.ruleInk;
-    final ink0 = layered.foreground ?? c.ink;
+    final edge = layered.side?.color ?? layered.sideColor ?? theme.ruleInk;
+    final ink0 = layered.foregroundColor ?? c.ink;
     final rule = BorderSide(color: edge, width: theme.borderWidth);
     final onEnd = sheet.side == AxisDirection.right
         ? Directionality.of(context) == TextDirection.ltr
         : Directionality.of(context) == TextDirection.rtl;
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: layered.fill ?? c.surface,
+        color: layered.backgroundColor ?? c.surface,
         border: BorderDirectional(
           start: onEnd ? rule : BorderSide.none,
           end: onEnd ? BorderSide.none : rule,
@@ -606,7 +610,7 @@ Future<T?> showBrutalActionSheet<T>({
         final c = theme.colors;
         final layers = [style, theme.actionSheetStyle];
         final box = RawStyleOf(layers, const {});
-        final edge = box.side?.color ?? box.edge ?? theme.ruleInk;
+        final edge = box.side?.color ?? box.sideColor ?? theme.ruleInk;
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           mainAxisSize: MainAxisSize.min,
@@ -618,7 +622,7 @@ Future<T?> showBrutalActionSheet<T>({
             BrutalSurface(
               face: box.form(
                 BrutalFace(
-                  fill: box.fill ?? c.surface,
+                  fill: box.backgroundColor ?? c.surface,
                   border: edge,
                   foreground: c.ink,
                 ),
@@ -638,7 +642,7 @@ Future<T?> showBrutalActionSheet<T>({
                         final lit = states.contains(WidgetState.pressed);
                         final tone = a.isDestructiveAction ? c.danger : c.ink;
                         final ink =
-                            layered.foreground ??
+                            layered.foregroundColor ??
                             (lit ? c.onColor(tone) : tone);
                         return AnimatedBrutalSurface(
                           motion: BrutalTheme.of(context).motion.color,

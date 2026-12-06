@@ -61,7 +61,7 @@ class BrutalFieldLabel extends StatelessWidget {
             fontSize: 14,
             height: 20 / 14,
             color:
-                layered.foreground ??
+                layered.foregroundColor ??
                 (enabled ? theme.colors.ink : theme.colors.disabled),
           ),
         ),
@@ -143,7 +143,7 @@ class BrutalFieldMessage extends StatelessWidget {
     if (errorText != null || error != null) {
       // An empty error marks the box alone; its words stand elsewhere.
       if (error == null && errorText!.isEmpty) return const SizedBox.shrink();
-      final danger = layered.foreground ?? c.danger;
+      final danger = layered.foregroundColor ?? c.danger;
       final line = Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -181,7 +181,7 @@ class BrutalFieldMessage extends StatelessWidget {
         padding: padding,
         child: brutalSlot(
           helper ?? Text(helperText!),
-          style.copyWith(color: layered.foreground),
+          style.copyWith(color: layered.foregroundColor),
           (w, s) => Text(w, style: s),
         ),
       );
@@ -514,12 +514,13 @@ class _BrutalTextFieldState extends State<BrutalTextField> {
     final words = theme.textTheme.body
         .merge(layered.textStyle)
         .copyWith(
-          color: layered.foreground ?? (widget.enabled ? c.ink : c.disabled),
+          color:
+              layered.foregroundColor ?? (widget.enabled ? c.ink : c.disabled),
         );
     final oneLine = widget.maxLines == 1;
     final face = layered.form(
       BrutalFace(
-        fill: layered.fill ?? c.surface,
+        fill: layered.backgroundColor ?? c.surface,
         border:
             layered.ruleColor(c) ??
             (!widget.enabled
@@ -531,7 +532,7 @@ class _BrutalTextFieldState extends State<BrutalTextField> {
         focus: _focus.hasFocus
             ? (errorText != null
                   ? c.danger
-                  : theme.focusInkOn(layered.fill ?? c.surface))
+                  : theme.focusInkOn(layered.backgroundColor ?? c.surface))
             : c.ink.withValues(alpha: 0),
       ),
     );

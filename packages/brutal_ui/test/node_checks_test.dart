@@ -11,11 +11,11 @@ import '../example/lib/kit_gallery/admit/admit.dart';
 
 List<String> _failed(BuildContext context) => [
   for (final p in const DesignControlNodesCheck(
-    look: 'Brutal',
+    label: 'Brutal',
   ).check(context).problems)
     p.toString(),
   for (final p in const DesignFieldSemanticsCheck(
-    look: 'Brutal',
+    label: 'Brutal',
   ).check(context).problems)
     p.toString(),
 ];

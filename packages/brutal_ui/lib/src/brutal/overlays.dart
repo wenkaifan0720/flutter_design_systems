@@ -87,7 +87,7 @@ class BrutalDialogAction extends StatelessWidget {
         final pressed = states.contains(WidgetState.pressed);
         final disabled = states.contains(WidgetState.disabled);
         final words =
-            layered.foreground ??
+            layered.foregroundColor ??
             (disabled
                 ? c.disabled
                 : pressed
@@ -98,7 +98,7 @@ class BrutalDialogAction extends StatelessWidget {
           face: layered.form(
             BrutalFace(
               fill:
-                  layered.fill ??
+                  layered.backgroundColor ??
                   (disabled
                       ? c.ink.withValues(alpha: 0)
                       : (pressed ? c.ink : rest)),
@@ -347,12 +347,14 @@ Future<T?> showBrutalDialog<T>({
   final theme = BrutalTheme.of(context);
   return Navigator.of(context, rootNavigator: true).push<T>(
     RawModalDialogRoute<T>(
+      motion: RawMotion.spring(
+        dampingRatio: BrutalTheme.of(context).motion.overlaySpring.dampingRatio,
+        stiffness: BrutalTheme.of(context).motion.overlaySpring.stiffness,
+      ),
       barrierDismissible: barrierDismissible,
       barrierLabel: RawWidgetsLocalizations.of(context)
           .modalBarrierDismissLabel,
       barrierColor: theme.colors.scrim,
-      dampingRatio: BrutalTheme.of(context).motion.overlaySpring.dampingRatio,
-      stiffness: BrutalTheme.of(context).motion.overlaySpring.stiffness,
       builder: (context, details) => BrutalTheme(
         data: theme,
         child: _ClearOfKeyboard(
@@ -509,12 +511,14 @@ RawBottomSheetRoute<T> _sheetRoute<T>({
   bool barrierDismissible = true,
   RouteSettings? settings,
 }) => RawBottomSheetRoute<T>(
+  motion: RawMotion.spring(
+    dampingRatio: theme.motion.overlaySpring.dampingRatio,
+    stiffness: theme.motion.overlaySpring.stiffness,
+  ),
   settings: settings,
   barrierColor: theme.colors.scrim,
   barrierLabel: barrierLabel,
   barrierDismissible: barrierDismissible,
-  dampingRatio: theme.motion.overlaySpring.dampingRatio,
-  stiffness: theme.motion.overlaySpring.stiffness,
   builder: (context, details) => BrutalTheme(
     data: theme,
     child: _SheetScroll(
@@ -991,9 +995,10 @@ class BrutalToaster extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => RawToaster(
-    dampingRatio: BrutalTheme.of(context).motion.overlaySpring.dampingRatio,
-    stiffness: BrutalTheme.of(context).motion.overlaySpring.stiffness,
-    // Its sizes hold each toast.
+    motion: RawMotion.spring(
+      dampingRatio: BrutalTheme.of(context).motion.overlaySpring.dampingRatio,
+      stiffness: BrutalTheme.of(context).motion.overlaySpring.stiffness,
+    ),
     constraints: RawStyleOf([
       style,
       BrutalTheme.of(context).toastStyle,
@@ -1025,9 +1030,10 @@ class _Toast extends StatelessWidget {
     final layered = RawStyleOf([style, theme.toastStyle], const {});
     // A raised Brutal surface, as a dialog, a menu and a list are: the
     // surface in the ink rule, on the hard ink shadow.
-    final block = layered.fill ?? c.surface;
+    final block = layered.backgroundColor ?? c.surface;
     final ink =
-        layered.foreground ?? (block == c.surface ? c.ink : c.onColor(block));
+        layered.foregroundColor ??
+        (block == c.surface ? c.ink : c.onColor(block));
     final words = RawWidgetsLocalizations.of(context);
     Widget cell({
       required String label,
@@ -1075,7 +1081,7 @@ class _Toast extends StatelessWidget {
           face: layered.form(
             BrutalFace(
               fill: block,
-              border: layered.side?.color ?? layered.edge ?? theme.ruleInk,
+              border: layered.side?.color ?? layered.sideColor ?? theme.ruleInk,
               foreground: ink,
               shadow: theme.shadowInk,
               focus: details.focused

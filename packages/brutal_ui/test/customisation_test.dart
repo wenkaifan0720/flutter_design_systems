@@ -97,7 +97,7 @@ void main() {
     testWidgets('a kind slot styles every button of the kind', (tester) async {
       final theme = BrutalThemeData.light().copyWith(
         filledButtonStyle: const BrutalStyle(
-          fill: WidgetStatePropertyAll(_gold),
+          backgroundColor: WidgetStatePropertyAll(_gold),
         ),
       );
       await tester.pumpWidget(
@@ -129,7 +129,9 @@ void main() {
 
     testWidgets('a part\'s style wins over its slot', (tester) async {
       final theme = BrutalThemeData.light().copyWith(
-        chipStyle: const BrutalStyle(fill: WidgetStatePropertyAll(_navy)),
+        chipStyle: const BrutalStyle(
+          backgroundColor: WidgetStatePropertyAll(_navy),
+        ),
       );
       await tester.pumpWidget(
         _app(
@@ -138,7 +140,9 @@ void main() {
             label: const Text('Free'),
             selected: true,
             onSelected: (_) {},
-            style: const BrutalStyle(fill: WidgetStatePropertyAll(_gold)),
+            style: const BrutalStyle(
+              backgroundColor: WidgetStatePropertyAll(_gold),
+            ),
           ),
         ),
       );
@@ -154,10 +158,10 @@ void main() {
     ) async {
       final theme = BrutalThemeData.light().copyWith(
         filledButtonStyle: const BrutalStyle(
-          fill: WidgetStatePropertyAll(_gold),
+          backgroundColor: WidgetStatePropertyAll(_gold),
         ),
         destructiveButtonStyle: const BrutalStyle(
-          fill: WidgetStatePropertyAll(_navy),
+          backgroundColor: WidgetStatePropertyAll(_navy),
         ),
       );
       await tester.pumpWidget(

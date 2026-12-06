@@ -101,13 +101,15 @@ class _CellFace extends StatelessWidget {
     final lit = chosen || states.contains(WidgetState.pressed);
     final disabled = states.contains(WidgetState.disabled);
     final words =
-        layered.foreground ??
+        layered.foregroundColor ??
         (disabled
             ? c.disabled
             : lit
-            ? c.onColor(layered.fill ?? c.ink)
+            ? c.onColor(layered.backgroundColor ?? c.ink)
             : c.ink);
-    final fill = lit ? (layered.fill ?? c.ink) : c.ink.withValues(alpha: 0);
+    final fill = lit
+        ? (layered.backgroundColor ?? c.ink)
+        : c.ink.withValues(alpha: 0);
     // In a ruled row (a bar's) the fill runs on under the rules round the
     // cell, so no light seam shows where the two meet.
     final reach = BrutalCellReach.of(context);
@@ -124,7 +126,9 @@ class _CellFace extends StatelessWidget {
       child: CustomPaint(
         foregroundPainter: states.contains(WidgetState.focused)
             ? BrutalInsetFocusPainter(
-                theme.focusInkOn(lit ? (layered.fill ?? c.ink) : c.surface),
+                theme.focusInkOn(
+                  lit ? (layered.backgroundColor ?? c.ink) : c.surface,
+                ),
               )
             : null,
         child: builder(context, words, lit, layered),
@@ -291,8 +295,8 @@ class BrutalAppBar extends StatelessWidget implements PreferredSizeWidget {
     final theme = BrutalTheme.of(context);
     final c = theme.colors;
     final layered = RawStyleOf([style, theme.appBarStyle], const {});
-    final rule = layered.side?.color ?? layered.edge;
-    final words = layered.foreground ?? c.ink;
+    final rule = layered.side?.color ?? layered.sideColor;
+    final words = layered.foregroundColor ?? c.ink;
     final top = MediaQuery.paddingOf(context).top;
     final margin = BrutalSpacing.pageMargin(MediaQuery.sizeOf(context).width);
     final back = onBack;
@@ -370,7 +374,7 @@ class BrutalAppBar extends StatelessWidget implements PreferredSizeWidget {
     return _BarLayers(
       layers: [style, theme.appBarStyle],
       child: ColoredBox(
-        color: layered.fill ?? c.paper,
+        color: layered.backgroundColor ?? c.paper,
         child: Padding(
           padding: EdgeInsets.only(top: top),
           child: Column(
@@ -433,8 +437,8 @@ class _ExitCell extends StatelessWidget {
       semanticLabel: close ? words.closeButtonLabel : words.backButtonTooltip,
       layers: [
         BrutalStyle(
-          foreground: WidgetStateProperty.resolveWith(
-            (s) => s.contains(WidgetState.pressed) ? null : bar.foreground,
+          foregroundColor: WidgetStateProperty.resolveWith(
+            (s) => s.contains(WidgetState.pressed) ? null : bar.foregroundColor,
           ),
         ),
       ],
@@ -590,7 +594,7 @@ class BrutalNavigationBar extends StatelessWidget {
     final theme = BrutalTheme.of(context);
     final bottom = MediaQuery.paddingOf(context).bottom;
     final bar = RawStyleOf(layers, const {});
-    final rule = bar.side?.color ?? bar.edge;
+    final rule = bar.side?.color ?? bar.sideColor;
     final half = theme.borderWidth / 2;
     return ColoredBox(
       color: theme.colors.paper,
@@ -772,7 +776,7 @@ class BrutalNavigationRail extends StatelessWidget {
     final theme = BrutalTheme.of(context);
     final pad = MediaQuery.paddingOf(context);
     final frame = RawStyleOf(layers, const {});
-    final rule = frame.side?.color ?? frame.edge;
+    final rule = frame.side?.color ?? frame.sideColor;
     return ColoredBox(
       color: theme.colors.paper,
       child: Row(
@@ -953,7 +957,7 @@ class BrutalSideNavigation extends StatelessWidget {
     final theme = BrutalTheme.of(context);
     final pad = MediaQuery.paddingOf(context);
     final frame = RawStyleOf(layers, const {});
-    final rule = frame.side?.color ?? frame.edge;
+    final rule = frame.side?.color ?? frame.sideColor;
     final inset = frame.padding(Directionality.of(context)) ?? EdgeInsets.zero;
     return ColoredBox(
       color: theme.colors.paper,
@@ -1156,10 +1160,12 @@ class BrutalScaffold extends StatelessWidget {
     // Brutal's widths, by the window's: the bar under 600, the rail to 1024,
     // the side list past it.
     final content = RawAdaptiveShell(
+      navigationMotion: RawMotion.spring(
+        dampingRatio: BrutalTheme.of(context).motion.overlaySpring.dampingRatio,
+        stiffness: BrutalTheme.of(context).motion.overlaySpring.stiffness,
+      ),
       mode: BrutalAppShell.modeFor(width),
       showNavigation: showNavigation,
-      dampingRatio: BrutalTheme.of(context).motion.overlaySpring.dampingRatio,
-      stiffness: BrutalTheme.of(context).motion.overlaySpring.stiffness,
       destinations: [
         for (final d in destinations)
           RawNavigationDestination(
@@ -1271,7 +1277,7 @@ class BrutalScaffold extends StatelessWidget {
   ) {
     final theme = BrutalTheme.of(context);
     final frame = RawStyleOf(layers, const {});
-    final rule = frame.side?.color ?? frame.edge;
+    final rule = frame.side?.color ?? frame.sideColor;
     return ColoredBox(
       color: theme.colors.paper,
       child: Padding(
@@ -1426,13 +1432,15 @@ class _BrutalTabBarState extends State<BrutalTabBar>
   late RawTabController _controller = _make();
 
   RawTabController _make() => RawTabController(
+    motion: RawMotion.spring(
+      dampingRatio: BrutalTheme.of(context).motion.moveSpring.dampingRatio,
+      stiffness: BrutalTheme.of(context).motion.moveSpring.stiffness,
+    ),
     length: widget.tabs.length,
     initialIndex: widget.tabs.isEmpty
         ? 0
         : widget.selectedIndex.clamp(0, widget.tabs.length - 1),
     vsync: this,
-    dampingRatio: BrutalTheme.of(context).motion.moveSpring.dampingRatio,
-    stiffness: BrutalTheme.of(context).motion.moveSpring.stiffness,
   )..addListener(_chosen);
 
   // A tab the person chose: the caller's to take.
@@ -1476,7 +1484,7 @@ class _BrutalTabBarState extends State<BrutalTabBar>
     final wide = widget.expand ?? MediaQuery.sizeOf(context).width < 600;
     final layers = [widget.style, theme.tabBarStyle];
     final frame = RawStyleOf(layers, const {});
-    final rule = frame.side?.color ?? frame.edge;
+    final rule = frame.side?.color ?? frame.sideColor;
     final boldLayer = RawStyleOf(layers, const {WidgetState.selected});
     final textScaler = MediaQuery.textScalerOf(context);
     final direction = Directionality.of(context);
@@ -1511,9 +1519,9 @@ class _BrutalTabBarState extends State<BrutalTabBar>
       });
       final pressed = states.contains(WidgetState.pressed);
       final words =
-          layered.foreground ??
+          layered.foregroundColor ??
           (pressed
-              ? c.onColor(layered.fill ?? c.ink)
+              ? c.onColor(layered.backgroundColor ?? c.ink)
               : chosen
               ? c.ink
               : c.inkMuted);
@@ -1529,7 +1537,7 @@ class _BrutalTabBarState extends State<BrutalTabBar>
         face: layered.form(
           BrutalFace(
             fill: pressed
-                ? (layered.fill ?? c.ink)
+                ? (layered.backgroundColor ?? c.ink)
                 : c.ink.withValues(alpha: 0),
             border: c.ink.withValues(alpha: 0),
             foreground: words,
@@ -1789,10 +1797,15 @@ class BrutalAppShell extends StatelessWidget {
       // of the app's own pushed over a root on a phone covers both.
       final phone = MediaQuery.sizeOf(context).width < 600;
       shell = RawAdaptiveShell(
+        navigationMotion: RawMotion.spring(
+          dampingRatio: BrutalTheme.of(context)
+              .motion
+              .overlaySpring
+              .dampingRatio,
+          stiffness: BrutalTheme.of(context).motion.overlaySpring.stiffness,
+        ),
         modeForWidth: modeForWidth,
         showNavigation: showPlaces,
-        dampingRatio: BrutalTheme.of(context).motion.overlaySpring.dampingRatio,
-        stiffness: BrutalTheme.of(context).motion.overlaySpring.stiffness,
         destinations: raw,
         selectedIndex: selectedIndex,
         onDestinationSelected: onDestinationSelected,
@@ -1810,13 +1823,18 @@ class BrutalAppShell extends StatelessWidget {
       // Each place's first page wears the act; a page pushed over it covers
       // it, as it covers the page.
       shell = RawAdaptiveShell.branches(
+        navigationMotion: RawMotion.spring(
+          dampingRatio: BrutalTheme.of(context)
+              .motion
+              .overlaySpring
+              .dampingRatio,
+          stiffness: BrutalTheme.of(context).motion.overlaySpring.stiffness,
+        ),
         modeForWidth: modeForWidth,
         showNavigation: showPlaces,
         hideBarOnPush: hideBarOnPush,
         backBehavior: backBehavior,
         navigatorKeys: navigatorKeys,
-        dampingRatio: BrutalTheme.of(context).motion.overlaySpring.dampingRatio,
-        stiffness: BrutalTheme.of(context).motion.overlaySpring.stiffness,
         destinations: raw,
         selectedIndex: selectedIndex,
         onDestinationSelected: onDestinationSelected,
@@ -1970,7 +1988,9 @@ class BrutalBrand extends StatelessWidget {
                 textAlign: narrow ? TextAlign.center : TextAlign.start,
                 style: layered
                     .text(theme.textTheme.title)
-                    .copyWith(color: layered.foreground ?? theme.colors.ink),
+                    .copyWith(
+                      color: layered.foregroundColor ?? theme.colors.ink,
+                    ),
               ),
             ),
           ),
@@ -2003,8 +2023,8 @@ class _ActButton extends StatelessWidget {
         style: action.accent
             ? null
             : BrutalStyle(
-                fill: WidgetStatePropertyAll(c.surface),
-                foreground: WidgetStatePropertyAll(c.ink),
+                backgroundColor: WidgetStatePropertyAll(c.surface),
+                foregroundColor: WidgetStatePropertyAll(c.ink),
               ),
       ),
     );

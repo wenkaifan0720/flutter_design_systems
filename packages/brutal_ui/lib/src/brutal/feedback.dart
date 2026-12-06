@@ -201,7 +201,7 @@ class BrutalNotice extends StatelessWidget {
                       const SizedBox(height: BrutalSpacing.tight),
                       brutalSlot(
                         message!,
-                        t.secondary.copyWith(color: layered.foreground),
+                        t.secondary.copyWith(color: layered.foregroundColor),
                         (w, s) => Text(w, style: s),
                       ),
                     ],
@@ -466,7 +466,10 @@ class _BrutalSpinnerState extends State<BrutalSpinner>
     final theme = BrutalTheme.of(context);
     final ink =
         widget.color ??
-        RawStyleOf([widget.style, theme.spinnerStyle], const {}).foreground ??
+        RawStyleOf([
+          widget.style,
+          theme.spinnerStyle,
+        ], const {}).foregroundColor ??
         DefaultTextStyle.of(context).style.color ??
         theme.colors.ink;
     final spinner = SizedBox.square(
@@ -572,7 +575,7 @@ class BrutalProgressBar extends StatelessWidget {
     final theme = BrutalTheme.of(context);
     final c = theme.colors;
     final layered = RawStyleOf([style, theme.progressBarStyle], const {});
-    final fill = color ?? layered.foreground ?? c.ink;
+    final fill = color ?? layered.foregroundColor ?? c.ink;
     final v = value?.clamp(0.0, 1.0);
     return Semantics(
       label: semanticLabel,
@@ -584,8 +587,8 @@ class BrutalProgressBar extends StatelessWidget {
         child: BrutalSurface(
           face: layered.form(
             BrutalFace(
-              fill: layered.fill ?? c.surface,
-              border: layered.side?.color ?? layered.edge ?? theme.ruleInk,
+              fill: layered.backgroundColor ?? c.surface,
+              border: layered.side?.color ?? layered.sideColor ?? theme.ruleInk,
               foreground: c.ink,
             ),
           ),

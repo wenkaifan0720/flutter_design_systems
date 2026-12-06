@@ -293,7 +293,10 @@ void main() {
       tester,
       const Size(390, 844),
       2,
-      _bar(1, style: const BrutalStyle(edge: WidgetStatePropertyAll(_wine))),
+      _bar(
+        1,
+        style: const BrutalStyle(sideColor: WidgetStatePropertyAll(_wine)),
+      ),
     );
     await noSeams(tester, 2, 'Add', rule: _light(_wine));
   });
@@ -354,7 +357,7 @@ void main() {
       2,
       _segmented(
         'Week',
-        style: const BrutalStyle(edge: WidgetStatePropertyAll(_wine)),
+        style: const BrutalStyle(sideColor: WidgetStatePropertyAll(_wine)),
       ),
     );
     await noSeams(tester, 2, 'Week', rule: _light(_wine));

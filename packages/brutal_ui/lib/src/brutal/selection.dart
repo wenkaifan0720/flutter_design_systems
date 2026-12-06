@@ -51,7 +51,7 @@ class _Track extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = BrutalTheme.of(context).colors;
     final layered = RawStyleOf(layers, {if (!enabled) WidgetState.disabled});
-    final ink = layered.foreground ?? (enabled ? c.ink : c.disabled);
+    final ink = layered.foregroundColor ?? (enabled ? c.ink : c.disabled);
     final rule = layered.ruleColor(c) ?? ink;
     return SizedBox(
       height: _track,
@@ -59,7 +59,7 @@ class _Track extends StatelessWidget {
         clipBehavior: Clip.antiAlias,
         face: layered.form(
           BrutalFace(
-            fill: layered.fill ?? c.surface,
+            fill: layered.backgroundColor ?? c.surface,
             border: rule,
             foreground: ink,
           ),
@@ -106,7 +106,7 @@ Widget _thumbFace(
       child: AnimatedBrutalSurface(
         face: layered.form(
           BrutalFace(
-            fill: layered.fill ?? c.surface,
+            fill: layered.backgroundColor ?? c.surface,
             border: layered.ruleColor(c) ?? (disabled ? c.disabled : c.ink),
             foreground: c.ink,
             shadow: disabled
@@ -570,11 +570,11 @@ class BrutalChip extends StatelessWidget {
             {...states, if (selected) WidgetState.selected},
           );
           final words =
-              layered.foreground ??
+              layered.foregroundColor ??
               (disabled
                   ? (selected ? c.surface : c.disabled)
                   : lit
-                  ? c.onColor(layered.fill ?? c.ink)
+                  ? c.onColor(layered.backgroundColor ?? c.ink)
                   : c.ink);
           final least = layered.minimumSize?.height ?? height;
           return ConstrainedBox(
@@ -584,14 +584,15 @@ class BrutalChip extends StatelessWidget {
               face: layered.form(
                 BrutalFace(
                   fill: lit
-                      ? (layered.fill ?? (disabled ? c.disabled : c.ink))
+                      ? (layered.backgroundColor ??
+                            (disabled ? c.disabled : c.ink))
                       : c.surface,
                   border:
                       layered.ruleColor(c) ?? (disabled ? c.disabled : c.ink),
                   foreground: words,
                   focus: states.contains(WidgetState.focused)
                       ? theme.focusInkOn(
-                          lit ? (layered.fill ?? c.ink) : c.surface,
+                          lit ? (layered.backgroundColor ?? c.ink) : c.surface,
                         )
                       : c.ink.withValues(alpha: 0),
                 ),
@@ -742,11 +743,11 @@ class BrutalRating extends StatelessWidget {
             if (on) WidgetState.selected,
           });
           final glyph =
-              cell.foreground ??
+              cell.foregroundColor ??
               (!enabled
                   ? (on ? c.surface : c.disabled)
                   : on
-                  ? c.onColor(cell.fill ?? c.ink)
+                  ? c.onColor(cell.backgroundColor ?? c.ink)
                   : c.ink);
           // Each cell stands in its own target (40 under a finger), so a
           // lit cell is a block inside its rules.
@@ -757,7 +758,7 @@ class BrutalRating extends StatelessWidget {
               dimension: side,
               child: ColoredBox(
                 color: on
-                    ? (cell.fill ?? (enabled ? c.ink : c.disabled))
+                    ? (cell.backgroundColor ?? (enabled ? c.ink : c.disabled))
                     : c.ink.withValues(alpha: 0),
                 child: Center(
                   child: brutalGlyph(
@@ -776,7 +777,7 @@ class BrutalRating extends StatelessWidget {
           clipBehavior: Clip.antiAlias,
           face: strip.form(
             BrutalFace(
-              fill: strip.fill ?? c.surface,
+              fill: strip.backgroundColor ?? c.surface,
               border: rule,
               foreground: c.ink,
               focus:
@@ -917,7 +918,7 @@ class BrutalFileDrop extends StatelessWidget {
         final pressed = states.contains(WidgetState.pressed);
         final layered = RawStyleOf(layers, states);
         final ink =
-            layered.foreground ??
+            layered.foregroundColor ??
             (disabled
                 ? c.disabled
                 : pressed
@@ -926,10 +927,14 @@ class BrutalFileDrop extends StatelessWidget {
         return CustomPaint(
           painter: _DashedRule(
             color: layered.ruleColor(c) ?? (disabled ? c.disabled : c.ink),
-            fill: pressed && !disabled ? c.ink : (layered.fill ?? c.surface),
+            fill: pressed && !disabled
+                ? c.ink
+                : (layered.backgroundColor ?? c.surface),
             focus: states.contains(WidgetState.focused)
                 ? theme.focusInkOn(
-                    pressed && !disabled ? c.ink : (layered.fill ?? c.surface),
+                    pressed && !disabled
+                        ? c.ink
+                        : (layered.backgroundColor ?? c.surface),
                   )
                 : null,
             width: layered.ruleWidth(theme.borderWidth),
@@ -993,7 +998,7 @@ class BrutalFileDrop extends StatelessWidget {
           BrutalSurface(
             face: rest.form(
               BrutalFace(
-                fill: rest.fill ?? c.surface,
+                fill: rest.backgroundColor ?? c.surface,
                 border: fileRule,
                 foreground: c.ink,
               ),

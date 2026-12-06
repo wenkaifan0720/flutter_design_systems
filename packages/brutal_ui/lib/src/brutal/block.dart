@@ -79,13 +79,13 @@ class BrutalBlock extends StatelessWidget {
     final c = theme.colors;
     final raised = lead || onTap != null;
     BrutalFace face(RawStyleOf layered, Set<WidgetState> states) {
-      final fill = color ?? layered.fill ?? c.surface;
+      final fill = color ?? layered.backgroundColor ?? c.surface;
       return layered.form(
         BrutalFace(
           fill: fill,
-          border: layered.side?.color ?? layered.edge ?? theme.ruleInk,
+          border: layered.side?.color ?? layered.sideColor ?? theme.ruleInk,
           foreground:
-              layered.foreground ??
+              layered.foregroundColor ??
               (fill == c.surface ? c.ink : c.onColor(fill)),
           shadow: raised
               ? theme.shadowInk

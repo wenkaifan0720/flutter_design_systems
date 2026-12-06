@@ -124,7 +124,7 @@ class BrutalDataTable<R> extends StatelessWidget {
     final t = theme.textTheme;
     final layers = [style, theme.dataTableStyle];
     final frame = RawStyleOf(layers, const {});
-    final rule = frame.side?.color ?? frame.edge ?? theme.ruleInk;
+    final rule = frame.side?.color ?? frame.sideColor ?? theme.ruleInk;
     BrutalDataColumn<R> brutal(RawDataColumn<R> col) =>
         col as BrutalDataColumn<R>;
     Widget check(bool on, Color ink, {bool some = false}) => SizedBox(
@@ -306,10 +306,10 @@ class BrutalDataTable<R> extends StatelessWidget {
         });
         final fill = pressed
             ? c.ink
-            : layered.fill ?? (row.selected ? c.lead : c.surface);
+            : layered.backgroundColor ?? (row.selected ? c.lead : c.surface);
         final ink = pressed
             ? c.onColor(fill)
-            : layered.foreground ?? c.onColor(fill);
+            : layered.foregroundColor ?? c.onColor(fill);
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -364,7 +364,7 @@ class BrutalDataTable<R> extends StatelessWidget {
               clipBehavior: Clip.antiAlias,
               face: frame.form(
                 BrutalFace(
-                  fill: frame.fill ?? c.surface,
+                  fill: frame.backgroundColor ?? c.surface,
                   border: rule,
                   foreground: c.ink,
                 ),
@@ -469,7 +469,7 @@ class BrutalScrollArea extends StatelessWidget {
     final c = theme.colors;
     final layers = [style, theme.scrollAreaStyle];
     final track = RawStyleOf(layers, const {});
-    final rule = track.side?.color ?? track.edge;
+    final rule = track.side?.color ?? track.sideColor;
     return RawScrollArea(
       controller: controller,
       axis: axis,
@@ -492,7 +492,7 @@ class BrutalScrollArea extends StatelessWidget {
           duration: const Duration(milliseconds: 120),
           child: ColoredBox(
             color:
-                RawStyleOf(layers, thumb.states).foreground ??
+                RawStyleOf(layers, thumb.states).foregroundColor ??
                 (held ? c.ink : c.inkMuted),
           ),
         );
@@ -599,7 +599,7 @@ class BrutalSplitView extends StatelessWidget {
             states.contains(WidgetState.focused);
         final along = axis == Axis.horizontal;
         final layered = RawStyleOf(layers, states);
-        final rule = layered.side?.color ?? layered.edge ?? theme.ruleInk;
+        final rule = layered.side?.color ?? layered.sideColor ?? theme.ruleInk;
         final grip = layered.sizeOf(
           along ? const Size(12, 32) : const Size(32, 12),
         );
@@ -620,7 +620,9 @@ class BrutalSplitView extends StatelessWidget {
                     rule,
                     theme.borderWidth,
                     shape: layered.outlineIn(theme),
-                    fill: layered.fill ?? (active ? c.signal : c.surface),
+                    fill:
+                        layered.backgroundColor ??
+                        (active ? c.signal : c.surface),
                   ),
                 ),
               ),
@@ -718,7 +720,7 @@ class BrutalCarousel extends StatelessWidget {
     final c = theme.colors;
     final layers = [style, theme.carouselStyle];
     final frame = RawStyleOf(layers, const {});
-    final rule = frame.side?.color ?? frame.edge ?? theme.ruleInk;
+    final rule = frame.side?.color ?? frame.sideColor ?? theme.ruleInk;
     Widget turn(RawGlyph icon, String label, VoidCallback? onPressed) =>
         RawButton(
           mouseCursor: brutalCursor(layers),
@@ -732,16 +734,18 @@ class BrutalCarousel extends StatelessWidget {
                 ? c.inkMuted
                 : lit
                 ? c.paper
-                : layered.foreground ?? c.ink;
+                : layered.foregroundColor ?? c.ink;
             return SizedBox.square(
               dimension: layered.squareOf(44),
               child: AnimatedBrutalSurface(
                 face: layered.form(
                   BrutalFace(
-                    fill: lit ? c.ink : layered.fill ?? c.surface,
+                    fill: lit ? c.ink : layered.backgroundColor ?? c.surface,
                     border: disabled
                         ? c.disabled
-                        : layered.side?.color ?? layered.edge ?? theme.ruleInk,
+                        : layered.side?.color ??
+                              layered.sideColor ??
+                              theme.ruleInk,
                     foreground: ink,
                     focus: states.contains(WidgetState.focused)
                         ? c.ink
@@ -774,7 +778,7 @@ class BrutalCarousel extends StatelessWidget {
               clipBehavior: Clip.antiAlias,
               face: frame.form(
                 BrutalFace(
-                  fill: frame.fill ?? c.surface,
+                  fill: frame.backgroundColor ?? c.surface,
                   border: rule,
                   foreground: c.ink,
                   focus: controls.focused ? c.ink : c.ink.withValues(alpha: 0),
@@ -897,9 +901,9 @@ class BrutalReorderableList<T extends Object> extends StatelessWidget {
     final theme = BrutalTheme.of(context);
     final c = theme.colors;
     final layered = RawStyleOf([style, theme.reorderableListStyle], const {});
-    final fill = layered.fill ?? c.surface;
-    final rule = layered.side?.color ?? layered.edge ?? theme.ruleInk;
-    final words = layered.foreground ?? c.ink;
+    final fill = layered.backgroundColor ?? c.surface;
+    final rule = layered.side?.color ?? layered.sideColor ?? theme.ruleInk;
+    final words = layered.foregroundColor ?? c.ink;
     final rowHeight = layered.minimumSize?.height ?? theme.controlHeight + 8;
     return BrutalSurface(
       clipBehavior: Clip.antiAlias,
@@ -1083,16 +1087,17 @@ class BrutalSwipeRow extends StatelessWidget {
           final layered = RawStyleOf(layers, details.states);
           final fill = action.isDestructiveAction
               ? c.danger
-              : layered.fill ?? c.ink;
+              : layered.backgroundColor ?? c.ink;
           final words = action.isDestructiveAction
               ? c.onDanger
-              : layered.foreground ?? c.onColor(fill);
+              : layered.foregroundColor ?? c.onColor(fill);
           return DecoratedBox(
             decoration: BoxDecoration(
               color: pressed ? c.paper : fill,
               border: BorderDirectional(
                 start: BorderSide(
-                  color: layered.side?.color ?? layered.edge ?? theme.ruleInk,
+                  color:
+                      layered.side?.color ?? layered.sideColor ?? theme.ruleInk,
                   width: theme.borderWidth,
                 ),
               ),
@@ -1228,7 +1233,9 @@ class BrutalPullToRefresh extends StatelessWidget {
                     BrutalFace(
                       fill: solid ? c.ink : c.surface,
                       border:
-                          layered.side?.color ?? layered.edge ?? theme.ruleInk,
+                          layered.side?.color ??
+                          layered.sideColor ??
+                          theme.ruleInk,
                       foreground: c.ink,
                       shadow: theme.shadowInk,
                     ),
@@ -1243,7 +1250,9 @@ class BrutalPullToRefresh extends StatelessWidget {
                           child: FractionallySizedBox(
                             heightFactor: details.progress.clamp(0.0, 1.0),
                             widthFactor: 1,
-                            child: ColoredBox(color: layered.fill ?? c.lead),
+                            child: ColoredBox(
+                              color: layered.backgroundColor ?? c.lead,
+                            ),
                           ),
                         ),
                       mark,
@@ -1352,8 +1361,10 @@ class BrutalTree<T extends Object> extends StatelessWidget {
           ...states,
           if (item.selected) WidgetState.selected,
         });
-        final fill = lit ? layered.fill ?? c.ink : c.ink.withValues(alpha: 0);
-        final ink = lit ? c.onColor(fill) : layered.foreground ?? c.ink;
+        final fill = lit
+            ? layered.backgroundColor ?? c.ink
+            : c.ink.withValues(alpha: 0);
+        final ink = lit ? c.onColor(fill) : layered.foregroundColor ?? c.ink;
         final outline = layered.outlineIn(theme);
         final side = layered.side;
         Decoration plate(Color fill) => outline == null && side == null

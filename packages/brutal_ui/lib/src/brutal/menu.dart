@@ -115,14 +115,14 @@ class BrutalMenuPanel extends StatelessWidget {
     final theme = BrutalTheme.of(context);
     final c = theme.colors;
     final layered = RawStyleOf([style, theme.menuStyle], const {});
-    final rule = layered.side?.color ?? layered.edge ?? theme.ruleInk;
+    final rule = layered.side?.color ?? layered.sideColor ?? theme.ruleInk;
     return _OnPanel(
       child: BrutalSurface(
         // The first and last rows' ink takes the panel's corners.
         clipBehavior: Clip.antiAlias,
         face: layered.form(
           BrutalFace(
-            fill: layered.fill ?? c.surface,
+            fill: layered.backgroundColor ?? c.surface,
             border: rule,
             foreground: c.ink,
             shadow: theme.shadowInk,
@@ -256,11 +256,11 @@ class BrutalMenuRow extends StatelessWidget {
                 : states.contains(WidgetState.hovered)));
     final bar = isDestructiveAction ? c.danger : c.ink;
     final words =
-        layered.foreground ??
+        layered.foregroundColor ??
         (disabled
             ? c.disabled
-            : layered.fill != null
-            ? c.onColor(layered.fill!)
+            : layered.backgroundColor != null
+            ? c.onColor(layered.backgroundColor!)
             : lit
             ? (isDestructiveAction ? c.onDanger : c.paper)
             : (isDestructiveAction ? c.danger : c.ink));
@@ -279,14 +279,18 @@ class BrutalMenuRow extends StatelessWidget {
         // select's list marks it: the signal stays the screen's one main
         // action.
         foregroundPainter: here
-            ? BrutalKeyedRowPainter(lit || layered.fill != null ? words : bar)
+            ? BrutalKeyedRowPainter(
+                lit || layered.backgroundColor != null ? words : bar,
+              )
             : null,
         child: AnimatedBrutalSurface(
           motion: BrutalTheme.of(context).motion.color,
           face: layered.formCell(
             context,
             BrutalFace(
-              fill: layered.fill ?? (lit ? bar : bar.withValues(alpha: 0)),
+              fill:
+                  layered.backgroundColor ??
+                  (lit ? bar : bar.withValues(alpha: 0)),
               border: bar.withValues(alpha: 0),
               foreground: words,
               borderWidth: 0,
@@ -437,6 +441,10 @@ class BrutalMenu extends StatelessWidget {
   Widget build(BuildContext context) => _overlay(context);
 
   Widget _overlay(BuildContext context) => RawPopover(
+    motion: RawMotion.spring(
+      dampingRatio: BrutalTheme.of(context).motion.overlaySpring.dampingRatio,
+      stiffness: BrutalTheme.of(context).motion.overlaySpring.stiffness,
+    ),
     arrowKeyNavigation: true,
     semanticLabel: semanticLabel,
     placement: RawPopoverPlacement(
@@ -445,8 +453,6 @@ class BrutalMenu extends StatelessWidget {
       margin: BrutalSpacing.small,
       matchAnchorWidth: false,
     ),
-    dampingRatio: BrutalTheme.of(context).motion.overlaySpring.dampingRatio,
-    stiffness: BrutalTheme.of(context).motion.overlaySpring.stiffness,
     // Down on the trigger opens it too, as on every platform's menu button.
     anchorBuilder: (context, anchor) => Focus(
       canRequestFocus: false,

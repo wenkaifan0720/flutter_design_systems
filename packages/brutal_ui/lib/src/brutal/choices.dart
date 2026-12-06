@@ -148,9 +148,9 @@ class BrutalCheckbox extends StatelessWidget {
         final inked =
             value != (states.contains(WidgetState.pressed) && !disabled);
         final mark =
-            layered.foreground ??
-            (layered.fill != null && !disabled
-                ? c.onColor(layered.fill!)
+            layered.foregroundColor ??
+            (layered.backgroundColor != null && !disabled
+                ? c.onColor(layered.backgroundColor!)
                 : disabled
                 ? c.surface
                 : inked
@@ -163,12 +163,12 @@ class BrutalCheckbox extends StatelessWidget {
             motion: BrutalTheme.of(context).motion.color,
             face: layered.form(
               BrutalFace(
-                fill: layered.fill ?? (inked ? rule : c.surface),
+                fill: layered.backgroundColor ?? (inked ? rule : c.surface),
                 border: rule,
                 foreground: mark,
                 focus: states.contains(WidgetState.focused)
                     ? theme.focusInkOn(
-                        layered.fill ?? (inked ? rule : c.surface),
+                        layered.backgroundColor ?? (inked ? rule : c.surface),
                       )
                     : c.ink.withValues(alpha: 0),
                 // A box never reads as a radio: it takes the theme's corners
@@ -403,7 +403,7 @@ class _BrutalRadioState<T> extends State<_BrutalRadio<T>> {
           final focused = states.contains(WidgetState.focused);
           final pressed = states.contains(WidgetState.pressed) && !disabled;
           final rule = layered.ruleColor(c) ?? (disabled ? c.disabled : c.ink);
-          final face = layered.fill ?? c.surface;
+          final face = layered.backgroundColor ?? c.surface;
           return Semantics(
             label: radio.semanticLabel,
             child: ExcludeSemantics(
@@ -621,7 +621,7 @@ class BrutalSwitch extends StatelessWidget {
           ),
         );
         Color ink(double lit) =>
-            Color.lerp(rule, layered.foreground ?? c.paper, lit)!;
+            Color.lerp(rule, layered.foregroundColor ?? c.paper, lit)!;
         return brutalTapTarget(
           context,
           layered,
@@ -631,12 +631,12 @@ class BrutalSwitch extends StatelessWidget {
               motion: BrutalTheme.of(context).motion.color,
               face: layered.form(
                 BrutalFace(
-                  fill: layered.fill ?? (inked ? rule : c.surface),
+                  fill: layered.backgroundColor ?? (inked ? rule : c.surface),
                   border: rule,
                   foreground: rule,
                   focus: states.contains(WidgetState.focused)
                       ? theme.focusInkOn(
-                          layered.fill ?? (inked ? rule : c.surface),
+                          layered.backgroundColor ?? (inked ? rule : c.surface),
                         )
                       : c.ink.withValues(alpha: 0),
                 ),
@@ -866,7 +866,7 @@ class BrutalSegmentedButton<T> extends StatelessWidget {
                   shape: frame.outlineIn(theme),
                 ),
                 child: ColoredBox(
-                  color: frame.fill ?? c.surface,
+                  color: frame.backgroundColor ?? c.surface,
                   child: Padding(
                     padding: EdgeInsets.symmetric(horizontal: width),
                     child: row,
@@ -957,7 +957,7 @@ class BrutalSegmentedButton<T> extends StatelessWidget {
     final disabled = states.contains(WidgetState.disabled);
     final lit = chosen || states.contains(WidgetState.pressed);
     final words =
-        layered.foreground ??
+        layered.foregroundColor ??
         (disabled
             ? (chosen ? c.surface : c.disabled)
             : lit
@@ -1278,7 +1278,7 @@ class BrutalStepper extends StatelessWidget {
               fill: lit ? c.ink : c.ink.withValues(alpha: 0),
               border: c.ink.withValues(alpha: 0),
               foreground:
-                  layered.foreground ??
+                  layered.foregroundColor ??
                   (disabled ? c.disabled : (lit ? c.paper : c.ink)),
               borderWidth: 0,
             ),
@@ -1311,7 +1311,7 @@ class BrutalStepper extends StatelessWidget {
           clipBehavior: Clip.antiAlias,
           face: frame.form(
             BrutalFace(
-              fill: frame.fill ?? c.surface,
+              fill: frame.backgroundColor ?? c.surface,
               border: ruleColor,
               foreground: c.ink,
             ),

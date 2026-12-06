@@ -54,7 +54,9 @@ class BrutalSectionHeader extends StatelessWidget {
               child: brutalSlot(
                 label,
                 layered.text(
-                  theme.textTheme.caption.copyWith(color: layered.foreground),
+                  theme.textTheme.caption.copyWith(
+                    color: layered.foregroundColor,
+                  ),
                 ),
                 (w, s) => Text(theme.letters(w), style: s),
               ),
@@ -119,7 +121,7 @@ class BrutalListGroup extends StatelessWidget {
     final theme = BrutalTheme.of(context);
     final c = theme.colors;
     final layered = RawStyleOf([style, theme.listGroupStyle], const {});
-    final rule = layered.side?.color ?? layered.edge ?? theme.ruleInk;
+    final rule = layered.side?.color ?? layered.sideColor ?? theme.ruleInk;
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -145,7 +147,7 @@ class BrutalListGroup extends StatelessWidget {
               shape: layered.outlineIn(theme),
             ),
             child: ColoredBox(
-              color: layered.fill ?? c.surface,
+              color: layered.backgroundColor ?? c.surface,
               child: Padding(
                 padding:
                     layered.padding(Directionality.of(context)) ??
@@ -229,7 +231,7 @@ class BrutalRule extends StatelessWidget {
     final theme = BrutalTheme.of(context);
     final layered = RawStyleOf([style, theme.ruleStyle], const {});
     final colour =
-        color ?? layered.side?.color ?? layered.edge ?? theme.ruleInk;
+        color ?? layered.side?.color ?? layered.sideColor ?? theme.ruleInk;
     // Its sizes set its weight across the line.
     final weight = layered.sizeOf(Size(theme.borderWidth, theme.borderWidth));
     return SizedBox(
@@ -345,9 +347,9 @@ class BrutalListTile extends StatelessWidget {
       final disabled = !enabled;
       final lit = selected || states.contains(WidgetState.pressed);
       final ink =
-          layered.foreground ??
-          (layered.fill != null && !disabled
-              ? c.onColor(layered.fill!)
+          layered.foregroundColor ??
+          (layered.backgroundColor != null && !disabled
+              ? c.onColor(layered.backgroundColor!)
               : disabled
               ? c.disabled
               : lit
@@ -357,8 +359,8 @@ class BrutalListTile extends StatelessWidget {
               : c.ink);
       final muted = disabled
           ? c.disabled
-          : layered.fill != null
-          ? c.onColor(layered.fill!)
+          : layered.backgroundColor != null
+          ? c.onColor(layered.backgroundColor!)
           : lit
           ? c.paper
           : c.inkMuted;
@@ -368,7 +370,7 @@ class BrutalListTile extends StatelessWidget {
         face: layered.form(
           BrutalFace(
             fill:
-                layered.fill ??
+                layered.backgroundColor ??
                 (lit && !disabled ? c.ink : c.ink.withValues(alpha: 0)),
             border: c.ink.withValues(alpha: 0),
             foreground: ink,
@@ -382,7 +384,9 @@ class BrutalListTile extends StatelessWidget {
           child: CustomPaint(
             foregroundPainter: states.contains(WidgetState.focused)
                 ? BrutalInsetFocusPainter(
-                    theme.focusInkOn(layered.fill ?? (lit ? c.ink : c.surface)),
+                    theme.focusInkOn(
+                      layered.backgroundColor ?? (lit ? c.ink : c.surface),
+                    ),
                   )
                 : null,
             child: ConstrainedBox(
@@ -484,7 +488,8 @@ class BrutalListTile extends StatelessWidget {
                       // there as it does on the page, and the row's fill runs
                       // under it to the row's end.
                       AnimatedBrutalTheme(
-                        data: lit && !disabled && layered.fill == null
+                        data:
+                            lit && !disabled && layered.backgroundColor == null
                             ? _turnedOver(theme)
                             : theme,
                         child: trailing!,

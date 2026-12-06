@@ -236,7 +236,7 @@ class _BrutalSelectState<T> extends State<BrutalSelect<T>> {
                   : errorText != null || widget.error != null
                   ? c.danger
                   : c.ink);
-          final ink = layered.foreground ?? (enabled ? c.ink : c.disabled);
+          final ink = layered.foregroundColor ?? (enabled ? c.ink : c.disabled);
           final held = enabled && states.contains(WidgetState.pressed);
           return ConstrainedBox(
             constraints: layered.boxOf(BoxConstraints.tightFor(height: height)),
@@ -244,7 +244,7 @@ class _BrutalSelectState<T> extends State<BrutalSelect<T>> {
               motion: BrutalTheme.of(context).motion.color,
               face: layered.form(
                 BrutalFace(
-                  fill: layered.fill ?? c.surface,
+                  fill: layered.backgroundColor ?? c.surface,
                   border: rule,
                   foreground: ink,
                   // Focused and closed: open, the list says so and the
@@ -252,7 +252,9 @@ class _BrutalSelectState<T> extends State<BrutalSelect<T>> {
                   focus: states.contains(WidgetState.focused) && !open
                       ? (errorText != null || widget.error != null
                             ? c.danger
-                            : theme.focusInkOn(layered.fill ?? c.surface))
+                            : theme.focusInkOn(
+                                layered.backgroundColor ?? c.surface,
+                              ))
                       : rule.withValues(alpha: 0),
                 ),
               ),
@@ -304,7 +306,9 @@ class _BrutalSelectState<T> extends State<BrutalSelect<T>> {
                       child: Center(
                         child: BrutalDropMark(
                           open: open,
-                          color: held ? layered.fill ?? c.surface : ink,
+                          color: held
+                              ? layered.backgroundColor ?? c.surface
+                              : ink,
                         ),
                       ),
                     ),
@@ -320,17 +324,19 @@ class _BrutalSelectState<T> extends State<BrutalSelect<T>> {
     final Widget box = !enabled
         ? face(null)
         : RawPopover(
+            motion: RawMotion.spring(
+              dampingRatio: BrutalTheme.of(context)
+                  .motion
+                  .overlaySpring
+                  .dampingRatio,
+              stiffness: BrutalTheme.of(context).motion.overlaySpring.stiffness,
+            ),
             arrowKeyNavigation: true,
             semanticLabel: labelText,
             placement: RawPopoverPlacement(
               gap: -theme.borderWidth,
               margin: BrutalSpacing.small,
             ),
-            dampingRatio: BrutalTheme.of(context)
-                .motion
-                .overlaySpring
-                .dampingRatio,
-            stiffness: BrutalTheme.of(context).motion.overlaySpring.stiffness,
             anchorBuilder: (context, anchor) => face(anchor),
             overlayBuilder: (context, info) => FadeTransition(
               opacity: info.animation,
@@ -416,13 +422,13 @@ class _SelectListState<T> extends State<_SelectList<T>> {
     final theme = BrutalTheme.of(context);
     final c = theme.colors;
     final panel = RawStyleOf([theme.menuStyle], const {});
-    final ruleColor = panel.side?.color ?? panel.edge ?? theme.ruleInk;
+    final ruleColor = panel.side?.color ?? panel.sideColor ?? theme.ruleInk;
     // The rule is drawn over the list, so the list itself is the field's
     // width from the field's edge; its rows stand inside the rule.
     return BrutalSurface(
       face: panel.form(
         BrutalFace(
-          fill: panel.fill ?? c.surface,
+          fill: panel.backgroundColor ?? c.surface,
           border: ruleColor,
           foreground: c.ink,
           shadow: theme.shadowInk,
@@ -500,11 +506,11 @@ class _SelectListState<T> extends State<_SelectList<T>> {
                                 states.contains(WidgetState.focused) ||
                                 (_pointer && _nodes[i].hasPrimaryFocus);
                             final words =
-                                row.foreground ??
+                                row.foregroundColor ??
                                 (!item.enabled
                                     ? c.disabled
-                                    : row.fill != null
-                                    ? c.onColor(row.fill!)
+                                    : row.backgroundColor != null
+                                    ? c.onColor(row.backgroundColor!)
                                     : lit
                                     ? c.paper
                                     : c.ink);
@@ -513,7 +519,9 @@ class _SelectListState<T> extends State<_SelectList<T>> {
                               child: CustomPaint(
                                 foregroundPainter: here
                                     ? BrutalKeyedRowPainter(
-                                        lit || row.fill != null ? words : c.ink,
+                                        lit || row.backgroundColor != null
+                                            ? words
+                                            : c.ink,
                                       )
                                     : null,
                                 child: AnimatedBrutalSurface(
@@ -522,7 +530,7 @@ class _SelectListState<T> extends State<_SelectList<T>> {
                                     context,
                                     BrutalFace(
                                       fill:
-                                          row.fill ??
+                                          row.backgroundColor ??
                                           (lit
                                               ? c.ink
                                               : c.ink.withValues(alpha: 0)),

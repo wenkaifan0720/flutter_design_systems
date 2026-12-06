@@ -125,12 +125,12 @@ class BrutalButton extends StatelessWidget {
     RawMotion? motion,
   }) {
     final style = RawStyle.from(
-      fill: fill,
-      foreground: foreground,
+      backgroundColor: fill,
+      foregroundColor: foreground,
       iconColor: iconColor,
-      edge: edge,
-      disabledFill: disabledFill,
-      disabledForeground: disabledForeground,
+      sideColor: edge,
+      disabledBackgroundColor: disabledFill,
+      disabledForegroundColor: disabledForeground,
       tones: const BrutalStateTones(),
       side: side,
       shape: shape,
@@ -395,7 +395,7 @@ BrutalFace _buttonFace(
       BrutalFace(
         fill: clear,
         border: clear,
-        foreground: layered.foreground ?? words,
+        foreground: layered.foregroundColor ?? words,
         focus: focus,
         borderWidth: 0,
         travel: pressed ? 1 : 0,
@@ -405,9 +405,9 @@ BrutalFace _buttonFace(
   if (disabled) {
     return layered.form(
       BrutalFace(
-        fill: layered.fill ?? c.surface,
+        fill: layered.backgroundColor ?? c.surface,
         border: layered.ruleColor(c) ?? c.disabled,
-        foreground: layered.foreground ?? c.disabled,
+        foreground: layered.foregroundColor ?? c.disabled,
         shadow: theme.shadowInk.withValues(alpha: 0),
       ),
     );
@@ -421,13 +421,13 @@ BrutalFace _buttonFace(
     _ => destructive ? c.danger : c.ink,
   };
   // A fill of the caller's own takes black or white words by contrast.
-  final given = layered.fill;
+  final given = layered.backgroundColor;
   return layered.form(
     BrutalFace(
       fill: given ?? fill,
-      border: layered.side?.color ?? layered.edge ?? theme.ruleInk,
+      border: layered.side?.color ?? layered.sideColor ?? theme.ruleInk,
       foreground:
-          layered.foreground ?? (given == null ? words : c.onColor(given)),
+          layered.foregroundColor ?? (given == null ? words : c.onColor(given)),
       shadow: theme.shadowInk,
       travel: pressed ? 1 : 0,
       focus: focus,
@@ -602,13 +602,15 @@ class BrutalIconButton extends StatelessWidget {
         final inverted = on || (plain && pressed);
         final focus = states.contains(WidgetState.focused)
             ? theme.focusInkOn(
-                plain && !inverted ? (layered.fill ?? c.surface) : c.ink,
+                plain && !inverted
+                    ? (layered.backgroundColor ?? c.surface)
+                    : c.ink,
               )
             : c.ink.withValues(alpha: 0);
         final face = layered.form(
           BrutalFace(
             fill:
-                layered.fill ??
+                layered.backgroundColor ??
                 (inverted
                     ? c.ink
                     : (plain ? c.ink.withValues(alpha: 0) : c.surface)),
@@ -616,11 +618,11 @@ class BrutalIconButton extends StatelessWidget {
                 ? c.ink.withValues(alpha: 0)
                 : disabled
                 ? layered.ruleColor(c) ?? c.disabled
-                : layered.edge ?? c.ink,
+                : layered.sideColor ?? c.ink,
             foreground:
-                layered.foreground ??
-                (layered.fill != null
-                    ? c.onColor(layered.fill!)
+                layered.foregroundColor ??
+                (layered.backgroundColor != null
+                    ? c.onColor(layered.backgroundColor!)
                     : disabled
                     ? c.disabled
                     : (inverted ? c.paper : c.ink)),

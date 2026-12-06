@@ -238,7 +238,7 @@ void main() {
       isNot(contains('Low')),
       reason: 'one cell, not the group',
     );
-    const DesignFieldSemanticsCheck(look: 'Brutal')
+    const DesignFieldSemanticsCheck(label: 'Brutal')
         .check(t.element(find.byType(_Form)))
         .verify();
     semantics.dispose();

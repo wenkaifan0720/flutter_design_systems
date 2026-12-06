@@ -104,7 +104,7 @@ class _Legend extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = BrutalTheme.of(context);
-    final rule = layered.side?.color ?? layered.edge ?? theme.ruleInk;
+    final rule = layered.side?.color ?? layered.sideColor ?? theme.ruleInk;
     return Wrap(
       spacing: BrutalSpacing.regular,
       runSpacing: BrutalSpacing.small,
@@ -585,9 +585,9 @@ class BrutalLineChart extends BrutalAxesChart {
     labels: labels,
     series: series,
     direction: direction,
-    edge: layered.side?.color ?? layered.edge ?? theme.ruleInk,
+    edge: layered.side?.color ?? layered.sideColor ?? theme.ruleInk,
     width: theme.borderWidth,
-    words: layered.foreground ?? theme.colors.inkMuted,
+    words: layered.foregroundColor ?? theme.colors.inkMuted,
     numbers: numbers,
     textScaler: textScaler,
     valueFormat: valueFormat,
@@ -625,9 +625,9 @@ class BrutalAreaChart extends BrutalAxesChart {
     labels: labels,
     series: series,
     direction: direction,
-    edge: layered.side?.color ?? layered.edge ?? theme.ruleInk,
+    edge: layered.side?.color ?? layered.sideColor ?? theme.ruleInk,
     width: theme.borderWidth,
-    words: layered.foreground ?? theme.colors.inkMuted,
+    words: layered.foregroundColor ?? theme.colors.inkMuted,
     numbers: numbers,
     textScaler: textScaler,
     valueFormat: valueFormat,
@@ -665,9 +665,9 @@ class BrutalBarChart extends BrutalAxesChart {
     labels: labels,
     series: series,
     direction: direction,
-    edge: layered.side?.color ?? layered.edge ?? theme.ruleInk,
+    edge: layered.side?.color ?? layered.sideColor ?? theme.ruleInk,
     width: theme.borderWidth,
-    words: layered.foreground ?? theme.colors.inkMuted,
+    words: layered.foregroundColor ?? theme.colors.inkMuted,
     numbers: numbers,
     textScaler: textScaler,
     valueFormat: valueFormat,
@@ -731,7 +731,7 @@ class BrutalPieChart extends StatelessWidget {
     final theme = BrutalTheme.of(context);
     final c = theme.colors;
     final layered = RawStyleOf([style, theme.chartStyle], const {});
-    final rule = layered.side?.color ?? layered.edge ?? theme.ruleInk;
+    final rule = layered.side?.color ?? layered.sideColor ?? theme.ruleInk;
     final blocks = [c.blue, c.pink, c.lead, c.violet, c.signal, c.ink];
     final total = slices.fold<double>(0, (a, s) => a + s.value);
     String share(BrutalSlice s) =>
@@ -789,7 +789,7 @@ class BrutalPieChart extends StatelessWidget {
                   style: layered
                       .text(theme.textTheme.secondary)
                       .copyWith(
-                        color: layered.foreground,
+                        color: layered.foregroundColor,
                         fontFeatures: const [FontFeature.tabularFigures()],
                       ),
                 ),
@@ -952,7 +952,7 @@ class BrutalSparkline extends StatelessWidget {
             painter: _SparkPainter(
               direction: Directionality.of(context),
               values: values,
-              color: color ?? layered.foreground ?? c.ink,
+              color: color ?? layered.foregroundColor ?? c.ink,
               width: theme.borderWidth,
             ),
           ),

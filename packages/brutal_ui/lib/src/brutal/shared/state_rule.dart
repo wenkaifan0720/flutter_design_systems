@@ -9,7 +9,7 @@ extension BrutalStateRule on RawStyleOf {
   /// toward paper. A colour explicitly supplied for that state wins.
   Color? ruleColor(BrutalColors colors) {
     final line = side?.color;
-    final rim = edge;
+    final rim = sideColor;
     if (line == null && rim == null) return null;
     final disabled = states.contains(WidgetState.disabled);
     if (!disabled && !states.contains(WidgetState.error)) return line ?? rim;
@@ -17,7 +17,7 @@ extension BrutalStateRule on RawStyleOf {
       states.difference(const {WidgetState.error, WidgetState.disabled}),
     );
     if (line != null && line != rest.side?.color) return line;
-    if (rim != null && rim != rest.edge) return rim;
+    if (rim != null && rim != rest.sideColor) return rim;
     if (!disabled) return colors.danger;
     // Brutal fades disabled ink 45% toward its paper, as on an inverted row.
     final app = line ?? rim!;

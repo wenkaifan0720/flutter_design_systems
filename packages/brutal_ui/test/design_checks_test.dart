@@ -134,7 +134,7 @@ void main() {
           await tester.pumpAndSettle();
           await open(tester);
           await tester.pumpAndSettle();
-          final report = const DesignOverlayCheck(look: 'brutal')
+          final report = const DesignOverlayCheck(label: 'brutal')
               .check(tester.element(find.byWidget(anchor)));
           expect(report.problems, isEmpty, reason: _said(report));
         });
@@ -189,7 +189,7 @@ void main() {
         );
         unawaited(show(page));
         await tester.pumpAndSettle();
-        final report = const DesignOverlayCheck(look: 'brutal').check(page);
+        final report = const DesignOverlayCheck(label: 'brutal').check(page);
         expect(report.problems, isEmpty, reason: _said(report));
       });
     }
@@ -214,7 +214,7 @@ void main() {
       for (var i = 0; i < 3; i++) {
         await tester.pump(const Duration(seconds: 1));
       }
-      final report = const DesignOverflowCheck(look: 'brutal')
+      final report = const DesignOverflowCheck(label: 'brutal')
           .check(tester.element(find.byType(AdmitApp)));
       problems.addAll(report.problems.map((p) => '${page.id}: $p'));
     }
@@ -258,7 +258,7 @@ void main() {
           );
           await tester.pumpAndSettle();
           final report = const DesignDialogActionsCheck(
-            look: 'brutal',
+            label: 'brutal',
             actions: ['Cancel', 'Discard changes', 'Save the changes'],
           ).check(tester.element(find.byType(BrutalDialog)));
           expect(report.problems, isEmpty, reason: _said(report));
@@ -322,7 +322,7 @@ void main() {
           );
           await tester.pump(const Duration(seconds: 1));
           final report = DesignFieldWordsCheck(
-            look: 'brutal',
+            label: 'brutal',
             words: [?h, ?e],
           ).check(tester.element(find.byType(Center).first));
           expect(report.problems, isEmpty, reason: _said(report));

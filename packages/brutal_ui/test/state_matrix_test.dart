@@ -380,7 +380,7 @@ Future<void> _pumpChoices(
 }
 
 Future<void> _checkChoices(WidgetTester tester, FocusNode before) async {
-  final report = await const DesignRadioGroupCheck(look: 'Brutal').check(
+  final report = await const DesignRadioGroupCheck(label: 'Brutal').check(
     tester.element(find.byKey(_choiceGroup)),
     before: before,
     sendKeyEvent: tester.sendKeyEvent,

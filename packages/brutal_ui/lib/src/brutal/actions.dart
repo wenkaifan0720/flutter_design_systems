@@ -104,8 +104,8 @@ class BrutalButtonGroup extends StatelessWidget {
               clipBehavior: Clip.antiAlias,
               face: strip.form(
                 BrutalFace(
-                  fill: strip.fill ?? c.surface,
-                  border: strip.side?.color ?? strip.edge ?? theme.ruleInk,
+                  fill: strip.backgroundColor ?? c.surface,
+                  border: strip.side?.color ?? strip.sideColor ?? theme.ruleInk,
                   foreground: c.ink,
                   shadow: theme.shadowInk,
                 ),
@@ -125,7 +125,7 @@ class BrutalButtonGroup extends StatelessWidget {
                           child: ColoredBox(
                             color:
                                 strip.side?.color ??
-                                strip.edge ??
+                                strip.sideColor ??
                                 theme.ruleInk,
                           ),
                         ),
@@ -166,7 +166,7 @@ class BrutalButtonGroup extends StatelessWidget {
           final disabled = states.contains(WidgetState.disabled);
           final lit = states.contains(WidgetState.pressed);
           final words =
-              layered.foreground ??
+              layered.foregroundColor ??
               (disabled
                   ? c.disabled
                   : lit
@@ -331,7 +331,7 @@ class BrutalToggleGroup<T> extends StatelessWidget {
           clipBehavior: Clip.antiAlias,
           face: strip.form(
             BrutalFace(
-              fill: strip.fill ?? c.surface,
+              fill: strip.backgroundColor ?? c.surface,
               border: rule,
               foreground: c.ink,
             ),
@@ -370,7 +370,7 @@ class BrutalToggleGroup<T> extends StatelessWidget {
               final on = states.contains(WidgetState.selected);
               final lit = on || states.contains(WidgetState.pressed);
               final words =
-                  layered.foreground ??
+                  layered.foregroundColor ??
                   (disabled
                       ? (on ? c.surface : c.disabled)
                       : lit
@@ -522,7 +522,7 @@ class BrutalLink extends StatelessWidget {
           final disabled = states.contains(WidgetState.disabled);
           final pressed = states.contains(WidgetState.pressed);
           final words =
-              layered.foreground ??
+              layered.foregroundColor ??
               (disabled
                   ? c.disabled
                   : pressed
@@ -677,7 +677,7 @@ class BrutalKbd extends StatelessWidget {
                             theme.textTheme.caption.copyWith(
                               letterSpacing: 0,
                               height: 16 / 12,
-                              color: layered.foreground,
+                              color: layered.foregroundColor,
                             ),
                           ),
                         ),

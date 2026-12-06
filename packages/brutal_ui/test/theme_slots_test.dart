@@ -278,7 +278,7 @@ void main() {
 
     final navyLabels = BrutalThemeData.light().copyWith(
       formFieldStyle: const BrutalStyle(
-        foreground: WidgetStatePropertyAll(_navy),
+        foregroundColor: WidgetStatePropertyAll(_navy),
       ),
     );
 
@@ -296,7 +296,9 @@ void main() {
         _app(
           navyLabels,
           field(
-            style: const BrutalStyle(foreground: WidgetStatePropertyAll(_gold)),
+            style: const BrutalStyle(
+              foregroundColor: WidgetStatePropertyAll(_gold),
+            ),
           ),
         ),
       );

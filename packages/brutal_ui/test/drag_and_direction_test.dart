@@ -200,7 +200,7 @@ void main() {
     // No words in the picture (they read the same way both sides), so the
     // right-to-left chart is the left-to-right one in a mirror.
     const quiet = BrutalStyle(
-      foreground: WidgetStatePropertyAll(Color(0x00000000)),
+      foregroundColor: WidgetStatePropertyAll(Color(0x00000000)),
     );
     final charts = <String, Widget>{
       'bars': const BrutalBarChart(

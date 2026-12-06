@@ -437,7 +437,7 @@ class _BrutalCalendarState extends State<BrutalCalendar> {
     // meet.
     final scaler = MediaQuery.textScalerOf(context)
         .clamp(maxScaleFactor: _maxTextScale);
-    final floor = RawTapTargets.of(context).floorOn().height;
+    final floor = RawTapTargets.of(context).sizeOn().height;
     final dayHeight = math.max(
       math.max(_weekHeight, floor),
       scaler.scale(15) * 20 / 15 + 3 * w + 4,
@@ -558,7 +558,7 @@ class _BrutalCalendarState extends State<BrutalCalendar> {
                 fill = c.ink;
                 figures = c.paper;
               } else if (end) {
-                fill = layered.fill ?? c.ink;
+                fill = layered.backgroundColor ?? c.ink;
                 figures = c.onColor(fill);
               } else if (middle) {
                 fill = c.lead;
@@ -566,7 +566,7 @@ class _BrutalCalendarState extends State<BrutalCalendar> {
               } else {
                 fill = null;
                 figures = day.inMonth
-                    ? layered.foreground ?? c.ink
+                    ? layered.foregroundColor ?? c.ink
                     : c.inkMuted;
               }
               return _Cell(
@@ -665,7 +665,7 @@ class _PickerField extends StatelessWidget {
                 : error
                 ? c.danger
                 : c.ink);
-        final ink = layered.foreground ?? (enabled ? c.ink : c.disabled);
+        final ink = layered.foregroundColor ?? (enabled ? c.ink : c.disabled);
         // A value longer than the field at a large text size (a date at 200%
         // in a narrow column) takes a second line and the field grows with
         // it, rather than cutting the date short.
@@ -675,13 +675,15 @@ class _PickerField extends StatelessWidget {
             motion: BrutalTheme.of(context).motion.color,
             face: layered.form(
               BrutalFace(
-                fill: layered.fill ?? c.surface,
+                fill: layered.backgroundColor ?? c.surface,
                 border: rule,
                 foreground: ink,
                 focus: states.contains(WidgetState.focused) || anchor.isOpen
                     ? (error
                           ? c.danger
-                          : theme.focusInkOn(layered.fill ?? c.surface))
+                          : theme.focusInkOn(
+                              layered.backgroundColor ?? c.surface,
+                            ))
                     : rule.withValues(alpha: 0),
               ),
             ),
@@ -780,8 +782,8 @@ Widget _panel(
       child: BrutalSurface(
         face: layered.form(
           BrutalFace(
-            fill: layered.fill ?? c.surface,
-            border: layered.side?.color ?? layered.edge ?? theme.ruleInk,
+            fill: layered.backgroundColor ?? c.surface,
+            border: layered.side?.color ?? layered.sideColor ?? theme.ruleInk,
             foreground: c.ink,
             shadow: theme.shadowInk,
           ),
@@ -909,6 +911,13 @@ class BrutalDatePicker extends StatelessWidget {
     final layers = [style, BrutalTheme.of(context).calendarStyle];
     return _labelled(
       RawPopover(
+        motion: RawMotion.spring(
+          dampingRatio: BrutalTheme.of(context)
+              .motion
+              .overlaySpring
+              .dampingRatio,
+          stiffness: BrutalTheme.of(context).motion.overlaySpring.stiffness,
+        ),
         semanticLabel: labelText ?? brutalWordsOf(label),
         // The calendar opens where its whole month fits: below while below
         // holds it, else above; it shrinks and scrolls only where neither
@@ -921,8 +930,6 @@ class BrutalDatePicker extends StatelessWidget {
           matchAnchorWidth: false,
           fit: RawPopoverFit.whole,
         ),
-        dampingRatio: BrutalTheme.of(context).motion.overlaySpring.dampingRatio,
-        stiffness: BrutalTheme.of(context).motion.overlaySpring.stiffness,
         anchorBuilder: (context, anchor) => _PickerField(
           anchor: anchor,
           text: value == null ? null : words.formatMediumDate(value!),
@@ -1081,6 +1088,13 @@ class BrutalDateRangePicker extends StatelessWidget {
     final layers = [style, BrutalTheme.of(context).calendarStyle];
     return _labelled(
       RawPopover(
+        motion: RawMotion.spring(
+          dampingRatio: BrutalTheme.of(context)
+              .motion
+              .overlaySpring
+              .dampingRatio,
+          stiffness: BrutalTheme.of(context).motion.overlaySpring.stiffness,
+        ),
         semanticLabel: labelText ?? brutalWordsOf(label),
         // The calendar opens where its whole month fits: below while below
         // holds it, else above; it shrinks and scrolls only where neither
@@ -1093,8 +1107,6 @@ class BrutalDateRangePicker extends StatelessWidget {
           matchAnchorWidth: false,
           fit: RawPopoverFit.whole,
         ),
-        dampingRatio: BrutalTheme.of(context).motion.overlaySpring.dampingRatio,
-        stiffness: BrutalTheme.of(context).motion.overlaySpring.stiffness,
         anchorBuilder: (context, anchor) => _PickerField(
           anchor: anchor,
           text: value == null ? null : _span(words, value!),
@@ -1238,6 +1250,10 @@ Widget _wheels(
         dragDevices: {...behavior.dragDevices, PointerDeviceKind.mouse},
       ),
       child: RawPicker(
+        motion: RawMotion.spring(
+          dampingRatio: BrutalTheme.of(context).motion.moveSpring.dampingRatio,
+          stiffness: BrutalTheme.of(context).motion.moveSpring.stiffness,
+        ),
         columns: (_) => [
           for (final (i, column) in labels.indexed)
             RawPickerColumn(
@@ -1254,8 +1270,6 @@ Widget _wheels(
         diameterRatio: 1000,
         squeeze: 1,
         semanticLabel: semanticLabel,
-        dampingRatio: BrutalTheme.of(context).motion.moveSpring.dampingRatio,
-        stiffness: BrutalTheme.of(context).motion.moveSpring.stiffness,
         itemBuilder: (context, row) {
           final layered = RawStyleOf(layers, {
             if (!enabled) WidgetState.disabled,
@@ -1277,7 +1291,7 @@ Widget _wheels(
                       color: !enabled
                           ? c.disabled
                           : row.selected
-                          ? layered.foreground ?? c.ink
+                          ? layered.foregroundColor ?? c.ink
                           : c.inkMuted,
                     ),
               ),
@@ -1433,7 +1447,7 @@ class BrutalWheelPicker<T> extends StatelessWidget {
           child: BrutalSurface(
             face: box.form(
               BrutalFace(
-                fill: box.fill ?? c.surface,
+                fill: box.backgroundColor ?? c.surface,
                 border:
                     box.ruleColor(c) ??
                     (onChanged == null ? c.disabled : theme.ruleInk),
@@ -1552,7 +1566,7 @@ class BrutalTimePicker extends StatelessWidget {
           child: BrutalSurface(
             face: box.form(
               BrutalFace(
-                fill: box.fill ?? c.surface,
+                fill: box.backgroundColor ?? c.surface,
                 border: rule,
                 foreground: c.ink,
               ),
@@ -1741,7 +1755,7 @@ class _BrutalColorPickerState extends State<BrutalColorPicker> {
     Widget ruled(Widget child) => BrutalSurface(
       face: layered.form(
         BrutalFace(
-          fill: layered.fill ?? c.surface,
+          fill: layered.backgroundColor ?? c.surface,
           border: rule,
           foreground: c.ink,
         ),

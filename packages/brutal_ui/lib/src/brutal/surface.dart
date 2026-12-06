@@ -862,9 +862,9 @@ class BrutalInsetFocusPainter extends CustomPainter {
 extension BrutalStyleFace on RawStyleOf {
   /// [face] in these layers' colours and outline.
   BrutalFace on(BrutalFace face) {
-    final fill = this.fill;
-    final foreground = this.foreground;
-    final edge = side?.color ?? this.edge;
+    final fill = backgroundColor;
+    final foreground = foregroundColor;
+    final edge = side?.color ?? sideColor;
     if (fill == null && foreground == null && edge == null) return form(face);
     return form(
       face.copyWith(fill: fill, foreground: foreground, border: edge),
@@ -1078,7 +1078,7 @@ Widget brutalTapTarget(
   if (asked == null) {
     return RawTapTargetPadding(alignment: alignment, child: child);
   }
-  final floor = RawTapTargets.of(context).floorOn();
+  final floor = RawTapTargets.of(context).sizeOn();
   return RawTapTargetPadding(
     minSize: Size(
       math.max(asked.width, floor.width),

@@ -21,7 +21,7 @@ abstract final class BrutalChromeMetrics {
   /// The floor in effect at [context]: the finger's or the pointer's, by
   /// what reaches the controls there.
   static double targetOf(BuildContext context) =>
-      RawTapTargets.of(context).floorOn().shortestSide;
+      RawTapTargets.of(context).sizeOn().shortestSide;
 
   /// A one-line field's box, and every control's height at the standard
   /// density.

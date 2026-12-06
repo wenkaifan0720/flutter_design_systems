@@ -87,7 +87,7 @@ class BrutalFieldButton extends StatelessWidget {
               ? c.disabled
               : pressed
               ? c.paper
-              : layered.foreground ?? c.ink;
+              : layered.foregroundColor ?? c.ink;
           return SizedBox.square(
             dimension: own.squareOf(32),
             child: CustomPaint(
@@ -580,7 +580,9 @@ class _Entry extends StatelessWidget {
     final layered = RawStyleOf(layers, {if (!enabled) WidgetState.disabled});
     final words = layered
         .text(theme.textTheme.body)
-        .copyWith(color: enabled ? layered.foreground ?? c.ink : c.disabled);
+        .copyWith(
+          color: enabled ? layered.foregroundColor ?? c.ink : c.disabled,
+        );
     return RawCapCenter(
       capHeightFactor: theme.capHeightFactor,
       child: RawTextEntryBox(
@@ -834,14 +836,15 @@ class _BrutalInputGroupState extends State<BrutalInputGroup> {
             motion: BrutalTheme.of(context).motion.color,
             face: rest.form(
               BrutalFace(
-                fill: RawStyleOf(layers, states).fill ?? c.surface,
+                fill: RawStyleOf(layers, states).backgroundColor ?? c.surface,
                 border: rule,
                 foreground: c.ink,
                 focus: states.contains(WidgetState.focused)
                     ? (widget.errorText != null
                           ? c.danger
                           : theme.focusInkOn(
-                              RawStyleOf(layers, states).fill ?? c.surface,
+                              RawStyleOf(layers, states).backgroundColor ??
+                                  c.surface,
                             ))
                     : rule.withValues(alpha: 0),
               ),
@@ -1159,13 +1162,13 @@ class _BrutalCodeFieldState extends State<BrutalCodeField> {
         motion: BrutalTheme.of(context).motion.color,
         face: layered.form(
           BrutalFace(
-            fill: layered.fill ?? c.surface,
+            fill: layered.backgroundColor ?? c.surface,
             border: rule,
             foreground: c.ink,
             focus: _focus.hasFocus
                 ? (widget.errorText != null
                       ? c.danger
-                      : theme.focusInkOn(layered.fill ?? c.surface))
+                      : theme.focusInkOn(layered.backgroundColor ?? c.surface))
                 : rule.withValues(alpha: 0),
           ),
         ),
@@ -1188,7 +1191,9 @@ class _BrutalCodeFieldState extends State<BrutalCodeField> {
         ),
       ),
       slotBuilder: (context, slot) {
-        final ink = slot.enabled ? layered.foreground ?? c.ink : c.disabled;
+        final ink = slot.enabled
+            ? layered.foregroundColor ?? c.ink
+            : c.disabled;
         return SizedBox(
           width: 44,
           child: Stack(
@@ -1242,14 +1247,14 @@ Widget _suggestions(BuildContext context, Widget list, {GlobalKey? field}) {
   final theme = BrutalTheme.of(context);
   final c = theme.colors;
   final panel = RawStyleOf([theme.menuStyle], const {});
-  final rule = panel.side?.color ?? panel.edge ?? theme.ruleInk;
+  final rule = panel.side?.color ?? panel.sideColor ?? theme.ruleInk;
   // As the select's list: the rule is drawn over the panel, so the panel is
   // the field's width from the field's edge as drawn too; its rows stand
   // inside the rule.
   final surface = BrutalSurface(
     face: panel.form(
       BrutalFace(
-        fill: panel.fill ?? c.surface,
+        fill: panel.backgroundColor ?? c.surface,
         border: rule,
         foreground: c.ink,
         shadow: theme.shadowInk,
@@ -1868,13 +1873,15 @@ class _BrutalTagInputState<T extends Object> extends State<BrutalTagInput<T>> {
                 motion: BrutalTheme.of(context).motion.color,
                 face: layered.form(
                   BrutalFace(
-                    fill: layered.fill ?? c.surface,
+                    fill: layered.backgroundColor ?? c.surface,
                     border: rule,
                     foreground: c.ink,
                     focus: _focus.hasFocus
                         ? (widget.errorText != null
                               ? c.danger
-                              : theme.focusInkOn(layered.fill ?? c.surface))
+                              : theme.focusInkOn(
+                                  layered.backgroundColor ?? c.surface,
+                                ))
                         : rule.withValues(alpha: 0),
                   ),
                 ),
@@ -1898,7 +1905,7 @@ class _BrutalTagInputState<T extends Object> extends State<BrutalTagInput<T>> {
                     // where the line and the rule under it come to less.
                     runSpacing: math.max(
                       0.0,
-                      RawTapTargets.of(context).floorOn().height -
+                      RawTapTargets.of(context).sizeOn().height -
                           (theme.controlHeight - theme.borderWidth),
                     ),
                     crossAxisAlignment: WrapCrossAlignment.center,
@@ -2001,7 +2008,7 @@ class _Tag extends StatelessWidget {
     // that is taller; a chip group lets the slot reach into the room between
     // its runs. The cross's target is the floor's square at the chip's end,
     // over its cell and the label's end, reaching above and below the face.
-    final floor = RawTapTargets.of(context).floorOn();
+    final floor = RawTapTargets.of(context).sizeOn();
     final outer = _face + 2 * theme.borderWidth;
     final slot = math.max(floor.height, outer + 2 * BrutalSpacing.tight);
     final reach = math.max(floor.height, outer);
