@@ -85,7 +85,7 @@ class ClayCheckbox extends StatelessWidget {
       onPressed: onChanged == null ? null : _next,
       focusNode: focusNode,
       autofocus: autofocus,
-      button: false,
+      role: RawButtonRole.checkbox,
       checked: value ?? false,
       mixed: value == null,
       isError: isError,
@@ -814,7 +814,8 @@ class _ClaySwitchState extends State<ClaySwitch>
       onPressed: enabled ? () => widget.onChanged!(!widget.value) : null,
       focusNode: widget.focusNode,
       autofocus: widget.autofocus,
-      toggled: widget.value,
+      role: RawButtonRole.toggleSwitch,
+      checked: widget.value,
       semanticLabel: widget.semanticLabel,
       builder: (context, states, _) {
         final layered = RawStyleOf([widget.style, theme.switchStyle], states);

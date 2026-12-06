@@ -255,7 +255,7 @@ class ClayDataTable<R> extends StatelessWidget {
                       : controller.togglePage,
                   semanticLabel: words.selectedLabel,
                   // A checkbox, not a button, as Flutter's Checkbox reads.
-                  button: false,
+                  role: RawButtonRole.checkbox,
                   checked: page == RawDataTableSelection.all,
                   builder: (context, states, _) => AnimatedClaySurface(
                     face: _rowFace(

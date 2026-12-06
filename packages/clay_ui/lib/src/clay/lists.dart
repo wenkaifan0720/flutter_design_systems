@@ -713,8 +713,12 @@ class ClayListTile extends StatelessWidget {
       onPressed: enabled ? onTap : null,
       selected: selected,
       semanticSelected: selected ? true : null,
-      checked: checked,
-      toggled: toggled,
+      role: toggled != null
+          ? RawButtonRole.toggleSwitch
+          : checked != null
+          ? RawButtonRole.checkbox
+          : RawButtonRole.button,
+      checked: toggled ?? checked,
       semanticLabel: semanticLabel,
       // A control at the end keeps a node of its own, reached apart from
       // the row, unless the row is that control (a checkbox or switch row).

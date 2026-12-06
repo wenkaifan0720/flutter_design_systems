@@ -1561,7 +1561,7 @@ class ClayThemeData with Diagnosticable {
   /// ([rubik]) unless given. Every label and title is centred by its
   /// capitals on its pill (`RawCapCenter`); a face of the app's own gives
   /// its `capHeight` (or `RawTypeface.fromAsset` reads it from the font),
-  /// else ui_core's table of known faces, else Clay's 0.70.
+  /// else Clay's 0.70 stands.
   ///
   /// ```dart
   /// ClayThemeData.from(accent: const Color(0xFF2F9E8F), typeface: const RawTypeface(family: 'Nunito', capHeight: 0.705))
@@ -1576,11 +1576,8 @@ class ClayThemeData with Diagnosticable {
   );
 
   /// The capitals of [typeface] as a fraction of its size: its own
-  /// `capHeight`, else ui_core's known height for its family, else Rubik's.
-  double get capHeightFactor =>
-      typeface.capHeight ??
-      RawCapCenter.knownCapHeights[typeface.family] ??
-      clayCapHeightFactor;
+  /// `capHeight`, else Rubik's.
+  double get capHeightFactor => typeface.capHeight ?? clayCapHeightFactor;
 
   /// The glyphs Clay's parts draw by role (a close, a check, the chevrons,
   /// search, a calendar, the sort marks, a grip, a field's reveal, a state's

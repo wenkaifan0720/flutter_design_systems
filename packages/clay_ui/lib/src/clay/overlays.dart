@@ -351,10 +351,11 @@ class _SheetRoute<T> extends RawBottomSheetRoute<T> {
     super.snapSizes,
     required ({double dampingRatio, double stiffness}) spring,
   }) : super(
-         dampingRatio: spring.dampingRatio,
-         stiffness: spring.stiffness,
-         closeDampingRatio: 1,
-         closeStiffness: 900,
+         motion: RawMotion.spring(
+           dampingRatio: spring.dampingRatio,
+           stiffness: spring.stiffness,
+         ),
+         closeMotion: const RawMotion.spring(dampingRatio: 1, stiffness: 900),
        );
 
   @override
@@ -762,10 +763,11 @@ class _SideSheetRoute<T> extends RawSideSheetRoute<T> {
     super.semanticLabel,
     required ({double dampingRatio, double stiffness}) spring,
   }) : super(
-         dampingRatio: spring.dampingRatio,
-         stiffness: spring.stiffness,
-         closeDampingRatio: 1,
-         closeStiffness: 900,
+         motion: RawMotion.spring(
+           dampingRatio: spring.dampingRatio,
+           stiffness: spring.stiffness,
+         ),
+         closeMotion: const RawMotion.spring(dampingRatio: 1, stiffness: 900),
        );
 
   @override

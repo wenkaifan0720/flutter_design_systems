@@ -154,46 +154,40 @@ class KitSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = ClayTheme.of(context);
-    return RawKeylineRegion(
-      label: title,
-      startAligned: true,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Padding(
-            padding: const EdgeInsetsDirectional.only(
-              bottom: ClaySpacing.small,
-            ),
-            child: Semantics(
-              header: true,
-              child: Text(
-                title,
-                style: theme.textTheme.title.copyWith(color: theme.colors.ink),
-              ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: const EdgeInsetsDirectional.only(bottom: ClaySpacing.small),
+          child: Semantics(
+            header: true,
+            child: Text(
+              title,
+              style: theme.textTheme.title.copyWith(color: theme.colors.ink),
             ),
           ),
-          if (note != null)
-            Padding(
-              padding: const EdgeInsetsDirectional.only(
-                bottom: ClaySpacing.regular,
-              ),
-              child: Text(note!, style: theme.textTheme.secondary),
+        ),
+        if (note != null)
+          Padding(
+            padding: const EdgeInsetsDirectional.only(
+              bottom: ClaySpacing.regular,
             ),
-          for (final (i, child) in children.indexed) ...[
-            if (i > 0) SizedBox(height: gap),
-            if (maxWidth.isFinite)
-              Align(
-                alignment: AlignmentDirectional.topStart,
-                child: ConstrainedBox(
-                  constraints: BoxConstraints(maxWidth: maxWidth),
-                  child: child,
-                ),
-              )
-            else
-              child,
-          ],
+            child: Text(note!, style: theme.textTheme.secondary),
+          ),
+        for (final (i, child) in children.indexed) ...[
+          if (i > 0) SizedBox(height: gap),
+          if (maxWidth.isFinite)
+            Align(
+              alignment: AlignmentDirectional.topStart,
+              child: ConstrainedBox(
+                constraints: BoxConstraints(maxWidth: maxWidth),
+                child: child,
+              ),
+            )
+          else
+            child,
         ],
-      ),
+      ],
     );
   }
 }
