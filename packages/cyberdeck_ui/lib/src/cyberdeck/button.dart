@@ -621,7 +621,7 @@ class CyberdeckIconButton extends StatelessWidget {
 /// fade to 38 %. No wash goes over the face.
 ///
 /// ```dart
-/// RawStyle.from(fill: const Color(0xFF00E5FF), tones: const CyberdeckStateTones())
+/// RawStyle.from(backgroundColor: const Color(0xFF00E5FF), tones: const CyberdeckStateTones())
 /// ```
 class CyberdeckStateTones extends RawStateTones {
   /// Cyberdeck's tones.
