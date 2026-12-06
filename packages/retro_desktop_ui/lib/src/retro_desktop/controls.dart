@@ -735,7 +735,7 @@ class _TextFieldState extends State<RetroDesktopTextField> {
     };
     T? slot<T>(WidgetStateProperty<T?>? Function(RetroDesktopStyle) get) =>
         RetroDesktopStyle.first([widget.style, t.textFieldTheme], get, states);
-    final ink = slot((s) => s.foreground) ?? c.text;
+    final ink = slot((s) => s.foregroundColor) ?? c.text;
     // What a person types is set as the words around it are: the label above and a popup's choice beside it.
     final style = t.textTheme.body
         .merge(slot((s) => s.textStyle))
@@ -890,7 +890,7 @@ class _TextFieldState extends State<RetroDesktopTextField> {
     final Widget face = retroDesktopFace(
       states: states,
       component: t.textFieldTheme.over(
-        RetroDesktopStyle(fill: WidgetStatePropertyAll(c.paper)),
+        RetroDesktopStyle(backgroundColor: WidgetStatePropertyAll(c.paper)),
       ),
       style: widget.style,
       sunken: true,
@@ -1021,8 +1021,8 @@ class RetroDesktopKbd extends StatelessWidget {
         scale: RetroDesktopFaceScale.mark,
         component: t.badgeTheme.over(
           RetroDesktopStyle(
-            fill: WidgetStatePropertyAll(t.colors.platinumLight),
-            foreground: WidgetStatePropertyAll(t.colors.textSecondary),
+            backgroundColor: WidgetStatePropertyAll(t.colors.platinumLight),
+            foregroundColor: WidgetStatePropertyAll(t.colors.textSecondary),
             textStyle: WidgetStatePropertyAll(
               t.textTheme.mono(12, 16, weight: FontWeight.w600),
             ),
@@ -1067,7 +1067,7 @@ Widget _checkFace(
   final ink =
       RetroDesktopStyle.first(
         [style, t.checkboxTheme],
-        (s) => s.foreground,
+        (s) => s.foregroundColor,
         states,
       ) ??
       t.colors.text;
@@ -1082,7 +1082,7 @@ Widget _checkFace(
     defaultRing: states.contains(WidgetState.error),
     component: t.checkboxTheme.over(
       RetroDesktopStyle(
-        fill: WidgetStatePropertyAll(
+        backgroundColor: WidgetStatePropertyAll(
           !t.chisel
               ? t.colors.platinumLight
               : states.contains(WidgetState.pressed)
@@ -1315,7 +1315,7 @@ class RetroDesktopCheckRow extends StatelessWidget {
             .copyWith(
               color: RetroDesktopStyle.first(
                 [style, t.checkboxTheme],
-                (s) => s.foreground,
+                (s) => s.foregroundColor,
                 states,
               ),
             );
@@ -1516,7 +1516,7 @@ class RetroDesktopChip extends StatelessWidget {
       sunken: t.chisel && selected && !_outlined,
       component: t.chipTheme.over(
         RetroDesktopStyle(
-          fill: _outlined
+          backgroundColor: _outlined
               ? const WidgetStatePropertyAll(Color(0x00000000))
               : null,
           textStyle: WidgetStatePropertyAll(
@@ -1663,9 +1663,9 @@ class RetroDesktopFlag extends StatelessWidget {
             .over(t.badgeTheme)
             .over(
               RetroDesktopStyle(
-                fill: WidgetStatePropertyAll(t.colors.paper),
-                foreground: WidgetStatePropertyAll(t.colors.text),
-                edge: WidgetStatePropertyAll(t.colors.text),
+                backgroundColor: WidgetStatePropertyAll(t.colors.paper),
+                foregroundColor: WidgetStatePropertyAll(t.colors.text),
+                sideColor: WidgetStatePropertyAll(t.colors.text),
                 textStyle: WidgetStatePropertyAll(t.textTheme.chrome),
               ),
             ),
@@ -1787,12 +1787,15 @@ class _ProgressPainter extends CustomPainter {
         RetroDesktopStyle.first([style, theme.progressTheme], get, states);
     final rect = Offset.zero & size;
     if (rect.isEmpty) return;
-    final ink = slot((s) => s.foreground) ?? c.highlight;
+    final ink = slot((s) => s.foregroundColor) ?? c.highlight;
     final rtl = direction == TextDirection.rtl;
     if (theme.chisel && slot((s) => s.shape) == null) {
       // The PC's: a sunken trough on the machine's grey, filling with blocks.
       final outer = theme.strokes.regular, inner = theme.strokes.hairline;
-      canvas.drawRect(rect, Paint()..color = slot((s) => s.fill) ?? c.platinum);
+      canvas.drawRect(
+        rect,
+        Paint()..color = slot((s) => s.backgroundColor) ?? c.platinum,
+      );
       retroDesktopPaintChiselRect(
         canvas,
         rect,
@@ -1858,13 +1861,13 @@ class _ProgressPainter extends CustomPainter {
           side:
               slot((s) => s.side) ??
               BorderSide(
-                color: slot((s) => s.edge) ?? c.control,
+                color: slot((s) => s.sideColor) ?? c.control,
                 width: theme.strokes.regular,
               ),
         );
     canvas.drawPath(
       outline.getOuterPath(rect, textDirection: direction),
-      Paint()..color = slot((s) => s.fill) ?? c.paper,
+      Paint()..color = slot((s) => s.backgroundColor) ?? c.paper,
     );
     final inner = rect.deflate(outline.side.strokeInset);
     canvas.save();
@@ -1904,7 +1907,7 @@ class _ProgressPainter extends CustomPainter {
         Paint()..color = c.bevelLight.withValues(alpha: .35),
       );
     }
-    final overlay = slot((s) => s.overlay);
+    final overlay = slot((s) => s.overlayColor);
     if (overlay != null) canvas.drawRect(fill, Paint()..color = overlay);
     canvas.restore();
     outline.paint(canvas, rect, textDirection: direction);
@@ -1996,7 +1999,7 @@ class RetroDesktopLinearProgressIndicator extends StatelessWidget {
                       label,
                       style: t.textTheme.caption
                           .merge(slot((s) => s.textStyle))
-                          .copyWith(color: slot((s) => s.foreground)),
+                          .copyWith(color: slot((s) => s.foregroundColor)),
                     ),
                   ],
                 ),
@@ -2132,7 +2135,7 @@ class _DisclosureState extends State<RetroDesktopDisclosure> {
         style: widget.style,
         component: t.disclosureTheme.over(
           RetroDesktopStyle(
-            fill: const WidgetStatePropertyAll(Color(0x00000000)),
+            backgroundColor: const WidgetStatePropertyAll(Color(0x00000000)),
             side: const WidgetStatePropertyAll(BorderSide.none),
             textStyle: WidgetStatePropertyAll(
               t.textTheme.pixel(
@@ -2754,7 +2757,7 @@ class _NumberFieldState extends State<RetroDesktopNumberField> {
             states: {if (!enabled) WidgetState.disabled},
             component: t.stepperTheme.over(
               RetroDesktopStyle(
-                fill: WidgetStatePropertyAll(c.paper),
+                backgroundColor: WidgetStatePropertyAll(c.paper),
                 minimumSize: WidgetStatePropertyAll(
                   retroDesktopStyleBox(
                     [w.style, t.stepperTheme],
@@ -3141,11 +3144,11 @@ class RetroDesktopGroupBox extends StatelessWidget {
     final text = t.textTheme
         .pixel(16, 18)
         .merge(slot((s) => s.textStyle))
-        .copyWith(color: slot((s) => s.foreground));
+        .copyWith(color: slot((s) => s.foregroundColor));
     final side =
         slot((s) => s.side) ??
         BorderSide(
-          color: slot((s) => s.edge) ?? c.bevelDark,
+          color: slot((s) => s.sideColor) ?? c.bevelDark,
           width: t.strokes.regular,
         );
     final outline = t.shapes
@@ -3177,7 +3180,7 @@ class RetroDesktopGroupBox extends StatelessWidget {
       child: _GroupFrame(
         c: c,
         shape: outline,
-        fill: slot((s) => s.fill),
+        fill: slot((s) => s.backgroundColor),
         child: _GroupLayout(
           c: c,
           padding: padding,
@@ -3189,7 +3192,7 @@ class RetroDesktopGroupBox extends StatelessWidget {
                   retroDesktopGlyph(
                     icon,
                     size: slot((s) => s.iconSize) ?? 16,
-                    color: slot((s) => s.foreground) ?? c.text,
+                    color: slot((s) => s.foregroundColor) ?? c.text,
                   ),
                   const SizedBox(width: RetroDesktopSpacing.s8),
                 ],
@@ -3209,7 +3212,7 @@ class RetroDesktopGroupBox extends StatelessWidget {
                     // A count is a fact about the group, not a selection:
                     // quiet ink, the accent kept for what is chosen or now.
                     style: text.copyWith(
-                      color: slot((s) => s.foreground) ?? c.textSecondary,
+                      color: slot((s) => s.foregroundColor) ?? c.textSecondary,
                     ),
                     maxLines: 1,
                   ),
@@ -3417,10 +3420,15 @@ class _TabBarState extends State<RetroDesktopTabBar>
     }
     final move = RetroDesktopMotion.of(context).move;
     return _controller = RawTabController(
+      motion: RawMotion.spring(
+        dampingRatio: 1,
+        stiffness: move == Duration.zero
+            ? 1e8
+            : retroDesktopRouteStiffness(move),
+      ),
       length: length,
       initialIndex: at,
       vsync: this,
-      stiffness: move == Duration.zero ? 1e8 : retroDesktopRouteStiffness(move),
     )..addListener(_chosen);
   }
 
@@ -3535,7 +3543,7 @@ class _TabBarState extends State<RetroDesktopTabBar>
     final selectedFill =
         RetroDesktopStyle.first<Color>(
           [widget.style, t.tabBarTheme, t.cardTheme],
-          (s) => s.fill,
+          (s) => s.backgroundColor,
           {WidgetState.selected},
         ) ??
         (t.chisel ? t.colors.platinum : t.colors.platinumLight);
@@ -3622,7 +3630,7 @@ class _TabBarState extends State<RetroDesktopTabBar>
                     states: details.states,
                     component: t.tabBarTheme.over(
                       RetroDesktopStyle(
-                        fill: WidgetStatePropertyAll(
+                        backgroundColor: WidgetStatePropertyAll(
                           selected ? selectedFill : t.colors.platinumDark,
                         ),
                         shape: tabShape == null
@@ -3631,7 +3639,7 @@ class _TabBarState extends State<RetroDesktopTabBar>
                         // A closed tab's words in full ink, as the
                         // period's were: grey type means
                         // unavailable (the state law).
-                        foreground: WidgetStatePropertyAll(t.colors.text),
+                        foregroundColor: WidgetStatePropertyAll(t.colors.text),
                         textStyle: WidgetStatePropertyAll(t.textTheme.chrome),
                       ),
                     ),
@@ -3766,7 +3774,9 @@ class _TabBarState extends State<RetroDesktopTabBar>
       panel: retroDesktopFace(
         states: const {},
         component: t.cardTheme,
-        style: RetroDesktopStyle(fill: WidgetStatePropertyAll(selectedFill)),
+        style: RetroDesktopStyle(
+          backgroundColor: WidgetStatePropertyAll(selectedFill),
+        ),
         scale: RetroDesktopFaceScale.surface,
         padding: const EdgeInsets.all(
           RetroDesktopSpacing.s8 + RetroDesktopSpacing.px,

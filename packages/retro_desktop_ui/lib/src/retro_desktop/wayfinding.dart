@@ -804,11 +804,11 @@ class RetroDesktopFileUpload extends StatelessWidget {
             states: {if (active) WidgetState.selected},
             component: t.wellTheme.over(
               RetroDesktopStyle(
-                fill: WidgetStatePropertyAll(
+                backgroundColor: WidgetStatePropertyAll(
                   active ? c.highlightContainer : c.paper,
                 ),
-                foreground: WidgetStatePropertyAll(c.text),
-                edge: WidgetStatePropertyAll(
+                foregroundColor: WidgetStatePropertyAll(c.text),
+                sideColor: WidgetStatePropertyAll(
                   active ? c.highlight : c.textTertiary,
                 ),
               ),

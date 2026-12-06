@@ -76,7 +76,7 @@ class _RowFrame extends StatelessWidget {
         padding: EdgeInsets.zero,
         component: t.listTileTheme.over(
           RetroDesktopStyle(
-            fill: WidgetStatePropertyAll(
+            backgroundColor: WidgetStatePropertyAll(
               selected
                   ? c.highlight
                   : held && !t.chisel
@@ -384,7 +384,7 @@ class RetroDesktopListTile extends StatelessWidget {
           T? slot<T>(
             WidgetStateProperty<T?>? Function(RetroDesktopStyle) get,
           ) => RetroDesktopStyle.first([style, t.listTileTheme], get, states);
-          final ink = slot((s) => s.foreground);
+          final ink = slot((s) => s.foregroundColor);
           final appearance = slot((s) => s.textStyle);
           final titleStyle = t.textTheme
               .text(16, 22, weight: FontWeight.w600)
@@ -1594,7 +1594,9 @@ class RetroDesktopMeasures extends StatelessWidget {
               states: const {},
               sunken: true,
               component: t.wellTheme.over(
-                RetroDesktopStyle(fill: WidgetStatePropertyAll(c.paper)),
+                RetroDesktopStyle(
+                  backgroundColor: WidgetStatePropertyAll(c.paper),
+                ),
               ),
               // The cells' relief is the style's: its depth and shadows.
               style: relief,

@@ -95,7 +95,9 @@ Widget retroDesktopPanel(
     ],
     states: const {},
     component: (component ?? t.menuTheme).over(
-      RetroDesktopStyle(fill: WidgetStatePropertyAll(t.colors.platinum)),
+      RetroDesktopStyle(
+        backgroundColor: WidgetStatePropertyAll(t.colors.platinum),
+      ),
     ),
     style: style,
     padding: padding,
@@ -435,7 +437,7 @@ Widget retroDesktopSunkenBox(
 }) {
   final t = RetroDesktopTheme.of(context);
   final box = t.textFieldTheme.over(
-    RetroDesktopStyle(fill: WidgetStatePropertyAll(t.colors.paper)),
+    RetroDesktopStyle(backgroundColor: WidgetStatePropertyAll(t.colors.paper)),
   );
   return retroDesktopFace(
     states: states,

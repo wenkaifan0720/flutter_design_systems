@@ -341,9 +341,13 @@ class _ProgressState extends State<RetroDesktopCircularProgressIndicator>
                   ),
                   {
                     'k': const Color(0xff000000),
-                    'w': slot((s) => s.fill) ?? const Color(0xffffffff),
+                    'w':
+                        slot((s) => s.backgroundColor) ??
+                        const Color(0xffffffff),
                     'g': const Color(0xff8a8a8a),
-                    'm': slot((s) => s.foreground) ?? const Color(0xff000000),
+                    'm':
+                        slot((s) => s.foregroundColor) ??
+                        const Color(0xff000000),
                   },
                 ),
                 child: const SizedBox.expand(),
@@ -394,7 +398,7 @@ class RetroDesktopSkeleton extends StatelessWidget {
     // By night the checkerboard is of the light bevel: the shadow ink is lost
     // on a dark ground.
     final ink =
-        slot((s) => s.fill) ??
+        slot((s) => s.backgroundColor) ??
         (t.colors.brightness == Brightness.dark
             ? t.colors.bevelLight
             : t.colors.bevelDark);

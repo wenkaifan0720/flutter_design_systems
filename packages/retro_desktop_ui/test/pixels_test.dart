@@ -334,7 +334,9 @@ void main() {
         compact: false,
         child: RetroDesktopWindow(
           title: const Text('x'),
-          style: RetroDesktopStyle(fill: WidgetStatePropertyAll(fill)),
+          style: RetroDesktopStyle(
+            backgroundColor: WidgetStatePropertyAll(fill),
+          ),
           child: const SizedBox(height: 60),
         ),
       );

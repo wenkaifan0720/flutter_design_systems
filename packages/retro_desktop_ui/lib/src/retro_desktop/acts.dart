@@ -429,14 +429,14 @@ class _DefaultButton extends StatelessWidget {
           component: quiet
               ? t.buttonTheme.over(
                   RetroDesktopStyle(
-                    foreground: WidgetStatePropertyAll(c.text),
+                    foregroundColor: WidgetStatePropertyAll(c.text),
                     textStyle: WidgetStatePropertyAll(t.textTheme.chrome),
                     iconSize: const WidgetStatePropertyAll(15),
                   ),
                 )
               : t.defaultButtonTheme.over(
                   RetroDesktopStyle(
-                    foreground: WidgetStatePropertyAll(c.onHighlight),
+                    foregroundColor: WidgetStatePropertyAll(c.onHighlight),
                     textStyle: WidgetStatePropertyAll(t.textTheme.chrome),
                     iconSize: const WidgetStatePropertyAll(15),
                   ),
@@ -579,7 +579,7 @@ class _PlainButton extends StatelessWidget {
 
           component: t.buttonTheme.over(
             RetroDesktopStyle(
-              foreground: WidgetStatePropertyAll(c.text),
+              foregroundColor: WidgetStatePropertyAll(c.text),
               textStyle: WidgetStatePropertyAll(t.textTheme.chrome),
               iconSize: const WidgetStatePropertyAll(15),
             ),
@@ -671,8 +671,8 @@ class _ExtraButton extends StatelessWidget {
           component: isDefaultAction
               ? t.defaultButtonTheme.over(
                   RetroDesktopStyle(
-                    fill: WidgetStatePropertyAll(t.colors.text),
-                    foreground: WidgetStatePropertyAll(t.colors.paper),
+                    backgroundColor: WidgetStatePropertyAll(t.colors.text),
+                    foregroundColor: WidgetStatePropertyAll(t.colors.paper),
                     textStyle: WidgetStatePropertyAll(t.textTheme.chrome),
                     iconSize: const WidgetStatePropertyAll(15),
                   ),
@@ -681,7 +681,7 @@ class _ExtraButton extends StatelessWidget {
               // or focused, the window's face.
               : t.textButtonTheme.over(
                   RetroDesktopStyle(
-                    fill: WidgetStateProperty.resolveWith(
+                    backgroundColor: WidgetStateProperty.resolveWith(
                       (states) => bevel ? t.colors.platinum : _clear,
                     ),
                     textStyle: WidgetStatePropertyAll(t.textTheme.chrome),
@@ -818,7 +818,7 @@ class RetroDesktopLink extends StatelessWidget {
                   color:
                       RetroDesktopStyle.first(
                         [style, t.textButtonTheme],
-                        (s) => s.foreground,
+                        (s) => s.foregroundColor,
                         states,
                       ) ??
                       // Held, a link takes the deeper ink a pressed link

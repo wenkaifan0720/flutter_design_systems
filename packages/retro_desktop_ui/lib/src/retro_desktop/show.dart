@@ -90,7 +90,7 @@ class RetroDesktopAvatar extends StatelessWidget {
           initials,
           style: (slot((s) => s.textStyle) ?? t.textTheme.small).copyWith(
             color:
-                slot((s) => s.foreground) ??
+                slot((s) => s.foregroundColor) ??
                 (selected ? t.colors.onHighlight : t.colors.text),
           ),
         ),
@@ -782,8 +782,8 @@ class RetroDesktopDivider extends StatelessWidget {
           // machine's grey, was lighter than the grey by day and the grey itself by night.
           color:
               side?.color ??
-              slot((s) => s.edge) ??
-              slot((s) => s.fill) ??
+              slot((s) => s.sideColor) ??
+              slot((s) => s.backgroundColor) ??
               t.colors.text.withValues(alpha: .2),
         ),
       ),
@@ -806,14 +806,15 @@ class RetroDesktopDivider extends StatelessWidget {
           SizedBox(
             height: width,
             child: ColoredBox(
-              color: side?.color ?? slot((s) => s.edge) ?? t.colors.bevelDark,
+              color:
+                  side?.color ?? slot((s) => s.sideColor) ?? t.colors.bevelDark,
               child: const SizedBox(width: double.infinity),
             ),
           ),
           SizedBox(
             height: t.strokes.hairline,
             child: ColoredBox(
-              color: slot((s) => s.fill) ?? t.colors.bevelLight,
+              color: slot((s) => s.backgroundColor) ?? t.colors.bevelLight,
               child: const SizedBox(width: double.infinity),
             ),
           ),

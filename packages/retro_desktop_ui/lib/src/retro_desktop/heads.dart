@@ -389,7 +389,7 @@ class RetroDesktopMonogram extends StatelessWidget {
     final text = t.textTheme
         .pixel(15, 15, color: t.colors.paper)
         .merge(slot((s) => s.textStyle))
-        .copyWith(color: slot((s) => s.foreground));
+        .copyWith(color: slot((s) => s.foregroundColor));
     final factor =
         (MediaQuery.textScalerOf(context).scale(text.fontSize ?? 15) / 15)
             .clamp(1.0, double.infinity);
@@ -401,7 +401,7 @@ class RetroDesktopMonogram extends StatelessWidget {
       height: height,
       child: DecoratedBox(
         decoration: ShapeDecoration(
-          color: slot((s) => s.fill) ?? t.colors.text,
+          color: slot((s) => s.backgroundColor) ?? t.colors.text,
           shape: t.shapes
               .styled(
                 slot((s) => s.shape),

@@ -406,7 +406,7 @@ class _RaisedSurface extends StatelessWidget {
       states: const {},
       component: componentTheme.over(
         RetroDesktopStyle(
-          fill: WidgetStatePropertyAll(t.colors.platinum),
+          backgroundColor: WidgetStatePropertyAll(t.colors.platinum),
           shape: atFoot
               ? WidgetStatePropertyAll(
                   RetroDesktopShapes.topOnly(

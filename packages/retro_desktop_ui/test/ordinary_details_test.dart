@@ -81,7 +81,7 @@ void main() {
           // What the lever wears: its gradient, flat face and fill.
           Object? leverLook() {
             final face = tester.widget(lever) as dynamic;
-            final fill = (face.component as RetroDesktopStyle).fill;
+            final fill = (face.component as RetroDesktopStyle).backgroundColor;
             return (face.gradient, face.flat, fill?.resolve(const {}));
           }
 

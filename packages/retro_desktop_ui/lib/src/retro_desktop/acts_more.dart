@@ -114,7 +114,7 @@ Widget _joined(BuildContext context, List<Widget> segments) {
       drawnSide?.color ??
       RetroDesktopStyle.first<Color>(
         [style, t.buttonTheme],
-        (s) => s.edge,
+        (s) => s.sideColor,
         const {},
       ) ??
       c.outline;
@@ -163,9 +163,9 @@ Widget _joined(BuildContext context, List<Widget> segments) {
             // The button theme's paint only: a segment, not the frame, is
             // placed, pressed and reached.
             component: RetroDesktopStyle(
-              fill: t.buttonTheme.fill,
-              edge: t.buttonTheme.edge,
-              overlay: t.buttonTheme.overlay,
+              backgroundColor: t.buttonTheme.backgroundColor,
+              sideColor: t.buttonTheme.sideColor,
+              overlayColor: t.buttonTheme.overlayColor,
               side: t.buttonTheme.side,
               shape: t.buttonTheme.shape,
               borderRadius: t.buttonTheme.borderRadius,
@@ -180,9 +180,9 @@ Widget _joined(BuildContext context, List<Widget> segments) {
             style: style == null
                 ? null
                 : RetroDesktopStyle(
-                    fill: style.fill,
-                    edge: style.edge,
-                    overlay: style.overlay,
+                    backgroundColor: style.backgroundColor,
+                    sideColor: style.sideColor,
+                    overlayColor: style.overlayColor,
                     side: style.side,
                     shape: style.shape,
                     borderRadius: style.borderRadius,
@@ -245,7 +245,8 @@ Widget _segment(
   T? slot<T>(WidgetStateProperty<T?>? Function(RetroDesktopStyle) get) =>
       RetroDesktopStyle.first(layers, get, states);
   final disabled = states.contains(WidgetState.disabled);
-  final ink = slot((s) => s.foreground) ?? (disabled ? c.textTertiary : c.text);
+  final ink =
+      slot((s) => s.foregroundColor) ?? (disabled ? c.textTertiary : c.text);
   // The segment fills its cell inside the frame (the frame's height less the
   // rim), so a held or chosen ground covers the whole cell between the rules.
   // Across, a reach at least, or a style's sizes.

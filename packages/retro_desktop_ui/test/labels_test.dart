@@ -92,7 +92,7 @@ void main() {
             );
             await tester.pump();
             final report = await const DesignLabelCheck(
-              look: 'Retro Desktop',
+              label: 'Retro Desktop',
               drawnTolerance: 0.5,
             ).check(tester.binding.rootElement!, runAsync: tester.runAsync);
             for (final p in report.problems) {

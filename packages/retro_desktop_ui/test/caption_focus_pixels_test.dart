@@ -138,7 +138,9 @@ void main() {
                         value: checked,
                         onChanged: (_) {},
                         style: const RetroDesktopStyle(
-                          fill: WidgetStatePropertyAll(Color(0xff558877)),
+                          backgroundColor: WidgetStatePropertyAll(
+                            Color(0xff558877),
+                          ),
                         ),
                       ),
                       RetroDesktopRadioGroup<int>(

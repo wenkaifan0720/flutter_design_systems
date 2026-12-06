@@ -150,7 +150,8 @@ class _RetroDesktopMagnifier extends StatelessWidget {
           theme.menuTheme.side?.resolve(const {}) ??
           BorderSide(
             color:
-                theme.menuTheme.edge?.resolve(const {}) ?? theme.colors.control,
+                theme.menuTheme.sideColor?.resolve(const {}) ??
+                theme.colors.control,
             width: theme.strokes.regular / ratio,
           );
       final shape = theme.shapes.styled(

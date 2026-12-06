@@ -225,7 +225,7 @@ class _SideNavigation extends StatelessWidget {
                       ringInside: true,
                       component: t.navigationBarTheme.over(
                         RetroDesktopStyle(
-                          fill: WidgetStateProperty.resolveWith(
+                          backgroundColor: WidgetStateProperty.resolveWith(
                             (s) => s.contains(WidgetState.selected)
                                 ? t.colors.highlight
                                 : s.contains(WidgetState.pressed)

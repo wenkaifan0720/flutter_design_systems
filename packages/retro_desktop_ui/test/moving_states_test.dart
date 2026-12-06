@@ -40,7 +40,7 @@ void main() {
           Future<void> checkNear(String moment, Finder target) async {
             moments++;
             final report =
-                await const DesignShadowClipCheck(look: 'Retro Desktop').check(
+                await const DesignShadowClipCheck(label: 'Retro Desktop').check(
                   tester.element(root),
                   runAsync: tester.runAsync,
                   near: target.evaluate().isEmpty
@@ -101,7 +101,7 @@ void main() {
             (moment) async {
               moments++;
               final report = await const DesignShadowClipCheck(
-                look: 'Retro Desktop',
+                label: 'Retro Desktop',
               ).check(tester.element(root), runAsync: tester.runAsync);
               problems.addAll(report.problems.map((p) => '$moment: $p'));
             },

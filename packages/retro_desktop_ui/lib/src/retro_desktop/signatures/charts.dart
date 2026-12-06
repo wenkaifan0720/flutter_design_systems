@@ -3230,8 +3230,8 @@ class RetroDesktopScaleBar extends StatelessWidget {
     T? slot<T>(WidgetStateProperty<T?>? Function(RetroDesktopStyle) get) =>
         RetroDesktopStyle.first([style, t.chartTheme], get, const {});
     final c = t.colors.copyWith(
-      text: slot((s) => s.foreground),
-      control: slot((s) => s.edge),
+      text: slot((s) => s.foregroundColor),
+      control: slot((s) => s.sideColor),
     );
     final shape = t.shapes
         .styled(

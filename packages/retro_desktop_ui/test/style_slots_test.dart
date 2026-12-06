@@ -270,8 +270,8 @@ void main() {
               itemBuilder: (context, s) => Text(s),
               onReorder: (from, to) {},
               style: const RetroDesktopStyle(
-                fill: WidgetStatePropertyAll(ground),
-                foreground: WidgetStatePropertyAll(ink),
+                backgroundColor: WidgetStatePropertyAll(ground),
+                foregroundColor: WidgetStatePropertyAll(ink),
                 textStyle: WidgetStatePropertyAll(
                   TextStyle(fontStyle: FontStyle.italic),
                 ),

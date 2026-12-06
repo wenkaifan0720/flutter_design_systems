@@ -175,8 +175,8 @@ void main() {
             wide: true,
             onPressed: () {},
             style: RetroDesktopStyle(
-              fill: const WidgetStatePropertyAll(Colors.white),
-              overlay: WidgetStatePropertyAll(overlay),
+              backgroundColor: const WidgetStatePropertyAll(Colors.white),
+              overlayColor: WidgetStatePropertyAll(overlay),
             ),
           ),
         ),
@@ -232,7 +232,7 @@ void main() {
           RetroDesktopThemeData.classic().copyWith(
             avatarTheme: const RetroDesktopStyle(
               minimumSize: WidgetStatePropertyAll(Size(80, 64)),
-              foreground: WidgetStatePropertyAll(red),
+              foregroundColor: WidgetStatePropertyAll(red),
             ),
           ),
         ),
@@ -290,13 +290,13 @@ void main() {
       addTearDown(focus.dispose);
       final themed = RetroDesktopThemeData.classic().copyWith(
         defaultButtonTheme: RetroDesktopStyle(
-          foreground: WidgetStateProperty.resolveWith(
+          foregroundColor: WidgetStateProperty.resolveWith(
             (states) => states.contains(WidgetState.focused) ? red : null,
           ),
         ),
       );
       final style = RetroDesktopStyle(
-        foreground: WidgetStateProperty.resolveWith(
+        foregroundColor: WidgetStateProperty.resolveWith(
           (states) => states.contains(WidgetState.pressed) ? green : null,
         ),
       );
@@ -396,7 +396,7 @@ void main() {
               onPressed: () {},
               style: RetroDesktopStyle(
                 shape: WidgetStatePropertyAll(outline),
-                fill: const WidgetStatePropertyAll(blue),
+                backgroundColor: const WidgetStatePropertyAll(blue),
                 side: WidgetStatePropertyAll(side),
               ),
             ),
@@ -493,8 +493,12 @@ void main() {
   });
 
   test('new component themes retain their identities through copy and interpolation', () {
-    const first = RetroDesktopStyle(fill: WidgetStatePropertyAll(blue));
-    const second = RetroDesktopStyle(fill: WidgetStatePropertyAll(red));
+    const first = RetroDesktopStyle(
+      backgroundColor: WidgetStatePropertyAll(blue),
+    );
+    const second = RetroDesktopStyle(
+      backgroundColor: WidgetStatePropertyAll(red),
+    );
     final a = RetroDesktopThemeData.classic().copyWith(
       windowTheme: first,
       wellTheme: second,
@@ -514,8 +518,11 @@ void main() {
     expect(a.wellTheme, second);
     expect(a.toolbarTheme, first);
     expect(a.copyWith(), a);
-    expect(b.windowTheme.fill!.resolve({}), Color.lerp(blue, red, .5));
-    expect(b.wellTheme.fill!.resolve({}), Color.lerp(red, blue, .5));
+    expect(
+      b.windowTheme.backgroundColor!.resolve({}),
+      Color.lerp(blue, red, .5),
+    );
+    expect(b.wellTheme.backgroundColor!.resolve({}), Color.lerp(red, blue, .5));
     expect(b.toolbarTheme, first);
   });
   testWidgets(

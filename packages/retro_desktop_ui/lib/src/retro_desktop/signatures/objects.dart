@@ -166,10 +166,10 @@ class RetroDesktopDayTile extends StatelessWidget {
     T? slot<T>(WidgetStateProperty<T?>? Function(RetroDesktopStyle) read) =>
         RetroDesktopStyle.first([style, t.cardTheme], read, const {});
     final c = t.colors.copyWith(
-      paper: slot((s) => s.fill),
-      text: slot((s) => s.foreground),
-      textSecondary: slot((s) => s.foreground),
-      outline: slot((s) => s.side)?.color ?? slot((s) => s.edge),
+      paper: slot((s) => s.backgroundColor),
+      text: slot((s) => s.foregroundColor),
+      textSecondary: slot((s) => s.foregroundColor),
+      outline: slot((s) => s.side)?.color ?? slot((s) => s.sideColor),
     );
     final shape = t.shapes.styled(
       slot((s) => s.shape),
@@ -180,7 +180,7 @@ class RetroDesktopDayTile extends StatelessWidget {
     );
     final side =
         slot((s) => s.side) ??
-        (slot((s) => s.edge) != null
+        (slot((s) => s.sideColor) != null
             ? BorderSide(color: c.outline, width: t.strokes.regular)
             : null);
     // A style's sizes (as a button's: at least, at most, fixed) hold the tile.
@@ -198,7 +198,7 @@ class RetroDesktopDayTile extends StatelessWidget {
     final step = small ? 2.0 : 3.0;
     final onBand = t.textTheme.chrome
         .merge(slot((s) => s.textStyle))
-        .copyWith(color: slot((s) => s.foreground) ?? c.text);
+        .copyWith(color: slot((s) => s.foregroundColor) ?? c.text);
     final hasYear = !small && year != null;
     Size measureLabel(String value, double width) {
       final painter = TextPainter(

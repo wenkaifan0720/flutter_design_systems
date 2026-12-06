@@ -43,7 +43,7 @@ void main() {
         base.copyWith(
           colors: base.colors.copyWith(text: const Color(0xff222222)),
           defaultButtonTheme: const RetroDesktopStyle(
-            fill: WidgetStatePropertyAll(Color(0xff333333)),
+            backgroundColor: WidgetStatePropertyAll(Color(0xff333333)),
           ),
         ),
         motion: const RetroDesktopMotion(
@@ -55,10 +55,13 @@ void main() {
       );
       final direct = base.copyWith(
         checkboxTheme: const RetroDesktopStyle(
-          fill: WidgetStatePropertyAll(Color(0xff123456)),
+          backgroundColor: WidgetStatePropertyAll(Color(0xff123456)),
         ),
       );
-      expect(direct.checkboxTheme.fill!.resolve({}), const Color(0xff123456));
+      expect(
+        direct.checkboxTheme.backgroundColor!.resolve({}),
+        const Color(0xff123456),
+      );
       expect(direct.cardTheme, base.cardTheme);
       expect(base, base.copyWith());
       expect(base.hashCode, base.copyWith().hashCode);

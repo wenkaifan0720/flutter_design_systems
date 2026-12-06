@@ -399,7 +399,7 @@ class _TitleBar extends StatelessWidget {
     final ink =
         RetroDesktopStyle.first(
           [style, t.windowTheme],
-          (s) => s.foreground,
+          (s) => s.foregroundColor,
           states,
         ) ??
         (t.titleBar.lit && active
@@ -606,7 +606,7 @@ Color _titleFill(
 ) =>
     RetroDesktopStyle.first(
       [style, t.windowTheme],
-      (s) => s.fill,
+      (s) => s.backgroundColor,
       {if (active) WidgetState.selected},
     ) ??
     (active ? t.colors.highlight : t.colors.platinumDark);
@@ -1058,9 +1058,9 @@ class RetroDesktopWindow extends StatelessWidget {
         scale: RetroDesktopFaceScale.window,
         component: t.windowTheme.over(
           RetroDesktopStyle(
-            fill: WidgetStatePropertyAll(c.platinum),
+            backgroundColor: WidgetStatePropertyAll(c.platinum),
             // Activation highlights the title; the body stays on grey.
-            foreground: WidgetStatePropertyAll(c.text),
+            foregroundColor: WidgetStatePropertyAll(c.text),
           ),
         ),
         padding: EdgeInsets.zero,
@@ -1430,7 +1430,9 @@ class RetroDesktopWell extends StatelessWidget implements RetroDesktopFlush {
     return retroDesktopFace(
       states: const {},
       component: t.wellTheme.over(
-        RetroDesktopStyle(fill: WidgetStatePropertyAll(t.colors.paper)),
+        RetroDesktopStyle(
+          backgroundColor: WidgetStatePropertyAll(t.colors.paper),
+        ),
       ),
       scale: RetroDesktopFaceScale.surface,
       sunken: true,
@@ -1546,7 +1548,7 @@ class RetroDesktopToolbar extends StatelessWidget {
       states: const {},
       component: t.toolbarTheme.over(
         const RetroDesktopStyle(
-          fill: WidgetStatePropertyAll(Color(0x00000000)),
+          backgroundColor: WidgetStatePropertyAll(Color(0x00000000)),
           side: WidgetStatePropertyAll(BorderSide.none),
         ),
       ),
@@ -1952,7 +1954,11 @@ class RetroDesktopWindowShade extends StatelessWidget {
       padding: EdgeInsets.zero,
       component: t.windowShadeTheme
           .over(t.windowTheme)
-          .over(RetroDesktopStyle(fill: WidgetStatePropertyAll(c.platinum))),
+          .over(
+            RetroDesktopStyle(
+              backgroundColor: WidgetStatePropertyAll(c.platinum),
+            ),
+          ),
       child: Padding(
         padding: const EdgeInsets.fromLTRB(
           RetroDesktopSpacing.s4 + RetroDesktopSpacing.px,
@@ -2069,7 +2075,7 @@ class RetroDesktopAlert extends StatelessWidget {
     final c = t.colors;
     final ink = RetroDesktopStyle.first(
       [style, t.noticeTheme],
-      (s) => s.foreground,
+      (s) => s.foregroundColor,
       const {},
     );
     final words = RetroDesktopStyle.first(
@@ -2086,7 +2092,9 @@ class RetroDesktopAlert extends StatelessWidget {
         style: style,
         scale: RetroDesktopFaceScale.window,
         component: t.noticeTheme.over(
-          RetroDesktopStyle(fill: WidgetStatePropertyAll(c.platinum)),
+          RetroDesktopStyle(
+            backgroundColor: WidgetStatePropertyAll(c.platinum),
+          ),
         ),
         padding: const EdgeInsets.fromLTRB(
           RetroDesktopSpacing.s16,

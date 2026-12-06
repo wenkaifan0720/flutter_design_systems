@@ -53,7 +53,7 @@ void main() {
             );
             await tester.pumpAndSettle();
             (await DesignRadioGroupCheck(
-                  look: 'Retro Desktop ${appearance.name}',
+                  label: 'Retro Desktop ${appearance.name}',
                 ).check(
                   tester.element(find.byKey(const ValueKey('radios'))),
                   before: before,

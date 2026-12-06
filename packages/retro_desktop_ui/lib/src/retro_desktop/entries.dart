@@ -353,7 +353,7 @@ class _DateFieldState extends State<RetroDesktopDateField> {
           states: states,
           sunken: true,
           component: t.textFieldTheme.over(
-            RetroDesktopStyle(fill: WidgetStatePropertyAll(c.paper)),
+            RetroDesktopStyle(backgroundColor: WidgetStatePropertyAll(c.paper)),
           ),
           style: widget.style,
           // Its words start where a field's do (8 in).
@@ -922,7 +922,7 @@ class _InputOtpState extends State<RetroDesktopInputOtp> {
     final tall = math.max(line + 12, RetroDesktopReach.least(context));
     final gap = t.chisel ? 4.0 : 6.0;
     final component = t.textFieldTheme.over(
-      RetroDesktopStyle(fill: WidgetStatePropertyAll(c.paper)),
+      RetroDesktopStyle(backgroundColor: WidgetStatePropertyAll(c.paper)),
     );
     Widget field = RawOtpField(
       length: widget.length,
@@ -1275,7 +1275,7 @@ class _SelectState<T> extends State<RetroDesktopSelect<T>> {
                 sunken: true,
                 component: t.optionTheme.over(
                   RetroDesktopStyle(
-                    fill: WidgetStatePropertyAll(t.colors.paper),
+                    backgroundColor: WidgetStatePropertyAll(t.colors.paper),
                   ),
                 ),
                 style: widget.style,
@@ -1409,7 +1409,7 @@ class _SwitchFace extends StatelessWidget {
     final t = RetroDesktopTheme.of(context);
     final leverInk = RetroDesktopStyle.first<Color>(
       [style, t.switchTheme],
-      (s) => s.foreground,
+      (s) => s.foregroundColor,
       states,
     );
     final trackShape = t.shapes.styled(
@@ -1456,7 +1456,7 @@ class _SwitchFace extends StatelessWidget {
           sunken: true,
           component: t.switchTheme.over(
             RetroDesktopStyle(
-              fill: WidgetStatePropertyAll(
+              backgroundColor: WidgetStatePropertyAll(
                 value ? t.colors.highlight : t.colors.platinumDark,
               ),
             ),
@@ -1483,7 +1483,7 @@ class _SwitchFace extends StatelessWidget {
                 scale: RetroDesktopFaceScale.mark,
                 component: RetroDesktopStyle(
                   shape: WidgetStatePropertyAll(leverShape),
-                  fill: leverInk == null
+                  backgroundColor: leverInk == null
                       ? null
                       : WidgetStatePropertyAll(leverInk),
                 ),
@@ -2192,14 +2192,14 @@ class _RadioOptionState<T> extends State<_RadioOption<T>>
                               component: t.radioTheme.over(
                                 RetroDesktopStyle(
                                   shape: WidgetStatePropertyAll(t.shapes.radio),
-                                  fill: WidgetStatePropertyAll(
+                                  backgroundColor: WidgetStatePropertyAll(
                                     !t.chisel
                                         ? t.colors.platinumLight
                                         : states.contains(WidgetState.pressed)
                                         ? retroDesktopChiselHeldBox(t.colors)
                                         : t.colors.controlFace,
                                   ),
-                                  foreground: WidgetStatePropertyAll(
+                                  foregroundColor: WidgetStatePropertyAll(
                                     t.colors.text,
                                   ),
                                 ),
@@ -2530,7 +2530,7 @@ class _ChoiceState<T> extends State<_ChoiceGroup<T>>
                       ),
                       component: t.segmentedButtonTheme.over(
                         RetroDesktopStyle(
-                          fill: chosen
+                          backgroundColor: chosen
                               ? WidgetStatePropertyAll(t.colors.highlight)
                               : null,
                         ),
@@ -2618,7 +2618,9 @@ class _ChoiceState<T> extends State<_ChoiceGroup<T>>
                   bevel: false,
                   component: t.segmentedButtonTheme.over(
                     RetroDesktopStyle(
-                      fill: WidgetStatePropertyAll(t.colors.platinum),
+                      backgroundColor: WidgetStatePropertyAll(
+                        t.colors.platinum,
+                      ),
                       shape: WidgetStatePropertyAll(frameShape),
                     ),
                   ),
@@ -3126,7 +3128,7 @@ class _SliderPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     T? slot<T>(WidgetStateProperty<T?>? Function(RetroDesktopStyle) get) =>
         RetroDesktopStyle.first([style, theme], get, states);
-    final edge = slot((s) => s.edge) ?? colors.control;
+    final edge = slot((s) => s.sideColor) ?? colors.control;
     final trackHeight = 6 * thumb.height / 26;
     final track = Rect.fromLTWH(
       thumb.width / 2 + 1,
@@ -3142,8 +3144,8 @@ class _SliderPainter extends CustomPainter {
         size,
         track,
         x,
-        slot((s) => s.fill) ?? colors.highlight,
-        slot((s) => s.foreground) ??
+        slot((s) => s.backgroundColor) ?? colors.highlight,
+        slot((s) => s.foregroundColor) ??
             (states.contains(WidgetState.pressed)
                 ? retroDesktopChiselHeldBox(colors)
                 : colors.platinum),
@@ -3168,7 +3170,7 @@ class _SliderPainter extends CustomPainter {
     );
     canvas.drawPath(
       RetroDesktopShapes.inset(trackOutline, stroke).getOuterPath(fill),
-      Paint()..color = slot((s) => s.fill) ?? colors.highlight,
+      Paint()..color = slot((s) => s.backgroundColor) ?? colors.highlight,
     );
     canvas.restore();
     trackOutline.paint(canvas, track);
@@ -3194,7 +3196,7 @@ class _SliderPainter extends CustomPainter {
       shape.getOuterPath(grip),
       Paint()
         ..color =
-            slot((s) => s.foreground) ??
+            slot((s) => s.foregroundColor) ??
             (held
                 ? (colors.brightness == Brightness.dark
                       ? colors.platinum

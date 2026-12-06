@@ -190,7 +190,7 @@ class _ChartState extends State<RetroDesktopChart> {
         RetroDesktopStyle.first([style, theme.chartTheme], get, const {});
     final note = theme.textTheme.note
         .merge(slot((s) => s.textStyle))
-        .copyWith(color: slot((s) => s.foreground));
+        .copyWith(color: slot((s) => s.foregroundColor));
     // The scale stands half a value's line inside the plate at its top and
     // foot: each value then sits level with its gridline (held inside the
     // gutter, the end ones stood 8 px off theirs), and a point on the top line
@@ -201,15 +201,15 @@ class _ChartState extends State<RetroDesktopChart> {
                 2)
             .ceilToDouble();
     final plotColors = theme.colors.copyWith(
-      paper: slot((s) => s.fill),
-      control: slot((s) => s.side)?.color ?? slot((s) => s.edge),
-      tones: slot((s) => s.foreground) == null
+      paper: slot((s) => s.backgroundColor),
+      control: slot((s) => s.side)?.color ?? slot((s) => s.sideColor),
+      tones: slot((s) => s.foregroundColor) == null
           ? null
-          : [slot((s) => s.foreground)!],
+          : [slot((s) => s.foregroundColor)!],
     );
-    final plotInks = slot((s) => s.foreground) == null
+    final plotInks = slot((s) => s.foregroundColor) == null
         ? plotColors.chartTones
-        : [slot((s) => s.foreground)!];
+        : [slot((s) => s.foregroundColor)!];
     final donut = kind == RetroDesktopChartType.donut;
     final values = [
       for (final s in donut ? series.take(1) : series)
@@ -297,7 +297,9 @@ class _ChartState extends State<RetroDesktopChart> {
                   states: const {},
                   component: theme.chartTheme.over(
                     RetroDesktopStyle(
-                      fill: WidgetStatePropertyAll(theme.colors.paper),
+                      backgroundColor: WidgetStatePropertyAll(
+                        theme.colors.paper,
+                      ),
                     ),
                   ),
                   style: style,

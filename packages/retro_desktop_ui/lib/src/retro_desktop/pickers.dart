@@ -517,12 +517,12 @@ class _DatePickerState extends State<RetroDesktopDatePicker> {
                                         // greyed; the whole slot is the target.
                                         final isToday = date == today;
                                         final fill =
-                                            slot((s) => s.fill) ??
+                                            slot((s) => s.backgroundColor) ??
                                             (chosen
                                                 ? t.colors.highlight
                                                 : null);
                                         final ink =
-                                            slot((s) => s.foreground) ??
+                                            slot((s) => s.foregroundColor) ??
                                             (chosen
                                                 ? t.colors.onHighlight
                                                 : t.colors.text);
@@ -545,7 +545,8 @@ class _DatePickerState extends State<RetroDesktopDatePicker> {
                                                       ? BorderSide(
                                                           color:
                                                               slot(
-                                                                (s) => s.edge,
+                                                                (s) =>
+                                                                    s.sideColor,
                                                               ) ??
                                                               t.colors.text,
                                                           width:
@@ -660,7 +661,7 @@ class _DatePickerState extends State<RetroDesktopDatePicker> {
       Size.zero;
   final slot = math.max(
     RetroDesktopReach.padsAcross(context)
-        ? RawTapTargets.of(context).floorOn().width
+        ? RawTapTargets.of(context).sizeOn().width
         : RetroDesktopReach.least(context),
     minimum.width,
   );

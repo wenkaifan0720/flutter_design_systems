@@ -13,10 +13,10 @@ import 'gallery_support.dart';
 import 'support.dart';
 
 List<String> _problems(BuildContext context) => [
-  ...const DesignControlNodesCheck(look: 'Retro Desktop')
+  ...const DesignControlNodesCheck(label: 'Retro Desktop')
       .check(context)
       .problems,
-  ...const DesignFieldSemanticsCheck(look: 'Retro Desktop')
+  ...const DesignFieldSemanticsCheck(label: 'Retro Desktop')
       .check(context)
       .problems,
 ];
@@ -54,7 +54,7 @@ void main() {
           _nodes(tester, 'a book');
           // On a phone the strip steps away from a pushed page (back pops it); the menu bar stays on a desk.
           if (RetroDesktopAppShell.modeFor(width) != RawNavigationMode.bar) {
-            const DesignNavigationCheck(look: 'Retro Desktop')
+            const DesignNavigationCheck(label: 'Retro Desktop')
                 .check(
                   tester.element(find.byType(ShelfApp)),
                   destinations: ['Books', 'Add a book', 'Settings'],

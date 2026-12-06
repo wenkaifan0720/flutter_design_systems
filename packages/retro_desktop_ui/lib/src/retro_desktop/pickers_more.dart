@@ -924,7 +924,7 @@ class RetroDesktopCalendar extends StatelessWidget {
     final day = math.max(
       minDayWidth,
       RetroDesktopReach.padsAcross(context)
-          ? RawTapTargets.of(context).floorOn().width
+          ? RawTapTargets.of(context).sizeOn().width
           : RetroDesktopReach.least(context),
     );
     final box = retroDesktopSunkenBox(

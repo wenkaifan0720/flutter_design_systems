@@ -560,12 +560,13 @@ class _Face extends StatelessWidget {
         chisel &&
         sunken &&
         states.contains(WidgetState.disabled) &&
-        RetroDesktopStyle.first([style], (s) => s.fill, states) == null;
+        RetroDesktopStyle.first([style], (s) => s.backgroundColor, states) ==
+            null;
     // No face fades (the material law): a face given its tones as a gradient
     // is painted flat in their middle, its bevel doing the modelling.
     final fill =
         (greyWell ? c.platinum : null) ??
-        slot((s) => s.fill) ??
+        slot((s) => s.backgroundColor) ??
         (!chisel && gradient != null
             ? retroDesktopMiddleTone(gradient!)
             : null) ??
@@ -577,9 +578,9 @@ class _Face extends StatelessWidget {
             ? c.platinumDark
             : c.platinumLight);
     final ink =
-        slot((s) => s.foreground) ?? (selected ? c.onHighlight : c.text);
-    final overlay = slot((s) => s.overlay);
-    final edge = slot((s) => s.edge);
+        slot((s) => s.foregroundColor) ?? (selected ? c.onHighlight : c.text);
+    final overlay = slot((s) => s.overlayColor);
+    final edge = slot((s) => s.sideColor);
     final side =
         slot((s) => s.side) ??
         BorderSide(color: edge ?? c.control, width: theme.strokes.regular);
@@ -1401,9 +1402,9 @@ Widget retroDesktopPartStyled(
 }) {
   T? slot<T>(WidgetStateProperty<T?>? Function(RetroDesktopStyle) get) =>
       RetroDesktopStyle.first([style, component], get, states);
-  final fill = slot((s) => s.fill);
+  final fill = slot((s) => s.backgroundColor);
   final side = slot((s) => s.side);
-  final ink = slot((s) => s.foreground);
+  final ink = slot((s) => s.foregroundColor);
   final iconInk = slot((s) => s.iconColor) ?? ink;
   final text = slot((s) => s.textStyle);
   final iconSize = slot((s) => s.iconSize);

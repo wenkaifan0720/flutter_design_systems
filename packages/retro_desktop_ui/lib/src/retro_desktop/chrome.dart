@@ -483,7 +483,9 @@ class RetroDesktopNavigationBar extends StatelessWidget {
           states: const {},
           style: style,
           component: t.navigationBarTheme.over(
-            RetroDesktopStyle(fill: WidgetStatePropertyAll(c.platinum)),
+            RetroDesktopStyle(
+              backgroundColor: WidgetStatePropertyAll(c.platinum),
+            ),
           ),
           scale: RetroDesktopFaceScale.surface,
           padding: EdgeInsets.fromLTRB(
@@ -1068,7 +1070,9 @@ class _ShellStrip extends StatelessWidget {
       child: retroDesktopFace(
         states: const {},
         component: t.navigationBarTheme.over(
-          RetroDesktopStyle(fill: WidgetStatePropertyAll(c.platinum)),
+          RetroDesktopStyle(
+            backgroundColor: WidgetStatePropertyAll(c.platinum),
+          ),
         ),
         scale: RetroDesktopFaceScale.surface,
         padding: EdgeInsets.fromLTRB(
@@ -1137,7 +1141,9 @@ class _ShellColumn extends StatelessWidget {
       child: retroDesktopFace(
         states: const {},
         component: t.navigationBarTheme.over(
-          RetroDesktopStyle(fill: WidgetStatePropertyAll(c.platinum)),
+          RetroDesktopStyle(
+            backgroundColor: WidgetStatePropertyAll(c.platinum),
+          ),
         ),
         scale: RetroDesktopFaceScale.surface,
         padding: EdgeInsets.fromLTRB(
@@ -1791,7 +1797,7 @@ class RetroDesktopAppBar extends StatelessWidget {
     final t = RetroDesktopTheme.of(context);
     final ink = RetroDesktopStyle.first(
       [style, t.appBarTheme],
-      (s) => s.foreground,
+      (s) => s.foregroundColor,
       const {},
     );
     final words = RetroDesktopStyle.first(
@@ -1823,7 +1829,9 @@ class RetroDesktopAppBar extends StatelessWidget {
       style: style,
       scale: RetroDesktopFaceScale.surface,
       component: t.appBarTheme.over(
-        RetroDesktopStyle(fill: WidgetStatePropertyAll(t.colors.platinumLight)),
+        RetroDesktopStyle(
+          backgroundColor: WidgetStatePropertyAll(t.colors.platinumLight),
+        ),
       ),
       padding: EdgeInsets.zero,
       child: onColumn(
@@ -1991,7 +1999,7 @@ class RetroDesktopMedia extends StatelessWidget {
     final border =
         slot((s) => s.side) ??
         BorderSide(
-          color: slot((s) => s.edge) ?? c.control,
+          color: slot((s) => s.sideColor) ?? c.control,
           width: t.strokes.regular,
         );
     final shape = t.shapes

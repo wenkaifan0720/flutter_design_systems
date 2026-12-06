@@ -38,7 +38,7 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      final report = await const DesignDragCursorCheck(look: 'Retro Desktop')
+      final report = await const DesignDragCursorCheck(label: 'Retro Desktop')
           .check(
             tester.element(find.byKey(const Key('part'))),
             sendEventToBinding: tester.sendEventToBinding,

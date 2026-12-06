@@ -386,7 +386,7 @@ class RetroDesktopScrollArea extends StatelessWidget {
       thickness: 16,
       // The period's scroll box keeps its size, as long as the floor for what drags it (24 under a pointer, 40 under a
       // finger): a thumb sized by the content grew and shrank as a lazy list built its rows.
-      thumbLength: RawTapTargets.of(context).floorOn().height,
+      thumbLength: RawTapTargets.of(context).sizeOn().height,
       visibility: RawScrollbarVisibility.always,
       semanticLabel: semanticLabel,
       focusNode: focusNode,
@@ -414,7 +414,7 @@ class RetroDesktopScrollArea extends StatelessWidget {
         final track = DecoratedBox(
           decoration: BoxDecoration(
             color:
-                trackSlot((s) => s.fill) ??
+                trackSlot((s) => s.backgroundColor) ??
                 (t.chisel ? c.platinumLight : c.platinumDark),
             border: axis == Axis.vertical
                 ? BorderDirectional(start: rule)
@@ -1056,7 +1056,7 @@ class _ReorderableListState<T extends Object>
                 child: DecoratedBox(
                   key: row,
                   decoration: BoxDecoration(
-                    color: layered.fill ?? c.paper,
+                    color: layered.backgroundColor ?? c.paper,
                     border: r.index < r.count - 1
                         ? Border(bottom: _rule(t))
                         : null,
@@ -1070,7 +1070,9 @@ class _ReorderableListState<T extends Object>
                         Expanded(
                           child: DefaultTextStyle.merge(
                             style: t.textTheme.body
-                                .copyWith(color: layered.foreground ?? c.text)
+                                .copyWith(
+                                  color: layered.foregroundColor ?? c.text,
+                                )
                                 .merge(layered.textStyle),
                             child: widget.itemBuilder(context, item),
                           ),
@@ -1591,8 +1593,8 @@ class RetroDesktopTag extends StatelessWidget {
             .over(t.badgeTheme)
             .over(
               RetroDesktopStyle(
-                fill: WidgetStatePropertyAll(c.platinumLight),
-                foreground: WidgetStatePropertyAll(c.text),
+                backgroundColor: WidgetStatePropertyAll(c.platinumLight),
+                foregroundColor: WidgetStatePropertyAll(c.text),
                 textStyle: WidgetStatePropertyAll(t.textTheme.small),
               ),
             ),
