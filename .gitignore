@@ -16,6 +16,8 @@ site/pubspec_overrides.yaml
 # The looks' golden images aren't kept in this repository (hundreds of MB across the looks); a look's golden
 # tests skip themselves when test/goldens is absent.
 packages/*/test/goldens/
+# The images a failed golden test writes beside it (flutter test's failures/ folders).
+**/test/**/failures/
 
 # The site tools' browser check (site/tool/package.json).
 node_modules/
