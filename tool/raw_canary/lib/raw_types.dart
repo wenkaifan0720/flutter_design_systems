@@ -32,6 +32,7 @@ const List<Type> rawTypes = [
   RawBranchTransitionBuilder,
   RawButton,
   RawButtonBuilder,
+  RawButtonRole,
   RawButtonState,
   RawCalendarController,
   RawCalendarDatePicker,
