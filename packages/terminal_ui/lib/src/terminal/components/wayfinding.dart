@@ -90,8 +90,7 @@ class TermBreadcrumb extends StatelessWidget {
                   size: rest.tapTargetSize,
                   child: RawButton(
                     onPressed: crumb.onPressed,
-                    link: true,
-                    button: false,
+                    role: RawButtonRole.link,
                     semanticLabel: crumb.label,
                     excludeSemantics: true,
                     mouseCursor: termMouseCursor([

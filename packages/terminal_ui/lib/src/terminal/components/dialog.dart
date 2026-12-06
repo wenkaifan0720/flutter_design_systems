@@ -818,8 +818,10 @@ class _TermSheetRoute<T> extends RawBottomSheetRoute<T> {
   }) : super(
          useSafeArea: true,
          enableDrag: false,
-         dampingRatio: motion.surface.dampingRatio,
-         stiffness: motion.surface.stiffness,
+         motion: RawMotion.spring(
+           dampingRatio: motion.surface.dampingRatio,
+           stiffness: motion.surface.stiffness,
+         ),
        );
 
   @override

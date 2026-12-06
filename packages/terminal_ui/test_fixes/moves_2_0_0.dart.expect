@@ -2,15 +2,14 @@
 // brackets.
 import 'package:terminal_ui/terminal_parts.dart';
 
-Color? ink(List<TermStyle?> layers) => RawStyleOf(layers, const {}).foreground;
+Color? ink(List<TermStyle?> layers) => RawStyleOf(layers, const {}).foregroundColor;
 
 TermThemeData heavy() => TermThemeData.dark(box: TermBoxSet.heavy);
 
 TermThemeData light(TermThemeData theme) =>
     theme.copyWith(box: TermBoxSet.light);
 
-double weight(TermThemeData theme) =>
-    theme.box == TermBoxSet.heavy ? 2 : 1;
+double weight(TermThemeData theme) => theme.box == TermBoxSet.heavy ? 2 : 1;
 
 TermBracketPainter round(TermGrid grid, Color color) => TermBracketPainter(
   grid: grid,

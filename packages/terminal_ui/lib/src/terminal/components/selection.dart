@@ -272,7 +272,7 @@ class TermCheckbox extends StatelessWidget {
         checked: value ?? false,
         mixed: value == null,
         semanticLabel: semanticLabel ?? termWordsOf(label),
-        button: false,
+        role: RawButtonRole.checkbox,
         excludeSemantics: true,
         mouseCursor: termMouseCursor([
           style,
@@ -657,9 +657,9 @@ class TermSwitch extends StatelessWidget {
         onPressed: onChanged == null ? null : () => onChanged!(!value),
         focusNode: focusNode,
         autofocus: autofocus,
-        toggled: value,
+        role: RawButtonRole.toggleSwitch,
+        checked: value,
         semanticLabel: semanticLabel ?? termWordsOf(label),
-        button: false,
         excludeSemantics: true,
         mouseCursor: termMouseCursor([
           style,

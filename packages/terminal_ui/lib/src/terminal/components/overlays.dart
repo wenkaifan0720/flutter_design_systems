@@ -91,8 +91,10 @@ class _TermSideSheetRoute<T> extends RawSideSheetRoute<T> {
     super.semanticLabel,
     required TermMotion motion,
   }) : super(
-         dampingRatio: motion.surface.dampingRatio,
-         stiffness: motion.surface.stiffness,
+         motion: RawMotion.spring(
+           dampingRatio: motion.surface.dampingRatio,
+           stiffness: motion.surface.stiffness,
+         ),
        );
 
   // Terminal's surfaces come up where they stay: a very short fade on the

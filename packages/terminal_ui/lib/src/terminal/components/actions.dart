@@ -678,8 +678,7 @@ class TermLink extends StatelessWidget {
       size: RawStyleOf([style, theme.components.link], const {}).tapTargetSize,
       child: RawButton(
         onPressed: onPressed,
-        link: true,
-        button: false,
+        role: RawButtonRole.link,
         semanticLabel: termWordsOf(label),
         excludeSemantics: true,
         mouseCursor: termMouseCursor([
