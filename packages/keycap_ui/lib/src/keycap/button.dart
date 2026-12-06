@@ -1106,7 +1106,7 @@ class KeycapKbd extends StatelessWidget {
 /// 38 %.
 ///
 /// ```dart
-/// RawStyle.from(fill: teal, tones: const KeycapStateTones())
+/// RawStyle.from(backgroundColor: teal, tones: const KeycapStateTones())
 /// ```
 class KeycapStateTones extends RawStateTones {
   /// Keycap's tones.
