@@ -510,8 +510,7 @@ class ComicDialogRoute<T> extends RawModalDialogRoute<T> {
     super.barrierLabel,
     super.settings,
   }) : super(
-         dampingRatio: .6,
-         stiffness: 900,
+         motion: const RawMotion.spring(dampingRatio: .6, stiffness: 900),
          barrierBuilder: (context, animation) =>
              ComicScreenScrim(animation: animation, color: screenColor),
          builder: (context, dialog) =>
@@ -556,8 +555,7 @@ class ComicBottomSheetRoute<T> extends RawBottomSheetRoute<T> {
     super.settings,
   }) : super(
          useSafeArea: true,
-         dampingRatio: .75,
-         stiffness: 600,
+         motion: const RawMotion.spring(dampingRatio: .75, stiffness: 600),
          barrierBuilder: (context, animation) =>
              ComicScreenScrim(animation: animation, color: screenColor),
        );

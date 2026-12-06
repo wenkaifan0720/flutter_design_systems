@@ -11,7 +11,7 @@ load them.
 
 Run `dart fix --apply` first: it makes every rename in the table at the end. Then:
 
-- **One import, ui_core only.** The package depends on `ui_core` ^3.0.0, no longer on `ui_core_host` or
+- **One import, ui_core only.** The package depends on `ui_core` ^3.1.0, no longer on `ui_core_host` or
   `ui_core_inventory`. `comic_host.dart` is gone: `ComicChromeMetrics`, `ComicShellAction`, `ComicChromeScope`,
   `ComicPage` and `ComicSheetPage` come from `package:comic_ui/comic_ui.dart`. `ComicShellAction` no longer
   extends ui_core_host's `ShellAction`, and `ComicChromeScope.action` takes a `ComicShellAction`.

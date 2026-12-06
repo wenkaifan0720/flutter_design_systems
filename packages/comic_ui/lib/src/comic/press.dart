@@ -435,6 +435,16 @@ class ComicPressable extends StatelessWidget {
   /// print under a [plate], its `tapTargetSize` for the target round the part. Null: the part's own.
   final RawStyleOf? look;
 
+  // What a screen reader hears it as: a link, a switch, one of a group, a
+  // checkbox, else a button ([button] false: nothing of its own).
+  RawButtonRole get _buttonRole {
+    if (link) return RawButtonRole.link;
+    if (toggled != null) return RawButtonRole.toggleSwitch;
+    if (inGroup) return RawButtonRole.radio;
+    if (checked != null || mixed) return RawButtonRole.checkbox;
+    return button ? RawButtonRole.button : RawButtonRole.none;
+  }
+
   @override
   Widget build(BuildContext context) {
     // Busy keeps the node and its focus only for a press that has somewhere to go; with none it is disabled, busy or not.
@@ -459,14 +469,11 @@ class ComicPressable extends StatelessWidget {
       semanticLabel: ComicFieldLabel.unsaid(context, semanticLabel),
       semanticHint: hint,
       semanticValue: value,
-      button: button,
-      link: link,
+      role: _buttonRole,
       semanticSelected: selected,
-      checked: checked,
-      mixed: mixed,
-      toggled: toggled,
+      checked: toggled ?? checked,
+      mixed: _buttonRole == RawButtonRole.checkbox && mixed,
       expanded: expanded,
-      inMutuallyExclusiveGroup: inGroup,
       excludeSemantics: semanticLabel != null,
       enableFeedback: false,
       mouseCursor: switch (look) {
