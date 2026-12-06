@@ -7,10 +7,12 @@
 #   1. Its ui_core and ui_core_test constraints, and its example's, become ^ the workspace's versions.
 #   2. tool/reexport_fix_data.dart writes the fix data for the names the package re-exports (kept), and for one run
 #      over the package's own files, every library of the package (removed after the run).
-#   3. dart fix --apply, then dart format.
+#   3. dart fix --apply, then dart format, again until nothing is left to fix (a renamed call can grow past a line, and
+#      the lints its new lines meet have fixes too).
 #   4. dart analyze: each use of a name ui_core or ui_core_test deprecates that is still there goes into
 #      <dir>/<package>.md (default build/migrate) with the file, the line, the deprecation's message and what to do,
-#      and one summary line is printed per package.
+#      then every other analyzer issue (such as use_named_constants on a value ui_core 3.1 names), and one summary
+#      line is printed per package.
 set -euo pipefail
 
 root="$(git rev-parse --show-toplevel)"
@@ -78,11 +80,16 @@ for dir in "${dirs[@]}"; do
   dart "$root/tool/reexport_fix_data.dart" "$dir" >/dev/null
   dart "$root/tool/reexport_fix_data.dart" --all-libraries "$dir" >/dev/null
 
-  # 3. dart fix, then dart format.
-  fixed="$(dart fix --apply "$dir" 2>&1 | sed -nE 's/^([0-9]+) fix(es)? made.*/\1/p' | tail -1)"
+  # 3. dart fix, then dart format, until a pass makes no fix (three passes at most).
+  fixed=0
+  for _ in 1 2 3; do
+    made="$(dart fix --apply "$dir" 2>&1 | sed -nE 's/^([0-9]+) fix(es)? made.*/\1/p' | tail -1)"
+    dart format "$dir" >/dev/null
+    [[ -n "$made" && "$made" != 0 ]] || break
+    fixed=$((fixed + made))
+  done
   rm -f "$dir"/lib/fix_data/migrate_*.yaml
   rmdir "$dir/lib/fix_data" 2>/dev/null || true
-  dart format "$dir" >/dev/null
 
   # 4. What is left.
   machine="$(dart analyze --format=machine "$dir" 2>&1 || true)"
@@ -109,6 +116,17 @@ for dir in "${dirs[@]}"; do
         todo="$(hint "$member")"
         [[ -n "$todo" ]] || ! grep -q 'super' <<<"$code" || todo="A super-constructor call: dart fix does not rewrite these."
         echo "| \`$rel:$line\` <br> \`$code\` | \`$member\` | $why | $todo |"
+      done
+    fi
+    rest="$(printf '%s\n' "$machine" | awk -F'|' '$1 ~ /^(ERROR|WARNING|INFO)$/ && !($3 == "DEPRECATED_MEMBER_USE" && $8 ~ /ui_core(_test)? [0-9]+\.[0-9]+\.[0-9]+/)')"
+    if [[ -n "$rest" ]]; then
+      echo
+      echo "The other analyzer issues (CI's \`dart analyze --fatal-infos\` fails on each):"
+      echo
+      echo "| Where | Severity, code | Message |"
+      echo "|---|---|---|"
+      printf '%s\n' "$rest" | while IFS='|' read -r severity _ code file line _ _ message; do
+        echo "| \`${file#"$dir/"}:$line\` | $severity \`$(tr '[:upper:]' '[:lower:]' <<<"$code")\` | ${message//|/\\|} |"
       done
     fi
   } >"$out"
