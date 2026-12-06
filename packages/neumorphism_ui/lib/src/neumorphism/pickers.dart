@@ -504,8 +504,8 @@ class _NeumorphicDatePickerState extends State<NeumorphicDatePicker> {
                                                           )
                                                           .merge(look.textStyle)
                                                           .copyWith(
-                                                            color:
-                                                                look.foreground,
+                                                            color: look
+                                                                .foregroundColor,
                                                           ),
                                                     ),
                                                     PositionedDirectional(

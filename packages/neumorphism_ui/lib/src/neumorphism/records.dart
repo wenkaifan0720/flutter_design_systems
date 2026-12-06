@@ -156,7 +156,7 @@ class NeumorphicTimeline extends StatelessWidget {
                                         fontWeight: FontWeight.w700,
                                       )
                                       .merge(look.textStyle)
-                                      .copyWith(color: look.foreground),
+                                      .copyWith(color: look.foregroundColor),
                                 ),
                               neumorphicText(
                                 stop.title,
@@ -174,7 +174,7 @@ class NeumorphicTimeline extends StatelessWidget {
                                           : FontWeight.w600,
                                     )
                                     .merge(look.textStyle)
-                                    .copyWith(color: look.foreground),
+                                    .copyWith(color: look.foregroundColor),
                               ),
                               if (stop.body != null) ...[
                                 const SizedBox(height: 2),
@@ -183,7 +183,7 @@ class NeumorphicTimeline extends StatelessWidget {
                                   style: t.textTheme.caption
                                       .copyWith(color: c.inkSecondary)
                                       .merge(look.textStyle)
-                                      .copyWith(color: look.foreground),
+                                      .copyWith(color: look.foregroundColor),
                                 ),
                               ],
                             ],
@@ -480,7 +480,7 @@ class NeumorphicMeter extends StatelessWidget {
                 label,
                 style: t.textTheme.body
                     .merge(look.textStyle)
-                    .copyWith(color: look.foreground),
+                    .copyWith(color: look.foregroundColor),
               ),
               end: neumorphicText(
                 reading,
@@ -490,7 +490,7 @@ class NeumorphicMeter extends StatelessWidget {
                       fontWeight: off ? FontWeight.w700 : FontWeight.w500,
                     )
                     .merge(look.textStyle)
-                    .copyWith(color: look.foreground),
+                    .copyWith(color: look.foregroundColor),
               ),
             ),
             SizedBox(
@@ -501,7 +501,7 @@ class NeumorphicMeter extends StatelessWidget {
                   colors: c,
                   elevation: neumorphicElevation(t, look),
                   border: neumorphicCut(context, look, t.shapes.capsule),
-                  tone: look.fill,
+                  tone: look.backgroundColor,
                   value: at(value),
                   marks: [
                     if (low != null) at(low!),
@@ -765,7 +765,7 @@ class NeumorphicStatusView extends StatelessWidget {
                         textAlign: TextAlign.center,
                         style: t.textTheme.value
                             .merge(look.textStyle)
-                            .copyWith(color: look.foreground),
+                            .copyWith(color: look.foregroundColor),
                       ),
                     ),
                   ],
@@ -776,7 +776,7 @@ class NeumorphicStatusView extends StatelessWidget {
                       textAlign: TextAlign.center,
                       style: t.textTheme.caption
                           .merge(look.textStyle)
-                          .copyWith(color: look.foreground),
+                          .copyWith(color: look.foregroundColor),
                     ),
                   ],
                 ],

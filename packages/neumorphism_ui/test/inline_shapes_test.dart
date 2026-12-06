@@ -115,7 +115,7 @@ void main() {
           value: true,
           onChanged: enabled ? (_) {} : null,
           style: NeumorphicStyle(
-            fill: WidgetStateProperty.resolveWith(
+            backgroundColor: WidgetStateProperty.resolveWith(
               (states) => states.contains(WidgetState.disabled)
                   ? Colors.red
                   : Colors.blue,

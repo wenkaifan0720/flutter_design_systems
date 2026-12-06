@@ -13,17 +13,17 @@ void main() {
       var presses = 0;
       final theme = NeumorphicThemeData.porcelain().copyWith(
         segmentedButtonStyle: const NeumorphicStyle(
-          foreground: WidgetStatePropertyAll(Colors.red),
+          foregroundColor: WidgetStatePropertyAll(Colors.red),
           textStyle: WidgetStatePropertyAll(TextStyle(fontSize: 19)),
           padding: WidgetStatePropertyAll(EdgeInsets.all(12)),
           minimumSize: WidgetStatePropertyAll(Size(100, 64)),
         ),
       );
       final style = NeumorphicStyle(
-        foreground: WidgetStateProperty.resolveWith(
+        foregroundColor: WidgetStateProperty.resolveWith(
           (states) => states.contains(WidgetState.pressed) ? Colors.blue : null,
         ),
-        fill: WidgetStateProperty.resolveWith(
+        backgroundColor: WidgetStateProperty.resolveWith(
           (states) =>
               states.contains(WidgetState.selected) ? Colors.white : null,
         ),
@@ -71,7 +71,7 @@ void main() {
     const leading = Icon(Icons.star, key: ValueKey('mark'));
     final theme = NeumorphicThemeData.porcelain().copyWith(
       buttonStyle: const NeumorphicStyle(
-        foreground: WidgetStatePropertyAll(Colors.red),
+        foregroundColor: WidgetStatePropertyAll(Colors.red),
         iconSize: WidgetStatePropertyAll(22),
       ),
       textButtonStyle: const NeumorphicStyle(
@@ -80,10 +80,10 @@ void main() {
       ),
     );
     final local = NeumorphicStyle(
-      foreground: WidgetStateProperty.resolveWith(
+      foregroundColor: WidgetStateProperty.resolveWith(
         (states) => states.contains(WidgetState.pressed) ? Colors.blue : null,
       ),
-      fill: const WidgetStatePropertyAll(Colors.white),
+      backgroundColor: const WidgetStatePropertyAll(Colors.white),
       side: const WidgetStatePropertyAll(
         BorderSide(color: Colors.black, width: 2),
       ),
@@ -145,7 +145,7 @@ void main() {
               NeumorphicLink(
                 leading: const Icon(Icons.info),
                 style: const NeumorphicStyle(
-                  fill: WidgetStatePropertyAll(Colors.white),
+                  backgroundColor: WidgetStatePropertyAll(Colors.white),
                   padding: WidgetStatePropertyAll(EdgeInsets.all(8)),
                 ),
                 onPressed: () {},

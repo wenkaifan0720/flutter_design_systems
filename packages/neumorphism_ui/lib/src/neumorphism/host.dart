@@ -241,8 +241,8 @@ class NeumorphicSheetPage<T> extends Page<T> {
     final close = NeumorphicLocalizations.of(context).close;
     if (t.desk) {
       return RawModalDialogRoute<T>(
+        motion: RawMotion.spring(dampingRatio: 1, stiffness: stiffness),
         settings: this,
-        stiffness: stiffness,
         barrierDismissible: true,
         barrierLabel: close,
         barrierColor: barrier,
@@ -262,8 +262,8 @@ class NeumorphicSheetPage<T> extends Page<T> {
       );
     }
     return RawBottomSheetRoute<T>(
+      motion: RawMotion.spring(dampingRatio: 1, stiffness: stiffness),
       settings: this,
-      stiffness: stiffness,
       barrierColor: barrier,
       barrierLabel: close,
       builder: (sheetContext, details) => PrimaryScrollController(

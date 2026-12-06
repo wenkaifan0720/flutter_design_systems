@@ -93,7 +93,7 @@ class NeumorphicLegend extends StatelessWidget {
             style: t.textTheme.micro
                 .copyWith(fontWeight: FontWeight.w700)
                 .merge(look.textStyle)
-                .copyWith(color: look.foreground),
+                .copyWith(color: look.foregroundColor),
           ),
         for (final k in items)
           Row(
@@ -135,7 +135,7 @@ class NeumorphicLegend extends StatelessWidget {
                   k.label,
                   style: t.textTheme.micro
                       .merge(look.textStyle)
-                      .copyWith(color: look.foreground),
+                      .copyWith(color: look.foregroundColor),
                 ),
               ),
             ],
@@ -496,7 +496,7 @@ class NeumorphicTwoWayBars extends StatelessWidget {
                                   )
                                   .tabular
                                   .merge(look.textStyle)
-                                  .copyWith(color: look.foreground),
+                                  .copyWith(color: look.foregroundColor),
                             ),
                           ),
                       ],
@@ -510,7 +510,7 @@ class NeumorphicTwoWayBars extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 14),
               child: _Xaxis(
                 words: look.textStyle,
-                ink: look.foreground,
+                ink: look.foregroundColor,
                 labels: {
                   for (final e in labels.entries) (e.key + .5) / count: e.value,
                 },
@@ -757,7 +757,7 @@ class NeumorphicColumnBars extends StatelessWidget {
     final well = neumorphicFaceStyle([style, t.chartStyle]);
     final tickStyle = t.textTheme.micro.tabular
         .merge(look.textStyle)
-        .copyWith(color: look.foreground);
+        .copyWith(color: look.foregroundColor);
     final scaler = MediaQuery.textScalerOf(context);
     var gutter = 0.0, tickHeight = 0.0;
     for (final v in ticks) {
@@ -877,7 +877,7 @@ class NeumorphicColumnBars extends StatelessWidget {
                                     )
                               : t.textTheme.micro
                                     .merge(look.textStyle)
-                                    .copyWith(color: look.foreground),
+                                    .copyWith(color: look.foregroundColor),
                         ),
                       ),
                   ],
@@ -1140,7 +1140,7 @@ class NeumorphicStepLine extends StatelessWidget {
     final well = neumorphicFaceStyle([style, t.chartStyle]);
     final tick = t.textTheme.micro.tabular
         .merge(look.textStyle)
-        .copyWith(color: look.foreground);
+        .copyWith(color: look.foregroundColor);
     final span = xMax > xMin ? xMax - xMin : 1;
     final ySpan = yMax > yMin ? yMax - yMin : 1;
     return neumorphicSized(
@@ -1207,7 +1207,7 @@ class NeumorphicStepLine extends StatelessWidget {
               padding: const EdgeInsetsDirectional.fromSTEB(38, 0, 14, 0),
               child: _Xaxis(
                 words: look.textStyle,
-                ink: look.foreground,
+                ink: look.foregroundColor,
                 labels: {for (final e in xLabels) (e.$1 - xMin) / span: e.$2},
               ),
             ),
@@ -1327,7 +1327,7 @@ class NeumorphicShareBars extends StatelessWidget {
     final relief = neumorphicElevation(t, look);
     final side =
         look.side ?? (t.highContrast ? BorderSide(color: c.quiet) : null);
-    final bar = look.fill ?? _barInk(c);
+    final bar = look.backgroundColor ?? _barInk(c);
     return NeumorphicColumn(
       gap: 12,
       children: [
@@ -1343,7 +1343,7 @@ class NeumorphicShareBars extends StatelessWidget {
                   style: t.textTheme.caption
                       .copyWith(fontWeight: FontWeight.w600)
                       .merge(look.textStyle)
-                      .copyWith(color: look.foreground),
+                      .copyWith(color: look.foregroundColor),
                 ),
                 end: Text(
                   r.figure,
@@ -1352,7 +1352,7 @@ class NeumorphicShareBars extends StatelessWidget {
                       .copyWith(fontWeight: FontWeight.w700, color: c.ink)
                       .tabular
                       .merge(look.textStyle)
-                      .copyWith(color: look.foreground),
+                      .copyWith(color: look.foregroundColor),
                 ),
               ),
               neumorphicPaint(

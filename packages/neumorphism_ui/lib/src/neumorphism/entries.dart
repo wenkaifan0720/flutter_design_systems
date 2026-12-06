@@ -709,7 +709,7 @@ class _NeumorphicCodeFieldState extends State<NeumorphicInputOtp> {
             slot.obscured && slot.filled ? '•' : slot.character,
             style: t.textTheme.title
                 .merge(look.textStyle)
-                .copyWith(color: look.foreground),
+                .copyWith(color: look.foregroundColor),
             maxLines: 1,
             overflow: TextOverflow.clip,
           ),
@@ -1116,7 +1116,7 @@ class _NeumorphicSelectState<T> extends State<NeumorphicSelect<T>> {
                           value,
                           style: t.textTheme.body
                               .merge(look.textStyle)
-                              .copyWith(color: look.foreground),
+                              .copyWith(color: look.foregroundColor),
                         ),
                       ),
                     ),
@@ -1125,7 +1125,7 @@ class _NeumorphicSelectState<T> extends State<NeumorphicSelect<T>> {
                       context,
                       _open ? RawGlyph.collapse : RawGlyph.expand,
                       size: look.iconSize ?? 18,
-                      color: look.foreground,
+                      color: look.foregroundColor,
                     ),
                   ],
                 ),
@@ -1390,9 +1390,9 @@ class _RoundCheck extends StatelessWidget {
                           value,
                           flat,
                           shapeBorder,
-                          look.fill,
-                          look.foreground,
-                          look.edge,
+                          look.backgroundColor,
+                          look.foregroundColor,
+                          look.sideColor,
                           look.side,
                           neumorphicElevation(t, look),
                         ),
@@ -1410,15 +1410,22 @@ class _RoundCheck extends StatelessWidget {
                               dark: (const Offset(2, 2), 5),
                               flat: flat,
                               elevation: neumorphicElevation(t, look),
-                              tone: neumorphicIsColourFace(look.fill, c)
-                                  ? look.fill
+                              tone:
+                                  neumorphicIsColourFace(
+                                    look.backgroundColor,
+                                    c,
+                                  )
+                                  ? look.backgroundColor
                                   : null,
-                              face: look.fill == null
+                              face: look.backgroundColor == null
                                   ? null
                                   : neumorphicLinearGradient(
                                       Offset.zero & s,
                                       145,
-                                      [look.fill!, look.fill!],
+                                      [
+                                        look.backgroundColor!,
+                                        look.backgroundColor!,
+                                      ],
                                     ),
                             );
                           } else {
@@ -1430,19 +1437,22 @@ class _RoundCheck extends StatelessWidget {
                               dark: (const Offset(3, 3), 6),
                               flat: flat,
                               elevation: neumorphicElevation(t, look),
-                              face: look.fill == null
+                              face: look.backgroundColor == null
                                   ? null
                                   : neumorphicLinearGradient(
                                       Offset.zero & s,
                                       145,
-                                      [look.fill!, look.fill!],
+                                      [
+                                        look.backgroundColor!,
+                                        look.backgroundColor!,
+                                      ],
                                     ),
                             );
                             canvas.drawCircle(
                               mid,
                               7,
                               neumorphicStrokePaint(
-                                look.foreground ?? c.inkTertiary,
+                                look.foregroundColor ?? c.inkTertiary,
                                 2,
                               ),
                             );
@@ -1453,9 +1463,9 @@ class _RoundCheck extends StatelessWidget {
                               .copyWith(
                                 side:
                                     look.side ??
-                                    (look.edge != null || t.highContrast
+                                    (look.sideColor != null || t.highContrast
                                         ? BorderSide(
-                                            color: look.edge ?? c.edge,
+                                            color: look.sideColor ?? c.edge,
                                             width: neumorphicEdgeWidth,
                                           )
                                         : BorderSide.none),
@@ -1475,7 +1485,8 @@ class _RoundCheck extends StatelessWidget {
                                     context,
                                     RawGlyph.check,
                                     size: look.iconSize ?? 16,
-                                    color: look.foreground ?? c.inkSecondary,
+                                    color:
+                                        look.foregroundColor ?? c.inkSecondary,
                                   ),
                                 ),
                               ),
@@ -1520,15 +1531,17 @@ class _CheckMark extends StatelessWidget {
     // Selection shows by fill, as the switch's does: a checked well takes the pigment and its tick the pigment's ink,
     // unless the widget's style or the checkbox theme sets a fill of its own (those win, in that order). A box in error
     // still shows its value: its well stays bare and its edge and tick take the ink; the message goes under it.
-    final pigmented = value != false && !error && look.fill == null;
-    final needsEdge = look.edge == null && look.side == null;
+    final pigmented = value != false && !error && look.backgroundColor == null;
+    final needsEdge = look.sideColor == null && look.side == null;
     // An empty box prints no rim: it reads by its moulding alone, as every part does (high contrast prints its edge).
     final filled = pigmented
-        ? NeumorphicStyle(fill: WidgetStatePropertyAll(t.colors.pigment))
+        ? NeumorphicStyle(
+            backgroundColor: WidgetStatePropertyAll(t.colors.pigment),
+          )
         : error && needsEdge
         // The look's own ink for a box in error, given for the error state itself.
         ? NeumorphicStyle(
-            edge: WidgetStateProperty.resolveWith(
+            sideColor: WidgetStateProperty.resolveWith(
               (states) =>
                   states.contains(WidgetState.error) ? t.colors.ink : null,
             ),
@@ -1560,7 +1573,7 @@ class _CheckMark extends StatelessWidget {
                         value == null ? RawGlyph.indeterminate : RawGlyph.check,
                         size: look.iconSize ?? 16,
                         color:
-                            look.foreground ??
+                            look.foregroundColor ??
                             (pigmented ? t.colors.onPigment : t.colors.ink),
                       ),
                     ),
@@ -1700,14 +1713,14 @@ class NeumorphicCheckRow extends StatelessWidget {
                           label,
                           style: t.textTheme.body
                               .merge(look.textStyle)
-                              .copyWith(color: look.foreground),
+                              .copyWith(color: look.foregroundColor),
                         ),
                         if (subtitle != null)
                           neumorphicText(
                             subtitle!,
                             style: t.textTheme.caption
                                 .merge(look.textStyle)
-                                .copyWith(color: look.foreground),
+                                .copyWith(color: look.foregroundColor),
                           ),
                       ],
                     ),
@@ -1998,7 +2011,7 @@ class _NeumorphicRadioOptionState<T> extends State<_NeumorphicRadioOption<T>> {
                       }
                       final words = t.textTheme.body
                           .merge(look.textStyle)
-                          .copyWith(color: look.foreground);
+                          .copyWith(color: look.foregroundColor);
                       return NeumorphicOutOfUse(
                         off: !widget.enabled,
                         child: Padding(
@@ -2028,7 +2041,8 @@ class _NeumorphicRadioOptionState<T> extends State<_NeumorphicRadioOption<T>> {
                                       decoration: BoxDecoration(
                                         shape: BoxShape.circle,
                                         color:
-                                            look.foreground ?? t.colors.pigment,
+                                            look.foregroundColor ??
+                                            t.colors.pigment,
                                       ),
                                     ),
                                   ),
@@ -2070,7 +2084,9 @@ class _NeumorphicRadioOptionState<T> extends State<_NeumorphicRadioOption<T>> {
                                           o.note!,
                                           style: t.textTheme.caption
                                               .merge(look.textStyle)
-                                              .copyWith(color: look.foreground),
+                                              .copyWith(
+                                                color: look.foregroundColor,
+                                              ),
                                         ),
                                     ],
                                   ),
@@ -2109,7 +2125,9 @@ class _NeumorphicRadioOptionState<T> extends State<_NeumorphicRadioOption<T>> {
                                           o.note!,
                                           style: t.textTheme.caption
                                               .merge(look.textStyle)
-                                              .copyWith(color: look.foreground),
+                                              .copyWith(
+                                                color: look.foregroundColor,
+                                              ),
                                         ),
                                     ],
                                   ),
@@ -2293,7 +2311,7 @@ class NeumorphicSegmentedButton<T> extends StatelessWidget {
             selected: selectedIndex,
             minCellWidth: least,
             side: bankLook.side,
-            edge: bankLook.edge,
+            edge: bankLook.sideColor,
             corners: bankLook.corners,
             shape: bankLook.shape,
             cell: neumorphicGivenSize(bankLook),
@@ -2362,7 +2380,7 @@ class NeumorphicSegmentedButton<T> extends StatelessWidget {
                           style,
                           t.segmentedButtonStyle,
                         ], states);
-                        final fill = look.fill;
+                        final fill = look.backgroundColor;
                         Widget face = NeumorphicOutOfUse(
                           off: !enabled,
                           child: Padding(
@@ -2378,7 +2396,7 @@ class NeumorphicSegmentedButton<T> extends StatelessWidget {
                                       // On the selected wash a glyph takes the pigment's ink for words over a
                                       // wash, as the label's accent would: the raw pigment would read weaker.
                                       color:
-                                          look.foreground ??
+                                          look.foregroundColor ??
                                           (selected
                                               ? t.colors.pigmentInkLit
                                               : t.colors.inkTertiary),
@@ -2401,7 +2419,7 @@ class NeumorphicSegmentedButton<T> extends StatelessWidget {
                                           style: words(selected)
                                               .merge(look.textStyle)
                                               .copyWith(
-                                                color: look.foreground,
+                                                color: look.foregroundColor,
                                                 // A grey pigment (a grey on a grey) underlines the chosen words in
                                                 // whichever of the two inks reads better on the wall, so the
                                                 // choice never rests on the well alone.
@@ -2652,7 +2670,7 @@ class NeumorphicRating extends StatelessWidget {
           relief,
           NeumorphicFlatScope.of(context),
           rtl: Directionality.of(context) == TextDirection.rtl,
-          tone: look.fill,
+          tone: look.backgroundColor,
         ),
       ),
     );
@@ -3120,7 +3138,7 @@ class NeumorphicFileUpload extends StatelessWidget {
                         context,
                         RawGlyph.upload,
                         size: look.iconSize,
-                        color: look.foreground,
+                        color: look.foregroundColor,
                       ),
                       live: active,
                     ),
@@ -3131,7 +3149,7 @@ class NeumorphicFileUpload extends StatelessWidget {
                       heading,
                       style: t.textTheme.title
                           .merge(look.textStyle)
-                          .copyWith(color: look.foreground),
+                          .copyWith(color: look.foregroundColor),
                       textAlign: TextAlign.center,
                     ),
                   ),
@@ -3142,7 +3160,7 @@ class NeumorphicFileUpload extends StatelessWidget {
                         hint!,
                         style: t.textTheme.caption
                             .merge(look.textStyle)
-                            .copyWith(color: look.foreground),
+                            .copyWith(color: look.foregroundColor),
                         textAlign: TextAlign.center,
                       ),
                     ),

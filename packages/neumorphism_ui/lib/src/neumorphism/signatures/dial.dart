@@ -541,12 +541,12 @@ class NeumorphicDial extends StatelessWidget {
     final labelStyle = (large ? t.textTheme.body : t.textTheme.micro)
         .copyWith(fontWeight: FontWeight.w700, color: c.pigmentInk)
         .merge(look.textStyle)
-        .copyWith(color: look.foreground);
+        .copyWith(color: look.foregroundColor);
     final subStyle = (large ? t.textTheme.body : t.textTheme.micro)
         .copyWith(fontWeight: FontWeight.w600, color: c.inkTertiary)
         .tabular
         .merge(look.textStyle)
-        .copyWith(color: look.foreground);
+        .copyWith(color: look.foregroundColor);
     final big =
         (large
                 ? t.textTheme.text(
@@ -561,12 +561,12 @@ class NeumorphicDial extends StatelessWidget {
                     weight: FontWeight.w200,
                     tracking: -.04,
                   ))
-            .copyWith(color: look.foreground);
+            .copyWith(color: look.foregroundColor);
     final numbers = (large ? t.textTheme.caption : t.textTheme.micro)
         .copyWith(fontWeight: FontWeight.w700, color: c.inkSecondary)
         .tabular
         .merge(look.textStyle)
-        .copyWith(color: look.foreground);
+        .copyWith(color: look.foregroundColor);
 
     final iconWidth = labelIcon == null ? 0.0 : (labelStyle.fontSize ?? 14) + 4;
     bool fits(double width, double height, TextStyle digits) => _dialWordsFit(
@@ -996,11 +996,11 @@ class NeumorphicSpanDial extends StatelessWidget {
         .copyWith(fontWeight: FontWeight.w700, color: c.pigmentInk)
         .tabular
         .merge(look.textStyle)
-        .copyWith(color: look.foreground);
+        .copyWith(color: look.foregroundColor);
     final subStyle = (large ? t.textTheme.caption : t.textTheme.micro)
         .copyWith(fontWeight: FontWeight.w600, color: c.inkTertiary)
         .merge(look.textStyle)
-        .copyWith(color: look.foreground);
+        .copyWith(color: look.foregroundColor);
     final big =
         (large
                 ? t.textTheme.text(
@@ -1015,12 +1015,12 @@ class NeumorphicSpanDial extends StatelessWidget {
                     weight: FontWeight.w200,
                     tracking: -.04,
                   ))
-            .copyWith(color: look.foreground);
+            .copyWith(color: look.foregroundColor);
     final ends = t.textTheme.micro
         .copyWith(fontWeight: FontWeight.w700, color: c.inkSecondary)
         .tabular
         .merge(look.textStyle)
-        .copyWith(color: look.foreground);
+        .copyWith(color: look.foregroundColor);
     final inline = _dialWordsFit(context, size * .46, size * .46, [
       (tag, tagStyle),
       (figure, big),
@@ -1252,7 +1252,7 @@ class NeumorphicMiniDial extends StatelessWidget {
     final digits = t.textTheme
         .text(20, 24, weight: FontWeight.w600, tracking: -.01)
         .merge(look.textStyle)
-        .copyWith(color: look.foreground);
+        .copyWith(color: look.foregroundColor);
     return LayoutBuilder(
       builder: (context, constraints) {
         final diameter = math.min(
@@ -1407,7 +1407,7 @@ class NeumorphicGauge extends StatelessWidget {
     final noteStyle = t.textTheme.micro
         .copyWith(color: live ? c.pigmentInk : c.inkTertiary)
         .merge(look.textStyle)
-        .copyWith(color: look.foreground);
+        .copyWith(color: look.foregroundColor);
     // Its own width where it is given room (a row, a wrap), so its face and ring hug the dial; a grid cell's tight
     // width still centres it.
     final tile = Column(
@@ -1434,7 +1434,7 @@ class NeumorphicGauge extends StatelessWidget {
           style: t.textTheme
               .text(14, 18, weight: FontWeight.w700)
               .merge(look.textStyle)
-              .copyWith(color: look.foreground),
+              .copyWith(color: look.foregroundColor),
         ),
         if (note != null) ...[
           const SizedBox(height: 2),
@@ -1657,13 +1657,13 @@ class NeumorphicKnobRow extends StatelessWidget {
               label,
               style: t.textTheme.micro
                   .merge(look.textStyle)
-                  .copyWith(color: look.foreground),
+                  .copyWith(color: look.foregroundColor),
             ),
             Text(
               figure,
               style: t.textTheme.value.tabular
                   .merge(look.textStyle)
-                  .copyWith(color: look.foreground),
+                  .copyWith(color: look.foregroundColor),
             ),
           ],
         ),
@@ -1751,20 +1751,20 @@ class NeumorphicHeroBand extends StatelessWidget {
                       color: t.colors.pigmentInk,
                     )
                     .merge(look.textStyle)
-                    .copyWith(color: look.foreground),
+                    .copyWith(color: look.foregroundColor),
               ),
             Text(
               title,
               style: t.textTheme.value
                   .merge(look.textStyle)
-                  .copyWith(color: look.foreground),
+                  .copyWith(color: look.foregroundColor),
             ),
             if (body != null)
               Text(
                 body!,
                 style: t.textTheme.caption.tabular
                     .merge(look.textStyle)
-                    .copyWith(color: look.foreground),
+                    .copyWith(color: look.foregroundColor),
               ),
             if (trailing != null) ...[const SizedBox(height: 10), trailing!],
           ],

@@ -30,16 +30,16 @@ RawStyleOf neumorphicStateInk(RawStyleOf look, NeumorphicColors c) {
     {...look.states}..remove(WidgetState.error),
   );
   final side = look.side;
-  final edge = look.edge;
+  final edge = look.sideColor;
   final keepSide = side != null && side == calm.side;
-  final keepEdge = edge != null && edge == calm.edge;
+  final keepEdge = edge != null && edge == calm.sideColor;
   if (!keepSide && !keepEdge) return look;
   return RawStyleOf([
     NeumorphicStyle(
       side: keepSide
           ? WidgetStatePropertyAll(side.copyWith(color: c.danger))
           : null,
-      edge: keepEdge ? WidgetStatePropertyAll(c.danger) : null,
+      sideColor: keepEdge ? WidgetStatePropertyAll(c.danger) : null,
     ),
     ...look.layers,
   ], look.states);
@@ -74,8 +74,8 @@ BoxConstraints neumorphicSizeConstraints(
 NeumorphicStyle neumorphicFaceStyle(List<NeumorphicStyle?> layers) {
   final s = NeumorphicStyle.layered(layers);
   return NeumorphicStyle(
-    fill: s.fill,
-    edge: s.edge,
+    backgroundColor: s.backgroundColor,
+    sideColor: s.sideColor,
     side: s.side,
     shape: s.shape,
     borderRadius: s.borderRadius,
@@ -101,11 +101,11 @@ Size neumorphicSizeOf(RawStyleOf look, Size base) =>
 NeumorphicStyle? neumorphicUnsized(NeumorphicStyle? style) => style == null
     ? null
     : NeumorphicStyle(
-        fill: style.fill,
-        foreground: style.foreground,
+        backgroundColor: style.backgroundColor,
+        foregroundColor: style.foregroundColor,
         iconColor: style.iconColor,
-        edge: style.edge,
-        overlay: style.overlay,
+        sideColor: style.sideColor,
+        overlayColor: style.overlayColor,
         side: style.side,
         shape: style.shape,
         borderRadius: style.borderRadius,

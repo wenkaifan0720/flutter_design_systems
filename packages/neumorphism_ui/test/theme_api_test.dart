@@ -54,8 +54,8 @@ void main() {
                   child: NeumorphicSurface(
                     cast: NeumorphicSurfaceLevel.part,
                     style: NeumorphicStyle(
-                      fill: WidgetStatePropertyAll(c.accent),
-                      foreground: WidgetStatePropertyAll(c.onAccent),
+                      backgroundColor: WidgetStatePropertyAll(c.accent),
+                      foregroundColor: WidgetStatePropertyAll(c.onAccent),
                     ),
                     child: const Text('Custom action'),
                   ),

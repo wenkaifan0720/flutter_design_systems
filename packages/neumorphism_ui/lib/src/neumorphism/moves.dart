@@ -281,18 +281,18 @@ class _NeumorphicTabBarState extends State<NeumorphicTabBar>
               textAlign: TextAlign.center,
               style: words(selected)
                   .merge(look.textStyle)
-                  .copyWith(color: look.foreground),
+                  .copyWith(color: look.foregroundColor),
             ),
           ),
         ),
       ),
     );
     final side = look.side;
-    if (look.fill != null || side != null) {
+    if (look.backgroundColor != null || side != null) {
       final cell = NeumorphicCellScope.of(context).border;
       face = DecoratedBox(
         decoration: ShapeDecoration(
-          color: look.fill,
+          color: look.backgroundColor,
           shape: side == null ? cell : cell.copyWith(side: side),
         ),
         child: face,
@@ -408,7 +408,7 @@ class _Dot extends StatelessWidget {
           relief,
           flat,
           t.highContrast,
-          tone: look.fill,
+          tone: look.backgroundColor,
         ),
       ),
     );
@@ -782,14 +782,14 @@ class NeumorphicStepProgress extends StatelessWidget {
               name,
               style: t.textTheme.title
                   .merge(look.textStyle)
-                  .copyWith(color: look.foreground),
+                  .copyWith(color: look.foregroundColor),
             ),
             const SizedBox(height: 4),
             neumorphicText(
               phase ?? Text(position),
               style: t.textTheme.caption
                   .merge(look.textStyle)
-                  .copyWith(color: look.foreground),
+                  .copyWith(color: look.foregroundColor),
             ),
             const SizedBox(height: 12),
             LayoutBuilder(
@@ -942,7 +942,7 @@ class NeumorphicPagination extends StatelessWidget {
       child: neumorphicIconSlot(
         glyph,
         size: look.iconSize ?? (face * .46).clamp(18, 28).toDouble(),
-        color: look.foreground ?? t.colors.ink,
+        color: look.foregroundColor ?? t.colors.ink,
       ),
     );
     Widget back(AlignmentDirectional stand) => step(
@@ -976,7 +976,7 @@ class NeumorphicPagination extends StatelessWidget {
                     words.pageOf(page + 1, count),
                     style: t.textTheme.caption.tabular
                         .merge(look.textStyle)
-                        .copyWith(color: look.foreground),
+                        .copyWith(color: look.foregroundColor),
                     textAlign: TextAlign.center,
                   ),
                 ),
@@ -999,7 +999,7 @@ class NeumorphicPagination extends StatelessWidget {
                       '…',
                       style: t.textTheme.caption
                           .merge(look.textStyle)
-                          .copyWith(color: look.foreground),
+                          .copyWith(color: look.foregroundColor),
                       textAlign: TextAlign.center,
                     ),
                   )
@@ -1025,7 +1025,7 @@ class NeumorphicPagination extends StatelessWidget {
                                 : FontWeight.w600,
                           )
                           .merge(look.textStyle)
-                          .copyWith(color: look.foreground),
+                          .copyWith(color: look.foregroundColor),
                     ),
                   ),
               on(AlignmentDirectional.center),
@@ -1230,7 +1230,7 @@ class NeumorphicBreadcrumb extends StatelessWidget {
                   context,
                   RawGlyph.chevronEnd,
                   size: look.iconSize ?? 16,
-                  color: look.foreground ?? t.colors.inkTertiary,
+                  color: look.foregroundColor ?? t.colors.inkTertiary,
                 ),
               ),
             ] else
@@ -1246,7 +1246,7 @@ class NeumorphicBreadcrumb extends StatelessWidget {
                         fontWeight: FontWeight.w700,
                       )
                       .merge(look.textStyle)
-                      .copyWith(color: look.foreground),
+                      .copyWith(color: look.foregroundColor),
                 ),
               ),
           ],

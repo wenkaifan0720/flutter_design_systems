@@ -107,7 +107,7 @@ void main() {
         await tester.pumpWidget(screen.app(brightness, TextDirection.ltr));
         final cuts = <String>[];
         Future<void> check(String what, Rect near) async {
-          final report = await const DesignShadowClipCheck(look: 'Neumorphism')
+          final report = await const DesignShadowClipCheck(label: 'Neumorphism')
               .check(
                 // The gallery's app, sheets and dialogs included: a WidgetsApp under any Material.
                 tester.element(find.byType(WidgetsApp).first),

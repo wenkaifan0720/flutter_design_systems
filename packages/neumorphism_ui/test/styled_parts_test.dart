@@ -96,7 +96,7 @@ void main() {
       tester,
     ) async {
       final style = NeumorphicStyle(
-        foreground: WidgetStateProperty.resolveWith(
+        foregroundColor: WidgetStateProperty.resolveWith(
           (states) =>
               states.contains(WidgetState.selected) ? Colors.blue : null,
         ),
@@ -116,7 +116,7 @@ void main() {
       ];
       final theme = NeumorphicThemeData.porcelain().copyWith(
         cardStyle: const NeumorphicStyle(
-          foreground: WidgetStatePropertyAll(Colors.red),
+          foregroundColor: WidgetStatePropertyAll(Colors.red),
           textStyle: WidgetStatePropertyAll(TextStyle(fontSize: 14)),
         ),
       );
@@ -296,7 +296,9 @@ void main() {
               onPressed: () {},
             ),
           ],
-          style: const NeumorphicStyle(fill: WidgetStatePropertyAll(green)),
+          style: const NeumorphicStyle(
+            backgroundColor: WidgetStatePropertyAll(green),
+          ),
         ),
         theme,
         width: 160,
@@ -429,10 +431,10 @@ void main() {
       '$name reads theme fill and widget override in painted pixels',
       (tester) async {
         const themed = NeumorphicStyle(
-          fill: WidgetStatePropertyAll(Colors.red),
+          backgroundColor: WidgetStatePropertyAll(Colors.red),
         );
         const local = NeumorphicStyle(
-          fill: WidgetStatePropertyAll(Colors.blue),
+          backgroundColor: WidgetStatePropertyAll(Colors.blue),
         );
         final theme = setTheme(NeumorphicThemeData.porcelain(), themed);
         await _mount(tester, part(null), theme);

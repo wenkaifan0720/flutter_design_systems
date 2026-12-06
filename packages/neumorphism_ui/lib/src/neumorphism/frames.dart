@@ -1037,8 +1037,11 @@ class NeumorphicSurface extends StatelessWidget {
         : theme.shapes.corner(radius ?? _defaultRadius(theme.shapes, cast));
     final edge =
         look.side ??
-        (outlined && theme.highContrast || look.edge != null
-            ? BorderSide(color: look.edge ?? c.edge, width: neumorphicEdgeWidth)
+        (outlined && theme.highContrast || look.sideColor != null
+            ? BorderSide(
+                color: look.sideColor ?? c.edge,
+                width: neumorphicEdgeWidth,
+              )
             : null);
     return AnimatedNeumorphicShape(
       shape: neumorphicCut(context, look, shape ?? familyShape),
@@ -1049,7 +1052,7 @@ class NeumorphicSurface extends StatelessWidget {
                 EdgeInsets.zero);
         Widget content = Padding(padding: safePadding, child: child);
         final words = look.textStyle;
-        final foreground = look.foreground;
+        final foreground = look.foregroundColor;
         if (words != null || foreground != null) {
           content = DefaultTextStyle.merge(
             style: (words ?? const TextStyle()).copyWith(color: foreground),
@@ -1115,7 +1118,7 @@ class NeumorphicSurface extends StatelessWidget {
                 pressedDraw,
                 boundary: boundary,
                 border: border,
-                fill: look.fill,
+                fill: look.backgroundColor,
                 side: edge,
                 elevation: elevation,
                 focus: focus.clamp(0.0, 1.0),

@@ -218,7 +218,9 @@ void main() {
         child: NeumorphicRangeSlider(
           values: const RawRangeValues(.2, .8),
           onChanged: (_) {},
-          style: const NeumorphicStyle(fill: WidgetStatePropertyAll(green)),
+          style: const NeumorphicStyle(
+            backgroundColor: WidgetStatePropertyAll(green),
+          ),
         ),
       ),
     );

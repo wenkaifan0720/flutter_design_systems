@@ -46,7 +46,7 @@ void main() {
         );
         await tester.pumpWidget(neumorphicApp(controls, direction: direction));
         await tester.pumpAndSettle();
-        (await const DesignRadioGroupCheck(look: 'Neumorphism').check(
+        (await const DesignRadioGroupCheck(label: 'Neumorphism').check(
           tester.element(find.byKey(const ValueKey('radios'))),
           before: before,
           sendKeyEvent: tester.sendKeyEvent,

@@ -355,14 +355,14 @@ class _NeumorphicDisclosureState extends State<NeumorphicDisclosure> {
                                 widget.title,
                                 style: t.textTheme.title
                                     .merge(look.textStyle)
-                                    .copyWith(color: look.foreground),
+                                    .copyWith(color: look.foregroundColor),
                               ),
                               if (widget.subtitle != null)
                                 neumorphicText(
                                   widget.subtitle!,
                                   style: t.textTheme.caption
                                       .merge(look.textStyle)
-                                      .copyWith(color: look.foreground),
+                                      .copyWith(color: look.foregroundColor),
                                 ),
                             ],
                           ),
@@ -374,7 +374,7 @@ class _NeumorphicDisclosureState extends State<NeumorphicDisclosure> {
                           child: neumorphicGlyph(
                             context,
                             RawGlyph.expand,
-                            color: look.foreground ?? t.colors.ink,
+                            color: look.foregroundColor ?? t.colors.ink,
                             size: look.iconSize ?? 20,
                           ),
                         ),

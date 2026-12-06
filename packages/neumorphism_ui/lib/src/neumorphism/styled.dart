@@ -154,6 +154,6 @@ BorderSide neumorphicRim(
   double own = 1,
 ]) =>
     look.side ??
-    (look.edge != null || theme.highContrast
-        ? BorderSide(color: look.edge ?? fallback, width: own)
+    (look.sideColor != null || theme.highContrast
+        ? BorderSide(color: look.sideColor ?? fallback, width: own)
         : BorderSide.none);

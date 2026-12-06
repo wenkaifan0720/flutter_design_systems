@@ -354,7 +354,7 @@ class NeumorphicCircularProgressIndicator extends StatelessWidget {
             builder: (context, phase) => CustomPaint(
               painter: _CircleProgressPainter(
                 t.colors,
-                color ?? look.fill ?? t.colors.pigment,
+                color ?? look.backgroundColor ?? t.colors.pigment,
                 progress,
                 phase,
                 NeumorphicFlatScope.of(context),
@@ -521,7 +521,7 @@ class NeumorphicLinearProgressIndicator extends StatelessWidget {
             t.highContrast,
             neumorphicElevation(t, look),
             neumorphicCut(context, look, t.shapes.capsule),
-            look.fill,
+            look.backgroundColor,
             look.side,
           ),
         ),
@@ -549,7 +549,7 @@ class NeumorphicLinearProgressIndicator extends StatelessWidget {
                       label,
                       style: t.textTheme.body
                           .merge(look.textStyle)
-                          .copyWith(color: look.foreground),
+                          .copyWith(color: look.foregroundColor),
                     )
                   else
                     NeumorphicSplit(
@@ -557,13 +557,13 @@ class NeumorphicLinearProgressIndicator extends StatelessWidget {
                         label,
                         style: t.textTheme.body
                             .merge(look.textStyle)
-                            .copyWith(color: look.foreground),
+                            .copyWith(color: look.foregroundColor),
                       ),
                       end: neumorphicText(
                         note ?? Text(percent!),
                         style: t.textTheme.caption.tabular
                             .merge(look.textStyle)
-                            .copyWith(color: look.foreground),
+                            .copyWith(color: look.foregroundColor),
                       ),
                     ),
                   bar,
@@ -816,7 +816,7 @@ class NeumorphicSkeleton extends StatelessWidget {
                     neumorphicElevation(t, look),
                     NeumorphicFlatScope.of(context),
                     Directionality.of(context) == TextDirection.rtl,
-                    look.fill,
+                    look.backgroundColor,
                     cut,
                   ),
                 ),
@@ -994,7 +994,7 @@ class NeumorphicSuccessState extends StatelessWidget {
                       context,
                       RawGlyph.check,
                       size: look.iconSize ?? 30,
-                      color: look.foreground ?? t.colors.ink,
+                      color: look.foregroundColor ?? t.colors.ink,
                     ),
                   ),
                 ),
@@ -1008,7 +1008,7 @@ class NeumorphicSuccessState extends StatelessWidget {
                 textAlign: TextAlign.center,
                 style: t.textTheme.value
                     .merge(look.textStyle)
-                    .copyWith(color: look.foreground),
+                    .copyWith(color: look.foregroundColor),
               ),
             ),
             if (message != null) ...[
@@ -1018,7 +1018,7 @@ class NeumorphicSuccessState extends StatelessWidget {
                 textAlign: TextAlign.center,
                 style: t.textTheme.body
                     .merge(look.textStyle)
-                    .copyWith(color: look.foreground),
+                    .copyWith(color: look.foregroundColor),
               ),
             ],
             if (action != null) ...[const SizedBox(height: 18), action!],
@@ -1095,7 +1095,7 @@ class NeumorphicBadge extends StatelessWidget {
     final text = t.textTheme.micro
         .copyWith(color: t.colors.ink, fontWeight: FontWeight.w700)
         .merge(look.textStyle)
-        .copyWith(color: look.foreground);
+        .copyWith(color: look.foregroundColor);
     final padding =
         look.padding(Directionality.of(context)) ??
         const EdgeInsets.symmetric(horizontal: 6, vertical: 2);
@@ -1150,10 +1150,10 @@ class NeumorphicBadge extends StatelessWidget {
               final outline = border ?? t.shapes.corner(6);
               final rim =
                   look.side ??
-                  (look.edge == null
+                  (look.sideColor == null
                       ? BorderSide.none
                       : BorderSide(
-                          color: look.edge!,
+                          color: look.sideColor!,
                           width: neumorphicEdgeWidth,
                         ));
               Widget content = Padding(
@@ -1193,7 +1193,7 @@ class NeumorphicBadge extends StatelessWidget {
                 painter: NeumorphicBeadPainter(
                   outline,
                   t.colors,
-                  look.fill,
+                  look.backgroundColor,
                   fresh,
                   neumorphicElevation(t, look),
                   NeumorphicFlatScope.of(context),

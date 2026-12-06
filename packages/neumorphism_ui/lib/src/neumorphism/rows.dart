@@ -198,7 +198,7 @@ class NeumorphicKvRow extends StatelessWidget {
             style: t.textTheme.caption
                 .copyWith(color: t.colors.inkSecondary)
                 .merge(look.textStyle)
-                .copyWith(color: look.foreground),
+                .copyWith(color: look.foregroundColor),
           ),
           end: live
               ? neumorphicWordsOr(
@@ -217,7 +217,7 @@ class NeumorphicKvRow extends StatelessWidget {
                       )
                       .tabular
                       .merge(look.textStyle)
-                      .copyWith(color: look.foreground),
+                      .copyWith(color: look.foregroundColor),
                 ),
         ),
       ),
@@ -280,13 +280,13 @@ class NeumorphicTotalRow extends StatelessWidget {
             label,
             style: t.textTheme.title
                 .merge(look.textStyle)
-                .copyWith(color: look.foreground),
+                .copyWith(color: look.foregroundColor),
           ),
           end: neumorphicText(
             value,
             style: t.textTheme.value.tabular
                 .merge(look.textStyle)
-                .copyWith(color: look.foreground),
+                .copyWith(color: look.foregroundColor),
           ),
         ),
       ),
@@ -371,14 +371,14 @@ class NeumorphicStepRow extends StatelessWidget {
         )
         .tabular
         .merge(look.textStyle)
-        .copyWith(color: look.foreground);
+        .copyWith(color: look.foregroundColor);
     final words = t.textTheme.caption
         .copyWith(
           color: live ? c.pigmentInk : c.inkSecondary,
           fontWeight: live ? FontWeight.w700 : FontWeight.w500,
         )
         .merge(look.textStyle)
-        .copyWith(color: look.foreground);
+        .copyWith(color: look.foregroundColor);
     final scaler = MediaQuery.textScalerOf(context);
     final timeWidth = neumorphicWidestWord(
       neumorphicWordsOf(time) ?? '',
@@ -570,14 +570,14 @@ class NeumorphicWhoRow extends StatelessWidget {
                     name,
                     style: t.textTheme.title
                         .merge(look.textStyle)
-                        .copyWith(color: look.foreground),
+                        .copyWith(color: look.foregroundColor),
                   ),
                   if (note != null)
                     neumorphicText(
                       note!,
                       style: t.textTheme.caption.tabular
                           .merge(look.textStyle)
-                          .copyWith(color: look.foreground),
+                          .copyWith(color: look.foregroundColor),
                     ),
                 ],
               ),
@@ -716,7 +716,7 @@ class NeumorphicListTile extends StatelessWidget {
                   )
                 : t.textTheme.title)
             .merge(look.textStyle)
-            .copyWith(color: look.foreground);
+            .copyWith(color: look.foregroundColor);
     // A row that opens and holds a control of its own: the press lies under the row as its own key, and the words
     // and mark only show, so the control stays a key a screen reader reaches, inside the row's band.
     final split = onPressed != null && action != null;
@@ -735,7 +735,7 @@ class NeumorphicListTile extends StatelessWidget {
               subtitle!,
               style: (dense ? t.textTheme.micro : t.textTheme.caption).tabular
                   .merge(look.textStyle)
-                  .copyWith(color: look.foreground),
+                  .copyWith(color: look.foregroundColor),
             ),
           if (note != null) ...[
             const SizedBox(height: 6),
@@ -743,7 +743,7 @@ class NeumorphicListTile extends StatelessWidget {
               note!,
               style: t.textTheme.caption
                   .merge(look.textStyle)
-                  .copyWith(color: look.foreground),
+                  .copyWith(color: look.foregroundColor),
             ),
           ],
         ],
@@ -1761,7 +1761,9 @@ class NeumorphicTodoRow extends StatelessWidget {
                               decorationColor: c.inkTertiary,
                             )
                             .merge(look.textStyle)
-                            .copyWith(color: value ? null : look.foreground),
+                            .copyWith(
+                              color: value ? null : look.foregroundColor,
+                            ),
                       ),
                       if (note != null)
                         neumorphicText(
@@ -1772,7 +1774,7 @@ class NeumorphicTodoRow extends StatelessWidget {
                               )
                               .tabular
                               .merge(look.textStyle)
-                              .copyWith(color: look.foreground),
+                              .copyWith(color: look.foregroundColor),
                         ),
                     ],
                   ),
@@ -1898,7 +1900,7 @@ class NeumorphicLevelRow extends StatelessWidget {
                           title,
                           style: t.textTheme.title
                               .merge(look.textStyle)
-                              .copyWith(color: look.foreground),
+                              .copyWith(color: look.foregroundColor),
                         ),
                         neumorphicText(
                           state,
@@ -1911,7 +1913,7 @@ class NeumorphicLevelRow extends StatelessWidget {
                               )
                               .tabular
                               .merge(look.textStyle)
-                              .copyWith(color: look.foreground),
+                              .copyWith(color: look.foregroundColor),
                         ),
                       ],
                     ),
@@ -1959,7 +1961,7 @@ class NeumorphicLevelRow extends StatelessWidget {
                                 )
                                 .tabular
                                 .merge(look.textStyle)
-                                .copyWith(color: look.foreground),
+                                .copyWith(color: look.foregroundColor),
                           ),
                         ),
                       ],
@@ -2199,7 +2201,7 @@ class NeumorphicFigure extends StatelessWidget {
     final type = t.textTheme.caption
         .copyWith(fontWeight: FontWeight.w700, color: c.ink)
         .merge(look.textStyle)
-        .copyWith(color: look.foreground);
+        .copyWith(color: look.foregroundColor);
     return NeumorphicColumn(
       gap: 2,
       children: [
@@ -2213,7 +2215,7 @@ class NeumorphicFigure extends StatelessWidget {
               value,
               style: t.textTheme.figure
                   .merge(look.textStyle)
-                  .copyWith(color: look.foreground),
+                  .copyWith(color: look.foregroundColor),
             ),
             if (unit != null)
               neumorphicText(
@@ -2221,7 +2223,7 @@ class NeumorphicFigure extends StatelessWidget {
                 style: t.textTheme.value
                     .copyWith(color: c.inkSecondary, letterSpacing: 0)
                     .merge(look.textStyle)
-                    .copyWith(color: look.foreground),
+                    .copyWith(color: look.foregroundColor),
               ),
           ],
         ),
@@ -2235,7 +2237,7 @@ class NeumorphicFigure extends StatelessWidget {
                 neumorphicIconSlot(
                   icon,
                   size: look.iconSize ?? 16,
-                  color: look.foreground ?? c.ink,
+                  color: look.foregroundColor ?? c.ink,
                 ),
               neumorphicText(delta!, style: type),
             ],
@@ -2416,13 +2418,13 @@ class NeumorphicFormGroup extends StatelessWidget {
             style: t.textTheme.caption
                 .copyWith(fontWeight: FontWeight.w700)
                 .merge(look.textStyle)
-                .copyWith(color: look.foreground),
+                .copyWith(color: look.foregroundColor),
             child: parts.label!,
           ),
           parts.control,
           if (parts.helper case final helper?)
             DefaultTextStyle.merge(
-              style: t.textTheme.caption.copyWith(color: look.foreground),
+              style: t.textTheme.caption.copyWith(color: look.foregroundColor),
               child: helper,
             ),
         ],

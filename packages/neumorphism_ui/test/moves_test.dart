@@ -52,11 +52,11 @@ void main() {
     ) async {
       final theme = NeumorphicThemeData.porcelain().copyWith(
         segmentedButtonStyle: NeumorphicStyle(
-          fill: WidgetStateProperty.resolveWith(
+          backgroundColor: WidgetStateProperty.resolveWith(
             (states) =>
                 states.contains(WidgetState.pressed) ? Colors.blue : Colors.red,
           ),
-          overlay: const WidgetStatePropertyAll(Colors.transparent),
+          overlayColor: const WidgetStatePropertyAll(Colors.transparent),
         ),
       );
       await mount(tester, entry.value(null), theme);
@@ -72,7 +72,9 @@ void main() {
       await mount(
         tester,
         entry.value(
-          const NeumorphicStyle(fill: WidgetStatePropertyAll(Colors.green)),
+          const NeumorphicStyle(
+            backgroundColor: WidgetStatePropertyAll(Colors.green),
+          ),
         ),
         theme,
       );

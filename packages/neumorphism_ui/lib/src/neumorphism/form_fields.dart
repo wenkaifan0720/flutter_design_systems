@@ -367,7 +367,7 @@ class _NeumorphicDateFieldState extends State<NeumorphicDateField> {
                             overflow: TextOverflow.ellipsis,
                             style: words.copyWith(
                               color:
-                                  look.foreground ??
+                                  look.foregroundColor ??
                                   (shown == null ? t.colors.inkTertiary : null),
                             ),
                           ),
@@ -388,7 +388,8 @@ class _NeumorphicDateFieldState extends State<NeumorphicDateField> {
                                   RawGlyph.calendar,
                                   size: look.iconSize ?? 18,
                                   color:
-                                      look.foreground ?? t.colors.inkSecondary,
+                                      look.foregroundColor ??
+                                      t.colors.inkSecondary,
                                 ),
                               ),
                       ),

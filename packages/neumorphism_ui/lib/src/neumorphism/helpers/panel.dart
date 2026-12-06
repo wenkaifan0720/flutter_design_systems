@@ -308,7 +308,7 @@ class NeumorphicPanelRow extends StatelessWidget {
           fontWeight: checked ? FontWeight.w700 : FontWeight.w500,
         )
         .merge(look.textStyle)
-        .copyWith(color: look.foreground);
+        .copyWith(color: look.foregroundColor);
     final iconSize = math.max(20.0, look.iconSize ?? 20);
     // A row that destroys says so in its glyph slot when it has no glyph of its own, as a menu's row does: parked at
     // the row's far end the triangle read as an error badge on it.
@@ -319,7 +319,7 @@ class NeumorphicPanelRow extends StatelessWidget {
           ? NeumorphicPanelRowRelief(
               c,
               neumorphicElevation(t, look),
-              look.fill ?? c.ground,
+              look.backgroundColor ?? c.ground,
               border,
             )
           : raised || (keys && !chosen)
@@ -367,14 +367,14 @@ class NeumorphicPanelRow extends StatelessWidget {
                         context,
                         RawGlyph.check,
                         size: look.iconSize,
-                        color: look.foreground ?? c.pigmentInkLit,
+                        color: look.foregroundColor ?? c.pigmentInkLit,
                       )
                     : glyph == null
                     ? null
                     : neumorphicIconSlot(
                         glyph,
                         size: look.iconSize,
-                        color: look.foreground ?? ink,
+                        color: look.foregroundColor ?? ink,
                       ),
               ),
               const SizedBox(width: 10),
@@ -424,7 +424,7 @@ class NeumorphicPanelRow extends StatelessWidget {
                 context,
                 RawGlyph.check,
                 size: look.iconSize,
-                color: look.foreground ?? c.pigmentInkLit,
+                color: look.foregroundColor ?? c.pigmentInkLit,
               ),
             ],
           ],
@@ -432,12 +432,12 @@ class NeumorphicPanelRow extends StatelessWidget {
       ),
     );
     // An app's own fill for the row's states keeps its say over the chosen row's face.
-    final face = chosen && look.fill != null
+    final face = chosen && look.backgroundColor != null
         ? CustomPaint(
             painter: NeumorphicPanelRowRelief(
               c,
               neumorphicElevation(t, look),
-              look.fill,
+              look.backgroundColor,
               border,
             ),
             child: row,

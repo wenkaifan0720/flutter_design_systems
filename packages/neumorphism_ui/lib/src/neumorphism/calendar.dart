@@ -299,7 +299,7 @@ TextStyle _figureStyle(
       fontWeight: end || day.isToday ? FontWeight.w800 : FontWeight.w500,
     )
     .merge(look.textStyle)
-    .copyWith(color: look.foreground);
+    .copyWith(color: look.foregroundColor);
 
 Widget _figure(
   NeumorphicThemeData t,

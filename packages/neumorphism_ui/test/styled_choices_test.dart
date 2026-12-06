@@ -22,7 +22,9 @@ bool _fills(WidgetTester tester, Color color) =>
     tester
         .widgetList<NeumorphicSurface>(find.byType(NeumorphicSurface))
         .any(
-          (s) => RawStyleOf([s.style, s.themeStyle], s.states).fill == color,
+          (s) =>
+              RawStyleOf([s.style, s.themeStyle], s.states).backgroundColor ==
+              color,
         ) ||
     tester
         .widgetList<DecoratedBox>(find.byType(DecoratedBox))
@@ -200,8 +202,12 @@ void main() {
     testWidgets('$name resolves widget fill before component theme', (
       tester,
     ) async {
-      const red = NeumorphicStyle(fill: WidgetStatePropertyAll(Colors.red));
-      const blue = NeumorphicStyle(fill: WidgetStatePropertyAll(Colors.blue));
+      const red = NeumorphicStyle(
+        backgroundColor: WidgetStatePropertyAll(Colors.red),
+      );
+      const blue = NeumorphicStyle(
+        backgroundColor: WidgetStatePropertyAll(Colors.blue),
+      );
       final theme = setTheme(NeumorphicThemeData.porcelain(), red);
       await mount(tester, build(null), theme);
       // A cap carries the style: a surface's own, or a bank cell's face fill.

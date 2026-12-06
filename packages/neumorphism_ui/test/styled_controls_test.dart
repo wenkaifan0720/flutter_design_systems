@@ -172,14 +172,14 @@ void main() {
       ) async {
         var presses = 0;
         final style = NeumorphicStyle(
-          fill: WidgetStateProperty.resolveWith(
+          backgroundColor: WidgetStateProperty.resolveWith(
             (states) => states.contains(WidgetState.pressed)
                 ? Colors.blue
                 : states.contains(WidgetState.hovered)
                 ? Colors.green
                 : Colors.red,
           ),
-          overlay: const WidgetStatePropertyAll(Colors.transparent),
+          overlayColor: const WidgetStatePropertyAll(Colors.transparent),
         );
         await mount(
           tester,

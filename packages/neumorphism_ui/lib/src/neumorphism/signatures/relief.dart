@@ -747,11 +747,11 @@ class NeumorphicRelief extends StatelessWidget {
           weight: FontWeight.w300,
           tracking: -.02,
         )
-        .copyWith(color: look.foreground);
+        .copyWith(color: look.foregroundColor);
     final sub = (desk ? t.textTheme.caption : t.textTheme.micro)
         .copyWith(fontWeight: FontWeight.w700, color: c.inkSecondary)
         .merge(look.textStyle)
-        .copyWith(color: look.foreground);
+        .copyWith(color: look.foregroundColor);
     final heading = Column(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -776,7 +776,7 @@ class NeumorphicRelief extends StatelessWidget {
                         color: c.inkSecondary,
                       )
                       .merge(look.textStyle)
-                      .copyWith(color: look.foreground),
+                      .copyWith(color: look.foregroundColor),
                 ),
               ),
             ],

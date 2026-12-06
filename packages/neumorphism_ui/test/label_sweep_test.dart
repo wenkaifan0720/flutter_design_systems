@@ -55,7 +55,7 @@ void main() {
         await settle(tester);
         Future<DesignReport> read() =>
             const DesignLabelCheck(
-              look: 'Neumorphism',
+              label: 'Neumorphism',
               drawnTolerance: 0.5,
             ).check(
               tester.element(find.byType(GalleryApp)),

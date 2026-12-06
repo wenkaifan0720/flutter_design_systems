@@ -67,7 +67,7 @@ class NeumorphicLed extends StatelessWidget {
       t.markStyle,
     ], NeumorphicStatesScope.of(context));
     final box = neumorphicSizeOf(look, Size.square(size));
-    final tone = look.fill;
+    final tone = look.backgroundColor;
     final flat = NeumorphicFlatScope.of(context);
     return neumorphicPaint(box.width, box.height, (c, box, tone, flat), (
       canvas,
@@ -170,7 +170,7 @@ class NeumorphicLiveText extends StatelessWidget {
       style,
       t.labelStyle,
     ], NeumorphicStatesScope.of(context));
-    final ink = look.foreground ?? (lit ? c.pigmentInkLit : c.pigmentInk);
+    final ink = look.foregroundColor ?? (lit ? c.pigmentInkLit : c.pigmentInk);
     final type = (large ? t.textTheme.caption : t.textTheme.micro)
         .copyWith(fontWeight: large ? FontWeight.w600 : FontWeight.w700)
         .merge(look.textStyle)
@@ -249,7 +249,7 @@ class NeumorphicShapeMark extends StatelessWidget {
       style,
       t.markStyle,
     ], NeumorphicStatesScope.of(context));
-    final ink = look.foreground ?? c.inkSecondary;
+    final ink = look.foregroundColor ?? c.inkSecondary;
     final box = neumorphicSizeOf(look, Size.square(size));
     return neumorphicPaint(box.width, box.height, (ink, shape, box), (
       canvas,
@@ -323,7 +323,7 @@ class NeumorphicMonogram extends StatelessWidget {
     final words = t.textTheme.micro
         .copyWith(fontWeight: FontWeight.w700, color: t.colors.inkSecondary)
         .merge(look.textStyle)
-        .copyWith(color: look.foreground);
+        .copyWith(color: look.foregroundColor);
     final measure = TextPainter(
       text: TextSpan(text: initials, style: words),
       textDirection: Directionality.of(context),
@@ -478,7 +478,7 @@ class NeumorphicIconWell extends StatelessWidget {
           child: neumorphicIconSlot(
             icon,
             size: glyph,
-            color: look.foreground ?? (live ? c.pigment : c.inkSecondary),
+            color: look.foregroundColor ?? (live ? c.pigment : c.inkSecondary),
           ),
         ),
       ),
@@ -532,7 +532,7 @@ class NeumorphicBrandMark extends StatelessWidget {
     ], NeumorphicStatesScope.of(context));
     final box = neumorphicSizeOf(look, Size.square(size));
     final relief = neumorphicElevation(t, look);
-    final fill = look.fill;
+    final fill = look.backgroundColor;
     final flat = NeumorphicFlatScope.of(context);
     return neumorphicPaint(
       box.width,

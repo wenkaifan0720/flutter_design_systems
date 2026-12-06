@@ -1255,11 +1255,13 @@ class _NeumorphicMenuState<T> extends State<NeumorphicMenu<T>> {
                                   !held &&
                                   states.contains(WidgetState.focused);
                               final row = CustomPaint(
-                                painter: held || (chosen && look.fill != null)
+                                painter:
+                                    held ||
+                                        (chosen && look.backgroundColor != null)
                                     ? _MenuRowRelief(
                                         t.colors,
                                         neumorphicElevation(t, look),
-                                        look.fill ?? t.colors.ground,
+                                        look.backgroundColor ?? t.colors.ground,
                                         rowBorderOf(i),
                                       )
                                     : over || (keys && !chosen)
@@ -1301,7 +1303,7 @@ class _NeumorphicMenuState<T> extends State<NeumorphicMenu<T>> {
                                                   context,
                                                   RawGlyph.check,
                                                   color:
-                                                      look.foreground ??
+                                                      look.foregroundColor ??
                                                       t.colors.pigmentInkLit,
                                                   size: look.iconSize,
                                                 )
@@ -1313,13 +1315,14 @@ class _NeumorphicMenuState<T> extends State<NeumorphicMenu<T>> {
                                                     ? Icon(
                                                         NeumorphicGlyphs
                                                             .triangleAlert,
-                                                        color: look.foreground,
+                                                        color: look
+                                                            .foregroundColor,
                                                         size: look.iconSize,
                                                       )
                                                     : null)
                                               : neumorphicIconSlot(
                                                   widget.items[i].icon!,
-                                                  color: look.foreground,
+                                                  color: look.foregroundColor,
                                                   size: look.iconSize,
                                                 ),
                                         ),
@@ -1341,7 +1344,7 @@ class _NeumorphicMenuState<T> extends State<NeumorphicMenu<T>> {
                                                 )
                                                 .merge(look.textStyle)
                                                 .copyWith(
-                                                  color: look.foreground,
+                                                  color: look.foregroundColor,
                                                 ),
                                           ),
                                         ),
@@ -1363,7 +1366,7 @@ class _NeumorphicMenuState<T> extends State<NeumorphicMenu<T>> {
                                             style: t.textTheme.micro
                                                 .merge(look.textStyle)
                                                 .copyWith(
-                                                  color: look.foreground,
+                                                  color: look.foregroundColor,
                                                 ),
                                           ),
                                         ),
@@ -1375,7 +1378,7 @@ class _NeumorphicMenuState<T> extends State<NeumorphicMenu<T>> {
                                           context,
                                           RawGlyph.check,
                                           color:
-                                              look.foreground ??
+                                              look.foregroundColor ??
                                               t.colors.pigmentInkLit,
                                           size: look.iconSize,
                                         ),
@@ -1385,7 +1388,7 @@ class _NeumorphicMenuState<T> extends State<NeumorphicMenu<T>> {
                                 ),
                               );
                               return NeumorphicChosenBand(
-                                chosen: chosen && look.fill == null,
+                                chosen: chosen && look.backgroundColor == null,
                                 border: rowBorderOf(i),
                                 child: row,
                               );
@@ -1749,7 +1752,7 @@ class NeumorphicTooltipFace extends StatelessWidget {
                   neumorphicStyleOf([
                     style,
                     NeumorphicTheme.of(context).tooltipStyle,
-                  ], const {}).foreground ??
+                  ], const {}).foregroundColor ??
                   NeumorphicTheme.of(context).colors.ink,
             ),
       ),
@@ -2101,10 +2104,10 @@ class NeumorphicSnackBar extends StatelessWidget {
     };
     final titleStyle = t.textTheme.title
         .merge(look.textStyle)
-        .copyWith(color: look.foreground);
+        .copyWith(color: look.foregroundColor);
     final messageStyle = t.textTheme.body
         .merge(look.textStyle)
-        .copyWith(color: look.foreground);
+        .copyWith(color: look.foregroundColor);
     // The first line stands on the line of the keys beside it, the middle of their targets: from the top of the row
     // it sat a line above 'Undo' and the dismiss key. With no key it stays at the top. The dismiss key stands at the
     // medium line, as an icon key does; the act's link, at the touch floor, stands in a slot as tall, so the words, the
@@ -2158,7 +2161,7 @@ class NeumorphicSnackBar extends StatelessWidget {
                     child: neumorphicIconSlot(
                       neumorphicGlyph(context, icon),
                       size: glyph,
-                      color: look.foreground,
+                      color: look.foregroundColor,
                     ),
                   ),
                   const SizedBox(width: 12),

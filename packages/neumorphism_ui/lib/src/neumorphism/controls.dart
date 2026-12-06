@@ -644,7 +644,7 @@ class NeumorphicTapFace extends StatelessWidget {
         // No wash by default, hovered or pressed: an app's own `overlay` style is the only tint, drawn in the
         // face's exact outline for the states it resolves.
         // The wrapper stays in the tree either way, so a face never remounts when the wash comes and goes.
-        final overlay = look.overlay?.resolve(states);
+        final overlay = look.overlayColor?.resolve(states);
         face = CustomPaint(
           foregroundPainter: overlay == null || overlay.a == 0
               ? null
@@ -675,7 +675,7 @@ class NeumorphicTapFace extends StatelessWidget {
                 : _PressRelief(
                     theme.colors,
                     neumorphicElevation(theme, look),
-                    look.fill,
+                    look.backgroundColor,
                     depth,
                     radius,
                     round,
@@ -1397,7 +1397,8 @@ class _ActButtonState extends State<_ActButton> {
     final act = _ActMeasures(context, widget.size, look);
     final height = act.height;
     // A face the style fills takes the ink that reads on it; with no fill, the accent's face takes the accent's ink.
-    final ink = look.foreground ?? neumorphicInkOn(look.fill, c);
+    final ink =
+        look.foregroundColor ?? neumorphicInkOn(look.backgroundColor, c);
     final words = act.words.copyWith(color: ink);
     final glyph = act.glyph;
     var shape =
@@ -1483,13 +1484,13 @@ class _ActButtonState extends State<_ActButton> {
                 widget.round ? diameter / 2 : t.shapes.control,
                 down,
                 border: border,
-                fill: look.fill,
+                fill: look.backgroundColor,
                 // High contrast prints the act's fine outline too, as it does every part's.
                 side:
                     look.side ??
-                    (look.edge != null || t.highContrast
+                    (look.sideColor != null || t.highContrast
                         ? BorderSide(
-                            color: look.edge ?? c.edge,
+                            color: look.sideColor ?? c.edge,
                             width: neumorphicEdgeWidth,
                           )
                         : null),
@@ -1781,18 +1782,18 @@ class _LineButton extends StatelessWidget {
                                 neumorphicIconSlot(
                                   icon,
                                   size: act?.glyph ?? look.iconSize ?? 18,
-                                  color: look.foreground ?? ink,
+                                  color: look.foregroundColor ?? ink,
                                 ),
                             act?.glyph ?? look.iconSize ?? 18,
                             busy && showBusy,
-                            look.foreground ?? ink,
+                            look.foregroundColor ?? ink,
                           ),
                         neumorphicLabel(
                           neumorphicText(
                             label,
                             style: words(look).copyWith(
                               color:
-                                  look.foreground ??
+                                  look.foregroundColor ??
                                   (danger ? t.colors.danger : null),
                             ),
                             textAlign: TextAlign.center,
@@ -1805,7 +1806,7 @@ class _LineButton extends StatelessWidget {
                       ],
                     ),
                     busy && showBusy && leading == null && icon == null,
-                    look.foreground ?? ink,
+                    look.foregroundColor ?? ink,
                   ),
                 ),
               ),
@@ -1909,7 +1910,7 @@ class _QuietButton extends StatelessWidget {
           // Its words are in the pigment's ink, the look's mark of what is live (law 5): in the plain ink, with no face, a
           // live text button read as the out-of-use one beside it.
           final ink =
-              look.foreground ??
+              look.foregroundColor ??
               (danger ? t.colors.danger : t.colors.pigmentInk);
           final outline = look.shape ?? shape;
           return ConstrainedBox(
@@ -2324,9 +2325,9 @@ class NeumorphicLink extends StatelessWidget {
     // button's press and lift back.
     final idle = neumorphicStyleOf([style, themeStyle], <WidgetState>{});
     final faced =
-        idle.fill != null ||
+        idle.backgroundColor != null ||
         idle.side != null ||
-        idle.edge != null ||
+        idle.sideColor != null ||
         idle.shape != null;
     final disabled = onPressed == null && !busy;
     return Align(
@@ -2351,7 +2352,7 @@ class NeumorphicLink extends StatelessWidget {
             final states = NeumorphicStatesScope.of(context);
             final look = neumorphicStyleOf([style, themeStyle], states);
             // A link is live: its words in the pigment's ink (law 5), its underline quiet until pressed.
-            final ink = look.foreground ?? t.colors.pigmentInk;
+            final ink = look.foregroundColor ?? t.colors.pigmentInk;
             final words = t.textTheme.caption
                 .copyWith(
                   color: t.colors.pigmentInk,
@@ -2381,9 +2382,9 @@ class NeumorphicLink extends StatelessWidget {
                   NeumorphicRoundedBorder(radius: t.shapes.control),
             );
             final hasFace =
-                look.fill != null ||
+                look.backgroundColor != null ||
                 look.side != null ||
-                look.edge != null ||
+                look.sideColor != null ||
                 look.shape != null;
             return AnimatedNeumorphicShape(
               shape: border,
@@ -2438,14 +2439,14 @@ class NeumorphicLink extends StatelessWidget {
                 if (hasFace) {
                   content = DecoratedBox(
                     decoration: ShapeDecoration(
-                      color: look.fill,
+                      color: look.backgroundColor,
                       shape: frame.copyWith(
                         side:
                             look.side ??
-                            (look.edge == null
+                            (look.sideColor == null
                                 ? BorderSide.none
                                 : BorderSide(
-                                    color: look.edge!,
+                                    color: look.sideColor!,
                                     width: neumorphicEdgeWidth,
                                   )),
                       ),
@@ -2683,7 +2684,7 @@ class NeumorphicRoundButton extends StatelessWidget {
                 look.iconSize ??
                 iconSize ??
                 (faceSize * .46).clamp(18, 28).toDouble(),
-            color: look.foreground ?? (selected ? c.pigmentInkLit : c.ink),
+            color: look.foregroundColor ?? (selected ? c.pigmentInkLit : c.ink),
           ),
         );
         // Out of use it reads as the buttons do: a shallow relief, its ink quiet.
@@ -3185,7 +3186,7 @@ class NeumorphicChip extends StatelessWidget {
             color: pigment ? c.ink : c.inkSecondary,
           )
           .merge(look.textStyle)
-          .copyWith(color: look.foreground);
+          .copyWith(color: look.foregroundColor);
       final mark =
           leading ??
           (icon != null
@@ -3193,7 +3194,8 @@ class NeumorphicChip extends StatelessWidget {
                   icon,
                   size: look.iconSize ?? 18,
                   color:
-                      look.foreground ?? (pigment ? c.pigment : c.inkSecondary),
+                      look.foregroundColor ??
+                      (pigment ? c.pigment : c.inkSecondary),
                 )
               : selected
               ? const NeumorphicLed()
@@ -3225,7 +3227,7 @@ class NeumorphicChip extends StatelessWidget {
                 neumorphicIconSlot(
                   trailingIcon,
                   size: look.iconSize ?? 18,
-                  color: look.foreground ?? c.inkSecondary,
+                  color: look.foregroundColor ?? c.inkSecondary,
                 ),
             ],
           ),
@@ -3543,13 +3545,13 @@ class NeumorphicLatchGroup extends StatelessWidget {
                         color: on ? c.ink : c.inkSecondary,
                       )
                       .merge(look.textStyle)
-                      .copyWith(color: look.foreground);
+                      .copyWith(color: look.foregroundColor);
                   final mark = o.icon != null
                       ? neumorphicIconSlot(
                           o.icon,
                           size: look.iconSize ?? 18,
                           color:
-                              look.foreground ??
+                              look.foregroundColor ??
                               (on ? c.pigmentInkLit : c.inkSecondary),
                         )
                       // A latch with no icon carries the pigment as an LED: latched reads with no shadow visible. Off has
@@ -3577,10 +3579,10 @@ class NeumorphicLatchGroup extends StatelessWidget {
                       ),
                     ),
                   );
-                  if (look.fill != null) {
+                  if (look.backgroundColor != null) {
                     face = DecoratedBox(
                       decoration: ShapeDecoration(
-                        color: look.fill,
+                        color: look.backgroundColor,
                         shape: cell.border,
                       ),
                       child: face,
@@ -3605,7 +3607,7 @@ class NeumorphicLatchGroup extends StatelessWidget {
         selected: chosen,
         minCellWidth: need,
         side: bank.side,
-        edge: bank.edge,
+        edge: bank.sideColor,
         corners: bank.corners,
         naturalWidth: 390,
         // The tallest label at the cell's width: a label that wraps makes its row taller.
@@ -4081,10 +4083,12 @@ class _NeumorphicTextFieldState extends State<NeumorphicTextField> {
     final look = neumorphicStyleOf([widget.style, t.textFieldStyle], states);
     final shape = look.shape;
     final text = neumorphicEntryStyle(
-      t.textTheme.body.merge(look.textStyle).copyWith(color: look.foreground),
+      t.textTheme.body
+          .merge(look.textStyle)
+          .copyWith(color: look.foregroundColor),
     );
     final hintStyle = text.copyWith(
-      color: look.foreground ?? t.colors.inkTertiary,
+      color: look.foregroundColor ?? t.colors.inkTertiary,
     );
     final multi = widget.maxLines > 1;
     // The box's control height: one line is centred in it, and the first of several stands where that line does. Large
@@ -4492,13 +4496,13 @@ class NeumorphicSendButton extends StatelessWidget {
                           diameter / 2,
                           down,
                           border: border,
-                          fill: look.fill,
+                          fill: look.backgroundColor,
                           side:
                               look.side ??
-                              (look.edge == null
+                              (look.sideColor == null
                                   ? null
                                   : BorderSide(
-                                      color: look.edge!,
+                                      color: look.sideColor!,
                                       width: neumorphicEdgeWidth,
                                     )),
                           elevation: neumorphicElevation(t, look),
@@ -4518,8 +4522,8 @@ class NeumorphicSendButton extends StatelessWidget {
                             NeumorphicGlyphs.sendHorizontal,
                             size: look.iconSize ?? 17,
                             color:
-                                look.foreground ??
-                                neumorphicInkOn(look.fill, t.colors),
+                                look.foregroundColor ??
+                                neumorphicInkOn(look.backgroundColor, t.colors),
                           ),
                         ),
                       ),
@@ -4641,7 +4645,7 @@ class NeumorphicSelectField extends StatelessWidget {
                         value,
                         style: t.textTheme.body
                             .merge(look.textStyle)
-                            .copyWith(color: look.foreground),
+                            .copyWith(color: look.foregroundColor),
                       ),
                     ),
                     if (note != null)
@@ -4650,14 +4654,14 @@ class NeumorphicSelectField extends StatelessWidget {
                           note!,
                           style: t.textTheme.caption
                               .merge(look.textStyle)
-                              .copyWith(color: look.foreground),
+                              .copyWith(color: look.foregroundColor),
                         ),
                       ),
                     neumorphicGlyph(
                       context,
                       RawGlyph.dropdown,
                       size: look.iconSize ?? 18,
-                      color: look.foreground ?? t.colors.inkSecondary,
+                      color: look.foregroundColor ?? t.colors.inkSecondary,
                     ),
                   ],
                 ),
@@ -5026,7 +5030,7 @@ class NeumorphicChoices extends StatelessWidget {
                                             fontWeight: FontWeight.w600,
                                           ))
                                     .merge(look.textStyle)
-                                    .copyWith(color: look.foreground),
+                                    .copyWith(color: look.foregroundColor),
                             textAlign: notes
                                 ? TextAlign.start
                                 : TextAlign.center,
@@ -5037,7 +5041,7 @@ class NeumorphicChoices extends StatelessWidget {
                               o.note!,
                               style: t.textTheme.micro
                                   .merge(look.textStyle)
-                                  .copyWith(color: look.foreground),
+                                  .copyWith(color: look.foregroundColor),
                             ),
                           ],
                         ],
@@ -5164,7 +5168,7 @@ class NeumorphicNumberField extends StatelessWidget {
     final scaler = MediaQuery.textScalerOf(context);
     final figure = t.textTheme.title.tabular
         .merge(look.textStyle)
-        .copyWith(color: look.foreground);
+        .copyWith(color: look.foregroundColor);
     final unitWord = unit == null
         ? 0.0
         : neumorphicWidestWord(
@@ -5715,13 +5719,13 @@ class NeumorphicSwitch extends StatelessWidget {
                               NeumorphicRoundedBorder(radius: size.height / 2),
                           size.height * .125,
                         ),
-                        fill: look.fill,
-                        foreground: look.foreground,
+                        fill: look.backgroundColor,
+                        foreground: look.foregroundColor,
                         side:
                             look.side ??
-                            (look.edge != null || t.highContrast
+                            (look.sideColor != null || t.highContrast
                                 ? BorderSide(
-                                    color: look.edge ?? t.colors.edge,
+                                    color: look.sideColor ?? t.colors.edge,
                                     width: neumorphicEdgeWidth,
                                   )
                                 : BorderSide.none),
@@ -5878,7 +5882,7 @@ class NeumorphicSwitchRow extends StatelessWidget {
                           label,
                           style: t.textTheme.title
                               .merge(look.textStyle)
-                              .copyWith(color: look.foreground),
+                              .copyWith(color: look.foregroundColor),
                         ),
                         if (subtitle != null)
                           neumorphicText(
@@ -5887,7 +5891,8 @@ class NeumorphicSwitchRow extends StatelessWidget {
                                 .merge(look.textStyle)
                                 .copyWith(
                                   color:
-                                      look.foreground ?? t.colors.inkTertiary,
+                                      look.foregroundColor ??
+                                      t.colors.inkTertiary,
                                 ),
                           ),
                       ],
@@ -6456,8 +6461,8 @@ class _NeumorphicSliderState extends State<NeumorphicSlider> {
                                   rtl,
                                   border: border,
                                   knobBorder: t.shapes.circle(26),
-                                  fill: look.fill,
-                                  foreground: look.foreground,
+                                  fill: look.backgroundColor,
+                                  foreground: look.foregroundColor,
                                   side: neumorphicRim(t, look, c.edge, 1.5),
                                   elevation: neumorphicElevation(t, look),
                                 ),
@@ -6570,7 +6575,7 @@ class NeumorphicProgress extends StatelessWidget {
             rtl,
             border: neumorphicCut(context, look, t.shapes.capsule),
             knobBorder: t.shapes.circle(26),
-            fill: look.fill,
+            fill: look.backgroundColor,
             side: look.side,
             elevation: neumorphicElevation(t, look),
           ),
@@ -6582,13 +6587,13 @@ class NeumorphicProgress extends StatelessWidget {
               start ?? const Text(''),
               style: t.textTheme.micro.tabular
                   .merge(look.textStyle)
-                  .copyWith(color: look.foreground),
+                  .copyWith(color: look.foregroundColor),
             ),
             end: neumorphicText(
               end ?? const Text(''),
               style: t.textTheme.micro.tabular
                   .merge(look.textStyle)
-                  .copyWith(color: look.foreground),
+                  .copyWith(color: look.foregroundColor),
             ),
           ),
       ],

@@ -178,9 +178,9 @@ class NeumorphicTextContextMenu extends StatelessWidget {
         ).copyWith(
           side:
               look.side ??
-              (look.edge != null || t.highContrast
+              (look.sideColor != null || t.highContrast
                   ? BorderSide(
-                      color: look.edge ?? c.edge,
+                      color: look.sideColor ?? c.edge,
                       width: neumorphicEdgeWidth,
                     )
                   : BorderSide.none),
@@ -190,7 +190,7 @@ class NeumorphicTextContextMenu extends StatelessWidget {
         color.withValues(alpha: math.min(1.0, color.a * relief.strength));
     Widget frame(Widget child) => DecoratedBox(
       decoration: ShapeDecoration(
-        color: look.fill ?? c.ground,
+        color: look.backgroundColor ?? c.ground,
         shape: border,
         shadows:
             relief.shadows ??
@@ -244,7 +244,7 @@ class NeumorphicTextContextMenu extends StatelessWidget {
                     labelOf(context, item),
                     style: t.textTheme.caption
                         .merge(look.textStyle)
-                        .copyWith(color: look.foreground ?? c.ink),
+                        .copyWith(color: look.foregroundColor ?? c.ink),
                   ),
                 ),
               ),

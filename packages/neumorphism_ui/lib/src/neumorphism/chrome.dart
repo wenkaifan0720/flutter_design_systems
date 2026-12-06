@@ -111,7 +111,7 @@ class NeumorphicBrandRow extends StatelessWidget {
             style: t.textTheme
                 .text(20, 26, weight: FontWeight.w800, tracking: -.02)
                 .merge(look.textStyle)
-                .copyWith(color: look.foreground),
+                .copyWith(color: look.foregroundColor),
           ),
         ),
       ],
@@ -346,7 +346,7 @@ class NeumorphicRailSet extends StatelessWidget {
                     label!,
                     style: t.textTheme.micro
                         .merge(look.textStyle)
-                        .copyWith(color: look.foreground),
+                        .copyWith(color: look.foregroundColor),
                   ),
                 )
               : NeumorphicSplit(
@@ -354,7 +354,7 @@ class NeumorphicRailSet extends StatelessWidget {
                     label!,
                     style: t.textTheme.micro
                         .merge(look.textStyle)
-                        .copyWith(color: look.foreground),
+                        .copyWith(color: look.foregroundColor),
                   ),
                   end: trailing!,
                 ),
@@ -465,7 +465,7 @@ class NeumorphicRailLink extends StatelessWidget {
                               : t.colors.inkSecondary,
                         )
                         .merge(look.textStyle)
-                        .copyWith(color: look.foreground),
+                        .copyWith(color: look.foregroundColor),
                   ),
                 ),
               ),
@@ -477,7 +477,7 @@ class NeumorphicRailLink extends StatelessWidget {
                         .copyWith(fontWeight: FontWeight.w700)
                         .tabular
                         .merge(look.textStyle)
-                        .copyWith(color: look.foreground),
+                        .copyWith(color: look.foregroundColor),
                   ),
                 ),
             ],
@@ -489,9 +489,9 @@ class NeumorphicRailLink extends StatelessWidget {
               );
           final face =
               selected ||
-              look.fill != null ||
+              look.backgroundColor != null ||
               look.side != null ||
-              look.edge != null ||
+              look.sideColor != null ||
               look.shape != null;
           return ConstrainedBox(
             constraints: BoxConstraints(
@@ -1083,7 +1083,7 @@ class _TabFace extends StatelessWidget {
             neumorphicIconSlot(
               item.icon,
               size: look.iconSize ?? 22,
-              color: look.foreground ?? (on ? c.pigment : c.inkTertiary),
+              color: look.foregroundColor ?? (on ? c.pigment : c.inkTertiary),
             ),
             // Held by its foot on the icon's shoulder, so a larger text grows it up and away from the icon: held
             // by its top, twice the text hung it down over the whole icon.
@@ -1106,7 +1106,7 @@ class _TabFace extends StatelessWidget {
                   color: on ? c.ink : c.inkTertiary,
                 )
                 .merge(look.textStyle)
-                .copyWith(color: look.foreground),
+                .copyWith(color: look.foregroundColor),
           ),
         ),
       ],
@@ -1161,7 +1161,7 @@ class _NavRowFace extends StatelessWidget {
         neumorphicIconSlot(
           item.icon,
           size: look.iconSize ?? 20,
-          color: look.foreground ?? (on ? c.pigment : c.inkSecondary),
+          color: look.foregroundColor ?? (on ? c.pigment : c.inkSecondary),
         ),
         const SizedBox(width: 12),
         Expanded(
@@ -1174,7 +1174,7 @@ class _NavRowFace extends StatelessWidget {
                     color: on ? c.ink : c.inkSecondary,
                   )
                   .merge(look.textStyle)
-                  .copyWith(color: look.foreground),
+                  .copyWith(color: look.foregroundColor),
             ),
           ),
         ),
@@ -1187,7 +1187,7 @@ class _NavRowFace extends StatelessWidget {
                 .copyWith(fontWeight: FontWeight.w700)
                 .tabular
                 .merge(look.textStyle)
-                .copyWith(color: look.foreground),
+                .copyWith(color: look.foregroundColor),
           ),
       ],
     );
@@ -1368,7 +1368,7 @@ class _ActKey extends StatelessWidget {
       // A plain key sinks through one depth under a press, as every moulded part does.
       pressRelief: action.accent,
       style: action.accent
-          ? NeumorphicStyle(fill: WidgetStatePropertyAll(c.pigment))
+          ? NeumorphicStyle(backgroundColor: WidgetStatePropertyAll(c.pigment))
           : null,
       child: action.accent
           ? neumorphicOwnSize(
@@ -1653,22 +1653,22 @@ class NeumorphicScaffold extends StatelessWidget {
       ],
     );
     // The page's own words and icons, where its style gives them.
-    if (look.textStyle != null || look.foreground != null) {
+    if (look.textStyle != null || look.foregroundColor != null) {
       page = DefaultTextStyle.merge(
         style: (look.textStyle ?? const TextStyle()).copyWith(
-          color: look.foreground,
+          color: look.foregroundColor,
         ),
         child: page,
       );
     }
-    if (look.iconSize != null || look.foreground != null) {
+    if (look.iconSize != null || look.foregroundColor != null) {
       page = IconTheme.merge(
-        data: IconThemeData(size: look.iconSize, color: look.foreground),
+        data: IconThemeData(size: look.iconSize, color: look.foregroundColor),
         child: page,
       );
     }
     return ColoredBox(
-      color: look.fill ?? t.colors.ground,
+      color: look.backgroundColor ?? t.colors.ground,
       // The pilaster and the page are two traversal groups: Tab walks the pilaster, then the page from its top, and never
       // jumps across between rows that happen to stand level (a page's second field beside a pilaster's place).
       child: showRail
@@ -2034,7 +2034,7 @@ class NeumorphicAppBar extends StatelessWidget {
                             title!,
                             style: t.textTheme.title
                                 .merge(look.textStyle)
-                                .copyWith(color: look.foreground),
+                                .copyWith(color: look.foregroundColor),
                           ),
                         ),
                       ),
@@ -2043,7 +2043,7 @@ class NeumorphicAppBar extends StatelessWidget {
                         subtitle!,
                         style: t.textTheme.caption
                             .merge(look.textStyle)
-                            .copyWith(color: look.foreground),
+                            .copyWith(color: look.foregroundColor),
                       ),
                   ],
                 ),
@@ -2560,7 +2560,7 @@ class NeumorphicErrorState extends StatelessWidget {
                   neumorphicIconSlot(
                     icon ?? neumorphicGlyph(context, RawGlyph.warning),
                     size: look.iconSize ?? 14,
-                    color: look.foreground ?? t.colors.inkSecondary,
+                    color: look.foregroundColor ?? t.colors.inkSecondary,
                   ),
                 ],
               ),
@@ -2570,7 +2570,7 @@ class NeumorphicErrorState extends StatelessWidget {
               textAlign: TextAlign.center,
               style: t.textTheme.title
                   .merge(look.textStyle)
-                  .copyWith(color: look.foreground),
+                  .copyWith(color: look.foregroundColor),
             ),
             if (message != null)
               neumorphicText(
@@ -2578,7 +2578,7 @@ class NeumorphicErrorState extends StatelessWidget {
                 textAlign: TextAlign.center,
                 style: t.textTheme.caption
                     .merge(look.textStyle)
-                    .copyWith(color: look.foreground),
+                    .copyWith(color: look.foregroundColor),
               ),
             if (onRetry != null)
               Padding(

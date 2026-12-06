@@ -520,7 +520,7 @@ void main() {
       addTearDown(tester.view.reset);
       final theme = NeumorphicThemeData.porcelain().copyWith(
         buttonStyle: NeumorphicStyle(
-          overlay: WidgetStateProperty.resolveWith(
+          overlayColor: WidgetStateProperty.resolveWith(
             (states) => states.contains(WidgetState.hovered)
                 ? const Color(0x40000000)
                 : null,

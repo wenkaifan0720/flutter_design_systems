@@ -483,7 +483,7 @@ RawCommandPalette _palette({
             RawGlyph.search,
             size: look.iconSize ?? 18,
             color:
-                look.foreground ??
+                look.foregroundColor ??
                 NeumorphicTheme.of(context).colors.inkTertiary,
           );
         },
@@ -498,7 +498,9 @@ RawCommandPalette _palette({
         group,
         style: NeumorphicTheme.of(context).textTheme.micro
             .merge(neumorphicStyleOf([style], const {}).textStyle)
-            .copyWith(color: neumorphicStyleOf([style], const {}).foreground),
+            .copyWith(
+              color: neumorphicStyleOf([style], const {}).foregroundColor,
+            ),
       ),
     ),
   ),
@@ -509,7 +511,9 @@ RawCommandPalette _palette({
       textAlign: TextAlign.center,
       style: NeumorphicTheme.of(context).textTheme.caption
           .merge(neumorphicStyleOf([style], const {}).textStyle)
-          .copyWith(color: neumorphicStyleOf([style], const {}).foreground),
+          .copyWith(
+            color: neumorphicStyleOf([style], const {}).foregroundColor,
+          ),
     ),
   ),
   itemBuilder: (context, command, states) => NeumorphicPanelRow(
@@ -632,7 +636,7 @@ class NeumorphicMenuBar extends StatelessWidget {
                   ? NeumorphicPanelRowRelief(
                       c,
                       neumorphicElevation(t, own),
-                      own.fill,
+                      own.backgroundColor,
                       shape,
                     )
                   : null,
@@ -661,7 +665,7 @@ class NeumorphicMenuBar extends StatelessWidget {
                           )
                           .merge(own.textStyle)
                           .copyWith(
-                            color: entry.enabled ? own.foreground : null,
+                            color: entry.enabled ? own.foregroundColor : null,
                           ),
                     ),
                   ),

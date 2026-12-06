@@ -97,7 +97,7 @@ class NeumorphicButtonGroup extends StatelessWidget {
           selected: -1,
           minCellWidth: metrics.least,
           side: metrics.look.side,
-          edge: metrics.look.edge,
+          edge: metrics.look.sideColor,
           corners: metrics.look.corners,
           naturalWidth: items.length * 120.0,
           contentHeight: metrics.contentHeight,
@@ -184,7 +184,7 @@ class NeumorphicKbd extends StatelessWidget {
     final words = t.textTheme.micro.tabular
         .copyWith(color: c.inkSecondary, fontWeight: FontWeight.w700)
         .merge(look.textStyle)
-        .copyWith(color: look.foreground);
+        .copyWith(color: look.foregroundColor);
     Widget cap(String key) => NeumorphicSurface(
       cast: NeumorphicSurfaceLevel.part,
       style: style,
@@ -331,7 +331,7 @@ class NeumorphicToggleGroup<T> extends StatelessWidget {
           selected: -1,
           minCellWidth: metrics.least,
           side: metrics.look.side,
-          edge: metrics.look.edge,
+          edge: metrics.look.sideColor,
           corners: metrics.look.corners,
           naturalWidth: items.length * 104.0,
           contentHeight: metrics.contentHeight,
@@ -528,7 +528,8 @@ class NeumorphicSplitButton extends StatelessWidget {
               ? const EdgeInsetsDirectional.only(end: 44).resolve(dir)
               : const EdgeInsetsDirectional.only(start: 200).resolve(dir),
         );
-        final ink = look.foreground ?? neumorphicInkOn(look.fill, c);
+        final ink =
+            look.foregroundColor ?? neumorphicInkOn(look.backgroundColor, c);
         final content = isMain
             ? Padding(
                 padding:
@@ -586,7 +587,7 @@ class NeumorphicSplitButton extends StatelessWidget {
               painter: _SplitHalf(
                 c,
                 shape,
-                look.fill,
+                look.backgroundColor,
                 neumorphicElevation(t, look),
                 NeumorphicFlatScope.of(context),
                 isMain,
@@ -852,7 +853,9 @@ Widget _cellContent(
               neumorphicIconSlot(
                 icon,
                 size: look.iconSize ?? 18,
-                color: look.foreground ?? (selected ? c.pigmentInkLit : c.ink),
+                color:
+                    look.foregroundColor ??
+                    (selected ? c.pigmentInkLit : c.ink),
               ),
               const SizedBox(width: 8),
             ],
@@ -861,10 +864,9 @@ Widget _cellContent(
                 neumorphicText(
                   label,
                   textAlign: TextAlign.center,
-                  style: _words(
-                    t,
-                    look,
-                  ).copyWith(color: c.ink).copyWith(color: look.foreground),
+                  style: _words(t, look)
+                      .copyWith(color: c.ink)
+                      .copyWith(color: look.foregroundColor),
                 ),
               ),
             ),
@@ -873,9 +875,9 @@ Widget _cellContent(
       ),
     ),
   );
-  if (look.fill != null) {
+  if (look.backgroundColor != null) {
     face = DecoratedBox(
-      decoration: ShapeDecoration(color: look.fill, shape: border),
+      decoration: ShapeDecoration(color: look.backgroundColor, shape: border),
       child: face,
     );
   }

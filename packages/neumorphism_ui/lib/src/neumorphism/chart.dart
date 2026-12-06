@@ -1465,7 +1465,7 @@ class NeumorphicSparkline extends StatelessWidget {
               points,
               t.colors,
               rtl: Directionality.of(context) == TextDirection.rtl,
-              ink: look.foreground,
+              ink: look.foregroundColor,
             ),
           ),
         ),

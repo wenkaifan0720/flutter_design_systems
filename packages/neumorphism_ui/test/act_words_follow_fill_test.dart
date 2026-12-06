@@ -75,8 +75,10 @@ const _cap = NeumorphicRoundButton.filled(
 );
 
 NeumorphicStyle _filled(Color fill, {Color? foreground}) => NeumorphicStyle(
-  fill: WidgetStatePropertyAll(fill),
-  foreground: foreground == null ? null : WidgetStatePropertyAll(foreground),
+  backgroundColor: WidgetStatePropertyAll(fill),
+  foregroundColor: foreground == null
+      ? null
+      : WidgetStatePropertyAll(foreground),
 );
 
 void main() {

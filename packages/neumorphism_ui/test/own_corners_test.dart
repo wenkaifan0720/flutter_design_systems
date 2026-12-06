@@ -309,7 +309,7 @@ void main() {
       child: NeumorphicCard(
         title: const Text('On pace'),
         style: NeumorphicStyle(
-          fill: const WidgetStatePropertyAll(_opaque),
+          backgroundColor: const WidgetStatePropertyAll(_opaque),
           corners: corners == null ? null : WidgetStatePropertyAll(corners),
         ),
       ),
@@ -510,7 +510,7 @@ void main() {
   ) async {
     // Hovered, the key turns every corner square; it eases there.
     final style = NeumorphicStyle(
-      fill: const WidgetStatePropertyAll(_opaque),
+      backgroundColor: const WidgetStatePropertyAll(_opaque),
       corners: WidgetStateProperty.resolveWith(
         (states) => states.contains(WidgetState.hovered)
             ? const RawCorners.all(RawCorner.none)
@@ -649,7 +649,9 @@ void main() {
             width: 260,
             child: NeumorphicCard(
               title: Text('On pace'),
-              style: NeumorphicStyle(fill: WidgetStatePropertyAll(_opaque)),
+              style: NeumorphicStyle(
+                backgroundColor: WidgetStatePropertyAll(_opaque),
+              ),
             ),
           ),
           TextDirection.ltr,

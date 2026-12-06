@@ -78,7 +78,7 @@ class NeumorphicAvatar extends StatelessWidget {
     final words = t.textTheme.micro
         .copyWith(fontWeight: FontWeight.w700, color: t.colors.ink)
         .merge(look.textStyle)
-        .copyWith(color: look.foreground);
+        .copyWith(color: look.foregroundColor);
     final measure = TextPainter(
       text: TextSpan(text: letters, style: words),
       textDirection: Directionality.of(context),
@@ -293,7 +293,7 @@ class NeumorphicAvatarGroup extends StatelessWidget {
     final letters = t.textTheme.micro
         .copyWith(fontWeight: FontWeight.w700, color: t.colors.ink)
         .merge(look.textStyle)
-        .copyWith(color: look.foreground);
+        .copyWith(color: look.foregroundColor);
     final names = [
       for (final f in faces) f.name ?? f.initials,
       if (all > faces.length)

@@ -58,7 +58,12 @@ Widget _row(
         padding: const EdgeInsets.all(4),
         child: CustomPaint(
           painter: sunk
-              ? NeumorphicPanelRowRelief(t.colors, relief, look?.fill, shape)
+              ? NeumorphicPanelRowRelief(
+                  t.colors,
+                  relief,
+                  look?.backgroundColor,
+                  shape,
+                )
               : null,
           foregroundPainter: states.contains(WidgetState.focused)
               ? neumorphicFocusLift(t, shape)
@@ -191,7 +196,7 @@ class NeumorphicDataTable<R> extends StatelessWidget {
                         ? NeumorphicPanelRowRelief(
                             c,
                             neumorphicElevation(t, head),
-                            head.fill,
+                            head.backgroundColor,
                             shape,
                           )
                         : null,
@@ -224,7 +229,7 @@ class NeumorphicDataTable<R> extends StatelessWidget {
                                       fontWeight: FontWeight.w700,
                                     )
                                     .merge(head.textStyle)
-                                    .copyWith(color: head.foreground),
+                                    .copyWith(color: head.foregroundColor),
                               ),
                             ),
                             if (sort != null) ...[
@@ -257,7 +262,7 @@ class NeumorphicDataTable<R> extends StatelessWidget {
                                 ? t.textTheme.body.tabular
                                 : t.textTheme.body)
                             .merge(look.textStyle)
-                            .copyWith(color: look.foreground),
+                            .copyWith(color: look.foregroundColor),
                     textAlign: column.numeric ? TextAlign.end : TextAlign.start,
                   ),
                 ),
@@ -551,7 +556,7 @@ class _NeumorphicScrollAreaState extends State<NeumorphicScrollArea> {
                 const EdgeInsets.all(3),
             child: DecoratedBox(
               decoration: ShapeDecoration(
-                color: own.fill ?? (held ? c.inkSecondary : c.quiet),
+                color: own.backgroundColor ?? (held ? c.inkSecondary : c.quiet),
                 shape: neumorphicCut(
                   context,
                   own,
@@ -817,7 +822,7 @@ class NeumorphicReorderableListView<T extends Object> extends StatelessWidget {
                     child: DefaultTextStyle.merge(
                       style: t.textTheme.body
                           .merge(look.textStyle)
-                          .copyWith(color: look.foreground),
+                          .copyWith(color: look.foregroundColor),
                       child: itemBuilder(context, item),
                     ),
                   ),
@@ -833,7 +838,7 @@ class NeumorphicReorderableListView<T extends Object> extends StatelessWidget {
                         context,
                         RawGlyph.dragHandle,
                         size: look.iconSize ?? 18,
-                        color: look.foreground ?? t.colors.inkTertiary,
+                        color: look.foregroundColor ?? t.colors.inkTertiary,
                       ),
                     ),
                   ),
@@ -953,9 +958,10 @@ class NeumorphicSwipeActions extends StatelessWidget {
             t.swipeActionsStyle,
           ], state.states);
           final fill =
-              own.fill ?? (action.isDestructiveAction ? null : c.pigment);
+              own.backgroundColor ??
+              (action.isDestructiveAction ? null : c.pigment);
           final words =
-              own.foreground ??
+              own.foregroundColor ??
               (fill == null ? c.ink : neumorphicInkOn(fill, c));
           // Each action is a face of a control's corners, a little in from its neighbours and the row: the strip the
           // row uncovers is square at its ends while it slides, and a face held inside it never shows that.
@@ -1262,7 +1268,7 @@ class NeumorphicTreeView<T extends Object> extends StatelessWidget {
           child: CustomPaint(
             // The pointer's row sinks a little, as a list's row does under it; a chosen or held row is pressed in.
             painter: sunk
-                ? NeumorphicPanelRowRelief(c, relief, own.fill, cut)
+                ? NeumorphicPanelRowRelief(c, relief, own.backgroundColor, cut)
                 : item.states.contains(WidgetState.hovered)
                 ? NeumorphicPanelRowRaise(c, relief, cut)
                 : null,
@@ -1318,7 +1324,9 @@ class NeumorphicTreeView<T extends Object> extends StatelessWidget {
                                         context,
                                         RawGlyph.expand,
                                         size: own.iconSize ?? 16,
-                                        color: own.foreground ?? c.inkSecondary,
+                                        color:
+                                            own.foregroundColor ??
+                                            c.inkSecondary,
                                       ),
                                     ),
                                   ),
@@ -1331,7 +1339,7 @@ class NeumorphicTreeView<T extends Object> extends StatelessWidget {
                         icon,
                         size: own.iconSize ?? 18,
                         color:
-                            own.foreground ??
+                            own.foregroundColor ??
                             (item.selected ? c.pigmentInkLit : c.inkSecondary),
                       ),
                       const SizedBox(width: 8),
@@ -1349,7 +1357,7 @@ class NeumorphicTreeView<T extends Object> extends StatelessWidget {
                                     : FontWeight.w500,
                               )
                               .merge(own.textStyle)
-                              .copyWith(color: own.foreground),
+                              .copyWith(color: own.foregroundColor),
                         ),
                       ),
                     ),

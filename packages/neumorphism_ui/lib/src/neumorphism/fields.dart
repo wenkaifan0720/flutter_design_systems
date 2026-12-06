@@ -144,7 +144,9 @@ class _BareEditor extends StatelessWidget {
       {if (!enabled) WidgetState.disabled},
     );
     final text = neumorphicEntryStyle(
-      t.textTheme.body.merge(look.textStyle).copyWith(color: look.foreground),
+      t.textTheme.body
+          .merge(look.textStyle)
+          .copyWith(color: look.foregroundColor),
     );
     // The frame around it is the group's or the tag field's; the seat is a target tall, its line centred.
     return NeumorphicEntrySeat(
@@ -176,7 +178,7 @@ class _BareEditor extends StatelessWidget {
             decoration: _bareDecoration(
               hint: hint,
               hintStyle: text.copyWith(
-                color: look.foreground ?? t.colors.inkTertiary,
+                color: look.foregroundColor ?? t.colors.inkTertiary,
               ),
             ),
           ),
@@ -1400,7 +1402,7 @@ class NeumorphicFormField extends StatelessWidget {
                         )
                         .merge(look.textStyle)
                         .copyWith(
-                          color: parts.enabled ? look.foreground : null,
+                          color: parts.enabled ? look.foregroundColor : null,
                         ),
                     child: Row(
                       children: [
@@ -1436,7 +1438,7 @@ class NeumorphicFormField extends StatelessWidget {
                     ? DefaultTextStyle.merge(
                         style: t.textTheme.caption
                             .merge(look.textStyle)
-                            .copyWith(color: look.foreground),
+                            .copyWith(color: look.foregroundColor),
                         child: helper != null
                             ? ExcludeSemantics(child: helper!)
                             : parts.helper ?? Text(parts.helperText!),
@@ -1641,7 +1643,7 @@ class NeumorphicRangeSlider extends StatelessWidget {
                         label ?? Text(labelText!),
                         style: t.textTheme.body
                             .merge(look.textStyle)
-                            .copyWith(color: look.foreground),
+                            .copyWith(color: look.foregroundColor),
                       ),
                     ),
                     Text(
@@ -1649,7 +1651,9 @@ class NeumorphicRangeSlider extends StatelessWidget {
                       style: t.textTheme.caption.tabular
                           .copyWith(fontWeight: FontWeight.w700)
                           .merge(look.textStyle)
-                          .copyWith(color: look.foreground ?? t.colors.ink),
+                          .copyWith(
+                            color: look.foregroundColor ?? t.colors.ink,
+                          ),
                     ),
                   ],
                 ),
@@ -1676,7 +1680,7 @@ class NeumorphicRangeSlider extends StatelessWidget {
                       colors: t.colors,
                       elevation: neumorphicElevation(t, look),
                       border: neumorphicCut(context, look, t.shapes.capsule),
-                      span: look.fill,
+                      span: look.backgroundColor,
                       start: track.start,
                       end: track.end,
                       flat: NeumorphicFlatScope.of(context),
@@ -2110,7 +2114,7 @@ class _NeumorphicColorPickerState extends State<NeumorphicColorPicker> {
                         style: t.textTheme.body.tabular
                             .copyWith(color: c.ink)
                             .merge(look.textStyle)
-                            .copyWith(color: look.foreground),
+                            .copyWith(color: look.foregroundColor),
                         maxLines: 1,
                         softWrap: false,
                         overflow: TextOverflow.ellipsis,

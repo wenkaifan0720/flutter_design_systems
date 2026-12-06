@@ -44,14 +44,18 @@ void main() {
     testWidgets('$name uses field theme and local fill', (tester) async {
       final theme = NeumorphicThemeData.porcelain().copyWith(
         textFieldStyle: const NeumorphicStyle(
-          fill: WidgetStatePropertyAll(Colors.red),
+          backgroundColor: WidgetStatePropertyAll(Colors.red),
         ),
       );
       await mount(tester, build(null), theme);
       expect(await pixel(tester), Colors.red.toARGB32());
       await mount(
         tester,
-        build(const NeumorphicStyle(fill: WidgetStatePropertyAll(Colors.blue))),
+        build(
+          const NeumorphicStyle(
+            backgroundColor: WidgetStatePropertyAll(Colors.blue),
+          ),
+        ),
         theme,
       );
       expect(await pixel(tester), Colors.blue.toARGB32());
@@ -132,7 +136,7 @@ void main() {
     tester,
   ) async {
     final style = NeumorphicStyle(
-      fill: WidgetStateProperty.resolveWith(
+      backgroundColor: WidgetStateProperty.resolveWith(
         (states) => states.contains(WidgetState.error)
             ? Colors.red
             : states.contains(WidgetState.focused)
@@ -160,11 +164,11 @@ void main() {
     tester,
   ) async {
     final style = NeumorphicStyle(
-      fill: WidgetStateProperty.resolveWith(
+      backgroundColor: WidgetStateProperty.resolveWith(
         (states) =>
             states.contains(WidgetState.pressed) ? Colors.blue : Colors.green,
       ),
-      overlay: const WidgetStatePropertyAll(Colors.transparent),
+      overlayColor: const WidgetStatePropertyAll(Colors.transparent),
     );
     await mount(
       tester,

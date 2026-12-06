@@ -114,25 +114,25 @@ void main() {
     'style resolution falls through null states and merge keeps own slots',
     () {
       const base = NeumorphicStyle(
-        fill: WidgetStatePropertyAll(Colors.black),
-        foreground: WidgetStatePropertyAll(Colors.white),
+        backgroundColor: WidgetStatePropertyAll(Colors.black),
+        foregroundColor: WidgetStatePropertyAll(Colors.white),
       );
       final local = NeumorphicStyle(
-        fill: WidgetStateProperty.resolveWith(
+        backgroundColor: WidgetStateProperty.resolveWith(
           (states) => states.contains(WidgetState.pressed) ? Colors.red : null,
         ),
       );
-      expect(RawStyleOf([local, base], const {}).fill, Colors.black);
+      expect(RawStyleOf([local, base], const {}).backgroundColor, Colors.black);
       expect(
-        RawStyleOf([local, base], const {WidgetState.pressed}).fill,
+        RawStyleOf([local, base], const {WidgetState.pressed}).backgroundColor,
         Colors.red,
       );
-      expect(local.merge(base).foreground, base.foreground);
+      expect(local.merge(base).foregroundColor, base.foregroundColor);
       expect(NeumorphicStyle.lerp(base, local, 0), same(base));
       expect(NeumorphicStyle.lerp(base, local, 1), same(local));
       final mid = NeumorphicStyle.lerp(base, local, .5)!;
       expect(
-        mid.fill!.resolve({WidgetState.pressed}),
+        mid.backgroundColor!.resolve({WidgetState.pressed}),
         Color.lerp(Colors.black, Colors.red, .5),
       );
       expect(base.copyWith(), base);
@@ -142,7 +142,9 @@ void main() {
   );
 
   test('theme copy, responsive width and lerp retain every customization', () {
-    const style = NeumorphicStyle(fill: WidgetStatePropertyAll(Colors.black));
+    const style = NeumorphicStyle(
+      backgroundColor: WidgetStatePropertyAll(Colors.black),
+    );
     final a = NeumorphicThemeData.porcelain().copyWith(
       density: NeumorphicDensity.compact,
       highContrast: true,

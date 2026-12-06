@@ -6,8 +6,8 @@ import 'package:ui_core_test/ui_core_test.dart';
 
 import 'gallery_support.dart';
 
-const _nodes = DesignControlNodesCheck(look: 'Neumorphism');
-const _fields = DesignFieldSemanticsCheck(look: 'Neumorphism');
+const _nodes = DesignControlNodesCheck(label: 'Neumorphism');
+const _fields = DesignFieldSemanticsCheck(label: 'Neumorphism');
 
 void main() {
   testWidgets('every gallery page: a node for each control, labels read once', (

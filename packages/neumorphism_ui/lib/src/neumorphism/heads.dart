@@ -120,7 +120,7 @@ class NeumorphicEyebrow extends StatelessWidget {
       textAlign: textAlign,
       style: t.textTheme.micro
           .merge(look.textStyle)
-          .copyWith(color: look.foreground),
+          .copyWith(color: look.foregroundColor),
     );
   }
 
@@ -181,7 +181,7 @@ class NeumorphicSectionHeader extends StatelessWidget {
         title,
         style: t.textTheme.title
             .merge(look.textStyle)
-            .copyWith(color: look.foreground),
+            .copyWith(color: look.foregroundColor),
       ),
     );
     // A head with nothing at its end is its title alone: an empty end dropped under a title that wrapped (large text,
@@ -196,7 +196,7 @@ class NeumorphicSectionHeader extends StatelessWidget {
             subtitle ?? const Text(''),
             style: t.textTheme.caption.tabular
                 .merge(look.textStyle)
-                .copyWith(color: look.foreground),
+                .copyWith(color: look.foregroundColor),
             textAlign: TextAlign.end,
           ),
     );
@@ -435,7 +435,7 @@ class NeumorphicSubHead extends StatelessWidget {
         title,
         style: t.textTheme.micro
             .merge(look.textStyle)
-            .copyWith(color: look.foreground),
+            .copyWith(color: look.foregroundColor),
       );
     }
     return NeumorphicSplit(
@@ -444,13 +444,13 @@ class NeumorphicSubHead extends StatelessWidget {
         title,
         style: t.textTheme.micro
             .merge(look.textStyle)
-            .copyWith(color: look.foreground),
+            .copyWith(color: look.foregroundColor),
       ),
       end: neumorphicText(
         subtitle!,
         style: t.textTheme.micro.tabular
             .merge(look.textStyle)
-            .copyWith(color: look.foreground),
+            .copyWith(color: look.foregroundColor),
         textAlign: TextAlign.end,
       ),
     );
@@ -521,20 +521,20 @@ class NeumorphicPageHead extends StatelessWidget {
             overline!,
             style: t.textTheme.caption
                 .merge(look.textStyle)
-                .copyWith(color: look.foreground),
+                .copyWith(color: look.foregroundColor),
           ),
         neumorphicText(
           title,
           style: t.textTheme.page
               .merge(look.textStyle)
-              .copyWith(color: look.foreground),
+              .copyWith(color: look.foregroundColor),
         ),
         if (subtitle != null)
           neumorphicText(
             subtitle!,
             style: t.textTheme.caption.tabular
                 .merge(look.textStyle)
-                .copyWith(color: look.foreground),
+                .copyWith(color: look.foregroundColor),
           ),
       ],
     );
@@ -608,7 +608,7 @@ class NeumorphicLabel extends StatelessWidget {
       text,
       style: t.textTheme.micro
           .merge(look.textStyle)
-          .copyWith(color: look.foreground),
+          .copyWith(color: look.foregroundColor),
     );
   }
 
@@ -677,13 +677,13 @@ class NeumorphicStatus extends StatelessWidget {
           neumorphicIconSlot(
             icon,
             size: look.iconSize ?? 14,
-            color: look.foreground ?? t.colors.inkTertiary,
+            color: look.foregroundColor ?? t.colors.inkTertiary,
           ),
         neumorphicText(
           label,
           style: t.textTheme.micro.tabular
               .merge(look.textStyle)
-              .copyWith(color: look.foreground),
+              .copyWith(color: look.foregroundColor),
         ),
       ],
     );
@@ -732,7 +732,7 @@ class NeumorphicTag extends StatelessWidget {
     final words = t.textTheme.micro
         .copyWith(color: t.colors.inkSecondary)
         .merge(look.textStyle)
-        .copyWith(color: look.foreground);
+        .copyWith(color: look.foregroundColor);
     const padding = EdgeInsets.fromLTRB(8, 3, 8, 3);
     final shape = neumorphicInlineRoleShape(
       context,
