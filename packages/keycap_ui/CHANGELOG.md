@@ -12,7 +12,7 @@ load them.
 Run `dart fix --apply` first: it makes the renames below. Then:
 
 - **On ui_core alone.** keycap_ui depends on `ui_core` alone. Take `keycap_ui: ^4.0.0`. Nothing keycap_ui draws or does changes.
-- **`keycap_host.dart` is gone.** The three ui_core names it carried, `RawRoutePresentation`, `RawRoutePresentationScope` and `RawShellInsets`, come from `package:keycap_ui/keycap_ui.dart`, which carries ui_core. Nothing else it carried has a replacement. `keycap_parts.dart` no longer exports the host library or the component checklist, which have no replacement either.
+- **`keycap_host.dart` is gone.** The three ui_core names it carried, `RawRoutePresentation`, `RawRoutePresentationScope` and `RawShellInsets`, come from `package:ui_core/ui_core.dart` (add `ui_core` to your dependencies) or `package:keycap_ui/keycap_parts.dart`. Nothing else it carried has a replacement. `keycap_parts.dart` no longer exports the host library or the component checklist, which have no replacement either.
 - **Pictures from an `ImageProvider` only.** `KeycapAvatar(slotId:)` and `KeycapMedia(slotId:)` are gone, and the media slot (`MediaSlotImage`) with them: give `image:` an `AssetImage` or a `NetworkImage`. With none, an avatar prints the initials and a picture shows its `placeholder`.
 
 ## 3.0.0

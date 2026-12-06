@@ -16,7 +16,7 @@ Run `dart fix --apply` first: it makes every rename in the table at the end. The
 
 - **One import, ui_core only.** The package depends on `ui_core` ^3.1.0 alone. `material_expressive_host.dart` is
   gone: `ExpressiveHost`, `ExpressivePage`, `ExpressivePageRoute`, `ExpressivePageTransitionsBuilder`,
-  `ExpressivePredictiveBackRoute`, `ExpressivePredictiveBackTransition`, `predictiveBackGeometry`,
+  `ExpressivePredictiveBackRoute`, `ExpressivePredictiveBackTransition`, `expressivePredictiveBackGeometry`,
   `ExpressiveSheetPage`, `ExpressiveFullScreenDialogPage`, `ExpressiveShellInsets` and `ExpressiveChromeMetrics` come
   from `package:material_expressive_ui/material_expressive_ui.dart`.
 - **The main library exports the ui_core types the look's API takes** (`RawForm`, `RawGlyph`, `RawMotion`,

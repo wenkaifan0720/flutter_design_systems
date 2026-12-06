@@ -13,7 +13,7 @@ Run `dart fix --apply` first: it makes the renames below. Then:
 
 - **On ui_core alone.** clay_ui depends on `ui_core` alone. Take `clay_ui: ^4.0.0`. Nothing clay_ui draws or does changes.
 - **A typeface without its `capHeight` centres on Rubik's capitals.** ui_core 3.1 retires its table of known faces, so the theme no longer reads it: give the face's `capHeight` (`RawTypeface(family: 'Inter', capHeight: 0.727)`), or load it with `RawTypeface.fromAsset`, which reads it from the font file.
-- **`clay_host.dart` is gone.** The three ui_core names it carried, `RawRoutePresentation`, `RawRoutePresentationScope` and `RawShellInsets`, come from `package:clay_ui/clay_ui.dart`, which carries ui_core. Nothing else it carried has a replacement. `clay_parts.dart` no longer exports the host library or the component checklist, which have no replacement either.
+- **`clay_host.dart` is gone.** The three ui_core names it carried, `RawRoutePresentation`, `RawRoutePresentationScope` and `RawShellInsets`, come from `package:ui_core/ui_core.dart` (add `ui_core` to your dependencies) or `package:clay_ui/clay_parts.dart`. Nothing else it carried has a replacement. `clay_parts.dart` no longer exports the host library or the component checklist, which have no replacement either.
 - **`ClayAppShell`, `ClayTab`, `ClayShellAction`, `ClayPresentation`, `ClayPreview` and `ClayInventory` are gone.** An app's navigation is `ClayScaffold`'s `destinations`; the preview and the component checklist have no replacement.
 
 ## 3.0.0

@@ -12,7 +12,7 @@ load them.
 Run `dart fix --apply` first: it makes the renames below. Then:
 
 - **On ui_core alone.** brutal_ui depends on `ui_core` alone. Take `brutal_ui: ^4.0.0`. Nothing brutal_ui draws or does changes.
-- **`brutal_host.dart` is gone.** The three ui_core names it carried, `RawRoutePresentation`, `RawRoutePresentationScope` and `RawShellInsets`, come from `package:brutal_ui/brutal_ui.dart`, which carries ui_core. Nothing else it carried has a replacement. `brutal_parts.dart` no longer exports the host library or the component checklist, which have no replacement either.
+- **`brutal_host.dart` is gone.** The three ui_core names it carried, `RawRoutePresentation`, `RawRoutePresentationScope` and `RawShellInsets`, come from `package:ui_core/ui_core.dart` (add `ui_core` to your dependencies) or `package:brutal_ui/brutal_parts.dart`. Nothing else it carried has a replacement. `brutal_parts.dart` no longer exports the host library or the component checklist, which have no replacement either.
 - **`BrutalPresentation`, `BrutalPreview`, `BrutalTab` and `BrutalInventory` are gone.** An app's navigation is `BrutalAppShell`; the preview and the component checklist have no replacement.
 
 ## 3.0.0

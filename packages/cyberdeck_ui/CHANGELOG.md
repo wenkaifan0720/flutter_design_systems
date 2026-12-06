@@ -12,7 +12,7 @@ load them.
 Run `dart fix --apply` first: it makes the renames below. Then:
 
 - **On ui_core alone.** cyberdeck_ui depends on `ui_core` alone. Take `cyberdeck_ui: ^4.0.0`. Nothing cyberdeck_ui draws or does changes.
-- **`cyberdeck_host.dart` is gone.** The three ui_core names it carried, `RawRoutePresentation`, `RawRoutePresentationScope` and `RawShellInsets`, come from `package:cyberdeck_ui/cyberdeck_ui.dart`, which carries ui_core. Nothing else it carried has a replacement. `cyberdeck_parts.dart` no longer exports the host library or the component checklist, which have no replacement either.
+- **`cyberdeck_host.dart` is gone.** The three ui_core names it carried, `RawRoutePresentation`, `RawRoutePresentationScope` and `RawShellInsets`, come from `package:ui_core/ui_core.dart` (add `ui_core` to your dependencies) or `package:cyberdeck_ui/cyberdeck_parts.dart`. Nothing else it carried has a replacement. `cyberdeck_parts.dart` no longer exports the host library or the component checklist, which have no replacement either.
 - **`cyberdeckInventory` and `CyberdeckInventoryGallery` are gone.** The component checklist has no replacement.
 
 ## 3.0.0
