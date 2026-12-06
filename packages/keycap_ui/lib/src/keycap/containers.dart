@@ -906,7 +906,7 @@ class KeycapSplitView extends StatelessWidget {
 /// them. Built on ui_core's `RawCarousel`.
 ///
 /// ```dart
-/// KeycapCarousel(itemCount: 3, itemBuilder: (context, i) => KeycapMedia(slotId: 'tip.$i', semanticLabel: tips[i]))
+/// KeycapCarousel(itemCount: 3, itemBuilder: (context, i) => KeycapMedia(image: tipImages[i], semanticLabel: tips[i]))
 /// ```
 class KeycapCarousel extends StatelessWidget {
   /// A carousel of [itemCount] slides.

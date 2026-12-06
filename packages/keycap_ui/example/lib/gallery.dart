@@ -16,11 +16,8 @@ import 'package:keycap_ui/keycap_ui.dart';
 import 'gallery_pages.dart';
 import 'kit_gallery/jotter/jotter.dart';
 
-Future<void> main() async {
+void main() {
   WidgetsFlutterBinding.ensureInitialized();
-  // The face before the first frame: on the web the words never flash in a
-  // fallback face.
-  await keycapLoadFonts();
   final hash = Uri.base.fragment.startsWith('/')
       ? Uri.parse(Uri.base.fragment)
       : null;

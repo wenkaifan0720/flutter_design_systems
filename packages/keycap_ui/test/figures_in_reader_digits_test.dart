@@ -6,6 +6,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:keycap_ui/keycap_ui.dart';
 import 'package:material_ui/material_ui.dart' show Material, MaterialApp;
+import 'package:ui_core/ui_core.dart';
 
 import '../example/lib/kit_gallery/kit.dart';
 

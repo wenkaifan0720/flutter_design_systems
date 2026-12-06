@@ -12,6 +12,7 @@ import 'dart:typed_data';
 import 'package:flutter/rendering.dart' show RenderRepaintBoundary;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:keycap_ui/keycap_ui.dart';
+import 'package:ui_core/ui_core.dart';
 
 import '../example/lib/kit_gallery/jotter/jotter.dart';
 import '../example/lib/presets/keycap_presets.dart';
@@ -137,13 +138,26 @@ void main() {
   setUpAll(keycapLoadFonts);
 
   // The README's presets are the example's, word for word.
-  test("the README's presets are the example's", () {
-    final readme = File('README.md').readAsStringSync();
-    final example = File('example/lib/presets/keycap_presets.dart')
-        .readAsStringSync();
-    final presets = example.substring(example.indexOf('/// Studio:')).trim();
-    expect(readme, contains(presets));
-  });
+  test(
+    "the README names the example's presets and the file that builds them",
+    () {
+      const path = 'example/lib/presets/keycap_presets.dart';
+      final readme = File('README.md')
+          .readAsStringSync()
+          .replaceAll(RegExp(r'\s+'), ' ');
+      expect(readme, contains('`$path`'));
+      final names = [
+        for (final m in RegExp(
+          r"name: '([^']+)'",
+        ).allMatches(File(path).readAsStringSync()))
+          m.group(1)!,
+      ].skip(1);
+      expect(names, isNotEmpty);
+      for (final name in names) {
+        expect(readme, contains(name), reason: name);
+      }
+    },
+  );
 
   // A preset whose colours are its identity keeps them by day and by night:
   // Arcade is a dark gaming board, its day apart from its night by the

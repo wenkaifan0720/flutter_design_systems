@@ -3,6 +3,7 @@
 // own and its plastics at classic's tones, by day and by night.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:keycap_ui/keycap_ui.dart';
+import 'package:ui_core/ui_core.dart';
 
 import 'palette_fixtures.dart';
 

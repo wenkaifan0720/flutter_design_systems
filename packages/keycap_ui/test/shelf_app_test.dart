@@ -4,6 +4,7 @@
 // colourway. At a phone's width the places are the bar, at a tablet's the rail, at a desk's the side column.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:keycap_ui/keycap_ui.dart';
+import 'package:ui_core/ui_core.dart';
 
 // ignore_for_file: avoid_relative_lib_imports
 import '../example/lib/main.dart';

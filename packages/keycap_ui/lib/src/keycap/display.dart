@@ -11,7 +11,6 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
-import 'package:ui_core_host/ui_core_host.dart';
 
 import 'cap.dart';
 import 'feedback.dart';
@@ -32,7 +31,7 @@ String _initials(String name) {
 }
 
 /// A person: a flat tile of modifier plastic, their initials printed on
-/// it, or their picture ([slotId]) set in it. Its corners are a quarter of
+/// it, or their picture ([image]) set in it. Its corners are a quarter of
 /// its size, as a key's are of its height. It grows with the reader's text
 /// size up to twice [size], its initials with it.
 ///
@@ -44,7 +43,6 @@ class KeycapAvatar extends StatelessWidget {
   const KeycapAvatar({
     super.key,
     required this.name,
-    this.slotId,
     this.image,
     this.size = 40,
     this.style,
@@ -55,16 +53,13 @@ class KeycapAvatar extends StatelessWidget {
   /// Null lets it grow in full.
   final double? maxTextScale;
 
-  /// A picture of them, in place of [slotId]'s; the initials show while it
-  /// loads and if it fails.
+  /// A picture of them; the initials show while it loads, if it fails and
+  /// when there is none.
   final ImageProvider? image;
 
   /// The person's name: its initials are printed, and a screen reader hears
   /// it.
   final String name;
-
-  /// Their picture's media slot; initials only when null.
-  final String? slotId;
 
   /// Its side.
   final double size;
@@ -121,12 +116,10 @@ class KeycapAvatar extends StatelessWidget {
                 frame == null && !sync ? letters : child,
             errorBuilder: (context, error, stack) => letters,
           )
-        : slotId == null
-        ? letters
-        : MediaSlotImage(slotId: slotId!, fallback: letters);
+        : letters;
     return Semantics(
       label: name,
-      image: slotId != null || picture != null,
+      image: picture != null,
       excludeSemantics: true,
       child: SizedBox.fromSize(
         size: face,
@@ -530,18 +523,17 @@ class KeycapTag extends StatelessWidget {
   }
 }
 
-/// A picture set in a well: the app's image for [slotId], inset so its
+/// A picture set in a well: the app's [image], inset so its
 /// corners run concentric with the well's; [placeholder] on the floor
 /// until it loads (or when there is none).
 ///
 /// ```dart
-/// const KeycapMedia(slotId: 'note.cover', semanticLabel: 'Sketch of the garden beds')
+/// const KeycapMedia(image: AssetImage('assets/garden.jpg'), semanticLabel: 'Sketch of the garden beds')
 /// ```
 class KeycapMedia extends StatelessWidget {
   /// A picture.
   const KeycapMedia({
     super.key,
-    this.slotId,
     required this.semanticLabel,
     this.image,
     this.aspectRatio = 16 / 9,
@@ -549,8 +541,8 @@ class KeycapMedia extends StatelessWidget {
     this.style,
   });
 
-  /// The picture, in place of [slotId]'s; [placeholder] shows while it
-  /// loads and if it fails.
+  /// The picture; [placeholder] shows while it loads, if it fails and when
+  /// there is none.
   final ImageProvider? image;
 
   /// Overrides, over [KeycapThemeData.mediaStyle]: [RawStyle.fill] the
@@ -560,9 +552,6 @@ class KeycapMedia extends StatelessWidget {
   /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
   /// `padding` and `iconSize`.
   final KeycapStyle? style;
-
-  /// The media slot; with neither it nor [image], [placeholder] stands.
-  final String? slotId;
 
   /// What the picture shows, for a screen reader.
   final String semanticLabel;
@@ -598,9 +587,7 @@ class KeycapMedia extends StatelessWidget {
                 frame == null && !sync ? floor : child,
             errorBuilder: (context, error, stack) => floor,
           )
-        : slotId == null
-        ? floor
-        : MediaSlotImage(slotId: slotId!, fallback: floor);
+        : floor;
     return Semantics(
       image: true,
       label: semanticLabel,
@@ -638,7 +625,9 @@ class KeycapMedia extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('slotId', slotId))
+      ..add(
+        DiagnosticsProperty<ImageProvider>('image', image, defaultValue: null),
+      )
       ..add(DoubleProperty('aspectRatio', aspectRatio));
   }
 }

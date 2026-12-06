@@ -4,13 +4,9 @@
 // choose the appearance and the colourway. Run the gallery of every part with `flutter run -t lib/gallery.dart`.
 import 'package:keycap_ui/keycap_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:ui_core/ui_core.dart';
 
-Future<void> main() async {
-  WidgetsFlutterBinding.ensureInitialized();
-  // The faces before the first frame, so the words never show in a fallback face.
-  await keycapLoadFonts();
-  runApp(const ShelfApp());
-}
+void main() => runApp(const ShelfApp());
 
 /// Where a book stands: waiting, being read, or read to the end.
 enum Status {

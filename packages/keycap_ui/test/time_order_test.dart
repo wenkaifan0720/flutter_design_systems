@@ -5,6 +5,7 @@
 // either face. The half day's keys keep the reading side.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:keycap_ui/keycap_ui.dart';
+import 'package:ui_core/ui_core.dart';
 
 Future<void> _open(
   WidgetTester tester, {

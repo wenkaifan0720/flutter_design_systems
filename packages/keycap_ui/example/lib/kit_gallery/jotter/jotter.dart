@@ -5,6 +5,7 @@
 /// Search, and the notebook when sync fails or a filter finds nothing.
 library;
 
+import 'package:ui_core/ui_core.dart';
 import 'package:keycap_ui/keycap_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 

@@ -35,16 +35,16 @@ const Map<int, String> _weights = {
 String keycapRegisteredFamily(String family) =>
     keycapFontPackage == null ? family : 'packages/$keycapFontPackage/$family';
 
-/// Loads the face Keycap bundles and Lucide's glyphs, which its parts draw
-/// with (a select's chevron, a field's clear key, a toast's mark), so the
-/// first frame is set in them. Await it before `runApp`: on the web a font
-/// otherwise arrives after the first frames, which flash in a fallback face
-/// and draw every icon as an empty box. Each file is fetched up to three
-/// times, and one that still fails is skipped, never thrown: the engine then
-/// loads it as it would have.
+/// Loads the face Keycap bundles and Lucide's glyphs, which its parts draw with
+/// (a select's chevron, a field's clear key, a toast's mark) into a widget
+/// test.
+///
+/// An app needs no call: Flutter registers a package's fonts as it starts, and
+/// on the web before the first frame. `flutter_test` doesn't, and draws text in
+/// its test font until a test loads them, as a golden does:
 ///
 /// ```dart
-/// Future<void> main() async {WidgetsFlutterBinding.ensureInitialized(); await keycapLoadFonts(); runApp(const MyApp());}
+/// setUpAll(keycapLoadFonts);
 /// ```
 Future<void> keycapLoadFonts() async {
   await Future.wait([

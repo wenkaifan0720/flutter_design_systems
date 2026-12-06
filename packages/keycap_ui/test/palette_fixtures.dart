@@ -5,6 +5,7 @@
 library;
 
 import 'package:keycap_ui/keycap_ui.dart';
+import 'package:ui_core/ui_core.dart';
 
 // Each colourway's accent key and alphas; classic is Keycap's own theme.
 const Map<String, (String, Color?, Color?)> _colourways = {

@@ -3,9 +3,10 @@
 library;
 
 import 'package:flutter/foundation.dart';
+import 'package:ui_core/ui_core.dart';
 import 'package:keycap_ui/keycap_ui.dart';
 
-import 'inventory_data.dart';
+import 'specimens.dart';
 import 'theme.dart';
 
 /// The preset the gallery shows.
@@ -175,21 +176,20 @@ class KitSection extends StatelessWidget {
   }
 }
 
-/// The inventory's live specimens for [rows] (ids of ui_core's shared
-/// list), each a section on the case named as the list names it: the
-/// gallery and the registry show the same parts.
+/// The live specimens for [rows] (ids of the shared component list's rows),
+/// each a section on the case named as the list names it.
 List<Widget> kitSpecimens(List<String> rows) => [
   for (final id in rows)
-    if (keycapInventory.entryFor(id)?.builder case final build?)
+    if (kitParts[id] case final part?)
       KitSection(
-        title: RawInventoryRow.byId(id)?.name ?? id,
+        title: part.name,
         well: false,
         children: [
           Align(
             alignment: AlignmentDirectional.centerStart,
             child: SizedBox(
-              height: keycapInventoryHeights[id],
-              child: Builder(builder: build),
+              height: kitSpecimenHeights[id],
+              child: Builder(builder: part.build),
             ),
           ),
         ],

@@ -1,5 +1,5 @@
 name: keycap_ui_example
-description: The Keycap gallery, every component in every preset by day and by night.
+description: Keycap examples, a first app and a gallery of every component by day and by night.
 publish_to: none
 
 environment:
@@ -14,8 +14,6 @@ dependencies:
     path: ../
   # An example imports the foundation itself too.
   ui_core: ^3.0.0
-  # A gallery page lists the look's inventory.
-  ui_core_inventory: ^1.0.0
   lucide_icons_flutter: ">=3.1.25 <5.0.0"
 
 dev_dependencies:

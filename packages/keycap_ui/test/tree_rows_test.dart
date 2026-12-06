@@ -3,6 +3,7 @@
 // compact density (a desktop's) the rows stood 36 tall, the disclosure 36 wide.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:keycap_ui/keycap_ui.dart';
+import 'package:ui_core/ui_core.dart';
 
 const _children = <String, List<String>>{
   'Projects': ['Website', 'Mobile app'],

@@ -12,6 +12,7 @@ import 'package:keycap_ui/keycap_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart'
     show DefaultMaterialLocalizations, MaterialApp;
+import 'package:ui_core/ui_core.dart';
 
 const _label = 'Assignee';
 

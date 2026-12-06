@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:keycap_ui/keycap_ui.dart';
 import 'package:material_ui/material_ui.dart'
     show DefaultMaterialLocalizations, MaterialApp;
+import 'package:ui_core/ui_core.dart';
 
 /// How much of [of] shows: the product of the opacities above it.
 double _shown(WidgetTester tester, Finder of) {
