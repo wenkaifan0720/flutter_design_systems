@@ -505,7 +505,12 @@ class _SideSheetRoute<T> extends RawSideSheetRoute<T>
     super.semanticLabel,
     required Duration time,
   }) : retroDesktopTime = time,
-       super(stiffness: retroDesktopRouteStiffness(time));
+       super(
+         motion: RawMotion.spring(
+           dampingRatio: 1,
+           stiffness: retroDesktopRouteStiffness(time),
+         ),
+       );
 
   @override
   final Duration retroDesktopTime;

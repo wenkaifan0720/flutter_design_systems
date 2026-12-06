@@ -10,19 +10,10 @@ import '../fonts.dart';
 import '../theme.dart';
 
 /// The capitals' height over the size of [family] (a [TextStyle.fontFamily], a package-qualified name included): its
-/// face's in the theme's [RawTypefaceScope], else ui_core's table ([RawCapCenter.knownCapHeights]), else the reading
-/// face's.
+/// face's in the theme's [RawTypefaceScope], else the reading face's.
 double retroDesktopCapHeight(BuildContext context, String? family) {
   final scoped = RawTypefaceScope.capHeightOf(context, family);
-  if (scoped != null) return scoped;
-  if (family != null) {
-    final bare = family.startsWith('packages/')
-        ? family.split('/').skip(2).join('/')
-        : family;
-    final known = RawCapCenter.knownCapHeights[bare];
-    if (known != null) return known;
-  }
-  return _readingCaps(context);
+  return scoped ?? _readingCaps(context);
 }
 
 // The reading face's capitals: what a face neither the scope nor the table knows is centred by.

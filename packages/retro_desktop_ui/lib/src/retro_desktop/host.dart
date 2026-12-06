@@ -267,7 +267,10 @@ class _SheetWindowRoute<T> extends RawModalDialogRoute<T>
        super(
          barrierDismissible: true,
          barrierColor: const Color(0x00000000),
-         stiffness: retroDesktopRouteStiffness(time),
+         motion: RawMotion.spring(
+           dampingRatio: 1,
+           stiffness: retroDesktopRouteStiffness(time),
+         ),
        );
 
   @override
@@ -284,7 +287,10 @@ class _SheetFootRoute<T> extends RawBottomSheetRoute<T>
   }) : retroDesktopTime = time,
        super(
          barrierColor: const Color(0x00000000),
-         stiffness: retroDesktopRouteStiffness(time),
+         motion: RawMotion.spring(
+           dampingRatio: 1,
+           stiffness: retroDesktopRouteStiffness(time),
+         ),
        );
 
   @override

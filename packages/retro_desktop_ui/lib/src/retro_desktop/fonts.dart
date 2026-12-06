@@ -86,8 +86,7 @@ Future<ByteData> _fetch(String asset) async {
 /// The look's faces, each a [RawTypeface] with its cap height: Jersey 15 for its chrome and display words, Atkinson
 /// Hyperlegible Next for reading, Atkinson Hyperlegible Mono for figures that line up. A brand's fonts, or a script
 /// these lack, replace them here. The theme puts the three in a [RawTypefaceScope], so a label in any of them centres
-/// its capitals by that face's own; a face given without a cap height centres by ui_core's table
-/// (`RawCapCenter.knownCapHeights`) or, for one it lacks, by the reading face's.
+/// its capitals by that face's own; a face given without a cap height centres by the reading face's.
 ///
 /// ```dart
 /// RetroDesktopTypeface(body: RawTypeface(family: 'Inter', capHeight: .728))

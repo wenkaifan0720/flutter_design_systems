@@ -259,7 +259,10 @@ class _RaisedDialogRoute<T> extends RawModalDialogRoute<T>
   }) : retroDesktopTime = carried.motion.raise,
        super(
          barrierColor: const Color(0x00000000),
-         stiffness: retroDesktopRouteStiffness(carried.motion.raise),
+         motion: RawMotion.spring(
+           dampingRatio: 1,
+           stiffness: retroDesktopRouteStiffness(carried.motion.raise),
+         ),
          builder: (context, details) {
            final page = carried.wrap(
              FocusTraversalGroup(child: Builder(builder: builder)),
@@ -304,7 +307,10 @@ class _RaisedSheetRoute<T> extends RawBottomSheetRoute<T>
   }) : retroDesktopTime = carried.motion.raise,
        super(
          barrierColor: const Color(0x00000000),
-         stiffness: retroDesktopRouteStiffness(carried.motion.raise),
+         motion: RawMotion.spring(
+           dampingRatio: 1,
+           stiffness: retroDesktopRouteStiffness(carried.motion.raise),
+         ),
          builder: (context, details) => carried.wrap(
            FocusTraversalGroup(child: Builder(builder: builder)),
          ),
