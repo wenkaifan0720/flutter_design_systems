@@ -88,8 +88,8 @@ class LacquerPanel extends StatelessWidget {
         painter: _PanelPainter(
           colors: c,
           outline: outline,
-          fill: color ?? layered.fill ?? c.raised,
-          edge: layered.edge,
+          fill: color ?? layered.backgroundColor ?? c.raised,
+          edge: layered.sideColor,
           side: layered.side,
           stroke: theme.stroke,
           frame: theme.frame,
@@ -117,8 +117,8 @@ LacquerStyle _panelOf(RawStyleOf layered) {
   WidgetStateProperty<T>? all<T>(T? value) =>
       value == null ? null : WidgetStatePropertyAll<T>(value);
   return LacquerStyle(
-    fill: all(layered.fill),
-    edge: all(layered.edge),
+    backgroundColor: all(layered.backgroundColor),
+    sideColor: all(layered.sideColor),
     side: all(layered.side),
     shape: all(layered.shape),
     borderRadius: all(layered.borderRadius),
@@ -378,11 +378,13 @@ Future<T?> showLacquerDialog<T>({
   final theme = LacquerTheme.of(context);
   return Navigator.of(context, rootNavigator: true).push<T>(
     RawModalDialogRoute<T>(
+      motion: RawMotion.spring(
+        dampingRatio: LacquerMotion.of(context).panelSpring.dampingRatio,
+        stiffness: LacquerMotion.of(context).panelSpring.stiffness,
+      ),
       isAlert: isAlert,
       barrierDismissible: barrierDismissible,
       barrierColor: theme.colors.scrim,
-      dampingRatio: LacquerMotion.of(context).panelSpring.dampingRatio,
-      stiffness: LacquerMotion.of(context).panelSpring.stiffness,
       builder: (context, details) => LacquerTheme(
         data: theme,
         child: _ClearOfKeyboard(
@@ -694,11 +696,13 @@ Future<T?> _showLacquerSheet<T>({
   final theme = LacquerTheme.of(context);
   return Navigator.of(context, rootNavigator: true).push<T>(
     RawBottomSheetRoute<T>(
+      motion: RawMotion.spring(
+        dampingRatio: LacquerMotion.of(context).panelSpring.dampingRatio,
+        stiffness: LacquerMotion.of(context).panelSpring.stiffness,
+      ),
       barrierColor: theme.colors.scrim,
       barrierDismissible: barrierDismissible,
       semanticLabel: semanticLabel,
-      dampingRatio: LacquerMotion.of(context).panelSpring.dampingRatio,
-      stiffness: LacquerMotion.of(context).panelSpring.stiffness,
       builder: (context, details) => LacquerTheme(
         data: theme,
         child: _SheetScroll(
@@ -801,13 +805,15 @@ Future<T?> showLacquerSideSheet<T>({
   final words = RawWidgetsLocalizations.of(context);
   return Navigator.of(context, rootNavigator: true).push<T>(
     RawSideSheetRoute<T>(
+      motion: RawMotion.spring(
+        dampingRatio: LacquerMotion.of(context).panelSpring.dampingRatio,
+        stiffness: LacquerMotion.of(context).panelSpring.stiffness,
+      ),
       edge: edge,
       width: width,
       barrierColor: theme.colors.scrim,
       barrierLabel: words.modalBarrierDismissLabel,
       semanticLabel: lacquerWordsOf(title),
-      dampingRatio: LacquerMotion.of(context).panelSpring.dampingRatio,
-      stiffness: LacquerMotion.of(context).panelSpring.stiffness,
       builder: (context, details) => LacquerTheme(
         data: theme,
         child: _SidePanel(
@@ -847,7 +853,7 @@ class _SidePanel extends StatelessWidget {
       explicitChildNodes: true,
       child: DecoratedBox(
         decoration: BoxDecoration(
-          color: layered.fill ?? c.raised,
+          color: layered.backgroundColor ?? c.raised,
           border: details.side == AxisDirection.left
               ? Border(right: inner)
               : Border(left: inner),
@@ -1097,8 +1103,10 @@ class LacquerToaster extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => RawToaster(
-    dampingRatio: LacquerMotion.of(context).panelSpring.dampingRatio,
-    stiffness: LacquerMotion.of(context).panelSpring.stiffness,
+    motion: RawMotion.spring(
+      dampingRatio: LacquerMotion.of(context).panelSpring.dampingRatio,
+      stiffness: LacquerMotion.of(context).panelSpring.stiffness,
+    ),
     constraints: const BoxConstraints(maxWidth: 440),
     toastBuilder: (context, details) => _Toast(details, style),
     child: child,
@@ -1125,7 +1133,7 @@ class _Toast extends StatelessWidget {
     final c = theme.colors;
     final t = details.toast;
     final layered = RawStyleOf([style, theme.toastStyle], const {});
-    final ink = layered.foreground ?? c.ink;
+    final ink = layered.foregroundColor ?? c.ink;
     final words = RawWidgetsLocalizations.of(context);
     final opacity = details.animation.drive(
       Animatable<double>.fromCallback((v) => v.clamp(0.0, 1.0)),
@@ -1166,7 +1174,7 @@ class _Toast extends StatelessWidget {
           ),
           child: DecoratedBox(
             decoration: ShapeDecoration(
-              color: layered.fill ?? c.raised,
+              color: layered.backgroundColor ?? c.raised,
               shape: shape,
               shadows: lacquerShadows(layered, [
                 BoxShadow(

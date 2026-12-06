@@ -339,7 +339,7 @@ class _LacquerEntryWellState extends State<LacquerEntryWell> {
     final words = theme.textTheme.body
         .merge(layered.textStyle)
         .copyWith(
-          color: layered.foreground ?? (enabled ? c.ink : c.inkDisabled),
+          color: layered.foregroundColor ?? (enabled ? c.ink : c.inkDisabled),
         );
     final oneLine = widget.maxLines == 1;
     // The well's height: 48, or the style's size.
@@ -395,7 +395,7 @@ class _LacquerEntryWellState extends State<LacquerEntryWell> {
                   hover: hover,
                   error: widget.error,
                   enabled: enabled,
-                  fill: layered.fill,
+                  fill: layered.backgroundColor,
                   corners: layered.corners,
                   shape: layered.shape,
                   borderRadius: layered.borderRadius,

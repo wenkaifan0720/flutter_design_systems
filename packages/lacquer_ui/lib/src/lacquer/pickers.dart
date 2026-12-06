@@ -357,7 +357,8 @@ class _LacquerCalendarState extends State<LacquerCalendar> {
                       child: CustomPaint(
                         painter: _BandPainter(
                           fill: c.ink.withValues(alpha: 0.06),
-                          line: look.edge ?? c.metal.withValues(alpha: 0.6),
+                          line:
+                              look.sideColor ?? c.metal.withValues(alpha: 0.6),
                           stroke: theme.stroke,
                         ),
                       ),
@@ -366,7 +367,7 @@ class _LacquerCalendarState extends State<LacquerCalendar> {
                     states: {...states, if (end) WidgetState.selected},
                     builder: (context, v, _) {
                       final ink =
-                          look.foreground ??
+                          look.foregroundColor ??
                           Color.lerp(rest, c.onLacquer, v.select)!;
                       return Padding(
                         padding:
@@ -548,7 +549,7 @@ class _PickerWell extends StatelessWidget {
                   hover: h,
                   error: error,
                   enabled: enabled,
-                  fill: look.fill,
+                  fill: look.backgroundColor,
                   corners: look.corners,
                   shape: look.shape,
                   borderRadius: look.borderRadius,
@@ -591,7 +592,7 @@ class _PickerWell extends StatelessWidget {
                                         ? c.inkDisabled
                                         : text == null
                                         ? c.inkMuted
-                                        : look.foreground ?? c.ink,
+                                        : look.foregroundColor ?? c.ink,
                                   )
                                   .merge(look.textStyle),
                             ),
@@ -725,10 +726,12 @@ class LacquerDatePicker extends StatelessWidget {
       errorText: errorText,
       enabled: enabled,
       child: RawPopover(
+        motion: RawMotion.spring(
+          dampingRatio: LacquerMotion.of(context).panelSpring.dampingRatio,
+          stiffness: LacquerMotion.of(context).panelSpring.stiffness,
+        ),
         semanticLabel: labelText,
         placement: _calendarPlacement,
-        dampingRatio: LacquerMotion.of(context).panelSpring.dampingRatio,
-        stiffness: LacquerMotion.of(context).panelSpring.stiffness,
         anchorBuilder: (context, anchor) => _PickerWell(
           anchor: anchor,
           // The day as the app's locale writes it, said in full.
@@ -859,10 +862,12 @@ class LacquerDateRangePicker extends StatelessWidget {
       errorText: errorText,
       enabled: enabled,
       child: RawPopover(
+        motion: RawMotion.spring(
+          dampingRatio: LacquerMotion.of(context).panelSpring.dampingRatio,
+          stiffness: LacquerMotion.of(context).panelSpring.stiffness,
+        ),
         semanticLabel: labelText,
         placement: _calendarPlacement,
-        dampingRatio: LacquerMotion.of(context).panelSpring.dampingRatio,
-        stiffness: LacquerMotion.of(context).panelSpring.stiffness,
         anchorBuilder: (context, anchor) => _PickerWell(
           anchor: anchor,
           text: value == null
@@ -1015,7 +1020,7 @@ class LacquerTimeField extends StatelessWidget {
                     hover: h,
                     error: errorText != null,
                     enabled: enabled,
-                    fill: layered.fill,
+                    fill: layered.backgroundColor,
                     corners: layered.corners,
                     shape: layered.shape,
                     borderRadius: layered.borderRadius,
@@ -1198,7 +1203,7 @@ Widget _drums(
           style: theme.textTheme.title
               .copyWith(
                 color:
-                    look.foreground ??
+                    look.foregroundColor ??
                     (!enabled || !item.enabled
                         ? c.inkDisabled
                         : item.selected
@@ -1262,7 +1267,10 @@ Widget _drumWell(LacquerThemeData theme, Widget child, LacquerStyle? style) {
   return lacquerSized(
     look,
     DecoratedBox(
-      decoration: ShapeDecoration(color: look.fill ?? c.sunk, shape: shape),
+      decoration: ShapeDecoration(
+        color: look.backgroundColor ?? c.sunk,
+        shape: shape,
+      ),
       child: Builder(
         builder: (context) => Padding(
           padding:
@@ -1439,7 +1447,8 @@ class LacquerTimePicker extends StatelessWidget {
       style: theme.textTheme.title
           .copyWith(
             color:
-                colonLook.foreground ?? (enabled ? c.onLacquer : c.inkDisabled),
+                colonLook.foregroundColor ??
+                (enabled ? c.onLacquer : c.inkDisabled),
           )
           .merge(colonLook.textStyle),
     );
@@ -1684,8 +1693,8 @@ class _LacquerRatingState extends State<LacquerRating> {
               painter: _StarPainter(
                 fill: item.fill,
                 colors: c,
-                edge: look.edge,
-                given: look.fill,
+                edge: look.sideColor,
+                given: look.backgroundColor,
                 preview: item.isPreview,
                 enabled: enabled,
                 stroke: theme.stroke,
@@ -1883,7 +1892,7 @@ class _LacquerColorPickerState extends State<LacquerColorPicker> {
             size: const Size.square(26),
             painter: _SwatchThumbPainter(
               fill: fill,
-              ring: RawStyleOf([widget.style], states).edge ?? c.metal,
+              ring: RawStyleOf([widget.style], states).sideColor ?? c.metal,
               rim: c.ebony,
               v: v,
             ),
@@ -1993,7 +2002,7 @@ class _LacquerColorPickerState extends State<LacquerColorPicker> {
                     _controller.hex,
                     style: theme.textTheme.body
                         .copyWith(
-                          color: look.foreground ?? c.ink,
+                          color: look.foregroundColor ?? c.ink,
                           fontFeatures: const [FontFeature.tabularFigures()],
                         )
                         .merge(look.textStyle),

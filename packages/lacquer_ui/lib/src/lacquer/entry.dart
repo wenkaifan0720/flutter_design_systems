@@ -717,7 +717,7 @@ class LacquerOtpField extends StatelessWidget {
                   focus: focus,
                   hover: 0,
                   enabled: slot.enabled,
-                  fill: layered.fill,
+                  fill: layered.backgroundColor,
                   corners: layered.corners,
                   shape: layered.shape,
                   borderRadius: layered.borderRadius,
@@ -888,7 +888,7 @@ class LacquerNumberField extends StatelessWidget {
                             focus: focus,
                             hover: hover,
                             enabled: enabled,
-                            fill: layered.fill,
+                            fill: layered.backgroundColor,
                             corners: layered.corners,
                             shape: layered.shape,
                             borderRadius: layered.borderRadius,
@@ -981,7 +981,7 @@ class LacquerNumberField extends StatelessWidget {
                       size: layered.iconSize ?? 18,
                       color: off
                           ? c.inkDisabled
-                          : (layered.foreground ?? look.ink),
+                          : (layered.foregroundColor ?? look.ink),
                     ),
                   ),
                 ),
@@ -1492,7 +1492,7 @@ class _TagWellState extends State<_TagWell> {
               hover: hover,
               error: widget.error,
               enabled: enabled,
-              fill: layered.fill,
+              fill: layered.backgroundColor,
               corners: layered.corners,
               shape: layered.shape,
               borderRadius: layered.borderRadius,
@@ -1749,9 +1749,9 @@ class LacquerFileDrop extends StatelessWidget {
               painter: _DashedRim(
                 color:
                     side?.color ??
-                    look.edge ??
+                    look.sideColor ??
                     (enabled ? c.metal.withValues(alpha: 0.7) : c.line),
-                fill: look.fill ?? (enabled ? c.sunk : c.disabled),
+                fill: look.backgroundColor ?? (enabled ? c.sunk : c.disabled),
                 stroke: side?.style == BorderStyle.none
                     ? 0
                     : side?.width ?? theme.stroke,
@@ -1781,7 +1781,7 @@ class LacquerFileDrop extends StatelessWidget {
                         style: theme.textTheme.secondary
                             .copyWith(
                               color:
-                                  look.foreground ??
+                                  look.foregroundColor ??
                                   (enabled ? c.inkMuted : c.inkDisabled),
                             )
                             .merge(look.textStyle),

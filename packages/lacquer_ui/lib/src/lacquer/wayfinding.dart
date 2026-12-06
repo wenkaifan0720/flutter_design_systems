@@ -93,7 +93,7 @@ class LacquerBreadcrumb extends StatelessWidget {
                   crumb.label,
                   style: theme.textTheme.body
                       .copyWith(
-                        color: layered.foreground ?? c.ink,
+                        color: layered.foregroundColor ?? c.ink,
                         fontWeight: FontWeight.w500,
                       )
                       .merge(layered.textStyle),
@@ -367,7 +367,8 @@ class _PageKey extends StatelessWidget {
           );
           final rest = onPressed == null && !current ? c.inkDisabled : c.ink;
           final ink =
-              layered.foreground ?? Color.lerp(rest, c.onLacquer, v.select)!;
+              layered.foregroundColor ??
+              Color.lerp(rest, c.onLacquer, v.select)!;
           return lacquerTarget(
             layered,
             Padding(
@@ -478,7 +479,7 @@ class LacquerStepProgress extends StatelessWidget {
     final theme = LacquerTheme.of(context);
     final c = theme.colors;
     final layered = RawStyleOf([style], const {});
-    final brass = layered.edge ?? c.metal;
+    final brass = layered.sideColor ?? c.metal;
     // Each step's mark: 30 square, or the style's size.
     final mark = lacquerSizeOf(
       layered,
@@ -523,7 +524,7 @@ class LacquerStepProgress extends StatelessWidget {
                             size: Size.square(mark),
                             painter: _LozengePainter(
                               fill: i < currentStep
-                                  ? layered.fill ?? c.lacquer
+                                  ? layered.backgroundColor ?? c.lacquer
                                   : (i == currentStep ? c.surface : null),
                               edge: i <= currentStep ? brass : c.lineStrong,
                               stroke: i == currentStep ? 1.5 : theme.stroke,
@@ -551,7 +552,7 @@ class LacquerStepProgress extends StatelessWidget {
                                             style: theme.textTheme.secondary
                                                 .copyWith(
                                                   color: i == currentStep
-                                                      ? layered.foreground ??
+                                                      ? layered.foregroundColor ??
                                                             c.accent
                                                       : c.inkMuted,
                                                   fontWeight: FontWeight.w500,
@@ -577,7 +578,7 @@ class LacquerStepProgress extends StatelessWidget {
                         style: theme.textTheme.secondary
                             .copyWith(
                               color: i == currentStep
-                                  ? layered.foreground ?? c.ink
+                                  ? layered.foregroundColor ?? c.ink
                                   : c.inkMuted,
                               fontWeight: i == currentStep
                                   ? FontWeight.w500
@@ -729,8 +730,8 @@ class LacquerPageDots extends StatelessWidget {
     final theme = LacquerTheme.of(context);
     final c = theme.colors;
     final layered = RawStyleOf([style], const {});
-    final mark = layered.fill ?? c.metal;
-    final outline = layered.edge ?? c.lineStrong;
+    final mark = layered.backgroundColor ?? c.metal;
+    final outline = layered.sideColor ?? c.lineStrong;
     Widget dot(int i, Set<WidgetState> states) => LacquerSpringValue(
       value: i == page ? 1 : 0,
       spring: LacquerMotion.of(context).toggleSpring,
@@ -889,7 +890,7 @@ class LacquerMenuBar extends StatelessWidget {
         ),
         child: DecoratedBox(
           decoration: ShapeDecoration(
-            color: bar.fill ?? c.raised,
+            color: bar.backgroundColor ?? c.raised,
             shape: lacquerShape(
               theme,
               RawCorner.small,
@@ -934,7 +935,8 @@ class LacquerMenuBar extends StatelessWidget {
           builder: (context, v, _) {
             final named = RawStyleOf([style, theme.menuStyle], states);
             final ink =
-                named.foreground ?? Color.lerp(c.ink, c.onLacquer, v.select)!;
+                named.foregroundColor ??
+                Color.lerp(c.ink, c.onLacquer, v.select)!;
             return CustomPaint(
               painter: LacquerPlatePainter(
                 lacquerPlaque(

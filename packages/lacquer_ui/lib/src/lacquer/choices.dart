@@ -164,8 +164,8 @@ class LacquerCheckFace extends StatelessWidget {
                   : null,
               side: lacquerStateSide(layered, theme),
               stroke: theme.stroke,
-              edge: layered.edge,
-              well: layered.fill,
+              edge: layered.sideColor,
+              well: layered.backgroundColor,
               mark: layered.iconColor,
               direction: dir,
               trim: theme.trim,
@@ -437,8 +437,8 @@ class LacquerRadioFace extends StatelessWidget {
           painter: _RadioPainter(
             colors: theme.colors,
             v: v,
-            edge: layered.edge,
-            well: layered.fill,
+            edge: layered.sideColor,
+            well: layered.backgroundColor,
             side: lacquerStateSide(layered, theme),
             // A disc unless the style gives an outline.
             outline:
@@ -679,7 +679,9 @@ class LacquerRadioGroup<T> extends StatelessWidget {
               labelOf(option),
               style: theme.textTheme.body
                   .copyWith(
-                    color: layered.foreground ?? (off ? c.inkDisabled : c.ink),
+                    color:
+                        layered.foregroundColor ??
+                        (off ? c.inkDisabled : c.ink),
                   )
                   .merge(layered.textStyle),
             );
@@ -848,7 +850,7 @@ class LacquerSwitchFace extends StatelessWidget {
             grain: theme.ornament.grain,
             knob: theme.metrics.knob * scale,
             knobStop: theme.metrics.knobStop * scale,
-            edge: layered.edge,
+            edge: layered.sideColor,
             side: lacquerStateSide(layered, theme, fade: 0.18),
             // A capsule unless the style gives an outline.
             outline:
@@ -1244,7 +1246,7 @@ class _ToggleRow extends StatelessWidget {
                     style: theme.textTheme.body
                         .copyWith(
                           color:
-                              layered.foreground ??
+                              layered.foregroundColor ??
                               (off ? c.inkDisabled : c.ink),
                         )
                         .merge(layered.textStyle),
@@ -1367,7 +1369,7 @@ class LacquerChip extends StatelessWidget {
                             fontSize: 13.5,
                             fontWeight: FontWeight.w500,
                             letterSpacing: lacquerTracking(context, 0.3),
-                            color: layered.foreground ?? plate.ink,
+                            color: layered.foregroundColor ?? plate.ink,
                           )
                           .merge(layered.textStyle),
                       child: label,
@@ -1549,7 +1551,7 @@ class LacquerTag extends StatelessWidget {
     final c = theme.colors;
     final layered = RawStyleOf([style, theme.tagStyle], const {});
     final ink =
-        layered.foreground ??
+        layered.foregroundColor ??
         switch (tone) {
           LacquerTone.neutral => c.inkMuted,
           LacquerTone.info => c.info,
@@ -1560,7 +1562,7 @@ class LacquerTag extends StatelessWidget {
         };
     // Brass is the only line: the tone shows in the pip and the words.
     final side = layered.side;
-    final rim = side?.color ?? layered.edge ?? c.lineStrong;
+    final rim = side?.color ?? layered.sideColor ?? c.lineStrong;
     final dir = Directionality.of(context);
     final given =
         layered.shape != null ||
@@ -1571,7 +1573,7 @@ class LacquerTag extends StatelessWidget {
       CustomPaint(
         painter: _CartouchePainter(
           rim,
-          layered.fill ?? c.ground,
+          layered.backgroundColor ?? c.ground,
           side == null
               ? theme.stroke
               : side.style == BorderStyle.none
@@ -1816,7 +1818,9 @@ class LacquerSegmentedButton<T> extends StatelessWidget {
       shape: look.shape,
       borderRadius: look.borderRadius,
     );
-    final chosenFill = RawStyleOf(styles, const {WidgetState.selected}).fill;
+    final chosenFill = RawStyleOf(styles, const {
+      WidgetState.selected,
+    }).backgroundColor;
     final plateTheme = chosenFill == null
         ? theme
         : theme.copyWith(colors: c.copyWith(lacquer: chosenFill));
@@ -1852,7 +1856,7 @@ class LacquerSegmentedButton<T> extends StatelessWidget {
                 side?.color ??
                 (change == null
                     ? Color.lerp(c.ground, c.ink, 0.14)!
-                    : look.edge ?? c.lineStrong),
+                    : look.sideColor ?? c.lineStrong),
             line: c.line,
             count: items.length,
             stroke: switch (side) {
@@ -1919,7 +1923,7 @@ class LacquerSegmentedButton<T> extends StatelessWidget {
                               fontSize: 13.5,
                               fontWeight: FontWeight.w500,
                               letterSpacing: lacquerTracking(context, 0.3),
-                              color: layered.foreground ?? plate.ink,
+                              color: layered.foregroundColor ?? plate.ink,
                             )
                             .merge(layered.textStyle),
                         child: s.label,
@@ -2214,11 +2218,13 @@ class _LacquerTabBarState<T> extends State<LacquerTabBar<T>>
   }
 
   RawTabController _make() => RawTabController(
+    motion: RawMotion.spring(
+      dampingRatio: LacquerMotion.of(context).batonSpring.dampingRatio,
+      stiffness: LacquerMotion.of(context).batonSpring.stiffness,
+    ),
     length: widget.tabs.length,
     initialIndex: _index,
     vsync: this,
-    dampingRatio: LacquerMotion.of(context).batonSpring.dampingRatio,
-    stiffness: LacquerMotion.of(context).batonSpring.stiffness,
   )..addListener(_chosen);
 
   void _chosen() {
@@ -2263,7 +2269,7 @@ class _LacquerTabBarState<T> extends State<LacquerTabBar<T>>
       // The chosen tab's plaque of lacquer, sliding to the next one.
       indicatorBuilder: (context, details) {
         final chosen = RawStyleOf(styles, const {WidgetState.selected});
-        final fill = chosen.fill ?? c.lacquer;
+        final fill = chosen.backgroundColor ?? c.lacquer;
         final radius = theme.shapeScheme.corners.extraSmall;
         // The plaque in the style's outline when it gives one.
         final outline =
@@ -2348,7 +2354,7 @@ class _LacquerTabBarState<T> extends State<LacquerTabBar<T>>
                       style: theme.textTheme.body
                           .copyWith(
                             fontSize: 14.5,
-                            color: layered.foreground ?? ink,
+                            color: layered.foregroundColor ?? ink,
                           )
                           .merge(layered.textStyle),
                       child: s.label,
@@ -2369,7 +2375,7 @@ class _LacquerTabBarState<T> extends State<LacquerTabBar<T>>
         border: Border(
           bottom:
               lacquerStateSide(rest, theme) ??
-              BorderSide(color: rest.edge ?? c.metal, width: theme.stroke),
+              BorderSide(color: rest.sideColor ?? c.metal, width: theme.stroke),
         ),
       ),
       child: Align(
@@ -2472,7 +2478,7 @@ class LacquerPaletteSwatch extends StatelessWidget {
                   if (i > 0)
                     SizedBox(
                       width: stroke,
-                      child: ColoredBox(color: look.edge ?? c.metal),
+                      child: ColoredBox(color: look.sideColor ?? c.metal),
                     ),
                   Expanded(child: ColoredBox(color: ink)),
                 ],

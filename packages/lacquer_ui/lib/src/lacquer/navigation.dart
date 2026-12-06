@@ -89,7 +89,7 @@ class LacquerAppBar extends StatelessWidget {
     // and actions keep to the screen's column.
     final column = _ScreenColumn.maybeOf(context);
     final bar = ColoredBox(
-      color: layered.fill ?? c.ground,
+      color: layered.backgroundColor ?? c.ground,
       child: Align(
         alignment: AlignmentDirectional.topStart,
         child: ConstrainedBox(
@@ -146,7 +146,9 @@ class LacquerAppBar extends StatelessWidget {
                                       : theme.textTheme.display.copyWith(
                                           fontSize: 27,
                                         ))
-                                  .copyWith(color: layered.foreground ?? c.ink)
+                                  .copyWith(
+                                    color: layered.foregroundColor ?? c.ink,
+                                  )
                                   .merge(layered.textStyle),
                         ),
                       ),
@@ -166,8 +168,8 @@ class LacquerAppBar extends StatelessWidget {
       children: [
         bar,
         ColoredBox(
-          color: layered.fill ?? c.ground,
-          child: LacquerFrameBand(fill: layered.fill ?? c.ground),
+          color: layered.backgroundColor ?? c.ground,
+          child: LacquerFrameBand(fill: layered.backgroundColor ?? c.ground),
         ),
       ],
     );
@@ -230,7 +232,7 @@ Widget _stacked(
       final t = v.select.clamp(0.0, 1.0);
       final layered = RawStyleOf([style, theme.navigationStyle], states);
       final rest =
-          layered.foreground ?? Color.lerp(c.inkMuted, c.ink, v.hover)!;
+          layered.foregroundColor ?? Color.lerp(c.inkMuted, c.ink, v.hover)!;
       final ink = off ? c.inkDisabled : Color.lerp(rest, c.accent, t)!;
       final glyph = off ? c.inkDisabled : Color.lerp(rest, c.onLacquer, t)!;
       final dir = Directionality.of(context);
@@ -363,7 +365,7 @@ Widget _row(
       final layered = RawStyleOf([style, theme.navigationStyle], states);
       final ink = off
           ? c.inkDisabled
-          : Color.lerp(layered.foreground ?? c.ink, c.onLacquer, t)!;
+          : Color.lerp(layered.foregroundColor ?? c.ink, c.onLacquer, t)!;
       return lacquerTarget(
         layered,
         CustomPaint(
@@ -479,8 +481,9 @@ Widget _placesFrame(
   final media = MediaQuery.of(context);
   final nav = RawStyleOf([style, theme.navigationStyle], const {});
   final line =
-      nav.side ?? BorderSide(color: nav.edge ?? c.line, width: theme.stroke);
-  final ground = nav.fill ?? c.ground;
+      nav.side ??
+      BorderSide(color: nav.sideColor ?? c.line, width: theme.stroke);
+  final ground = nav.backgroundColor ?? c.ground;
   switch (mode) {
     case RawNavigationMode.bar:
       return DecoratedBox(
@@ -990,13 +993,15 @@ class LacquerScaffold extends StatelessWidget {
     final branches = this.branches;
     if (branches != null) {
       return RawAdaptiveShell.branches(
+        navigationMotion: RawMotion.spring(
+          dampingRatio: LacquerMotion.of(context).panelSpring.dampingRatio,
+          stiffness: LacquerMotion.of(context).panelSpring.stiffness,
+        ),
         modeForWidth: modeForWidth,
         showNavigation: showNavigation,
         hideBarOnPush: hideBarOnPush,
         backBehavior: backBehavior,
         navigatorKeys: navigatorKeys,
-        dampingRatio: LacquerMotion.of(context).panelSpring.dampingRatio,
-        stiffness: LacquerMotion.of(context).panelSpring.stiffness,
         destinations: destinations,
         selectedIndex: selectedIndex,
         onDestinationSelected: onDestinationSelected,
@@ -1006,10 +1011,12 @@ class LacquerScaffold extends StatelessWidget {
       );
     }
     return RawAdaptiveShell(
+      navigationMotion: RawMotion.spring(
+        dampingRatio: LacquerMotion.of(context).panelSpring.dampingRatio,
+        stiffness: LacquerMotion.of(context).panelSpring.stiffness,
+      ),
       modeForWidth: modeForWidth,
       showNavigation: showNavigation,
-      dampingRatio: LacquerMotion.of(context).panelSpring.dampingRatio,
-      stiffness: LacquerMotion.of(context).panelSpring.stiffness,
       destinations: destinations,
       selectedIndex: selectedIndex,
       onDestinationSelected: onDestinationSelected,

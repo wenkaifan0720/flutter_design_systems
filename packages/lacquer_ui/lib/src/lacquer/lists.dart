@@ -57,13 +57,13 @@ class LacquerSectionHeader extends StatelessWidget {
     final layered = RawStyleOf([style, theme.sectionHeaderStyle], const {});
     final words = lacquerWordsOf(title)?.toUpperCase();
     final text = theme.textTheme.label
-        .copyWith(color: layered.foreground ?? c.accent)
+        .copyWith(color: layered.foregroundColor ?? c.accent)
         .merge(layered.textStyle);
     final rule = theme.ornament.rule;
     final rules = rule != LacquerRule.none;
-    final ruleColors = layered.edge == null
+    final ruleColors = layered.sideColor == null
         ? c
-        : c.copyWith(metal: layered.edge);
+        : c.copyWith(metal: layered.sideColor);
     final head = lacquerWords(title, style: text, caps: true);
     return Semantics(
       header: true,
@@ -259,7 +259,10 @@ class LacquerListGroup extends StatelessWidget {
         kind.side != null;
     final line =
         look.side ??
-        BorderSide(color: look.edge ?? theme.colors.line, width: theme.stroke);
+        BorderSide(
+          color: look.sideColor ?? theme.colors.line,
+          width: theme.stroke,
+        );
     final rows = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
@@ -661,7 +664,8 @@ class LacquerMonogram extends StatelessWidget {
           fontSize: box.shortestSide * 0.5,
           height: 1,
           color:
-              look.foreground ?? Color.lerp(lacquerMonogramInk(c), c.ebony, t),
+              look.foregroundColor ??
+              Color.lerp(lacquerMonogramInk(c), c.ebony, t),
         )
         .merge(look.textStyle);
     return ExcludeSemantics(
@@ -669,8 +673,8 @@ class LacquerMonogram extends StatelessWidget {
         painter: _MonogramPainter(
           c,
           t,
-          fill: look.fill,
-          edge: look.edge,
+          fill: look.backgroundColor,
+          edge: look.sideColor,
           side: look.side,
           outline:
               look.shape != null ||
@@ -898,8 +902,8 @@ class LacquerCard extends StatelessWidget {
           side: layered.side,
           full: full,
           frame: theme.frame,
-          fill: layered.fill ?? c.surface,
-          edge: layered.edge ?? c.metal,
+          fill: layered.backgroundColor ?? c.surface,
+          edge: layered.sideColor ?? c.metal,
           lift: v == null
               ? const Color(0x00000000)
               : lacquerPlateOverlay(

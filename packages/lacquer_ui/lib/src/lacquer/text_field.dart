@@ -74,7 +74,7 @@ class LacquerFieldLabel extends StatelessWidget {
         style: theme.textTheme.label
             .copyWith(
               color:
-                  look.foreground ??
+                  look.foregroundColor ??
                   (!enabled
                       ? c.inkDisabled
                       : error
@@ -997,6 +997,10 @@ class _LacquerSelectState<T> extends State<LacquerSelect<T>> {
     final Widget box = !enabled
         ? well(null)
         : RawPopover(
+            motion: RawMotion.spring(
+              dampingRatio: LacquerMotion.of(context).panelSpring.dampingRatio,
+              stiffness: LacquerMotion.of(context).panelSpring.stiffness,
+            ),
             arrowKeyNavigation: true,
             semanticLabel:
                 widget.semanticLabel ??
@@ -1006,8 +1010,6 @@ class _LacquerSelectState<T> extends State<LacquerSelect<T>> {
               gap: LacquerSpacing.tight + 2,
               margin: LacquerSpacing.small,
             ),
-            dampingRatio: LacquerMotion.of(context).panelSpring.dampingRatio,
-            stiffness: LacquerMotion.of(context).panelSpring.stiffness,
             anchorBuilder: (context, anchor) => well(anchor),
             overlayBuilder: (context, info) => LacquerMenuReveal(
               animation: info.animation,
@@ -1138,7 +1140,7 @@ class LacquerMenuPanel extends StatelessWidget {
         layered,
         DecoratedBox(
           decoration: ShapeDecoration(
-            color: layered.fill ?? c.raised,
+            color: layered.backgroundColor ?? c.raised,
             shape: shape,
             shadows: lacquerShadows(layered, [
               BoxShadow(
@@ -1252,7 +1254,7 @@ class LacquerMenuRow extends StatelessWidget {
       },
     );
     final words =
-        layered.foreground ??
+        layered.foregroundColor ??
         (!enabled
             ? c.inkDisabled
             : isDestructiveAction

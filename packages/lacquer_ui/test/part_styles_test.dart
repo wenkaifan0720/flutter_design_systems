@@ -14,9 +14,9 @@ const _green = Color(0xFF10D040);
 
 WidgetStateProperty<T> _all<T>(T value) => WidgetStatePropertyAll<T>(value);
 
-final _fill = LacquerStyle(fill: _all(_ink));
-final _edge = LacquerStyle(edge: _all(_ink));
-final _words = LacquerStyle(foreground: _all(_ink));
+final _fill = LacquerStyle(backgroundColor: _all(_ink));
+final _edge = LacquerStyle(sideColor: _all(_ink));
+final _words = LacquerStyle(foregroundColor: _all(_ink));
 final _side = LacquerStyle(side: _all(const BorderSide(color: _ink, width: 4)));
 
 Future<Shot> _show(
@@ -354,7 +354,7 @@ void main() {
 
   testWidgets("an instance style wins over the theme's slot", (tester) async {
     final theme = LacquerThemeData.dark().copyWith(
-      badgeStyle: LacquerStyle(fill: _all(_green)),
+      badgeStyle: LacquerStyle(backgroundColor: _all(_green)),
     );
     final themed = await _show(
       tester,
@@ -417,7 +417,7 @@ void main() {
         ),
       );
       final theme = LacquerThemeData.dark().copyWith(
-        navigationStyle: LacquerStyle(fill: _all(_green)),
+        navigationStyle: LacquerStyle(backgroundColor: _all(_green)),
       );
       final themed = await _show(tester, bar(), theme: theme);
       final r = rectOf(tester, find.byType(LacquerNavigationBar));

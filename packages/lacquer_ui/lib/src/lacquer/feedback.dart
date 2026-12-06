@@ -108,7 +108,7 @@ class _LacquerSpinnerState extends State<LacquerSpinner>
     final look = RawStyleOf([widget.style], const {});
     // [size] across, or the style's size.
     final box = lacquerSizeOf(look, Size.square(widget.size));
-    final color = widget.color ?? look.edge ?? c.accent;
+    final color = widget.color ?? look.sideColor ?? c.accent;
     final value = widget.value;
     final label =
         widget.semanticLabel ??
@@ -124,7 +124,7 @@ class _LacquerSpinnerState extends State<LacquerSpinner>
               turn: _turn,
               value: value,
               color: color,
-              track: look.fill ?? c.line,
+              track: look.backgroundColor ?? c.line,
               stroke: math.max(1.5, box.shortestSide / 12),
             ),
           ),

@@ -270,10 +270,10 @@ class _SliderPaints {
   const _SliderPaints(this.bar, this.line, this.knob);
 
   factory _SliderPaints.of(LacquerColors c, RawStyleOf layered) {
-    final fill = layered.fill, knob = layered.foreground;
+    final fill = layered.backgroundColor, knob = layered.foregroundColor;
     return _SliderPaints(
       fill == null ? c : c.copyWith(metal: fill),
-      layered.edge ?? c.metal,
+      layered.sideColor ?? c.metal,
       knob == null ? c : c.copyWith(metal: knob),
     );
   }

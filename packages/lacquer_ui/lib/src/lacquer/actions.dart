@@ -100,7 +100,7 @@ class LacquerButtonGroup extends StatelessWidget {
       child: DecoratedBox(
         decoration: ShapeDecoration(
           color:
-              layered.fill ??
+              layered.backgroundColor ??
               (c.brightness == Brightness.dark ? c.ground : c.raised),
           shape: shape,
         ),
@@ -183,7 +183,7 @@ class _GroupButton extends StatelessWidget {
         builder: (context, v, _) {
           final layered = RawStyleOf([style, theme.buttonStyle], states);
           final off = states.contains(WidgetState.disabled);
-          final ink = layered.foreground ?? (off ? c.inkDisabled : c.ink);
+          final ink = layered.foregroundColor ?? (off ? c.inkDisabled : c.ink);
           return RawTapTargetPadding(
             child: ConstrainedBox(
               constraints: lacquerConstraints(
@@ -428,7 +428,7 @@ class LacquerToggleGroup<T> extends StatelessWidget {
               rim: false,
               lacquer: true,
             );
-            final ink = layered.foreground ?? plate.ink;
+            final ink = layered.foregroundColor ?? plate.ink;
             return lacquerTarget(
               at,
               CustomPaint(
@@ -578,9 +578,9 @@ class LacquerSplitButton extends StatelessWidget {
         LacquerPlate(
           shape: shape,
           colors: c,
-          fill: layered.fill ?? look.fill,
-          brass: look.brass && layered.fill == null ? 1 : 0,
-          edge: layered.edge ?? look.edge,
+          fill: layered.backgroundColor ?? look.fill,
+          brass: look.brass && layered.backgroundColor == null ? 1 : 0,
+          edge: layered.sideColor ?? look.edge,
           side: layered.side,
           stroke: theme.stroke,
           inlayInset: LacquerTheme.of(context).metrics.inlayInset,
@@ -630,7 +630,7 @@ class LacquerSplitButton extends StatelessWidget {
               final off = states.contains(WidgetState.disabled);
               final ink = off
                   ? c.inkDisabled
-                  : (layered.foreground ?? look.ink);
+                  : (layered.foregroundColor ?? look.ink);
               return RawTapTargetPadding(
                 child: ConstrainedBox(
                   constraints: lacquerConstraints(
@@ -782,7 +782,8 @@ class LacquerLink extends StatelessWidget {
         builder: (context, v, _) {
           final layered = RawStyleOf([style, theme.textButtonStyle], states);
           final off = states.contains(WidgetState.disabled);
-          final ink = layered.foreground ?? (off ? c.inkDisabled : c.accent);
+          final ink =
+              layered.foregroundColor ?? (off ? c.inkDisabled : c.accent);
           return RawTapTargetPadding(
             child: CustomPaint(
               painter: LacquerPlatePainter(
@@ -879,7 +880,7 @@ class LacquerKbd extends StatelessWidget {
         constraints: lacquerConstraints(look, minWidth: 26, minHeight: 26),
         child: DecoratedBox(
           decoration: ShapeDecoration(
-            color: look.fill ?? c.raised,
+            color: look.backgroundColor ?? c.raised,
             shape: lacquerShape(
               theme,
               RawCorner.extraSmall,
@@ -911,7 +912,7 @@ class LacquerKbd extends StatelessWidget {
                   label,
                   style: theme.textTheme.label
                       .copyWith(
-                        color: look.foreground ?? c.ink,
+                        color: look.foregroundColor ?? c.ink,
                         letterSpacing: lacquerTracking(context, 0.4),
                         fontFeatures: const [FontFeature.tabularFigures()],
                       )

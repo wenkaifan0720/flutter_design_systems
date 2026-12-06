@@ -208,7 +208,7 @@ class LacquerDataTable<R> extends StatelessWidget {
         t.label.copyWith(color: sorted ? c.ink : c.inkMuted);
     TextStyle cellStyle(RawDataColumn<R> column) => t.body
         .copyWith(
-          color: layered.foreground ?? c.ink,
+          color: layered.foregroundColor ?? c.ink,
           fontFeatures: column.numeric
               ? const [FontFeature.tabularFigures()]
               : null,
@@ -563,7 +563,7 @@ class LacquerScrollArea extends StatelessWidget {
             child: SizedBox(
               width: across ? null : rail?.width ?? theme.stroke,
               height: across ? rail?.width ?? theme.stroke : null,
-              child: ColoredBox(color: rail?.color ?? look.edge ?? c.line),
+              child: ColoredBox(color: rail?.color ?? look.sideColor ?? c.line),
             ),
           ),
         ),
@@ -582,7 +582,9 @@ class LacquerScrollArea extends StatelessWidget {
                   ),
               child: DecoratedBox(
                 // The thumb: a 3 radius, or the style's outline.
-                decoration: switch (RawStyleOf([style], thumb.states).fill ??
+                decoration: switch (RawStyleOf([
+                      style,
+                    ], thumb.states).backgroundColor ??
                     c.metal.withValues(
                       alpha: held
                           ? 1
@@ -751,7 +753,7 @@ class LacquerSplitView extends StatelessWidget {
                 child: ColoredBox(
                   color:
                       look.side?.color ??
-                      RawStyleOf([style], states).edge ??
+                      RawStyleOf([style], states).sideColor ??
                       c.line,
                 ),
               ),
@@ -775,7 +777,7 @@ class LacquerSplitView extends StatelessWidget {
                             // The grip: a 2 radius, or the style's outline.
                             decoration: switch (RawStyleOf([
                                   style,
-                                ], states).fill ??
+                                ], states).backgroundColor ??
                                 (held ? c.metalLight : c.metal)) {
                               final ink
                                   when look.shape != null ||
@@ -924,7 +926,7 @@ class LacquerCarousel extends StatelessWidget {
                   child: ClipPath(
                     clipper: ShapeBorderClipper(shape: shape),
                     child: ColoredBox(
-                      color: layered.fill ?? c.sunk,
+                      color: layered.backgroundColor ?? c.sunk,
                       child: viewport,
                     ),
                   ),
@@ -1051,7 +1053,7 @@ class LacquerReorderableList<T extends Object> extends StatelessWidget {
             animation: animation,
             builder: (context, _) => DecoratedBox(
               decoration: ShapeDecoration(
-                color: layered.fill ?? c.raised,
+                color: layered.backgroundColor ?? c.raised,
                 shape: lacquerShape(
                   theme,
                   RawCorner.small,
@@ -1085,7 +1087,7 @@ class LacquerReorderableList<T extends Object> extends StatelessWidget {
               if (reorder.index > 0) _hairline(theme, indent: 48),
               DefaultTextStyle(
                 style: theme.textTheme.body
-                    .copyWith(color: layered.foreground ?? c.ink)
+                    .copyWith(color: layered.foregroundColor ?? c.ink)
                     .merge(layered.textStyle),
                 child: ConstrainedBox(
                   constraints: lacquerConstraints(
@@ -1227,20 +1229,22 @@ class LacquerSwipeRow extends StatelessWidget {
     );
     return ClipRect(
       child: RawSwipeActions(
+        motion: RawMotion.spring(
+          dampingRatio: LacquerMotion.of(context).panelSpring.dampingRatio,
+          stiffness: LacquerMotion.of(context).panelSpring.stiffness,
+        ),
         startActions: [for (final a in startActions) wrap(a)],
         endActions: [for (final a in endActions) wrap(a)],
         actionExtent: 88,
-        dampingRatio: LacquerMotion.of(context).panelSpring.dampingRatio,
-        stiffness: LacquerMotion.of(context).panelSpring.stiffness,
         actionBuilder: (context, action, details) {
           final a = action.data! as LacquerSwipeAction;
           final layered = RawStyleOf([style], details.states);
           final fill = a.isDestructiveAction
               ? c.danger
-              : layered.fill ?? c.lacquer;
+              : layered.backgroundColor ?? c.lacquer;
           final ink = a.isDestructiveAction
               ? c.onDanger
-              : layered.foreground ?? c.onLacquer;
+              : layered.foregroundColor ?? c.onLacquer;
           return Padding(
             padding:
                 layered.padding(Directionality.of(context)) ??
@@ -1259,7 +1263,7 @@ class LacquerSwipeRow extends StatelessWidget {
                     ),
                     colors: c,
                     fill: fill,
-                    edge: layered.edge ?? c.metal,
+                    edge: layered.sideColor ?? c.metal,
                     stroke: theme.stroke,
                     overlay: lacquerPlateOverlay(
                       v,
@@ -1374,7 +1378,7 @@ class LacquerPullToRefresh extends StatelessWidget {
                   decoration: switch (layered.side ??
                       BorderSide(
                         color: armed || done || turning
-                            ? layered.edge ?? c.metal
+                            ? layered.sideColor ?? c.metal
                             : c.line,
                         width: theme.stroke,
                       )) {
@@ -1384,7 +1388,7 @@ class LacquerPullToRefresh extends StatelessWidget {
                             layered.borderRadius != null ||
                             layered.corners != null =>
                       ShapeDecoration(
-                        color: layered.fill ?? c.raised,
+                        color: layered.backgroundColor ?? c.raised,
                         shape: lacquerShape(
                           theme,
                           RawCorner.full,
@@ -1395,7 +1399,7 @@ class LacquerPullToRefresh extends StatelessWidget {
                         ),
                       ),
                     final ring => BoxDecoration(
-                      color: layered.fill ?? c.raised,
+                      color: layered.backgroundColor ?? c.raised,
                       shape: BoxShape.circle,
                       border: Border.fromBorderSide(ring),
                     ),
@@ -1512,7 +1516,7 @@ class LacquerTree<T extends Object> extends StatelessWidget {
           [style, theme.treeStyle],
           {...item.states, if (item.selected) WidgetState.selected},
         );
-        final ink = layered.foreground ?? c.ink;
+        final ink = layered.foregroundColor ?? c.ink;
         // Every row, leaf or not, is the same height, its plate the whole
         // row's: 40, or the words' line and the same 18 around them once
         // larger words need more. The depth only moves where the plate
@@ -1541,7 +1545,7 @@ class LacquerTree<T extends Object> extends StatelessWidget {
                       child: SizedBox(
                         width: theme.stroke,
                         height: double.infinity,
-                        child: ColoredBox(color: layered.edge ?? c.line),
+                        child: ColoredBox(color: layered.sideColor ?? c.line),
                       ),
                     ),
                   ),

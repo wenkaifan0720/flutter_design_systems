@@ -59,14 +59,14 @@ BorderSide? lacquerStateSide(
   final error = style.states.contains(WidgetState.error);
   final disabled = style.states.contains(WidgetState.disabled);
   if (!error && !disabled) return side;
-  final edge = style.edge;
+  final edge = style.sideColor;
   if (side == null && edge == null) return null;
   final rest = style.at(
     {...style.states}..removeAll({WidgetState.error, WidgetState.disabled}),
   );
   if (side != null && side != rest.side) return side;
   final rim = side ?? BorderSide(width: theme.stroke);
-  if (edge != null && edge != rest.edge) return rim.copyWith(color: edge);
+  if (edge != null && edge != rest.sideColor) return rim.copyWith(color: edge);
   final ordinary = side?.color ?? edge!;
   final color = error
       ? theme.colors.danger

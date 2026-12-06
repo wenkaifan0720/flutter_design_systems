@@ -122,7 +122,7 @@ class _LacquerDisclosureState extends State<LacquerDisclosure> {
                         borderRadius: layered.borderRadius,
                       ),
                       colors: c,
-                      fill: layered.fill,
+                      fill: layered.backgroundColor,
                       side: layered.side,
                       overlay: lacquerPlateOverlay(
                         v,
@@ -159,7 +159,7 @@ class _LacquerDisclosureState extends State<LacquerDisclosure> {
                                   widget.title,
                                   style: theme.textTheme.body
                                       .copyWith(
-                                        color: layered.foreground ?? c.ink,
+                                        color: layered.foregroundColor ?? c.ink,
                                         fontWeight: FontWeight.w500,
                                       )
                                       .merge(layered.textStyle),
@@ -312,7 +312,7 @@ class LacquerTable extends StatelessWidget {
     final head = theme.textTheme.label.copyWith(color: c.inkMuted);
     TextStyle body(LacquerTableColumn col) => theme.textTheme.body
         .copyWith(
-          color: layered.foreground ?? c.ink,
+          color: layered.foregroundColor ?? c.ink,
           fontFeatures: col.numeric
               ? const [FontFeature.tabularFigures()]
               : null,
@@ -361,7 +361,7 @@ class LacquerTable extends StatelessWidget {
         ),
         SizedBox(
           height: theme.stroke,
-          child: ColoredBox(color: layered.edge ?? c.metal),
+          child: ColoredBox(color: layered.sideColor ?? c.metal),
         ),
         for (final row in rows) ...[
           Semantics(
@@ -393,9 +393,9 @@ class LacquerTable extends StatelessWidget {
         ],
       ],
     );
-    final filled = layered.fill == null
+    final filled = layered.backgroundColor == null
         ? table
-        : ColoredBox(color: layered.fill!, child: table);
+        : ColoredBox(color: layered.backgroundColor!, child: table);
     return lacquerSized(
       layered,
       LayoutBuilder(
@@ -493,7 +493,7 @@ class LacquerDescriptionList extends StatelessWidget {
     final rule = layered.side;
     final term = theme.textTheme.label.copyWith(color: c.inkMuted);
     final words = theme.textTheme.body
-        .copyWith(color: layered.foreground ?? c.ink)
+        .copyWith(color: layered.foregroundColor ?? c.ink)
         .merge(layered.textStyle);
     return lacquerSized(
       layered,
@@ -652,7 +652,7 @@ class LacquerTimeline extends StatelessWidget {
                           last: i == entries.length - 1,
                           nextDone:
                               i + 1 < entries.length && entries[i + 1].done,
-                          metal: layered.edge ?? c.metal,
+                          metal: layered.sideColor ?? c.metal,
                           line: c.line,
                           open: c.lineStrong,
                           stroke: theme.stroke,
@@ -681,7 +681,7 @@ class LacquerTimeline extends StatelessWidget {
                                   style: theme.textTheme.body
                                       .copyWith(
                                         color: e.done
-                                            ? layered.foreground ?? c.ink
+                                            ? layered.foregroundColor ?? c.ink
                                             : c.inkMuted,
                                         fontWeight: FontWeight.w500,
                                       )
@@ -844,9 +844,10 @@ class LacquerAvatar extends StatelessWidget {
     final c = theme.colors;
     final layered = RawStyleOf([style, theme.avatarStyle], const {});
     final face =
-        layered.fill ?? (c.brightness == Brightness.dark ? c.raised : c.ebony);
+        layered.backgroundColor ??
+        (c.brightness == Brightness.dark ? c.raised : c.ebony);
     final ink =
-        layered.foreground ??
+        layered.foregroundColor ??
         (c.brightness == Brightness.dark
             ? c.accent
             : Color.lerp(c.metal, const Color(0xFFFFFFFF), 0.3)!);
@@ -1022,7 +1023,7 @@ class LacquerAvatarGroup extends StatelessWidget {
                       size: face,
                       child: DecoratedBox(
                         decoration: ShapeDecoration(
-                          color: layered.fill ?? c.surface,
+                          color: layered.backgroundColor ?? c.surface,
                           shape: (outline ?? const CircleBorder()).copyWith(
                             side: restRing,
                           ),
@@ -1033,7 +1034,7 @@ class LacquerAvatarGroup extends StatelessWidget {
                             textScaler: TextScaler.noScaling,
                             style: theme.textTheme.secondary
                                 .copyWith(
-                                  color: layered.foreground ?? c.ink,
+                                  color: layered.foregroundColor ?? c.ink,
                                   fontSize: size * 0.34,
                                   fontWeight: FontWeight.w500,
                                 )
@@ -1117,7 +1118,7 @@ class LacquerBadge extends StatelessWidget {
     final dir = Directionality.of(context);
     final words = count > maxCount ? '$maxCount+' : '$count';
     final rim = layered.side ?? BorderSide(color: c.metal, width: theme.stroke);
-    final fill = layered.fill ?? c.lacquer;
+    final fill = layered.backgroundColor ?? c.lacquer;
     final pill = Semantics(
       label: semanticLabel ?? words,
       child: ExcludeSemantics(
@@ -1155,7 +1156,7 @@ class LacquerBadge extends StatelessWidget {
               words,
               style: theme.textTheme.secondary
                   .copyWith(
-                    color: layered.foreground ?? c.onLacquer,
+                    color: layered.foregroundColor ?? c.onLacquer,
                     fontSize: 11.5,
                     height: 1.2,
                     fontWeight: FontWeight.w500,
@@ -1241,7 +1242,7 @@ class LacquerMedia extends StatelessWidget {
       borderRadius: layered.borderRadius,
     );
     final empty = ColoredBox(
-      color: layered.fill ?? c.sunk,
+      color: layered.backgroundColor ?? c.sunk,
       child: Center(
         child: lacquerGlyph(
           context,
@@ -1349,7 +1350,7 @@ class _LacquerSkeletonState extends State<LacquerSkeleton>
     final theme = LacquerTheme.of(context);
     final c = theme.colors;
     final layered = RawStyleOf([widget.style], const {});
-    final tone = layered.fill ?? c.line;
+    final tone = layered.backgroundColor ?? c.line;
     final shape = lacquerShape(
       theme,
       RawCorner.extraSmall,
@@ -1453,7 +1454,7 @@ class LacquerMeter extends StatelessWidget {
                   child: lacquerWords(
                     label,
                     style: theme.textTheme.body
-                        .copyWith(color: layered.foreground ?? c.ink)
+                        .copyWith(color: layered.foregroundColor ?? c.ink)
                         .merge(layered.textStyle),
                   ),
                 ),
@@ -1474,8 +1475,8 @@ class LacquerMeter extends StatelessWidget {
                 painter: _MeterPainter(
                   t: t,
                   track: c.sunk,
-                  rim: layered.edge ?? c.line,
-                  fill: over ? c.danger : layered.fill ?? c.metal,
+                  rim: layered.sideColor ?? c.line,
+                  fill: over ? c.danger : layered.backgroundColor ?? c.metal,
                   stroke: theme.stroke,
                   direction: Directionality.of(context),
                 ),
@@ -1641,7 +1642,7 @@ class LacquerBanner extends StatelessWidget {
         layered,
         DecoratedBox(
           decoration: ShapeDecoration(
-            color: layered.fill ?? c.surface,
+            color: layered.backgroundColor ?? c.surface,
             shape: shape,
           ),
           child: ClipPath(
@@ -1679,7 +1680,7 @@ class LacquerBanner extends StatelessWidget {
                                   title,
                                   style: theme.textTheme.body
                                       .copyWith(
-                                        color: layered.foreground ?? c.ink,
+                                        color: layered.foregroundColor ?? c.ink,
                                         fontWeight: FontWeight.w500,
                                       )
                                       .merge(layered.textStyle),
@@ -1828,8 +1829,8 @@ class LacquerStatusView extends StatelessWidget {
               size: lacquerSizeOf(layered, const Size.square(72)),
               child: CustomPaint(
                 painter: _FramePainter(
-                  layered.edge ?? c.metal,
-                  layered.fill ?? c.surface,
+                  layered.sideColor ?? c.metal,
+                  layered.backgroundColor ?? c.surface,
                   theme.stroke,
                 ),
                 child: Center(
@@ -1850,7 +1851,7 @@ class LacquerStatusView extends StatelessWidget {
               title,
               textAlign: TextAlign.center,
               style: theme.textTheme.heading
-                  .copyWith(color: layered.foreground ?? c.ink)
+                  .copyWith(color: layered.foregroundColor ?? c.ink)
                   .merge(layered.textStyle),
             ),
             if (message != null) ...[
@@ -1970,7 +1971,7 @@ class LacquerDivider extends StatelessWidget {
     final stroke = side == null || bare ? theme.stroke : side.width;
     final tone = bare
         ? const Color(0x00000000)
-        : side?.color ?? layered.edge ?? (ornament ? c.metal : c.line);
+        : side?.color ?? layered.sideColor ?? (ornament ? c.metal : c.line);
     final across = axis == Axis.horizontal;
     return ExcludeSemantics(
       child: Padding(

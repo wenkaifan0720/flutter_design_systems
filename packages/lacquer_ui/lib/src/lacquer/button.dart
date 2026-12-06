@@ -139,7 +139,7 @@ class LacquerButton extends StatelessWidget {
             off: off,
             danger: isDestructiveAction,
           );
-          final ink = layered.foreground ?? look.ink;
+          final ink = layered.foregroundColor ?? look.ink;
           final shape = lacquerShape(
             theme,
             _kind == LacquerButtonKind.text
@@ -152,9 +152,9 @@ class LacquerButton extends StatelessWidget {
           final plate = LacquerPlate(
             shape: shape,
             colors: c,
-            fill: layered.fill ?? look.fill,
-            brass: look.brass && layered.fill == null ? 1 : 0,
-            edge: layered.edge ?? look.edge,
+            fill: layered.backgroundColor ?? look.fill,
+            brass: look.brass && layered.backgroundColor == null ? 1 : 0,
+            edge: layered.sideColor ?? look.edge,
             side: lacquerStateSide(layered, theme),
             stroke: theme.stroke,
             inlayInset: LacquerTheme.of(context).metrics.inlayInset,
@@ -190,7 +190,7 @@ class LacquerButton extends StatelessWidget {
                 ? c.inlayOnMetal
                 : look.inlay.a > 0
                 ? look.inlay
-                : (layered.edge ?? look.edge),
+                : (layered.sideColor ?? look.edge),
           );
           final padding =
               layered.padding(dir) ??
@@ -396,7 +396,7 @@ class LacquerIconButton extends StatelessWidget {
           final layered = RawStyleOf([style, theme.iconButtonStyle], states);
           final off = states.contains(WidgetState.disabled);
           final ink =
-              layered.foreground ??
+              layered.foregroundColor ??
               (off ? c.inkDisabled : (selected ? c.accent : c.ink));
           final box = lacquerSizeOf(
             layered,
@@ -418,8 +418,8 @@ class LacquerIconButton extends StatelessWidget {
                         borderRadius: layered.borderRadius,
                       ),
                       colors: c,
-                      fill: layered.fill,
-                      edge: layered.edge ?? const Color(0x00000000),
+                      fill: layered.backgroundColor,
+                      edge: layered.sideColor ?? const Color(0x00000000),
                       side: lacquerStateSide(layered, theme),
                       overlay: lacquerPlateOverlay(
                         v,

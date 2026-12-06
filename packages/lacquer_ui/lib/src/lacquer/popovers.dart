@@ -106,6 +106,10 @@ class LacquerMenu extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => RawPopover(
+    motion: RawMotion.spring(
+      dampingRatio: LacquerMotion.of(context).panelSpring.dampingRatio,
+      stiffness: LacquerMotion.of(context).panelSpring.stiffness,
+    ),
     arrowKeyNavigation: true,
     semanticLabel: semanticLabel,
     placement: RawPopoverPlacement(
@@ -114,8 +118,6 @@ class LacquerMenu extends StatelessWidget {
       margin: LacquerSpacing.small,
       matchAnchorWidth: false,
     ),
-    dampingRatio: LacquerMotion.of(context).panelSpring.dampingRatio,
-    stiffness: LacquerMotion.of(context).panelSpring.stiffness,
     // A tooltip round the key stays hidden while the menu is open.
     anchorBuilder: (context, anchor) => _LacquerAnchorOpen(
       open: anchor.isOpen,
@@ -323,9 +325,11 @@ class LacquerContextMenu extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => RawContextMenu(
+    motion: RawMotion.spring(
+      dampingRatio: LacquerMotion.of(context).panelSpring.dampingRatio,
+      stiffness: LacquerMotion.of(context).panelSpring.stiffness,
+    ),
     semanticLabel: semanticLabel,
-    dampingRatio: LacquerMotion.of(context).panelSpring.dampingRatio,
-    stiffness: LacquerMotion.of(context).panelSpring.stiffness,
     menuChildren: [
       for (final item in items)
         RawMenuEntry(
@@ -414,7 +418,7 @@ class _Card extends StatelessWidget {
               const EdgeInsets.all(LacquerSpacing.medium),
           child: DefaultTextStyle(
             style: theme.textTheme.body
-                .copyWith(color: layered.foreground ?? theme.colors.ink)
+                .copyWith(color: layered.foregroundColor ?? theme.colors.ink)
                 .merge(layered.textStyle),
             child: child,
           ),
@@ -476,6 +480,10 @@ class LacquerPopover extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => RawPopover(
+    motion: RawMotion.spring(
+      dampingRatio: LacquerMotion.of(context).panelSpring.dampingRatio,
+      stiffness: LacquerMotion.of(context).panelSpring.stiffness,
+    ),
     semanticLabel: semanticLabel,
     placement: RawPopoverPlacement(
       side: side,
@@ -483,8 +491,6 @@ class LacquerPopover extends StatelessWidget {
       margin: LacquerSpacing.small,
       matchAnchorWidth: false,
     ),
-    dampingRatio: LacquerMotion.of(context).panelSpring.dampingRatio,
-    stiffness: LacquerMotion.of(context).panelSpring.stiffness,
     // A tooltip round the key stays hidden while the popover is open.
     anchorBuilder: (context, anchor) => _LacquerAnchorOpen(
       open: anchor.isOpen,
@@ -558,6 +564,10 @@ class LacquerHoverCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => RawPopover(
+    motion: RawMotion.spring(
+      dampingRatio: LacquerMotion.of(context).panelSpring.dampingRatio,
+      stiffness: LacquerMotion.of(context).panelSpring.stiffness,
+    ),
     trigger: RawPopoverTrigger.hover,
     focusOnOpen: false,
     semanticLabel: semanticLabel,
@@ -566,8 +576,6 @@ class LacquerHoverCard extends StatelessWidget {
       margin: LacquerSpacing.small,
       matchAnchorWidth: false,
     ),
-    dampingRatio: LacquerMotion.of(context).panelSpring.dampingRatio,
-    stiffness: LacquerMotion.of(context).panelSpring.stiffness,
     anchorBuilder: (context, anchor) => child,
     overlayBuilder: (context, info) => LacquerMenuReveal(
       animation: info.animation,
@@ -929,13 +937,13 @@ class _Tip extends StatelessWidget {
     final c = theme.colors;
     final layered = RawStyleOf([style], const {});
     final words = theme.textTheme.secondary
-        .copyWith(color: layered.foreground ?? c.ink)
+        .copyWith(color: layered.foregroundColor ?? c.ink)
         .merge(layered.textStyle);
     return ConstrainedBox(
       constraints: lacquerConstraints(layered, maxWidth: 260),
       child: DecoratedBox(
         decoration: ShapeDecoration(
-          color: layered.fill ?? c.raised,
+          color: layered.backgroundColor ?? c.raised,
           shape: lacquerShape(
             theme,
             RawCorner.small,

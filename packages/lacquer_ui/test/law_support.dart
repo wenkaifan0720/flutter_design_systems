@@ -217,7 +217,7 @@ Rect? faceOf(WidgetTester tester, Finder control) {
   );
   if (pads.evaluate().isEmpty) return null;
   final box = tester.renderObject<RenderBox>(pads.first);
-  return RenderTapTargetPadding.faceRectOf(box)
+  return RenderTapTargetPadding.visibleRectOf(box)
       .shift(box.localToGlobal(Offset.zero));
 }
 

@@ -616,7 +616,7 @@ class _Cartesian extends StatelessWidget {
     final labels = _labelStyle(
       theme,
       scaler,
-    ).copyWith(color: look.foreground).merge(look.textStyle);
+    ).copyWith(color: look.foregroundColor).merge(look.textStyle);
     // The room for the axes' words grows with them: the y labels' column at
     // the reading start, the x labels' row under the plot.
     final grown = scaler.scale(_labelSize) / _labelSize;
@@ -625,6 +625,10 @@ class _Cartesian extends StatelessWidget {
       width: box.width.isFinite ? box.width : null,
       height: box.height,
       child: RawChart(
+        motion: RawMotion.spring(
+          dampingRatio: LacquerMotion.of(context).panelSpring.dampingRatio,
+          stiffness: LacquerMotion.of(context).panelSpring.stiffness,
+        ),
         series: series,
         semanticLabel: semanticLabel,
         semanticSummary: semanticSummary,
@@ -642,8 +646,6 @@ class _Cartesian extends StatelessWidget {
               12,
               12 + 16 * grown,
             ),
-        dampingRatio: LacquerMotion.of(context).panelSpring.dampingRatio,
-        stiffness: LacquerMotion.of(context).panelSpring.stiffness,
         builder: (context, d) {
           final a = d.active;
           final at = d.activePosition;
@@ -694,7 +696,7 @@ class _Cartesian extends StatelessWidget {
         chart,
         const SizedBox(height: LacquerSpacing.medium),
         _Legend(
-          ink: look.foreground,
+          ink: look.foregroundColor,
           entries: [
             for (final (i, s) in series.indexed)
               (palette[i % palette.length], s.label),
@@ -790,7 +792,7 @@ class LacquerLineChart extends StatelessWidget {
     final theme = LacquerTheme.of(context);
     final look = RawStyleOf([style, theme.chartStyle], const {});
     final c = theme.colors;
-    final inks = look.edge == null ? c : c.copyWith(metal: look.edge);
+    final inks = look.sideColor == null ? c : c.copyWith(metal: look.sideColor);
     final palette = [
       for (var i = 0; i < series.length; i++) lacquerSeriesColor(c, i),
     ];
@@ -934,7 +936,7 @@ class LacquerBarChart extends StatelessWidget {
     final theme = LacquerTheme.of(context);
     final look = RawStyleOf([style, theme.chartStyle], const {});
     final c = theme.colors;
-    final inks = look.edge == null ? c : c.copyWith(metal: look.edge);
+    final inks = look.sideColor == null ? c : c.copyWith(metal: look.sideColor);
     final palette = [
       for (var i = 0; i < series.length; i++) lacquerSeriesColor(c, i),
     ];
@@ -1057,6 +1059,10 @@ class LacquerPieChart extends StatelessWidget {
     final pie = SizedBox.fromSize(
       size: lacquerSizeOf(look, Size.square(size)),
       child: RawPieChart(
+        motion: RawMotion.spring(
+          dampingRatio: LacquerMotion.of(context).panelSpring.dampingRatio,
+          stiffness: LacquerMotion.of(context).panelSpring.stiffness,
+        ),
         slices: slices,
         semanticLabel: semanticLabel,
         semanticSummary: semanticSummary,
@@ -1065,8 +1071,6 @@ class LacquerPieChart extends StatelessWidget {
         padding:
             look.padding(Directionality.of(context)) ?? const EdgeInsets.all(6),
         onActiveSliceChanged: onActiveSliceChanged,
-        dampingRatio: LacquerMotion.of(context).panelSpring.dampingRatio,
-        stiffness: LacquerMotion.of(context).panelSpring.stiffness,
         builder: (context, d) {
           final a = d.active;
           final at = d.activePosition;
@@ -1079,7 +1083,7 @@ class LacquerPieChart extends StatelessWidget {
                   details: d,
                   palette: palette,
                   ground: c.ground,
-                  metal: look.edge ?? c.metal,
+                  metal: look.sideColor ?? c.metal,
                   stroke: theme.stroke,
                 ),
               ),
@@ -1095,7 +1099,7 @@ class LacquerPieChart extends StatelessWidget {
                               centerLabel!,
                               style: theme.textTheme.title
                                   .copyWith(
-                                    color: look.foreground ?? c.ink,
+                                    color: look.foregroundColor ?? c.ink,
                                     fontFeatures: const [
                                       FontFeature.tabularFigures(),
                                     ],
@@ -1106,7 +1110,7 @@ class LacquerPieChart extends StatelessWidget {
                             Text(
                               centerCaption!,
                               style: theme.textTheme.secondary.copyWith(
-                                color: look.foreground ?? c.inkMuted,
+                                color: look.foregroundColor ?? c.inkMuted,
                               ),
                             ),
                         ],
@@ -1146,7 +1150,7 @@ class LacquerPieChart extends StatelessWidget {
         pie,
         const SizedBox(height: LacquerSpacing.medium),
         _Legend(
-          ink: look.foreground,
+          ink: look.foregroundColor,
           entries: [
             for (final (i, s) in slices.indexed)
               (palette[i % palette.length], s.label),
@@ -1291,7 +1295,7 @@ class LacquerSparkline extends StatelessWidget {
             child: CustomPaint(
               painter: _SparkPainter(
                 values: values,
-                line: look.edge ?? lacquerSeriesColor(c, 0),
+                line: look.sideColor ?? lacquerSeriesColor(c, 0),
                 ground: c.ground,
                 direction: Directionality.of(context),
               ),
