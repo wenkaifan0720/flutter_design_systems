@@ -558,7 +558,7 @@ class FrostedPartInk extends InheritedWidget {
 /// did.
 ///
 /// ```dart
-/// FrostedStyled(layers: [FrostedStyle(fill: WidgetStatePropertyAll(Color(0x143A5BD9)))], child: Text('Draft'))
+/// FrostedStyled(layers: [FrostedStyle(backgroundColor: WidgetStatePropertyAll(Color(0x143A5BD9)))], child: Text('Draft'))
 /// ```
 class FrostedStyled extends StatelessWidget {
   /// [child] in [layers].
