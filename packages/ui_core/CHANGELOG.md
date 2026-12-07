@@ -1,3 +1,22 @@
+## 3.2.0-dev.1
+
+A pre-release of 3.2.0: a text field of ui_core's own, so a design system needs neither Material's `TextField` nor
+Material's or Cupertino's localizations for one. Nothing breaks.
+
+### Added
+
+- `RawTextField`: a text field on `EditableText` that behaves as Material's `TextField` (selection gestures, menu,
+  handles and magnifier per platform, iOS's system menu, spell check, max length, autofill, restoration, semantics)
+  and draws no decoration: its `builder` lays out the frame from the field's states (`RawTextFieldDetails`).
+- `RawTextFormField`: a `RawTextField` in a form, as `TextFormField`.
+- `RawTextSelectionControls`, `RawTextSelectionMenu` and `RawTextMagnifier`: plain handles, menu and magnifier,
+  placed as Material's and Cupertino's are; a design system draws its own through them.
+- `RawWidgetsLocalizations`: the menu's words (`cutButtonLabel`, `copyButtonLabel`, `pasteButtonLabel`,
+  `selectAllButtonLabel`, `lookUpButtonLabel`, `searchWebButtonLabel`, `shareButtonLabel`, `scanTextButtonLabel`,
+  `noSpellCheckReplacementsLabel`) and `remainingTextFieldCharacterCount`, in its 30 languages. Each has an English
+  body, so a class that implements `RawWidgetsLocalizations` keeps compiling.
+- `RawFormField.restorationId`.
+
 ## 3.1.0
 
 A pre-release of 3.1.0. Nothing breaks: old names keep working, deprecated, until 4.0.0; `dart fix --apply` moves
